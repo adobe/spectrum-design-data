@@ -61,6 +61,8 @@ jobs:
           echo "MOON_BASE=${{ github.event.merge_group.base_sha }}" >> "$GITHUB_ENV"
           echo "MOON_HEAD=${{ github.event.merge_group.head_sha }}" >> "$GITHUB_ENV"
       - name: Run Node CI tasks
+        # Outer bound leaves room for Studio's 60-minute supervised profile.
+        timeout-minutes: 90
         run: |
           # shellcheck disable=SC2046
           moon ci $(jq -r '.node[]' .github/ci-targets.json | tr '\n' ' ')
