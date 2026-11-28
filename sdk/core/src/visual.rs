@@ -13829,6 +13829,37 @@ mod tests {
     }
 
     #[test]
+    fn a_floating_part_anchored_to_a_repeat_copy_part_is_skipped_with_a_diagnostic() {
+        let mut tip = cell(10.0, 6.0, "#00ff00");
+        tip["floating"] = serde_json::json!({ "position": {
+            "of": "seg", "x": { "value": "end" }, "y": { "value": "end" } } });
+        let parts = serde_json::json!({
+            "root": { "kind": "box", "children": ["field"] },
+            "field": { "kind": "box", "children": ["seg"],
+                "props": { "gap": lit_num(3.0) }, "repeat": { "slot": "cells" } },
+            "seg": cell(10.0, 10.0, "#ff0000"),
+            "tip": tip
+        });
+        let objs = Value::Array((0..2).map(|_| serde_json::json!({})).collect());
+        let s = subtree_scene(
+            parts,
+            serde_json::json!([{ "name": "cells", "part": "seg", "collection": "cells" }]),
+            &[("cells", objs)],
+        );
+        assert!(s.nodes.iter().all(|n| !n.part.ends_with("tip")));
+        let hits: Vec<_> = s
+            .diagnostics
+            .iter()
+            .filter(|d| {
+                d.contains(
+                    "floating part 'tip': position.of 'seg' is not a drawn part; skipping it",
+                )
+            })
+            .collect();
+        assert_eq!(hits.len(), 1, "{:?}", s.diagnostics);
+    }
+
+    #[test]
     fn a_stack_child_places_and_rounds_itself_and_a_grid_copy_knows_its_row_place() {
         // A 20x10 stack cell holds a band: half the cell wide, at its end, red by its place in
         // the grid row, with only its two left corners rounded.
