@@ -201,7 +201,7 @@
     "scope": {
       "component": "color-loupe",
       "property": "space-between",
-      "options": {
+      "between": {
         "from": "bottom",
         "to": "color-handle"
       }

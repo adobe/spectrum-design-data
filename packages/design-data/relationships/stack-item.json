@@ -374,7 +374,7 @@
     "scope": {
       "component": "stack-item",
       "property": "space-between",
-      "options": {
+      "between": {
         "from": "item",
         "to": "item"
       }
