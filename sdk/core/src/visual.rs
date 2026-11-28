@@ -6102,6 +6102,9 @@ fn solve_root(
             ));
         }
         let (icon, key, miss) = part_icon(part, req);
+        if matches!(req.icon, Some(IconOverride::Icon { .. })) && is_content_icon(part).0 {
+            n.rotation = None;
+        }
         n.icon = icon.map(|mut icon| {
             icon.drawing = key.and_then(|k| variant.drawings.get(k)).cloned();
             icon
@@ -6552,6 +6555,7 @@ fn solve_component(cx: &mut Ctx, id: &str, part: &Value, host: &Host<'_>) -> Opt
     };
     let mut options = HashMap::new();
     let mut label = String::new();
+    let mut icon = None;
     for (name, v) in part
         .get("with")
         .and_then(Value::as_object)
@@ -6589,11 +6593,16 @@ fn solve_component(cx: &mut Ctx, id: &str, part: &Value, host: &Host<'_>) -> Opt
                 // The host's label option is a presence flag: the request label is the copy.
                 label = cx.req.label.clone();
             }
+        } else if name == "icon" {
+            if v == Value::Bool(true) && matches!(cx.req.icon, Some(IconOverride::Icon { .. })) {
+                icon = cx.req.icon.clone();
+            }
         } else if !v.is_null() {
             options.insert(name.clone(), v);
         }
     }
     let req = RenderRequest {
+        icon,
         component: part.get("component")?.as_str()?.to_string(),
         size: part.get("nestedSize")?.as_str()?.to_string(),
         options,
@@ -11657,6 +11666,28 @@ mod tests {
             text(by_option, &[("title", Value::String("Two".into()))]).as_deref(),
             Some("Two")
         );
+    }
+
+    #[test]
+    fn a_host_forwards_its_request_icon_to_the_nested_content_icon_upright() {
+        let g = nest_graph(&[]);
+        let recipe = g.visual_recipe("combo-box").unwrap().raw.clone();
+        let chevron = |icon: Option<IconOverride>| {
+            let mut r = req(&[]);
+            r.component = "combo-box".into();
+            r.icon = icon;
+            let s = build_scene(&g, &recipe, &r).unwrap();
+            assert!(s.diagnostics.is_empty(), "{:?}", s.diagnostics);
+            let n = part(&s, "in-field-button.icon").unwrap().clone();
+            (n.icon.map(|i| i.name), n.rotation)
+        };
+        assert_eq!(chevron(None), (Some("chevron".into()), Some(90.0)));
+        let calendar = Some(IconOverride::Icon {
+            set: "workflow".into(),
+            name: "calendar".into(),
+        });
+        assert_eq!(chevron(calendar), (Some("calendar".into()), None));
+        assert_eq!(chevron(Some(IconOverride::None)).0, Some("chevron".into()));
     }
 
     #[test]
