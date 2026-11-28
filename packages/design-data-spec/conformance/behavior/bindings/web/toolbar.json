@@ -1,0 +1,118 @@
+{
+  "platform": "web",
+  "role": "toolbar",
+  "vectors": [
+    {
+      "name": "Escape clears the selection of an action bar",
+      "needs": ["keyboard"],
+      "start": {
+        "selectedItemCount": 2
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Escape",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "clear-selection": {}
+            }
+          ]
+        }
+      ],
+      "component": "action-bar"
+    },
+    {
+      "name": "Escape on an action bar with nothing selected does nothing",
+      "needs": ["keyboard"],
+      "start": {
+        "selectedItemCount": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Escape",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ],
+      "component": "action-bar"
+    },
+    {
+      "name": "Escape on key up does nothing",
+      "needs": ["keyboard"],
+      "start": {
+        "selectedItemCount": 2
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Escape",
+            "phase": "up"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ],
+      "component": "action-bar"
+    },
+    {
+      "name": "Enter does nothing on an action bar",
+      "needs": ["keyboard"],
+      "start": {
+        "selectedItemCount": 2
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Enter",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ],
+      "component": "action-bar"
+    },
+    {
+      "name": "Escape does nothing on an action group",
+      "needs": ["keyboard"],
+      "start": {},
+      "steps": [
+        {
+          "input": {
+            "key": "Escape",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ],
+      "component": "action-group"
+    }
+  ]
+}

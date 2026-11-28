@@ -14,7 +14,8 @@
         "role": "toolbar",
         "focus": "none"
       }
-    }
+    },
+    "state": ["selectedItemCount"]
   },
   "vectors": [
     {
@@ -73,6 +74,89 @@
         {
           "after": 1,
           "emit": []
+        }
+      ]
+    },
+    {
+      "name": "clear-selection clears while items are selected and emits once",
+      "start": {
+        "selectedItemCount": 3
+      },
+      "steps": [
+        {
+          "intent": "clear-selection"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "clear-selection": {}
+            }
+          ],
+          "facets": {
+            "hasSelection": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "clear-selection with a count of 1 emits",
+      "start": {
+        "selectedItemCount": 1
+      },
+      "steps": [
+        {
+          "intent": "clear-selection"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "clear-selection": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "clear-selection does nothing when nothing is selected",
+      "start": {
+        "selectedItemCount": 0
+      },
+      "steps": [
+        {
+          "intent": "clear-selection"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [],
+          "facets": {
+            "hasSelection": "false"
+          }
+        }
+      ]
+    },
+    {
+      "name": "clear-selection does nothing when the count is unset",
+      "start": {},
+      "steps": [
+        {
+          "intent": "clear-selection"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [],
+          "facets": {
+            "hasSelection": "false"
+          }
         }
       ]
     }

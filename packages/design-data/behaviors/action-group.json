@@ -43,7 +43,8 @@
   "parts": {
     "container": {
       "role": "toolbar",
-      "focus": "none"
+      "focus": "none",
+      "handles": ["clear-selection"]
     }
   },
   "collection": {

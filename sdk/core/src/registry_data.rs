@@ -4182,6 +4182,12 @@ const INTENTS_JSON: &str = r##"{
       "usedAs": ["keyboardIntents"]
     },
     {
+      "id": "clear-selection",
+      "label": "Clear selection",
+      "description": "Deselects every item of the collection a control acts on",
+      "usedAs": ["keyboardIntents"]
+    },
+    {
       "id": "select-all",
       "label": "Select all",
       "description": "Selects all items in a collection",
