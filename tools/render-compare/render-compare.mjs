@@ -749,10 +749,32 @@ function leafDiff(a, b) {
     : d;
 }
 
+/** Unified diff of two sections values, capped at 40 lines. */
+function sectionsDiff(a, b) {
+  const d = mkdtempSync(join(tmpdir(), "rc-sections-"));
+  try {
+    writeFileSync(join(d, "base"), JSON.stringify(a, null, 2) + "\n");
+    writeFileSync(join(d, "pr"), JSON.stringify(b, null, 2) + "\n");
+    let text = "";
+    try {
+      execFileSync("diff", ["-u", join(d, "base"), join(d, "pr")]);
+    } catch (e) {
+      text = String(e.stdout ?? "");
+    }
+    const lines = text.split("\n").filter(Boolean).slice(2);
+    return lines.length > 40
+      ? [...lines.slice(0, 40), `... ${lines.length - 40} more diff lines`]
+      : lines;
+  } finally {
+    rmSync(d, { recursive: true, force: true });
+  }
+}
+
 const sheets = {
   run: false,
   components: 0,
   restDiff: [],
+  sectionsNeutral: [],
   sceneBlocks: [],
   lost: 0,
   gained: 0,
@@ -822,10 +844,21 @@ if (!opt["no-spec-sheet"]) {
     const restChanged =
       sha(numberGradients(JSON.stringify(x.rest))) !==
       sha(numberGradients(JSON.stringify(y.rest)));
-    if (restChanged)
-      sheets.restDiff.push(
-        `${f.slice(0, -5)} (${[...new Set([...Object.keys(x.rest), ...Object.keys(y.rest)])].filter((k) => JSON.stringify(x.rest[k]) !== JSON.stringify(y.rest[k])).join("/")})`,
-      );
+    const restKeys = restChanged
+      ? [
+          ...new Set([...Object.keys(x.rest), ...Object.keys(y.rest)]),
+        ].filter((k) => JSON.stringify(x.rest[k]) !== JSON.stringify(y.rest[k]))
+      : [];
+    // sections mirror rows for display only; a sections-only change is neutral (see README)
+    const sectionsOnly =
+      restKeys.length > 0 && restKeys.every((k) => k === "sections");
+    if (restChanged && sectionsOnly)
+      sheets.sectionsNeutral.push({
+        component: f.slice(0, -5),
+        diff: sectionsDiff(x.rest.sections, y.rest.sections),
+      });
+    else if (restChanged)
+      sheets.restDiff.push(`${f.slice(0, -5)} (${restKeys.join("/")})`);
     if (restChanged) {
       const yb = new Map(y.blocks.map((blk) => [blk.b, blk.v]));
       const xb = new Map(x.blocks.map((blk) => [blk.b, blk.v]));
@@ -936,6 +969,13 @@ if (sheets.run) {
     console.log(
       `  outside-rows diff: ${sheets.restDiff.slice(0, 10).join(", ")}`,
     );
+  if (sheets.sectionsNeutral.length) {
+    console.log(
+      `spec-sheet sections changed (neutral): ${sheets.sectionsNeutral.length} component(s): ${sheets.sectionsNeutral.map((e) => e.component).join(", ")}`,
+    );
+    for (const e of sheets.sectionsNeutral)
+      console.log(`  sections diff ${e.component}:\n    ${e.diff.join("\n    ")}`);
+  }
   if (sheets.lostComponents.length)
     console.log(`  sheets lost: ${sheets.lostComponents.join(", ")}`);
   if (sheets.gainedComponents.length)

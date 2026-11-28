@@ -81,6 +81,21 @@ cp -R "$w/a" "$w/d"; rm "$w/d/packages/design-data/visuals/badge.json"
 expect 2 "a deleted recipe is not neutral" node "$HERE/render-compare.mjs" --base-root "$w/a" --pr-root "$w/d" --base-cli "$CLI" --pr-cli "$CLI" --components badge --png-sample 0 --no-spec-sheet
 rm -rf "$w/n" "$w/d"
 
+# spec-sheet sections: a sections-only change is neutral (exit 0, neutral line, diff printed); a row change still fails.
+# The PR CLI is a shim that edits the generated badge sheet after the real CLI wrote it.
+shim() { # shim <jq filter>
+  printf '#!/usr/bin/env bash\n"%s" "$@" || exit $?\nif [ "$1" = spec-sheet ]; then while [ $# -gt 0 ]; do [ "$1" = -o ] && o="$2"; shift; done\n  f="$o/badge.json"; jq %q "$f" >"$f.t" && mv "$f.t" "$f"; fi\n' "$CLI" "$1" >"$w/shim.sh"; chmod +x "$w/shim.sh"; }
+sc() { node "$HERE/render-compare.mjs" --base-root "$w/a" --pr-root "$w/a" --base-cli "$CLI" --pr-cli "$w/shim.sh" --components badge --sample 2 --png-sample 0 "$@"; }
+shim '.sections[0].blocks[0].rows += [["sections-only-probe"]]'
+expect 0 "a sections-only spec-sheet change is neutral" sc
+grep -q "^spec-sheet sections changed (neutral): 1 component(s): badge" "$w/out.txt" && grep -q "^    +.*sections-only-probe" "$w/out.txt" && grep -q "render-compare: PASS" "$w/out.txt" || { cat "$w/out.txt" >&2; echo "FAIL: neutral line or section diff missing" >&2; exit 1; }
+shim '.pages[0].blocks[0].rows += [["row-probe"]]'
+expect 1 "a spec-sheet row change still fails" sc
+grep -q "rows lost 0, gained 1" "$w/out.txt" || { cat "$w/out.txt" >&2; echo "FAIL: row diff not reported" >&2; exit 1; }
+shim '.size = "probe"'
+expect 1 "a non-sections spec-sheet change still fails" sc
+grep -q "outside-rows diff: badge (size)" "$w/out.txt" || { echo "FAIL: outside-rows not reported" >&2; exit 1; }
+
 # a recipe color change: the badge background becomes a literal red in the PR tree
 jq '.parts.container.props.fill = [{"value":"#ff0000"}]' "$w/b/packages/design-data/visuals/badge.json" >"$w/badge.json"
 mv "$w/badge.json" "$w/b/packages/design-data/visuals/badge.json"
