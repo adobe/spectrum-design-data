@@ -159,6 +159,30 @@
           }
         }
       ]
+    },
+    {
+      "name": "a negative count is not range-checked: any other number than 0 counts as selected",
+      "start": {
+        "selectedItemCount": -1
+      },
+      "steps": [
+        {
+          "intent": "clear-selection"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "clear-selection": {}
+            }
+          ],
+          "facets": {
+            "hasSelection": "true"
+          }
+        }
+      ]
     }
   ]
 }

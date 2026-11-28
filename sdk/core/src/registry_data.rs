@@ -3954,6 +3954,14 @@ const FACETS_JSON: &str = r##"{
       "from": ["value"]
     },
     {
+      "id": "hasSelection",
+      "label": "Has selection",
+      "description": "Whether the collection a control acts on has selected items: `false` while the selected item count is unset, null, false or 0, else `true`. A contract writes it as an any-of list plus `otherwise`, which a recipe cannot select.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["selectedItemCount"]
+    },
+    {
       "id": "readOnly",
       "label": "Read only",
       "description": "Whether the control keeps focus and announces its state but ignores activation.",
