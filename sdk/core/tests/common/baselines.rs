@@ -32,6 +32,10 @@ pub const STATUS: &str = "status";
 pub const LINT: &str = "lint";
 pub const SAME_PIN_SET: &str = "samePinSet";
 
+/// Every section a `baselines.json` may hold. Any other name is an error, so a typo cannot
+/// leave a baseline silently unread.
+const SECTIONS: &[&str] = &[STATUS, LINT, SAME_PIN_SET];
+
 pub fn components_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/components")
 }
@@ -56,11 +60,22 @@ fn check_name(name: &str) {
 fn read_file(name: &str) -> BTreeMap<String, Value> {
     let path = file(name);
     match std::fs::read_to_string(&path) {
-        Ok(text) => {
-            serde_json::from_str(&text).unwrap_or_else(|e| panic!("parse {}: {e}", path.display()))
-        }
+        Ok(text) => parse_sections(&text).unwrap_or_else(|e| panic!("{}: {e}", path.display())),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => BTreeMap::new(),
         Err(e) => panic!("read {}: {e}", path.display()),
+    }
+}
+
+/// Parses a `baselines.json` and rejects section names outside [`SECTIONS`].
+fn parse_sections(text: &str) -> Result<BTreeMap<String, Value>, String> {
+    let sections: BTreeMap<String, Value> =
+        serde_json::from_str(text).map_err(|e| format!("parse: {e}"))?;
+    match sections.keys().find(|k| !SECTIONS.contains(&k.as_str())) {
+        Some(unknown) => Err(format!(
+            "unknown section {unknown:?} (known: {})",
+            SECTIONS.join(", ")
+        )),
+        None => Ok(sections),
     }
 }
 
@@ -157,5 +172,24 @@ impl Lock {
 impl Drop for Lock {
     fn drop(&mut self) {
         let _ = std::fs::remove_file(&self.0);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_sections;
+
+    #[test]
+    fn known_sections_parse() {
+        let parsed =
+            parse_sections(r#"{ "lint": { "SPEC-067": 2 }, "samePinSet": 1, "status": 3 }"#)
+                .unwrap();
+        assert_eq!(parsed.len(), 3);
+    }
+
+    #[test]
+    fn an_unknown_section_is_an_error() {
+        let err = parse_sections(r#"{ "status": 3, "bogus": 1 }"#).unwrap_err();
+        assert!(err.contains("unknown section \"bogus\""), "{err}");
     }
 }
