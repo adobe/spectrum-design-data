@@ -1,0 +1,287 @@
+[
+  {
+    "name": "default",
+    "options": {
+      "description": "Changes you made will be lost. This action cannot be undone.",
+      "title": "Delete project"
+    },
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Cancel",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Delete",
+            "style": "fill",
+            "variant": "negative"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "all-on-dark-mobile",
+    "options": {
+      "description": "Changes you made will be lost. This action cannot be undone.",
+      "title": "Delete project",
+      "variant": "error"
+    },
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Cancel",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Delete",
+            "style": "fill",
+            "variant": "negative"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "first-values-wireframe",
+    "options": {
+      "description": "Changes you made will be lost. This action cannot be undone.",
+      "title": "Delete project",
+      "variant": "confirmation"
+    },
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Cancel",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Delete",
+            "style": "fill",
+            "variant": "negative"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "variant-confirmation",
+    "options": {
+      "description": "Changes you made will be lost. This action cannot be undone.",
+      "title": "Delete project",
+      "variant": "confirmation"
+    },
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Cancel",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Secondary",
+            "style": "fill",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Delete",
+            "style": "fill",
+            "variant": "negative"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "variant-information",
+    "options": {
+      "description": "Changes you made will be lost. This action cannot be undone.",
+      "title": "Delete project",
+      "variant": "information"
+    },
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Cancel",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Secondary",
+            "style": "fill",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Delete",
+            "style": "fill",
+            "variant": "negative"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "variant-warning",
+    "options": {
+      "description": "Changes you made will be lost. This action cannot be undone.",
+      "title": "Delete project",
+      "variant": "warning"
+    },
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Cancel",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Secondary",
+            "style": "fill",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Delete",
+            "style": "fill",
+            "variant": "negative"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "variant-destructive",
+    "options": {
+      "description": "Changes you made will be lost. This action cannot be undone.",
+      "title": "Delete project",
+      "variant": "destructive"
+    },
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Cancel",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Secondary",
+            "style": "fill",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Delete",
+            "style": "fill",
+            "variant": "negative"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "variant-error-dark-mobile",
+    "colorScheme": "dark",
+    "options": {
+      "description": "Changes you made will be lost. This action cannot be undone.",
+      "title": "Delete project",
+      "variant": "error"
+    },
+    "scale": "mobile",
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Cancel",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Secondary",
+            "style": "fill",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Delete",
+            "style": "fill",
+            "variant": "negative"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "one-button",
+    "options": {
+      "description": "Changes you made will be lost. This action cannot be undone.",
+      "title": "Update available",
+      "variant": "information"
+    },
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "OK",
+            "style": "fill",
+            "variant": "negative"
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,103 @@
+[
+  {
+    "name": "filled-s",
+    "label": "42",
+    "options": {
+      "label": "Quantity"
+    },
+    "size": "s"
+  },
+  {
+    "name": "filled-m",
+    "label": "42",
+    "options": {
+      "label": "Quantity"
+    }
+  },
+  {
+    "name": "filled-l",
+    "label": "42",
+    "options": {
+      "label": "Quantity"
+    },
+    "size": "l"
+  },
+  {
+    "name": "filled-xl",
+    "label": "42",
+    "options": {
+      "label": "Quantity"
+    },
+    "size": "xl"
+  },
+  {
+    "name": "required-icon",
+    "label": "42",
+    "options": {
+      "isRequired": true,
+      "label": "Quantity"
+    }
+  },
+  {
+    "name": "hover",
+    "label": "42",
+    "options": {
+      "label": "Quantity"
+    },
+    "states": ["hover"]
+  },
+  {
+    "name": "keyboard-focus",
+    "label": "42",
+    "options": {
+      "label": "Quantity"
+    },
+    "states": ["keyboard-focus"]
+  },
+  {
+    "name": "keyboard-focus-dark",
+    "colorScheme": "dark",
+    "label": "42",
+    "options": {
+      "label": "Quantity"
+    },
+    "states": ["keyboard-focus"]
+  },
+  {
+    "name": "invalid",
+    "label": "42",
+    "options": {
+      "isError": true,
+      "isRequired": true,
+      "label": "Quantity"
+    }
+  },
+  {
+    "name": "invalid-hover-dark",
+    "colorScheme": "dark",
+    "label": "42",
+    "options": {
+      "isError": true,
+      "label": "Quantity"
+    },
+    "states": ["hover"]
+  },
+  {
+    "name": "disabled",
+    "label": "42",
+    "options": {
+      "isDisabled": true,
+      "label": "Quantity"
+    }
+  },
+  {
+    "name": "dark-mobile-xl",
+    "colorScheme": "dark",
+    "label": "42",
+    "options": {
+      "label": "Quantity"
+    },
+    "scale": "mobile",
+    "size": "xl"
+  }
+]

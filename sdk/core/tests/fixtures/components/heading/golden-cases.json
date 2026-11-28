@@ -1,0 +1,84 @@
+[
+  {
+    "name": "default",
+    "label": "The quick brown fox jumps over the lazy dog"
+  },
+  {
+    "name": "all-on-dark-mobile",
+    "label": "The quick brown fox jumps over the lazy dog"
+  },
+  {
+    "name": "first-values-wireframe",
+    "label": "The quick brown fox jumps over the lazy dog"
+  },
+  {
+    "name": "size-smallest",
+    "label": "The quick brown fox jumps over the lazy dog",
+    "size": "xxs"
+  },
+  {
+    "name": "size-largest-dark-mobile",
+    "colorScheme": "dark",
+    "label": "The quick brown fox jumps over the lazy dog",
+    "scale": "mobile",
+    "size": "xxxxl"
+  },
+  {
+    "name": "emphasis-emphasized",
+    "label": "The quick brown fox jumps over the lazy dog",
+    "options": {
+      "emphasis": "emphasized"
+    }
+  },
+  {
+    "name": "emphasis-strong",
+    "label": "The quick brown fox jumps over the lazy dog",
+    "options": {
+      "emphasis": "strong"
+    }
+  },
+  {
+    "name": "emphasis-strong-emphasized",
+    "label": "The quick brown fox jumps over the lazy dog",
+    "options": {
+      "emphasis": "strong-emphasized"
+    }
+  },
+  {
+    "name": "emphasis-heavy-strong-emphasized",
+    "label": "The quick brown fox jumps over the lazy dog",
+    "options": {
+      "emphasis": "heavy-strong-emphasized"
+    }
+  },
+  {
+    "name": "family-serif-dark",
+    "colorScheme": "dark",
+    "label": "The quick brown fox jumps over the lazy dog",
+    "options": {
+      "family": "serif"
+    }
+  },
+  {
+    "name": "script-cjk",
+    "label": "The quick brown fox jumps over the lazy dog",
+    "options": {
+      "script": "cjk"
+    }
+  },
+  {
+    "name": "script-cjk-strong-serif-dark",
+    "colorScheme": "dark",
+    "label": "The quick brown fox jumps over the lazy dog",
+    "options": {
+      "emphasis": "strong",
+      "family": "serif",
+      "script": "cjk"
+    }
+  },
+  {
+    "name": "wrapped-narrow",
+    "label": "A longer run of text that wraps onto several lines when the block is narrow",
+    "width": 180
+  }
+]

@@ -1,0 +1,205 @@
+[
+  {
+    "name": "default",
+    "options": {
+      "description": "Try a different search term or remove some of the filters.",
+      "title": "No results found"
+    },
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Clear filters",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Retry",
+            "style": "fill",
+            "variant": "accent"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "all-on-dark-mobile",
+    "options": {
+      "description": "Try a different search term or remove some of the filters.",
+      "orientation": "horizontal",
+      "title": "No results found"
+    },
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Clear filters",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Retry",
+            "style": "fill",
+            "variant": "accent"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "first-values-wireframe",
+    "options": {
+      "description": "Try a different search term or remove some of the filters.",
+      "orientation": "vertical",
+      "title": "No results found"
+    },
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Clear filters",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Retry",
+            "style": "fill",
+            "variant": "accent"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "size-s",
+    "options": {
+      "description": "Try a different search term or remove some of the filters.",
+      "title": "No results found"
+    },
+    "size": "s",
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Clear filters",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Retry",
+            "style": "fill",
+            "variant": "accent"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "size-l",
+    "options": {
+      "description": "Try a different search term or remove some of the filters.",
+      "title": "No results found"
+    },
+    "size": "l",
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Clear filters",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Retry",
+            "style": "fill",
+            "variant": "accent"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "horizontal",
+    "options": {
+      "description": "Try a different search term or remove some of the filters.",
+      "orientation": "horizontal",
+      "title": "No results found"
+    },
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Clear filters",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Retry",
+            "style": "fill",
+            "variant": "accent"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "long-copy-mobile-dark",
+    "colorScheme": "dark",
+    "options": {
+      "description": "Try a different search term, or remove some of the filters you applied to see more of the items in this list.",
+      "title": "No results found"
+    },
+    "scale": "mobile",
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Clear filters",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Retry",
+            "style": "fill",
+            "variant": "accent"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "no-actions",
+    "options": {
+      "description": "Try a different search term or remove some of the filters.",
+      "title": "No results found"
+    }
+  }
+]

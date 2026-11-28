@@ -1,0 +1,133 @@
+[
+  {
+    "name": "filled-s",
+    "options": {
+      "description": "Help text",
+      "label": "Name",
+      "value": "Hello"
+    },
+    "size": "s"
+  },
+  {
+    "name": "filled-m",
+    "options": {
+      "description": "Help text",
+      "label": "Name",
+      "value": "Hello"
+    }
+  },
+  {
+    "name": "filled-l",
+    "options": {
+      "description": "Help text",
+      "label": "Name",
+      "value": "Hello"
+    },
+    "size": "l"
+  },
+  {
+    "name": "filled-xl",
+    "options": {
+      "description": "Help text",
+      "label": "Name",
+      "value": "Hello"
+    },
+    "size": "xl"
+  },
+  {
+    "name": "width-300",
+    "options": {
+      "description": "Help text",
+      "label": "Name",
+      "value": "Hello",
+      "width": 300
+    }
+  },
+  {
+    "name": "required-icon",
+    "options": {
+      "description": "Help text",
+      "isRequired": true,
+      "label": "Name",
+      "value": "Hello"
+    }
+  },
+  {
+    "name": "hover",
+    "options": {
+      "description": "Help text",
+      "label": "Name",
+      "value": "Hello"
+    },
+    "states": ["hover-text-area"]
+  },
+  {
+    "name": "keyboard-focus",
+    "options": {
+      "description": "Help text",
+      "label": "Name",
+      "value": "Hello"
+    },
+    "states": ["keyboard-focus"]
+  },
+  {
+    "name": "keyboard-focus-dark",
+    "colorScheme": "dark",
+    "options": {
+      "description": "Help text",
+      "label": "Name",
+      "value": "Hello"
+    },
+    "states": ["keyboard-focus"]
+  },
+  {
+    "name": "invalid",
+    "options": {
+      "description": "Help text",
+      "isError": true,
+      "isRequired": true,
+      "label": "Name",
+      "value": "Hello"
+    }
+  },
+  {
+    "name": "invalid-hover-dark",
+    "colorScheme": "dark",
+    "options": {
+      "description": "Help text",
+      "isError": true,
+      "label": "Name",
+      "value": "Hello"
+    },
+    "states": ["hover-text-area"]
+  },
+  {
+    "name": "disabled",
+    "options": {
+      "description": "Help text",
+      "isDisabled": true,
+      "label": "Name",
+      "value": "Hello"
+    }
+  },
+  {
+    "name": "dark-mobile-xl",
+    "colorScheme": "dark",
+    "options": {
+      "description": "Help text",
+      "label": "Name",
+      "value": "Hello"
+    },
+    "scale": "mobile",
+    "size": "xl"
+  },
+  {
+    "name": "focus-hover",
+    "options": {
+      "description": "Help text",
+      "label": "Name",
+      "value": "Hello"
+    },
+    "states": ["focus-hover"]
+  }
+]

@@ -1,0 +1,136 @@
+[
+  {
+    "name": "xy-0-0",
+    "options": {
+      "color": "#e0457b",
+      "colorSpace": "hsl",
+      "x-value": 0,
+      "xChannel": "saturation",
+      "y-value": 0,
+      "yChannel": "lightness"
+    }
+  },
+  {
+    "name": "xy-50-50",
+    "options": {
+      "color": "#e0457b",
+      "colorSpace": "hsl",
+      "x-value": 50,
+      "xChannel": "saturation",
+      "y-value": 50,
+      "yChannel": "lightness"
+    }
+  },
+  {
+    "name": "xy-100-100",
+    "options": {
+      "color": "#e0457b",
+      "colorSpace": "hsl",
+      "x-value": 100,
+      "xChannel": "saturation",
+      "y-value": 100,
+      "yChannel": "lightness"
+    }
+  },
+  {
+    "name": "xy-75-25",
+    "options": {
+      "color": "#e0457b",
+      "colorSpace": "hsl",
+      "x-value": 75,
+      "xChannel": "saturation",
+      "y-value": 25,
+      "yChannel": "lightness"
+    }
+  },
+  {
+    "name": "xy-unset",
+    "options": {
+      "color": "#e0457b",
+      "colorSpace": "hsl",
+      "xChannel": "saturation",
+      "yChannel": "lightness"
+    }
+  },
+  {
+    "name": "dark-mobile",
+    "colorScheme": "dark",
+    "options": {
+      "color": "#e0457b",
+      "colorSpace": "hsl",
+      "x-value": 75,
+      "xChannel": "saturation",
+      "y-value": 25,
+      "yChannel": "lightness"
+    },
+    "scale": "mobile"
+  },
+  {
+    "name": "wireframe",
+    "colorScheme": "wireframe",
+    "options": {
+      "color": "#e0457b",
+      "colorSpace": "hsl",
+      "x-value": 75,
+      "xChannel": "saturation",
+      "y-value": 25,
+      "yChannel": "lightness"
+    }
+  },
+  {
+    "name": "hsb-sat-bright",
+    "options": {
+      "color": "#e0457b",
+      "colorSpace": "hsb",
+      "x-value": 75,
+      "xChannel": "saturation",
+      "y-value": 25,
+      "yChannel": "brightness"
+    }
+  },
+  {
+    "name": "hsl-hue-light",
+    "options": {
+      "color": "#e0457b",
+      "colorSpace": "hsl",
+      "x-value": 75,
+      "xChannel": "hue",
+      "y-value": 25,
+      "yChannel": "lightness"
+    }
+  },
+  {
+    "name": "hsb-bright-sat",
+    "options": {
+      "color": "#e0457b",
+      "colorSpace": "hsb",
+      "x-value": 25,
+      "xChannel": "brightness",
+      "y-value": 75,
+      "yChannel": "saturation"
+    }
+  },
+  {
+    "name": "rgb-plain-fill",
+    "options": {
+      "color": "#e0457b",
+      "colorSpace": "rgb",
+      "x-value": 75,
+      "xChannel": "red",
+      "y-value": 25,
+      "yChannel": "green"
+    }
+  },
+  {
+    "name": "disabled",
+    "options": {
+      "color": "#e0457b",
+      "colorSpace": "hsl",
+      "isDisabled": true,
+      "x-value": 75,
+      "xChannel": "saturation",
+      "y-value": 25,
+      "yChannel": "lightness"
+    }
+  }
+]

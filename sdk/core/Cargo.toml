@@ -78,3 +78,7 @@ libtest-mimic = "0.8"
 [[test]]
 name = "recipe_snapshots"
 harness = false
+
+[[test]]
+name = "visual_goldens"
+harness = false

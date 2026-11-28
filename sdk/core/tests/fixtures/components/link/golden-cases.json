@@ -1,0 +1,24 @@
+[
+  {
+    "name": "quiet-hover",
+    "options": {
+      "isQuiet": true
+    },
+    "states": ["hover"]
+  },
+  {
+    "name": "secondary-keyboard-focus",
+    "options": {
+      "variant": "secondary"
+    },
+    "states": ["keyboard-focus"]
+  },
+  {
+    "name": "inline-static-white",
+    "colorScheme": "dark",
+    "options": {
+      "isStandalone": false,
+      "staticColor": "white"
+    }
+  }
+]
