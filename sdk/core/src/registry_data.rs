@@ -4244,6 +4244,12 @@ const INTENTS_JSON: &str = r##"{
       "category": "event"
     },
     {
+      "id": "timeout",
+      "label": "Timeout",
+      "description": "Time has passed. The behavior vector runner raises it when a `tick` step advances its clock; a platform adapter raises it when its own timer ends. What it does is contract data.",
+      "category": "event"
+    },
+    {
       "id": "navigate-next",
       "label": "Navigate next",
       "description": "Logical movement to the next peer. The platform maps arrows and flips them for right-to-left.",
