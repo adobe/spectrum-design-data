@@ -194,3 +194,7 @@ tools/figma-spec-plugin/.out/
 
 # Text-metrics tables generated from the Adobe Fonts kit are derived from a licensed font (never commit).
 tools/platform-capture/.cache/
+
+# Lock file of the per-component baseline updates (sdk/core/tests/common/baselines.rs);
+# a killed update can leave it behind.
+sdk/core/tests/fixtures/components/.baselines.lock

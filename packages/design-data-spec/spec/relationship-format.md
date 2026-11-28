@@ -105,7 +105,7 @@ A relationship is identified, for a recipe, by `(scope.property, scope.attribute
 
 **Options belong in `scope.options`, not in the context.** A parenthesised part of a context **MUST NOT** equal a value of an option the component declares (a `size` value counts in its spelled form: `m` is `medium`), a boolean option name (`emphasized`) or its negation (`non emphasized`), and `default` **MUST NOT** appear beside records that name an option value (rule SPEC-093). Pin the option in `scope.options` instead: a record that pins no option is the default, so the default value needs no label. `Width (default)` beside `Width (minimum)` is a measurement, not an option, and is fine. Interaction states (`down`, `focus`) are not checked. Records of one component with the same `property`, `context` and `$ref` that differ only in the value of one declared option **SHOULD** be one record that pins an array (`size: ["m", "l"]`), except records that carry a `legacyKey` (rule SPEC-100).
 
-SPEC-091, SPEC-092, SPEC-100 and SPEC-101 are warnings held at a baseline (`sdk/core/tests/fixtures/recipe-lint-baseline.json`), so existing data passes while new warnings fail the ratchet. SPEC-093 is an error: the data is migrated.
+SPEC-091, SPEC-092, SPEC-100 and SPEC-101 are warnings held at a baseline (the `lint` section of `sdk/core/tests/fixtures/components/<name>/baselines.json`), so existing data passes while new warnings fail the ratchet. SPEC-093 is an error: the data is migrated.
 
 ## Value-owning vs. relationship-only
 
