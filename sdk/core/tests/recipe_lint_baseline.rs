@@ -20,9 +20,16 @@
 //!
 //! Regenerate after fixing recipes with:
 //! `UPDATE_RECIPE_BASELINE=1 cargo test -p design-data-core --test recipe_lint_baseline`
+//!
+//! The baseline is the `lint` section (rule -> count) of
+//! `tests/fixtures/components/<name>/baselines.json`.
+
+mod common;
 
 use std::collections::{BTreeMap, HashSet};
 use std::path::PathBuf;
+
+use common::baselines;
 
 use design_data_core::schema::SchemaRegistry;
 use design_data_core::validate::validate_all_with_full_options;
@@ -39,8 +46,42 @@ fn data_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../packages/design-data")
 }
 
-fn baseline_path() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/recipe-lint-baseline.json")
+/// rule -> recipe -> count, from each component's `lint` section (recipe -> rule -> count).
+fn read_baseline() -> Counts {
+    let mut counts = Counts::new();
+    for (recipe, rules) in baselines::read_section(baselines::LINT) {
+        let rules = rules
+            .as_object()
+            .unwrap_or_else(|| panic!("{recipe}: lint baseline is not an object"));
+        for (rule, n) in rules {
+            let n = n
+                .as_u64()
+                .unwrap_or_else(|| panic!("{recipe} {rule}: lint baseline {n} is not a count"));
+            counts
+                .entry(rule.clone())
+                .or_default()
+                .insert(recipe.clone(), n as usize);
+        }
+    }
+    counts
+}
+
+/// Writes rule -> recipe -> count as each recipe's `lint` section.
+fn write_baseline(counts: &Counts) {
+    let mut per_recipe: BTreeMap<String, BTreeMap<String, usize>> = BTreeMap::new();
+    for (rule, recipes) in counts {
+        for (recipe, n) in recipes {
+            per_recipe
+                .entry(recipe.clone())
+                .or_default()
+                .insert(rule.clone(), *n);
+        }
+    }
+    let values = per_recipe
+        .into_iter()
+        .map(|(recipe, rules)| (recipe, serde_json::to_value(rules).unwrap()))
+        .collect();
+    baselines::write_section(baselines::LINT, &values);
 }
 
 fn actual_counts() -> Counts {
@@ -86,15 +127,11 @@ fn recipe_lint_warnings_match_the_baseline() {
     let actual = actual_counts();
 
     if std::env::var_os("UPDATE_RECIPE_BASELINE").is_some() {
-        let json = serde_json::to_string_pretty(&actual).unwrap() + "\n";
-        std::fs::write(baseline_path(), json).expect("write baseline");
+        write_baseline(&actual);
         return;
     }
 
-    let baseline: Counts = serde_json::from_str(
-        &std::fs::read_to_string(baseline_path()).expect("read recipe-lint-baseline.json"),
-    )
-    .expect("parse baseline");
+    let baseline = read_baseline();
 
     let mut problems = Vec::new();
     let rules: std::collections::BTreeSet<&String> = actual.keys().chain(baseline.keys()).collect();

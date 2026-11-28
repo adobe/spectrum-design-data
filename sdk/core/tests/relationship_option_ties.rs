@@ -35,15 +35,20 @@
 //! name field the solver ranks by (state, color scheme, scale, size, or the number of name
 //! fields), and an
 //! ambiguity when the targets are indistinguishable. The groups where they are indistinguishable
-//! are counted per component against `relationship-same-pin-set-baseline.json`. Context-less
+//! are counted per component against the `samePinSet` section of
+//! `tests/fixtures/components/<name>/baselines.json`. Context-less
 //! records are skipped, because a recipe cannot bind them (SPEC-092), and so are dangling
 //! `$ref`s (SPEC-055).
 //!
 //! Regenerate after fixing a group with:
 //! `UPDATE_OPTION_TIES_BASELINE=1 cargo test -p design-data-core --test relationship_option_ties`
 
+mod common;
+
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::PathBuf;
+
+use common::baselines;
 
 use serde_json::Value;
 
@@ -64,11 +69,6 @@ fn data_dir() -> PathBuf {
 fn baseline_path() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("tests/fixtures/relationship-option-ties-baseline.json")
-}
-
-fn same_pin_set_baseline_path() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/fixtures/relationship-same-pin-set-baseline.json")
 }
 
 fn read_json(path: &std::path::Path) -> Value {
@@ -611,16 +611,23 @@ fn same_pin_set_duplicates_match_the_baseline() {
     let (actual, detail) = actual_same_pin_set();
 
     if std::env::var_os("UPDATE_OPTION_TIES_BASELINE").is_some() {
-        let json = serde_json::to_string_pretty(&actual).unwrap() + "\n";
-        std::fs::write(same_pin_set_baseline_path(), json).expect("write baseline");
+        let values = actual
+            .iter()
+            .map(|(name, n)| (name.clone(), serde_json::json!(n)))
+            .collect();
+        baselines::write_section(baselines::SAME_PIN_SET, &values);
         return;
     }
 
-    let baseline: Counts = serde_json::from_str(
-        &std::fs::read_to_string(same_pin_set_baseline_path())
-            .expect("read relationship-same-pin-set-baseline.json"),
-    )
-    .expect("parse baseline");
+    let baseline: Counts = baselines::read_section(baselines::SAME_PIN_SET)
+        .into_iter()
+        .map(|(name, v)| {
+            let n = v
+                .as_u64()
+                .unwrap_or_else(|| panic!("{name}: samePinSet baseline {v} is not a count"));
+            (name, n as usize)
+        })
+        .collect();
 
     let mut problems = Vec::new();
     let names: BTreeSet<&String> = actual.keys().chain(baseline.keys()).collect();

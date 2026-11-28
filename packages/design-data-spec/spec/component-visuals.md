@@ -369,7 +369,7 @@ The recipe schema checks one file's structure (Layer 1). A JSON Schema cannot re
 | SPEC-113 | Error. A `path` part is a `box` that binds `width` and `height`, with path data the engine can draw (see **Path shapes**)                                                                                                                                                                                                                                                                                       |   |
 | SPEC-121 | Error. A literal `strokeDash` or `strokeGap` is a positive number, `strokeCap` is `butt` or `round`, `strokeDashAnchor` is `box` or `scene`, and `strokeSides` lists only `top`, `end`, `bottom`, `start`, `all` or `none` (see **Dashed and per-side strokes**)                                                                                                                                                |   |
 
-SPEC-066 to SPEC-070 are warnings, so `validate` stays green while recipes are migrated. A ratchet keeps the debt from growing: `sdk/core/tests/recipe_lint_baseline.rs` compares each (rule, recipe) warning count with `sdk/core/tests/fixtures/recipe-lint-baseline.json`. A new warning fails the test, an improvement must lower the baseline, and a recipe that is not in the baseline must have none.
+SPEC-066 to SPEC-070 are warnings, so `validate` stays green while recipes are migrated. A ratchet keeps the debt from growing: `sdk/core/tests/recipe_lint_baseline.rs` compares each (rule, recipe) warning count with the `lint` section of `sdk/core/tests/fixtures/components/<name>/baselines.json`. A new warning fails the test, an improvement must lower the baseline, and a recipe that is not in the baseline must have none.
 
 ## Type styles
 

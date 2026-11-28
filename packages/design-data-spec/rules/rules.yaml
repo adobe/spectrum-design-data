@@ -1203,7 +1203,7 @@ rules:
     note: >
       The main word is the text before the first parenthesis. A compound is split at `and` and
       commas. Matching ignores case and stray whitespace. Existing data is held at a baseline
-      (sdk/core/tests/fixtures/recipe-lint-baseline.json) until the vocabulary is cleaned up.
+      (the lint section of sdk/core/tests/fixtures/components/<name>/baselines.json) until the vocabulary is cleaned up.
     assert: >
       The main word of a relationship `context` SHOULD be a label or alias in
       registry/relationship-contexts.json.
