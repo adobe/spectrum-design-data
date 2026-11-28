@@ -1,11 +1,27 @@
 {
   "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
   "component": "action-bar",
+  "state": ["selectedItemCount"],
+  "facets": {
+    "hasSelection": {
+      "from": "selectedItemCount",
+      "values": { "false": [false, null, 0] },
+      "otherwise": "true"
+    }
+  },
   "parts": {
     "container": {
       "role": "toolbar",
       "focus": "none"
     }
   },
+  "transitions": [
+    {
+      "on": "clear-selection",
+      "guard": { "facet": "hasSelection", "is": "true" },
+      "do": {},
+      "emit": "clear-selection"
+    }
+  ],
   "wcag": [{ "criterion": "4.1.2", "level": "A", "title": "Name, Role, Value" }]
 }
