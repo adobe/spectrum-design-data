@@ -213,7 +213,8 @@
       "with": {
         "isDisabled": {
           "option": "isDisabled"
-        }
+        },
+        "icon": true
       }
     },
     "focus-indicator": {
