@@ -4066,6 +4066,30 @@ const FACETS_JSON: &str = r##"{
       "values": ["false", "true"],
       "needs": ["keyboard"],
       "stateName": "keyboard-focus"
+    },
+    {
+      "id": "dismissible",
+      "label": "Dismissible",
+      "description": "Whether the user can dismiss the component. Derived from `isDismissible`.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["isDismissible"]
+    },
+    {
+      "id": "politeness",
+      "label": "Live-region politeness",
+      "description": "How assistive technology announces a feedback message: `assertive` for the `negative` variant, `polite` for every other variant. Derived from `variant`; a contract writes it with `otherwise`, which a recipe cannot select.",
+      "source": "state-group",
+      "values": ["polite", "assertive"],
+      "from": ["variant"]
+    },
+    {
+      "id": "liveRole",
+      "label": "Live-region role",
+      "description": "The ARIA role of a feedback message: `alert` for the `negative` variant, `status` for every other variant. Derived from `variant`; a contract writes it with `otherwise`, which a recipe cannot select. It moves with `politeness`; both exist because `semantics` exposes one attribute per facet.",
+      "source": "state-group",
+      "values": ["status", "alert"],
+      "from": ["variant"]
     }
   ]
 }
