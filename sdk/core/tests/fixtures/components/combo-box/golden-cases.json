@@ -129,5 +129,14 @@
       "value": "Hello"
     },
     "states": ["focus-hover"]
+  },
+  {
+    "name": "icon-calendar",
+    "icon": { "set": "workflow", "name": "calendar" },
+    "options": {
+      "description": "Help text",
+      "label": "Name",
+      "value": "Hello"
+    }
   }
 ]

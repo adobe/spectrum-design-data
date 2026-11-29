@@ -129,5 +129,23 @@
       "label": "Name",
       "value": "Hello"
     }
+  },
+  {
+    "name": "placeholder",
+    "options": {
+      "helpText": "Help text",
+      "label": "Name",
+      "placeholder": "Enter your name"
+    }
+  },
+  {
+    "name": "invalid-dark",
+    "colorScheme": "dark",
+    "options": {
+      "helpText": "Help text",
+      "isError": true,
+      "label": "Name",
+      "value": "Hello"
+    }
   }
 ]

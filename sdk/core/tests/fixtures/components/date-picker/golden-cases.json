@@ -737,5 +737,38 @@
       ]
     },
     "scale": "mobile"
+  },
+  {
+    "name": "icon-calendar",
+    "icon": { "set": "workflow", "name": "calendar" },
+    "options": {
+      "segments": [
+        {
+          "label": "11",
+          "isPlaceholder": false,
+          "isLiteral": false
+        },
+        {
+          "label": "/",
+          "isPlaceholder": false,
+          "isLiteral": true
+        },
+        {
+          "label": "27",
+          "isPlaceholder": false,
+          "isLiteral": false
+        },
+        {
+          "label": "/",
+          "isPlaceholder": false,
+          "isLiteral": true
+        },
+        {
+          "label": "2026",
+          "isPlaceholder": false,
+          "isLiteral": false
+        }
+      ]
+    }
   }
 ]

@@ -128,5 +128,15 @@
     },
     "scale": "mobile",
     "size": "xl"
+  },
+  {
+    "name": "invalid-disabled",
+    "options": {
+      "description": "Help text",
+      "isDisabled": true,
+      "isError": true,
+      "label": "Label",
+      "value": "Selected"
+    }
   }
 ]
