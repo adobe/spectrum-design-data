@@ -67,12 +67,12 @@ where `{name}` matches the component's `name` field.
 
 ### Meta
 
-**NORMATIVE:** `meta` **MUST** contain:
+**NORMATIVE:** `meta` **MUST** contain `category` and **MAY** contain `documentationUrl`. A component with no public documentation page (for example a platform-owned component such as `button-ios`) omits `documentationUrl`. When present, it **MUST** be a URI:
 
 | Field              | Type          | Values                                                                                                    |
 | ------------------ | ------------- | --------------------------------------------------------------------------------------------------------- |
 | `category`         | string (enum) | `actions`, `containers`, `data visualization`, `feedback`, `inputs`, `navigation`, `status`, `typography` |
-| `documentationUrl` | URI string    | Link to the component's documentation page.                                                               |
+| `documentationUrl` | URI string    | Optional. Link to the component's public documentation page.                                              |
 
 ```json
 "meta": {
