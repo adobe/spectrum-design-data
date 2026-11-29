@@ -95,7 +95,11 @@ tasks:
       - --test
       - scripts/import-icons.test.mjs
       - scripts/decompose-fused-properties.test.mjs
+      - scripts/implementations-contract.test.mjs
     inputs:
+      - "components/**/*.json"
+      - "/platforms/*/extensions/implementations/*.json"
+      - "scripts/implementations-contract.test.mjs"
       - "@globs(icons)"
       - "scripts/import-icons.mjs"
       - "scripts/import-icons.test.mjs"
