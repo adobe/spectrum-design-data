@@ -1,0 +1,333 @@
+[
+  {
+    "name": "default",
+    "options": {
+      "segments": [
+        {
+          "label": "11",
+          "isPlaceholder": false,
+          "isLiteral": false
+        },
+        {
+          "label": "/",
+          "isPlaceholder": false,
+          "isLiteral": true
+        },
+        {
+          "label": "27",
+          "isPlaceholder": false,
+          "isLiteral": false
+        },
+        {
+          "label": "/",
+          "isPlaceholder": false,
+          "isLiteral": true
+        },
+        {
+          "label": "2026",
+          "isPlaceholder": false,
+          "isLiteral": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "all-on-dark-mobile",
+    "options": {
+      "isDisabled": true,
+      "isLiteral": true,
+      "isPlaceholder": true,
+      "segments": [
+        {
+          "label": "11",
+          "isPlaceholder": false,
+          "isLiteral": false
+        },
+        {
+          "label": "/",
+          "isPlaceholder": false,
+          "isLiteral": true
+        },
+        {
+          "label": "27",
+          "isPlaceholder": false,
+          "isLiteral": false
+        },
+        {
+          "label": "/",
+          "isPlaceholder": false,
+          "isLiteral": true
+        },
+        {
+          "label": "2026",
+          "isPlaceholder": false,
+          "isLiteral": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "first-values-wireframe",
+    "options": {
+      "segments": [
+        {
+          "label": "11",
+          "isPlaceholder": false,
+          "isLiteral": false
+        },
+        {
+          "label": "/",
+          "isPlaceholder": false,
+          "isLiteral": true
+        },
+        {
+          "label": "27",
+          "isPlaceholder": false,
+          "isLiteral": false
+        },
+        {
+          "label": "/",
+          "isPlaceholder": false,
+          "isLiteral": true
+        },
+        {
+          "label": "2026",
+          "isPlaceholder": false,
+          "isLiteral": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "empty",
+    "options": {
+      "segments": [
+        {
+          "label": "mm",
+          "isPlaceholder": true,
+          "isLiteral": false
+        },
+        {
+          "label": "/",
+          "isPlaceholder": false,
+          "isLiteral": true
+        },
+        {
+          "label": "dd",
+          "isPlaceholder": true,
+          "isLiteral": false
+        },
+        {
+          "label": "/",
+          "isPlaceholder": false,
+          "isLiteral": true
+        },
+        {
+          "label": "yyyy",
+          "isPlaceholder": true,
+          "isLiteral": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "size-s",
+    "options": {
+      "segments": [
+        {
+          "label": "11",
+          "isPlaceholder": false,
+          "isLiteral": false
+        },
+        {
+          "label": "/",
+          "isPlaceholder": false,
+          "isLiteral": true
+        },
+        {
+          "label": "27",
+          "isPlaceholder": false,
+          "isLiteral": false
+        },
+        {
+          "label": "/",
+          "isPlaceholder": false,
+          "isLiteral": true
+        },
+        {
+          "label": "2026",
+          "isPlaceholder": false,
+          "isLiteral": false
+        }
+      ]
+    },
+    "size": "s"
+  },
+  {
+    "name": "size-l",
+    "options": {
+      "segments": [
+        {
+          "label": "11",
+          "isPlaceholder": false,
+          "isLiteral": false
+        },
+        {
+          "label": "/",
+          "isPlaceholder": false,
+          "isLiteral": true
+        },
+        {
+          "label": "27",
+          "isPlaceholder": false,
+          "isLiteral": false
+        },
+        {
+          "label": "/",
+          "isPlaceholder": false,
+          "isLiteral": true
+        },
+        {
+          "label": "2026",
+          "isPlaceholder": false,
+          "isLiteral": false
+        }
+      ]
+    },
+    "size": "l"
+  },
+  {
+    "name": "size-xl",
+    "options": {
+      "segments": [
+        {
+          "label": "11",
+          "isPlaceholder": false,
+          "isLiteral": false
+        },
+        {
+          "label": "/",
+          "isPlaceholder": false,
+          "isLiteral": true
+        },
+        {
+          "label": "27",
+          "isPlaceholder": false,
+          "isLiteral": false
+        },
+        {
+          "label": "/",
+          "isPlaceholder": false,
+          "isLiteral": true
+        },
+        {
+          "label": "2026",
+          "isPlaceholder": false,
+          "isLiteral": false
+        }
+      ]
+    },
+    "size": "xl"
+  },
+  {
+    "name": "size-xl-mobile-dark",
+    "colorScheme": "dark",
+    "options": {
+      "segments": [
+        {
+          "label": "11",
+          "isPlaceholder": false,
+          "isLiteral": false
+        },
+        {
+          "label": "/",
+          "isPlaceholder": false,
+          "isLiteral": true
+        },
+        {
+          "label": "27",
+          "isPlaceholder": false,
+          "isLiteral": false
+        },
+        {
+          "label": "/",
+          "isPlaceholder": false,
+          "isLiteral": true
+        },
+        {
+          "label": "2026",
+          "isPlaceholder": false,
+          "isLiteral": false
+        }
+      ]
+    },
+    "scale": "mobile",
+    "size": "xl"
+  },
+  {
+    "name": "disabled",
+    "options": {
+      "isDisabled": true,
+      "segments": [
+        {
+          "label": "11",
+          "isPlaceholder": false,
+          "isLiteral": false
+        },
+        {
+          "label": "/",
+          "isPlaceholder": false,
+          "isLiteral": true
+        },
+        {
+          "label": "27",
+          "isPlaceholder": false,
+          "isLiteral": false
+        },
+        {
+          "label": "/",
+          "isPlaceholder": false,
+          "isLiteral": true
+        },
+        {
+          "label": "2026",
+          "isPlaceholder": false,
+          "isLiteral": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "disabled-empty",
+    "options": {
+      "isDisabled": true,
+      "segments": [
+        {
+          "label": "mm",
+          "isPlaceholder": true,
+          "isLiteral": false
+        },
+        {
+          "label": "/",
+          "isPlaceholder": false,
+          "isLiteral": true
+        },
+        {
+          "label": "dd",
+          "isPlaceholder": true,
+          "isLiteral": false
+        },
+        {
+          "label": "/",
+          "isPlaceholder": false,
+          "isLiteral": true
+        },
+        {
+          "label": "yyyy",
+          "isPlaceholder": true,
+          "isLiteral": false
+        }
+      ]
+    }
+  }
+]

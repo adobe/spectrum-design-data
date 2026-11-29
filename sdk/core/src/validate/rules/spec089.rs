@@ -114,6 +114,11 @@ pub(crate) fn check_option(
     name: &str,
     value: &Value,
 ) -> Option<String> {
+    // `icon: true` forwards the host request's icon, not an option (spec: component-visuals.md).
+    if name == "icon" {
+        return (value != &Value::Bool(true))
+            .then(|| "'icon' must be `true` (it forwards the host request's icon)".to_string());
+    }
     // `label` is the nested request's text, not an option (spec: component-visuals.md, Options).
     let label = serde_json::json!({ "type": "string" });
     let opt = nested
@@ -369,6 +374,14 @@ mod tests {
         assert!(ok(json!({"label": {"option": "tone"}})).is_empty());
         assert_eq!(ok(json!({"label": true})).len(), 1);
         assert_eq!(ok(json!({"label": {"option": "isOpen"}})).len(), 1);
+    }
+
+    #[test]
+    fn icon_true_forwards_the_request_icon_and_nothing_else_is_allowed() {
+        let ok = |with: Value| run(&graph(parts(nested(with, ok_map())), vec![]));
+        assert!(ok(json!({"icon": true})).is_empty());
+        assert_eq!(ok(json!({"icon": "edit"})).len(), 1);
+        assert_eq!(ok(json!({"icon": {"option": "tone"}})).len(), 1);
     }
 
     #[test]

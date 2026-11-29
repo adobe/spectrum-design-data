@@ -1,0 +1,98 @@
+[
+  {
+    "name": "three-items",
+    "options": {
+      "items": [
+        {
+          "label": "Tab one",
+          "isSelected": true
+        },
+        {
+          "label": "Tab two"
+        },
+        {
+          "label": "Tab three",
+          "isDisabled": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "three-items-size-s",
+    "options": {
+      "items": [
+        {
+          "label": "Tab one",
+          "isSelected": true
+        },
+        {
+          "label": "Tab two"
+        },
+        {
+          "label": "Tab three",
+          "isDisabled": true
+        }
+      ]
+    },
+    "size": "s"
+  },
+  {
+    "name": "three-items-size-l",
+    "options": {
+      "items": [
+        {
+          "label": "Tab one",
+          "isSelected": true
+        },
+        {
+          "label": "Tab two"
+        },
+        {
+          "label": "Tab three",
+          "isDisabled": true
+        }
+      ]
+    },
+    "size": "l"
+  },
+  {
+    "name": "three-items-size-xl",
+    "options": {
+      "items": [
+        {
+          "label": "Tab one",
+          "isSelected": true
+        },
+        {
+          "label": "Tab two"
+        },
+        {
+          "label": "Tab three",
+          "isDisabled": true
+        }
+      ]
+    },
+    "size": "xl"
+  },
+  {
+    "name": "three-items-no-track",
+    "colorScheme": "dark",
+    "options": {
+      "hideTracker": true,
+      "items": [
+        {
+          "label": "Tab one",
+          "isSelected": true
+        },
+        {
+          "label": "Tab two"
+        },
+        {
+          "label": "Tab three",
+          "isDisabled": true
+        }
+      ]
+    },
+    "scale": "mobile"
+  }
+]

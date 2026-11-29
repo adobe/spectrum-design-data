@@ -1,0 +1,132 @@
+[
+  {
+    "name": "removable-s",
+    "label": "Tag label",
+    "options": {
+      "isRemovable": true
+    },
+    "size": "s"
+  },
+  {
+    "name": "removable-m",
+    "label": "Tag label",
+    "options": {
+      "isRemovable": true
+    }
+  },
+  {
+    "name": "removable-l",
+    "label": "Tag label",
+    "options": {
+      "isRemovable": true
+    },
+    "size": "l"
+  },
+  {
+    "name": "icon",
+    "label": "Tag label",
+    "options": {
+      "icon": true,
+      "isRemovable": true
+    }
+  },
+  {
+    "name": "avatar",
+    "label": "Tag label",
+    "options": {
+      "hasAvatar": true,
+      "isRemovable": true
+    }
+  },
+  {
+    "name": "hover",
+    "label": "Tag label",
+    "options": {
+      "isRemovable": true
+    },
+    "states": ["hover"]
+  },
+  {
+    "name": "down",
+    "label": "Tag label",
+    "options": {
+      "isRemovable": true
+    },
+    "states": ["down"]
+  },
+  {
+    "name": "keyboard-focus",
+    "label": "Tag label",
+    "options": {
+      "isRemovable": true
+    },
+    "states": ["keyboard-focus"]
+  },
+  {
+    "name": "selected",
+    "label": "Tag label",
+    "options": {
+      "isRemovable": true,
+      "isSelected": true
+    }
+  },
+  {
+    "name": "selected-emphasized",
+    "label": "Tag label",
+    "options": {
+      "isEmphasized": true,
+      "isRemovable": true,
+      "isSelected": true
+    }
+  },
+  {
+    "name": "selected-emphasized-hover-dark",
+    "colorScheme": "dark",
+    "label": "Tag label",
+    "options": {
+      "isEmphasized": true,
+      "isRemovable": true,
+      "isSelected": true
+    },
+    "states": ["hover"]
+  },
+  {
+    "name": "selected-keyboard-focus-dark",
+    "colorScheme": "dark",
+    "label": "Tag label",
+    "options": {
+      "isRemovable": true,
+      "isSelected": true
+    },
+    "states": ["keyboard-focus"]
+  },
+  {
+    "name": "disabled",
+    "label": "Tag label",
+    "options": {
+      "isDisabled": true,
+      "isRemovable": true
+    }
+  },
+  {
+    "name": "disabled-selected",
+    "label": "Tag label",
+    "options": {
+      "isDisabled": true,
+      "isRemovable": true,
+      "isSelected": true
+    }
+  },
+  {
+    "name": "dark-mobile-l",
+    "colorScheme": "dark",
+    "label": "Tag label",
+    "options": {
+      "icon": true,
+      "isRemovable": true,
+      "isSelected": true
+    },
+    "scale": "mobile",
+    "size": "l"
+  }
+]

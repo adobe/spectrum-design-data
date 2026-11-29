@@ -1,0 +1,276 @@
+[
+  {
+    "name": "four-items",
+    "options": {
+      "items": [
+        {
+          "label": "Home",
+          "description": "Start page",
+          "isSelected": true
+        },
+        {
+          "label": "Projects"
+        },
+        {
+          "label": "Settings",
+          "isDisabled": true
+        },
+        {
+          "label": "Archive",
+          "isSelected": true,
+          "isDisabled": true
+        }
+      ],
+      "selectionMode": "multiple"
+    }
+  },
+  {
+    "name": "four-items-dark-mobile",
+    "colorScheme": "dark",
+    "options": {
+      "items": [
+        {
+          "label": "Home",
+          "description": "Start page",
+          "isSelected": true
+        },
+        {
+          "label": "Projects"
+        },
+        {
+          "label": "Settings",
+          "isDisabled": true
+        },
+        {
+          "label": "Archive",
+          "isSelected": true,
+          "isDisabled": true
+        }
+      ],
+      "selectionMode": "multiple"
+    },
+    "scale": "mobile"
+  },
+  {
+    "name": "four-items-wireframe",
+    "colorScheme": "wireframe",
+    "options": {
+      "items": [
+        {
+          "label": "Home",
+          "description": "Start page",
+          "isSelected": true
+        },
+        {
+          "label": "Projects"
+        },
+        {
+          "label": "Settings",
+          "isDisabled": true
+        },
+        {
+          "label": "Archive",
+          "isSelected": true,
+          "isDisabled": true
+        }
+      ],
+      "selectionMode": "multiple"
+    }
+  },
+  {
+    "name": "four-items-hover",
+    "options": {
+      "items": [
+        {
+          "label": "Home",
+          "description": "Start page",
+          "isSelected": true
+        },
+        {
+          "label": "Projects"
+        },
+        {
+          "label": "Settings",
+          "isDisabled": true
+        },
+        {
+          "label": "Archive",
+          "isSelected": true,
+          "isDisabled": true
+        }
+      ],
+      "selectionMode": "multiple"
+    },
+    "states": ["hover"]
+  },
+  {
+    "name": "four-items-keyboard-focus",
+    "options": {
+      "items": [
+        {
+          "label": "Home",
+          "description": "Start page",
+          "isSelected": true
+        },
+        {
+          "label": "Projects",
+          "isFocusVisible": true
+        },
+        {
+          "label": "Settings",
+          "isDisabled": true
+        },
+        {
+          "label": "Archive",
+          "isSelected": true,
+          "isDisabled": true
+        }
+      ],
+      "selectionMode": "multiple"
+    },
+    "states": ["keyboard-focus"]
+  },
+  {
+    "name": "four-items-focus-selected-description",
+    "options": {
+      "items": [
+        {
+          "label": "Home",
+          "description": "Start page",
+          "isSelected": true,
+          "isFocusVisible": true
+        },
+        {
+          "label": "Projects"
+        },
+        {
+          "label": "Settings",
+          "isDisabled": true
+        },
+        {
+          "label": "Archive",
+          "isSelected": true,
+          "isDisabled": true
+        }
+      ],
+      "selectionMode": "multiple"
+    }
+  },
+  {
+    "name": "four-items-focus-dark-mobile",
+    "colorScheme": "dark",
+    "options": {
+      "items": [
+        {
+          "label": "Home",
+          "description": "Start page",
+          "isSelected": true
+        },
+        {
+          "label": "Projects",
+          "isFocusVisible": true
+        },
+        {
+          "label": "Settings",
+          "isDisabled": true
+        },
+        {
+          "label": "Archive",
+          "isSelected": true,
+          "isDisabled": true
+        }
+      ],
+      "selectionMode": "multiple"
+    },
+    "scale": "mobile"
+  },
+  {
+    "name": "one-item",
+    "options": {
+      "items": [
+        {
+          "label": "Only row"
+        }
+      ],
+      "selectionMode": "multiple"
+    }
+  },
+  {
+    "name": "one-item-keyboard-focus",
+    "options": {
+      "items": [
+        {
+          "label": "Only row",
+          "isSelected": true,
+          "isFocusVisible": true
+        }
+      ],
+      "selectionMode": "multiple"
+    }
+  },
+  {
+    "name": "four-items-single",
+    "options": {
+      "items": [
+        {
+          "label": "Home",
+          "description": "Start page",
+          "isSelected": true
+        },
+        {
+          "label": "Projects"
+        },
+        {
+          "label": "Settings",
+          "isDisabled": true
+        },
+        {
+          "label": "Archive",
+          "isSelected": true,
+          "isDisabled": true
+        }
+      ],
+      "selectionMode": "single"
+    }
+  },
+  {
+    "name": "one-item-multiple-checked",
+    "options": {
+      "items": [
+        {
+          "label": "Only row",
+          "isSelected": true
+        }
+      ],
+      "selectionMode": "multiple"
+    }
+  },
+  {
+    "name": "five-items-multiple",
+    "options": {
+      "items": [
+        {
+          "label": "Home",
+          "isSelected": true
+        },
+        {
+          "label": "Projects",
+          "description": "Shared with you"
+        },
+        {
+          "label": "Settings",
+          "isDisabled": true
+        },
+        {
+          "label": "Archive",
+          "isSelected": true,
+          "isDisabled": true
+        },
+        {
+          "label": "Trash"
+        }
+      ],
+      "selectionMode": "multiple"
+    }
+  }
+]

@@ -1,0 +1,151 @@
+[
+  {
+    "name": "filled-s",
+    "options": {
+      "helpText": "Help text",
+      "label": "Name",
+      "value": "Hello"
+    },
+    "size": "s"
+  },
+  {
+    "name": "filled-m",
+    "options": {
+      "helpText": "Help text",
+      "label": "Name",
+      "value": "Hello"
+    }
+  },
+  {
+    "name": "filled-l",
+    "options": {
+      "helpText": "Help text",
+      "label": "Name",
+      "value": "Hello"
+    },
+    "size": "l"
+  },
+  {
+    "name": "filled-xl",
+    "options": {
+      "helpText": "Help text",
+      "label": "Name",
+      "value": "Hello"
+    },
+    "size": "xl"
+  },
+  {
+    "name": "required-icon",
+    "options": {
+      "helpText": "Help text",
+      "isRequired": true,
+      "label": "Name",
+      "value": "Hello"
+    }
+  },
+  {
+    "name": "hover",
+    "options": {
+      "helpText": "Help text",
+      "label": "Name",
+      "value": "Hello"
+    },
+    "states": ["hover"]
+  },
+  {
+    "name": "keyboard-focus",
+    "options": {
+      "helpText": "Help text",
+      "label": "Name",
+      "value": "Hello"
+    },
+    "states": ["keyboard-focus"]
+  },
+  {
+    "name": "keyboard-focus-dark",
+    "colorScheme": "dark",
+    "options": {
+      "helpText": "Help text",
+      "label": "Name",
+      "value": "Hello"
+    },
+    "states": ["keyboard-focus"]
+  },
+  {
+    "name": "invalid",
+    "options": {
+      "helpText": "Help text",
+      "isError": true,
+      "isRequired": true,
+      "label": "Name",
+      "value": "Hello"
+    }
+  },
+  {
+    "name": "invalid-hover-dark",
+    "colorScheme": "dark",
+    "options": {
+      "helpText": "Help text",
+      "isError": true,
+      "label": "Name",
+      "value": "Hello"
+    },
+    "states": ["hover"]
+  },
+  {
+    "name": "disabled",
+    "options": {
+      "helpText": "Help text",
+      "isDisabled": true,
+      "label": "Name",
+      "value": "Hello"
+    }
+  },
+  {
+    "name": "valid",
+    "options": {
+      "helpText": "Help text",
+      "label": "Name",
+      "showValidIcon": true,
+      "value": "Hello"
+    }
+  },
+  {
+    "name": "dark-mobile-xl",
+    "colorScheme": "dark",
+    "options": {
+      "helpText": "Help text",
+      "label": "Name",
+      "value": "Hello"
+    },
+    "scale": "mobile",
+    "size": "xl"
+  },
+  {
+    "name": "hidden-label",
+    "options": {
+      "helpText": "Help text",
+      "hideLabel": true,
+      "label": "Name",
+      "value": "Hello"
+    }
+  },
+  {
+    "name": "placeholder",
+    "options": {
+      "helpText": "Help text",
+      "label": "Name",
+      "placeholder": "Enter your name"
+    }
+  },
+  {
+    "name": "invalid-dark",
+    "colorScheme": "dark",
+    "options": {
+      "helpText": "Help text",
+      "isError": true,
+      "label": "Name",
+      "value": "Hello"
+    }
+  }
+]

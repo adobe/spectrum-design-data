@@ -1,0 +1,40 @@
+[
+  {
+    "name": "small",
+    "size": "s"
+  },
+  {
+    "name": "extra-large",
+    "colorScheme": "dark",
+    "size": "xl"
+  },
+  {
+    "name": "static-white-large",
+    "colorScheme": "dark",
+    "options": {
+      "staticColor": "white"
+    },
+    "size": "l"
+  },
+  {
+    "name": "static-black-medium",
+    "options": {
+      "staticColor": "black"
+    }
+  },
+  {
+    "name": "mobile-small",
+    "scale": "mobile",
+    "size": "s"
+  },
+  {
+    "name": "mobile-large",
+    "scale": "mobile",
+    "size": "l"
+  },
+  {
+    "name": "mobile-extra-large",
+    "scale": "mobile",
+    "size": "xl"
+  }
+]

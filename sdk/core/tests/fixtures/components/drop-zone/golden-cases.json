@@ -1,0 +1,58 @@
+[
+  {
+    "name": "default",
+    "options": {
+      "description": "Or select a file from your computer",
+      "title": "Drag and drop your file"
+    }
+  },
+  {
+    "name": "all-on-dark-mobile",
+    "options": {
+      "description": "Or select a file from your computer",
+      "isDisabled": true,
+      "isFilled": true,
+      "title": "Drag and drop your file"
+    }
+  },
+  {
+    "name": "first-values-wireframe",
+    "options": {
+      "description": "Or select a file from your computer",
+      "title": "Drag and drop your file"
+    }
+  },
+  {
+    "name": "long-copy-mobile-dark",
+    "colorScheme": "dark",
+    "options": {
+      "description": "Or select a file from your computer. Images, PDFs and documents up to 20 MB are accepted, and you can add several at once.",
+      "title": "Drag and drop your file"
+    },
+    "scale": "mobile"
+  },
+  {
+    "name": "drag-and-drop",
+    "options": {
+      "description": "Or select a file from your computer",
+      "title": "Drag and drop your file"
+    },
+    "states": ["drag-and-drop"]
+  },
+  {
+    "name": "filled",
+    "options": {
+      "description": "Or select a file from your computer",
+      "isFilled": true,
+      "title": "Drag and drop your file"
+    }
+  },
+  {
+    "name": "disabled",
+    "options": {
+      "description": "Or select a file from your computer",
+      "isDisabled": true,
+      "title": "Drag and drop your file"
+    }
+  }
+]

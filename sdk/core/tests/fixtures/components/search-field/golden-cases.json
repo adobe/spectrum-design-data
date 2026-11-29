@@ -1,0 +1,122 @@
+[
+  {
+    "name": "width-300",
+    "options": {
+      "helpText": "Help text",
+      "label": "Search",
+      "value": "Hello",
+      "width": 300
+    }
+  },
+  {
+    "name": "filled-s",
+    "options": {
+      "helpText": "Help text",
+      "label": "Search",
+      "value": "Hello"
+    },
+    "size": "s"
+  },
+  {
+    "name": "filled-m",
+    "options": {
+      "helpText": "Help text",
+      "label": "Search",
+      "value": "Hello"
+    }
+  },
+  {
+    "name": "filled-l",
+    "options": {
+      "helpText": "Help text",
+      "label": "Search",
+      "value": "Hello"
+    },
+    "size": "l"
+  },
+  {
+    "name": "filled-xl",
+    "options": {
+      "helpText": "Help text",
+      "label": "Search",
+      "value": "Hello"
+    },
+    "size": "xl"
+  },
+  {
+    "name": "placeholder",
+    "options": {
+      "helpText": "Help text",
+      "label": "Search",
+      "placeholder": "Search"
+    }
+  },
+  {
+    "name": "hover",
+    "options": {
+      "helpText": "Help text",
+      "label": "Search",
+      "value": "Hello"
+    },
+    "states": ["hover"]
+  },
+  {
+    "name": "hover-dark",
+    "colorScheme": "dark",
+    "options": {
+      "helpText": "Help text",
+      "label": "Search",
+      "value": "Hello"
+    },
+    "states": ["hover"]
+  },
+  {
+    "name": "keyboard-focus",
+    "options": {
+      "helpText": "Help text",
+      "label": "Search",
+      "value": "Hello"
+    },
+    "states": ["keyboard-focus"]
+  },
+  {
+    "name": "keyboard-focus-dark",
+    "colorScheme": "dark",
+    "options": {
+      "helpText": "Help text",
+      "label": "Search",
+      "value": "Hello"
+    },
+    "states": ["keyboard-focus"]
+  },
+  {
+    "name": "disabled",
+    "options": {
+      "helpText": "Help text",
+      "isDisabled": true,
+      "label": "Search",
+      "value": "Hello"
+    }
+  },
+  {
+    "name": "disabled-dark",
+    "colorScheme": "dark",
+    "options": {
+      "helpText": "Help text",
+      "isDisabled": true,
+      "label": "Search",
+      "value": "Hello"
+    }
+  },
+  {
+    "name": "dark-mobile-xl",
+    "colorScheme": "dark",
+    "options": {
+      "helpText": "Help text",
+      "label": "Search",
+      "value": "Hello"
+    },
+    "scale": "mobile",
+    "size": "xl"
+  }
+]

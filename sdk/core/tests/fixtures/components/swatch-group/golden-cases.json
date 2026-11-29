@@ -1,0 +1,68 @@
+[
+  {
+    "name": "fills",
+    "slots": {
+      "default": [
+        {
+          "component": "swatch"
+        },
+        {
+          "component": "swatch"
+        },
+        {
+          "component": "swatch"
+        }
+      ]
+    }
+  },
+  {
+    "name": "fills-s-variant",
+    "colorScheme": "dark",
+    "options": {
+      "density": "spacious"
+    },
+    "scale": "mobile",
+    "size": "s",
+    "slots": {
+      "default": [
+        {
+          "component": "swatch"
+        },
+        {
+          "component": "swatch"
+        },
+        {
+          "component": "swatch"
+        }
+      ]
+    }
+  },
+  {
+    "name": "fills-mixed",
+    "slots": {
+      "default": [
+        {
+          "component": "swatch",
+          "options": {
+            "isSelected": true,
+            "label": "Option 1",
+            "preview": "#9197fe"
+          }
+        },
+        {
+          "component": "swatch",
+          "options": {
+            "label": "Option 2"
+          }
+        },
+        {
+          "component": "swatch",
+          "options": {
+            "isDisabled": true,
+            "label": "Option 3"
+          }
+        }
+      ]
+    }
+  }
+]

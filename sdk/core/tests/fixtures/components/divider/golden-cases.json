@@ -1,0 +1,134 @@
+[
+  {
+    "name": "s-horizontal-default",
+    "options": {
+      "orientation": "horizontal"
+    }
+  },
+  {
+    "name": "s-horizontal-white",
+    "options": {
+      "orientation": "horizontal",
+      "staticColor": "white"
+    }
+  },
+  {
+    "name": "s-horizontal-black",
+    "options": {
+      "orientation": "horizontal",
+      "staticColor": "black"
+    }
+  },
+  {
+    "name": "s-vertical-default",
+    "options": {
+      "orientation": "vertical"
+    }
+  },
+  {
+    "name": "s-vertical-white",
+    "options": {
+      "orientation": "vertical",
+      "staticColor": "white"
+    }
+  },
+  {
+    "name": "s-vertical-black",
+    "options": {
+      "orientation": "vertical",
+      "staticColor": "black"
+    }
+  },
+  {
+    "name": "m-horizontal-default",
+    "options": {
+      "orientation": "horizontal"
+    },
+    "size": "m"
+  },
+  {
+    "name": "m-horizontal-white",
+    "options": {
+      "orientation": "horizontal",
+      "staticColor": "white"
+    },
+    "size": "m"
+  },
+  {
+    "name": "m-horizontal-black",
+    "options": {
+      "orientation": "horizontal",
+      "staticColor": "black"
+    },
+    "size": "m"
+  },
+  {
+    "name": "m-vertical-default",
+    "options": {
+      "orientation": "vertical"
+    },
+    "size": "m"
+  },
+  {
+    "name": "m-vertical-white",
+    "options": {
+      "orientation": "vertical",
+      "staticColor": "white"
+    },
+    "size": "m"
+  },
+  {
+    "name": "m-vertical-black",
+    "options": {
+      "orientation": "vertical",
+      "staticColor": "black"
+    },
+    "size": "m"
+  },
+  {
+    "name": "l-horizontal-default",
+    "options": {
+      "orientation": "horizontal"
+    },
+    "size": "l"
+  },
+  {
+    "name": "l-horizontal-white",
+    "options": {
+      "orientation": "horizontal",
+      "staticColor": "white"
+    },
+    "size": "l"
+  },
+  {
+    "name": "l-horizontal-black",
+    "options": {
+      "orientation": "horizontal",
+      "staticColor": "black"
+    },
+    "size": "l"
+  },
+  {
+    "name": "l-vertical-default",
+    "options": {
+      "orientation": "vertical"
+    },
+    "size": "l"
+  },
+  {
+    "name": "l-vertical-white",
+    "options": {
+      "orientation": "vertical",
+      "staticColor": "white"
+    },
+    "size": "l"
+  },
+  {
+    "name": "l-vertical-black",
+    "options": {
+      "orientation": "vertical",
+      "staticColor": "black"
+    },
+    "size": "l"
+  }
+]

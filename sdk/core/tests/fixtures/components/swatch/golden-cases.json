@@ -1,0 +1,39 @@
+[
+  {
+    "name": "preview-selected-full",
+    "options": {
+      "cornerRounding": "full",
+      "isSelected": true,
+      "preview": "#9197fe"
+    }
+  },
+  {
+    "name": "empty-rectangle-partial",
+    "options": {
+      "cornerRounding": "partial",
+      "shape": "rectangle"
+    }
+  },
+  {
+    "name": "preview-disabled",
+    "options": {
+      "isDisabled": true,
+      "preview": "rgb(145, 151, 254)"
+    }
+  },
+  {
+    "name": "preview-gradient-full",
+    "options": {
+      "cornerRounding": "full",
+      "preview": "linear-gradient(135deg, #ff0000, #ffff00 40%, #0000ff)"
+    }
+  },
+  {
+    "name": "preview-keyboard-focus-dark",
+    "colorScheme": "dark",
+    "options": {
+      "preview": "#9197fe"
+    },
+    "states": ["keyboard-focus"]
+  }
+]
