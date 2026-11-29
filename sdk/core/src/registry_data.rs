@@ -4076,6 +4076,14 @@ const FACETS_JSON: &str = r##"{
       "from": ["isDismissible"]
     },
     {
+      "id": "autoDismissible",
+      "label": "Auto-dismissible",
+      "description": "Whether the component closes itself when its timer ends (the `timeout` intent). Derived from `isAutoDismissible`.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["isAutoDismissible"]
+    },
+    {
       "id": "politeness",
       "label": "Live-region politeness",
       "description": "How assistive technology announces a feedback message: `assertive` for the `negative` variant, `polite` for every other variant. Derived from `variant`; a contract writes it with `otherwise`, which a recipe cannot select.",

@@ -105,7 +105,17 @@
       "type": "string",
       "description": "If undefined, this button does not appear."
     },
-    "isAutoDismissible": { "type": "boolean", "default": false }
+    "isAutoDismissible": { "type": "boolean", "default": false },
+    "isOpen": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the toast is showing. Dismiss, or a timeout while isAutoDismissible, closes it."
+    },
+    "timeout": {
+      "type": "number",
+      "default": 5000,
+      "description": "units: milliseconds. How long an auto-dismissible toast stays open (React Spectrum S2 ToastQueue; React Aria useToast minimum 5000). The adapter runs the timer and raises timeout; the contract does not compare it."
+    }
   },
   "anatomy": [
     {

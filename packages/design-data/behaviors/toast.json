@@ -1,0 +1,102 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "toast",
+  "extends": ["feedback"],
+  "state": ["variant", "isOpen", "isAutoDismissible"],
+  "facets": {
+    "politeness": {
+      "from": "variant",
+      "values": {
+        "polite": ["neutral", "informative", "positive", "negative"]
+      },
+      "otherwise": "polite"
+    },
+    "liveRole": {
+      "from": "variant",
+      "values": {
+        "status": ["neutral", "informative", "positive", "negative"]
+      },
+      "otherwise": "status"
+    },
+    "open": {
+      "from": "isOpen",
+      "values": {
+        "false": false,
+        "true": true
+      }
+    },
+    "autoDismissible": {
+      "from": "isAutoDismissible",
+      "values": {
+        "false": false,
+        "true": true
+      }
+    }
+  },
+  "parts": {
+    "container": {
+      "role": "status",
+      "focus": "tab-stop",
+      "handles": ["dismiss"]
+    }
+  },
+  "transitions": [
+    {
+      "on": "dismiss",
+      "guard": {
+        "facet": "open",
+        "is": "true"
+      },
+      "do": {
+        "set": {
+          "isOpen": false
+        }
+      },
+      "emit": "change"
+    },
+    {
+      "on": "timeout",
+      "guard": {
+        "all": [
+          {
+            "facet": "open",
+            "is": "true"
+          },
+          {
+            "facet": "autoDismissible",
+            "is": "true"
+          }
+        ]
+      },
+      "do": {
+        "set": {
+          "isOpen": false
+        }
+      },
+      "emit": "change"
+    }
+  ],
+  "semantics": {
+    "container": {
+      "politeness": {
+        "ariaState": "aria-live",
+        "map": {
+          "polite": "polite"
+        }
+      },
+      "liveRole": {
+        "ariaState": "role",
+        "map": {
+          "status": "status"
+        }
+      }
+    }
+  },
+  "wcag": [
+    {
+      "criterion": "4.1.3",
+      "level": "AA",
+      "title": "Status Messages"
+    }
+  ]
+}
