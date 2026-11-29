@@ -113,6 +113,17 @@ fn take_budget<'a>(cx: &mut Ctx, id: &str, mut items: Vec<&'a Value>) -> Vec<&'a
     items
 }
 
+/// A box prop that is a number, or `true` as 1 (`fullBleed`, `aspectRatio`).
+#[inline(never)]
+fn box_num(cx: &mut Ctx, part: &Value, name: &str) -> Option<f64> {
+    let r = cx.eval(part.get("props").and_then(|p| p.get(name)))?;
+    if r.value == "true" {
+        Some(1.0)
+    } else {
+        r.num()
+    }
+}
+
 /// The props the solver reads, by part role: `root` (the root box), a part `kind`, or `placed`
 /// (a part with a `placement`). `rp` checks every read against this table in debug builds, and
 /// SPEC-083 warns about a recipe prop missing from it (through `reads_prop`, which both use),
@@ -4346,10 +4357,9 @@ fn solve_root(
         // the root's width is known.
         refill: bool,
         // A box that ignores the root's inline padding (`fullBleed`) and one whose height is
-        // its width over a ratio (`aspectRatio`); `own_h` says the box binds a `height`.
+        // its width over a ratio (`aspectRatio`).
         full_bleed: bool,
-        aspect: Option<f64>,
-        own_h: bool,
+        aspect: f64,
     }
     // A flowed box with a bound `direction` lays its children out in a row. Items keep their
     // outer size (a text part includes its padding) and the offset of the node inside it.
@@ -4502,8 +4512,7 @@ fn solve_root(
             rotation: None,
             refill: false,
             full_bleed: false,
-            aspect: None,
-            own_h: false,
+            aspect: 0.0,
         };
         match kind {
             "component" => {
@@ -4536,23 +4545,10 @@ fn solve_root(
                 let g = rp(&mut cx, part, "grow");
                 c.grow = grow_share(&g);
                 c.h = bh.as_ref().and_then(Resolved::num).unwrap_or(0.0);
-                c.own_h = bh.as_ref().and_then(Resolved::num).is_some();
-                let fb = rp(&mut cx, part, "fullBleed");
-                track(&mut c.tokens, "fullBleed", &fb);
-                c.full_bleed = fb.is_some_and(|r| r.value.trim() == "true");
-                let ar = rp(&mut cx, part, "aspectRatio");
-                track(&mut c.tokens, "aspectRatio", &ar);
-                if let Some(r) = &ar {
-                    match r.num().filter(|v| v.is_finite() && *v > 0.0) {
-                        Some(v) if !c.own_h => c.aspect = Some(v),
-                        Some(_) => cx.diags.push(format!(
-                            "part '{id}' binds a height and an aspectRatio; the height wins"
-                        )),
-                        None => cx.diags.push(format!(
-                            "part '{id}': aspectRatio does not resolve to a positive number; ignoring it"
-                        )),
-                    }
-                }
+                c.full_bleed = box_num(&mut cx, part, "fullBleed") == Some(1.0);
+                c.aspect = box_num(&mut cx, part, "aspectRatio")
+                    .filter(|_| c.h == 0.0 && !grid)
+                    .unwrap_or(0.0);
                 c.radius = rp(&mut cx, part, "cornerRadius");
                 track(&mut c.tokens, "cornerRadius", &c.radius);
                 for (i, name) in CORNER_PROPS.iter().enumerate() {
@@ -5052,7 +5048,7 @@ fn solve_root(
         .map(|c| c.line_h)
         .fold(0.0, f64::max);
     let widest = flow.iter().map(|c| c.w).fold(0.0, f64::max);
-    let tall = |flow: &[Child], first_line: bool| {
+    let tall = |first_line: bool| {
         flow.iter()
             .map(|c| {
                 if c.kind == "icon" && line > 0.0 {
@@ -5065,7 +5061,7 @@ fn solve_root(
             })
             .fold(0.0, f64::max)
     };
-    let (mut tallest, mut tallest_one_line) = (tall(&flow, false), tall(&flow, true));
+    let (mut tallest, tallest_one_line) = (tall(false), tall(true));
     let multi_line = flow.iter().any(|c| !c.lines.is_empty());
     let grid_dims = grid_props.map(|(cols, col_gap, row_gap)| {
         let sizes: Vec<(f64, f64)> = flow.iter().map(|c| (c.w, c.h)).collect();
@@ -5096,34 +5092,21 @@ fn solve_root(
             c.nested = Some(n);
         }
     }
-    // A box with `aspectRatio` is as high as its width over the ratio. Its width is the root's
-    // (a `fullBleed` box), the inner width (a box with no width of a column or stack), a
-    // fraction of it (a stack's parent-relative width) or its own.
-    if flow.iter().any(|c| c.aspect.is_some()) {
-        let inner = w - pad_s - pad_e;
-        for c in flow.iter_mut() {
-            let Some(ratio) = c.aspect else { continue };
-            let basis = if grid {
-                None
-            } else if c.full_bleed && (column || stack) {
-                Some(w)
-            } else if (column || stack) && c.auto_w {
-                Some(inner)
-            } else if let Some(f) = c.w_of_parent.filter(|_| stack) {
-                Some(f * inner)
-            } else {
-                Some(c.w).filter(|v| *v > 0.0)
-            };
-            match basis {
-                Some(b) => c.h = b / ratio,
-                None => cx.diags.push(format!(
-                    "part '{}': aspectRatio needs a width the layout knows (a column or stack child, or a width of its own); the height is not derived",
-                    c.id
-                )),
-            }
+    // A box with `aspectRatio` is as high as its width over the ratio (see the spec, Full bleed).
+    for c in flow.iter_mut() {
+        let ratio = c.aspect;
+        if ratio <= 0.0 {
+            continue;
         }
-        sum_h = flow.iter().map(|c| c.h).sum::<f64>() + gaps;
-        (tallest, tallest_one_line) = (tall(&flow, false), tall(&flow, true));
+        let inner = w - pad_s - pad_e;
+        let basis = match (column || stack, c.full_bleed, c.auto_w) {
+            (true, true, _) => w,
+            (true, _, true) => inner,
+            _ => c.w,
+        };
+        sum_h += basis / ratio - c.h;
+        c.h = basis / ratio;
+        tallest = tallest.max(c.h);
     }
     // A row with a `minHeight` and no block padding of its own pads each side by
     // `(minHeight - one line) / 2`, the single-line padding, so a label that wraps grows the
