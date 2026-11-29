@@ -18,13 +18,13 @@ jobs:
         run: echo "branch=$(echo ${GITHUB_HEAD_REF:-${GITHUB_REF#refs/heads/}} | sed -r 's/[\/]+/\//g')" >> $GITHUB_OUTPUT
         id: extract_branch
       - name: CHECKOUT TDIFF from ${{ github.repository }}/main
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: ${{ github.repository }}
           path: ./
           ref: main
       - name: SETUP NODE
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: "20.17.0"
       - name: NPM INSTALL

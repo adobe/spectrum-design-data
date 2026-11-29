@@ -1,0 +1,679 @@
+[
+  {
+    "name": "nested-three-levels",
+    "options": {
+      "items": [
+        {
+          "label": "Documents",
+          "hasChildren": true,
+          "isExpanded": true,
+          "children": [
+            {
+              "label": "Work",
+              "hasChildren": true,
+              "isExpanded": true,
+              "isSelected": true,
+              "children": [
+                {
+                  "label": "Report",
+                  "hasChildren": false,
+                  "isSelected": false
+                },
+                {
+                  "label": "Notes",
+                  "hasChildren": false,
+                  "isSelected": false,
+                  "isDisabled": true
+                }
+              ]
+            },
+            {
+              "label": "Photos",
+              "hasChildren": true,
+              "isExpanded": false,
+              "isSelected": false
+            }
+          ]
+        },
+        {
+          "label": "Downloads",
+          "hasChildren": true,
+          "isExpanded": false
+        },
+        {
+          "label": "Archive",
+          "hasChildren": false,
+          "isSelected": true,
+          "isDisabled": true
+        },
+        {
+          "label": "Readme",
+          "hasChildren": false
+        }
+      ],
+      "selectionMode": "multiple"
+    }
+  },
+  {
+    "name": "nested-dark-mobile",
+    "colorScheme": "dark",
+    "options": {
+      "items": [
+        {
+          "label": "Documents",
+          "hasChildren": true,
+          "isExpanded": true,
+          "children": [
+            {
+              "label": "Work",
+              "hasChildren": true,
+              "isExpanded": true,
+              "isSelected": true,
+              "children": [
+                {
+                  "label": "Report",
+                  "hasChildren": false,
+                  "isSelected": false
+                },
+                {
+                  "label": "Notes",
+                  "hasChildren": false,
+                  "isSelected": false,
+                  "isDisabled": true
+                }
+              ]
+            },
+            {
+              "label": "Photos",
+              "hasChildren": true,
+              "isExpanded": false,
+              "isSelected": false
+            }
+          ]
+        },
+        {
+          "label": "Downloads",
+          "hasChildren": true,
+          "isExpanded": false
+        },
+        {
+          "label": "Archive",
+          "hasChildren": false,
+          "isSelected": true,
+          "isDisabled": true
+        },
+        {
+          "label": "Readme",
+          "hasChildren": false
+        }
+      ],
+      "selectionMode": "multiple"
+    },
+    "scale": "mobile"
+  },
+  {
+    "name": "nested-wireframe",
+    "colorScheme": "wireframe",
+    "options": {
+      "items": [
+        {
+          "label": "Documents",
+          "hasChildren": true,
+          "isExpanded": true,
+          "children": [
+            {
+              "label": "Work",
+              "hasChildren": true,
+              "isExpanded": true,
+              "isSelected": true,
+              "children": [
+                {
+                  "label": "Report",
+                  "hasChildren": false,
+                  "isSelected": false
+                },
+                {
+                  "label": "Notes",
+                  "hasChildren": false,
+                  "isSelected": false,
+                  "isDisabled": true
+                }
+              ]
+            },
+            {
+              "label": "Photos",
+              "hasChildren": true,
+              "isExpanded": false,
+              "isSelected": false
+            }
+          ]
+        },
+        {
+          "label": "Downloads",
+          "hasChildren": true,
+          "isExpanded": false
+        },
+        {
+          "label": "Archive",
+          "hasChildren": false,
+          "isSelected": true,
+          "isDisabled": true
+        },
+        {
+          "label": "Readme",
+          "hasChildren": false
+        }
+      ],
+      "selectionMode": "multiple"
+    }
+  },
+  {
+    "name": "nested-hover",
+    "options": {
+      "items": [
+        {
+          "label": "Documents",
+          "hasChildren": true,
+          "isExpanded": true,
+          "children": [
+            {
+              "label": "Work",
+              "hasChildren": true,
+              "isExpanded": true,
+              "isSelected": true,
+              "children": [
+                {
+                  "label": "Report",
+                  "hasChildren": false,
+                  "isSelected": false
+                },
+                {
+                  "label": "Notes",
+                  "hasChildren": false,
+                  "isSelected": false,
+                  "isDisabled": true
+                }
+              ]
+            },
+            {
+              "label": "Photos",
+              "hasChildren": true,
+              "isExpanded": false,
+              "isSelected": false
+            }
+          ]
+        },
+        {
+          "label": "Downloads",
+          "hasChildren": true,
+          "isExpanded": false
+        },
+        {
+          "label": "Archive",
+          "hasChildren": false,
+          "isSelected": true,
+          "isDisabled": true
+        },
+        {
+          "label": "Readme",
+          "hasChildren": false
+        }
+      ],
+      "selectionMode": "multiple"
+    },
+    "states": ["hover"]
+  },
+  {
+    "name": "nested-keyboard-focus",
+    "options": {
+      "items": [
+        {
+          "label": "Documents",
+          "hasChildren": true,
+          "isExpanded": true,
+          "children": [
+            {
+              "label": "Work",
+              "hasChildren": true,
+              "isExpanded": true,
+              "isSelected": true,
+              "children": [
+                {
+                  "label": "Report",
+                  "hasChildren": false,
+                  "isSelected": false
+                },
+                {
+                  "label": "Notes",
+                  "hasChildren": false,
+                  "isSelected": false,
+                  "isDisabled": true
+                }
+              ],
+              "isFocusVisible": true
+            },
+            {
+              "label": "Photos",
+              "hasChildren": true,
+              "isExpanded": false,
+              "isSelected": false
+            }
+          ]
+        },
+        {
+          "label": "Downloads",
+          "hasChildren": true,
+          "isExpanded": false
+        },
+        {
+          "label": "Archive",
+          "hasChildren": false,
+          "isSelected": true,
+          "isDisabled": true
+        },
+        {
+          "label": "Readme",
+          "hasChildren": false
+        }
+      ],
+      "selectionMode": "multiple"
+    },
+    "states": ["keyboard-focus"]
+  },
+  {
+    "name": "nested-single-highlight",
+    "options": {
+      "items": [
+        {
+          "label": "Documents",
+          "hasChildren": true,
+          "isExpanded": true,
+          "children": [
+            {
+              "label": "Work",
+              "hasChildren": true,
+              "isExpanded": true,
+              "isSelected": true,
+              "children": [
+                {
+                  "label": "Report",
+                  "hasChildren": false,
+                  "isSelected": false
+                },
+                {
+                  "label": "Notes",
+                  "hasChildren": false,
+                  "isSelected": false,
+                  "isDisabled": true
+                }
+              ]
+            },
+            {
+              "label": "Photos",
+              "hasChildren": true,
+              "isExpanded": false,
+              "isSelected": false
+            }
+          ]
+        },
+        {
+          "label": "Downloads",
+          "hasChildren": true,
+          "isExpanded": false
+        },
+        {
+          "label": "Archive",
+          "hasChildren": false,
+          "isSelected": true,
+          "isDisabled": true
+        },
+        {
+          "label": "Readme",
+          "hasChildren": false
+        }
+      ],
+      "selectionMode": "single",
+      "selectionStyle": "highlight"
+    }
+  },
+  {
+    "name": "nested-down",
+    "options": {
+      "items": [
+        {
+          "label": "Documents",
+          "hasChildren": true,
+          "isExpanded": true,
+          "children": [
+            {
+              "label": "Work",
+              "hasChildren": true,
+              "isExpanded": true,
+              "isSelected": true,
+              "children": [
+                {
+                  "label": "Report",
+                  "hasChildren": false,
+                  "isSelected": false
+                },
+                {
+                  "label": "Notes",
+                  "hasChildren": false,
+                  "isSelected": false,
+                  "isDisabled": true
+                }
+              ]
+            },
+            {
+              "label": "Photos",
+              "hasChildren": true,
+              "isExpanded": false,
+              "isSelected": false
+            }
+          ]
+        },
+        {
+          "label": "Downloads",
+          "hasChildren": true,
+          "isExpanded": false
+        },
+        {
+          "label": "Archive",
+          "hasChildren": false,
+          "isSelected": true,
+          "isDisabled": true
+        },
+        {
+          "label": "Readme",
+          "hasChildren": false
+        }
+      ],
+      "selectionMode": "multiple"
+    },
+    "states": ["down"]
+  },
+  {
+    "name": "nested-single-highlight-hover",
+    "options": {
+      "items": [
+        {
+          "label": "Documents",
+          "hasChildren": true,
+          "isExpanded": true,
+          "children": [
+            {
+              "label": "Work",
+              "hasChildren": true,
+              "isExpanded": true,
+              "isSelected": true,
+              "children": [
+                {
+                  "label": "Report",
+                  "hasChildren": false,
+                  "isSelected": false
+                },
+                {
+                  "label": "Notes",
+                  "hasChildren": false,
+                  "isSelected": false,
+                  "isDisabled": true
+                }
+              ]
+            },
+            {
+              "label": "Photos",
+              "hasChildren": true,
+              "isExpanded": false,
+              "isSelected": false
+            }
+          ]
+        },
+        {
+          "label": "Downloads",
+          "hasChildren": true,
+          "isExpanded": false
+        },
+        {
+          "label": "Archive",
+          "hasChildren": false,
+          "isSelected": true,
+          "isDisabled": true
+        },
+        {
+          "label": "Readme",
+          "hasChildren": false
+        }
+      ],
+      "selectionMode": "single",
+      "selectionStyle": "highlight"
+    },
+    "states": ["hover"]
+  },
+  {
+    "name": "nested-size-s",
+    "options": {
+      "items": [
+        {
+          "label": "Documents",
+          "hasChildren": true,
+          "isExpanded": true,
+          "children": [
+            {
+              "label": "Work",
+              "hasChildren": true,
+              "isExpanded": true,
+              "isSelected": true,
+              "children": [
+                {
+                  "label": "Report",
+                  "hasChildren": false,
+                  "isSelected": false
+                },
+                {
+                  "label": "Notes",
+                  "hasChildren": false,
+                  "isSelected": false,
+                  "isDisabled": true
+                }
+              ]
+            },
+            {
+              "label": "Photos",
+              "hasChildren": true,
+              "isExpanded": false,
+              "isSelected": false
+            }
+          ]
+        },
+        {
+          "label": "Downloads",
+          "hasChildren": true,
+          "isExpanded": false
+        },
+        {
+          "label": "Archive",
+          "hasChildren": false,
+          "isSelected": true,
+          "isDisabled": true
+        },
+        {
+          "label": "Readme",
+          "hasChildren": false
+        }
+      ],
+      "selectionMode": "multiple"
+    },
+    "size": "s"
+  },
+  {
+    "name": "nested-size-l",
+    "options": {
+      "items": [
+        {
+          "label": "Documents",
+          "hasChildren": true,
+          "isExpanded": true,
+          "children": [
+            {
+              "label": "Work",
+              "hasChildren": true,
+              "isExpanded": true,
+              "isSelected": true,
+              "children": [
+                {
+                  "label": "Report",
+                  "hasChildren": false,
+                  "isSelected": false
+                },
+                {
+                  "label": "Notes",
+                  "hasChildren": false,
+                  "isSelected": false,
+                  "isDisabled": true
+                }
+              ]
+            },
+            {
+              "label": "Photos",
+              "hasChildren": true,
+              "isExpanded": false,
+              "isSelected": false
+            }
+          ]
+        },
+        {
+          "label": "Downloads",
+          "hasChildren": true,
+          "isExpanded": false
+        },
+        {
+          "label": "Archive",
+          "hasChildren": false,
+          "isSelected": true,
+          "isDisabled": true
+        },
+        {
+          "label": "Readme",
+          "hasChildren": false
+        }
+      ],
+      "selectionMode": "multiple"
+    },
+    "size": "l"
+  },
+  {
+    "name": "nested-size-xl",
+    "options": {
+      "items": [
+        {
+          "label": "Documents",
+          "hasChildren": true,
+          "isExpanded": true,
+          "children": [
+            {
+              "label": "Work",
+              "hasChildren": true,
+              "isExpanded": true,
+              "isSelected": true,
+              "children": [
+                {
+                  "label": "Report",
+                  "hasChildren": false,
+                  "isSelected": false
+                },
+                {
+                  "label": "Notes",
+                  "hasChildren": false,
+                  "isSelected": false,
+                  "isDisabled": true
+                }
+              ]
+            },
+            {
+              "label": "Photos",
+              "hasChildren": true,
+              "isExpanded": false,
+              "isSelected": false
+            }
+          ]
+        },
+        {
+          "label": "Downloads",
+          "hasChildren": true,
+          "isExpanded": false
+        },
+        {
+          "label": "Archive",
+          "hasChildren": false,
+          "isSelected": true,
+          "isDisabled": true
+        },
+        {
+          "label": "Readme",
+          "hasChildren": false
+        }
+      ],
+      "selectionMode": "multiple"
+    },
+    "size": "xl"
+  },
+  {
+    "name": "one-item",
+    "options": {
+      "items": [
+        {
+          "label": "Only item",
+          "hasChildren": false
+        }
+      ],
+      "selectionMode": "multiple"
+    }
+  },
+  {
+    "name": "six-levels",
+    "options": {
+      "items": [
+        {
+          "label": "Level 1",
+          "hasChildren": true,
+          "isExpanded": true,
+          "children": [
+            {
+              "label": "Level 2",
+              "hasChildren": true,
+              "isExpanded": true,
+              "children": [
+                {
+                  "label": "Level 3",
+                  "hasChildren": true,
+                  "isExpanded": true,
+                  "children": [
+                    {
+                      "label": "Level 4",
+                      "hasChildren": true,
+                      "isExpanded": true,
+                      "children": [
+                        {
+                          "label": "Level 5",
+                          "hasChildren": true,
+                          "isExpanded": true,
+                          "children": [
+                            {
+                              "label": "Level 6",
+                              "hasChildren": false
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "selectionMode": "multiple"
+    }
+  }
+]

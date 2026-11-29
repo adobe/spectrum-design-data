@@ -59,7 +59,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Set up Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -74,7 +74,7 @@ jobs:
           workspaces: sdk
           shared-key: rust-ci-${{ hashFiles('sdk/Cargo.toml') }}
           save-if: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: "20.17.0"
       - run: npm install -g pnpm@10.17.1
@@ -87,7 +87,7 @@ jobs:
       - name: Build wasm package
         run: moon run sdk-wasm:build
       - name: Upload wasm package build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: wasm-pkg-build
           path: sdk/wasm/pkg
@@ -96,7 +96,7 @@ jobs:
       - name: Build visual engine package
         run: moon run sdk-wasm-visual:build-package
       - name: Upload visual engine package build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: visual-pkg-build
           path: |
@@ -114,7 +114,7 @@ jobs:
       contents: write
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
       - name: Get last author info
@@ -123,7 +123,7 @@ jobs:
           echo "authorName=$(git log -1 --pretty=format:'%an')" >> $GITHUB_OUTPUT
           echo "authorEmail=$(git log -1 --pretty=format:'%ae')" >> $GITHUB_OUTPUT
       # Keep Moon/proto shims in build-wasm, outside the OIDC publishing job.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: "20.17.0"
       - run: npm install -g npm@11.6.2 # npm 11.6.2 required for OIDC trusted publishing
@@ -137,12 +137,12 @@ jobs:
           node tasks/buildSpectrumTokens.js
           node tasks/buildManifest.js
       - name: Download wasm package build
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: wasm-pkg-build
           path: sdk/wasm/pkg
       - name: Download visual engine package build
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: visual-pkg-build
           path: sdk/wasm-visual

@@ -1,0 +1,67 @@
+[
+  {
+    "name": "fills",
+    "slots": {
+      "default": [
+        {
+          "component": "radio-button"
+        },
+        {
+          "component": "radio-button"
+        },
+        {
+          "component": "radio-button"
+        }
+      ]
+    }
+  },
+  {
+    "name": "fills-s-variant",
+    "colorScheme": "dark",
+    "options": {
+      "orientation": "horizontal"
+    },
+    "scale": "mobile",
+    "size": "s",
+    "slots": {
+      "default": [
+        {
+          "component": "radio-button"
+        },
+        {
+          "component": "radio-button"
+        },
+        {
+          "component": "radio-button"
+        }
+      ]
+    }
+  },
+  {
+    "name": "fills-mixed",
+    "slots": {
+      "default": [
+        {
+          "component": "radio-button",
+          "options": {
+            "isSelected": true,
+            "label": "Option 1"
+          }
+        },
+        {
+          "component": "radio-button",
+          "options": {
+            "label": "Option 2"
+          }
+        },
+        {
+          "component": "radio-button",
+          "options": {
+            "isDisabled": true,
+            "label": "Option 3"
+          }
+        }
+      ]
+    }
+  }
+]

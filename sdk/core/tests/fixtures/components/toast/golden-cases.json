@@ -1,0 +1,70 @@
+[
+  {
+    "name": "neutral",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "text": "Your changes were saved",
+      "variant": "neutral"
+    }
+  },
+  {
+    "name": "informative",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "text": "Your changes were saved",
+      "variant": "informative"
+    }
+  },
+  {
+    "name": "positive",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "text": "Your changes were saved",
+      "variant": "positive"
+    }
+  },
+  {
+    "name": "negative",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "text": "Your changes were saved",
+      "variant": "negative"
+    }
+  },
+  {
+    "name": "negative-dark",
+    "colorScheme": "dark",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "text": "Your changes were saved",
+      "variant": "negative"
+    }
+  },
+  {
+    "name": "positive-wireframe",
+    "colorScheme": "wireframe",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "text": "Your changes were saved",
+      "variant": "positive"
+    }
+  },
+  {
+    "name": "informative-mobile",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "text": "Your changes were saved",
+      "variant": "informative"
+    },
+    "scale": "mobile"
+  },
+  {
+    "name": "wrapped",
+    "label": "Your changes could not be saved because the connection to the server was lost",
+    "options": {
+      "text": "Your changes could not be saved because the connection to the server was lost",
+      "variant": "negative"
+    },
+    "width": 320
+  }
+]

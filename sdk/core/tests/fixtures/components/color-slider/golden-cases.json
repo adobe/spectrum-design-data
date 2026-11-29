@@ -1,0 +1,156 @@
+[
+  {
+    "name": "value-0",
+    "options": {
+      "channel": "hue",
+      "color": "#e0457b",
+      "label": "Hue",
+      "value": 0
+    }
+  },
+  {
+    "name": "value-50",
+    "options": {
+      "channel": "hue",
+      "color": "#e0457b",
+      "label": "Hue",
+      "value": 50
+    }
+  },
+  {
+    "name": "value-100",
+    "options": {
+      "channel": "hue",
+      "color": "#e0457b",
+      "label": "Hue",
+      "value": 100
+    }
+  },
+  {
+    "name": "value-unset",
+    "options": {
+      "channel": "hue",
+      "color": "#e0457b",
+      "label": "Hue"
+    }
+  },
+  {
+    "name": "alpha",
+    "options": {
+      "channel": "alpha",
+      "color": "#e0457b",
+      "label": "Hue",
+      "value": 50
+    }
+  },
+  {
+    "name": "saturation",
+    "options": {
+      "channel": "saturation",
+      "color": "#e0457b",
+      "label": "Hue",
+      "value": 50
+    }
+  },
+  {
+    "name": "lightness",
+    "options": {
+      "channel": "lightness",
+      "color": "#e0457b",
+      "label": "Hue",
+      "value": 50
+    }
+  },
+  {
+    "name": "brightness",
+    "options": {
+      "channel": "brightness",
+      "color": "#e0457b",
+      "label": "Hue",
+      "value": 50
+    }
+  },
+  {
+    "name": "rgb-red",
+    "options": {
+      "channel": "red",
+      "color": "#e0457b",
+      "colorSpace": "rgb",
+      "label": "Hue",
+      "value": 50
+    }
+  },
+  {
+    "name": "dark-mobile",
+    "colorScheme": "dark",
+    "options": {
+      "channel": "hue",
+      "color": "#e0457b",
+      "label": "Hue",
+      "value": 50
+    },
+    "scale": "mobile"
+  },
+  {
+    "name": "wireframe",
+    "colorScheme": "wireframe",
+    "options": {
+      "channel": "hue",
+      "color": "#e0457b",
+      "label": "Hue",
+      "value": 50
+    }
+  },
+  {
+    "name": "disabled",
+    "options": {
+      "channel": "hue",
+      "color": "#e0457b",
+      "isDisabled": true,
+      "label": "Hue",
+      "value": 50
+    }
+  },
+  {
+    "name": "vertical-0",
+    "options": {
+      "channel": "hue",
+      "color": "#e0457b",
+      "label": "Hue",
+      "orientation": "vertical",
+      "value": 0
+    }
+  },
+  {
+    "name": "vertical-50",
+    "options": {
+      "channel": "hue",
+      "color": "#e0457b",
+      "label": "Hue",
+      "orientation": "vertical",
+      "value": 50
+    }
+  },
+  {
+    "name": "vertical-100",
+    "options": {
+      "channel": "hue",
+      "color": "#e0457b",
+      "label": "Hue",
+      "orientation": "vertical",
+      "value": 100
+    }
+  },
+  {
+    "name": "vertical-alpha-dark-mobile",
+    "colorScheme": "dark",
+    "options": {
+      "channel": "alpha",
+      "color": "#e0457b",
+      "label": "Hue",
+      "orientation": "vertical",
+      "value": 25
+    },
+    "scale": "mobile"
+  }
+]

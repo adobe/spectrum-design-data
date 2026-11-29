@@ -1,0 +1,214 @@
+[
+  {
+    "name": "five-steps",
+    "options": {
+      "items": [
+        {
+          "label": "Details",
+          "stepState": "completed default"
+        },
+        {
+          "label": "Select offers",
+          "stepState": "completed hover"
+        },
+        {
+          "label": "Fallback offer",
+          "stepState": "current default"
+        },
+        {
+          "label": "Summary",
+          "stepState": "incomplete default"
+        },
+        {
+          "label": "Review",
+          "stepState": "incomplete default",
+          "isDisabled": true
+        }
+      ]
+    },
+    "width": 640
+  },
+  {
+    "name": "five-steps-size-s",
+    "options": {
+      "items": [
+        {
+          "label": "Details",
+          "stepState": "completed default"
+        },
+        {
+          "label": "Select offers",
+          "stepState": "completed hover"
+        },
+        {
+          "label": "Fallback offer",
+          "stepState": "current default"
+        },
+        {
+          "label": "Summary",
+          "stepState": "incomplete default"
+        },
+        {
+          "label": "Review",
+          "stepState": "incomplete default",
+          "isDisabled": true
+        }
+      ]
+    },
+    "size": "s",
+    "width": 640
+  },
+  {
+    "name": "five-steps-size-l",
+    "options": {
+      "items": [
+        {
+          "label": "Details",
+          "stepState": "completed default"
+        },
+        {
+          "label": "Select offers",
+          "stepState": "completed hover"
+        },
+        {
+          "label": "Fallback offer",
+          "stepState": "current default"
+        },
+        {
+          "label": "Summary",
+          "stepState": "incomplete default"
+        },
+        {
+          "label": "Review",
+          "stepState": "incomplete default",
+          "isDisabled": true
+        }
+      ]
+    },
+    "size": "l",
+    "width": 640
+  },
+  {
+    "name": "five-steps-size-xl",
+    "options": {
+      "items": [
+        {
+          "label": "Details",
+          "stepState": "completed default"
+        },
+        {
+          "label": "Select offers",
+          "stepState": "completed hover"
+        },
+        {
+          "label": "Fallback offer",
+          "stepState": "current default"
+        },
+        {
+          "label": "Summary",
+          "stepState": "incomplete default"
+        },
+        {
+          "label": "Review",
+          "stepState": "incomplete default",
+          "isDisabled": true
+        }
+      ]
+    },
+    "size": "xl",
+    "width": 640
+  },
+  {
+    "name": "five-steps-dark-mobile",
+    "colorScheme": "dark",
+    "options": {
+      "items": [
+        {
+          "label": "Details",
+          "stepState": "completed default"
+        },
+        {
+          "label": "Select offers",
+          "stepState": "completed hover"
+        },
+        {
+          "label": "Fallback offer",
+          "stepState": "current default"
+        },
+        {
+          "label": "Summary",
+          "stepState": "incomplete default"
+        },
+        {
+          "label": "Review",
+          "stepState": "incomplete default",
+          "isDisabled": true
+        }
+      ]
+    },
+    "scale": "mobile",
+    "width": 640
+  },
+  {
+    "name": "five-steps-emphasized",
+    "options": {
+      "items": [
+        {
+          "label": "Details",
+          "stepState": "completed default"
+        },
+        {
+          "label": "Select offers",
+          "stepState": "completed hover"
+        },
+        {
+          "label": "Fallback offer",
+          "stepState": "current default"
+        },
+        {
+          "label": "Summary",
+          "stepState": "incomplete default"
+        },
+        {
+          "label": "Review",
+          "stepState": "incomplete default",
+          "isDisabled": true
+        }
+      ],
+      "variant": "emphasized"
+    },
+    "width": 640
+  },
+  {
+    "name": "five-steps-emphasized-dark-mobile",
+    "colorScheme": "dark",
+    "options": {
+      "items": [
+        {
+          "label": "Details",
+          "stepState": "completed default"
+        },
+        {
+          "label": "Select offers",
+          "stepState": "completed hover"
+        },
+        {
+          "label": "Fallback offer",
+          "stepState": "current default"
+        },
+        {
+          "label": "Summary",
+          "stepState": "incomplete default"
+        },
+        {
+          "label": "Review",
+          "stepState": "incomplete default",
+          "isDisabled": true
+        }
+      ],
+      "variant": "emphasized"
+    },
+    "scale": "mobile",
+    "width": 640
+  }
+]

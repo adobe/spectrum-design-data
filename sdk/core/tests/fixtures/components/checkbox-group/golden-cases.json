@@ -1,0 +1,66 @@
+[
+  {
+    "name": "fills",
+    "slots": {
+      "default": [
+        {
+          "component": "checkbox"
+        },
+        {
+          "component": "checkbox"
+        },
+        {
+          "component": "checkbox"
+        }
+      ]
+    }
+  },
+  {
+    "name": "fills-s-variant",
+    "colorScheme": "dark",
+    "options": {
+      "orientation": "horizontal"
+    },
+    "scale": "mobile",
+    "slots": {
+      "default": [
+        {
+          "component": "checkbox"
+        },
+        {
+          "component": "checkbox"
+        },
+        {
+          "component": "checkbox"
+        }
+      ]
+    }
+  },
+  {
+    "name": "fills-mixed",
+    "slots": {
+      "default": [
+        {
+          "component": "checkbox",
+          "options": {
+            "isSelected": true,
+            "label": "Option 1"
+          }
+        },
+        {
+          "component": "checkbox",
+          "options": {
+            "label": "Option 2"
+          }
+        },
+        {
+          "component": "checkbox",
+          "options": {
+            "isDisabled": true,
+            "label": "Option 3"
+          }
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "name": "half",
+    "options": {
+      "value": 50
+    }
+  },
+  {
+    "name": "indeterminate",
+    "options": {
+      "isIndeterminate": true
+    }
+  },
+  {
+    "name": "static-white-custom-label",
+    "colorScheme": "dark",
+    "options": {
+      "staticColor": "white",
+      "value": 75,
+      "valueLabel": "3 of 4"
+    }
+  }
+]

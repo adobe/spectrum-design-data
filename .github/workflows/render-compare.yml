@@ -48,7 +48,7 @@ jobs:
       RC_CACHE: ${{ github.workspace }}/../rc-cache
     steps:
       # The checkout is the PR merged into the base branch; full history for the merge base.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
           filter: blob:none
@@ -84,7 +84,7 @@ jobs:
       - name: Restore the BASE CLI
         id: base-cache
         if: steps.base.outputs.sdk == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ${{ env.RC_CACHE }}/${{ steps.base.outputs.sha }}
           key: render-compare-base-${{ steps.base.outputs.sha }}-${{ hashFiles('sdk/Cargo.toml') }}
@@ -126,7 +126,7 @@ jobs:
           exit "$rc"
       - name: Upload the full report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: render-compare-report
           path: |

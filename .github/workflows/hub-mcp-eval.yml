@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@1.88.0
@@ -65,7 +65,7 @@ jobs:
           pnpm --filter @adobe/design-data-mcp-eval evaluate "${args[@]}"
       - name: Upload answers and tool traces
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: hub-mcp-agent-evaluation
           path: tools/design-data-mcp-eval/reports

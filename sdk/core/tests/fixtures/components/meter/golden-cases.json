@@ -1,0 +1,32 @@
+[
+  {
+    "name": "positive-half",
+    "options": {
+      "value": 50,
+      "variant": "positive"
+    }
+  },
+  {
+    "name": "notice-half",
+    "options": {
+      "value": 50,
+      "variant": "notice"
+    }
+  },
+  {
+    "name": "negative-half",
+    "options": {
+      "value": 50,
+      "variant": "negative"
+    }
+  },
+  {
+    "name": "static-black-help-text",
+    "options": {
+      "helpText": "Help text",
+      "staticColor": "black",
+      "value": 75,
+      "variant": "negative"
+    }
+  }
+]

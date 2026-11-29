@@ -1,0 +1,105 @@
+[
+  {
+    "name": "selected-checkbox-icon",
+    "label": "Selected row",
+    "options": {
+      "isSelected": true,
+      "selectionStyle": "checkbox",
+      "visual": "icon"
+    },
+    "slots": {
+      "actions": [
+        {
+          "component": "action-button"
+        },
+        {
+          "component": "action-button"
+        }
+      ]
+    },
+    "width": 306
+  },
+  {
+    "name": "unselected-hover-thumbnail",
+    "label": "Unselected row",
+    "options": {
+      "selectionStyle": "checkbox",
+      "visual": "thumbnail"
+    },
+    "slots": {
+      "actions": [
+        {
+          "component": "action-button"
+        },
+        {
+          "component": "action-button"
+        }
+      ]
+    },
+    "states": ["hover"],
+    "width": 306
+  },
+  {
+    "name": "disabled-icon",
+    "label": "Disabled row",
+    "options": {
+      "isDisabled": true,
+      "visual": "icon"
+    },
+    "slots": {
+      "actions": [
+        {
+          "component": "action-button"
+        },
+        {
+          "component": "action-button"
+        }
+      ]
+    },
+    "width": 306
+  },
+  {
+    "name": "selected-disabled",
+    "label": "Selected disabled row",
+    "options": {
+      "isDisabled": true,
+      "isSelected": true,
+      "selectionStyle": "checkbox",
+      "visual": "icon"
+    },
+    "slots": {
+      "actions": [
+        {
+          "component": "action-button"
+        },
+        {
+          "component": "action-button"
+        }
+      ]
+    },
+    "width": 306
+  },
+  {
+    "name": "selected-dark-mobile",
+    "colorScheme": "dark",
+    "label": "Selected row",
+    "options": {
+      "isSelected": true,
+      "selectionStyle": "checkbox",
+      "visual": "icon"
+    },
+    "scale": "mobile",
+    "slots": {
+      "actions": [
+        {
+          "component": "action-button"
+        },
+        {
+          "component": "action-button"
+        }
+      ]
+    },
+    "states": ["hover"],
+    "width": 306
+  }
+]
