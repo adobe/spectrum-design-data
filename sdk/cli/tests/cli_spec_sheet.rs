@@ -1088,3 +1088,16 @@ fn keyboard_table_shows_the_keys_of_the_web_bindings() {
     );
     assert!(keyboard("text-field").is_empty());
 }
+
+#[test]
+fn a_record_with_scope_between_shows_its_endpoints_as_row_conditions() {
+    let sheet = sheet_of("stack-item");
+    let found = blocks_of(&sheet).iter().any(|b| {
+        b["rows"].as_array().is_some_and(|rows| {
+            rows.iter().any(|r| {
+                r["conditions"] == serde_json::json!({"from": "start-edge", "to": "label"})
+            })
+        })
+    });
+    assert!(found, "no row carries the scope.between endpoints");
+}
