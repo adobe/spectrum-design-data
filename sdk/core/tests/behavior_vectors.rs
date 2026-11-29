@@ -2969,3 +2969,91 @@ fn a_role_suite_vector_runs_only_on_the_component_it_names() {
         .iter()
         .all(|r| r.name != "scoped to button"));
 }
+
+fn clock_fixture() -> (Value, Vec<Value>) {
+    let f: Value = serde_json::from_str(
+        &std::fs::read_to_string(
+            packages().join("design-data-spec/conformance/behavior-clock/clock.json"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    (
+        f["contract"].clone(),
+        f["vectors"].as_array().unwrap().clone(),
+    )
+}
+
+fn clock_status(contract: &Value, steps: Value) -> Status {
+    let v = json!({ "name": "x", "start": {}, "steps": steps, "expect": [{ "after": 1, "facets": {} }] });
+    run_vectors(
+        contract,
+        &[],
+        &[v],
+        RegistryData::embedded(),
+        &all_capabilities(),
+        None,
+    )
+    .remove(0)
+    .status
+}
+
+#[test]
+fn the_clock_fixture_passes() {
+    let (contract, vectors) = clock_fixture();
+    assert_eq!(vectors.len(), 3);
+    assert_eq!(failures(&contract, &vectors, &[]), 0);
+}
+
+#[test]
+fn a_broken_timeout_transition_fails_a_clock_vector() {
+    let (contract, vectors) = clock_fixture();
+    for (pointer, value) in [
+        ("/transitions/1/on", json!("dismiss")),
+        ("/transitions/1/do/set/isOpen", json!(true)),
+        ("/transitions/1/emit", json!("changed")),
+        ("/transitions/1/guard/is", json!("false")),
+    ] {
+        let mut broken = contract.clone();
+        *broken.pointer_mut(pointer).unwrap() = value;
+        assert!(
+            failures(&broken, &vectors, &[]) > 0,
+            "breaking {pointer} failed no vector"
+        );
+    }
+}
+
+#[test]
+fn a_tick_needs_a_positive_whole_ms() {
+    let (contract, _) = clock_fixture();
+    for ms in [json!(0), json!(-5), json!(1.5), json!("10"), Value::Null] {
+        let steps = json!([{ "tick": { "ms": ms } }]);
+        assert!(
+            matches!(clock_status(&contract, steps), Status::Fail(f) if f[0].contains("tick.ms")),
+            "ms {ms} was accepted"
+        );
+    }
+    let steps = json!([{ "tick": {} }]);
+    assert!(matches!(clock_status(&contract, steps), Status::Fail(_)));
+    let steps = json!([{ "tick": { "ms": 1 } }]);
+    assert_eq!(clock_status(&contract, steps), Status::Pass);
+}
+
+#[test]
+fn the_clock_adds_up_across_ticks() {
+    let (contract, _) = clock_fixture();
+    let one = json!([{ "tick": { "ms": 86_400_000 } }]);
+    assert_eq!(clock_status(&contract, one), Status::Pass);
+    let two = json!([{ "tick": { "ms": 50_000_000 } }, { "tick": { "ms": 50_000_000 } }]);
+    assert!(matches!(clock_status(&contract, two), Status::Fail(f) if f[0].contains("clock")));
+    let edge = json!([{ "tick": { "ms": 86_400_000 } }, { "tick": { "ms": 1 } }]);
+    assert!(matches!(clock_status(&contract, edge), Status::Fail(f) if f[0].contains("clock")));
+}
+
+#[test]
+fn a_contract_without_a_timeout_transition_ignores_a_tick() {
+    let (mut contract, _) = clock_fixture();
+    contract["transitions"].as_array_mut().unwrap().pop();
+    let steps = json!([{ "intent": "activate" }, { "tick": { "ms": 10 } }]);
+    assert_eq!(clock_status(&contract, steps), Status::Pass);
+}

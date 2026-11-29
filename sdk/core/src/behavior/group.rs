@@ -90,6 +90,7 @@ impl<'a> Group<'a> {
                 pending: Vec::new(),
                 position: None,
                 axis: None,
+                clock: 0,
             });
         }
         let focus = start.get("focused").and_then(Value::as_u64).unwrap_or(0) as usize;
