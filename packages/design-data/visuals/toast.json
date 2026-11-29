@@ -6,7 +6,7 @@
   "sizeScale": {
     "m": 100
   },
-  "notVisual": ["isAutoDismissible", "actionLabel"],
+  "notVisual": ["isAutoDismissible", "actionLabel", "isOpen", "timeout"],
   "parts": {
     "container": {
       "kind": "box",

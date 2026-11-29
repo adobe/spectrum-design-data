@@ -1113,11 +1113,19 @@ impl Ctx<'_> {
             let mut rows: BTreeMap<String, (Map<String, Value>, Vec<&Value>)> = BTreeMap::new();
             for r in recs {
                 let mut cond = Map::new();
-                let opts = r
-                    .get("scope")
+                let scope = r.get("scope").and_then(Value::as_object);
+                let mut opts = scope
                     .and_then(|c| c.get("options"))
-                    .and_then(Value::as_object);
-                for (k, v) in opts.into_iter().flatten() {
+                    .and_then(Value::as_object)
+                    .cloned()
+                    .unwrap_or_default();
+                // The endpoints may live in `scope.between` instead of `options.from`/`to`.
+                for end in ["from", "to"] {
+                    if let Some(v) = scope.and_then(|c| c.get("between")?.get(end)) {
+                        opts.insert(end.to_string(), v.clone());
+                    }
+                }
+                for (k, v) in &opts {
                     // A generated group's scale is a value column, not a condition.
                     let skipped = v.is_array()
                         || k == "state"

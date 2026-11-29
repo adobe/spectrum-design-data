@@ -105,7 +105,20 @@
       "type": "string",
       "description": "If undefined, this button does not appear."
     },
-    "isAutoDismissible": { "type": "boolean", "default": false }
+    "isAutoDismissible": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the toast closes itself on timeout. An adapter does not auto-dismiss a toast that has an actionLabel (React Spectrum S2, WCAG 2.2.1)."
+    },
+    "isOpen": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the toast is showing (as Tooltip; S2 has no controlled prop, its queue holds the entries). Dismiss, or a timeout while isAutoDismissible, closes it."
+    },
+    "timeout": {
+      "type": "number",
+      "description": "units: milliseconds. No default: unset means the toast does not auto-dismiss. React Spectrum S2 addToast raises a set value to at least 5000 and drops it when the toast has an actionLabel (WCAG 2.2.1). The adapter runs the timer and raises timeout; the contract does not compare it."
+    }
   },
   "anatomy": [
     {

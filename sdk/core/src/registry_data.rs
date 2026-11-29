@@ -4076,6 +4076,14 @@ const FACETS_JSON: &str = r##"{
       "from": ["isDismissible"]
     },
     {
+      "id": "autoDismissible",
+      "label": "Auto-dismissible",
+      "description": "Whether the component closes itself when its timer ends (the `timeout` intent). Derived from `isAutoDismissible`.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["isAutoDismissible"]
+    },
+    {
       "id": "politeness",
       "label": "Live-region politeness",
       "description": "How assistive technology announces a feedback message: `assertive` for the `negative` variant, `polite` for every other variant. Derived from `variant`; a contract writes it with `otherwise`, which a recipe cannot select.",
@@ -4265,6 +4273,12 @@ const INTENTS_JSON: &str = r##"{
       "id": "pointer-leave",
       "label": "Pointer leave",
       "description": "A pointer moves off the part. Needs `pointer-hover`.",
+      "category": "event"
+    },
+    {
+      "id": "timeout",
+      "label": "Timeout",
+      "description": "Time has passed. The behavior vector runner raises it when a `tick` step advances its clock; a platform adapter raises it when its own timer ends. What it does is contract data.",
       "category": "event"
     },
     {

@@ -93,7 +93,7 @@
     },
     "field": {
       "kind": "box",
-      "children": ["value", "placeholder", "disclosure-icon"],
+      "children": ["value", "placeholder", "error-icon", "disclosure-icon"],
       "props": {
         "direction": {
           "value": "row"
@@ -166,7 +166,27 @@
             "attribute": "background",
             "part": "field"
           }
-        }
+        },
+        "gap": [
+          {
+            "value": 0
+          },
+          {
+            "when": {
+              "options": {
+                "isError": true
+              }
+            },
+            "relationship": {
+              "property": "space-between",
+              "part": "field",
+              "between": {
+                "from": "error-icon",
+                "to": "disclosure-icon"
+              }
+            }
+          }
+        ]
       }
     },
     "value": {
@@ -316,7 +336,37 @@
         },
         "variant": {
           "option": "isError",
-          "map": { "true": "negative", "false": "neutral" }
+          "map": {
+            "true": "negative",
+            "false": "neutral"
+          }
+        }
+      }
+    },
+    "error-icon": {
+      "kind": "icon",
+      "icon": {
+        "set": "workflow",
+        "name": "alert-triangle"
+      },
+      "props": {
+        "width": {
+          "relationship": {
+            "property": "size",
+            "part": "error-icon"
+          }
+        },
+        "height": {
+          "relationship": {
+            "property": "size",
+            "part": "error-icon"
+          }
+        },
+        "color": {
+          "relationship": {
+            "property": "color",
+            "part": "error-icon"
+          }
         }
       }
     }
