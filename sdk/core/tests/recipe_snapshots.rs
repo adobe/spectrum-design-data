@@ -128,6 +128,33 @@ fn option_sets(domains: &[(String, Vec<Value>)]) -> Vec<Vec<(String, Value)>> {
     sets
 }
 
+/// Colour schemes and scales a component renders. A component may narrow them with
+/// `tests/fixtures/components/<name>/snapshot-axes.json` (`{"schemes": [...], "scales": [...]}`,
+/// each key optional); without that file every component renders the full set.
+fn snapshot_axes(name: &str) -> (Vec<String>, Vec<String>) {
+    let all = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+    let path = components_dir().join(name).join("snapshot-axes.json");
+    if !path.exists() {
+        return (all(SCHEMES), all(SCALES));
+    }
+    let cfg = read_json(path);
+    let pick = |key: &str, full: &[&str]| -> Vec<String> {
+        let Some(list) = cfg.get(key).and_then(Value::as_array) else {
+            return all(full);
+        };
+        let list: Vec<String> = list
+            .iter()
+            .map(|v| v.as_str().expect("axis value is a string").to_string())
+            .collect();
+        assert!(
+            !list.is_empty() && list.iter().all(|v| full.contains(&v.as_str())),
+            "{name}: snapshot-axes.json `{key}` must be a non-empty subset of {full:?}"
+        );
+        list
+    };
+    (pick("schemes", SCHEMES), pick("scales", SCALES))
+}
+
 fn key(set: &[(String, Value)]) -> String {
     if set.is_empty() {
         return "(defaults)".into();
@@ -177,6 +204,7 @@ fn render_recipe(graph: &TokenGraph, cache: &SceneCache, name: &str) -> Run {
         .map(|m| m.keys().cloned().collect())
         .unwrap_or_default();
     let constraints = read_constraints(&component);
+    let (schemes, scales) = snapshot_axes(name);
 
     let mut run = Run {
         snapshots: BTreeMap::new(),
@@ -205,8 +233,8 @@ fn render_recipe(graph: &TokenGraph, cache: &SceneCache, name: &str) -> Run {
                 .chain(states.iter().map(Some))
                 .collect();
             for state in state_list {
-                for scheme in SCHEMES {
-                    for scale in SCALES {
+                for scheme in &schemes {
+                    for scale in &scales {
                         let req = RenderRequest {
                             component: name.into(),
                             size: size.clone(),
@@ -216,7 +244,7 @@ fn render_recipe(graph: &TokenGraph, cache: &SceneCache, name: &str) -> Run {
                                 .cloned()
                                 .chain(fixed_options(name))
                                 .collect::<HashMap<_, _>>(),
-                            mode: [("colorScheme", *scheme), ("scale", *scale)]
+                            mode: [("colorScheme", scheme.as_str()), ("scale", scale.as_str())]
                                 .iter()
                                 .map(|(k, v)| (k.to_string(), v.to_string()))
                                 .collect(),
