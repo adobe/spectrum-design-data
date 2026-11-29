@@ -1,0 +1,66 @@
+[
+  {
+    "name": "default",
+    "label": "Select box label"
+  },
+  {
+    "name": "all-on-dark-mobile",
+    "label": "Select box label"
+  },
+  {
+    "name": "first-values-wireframe",
+    "label": "Select box label"
+  },
+  {
+    "name": "horizontal",
+    "label": "Select box label",
+    "options": {
+      "orientation": "horizontal"
+    }
+  },
+  {
+    "name": "selected",
+    "label": "Select box label",
+    "options": {
+      "isSelected": true
+    }
+  },
+  {
+    "name": "disabled",
+    "label": "Select box label",
+    "options": {
+      "isDisabled": true
+    }
+  },
+  {
+    "name": "state-hover",
+    "label": "Select box label",
+    "states": ["hover"]
+  },
+  {
+    "name": "state-down",
+    "label": "Select box label",
+    "states": ["down"]
+  },
+  {
+    "name": "state-keyboard-focus",
+    "label": "Select box label",
+    "states": ["keyboard-focus"]
+  },
+  {
+    "name": "horizontal-dark-mobile",
+    "colorScheme": "dark",
+    "label": "Select box label",
+    "options": {
+      "orientation": "horizontal"
+    },
+    "scale": "mobile"
+  },
+  {
+    "name": "no-illustration",
+    "label": "Select box label",
+    "options": {
+      "hideIllustration": true
+    }
+  }
+]

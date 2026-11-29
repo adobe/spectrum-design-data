@@ -1,0 +1,204 @@
+[
+  {
+    "name": "all-on-dark-mobile",
+    "options": {
+      "style": "outline",
+      "variant": "negative"
+    }
+  },
+  {
+    "name": "outline-neutral",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "heading": "Heading",
+      "style": "outline",
+      "variant": "neutral"
+    }
+  },
+  {
+    "name": "outline-informative",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "heading": "Heading",
+      "style": "outline",
+      "variant": "informative"
+    }
+  },
+  {
+    "name": "outline-positive",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "heading": "Heading",
+      "style": "outline",
+      "variant": "positive"
+    }
+  },
+  {
+    "name": "outline-notice",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "heading": "Heading",
+      "style": "outline",
+      "variant": "notice"
+    }
+  },
+  {
+    "name": "outline-negative",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "heading": "Heading",
+      "style": "outline",
+      "variant": "negative"
+    }
+  },
+  {
+    "name": "subtle-neutral",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "heading": "Heading",
+      "style": "subtle",
+      "variant": "neutral"
+    }
+  },
+  {
+    "name": "subtle-informative",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "heading": "Heading",
+      "style": "subtle",
+      "variant": "informative"
+    }
+  },
+  {
+    "name": "subtle-positive",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "heading": "Heading",
+      "style": "subtle",
+      "variant": "positive"
+    }
+  },
+  {
+    "name": "subtle-notice",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "heading": "Heading",
+      "style": "subtle",
+      "variant": "notice"
+    }
+  },
+  {
+    "name": "subtle-negative",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "heading": "Heading",
+      "style": "subtle",
+      "variant": "negative"
+    }
+  },
+  {
+    "name": "bold-neutral",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "heading": "Heading",
+      "style": "bold",
+      "variant": "neutral"
+    }
+  },
+  {
+    "name": "bold-informative",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "heading": "Heading",
+      "style": "bold",
+      "variant": "informative"
+    }
+  },
+  {
+    "name": "bold-positive",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "heading": "Heading",
+      "style": "bold",
+      "variant": "positive"
+    }
+  },
+  {
+    "name": "bold-notice",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "heading": "Heading",
+      "style": "bold",
+      "variant": "notice"
+    }
+  },
+  {
+    "name": "bold-negative",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "heading": "Heading",
+      "style": "bold",
+      "variant": "negative"
+    }
+  },
+  {
+    "name": "outline-negative-dark",
+    "colorScheme": "dark",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "heading": "Heading",
+      "style": "outline",
+      "variant": "negative"
+    }
+  },
+  {
+    "name": "subtle-notice-dark",
+    "colorScheme": "dark",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "heading": "Heading",
+      "style": "subtle",
+      "variant": "notice"
+    }
+  },
+  {
+    "name": "bold-notice-dark",
+    "colorScheme": "dark",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "heading": "Heading",
+      "style": "bold",
+      "variant": "notice"
+    }
+  },
+  {
+    "name": "bold-informative-wireframe",
+    "colorScheme": "wireframe",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "heading": "Heading",
+      "style": "bold",
+      "variant": "informative"
+    }
+  },
+  {
+    "name": "outline-informative-mobile",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "heading": "Heading",
+      "style": "outline",
+      "variant": "informative"
+    },
+    "scale": "mobile"
+  },
+  {
+    "name": "wrapped",
+    "label": "Your changes could not be saved because the connection to the server was lost",
+    "options": {
+      "heading": "Heading",
+      "style": "outline",
+      "variant": "negative"
+    },
+    "width": 280
+  }
+]

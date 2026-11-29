@@ -1,0 +1,68 @@
+[
+  {
+    "name": "four-items",
+    "options": {
+      "items": [
+        {
+          "label": "My computer"
+        },
+        {
+          "label": "Estimates"
+        },
+        {
+          "label": "Archive",
+          "isDisabled": true
+        },
+        {
+          "label": "Drafts",
+          "isCurrent": true
+        }
+      ]
+    }
+  },
+  {
+    "name": "four-items-size-l",
+    "options": {
+      "items": [
+        {
+          "label": "My computer"
+        },
+        {
+          "label": "Estimates"
+        },
+        {
+          "label": "Archive",
+          "isDisabled": true
+        },
+        {
+          "label": "Drafts",
+          "isCurrent": true
+        }
+      ]
+    },
+    "size": "l"
+  },
+  {
+    "name": "four-items-dark-mobile",
+    "colorScheme": "dark",
+    "options": {
+      "items": [
+        {
+          "label": "My computer"
+        },
+        {
+          "label": "Estimates"
+        },
+        {
+          "label": "Archive",
+          "isDisabled": true
+        },
+        {
+          "label": "Drafts",
+          "isCurrent": true
+        }
+      ]
+    },
+    "scale": "mobile"
+  }
+]

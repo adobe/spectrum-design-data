@@ -1,0 +1,34 @@
+[
+  {
+    "name": "placement-top-informative",
+    "label": "Tooltip text",
+    "options": {
+      "placement": "top",
+      "variant": "informative"
+    }
+  },
+  {
+    "name": "placement-bottom",
+    "label": "Tooltip text",
+    "options": {
+      "placement": "bottom"
+    }
+  },
+  {
+    "name": "placement-left-negative-dark",
+    "colorScheme": "dark",
+    "label": "Tooltip text",
+    "options": {
+      "placement": "left",
+      "variant": "negative"
+    }
+  },
+  {
+    "name": "placement-right-mobile",
+    "label": "Tooltip text",
+    "options": {
+      "placement": "right"
+    },
+    "scale": "mobile"
+  }
+]

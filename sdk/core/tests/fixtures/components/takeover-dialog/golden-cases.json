@@ -1,0 +1,620 @@
+[
+  {
+    "name": "default",
+    "options": {
+      "title": "Create a new project"
+    },
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Cancel",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Create",
+            "style": "fill",
+            "variant": "accent"
+          }
+        }
+      ],
+      "default": [
+        {
+          "component": "text-field",
+          "options": {
+            "label": "Name"
+          }
+        },
+        {
+          "component": "text-field",
+          "options": {
+            "label": "Email"
+          }
+        }
+      ],
+      "header-content": [
+        {
+          "component": "steplist",
+          "options": {
+            "items": [
+              {
+                "label": "Details",
+                "stepState": "completed default"
+              },
+              {
+                "label": "Review",
+                "stepState": "current default"
+              },
+              {
+                "label": "Done",
+                "stepState": "incomplete default"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "all-on-dark-mobile",
+    "options": {
+      "title": "Create a new project",
+      "variant": "full screen"
+    },
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Cancel",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Create",
+            "style": "fill",
+            "variant": "accent"
+          }
+        }
+      ],
+      "default": [
+        {
+          "component": "text-field",
+          "options": {
+            "label": "Name"
+          }
+        },
+        {
+          "component": "text-field",
+          "options": {
+            "label": "Email"
+          }
+        }
+      ],
+      "header-content": [
+        {
+          "component": "steplist",
+          "options": {
+            "items": [
+              {
+                "label": "Details",
+                "stepState": "completed default"
+              },
+              {
+                "label": "Review",
+                "stepState": "current default"
+              },
+              {
+                "label": "Done",
+                "stepState": "incomplete default"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "first-values-wireframe",
+    "options": {
+      "title": "Create a new project",
+      "variant": "dialog"
+    },
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Cancel",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Create",
+            "style": "fill",
+            "variant": "accent"
+          }
+        }
+      ],
+      "default": [
+        {
+          "component": "text-field",
+          "options": {
+            "label": "Name"
+          }
+        },
+        {
+          "component": "text-field",
+          "options": {
+            "label": "Email"
+          }
+        }
+      ],
+      "header-content": [
+        {
+          "component": "steplist",
+          "options": {
+            "items": [
+              {
+                "label": "Details",
+                "stepState": "completed default"
+              },
+              {
+                "label": "Review",
+                "stepState": "current default"
+              },
+              {
+                "label": "Done",
+                "stepState": "incomplete default"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "variant-dialog",
+    "options": {
+      "title": "Create a new project"
+    },
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Cancel",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Create",
+            "style": "fill",
+            "variant": "accent"
+          }
+        }
+      ],
+      "default": [
+        {
+          "component": "text-field",
+          "options": {
+            "label": "Name"
+          }
+        },
+        {
+          "component": "text-field",
+          "options": {
+            "label": "Email"
+          }
+        }
+      ],
+      "header-content": [
+        {
+          "component": "steplist",
+          "options": {
+            "items": [
+              {
+                "label": "Details",
+                "stepState": "completed default"
+              },
+              {
+                "label": "Review",
+                "stepState": "current default"
+              },
+              {
+                "label": "Done",
+                "stepState": "incomplete default"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "variant-full-screen",
+    "options": {
+      "title": "Create a new project",
+      "variant": "full screen"
+    },
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Cancel",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Create",
+            "style": "fill",
+            "variant": "accent"
+          }
+        }
+      ],
+      "default": [
+        {
+          "component": "text-field",
+          "options": {
+            "label": "Name"
+          }
+        },
+        {
+          "component": "text-field",
+          "options": {
+            "label": "Email"
+          }
+        }
+      ],
+      "header-content": [
+        {
+          "component": "steplist",
+          "options": {
+            "items": [
+              {
+                "label": "Details",
+                "stepState": "completed default"
+              },
+              {
+                "label": "Review",
+                "stepState": "current default"
+              },
+              {
+                "label": "Done",
+                "stepState": "incomplete default"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "variant-full-screen-dark",
+    "colorScheme": "dark",
+    "options": {
+      "title": "Create a new project",
+      "variant": "full screen"
+    },
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Cancel",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Create",
+            "style": "fill",
+            "variant": "accent"
+          }
+        }
+      ],
+      "default": [
+        {
+          "component": "text-field",
+          "options": {
+            "label": "Name"
+          }
+        },
+        {
+          "component": "text-field",
+          "options": {
+            "label": "Email"
+          }
+        }
+      ],
+      "header-content": [
+        {
+          "component": "steplist",
+          "options": {
+            "items": [
+              {
+                "label": "Details",
+                "stepState": "completed default"
+              },
+              {
+                "label": "Review",
+                "stepState": "current default"
+              },
+              {
+                "label": "Done",
+                "stepState": "incomplete default"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "one-button",
+    "options": {
+      "title": "Create a new project"
+    },
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Create",
+            "style": "fill",
+            "variant": "accent"
+          }
+        }
+      ],
+      "default": [
+        {
+          "component": "text-field",
+          "options": {
+            "label": "Name"
+          }
+        },
+        {
+          "component": "text-field",
+          "options": {
+            "label": "Email"
+          }
+        }
+      ],
+      "header-content": [
+        {
+          "component": "steplist",
+          "options": {
+            "items": [
+              {
+                "label": "Details",
+                "stepState": "completed default"
+              },
+              {
+                "label": "Review",
+                "stepState": "current default"
+              },
+              {
+                "label": "Done",
+                "stepState": "incomplete default"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "three-buttons",
+    "options": {
+      "title": "Create a new project"
+    },
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Cancel",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Back",
+            "style": "fill",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Create",
+            "style": "fill",
+            "variant": "accent"
+          }
+        }
+      ],
+      "default": [
+        {
+          "component": "text-field",
+          "options": {
+            "label": "Name"
+          }
+        },
+        {
+          "component": "text-field",
+          "options": {
+            "label": "Email"
+          }
+        }
+      ],
+      "header-content": [
+        {
+          "component": "steplist",
+          "options": {
+            "items": [
+              {
+                "label": "Details",
+                "stepState": "completed default"
+              },
+              {
+                "label": "Review",
+                "stepState": "current default"
+              },
+              {
+                "label": "Done",
+                "stepState": "incomplete default"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "dark",
+    "colorScheme": "dark",
+    "options": {
+      "title": "Create a new project"
+    },
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Cancel",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Create",
+            "style": "fill",
+            "variant": "accent"
+          }
+        }
+      ],
+      "default": [
+        {
+          "component": "text-field",
+          "options": {
+            "label": "Name"
+          }
+        },
+        {
+          "component": "text-field",
+          "options": {
+            "label": "Email"
+          }
+        }
+      ],
+      "header-content": [
+        {
+          "component": "steplist",
+          "options": {
+            "items": [
+              {
+                "label": "Details",
+                "stepState": "completed default"
+              },
+              {
+                "label": "Review",
+                "stepState": "current default"
+              },
+              {
+                "label": "Done",
+                "stepState": "incomplete default"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "mobile-wireframe",
+    "colorScheme": "wireframe",
+    "options": {
+      "title": "Create a new project"
+    },
+    "scale": "mobile",
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Cancel",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Create",
+            "style": "fill",
+            "variant": "accent"
+          }
+        }
+      ],
+      "default": [
+        {
+          "component": "text-field",
+          "options": {
+            "label": "Name"
+          }
+        },
+        {
+          "component": "text-field",
+          "options": {
+            "label": "Email"
+          }
+        }
+      ],
+      "header-content": [
+        {
+          "component": "steplist",
+          "options": {
+            "items": [
+              {
+                "label": "Details",
+                "stepState": "completed default"
+              },
+              {
+                "label": "Review",
+                "stepState": "current default"
+              },
+              {
+                "label": "Done",
+                "stepState": "incomplete default"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+]

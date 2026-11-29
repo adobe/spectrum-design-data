@@ -1,0 +1,85 @@
+[
+  {
+    "name": "all-on-dark-mobile",
+    "options": {
+      "isDismissible": true,
+      "variant": "negative"
+    }
+  },
+  {
+    "name": "neutral",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "isDismissible": true,
+      "text": "Your changes were saved",
+      "variant": "neutral"
+    }
+  },
+  {
+    "name": "informative",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "isDismissible": true,
+      "text": "Your changes were saved",
+      "variant": "informative"
+    }
+  },
+  {
+    "name": "negative",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "isDismissible": true,
+      "text": "Your changes were saved",
+      "variant": "negative"
+    }
+  },
+  {
+    "name": "negative-dark",
+    "colorScheme": "dark",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "isDismissible": true,
+      "text": "Your changes were saved",
+      "variant": "negative"
+    }
+  },
+  {
+    "name": "informative-wireframe",
+    "colorScheme": "wireframe",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "isDismissible": true,
+      "text": "Your changes were saved",
+      "variant": "informative"
+    }
+  },
+  {
+    "name": "neutral-mobile",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "isDismissible": true,
+      "text": "Your changes were saved",
+      "variant": "neutral"
+    },
+    "scale": "mobile"
+  },
+  {
+    "name": "wrapped-mobile",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "isDismissible": true,
+      "text": "Your changes could not be saved because the connection to the server was lost",
+      "variant": "negative"
+    },
+    "scale": "mobile",
+    "width": 390
+  },
+  {
+    "name": "not-dismissible",
+    "label": "Review the highlighted fields and try again",
+    "options": {
+      "text": "Your changes were saved",
+      "variant": "informative"
+    }
+  }
+]

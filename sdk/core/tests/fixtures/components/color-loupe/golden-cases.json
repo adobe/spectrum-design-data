@@ -1,0 +1,37 @@
+[
+  {
+    "name": "color",
+    "options": {
+      "color": "#e0457b"
+    }
+  },
+  {
+    "name": "transparent",
+    "options": {
+      "color": "#e0457b80"
+    }
+  },
+  {
+    "name": "transparent-dark-mobile",
+    "colorScheme": "dark",
+    "options": {
+      "color": "#e0457b80"
+    },
+    "scale": "mobile"
+  },
+  {
+    "name": "wireframe-mobile",
+    "colorScheme": "wireframe",
+    "options": {
+      "color": "#e0457b"
+    },
+    "scale": "mobile"
+  },
+  {
+    "name": "no-fill",
+    "options": {
+      "color": "#e0457b",
+      "hasFill": false
+    }
+  }
+]

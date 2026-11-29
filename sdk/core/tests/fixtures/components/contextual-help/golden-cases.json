@@ -1,0 +1,48 @@
+[
+  {
+    "name": "default",
+    "options": {
+      "description": "Your admin must grant you permission to view this item. Ask them to update your role.",
+      "href": "https://example.com/permissions",
+      "title": "Permission required"
+    },
+    "states": ["open"]
+  },
+  {
+    "name": "all-on-dark-mobile",
+    "options": {
+      "description": "Your admin must grant you permission to view this item. Ask them to update your role.",
+      "href": "https://example.com/permissions",
+      "icon": "help",
+      "popoverPlacement": "end bottom",
+      "title": "Permission required"
+    }
+  },
+  {
+    "name": "first-values-wireframe",
+    "options": {
+      "description": "Your admin must grant you permission to view this item. Ask them to update your role.",
+      "href": "https://example.com/permissions",
+      "icon": "info",
+      "popoverPlacement": "top",
+      "title": "Permission required"
+    },
+    "states": ["open"]
+  },
+  {
+    "name": "closed",
+    "options": {
+      "description": "Your admin must grant you permission to view this item. Ask them to update your role.",
+      "href": "https://example.com/permissions",
+      "title": "Permission required"
+    }
+  },
+  {
+    "name": "no-link",
+    "options": {
+      "description": "Your admin must grant you permission to view this item. Ask them to update your role.",
+      "title": "Permission required"
+    },
+    "states": ["open"]
+  }
+]

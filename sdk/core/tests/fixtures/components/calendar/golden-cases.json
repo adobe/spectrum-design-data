@@ -1,0 +1,3884 @@
+[
+  {
+    "name": "month-single",
+    "options": {
+      "months": [
+        {
+          "title": "February 2026",
+          "days": [
+            {
+              "label": "1",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "2",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "3",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "4",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "5",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "6",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "7",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "8",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "9",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "10",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "11",
+              "isSelected": true,
+              "isDisabled": false
+            },
+            {
+              "label": "12",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "13",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "14",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "15",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "16",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "17",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "18",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "19",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "20",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "21",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "22",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "23",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "24",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "25",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "26",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "27",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "28",
+              "isSelected": false,
+              "isDisabled": false
+            }
+          ]
+        }
+      ],
+      "weekdays": [
+        {
+          "label": "S"
+        },
+        {
+          "label": "M"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "W"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "F"
+        },
+        {
+          "label": "S"
+        }
+      ]
+    }
+  },
+  {
+    "name": "range-two-weeks",
+    "options": {
+      "months": [
+        {
+          "title": "February 2026",
+          "days": [
+            {
+              "label": "1",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "2",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "3",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "4",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "5",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "6",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "7",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "8",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "9",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "10",
+              "isSelected": true,
+              "isRangeStart": true,
+              "isRangeEnd": false
+            },
+            {
+              "label": "11",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "12",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "13",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "14",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "15",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "16",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "17",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "18",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": true
+            },
+            {
+              "label": "19",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "20",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "21",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "22",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "23",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "24",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "25",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "26",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "27",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "28",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            }
+          ]
+        }
+      ],
+      "selectionMode": "range",
+      "weekdays": [
+        {
+          "label": "S"
+        },
+        {
+          "label": "M"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "W"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "F"
+        },
+        {
+          "label": "S"
+        }
+      ]
+    }
+  },
+  {
+    "name": "range-one-week-dark-mobile",
+    "colorScheme": "dark",
+    "options": {
+      "months": [
+        {
+          "title": "February 2026",
+          "days": [
+            {
+              "label": "1",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "2",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "3",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "4",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "5",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "6",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "7",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "8",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "9",
+              "isSelected": true,
+              "isRangeStart": true,
+              "isRangeEnd": false
+            },
+            {
+              "label": "10",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "11",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "12",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": true
+            },
+            {
+              "label": "13",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "14",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "15",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "16",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "17",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "18",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "19",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "20",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "21",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "22",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "23",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "24",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "25",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "26",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "27",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "28",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            }
+          ]
+        }
+      ],
+      "selectionMode": "range",
+      "weekdays": [
+        {
+          "label": "S"
+        },
+        {
+          "label": "M"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "W"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "F"
+        },
+        {
+          "label": "S"
+        }
+      ]
+    },
+    "scale": "mobile"
+  },
+  {
+    "name": "range-two-adjacent-days",
+    "options": {
+      "months": [
+        {
+          "title": "February 2026",
+          "days": [
+            {
+              "label": "1",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "2",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "3",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "4",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "5",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "6",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "7",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "8",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "9",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "10",
+              "isSelected": true,
+              "isRangeStart": true,
+              "isRangeEnd": false
+            },
+            {
+              "label": "11",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": true
+            },
+            {
+              "label": "12",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "13",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "14",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "15",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "16",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "17",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "18",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "19",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "20",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "21",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "22",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "23",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "24",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "25",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "26",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "27",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "28",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            }
+          ]
+        }
+      ],
+      "selectionMode": "range",
+      "weekdays": [
+        {
+          "label": "S"
+        },
+        {
+          "label": "M"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "W"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "F"
+        },
+        {
+          "label": "S"
+        }
+      ]
+    }
+  },
+  {
+    "name": "range-week-edge",
+    "options": {
+      "months": [
+        {
+          "title": "February 2026",
+          "days": [
+            {
+              "label": "1",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "2",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "3",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "4",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "5",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "6",
+              "isSelected": true,
+              "isRangeStart": true,
+              "isRangeEnd": false
+            },
+            {
+              "label": "7",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "8",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "9",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": true
+            },
+            {
+              "label": "10",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "11",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "12",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "13",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "14",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "15",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "16",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "17",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "18",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "19",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "20",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "21",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "22",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "23",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "24",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "25",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "26",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "27",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "28",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            }
+          ]
+        }
+      ],
+      "selectionMode": "range",
+      "weekdays": [
+        {
+          "label": "S"
+        },
+        {
+          "label": "M"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "W"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "F"
+        },
+        {
+          "label": "S"
+        }
+      ]
+    }
+  },
+  {
+    "name": "range-edge-ends",
+    "options": {
+      "months": [
+        {
+          "title": "February 2026",
+          "days": [
+            {
+              "label": "1",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "2",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "3",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "4",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "5",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "6",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "7",
+              "isSelected": true,
+              "isRangeStart": true,
+              "isRangeEnd": false
+            },
+            {
+              "label": "8",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": true
+            },
+            {
+              "label": "9",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "10",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "11",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "12",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "13",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "14",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "15",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "16",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "17",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "18",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "19",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "20",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "21",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "22",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "23",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "24",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "25",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "26",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "27",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "28",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            }
+          ]
+        }
+      ],
+      "selectionMode": "range",
+      "weekdays": [
+        {
+          "label": "S"
+        },
+        {
+          "label": "M"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "W"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "F"
+        },
+        {
+          "label": "S"
+        }
+      ]
+    }
+  },
+  {
+    "name": "range-single-day",
+    "options": {
+      "months": [
+        {
+          "title": "February 2026",
+          "days": [
+            {
+              "label": "1",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "2",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "3",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "4",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "5",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "6",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "7",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "8",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "9",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "10",
+              "isSelected": true,
+              "isRangeStart": true,
+              "isRangeEnd": true
+            },
+            {
+              "label": "11",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "12",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "13",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "14",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "15",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "16",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "17",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "18",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "19",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "20",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "21",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "22",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "23",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "24",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "25",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "26",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "27",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "28",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            }
+          ]
+        }
+      ],
+      "selectionMode": "range",
+      "weekdays": [
+        {
+          "label": "S"
+        },
+        {
+          "label": "M"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "W"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "F"
+        },
+        {
+          "label": "S"
+        }
+      ]
+    }
+  },
+  {
+    "name": "range-error",
+    "options": {
+      "isError": true,
+      "months": [
+        {
+          "title": "February 2026",
+          "days": [
+            {
+              "label": "1",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "2",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "3",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "4",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "5",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "6",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "7",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "8",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "9",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "10",
+              "isSelected": true,
+              "isRangeStart": true,
+              "isRangeEnd": false
+            },
+            {
+              "label": "11",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "12",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "13",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "14",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "15",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "16",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "17",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "18",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": true
+            },
+            {
+              "label": "19",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "20",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "21",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "22",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "23",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "24",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "25",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "26",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "27",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "28",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            }
+          ]
+        }
+      ],
+      "selectionMode": "range",
+      "weekdays": [
+        {
+          "label": "S"
+        },
+        {
+          "label": "M"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "W"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "F"
+        },
+        {
+          "label": "S"
+        }
+      ]
+    }
+  },
+  {
+    "name": "today-plain",
+    "options": {
+      "months": [
+        {
+          "title": "February 2026",
+          "days": [
+            {
+              "label": "1",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "2",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "3",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "4",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "5",
+              "isSelected": false,
+              "isDisabled": false,
+              "isToday": true
+            },
+            {
+              "label": "6",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "7",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "8",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "9",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "10",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "11",
+              "isSelected": true,
+              "isDisabled": false
+            },
+            {
+              "label": "12",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "13",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "14",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "15",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "16",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "17",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "18",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "19",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "20",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "21",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "22",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "23",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "24",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "25",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "26",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "27",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "28",
+              "isSelected": false,
+              "isDisabled": false
+            }
+          ]
+        }
+      ],
+      "weekdays": [
+        {
+          "label": "S"
+        },
+        {
+          "label": "M"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "W"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "F"
+        },
+        {
+          "label": "S"
+        }
+      ]
+    }
+  },
+  {
+    "name": "today-selected",
+    "options": {
+      "months": [
+        {
+          "title": "February 2026",
+          "days": [
+            {
+              "label": "1",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "2",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "3",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "4",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "5",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "6",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "7",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "8",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "9",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "10",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "11",
+              "isSelected": true,
+              "isDisabled": false,
+              "isToday": true
+            },
+            {
+              "label": "12",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "13",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "14",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "15",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "16",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "17",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "18",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "19",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "20",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "21",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "22",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "23",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "24",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "25",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "26",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "27",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "28",
+              "isSelected": false,
+              "isDisabled": false
+            }
+          ]
+        }
+      ],
+      "weekdays": [
+        {
+          "label": "S"
+        },
+        {
+          "label": "M"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "W"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "F"
+        },
+        {
+          "label": "S"
+        }
+      ]
+    }
+  },
+  {
+    "name": "today-disabled",
+    "options": {
+      "months": [
+        {
+          "title": "February 2026",
+          "days": [
+            {
+              "label": "1",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "2",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "3",
+              "isSelected": false,
+              "isDisabled": true,
+              "isToday": true
+            },
+            {
+              "label": "4",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "5",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "6",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "7",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "8",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "9",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "10",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "11",
+              "isSelected": true,
+              "isDisabled": false
+            },
+            {
+              "label": "12",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "13",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "14",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "15",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "16",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "17",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "18",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "19",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "20",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "21",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "22",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "23",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "24",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "25",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "26",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "27",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "28",
+              "isSelected": false,
+              "isDisabled": false
+            }
+          ]
+        }
+      ],
+      "weekdays": [
+        {
+          "label": "S"
+        },
+        {
+          "label": "M"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "W"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "F"
+        },
+        {
+          "label": "S"
+        }
+      ]
+    }
+  },
+  {
+    "name": "today-in-range",
+    "options": {
+      "months": [
+        {
+          "title": "February 2026",
+          "days": [
+            {
+              "label": "1",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "2",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "3",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "4",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "5",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "6",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "7",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "8",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "9",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "10",
+              "isSelected": true,
+              "isRangeStart": true,
+              "isRangeEnd": false
+            },
+            {
+              "label": "11",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "12",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "13",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "14",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": false,
+              "isToday": true
+            },
+            {
+              "label": "15",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "16",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "17",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "18",
+              "isSelected": true,
+              "isRangeStart": false,
+              "isRangeEnd": true
+            },
+            {
+              "label": "19",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "20",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "21",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "22",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "23",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "24",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "25",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "26",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "27",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            },
+            {
+              "label": "28",
+              "isSelected": false,
+              "isRangeStart": false,
+              "isRangeEnd": false
+            }
+          ]
+        }
+      ],
+      "selectionMode": "range",
+      "weekdays": [
+        {
+          "label": "S"
+        },
+        {
+          "label": "M"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "W"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "F"
+        },
+        {
+          "label": "S"
+        }
+      ]
+    }
+  },
+  {
+    "name": "today-error",
+    "options": {
+      "isError": true,
+      "months": [
+        {
+          "title": "February 2026",
+          "days": [
+            {
+              "label": "1",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "2",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "3",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "4",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "5",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "6",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "7",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "8",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "9",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "10",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "11",
+              "isSelected": true,
+              "isDisabled": false,
+              "isToday": true
+            },
+            {
+              "label": "12",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "13",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "14",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "15",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "16",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "17",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "18",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "19",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "20",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "21",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "22",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "23",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "24",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "25",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "26",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "27",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "28",
+              "isSelected": false,
+              "isDisabled": false
+            }
+          ]
+        }
+      ],
+      "weekdays": [
+        {
+          "label": "S"
+        },
+        {
+          "label": "M"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "W"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "F"
+        },
+        {
+          "label": "S"
+        }
+      ]
+    }
+  },
+  {
+    "name": "today-selected-dark-mobile",
+    "colorScheme": "dark",
+    "options": {
+      "months": [
+        {
+          "title": "February 2026",
+          "days": [
+            {
+              "label": "1",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "2",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "3",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "4",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "5",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "6",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "7",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "8",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "9",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "10",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "11",
+              "isSelected": true,
+              "isDisabled": false,
+              "isToday": true
+            },
+            {
+              "label": "12",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "13",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "14",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "15",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "16",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "17",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "18",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "19",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "20",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "21",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "22",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "23",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "24",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "25",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "26",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "27",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "28",
+              "isSelected": false,
+              "isDisabled": false
+            }
+          ]
+        }
+      ],
+      "weekdays": [
+        {
+          "label": "S"
+        },
+        {
+          "label": "M"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "W"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "F"
+        },
+        {
+          "label": "S"
+        }
+      ]
+    },
+    "scale": "mobile"
+  },
+  {
+    "name": "months-double",
+    "options": {
+      "months": [
+        {
+          "title": "February 2026",
+          "days": [
+            {
+              "label": "1",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "2",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "3",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "4",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "5",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "6",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "7",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "8",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "9",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "10",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "11",
+              "isSelected": true,
+              "isDisabled": false
+            },
+            {
+              "label": "12",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "13",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "14",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "15",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "16",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "17",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "18",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "19",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "20",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "21",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "22",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "23",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "24",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "25",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "26",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "27",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "28",
+              "isSelected": false,
+              "isDisabled": false
+            }
+          ]
+        },
+        {
+          "title": "March 2026",
+          "days": [
+            {
+              "label": "1",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "2",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "3",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "4",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "5",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "6",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "7",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "8",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "9",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "10",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "11",
+              "isSelected": true,
+              "isDisabled": false
+            },
+            {
+              "label": "12",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "13",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "14",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "15",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "16",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "17",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "18",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "19",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "20",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "21",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "22",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "23",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "24",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "25",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "26",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "27",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "28",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "29",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "30",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "31",
+              "isSelected": false,
+              "isDisabled": false
+            }
+          ]
+        }
+      ],
+      "weekdays": [
+        {
+          "label": "S"
+        },
+        {
+          "label": "M"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "W"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "F"
+        },
+        {
+          "label": "S"
+        }
+      ]
+    }
+  },
+  {
+    "name": "months-triple-dark-mobile",
+    "colorScheme": "dark",
+    "options": {
+      "months": [
+        {
+          "title": "February 2026",
+          "days": [
+            {
+              "label": "1",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "2",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "3",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "4",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "5",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "6",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "7",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "8",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "9",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "10",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "11",
+              "isSelected": true,
+              "isDisabled": false
+            },
+            {
+              "label": "12",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "13",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "14",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "15",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "16",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "17",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "18",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "19",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "20",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "21",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "22",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "23",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "24",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "25",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "26",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "27",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "28",
+              "isSelected": false,
+              "isDisabled": false
+            }
+          ]
+        },
+        {
+          "title": "March 2026",
+          "days": [
+            {
+              "label": "1",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "2",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "3",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "4",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "5",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "6",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "7",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "8",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "9",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "10",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "11",
+              "isSelected": true,
+              "isDisabled": false
+            },
+            {
+              "label": "12",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "13",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "14",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "15",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "16",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "17",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "18",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "19",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "20",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "21",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "22",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "23",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "24",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "25",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "26",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "27",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "28",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "29",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "30",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "31",
+              "isSelected": false,
+              "isDisabled": false
+            }
+          ]
+        },
+        {
+          "title": "April 2026",
+          "days": [
+            {
+              "label": ""
+            },
+            {
+              "label": ""
+            },
+            {
+              "label": ""
+            },
+            {
+              "label": "1",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "2",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "3",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "4",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "5",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "6",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "7",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "8",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "9",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "10",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "11",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "12",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "13",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "14",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "15",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "16",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "17",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "18",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "19",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "20",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "21",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "22",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "23",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "24",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "25",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "26",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "27",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "28",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "29",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "30",
+              "isSelected": false,
+              "isDisabled": false
+            }
+          ]
+        }
+      ],
+      "weekdays": [
+        {
+          "label": "S"
+        },
+        {
+          "label": "M"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "W"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "F"
+        },
+        {
+          "label": "S"
+        }
+      ]
+    },
+    "scale": "mobile"
+  },
+  {
+    "name": "month-hover",
+    "options": {
+      "months": [
+        {
+          "title": "February 2026",
+          "days": [
+            {
+              "label": "1",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "2",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "3",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "4",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "5",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "6",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "7",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "8",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "9",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "10",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "11",
+              "isSelected": true,
+              "isDisabled": false
+            },
+            {
+              "label": "12",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "13",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "14",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "15",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "16",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "17",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "18",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "19",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "20",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "21",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "22",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "23",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "24",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "25",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "26",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "27",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "28",
+              "isSelected": false,
+              "isDisabled": false
+            }
+          ]
+        }
+      ],
+      "weekdays": [
+        {
+          "label": "S"
+        },
+        {
+          "label": "M"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "W"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "F"
+        },
+        {
+          "label": "S"
+        }
+      ]
+    },
+    "states": ["hover"]
+  },
+  {
+    "name": "month-error",
+    "options": {
+      "isError": true,
+      "months": [
+        {
+          "title": "February 2026",
+          "days": [
+            {
+              "label": "1",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "2",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "3",
+              "isSelected": false,
+              "isDisabled": true
+            },
+            {
+              "label": "4",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "5",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "6",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "7",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "8",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "9",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "10",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "11",
+              "isSelected": true,
+              "isDisabled": false
+            },
+            {
+              "label": "12",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "13",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "14",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "15",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "16",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "17",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "18",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "19",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "20",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "21",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "22",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "23",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "24",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "25",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "26",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "27",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "28",
+              "isSelected": false,
+              "isDisabled": false
+            }
+          ]
+        }
+      ],
+      "weekdays": [
+        {
+          "label": "S"
+        },
+        {
+          "label": "M"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "W"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "F"
+        },
+        {
+          "label": "S"
+        }
+      ]
+    }
+  }
+]
