@@ -4057,5 +4057,145 @@
       ],
       "isDisabled": true
     }
+  },
+  {
+    "name": "month-three-rows",
+    "options": {
+      "months": [
+        {
+          "title": "February 2026",
+          "days": [
+            {
+              "label": "1",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "2",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "3",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "4",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "5",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "6",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "7",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "8",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "9",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "10",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "11",
+              "isSelected": true,
+              "isDisabled": false
+            },
+            {
+              "label": "12",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "13",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "14",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "15",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "16",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "17",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "18",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "19",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "20",
+              "isSelected": false,
+              "isDisabled": false
+            },
+            {
+              "label": "21",
+              "isSelected": false,
+              "isDisabled": false
+            }
+          ]
+        }
+      ],
+      "weekdays": [
+        {
+          "label": "S"
+        },
+        {
+          "label": "M"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "W"
+        },
+        {
+          "label": "T"
+        },
+        {
+          "label": "F"
+        },
+        {
+          "label": "S"
+        }
+      ]
+    }
   }
 ]
