@@ -14,7 +14,7 @@
 //! section per ratchet, so PRs for different components touch different files:
 //!
 //! ```json
-//! { "lint": { "SPEC-067": 2 }, "samePinSet": 1, "status": 3 }
+//! { "contextSelector": 7, "lint": { "SPEC-067": 2 }, "samePinSet": 1, "status": 3 }
 //! ```
 //!
 //! A ratchet reads its section from every component with [`read_section`] and, when its
@@ -31,10 +31,11 @@ use serde_json::Value;
 pub const STATUS: &str = "status";
 pub const LINT: &str = "lint";
 pub const SAME_PIN_SET: &str = "samePinSet";
+pub const CONTEXT_SELECTOR: &str = "contextSelector";
 
 /// Every section a `baselines.json` may hold. Any other name is an error, so a typo cannot
 /// leave a baseline silently unread.
-const SECTIONS: &[&str] = &[STATUS, LINT, SAME_PIN_SET];
+const SECTIONS: &[&str] = &[STATUS, LINT, SAME_PIN_SET, CONTEXT_SELECTOR];
 
 pub fn components_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/components")
@@ -181,10 +182,11 @@ mod tests {
 
     #[test]
     fn known_sections_parse() {
-        let parsed =
-            parse_sections(r#"{ "lint": { "SPEC-067": 2 }, "samePinSet": 1, "status": 3 }"#)
-                .unwrap();
-        assert_eq!(parsed.len(), 3);
+        let parsed = parse_sections(
+            r#"{ "contextSelector": 7, "lint": { "SPEC-067": 2 }, "samePinSet": 1, "status": 3 }"#,
+        )
+        .unwrap();
+        assert_eq!(parsed.len(), 4);
     }
 
     #[test]

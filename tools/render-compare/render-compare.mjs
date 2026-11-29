@@ -749,10 +749,45 @@ function leafDiff(a, b) {
     : d;
 }
 
+const NEUTRAL_SECTIONS = new Set(["accessibility", "usage", "decision-log"]);
+/** Keys of the sections that differ between two `sections` lists (added or removed ones included). */
+function sectionKeysChanged(a, b) {
+  const by = (l) => new Map((l ?? []).map((sec) => [sec.key, JSON.stringify(sec)]));
+  const x = by(a);
+  const y = by(b);
+  return [...new Set([...x.keys(), ...y.keys()])].filter(
+    (k) => x.get(k) !== y.get(k),
+  );
+}
+
+/** Unified diff of the changed sections, capped at 40 lines. */
+function sectionsDiff(a, b, keys) {
+  const pick = (l) => (l ?? []).filter((sec) => keys.includes(sec.key));
+  const d = mkdtempSync(join(tmpdir(), "rc-sections-"));
+  try {
+    writeFileSync(join(d, "base"), JSON.stringify(pick(a), null, 2) + "\n");
+    writeFileSync(join(d, "pr"), JSON.stringify(pick(b), null, 2) + "\n");
+    let text = "";
+    try {
+      execFileSync("diff", ["-u", join(d, "base"), join(d, "pr")]);
+    } catch (e) {
+      if (e.code === "ENOENT") return ["(diff is not installed: no sections diff)"];
+      text = String(e.stdout ?? "");
+    }
+    const lines = text.split("\n").filter(Boolean).slice(2);
+    return lines.length > 40
+      ? [...lines.slice(0, 40), `... ${lines.length - 40} more diff lines`]
+      : lines;
+  } finally {
+    rmSync(d, { recursive: true, force: true });
+  }
+}
+
 const sheets = {
   run: false,
   components: 0,
   restDiff: [],
+  sectionsNeutral: [],
   sceneBlocks: [],
   lost: 0,
   gained: 0,
@@ -822,9 +857,30 @@ if (!opt["no-spec-sheet"]) {
     const restChanged =
       sha(numberGradients(JSON.stringify(x.rest))) !==
       sha(numberGradients(JSON.stringify(y.rest)));
-    if (restChanged)
+    const restKeys = restChanged
+      ? [
+          ...new Set([...Object.keys(x.rest), ...Object.keys(y.rest)]),
+        ].filter((k) => JSON.stringify(x.rest[k]) !== JSON.stringify(y.rest[k]))
+      : [];
+    // Allowlist by section key: these sections come from behavior contracts and authored docs, not from
+    // relationships, tokens or options (anatomy--api, anatomy--tokens, states and the anatomy gallery live
+    // only in `sections` and must keep failing). An unknown or added/removed section fails.
+    const secChanged = restKeys.includes("sections")
+      ? sectionKeysChanged(x.rest.sections, y.rest.sections)
+      : [];
+    const sectionsOnly =
+      restKeys.length > 0 &&
+      restKeys.every((k) => k === "sections") &&
+      secChanged.every((k) => NEUTRAL_SECTIONS.has(k));
+    if (restChanged && sectionsOnly)
+      sheets.sectionsNeutral.push({
+        component: f.slice(0, -5),
+        sections: secChanged,
+        diff: sectionsDiff(x.rest.sections, y.rest.sections, secChanged),
+      });
+    else if (restChanged)
       sheets.restDiff.push(
-        `${f.slice(0, -5)} (${[...new Set([...Object.keys(x.rest), ...Object.keys(y.rest)])].filter((k) => JSON.stringify(x.rest[k]) !== JSON.stringify(y.rest[k])).join("/")})`,
+        `${f.slice(0, -5)} (${restKeys.map((k) => (k === "sections" ? `sections[${secChanged.join(",")}]` : k)).join("/")})`,
       );
     if (restChanged) {
       const yb = new Map(y.blocks.map((blk) => [blk.b, blk.v]));
@@ -936,6 +992,19 @@ if (sheets.run) {
     console.log(
       `  outside-rows diff: ${sheets.restDiff.slice(0, 10).join(", ")}`,
     );
+  if (sheets.sectionsNeutral.length) {
+    console.log(
+      `spec-sheet sections changed (neutral): ${sheets.sectionsNeutral.length} component(s): ${sheets.sectionsNeutral.map((e) => e.component).join(", ")}`,
+    );
+    for (const e of sheets.sectionsNeutral.slice(0, 5))
+      console.log(
+        `  sections diff ${e.component} [${e.sections.join(",")}]:\n    ${e.diff.join("\n    ")}`,
+      );
+    if (sheets.sectionsNeutral.length > 5)
+      console.log(
+        `  ... ${sheets.sectionsNeutral.length - 5} more component(s) with a sections diff (not printed)`,
+      );
+  }
   if (sheets.lostComponents.length)
     console.log(`  sheets lost: ${sheets.lostComponents.join(", ")}`);
   if (sheets.gainedComponents.length)

@@ -15,19 +15,22 @@
 //! `context` selectors may not rise, and a recipe with no entry starts at zero. When a count
 //! falls, the test fails until the baseline is lowered, so the gain is locked in:
 //! `UPDATE_CONTEXT_SELECTOR_BASELINE=1 cargo test -p design-data-core --test context_selector_baseline`
+//!
+//! The baseline is the `contextSelector` section of
+//! `tests/fixtures/components/<name>/baselines.json`.
+
+mod common;
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
+
+use common::baselines;
 
 use design_data_core::graph::TokenGraph;
 use design_data_core::status::status_report;
 
 fn data_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../packages/design-data")
-}
-
-fn baseline_path() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/context-selector-baseline.json")
 }
 
 /// Components that have a recipe and at least one `context` selector.
@@ -57,15 +60,23 @@ fn context_selector_counts_match_the_baseline() {
     let actual = actual_counts();
 
     if std::env::var_os("UPDATE_CONTEXT_SELECTOR_BASELINE").is_some() {
-        let json = serde_json::to_string_pretty(&actual).unwrap() + "\n";
-        std::fs::write(baseline_path(), json).expect("write baseline");
+        let values = actual
+            .iter()
+            .map(|(name, n)| (name.clone(), serde_json::json!(n)))
+            .collect();
+        baselines::write_section(baselines::CONTEXT_SELECTOR, &values);
         return;
     }
 
-    let baseline: BTreeMap<String, usize> = serde_json::from_str(
-        &std::fs::read_to_string(baseline_path()).expect("read context-selector-baseline.json"),
-    )
-    .expect("parse baseline");
+    let baseline: BTreeMap<String, usize> = baselines::read_section(baselines::CONTEXT_SELECTOR)
+        .into_iter()
+        .map(|(name, v)| {
+            let n = v
+                .as_u64()
+                .unwrap_or_else(|| panic!("{name}: contextSelector baseline {v} is not a count"));
+            (name, n as usize)
+        })
+        .collect();
 
     let mut problems = Vec::new();
     for name in actual.keys().chain(baseline.keys()) {

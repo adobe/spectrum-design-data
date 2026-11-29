@@ -35,6 +35,40 @@ expect() { # expect <exit> <label> <command...>
   echo "ok: $label"
 }
 
+# spec-sheet sections: only the accessibility, usage and decision-log sections are neutral (behavior contracts and
+# authored docs); every other sections change, any other key outside rows, a row, a stderr or exit-code diff still fails.
+# The PR CLI is a shim: it runs the real CLI, then edits the badge sheet (spec-sheet) or adds stderr/exit code (render).
+sections_cases() {
+shim() { # shim <jq filter for the badge sheet> [shell run after a render]
+  printf '#!/usr/bin/env bash\n"%s" "$@"; rc=$?; [ $rc = 0 ] || exit $rc\ncase "$1" in render) %s;; spec-sheet) while [ $# -gt 0 ]; do [ "$1" = -o ] && o="$2"; shift; done\n  f="$o/badge.json"; jq %q "$f" >"$f.t" && mv "$f.t" "$f";; esac\n' "$CLI" "${2:-:}" "$1" >"$w/shim.sh"; chmod +x "$w/shim.sh"; }
+sc() { node "$HERE/render-compare.mjs" --base-root "$w/a" --pr-root "$w/a" --base-cli "$CLI" --pr-cli "$w/shim.sh" --components badge --sample 2 --png-sample 0 "$@"; }
+addblock() { echo "(.sections[] | select(.key==\"$1\")).blocks += [{\"id\":\"$2\",\"kind\":\"table\",\"rows\":[[\"probe\"]]}]"; }
+shim "$(addblock accessibility accessibility--keyboard)"
+expect 0 "an accessibility sections-only change is neutral" sc
+grep -q "^spec-sheet sections changed (neutral): 1 component(s): badge" "$w/out.txt" && grep -q "^    +.*probe" "$w/out.txt" && grep -q "render-compare: PASS" "$w/out.txt" || { cat "$w/out.txt" >&2; echo "FAIL: neutral line or section diff missing" >&2; exit 1; }
+shim "$(addblock anatomy anatomy--tokens)"
+expect 1 "a tokens-table sections change fails" sc
+grep -q "outside-rows diff: badge (sections\[anatomy\])" "$w/out.txt" || { cat "$w/out.txt" >&2; echo "FAIL: anatomy sections not reported" >&2; exit 1; }
+shim "$(addblock states states--table)"
+expect 1 "a states sections change fails" sc
+shim '.sections += [{"key":"unknown-kind","blocks":[]}]'
+expect 1 "an unknown added section fails (allowlist)" sc
+shim '.pages[0].probe = "x"'
+expect 1 "a non-row pages change fails" sc
+grep -q "outside-rows diff: badge (pages)" "$w/out.txt" || { echo "FAIL: pages key not reported" >&2; exit 1; }
+shim '.pages[0].blocks[0].rows += [["row-probe"]]'
+expect 1 "a spec-sheet row change still fails" sc
+grep -q "rows lost 0, gained 1" "$w/out.txt" || { cat "$w/out.txt" >&2; echo "FAIL: row diff not reported" >&2; exit 1; }
+shim '.size = "probe"'
+expect 1 "a non-sections spec-sheet change still fails" sc
+grep -q "outside-rows diff: badge (size)" "$w/out.txt" || { echo "FAIL: outside-rows not reported" >&2; exit 1; }
+shim . 'echo probe >&2'
+expect 1 "a stderr-only difference fails" sc --no-spec-sheet
+shim . 'exit 3'
+expect 1 "an exit-code-only difference fails" sc --no-spec-sheet
+}
+[ "${ONLY:-}" = sections ] && { w="$w" sections_cases; echo "render-compare selftest (sections only): OK"; exit 0; }
+
 # the matrix must keep option values (a dedupe bug once dropped every option case) and cover all pairs
 data="$w/a/packages/design-data"
 node --input-type=module -e "
@@ -119,4 +153,5 @@ grep -q "not a repo-root layout" "$w/out.txt" || { echo "FAIL: wrong-directory m
 # a layout with no relationships: refused, not rendered vacuously
 rm -rf "$w/b/packages/design-data/relationships"
 expect 2 "missing relationships fail loudly" rc
+sections_cases
 echo "render-compare selftest: OK"

@@ -1738,6 +1738,7 @@ rules:
       relationship is not judged.
     message: "Stroke style of part '{part}' of '{component}': {problem}"
     spec_ref: spec/component-visuals.md#dashed-and-per-side-strokes
+    introduced_in: "1.0.0-draft"
 
   - id: SPEC-122
     name: recipe-facets-resolve
@@ -1812,4 +1813,18 @@ rules:
       A relationship's `scope.ordinal` MUST be an integer of 1 or more.
     message: "scope.ordinal {value} is not an integer of 1 or more"
     spec_ref: spec/relationship-format.md#identity
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-126
+    name: behavior-relations-well-formed
+    severity: warning
+    layer: 2
+    category: component
+    assert: >
+      A behavior contract's `relations` MUST name elements the dataset can resolve: an end is an
+      anatomy part of the component or a registered external role, and at least one end is an
+      anatomy part; `kind` is `labelledby` or `describedby`; no element relates to itself, and the
+      relations of one kind form no cycle; a `when` reads a facet the contract declares.
+    message: "Behavior contract of '{component}' relation {index} {problem}"
+    spec_ref: spec/behavior-contract.md#validation
     introduced_in: "1.0.0-draft"
