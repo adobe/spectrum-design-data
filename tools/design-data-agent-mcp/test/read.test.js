@@ -347,3 +347,87 @@ test("token_refinements returns specificity and neighbors", async (t) => {
   t.is(result.broader[0].name, "neutral-content-color-hover");
   await t.throwsAsync(() => refinements({ token: "no-such-token" }));
 });
+
+// ── alias values ──────────────────────────────────────────────────────────────
+
+const CONTAINER_PADDING_SMALL = "4c8d7d30-f0fb-4306-b78a-09ec0f2ffd97";
+
+test("query_tokens adds the final value of an alias", async (t) => {
+  const [token] = await getHandler("query_tokens")({
+    filter: `uuid=${CONTAINER_PADDING_SMALL}`,
+  });
+  t.is(token.value, "12px");
+  t.false(Object.hasOwn(token, "chain"));
+});
+
+test("query_tokens view=full adds the alias chain", async (t) => {
+  const [token] = await getHandler("query_tokens")({
+    filter: `uuid=${CONTAINER_PADDING_SMALL}`,
+    view: "full",
+  });
+  t.is(token.value, "12px");
+  t.true(token.chain.includes("{spacing-200}"));
+});
+
+test("suggest_token adds a value, and a chain in the full view", async (t) => {
+  const suggest = getHandler("suggest_token");
+  const intent = "container padding small";
+  const hit = (rs) => rs.find((r) => r.tokenUuid === CONTAINER_PADDING_SMALL);
+  const compact = hit(await suggest({ intent, limit: 20 }));
+  t.is(compact.value, "12px");
+  t.false(Object.hasOwn(compact, "chain"));
+  const full = hit(await suggest({ intent, limit: 20, view: "full" }));
+  t.true(full.chain.includes("{spacing-200}"));
+});
+
+// Light and dark twins share a name: each must show its own value (uuid, not name, lookup).
+const TWINS = [
+  [
+    "d9d8488d-9b38-47e0-9660-dcad040f3ca8",
+    "rgb(59, 99, 251)",
+    "accent-background-color-default",
+  ],
+  [
+    "f24eb871-6419-4cef-88a2-cca8548ae31e",
+    "rgb(64, 105, 253)",
+    "accent-background-color-default",
+  ],
+  [
+    "3b09b2fd-cbf9-4933-9655-27a75d984f06",
+    "rgb(80, 80, 80)",
+    "neutral-subdued-background-color-default",
+  ],
+  [
+    "bc9979cb-e7c6-45b2-be4d-0ba3c817e2ef",
+    "rgb(109, 109, 109)",
+    "neutral-subdued-background-color-default",
+  ],
+];
+
+test("query_tokens and suggest_token show each light/dark twin's own value", async (t) => {
+  const suggest = getHandler("suggest_token");
+  const query = getHandler("query_tokens");
+  const found = new Map();
+  for (const name of new Set(TWINS.map((x) => x[2]))) {
+    for (const r of await suggest({
+      intent: name.replaceAll("-", " "),
+      limit: 30,
+    }))
+      found.set(r.tokenUuid, r.value);
+  }
+  for (const [uuid, value] of TWINS) {
+    const [q] = await query({ filter: `uuid=${uuid}` });
+    t.is(q.value, value, `query ${uuid}`);
+    t.is(found.get(uuid), value, `suggest ${uuid}`);
+  }
+});
+
+test("query_tokens drops duplicated schema and uuid fields from raw", async (t) => {
+  const [q] = await getHandler("query_tokens")({
+    filter: `uuid=${TWINS[0][0]}`,
+  });
+  t.false("schemaUrl" in q);
+  t.false("$schema" in q.raw);
+  t.false("uuid" in q.raw);
+  t.is(q.uuid, TWINS[0][0]);
+});
