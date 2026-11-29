@@ -744,8 +744,8 @@
       "part": "field",
       "property": "color"
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Background",
+    "contextRole": ["background"],
     "$ref": "a8c6363c-5297-41e3-ad76-1b6d0d3a3cc9",
     "uuid": "33537c33-ab81-5875-a338-5a9ff360f03f"
   },
@@ -755,8 +755,8 @@
       "part": "field",
       "property": "color"
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Background",
+    "contextRole": ["background"],
     "$ref": "ac61b090-d356-4f7f-ac6d-b4f20617c9e3",
     "uuid": "fd0339b1-cbbe-5142-abfd-0125f8338e32"
   },
@@ -766,8 +766,8 @@
       "part": "field",
       "property": "color"
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Background",
+    "contextRole": ["background"],
     "$ref": "0906f3b2-74a9-4012-9e26-4d8f68f0eba9",
     "uuid": "0f53c2c3-fcdd-5779-a514-bacb45b5c091"
   },
@@ -777,8 +777,8 @@
       "part": "field",
       "property": "color"
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Border",
+    "contextRole": ["border"],
     "$ref": "aad52960-a7ec-4f69-85f9-3e1a87975120",
     "uuid": "a484738b-4586-57d4-93d4-09f90002426b"
   },
@@ -788,8 +788,8 @@
       "part": "field",
       "property": "color"
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Border",
+    "contextRole": ["border"],
     "$ref": "cc8c4299-c40d-4e93-80b2-c052ee8aaf40",
     "uuid": "0bf7524e-4816-53db-973b-2af4ac507007"
   },
@@ -799,8 +799,8 @@
       "part": "field",
       "property": "color"
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Border",
+    "contextRole": ["border"],
     "$ref": "57d4b287-c9d9-4c56-894b-2df496d9a3b4",
     "uuid": "2bebf3ad-4b60-5707-9a67-9a11b9f7c2fa"
   },
@@ -808,10 +808,13 @@
     "scope": {
       "component": "tag-field",
       "part": "field",
-      "property": "color"
+      "property": "color",
+      "options": {
+        "state": ["hover"]
+      }
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Border",
+    "contextRole": ["border"],
     "$ref": "9a4b4fc4-25e4-4ca8-b0d1-949c5851b47e",
     "uuid": "a0fca59b-d50e-5e19-a6ec-bc811e38a56b"
   },
@@ -819,10 +822,13 @@
     "scope": {
       "component": "tag-field",
       "part": "field",
-      "property": "color"
+      "property": "color",
+      "options": {
+        "state": ["hover"]
+      }
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Border",
+    "contextRole": ["border"],
     "$ref": "c34dd99f-e576-4c98-a89d-86dd47514c55",
     "uuid": "faba1392-93f8-56a5-a1ca-1a641ec204ab"
   },
@@ -830,10 +836,13 @@
     "scope": {
       "component": "tag-field",
       "part": "field",
-      "property": "color"
+      "property": "color",
+      "options": {
+        "state": ["hover"]
+      }
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Border",
+    "contextRole": ["border"],
     "$ref": "4634f126-2240-4de9-b244-ab2b833d70ef",
     "uuid": "18d81028-5345-5d98-9ecb-cfe375c17aa2"
   },
@@ -841,10 +850,13 @@
     "scope": {
       "component": "tag-field",
       "part": "field",
-      "property": "color"
+      "property": "color",
+      "options": {
+        "state": ["focus", "hover"]
+      }
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Border",
+    "contextRole": ["border"],
     "$ref": "59093f0d-98b7-4659-bea6-3248ad20e96c",
     "uuid": "8cbfcdc8-d771-590a-9030-1030e1962571"
   },
@@ -852,10 +864,13 @@
     "scope": {
       "component": "tag-field",
       "part": "field",
-      "property": "color"
+      "property": "color",
+      "options": {
+        "state": ["focus", "hover"]
+      }
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Border",
+    "contextRole": ["border"],
     "$ref": "90d25d68-afb1-4b2a-9dba-3fe22d44976f",
     "uuid": "91d23f0b-40d6-5985-8b07-60ee9757d090"
   },
@@ -863,10 +878,13 @@
     "scope": {
       "component": "tag-field",
       "part": "field",
-      "property": "color"
+      "property": "color",
+      "options": {
+        "state": ["focus", "hover"]
+      }
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Border",
+    "contextRole": ["border"],
     "$ref": "93fb6cac-b190-4a5a-951f-f5dc4c0d5978",
     "uuid": "1142d294-023c-563f-ad40-f1fe2435d519"
   },
@@ -874,10 +892,13 @@
     "scope": {
       "component": "tag-field",
       "part": "field",
-      "property": "color"
+      "property": "color",
+      "options": {
+        "state": ["focus"]
+      }
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Border",
+    "contextRole": ["border"],
     "$ref": "2caf1f36-80b9-4659-90be-8d89672bb19f",
     "uuid": "f31cc5da-e7dc-57d3-8037-9db7b9289689"
   },
@@ -885,10 +906,13 @@
     "scope": {
       "component": "tag-field",
       "part": "field",
-      "property": "color"
+      "property": "color",
+      "options": {
+        "state": ["focus"]
+      }
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Border",
+    "contextRole": ["border"],
     "$ref": "d39fc368-ec71-40cd-85e9-afb07862f2b7",
     "uuid": "a69d8468-04c2-59d6-9425-1eeee3473030"
   },
@@ -896,10 +920,13 @@
     "scope": {
       "component": "tag-field",
       "part": "field",
-      "property": "color"
+      "property": "color",
+      "options": {
+        "state": ["focus"]
+      }
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Border",
+    "contextRole": ["border"],
     "$ref": "22e79b14-2a60-4721-8e9b-800fa9e7a128",
     "uuid": "29f8ed8a-875b-529b-b19d-a862fa977d5f"
   },
