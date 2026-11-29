@@ -357,7 +357,7 @@ test("measurements of nested parts, the focus ring and the press ratio are drawn
     "switch-control-width-medium · 26px",
     "border-width-200 · 2px",
     "focus-indicator-thickness · 2px",
-    "focus-ring-gap · 2px",
+    "focus-indicator-gap · 2px",
     "component-size-width-ratio-down · 0.3333",
   ])
     t.true(legends.includes(expected), expected + " in " + legends.join("|"));
