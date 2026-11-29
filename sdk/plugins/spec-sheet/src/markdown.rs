@@ -104,7 +104,7 @@ fn section_block(out: &mut String, b: &Value) {
                 .collect();
             bullets(out, None, &titles);
         }
-        "placeholder" => out.push_str(&format!("*{}*\n\n", text(b, "hint"))),
+        "placeholder" => out.push_str(&format!("*Placeholder: {}*\n\n", text(b, "hint"))),
         _ => {}
     }
 }
@@ -128,6 +128,9 @@ fn measurement_block(out: &mut String, b: &Value) {
                         .get("values")
                         .and_then(Value::as_object)
                         .map(|m| {
+                            if m.len() == 1 && m.contains_key("value") {
+                                return scalar(&m["value"]);
+                            }
                             m.iter()
                                 .map(|(k, v)| format!("{k}: {}", scalar(v)))
                                 .collect::<Vec<_>>()
@@ -233,11 +236,46 @@ mod tests {
         let md = render_markdown(&sample());
         assert!(md.starts_with("# X button spec sheet\n"));
         assert!(md.contains("**Do**\n\n* Label it\n"));
-        assert!(md.contains("*Fill in.*"));
+        assert!(md.contains("*Placeholder: Fill in.*"));
         assert!(md.contains(
             "| variant: accent | Fill | background-color | `a\\|b` |  | hover | light: #fff, dark: alias gray-100 |"
         ));
         assert!(md.ends_with("|\n"));
+    }
+
+    fn full() -> Value {
+        json!({
+            "component": "y", "visual": false, "size": "m", "subcomponent": true,
+            "usedIn": ["a", "b"],
+            "sections": [{"key": "usage", "title": "Usage", "blocks": [
+                {"kind": "gallery", "title": "Gal", "caption": "Cap [x] *y*",
+                 "items": [{"title": "One"}, {"title": "Two"}]},
+                {"kind": "table", "title": "T", "columns": ["A|B"],
+                 "rows": [["line one\n  line two <b>"]]},
+                {"kind": "prose", "title": "P", "paragraphs": ["see [a] and *b*"],
+                 "bullets": ["[c] *d*"]}]}],
+            "pages": [{"title": "Pg", "blocks": [
+                {"title": "Empty", "rows": []},
+                {"title": "Single", "rows": [{"conditions": {}, "items": [{
+                    "label": "L", "token": {"name": "n", "uuid": null, "property": "p"},
+                    "values": {"value": "4px"}}]}]}]}]
+        })
+    }
+
+    #[test]
+    fn escapes_flattens_and_covers_every_block_kind() {
+        let md = render_markdown(&full());
+        assert!(md.starts_with("# y spec sheet\n"));
+        assert!(md.contains("* Subcomponent: yes\n"));
+        assert!(md.contains("* Used in: a, b\n"));
+        assert!(md.contains("* One\n* Two\n"));
+        assert!(md.contains("Cap \\[x] \\*y\\*\n"));
+        assert!(md.contains("see \\[a] and \\*b\\*\n"));
+        assert!(md.contains("* \\[c] \\*d\\*\n"));
+        assert!(md.contains("| A\\|B |\n"));
+        assert!(md.contains("| line one line two &lt;b> |\n"));
+        assert!(md.contains("### Empty\n\nNo token rows.\n"));
+        assert!(md.contains("|  | L | p | `n` |  |  | 4px |\n"));
     }
 
     #[test]

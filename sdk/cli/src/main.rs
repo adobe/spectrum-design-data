@@ -425,7 +425,9 @@ enum Commands {
         svg: bool,
         /// Output format: `json` (the component-spec-sheet model, default) or `markdown`
         /// (the same sheet as a portable .md for tickets, PRs and AI tooling; with --all,
-        /// writes <component>.md files next to index.json)
+        /// writes <component>.md files next to index.json). Markdown leaves out what only a
+        /// tool needs: scenes, render callout markers, per-row source, token uuids, block record
+        /// counts, specVersion and datasetRevision. The JSON output carries all of them
         #[arg(long, value_enum, default_value_t = spec_sheet::Format::Json)]
         format: spec_sheet::Format,
     },
