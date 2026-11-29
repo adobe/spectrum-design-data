@@ -352,6 +352,60 @@ fn token_names_come_from_the_structured_name_not_the_relationship_property() {
 }
 
 #[test]
+fn token_labels_are_structured_names_never_legacy_pins() {
+    let sheets = all_sheets();
+    let tokens_rows = |component: &str| -> Vec<Vec<String>> {
+        let sheet = sheets.iter().find(|s| s["component"] == component).unwrap();
+        section(sheet, "anatomy")["blocks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|b| b["id"] == "anatomy--tokens")
+            .unwrap()["rows"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| {
+                r.as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|c| c.as_str().unwrap().to_string())
+                    .collect()
+            })
+            .collect()
+    };
+    let names: Vec<String> = tokens_rows("switch").iter().map(|r| r[0].clone()).collect();
+    // The pinned legacyKey (`focus-ring-gap`) is not the label; the structured name is.
+    assert!(
+        names.contains(&"focus-indicator-gap".to_string()),
+        "{names:?}"
+    );
+    assert!(!names.contains(&"focus-ring-gap".to_string()), "{names:?}");
+    // `line-height` + referenceScaleIndex 100 and the multiplier `line-height-100` are
+    // two tokens and keep two rows.
+    let badge: Vec<String> = tokens_rows("badge").iter().map(|r| r[0].clone()).collect();
+    for n in ["line-height-100", "line-height-reference-100"] {
+        assert!(badge.contains(&n.to_string()), "{n} missing: {badge:?}");
+    }
+    // `scaleIndex` already spelled in `property` is not repeated.
+    assert!(badge.contains(&"font-size-100".to_string()));
+    assert!(!badge.iter().any(|n| n == "font-size-100-100"));
+    // Every table keeps one row per distinct label.
+    for sheet in &sheets {
+        let rows = section(sheet, "anatomy")["blocks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|b| b["id"] == "anatomy--tokens")
+            .map(|b| b["rows"].as_array().unwrap().clone())
+            .unwrap_or_default();
+        let distinct: std::collections::BTreeSet<_> =
+            rows.iter().map(|r| r[0].as_str().unwrap()).collect();
+        assert_eq!(distinct.len(), rows.len(), "{}", sheet["component"]);
+    }
+}
+
+#[test]
 fn sheets_are_reproducible_byte_for_byte() {
     let dir = tempfile::tempdir().unwrap();
     let run = |name: &str| {
