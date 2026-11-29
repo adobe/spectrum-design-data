@@ -130,7 +130,7 @@ impl TextMetrics {
                 .ok_or_else(|| {
                     format!(
                         "unknown key '{key}' (expected a weight such as \"400\" or one of {})",
-                        crate::visual::join_parts(&NOTE_KEYS, ", ")
+                        crate::visual::join_parts(NOTE_KEYS, ", ")
                     )
                 })?;
             weights.push((w, parse_weight(key, val)?));

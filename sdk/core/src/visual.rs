@@ -2149,13 +2149,13 @@ impl<'a> CompileCx<'a> {
         if self.stack.contains(&canonical) {
             return Err(format!(
                 "component part '{id}' nests '{canonical}' inside itself ({})",
-                join_parts(&self.stack, " > ")
+                join_parts(self.stack, " > ")
             ));
         }
         if self.stack.len() > MAX_NEST_DEPTH {
             return Err(format!(
                 "component part '{id}' nests '{canonical}' more than {MAX_NEST_DEPTH} levels deep ({})",
-                join_parts(&self.stack, " > ")
+                join_parts(self.stack, " > ")
             ));
         }
         let recipe = self
