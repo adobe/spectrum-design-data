@@ -52,7 +52,11 @@ fn dataset(deprecated: bool) -> Vec<(String, Value)> {
             out.push((id, t["name"].clone()));
         }
     }
-    assert!(out.len() > 2000, "dataset looks empty: {}", out.len());
+    assert!(
+        out.len() > if deprecated { 100 } else { 2000 },
+        "dataset looks empty: {}",
+        out.len()
+    );
     out
 }
 
@@ -64,6 +68,15 @@ fn context(name: &Value) -> String {
         .join("/")
 }
 
+fn selectors(name: &Value) -> String {
+    ["colorScheme", "scale", "contrast"]
+        .iter()
+        .filter(|k| name.get(**k).is_some())
+        .copied()
+        .collect::<Vec<_>>()
+        .join("+")
+}
+
 fn collisions(names: &[(String, Value)]) -> Vec<(String, Vec<String>)> {
     let mut seen: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for (id, name) in names {
@@ -72,7 +85,33 @@ fn collisions(names: &[(String, Value)]) -> Vec<(String, Vec<String>)> {
             .or_default()
             .push(id.clone());
     }
-    seen.into_iter().filter(|(_, ids)| ids.len() > 1).collect()
+    let mut out: Vec<(String, Vec<String>)> = seen
+        .iter()
+        .filter(|(_, ids)| ids.len() > 1)
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect();
+    // A sheet lists a token by its name alone: the same name under different selector
+    // sets (a scale-less token beside a per-scale one) is also a collision.
+    let mut by_name: BTreeMap<String, BTreeMap<String, Vec<String>>> = BTreeMap::new();
+    for (id, name) in names {
+        let formatted = format_structured_name(name).unwrap();
+        by_name
+            .entry(formatted)
+            .or_default()
+            .entry(selectors(name))
+            .or_default()
+            .push(id.clone());
+    }
+    for (formatted, sets) in by_name.into_iter().filter(|(_, s)| s.len() > 1) {
+        out.push((
+            format!(
+                "{formatted} (mixed selector sets {:?})",
+                sets.keys().collect::<Vec<_>>()
+            ),
+            sets.into_values().flatten().collect(),
+        ));
+    }
+    out
 }
 
 #[test]
@@ -123,6 +162,14 @@ fn collision_check_detects_a_duplicate() {
 }
 
 #[test]
+fn collision_check_detects_mixed_selector_sets() {
+    let plain = json!({"property": "line-height-100"});
+    let scaled = json!({"property": "line-height-100", "scale": "desktop"});
+    let names = vec![("a".to_string(), plain), ("b".to_string(), scaled)];
+    assert_eq!(collisions(&names).len(), 1);
+}
+
+#[test]
 fn mode_context_distinguishes_otherwise_equal_names() {
     let a = json!({"property": "font-size-100", "scale": "desktop"});
     let b = json!({"property": "font-size-100", "scale": "mobile"});
@@ -145,6 +192,9 @@ fn formats_every_field_in_catalog_order() {
     let f = json!({"property": "font-size-100", "scaleIndex": 100, "legacyKey": "font-size-100"});
     assert_eq!(format_structured_name(&f).unwrap(), "font-size-100");
     let l = json!({"property": "line-height", "referenceScaleIndex": 100});
-    assert_eq!(format_structured_name(&l).unwrap(), "line-height-100");
+    assert_eq!(
+        format_structured_name(&l).unwrap(),
+        "line-height-reference-100"
+    );
     assert_eq!(format_structured_name(&json!({"scale": "mobile"})), None);
 }

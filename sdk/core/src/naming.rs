@@ -508,6 +508,9 @@ const MODE_SET_FIELDS: [&str; 3] = ["colorScheme", "scale", "contrast"];
 /// (`colorScheme`, `scale`, `contrast`) are the token's context, not its name, and are
 /// left out; two tokens may differ only by them.
 ///
+/// `referenceScaleIndex` (a step in another scale) is written `reference-{n}` so it cannot
+/// read as the token's own `scaleIndex`.
+///
 /// The one omission is lossless: a `scaleIndex` already spelled as the trailing
 /// segment of `property` (`font-size-100` with `scaleIndex: 100`) is not repeated.
 ///
@@ -541,6 +544,11 @@ pub fn format_structured_name(name_val: &Value) -> Option<String> {
                         p.strip_suffix(digits.as_str())
                             .is_some_and(|rest| rest.ends_with('-'))
                     });
+                if entry.name == "referenceScaleIndex" {
+                    // An index into ANOTHER scale: the bare number would read as this
+                    // token's own `scaleIndex` (`line-height` + 100 vs `line-height-100`).
+                    segments.push("reference".to_string());
+                }
                 if !repeated {
                     segments.push(digits);
                 }
