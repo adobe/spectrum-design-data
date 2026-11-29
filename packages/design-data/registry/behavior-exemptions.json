@@ -144,6 +144,29 @@
       "label": "Color control",
       "reason": "sub-part",
       "description": "The shared track base under color-slider, color-area and color-wheel (it declares a track part only), covered by their contracts."
+    },
+    {
+      "id": "single-calendar",
+      "label": "Single calendar",
+      "reason": "deprecated",
+      "description": "Deprecated; use calendar instead."
+    },
+    {
+      "id": "double-calendar",
+      "label": "Double calendar",
+      "reason": "deprecated",
+      "description": "Deprecated; use calendar instead."
+    },
+    {
+      "id": "triple-calendar",
+      "label": "Triple calendar",
+      "reason": "deprecated",
+      "description": "Deprecated; use calendar instead."
+    },
+    {
+      "id": "scroll-zoom-bar",
+      "label": "Scroll zoom bar",
+      "reason": "deprecated"
     }
   ]
 }

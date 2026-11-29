@@ -249,6 +249,7 @@ A component that takes no interaction has no contract. [`registry/behavior-exemp
 | `container`      | Lays out, groups or wraps other components; behavior lives in what it contains.             |
 | `sub-part`       | Part of another component, covered by the parent's contract (a color handle).               |
 | `decorative`     | Visual embellishment with no meaning for assistive technology.                              |
+| `deprecated`     | Deprecated component kept for legacy data; new work uses its replacement.                   |
 
 An exemption is a claim about interaction, not a permanent one: if a platform makes an exempt component pressable or selectable (a selectable thumbnail in a collection), remove the entry and write a contract. A component with an `accessibility.role` reaches its contract through the role and needs no entry. Every other component has a contract or an exemption, never both (SPEC-123).
 
