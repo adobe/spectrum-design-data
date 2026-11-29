@@ -131,6 +131,7 @@
   },
   "states": [
     { "name": "hover", "trigger": "interaction" },
+    { "name": "focus", "trigger": "interaction" },
     { "name": "keyboard-focus", "trigger": "interaction" },
     { "name": "default" }
   ],

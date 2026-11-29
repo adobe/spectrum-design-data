@@ -185,8 +185,8 @@ node tools/design-data-agent-mcp/src/index.js
 | -------------------- | --------------------------------------------------------------- |
 | `primer`             | Load full token taxonomy, component list, and field definitions |
 | `resolve_token`      | Resolve a token property to its literal value                   |
-| `query_tokens`       | Filter tokens by expression                                     |
-| `suggest_token`      | Suggest tokens matching a natural-language intent               |
+| `query_tokens`       | Filter tokens by expression; aliases add final `value`          |
+| `suggest_token`      | Suggest tokens for an intent, each with its final `value`       |
 | `token_refinements`  | A token's specificity and its narrower and broader neighbors    |
 | `describe_component` | Fetch component schema and token bindings                       |
 | `describe_guideline` | Fetch guideline documentBlocks content and metadata             |

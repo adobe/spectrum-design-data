@@ -91,7 +91,7 @@
         "color": {
           "relationship": {
             "property": "content-color",
-            "part": "day"
+            "part": "title"
           }
         }
       }
@@ -571,7 +571,7 @@
         "color": {
           "relationship": {
             "property": "content-color",
-            "part": "day"
+            "part": "weekday-label"
           }
         }
       }
