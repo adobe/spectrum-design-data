@@ -100,6 +100,8 @@ $schema=https://spectrum.adobe.com/page/design-token/
 > component-indexed in this dataset. Use `describe_component` to see a component's known
 > token bindings instead.
 
+> Alias tokens add `value`, the final value in the default modes (`light`, `desktop`, `regular`); no `query uuid=` chain needed. `view: "full"` also adds `chain`, the alias path.
+
 > **Exit codes:** `0` = matches found; empty array = no matches (not an error).
 
 ### Suggest a token from a description — `suggest_token`
@@ -108,6 +110,7 @@ Required: `intent` (string) — a natural-language description of the design nee
 such as `"primary CTA button background color"`.
 
 Optional: `limit` (number, default `5`) — the maximum number of suggestions to return.
+Each suggestion carries `value`, its final value in the default modes; `view: "full"` adds the alias `chain`.
 Results are ranked by confidence using token names, name-object fields, and description
 text. Use this when the user describes what they need rather than knowing a token name.
 

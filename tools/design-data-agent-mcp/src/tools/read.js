@@ -108,6 +108,29 @@ function getCascadeAwareDir(baseDir, subdir) {
   return existsSync(cascadeDir) ? cascadeDir : baseDir;
 }
 
+// Default modes, so an alias resolves to one value (the mode-set defaults).
+const DEFAULT_MODES = {
+  colorScheme: "light",
+  scale: "desktop",
+  contrast: "regular",
+};
+
+/** Final value (and, in the full view, the alias chain) via the core resolver. */
+function resolved(ds, ref, view) {
+  const r = ref && ds.resolveReference(ref, DEFAULT_MODES);
+  if (!r || r.value === undefined) return {};
+  return view === "full"
+    ? { value: r.value, chain: r.chain }
+    : { value: r.value };
+}
+
+const VIEW_PROP = {
+  type: "string",
+  enum: ["compact", "full"],
+  description:
+    "compact (default) adds the final value of an alias in the default modes; full also adds the alias `chain`.",
+};
+
 export function createReadTools() {
   return [
     {
@@ -263,7 +286,7 @@ export function createReadTools() {
     {
       name: "query_tokens",
       description:
-        "Query design tokens using a filter expression. Returns matching token entries.",
+        "Query design tokens using a filter expression. Returns matching token entries; alias tokens add `value` (final value, default modes), and `chain` with view=full.",
       inputSchema: {
         type: "object",
         required: ["filter"],
@@ -276,14 +299,19 @@ export function createReadTools() {
               'uuid, $schema, tier (primitive, semantic or component), object, anatomy, colorRole. Results include purposeFields. Note: "component" is not currently populated on ' +
               "tokens — component=<id> always returns []; use describe_component instead.",
           },
+          view: VIEW_PROP,
         },
         additionalProperties: false,
       },
-      async handler({ filter }) {
+      async handler({ filter, view = "compact" }) {
         const ds = await loadDataset(
           config.cascadeActive ? config.cascadeDataPath : config.dataPath,
         );
-        return ds.query(filter);
+        return ds
+          .query(filter)
+          .map((t) =>
+            t.aliasTarget ? { ...t, ...resolved(ds, t.uuid, view) } : t,
+          );
       },
     },
 
@@ -308,12 +336,15 @@ export function createReadTools() {
             description: "Maximum number of suggestions to return (default: 5)",
             default: 5,
           },
+          view: VIEW_PROP,
         },
         additionalProperties: false,
       },
-      async handler({ intent, limit = 5 }) {
+      async handler({ intent, limit = 5, view = "compact" }) {
         const ds = await getDataset();
-        return ds.suggest(intent, undefined, limit);
+        return ds
+          .suggest(intent, undefined, limit)
+          .map((s) => ({ ...s, ...resolved(ds, s.tokenName, view) }));
       },
     },
 

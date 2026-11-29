@@ -347,3 +347,35 @@ test("token_refinements returns specificity and neighbors", async (t) => {
   t.is(result.broader[0].name, "neutral-content-color-hover");
   await t.throwsAsync(() => refinements({ token: "no-such-token" }));
 });
+
+// ── alias values ──────────────────────────────────────────────────────────────
+
+const CONTAINER_PADDING_SMALL = "4c8d7d30-f0fb-4306-b78a-09ec0f2ffd97";
+
+test("query_tokens adds the final value of an alias", async (t) => {
+  const [token] = await getHandler("query_tokens")({
+    filter: `uuid=${CONTAINER_PADDING_SMALL}`,
+  });
+  t.is(token.value, "12px");
+  t.false(Object.hasOwn(token, "chain"));
+});
+
+test("query_tokens view=full adds the alias chain", async (t) => {
+  const [token] = await getHandler("query_tokens")({
+    filter: `uuid=${CONTAINER_PADDING_SMALL}`,
+    view: "full",
+  });
+  t.is(token.value, "12px");
+  t.true(token.chain.includes("{spacing-200}"));
+});
+
+test("suggest_token adds a value, and a chain in the full view", async (t) => {
+  const suggest = getHandler("suggest_token");
+  const intent = "container padding small";
+  const hit = (rs) => rs.find((r) => r.tokenUuid === CONTAINER_PADDING_SMALL);
+  const compact = hit(await suggest({ intent, limit: 20 }));
+  t.is(compact.value, "12px");
+  t.false(Object.hasOwn(compact, "chain"));
+  const full = hit(await suggest({ intent, limit: 20, view: "full" }));
+  t.true(full.chain.includes("{spacing-200}"));
+});
