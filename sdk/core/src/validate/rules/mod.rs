@@ -499,3 +499,102 @@ mod platform_recipe_pass_tests {
         assert_eq!(unique.len(), 2, "{msgs:?}");
     }
 }
+
+#[cfg(test)]
+mod rules_yaml_completeness_tests {
+    use std::collections::BTreeSet;
+
+    use super::default_rules;
+
+    const RULES_YAML: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../packages/design-data-spec/rules/rules.yaml"
+    ));
+
+    /// Ids documented in rules.yaml with no registered rule.
+    const DOCUMENTED_UNREGISTERED: &[&str] = &[
+        // Meta-rule for external validators; the SDK never emits it (see its note in rules.yaml).
+        "SPEC-033",
+        // Raised by `dataset_structure.rs` before rules run, not by a registered rule.
+        "SPEC-044",
+    ];
+
+    /// No YAML crate is a direct dependency, so read the entries line by line.
+    /// Each entry starts with `  - id: SPEC-NNN` and carries `    key: value` fields.
+    fn parse_entries(yaml: &str) -> Vec<(String, Vec<String>)> {
+        let mut out: Vec<(String, Vec<String>)> = Vec::new();
+        for line in yaml.lines() {
+            if let Some(id) = line.strip_prefix("  - id:") {
+                out.push((id.trim().trim_matches('"').to_string(), vec!["id".into()]));
+            } else if let Some(rest) = line.strip_prefix("    ") {
+                if let (Some(cur), Some((key, _))) = (out.last_mut(), rest.split_once(':')) {
+                    if !key.contains(' ') {
+                        cur.1.push(key.to_string());
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    fn id_line_count(yaml: &str) -> usize {
+        yaml.lines()
+            .filter(|l| l.trim().starts_with("- id:"))
+            .count()
+    }
+
+    fn entries() -> Vec<(String, Vec<String>)> {
+        let entries = parse_entries(RULES_YAML);
+        assert_eq!(
+            entries.len(),
+            id_line_count(RULES_YAML),
+            "parser dropped rules.yaml entries (indent changed?)"
+        );
+        entries
+    }
+
+    #[test]
+    fn parser_detects_a_dropped_entry() {
+        let yaml = "rules:\n  - id: SPEC-001\n    name: a\n    - id: SPEC-002\n      name: b\n";
+        assert_eq!(id_line_count(yaml), 2);
+        assert_eq!(parse_entries(yaml).len(), 1);
+    }
+
+    #[test]
+    fn registered_rules_and_rules_yaml_agree() {
+        let registered: BTreeSet<String> =
+            default_rules().iter().map(|r| r.id().to_string()).collect();
+        let documented: BTreeSet<String> = entries().into_iter().map(|(id, _)| id).collect();
+        let allowed: BTreeSet<String> = DOCUMENTED_UNREGISTERED
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+
+        let missing_entry: Vec<_> = registered.difference(&documented).collect();
+        let missing_rule: Vec<_> = documented
+            .difference(&registered)
+            .filter(|id| !allowed.contains(*id))
+            .collect();
+        let stale_allow: Vec<_> = allowed.intersection(&registered).collect();
+        assert!(
+            missing_entry.is_empty() && missing_rule.is_empty() && stale_allow.is_empty(),
+            "registered but missing from rules.yaml: {missing_entry:?}; \
+             in rules.yaml but not registered (and not allow-listed): {missing_rule:?}; \
+             allow-listed but now registered: {stale_allow:?}"
+        );
+    }
+
+    #[test]
+    fn rules_yaml_entries_have_required_fields() {
+        let entries = entries();
+        assert!(!entries.is_empty(), "no entries parsed from rules.yaml");
+        for (id, keys) in entries {
+            for required in ["name", "severity", "introduced_in"] {
+                assert!(
+                    keys.iter().any(|k| k == required),
+                    "rules.yaml entry {id} lacks `{required}`"
+                );
+            }
+        }
+    }
+}
