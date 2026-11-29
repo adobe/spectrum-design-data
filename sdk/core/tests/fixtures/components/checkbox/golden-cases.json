@@ -76,5 +76,50 @@
       "isError": true
     },
     "states": ["down"]
+  },
+  {
+    "name": "indeterminate-hover",
+    "options": {
+      "isIndeterminate": true
+    },
+    "states": ["hover"]
+  },
+  {
+    "name": "indeterminate-hover-dark",
+    "colorScheme": "dark",
+    "options": {
+      "isIndeterminate": true
+    },
+    "states": ["hover"]
+  },
+  {
+    "name": "indeterminate-down",
+    "options": {
+      "isIndeterminate": true
+    },
+    "states": ["down"]
+  },
+  {
+    "name": "indeterminate-down-dark",
+    "colorScheme": "dark",
+    "options": {
+      "isIndeterminate": true
+    },
+    "states": ["down"]
+  },
+  {
+    "name": "indeterminate-keyboard-focus",
+    "options": {
+      "isIndeterminate": true
+    },
+    "states": ["keyboard-focus"]
+  },
+  {
+    "name": "indeterminate-keyboard-focus-dark",
+    "colorScheme": "dark",
+    "options": {
+      "isIndeterminate": true
+    },
+    "states": ["keyboard-focus"]
   }
 ]

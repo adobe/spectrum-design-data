@@ -1076,6 +1076,8 @@ impl Lookup {
 pub struct CompiledVariant {
     root: String,
     option_defaults: HashMap<String, Value>,
+    /// The recipe's `impliesState`: a true option counts as the state (see `active_states`).
+    implies: Vec<(String, String)>,
     parts: serde_json::Map<String, Value>,
     /// Icon geometry the parts' `drawing` keys name (see `CompileCx::attach_drawings`).
     drawings: serde_json::Map<String, Value>,
@@ -1116,6 +1118,7 @@ impl CompiledVariant {
                 .as_object()
                 .map(|o| o.iter().map(|(k, v)| (k.clone(), v.clone())).collect())
                 .unwrap_or_default(),
+            implies: implied_states(&compiled["impliesState"]),
             parts,
             drawings,
         })
@@ -1126,6 +1129,7 @@ impl CompiledVariant {
         serde_json::json!({
             "root": self.root,
             "optionDefaults": self.option_defaults,
+            "impliesState": self.implies.iter().cloned().collect::<HashMap<_, _>>(),
             "parts": self.parts,
             "drawings": self.drawings,
         })
@@ -1136,6 +1140,7 @@ impl CompiledVariant {
         let wrap = serde_json::json!({
             "root": v["root"],
             "optionDefaults": v["optionDefaults"],
+            "impliesState": v["impliesState"],
             "variants": { "": v["parts"] },
             "drawings": v["drawings"],
         });
@@ -1192,6 +1197,7 @@ pub(crate) fn part_component<'a>(graph: &'a TokenGraph, host: &str, part: &str) 
 struct Ctx<'a> {
     req: &'a RenderRequest,
     option_defaults: &'a HashMap<String, Value>,
+    implies: &'a [(String, String)],
     /// Where the copy being solved sits among a container's repeated copies (`first`,
     /// `middle`, `last`, `only`); `None` outside a repeated copy.
     position: Option<&'static str>,
@@ -1203,6 +1209,18 @@ struct Ctx<'a> {
 /// requests as one scoped by `state: ["selected"]`.
 pub(crate) const OPTION_STATES: &[(&str, &str)] =
     &[("isDisabled", "disabled"), ("isSelected", "selected")];
+
+/// A recipe's `impliesState` (`{option: state}`) as sorted pairs. Not an object: no pairs.
+fn implied_states(v: &Value) -> Vec<(String, String)> {
+    let mut out: Vec<_> = v
+        .as_object()
+        .into_iter()
+        .flatten()
+        .filter_map(|(o, s)| Some((o.clone(), s.as_str()?.to_string())))
+        .collect();
+    out.sort();
+    out
+}
 
 /// Relationship records that carry their own `value` (a component-scoped token such as a
 /// switch track width), shaped as token records so they rank and resolve like tokens. The
@@ -2249,6 +2267,7 @@ impl<'a> CompileCx<'a> {
             let mut cx = Ctx {
                 req: &req,
                 option_defaults: defaults,
+                implies: &[],
                 position: None,
                 diags: Vec::new(),
             };
@@ -2469,6 +2488,11 @@ impl Ctx<'_> {
         for (opt, state) in OPTION_STATES {
             if self.option(opt) == Value::Bool(true) {
                 active.push((*state).into());
+            }
+        }
+        for (opt, state) in self.implies {
+            if self.option(opt) == Value::Bool(true) && !active.contains(state) {
+                active.push(state.clone());
             }
         }
         if self.req.states.is_empty() {
@@ -3847,6 +3871,7 @@ pub fn compile_recipe(
         "root": recipe.get("root"),
         "sizeScale": recipe.get("sizeScale"),
         "optionDefaults": option_defaults,
+        "impliesState": recipe.get("impliesState"),
         "variants": variants,
         "drawings": drawings,
     }))
@@ -3900,6 +3925,7 @@ fn compile_variant(
     Ok(CompiledVariant {
         root: root.into(),
         option_defaults,
+        implies: implied_states(&recipe["impliesState"]),
         parts: compiled,
         drawings,
     })
@@ -4084,6 +4110,7 @@ fn solve_root(
     let mut cx = Ctx {
         req,
         option_defaults: &variant.option_defaults,
+        implies: &variant.implies,
         position,
         diags,
     };
@@ -6984,6 +7011,7 @@ fn solve_copies(
             let copy_cx = Ctx {
                 req: &r,
                 option_defaults: cx.option_defaults,
+                implies: cx.implies,
                 position: position(*n, total),
                 diags: Vec::new(),
             };
@@ -8072,12 +8100,44 @@ mod tests {
         let mut cx = Ctx {
             req: &r,
             option_defaults: &defaults,
+            implies: &[],
             position: None,
             diags: Vec::new(),
         };
         cx.resolve_candidates(&serde_json::json!({ "candidates": list }))
             .map(|r| r.token)
             .unwrap_or_default()
+    }
+
+    #[test]
+    fn an_implied_state_picks_that_states_candidates() {
+        let cands: &[(&str, &[&str], &[u32])] = &[
+            ("plain-hover", &["hover"], &[1]),
+            ("selected-hover", &["selected", "hover"], &[2]),
+        ];
+        let list: Vec<Value> = cands
+            .iter()
+            .map(|(t, st, pr)| serde_json::json!({ "value": "v", "token": t, "states": st, "precedence": pr }))
+            .collect();
+        let pick = |implies: &[(String, String)], on: bool| {
+            let mut r = req(&["hover"]);
+            r.options.insert("isIndeterminate".into(), Value::Bool(on));
+            let defaults = HashMap::new();
+            let mut cx = Ctx {
+                req: &r,
+                option_defaults: &defaults,
+                implies,
+                position: None,
+                diags: Vec::new(),
+            };
+            cx.resolve_candidates(&serde_json::json!({ "candidates": list }))
+                .map(|r| r.token)
+                .unwrap_or_default()
+        };
+        let implies = [("isIndeterminate".to_string(), "selected".to_string())];
+        assert_eq!(pick(&implies, true), "selected-hover");
+        assert_eq!(pick(&implies, false), "plain-hover");
+        assert_eq!(pick(&[], true), "plain-hover");
     }
 
     #[test]
@@ -8093,6 +8153,7 @@ mod tests {
             let mut cx = Ctx {
                 req: &r,
                 option_defaults: &defaults,
+                implies: &[],
                 position,
                 diags: Vec::new(),
             };
@@ -8139,6 +8200,7 @@ mod tests {
             let mut cx = Ctx {
                 req: &r,
                 option_defaults: &defaults,
+                implies: &[],
                 position: None,
                 diags: Vec::new(),
             };
@@ -8173,6 +8235,7 @@ mod tests {
             let mut cx = Ctx {
                 req: &r,
                 option_defaults: &defaults,
+                implies: &[],
                 position: None,
                 diags: Vec::new(),
             };
@@ -8201,6 +8264,7 @@ mod tests {
         let mut cx = Ctx {
             req: &r,
             option_defaults: &defaults,
+            implies: &[],
             position: None,
             diags: Vec::new(),
         };
@@ -11448,6 +11512,7 @@ mod tests {
         let v = CompiledVariant {
             root: "r".into(),
             option_defaults: HashMap::new(),
+            implies: Vec::new(),
             parts: serde_json::json!({ "actions": { "kind": "slot", "slot": "default" } })
                 .as_object()
                 .unwrap()

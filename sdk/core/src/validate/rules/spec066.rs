@@ -19,7 +19,9 @@
 //! `selected` states (and the reverse). `notVisual` names MUST be declared and
 //! SHOULD NOT also be used. A part's `repeat` block reads its array option through the
 //! slot it names; its `with` keys MUST be declared options, and its `label` and `with`
-//! fields MUST be properties of that option's item schema (when it lists any).
+//! fields MUST be properties of that option's item schema (when it lists any). An
+//! `impliesState` entry MUST name a declared option and a state the component declares
+//! (or one `OPTION_STATES` adds, `selected` and `disabled`).
 
 use std::collections::BTreeSet;
 
@@ -283,6 +285,29 @@ impl ValidationRule for Rule {
                     }
                 }
             }
+            let implied = v.raw.get("impliesState").and_then(Value::as_object);
+            for (opt, state) in implied.into_iter().flatten() {
+                let state = state.as_str().unwrap_or_default();
+                let path = format!("/impliesState/{opt}");
+                if !options.contains(opt) {
+                    out.push(warning(
+                        self.id(),
+                        v,
+                        &path,
+                        format!("impliesState names '{opt}', which '{name}' does not declare as an option"),
+                    ));
+                }
+                let known =
+                    states.contains(state) || OPTION_STATES.iter().any(|(_, s)| *s == state);
+                if !known {
+                    out.push(warning(
+                        self.id(),
+                        v,
+                        &path,
+                        format!("impliesState maps '{opt}' to '{state}', which '{name}' does not declare as a state"),
+                    ));
+                }
+            }
             for nv in &not_visual {
                 let path = "/notVisual";
                 if !options.contains(nv) && !states.contains(nv) {
@@ -401,6 +426,27 @@ mod tests {
             json!({"slot": "default", "label": "title", "with": {"nope": "on", "isSelected": "gone"}}),
         );
         assert_eq!(m.len(), 3, "{m:?}");
+    }
+
+    #[test]
+    fn implies_state_names_must_be_declared() {
+        let ok = run(
+            recipe(json!({"notVisual": ["isReadOnly"], "impliesState": {"isSelected": "hover"}})),
+            component(),
+        );
+        assert!(ok.is_empty(), "{ok:?}");
+        let bad = run(
+            recipe(
+                json!({"notVisual": ["isReadOnly"], "impliesState": {"isIndeterminat": "selected", "isSelected": "hovr"}}),
+            ),
+            component(),
+        );
+        let m: Vec<_> = bad.iter().map(|d| d.message.as_str()).collect();
+        assert_eq!(m.len(), 2, "{m:?}");
+        assert!(
+            m[0].contains("'isIndeterminat'") && m[1].contains("'hovr'"),
+            "{m:?}"
+        );
     }
 
     #[test]
