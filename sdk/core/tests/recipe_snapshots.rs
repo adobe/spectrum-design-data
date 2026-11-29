@@ -128,7 +128,7 @@ fn option_sets(domains: &[(String, Vec<Value>)]) -> Vec<Vec<(String, Value)>> {
     sets
 }
 
-/// Colour schemes and scales a component renders. A component may narrow them with
+/// Color schemes and scales a component renders. A component may narrow them with
 /// `tests/fixtures/components/<name>/snapshot-axes.json` (`{"schemes": [...], "scales": [...]}`,
 /// each key optional); without that file every component renders the full set.
 fn snapshot_axes(name: &str) -> (Vec<String>, Vec<String>) {
