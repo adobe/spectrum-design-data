@@ -331,6 +331,7 @@
       "part": "breadcrumb-item",
       "property": "font-size",
       "options": {
+        "size": "l",
         "scale": "desktop",
         "isMultiline": false
       }
@@ -347,6 +348,7 @@
       "part": "breadcrumb-item",
       "property": "font-size",
       "options": {
+        "size": "l",
         "scale": "mobile",
         "isMultiline": false
       }
