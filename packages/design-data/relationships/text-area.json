@@ -2525,5 +2525,16 @@
     "contextQualifier": "top/bottom edge to text",
     "$ref": "80b4ea6a-2f97-4d23-9256-61e30ed07f4d",
     "uuid": "5a0fa2a4-e446-5661-b826-37571101d8cc"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "placeholder",
+      "property": "content-color"
+    },
+    "context": "Label",
+    "contextRole": ["label"],
+    "$ref": "7a058b23-341c-4dd3-83d8-358917277836",
+    "uuid": "cc1e00f3-3fb9-554e-9856-e8495946ab1f"
   }
 ]

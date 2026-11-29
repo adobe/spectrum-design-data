@@ -2486,5 +2486,16 @@
       "deprecatedComment": "Replaced by the shared aspect-ratio scale.",
       "replacedBy": "6475b781-e930-4cb1-860d-80386b75079f"
     }
+  },
+  {
+    "scope": {
+      "component": "text-field",
+      "part": "placeholder",
+      "property": "content-color"
+    },
+    "context": "Label",
+    "contextRole": ["label"],
+    "$ref": "7a058b23-341c-4dd3-83d8-358917277836",
+    "uuid": "8fefe0f0-3972-5eee-bbfd-f828d9c7f906"
   }
 ]

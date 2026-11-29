@@ -72,7 +72,7 @@
     },
     "field": {
       "kind": "box",
-      "children": ["value", "validation-marker"],
+      "children": ["value", "placeholder", "error-icon", "validation-marker"],
       "props": {
         "direction": {
           "value": "row"
@@ -119,6 +119,21 @@
               "part": "field",
               "between": {
                 "from": "validation-marker",
+                "to": "end-edge"
+              }
+            }
+          },
+          {
+            "when": {
+              "options": {
+                "isError": true
+              }
+            },
+            "relationship": {
+              "property": "space-between",
+              "part": "field",
+              "between": {
+                "from": "error-icon",
                 "to": "end-edge"
               }
             }
@@ -242,8 +257,66 @@
         },
         "variant": {
           "option": "isError",
-          "map": { "true": "negative", "false": "neutral" }
+          "map": {
+            "true": "negative",
+            "false": "neutral"
+          }
         }
+      }
+    },
+    "error-icon": {
+      "kind": "icon",
+      "icon": {
+        "set": "workflow",
+        "name": "alert-triangle"
+      },
+      "props": {
+        "color": {
+          "relationship": {
+            "property": "color",
+            "part": "error-icon"
+          }
+        }
+      }
+    },
+    "placeholder": {
+      "kind": "text",
+      "text": {
+        "option": "placeholder"
+      },
+      "props": {
+        "grow": {
+          "value": true
+        },
+        "overflow": {
+          "value": "truncate"
+        },
+        "typeStyle": {
+          "relationship": {
+            "property": "type-style",
+            "part": "value"
+          }
+        },
+        "color": [
+          {
+            "relationship": {
+              "property": "content-color",
+              "part": "placeholder"
+            }
+          },
+          {
+            "when": {
+              "options": {
+                "isDisabled": true
+              }
+            },
+            "priority": 10,
+            "relationship": {
+              "property": "content-color",
+              "part": "field"
+            }
+          }
+        ]
       }
     }
   }
