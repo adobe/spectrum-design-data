@@ -27,11 +27,13 @@
   "homepage": "https://github.com/adobe/spectrum-design-data#readme",
   "devDependencies": {
     "@action-validator/core": "^0.6.0",
+    "@adobe/spectrum-wc": "2.0.0-beta.7",
     "@changesets/changelog-github": "^0.5.1",
     "@changesets/cli": "^2.29.2",
     "@commitlint/cli": "^19.8.0",
     "@commitlint/config-conventional": "^19.8.0",
     "@moonrepo/cli": "^1.39.1",
+    "@react-spectrum/s2": "1.8.2",
     "ava": "^6.2.0",
     "glob": "^11.0.2",
     "husky": "^9.1.7",
