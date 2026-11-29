@@ -27,6 +27,11 @@
       "id": "sub-part",
       "label": "Sub-part",
       "description": "Part of another component, covered by the parent's contract: a draggable handle inside a color area, slider or wheel. It is not a stand-alone control, so the parent's contract carries its behavior."
+    },
+    {
+      "id": "deprecated",
+      "label": "Deprecated",
+      "description": "Deprecated component kept for legacy data; new work uses its replacement"
     }
   ]
 }

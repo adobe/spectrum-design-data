@@ -4409,6 +4409,11 @@ const EXEMPTION_REASONS_JSON: &str = r##"{
       "id": "sub-part",
       "label": "Sub-part",
       "description": "Part of another component, covered by the parent's contract: a draggable handle inside a color area, slider or wheel. It is not a stand-alone control, so the parent's contract carries its behavior."
+    },
+    {
+      "id": "deprecated",
+      "label": "Deprecated",
+      "description": "Deprecated component kept for legacy data; new work uses its replacement"
     }
   ]
 }
@@ -4559,6 +4564,29 @@ const BEHAVIOR_EXEMPTIONS_JSON: &str = r##"{
       "label": "Color control",
       "reason": "sub-part",
       "description": "The shared track base under color-slider, color-area and color-wheel (it declares a track part only), covered by their contracts."
+    },
+    {
+      "id": "single-calendar",
+      "label": "Single calendar",
+      "reason": "deprecated",
+      "description": "Deprecated; use calendar instead."
+    },
+    {
+      "id": "double-calendar",
+      "label": "Double calendar",
+      "reason": "deprecated",
+      "description": "Deprecated; use calendar instead."
+    },
+    {
+      "id": "triple-calendar",
+      "label": "Triple calendar",
+      "reason": "deprecated",
+      "description": "Deprecated; use calendar instead."
+    },
+    {
+      "id": "scroll-zoom-bar",
+      "label": "Scroll zoom bar",
+      "reason": "deprecated"
     }
   ]
 }
