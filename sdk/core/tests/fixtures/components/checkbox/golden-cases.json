@@ -61,5 +61,20 @@
     "options": {
       "isError": true
     }
+  },
+  {
+    "name": "error-selected-keyboard-focus",
+    "options": {
+      "isError": true,
+      "isSelected": true
+    },
+    "states": ["keyboard-focus"]
+  },
+  {
+    "name": "error-down",
+    "options": {
+      "isError": true
+    },
+    "states": ["down"]
   }
 ]
