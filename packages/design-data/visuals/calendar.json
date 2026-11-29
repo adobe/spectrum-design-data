@@ -33,9 +33,13 @@
           "value": "start"
         },
         "gap": {
-          "token": {
-            "property": "spacing",
-            "scaleIndex": 400
+          "relationship": {
+            "property": "space-between",
+            "part": "container",
+            "between": {
+              "from": "month",
+              "to": "month"
+            }
           }
         }
       }
@@ -65,27 +69,10 @@
     "title": {
       "kind": "text",
       "props": {
-        "fontFamily": {
-          "token": {
-            "property": "font-family",
-            "family": "sans-serif"
-          }
-        },
-        "fontSize": {
-          "token": {
-            "property": "font-size-300"
-          }
-        },
-        "fontWeight": {
-          "token": {
-            "property": "font-weight",
-            "weight": "bold"
-          }
-        },
-        "lineHeight": {
-          "token": {
-            "property": "line-height",
-            "referenceScaleIndex": 300
+        "typeStyle": {
+          "relationship": {
+            "property": "type-style",
+            "part": "title"
           }
         },
         "color": {
@@ -123,10 +110,9 @@
           "value": "row"
         },
         "width": {
-          "token": {
-            "property": "size",
-            "scaleIndex": 600,
-            "legacyKey": "size-600"
+          "relationship": {
+            "property": "width",
+            "part": "weekday-label"
           }
         },
         "justify": {
@@ -159,9 +145,13 @@
           "value": 0
         },
         "rowGap": {
-          "token": {
-            "property": "spacing",
-            "scaleIndex": 75
+          "relationship": {
+            "property": "space-between",
+            "part": "container",
+            "between": {
+              "from": "day",
+              "to": "day"
+            }
           }
         }
       }
@@ -174,29 +164,27 @@
           "value": "stack"
         },
         "width": {
-          "token": {
-            "property": "size",
-            "scaleIndex": 600,
-            "legacyKey": "size-600"
+          "relationship": {
+            "property": "width",
+            "part": "day"
           }
         },
         "height": {
-          "token": {
-            "property": "size",
-            "scaleIndex": 500,
-            "legacyKey": "size-500"
+          "relationship": {
+            "property": "height",
+            "part": "day"
           }
         },
         "paddingBlockStart": {
-          "token": {
-            "property": "spacing",
-            "scaleIndex": 75
+          "relationship": {
+            "property": "padding-vertical",
+            "part": "day"
           }
         },
         "paddingBlockEnd": {
-          "token": {
-            "property": "spacing",
-            "scaleIndex": 75
+          "relationship": {
+            "property": "padding-vertical",
+            "part": "day"
           }
         }
       }
@@ -208,17 +196,15 @@
           "value": "end"
         },
         "width": {
-          "token": {
+          "relationship": {
             "property": "size",
-            "scaleIndex": 75,
-            "legacyKey": "size-75"
+            "part": "current-day-indicator"
           }
         },
         "height": {
-          "token": {
+          "relationship": {
             "property": "size",
-            "scaleIndex": 75,
-            "legacyKey": "size-75"
+            "part": "current-day-indicator"
           }
         },
         "cornerRadius": {
@@ -237,10 +223,9 @@
       "kind": "box",
       "props": {
         "height": {
-          "token": {
-            "property": "size",
-            "scaleIndex": 500,
-            "legacyKey": "size-500"
+          "relationship": {
+            "property": "height",
+            "part": "range-fill"
           }
         },
         "width": [
@@ -396,22 +381,37 @@
           }
         ],
         "strokeWidth": {
-          "relationship": { "property": "border-width", "part": "range-fill" }
+          "relationship": {
+            "property": "border-width",
+            "part": "range-fill"
+          }
         },
-        "strokeDash": { "value": 3 },
-        "strokeDashAnchor": { "value": "scene" },
+        "strokeDash": {
+          "value": 3
+        },
+        "strokeDashAnchor": {
+          "value": "scene"
+        },
         "strokeSides": [
-          { "value": "top bottom" },
           {
-            "when": { "rowPosition": "first" },
+            "value": "top bottom"
+          },
+          {
+            "when": {
+              "rowPosition": "first"
+            },
             "value": "top bottom start"
           },
           {
-            "when": { "rowPosition": "last" },
+            "when": {
+              "rowPosition": "last"
+            },
             "value": "top bottom end"
           },
           {
-            "when": { "rowPosition": "only" },
+            "when": {
+              "rowPosition": "only"
+            },
             "value": "all"
           }
         ]
@@ -421,17 +421,15 @@
       "kind": "box",
       "props": {
         "width": {
-          "token": {
+          "relationship": {
             "property": "size",
-            "scaleIndex": 500,
-            "legacyKey": "size-500"
+            "part": "day-fill"
           }
         },
         "height": {
-          "token": {
+          "relationship": {
             "property": "size",
-            "scaleIndex": 500,
-            "legacyKey": "size-500"
+            "part": "day-fill"
           }
         },
         "cornerRadius": {
@@ -511,27 +509,10 @@
     "label": {
       "kind": "text",
       "props": {
-        "fontFamily": {
-          "token": {
-            "property": "font-family",
-            "family": "sans-serif"
-          }
-        },
-        "fontSize": {
-          "token": {
-            "property": "font-size-100"
-          }
-        },
-        "fontWeight": {
-          "token": {
-            "property": "font-weight",
-            "weight": "regular"
-          }
-        },
-        "lineHeight": {
-          "token": {
-            "property": "line-height",
-            "referenceScaleIndex": 100
+        "typeStyle": {
+          "relationship": {
+            "property": "type-style",
+            "part": "day"
           }
         },
         "color": {
@@ -545,27 +526,10 @@
     "text": {
       "kind": "text",
       "props": {
-        "fontFamily": {
-          "token": {
-            "property": "font-family",
-            "family": "sans-serif"
-          }
-        },
-        "fontSize": {
-          "token": {
-            "property": "font-size-100"
-          }
-        },
-        "fontWeight": {
-          "token": {
-            "property": "font-weight",
-            "weight": "bold"
-          }
-        },
-        "lineHeight": {
-          "token": {
-            "property": "line-height",
-            "referenceScaleIndex": 100
+        "typeStyle": {
+          "relationship": {
+            "property": "type-style",
+            "part": "weekday-label"
           }
         },
         "color": {
