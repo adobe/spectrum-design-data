@@ -271,6 +271,18 @@
         "name": "alert-triangle"
       },
       "props": {
+        "width": {
+          "relationship": {
+            "property": "size",
+            "part": "error-icon"
+          }
+        },
+        "height": {
+          "relationship": {
+            "property": "size",
+            "part": "error-icon"
+          }
+        },
         "color": {
           "relationship": {
             "property": "color",
