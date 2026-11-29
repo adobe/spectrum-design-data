@@ -412,28 +412,6 @@
           }
         }
       ]
-    },
-    {
-      "name": "an unset variant is polite status",
-      "start": {},
-      "steps": [
-        {
-          "intent": "blur"
-        }
-      ],
-      "expect": [
-        {
-          "after": 1,
-          "facets": {
-            "politeness": "polite",
-            "liveRole": "status"
-          },
-          "aria": {
-            "aria-live": "polite",
-            "role": "status"
-          }
-        }
-      ]
     }
   ]
 }

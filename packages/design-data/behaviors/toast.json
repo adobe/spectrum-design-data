@@ -8,15 +8,13 @@
       "from": "variant",
       "values": {
         "polite": ["neutral", "informative", "positive", "negative"]
-      },
-      "otherwise": "polite"
+      }
     },
     "liveRole": {
       "from": "variant",
       "values": {
         "status": ["neutral", "informative", "positive", "negative"]
-      },
-      "otherwise": "status"
+      }
     },
     "open": {
       "from": "isOpen",
