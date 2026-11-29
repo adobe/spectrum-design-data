@@ -423,6 +423,13 @@ enum Commands {
         /// (45,000-character payloads, per-component hashes)
         #[arg(long)]
         svg: bool,
+        /// Output format: `json` (the component-spec-sheet model, default) or `markdown`
+        /// (the same sheet as a portable .md for tickets, PRs and AI tooling; with --all,
+        /// writes <component>.md files next to index.json). Markdown leaves out what only a
+        /// tool needs: scenes, render callout markers, per-row source, token uuids, block record
+        /// counts, specVersion and datasetRevision. The JSON output carries all of them
+        #[arg(long, value_enum, default_value_t = spec_sheet::Format::Json)]
+        format: spec_sheet::Format,
     },
     /// Append a release to each component's changelog (changelog/<component>.json) by diffing
     /// two git revisions of the dataset
@@ -5708,6 +5715,7 @@ fn main() -> ExitCode {
             output,
             text_metrics,
             svg,
+            format,
         } => spec_sheet::run(
             component,
             all,
@@ -5718,6 +5726,7 @@ fn main() -> ExitCode {
             output,
             text_metrics,
             svg,
+            format,
         ),
         Commands::Changelog {
             from,

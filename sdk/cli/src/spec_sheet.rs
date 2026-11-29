@@ -8,9 +8,26 @@ use std::process::ExitCode;
 
 use design_data_core::graph::TokenGraph;
 use design_data_core::text_metrics::TextMetrics;
-use design_data_spec_sheet::{build_sheet, components_with_relationships, index_entry};
+use design_data_spec_sheet::{
+    build_sheet, components_with_relationships, index_entry, render_markdown,
+};
 use miette::{IntoDiagnostic, WrapErr};
 use serde_json::{json, Value};
+
+/// `--format`: the sheet model as JSON, or the same model as Markdown.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, clap::ValueEnum)]
+pub enum Format {
+    #[default]
+    Json,
+    Markdown,
+}
+
+fn render(sheet: &Value, format: Format) -> miette::Result<String> {
+    match format {
+        Format::Json => serde_json::to_string_pretty(sheet).into_diagnostic(),
+        Format::Markdown => Ok(render_markdown(sheet).trim_end().to_string()),
+    }
+}
 
 fn read_changelog(p: &Path) -> miette::Result<Value> {
     let text = std::fs::read_to_string(p)
@@ -27,6 +44,7 @@ fn write_text(p: &Path, text: String) -> miette::Result<()> {
 
 /// `--all`: one sheet per component with relationships in `out_dir`, plus `index.json`
 /// (component, visual, counts, and version / latest release from `changelog_dir`).
+#[allow(clippy::too_many_arguments)]
 fn run_all(
     graph: &TokenGraph,
     registry: &Path,
@@ -35,6 +53,7 @@ fn run_all(
     out_dir: &Path,
     text_metrics: Option<&TextMetrics>,
     svg: bool,
+    format: Format,
 ) -> miette::Result<ExitCode> {
     std::fs::create_dir_all(out_dir)
         .into_diagnostic()
@@ -59,8 +78,11 @@ fn run_all(
         index.push(entry);
 
         write_text(
-            &out_dir.join(format!("{component}.json")),
-            serde_json::to_string_pretty(&sheet).into_diagnostic()?,
+            &out_dir.join(format!(
+                "{component}.{}",
+                if format == Format::Json { "json" } else { "md" }
+            )),
+            render(&sheet, format)?,
         )?;
     }
     let text = serde_json::to_string_pretty(&json!({"components": index})).into_diagnostic()?;
@@ -80,6 +102,7 @@ pub fn run(
     output: Option<PathBuf>,
     text_metrics: Option<PathBuf>,
     svg: bool,
+    format: Format,
 ) -> miette::Result<ExitCode> {
     let text_metrics = super::load_text_metrics(text_metrics.as_deref())?;
     let (graph, visuals_dir, _) = super::load_visual_env(path, None, true)?;
@@ -97,6 +120,7 @@ pub fn run(
             &out_dir,
             text_metrics.as_ref(),
             svg,
+            format,
         );
     }
     let component = component.ok_or_else(|| miette::miette!("give a component or --all"))?;
@@ -116,7 +140,7 @@ pub fn run(
         svg,
     )
     .map_err(|e| miette::miette!(e))?;
-    let text = serde_json::to_string_pretty(&sheet).into_diagnostic()?;
+    let text = render(&sheet, format)?;
     match output {
         Some(p) => write_text(&p, text)?,
         None => println!("{text}"),

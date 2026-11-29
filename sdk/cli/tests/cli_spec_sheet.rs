@@ -1108,3 +1108,58 @@ fn a_record_with_scope_between_shows_its_endpoints_as_row_conditions() {
         );
     }
 }
+
+fn run_sheet(args: &[&str]) -> Vec<u8> {
+    Command::cargo_bin("design-data")
+        .unwrap()
+        .current_dir(repo_root())
+        .arg("spec-sheet")
+        .args(args)
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone()
+}
+
+#[test]
+fn format_json_is_the_default_and_validates_against_the_schema() {
+    let default = run_sheet(&["action-button"]);
+    assert_eq!(default, run_sheet(&["action-button", "--format", "json"]));
+    let sheet: Value = serde_json::from_slice(&default).unwrap();
+    assert_eq!(schema_errors(&sheet), Vec::<String>::new());
+}
+
+#[test]
+fn format_markdown_lists_sections_and_token_rows_deterministically() {
+    let md = String::from_utf8(run_sheet(&["action-button", "--format", "markdown"])).unwrap();
+    assert_eq!(
+        md.as_bytes(),
+        run_sheet(&["action-button", "--format", "markdown"]).as_slice()
+    );
+    assert!(md.starts_with("# Action button spec sheet\n"));
+    assert!(md.contains("## Anatomy\n"));
+    assert!(md.contains("| When | Label | Property | Token | Size | States | Values |"));
+    assert!(!md.contains("\"scene\""));
+    assert!(md.ends_with('\n'));
+    let sheet: Value = serde_json::from_slice(&run_sheet(&["action-button"])).unwrap();
+    let first = &sheet["pages"][0]["blocks"][0]["rows"][0]["items"][0]["token"]["name"];
+    assert!(md.contains(&format!("`{}`", first.as_str().unwrap())));
+}
+
+#[test]
+fn format_markdown_with_all_writes_md_files() {
+    let dir = std::env::temp_dir().join(format!("sdd-spec-md-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    Command::cargo_bin("design-data")
+        .unwrap()
+        .current_dir(repo_root())
+        .args(["spec-sheet", "--all", "--format", "markdown", "-o"])
+        .arg(&dir)
+        .assert()
+        .success();
+    assert!(dir.join("action-button.md").is_file());
+    assert!(dir.join("index.json").is_file());
+    assert!(!dir.join("action-button.json").exists());
+    std::fs::remove_dir_all(&dir).unwrap();
+}

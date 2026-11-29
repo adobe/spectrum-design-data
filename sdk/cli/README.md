@@ -45,6 +45,13 @@ design-data validate ./my-tokens
 # review file. Never writes the dataset; prints how well each tier matches the
 # existing human contexts.
 design-data suggest-context --out /tmp/context-review.json [--exclude-typography] [COMPONENT...]
+
+# Export a component spec sheet: JSON (default, the component-spec-sheet model) or Markdown
+# (the same sheet for tickets, PRs and AI tooling). With --all, --format markdown writes
+# <component>.md files next to index.json.
+# Markdown omits what only a tool needs (scenes, render callout markers, per-row source, token
+# uuids, block record counts, specVersion, datasetRevision); the JSON output carries them.
+design-data spec-sheet action-button --format markdown -o action-button.md
 ```
 
 ## Configuration
