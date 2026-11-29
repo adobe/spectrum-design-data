@@ -126,7 +126,7 @@ be named with the component's `name` field value (e.g. `button.json` for `name: 
 | `name`                  | REQUIRED    | Kebab-case slug, unique within the dataset                                                                        |
 | `displayName`           | REQUIRED    | Human-readable name (e.g. `"Button"`)                                                                             |
 | `meta.category`         | REQUIRED    | One of: `actions`, `containers`, `data visualization`, `feedback`, `inputs`, `navigation`, `status`, `typography` |
-| `meta.documentationUrl` | REQUIRED    | URI to component documentation page                                                                               |
+| `meta.documentationUrl` | OPTIONAL    | URI to the public documentation page; omit for platform-owned components with none                                |
 
 **Recommended at creation:** `options` (component API), `anatomy` (anatomy parts array),
 `states` (state declarations array).

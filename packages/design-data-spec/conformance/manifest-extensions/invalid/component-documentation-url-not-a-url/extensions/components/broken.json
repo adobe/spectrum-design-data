@@ -1,0 +1,6 @@
+{
+  "$id": "https://example.com/components/bad-url",
+  "name": "bad-url",
+  "displayName": "Bad URL",
+  "meta": { "category": "actions", "documentationUrl": "not a url" }
+}

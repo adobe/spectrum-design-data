@@ -428,6 +428,8 @@
               "strokeSides",
               "strokeDashAnchor",
               "strokeOver",
+              "fullBleed",
+              "aspectRatio",
               "innerStroke",
               "innerStrokeWidth",
               "innerStrokeOpacity",
