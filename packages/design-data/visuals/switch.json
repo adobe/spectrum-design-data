@@ -35,12 +35,6 @@
         "direction": { "value": "row" },
         "align": { "value": "center" },
         "justify": { "value": "start" },
-        "minHeight": {
-          "relationship": {
-            "property": "minimum-height",
-            "part": "container"
-          }
-        },
         "gap": {
           "relationship": {
             "property": "space-between",
