@@ -2,6 +2,7 @@
 "@adobe/spectrum-design-data": minor
 ---
 
-Add a `helpText` option to number-field. The recipe now draws the `value`
-option in the value part and `helpText` in the help-text part (shown only when
-`helpText` is set), instead of borrowing the request label for the value.
+Add a `helpText` option to number-field and make the `value` option a string.
+The value part now draws the `value` option when it is set, and the help-text
+part draws `helpText` (shown only when `helpText` is set). With no `value`, the
+engine still falls back to the request label.

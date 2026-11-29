@@ -107,5 +107,23 @@
       "value": "42",
       "helpText": "Enter a quantity"
     }
+  },
+  {
+    "name": "help-text-disabled",
+    "options": {
+      "label": "Quantity",
+      "value": "42",
+      "helpText": "Enter a quantity",
+      "isDisabled": true
+    }
+  },
+  {
+    "name": "help-text-l",
+    "options": {
+      "label": "Quantity",
+      "value": "42",
+      "helpText": "Enter a quantity"
+    },
+    "size": "l"
   }
 ]
