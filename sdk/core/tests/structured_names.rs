@@ -8,9 +8,14 @@
 // OF ANY KIND, either express or implied. See the License for the specific language
 // governing permissions and limitations under the License.
 
-//! Collision guarantee for `naming::format_structured_name`: no two tokens of the live
-//! dataset format to the same string within the same mode context (color scheme, scale,
-//! contrast), across every `*.tokens.json` file.
+//! Collision guarantee for `naming::format_structured_name`: no two LIVE tokens
+//! (`lifecycle.deprecatedIn` absent) format to the same string within the same mode
+//! context (color scheme, scale, contrast), across every `*.tokens.json` file.
+//!
+//! Deprecated records are a frozen archive and are excluded from identity checks. Six of
+//! them are known twins of a live token (same structured name, told apart only by a
+//! pinned `legacyKey`); `deprecated_twins_are_the_known_six` pins that list so a new one
+//! cannot appear unnoticed.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -23,6 +28,10 @@ fn tokens_dir() -> PathBuf {
 }
 
 fn dataset_names() -> Vec<(String, Value)> {
+    dataset(false)
+}
+
+fn dataset(deprecated: bool) -> Vec<(String, Value)> {
     let mut out = Vec::new();
     for entry in std::fs::read_dir(tokens_dir()).unwrap() {
         let path = entry.unwrap().path();
@@ -32,6 +41,9 @@ fn dataset_names() -> Vec<(String, Value)> {
         let tokens: Vec<Value> =
             serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
         for t in tokens {
+            if t["lifecycle"]["deprecatedIn"].is_string() != deprecated {
+                continue;
+            }
             let id = format!(
                 "{}:{}",
                 path.file_name().unwrap().to_string_lossy(),
@@ -64,9 +76,42 @@ fn collisions(names: &[(String, Value)]) -> Vec<(String, Vec<String>)> {
 }
 
 #[test]
-fn no_two_dataset_tokens_share_a_structured_name() {
+fn no_two_live_tokens_share_a_structured_name() {
     let dup = collisions(&dataset_names());
-    assert!(dup.is_empty(), "structured-name collisions: {dup:#?}");
+    assert!(
+        dup.is_empty(),
+        "structured-name collisions among live tokens: {dup:#?}"
+    );
+}
+
+#[test]
+fn deprecated_twins_are_the_known_six() {
+    let live = dataset_names();
+    let mut twins: Vec<String> = dataset(true)
+        .iter()
+        .filter_map(|(_, n)| {
+            let f = format_structured_name(n)?;
+            let key = format!("{f} [{}]", context(n));
+            live.iter()
+                .any(|(_, ln)| {
+                    format_structured_name(ln).map(|x| format!("{x} [{}]", context(ln)))
+                        == Some(key.clone())
+                })
+                .then_some(f)
+        })
+        .collect();
+    twins.sort();
+    assert_eq!(
+        twins,
+        [
+            "banner-gap-horizontal",
+            "banner-gap-vertical",
+            "banner-padding-horizontal",
+            "banner-padding-vertical",
+            "focus-indicator-gap",
+            "list-gap-regular",
+        ]
+    );
 }
 
 #[test]
