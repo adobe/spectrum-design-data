@@ -75,6 +75,11 @@
     }
   ],
   "options": {
+    "isLoading": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the card is loading. A loading card shows a placeholder background in the preview."
+    },
     "variant": {
       "type": "string",
       "default": "primary",
@@ -204,11 +209,6 @@
     {
       "name": "disabled",
       "trigger": "prop"
-    },
-    {
-      "name": "loading",
-      "trigger": "prop",
-      "description": "Content is loading; the card shows a placeholder background."
     }
   ],
   "lifecycle": {
