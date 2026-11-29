@@ -438,6 +438,26 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.13.0",
+      "version": "2.1.0",
+      "bump": "minor",
+      "date": "2026-11-29",
+      "commit": "4887fe24f97dc8204277b7b288cc6fe7694f6987",
+      "commits": [
+        {
+          "commit": "08799f5a100a47c7b55d11094823d5ebc01a5002",
+          "date": "2026-11-28",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2275,"title":"feat(design-data): behavior contract for toast","url":"https://github.com/adobe/spectrum-design-data/pull/2275"},
+          "entries": [
+            {"id":"08799f5a-0","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"toast/options/isOpen","name":"isOpen","fields":[],"after":{"type":"boolean","default":false,"description":"Whether the toast is showing (as Tooltip; S2 has no controlled prop, its queue holds the entries). Dismiss, or a timeout while isAutoDismissible, closes it."}},
+            {"id":"08799f5a-1","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"toast/options/timeout","name":"timeout","fields":[],"after":{"type":"number","description":"units: milliseconds. No default: unset means the toast does not auto-dismiss. React Spectrum S2 addToast raises a set value to at least 5000 and drops it when the toast has an actionLabel (WCAG 2.2.1). The adapter runs the timer and raises timeout; the contract does not compare it."}},
+            {"id":"08799f5a-2","kind":"option","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"toast/options/isAutoDismissible","name":"isAutoDismissible","fields":[{"path":"description","after":"Whether the toast closes itself on timeout. An adapter does not auto-dismiss a toast that has an actionLabel (React Spectrum S2, WCAG 2.2.1)."}]},
+            {"id":"08799f5a-3","kind":"visual","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"toast/visual/notVisual","name":"notVisual","fields":[{"path":"notVisual","before":["isAutoDismissible","actionLabel"],"after":["isAutoDismissible","actionLabel","isOpen","timeout"]}]}
+          ]
+        }
+      ]
     }
   ]
 }

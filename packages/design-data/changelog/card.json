@@ -374,6 +374,25 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.13.0",
+      "version": "3.0.0",
+      "bump": "major",
+      "date": "2026-11-29",
+      "commit": "4887fe24f97dc8204277b7b288cc6fe7694f6987",
+      "commits": [
+        {
+          "commit": "6053bbc3525b8fc716c199d2322639839c18f36e",
+          "date": "2026-11-29",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2296,"title":"feat(design-data): card loading becomes an isLoading option","url":"https://github.com/adobe/spectrum-design-data/pull/2296"},
+          "entries": [
+            {"id":"6053bbc3-0","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"card/options/isLoading","name":"isLoading","fields":[],"after":{"type":"boolean","default":false,"description":"Whether the card is loading. A loading card shows a placeholder background in the preview."}},
+            {"id":"6053bbc3-1","kind":"state","change":"removed","class":"api","bump":"major","indirect":false,"contexts":[],"record":"card/states/loading","name":"loading","fields":[],"before":{"name":"loading","trigger":"prop","description":"Content is loading; the card shows a placeholder background."}}
+          ],
+          "metadata": {"count":1,"fields":["scope.options.isLoading","scope.options.state"]}
+        }
+      ]
     }
   ]
 }
