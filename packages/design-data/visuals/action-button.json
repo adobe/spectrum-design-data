@@ -224,6 +224,24 @@
               "attribute": "background",
               "part": "container"
             }
+          },
+          {
+            "when": {
+              "options": {
+                "isQuiet": true
+              },
+              "facets": {
+                "disabled": "false",
+                "selected": "unselected",
+                "pending": "false",
+                "focusVisible": "true"
+              }
+            },
+            "relationship": {
+              "property": "color",
+              "attribute": "background",
+              "part": "container"
+            }
           }
         ],
         "pressDifference": {
