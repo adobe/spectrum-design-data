@@ -5,7 +5,7 @@
       "part": "preview",
       "property": "color",
       "options": {
-        "state": ["loading"],
+        "isLoading": true,
         "object": "background"
       }
     },
