@@ -514,10 +514,11 @@
       "part": "title",
       "property": "type-style"
     },
-    "context": "Label",
+    "context": "Label (title)",
     "contextRole": ["label"],
     "$ref": "1e7e87a6-cf8f-4827-ba46-ca6a9152a6d7",
-    "uuid": "1f485519-cfa9-5693-9e17-5706e0b813ea"
+    "contextQualifier": "title",
+    "uuid": "0a1174f8-06f6-5556-b7da-2db4e0394650"
   },
   {
     "scope": {
@@ -525,10 +526,11 @@
       "part": "weekday-label",
       "property": "type-style"
     },
-    "context": "Label",
+    "context": "Label (weekday)",
     "contextRole": ["label"],
     "$ref": "48422ecb-3993-4a96-b785-7661b9f662d2",
-    "uuid": "c024ef34-54cd-5542-9603-b46435e193a4"
+    "contextQualifier": "weekday",
+    "uuid": "6136c7c7-875b-50da-b8c1-1b0a442ca9d9"
   },
   {
     "scope": {
@@ -536,10 +538,11 @@
       "part": "day",
       "property": "type-style"
     },
-    "context": "Label",
+    "context": "Label (day)",
     "contextRole": ["label"],
     "$ref": "567a8eff-028f-4de1-b58a-a0473775219f",
-    "uuid": "40478f14-d9f3-5cf0-b6f1-ec9dca5b1261"
+    "contextQualifier": "day",
+    "uuid": "bc45b79f-0ab0-5b30-a04c-e397444ed5b9"
   },
   {
     "scope": {
@@ -580,10 +583,11 @@
       "part": "day-fill",
       "property": "size"
     },
-    "context": "Size",
+    "context": "Size (day circle)",
     "contextRole": ["size"],
     "$ref": "9e6c70a8-d921-42b2-9084-7408424124ef",
-    "uuid": "9905ba0d-8409-5356-be79-d7a37d31d45f"
+    "contextQualifier": "day circle",
+    "uuid": "693acbea-ab7e-599f-84fd-c490f53958f5"
   },
   {
     "scope": {
@@ -602,10 +606,11 @@
       "part": "current-day-indicator",
       "property": "size"
     },
-    "context": "Size",
+    "context": "Size (today marker)",
     "contextRole": ["size"],
     "$ref": "cd8c0d5f-5796-4d89-9c89-3285abde6930",
-    "uuid": "064f7fb4-307e-5630-be14-afb486c868ec"
+    "contextQualifier": "today marker",
+    "uuid": "a80b0452-8415-593c-9a7a-17b18cedcb92"
   },
   {
     "scope": {
