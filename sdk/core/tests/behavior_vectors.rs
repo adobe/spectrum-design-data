@@ -3046,6 +3046,8 @@ fn the_clock_adds_up_across_ticks() {
     assert_eq!(clock_status(&contract, one), Status::Pass);
     let two = json!([{ "tick": { "ms": 50_000_000 } }, { "tick": { "ms": 50_000_000 } }]);
     assert!(matches!(clock_status(&contract, two), Status::Fail(f) if f[0].contains("clock")));
+    let edge = json!([{ "tick": { "ms": 86_400_000 } }, { "tick": { "ms": 1 } }]);
+    assert!(matches!(clock_status(&contract, edge), Status::Fail(f) if f[0].contains("clock")));
 }
 
 #[test]
