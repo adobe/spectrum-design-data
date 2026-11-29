@@ -521,9 +521,9 @@ mod rules_yaml_completeness_tests {
 
     /// No YAML crate is a direct dependency, so read the entries line by line.
     /// Each entry starts with `  - id: SPEC-NNN` and carries `    key: value` fields.
-    fn entries() -> Vec<(String, Vec<String>)> {
+    fn parse_entries(yaml: &str) -> Vec<(String, Vec<String>)> {
         let mut out: Vec<(String, Vec<String>)> = Vec::new();
-        for line in RULES_YAML.lines() {
+        for line in yaml.lines() {
             if let Some(id) = line.strip_prefix("  - id:") {
                 out.push((id.trim().trim_matches('"').to_string(), vec!["id".into()]));
             } else if let Some(rest) = line.strip_prefix("    ") {
@@ -535,6 +535,29 @@ mod rules_yaml_completeness_tests {
             }
         }
         out
+    }
+
+    fn id_line_count(yaml: &str) -> usize {
+        yaml.lines()
+            .filter(|l| l.trim().starts_with("- id:"))
+            .count()
+    }
+
+    fn entries() -> Vec<(String, Vec<String>)> {
+        let entries = parse_entries(RULES_YAML);
+        assert_eq!(
+            entries.len(),
+            id_line_count(RULES_YAML),
+            "parser dropped rules.yaml entries (indent changed?)"
+        );
+        entries
+    }
+
+    #[test]
+    fn parser_detects_a_dropped_entry() {
+        let yaml = "rules:\n  - id: SPEC-001\n    name: a\n    - id: SPEC-002\n      name: b\n";
+        assert_eq!(id_line_count(yaml), 2);
+        assert_eq!(parse_entries(yaml).len(), 1);
     }
 
     #[test]
