@@ -6,8 +6,7 @@
   "displayName": "Button",
   "description": "Button triggers an action on iOS. This declaration covers the Primary and Accent styles; the remaining iOS styles are tracked in p6ga.8.6.",
   "meta": {
-    "category": "actions",
-    "documentationUrl": "https://spectrum.adobe.com/page/button/"
+    "category": "actions"
   },
   "options": {
     "style": {
