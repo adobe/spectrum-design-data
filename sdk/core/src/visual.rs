@@ -124,6 +124,19 @@ fn box_num(cx: &mut Ctx, part: &Value, name: &str) -> Option<f64> {
     }
 }
 
+/// Joins `parts` with `sep`; one small loop in place of `[S]::join`, whose two copies in the
+/// wasm weigh more than the rest of this helper by far.
+pub(crate) fn join_parts<S: AsRef<str>>(parts: &[S], sep: &str) -> String {
+    let mut out = String::new();
+    for (i, p) in parts.iter().enumerate() {
+        if i > 0 {
+            out.push_str(sep);
+        }
+        out.push_str(p.as_ref());
+    }
+    out
+}
+
 /// The props the solver reads, by part role: `root` (the root box), a part `kind`, or `placed`
 /// (a part with a `placement`). `rp` checks every read against this table in debug builds, and
 /// SPEC-083 warns about a recipe prop missing from it (through `reads_prop`, which both use),
@@ -402,10 +415,13 @@ pub fn token_label(rec: &crate::graph::TokenRecord) -> String {
     let Some(name) = name.as_object() else {
         return rec.name.clone();
     };
-    name.values()
-        .filter_map(value_to_string)
-        .collect::<Vec<_>>()
-        .join("-")
+    join_parts(
+        &name
+            .values()
+            .filter_map(value_to_string)
+            .collect::<Vec<_>>(),
+        "-",
+    )
 }
 
 /// The relationship record that bound a token: its stable `uuid` (unset for a record without
@@ -673,13 +689,10 @@ pub fn scale_path(d: &str, sx: f64, sy: f64) -> Result<String, String> {
                     out.push_str(&format!("{} {}", end[0] + 0.0, end[1] + 0.0));
                 } else {
                     out.push(c as char);
-                    out.push_str(
-                        &vals
-                            .iter()
-                            .map(f64::to_string)
-                            .collect::<Vec<_>>()
-                            .join(" "),
-                    );
+                    out.push_str(&join_parts(
+                        &vals.iter().map(f64::to_string).collect::<Vec<_>>(),
+                        " ",
+                    ));
                 }
                 start_pt = end;
             } else {
@@ -693,13 +706,10 @@ pub fn scale_path(d: &str, sx: f64, sy: f64) -> Result<String, String> {
                     c as char
                 };
                 out.push(letter);
-                out.push_str(
-                    &vals
-                        .iter()
-                        .map(f64::to_string)
-                        .collect::<Vec<_>>()
-                        .join(" "),
-                );
+                out.push_str(&join_parts(
+                    &vals.iter().map(f64::to_string).collect::<Vec<_>>(),
+                    " ",
+                ));
             }
             cur = end;
             open = true;
@@ -2152,13 +2162,13 @@ impl<'a> CompileCx<'a> {
         if self.stack.contains(&canonical) {
             return Err(format!(
                 "component part '{id}' nests '{canonical}' inside itself ({})",
-                self.stack.join(" > ")
+                join_parts(self.stack, " > ")
             ));
         }
         if self.stack.len() > MAX_NEST_DEPTH {
             return Err(format!(
                 "component part '{id}' nests '{canonical}' more than {MAX_NEST_DEPTH} levels deep ({})",
-                self.stack.join(" > ")
+                join_parts(self.stack, " > ")
             ));
         }
         let recipe = self
@@ -4008,11 +4018,13 @@ fn unmatched_slot_keys(variant: &CompiledVariant, req: &RenderRequest) -> Vec<St
     let list = if slots.is_empty() {
         "none".to_string()
     } else {
-        slots
-            .iter()
-            .map(|(n, id)| format!("{n} (part '{id}')"))
-            .collect::<Vec<_>>()
-            .join(", ")
+        join_parts(
+            &slots
+                .iter()
+                .map(|(n, id)| format!("{n} (part '{id}')"))
+                .collect::<Vec<_>>(),
+            ", ",
+        )
     };
     keys.into_iter()
         .map(|k| {
@@ -4546,9 +4558,17 @@ fn solve_root(
                 c.grow = grow_share(&g);
                 c.h = bh.as_ref().and_then(Resolved::num).unwrap_or(0.0);
                 c.full_bleed = box_num(&mut cx, part, "fullBleed") == Some(1.0);
-                c.aspect = box_num(&mut cx, part, "aspectRatio")
-                    .filter(|_| c.h == 0.0 && !grid)
-                    .unwrap_or(0.0);
+                if part.pointer("/props/aspectRatio").is_some() {
+                    match box_num(&mut cx, part, "aspectRatio").filter(|v| *v > 0.0) {
+                        _ if c.h != 0.0 => cx.diags.push(format!(
+                            "part '{id}' binds a height and an aspectRatio; the height wins"
+                        )),
+                        Some(v) => c.aspect = v,
+                        None => cx.diags.push(format!(
+                            "part '{id}': aspectRatio is not a positive number; ignoring it"
+                        )),
+                    }
+                }
                 c.radius = rp(&mut cx, part, "cornerRadius");
                 track(&mut c.tokens, "cornerRadius", &c.radius);
                 for (i, name) in CORNER_PROPS.iter().enumerate() {
@@ -5104,6 +5124,13 @@ fn solve_root(
             (true, _, true) => inner,
             _ => c.w,
         };
+        if grid || basis <= 0.0 {
+            cx.diags.push(format!(
+                "part '{}': aspectRatio needs a width the layout knows; the height is not derived",
+                c.id
+            ));
+            continue;
+        }
         sum_h += basis / ratio - c.h;
         c.h = basis / ratio;
         tallest = tallest.max(c.h);
@@ -7256,8 +7283,10 @@ fn layout_keyword(cx: &mut Ctx, name: &str, r: &Option<Resolved>, allowed: &[&st
         None => default.into(),
         Some(v) if allowed.contains(&v) => v.into(),
         Some(v) => {
-            cx.diags
-                .push(format!("{name} '{v}' is not one of {}", allowed.join(", ")));
+            cx.diags.push(format!(
+                "{name} '{v}' is not one of {}",
+                join_parts(allowed, ", ")
+            ));
             default.into()
         }
     }
@@ -7368,7 +7397,7 @@ fn css_font_family(f: Option<&str>) -> String {
     if bound.is_empty() {
         DEFAULT_FONT_STACK.into()
     } else {
-        format!("{}, {DEFAULT_FONT_STACK}", bound.join(", "))
+        format!("{}, {DEFAULT_FONT_STACK}", join_parts(&bound, ", "))
     }
 }
 
@@ -7678,12 +7707,13 @@ pub fn scene_to_svg(scene: &Scene) -> String {
         if let Some((_, _, p)) = pressed {
             s.push_str(&press_open(p));
         }
-        let toks = n
-            .tokens
-            .iter()
-            .map(|t| format!("{}={}", t.prop, t.token))
-            .collect::<Vec<_>>()
-            .join(";");
+        let toks = join_parts(
+            &n.tokens
+                .iter()
+                .map(|t| format!("{}={}", t.prop, t.token))
+                .collect::<Vec<_>>(),
+            ";",
+        );
         let attrs = format!(
             "data-part=\"{}\" data-tokens=\"{}\"",
             esc(&n.part),
@@ -11958,9 +11988,18 @@ mod tests {
         r["parts"]["img"]["props"]["height"] = serde_json::json!({ "value": 30.0 });
         let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
         assert_eq!(bleed_node(&s, "img").h, 30.0);
+        assert!(s.diagnostics.iter().any(|d| d.contains("the height wins")));
         r["parts"]["img"]["props"] = lit_props(&[("aspectRatio", 0.0)]);
         let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
         assert_eq!(bleed_node(&s, "img").h, 0.0);
+        assert!(s
+            .diagnostics
+            .iter()
+            .any(|d| d.contains("not a positive number")));
+        r["parts"]["r"]["props"]["direction"] = serde_json::json!({ "value": "row" });
+        r["parts"]["img"]["props"] = lit_props(&[("aspectRatio", 2.0)]);
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        assert!(s.diagnostics.iter().any(|d| d.contains("needs a width")));
     }
 
     #[test]

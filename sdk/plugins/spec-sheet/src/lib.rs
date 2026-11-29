@@ -19,7 +19,10 @@ use design_data_core::typography;
 use design_data_core::visual::{self, RenderRequest};
 use serde_json::{json, Map, Value};
 
+mod markdown;
 mod sections;
+
+pub use markdown::render_markdown;
 
 const PAGE_ORDER: [&str; 5] = [
     "Layout",
