@@ -2525,5 +2525,128 @@
     "contextQualifier": "top/bottom edge to text",
     "$ref": "80b4ea6a-2f97-4d23-9256-61e30ed07f4d",
     "uuid": "5a0fa2a4-e446-5661-b826-37571101d8cc"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "placeholder",
+      "property": "content-color"
+    },
+    "context": "Label",
+    "contextRole": ["label"],
+    "$ref": "7a058b23-341c-4dd3-83d8-358917277836",
+    "uuid": "cc1e00f3-3fb9-554e-9856-e8495946ab1f"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "s"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "f7d9ca4c-6d3f-4053-962a-152a19531389",
+    "uuid": "13d810da-0f17-54d0-acf7-bd272e249f1b"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "s"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "a659c66d-1e77-4818-95ea-501e65162841",
+    "uuid": "7e42fcf9-7b2c-5524-8458-68bea684c55f"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "m"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "54a8eb69-a730-4871-b1eb-2958a2d9a8c5",
+    "uuid": "95675e99-a5b7-56ae-a2f2-68a4bdbf8dda"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "m"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "f272e08b-f6e6-4681-8dc0-abe071b8977a",
+    "uuid": "0473b526-0e8f-51d4-b3c7-083d42a74220"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "l"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "dc8b54c5-d70c-46ff-838f-9e64e1877cc0",
+    "uuid": "f679a4e0-6213-54b5-b672-0e4c37d3ddd2"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "l"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "94f62adc-c5fb-48f8-ba05-7c639b936643",
+    "uuid": "622793c7-4a0d-5ad8-b489-664aff8ea46e"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "xl"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "e12d9f17-3ddf-4fbc-ba06-79a92208c6b4",
+    "uuid": "8d198823-e4e2-5ef4-b0c7-33d4a1291033"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "xl"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "65f791f8-a88f-4765-a57e-3e023a436642",
+    "uuid": "b6449ccc-1d56-52c6-98ea-39d25058c8f8"
   }
 ]

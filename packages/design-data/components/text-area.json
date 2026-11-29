@@ -111,6 +111,7 @@
     "isRequired": { "type": "boolean", "default": false },
     "hasCharacterCount": { "type": "boolean", "default": false },
     "showValidIcon": { "type": "boolean", "default": false },
+    "placeholder": { "type": "string" },
     "isError": { "type": "boolean", "default": false },
     "isDisabled": { "type": "boolean", "default": false },
     "hideDragIcon": { "type": "boolean", "default": false },
@@ -180,7 +181,8 @@
     },
     {
       "name": "placeholder",
-      "description": "Hint text shown while the field is empty."
+      "description": "Hint text shown while the field is empty.",
+      "presentWhen": { "options": { "value": false, "placeholder": true } }
     },
     {
       "name": "drag-handle",
@@ -188,7 +190,8 @@
     },
     {
       "name": "error-icon",
-      "description": "Alert icon shown at the end of the field when it is invalid."
+      "description": "Alert icon shown at the end of the field when it is invalid.",
+      "presentWhen": { "options": { "isError": true } }
     },
     {
       "name": "validation-marker",
