@@ -44,6 +44,7 @@ fn write_text(p: &Path, text: String) -> miette::Result<()> {
 
 /// `--all`: one sheet per component with relationships in `out_dir`, plus `index.json`
 /// (component, visual, counts, and version / latest release from `changelog_dir`).
+#[allow(clippy::too_many_arguments)]
 fn run_all(
     graph: &TokenGraph,
     registry: &Path,
