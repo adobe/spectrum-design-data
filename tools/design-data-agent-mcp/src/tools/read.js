@@ -108,28 +108,45 @@ function getCascadeAwareDir(baseDir, subdir) {
   return existsSync(cascadeDir) ? cascadeDir : baseDir;
 }
 
-// Default modes, so an alias resolves to one value (the mode-set defaults).
+const MODE_KEYS = ["colorScheme", "scale", "contrast"];
 const DEFAULT_MODES = {
   colorScheme: "light",
   scale: "desktop",
   contrast: "regular",
 };
 
-/** Final value (and, in the full view, the alias chain) via the core resolver. */
-function resolved(ds, ref, view) {
-  const r = ref && ds.resolveReference(ref, DEFAULT_MODES);
+/**
+ * The token's own resolved value (and, in the full view, the alias chain), looked up by its
+ * uuid: light/dark/wireframe twins share a name. Modes the token names win over the defaults.
+ * Composite values are omitted (they would bloat the output); the full view keeps the chain.
+ */
+function resolved(ds, uuid, name, view) {
+  const modes = { ...DEFAULT_MODES };
+  for (const k of MODE_KEYS)
+    if (typeof name?.[k] === "string") modes[k] = name[k];
+  const r = uuid && ds.resolveReference(uuid, modes);
   if (!r || r.value === undefined) return {};
-  return view === "full"
-    ? { value: r.value, chain: r.chain }
-    : { value: r.value };
+  const out = typeof r.value === "object" ? {} : { value: r.value };
+  if (view === "full") out.chain = r.chain.filter((c) => typeof c === "string");
+  return out;
 }
 
 const VIEW_PROP = {
   type: "string",
   enum: ["compact", "full"],
   description:
-    "compact (default) adds the final value of an alias in the default modes; full also adds the alias `chain`.",
+    "compact (default) adds an alias token's own resolved value (in its own mode; default modes where it is multi-mode); full also adds the alias `chain`. Composite values are not shown.",
 };
+
+let _resolver;
+/** Dataset whose graph is keyed by uuid, so resolveReference can address one exact token. */
+async function getResolver() {
+  if (!_resolver)
+    _resolver = loadDataset(
+      config.cascadeActive ? config.cascadeDataPath : config.dataPath,
+    );
+  return _resolver;
+}
 
 export function createReadTools() {
   return [
@@ -286,7 +303,7 @@ export function createReadTools() {
     {
       name: "query_tokens",
       description:
-        "Query design tokens using a filter expression. Returns matching token entries; alias tokens add `value` (final value, default modes), and `chain` with view=full.",
+        "Query design tokens using a filter expression. Returns matching token entries; alias tokens add `value` (the token's own resolved value in its own mode), and `chain` with view=full.",
       inputSchema: {
         type: "object",
         required: ["filter"],
@@ -307,11 +324,13 @@ export function createReadTools() {
         const ds = await loadDataset(
           config.cascadeActive ? config.cascadeDataPath : config.dataPath,
         );
-        return ds
-          .query(filter)
-          .map((t) =>
-            t.aliasTarget ? { ...t, ...resolved(ds, t.uuid, view) } : t,
-          );
+        return ds.query(filter).map(({ schemaUrl, raw, ...t }) => {
+          const { $schema, uuid, ...rest } = raw;
+          const slim = { ...t, raw: rest };
+          return t.aliasTarget
+            ? { ...slim, ...resolved(ds, t.uuid, raw.name, view) }
+            : slim;
+        });
       },
     },
 
@@ -342,9 +361,11 @@ export function createReadTools() {
       },
       async handler({ intent, limit = 5, view = "compact" }) {
         const ds = await getDataset();
-        return ds
-          .suggest(intent, undefined, limit)
-          .map((s) => ({ ...s, ...resolved(ds, s.tokenName, view) }));
+        const resolver = await getResolver();
+        return ds.suggest(intent, undefined, limit).map(({ file, ...s }) => ({
+          ...s,
+          ...resolved(resolver, s.tokenUuid, s.nameObject, view),
+        }));
       },
     },
 
