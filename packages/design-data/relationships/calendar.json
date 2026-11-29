@@ -192,6 +192,20 @@
   {
     "scope": {
       "component": "calendar",
+      "part": "weekday-label",
+      "property": "content-color",
+      "options": {
+        "isDisabled": true
+      }
+    },
+    "context": "Day values",
+    "contextRole": ["value"],
+    "$ref": "8bf69fd3-1462-49b9-a78a-cc2f03380823",
+    "uuid": "b59600ae-aff4-521f-a426-49a73e5819cd"
+  },
+  {
+    "scope": {
+      "component": "calendar",
       "part": "day",
       "property": "content-color"
     },
