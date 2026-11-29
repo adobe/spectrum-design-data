@@ -55,7 +55,7 @@ jobs:
       # The checkout token is git's push credential. The default GITHUB_TOKEN is a GitHub App
       # and cannot push workflow files, so a version-branch or tag push is rejected whenever
       # main's .github/workflows changed since that commit. GH_TOKEN is a PAT with `workflow` scope.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
           token: ${{ secrets.GH_TOKEN }}
@@ -74,7 +74,7 @@ jobs:
             echo "cliReleaseNeeded=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: "20.17.0"
 
@@ -161,7 +161,7 @@ jobs:
     if: needs.changesets.outputs.hasChangesets == 'false'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Set up Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -184,7 +184,7 @@ jobs:
           shared-key: rust-ci-${{ hashFiles('sdk/Cargo.toml') }}
           save-if: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: "20.17.0"
 
@@ -209,7 +209,7 @@ jobs:
         run: moon run spectrum-hub-fetcher:test design-data-mcp:test design-data-agent-mcp:test design-data-mcp-eval:test
 
       - name: Upload wasm package build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: wasm-pkg-build
           path: sdk/wasm/pkg
@@ -220,7 +220,7 @@ jobs:
         run: moon run sdk-wasm-visual:build-package
 
       - name: Upload visual engine package build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: visual-pkg-build
           path: |
@@ -264,7 +264,7 @@ jobs:
             ext: ".exe"
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Set up Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -287,7 +287,7 @@ jobs:
           workspaces: "sdk -> sdk/target"
           key: ${{ matrix.target }}
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: "20.17.0"
 
@@ -325,7 +325,7 @@ jobs:
              dist/${{ matrix.platform }}/design-data${{ matrix.ext }}
 
       - name: Upload binary artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: design-data-${{ matrix.platform }}
           path: dist/${{ matrix.platform }}/design-data${{ matrix.ext }}
@@ -350,12 +350,12 @@ jobs:
       id-token: write # Required for npm trusted publishing (OIDC)
     steps:
       # Pushes the package tags, so it needs the PAT with `workflow` scope too (see the changesets job).
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
           token: ${{ secrets.GH_TOKEN }}
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: "20.17.0"
 
@@ -383,13 +383,13 @@ jobs:
       # a non-OIDC-capable npm/pnpm shim on PATH, which breaks the npm
       # trusted-publishing step below if it runs in this job.
       - name: Download wasm package build
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: wasm-pkg-build
           path: sdk/wasm/pkg
 
       - name: Download visual engine package build
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: visual-pkg-build
           path: sdk/wasm-visual
@@ -456,7 +456,7 @@ jobs:
       # npm-only releases) or when it failed.
       - name: Download binary artifacts
         if: needs.build-binaries.result == 'success' && github.ref == 'refs/heads/main'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           pattern: design-data-*
           merge-multiple: false

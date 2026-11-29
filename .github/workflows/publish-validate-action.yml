@@ -52,7 +52,7 @@ jobs:
 
       # The PAT is git's push credential: the default token cannot push a tag whose
       # commit changed .github/workflows (see release.yml).
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: design-data-cli@${{ steps.cli.outputs.version }}
           fetch-depth: 1
