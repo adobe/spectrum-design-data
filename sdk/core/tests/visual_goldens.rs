@@ -183,16 +183,6 @@ fn requests(name: &str, recipe: &Value, component: &Value) -> Vec<(&'static str,
         out.push(("wrapped-label-narrow", narrow(false)));
         out.push(("wrapped-label-icon-narrow", narrow(true)));
     }
-    // A request icon replaces the in-field button's chevron, upright (combo-box forwards it
-    // to its nested button).
-    if name == "in-field-button" || name == "combo-box" {
-        let mut r = req(vec![], HashMap::new(), "light", "desktop");
-        r.icon = Some(design_data_core::visual::IconOverride::Icon {
-            set: "workflow".into(),
-            name: "calendar".into(),
-        });
-        out.push(("icon-calendar", r));
-    }
     // The item with its trailing action button and switch (nested recipes), at the default
     // size: the case the M size Figma measurements are compared with.
     if name == "accordion" {
