@@ -1,0 +1,106 @@
+[
+  {
+    "name": "three-items",
+    "options": {
+      "items": [
+        {
+          "label": "Home",
+          "isSelected": true
+        },
+        {
+          "label": "Projects"
+        },
+        {
+          "label": "Settings",
+          "isDisabled": true
+        },
+        {
+          "label": "Archive",
+          "isSelected": true,
+          "isDisabled": true
+        }
+      ],
+      "sectionTitle": "Navigate",
+      "selectionMode": "single"
+    }
+  },
+  {
+    "name": "three-items-dark-mobile",
+    "colorScheme": "dark",
+    "options": {
+      "items": [
+        {
+          "label": "Home",
+          "isSelected": true
+        },
+        {
+          "label": "Projects"
+        },
+        {
+          "label": "Settings",
+          "isDisabled": true
+        },
+        {
+          "label": "Archive",
+          "isSelected": true,
+          "isDisabled": true
+        }
+      ],
+      "sectionTitle": "Navigate",
+      "selectionMode": "single"
+    },
+    "scale": "mobile"
+  },
+  {
+    "name": "three-items-wireframe",
+    "colorScheme": "wireframe",
+    "options": {
+      "items": [
+        {
+          "label": "Home",
+          "isSelected": true
+        },
+        {
+          "label": "Projects"
+        },
+        {
+          "label": "Settings",
+          "isDisabled": true
+        },
+        {
+          "label": "Archive",
+          "isSelected": true,
+          "isDisabled": true
+        }
+      ],
+      "sectionTitle": "Navigate",
+      "selectionMode": "single"
+    }
+  },
+  {
+    "name": "three-items-hover",
+    "options": {
+      "items": [
+        {
+          "label": "Home",
+          "isSelected": true
+        },
+        {
+          "label": "Projects"
+        },
+        {
+          "label": "Settings",
+          "isDisabled": true
+        },
+        {
+          "label": "Archive",
+          "isSelected": true,
+          "isDisabled": true
+        }
+      ],
+      "sectionTitle": "Navigate",
+      "selectionMode": "single"
+    },
+    "states": ["hover"]
+  }
+]

@@ -1,0 +1,244 @@
+[
+  {
+    "name": "default",
+    "slots": {
+      "default": [
+        {
+          "component": "action-button",
+          "options": {
+            "hideLabel": false,
+            "label": "Edit"
+          }
+        },
+        {
+          "component": "action-button",
+          "options": {
+            "hideLabel": false,
+            "isQuiet": true,
+            "label": "Share"
+          }
+        },
+        {
+          "component": "link",
+          "options": {
+            "label": "Learn more"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "all-on-dark-mobile",
+    "slots": {
+      "default": [
+        {
+          "component": "action-button",
+          "options": {
+            "hideLabel": false,
+            "label": "Edit"
+          }
+        },
+        {
+          "component": "action-button",
+          "options": {
+            "hideLabel": false,
+            "isQuiet": true,
+            "label": "Share"
+          }
+        },
+        {
+          "component": "link",
+          "options": {
+            "label": "Learn more"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "first-values-wireframe",
+    "slots": {
+      "default": [
+        {
+          "component": "action-button",
+          "options": {
+            "hideLabel": false,
+            "label": "Edit"
+          }
+        },
+        {
+          "component": "action-button",
+          "options": {
+            "hideLabel": false,
+            "isQuiet": true,
+            "label": "Share"
+          }
+        },
+        {
+          "component": "link",
+          "options": {
+            "label": "Learn more"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "placement-bottom",
+    "options": {
+      "placement": "bottom"
+    },
+    "slots": {
+      "default": [
+        {
+          "component": "action-button",
+          "options": {
+            "hideLabel": false,
+            "label": "Edit"
+          }
+        },
+        {
+          "component": "action-button",
+          "options": {
+            "hideLabel": false,
+            "isQuiet": true,
+            "label": "Share"
+          }
+        },
+        {
+          "component": "link",
+          "options": {
+            "label": "Learn more"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "placement-left-dark",
+    "colorScheme": "dark",
+    "options": {
+      "placement": "left"
+    },
+    "slots": {
+      "default": [
+        {
+          "component": "action-button",
+          "options": {
+            "hideLabel": false,
+            "label": "Edit"
+          }
+        },
+        {
+          "component": "action-button",
+          "options": {
+            "hideLabel": false,
+            "isQuiet": true,
+            "label": "Share"
+          }
+        },
+        {
+          "component": "link",
+          "options": {
+            "label": "Learn more"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "placement-right-mobile",
+    "options": {
+      "placement": "right start"
+    },
+    "scale": "mobile",
+    "slots": {
+      "default": [
+        {
+          "component": "action-button",
+          "options": {
+            "hideLabel": false,
+            "label": "Edit"
+          }
+        },
+        {
+          "component": "action-button",
+          "options": {
+            "hideLabel": false,
+            "isQuiet": true,
+            "label": "Share"
+          }
+        },
+        {
+          "component": "link",
+          "options": {
+            "label": "Learn more"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "hide-tip",
+    "options": {
+      "hideTip": true
+    },
+    "slots": {
+      "default": [
+        {
+          "component": "action-button",
+          "options": {
+            "hideLabel": false,
+            "label": "Edit"
+          }
+        },
+        {
+          "component": "action-button",
+          "options": {
+            "hideLabel": false,
+            "isQuiet": true,
+            "label": "Share"
+          }
+        },
+        {
+          "component": "link",
+          "options": {
+            "label": "Learn more"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "sized",
+    "options": {
+      "height": 120,
+      "width": 240
+    },
+    "slots": {
+      "default": [
+        {
+          "component": "action-button",
+          "options": {
+            "hideLabel": false,
+            "label": "Edit"
+          }
+        },
+        {
+          "component": "action-button",
+          "options": {
+            "hideLabel": false,
+            "isQuiet": true,
+            "label": "Share"
+          }
+        },
+        {
+          "component": "link",
+          "options": {
+            "label": "Learn more"
+          }
+        }
+      ]
+    }
+  }
+]

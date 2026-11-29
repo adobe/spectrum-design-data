@@ -270,7 +270,8 @@
       "with": {
         "isDisabled": {
           "option": "isDisabled"
-        }
+        },
+        "icon": true
       }
     },
     "value": {

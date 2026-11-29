@@ -24,7 +24,7 @@ jobs:
     name: Node
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
           # Blobless partial clone: fetches full commit graph but skips
@@ -69,7 +69,7 @@ jobs:
     name: Rust
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
           filter: blob:none
@@ -141,7 +141,7 @@ jobs:
     steps:
       # Shallow checkout is sufficient — this job only reads static config files
       # (moon.yml, .github/ci-targets.json) to verify task coverage.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: moonrepo/setup-toolchain@v0
         with:
           auto-install: true

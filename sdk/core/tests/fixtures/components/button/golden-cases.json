@@ -1,0 +1,29 @@
+[
+  {
+    "name": "default",
+    "options": {
+      "isLabelWrapped": false
+    }
+  },
+  {
+    "name": "all-on-dark-mobile",
+    "options": {
+      "isDisabled": true,
+      "isLabelHidden": true,
+      "isLabelWrapped": false,
+      "isPending": true,
+      "staticColor": "black",
+      "style": "outline",
+      "variant": "secondary"
+    }
+  },
+  {
+    "name": "first-values-wireframe",
+    "options": {
+      "isLabelWrapped": false,
+      "staticColor": "white",
+      "style": "fill",
+      "variant": "accent"
+    }
+  }
+]

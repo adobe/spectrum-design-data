@@ -1,0 +1,15 @@
+[
+  {
+    "name": "wrapped-label-narrow",
+    "label": "Three word label",
+    "width": 80
+  },
+  {
+    "name": "wrapped-label-icon-narrow",
+    "label": "Three word label",
+    "options": {
+      "icon": true
+    },
+    "width": 104
+  }
+]
