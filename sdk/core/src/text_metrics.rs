@@ -130,7 +130,7 @@ impl TextMetrics {
                 .ok_or_else(|| {
                     format!(
                         "unknown key '{key}' (expected a weight such as \"400\" or one of {})",
-                        NOTE_KEYS.join(", ")
+                        crate::visual::join_parts(&NOTE_KEYS, ", ")
                     )
                 })?;
             weights.push((w, parse_weight(key, val)?));
@@ -158,7 +158,7 @@ impl TextMetrics {
         };
         let mut parts: Vec<_> = m.iter().filter(|(k, _)| *k != "kit").map(part).collect();
         parts.sort();
-        (!parts.is_empty()).then(|| parts.join(", "))
+        (!parts.is_empty()).then(|| crate::visual::join_parts(&parts, ", "))
     }
 
     /// Width of `text` in px at `font_size` and CSS `weight`. Weights between two table
