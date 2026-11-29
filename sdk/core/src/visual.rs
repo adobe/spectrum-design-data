@@ -113,6 +113,19 @@ fn take_budget<'a>(cx: &mut Ctx, id: &str, mut items: Vec<&'a Value>) -> Vec<&'a
     items
 }
 
+/// Joins `parts` with `sep`; one small loop in place of `[S]::join`, whose two copies in the
+/// wasm weigh more than the rest of this helper by far.
+pub(crate) fn join_parts<S: AsRef<str>>(parts: &[S], sep: &str) -> String {
+    let mut out = String::new();
+    for (i, p) in parts.iter().enumerate() {
+        if i > 0 {
+            out.push_str(sep);
+        }
+        out.push_str(p.as_ref());
+    }
+    out
+}
+
 /// The props the solver reads, by part role: `root` (the root box), a part `kind`, or `placed`
 /// (a part with a `placement`). `rp` checks every read against this table in debug builds, and
 /// SPEC-083 warns about a recipe prop missing from it (through `reads_prop`, which both use),
@@ -389,10 +402,13 @@ pub fn token_label(rec: &crate::graph::TokenRecord) -> String {
     let Some(name) = name.as_object() else {
         return rec.name.clone();
     };
-    name.values()
-        .filter_map(value_to_string)
-        .collect::<Vec<_>>()
-        .join("-")
+    join_parts(
+        &name
+            .values()
+            .filter_map(value_to_string)
+            .collect::<Vec<_>>(),
+        "-",
+    )
 }
 
 /// The relationship record that bound a token: its stable `uuid` (unset for a record without
@@ -660,13 +676,10 @@ pub fn scale_path(d: &str, sx: f64, sy: f64) -> Result<String, String> {
                     out.push_str(&format!("{} {}", end[0] + 0.0, end[1] + 0.0));
                 } else {
                     out.push(c as char);
-                    out.push_str(
-                        &vals
-                            .iter()
-                            .map(f64::to_string)
-                            .collect::<Vec<_>>()
-                            .join(" "),
-                    );
+                    out.push_str(&join_parts(
+                        &vals.iter().map(f64::to_string).collect::<Vec<_>>(),
+                        " ",
+                    ));
                 }
                 start_pt = end;
             } else {
@@ -680,13 +693,10 @@ pub fn scale_path(d: &str, sx: f64, sy: f64) -> Result<String, String> {
                     c as char
                 };
                 out.push(letter);
-                out.push_str(
-                    &vals
-                        .iter()
-                        .map(f64::to_string)
-                        .collect::<Vec<_>>()
-                        .join(" "),
-                );
+                out.push_str(&join_parts(
+                    &vals.iter().map(f64::to_string).collect::<Vec<_>>(),
+                    " ",
+                ));
             }
             cur = end;
             open = true;
@@ -2139,13 +2149,13 @@ impl<'a> CompileCx<'a> {
         if self.stack.contains(&canonical) {
             return Err(format!(
                 "component part '{id}' nests '{canonical}' inside itself ({})",
-                self.stack.join(" > ")
+                join_parts(self.stack, " > ")
             ));
         }
         if self.stack.len() > MAX_NEST_DEPTH {
             return Err(format!(
                 "component part '{id}' nests '{canonical}' more than {MAX_NEST_DEPTH} levels deep ({})",
-                self.stack.join(" > ")
+                join_parts(self.stack, " > ")
             ));
         }
         let recipe = self
@@ -3995,11 +4005,13 @@ fn unmatched_slot_keys(variant: &CompiledVariant, req: &RenderRequest) -> Vec<St
     let list = if slots.is_empty() {
         "none".to_string()
     } else {
-        slots
-            .iter()
-            .map(|(n, id)| format!("{n} (part '{id}')"))
-            .collect::<Vec<_>>()
-            .join(", ")
+        join_parts(
+            &slots
+                .iter()
+                .map(|(n, id)| format!("{n} (part '{id}')"))
+                .collect::<Vec<_>>(),
+            ", ",
+        )
     };
     keys.into_iter()
         .map(|k| {
@@ -7213,8 +7225,10 @@ fn layout_keyword(cx: &mut Ctx, name: &str, r: &Option<Resolved>, allowed: &[&st
         None => default.into(),
         Some(v) if allowed.contains(&v) => v.into(),
         Some(v) => {
-            cx.diags
-                .push(format!("{name} '{v}' is not one of {}", allowed.join(", ")));
+            cx.diags.push(format!(
+                "{name} '{v}' is not one of {}",
+                join_parts(allowed, ", ")
+            ));
             default.into()
         }
     }
@@ -7325,7 +7339,7 @@ fn css_font_family(f: Option<&str>) -> String {
     if bound.is_empty() {
         DEFAULT_FONT_STACK.into()
     } else {
-        format!("{}, {DEFAULT_FONT_STACK}", bound.join(", "))
+        format!("{}, {DEFAULT_FONT_STACK}", join_parts(&bound, ", "))
     }
 }
 
@@ -7635,12 +7649,13 @@ pub fn scene_to_svg(scene: &Scene) -> String {
         if let Some((_, _, p)) = pressed {
             s.push_str(&press_open(p));
         }
-        let toks = n
-            .tokens
-            .iter()
-            .map(|t| format!("{}={}", t.prop, t.token))
-            .collect::<Vec<_>>()
-            .join(";");
+        let toks = join_parts(
+            &n.tokens
+                .iter()
+                .map(|t| format!("{}={}", t.prop, t.token))
+                .collect::<Vec<_>>(),
+            ";",
+        );
         let attrs = format!(
             "data-part=\"{}\" data-tokens=\"{}\"",
             esc(&n.part),
