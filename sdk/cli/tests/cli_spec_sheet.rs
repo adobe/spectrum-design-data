@@ -1088,3 +1088,23 @@ fn keyboard_table_shows_the_keys_of_the_web_bindings() {
     );
     assert!(keyboard("text-field").is_empty());
 }
+
+#[test]
+fn a_record_with_scope_between_shows_its_endpoints_as_row_conditions() {
+    for (component, from, to) in [
+        ("stack-item", "start-edge", "label"),
+        ("action-button", "icon", "label"),
+    ] {
+        let sheet = sheet_of(component);
+        let found = blocks_of(&sheet).iter().any(|b| {
+            b["rows"].as_array().is_some_and(|rows| {
+                rows.iter()
+                    .any(|r| r["conditions"]["from"] == from && r["conditions"]["to"] == to)
+            })
+        });
+        assert!(
+            found,
+            "{component}: no row carries the scope.between endpoints"
+        );
+    }
+}
