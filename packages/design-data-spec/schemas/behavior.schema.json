@@ -644,6 +644,27 @@
                   }
                 },
                 "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": ["tick"],
+                "properties": {
+                  "tick": {
+                    "type": "object",
+                    "required": ["ms"],
+                    "properties": {
+                      "ms": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 86400000,
+                        "description": "Milliseconds the vector's clock advances. The runner then raises the `timeout` intent once."
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Time passes. The runner adds `ms` to its clock and raises `timeout`; the contract says what `timeout` does."
+                  }
+                },
+                "additionalProperties": false
               }
             ]
           }

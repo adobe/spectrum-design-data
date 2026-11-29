@@ -1,0 +1,58 @@
+{
+  "description": "Vectors for the runner clock (`tick` step, `timeout` intent) on a tiny contract: it opens on `activate` and closes on `timeout`. Not a component; run by sdk/core/tests/behavior_vectors.rs.",
+  "contract": {
+    "component": "clock-fixture",
+    "state": ["isOpen"],
+    "facets": {
+      "open": { "from": "isOpen", "values": { "false": false, "true": true } }
+    },
+    "transitions": [
+      {
+        "on": "activate",
+        "do": { "set": { "isOpen": true } },
+        "emit": "change"
+      },
+      {
+        "on": "timeout",
+        "guard": { "facet": "open", "is": "true" },
+        "do": { "set": { "isOpen": false } },
+        "emit": "change"
+      }
+    ],
+    "parts": { "container": { "role": "status", "focus": "none" } }
+  },
+  "vectors": [
+    {
+      "name": "a tick closes an open contract",
+      "start": {},
+      "steps": [{ "intent": "activate" }, { "tick": { "ms": 5000 } }],
+      "expect": [
+        { "after": 1, "facets": { "open": "true" } },
+        {
+          "after": 2,
+          "facets": { "open": "false" },
+          "emit": [{ "change": { "isOpen": false } }]
+        }
+      ]
+    },
+    {
+      "name": "a tick on a closed contract changes nothing",
+      "start": {},
+      "steps": [{ "tick": { "ms": 1 } }],
+      "expect": [{ "after": 1, "facets": { "open": "false" }, "emit": [] }]
+    },
+    {
+      "name": "time passing does not close before the contract opens, and a later tick does",
+      "start": {},
+      "steps": [
+        { "tick": { "ms": 100 } },
+        { "intent": "activate" },
+        { "tick": { "ms": 100 } }
+      ],
+      "expect": [
+        { "after": 2, "facets": { "open": "true" } },
+        { "after": 3, "facets": { "open": "false" } }
+      ]
+    }
+  ]
+}

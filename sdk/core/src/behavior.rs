@@ -76,7 +76,11 @@ pub const INTERACTION_EVENTS: &[&str] = &[
     "navigate-first",
     "navigate-last",
     "move",
+    "timeout",
 ];
+
+/// The longest a vector's clock may run (one day, in ms): a `tick` past it is a mistyped duration.
+const MAX_CLOCK_MS: u64 = 86_400_000;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Status {
@@ -415,6 +419,8 @@ struct Run<'a> {
     /// The `axis` of the step being run: which block of `ranges` an `adjust` without its own
     /// `axis` addresses.
     axis: Option<String>,
+    /// Milliseconds the vector's `tick` steps have advanced so far.
+    clock: u64,
 }
 
 /// A whole number stays whole (41, never 41.0), so a value compares and reads the same however a
@@ -865,6 +871,7 @@ fn run_vector(
         pending: Vec::new(),
         position: None,
         axis: None,
+        clock: 0,
     };
     let mut failures = Vec::new();
     let expects = v.get("expect").and_then(Value::as_array);
@@ -884,7 +891,26 @@ fn run_vector(
         let n = i + 1;
         run.position = s.get("position").and_then(Value::as_f64);
         run.axis = s.get("axis").and_then(Value::as_str).map(String::from);
-        let raised = if let Some(input) = s.get("input") {
+        let raised = if let Some(tick) = s.get("tick") {
+            let ms = tick
+                .get("ms")
+                .and_then(Value::as_u64)
+                .filter(|ms| *ms >= 1)
+                .ok_or_else(|| {
+                    format!(
+                        "step {n}: `tick.ms` must be a whole number of at least 1, got {}",
+                        tick.get("ms").unwrap_or(&Value::Null)
+                    )
+                })?;
+            run.clock = run.clock.saturating_add(ms);
+            if run.clock > MAX_CLOCK_MS {
+                return Err(format!(
+                    "step {n}: the clock is at {} ms, past the {MAX_CLOCK_MS} ms a vector may run",
+                    run.clock
+                ));
+            }
+            dispatch(&mut run, &mut group, "timeout", None).map_err(|e| format!("step {n}: {e}"))?
+        } else if let Some(input) = s.get("input") {
             let field = |f: &str| input.get(f).and_then(Value::as_str).unwrap_or_default();
             let bindings = bindings.ok_or_else(|| {
                 format!("step {n} is an `input` step, but the run has no key bindings")
