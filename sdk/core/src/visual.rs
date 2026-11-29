@@ -113,15 +113,10 @@ fn take_budget<'a>(cx: &mut Ctx, id: &str, mut items: Vec<&'a Value>) -> Vec<&'a
     items
 }
 
-/// A box prop that is a number, or `true` as 1 (`fullBleed`, `aspectRatio`).
+/// A box prop (`fullBleed`, `aspectRatio`), resolved like any other.
 #[inline(never)]
-fn box_num(cx: &mut Ctx, part: &Value, name: &str) -> Option<f64> {
-    let r = cx.eval(part.get("props").and_then(|p| p.get(name)))?;
-    if r.value == "true" {
-        Some(1.0)
-    } else {
-        r.num()
-    }
+fn box_prop(cx: &mut Ctx, part: &Value, name: &str) -> Option<Resolved> {
+    cx.eval(part.get("props").and_then(|p| p.get(name)))
 }
 
 /// Joins `parts` with `sep`; one small loop in place of `[S]::join`, whose two copies in the
@@ -4557,9 +4552,13 @@ fn solve_root(
                 let g = rp(&mut cx, part, "grow");
                 c.grow = grow_share(&g);
                 c.h = bh.as_ref().and_then(Resolved::num).unwrap_or(0.0);
-                c.full_bleed = box_num(&mut cx, part, "fullBleed") == Some(1.0);
+                c.full_bleed =
+                    box_prop(&mut cx, part, "fullBleed").is_some_and(|r| r.value == "true");
                 if part.pointer("/props/aspectRatio").is_some() {
-                    match box_num(&mut cx, part, "aspectRatio").filter(|v| *v > 0.0) {
+                    match box_prop(&mut cx, part, "aspectRatio")
+                        .and_then(|r| r.num())
+                        .filter(|v| *v > 0.0)
+                    {
                         _ if c.h != 0.0 => cx.diags.push(format!(
                             "part '{id}' binds a height and an aspectRatio; the height wins"
                         )),
@@ -11996,10 +11995,32 @@ mod tests {
             .diagnostics
             .iter()
             .any(|d| d.contains("not a positive number")));
+        r["parts"]["img"]["props"] = lit_props(&[("aspectRatio", 2.0)]);
+        r["parts"]["img"]["props"]["aspectRatio"] = serde_json::json!({ "value": true });
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        assert_eq!(bleed_node(&s, "img").h, 0.0);
+        assert!(s
+            .diagnostics
+            .iter()
+            .any(|d| d.contains("not a positive number")));
+        // In a row root the box takes its own width and the root grows to hold the height.
         r["parts"]["r"]["props"]["direction"] = serde_json::json!({ "value": "row" });
         r["parts"]["img"]["props"] = lit_props(&[("aspectRatio", 2.0)]);
         let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
         assert!(s.diagnostics.iter().any(|d| d.contains("needs a width")));
+        r["parts"]["img"]["props"] = lit_props(&[("aspectRatio", 2.0), ("width", 50.0)]);
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        let n = bleed_node(&s, "img");
+        assert_eq!((n.y, n.w, n.h), (18.0, 50.0, 25.0));
+        assert_eq!(bleed_node(&s, "r").h, 45.0);
+        // A stack root is as high as its tallest child, a full-bleed one included.
+        r["parts"]["r"]["props"]["direction"] = serde_json::json!({ "value": "stack" });
+        r["parts"]["img"]["props"] = lit_props(&[("aspectRatio", 2.0)]);
+        r["parts"]["img"]["props"]["fullBleed"] = serde_json::json!({ "value": true });
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        let n = bleed_node(&s, "img");
+        assert_eq!((n.x, n.y, n.w, n.h), (8.0, 18.0, 200.0, 100.0));
+        assert_eq!(bleed_node(&s, "r").h, 120.0);
     }
 
     #[test]
