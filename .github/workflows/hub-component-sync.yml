@@ -50,7 +50,7 @@ jobs:
           echo "Using base branch: ${base}"
 
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: ${{ steps.base.outputs.base }}
           # Shallow clone is sufficient: the only history-sensitive check downstream compares
@@ -307,7 +307,7 @@ jobs:
 
       - name: Upload sync reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: hub-component-sync-reports
           path: |

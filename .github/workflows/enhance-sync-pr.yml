@@ -18,7 +18,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: ${{ github.event.pull_request.head.ref }}
           fetch-depth: 0
@@ -33,7 +33,7 @@ jobs:
 
       - name: Update PR title and description
         if: steps.source-info.outputs.source-pr-title != ''
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         env:
           SOURCE_PR_TITLE: ${{ steps.source-info.outputs.source-pr-title }}
           SOURCE_PR_NUMBER: ${{ steps.source-info.outputs.source-pr-number }}
