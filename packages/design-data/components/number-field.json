@@ -114,6 +114,7 @@
       "type": "number",
       "description": "from minValue to maxValue"
     },
+    "helpText": { "type": "string" },
     "minValue": { "type": "number" },
     "maxValue": { "type": "number" },
     "step": { "type": "number", "default": 1 }
@@ -177,6 +178,7 @@
     },
     {
       "name": "help-text",
+      "presentWhen": { "options": { "helpText": true } },
       "component": "help-text",
       "description": "Description or error message shown below the field."
     },
