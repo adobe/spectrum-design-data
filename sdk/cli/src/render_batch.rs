@@ -146,14 +146,20 @@ pub fn run_batch(
         }
         let env = match envs.entry(st.platform.clone()) {
             std::collections::hash_map::Entry::Occupied(e) => e.into_mut(),
-            std::collections::hash_map::Entry::Vacant(e) => e.insert(crate::load_visual_env_for(
-                path.clone(),
-                visuals_path.clone(),
-                true,
-                st.platform.clone(),
-            )?),
+            std::collections::hash_map::Entry::Vacant(e) => {
+                e.insert(crate::load_visual_env_restricted(
+                    path.clone(),
+                    visuals_path.clone(),
+                    true,
+                    st.platform.clone(),
+                )?)
+            }
         };
         let result = (|| -> Result<(String, Value, Vec<String>), String> {
+            crate::check_mode_restrictions(
+                &env.3,
+                &[("colorScheme", &st.color_scheme), ("scale", &st.scale)],
+            )?;
             let recipe = &env
                 .0
                 .visual_recipe(&st.component)
