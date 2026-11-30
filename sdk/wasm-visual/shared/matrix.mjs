@@ -130,6 +130,12 @@ export function buildStates(sites) {
           add(`opt-${name}`, mid, "light", "desktop", {
             request: { options: { [name]: !value } },
           });
+      // The checkbox's `impliesState`: indeterminate draws the selected state tokens.
+      if (site === "checkbox" && platform === "foundation")
+        for (const state of ["hover", "down", "keyboard-focus"])
+          add(`indeterminate-${state}`, mid, "light", "desktop", {
+            request: { states: [state], options: { isIndeterminate: true } },
+          });
       if (c.content.icon) {
         const first = Object.keys(uiIcons)[0];
         const icons = {
