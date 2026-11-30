@@ -63,5 +63,42 @@
         }
       ]
     }
+  },
+  {
+    "name": "vertical-five-items",
+    "slots": {
+      "default": [
+        {
+          "component": "radio-button",
+          "options": {
+            "label": "Option 1"
+          }
+        },
+        {
+          "component": "radio-button",
+          "options": {
+            "label": "Option 2"
+          }
+        },
+        {
+          "component": "radio-button",
+          "options": {
+            "label": "Option 3"
+          }
+        },
+        {
+          "component": "radio-button",
+          "options": {
+            "label": "Option 4"
+          }
+        },
+        {
+          "component": "radio-button",
+          "options": {
+            "label": "Option 5"
+          }
+        }
+      ]
+    }
   }
 ]

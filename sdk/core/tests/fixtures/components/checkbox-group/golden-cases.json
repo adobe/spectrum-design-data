@@ -62,5 +62,42 @@
         }
       ]
     }
+  },
+  {
+    "name": "vertical-five-items",
+    "slots": {
+      "default": [
+        {
+          "component": "checkbox",
+          "options": {
+            "label": "Option 1"
+          }
+        },
+        {
+          "component": "checkbox",
+          "options": {
+            "label": "Option 2"
+          }
+        },
+        {
+          "component": "checkbox",
+          "options": {
+            "label": "Option 3"
+          }
+        },
+        {
+          "component": "checkbox",
+          "options": {
+            "label": "Option 4"
+          }
+        },
+        {
+          "component": "checkbox",
+          "options": {
+            "label": "Option 5"
+          }
+        }
+      ]
+    }
   }
 ]

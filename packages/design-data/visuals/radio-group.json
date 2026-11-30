@@ -82,19 +82,12 @@
         "align": {
           "value": "start"
         },
-        "gap": [
-          {
-            "when": {
-              "options": {
-                "orientation": "horizontal"
-              }
-            },
-            "token": {
-              "property": "spacing",
-              "scaleIndex": 300
-            }
+        "gap": {
+          "token": {
+            "property": "spacing",
+            "scaleIndex": 300
           }
-        ]
+        }
       }
     },
     "help-text": {

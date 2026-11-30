@@ -501,13 +501,7 @@ fn derived_vertical_contexts_show_a_marker_and_a_measurement_labeled_derived() {
                 "Spacing (top/bottom edge to label)",
             ],
         ),
-        (
-            "checkbox",
-            vec![
-                "Spacing (top edge to control)",
-                "Spacing (top/bottom edge to label)",
-            ],
-        ),
+        ("text-field", vec!["Spacing (top/bottom edge to text)"]),
     ] {
         let out = Command::cargo_bin("design-data")
             .unwrap()
