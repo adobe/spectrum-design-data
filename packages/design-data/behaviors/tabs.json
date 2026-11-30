@@ -1,0 +1,144 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "tabs",
+  "state": ["orientation", "direction", "keyboardActivation"],
+  "facets": {
+    "orientation": {
+      "from": "orientation",
+      "values": {
+        "horizontal": "horizontal",
+        "vertical": "vertical"
+      }
+    },
+    "arrowOrder": {
+      "from": ["orientation", "direction"],
+      "values": {
+        "mirrored": {
+          "orientation": "horizontal",
+          "direction": "rtl"
+        },
+        "natural": {}
+      },
+      "order": "first match wins"
+    },
+    "followsFocus": {
+      "from": "keyboardActivation",
+      "values": {
+        "false": "manual"
+      },
+      "otherwise": "true"
+    }
+  },
+  "parts": {
+    "container": {
+      "role": "tablist",
+      "focus": "none"
+    }
+  },
+  "collection": {
+    "slot": "default",
+    "item": {
+      "extends": ["interactive"],
+      "state": ["isSelected", "isDisabled"],
+      "facets": {
+        "selected": {
+          "from": "isSelected",
+          "values": {
+            "unselected": false,
+            "selected": true
+          }
+        },
+        "disabled": {
+          "from": "isDisabled",
+          "values": {
+            "false": false,
+            "true": true
+          }
+        }
+      },
+      "parts": {
+        "tab": {
+          "role": "tab",
+          "focus": "roving",
+          "press": "activate"
+        }
+      },
+      "semantics": {
+        "tab": {
+          "selected": {
+            "ariaState": "aria-selected",
+            "map": {
+              "unselected": "false",
+              "selected": "true"
+            }
+          }
+        }
+      },
+      "transitions": [
+        {
+          "on": "activate",
+          "guard": {
+            "all": [
+              {
+                "facet": "disabled",
+                "is": "false"
+              },
+              {
+                "facet": "selected",
+                "is": "unselected"
+              }
+            ]
+          },
+          "do": {
+            "choose": "isSelected"
+          },
+          "emit": "change"
+        }
+      ]
+    },
+    "choose": {
+      "mode": "single",
+      "allowsEmpty": false
+    },
+    "traversal": {
+      "wrap": true,
+      "skip": {
+        "facet": "disabled",
+        "is": "true"
+      },
+      "first": true,
+      "last": true,
+      "selectOnMove": {
+        "facet": "followsFocus"
+      },
+      "mirror": {
+        "facet": "arrowOrder",
+        "is": "mirrored"
+      },
+      "focus": "roving"
+    }
+  },
+  "semantics": {
+    "container": {
+      "orientation": {
+        "ariaState": "aria-orientation",
+        "map": {
+          "horizontal": "horizontal",
+          "vertical": "vertical"
+        }
+      }
+    }
+  },
+  "wcag": [
+    {
+      "criterion": "2.1.1",
+      "level": "A",
+      "title": "Keyboard"
+    },
+    {
+      "criterion": "4.1.2",
+      "level": "A",
+      "title": "Name, Role, Value"
+    }
+  ]
+}
