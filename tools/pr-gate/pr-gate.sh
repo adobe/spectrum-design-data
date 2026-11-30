@@ -134,7 +134,9 @@ if [ -n "$cli_dir" ]; then
   PATH="$cli_dir:$PATH"; export PATH
   rows+=("| design-data CLI | $cli_dir/design-data ($("$cli_dir/design-data" --version 2>&1 | head -1)) |")
 else
-  rows+=("| design-data CLI | no built CLI in target dir; using PATH: $(command -v design-data || echo none) |")
+  path_cli=$(command -v design-data || true)
+  repo_ver=$(sed -n 's/^version = "\(.*\)"/\1/p' sdk/cli/Cargo.toml | head -1)
+  rows+=("| design-data CLI | WARN: no built CLI in target dir; PATH binary ${path_cli:-none} ($([ -n "$path_cli" ] && "$path_cli" --version 2>&1 | head -1)) vs repo CLI $repo_ver: build one (cargo build -p design-data-cli) |")
 fi
 
 if [ -n "$targets" ]; then
@@ -183,28 +185,18 @@ else
   rows+=("| changeset check-data-bump | FAIL |"); status=1
 fi
 
-# CLI Cargo version and requires.cli.
-if git fetch -q origin 'refs/tags/design-data-cli@*:refs/tags/design-data-cli@*' 2>/dev/null; then
-  cli_ver=$(sed -n 's/^version = "\(.*\)"/\1/p' sdk/cli/Cargo.toml | head -1)
-  ver_base=$(git show "$merge_base:sdk/cli/Cargo.toml" 2>/dev/null | sed -n 's/^version = "\(.*\)"/\1/p' | head -1)
-  cli_changed=$(git diff --name-only "$merge_base" HEAD -- sdk/cli)
-  tagged=0; [ -n "$(git tag -l "design-data-cli@$cli_ver")" ] && tagged=1
-  lock_changed=0; [ -n "$(git diff --name-only "$merge_base" HEAD -- sdk/Cargo.lock)" ] && lock_changed=1
-  req_base=$(git show "$merge_base:packages/design-data/dataset.json" 2>/dev/null | jq -r '.requires.cli // ""')
-  req_head=$(jq -r '.requires.cli // ""' packages/design-data/dataset.json)
-  res=$(cli_version_result "$cli_changed" "$cli_ver" "$tagged" "$req_base" "$req_head" "$ver_base" "$lock_changed")
-else
-  res="skipped: git fetch of design-data-cli tags failed (no network?)"
-fi
+# CLI Cargo version and requires.cli (rules: orchestrated-work.md, "Author: CLI version").
+res=$(cli_gate_row "$merge_base")
 rows+=("| CLI version / requires.cli | $res |")
 case "$res" in FAIL*) status=1 ;; esac
 
-# PR body scan.
-if pr_body=$(gh pr view --json body -q .body 2>/dev/null); then
-  res=$(body_scan_result "$pr_body")
-else
-  res="skipped: no PR yet (or gh unavailable)"
-fi
+# PR body scan; the PR is found by head ref, then by head sha.
+pr_body=$(pr_body_for_head "$(git rev-parse --abbrev-ref HEAD)" "$head_sha"); rc=$?
+case $rc in
+  0) res=$(body_scan_result "$pr_body") ;;
+  2) res="skipped: no PR yet" ;;
+  *) res="skipped: gh unavailable" ;;
+esac
 rows+=("| PR body scan | $res |")
 case "$res" in FAIL*) status=1 ;; esac
 

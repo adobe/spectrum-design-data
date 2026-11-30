@@ -28,4 +28,4 @@ For behavior-contract data PRs (precedents: the tabs and segmented-control slice
 * Engine data added: add a wasm-path test too.
 * List every spec-sheet diff and classify it (expected, or a regression).
 * No internal ids in the PR body.
-* Cargo bump only if the current version is tagged; `pr-gate` checks it.
+* Cargo bump only if the change is CLI-visible and the current version is tagged; `pr-gate` checks it.
