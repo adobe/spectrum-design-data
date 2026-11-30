@@ -1,0 +1,321 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "breadcrumbs",
+  "pins": {
+    "state": [],
+    "wcag": [
+      {
+        "criterion": "2.1.1",
+        "level": "A",
+        "title": "Keyboard"
+      },
+      {
+        "criterion": "4.1.2",
+        "level": "A",
+        "title": "Name, Role, Value"
+      }
+    ],
+    "parts": {}
+  },
+  "vectors": [
+    {
+      "name": "breadcrumb navigation moves to the next item",
+      "start": {
+        "items": [{}, {}, {}],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "breadcrumb navigation moves to the previous item",
+      "start": {
+        "items": [{}, {}, {}],
+        "focused": 2
+      },
+      "steps": [
+        {
+          "intent": "navigate-previous"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "no wrap at the last breadcrumb",
+      "start": {
+        "items": [{}, {}, {}],
+        "focused": 2
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 2,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "no wrap at the first breadcrumb",
+      "start": {
+        "items": [{}, {}, {}],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-previous"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "navigate-first and navigate-last reach the ends",
+      "start": {
+        "items": [{}, {}, {}, {}],
+        "focused": 1
+      },
+      "steps": [
+        {
+          "intent": "navigate-last"
+        },
+        {
+          "intent": "navigate-first"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 3
+        },
+        {
+          "after": 2,
+          "focused": 0
+        }
+      ]
+    },
+    {
+      "name": "navigation skips a disabled breadcrumb",
+      "start": {
+        "items": [
+          {},
+          {
+            "isDisabled": true
+          },
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 2,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "navigation skips a disabled breadcrumb going back",
+      "start": {
+        "items": [
+          {},
+          {
+            "isDisabled": true
+          },
+          {}
+        ],
+        "focused": 2
+      },
+      "steps": [
+        {
+          "intent": "navigate-previous"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "navigate-last lands on the last enabled breadcrumb",
+      "start": {
+        "items": [
+          {},
+          {},
+          {
+            "isDisabled": true
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-last"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1
+        }
+      ]
+    },
+    {
+      "name": "the current breadcrumb exposes aria-current page and the others false",
+      "start": {
+        "items": [
+          {},
+          {},
+          {
+            "isCurrent": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "current": "false"
+            },
+            {
+              "current": "false"
+            },
+            {
+              "current": "true"
+            }
+          ],
+          "itemAria": [
+            {
+              "aria-current": "false"
+            },
+            {
+              "aria-current": "false"
+            },
+            {
+              "aria-current": "page"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "activating an enabled breadcrumb raises press",
+      "start": {
+        "items": [
+          {},
+          {},
+          {
+            "isCurrent": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "item": 0,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "press": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "activating a disabled breadcrumb raises nothing",
+      "start": {
+        "items": [
+          {
+            "isDisabled": true
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "item": 0,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "a disabled breadcrumb reads as disabled",
+      "start": {
+        "items": [
+          {
+            "isDisabled": true
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "disabled": "true"
+            },
+            {
+              "disabled": "false"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

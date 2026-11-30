@@ -4034,6 +4034,22 @@ const FACETS_JSON: &str = r##"{
       "from": ["isMultiple"]
     },
     {
+      "id": "current",
+      "label": "Current",
+      "description": "Whether a collection item is the current one (the current page in breadcrumbs). Derived from `isCurrent`.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["isCurrent"]
+    },
+    {
+      "id": "stepState",
+      "label": "Step state",
+      "description": "Where a step stands in a step list: `completed` (completed default or hover), `current` or `incomplete`. Derived from `stepState`.",
+      "source": "state-group",
+      "values": ["completed", "current", "incomplete"],
+      "from": ["stepState"]
+    },
+    {
       "id": "open",
       "label": "Open",
       "description": "Whether the tooltip is showing. Derived from `isOpen`. The trigger carries `aria-describedby` pointing at the tooltip exactly while this is `true`.",
