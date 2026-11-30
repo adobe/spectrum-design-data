@@ -1,0 +1,866 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "segmented-control",
+  "pins": {
+    "state": ["orientation", "direction", "keyboardActivation"],
+    "wcag": [
+      {
+        "criterion": "2.1.1",
+        "level": "A",
+        "title": "Keyboard"
+      },
+      {
+        "criterion": "4.1.2",
+        "level": "A",
+        "title": "Name, Role, Value"
+      }
+    ],
+    "parts": {
+      "container": {
+        "role": "radiogroup",
+        "focus": "none"
+      }
+    }
+  },
+  "vectors": [
+    {
+      "name": "a horizontal left-to-right group reads arrowOrder natural",
+      "start": {
+        "orientation": "horizontal",
+        "direction": "ltr"
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "orientation": "horizontal",
+            "arrowOrder": "natural"
+          },
+          "aria": {
+            "aria-orientation": "horizontal"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a horizontal right-to-left group reads arrowOrder mirrored",
+      "start": {
+        "orientation": "horizontal",
+        "direction": "rtl"
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "orientation": "horizontal",
+            "arrowOrder": "mirrored"
+          },
+          "aria": {
+            "aria-orientation": "horizontal"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a vertical left-to-right group reads arrowOrder natural",
+      "start": {
+        "orientation": "vertical",
+        "direction": "ltr"
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "orientation": "vertical",
+            "arrowOrder": "natural"
+          },
+          "aria": {
+            "aria-orientation": "vertical"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a vertical right-to-left group reads arrowOrder natural",
+      "start": {
+        "orientation": "vertical",
+        "direction": "rtl"
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "orientation": "vertical",
+            "arrowOrder": "natural"
+          },
+          "aria": {
+            "aria-orientation": "vertical"
+          }
+        }
+      ]
+    },
+    {
+      "name": "keyboardActivation left out reads followsFocus false (manual)",
+      "start": {},
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "followsFocus": "false"
+          }
+        }
+      ]
+    },
+    {
+      "name": "keyboardActivation automatic follows focus",
+      "start": {
+        "keyboardActivation": "automatic"
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "followsFocus": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "keyboardActivation manual does not follow focus",
+      "start": {
+        "keyboardActivation": "manual"
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "followsFocus": "false"
+          }
+        }
+      ]
+    },
+    {
+      "name": "automatic: navigate-next moves to the next segment and selects it",
+      "start": {
+        "keyboardActivation": "automatic",
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "followsFocus": "true"
+          },
+          "items": [
+            {
+              "checked": "unchecked"
+            },
+            {
+              "checked": "checked"
+            },
+            {
+              "checked": "unchecked"
+            }
+          ],
+          "focused": 1,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "automatic: navigate-previous moves back and selects",
+      "start": {
+        "keyboardActivation": "automatic",
+        "items": [
+          {},
+          {},
+          {
+            "isSelected": true
+          }
+        ],
+        "focused": 2
+      },
+      "steps": [
+        {
+          "intent": "navigate-previous"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "checked": "unchecked"
+            },
+            {
+              "checked": "checked"
+            },
+            {
+              "checked": "unchecked"
+            }
+          ],
+          "focused": 1,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "automatic: navigation skips a disabled segment and selects the next",
+      "start": {
+        "keyboardActivation": "automatic",
+        "items": [
+          {
+            "isSelected": true
+          },
+          {
+            "isDisabled": true
+          },
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "checked": "unchecked"
+            },
+            {
+              "checked": "unchecked"
+            },
+            {
+              "checked": "checked"
+            }
+          ],
+          "focused": 2,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [2]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "automatic: navigation skips a disabled segment going back",
+      "start": {
+        "keyboardActivation": "automatic",
+        "items": [
+          {},
+          {
+            "isDisabled": true
+          },
+          {
+            "isSelected": true
+          }
+        ],
+        "focused": 2
+      },
+      "steps": [
+        {
+          "intent": "navigate-previous"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "checked": "checked"
+            },
+            {
+              "checked": "unchecked"
+            },
+            {
+              "checked": "unchecked"
+            }
+          ],
+          "focused": 0,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [0]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "manual: navigate-next moves focus and does not select",
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "followsFocus": "false"
+          },
+          "items": [
+            {
+              "checked": "checked"
+            },
+            {
+              "checked": "unchecked"
+            },
+            {
+              "checked": "unchecked"
+            }
+          ],
+          "focused": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "manual: navigation skips a disabled segment",
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {
+            "isDisabled": true
+          },
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "checked": "checked"
+            },
+            {
+              "checked": "unchecked"
+            },
+            {
+              "checked": "unchecked"
+            }
+          ],
+          "focused": 2,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "manual: activating after moving selects the segment",
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "item": 1,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "items": [
+            {
+              "checked": "unchecked"
+            },
+            {
+              "checked": "checked"
+            },
+            {
+              "checked": "unchecked"
+            }
+          ],
+          "focused": 1,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "no wrap at the last segment",
+      "start": {
+        "items": [
+          {},
+          {},
+          {
+            "isSelected": true
+          }
+        ],
+        "focused": 2
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "checked": "unchecked"
+            },
+            {
+              "checked": "unchecked"
+            },
+            {
+              "checked": "checked"
+            }
+          ],
+          "focused": 2,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "no wrap at the first segment",
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-previous"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "checked": "checked"
+            },
+            {
+              "checked": "unchecked"
+            },
+            {
+              "checked": "unchecked"
+            }
+          ],
+          "focused": 0,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "navigate-first and navigate-last move nothing (no Home or End)",
+      "start": {
+        "items": [
+          {},
+          {
+            "isSelected": true
+          },
+          {}
+        ],
+        "focused": 1
+      },
+      "steps": [
+        {
+          "intent": "navigate-first"
+        },
+        {
+          "intent": "navigate-last"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1,
+          "emit": []
+        },
+        {
+          "after": 2,
+          "focused": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "automatic: no wrap at the last segment",
+      "start": {
+        "keyboardActivation": "automatic",
+        "items": [
+          {},
+          {},
+          {
+            "isSelected": true
+          }
+        ],
+        "focused": 2
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "checked": "unchecked"
+            },
+            {
+              "checked": "unchecked"
+            },
+            {
+              "checked": "checked"
+            }
+          ],
+          "focused": 2,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "activating another segment moves the selection",
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "item": 2,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "checked": "unchecked"
+            },
+            {
+              "checked": "unchecked"
+            },
+            {
+              "checked": "checked"
+            }
+          ],
+          "emit": [
+            {
+              "change": {
+                "isSelected": [2]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "activating the selected segment keeps it (an empty choice is not allowed)",
+      "start": {
+        "items": [
+          {},
+          {
+            "isSelected": true
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "checked": "unchecked"
+            },
+            {
+              "checked": "checked"
+            },
+            {
+              "checked": "unchecked"
+            }
+          ],
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "with nothing selected, activating a segment selects it",
+      "start": {
+        "items": [{}, {}, {}]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "checked": "unchecked"
+            },
+            {
+              "checked": "checked"
+            },
+            {
+              "checked": "unchecked"
+            }
+          ],
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a disabled segment is not chosen",
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {
+            "isDisabled": true
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "checked": "checked"
+            },
+            {
+              "checked": "unchecked"
+            },
+            {
+              "checked": "unchecked"
+            }
+          ],
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "a completed press on a segment chooses it",
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "press-start"
+        },
+        {
+          "item": 1,
+          "intent": "press-end"
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "items": [
+            {
+              "checked": "unchecked"
+            },
+            {
+              "checked": "checked"
+            },
+            {
+              "checked": "unchecked"
+            }
+          ],
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "each segment exposes aria-checked from its state",
+      "start": {
+        "items": [
+          {},
+          {
+            "isSelected": true
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        },
+        {
+          "item": 0,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "itemAria": [
+            {
+              "aria-checked": "false"
+            },
+            {
+              "aria-checked": "true"
+            },
+            {
+              "aria-checked": "false"
+            }
+          ]
+        },
+        {
+          "after": 2,
+          "itemAria": [
+            {
+              "aria-checked": "true"
+            },
+            {
+              "aria-checked": "false"
+            },
+            {
+              "aria-checked": "false"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

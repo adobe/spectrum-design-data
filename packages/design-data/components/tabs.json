@@ -139,11 +139,6 @@
           "selectedItem": {
             "description": "(list of available items)"
           },
-          "keyboardActivation": {
-            "type": "string",
-            "enum": ["manual", "automatic"],
-            "default": "manual"
-          },
           "isSelected": {
             "type": "boolean",
             "default": false,
@@ -151,6 +146,19 @@
           }
         }
       }
+    },
+    "keyboardActivation": {
+      "type": "string",
+      "default": "automatic",
+      "description": "Whether moving focus with the arrow keys selects the tab (automatic) or only focuses it until Space or Enter (manual).",
+      "values": [
+        {
+          "value": "automatic"
+        },
+        {
+          "value": "manual"
+        }
+      ]
     },
     "size": {
       "type": "string",
@@ -255,6 +263,7 @@
     "introduced": "1.0.0-draft"
   },
   "accessibility": {
+    "role": "tablist",
     "intents": ["navigate"],
     "focusable": true,
     "keyboardIntents": ["navigate-items"],

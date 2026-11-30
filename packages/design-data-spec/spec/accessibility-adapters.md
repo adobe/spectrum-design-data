@@ -45,6 +45,7 @@ ARIA (Accessible Rich Internet Applications) is the primary web accessibility AP
 | `group`           | `role="group"`                                 |
 | `toolbar`         | `role="toolbar"`                               |
 | `radiogroup`      | `role="radiogroup"`                            |
+| `tablist`         | `role="tablist"`                               |
 | `searchbox`       | `role="searchbox"`                             |
 
 ### `intents`
@@ -126,6 +127,7 @@ iOS exposes accessibility semantics through `UIAccessibility` protocol propertie
 | `group`           | `accessibilityContainerType = .semanticGroup`                                   |
 | `toolbar`         | `accessibilityContainerType = .semanticGroup`; children keep their own traits   |
 | `radiogroup`      | `accessibilityContainerType = .semanticGroup`; children use the `radio` mapping |
+| `tablist`         | `accessibilityContainerType = .semanticGroup`; children use the `tab` mapping   |
 | `searchbox`       | `.searchField` trait on the text field                                          |
 
 ### `intents`
@@ -190,6 +192,7 @@ Android exposes accessibility semantics via `AccessibilityNodeInfo` populated th
 | `group`           | `setRoleDescription("group")` or `CollectionInfo` without selection      |
 | `toolbar`         | `setRoleDescription("toolbar")` on the container                         |
 | `radiogroup`      | `RadioGroup` container; children use the `radio` mapping                 |
+| `tablist`         | `TabLayout` container; children use the `tab` mapping                    |
 | `searchbox`       | `setEditable(true)` + `setRoleDescription("search")` on the field        |
 
 ### `intents`

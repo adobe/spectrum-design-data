@@ -246,6 +246,7 @@
     "introduced": "1.0.0-draft"
   },
   "accessibility": {
+    "role": "radiogroup",
     "intents": ["choose"],
     "focusable": true,
     "keyboardIntents": ["navigate-items", "activate"],

@@ -1,0 +1,1016 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "tabs",
+  "pins": {
+    "state": ["orientation", "direction", "keyboardActivation"],
+    "wcag": [
+      {
+        "criterion": "2.1.1",
+        "level": "A",
+        "title": "Keyboard"
+      },
+      {
+        "criterion": "4.1.2",
+        "level": "A",
+        "title": "Name, Role, Value"
+      }
+    ],
+    "parts": {
+      "container": {
+        "role": "tablist",
+        "focus": "none"
+      }
+    }
+  },
+  "vectors": [
+    {
+      "name": "a horizontal left-to-right group reads arrowOrder natural",
+      "start": {
+        "orientation": "horizontal",
+        "direction": "ltr"
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "orientation": "horizontal",
+            "arrowOrder": "natural"
+          },
+          "aria": {
+            "aria-orientation": "horizontal"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a horizontal right-to-left group reads arrowOrder mirrored",
+      "start": {
+        "orientation": "horizontal",
+        "direction": "rtl"
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "orientation": "horizontal",
+            "arrowOrder": "mirrored"
+          },
+          "aria": {
+            "aria-orientation": "horizontal"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a vertical left-to-right group reads arrowOrder natural",
+      "start": {
+        "orientation": "vertical",
+        "direction": "ltr"
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "orientation": "vertical",
+            "arrowOrder": "natural"
+          },
+          "aria": {
+            "aria-orientation": "vertical"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a vertical right-to-left group reads arrowOrder natural",
+      "start": {
+        "orientation": "vertical",
+        "direction": "rtl"
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "orientation": "vertical",
+            "arrowOrder": "natural"
+          },
+          "aria": {
+            "aria-orientation": "vertical"
+          }
+        }
+      ]
+    },
+    {
+      "name": "keyboardActivation left out reads followsFocus true (automatic)",
+      "start": {},
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "followsFocus": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "keyboardActivation automatic follows focus",
+      "start": {
+        "keyboardActivation": "automatic"
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "followsFocus": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "keyboardActivation manual does not follow focus",
+      "start": {
+        "keyboardActivation": "manual"
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "followsFocus": "false"
+          }
+        }
+      ]
+    },
+    {
+      "name": "automatic: navigate-next moves to the next tab and selects it",
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "followsFocus": "true"
+          },
+          "items": [
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "focused": 1,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "automatic: navigate-previous moves back and selects",
+      "start": {
+        "items": [
+          {},
+          {},
+          {
+            "isSelected": true
+          }
+        ],
+        "focused": 2
+      },
+      "steps": [
+        {
+          "intent": "navigate-previous"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "focused": 1,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "automatic: navigation skips a disabled tab and selects the next",
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {
+            "isDisabled": true
+          },
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "selected"
+            }
+          ],
+          "focused": 2,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [2]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "automatic: navigation skips a disabled tab going back",
+      "start": {
+        "items": [
+          {},
+          {
+            "isDisabled": true
+          },
+          {
+            "isSelected": true
+          }
+        ],
+        "focused": 2
+      },
+      "steps": [
+        {
+          "intent": "navigate-previous"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "focused": 0,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [0]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "manual: navigate-next moves focus and does not select",
+      "start": {
+        "keyboardActivation": "manual",
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "followsFocus": "false"
+          },
+          "items": [
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "focused": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "manual: navigation skips a disabled tab",
+      "start": {
+        "keyboardActivation": "manual",
+        "items": [
+          {
+            "isSelected": true
+          },
+          {
+            "isDisabled": true
+          },
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "focused": 2,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "manual: activating after moving selects the tab",
+      "start": {
+        "keyboardActivation": "manual",
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "item": 1,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "items": [
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "focused": 1,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "navigate-next on the last tab wraps to the first and selects it",
+      "start": {
+        "items": [
+          {},
+          {},
+          {
+            "isSelected": true
+          }
+        ],
+        "focused": 2
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "focused": 0,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [0]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "navigate-previous on the first tab wraps to the last and selects it",
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-previous"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "selected"
+            }
+          ],
+          "focused": 2,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [2]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "navigate-last selects the last tab",
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-last"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "selected"
+            }
+          ],
+          "focused": 2,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [2]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "navigate-first selects the first tab",
+      "start": {
+        "items": [
+          {},
+          {},
+          {
+            "isSelected": true
+          }
+        ],
+        "focused": 2
+      },
+      "steps": [
+        {
+          "intent": "navigate-first"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "focused": 0,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [0]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "navigate-last skips a disabled last tab",
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {
+            "isDisabled": true
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-last"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "focused": 1,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "navigate-first skips a disabled first tab",
+      "start": {
+        "items": [
+          {
+            "isDisabled": true
+          },
+          {},
+          {
+            "isSelected": true
+          }
+        ],
+        "focused": 2
+      },
+      "steps": [
+        {
+          "intent": "navigate-first"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "focused": 1,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "manual: navigate-last moves focus and does not select",
+      "start": {
+        "keyboardActivation": "manual",
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-last"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "focused": 2,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "activating another tab moves the selection",
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "item": 2,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "selected"
+            }
+          ],
+          "emit": [
+            {
+              "change": {
+                "isSelected": [2]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "activating the selected tab keeps it (an empty choice is not allowed)",
+      "start": {
+        "items": [
+          {},
+          {
+            "isSelected": true
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "with nothing selected, activating a tab selects it",
+      "start": {
+        "items": [{}, {}, {}]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a disabled tab is not chosen",
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {
+            "isDisabled": true
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "a completed press on a tab chooses it",
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "press-start"
+        },
+        {
+          "item": 1,
+          "intent": "press-end"
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "items": [
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "each tab exposes aria-selected from its state",
+      "start": {
+        "items": [
+          {},
+          {
+            "isSelected": true
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        },
+        {
+          "item": 0,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "itemAria": [
+            {
+              "aria-selected": "false"
+            },
+            {
+              "aria-selected": "true"
+            },
+            {
+              "aria-selected": "false"
+            }
+          ]
+        },
+        {
+          "after": 2,
+          "itemAria": [
+            {
+              "aria-selected": "true"
+            },
+            {
+              "aria-selected": "false"
+            },
+            {
+              "aria-selected": "false"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
