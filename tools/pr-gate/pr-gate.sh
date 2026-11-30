@@ -184,7 +184,7 @@ else
 fi
 
 # CLI Cargo version and requires.cli.
-if git fetch -q --tags origin 2>/dev/null; then
+if git fetch -q origin 'refs/tags/design-data-cli@*:refs/tags/design-data-cli@*' 2>/dev/null; then
   cli_ver=$(sed -n 's/^version = "\(.*\)"/\1/p' sdk/cli/Cargo.toml | head -1)
   ver_base=$(git show "$merge_base:sdk/cli/Cargo.toml" 2>/dev/null | sed -n 's/^version = "\(.*\)"/\1/p' | head -1)
   cli_changed=$(git diff --name-only "$merge_base" HEAD -- sdk/cli)
@@ -194,7 +194,7 @@ if git fetch -q --tags origin 2>/dev/null; then
   req_head=$(jq -r '.requires.cli // ""' packages/design-data/dataset.json)
   res=$(cli_version_result "$cli_changed" "$cli_ver" "$tagged" "$req_base" "$req_head" "$ver_base" "$lock_changed")
 else
-  res="skipped: git fetch --tags failed (no network?)"
+  res="skipped: git fetch of design-data-cli tags failed (no network?)"
 fi
 rows+=("| CLI version / requires.cli | $res |")
 case "$res" in FAIL*) status=1 ;; esac
