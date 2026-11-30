@@ -1,0 +1,102 @@
+{
+  "platform": "web",
+  "role": "radio",
+  "item": true,
+  "vectors": [
+    {
+      "component": "segmented-control",
+      "name": "Space on a segment presses on key up and selects it",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Space",
+            "phase": "down",
+            "item": 1
+          }
+        },
+        {
+          "input": {
+            "key": "Space",
+            "phase": "up",
+            "item": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "items": [
+            {
+              "checked": "unchecked"
+            },
+            {
+              "checked": "checked"
+            },
+            {
+              "checked": "unchecked"
+            }
+          ],
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "component": "segmented-control",
+      "name": "Enter on a segment does nothing",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Enter",
+            "phase": "down",
+            "item": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "checked": "checked"
+            },
+            {
+              "checked": "unchecked"
+            },
+            {
+              "checked": "unchecked"
+            }
+          ],
+          "emit": []
+        }
+      ]
+    }
+  ]
+}

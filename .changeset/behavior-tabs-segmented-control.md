@@ -1,6 +1,7 @@
 ---
 "@adobe/design-data-spec": minor
 "@adobe/spectrum-design-data": minor
+"@adobe/design-data-wasm": patch
 ---
 
 Add `tablist` to the canonical accessibility role vocabulary, with its web, iOS and Android adapter

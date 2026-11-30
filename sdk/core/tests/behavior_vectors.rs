@@ -473,6 +473,26 @@ fn key_vectors_run_for_every_component_with_the_role() {
     assert!(run_dir(&b, &s, None, Some("ios"), &all_capabilities()).is_err());
 }
 
+/// An inline item's part role is not pinned by `pins.parts` (the check reads group parts only), so
+/// the role key suites do it: a vector in `tab.item.json` or `radio.item.json` runs on a component
+/// only while its item has a part with that role.
+#[test]
+fn an_inline_item_role_runs_its_item_key_suite() {
+    let (b, s) = dirs();
+    let results = run_dir(&b, &s, None, Some("web"), &all_capabilities()).unwrap();
+    for (c, name) in [
+        ("tabs", "Enter on a tab does nothing"),
+        ("segmented-control", "Enter on a segment does nothing"),
+    ] {
+        assert!(
+            results
+                .iter()
+                .any(|r| r.component == c && r.name.starts_with(name)),
+            "{c}: the item key suite did not run"
+        );
+    }
+}
+
 #[test]
 fn a_platform_without_a_keyboard_makes_key_vectors_not_applicable() {
     let tmp = std::env::temp_dir().join(format!("bindings-no-keyboard-{}", std::process::id()));
