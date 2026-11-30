@@ -3,6 +3,7 @@
   "specVersion": "1.0.0-draft",
   "component": "tabs",
   "root": "container",
+  "notVisual": ["keyboardActivation"],
   "sizeScale": {
     "s": 75,
     "m": 100,
