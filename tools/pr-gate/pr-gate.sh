@@ -7,7 +7,9 @@
 # the CI workflow uses), limited to the ones moon finds affected between the
 # merge base with origin/main and HEAD. It then repeats two checks CI runs
 # outside moon: the committed legacy output check (only when design-data:legacy-output
-# is affected; CI always runs it) and the changeset linter (always).
+# is affected; CI always runs it), the changeset linter and check-data-bump,
+# the CLI Cargo version / requires.cli check, and a PR body scan (always;
+# checks.sh, tested by test.sh).
 # --list skips the clean-tree check; mode-only changes never count as dirty.
 #
 # Usage: tools/pr-gate/pr-gate.sh [--list] [--base REF] [--render-compare]
@@ -19,6 +21,8 @@
 # The last lines are a summary to paste into the PR body.
 
 set -uo pipefail
+# shellcheck source=checks.sh
+. "$(dirname "${BASH_SOURCE[0]}")/checks.sh"
 
 base_ref="origin/main"
 list_only=0
@@ -124,6 +128,15 @@ declare -a rows
 declare -a failed_targets
 status=0
 
+# Prefer the freshly built CLI over a stale installed one (brew design-data breaks platform-capture:test).
+cli_dir=$(pick_cli_dir "${CARGO_TARGET_DIR:-$root/sdk/target}")
+if [ -n "$cli_dir" ]; then
+  PATH="$cli_dir:$PATH"; export PATH
+  rows+=("| design-data CLI | $cli_dir/design-data ($("$cli_dir/design-data" --version 2>&1 | head -1)) |")
+else
+  rows+=("| design-data CLI | no built CLI in target dir; using PATH: $(command -v design-data || echo none) |")
+fi
+
 if [ -n "$targets" ]; then
   start=$(date +%s)
   moon_log=$(mktemp)
@@ -163,6 +176,38 @@ else
   rows+=("| changeset linter | FAIL |"); status=1
 fi
 
+# Lint Changesets workflow: check-data-bump.
+if node tools/changeset-linter/src/cli.js check-data-bump --base "$base_ref"; then
+  rows+=("| changeset check-data-bump | PASS |")
+else
+  rows+=("| changeset check-data-bump | FAIL |"); status=1
+fi
+
+# CLI Cargo version and requires.cli.
+if git fetch -q --tags origin 2>/dev/null; then
+  cli_ver=$(sed -n 's/^version = "\(.*\)"/\1/p' sdk/cli/Cargo.toml | head -1)
+  ver_base=$(git show "$merge_base:sdk/cli/Cargo.toml" 2>/dev/null | sed -n 's/^version = "\(.*\)"/\1/p' | head -1)
+  cli_changed=$(git diff --name-only "$merge_base" HEAD -- sdk/cli)
+  tagged=0; [ -n "$(git tag -l "design-data-cli@$cli_ver")" ] && tagged=1
+  lock_changed=0; [ -n "$(git diff --name-only "$merge_base" HEAD -- sdk/Cargo.lock)" ] && lock_changed=1
+  req_base=$(git show "$merge_base:packages/design-data/dataset.json" 2>/dev/null | jq -r '.requires.cli // ""')
+  req_head=$(jq -r '.requires.cli // ""' packages/design-data/dataset.json)
+  res=$(cli_version_result "$cli_changed" "$cli_ver" "$tagged" "$req_base" "$req_head" "$ver_base" "$lock_changed")
+else
+  res="skipped: git fetch --tags failed (no network?)"
+fi
+rows+=("| CLI version / requires.cli | $res |")
+case "$res" in FAIL*) status=1 ;; esac
+
+# PR body scan.
+if pr_body=$(gh pr view --json body -q .body 2>/dev/null); then
+  res=$(body_scan_result "$pr_body")
+else
+  res="skipped: no PR yet (or gh unavailable)"
+fi
+rows+=("| PR body scan | $res |")
+case "$res" in FAIL*) status=1 ;; esac
+
 # Render compare workflow (advisory in CI).
 if [ "$render_compare" = 1 ]; then
   node tools/render-compare/render-compare.mjs --changed
@@ -198,5 +243,5 @@ for t in "${failed_targets[@]+"${failed_targets[@]}"}"; do
   echo
 done
 
-echo "Not covered: CLI minimum gate, release-only checks, Figma comparison, load-sensitive timeouts, changeset-lint check-data-bump, render-compare (advisory, opt-in via --render-compare)."
+echo "Not covered: CLI minimum gate, release-only checks, Figma comparison, load-sensitive timeouts, render-compare (advisory, opt-in via --render-compare)."
 exit "$status"
