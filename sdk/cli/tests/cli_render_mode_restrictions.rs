@@ -25,11 +25,16 @@ fn repo_root() -> PathBuf {
 }
 
 fn project() -> tempfile::TempDir {
+    project_with(r#"{"colorScheme":{"allowed":["light"]}}"#)
+}
+
+fn project_with(restrictions: &str) -> tempfile::TempDir {
     let dir = tempfile::tempdir().expect("temp project dir");
     fs::write(
         dir.path().join("manifest.json"),
-        r#"{"specVersion":"1.0.0-draft","foundationVersion":"1.0.0","platform":"fixture",
-"modeSetRestrictions":{"colorScheme":{"allowed":["light"]}}}"#,
+        format!(
+            r#"{{"specVersion":"1.0.0-draft","foundationVersion":"1.0.0","platform":"fixture","modeSetRestrictions":{restrictions}}}"#
+        ),
     )
     .unwrap();
     fs::write(
@@ -96,4 +101,55 @@ fn site_narrows_variants_to_allowed_modes() {
         .collect();
     assert!(!names.is_empty());
     assert!(names.iter().all(|n| n.contains("-light-")), "{names:?}");
+}
+
+#[test]
+fn render_defaults_to_the_first_allowed_mode() {
+    for (restr, bad) in [
+        (r#"{"colorScheme":{"allowed":["dark"]}}"#, "light"),
+        (r#"{"scale":{"allowed":["mobile"]}}"#, "desktop"),
+    ] {
+        let dir = project_with(restr);
+        let allowed_flag = if bad == "light" {
+            "--color-scheme"
+        } else {
+            "--scale"
+        };
+        let allowed_val = if bad == "light" { "dark" } else { "mobile" };
+        let bare = run(dir.path(), &["render", "action-button"]).success();
+        let explicit = run(
+            dir.path(),
+            &["render", "action-button", allowed_flag, allowed_val],
+        )
+        .success();
+        assert_eq!(
+            bare.get_output().stdout,
+            explicit.get_output().stdout,
+            "bare render must use the allowed mode"
+        );
+        let batch = dir.path().join("b.json");
+        fs::write(&batch, r#"[{"component":"action-button","id":"x"}]"#).unwrap();
+        let out = dir.path().join("out");
+        run(
+            dir.path(),
+            &[
+                "render",
+                "--batch",
+                batch.to_str().unwrap(),
+                "--out",
+                out.to_str().unwrap(),
+            ],
+        )
+        .success();
+        let scene = fs::read_to_string(out.join("x.scene.json")).unwrap();
+        assert!(scene.contains("\"component\""), "{bad}");
+        let explicit = if bad == "light" {
+            "--color-scheme"
+        } else {
+            "--scale"
+        };
+        run(dir.path(), &["render", "action-button", explicit, bad])
+            .failure()
+            .stderr(contains("not allowed"));
+    }
 }

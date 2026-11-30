@@ -316,11 +316,11 @@ enum Commands {
         #[arg(long = "option", value_name = "NAME=VALUE")]
         options: Vec<String>,
         /// Color scheme mode
-        #[arg(long, default_value = "light")]
-        color_scheme: String,
+        #[arg(long)]
+        color_scheme: Option<String>,
         /// Scale mode
-        #[arg(long, default_value = "desktop")]
-        scale: String,
+        #[arg(long)]
+        scale: Option<String>,
         /// Label text for text parts
         #[arg(long, default_value = "Label")]
         label: String,
@@ -1570,6 +1570,23 @@ fn load_visual_graph(
     Ok((graph, dir, platform))
 }
 
+/// The mode to render: an explicit request must be allowed by the manifest's restriction;
+/// without one, the restriction's first allowed mode, else the built-in `default`.
+pub(crate) fn pick_mode(
+    restrictions: &ModeRestrictions,
+    mode_set: &str,
+    requested: Option<String>,
+    default: &str,
+) -> Result<String, String> {
+    match requested {
+        Some(m) => check_mode_restrictions(restrictions, &[(mode_set, &m)]).map(|()| m),
+        None => Ok(restrictions
+            .get(mode_set)
+            .and_then(|a| a.first().cloned())
+            .unwrap_or_else(|| default.to_string())),
+    }
+}
+
 /// Error when a requested mode falls outside a manifest's mode-set restriction.
 pub(crate) fn check_mode_restrictions(
     restrictions: &ModeRestrictions,
@@ -1890,8 +1907,8 @@ fn run_render(
     size: String,
     states: Vec<String>,
     options: Vec<String>,
-    color_scheme: String,
-    scale: String,
+    color_scheme: Option<String>,
+    scale: Option<String>,
     label: String,
     width: Option<f64>,
     icon: Option<visual::IconOverride>,
@@ -1949,11 +1966,10 @@ fn run_render(
     let component = component.expect("clap requires COMPONENT without --batch");
     let (graph, visuals_dir, platform, restrictions) =
         load_visual_env_restricted(path, visuals_path, true, None)?;
-    check_mode_restrictions(
-        &restrictions,
-        &[("colorScheme", &color_scheme), ("scale", &scale)],
-    )
-    .map_err(|e| miette::miette!(e))?;
+    let color_scheme = pick_mode(&restrictions, "colorScheme", color_scheme, "light")
+        .map_err(|e| miette::miette!(e))?;
+    let scale =
+        pick_mode(&restrictions, "scale", scale, "desktop").map_err(|e| miette::miette!(e))?;
     let recipe = &graph
         .visual_recipe(&component)
         .ok_or_else(|| {

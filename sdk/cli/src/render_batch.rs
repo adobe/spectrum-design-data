@@ -36,10 +36,8 @@ struct BatchState {
     states: Vec<String>,
     #[serde(default)]
     options: HashMap<String, Value>,
-    #[serde(default = "light")]
-    color_scheme: String,
-    #[serde(default = "desktop")]
-    scale: String,
+    color_scheme: Option<String>,
+    scale: Option<String>,
     #[serde(default = "label")]
     label: String,
     /// Demo width in px (the request `width`); the recipe's own width when absent.
@@ -55,12 +53,6 @@ struct BatchState {
 
 fn m() -> String {
     "m".into()
-}
-fn light() -> String {
-    "light".into()
-}
-fn desktop() -> String {
-    "desktop".into()
 }
 fn label() -> String {
     "Label".into()
@@ -91,8 +83,8 @@ fn derived_id(s: &BatchState) -> String {
     }));
     parts.extend(s.states.iter().cloned());
     parts.extend(s.width.map(|w| format!("w{w}")));
-    parts.push(s.color_scheme.clone());
-    parts.push(s.scale.clone());
+    parts.push(s.color_scheme.clone().unwrap_or_else(|| "light".into()));
+    parts.push(s.scale.clone().unwrap_or_else(|| "desktop".into()));
     slug(&parts.join("-"))
 }
 
@@ -156,10 +148,9 @@ pub fn run_batch(
             }
         };
         let result = (|| -> Result<(String, Value, Vec<String>), String> {
-            crate::check_mode_restrictions(
-                &env.3,
-                &[("colorScheme", &st.color_scheme), ("scale", &st.scale)],
-            )?;
+            let color_scheme =
+                crate::pick_mode(&env.3, "colorScheme", st.color_scheme.clone(), "light")?;
+            let scale = crate::pick_mode(&env.3, "scale", st.scale.clone(), "desktop")?;
             let recipe = &env
                 .0
                 .visual_recipe(&st.component)
@@ -171,8 +162,8 @@ pub fn run_batch(
                 states: st.states.clone(),
                 options: st.options.clone(),
                 mode: HashMap::from([
-                    ("colorScheme".to_string(), st.color_scheme.clone()),
-                    ("scale".to_string(), st.scale.clone()),
+                    ("colorScheme".to_string(), color_scheme),
+                    ("scale".to_string(), scale),
                 ]),
                 label: st.label.clone(),
                 icon: st.icon.clone(),
