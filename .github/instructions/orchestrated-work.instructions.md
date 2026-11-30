@@ -18,14 +18,14 @@ Read this when an orchestrator assigns you a slice as an author or a reviewer. P
 * Push only your own branch, with `--force-with-lease`. If your branch depends on another open PR, use `gh stack init` and `gh stack add` only to link the PR base. Never run `gh stack sync` or `submit` on a stack someone else owns: they force-push every branch.
 * A `bd` clone on a remote host is stale: do not rely on bead ids there.
 * After `pnpm install`, run `chmod 644 tools/design-data-mcp/src/cli.js`. Never commit that mode change or `paseo.json`. Run AVA as `pnpm exec ava`.
-* Never end a turn waiting on a background job. Run long commands in the foreground, in chunks.
+* Never end a turn while a job runs: the job's result is lost and the orchestrator must re-prompt. The shell tool moves a command that exceeds its timeout to the background. For anything that can run longer than 2 minutes (`render-compare`, `pr-gate`, builds, test suites), either pass an explicit long timeout in milliseconds (for example [`3600000`](https://github.com/adobe/spectrum-design-data/commit/3600000)), or start it with `nohup <cmd> > <log> 2>&1 &` and poll in a loop with `sleep` inside the same turn until it exits, then read the log.
 * Disk: before a cold build, run `df -h "$(dirname "${CARGO_TARGET_DIR:-$PWD/sdk/target}")"` from the repo root (the volume the build writes to; `pr-gate` checks the same) and stop and report below 15 GB free. On a host whose target dirs live on another volume, the system disk filling up does not block builds: report it, do not stop. Delete your own `mktemp -d` scratch and scratch worktrees before you finish. Never glob-delete `/var/folders/*/T/tmp.*`: other agents' scratch lives there. Reuse an existing warm `CARGO_TARGET_DIR` for the same worktree.
 * Report only commands you actually ran. A command that errored did not check anything.
 
 ## Author: CI and merge state are yours
 
 * After every push run `gh pr checks <n>` until nothing is pending, including Rust. Read failures with `gh run view <run> --log-failed` and fix what you caused.
-* Transient: ghcr or moon plugin network errors, re-run once. An AVA timeout in design-data-mcp under load is a known flake, re-run once. Say so in the report.
+* Transient: ghcr or moon plugin network errors, re-run once. An AVA timeout in design-data-mcp under load is a known flake, re-run once. `pr-gate` re-runs a `sdk-wasm-visual:test` latency failure once and, above load 8, reports it as a flake row (CI is authoritative); any other failure there stays a failure. Say so in the report.
 * Check `gh pr view <n> --json mergeable,mergeStateStatus`. If conflicting or behind, merge origin/main with a merge commit whose subject starts `chore(design-data): merge origin/main` (commitlint rejects the default subject), keep both sides in shared fixtures, re-test, push.
 * Do not report done with a red or pending required check unsaid.
 
@@ -46,7 +46,7 @@ Read this when an orchestrator assigns you a slice as an author or a reviewer. P
 
 ## Author: gates by change type
 
-* Run `tools/pr-gate/pr-gate.sh` after your last commit and after every merge of origin/main. It runs the affected CI targets (`.github/ci-targets.json`), the changeset linter, and the legacy output check when affected. Paste its table in the PR body; `--list` shows targets only.
+* Run `tools/pr-gate/pr-gate.sh` (long: see the first hard rule) after your last commit and after every merge of origin/main. It runs the affected CI targets (`.github/ci-targets.json`), the changeset linter, and the legacy output check when affected. Paste its table in the PR body; `--list` shows targets only.
 * Validate with the moon task `design-data:validate`, not `validate-dataset` or `design-data validate packages/design-data`: only it passes `--relationships-path`, `--visuals-path` and `--icons-path`, so only it finds SPEC-062 and SPEC-093. Report error counts before and after.
 * Legacy output stays byte-identical. CI (and pr-gate) check that `legacy-output` leaves `packages/tokens/src` unchanged, but CI does not run `legacy-verify`: run it yourself from `packages/design-data`, `design-data migrate legacy-verify ./tokens --reference ../tokens/src`, then `design-data migrate legacy-output ./tokens --output <mktemp dir>` and `diff -rq <that dir> ../tokens/src`. The input path is required; a command that errors proves nothing. New design-data tokens need `"excludeFromLegacy": true` unless a `legacyKey` is intended.
 * Deprecated records are a frozen archive. Check `lifecycle.deprecatedIn` on every record you bind, point at or edit. A live record must not point at a deprecated one: report it instead.
@@ -87,4 +87,4 @@ Commit work in progress often.
 * Run mutation checks in a copy: revert each new behavior and confirm a test fails.
 * Read the PR's CI results (`gh pr checks <n>`) and the author's `pr-gate` table first. The table is stale unless its header names the PR head sha; re-run `pr-gate` only when it is missing or stale, and do not redo what it or CI already shows. Spend the time on mutation checks, precedent comparison and judgment. In round 2, re-check only what the fix touched.
 * Run the author gates above that apply and are not covered by `pr-gate` or CI, and check the mergeable state. A failing or pending required check is a blocker unless shown unrelated. Conflicting or behind is a should-fix.
-* Output is direct and matter-of-fact, with severity (not overstated) stated alongside its scenario, no flattery. Write the full report to the path named in your task. Start your final message with `VERDICT: APPROVE` or `VERDICT: CHANGES`, then the questions, then the path and a 5-line summary. Notifications are cut at roughly 4,000 characters.
+* Output is direct and matter-of-fact, with severity (not overstated) stated alongside its scenario, no flattery. Write the full report to the path named in your task. The first line of your final message is `VERDICT: APPROVE | CHANGES | BLOCK` (one of the three, nothing before it), then the questions block, then the path and a 5-line summary. A message without that first line is re-requested. Notifications are cut at roughly 4,000 characters.

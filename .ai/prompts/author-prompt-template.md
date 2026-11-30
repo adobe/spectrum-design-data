@@ -6,7 +6,7 @@ Copy, fill the `<...>` fields, and send. Keep the rules in `.ai/rules/orchestrat
 
 ```text
 HARD RULES: never call asks_*, never run gh pr merge, never git stash. You are an AUTHOR in your own worktree only.
-Read .ai/rules/orchestrated-work.md first and follow it.
+Read .ai/rules/orchestrated-work.md first and follow it, including its long-job rule: never end a turn while a job runs.
 
 Goal: <what to build, one paragraph; paste decisions already made, not "as discussed">
 Bead: <id, or none on a remote host>
