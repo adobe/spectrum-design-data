@@ -44,21 +44,31 @@ const ENGINE_FILES: [&str; 2] = [
 /// lists the alias key with its target's data and hides the target.
 pub fn write_site(
     graph: &TokenGraph,
+    restrictions: &HashMap<String, Vec<String>>,
     components: &[String],
     out: &Path,
     platform: Option<&PlatformIdentity>,
     text_metrics: Option<&str>,
     engine: Option<&Path>,
 ) -> Result<usize, String> {
+    let allowed = |set: &str, mode: &str| {
+        restrictions
+            .get(set)
+            .is_none_or(|a| a.iter().any(|m| m == mode))
+    };
     let modes: Vec<HashMap<String, String>> = ["light", "dark", "wireframe"]
         .iter()
+        .filter(|cs| allowed("colorScheme", cs))
         .flat_map(|cs| {
-            ["desktop", "mobile"].iter().map(move |sc| {
-                HashMap::from([
-                    ("colorScheme".to_string(), cs.to_string()),
-                    ("scale".to_string(), sc.to_string()),
-                ])
-            })
+            ["desktop", "mobile"]
+                .iter()
+                .filter(|sc| allowed("scale", sc))
+                .map(move |sc| {
+                    HashMap::from([
+                        ("colorScheme".to_string(), cs.to_string()),
+                        ("scale".to_string(), sc.to_string()),
+                    ])
+                })
         })
         .collect();
 
