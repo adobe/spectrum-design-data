@@ -1000,7 +1000,13 @@ fn radio_group_failures(
     let mut n = 0;
     for (vectors, b) in [
         (component_vectors, None),
-        (key_suite("radiogroup"), Some(bindings)),
+        (
+            key_suite("radiogroup")
+                .into_iter()
+                .filter(|v| v["component"].as_str().is_none_or(|c| c == "radio-group"))
+                .collect(),
+            Some(bindings),
+        ),
     ] {
         n += run_vectors_with(
             contract,

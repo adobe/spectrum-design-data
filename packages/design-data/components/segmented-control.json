@@ -248,7 +248,7 @@
   "accessibility": {
     "role": "radiogroup",
     "intents": ["choose"],
-    "focusable": true,
+    "focusable": false,
     "keyboardIntents": ["navigate-items", "activate"],
     "wcag": [
       {
