@@ -170,6 +170,16 @@ fn used_by(ctx: &ValidationContext<'_>, v: &VisualRecord) -> Used {
     if has_text {
         used.options.insert("label".into());
     }
+    for (opt, state) in v
+        .raw
+        .get("impliesState")
+        .and_then(Value::as_object)
+        .into_iter()
+        .flatten()
+    {
+        used.options.insert(opt.clone());
+        used.states.extend(state.as_str().map(String::from));
+    }
     for (opt, state) in OPTION_STATES {
         if used.options.contains(*opt) {
             used.states.insert((*state).into());
@@ -447,6 +457,20 @@ mod tests {
             m[0].contains("'isIndeterminat'") && m[1].contains("'hovr'"),
             "{m:?}"
         );
+    }
+
+    #[test]
+    fn an_option_used_only_by_implies_state_is_used() {
+        let comp = json!({
+            "name": "switch",
+            "options": {"isSelected": {"type": "boolean"}, "isReadOnly": {"type": "boolean"}, "isMixed": {"type": "boolean"}},
+            "states": [{"name": "hover"}, {"name": "selected"}]
+        });
+        let d = run(
+            recipe(json!({"notVisual": ["isReadOnly"], "impliesState": {"isMixed": "selected"}})),
+            comp,
+        );
+        assert!(d.is_empty(), "{d:?}");
     }
 
     #[test]

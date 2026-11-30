@@ -1126,13 +1126,16 @@ impl CompiledVariant {
 
     /// The variant as one JSON document, `{root, optionDefaults, parts, drawings}`.
     pub fn to_value(&self) -> Value {
-        serde_json::json!({
+        let mut v = serde_json::json!({
             "root": self.root,
             "optionDefaults": self.option_defaults,
-            "impliesState": self.implies,
             "parts": self.parts,
             "drawings": self.drawings,
-        })
+        });
+        if !self.implies.is_null() {
+            v["impliesState"] = self.implies.clone();
+        }
+        v
     }
 
     /// Read a variant written by [`CompiledVariant::to_value`].
