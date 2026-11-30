@@ -29,6 +29,12 @@
         { "key": "ArrowLeft", "down": "navigate-previous" }
       ]
     },
+    "group": {
+      "keyboard": [
+        { "key": "ArrowRight", "down": "navigate-next" },
+        { "key": "ArrowLeft", "down": "navigate-previous" }
+      ]
+    },
     "slider": {
       "keyboard": [
         { "key": "ArrowRight", "down": "increment" },

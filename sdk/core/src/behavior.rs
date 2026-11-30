@@ -947,9 +947,19 @@ fn run_vector(
                 (_, k) => k,
             };
             let mut raised = Vec::new();
-            for i in binding_intents(bindings, role, key, field("phase")) {
+            let mut intents = binding_intents(bindings, role, key, field("phase"));
+            let mut at_group = false;
+            if intents.is_empty() && at.is_some() {
+                if let Some(c) = part_role(&m.parts) {
+                    intents = binding_intents(bindings, c, key, field("phase"));
+                    at_group = true;
+                }
+            }
+            for i in intents {
                 let out = match (at, group.as_mut()) {
-                    (Some(at), Some(g)) => g.item_step(&run.facets(), at, &i, Some("keyboard")),
+                    (Some(at), Some(g)) if !at_group => {
+                        g.item_step(&run.facets(), at, &i, Some("keyboard"))
+                    }
                     _ => dispatch(&mut run, &mut group, &i, Some("keyboard")),
                 };
                 raised.extend(out.map_err(|e| format!("step {n}: {e}"))?);
