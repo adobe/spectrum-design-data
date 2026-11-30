@@ -1,0 +1,143 @@
+{
+  "platform": "web",
+  "role": "group",
+  "vectors": [
+    {
+      "component": "swatch-group",
+      "name": "swatch-group: ArrowRight and ArrowLeft move focus through the group role and do not select",
+      "needs": ["keyboard"],
+      "start": {
+        "enableSelection": true,
+        "selectionMode": "single",
+        "items": [
+          {
+            "isSelected": true
+          },
+          {
+            "isSelected": false
+          },
+          {
+            "isSelected": false
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowLeft",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1,
+          "emit": []
+        },
+        {
+          "after": 2,
+          "focused": 2,
+          "emit": []
+        },
+        {
+          "after": 3,
+          "focused": 1,
+          "emit": [],
+          "items": [
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "component": "select-box-group",
+      "name": "select-box-group: ArrowRight and ArrowLeft move focus through the group role and do not select",
+      "needs": ["keyboard"],
+      "start": {
+        "selectionMode": "single",
+        "items": [
+          {
+            "isSelected": true
+          },
+          {
+            "isSelected": false
+          },
+          {
+            "isSelected": false
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowLeft",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1,
+          "emit": []
+        },
+        {
+          "after": 2,
+          "focused": 2,
+          "emit": []
+        },
+        {
+          "after": 3,
+          "focused": 1,
+          "emit": [],
+          "items": [
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

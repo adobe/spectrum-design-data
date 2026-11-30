@@ -3131,3 +3131,74 @@ fn an_item_key_its_role_does_not_bind_runs_the_container_role_binding() {
         .push(json!({ "key": "ArrowRight", "down": "increment" }));
     assert!(fallthrough_failures(&greedy) > 0, "item role binds the key");
 }
+
+fn fallthrough_run(bindings: &Value, key: &str, phase: &str) -> Status {
+    let mut contract = inline_group(json!("none"), json!(false));
+    contract["collection"]["item"]["parts"] =
+        json!({ "segment": { "role": "spinbutton", "handles": ["increment", "decrement"] } });
+    let vector = json!({
+        "name": "one key",
+        "needs": ["keyboard"],
+        "start": { "items": [{}, {}, {}], "focused": 0 },
+        "steps": [{ "input": { "key": key, "phase": phase, "item": 0 } }],
+        "expect": [{ "after": 1, "focused": 1 }]
+    });
+    run_vectors_with(
+        &contract,
+        &[],
+        &[vector],
+        RegistryData::embedded(),
+        &all_capabilities(),
+        Some(bindings),
+        &[],
+    )
+    .remove(0)
+    .status
+}
+
+/// The item role wins a key both roles bind, and the fallthrough is by key, not by phase: a key
+/// the item role binds for another phase does not reach the group. A container role with no
+/// bindings entry is an error, not a silent no-op.
+#[test]
+fn the_item_role_wins_a_shared_key_and_a_missing_container_entry_is_an_error() {
+    let bindings = web_bindings();
+    assert!(matches!(
+        fallthrough_run(&bindings, "ArrowRight", "down"),
+        Status::Pass
+    ));
+
+    let mut shared = bindings.clone();
+    shared["roles"]["group"]["keyboard"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({ "key": "ArrowUp", "down": "navigate-next" }));
+    assert!(
+        matches!(fallthrough_run(&shared, "ArrowUp", "down"), Status::Fail(f) if f[0].contains("focused")),
+        "the item role binds ArrowUp, the group's binding must not also run"
+    );
+    let mut item_swallows = shared.clone();
+    item_swallows["roles"]["spinbutton"]["keyboard"] = json!([]);
+    assert!(
+        matches!(
+            fallthrough_run(&item_swallows, "ArrowUp", "down"),
+            Status::Pass
+        ),
+        "with the item entry gone the group's ArrowUp runs"
+    );
+
+    let mut other_phase = bindings.clone();
+    other_phase["roles"]["group"]["keyboard"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({ "key": "ArrowUp", "up": "navigate-next" }));
+    assert!(
+        matches!(fallthrough_run(&other_phase, "ArrowUp", "up"), Status::Fail(f) if f[0].contains("focused")),
+        "the item role binds ArrowUp (down only): the key up must not reach the group"
+    );
+
+    let mut no_group = bindings.clone();
+    no_group["roles"].as_object_mut().unwrap().remove("group");
+    assert!(
+        matches!(fallthrough_run(&no_group, "ArrowRight", "down"), Status::Fail(f) if f[0].contains("no entry for the group role 'group'")),
+    );
+}
