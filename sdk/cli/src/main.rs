@@ -316,11 +316,11 @@ enum Commands {
         #[arg(long = "option", value_name = "NAME=VALUE")]
         options: Vec<String>,
         /// Color scheme mode
-        #[arg(long, default_value = "light")]
-        color_scheme: String,
+        #[arg(long)]
+        color_scheme: Option<String>,
         /// Scale mode
-        #[arg(long, default_value = "desktop")]
-        scale: String,
+        #[arg(long)]
+        scale: Option<String>,
         /// Label text for text parts
         #[arg(long, default_value = "Label")]
         label: String,
@@ -1531,12 +1531,32 @@ fn load_visual_env_for(
     load_visuals: bool,
     platform: Option<String>,
 ) -> miette::Result<(TokenGraph, PathBuf, Option<manifest::PlatformIdentity>)> {
+    let (graph, dir, platform, _) =
+        load_visual_env_restricted(path, visuals_path, load_visuals, platform)?;
+    Ok((graph, dir, platform))
+}
+
+/// Mode-set restrictions a platform manifest declares: mode set name to allowed modes.
+type ModeRestrictions = HashMap<String, Vec<String>>;
+
+/// [`load_visual_env_for`], also returning the manifest's mode-set restrictions.
+fn load_visual_env_restricted(
+    path: Option<PathBuf>,
+    visuals_path: Option<PathBuf>,
+    load_visuals: bool,
+    platform: Option<String>,
+) -> miette::Result<(
+    TokenGraph,
+    PathBuf,
+    Option<manifest::PlatformIdentity>,
+    ModeRestrictions,
+)> {
     let resolved = resolve_data_source(CliPathOverrides {
         tokens_root: path,
         platform_id: platform,
         ..Default::default()
     })?;
-    load_visual_graph(&resolved, visuals_path, load_visuals)
+    load_visual_graph_restricted(&resolved, visuals_path, load_visuals)
 }
 
 /// [`load_visual_env_for`] on an already-resolved data source.
@@ -1545,6 +1565,56 @@ fn load_visual_graph(
     visuals_path: Option<PathBuf>,
     load_visuals: bool,
 ) -> miette::Result<(TokenGraph, PathBuf, Option<manifest::PlatformIdentity>)> {
+    let (graph, dir, platform, _) =
+        load_visual_graph_restricted(resolved, visuals_path, load_visuals)?;
+    Ok((graph, dir, platform))
+}
+
+/// The mode to render: an explicit request must be allowed by the manifest's restriction;
+/// without one, the restriction's first allowed mode, else the built-in `default`.
+pub(crate) fn pick_mode(
+    restrictions: &ModeRestrictions,
+    mode_set: &str,
+    requested: Option<String>,
+    default: &str,
+) -> Result<String, String> {
+    match requested {
+        Some(m) => check_mode_restrictions(restrictions, &[(mode_set, &m)]).map(|()| m),
+        None => Ok(restrictions
+            .get(mode_set)
+            .and_then(|a| a.first().cloned())
+            .unwrap_or_else(|| default.to_string())),
+    }
+}
+
+/// Error when a requested mode falls outside a manifest's mode-set restriction.
+pub(crate) fn check_mode_restrictions(
+    restrictions: &ModeRestrictions,
+    requested: &[(&str, &str)],
+) -> Result<(), String> {
+    for (mode_set, mode) in requested {
+        if let Some(allowed) = restrictions.get(*mode_set) {
+            if !allowed.iter().any(|a| a == mode) {
+                return Err(format!(
+                    "mode '{mode}' is not allowed for mode set '{mode_set}' by the platform manifest (allowed: {})",
+                    allowed.join(", ")
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
+fn load_visual_graph_restricted(
+    resolved: &data_source::ResolvedData,
+    visuals_path: Option<PathBuf>,
+    load_visuals: bool,
+) -> miette::Result<(
+    TokenGraph,
+    PathBuf,
+    Option<manifest::PlatformIdentity>,
+    ModeRestrictions,
+)> {
     let mut graph = TokenGraph::from_json_dir_with_catalogs(
         &resolved.tokens_root,
         resolved.mode_sets.as_deref(),
@@ -1618,11 +1688,11 @@ fn load_visual_graph(
     // Foundation→Platform cascade, after the relationships and recipes load so
     // extension relationships and recipes layer onto them. A no-op when no platform
     // is selected.
-    manifest::apply_configured(&mut graph, resolved)
+    let restrictions = manifest::apply_configured(&mut graph, resolved)
         .into_diagnostic()
         .wrap_err("failed to apply platform manifest cascade")?;
     let platform = manifest::platform_identity(resolved).into_diagnostic()?;
-    Ok((graph, visuals_dir, platform))
+    Ok((graph, visuals_dir, platform, restrictions))
 }
 
 /// Print candidate anatomy parts for review. Never writes component files.
@@ -1802,9 +1872,11 @@ fn run_site(
         }
         None => None,
     };
-    let (graph, _, platform) = load_visual_env(path, visuals_path, true)?;
+    let (graph, _, platform, restrictions) =
+        load_visual_env_restricted(path, visuals_path, true, None)?;
     let count = design_data_site::write_site(
         &graph,
+        &restrictions,
         &components,
         &out,
         platform.as_ref(),
@@ -1835,8 +1907,8 @@ fn run_render(
     size: String,
     states: Vec<String>,
     options: Vec<String>,
-    color_scheme: String,
-    scale: String,
+    color_scheme: Option<String>,
+    scale: Option<String>,
     label: String,
     width: Option<f64>,
     icon: Option<visual::IconOverride>,
@@ -1892,7 +1964,12 @@ fn run_render(
         return render_batch::run_batch(file, dir, visuals_path, path, text_metrics, strict);
     }
     let component = component.expect("clap requires COMPONENT without --batch");
-    let (graph, visuals_dir, platform) = load_visual_env(path, visuals_path, true)?;
+    let (graph, visuals_dir, platform, restrictions) =
+        load_visual_env_restricted(path, visuals_path, true, None)?;
+    let color_scheme = pick_mode(&restrictions, "colorScheme", color_scheme, "light")
+        .map_err(|e| miette::miette!(e))?;
+    let scale =
+        pick_mode(&restrictions, "scale", scale, "desktop").map_err(|e| miette::miette!(e))?;
     let recipe = &graph
         .visual_recipe(&component)
         .ok_or_else(|| {
