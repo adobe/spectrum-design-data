@@ -122,3 +122,9 @@ wasm_visual_latency_row() {
     echo "FAIL: latency budget missed twice at load $load"
   fi
 }
+
+# moon_exit_code RC FLAKED NFAILED: moon's exit code is overridden to 0 only when a latency flake
+# is the sole failure (no other requested target failed).
+moon_exit_code() {
+  if [ "$1" != 0 ] && [ "$2" = 1 ] && [ "$3" = 0 ]; then echo 0; else echo "$1"; fi
+}

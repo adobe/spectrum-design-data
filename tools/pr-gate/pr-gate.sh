@@ -169,7 +169,7 @@ if [ -n "$targets" ]; then
     done < <(jq -r '.actions[] | select(.label | startswith("RunTask(")) | [(.label | ltrimstr("RunTask(") | rtrimstr(")")), .status] | @tsv' "$report" 2>/dev/null)
   fi
   # A latency flake on sdk-wasm-visual:test is the only failure: moon's non-zero exit is not ours.
-  if [ "$moon_rc" != 0 ] && [ "$flaked" = 1 ] && [ "${#failed_targets[@]}" = 0 ]; then moon_rc=0; fi
+  moon_rc=$(moon_exit_code "$moon_rc" "$flaked" "${#failed_targets[@]}")
   if [ "$moon_rc" = 0 ]; then rows+=("| moon ci ($mins min) | PASS |"); else rows+=("| moon ci ($mins min) | FAIL (exit $moon_rc) |"); status=1; fi
 fi
 
