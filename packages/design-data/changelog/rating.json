@@ -277,6 +277,24 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.13.0",
+      "version": "1.3.1",
+      "bump": "patch",
+      "date": "2026-11-29",
+      "commit": "4887fe24f97dc8204277b7b288cc6fe7694f6987",
+      "commits": [
+        {
+          "commit": "0c4e70aae9d0e936d13c463225ee8dac0f99811e",
+          "date": "2026-11-29",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2285,"title":"fix(design-data): repoint height relationships off deprecated tokens (SPEC-058)","url":"https://github.com/adobe/spectrum-design-data/pull/2285"},
+          "entries": [
+            {"id":"0c4e70aa-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Height"],"scope":{"property":"height","options":{"size":"s"}},"record":"cdaac6e9-6c93-595c-a008-310221618008","name":"height[size=s]","fields":[{"path":"$ref","before":"7e0c3f30-31f5-4fa2-b353-a739c904d796","after":"e41a0142-7428-43bf-aedc-3b8d9c70bdf1"}]},
+            {"id":"0c4e70aa-1","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Height"],"scope":{"property":"height","options":{"size":"m"}},"record":"5a1d31e8-2bd2-5b8c-b702-c1b55f7c4dc0","name":"height[size=m]","fields":[{"path":"$ref","before":"d7f24ef9-eb71-45e8-96a1-7e48ddc56964","after":"61de58a3-53ed-4dd8-8937-08920b00968c"}]}
+          ]
+        }
+      ]
     }
   ]
 }

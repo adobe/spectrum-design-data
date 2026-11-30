@@ -682,6 +682,23 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.13.0",
+      "version": "3.1.1",
+      "bump": "patch",
+      "date": "2026-11-29",
+      "commit": "4887fe24f97dc8204277b7b288cc6fe7694f6987",
+      "commits": [
+        {
+          "commit": "13c1fc26edc2a89090296252e110bafaf57fe4fc",
+          "date": "2026-11-28",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2277,"title":"feat(design-data): override a nested component's content icon, add calendar icon","url":"https://github.com/adobe/spectrum-design-data/pull/2277"},
+          "entries": [
+            {"id":"13c1fc26-0","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"date-picker/visual/parts/in-field-button","name":"in-field-button","fields":[{"path":"with.icon","after":true}]}
+          ]
+        }
+      ]
     }
   ]
 }

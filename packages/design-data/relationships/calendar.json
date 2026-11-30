@@ -499,11 +499,160 @@
       "part": "range-fill",
       "property": "color",
       "attribute": "border",
-      "options": { "isError": true }
+      "options": {
+        "isError": true
+      }
     },
     "context": "Day values",
     "contextRole": ["value"],
     "$ref": "6effed65-3d52-465f-9eb2-7994f1ee90fb",
     "uuid": "87e84f21-8eac-5f3b-a069-ab6661c1e9ba"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "title",
+      "property": "type-style"
+    },
+    "context": "Label (title)",
+    "contextRole": ["label"],
+    "$ref": "1e7e87a6-cf8f-4827-ba46-ca6a9152a6d7",
+    "contextQualifier": "title",
+    "uuid": "0a1174f8-06f6-5556-b7da-2db4e0394650"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "weekday-label",
+      "property": "type-style"
+    },
+    "context": "Label (weekday)",
+    "contextRole": ["label"],
+    "$ref": "48422ecb-3993-4a96-b785-7661b9f662d2",
+    "contextQualifier": "weekday",
+    "uuid": "6136c7c7-875b-50da-b8c1-1b0a442ca9d9"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day",
+      "property": "type-style"
+    },
+    "context": "Label (day)",
+    "contextRole": ["label"],
+    "$ref": "567a8eff-028f-4de1-b58a-a0473775219f",
+    "contextQualifier": "day",
+    "uuid": "bc45b79f-0ab0-5b30-a04c-e397444ed5b9"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day",
+      "property": "height"
+    },
+    "context": "Size",
+    "contextRole": ["size"],
+    "$ref": "9e6c70a8-d921-42b2-9084-7408424124ef",
+    "uuid": "aa45a629-2df4-5fa0-bdfc-9f5c57dfe971"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day",
+      "property": "width"
+    },
+    "context": "Size",
+    "contextRole": ["size"],
+    "$ref": "c46f0475-b34e-4f08-ae8c-728f23b09ef9",
+    "uuid": "2a2d24a3-8824-5966-91e0-5036f92ee1a3"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "weekday-label",
+      "property": "width"
+    },
+    "context": "Size",
+    "contextRole": ["size"],
+    "$ref": "c46f0475-b34e-4f08-ae8c-728f23b09ef9",
+    "uuid": "f350d728-8c44-52c1-bc73-8b0ec904be83"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day-fill",
+      "property": "size"
+    },
+    "context": "Size (day circle)",
+    "contextRole": ["size"],
+    "$ref": "9e6c70a8-d921-42b2-9084-7408424124ef",
+    "contextQualifier": "day circle",
+    "uuid": "693acbea-ab7e-599f-84fd-c490f53958f5"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "range-fill",
+      "property": "height"
+    },
+    "context": "Size",
+    "contextRole": ["size"],
+    "$ref": "9e6c70a8-d921-42b2-9084-7408424124ef",
+    "uuid": "6537e7b6-8304-5da7-99c2-35f8bd79de06"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "current-day-indicator",
+      "property": "size"
+    },
+    "context": "Size (today marker)",
+    "contextRole": ["size"],
+    "$ref": "cd8c0d5f-5796-4d89-9c89-3285abde6930",
+    "contextQualifier": "today marker",
+    "uuid": "a80b0452-8415-593c-9a7a-17b18cedcb92"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day",
+      "property": "padding-vertical"
+    },
+    "context": "Spacing",
+    "contextRole": ["spacing"],
+    "$ref": "576a60a3-ca80-46c5-a066-ba7b6197decd",
+    "uuid": "40a96773-91e5-505d-bedc-19361a862fa8"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "day",
+        "to": "day"
+      }
+    },
+    "context": "Spacing (between day rows)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "between day rows",
+    "$ref": "576a60a3-ca80-46c5-a066-ba7b6197decd",
+    "uuid": "20e98162-bcf0-5569-b5c4-a19a9876c53d"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "month",
+        "to": "month"
+      }
+    },
+    "context": "Spacing (between months)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "between months",
+    "$ref": "ec565065-0820-460f-9a1b-b81911c48cb5",
+    "uuid": "d0c566a8-c7f9-5694-8c61-c65b403c30a4"
   }
 ]

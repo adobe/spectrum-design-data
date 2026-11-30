@@ -1,103 +1,129 @@
 [
   {
     "name": "filled-s",
-    "label": "42",
     "options": {
-      "label": "Quantity"
+      "label": "Quantity",
+      "value": "42"
     },
     "size": "s"
   },
   {
     "name": "filled-m",
-    "label": "42",
     "options": {
-      "label": "Quantity"
+      "label": "Quantity",
+      "value": "42"
     }
   },
   {
     "name": "filled-l",
-    "label": "42",
     "options": {
-      "label": "Quantity"
+      "label": "Quantity",
+      "value": "42"
     },
     "size": "l"
   },
   {
     "name": "filled-xl",
-    "label": "42",
     "options": {
-      "label": "Quantity"
+      "label": "Quantity",
+      "value": "42"
     },
     "size": "xl"
   },
   {
     "name": "required-icon",
-    "label": "42",
     "options": {
       "isRequired": true,
-      "label": "Quantity"
+      "label": "Quantity",
+      "value": "42"
     }
   },
   {
     "name": "hover",
-    "label": "42",
     "options": {
-      "label": "Quantity"
+      "label": "Quantity",
+      "value": "42"
     },
     "states": ["hover"]
   },
   {
     "name": "keyboard-focus",
-    "label": "42",
     "options": {
-      "label": "Quantity"
+      "label": "Quantity",
+      "value": "42"
     },
     "states": ["keyboard-focus"]
   },
   {
     "name": "keyboard-focus-dark",
     "colorScheme": "dark",
-    "label": "42",
     "options": {
-      "label": "Quantity"
+      "label": "Quantity",
+      "value": "42"
     },
     "states": ["keyboard-focus"]
   },
   {
     "name": "invalid",
-    "label": "42",
     "options": {
       "isError": true,
       "isRequired": true,
-      "label": "Quantity"
+      "label": "Quantity",
+      "value": "42"
     }
   },
   {
     "name": "invalid-hover-dark",
     "colorScheme": "dark",
-    "label": "42",
     "options": {
       "isError": true,
-      "label": "Quantity"
+      "label": "Quantity",
+      "value": "42"
     },
     "states": ["hover"]
   },
   {
     "name": "disabled",
-    "label": "42",
     "options": {
       "isDisabled": true,
-      "label": "Quantity"
+      "label": "Quantity",
+      "value": "42"
     }
   },
   {
     "name": "dark-mobile-xl",
     "colorScheme": "dark",
-    "label": "42",
     "options": {
-      "label": "Quantity"
+      "label": "Quantity",
+      "value": "42"
     },
     "scale": "mobile",
     "size": "xl"
+  },
+  {
+    "name": "help-text",
+    "options": {
+      "label": "Quantity",
+      "value": "42",
+      "helpText": "Enter a quantity"
+    }
+  },
+  {
+    "name": "help-text-disabled",
+    "options": {
+      "label": "Quantity",
+      "value": "42",
+      "helpText": "Enter a quantity",
+      "isDisabled": true
+    }
+  },
+  {
+    "name": "help-text-l",
+    "options": {
+      "label": "Quantity",
+      "value": "42",
+      "helpText": "Enter a quantity"
+    },
+    "size": "l"
   }
 ]

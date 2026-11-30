@@ -121,5 +121,22 @@
       "isIndeterminate": true
     },
     "states": ["keyboard-focus"]
+  },
+  {
+    "name": "single-line-m",
+    "size": "m",
+    "label": "Label"
+  },
+  {
+    "name": "wrapped-label-128-m",
+    "size": "m",
+    "label": "Three word long label for wrapping test here",
+    "width": 128
+  },
+  {
+    "name": "wrapped-label-128-xl",
+    "size": "xl",
+    "label": "Three word long label for wrapping test here",
+    "width": 128
   }
 ]

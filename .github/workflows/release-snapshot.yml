@@ -77,6 +77,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: "20.17.0"
+          package-manager-cache: false
       - run: npm install -g pnpm@10.17.1
       - name: Cache pnpm store
         uses: ./.github/actions/cache-pnpm-store
@@ -126,6 +127,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: "20.17.0"
+          package-manager-cache: false
       - run: npm install -g npm@11.6.2 # npm 11.6.2 required for OIDC trusted publishing
       - run: npm install -g pnpm@10.17.1
       - name: Cache pnpm store

@@ -1,5 +1,12 @@
 # @adobe/token-corpus-migrate
 
+## 0.1.106
+
+### Patch Changes
+
+- Updated dependencies [[`f8ce10c`](https://github.com/adobe/spectrum-design-data/commit/f8ce10cca525b4e062531f982d038e009222e68f), [`2246a09`](https://github.com/adobe/spectrum-design-data/commit/2246a098788c616b5f31a49b991de224d58c5a97), [`d228f16`](https://github.com/adobe/spectrum-design-data/commit/d228f1660a5d0d9a8d7f72eb58617becdf09699d), [`08799f5`](https://github.com/adobe/spectrum-design-data/commit/08799f5a100a47c7b55d11094823d5ebc01a5002), [`f982bdf`](https://github.com/adobe/spectrum-design-data/commit/f982bdfd07353b0dc844161411f31efa89f17f77), [`8899481`](https://github.com/adobe/spectrum-design-data/commit/8899481eb97fdcb2fd3f1f68b25df830c0748f66), [`7666449`](https://github.com/adobe/spectrum-design-data/commit/7666449ae3db1654288601f3135ca6dc53666e40), [`6053bbc`](https://github.com/adobe/spectrum-design-data/commit/6053bbc3525b8fc716c199d2322639839c18f36e), [`d56e122`](https://github.com/adobe/spectrum-design-data/commit/d56e122a9d744f5e23dd6742c31d58a30f1043ad), [`d22fc86`](https://github.com/adobe/spectrum-design-data/commit/d22fc8630e5ede7cae3c03abb04799faa5040edd), [`3886f7d`](https://github.com/adobe/spectrum-design-data/commit/3886f7d2a7ec9b50e40a1a179e861efc068630fe), [`196b433`](https://github.com/adobe/spectrum-design-data/commit/196b4330ad07e5ba081862ad678df1c1fbd0e4a3), [`13c1fc2`](https://github.com/adobe/spectrum-design-data/commit/13c1fc26edc2a89090296252e110bafaf57fe4fc), [`269d24f`](https://github.com/adobe/spectrum-design-data/commit/269d24f2d42f975495810652c1ad75c253261983), [`d32928f`](https://github.com/adobe/spectrum-design-data/commit/d32928fd251158a3f1649da8343595588c49899e), [`764ebe7`](https://github.com/adobe/spectrum-design-data/commit/764ebe783279fc19bc5aca3cd5496d0b2742c5c5), [`0c4e70a`](https://github.com/adobe/spectrum-design-data/commit/0c4e70aae9d0e936d13c463225ee8dac0f99811e), [`64039eb`](https://github.com/adobe/spectrum-design-data/commit/64039eb426a53185fa6575ebc97b80dfe766903b), [`d9a7532`](https://github.com/adobe/spectrum-design-data/commit/d9a75327b50b079325ba05c62ea290ffddd18e60), [`2a0c8bb`](https://github.com/adobe/spectrum-design-data/commit/2a0c8bbec8f706c947f6025f6440ac6f0068353c)]:
+  - @adobe/spectrum-design-data@4.13.0
+
 ## 0.1.105
 
 ### Patch Changes

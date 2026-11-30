@@ -11590,8 +11590,8 @@ mod tests {
             fills(&[("action-button", Value::Null), ("switch", Value::Null)]),
         );
         let (root, slot) = (part(&sc, "r").unwrap(), part(&sc, "actions").unwrap());
-        assert_eq!((slot.y - root.y, slot.w, slot.h), (38.0, 32.0, 68.0));
-        assert_eq!(root.h, 8.0 + 20.0 + 10.0 + 68.0 + 8.0);
+        assert_eq!((slot.y - root.y, slot.w, slot.h), (38.0, 32.0, 52.0));
+        assert_eq!(root.h, 8.0 + 20.0 + 10.0 + 52.0 + 8.0);
         let mut e = actions_slot(serde_json::json!({
             "placeholder": { "width": 20, "height": 10, "reason": "x" }
         }));
@@ -12237,7 +12237,8 @@ mod tests {
         }));
         let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
         let group = part(&s, "g").unwrap();
-        assert_eq!((group.w, group.h), (32.0, 32.0 + 8.0 + 32.0));
+        // switch has no min-height now: its height is the 16px control
+        assert_eq!((group.w, group.h), (32.0, 32.0 + 8.0 + 16.0));
         let (pa, pb) = (part(&s, "a").unwrap(), part(&s, "b").unwrap());
         assert_eq!(pb.y, pa.y + pa.h + 8.0);
         assert!(s.diagnostics.is_empty(), "{:?}", s.diagnostics);

@@ -604,6 +604,22 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.13.0",
+      "version": "2.2.1",
+      "bump": "patch",
+      "date": "2026-11-29",
+      "commit": "4887fe24f97dc8204277b7b288cc6fe7694f6987",
+      "commits": [
+        {
+          "commit": "764ebe783279fc19bc5aca3cd5496d0b2742c5c5",
+          "date": "2026-11-28",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2278,"title":"chore(design-data): move two live relationship records to scope.between","url":"https://github.com/adobe/spectrum-design-data/pull/2278"},
+          "entries": [],
+          "metadata": {"count":1,"fields":["scope.between.from","scope.between.to","scope.options.from","scope.options.to"]}
+        }
+      ]
     }
   ]
 }
