@@ -918,6 +918,30 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.13.0",
+      "version": "5.0.0",
+      "bump": "major",
+      "date": "2026-11-29",
+      "commit": "4887fe24f97dc8204277b7b288cc6fe7694f6987",
+      "commits": [
+        {
+          "commit": "269d24f2d42f975495810652c1ad75c253261983",
+          "date": "2026-11-29",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2300,"title":"feat(design-data): number-field helpText option, bind value and help text","url":"https://github.com/adobe/spectrum-design-data/pull/2300"},
+          "entries": [
+            {"id":"269d24f2-0","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"number-field/options/helpText","name":"helpText","fields":[],"after":{"type":"string"}},
+            {"id":"269d24f2-1","kind":"option","change":"updated","class":"api","bump":"major","indirect":false,"contexts":[],"record":"number-field/options/value","name":"value","fields":[{"path":"type","before":"number","after":"string"}]},
+            {"id":"269d24f2-2","kind":"option","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"number-field/options/value","name":"value","fields":[{"path":"description","before":"from minValue to maxValue","after":"Number shown in the field, from minValue to maxValue. A string so the recipe can draw it as text."}]},
+            {"id":"269d24f2-3","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"number-field/anatomy/help-text","name":"help-text","fields":[{"path":"presentWhen.options.helpText","after":true}]},
+            {"id":"269d24f2-4","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"number-field/visual/parts/container","name":"container","fields":[{"path":"children","before":["field-label","field"],"after":["field-label","field","help-text"]}]},
+            {"id":"269d24f2-5","kind":"visual-part","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":[],"record":"number-field/visual/parts/help-text","name":"help-text","fields":[]},
+            {"id":"269d24f2-6","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"number-field/visual/parts/value","name":"value","fields":[{"path":"text.option","after":"value"}]},
+            {"id":"269d24f2-7","kind":"visual","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"number-field/visual/notVisual","name":"notVisual","fields":[{"path":"notVisual","before":["labelPosition","hideStepper","value","minValue","maxValue","step"],"after":["labelPosition","hideStepper","minValue","maxValue","step"]}]}
+          ]
+        }
+      ]
     }
   ]
 }

@@ -111,9 +111,10 @@
       "description": "If true, hides in-field increment and decrement buttons (stepper)."
     },
     "value": {
-      "type": "number",
-      "description": "from minValue to maxValue"
+      "type": "string",
+      "description": "Number shown in the field, from minValue to maxValue. A string so the recipe can draw it as text."
     },
+    "helpText": { "type": "string" },
     "minValue": { "type": "number" },
     "maxValue": { "type": "number" },
     "step": { "type": "number", "default": 1 }
@@ -177,6 +178,7 @@
     },
     {
       "name": "help-text",
+      "presentWhen": { "options": { "helpText": true } },
       "component": "help-text",
       "description": "Description or error message shown below the field."
     },

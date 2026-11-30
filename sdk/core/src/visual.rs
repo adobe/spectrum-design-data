@@ -113,6 +113,12 @@ fn take_budget<'a>(cx: &mut Ctx, id: &str, mut items: Vec<&'a Value>) -> Vec<&'a
     items
 }
 
+/// A box prop (`fullBleed`, `aspectRatio`), resolved like any other.
+#[inline(never)]
+fn box_prop(cx: &mut Ctx, part: &Value, name: &str) -> Option<Resolved> {
+    cx.eval(part.get("props").and_then(|p| p.get(name)))
+}
+
 /// Joins `parts` with `sep`; one small loop in place of `[S]::join`, whose two copies in the
 /// wasm weigh more than the rest of this helper by far.
 pub(crate) fn join_parts<S: AsRef<str>>(parts: &[S], sep: &str) -> String {
@@ -185,6 +191,8 @@ pub const READ_PROPS: &[(&str, &[&str])] = &[
             "width",
             "height",
             "grow",
+            "fullBleed",
+            "aspectRatio",
             "shadow",
             "cornerRadius",
             "cornerRadiusStartStart",
@@ -4355,6 +4363,10 @@ fn solve_root(
         // A `component` part that inherits a width the root does not fix: solved again once
         // the root's width is known.
         refill: bool,
+        // A box that ignores the root's inline padding (`fullBleed`) and one whose height is
+        // its width over a ratio (`aspectRatio`).
+        full_bleed: bool,
+        aspect: f64,
     }
     // A flowed box with a bound `direction` lays its children out in a row. Items keep their
     // outer size (a text part includes its padding) and the offset of the node inside it.
@@ -4506,6 +4518,8 @@ fn solve_root(
             nested: None,
             rotation: None,
             refill: false,
+            full_bleed: false,
+            aspect: 0.0,
         };
         match kind {
             "component" => {
@@ -4538,6 +4552,22 @@ fn solve_root(
                 let g = rp(&mut cx, part, "grow");
                 c.grow = grow_share(&g);
                 c.h = bh.as_ref().and_then(Resolved::num).unwrap_or(0.0);
+                c.full_bleed =
+                    box_prop(&mut cx, part, "fullBleed").is_some_and(|r| r.value == "true");
+                if part.pointer("/props/aspectRatio").is_some() {
+                    match box_prop(&mut cx, part, "aspectRatio")
+                        .and_then(|r| r.num())
+                        .filter(|v| *v > 0.0)
+                    {
+                        _ if c.h != 0.0 => cx.diags.push(format!(
+                            "part '{id}' binds a height and an aspectRatio; the height wins"
+                        )),
+                        Some(v) => c.aspect = v,
+                        None => cx.diags.push(format!(
+                            "part '{id}': aspectRatio is not a positive number; ignoring it"
+                        )),
+                    }
+                }
                 c.radius = rp(&mut cx, part, "cornerRadius");
                 track(&mut c.tokens, "cornerRadius", &c.radius);
                 for (i, name) in CORNER_PROPS.iter().enumerate() {
@@ -5050,7 +5080,7 @@ fn solve_root(
             })
             .fold(0.0, f64::max)
     };
-    let (tallest, tallest_one_line) = (tall(false), tall(true));
+    let (mut tallest, tallest_one_line) = (tall(false), tall(true));
     let multi_line = flow.iter().any(|c| !c.lines.is_empty());
     let grid_dims = grid_props.map(|(cols, col_gap, row_gap)| {
         let sizes: Vec<(f64, f64)> = flow.iter().map(|c| (c.w, c.h)).collect();
@@ -5060,7 +5090,7 @@ fn solve_root(
         Some(g) => g.w,
         None => flow.iter().map(|c| c.w).sum::<f64>() + gaps,
     };
-    let sum_h = flow.iter().map(|c| c.h).sum::<f64>() + gaps;
+    let mut sum_h = flow.iter().map(|c| c.h).sum::<f64>() + gaps;
     let content_w = pad_s + if column || stack { widest } else { sum_w } + pad_e;
     let w = fixed_w.unwrap_or(content_w).max(min_w);
     if w < content_w - 1e-6 && (!word_overflow || fixed_over) {
@@ -5080,6 +5110,29 @@ fn solve_root(
             (c.w, c.h) = (n.w, n.h);
             c.nested = Some(n);
         }
+    }
+    // A box with `aspectRatio` is as high as its width over the ratio (see the spec, Full bleed).
+    for c in flow.iter_mut() {
+        let ratio = c.aspect;
+        if ratio <= 0.0 {
+            continue;
+        }
+        let inner = w - pad_s - pad_e;
+        let basis = match (column || stack, c.full_bleed, c.auto_w) {
+            (true, true, _) => w,
+            (true, _, true) => inner,
+            _ => c.w,
+        };
+        if grid || basis <= 0.0 {
+            cx.diags.push(format!(
+                "part '{}': aspectRatio needs a width the layout knows; the height is not derived",
+                c.id
+            ));
+            continue;
+        }
+        sum_h += basis / ratio - c.h;
+        c.h = basis / ratio;
+        tallest = tallest.max(c.h);
     }
     // A row with a `minHeight` and no block padding of its own pads each side by
     // `(minHeight - one line) / 2`, the single-line padding, so a label that wraps grows the
@@ -5238,7 +5291,10 @@ fn solve_root(
             .map(|g| (g, index / g.cols, index % g.cols));
         // A column stretches a box that has no width of its own across its inner width; a grid
         // cell, across its column.
-        let cw = if let Some((g, _, col)) = cell.filter(|_| c.kind == "box" && c.auto_w) {
+        let bleed = c.full_bleed && c.kind == "box" && (column || stack);
+        let cw = if bleed {
+            w
+        } else if let Some((g, _, col)) = cell.filter(|_| c.kind == "box" && c.auto_w) {
             g.col_w[col]
         } else if (column || stack) && c.kind == "box" && c.auto_w {
             w - pad_s - pad_e
@@ -5291,6 +5347,7 @@ fn solve_root(
                     },
             )
         };
+        let cx0 = if bleed { ox } else { cx0 };
         let ch = c.h;
         if let Some(from) = gap_from.filter(|_| !stack && !grid) {
             if let Some(token) = m_gap.clone() {
@@ -11479,8 +11536,8 @@ mod tests {
             fills(&[("action-button", Value::Null), ("switch", Value::Null)]),
         );
         let (root, slot) = (part(&sc, "r").unwrap(), part(&sc, "actions").unwrap());
-        assert_eq!((slot.y - root.y, slot.w, slot.h), (38.0, 32.0, 68.0));
-        assert_eq!(root.h, 8.0 + 20.0 + 10.0 + 68.0 + 8.0);
+        assert_eq!((slot.y - root.y, slot.w, slot.h), (38.0, 32.0, 52.0));
+        assert_eq!(root.h, 8.0 + 20.0 + 10.0 + 52.0 + 8.0);
         let mut e = actions_slot(serde_json::json!({
             "placeholder": { "width": 20, "height": 10, "reason": "x" }
         }));
@@ -11875,6 +11932,97 @@ mod tests {
         assert_eq!(border.stroke.as_deref(), Some("#ff0000"));
     }
 
+    fn bleed_recipe() -> Value {
+        let mut r = host(serde_json::json!({
+            "r": { "kind": "box", "children": ["img", "b"], "props": lit_props(&[
+                ("width", 200.0), ("paddingInlineStart", 20.0), ("paddingInlineEnd", 20.0),
+                ("paddingBlockStart", 10.0), ("paddingBlockEnd", 10.0)]) },
+            "img": { "kind": "box", "props": {} },
+            "b": { "kind": "box", "props": lit_props(&[("height", 10.0)]) }
+        }));
+        r["parts"]["r"]["props"]["direction"] = serde_json::json!({ "value": "column" });
+        r
+    }
+
+    fn bleed_node<'a>(s: &'a Scene, part: &str) -> &'a SceneNode {
+        s.nodes.iter().find(|n| n.part == part).unwrap()
+    }
+
+    #[test]
+    fn a_full_bleed_box_ignores_the_root_inline_padding() {
+        let g = nest_graph(&[]);
+        let mut r = bleed_recipe();
+        r["parts"]["img"]["props"] = lit_props(&[("height", 50.0)]);
+        let padded = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        let n = bleed_node(&padded, "img");
+        assert_eq!((n.x, n.w), (28.0, 160.0));
+        r["parts"]["img"]["props"]["fullBleed"] = serde_json::json!({ "value": true });
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        let n = bleed_node(&s, "img");
+        assert_eq!((n.x, n.y, n.w, n.h), (8.0, 18.0, 200.0, 50.0));
+        let b = bleed_node(&s, "b");
+        assert_eq!((b.x, b.w), (28.0, 160.0));
+        assert_eq!(bleed_node(&s, "r").h, padded.nodes[0].h);
+        r["parts"]["img"]["props"]["fullBleed"] = serde_json::json!({ "value": false });
+        let off = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        assert_eq!(bleed_node(&off, "img").x, 28.0);
+    }
+
+    #[test]
+    fn an_aspect_ratio_derives_the_height_from_the_width() {
+        let g = nest_graph(&[]);
+        let mut r = bleed_recipe();
+        r["parts"]["img"]["props"] = lit_props(&[("aspectRatio", 2.0)]);
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        let n = bleed_node(&s, "img");
+        assert_eq!((n.w, n.h), (160.0, 80.0));
+        assert_eq!(bleed_node(&s, "b").y, 8.0 + 10.0 + 80.0);
+        assert_eq!(bleed_node(&s, "r").h, 10.0 + 80.0 + 10.0 + 10.0);
+        r["parts"]["img"]["props"]["fullBleed"] = serde_json::json!({ "value": true });
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        let n = bleed_node(&s, "img");
+        assert_eq!((n.x, n.w, n.h), (8.0, 200.0, 100.0));
+        assert_eq!(bleed_node(&s, "r").h, 130.0);
+        // An explicit height wins; a ratio that is not positive is ignored.
+        r["parts"]["img"]["props"]["height"] = serde_json::json!({ "value": 30.0 });
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        assert_eq!(bleed_node(&s, "img").h, 30.0);
+        assert!(s.diagnostics.iter().any(|d| d.contains("the height wins")));
+        r["parts"]["img"]["props"] = lit_props(&[("aspectRatio", 0.0)]);
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        assert_eq!(bleed_node(&s, "img").h, 0.0);
+        assert!(s
+            .diagnostics
+            .iter()
+            .any(|d| d.contains("not a positive number")));
+        r["parts"]["img"]["props"] = lit_props(&[("aspectRatio", 2.0)]);
+        r["parts"]["img"]["props"]["aspectRatio"] = serde_json::json!({ "value": true });
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        assert_eq!(bleed_node(&s, "img").h, 0.0);
+        assert!(s
+            .diagnostics
+            .iter()
+            .any(|d| d.contains("not a positive number")));
+        // In a row root the box takes its own width and the root grows to hold the height.
+        r["parts"]["r"]["props"]["direction"] = serde_json::json!({ "value": "row" });
+        r["parts"]["img"]["props"] = lit_props(&[("aspectRatio", 2.0)]);
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        assert!(s.diagnostics.iter().any(|d| d.contains("needs a width")));
+        r["parts"]["img"]["props"] = lit_props(&[("aspectRatio", 2.0), ("width", 50.0)]);
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        let n = bleed_node(&s, "img");
+        assert_eq!((n.y, n.w, n.h), (18.0, 50.0, 25.0));
+        assert_eq!(bleed_node(&s, "r").h, 45.0);
+        // A stack root is as high as its tallest child, a full-bleed one included.
+        r["parts"]["r"]["props"]["direction"] = serde_json::json!({ "value": "stack" });
+        r["parts"]["img"]["props"] = lit_props(&[("aspectRatio", 2.0)]);
+        r["parts"]["img"]["props"]["fullBleed"] = serde_json::json!({ "value": true });
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        let n = bleed_node(&s, "img");
+        assert_eq!((n.x, n.y, n.w, n.h), (8.0, 18.0, 200.0, 100.0));
+        assert_eq!(bleed_node(&s, "r").h, 120.0);
+    }
+
     #[test]
     fn a_stack_overlays_its_children_in_declaration_order() {
         let g = nest_graph(&[]);
@@ -12035,7 +12183,8 @@ mod tests {
         }));
         let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
         let group = part(&s, "g").unwrap();
-        assert_eq!((group.w, group.h), (32.0, 32.0 + 8.0 + 32.0));
+        // switch has no min-height now: its height is the 16px control
+        assert_eq!((group.w, group.h), (32.0, 32.0 + 8.0 + 16.0));
         let (pa, pb) = (part(&s, "a").unwrap(), part(&s, "b").unwrap());
         assert_eq!(pb.y, pa.y + pa.h + 8.0);
         assert!(s.diagnostics.is_empty(), "{:?}", s.diagnostics);

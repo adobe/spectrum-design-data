@@ -1,5 +1,75 @@
 # @adobe/design-data-wasm
 
+## 0.41.4
+
+### Patch Changes
+
+- [#2266](https://github.com/adobe/spectrum-design-data/pull/2266) [`2246a09`](https://github.com/adobe/spectrum-design-data/commit/2246a098788c616b5f31a49b991de224d58c5a97) Thanks [@GarthDB](https://github.com/GarthDB)! - Add behavior contracts for Alert banner and In-line alert, and a shared `feedback` pattern.
+  - `feedback` pattern: `variant` read as the `politeness` (`assertive` for `negative`, else `polite`)
+    and `liveRole` (`alert` for `negative`, else `status`) facets, both registered.
+  - Both contracts expose them on `container` as `aria-live` and `role`; `status` and `alert` stay
+    custom roles (not added to the canonical vocabulary).
+  - Alert banner: a `dismissible` facet from `isDismissible` and a `dismiss` transition that emits
+    `dismiss` only while dismissible. In-line alert has no dismiss.
+  - One conformance suite per contract (18 vectors). Toast is not included.
+
+- [#2270](https://github.com/adobe/spectrum-design-data/pull/2270) [`d228f16`](https://github.com/adobe/spectrum-design-data/commit/d228f1660a5d0d9a8d7f72eb58617becdf09699d) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a clock to the behavior vector runner so a contract can express a time-based transition.
+  - Schema: a vector step may be `{ "tick": { "ms": <integer 1..86400000> } }`.
+  - Registry: `timeout` (category `event`), raised by the runner when a `tick` step advances the
+    clock, and by an adapter when its own timer ends.
+  - Spec: new "Clock" section. The vector says how many ms elapse, the contract says what `timeout`
+    does; the duration stays with the adapter. Pause on hover or focus (WCAG 2.2.1) is not covered.
+
+- [#2275](https://github.com/adobe/spectrum-design-data/pull/2275) [`08799f5`](https://github.com/adobe/spectrum-design-data/commit/08799f5a100a47c7b55d11094823d5ebc01a5002) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the Toast behavior contract (extends `feedback`) and its conformance suite.
+  - Toast options `isOpen` and `timeout` (ms, no default, adapter-owned: not compared).
+  - Every variant is `polite` and `status`; `dismiss` and `timeout` close an open toast and emit
+    `change`, and `timeout` closes only when `isAutoDismissible` is true.
+  - New registered facet `autoDismissible`. Pause on hover/focus and action dismissal: adapter.
+
+- [#2296](https://github.com/adobe/spectrum-design-data/pull/2296) [`6053bbc`](https://github.com/adobe/spectrum-design-data/commit/6053bbc3525b8fc716c199d2322639839c18f36e) Thanks [@GarthDB](https://github.com/GarthDB)! - Card `loading` is now an `isLoading` boolean option, not a state. The card
+  preview background record is scoped by `isLoading: true`; the `loading` state is
+  removed from the card component. Renders and legacy output are unchanged. The
+  embedded dataset changes, so wasm gets a patch.
+
+- [#2295](https://github.com/adobe/spectrum-design-data/pull/2295) [`d22fc86`](https://github.com/adobe/spectrum-design-data/commit/d22fc8630e5ede7cae3c03abb04799faa5040edd) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a `deprecated` behavior-exemption reason. Exempt the deprecated single, double and
+  triple calendars and the scroll zoom bar with it.
+
+- [#2286](https://github.com/adobe/spectrum-design-data/pull/2286) [`05127b9`](https://github.com/adobe/spectrum-design-data/commit/05127b942f8426c53be0cfb198f2ecbe9e2e521f) Thanks [@GarthDB](https://github.com/GarthDB)! - Add two opt-in box props to the visual recipe format. `fullBleed: true` makes a
+  flowed box of a column or stack root span the root's full width, ignoring its
+  inline padding. `aspectRatio` (width over height) derives a box's height from
+  its width. Recipes that bind neither draw exactly as before, and the layout
+  revision is unchanged.
+
+- [#2271](https://github.com/adobe/spectrum-design-data/pull/2271) [`196b433`](https://github.com/adobe/spectrum-design-data/commit/196b4330ad07e5ba081862ad678df1c1fbd0e4a3) Thanks [@GarthDB](https://github.com/GarthDB)! - Draw the error icon on Picker, Text field and Text area, and the placeholder on the two text
+  fields.
+  - Picker, Text field, Text area: an `error-icon` part (alert triangle, `negative-visual-color`),
+    shown when `isError` is true, sized 16/18/20/22 px by `workflow-icon-*`. Padding and gap use
+    the existing alert-icon relationships.
+  - Text field, Text area: a `placeholder` option and part, drawn when there is no value, colored
+    by `neutral-subdued-content-color-default`.
+  - The Text area drag handle is not drawn yet (it is not in the Figma component).
+  - Recipe snapshots for the three components are regenerated.
+
+- [#2277](https://github.com/adobe/spectrum-design-data/pull/2277) [`13c1fc2`](https://github.com/adobe/spectrum-design-data/commit/13c1fc26edc2a89090296252e110bafaf57fe4fc) Thanks [@GarthDB](https://github.com/GarthDB)! - A host component can override the content icon of a nested component. The catalog gains a
+  calendar icon.
+  - Spec: a `component` part's `with` may carry `"icon": true`, which forwards the host
+    request's `icon` to the nested component. A request icon that replaces a content icon is
+    drawn upright: the part's `rotation` applies only to the recipe's own icon.
+  - Data: combo-box and date-picker forward `icon` to their in-field button, so
+    `render combo-box --icon workflow:edit` replaces the chevron. The default chevron still
+    draws rotated as before.
+  - Data: new `calendar` icon in the `workflow` set (20 px, drawn).
+  - Engine (wasm): `with.icon` forwarding and the upright replacement icon.
+
+- [#2300](https://github.com/adobe/spectrum-design-data/pull/2300) [`269d24f`](https://github.com/adobe/spectrum-design-data/commit/269d24f2d42f975495810652c1ad75c253261983) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a `helpText` option to number-field and make the `value` option a string.
+  The value part now draws the `value` option when it is set, and the help-text
+  part draws `helpText` (shown only when `helpText` is set). With no `value`, the
+  engine still falls back to the request label.
+
+- [#2293](https://github.com/adobe/spectrum-design-data/pull/2293) [`2a0c8bb`](https://github.com/adobe/spectrum-design-data/commit/2a0c8bbec8f706c947f6025f6440ac6f0068353c) Thanks [@GarthDB](https://github.com/GarthDB)! - Give the tag field color relationships a state (default, hover, focus, focus and hover), as
+  text field has. Background and border are now separate records; focus (not hover) keeps
+  gray-800 and focus with hover keeps gray-900.
+
 ## 0.41.3
 
 ### Patch Changes

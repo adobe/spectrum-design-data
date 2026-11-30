@@ -9,18 +9,11 @@
     "l": 200,
     "xl": 300
   },
-  "notVisual": [
-    "labelPosition",
-    "hideStepper",
-    "value",
-    "minValue",
-    "maxValue",
-    "step"
-  ],
+  "notVisual": ["labelPosition", "hideStepper", "minValue", "maxValue", "step"],
   "parts": {
     "container": {
       "kind": "box",
-      "children": ["field-label", "field"],
+      "children": ["field-label", "field", "help-text"],
       "props": {
         "direction": {
           "value": "column"
@@ -161,6 +154,26 @@
             }
           }
         ]
+      },
+      "text": {
+        "option": "value"
+      }
+    },
+    "help-text": {
+      "kind": "component",
+      "sizeMap": {
+        "s": "s",
+        "m": "m",
+        "l": "l",
+        "xl": "xl"
+      },
+      "with": {
+        "text": {
+          "option": "helpText"
+        },
+        "isDisabled": {
+          "option": "isDisabled"
+        }
       }
     },
     "focus-indicator": {

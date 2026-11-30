@@ -485,6 +485,24 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.13.0",
+      "version": "2.2.3",
+      "bump": "patch",
+      "date": "2026-11-29",
+      "commit": "4887fe24f97dc8204277b7b288cc6fe7694f6987",
+      "commits": [
+        {
+          "commit": "f982bdfd07353b0dc844161411f31efa89f17f77",
+          "date": "2026-11-28",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2264,"title":"fix(design-data): pin size l on breadcrumbs font-size records","url":"https://github.com/adobe/spectrum-design-data/pull/2264"},
+          "entries": [
+            {"id":"f982bdfd-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Text (breadcrumb item and title)"],"scope":{"property":"font-size","options":{"size":"l","scale":"desktop","isMultiline":false}},"record":"695cc947-94b5-5da2-a389-09fc968f6fa1","name":"font-size[isMultiline=?,scale=desktop,size=l]","fields":[{"path":"scope.options.size","after":"l"}]},
+            {"id":"f982bdfd-1","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Text (breadcrumb item and title)"],"scope":{"property":"font-size","options":{"size":"l","scale":"mobile","isMultiline":false}},"record":"e84c5b04-fcbd-5fd1-9e36-df26ac4d7360","name":"font-size[isMultiline=?,scale=mobile,size=l]","fields":[{"path":"scope.options.size","after":"l"}]}
+          ]
+        }
+      ]
     }
   ]
 }

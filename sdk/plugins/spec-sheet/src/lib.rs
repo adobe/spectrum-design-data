@@ -197,11 +197,11 @@ fn page_for(schema: &str, static_color: Option<&str>, property: &str) -> &'stati
     }
 }
 
-/// Display name of a token: the legacy key the dataset serializes from its structured name
-/// (`naming::extract_legacy_key`), else the relationship property.
+/// Display name of a token: its structured name (`naming::format_structured_name`), else the
+/// legacy key, else the relationship property.
 fn token_name(raw: &Value, rel_property: &str) -> String {
     raw.get("name")
-        .and_then(naming::extract_legacy_key)
+        .and_then(naming::format_structured_name)
         .or_else(|| s(raw, "legacyKey").map(String::from))
         .unwrap_or_else(|| rel_property.to_string())
 }
