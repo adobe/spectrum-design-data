@@ -493,6 +493,76 @@ pub fn extract_legacy_key(name_val: &Value) -> Option<String> {
     general_domain_key(name, None)
 }
 
+/// Mode-set selector fields: they pick the context (color scheme, platform scale,
+/// contrast) a token value belongs to, not the token's name.
+const MODE_SET_FIELDS: [&str; 3] = ["colorScheme", "scale", "contrast"];
+
+/// Format the structured name object as a kebab string: every populated name field,
+/// in field-catalog `serialization.position` order, joined with `-`.
+///
+/// Unlike [`extract_legacy_key`] this has no legacy special cases: a pinned
+/// `legacyKey`, `excludeFromLegacyKey`, thin-format `property` and the color and
+/// space-between branches are all ignored, so `colorFamily`, `colorRole`, `from`,
+/// `to`, `scaleIndex` and `referenceScaleIndex` all appear. Registry ids expand to
+/// their `tokenName` long form (`xl` -> `extra-large`). Mode-set selectors
+/// (`colorScheme`, `scale`, `contrast`) are the token's context, not its name, and are
+/// left out; two tokens may differ only by them.
+///
+/// `referenceScaleIndex` (a step in another scale) is written `reference-{n}` so it cannot
+/// read as the token's own `scaleIndex`.
+///
+/// The one omission is lossless: a `scaleIndex` already spelled as the trailing
+/// segment of `property` (`font-size-100` with `scaleIndex: 100`) is not repeated.
+///
+/// A string name is returned as is. Returns `None` for an object with no usable field.
+pub fn format_structured_name(name_val: &Value) -> Option<String> {
+    if let Some(s) = name_val.as_str() {
+        return Some(s.to_string());
+    }
+    let name = name_val.as_object()?;
+    let registry = crate::registry::RegistryData::embedded();
+    let catalog = crate::registry::FieldCatalog::embedded();
+    let property = name.get("property").and_then(Value::as_str);
+    let mut segments: Vec<String> = Vec::new();
+    for entry in catalog.entries_by_position() {
+        if MODE_SET_FIELDS.contains(&entry.name) {
+            continue;
+        }
+        match name.get(entry.name) {
+            Some(Value::String(v)) => {
+                segments.push(registry.token_name(entry.name, v).unwrap_or(v).to_string());
+            }
+            Some(Value::Array(items)) => {
+                for v in items.iter().filter_map(Value::as_str) {
+                    segments.push(registry.token_name(entry.name, v).unwrap_or(v).to_string());
+                }
+            }
+            Some(Value::Number(n)) => {
+                let digits = n.to_string();
+                let repeated = entry.name == "scaleIndex"
+                    && property.is_some_and(|p| {
+                        p.strip_suffix(digits.as_str())
+                            .is_some_and(|rest| rest.ends_with('-'))
+                    });
+                if entry.name == "referenceScaleIndex" {
+                    // An index into ANOTHER scale: the bare number would read as this
+                    // token's own `scaleIndex` (`line-height` + 100 vs `line-height-100`).
+                    segments.push("reference".to_string());
+                }
+                if !repeated {
+                    segments.push(digits);
+                }
+            }
+            _ => {}
+        }
+    }
+    if segments.is_empty() {
+        None
+    } else {
+        Some(segments.join("-"))
+    }
+}
+
 /// Manifest `formatting` config (`manifest.schema.json#/properties/formatting`) —
 /// rules for serializing a structured name object into a platform-specific token
 /// name string. `None` fields fall back to the legacy-key defaults (catalog
