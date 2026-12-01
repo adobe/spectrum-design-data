@@ -266,6 +266,34 @@
       ]
     },
     {
+      "name": "activating the current breadcrumb raises press",
+      "start": {
+        "items": [
+          {},
+          {},
+          {
+            "isCurrent": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "item": 2,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "press": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "activating a disabled breadcrumb raises nothing",
       "start": {
         "items": [
