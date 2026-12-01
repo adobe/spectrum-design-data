@@ -1,0 +1,75 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "steplist",
+  "state": [],
+  "collection": {
+    "slot": "default",
+    "item": {
+      "extends": ["interactive"],
+      "state": ["stepState", "isDisabled"],
+      "facets": {
+        "stepState": {
+          "from": "stepState",
+          "values": {
+            "completed": ["completed default", "completed hover"],
+            "current": "current default",
+            "incomplete": "incomplete default"
+          }
+        },
+        "disabled": {
+          "from": "isDisabled",
+          "values": { "false": false, "true": true }
+        }
+      },
+      "parts": {
+        "step": {
+          "role": "link",
+          "focus": "tab-stop",
+          "press": "activate"
+        }
+      },
+      "semantics": {
+        "step": {
+          "stepState": {
+            "ariaState": "aria-current",
+            "map": {
+              "completed": "false",
+              "current": "step",
+              "incomplete": "false"
+            }
+          }
+        }
+      },
+      "transitions": [
+        {
+          "on": "activate",
+          "guard": {
+            "all": [
+              { "facet": "disabled", "is": "false" },
+              { "not": { "facet": "stepState", "is": "incomplete" } }
+            ]
+          },
+          "do": { "set": {} },
+          "emit": "press"
+        }
+      ]
+    },
+    "traversal": {
+      "wrap": false,
+      "skip": {
+        "any": [
+          { "facet": "disabled", "is": "true" },
+          { "facet": "stepState", "is": "incomplete" }
+        ]
+      },
+      "first": true,
+      "last": true,
+      "selectOnMove": false,
+      "focus": "roving"
+    }
+  },
+  "wcag": [
+    { "criterion": "2.1.1", "level": "A", "title": "Keyboard" },
+    { "criterion": "4.1.2", "level": "A", "title": "Name, Role, Value" }
+  ]
+}
