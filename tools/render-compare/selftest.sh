@@ -145,6 +145,51 @@ echo "ok: the failure names the menu sheet block and its scene geometry"
 expect 0 "a control (same data) passes" mc "$w/a"
 rm -rf "$w/m"
 
+# --changed ignores version-only package.json / Cargo.toml / Cargo.lock changes: a git repo of the
+# PR tree with a version bump selects no component; a dependency line in the same file selects all.
+git -C "$w/b" init -q && git -C "$w/b" add -A && git -C "$w/b" -c user.name=t -c user.email=t@t commit -q -m base
+mkdir -p "$w/b/sdk" && printf '{\n  "name": "x",\n  "version": "1.0.0"\n}\n' >"$w/b/sdk/package.json" && printf '[package]\nname = "x"\nversion = "1.0.0"\n' >"$w/b/sdk/Cargo.toml"
+git -C "$w/b" add -A && git -C "$w/b" -c user.name=t -c user.email=t@t commit -q -m files
+sed -i.bak 's/1\.0\.0/1.0.1/' "$w/b/sdk/package.json" "$w/b/sdk/Cargo.toml"; rm -f "$w/b/sdk"/*.bak
+gc() { node "$HERE/render-compare.mjs" --base-root "$w/a" --pr-root "$w/b" --base-cli "$CLI" --pr-cli "$CLI" --base-ref HEAD --changed --png-sample 0 "$@"; }
+expect 0 "a version-only bump selects no component" gc
+grep -q "found no changed component" "$w/out.txt" || { cat "$w/out.txt" >&2; echo "FAIL: a version-only bump selected a component" >&2; exit 1; }
+printf 'serde = "1"\n' >>"$w/b/sdk/Cargo.toml"
+expect 2 "a dependency line next to a version bump selects every component" gc --deadline 0
+grep -q "so every component runs; 1 version-only file(s) ignored" "$w/out.txt" || { cat "$w/out.txt" >&2; echo "FAIL: a dependency change was treated as version-only" >&2; exit 1; }
+rm -rf "$w/b/.git" "$w/b/sdk"
+
+# --expect: the red badge fill (still in $w/b) fails; declared it is EXPECTED (exit 0), undeclared it is
+# UNEXPECTED (exit 1). The same block comes from a PR body through --expect-from-env.
+node "$HERE/render-compare.mjs" --base-root "$w/a" --pr-root "$w/b" --base-cli "$CLI" --pr-cli "$CLI" \
+  --components badge --sample 20 --png-sample 3 --report "$w/r.json" >/dev/null 2>&1 || true
+decl="$(jq -c '{components: {badge: (.changedComponents.badge | map_values(true))}}' "$w/r.json")"
+[ "$decl" != '{"components":{"badge":null}}' ] || { echo "FAIL: the red badge fill produced no changedComponents" >&2; exit 1; }
+printf '%s\n' "$decl" >"$w/expect.json"
+expect 0 "a declared difference is EXPECTED" rc --components badge --sample 20 --expect "$w/expect.json"
+grep -q "^render-compare: EXPECTED" "$w/out.txt" || { cat "$w/out.txt" >&2; echo "FAIL: no EXPECTED line" >&2; exit 1; }
+printf '{"components":{"button":{"svg":true}}}\n' >"$w/expect-other.json"
+expect 1 "an undeclared difference is UNEXPECTED" rc --components badge --sample 20 --expect "$w/expect-other.json"
+grep -q "^render-compare: UNEXPECTED" "$w/out.txt" || { cat "$w/out.txt" >&2; echo "FAIL: no UNEXPECTED line" >&2; exit 1; }
+printf '{"components":{"badge":{"svg":0}}}\n' >"$w/expect-low.json"
+expect 1 "a bound below the actual count is UNEXPECTED" rc --components badge --sample 20 --expect "$w/expect-low.json"
+body="$(printf 'Intro text\n\n```render-compare-expect\n%s\n```\n\nmore text\n' "$decl")"
+expect 0 "the block in a PR body (env var) is EXPECTED" env PR_BODY="$body" node "$HERE/render-compare.mjs" --base-root "$w/a" --pr-root "$w/b" \
+  --base-cli "$CLI" --pr-cli "$CLI" --components badge --sample 20 --png-sample 3 --expect-from-env PR_BODY
+expect 1 "no block in the PR body leaves the plain FAIL" env PR_BODY="no block here" node "$HERE/render-compare.mjs" --base-root "$w/a" --pr-root "$w/b" \
+  --base-cli "$CLI" --pr-cli "$CLI" --components badge --sample 20 --png-sample 3 --expect-from-env PR_BODY
+expect 2 "a malformed block is a setup error" env PR_BODY=$'```render-compare-expect\n{not json\n```' node "$HERE/render-compare.mjs" --base-root "$w/a" --pr-root "$w/b" \
+  --base-cli "$CLI" --pr-cli "$CLI" --components badge --sample 20 --expect-from-env PR_BODY
+expect 2 "an unknown top-level key is a setup error" env PR_BODY=$'```render-compare-expect\n{"components":{},"others":"x"}\n```' node "$HERE/render-compare.mjs" --base-root "$w/a" --pr-root "$w/b" \
+  --base-cli "$CLI" --pr-cli "$CLI" --components badge --sample 20 --expect-from-env PR_BODY
+
+# --deadline: a CLI that sleeps on the button batch passes the deadline; badge is compared if it finished in time, button is
+# not rendered, the report says complete:false and the run exits 2 with INCOMPLETE as its last line.
+printf '#!/usr/bin/env bash\ncase "$*" in *button.json*) sleep 15;; esac\nexec "%s" "$@"\n' "$CLI" >"$w/slow.sh"; chmod +x "$w/slow.sh"
+expect 2 "a deadline yields INCOMPLETE" node "$HERE/render-compare.mjs" --base-root "$w/a" --pr-root "$w/a" --base-cli "$w/slow.sh" --pr-cli "$w/slow.sh" \
+  --components badge,button --sample 100 --png-sample 0 --jobs 1 --deadline 12 --report "$w/inc.json"
+[ "$(tail -n 1 "$w/out.txt" | cut -c1-30)" = "render-compare: INCOMPLETE (--" ] && jq -e '.complete == false and .result == "INCOMPLETE" and (.skipped | index("button"))' "$w/inc.json" >/dev/null || { cat "$w/out.txt" >&2; echo "FAIL: INCOMPLETE last line or report wrong" >&2; exit 1; }
+
 # wrong directory: the package dir is not a repo root, so the harness refuses (exit 2)
 expect 2 "the wrong directory fails loudly" node "$HERE/render-compare.mjs" --base-root "$w/a/packages/design-data" \
   --pr-root "$w/b/packages/design-data" --base-cli "$CLI" --pr-cli "$CLI" --components button
