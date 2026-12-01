@@ -13,7 +13,7 @@
     "script": {
       "$ref": "https://opensource.adobe.com/spectrum-design-data/schemas/types/typography-script.json"
     },
-    "classification": {
+    "family": {
       "$ref": "https://opensource.adobe.com/spectrum-design-data/schemas/types/typography-classification.json"
     },
     "size": {
@@ -42,6 +42,15 @@
           "value": "xxxl"
         }
       ]
+    },
+    "emphasis": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["strong", "emphasized"]
+      },
+      "description": "Emphasis modifiers layered on the style, as a set (for example [\"strong\", \"emphasized\"]). Not the CSS font-weight axis."
     }
   },
   "anatomy": [

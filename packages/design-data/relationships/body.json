@@ -6,7 +6,7 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "emphasized"
+        "emphasis": ["emphasized"]
       }
     },
     "context": "Text",
@@ -23,7 +23,7 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "emphasized"
+        "emphasis": ["emphasized"]
       }
     },
     "context": "Text",
@@ -240,7 +240,7 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "strong-emphasized"
+        "emphasis": ["strong", "emphasized"]
       }
     },
     "context": "Text",
@@ -257,7 +257,7 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "strong-emphasized"
+        "emphasis": ["strong", "emphasized"]
       }
     },
     "context": "Text",
@@ -274,7 +274,7 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "strong"
+        "emphasis": ["strong"]
       }
     },
     "context": "Text",
@@ -291,7 +291,7 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "strong"
+        "emphasis": ["strong"]
       }
     },
     "context": "Text",
@@ -321,7 +321,9 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "832f2589-0e75-48dd-bbe3-e3f5b98e6c97",
     "uuid": "39accad7-3de1-4850-9773-4e0ff8080049",
-    "legacyKey": "body-line-height"
+    "legacyKey": "body-line-height",
+    "context": "Text",
+    "contextRole": ["label"]
   },
   {
     "scope": {
@@ -345,7 +347,7 @@
       "part": "text",
       "property": "font-style",
       "options": {
-        "emphasis": "emphasized",
+        "emphasis": ["emphasized"],
         "family": "sans-serif"
       }
     },
@@ -362,7 +364,7 @@
       "part": "text",
       "property": "font-weight",
       "options": {
-        "emphasis": "emphasized",
+        "emphasis": ["emphasized"],
         "family": "sans-serif"
       }
     },
@@ -385,7 +387,9 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "a552c422-c51c-458a-87b0-c6fe5178bf4b",
     "uuid": "32c3d84f-2b0d-4ccd-ba3c-b8475d82550b",
-    "legacyKey": "body-sans-serif-font-family"
+    "legacyKey": "body-sans-serif-font-family",
+    "context": "Text",
+    "contextRole": ["label"]
   },
   {
     "scope": {
@@ -399,7 +403,9 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "25668698-bf78-46f4-bc6c-8fea068ddb34",
     "uuid": "e1da0eff-7482-46a0-8190-4c54c6b1e1dd",
-    "legacyKey": "body-sans-serif-font-style"
+    "legacyKey": "body-sans-serif-font-style",
+    "context": "Text",
+    "contextRole": ["label"]
   },
   {
     "scope": {
@@ -413,7 +419,9 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "02a94ddf-1007-4c86-8863-905874e40f95",
     "uuid": "6813005d-9df4-459b-9fab-b2a054c32c31",
-    "legacyKey": "body-sans-serif-font-weight"
+    "legacyKey": "body-sans-serif-font-weight",
+    "context": "Text",
+    "contextRole": ["label"]
   },
   {
     "scope": {
@@ -421,7 +429,7 @@
       "part": "text",
       "property": "font-style",
       "options": {
-        "emphasis": "strong-emphasized",
+        "emphasis": ["strong", "emphasized"],
         "family": "sans-serif"
       }
     },
@@ -438,7 +446,7 @@
       "part": "text",
       "property": "font-weight",
       "options": {
-        "emphasis": "strong-emphasized",
+        "emphasis": ["strong", "emphasized"],
         "family": "sans-serif"
       }
     },
@@ -455,7 +463,7 @@
       "part": "text",
       "property": "font-style",
       "options": {
-        "emphasis": "strong",
+        "emphasis": ["strong"],
         "family": "sans-serif"
       }
     },
@@ -472,7 +480,7 @@
       "part": "text",
       "property": "font-weight",
       "options": {
-        "emphasis": "strong",
+        "emphasis": ["strong"],
         "family": "sans-serif"
       }
     },
@@ -489,7 +497,7 @@
       "part": "text",
       "property": "font-style",
       "options": {
-        "emphasis": "emphasized",
+        "emphasis": ["emphasized"],
         "family": "serif"
       }
     },
@@ -506,7 +514,7 @@
       "part": "text",
       "property": "font-weight",
       "options": {
-        "emphasis": "emphasized",
+        "emphasis": ["emphasized"],
         "family": "serif"
       }
     },
@@ -545,7 +553,9 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "25668698-bf78-46f4-bc6c-8fea068ddb34",
     "uuid": "d317d387-9bc8-4258-a79a-a0dd4e22d952",
-    "legacyKey": "body-serif-font-style"
+    "legacyKey": "body-serif-font-style",
+    "context": "Text",
+    "contextRole": ["label"]
   },
   {
     "scope": {
@@ -569,7 +579,7 @@
       "part": "text",
       "property": "font-style",
       "options": {
-        "emphasis": "strong-emphasized",
+        "emphasis": ["strong", "emphasized"],
         "family": "serif"
       }
     },
@@ -586,7 +596,7 @@
       "part": "text",
       "property": "font-weight",
       "options": {
-        "emphasis": "strong-emphasized",
+        "emphasis": ["strong", "emphasized"],
         "family": "serif"
       }
     },
@@ -603,7 +613,7 @@
       "part": "text",
       "property": "font-style",
       "options": {
-        "emphasis": "strong",
+        "emphasis": ["strong"],
         "family": "serif"
       }
     },
@@ -620,7 +630,7 @@
       "part": "text",
       "property": "font-weight",
       "options": {
-        "emphasis": "strong",
+        "emphasis": ["strong"],
         "family": "serif"
       }
     },
@@ -659,7 +669,9 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "fe457dd7-582a-4f0a-badc-7850adfd8cb7",
     "uuid": "4f7f6878-5304-48d3-8a42-5bb452c2163b",
-    "legacyKey": "body-size-m"
+    "legacyKey": "body-size-m",
+    "context": "Text",
+    "contextRole": ["label"]
   },
   {
     "scope": {
@@ -673,7 +685,9 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "ee894aad-f166-42eb-b08b-859f73db742a",
     "uuid": "1194f7e3-e4c3-4a3a-bd19-50f4b48e1a6e",
-    "legacyKey": "body-size-s"
+    "legacyKey": "body-size-s",
+    "context": "Text",
+    "contextRole": ["label"]
   },
   {
     "scope": {
@@ -703,7 +717,9 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "8ce57c4e-6bbb-415f-b823-81c3af0acd6e",
     "uuid": "25e93322-8f0b-45f8-ae9a-18668251f064",
-    "legacyKey": "body-size-xs"
+    "legacyKey": "body-size-xs",
+    "context": "Text",
+    "contextRole": ["label"]
   },
   {
     "scope": {
