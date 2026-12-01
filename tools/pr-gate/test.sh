@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Copyright 2026 Adobe. All rights reserved.
+# Self-test for tools/pr-gate/checks.sh. Ids in fixtures are fake.
+# Not hooked into moon/CI: that needs a moon project plus an entry in .github/ci-targets.json.
+set -u
+here=$(cd "$(dirname "$0")" && pwd)
+root=$(cd "$here/../.." && pwd)
+. "$here/checks.sh"
+n=0; bad=0
+expect() { # name want-prefix got
+  n=$((n+1))
+  case "$3" in "$2"*) ;; *) bad=$((bad+1)); echo "FAIL $1: want '$2…' got '$3'" ;; esac
+}
+# cli_version_result CHANGED VERSION TAGGED REQ_B REQ_H VER_B LOCK BASE_TAGGED LAY_B LAY_H
+c() { cli_version_result "$@"; }
+expect cli-nochange "PASS (no sdk source" "$(c "" 0.63.11 1 0.63.10 0.63.10 0.63.11 0 1 5 5)"
+expect cli-tagged "FAIL: sdk/ source changed and" "$(c sdk/core/src/a.rs 0.63.11 1 0.63.10 0.63.10 0.63.11 0 1 5 5)"
+expect cli-untagged "PASS (0.63.12 untagged" "$(c sdk/core/src/a.rs 0.63.12 0 0.63.10 0.63.10 0.63.12 0 0 5 5)"
+expect cli-bump-ok "PASS (bumped" "$(c sdk/core/src/a.rs 0.63.12 0 0.63.10 0.63.10 0.63.11 1 1 5 5)"
+expect cli-nolock "FAIL: sdk/cli version changed" "$(c sdk/cli/src/a.rs 0.63.12 0 0.63.10 0.63.10 0.63.11 0 1 5 5)"
+expect cli-double-bump "FAIL: main is untagged: do not bump again" "$(c sdk/cli/src/a.rs 0.63.12 0 0.63.10 0.63.10 0.63.11 1 0 5 5)"
+expect cli-requires-fail "FAIL: requires.cli changed" "$(c "" 0.63.11 1 0.63.10 0.63.11 0.63.11 0 1 5 5)"
+expect cli-requires-layout-ok "PASS" "$(c sdk/cli/src/a.rs 0.63.12 0 0.63.10 0.63.12 0.63.11 1 1 5 6)"
+
+ok=$'- [x] I have signed the CLA\n- [x] All new and existing tests passed.'
+expect body-ok PASS "$(body_scan_result "$ok")"
+expect body-bead "FAIL: internal id" "$(body_scan_result "$ok"$'\nsee spectrum-design-data-zz9x1.')"
+expect body-bead-sub "FAIL: internal id" "$(body_scan_result "$ok"$'\nsee spectrum-design-data-zz9x1.4')"
+expect body-qkj "FAIL: internal id" "$(body_scan_result "$ok"$'\nfixes qkj5.99 here')"
+expect body-decision "FAIL: internal id" "$(body_scan_result "$ok"$'\ndecision A987.')"
+expect body-fp-hash PASS "$(body_scan_result "$ok"$'\nsee #A123 and issue A100 GPUs')"
+expect body-fp-pkgs PASS "$(body_scan_result "$ok"$'\nspectrum-design-data-explorer, spectrum-design-data-mcp, spectrum-design-data-studio-data')"
+expect body-nocla "WARN: CLA" "$(body_scan_result '- [ ] CLA'$'\n- [x] All new and existing tests passed')"
+expect body-notests "WARN: 'All new" "$(body_scan_result '- [x] CLA'$'\n- [ ] All new and existing tests passed')"
+
+t=$(mktemp -d); mkdir -p "$t/debug" "$t/release"
+expect pick-none "" "$(pick_cli_dir "$t")"
+printf '#!/bin/sh\n' >"$t/debug/design-data"; chmod +x "$t/debug/design-data"
+expect pick-debug "$t/debug" "$(pick_cli_dir "$t")"
+cp "$t/debug/design-data" "$t/release/design-data"; touch -t 203001010000 "$t/release/design-data"
+expect pick-newer "$t/release" "$(pick_cli_dir "$t")"
+
+# Glue: cli_gate_row and check-data-bump against a throwaway repo with a local origin.
+g() { git -c user.email=t@t -c user.name=t -c commit.gpgsign=false "$@"; }
+git init -q --bare "$t/origin.git"
+git init -q -b main "$t/w"; cd "$t/w" || exit 1
+mkdir -p sdk/cli sdk/core/src packages/design-data/components .changeset
+printf '[package]\nname = "design-data-cli"\nversion = "1.0.0"\n' >sdk/cli/Cargo.toml
+echo lock1 >sdk/Cargo.lock; echo a >sdk/core/src/a.rs; echo '{}' >packages/design-data/components/x.json
+echo '{"requires":{"cli":"1.0.0"},"layoutRevision":5}' >packages/design-data/dataset.json
+g add -A; g commit -qm base; g remote add origin "$t/origin.git"
+g tag design-data-cli@1.0.0; g push -q origin main 'refs/tags/design-data-cli@1.0.0'
+mb=$(git rev-parse HEAD)
+echo b >sdk/core/src/a.rs; g commit -qam core
+expect glue-tagged "FAIL: sdk/ source changed" "$(cli_gate_row "$mb")"
+git reset -q --hard "$mb"; echo notes >sdk/cli/AGENTS.md; mkdir -p sdk/core/tests; echo t >sdk/core/tests/t.rs; g add -A; g commit -qm docs
+expect glue-md-test-only "PASS (no sdk source" "$(cli_gate_row "$mb")"
+git reset -q --hard "$mb"; sed -i.bak 's/1.0.0/1.0.1/' sdk/cli/Cargo.toml; rm -f sdk/cli/Cargo.toml.bak; g commit -qam bump
+expect glue-bump-nolock "FAIL: sdk/cli version changed" "$(cli_gate_row "$mb")"
+echo lock2 >sdk/Cargo.lock; g commit -qam lock
+expect glue-bump-lock "PASS (bumped" "$(cli_gate_row "$mb")"
+git reset -q --hard "$mb"; echo '{"requires":{"cli":"1.0.1"},"layoutRevision":5}' >packages/design-data/dataset.json; g commit -qam req
+expect glue-requires "FAIL: requires.cli" "$(cli_gate_row "$mb")"
+git remote set-url origin "$t/missing.git"
+expect glue-fetch-fail "skipped: git fetch" "$(cli_gate_row "$mb")"
+
+# check-data-bump: dataset change needs a wasm changeset.
+git reset -q --hard "$mb"; echo '{"a":1}' >packages/design-data/components/x.json; g commit -qam data
+node "$root/tools/changeset-linter/src/cli.js" check-data-bump --base "$mb" >/dev/null 2>&1; rc=$?
+expect bump-missing-fails 1 "$rc"
+printf -- '---\n"@adobe/design-data-wasm": patch\n---\n\ndata\n' >.changeset/x.md; g add -A; g commit -qm cs
+node "$root/tools/changeset-linter/src/cli.js" check-data-bump --base "$mb" >/dev/null 2>&1; rc=$?
+expect bump-present-passes 0 "$rc"
+cd "$root" || exit 1; rm -rf "$t"
+echo "pr-gate selftest: $((n-bad))/$n passed"
+[ "$bad" = 0 ]

@@ -7,7 +7,9 @@
 # the CI workflow uses), limited to the ones moon finds affected between the
 # merge base with origin/main and HEAD. It then repeats two checks CI runs
 # outside moon: the committed legacy output check (only when design-data:legacy-output
-# is affected; CI always runs it) and the changeset linter (always).
+# is affected; CI always runs it), the changeset linter and check-data-bump,
+# the CLI Cargo version / requires.cli check, and a PR body scan (always;
+# checks.sh, tested by test.sh).
 # --list skips the clean-tree check; mode-only changes never count as dirty.
 #
 # Usage: tools/pr-gate/pr-gate.sh [--list] [--base REF] [--render-compare]
@@ -19,6 +21,8 @@
 # The last lines are a summary to paste into the PR body.
 
 set -uo pipefail
+# shellcheck source=checks.sh
+. "$(dirname "${BASH_SOURCE[0]}")/checks.sh"
 
 base_ref="origin/main"
 list_only=0
@@ -124,6 +128,17 @@ declare -a rows
 declare -a failed_targets
 status=0
 
+# Prefer the freshly built CLI over a stale installed one (brew design-data breaks platform-capture:test).
+cli_dir=$(pick_cli_dir "${CARGO_TARGET_DIR:-$root/sdk/target}")
+if [ -n "$cli_dir" ]; then
+  PATH="$cli_dir:$PATH"; export PATH
+  rows+=("| design-data CLI | $cli_dir/design-data ($("$cli_dir/design-data" --version 2>&1 | head -1)) |")
+else
+  path_cli=$(command -v design-data || true)
+  repo_ver=$(sed -n 's/^version = "\(.*\)"/\1/p' sdk/cli/Cargo.toml | head -1)
+  rows+=("| design-data CLI | WARN: no built CLI in target dir; PATH binary ${path_cli:-none} ($([ -n "$path_cli" ] && "$path_cli" --version 2>&1 | head -1)) vs repo CLI $repo_ver: build one (cargo build -p design-data-cli) |")
+fi
+
 if [ -n "$targets" ]; then
   start=$(date +%s)
   moon_log=$(mktemp)
@@ -163,6 +178,28 @@ else
   rows+=("| changeset linter | FAIL |"); status=1
 fi
 
+# Lint Changesets workflow: check-data-bump.
+if node tools/changeset-linter/src/cli.js check-data-bump --base "$base_ref"; then
+  rows+=("| changeset check-data-bump | PASS |")
+else
+  rows+=("| changeset check-data-bump | FAIL |"); status=1
+fi
+
+# CLI Cargo version and requires.cli (rules: orchestrated-work.md, "Author: CLI version").
+res=$(cli_gate_row "$merge_base")
+rows+=("| CLI version / requires.cli | $res |")
+case "$res" in FAIL*) status=1 ;; esac
+
+# PR body scan; the PR is found by head ref, then by head sha.
+pr_body=$(pr_body_for_head "$(git rev-parse --abbrev-ref HEAD)" "$head_sha"); rc=$?
+case $rc in
+  0) res=$(body_scan_result "$pr_body") ;;
+  2) res="skipped: no PR yet" ;;
+  *) res="skipped: gh unavailable" ;;
+esac
+rows+=("| PR body scan | $res |")
+case "$res" in FAIL*) status=1 ;; esac
+
 # Render compare workflow (advisory in CI).
 if [ "$render_compare" = 1 ]; then
   node tools/render-compare/render-compare.mjs --changed
@@ -198,5 +235,5 @@ for t in "${failed_targets[@]+"${failed_targets[@]}"}"; do
   echo
 done
 
-echo "Not covered: CLI minimum gate, release-only checks, Figma comparison, load-sensitive timeouts, changeset-lint check-data-bump, render-compare (advisory, opt-in via --render-compare)."
+echo "Not covered: CLI minimum gate, release-only checks, Figma comparison, load-sensitive timeouts, render-compare (advisory, opt-in via --render-compare)."
 exit "$status"

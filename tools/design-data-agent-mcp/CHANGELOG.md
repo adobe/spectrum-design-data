@@ -1,5 +1,14 @@
 # @adobe/design-data-agent-mcp
 
+## 1.17.1
+
+### Patch Changes
+
+- Updated dependencies [[`8bde8e7`](https://github.com/adobe/spectrum-design-data/commit/8bde8e7f040d29cd0778688e502ecd6c9c30062d), [`e55a994`](https://github.com/adobe/spectrum-design-data/commit/e55a994b93bfa50639ca8166323a30d3de2295ed), [`caa2126`](https://github.com/adobe/spectrum-design-data/commit/caa21265f866f18dde2112f9aa301893aaa6db2b), [`2250dd7`](https://github.com/adobe/spectrum-design-data/commit/2250dd718ce5d58ec85cde94fbb1ee243b427193), [`1c091eb`](https://github.com/adobe/spectrum-design-data/commit/1c091eb9c3fa38e39f76afdb754157ce89ccb4eb)]:
+  - @adobe/spectrum-design-data@4.14.0
+  - @adobe/design-data-wasm@0.41.5
+  - @adobe/design-data@3.5.5
+
 ## 1.17.0
 
 ### Minor Changes

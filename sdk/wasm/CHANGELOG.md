@@ -1,5 +1,18 @@
 # @adobe/design-data-wasm
 
+## 0.41.5
+
+### Patch Changes
+
+- [#2308](https://github.com/adobe/spectrum-design-data/pull/2308) [`8bde8e7`](https://github.com/adobe/spectrum-design-data/commit/8bde8e7f040d29cd0778688e502ecd6c9c30062d) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `tablist` to the canonical accessibility role vocabulary, with its web, iOS and Android adapter
+  mappings. Add behavior contracts for Tabs (`tablist`, `tab` items, selection follows focus by
+  default) and Segmented control (`radiogroup`, `radio` items, manual activation by default), both
+  with roving arrow traversal that skips disabled items and mirrors in right-to-left. Add the
+  `followsFocus` facet, derived from `keyboardActivation`.
+
+  Tabs: `keyboardActivation` moves from the `items` entry to a component option and now defaults to
+  `automatic`. The tab-to-panel link (`aria-controls`) is left to the adapter.
+
 ## 0.41.4
 
 ### Patch Changes
