@@ -158,6 +158,7 @@
               "not": {
                 "anyOf": [
                   { "required": ["sizeMap"] },
+                  { "required": ["sizeMapByComponent"] },
                   { "required": ["with"] },
                   { "required": ["inherit"] }
                 ]
@@ -186,6 +187,14 @@
           "type": "object",
           "description": "For a component part: maps each size of the host's sizeScale to a size of the nested recipe's sizeScale.",
           "additionalProperties": { "type": "string" }
+        },
+        "sizeMapByComponent": {
+          "type": "object",
+          "description": "For a slot part: per accepted component, host size to nested size entries that override `sizeMap` for that component. A size without an entry here uses `sizeMap`.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          }
         },
         "placeholder": {
           "type": "object",
