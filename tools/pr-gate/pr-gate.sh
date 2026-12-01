@@ -55,7 +55,7 @@ head_sha=$(git rev-parse HEAD)
 # Affected CI targets = moon's affected tasks that are also in ci-targets.json.
 ci_list=$(jq -r '.node[], .rust[]' .github/ci-targets.json | sort)
 affected_list=$(MOON_BASE="$merge_base" MOON_HEAD="$head_sha" \
-  moon query tasks --affected 2>/dev/null | jq -r '.options.affected.tasks | keys[]' | sort) \
+  moon query tasks --affected 2>/dev/null | jq -r '(.options.affected.tasks // {}) | keys[]' | sort) \
   || fail "moon query failed"
 targets=$(comm -12 <(echo "$affected_list") <(echo "$ci_list"))
 # PR_GATE_ONLY="a:b c:d" narrows the run to those targets (they must be affected).
