@@ -114,7 +114,7 @@ pub struct VectorResult {
 }
 
 /// The state of a run at one point of a vector: `start` (step 0) and after each step. Serialized
-/// as the `design-data behavior test --trace json` output (spec/behavior-contract.md, "Trace output").
+/// as the `design-data behavior test --trace json` output (documented in sdk/cli/AGENTS.md, "behavior test --trace").
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct VectorTrace {
