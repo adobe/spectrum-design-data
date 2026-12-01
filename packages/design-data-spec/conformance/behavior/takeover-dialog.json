@@ -1,0 +1,137 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "takeover-dialog",
+  "pins": {
+    "state": ["isOpen"],
+    "wcag": [
+      {
+        "criterion": "2.4.3",
+        "level": "A",
+        "title": "Focus Order"
+      },
+      {
+        "criterion": "4.1.2",
+        "level": "A",
+        "title": "Name, Role, Value"
+      }
+    ],
+    "parts": {
+      "container": {
+        "role": "dialog",
+        "focus": "none",
+        "handles": ["dismiss"]
+      }
+    }
+  },
+  "vectors": [
+    {
+      "name": "an open takeover dialog reports open",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "true"
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "a takeover dialog is closed unless isOpen is set",
+      "start": {},
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false"
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "dismiss closes an open takeover dialog and emits change",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false"
+          },
+          "emit": [
+            {
+              "change": {
+                "isOpen": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dismiss on a closed takeover dialog does nothing",
+      "start": {},
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false"
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "the takeover dialog container is named by its title",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "relations": [
+            {
+              "from": {
+                "part": "container"
+              },
+              "kind": "labelledby",
+              "to": {
+                "part": "title"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

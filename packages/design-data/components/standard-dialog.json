@@ -41,6 +41,11 @@
     }
   ],
   "options": {
+    "isOpen": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the dialog is showing. Dismiss closes it. Closing by the close or cancel button, or the backdrop, is the adapter's wiring."
+    },
     "title": {
       "type": "string"
     },

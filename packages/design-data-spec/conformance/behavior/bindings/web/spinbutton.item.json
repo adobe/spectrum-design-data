@@ -1,0 +1,409 @@
+{
+  "platform": "web",
+  "role": "spinbutton",
+  "item": true,
+  "vectors": [
+    {
+      "name": "segmented-text-field: ArrowRight on a segment moves focus to the next segment through the group role",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "isPlaceholder": false
+          },
+          {
+            "isPlaceholder": true
+          },
+          {
+            "isPlaceholder": false
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1,
+          "emit": []
+        }
+      ],
+      "component": "segmented-text-field"
+    },
+    {
+      "name": "segmented-text-field: ArrowLeft on a segment moves focus to the previous segment",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "isPlaceholder": false
+          },
+          {
+            "isPlaceholder": true
+          },
+          {
+            "isPlaceholder": false
+          }
+        ],
+        "focused": 2
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowLeft",
+            "phase": "down",
+            "item": 2
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1,
+          "emit": []
+        }
+      ],
+      "component": "segmented-text-field"
+    },
+    {
+      "name": "segmented-text-field: ArrowLeft on the first segment stays on it",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "isPlaceholder": false
+          },
+          {
+            "isPlaceholder": false
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowLeft",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0,
+          "emit": []
+        }
+      ],
+      "component": "segmented-text-field"
+    },
+    {
+      "name": "segmented-text-field: ArrowRight on the last segment stays on it",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "isPlaceholder": false
+          },
+          {
+            "isPlaceholder": false
+          }
+        ],
+        "focused": 1
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down",
+            "item": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1,
+          "emit": []
+        }
+      ],
+      "component": "segmented-text-field"
+    },
+    {
+      "name": "time-field: ArrowRight on a segment moves focus to the next segment through the group role",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "isPlaceholder": false
+          },
+          {
+            "isPlaceholder": true
+          },
+          {
+            "isPlaceholder": false
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1,
+          "emit": []
+        }
+      ],
+      "component": "time-field"
+    },
+    {
+      "name": "time-field: ArrowLeft on a segment moves focus to the previous segment",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "isPlaceholder": false
+          },
+          {
+            "isPlaceholder": true
+          },
+          {
+            "isPlaceholder": false
+          }
+        ],
+        "focused": 2
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowLeft",
+            "phase": "down",
+            "item": 2
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1,
+          "emit": []
+        }
+      ],
+      "component": "time-field"
+    },
+    {
+      "name": "time-field: ArrowLeft on the first segment stays on it",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "isPlaceholder": false
+          },
+          {
+            "isPlaceholder": false
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowLeft",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0,
+          "emit": []
+        }
+      ],
+      "component": "time-field"
+    },
+    {
+      "name": "time-field: ArrowRight on the last segment stays on it",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "isPlaceholder": false
+          },
+          {
+            "isPlaceholder": false
+          }
+        ],
+        "focused": 1
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down",
+            "item": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1,
+          "emit": []
+        }
+      ],
+      "component": "time-field"
+    },
+    {
+      "name": "date-field: ArrowRight on a segment moves focus to the next segment through the group role",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "isPlaceholder": false
+          },
+          {
+            "isPlaceholder": true
+          },
+          {
+            "isPlaceholder": false
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1,
+          "emit": []
+        }
+      ],
+      "component": "date-field"
+    },
+    {
+      "name": "date-field: ArrowLeft on a segment moves focus to the previous segment",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "isPlaceholder": false
+          },
+          {
+            "isPlaceholder": true
+          },
+          {
+            "isPlaceholder": false
+          }
+        ],
+        "focused": 2
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowLeft",
+            "phase": "down",
+            "item": 2
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1,
+          "emit": []
+        }
+      ],
+      "component": "date-field"
+    },
+    {
+      "name": "date-field: ArrowLeft on the first segment stays on it",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "isPlaceholder": false
+          },
+          {
+            "isPlaceholder": false
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowLeft",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0,
+          "emit": []
+        }
+      ],
+      "component": "date-field"
+    },
+    {
+      "name": "date-field: ArrowRight on the last segment stays on it",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "isPlaceholder": false
+          },
+          {
+            "isPlaceholder": false
+          }
+        ],
+        "focused": 1
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down",
+            "item": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1,
+          "emit": []
+        }
+      ],
+      "component": "date-field"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior-pattern.schema.json",
+  "pattern": "dialog",
+  "description": "The shared base of an overlay the user must answer (Standard dialog, Takeover dialog). It reads `isOpen` as the `open` facet. `dismiss` closes an open dialog and emits `change` with `isOpen`; on a closed dialog it does nothing. Initial focus, return focus, the focus trap and a press outside are not here: the runner does not model focus. The extending contract lists `isOpen` in its `state`.",
+  "facets": {
+    "open": {
+      "from": "isOpen",
+      "values": {
+        "false": false,
+        "true": true
+      }
+    }
+  },
+  "transitions": [
+    {
+      "on": "dismiss",
+      "guard": {
+        "facet": "open",
+        "is": "true"
+      },
+      "do": {
+        "set": {
+          "isOpen": false
+        }
+      },
+      "emit": "change"
+    }
+  ]
+}
