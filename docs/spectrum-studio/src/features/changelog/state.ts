@@ -419,18 +419,18 @@ export const legacyChangeGroupsAtom = atom((get) => {
   const styleChanges = authoring.groups
     .flatMap((group) => group.items)
     .filter((item) => item.sourceKind === "style");
-  if (styleChanges.length) {
-    let group = groups.find((group) => group.id === "structures");
-    if (!group) {
-      group = { id: "structures", label: "Objects", count: 0, items: [] };
-      groups.push(group);
-    }
-    group.items.push(...styleChanges);
-    group.count += styleChanges.reduce(
-      (sum, item) => sum + item.fields.length,
+  if (styleChanges.length)
+    groups.splice(
+      groups.findIndex((group) => group.id === "structures") + 1 ||
+        groups.length,
       0,
+      {
+        id: "styles",
+        label: "Styles",
+        count: styleChanges.reduce((sum, item) => sum + item.fields.length, 0),
+        items: styleChanges,
+      },
     );
-  }
   const settingChanges = authoring.groups
     .flatMap((group) => group.items)
     .filter((item) =>
@@ -1233,11 +1233,19 @@ export const revertChangeTopicAtom = atom(
       set(restoreAuthoringSnapshotAtom, {
         ...get(authoringSnapshotAtom),
         structures: structuredClone(designSystemDefaults.system.structures),
+      });
+      set(selectedStructureIdAtom, null);
+      return;
+    }
+    if (topic === "styles") {
+      if (!get(editModeAtom))
+        throw new Error("Enter edit mode to revert styles.");
+      set(restoreAuthoringSnapshotAtom, {
+        ...get(authoringSnapshotAtom),
         styles: structuredClone(
           designSystemDefaults.system.styles ?? EMPTY_STYLES,
         ),
       });
-      set(selectedStructureIdAtom, null);
       set(selectedStyleIdAtom, null);
       return;
     }

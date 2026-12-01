@@ -40,6 +40,7 @@ import { withTaxonomyProjection } from "../taxonomy/model";
 import {
   compareEffectiveTokens,
   hasEffectiveTokenEdits,
+  manualValueAddress,
 } from "./effectiveTokenComparison";
 import { ownedLayoutAt } from "../structures/configuration";
 import type { StructureLayoutConfiguration } from "../structures/variants";
@@ -428,7 +429,13 @@ export function comparePrimitiveTokens(
   authored: AuthoringComparison,
 ): TokenComparison {
   if (hasEffectiveTokenEdits(shipped, working))
-    return compareEffectiveTokens(shipped, working, authored, false);
+    return compareEffectiveTokens(
+      shipped,
+      working,
+      authored,
+      false,
+      (token, context) => dependencyPaths(token, working, context || "[]"),
+    );
   const before = primitiveRows(shipped, working),
     after = primitiveRows(working, shipped);
   const items: ChangeItem[] = [],
@@ -492,43 +499,7 @@ export function comparePrimitiveTokens(
           ...dependencyPaths(next.token, working, next.modeKey),
         );
       const editKey = next?.token.modeKey ?? next?.modeKey;
-      const edit = editKey && working.browserTokenEdits?.[id]?.values[editKey];
-      const legacy = working.tokenOverrides[id];
-      const staticScale = next?.token.dataVis?.static
-        ? working.colorSystem.dataVisScales.find(
-            (scale) => scale.id === next.token.dataVis?.scaleId,
-          )
-        : undefined;
-      const staticColor =
-        staticScale?.kind === "categorical"
-          ? staticScale.staticColors?.find(
-              (color) => color.id === next?.token.dataVis?.memberId,
-            )
-          : undefined;
-      const address =
-        staticColor?.overrideValue !== undefined
-          ? {
-              path: [
-                "colorSystem",
-                "dataVisScales",
-                { key: "id" as const, id: staticScale!.id },
-                "staticColors",
-                { key: "id" as const, id: staticColor.id },
-                "overrideValue",
-              ],
-              expected: staticColor.overrideValue,
-            }
-          : !next?.token.dataVis?.static && edit
-            ? {
-                path: ["browserTokenEdits", id, "values", editKey!],
-                expected: edit,
-              }
-            : !next?.token.dataVis?.static && legacy?.value !== undefined
-              ? {
-                  path: ["tokenOverrides", id, "value"],
-                  expected: legacy.value,
-                }
-              : undefined;
+      const address = manualValueAddress(working, id, next?.token, editKey);
       if (changed)
         fields.push({
           id: `value:${key}`,
@@ -600,13 +571,161 @@ function semanticPreview(row: TshirtSemanticRow) {
         semantic: row,
       });
 }
+/** Authored sources that feed one generated semantic row. */
+function semanticRowPaths(
+  row: TshirtSemanticRow,
+  key: string,
+  working: EditSessionSnapshot,
+  shipped: EditSessionSnapshot,
+): SourcePath[] {
+  const paths: SourcePath[] = [];
+  const ownerPath: SourcePath = [
+    "structures",
+    "structures",
+    { key: "conceptId", id: row.structureId },
+  ];
+  if (row.optionId) {
+    paths.push([...ownerPath, "properties"], [...ownerPath, "generation"]);
+    const editors = [
+      ...variantSourceEditors(working, row),
+      ...variantSourceEditors(shipped, row),
+    ];
+    paths.push(...editors.map((editor) => editor.propertyPath));
+    const owner =
+      working.structures?.structures.find(
+        (structure) => structure.conceptId === row.structureId,
+      ) ??
+      shipped.structures?.structures.find(
+        (structure) => structure.conceptId === row.structureId,
+      );
+    for (const bindingId of row.bindingIds) {
+      const binding = owner?.properties.find((item) => item.id === bindingId);
+      const slot = binding
+        ? structureSlot(binding)
+        : STRUCTURE_SLOT_KEYS.find(
+            (slot) => structureBindingId(row.structureId, slot) === bindingId,
+          );
+      if (slot)
+        for (const editor of editors)
+          paths.push([
+            ...editor.editorPath,
+            "overrides",
+            row.optionId,
+            "slots",
+            slot,
+          ]);
+      else {
+        const element =
+          editors
+            .flatMap((editor) =>
+              Object.values(editor.overrides?.[row.optionId!]?.elements ?? {}),
+            )
+            .find((item) =>
+              item.bindings.some((binding) => binding.id === bindingId),
+            ) ??
+          owner?.elements?.find(
+            (item) =>
+              item.kind !== "structureReference" &&
+              item.bindings.some((binding) => binding.id === bindingId),
+          );
+        if (element) {
+          paths.push([...ownerPath, "elements"]);
+          for (const editor of editors)
+            paths.push([
+              ...editor.editorPath,
+              "overrides",
+              row.optionId,
+              "elements",
+              element.id,
+              "bindings",
+            ]);
+        }
+      }
+    }
+  } else paths.push(ownerPath);
+  for (const ruleId of row.ruleIds)
+    paths.push(["rules", { key: "id", id: ruleId }]);
+  if (row.target.family === "color") {
+    const scale = working.colorSystem.dataVisScales.find(
+      (candidate) => candidate.id === row.target.sourceId,
+    );
+    const member =
+      scale?.kind === "categorical"
+        ? scale.members.find(
+            (candidate) =>
+              dataVisMemberId(scale.id, candidate.id) === row.target.nativeId,
+          )
+        : undefined;
+    if (scale && member)
+      paths.push(
+        ...dependencyPaths(
+          {
+            id: row.target.nativeId,
+            type: "colors",
+            groupId: scale.id,
+            dataVis: {
+              scaleId: scale.id,
+              memberId: member.id,
+              source: member.source,
+              ordinal: row.target.step ?? 0,
+              hidden: scale.hideFromPublishing ?? false,
+              static: scale.staticColors !== undefined,
+            },
+          },
+          working,
+          key,
+        ),
+      );
+    else
+      paths.push([
+        "colorSystem",
+        "dataVisScales",
+        { key: "id", id: row.target.sourceId },
+      ]);
+  } else
+    paths.push(
+      ...dependencyPaths(
+        {
+          id: row.target.nativeId,
+          type: row.target.family,
+          groupId: row.target.metricId ?? row.target.sourceId,
+        },
+        working,
+        key,
+      ),
+    );
+  for (const [categoryId, termId] of Object.entries(row.classification)) {
+    paths.push(
+      ["taxonomy", "categories", { key: "id", id: categoryId }],
+      ...(typeof termId === "string" ? [termId] : termId).map((id) => [
+        "taxonomy",
+        "terms",
+        { key: "id" as const, id },
+      ]),
+    );
+  }
+  paths.push(
+    ["browserTokenEdits", row.target.nativeId],
+    ["tokenOverrides", row.target.nativeId],
+  );
+  return paths;
+}
 export function compareSemanticTokens(
   shipped: EditSessionSnapshot,
   working: EditSessionSnapshot,
   authored: AuthoringComparison,
 ): TokenComparison {
   if (hasEffectiveTokenEdits(shipped, working))
-    return compareEffectiveTokens(shipped, working, authored, true);
+    return compareEffectiveTokens(shipped, working, authored, true, (token) =>
+      token.semantic
+        ? semanticRowPaths(
+            token.semantic,
+            canonicalTokenModeKey(token.semantic.selection),
+            working,
+            shipped,
+          )
+        : [],
+    );
   const group = (snapshot: EditSessionSnapshot) => {
     const result = new Map<string, Map<string, TshirtSemanticRow>>();
     for (const row of buildTshirtArtifacts(snapshot).semantics) {
@@ -705,141 +824,7 @@ export function compareSemanticTokens(
           ...(old && { beforePreview: semanticPreview(old) }),
           ...(next && { afterPreview: semanticPreview(next) }),
         });
-      const ownerPath: SourcePath = [
-        "structures",
-        "structures",
-        { key: "conceptId", id: row.structureId },
-      ];
-      if (row.optionId) {
-        paths.push([...ownerPath, "properties"], [...ownerPath, "generation"]);
-        const editors = [
-          ...variantSourceEditors(working, row),
-          ...variantSourceEditors(shipped, row),
-        ];
-        paths.push(...editors.map((editor) => editor.propertyPath));
-        const owner =
-          working.structures?.structures.find(
-            (structure) => structure.conceptId === row.structureId,
-          ) ??
-          shipped.structures?.structures.find(
-            (structure) => structure.conceptId === row.structureId,
-          );
-        for (const bindingId of row.bindingIds) {
-          const binding = owner?.properties.find(
-            (item) => item.id === bindingId,
-          );
-          const slot = binding
-            ? structureSlot(binding)
-            : STRUCTURE_SLOT_KEYS.find(
-                (slot) =>
-                  structureBindingId(row.structureId, slot) === bindingId,
-              );
-          if (slot)
-            for (const editor of editors)
-              paths.push([
-                ...editor.editorPath,
-                "overrides",
-                row.optionId,
-                "slots",
-                slot,
-              ]);
-          else {
-            const element =
-              editors
-                .flatMap((editor) =>
-                  Object.values(
-                    editor.overrides?.[row.optionId!]?.elements ?? {},
-                  ),
-                )
-                .find((item) =>
-                  item.bindings.some((binding) => binding.id === bindingId),
-                ) ??
-              owner?.elements?.find(
-                (item) =>
-                  item.kind !== "structureReference" &&
-                  item.bindings.some((binding) => binding.id === bindingId),
-              );
-            if (element) {
-              paths.push([...ownerPath, "elements"]);
-              for (const editor of editors)
-                paths.push([
-                  ...editor.editorPath,
-                  "overrides",
-                  row.optionId,
-                  "elements",
-                  element.id,
-                  "bindings",
-                ]);
-            }
-          }
-        }
-      } else paths.push(ownerPath);
-      for (const ruleId of row.ruleIds)
-        paths.push(["rules", { key: "id", id: ruleId }]);
-      if (row.target.family === "color") {
-        const scale = working.colorSystem.dataVisScales.find(
-          (candidate) => candidate.id === row.target.sourceId,
-        );
-        const member =
-          scale?.kind === "categorical"
-            ? scale.members.find(
-                (candidate) =>
-                  dataVisMemberId(scale.id, candidate.id) ===
-                  row.target.nativeId,
-              )
-            : undefined;
-        if (scale && member)
-          paths.push(
-            ...dependencyPaths(
-              {
-                id: row.target.nativeId,
-                type: "colors",
-                groupId: scale.id,
-                dataVis: {
-                  scaleId: scale.id,
-                  memberId: member.id,
-                  source: member.source,
-                  ordinal: row.target.step ?? 0,
-                  hidden: scale.hideFromPublishing ?? false,
-                  static: scale.staticColors !== undefined,
-                },
-              },
-              working,
-              key,
-            ),
-          );
-        else
-          paths.push([
-            "colorSystem",
-            "dataVisScales",
-            { key: "id", id: row.target.sourceId },
-          ]);
-      } else
-        paths.push(
-          ...dependencyPaths(
-            {
-              id: row.target.nativeId,
-              type: row.target.family,
-              groupId: row.target.metricId ?? row.target.sourceId,
-            },
-            working,
-            key,
-          ),
-        );
-      for (const [categoryId, termId] of Object.entries(row.classification)) {
-        paths.push(
-          ["taxonomy", "categories", { key: "id", id: categoryId }],
-          ...(typeof termId === "string" ? [termId] : termId).map((id) => [
-            "taxonomy",
-            "terms",
-            { key: "id" as const, id },
-          ]),
-        );
-      }
-      paths.push(
-        ["browserTokenEdits", row.target.nativeId],
-        ["tokenOverrides", row.target.nativeId],
-      );
+      paths.push(...semanticRowPaths(row, key, working, shipped));
     }
     records.push({
       tokenId: id,

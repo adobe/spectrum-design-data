@@ -1,14 +1,5 @@
 // Copyright 2026 Adobe. All rights reserved.
-import {
-  Button,
-  ActionButton,
-  IllustratedMessage,
-  Content,
-  Heading,
-  InlineAlert,
-  Text,
-} from "@react-spectrum/s2";
-import _3D from "@react-spectrum/s2/illustrations/linear/3D";
+import { Button, ActionButton, Text } from "@react-spectrum/s2";
 import Add from "@react-spectrum/s2/icons/Add";
 import {
   atom,
@@ -56,6 +47,8 @@ import { resolveElements } from "../../features/structures/elementResolution";
 import "./StructureDesignView.css";
 import { style } from "@react-spectrum/s2/style" with { type: "macro" };
 import { DesignEditorPanel } from "../../panels/design/DesignEditorPanel";
+import { EditorIssues } from "../../panels/design/EditorIssues";
+import { EditorEmptyState } from "../../panels/design/EditorEmptyState";
 import {
   isLeaf,
   structureCandidates,
@@ -710,22 +703,22 @@ function StructureDesignContent({
               }}
             >
               {effective?.issues.length ? (
-                <InlineAlert variant="negative">
-                  <Heading>Resolve variant differences</Heading>
-                  <Content>{effective.issues.join(" ")}</Content>
-                </InlineAlert>
+                <EditorIssues
+                  heading="Resolve variant differences"
+                  issues={effective.issues}
+                />
               ) : generation.status === "error" ||
                 compositionResult?.status === "error" ? (
-                <InlineAlert variant="negative">
-                  <Heading>Generation needs repair</Heading>
-                  <Content>
-                    {generation.status === "error"
+                <EditorIssues
+                  heading="Generation needs repair"
+                  issues={[
+                    generation.status === "error"
                       ? generation.error
                       : compositionResult?.status === "error"
                         ? compositionResult.error
-                        : ""}
-                  </Content>
-                </InlineAlert>
+                        : "",
+                  ]}
+                />
               ) : (
                 <div className="structureVariantFrames">
                   {canvasGrid.map((column) => (
@@ -899,12 +892,11 @@ function StructureDesignContent({
             isMeasurement
             measurementRef={natural}
           />
-          {composition?.warnings.length ? (
-            <InlineAlert variant="notice">
-              <Heading>Structure preview targets</Heading>
-              <Content>{[...new Set(composition.warnings)].join(" ")}</Content>
-            </InlineAlert>
-          ) : null}
+          <EditorIssues
+            heading="Structure preview targets"
+            issues={composition?.warnings ?? []}
+            variant="notice"
+          />
           <DesignEditorPanel label={`Structure settings for ${structure.name}`}>
             {authoredStructure && (
               <StructureProperties
@@ -947,6 +939,12 @@ function StructureDesignContent({
                     taxonomy: nextTaxonomy,
                   })
                 }
+                onRemove={(target, editor) =>
+                  target.set(updateStructureEditorAtom, {
+                    structureId: authoredStructure.conceptId,
+                    editor,
+                  })
+                }
               />
             )}
             {inspectorPath && inspectorSource && (
@@ -971,6 +969,12 @@ function StructureDesignContent({
                     structureId: inspectorSource.conceptId,
                     editor,
                     taxonomy: nextTaxonomy,
+                  })
+                }
+                onRemove={(target, editor) =>
+                  target.set(updateStructureEditorAtom, {
+                    structureId: inspectorSource.conceptId,
+                    editor,
                   })
                 }
               />
@@ -1067,16 +1071,13 @@ function StructureDesignContent({
           </DesignEditorPanel>
         </>
       ) : (
-        <div className="structureDesignEmpty">
-          <IllustratedMessage>
-            <_3D />
-            <Heading>
-              {catalog.length
-                ? "Select a structure to edit"
-                : "Add a structure to begin"}
-            </Heading>
-          </IllustratedMessage>
-        </div>
+        <EditorEmptyState
+          heading={
+            catalog.length
+              ? "Select a structure to edit"
+              : "Add a structure to begin"
+          }
+        />
       )}
     </div>
   );

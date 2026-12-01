@@ -186,11 +186,3 @@
     overflow: hidden;
   }
 }
-
-.structureDesignEmpty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  padding: 16px;
-}

@@ -35,8 +35,15 @@ export function DesignMetadataPanel({
   report: (error: unknown) => void;
 }) {
   const [draft, setDraft] = useState(name);
+  const [descriptionDraft, setDescriptionDraft] = useState(
+    description?.value ?? "",
+  );
   const usedInId = useId();
   useEffect(() => setDraft(name), [name]);
+  useEffect(
+    () => setDescriptionDraft(description?.value ?? ""),
+    [description?.value],
+  );
   return (
     <Panel label={label} className="designMetadataPanel">
       <Accordion
@@ -70,12 +77,16 @@ export function DesignMetadataPanel({
                 <TextArea
                   size="S"
                   label="Description"
-                  value={description.value}
+                  value={descriptionDraft}
                   isReadOnly={isReadOnly}
-                  onChange={(value) => {
+                  onChange={setDescriptionDraft}
+                  onBlur={() => {
+                    if (isReadOnly || descriptionDraft === description.value)
+                      return;
                     try {
-                      description.onChange(value);
+                      description.onChange(descriptionDraft);
                     } catch (failure) {
+                      setDescriptionDraft(description.value);
                       report(failure);
                     }
                   }}

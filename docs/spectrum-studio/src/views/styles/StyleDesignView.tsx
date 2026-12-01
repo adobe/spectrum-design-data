@@ -12,7 +12,7 @@ import {
   TextField,
 } from "@react-spectrum/s2";
 import Delete from "@react-spectrum/s2/icons/Delete";
-import { memo, useState } from "react";
+import { memo } from "react";
 import { useAtom, useAtomValue, useStore } from "jotai";
 import { DesignMetadataPanel } from "../../panels/design/DesignMetadataPanel";
 import {
@@ -65,6 +65,8 @@ import {
   stylePropertiesEditor,
   stylePropertyOperations,
   stylePreviewOptions,
+  applyStyleAppearanceEdit,
+  styleEditTarget,
 } from "../../features/styles/variants";
 import "./Styles.css";
 import { useEditorPreview } from "../../features/edit-session/useEditorPreview";
@@ -135,7 +137,7 @@ const StyleDesignContent = memo(function StyleDesignContent({
     editing = useAtomValue(editModeAtom);
   const store = useStore(),
     notify = useNotify();
-  const [activePropertyId, setActivePropertyId] = useState<string | null>(null);
+  const activePropertyId = preview.activePropertyId ?? null;
   const name = styleName(recipe, taxonomy);
   const report = (operation: () => void) => {
     try {
@@ -150,17 +152,10 @@ const StyleDesignContent = memo(function StyleDesignContent({
     (option): option is VariantProperty => option.kind === "variant",
   );
   const previewOptions = stylePreviewOptions(recipe, preview.options);
+  const differenceId = styleEditTarget(recipe, preview);
   const selectedOptions = variants.map(
     (property) => previewOptions[property.id],
   );
-  const active = variants.find((property) => property.id === activePropertyId);
-  const activeOption = active && previewOptions[active.id];
-  const differenceId =
-    activeOption &&
-    (activeOption !== active?.defaultOptionId ||
-      recipe.differences[activeOption])
-      ? activeOption
-      : undefined;
   const previewOutputId = recipe.applications.some((application) =>
     application.outputIds.includes(preview.outputId ?? ""),
   )
@@ -176,20 +171,7 @@ const StyleDesignContent = memo(function StyleDesignContent({
     preview.familyId,
   );
   const changeAppearance = (difference: Partial<StyleAppearance>) =>
-    save(
-      differenceId
-        ? {
-            ...recipe,
-            differences: {
-              ...recipe.differences,
-              [differenceId]: {
-                ...recipe.differences[differenceId],
-                ...difference,
-              },
-            },
-          }
-        : { ...recipe, appearance: { ...recipe.appearance, ...difference } },
-    );
+    save(applyStyleAppearanceEdit(recipe, preview, difference));
   const context = contexts.contexts.find((context) =>
     Object.entries(context.selection).every(
       ([axis, id]) => selection[axis] === id,
@@ -431,10 +413,14 @@ const StyleDesignContent = memo(function StyleDesignContent({
             isReadOnly={!editing}
             report={notify.error}
             onPreview={(patch) => {
-              if (patch.activePropertyId !== undefined)
-                setActivePropertyId(patch.activePropertyId);
-              if (patch.options)
-                setPreview({ ...preview, options: patch.options });
+              if (patch.activePropertyId !== undefined || patch.options)
+                setPreview({
+                  ...preview,
+                  ...(patch.activePropertyId !== undefined && {
+                    activePropertyId: patch.activePropertyId,
+                  }),
+                  ...(patch.options && { options: patch.options }),
+                });
             }}
             onChange={(editor, nextTaxonomy) => {
               const before = stylePropertiesEditor(recipe);

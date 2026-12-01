@@ -61,6 +61,7 @@ export const selectedStyleIdAtom = atom(
 );
 export const stylePreviewAtom = atom<{
   options: Record<string, string>;
+  activePropertyId?: string | null;
   familyId?: string;
   outputId?: string;
   scaleIndex?: number;

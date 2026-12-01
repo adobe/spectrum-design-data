@@ -42,9 +42,11 @@ import {
   renameVariantOption,
   restoreEditorRemoval,
   updateOptionOverrides,
+  withScopedOverrides,
   planLayerInsertion,
   editorAfterLayerInsertion,
 } from "../src/features/structures/variantOperations";
+import { variantEditScope } from "../src/features/edit-session/editScope";
 
 const structure = createStructure("Example");
 const text = createElement("text");
@@ -351,6 +353,45 @@ assert.notEqual(
 assert.throws(
   () => updateOptionOverrides(editor, property.defaultOptionId, {}),
   /non-default/,
+);
+// One routed helper writes option and nested-layout differences; the base stays put.
+const shownOption = property.options[1].id;
+const optionScoped = withScopedOverrides(
+  editor,
+  { kind: "option", optionId: shownOption },
+  (override) => ({ ...override, visibility: { [icon.id]: false } }),
+);
+assert.deepEqual(optionScoped.overrides[shownOption], {
+  ...editor.overrides[shownOption],
+  visibility: { [icon.id]: false },
+});
+assert.deepEqual(optionScoped.visibility, editor.visibility);
+const pathScoped = withScopedOverrides(
+  { ...editor, layouts: { "/nested": { visibility: { [icon.id]: true } } } },
+  { kind: "path", path: "/nested", optionId: shownOption },
+  (override) => ({ ...override, order: [icon.id] }),
+);
+assert.deepEqual(pathScoped.layouts?.["/nested"], {
+  visibility: { [icon.id]: true },
+  overrides: { [shownOption]: { order: [icon.id] } },
+});
+assert.deepEqual(pathScoped.overrides, editor.overrides);
+assert.throws(
+  () =>
+    withScopedOverrides(
+      editor,
+      { kind: "option", optionId: property.defaultOptionId },
+      (override) => override,
+    ),
+  /non-default/,
+);
+assert.deepEqual(
+  variantEditScope({ option: property.options[0], isDefault: true }),
+  { kind: "base" },
+);
+assert.deepEqual(
+  variantEditScope({ option: property.options[1], isDefault: false }),
+  { kind: "option", optionId: shownOption },
 );
 assert.throws(
   () => duplicateVariantOption(editor, property.id, "removed", duplicate),

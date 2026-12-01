@@ -288,10 +288,10 @@ assert.match(
 );
 const workflow = document.recipes.find(
   (recipe) =>
-    recipe.kind === "icon" && recipe.appearance.color.kind === "families",
+    recipe.kind === "icon" && recipe.appearance.color?.kind === "families",
 )!;
-assert(workflow && workflow.appearance.color.kind === "families");
-const supported = workflow.appearance.color;
+const supported = workflow?.appearance.color;
+assert(supported?.kind === "families");
 const familyRows = supported.familyIds.flatMap((familyId, index) => [
   { ...color, recipeId: workflow.id, familyId, value: `rgb(${index}, 0, 0)` },
   {
@@ -609,7 +609,7 @@ assert(edited.kind === "families");
 assert.equal(edited.scaleIndex, supported.scaleIndex);
 assert.deepEqual(
   structuredClone(edited.familyIds),
-  fieldProps.value.color.kind === "families"
+  fieldProps.value.color?.kind === "families"
     ? fieldProps.value.color.familyIds
     : [],
 );
@@ -662,7 +662,7 @@ renderToStaticMarkup(
   }),
 );
 assert.match(
-  indexFields.get("Scale index")!.error!,
+  String(indexFields.get("Scale index")!.error),
   /123456 is not registered/,
 );
 assert(
@@ -670,7 +670,7 @@ assert(
     .get("Scale index")!
     .options.some((option) => option.name === "123456"),
 );
-assert.match(view, /<StyleAppearanceFields\s+taxonomy=\{taxonomy\}/);
+assert.match(view, /<StyleAppearanceFields\s[^>]*?\btaxonomy=\{taxonomy\}/);
 assert.match(view, /const colors = stylePreviewColors\(/);
 assert.match(
   view,

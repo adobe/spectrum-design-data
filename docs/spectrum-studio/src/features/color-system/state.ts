@@ -69,7 +69,10 @@ import type {
   CustomContrastLibraryMode,
 } from "./cssLibrary";
 import { dataAttribute, sanitizeTokenName } from "./cssLibrary";
-import { withTaxonomyContributions } from "../taxonomy/contributions";
+import {
+  taxonomyContributionsEnabledAtom,
+  withTaxonomyContributions,
+} from "../taxonomy/contributions";
 import {
   taxonomyColorSourceId,
   taxonomyPaletteSourceId,
@@ -170,7 +173,10 @@ export const colorSystemDocumentAtom = atom(
     if (
       deferNumericProposal({
         source: "colorSystem",
-        previous: get(namedColorSystemDocumentAtom),
+        // Snapshot restores replace the Registry first, so the current names may no longer resolve.
+        previous: get(taxonomyContributionsEnabledAtom)
+          ? get(namedColorSystemDocumentAtom)
+          : previous,
         next,
       })
     )

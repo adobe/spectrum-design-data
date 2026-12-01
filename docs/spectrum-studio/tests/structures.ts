@@ -61,6 +61,12 @@ import { editModeAtom } from "../src/state/view/editMode";
 import { structureChanges } from "../src/features/structures/changes";
 import { pathId } from "../src/features/changelog/contract";
 import {
+  applyChangeResetPlanAtom,
+  sourceResetPlan,
+} from "../src/features/changelog/resetPlans";
+import { updateStructureEditorAtom } from "../src/features/structures/variantState";
+import { editStructureLayersAtom } from "../src/features/structures/elementState";
+import {
   changeGroupsAtom,
   revertChangeItemAtom,
   revertChangeTopicAtom,
@@ -1010,6 +1016,90 @@ assert.deepEqual(
   elevationGuard.get(authoringSnapshotAtom),
   elevationGraph,
   "Rejected range changes do not leave extra Registry terms.",
+);
+
+// Shipped Structure edits list one addressed row per field; resetting one row keeps the others.
+const perField = createStore();
+perField.set(enterEditModeAtom);
+const shippedStructure = perField.get(structuresDocumentAtom).structures[0];
+assert.ok(shippedStructure, "The shipped data includes a Structure.");
+perField.set(updateStructureEditorAtom, {
+  structureId: shippedStructure.conceptId,
+  description: "Edited description",
+});
+perField.set(assignStructureAtom, {
+  id: shippedStructure.conceptId,
+  changes: { gap: { $ref: spacing.id } },
+  layout,
+});
+const shippedItem = perField
+  .get(changeGroupsAtom)
+  .find((item) => item.id === "structures")!
+  .items.find((item) => item.kind === "modified")!;
+assert.ok(shippedItem, "The edited shipped Structure is listed as modified.");
+assert.ok(
+  shippedItem.fields.length >= 2 &&
+    shippedItem.fields.every((field) => field.address),
+  "Every Structure field row has its own source address.",
+);
+const descriptionField = shippedItem.fields.find(
+  (field) => field.address!.path.at(-1) === "description",
+)!;
+assert.ok(descriptionField, "The description edit has its own row.");
+perField.set(
+  applyChangeResetPlanAtom,
+  sourceResetPlan(shippedItem.title, [descriptionField.address!]),
+);
+const afterFieldReset = perField
+  .get(structuresDocumentAtom)
+  .structures.find((item) => item.conceptId === shippedStructure.conceptId)!;
+assert.equal(afterFieldReset.description, shippedStructure.description);
+assert.notDeepEqual(
+  afterFieldReset,
+  shippedStructure,
+  "Resetting one field keeps the Structure's other edits.",
+);
+
+// The routed layer command edits base visibility and order on the Structure itself.
+const layerStore = createStore();
+layerStore.set(enterEditModeAtom);
+const layered = layerStore
+  .get(structuresDocumentAtom)
+  .structures.find((item) => (item.elements?.length ?? 0) >= 2);
+assert.ok(layered, "The shipped data includes a Structure with two layers.");
+const [firstLayer, secondLayer] = layered.elements!;
+layerStore.set(editStructureLayersAtom, {
+  structureId: layered.conceptId,
+  scope: { kind: "base" },
+  edit: { visibility: { id: firstLayer.id, visible: false } },
+});
+layerStore.set(editStructureLayersAtom, {
+  structureId: layered.conceptId,
+  scope: { kind: "base" },
+  edit: {
+    order: [
+      secondLayer.id,
+      firstLayer.id,
+      ...layered.elements!.slice(2).map((child) => child.id),
+    ],
+  },
+});
+const relayered = layerStore
+  .get(structuresDocumentAtom)
+  .structures.find((item) => item.conceptId === layered.conceptId)!;
+assert.equal(relayered.editor?.visibility[firstLayer.id], false);
+assert.deepEqual(
+  relayered.elements!.slice(0, 2).map((child) => child.id),
+  [secondLayer.id, firstLayer.id],
+);
+assert.throws(
+  () =>
+    layerStore.set(editStructureLayersAtom, {
+      structureId: layered.conceptId,
+      scope: { kind: "base" },
+      edit: { order: ["missing"] },
+    }),
+  /unavailable/,
 );
 console.log(
   "Structures: model, CRUD/Undo, constraints, CSS resolution, upgrades, graph integrity, lifecycle, source accounting, and unchanged token denominators passed.",

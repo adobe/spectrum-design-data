@@ -564,9 +564,7 @@ test("Appearance reuses one control set for the selected visual and its constrai
     .getByRole("row", { name: "Visual", exact: true })
     .getByText("Visual", { exact: true })
     .click();
-  const controls = page.locator(
-    '[data-component="StructureAppearanceControls"]',
-  );
+  const controls = page.locator('[data-component="AppearanceControls"]');
   await expect(controls).toHaveCount(1);
   const panel = page.getByRole("region", {
     name: "Structure properties and appearance",
@@ -658,9 +656,7 @@ test("Layers keep selection, saved visibility and boolean binding in sync", asyn
   await expect(
     page.getByRole("button", { name: "Structure settings", exact: true }),
   ).toHaveCount(0);
-  const appearance = page.locator(
-    '[data-component="StructureAppearanceControls"]',
-  );
+  const appearance = page.locator('[data-component="AppearanceControls"]');
   await expect(appearance).toHaveCount(1);
   await expect(
     appearance.getByRole("combobox", { name: "Font size" }),

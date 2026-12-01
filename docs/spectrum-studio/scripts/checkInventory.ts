@@ -244,6 +244,8 @@ export function checkInventory(
         "slider-live-preview.ts",
         "preview-worker.ts",
         "numeric-edit-core.ts",
+        "editor-contract-static.ts",
+        "editor-picker-sources.ts",
       ].includes(file)
         ? { ...check, scope: "element", resources: "small" }
         : file === "analysis-packaged-reference.ts"

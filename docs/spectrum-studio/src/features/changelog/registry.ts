@@ -28,7 +28,7 @@ export interface DomainDefinition {
 
 export const CHANGE_DOMAINS = {
   styles: {
-    topic: "structures",
+    topic: "styles",
     category: "styles",
     label: "Styles",
     sourceKind: "style",
@@ -184,6 +184,7 @@ const TOPIC_LABELS: Record<ChangeTopic, string> = {
   logic: "Logic",
   registry: "Registry",
   structures: "Structures",
+  styles: "Styles",
   components: "Components",
   platforms: "Platforms",
 };
@@ -545,7 +546,7 @@ export function compareAuthoring(
         category: definition.category,
         foundation,
         overview:
-          definition.topic === "structures"
+          definition.topic === "structures" || definition.topic === "styles"
             ? "design"
             : definition.topic === "components"
               ? "components"

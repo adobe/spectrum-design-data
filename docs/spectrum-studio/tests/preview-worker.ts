@@ -7,6 +7,10 @@ import {
   type PreviewRequest,
   type PreviewWorkerPort,
 } from "../src/features/derived-work/PreviewWorker";
+import {
+  EDITOR_PREVIEW_KINDS,
+  assertEditorPreviewKind,
+} from "../src/features/edit-session/editorPreviewKinds";
 
 type Input = { value: number };
 function fakeWorker() {
@@ -191,6 +195,14 @@ assert.deepEqual(
 );
 reentrant.reply(2, { type: "ready", value: "newest" });
 reentrantWork.dispose();
+
+for (const kind of EDITOR_PREVIEW_KINDS)
+  assert.doesNotThrow(() => assertEditorPreviewKind(kind));
+assert.throws(
+  () => assertEditorPreviewKind("unknown-editor"),
+  /No editor preview is defined for "unknown-editor"/,
+  "An editor kind without a preview branch fails instead of showing another editor's preview.",
+);
 console.log(
-  "Preview worker latest-input, failure, retry and disposal checks passed.",
+  "Preview worker latest-input, failure, retry, disposal and kind checks passed.",
 );

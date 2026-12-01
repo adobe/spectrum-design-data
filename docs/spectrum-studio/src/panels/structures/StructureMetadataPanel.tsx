@@ -11,16 +11,15 @@ import {
   type StructurePreviewState,
   type StructureEditorData,
 } from "../../features/structures/variants";
+import { activeVariant } from "../../features/structures/variantOperations";
 import {
-  activeVariant,
-  updateOptionOverrides,
-} from "../../features/structures/variantOperations";
-import {
-  editElementsAtom,
+  editStructureLayersAtom,
   selectedElementIdAtom,
   removeElementAtom,
   restoreElementAtom,
 } from "../../features/structures/elementState";
+import { variantEditScope } from "../../features/edit-session/editScope";
+import { structureUsedIn } from "../../features/structures/children";
 import { StructureGenerationControls } from "./StructureGenerationControls";
 import { StructureLayers } from "./StructureLayers";
 
@@ -41,7 +40,7 @@ export function StructureMetadataPanel({
   const selected = useAtomValue(selectedElementIdAtom);
   const select = useSetAtom(selectedElementIdAtom);
   const store = useStore();
-  const editElements = useSetAtom(editElementsAtom);
+  const editLayers = useSetAtom(editStructureLayersAtom);
   const editor = structureEditor(structure);
   const active = activeVariant(
     structure,
@@ -68,7 +67,10 @@ export function StructureMetadataPanel({
         onChange: (description) =>
           update({ structureId: structure.conceptId, description }),
       }}
-      usedIn="TBD"
+      usedIn={
+        structureUsedIn(catalog, structure.conceptId).join(", ") ||
+        "Not used in other Structures"
+      }
       isReadOnly={isReadOnly}
       report={report}
       generation={
@@ -90,44 +92,23 @@ export function StructureMetadataPanel({
           onChange={save}
           report={report}
           onOrder={(ids) => {
-            if (!active.option || active.isDefault) {
-              try {
-                editElements({
-                  structureId: structure.conceptId,
-                  elements: ids.map((id) => {
-                    const child = structure.elements?.find(
-                      (item) => item.id === id,
-                    );
-                    if (!child)
-                      throw new Error("The reordered layer is unavailable.");
-                    return child;
-                  }),
-                });
-              } catch (error) {
-                report(error);
-              }
-            } else
-              save(
-                updateOptionOverrides(editor, active.option.id, {
-                  ...overrides,
-                  order: ids,
-                }),
-              );
+            try {
+              editLayers({
+                structureId: structure.conceptId,
+                scope: variantEditScope(active),
+                edit: { order: ids },
+              });
+            } catch (error) {
+              report(error);
+            }
           }}
           onVisibility={(id, visible) => {
             try {
-              if (active.option && !active.isDefault)
-                save(
-                  updateOptionOverrides(editor, active.option.id, {
-                    ...overrides,
-                    visibility: { ...overrides.visibility, [id]: visible },
-                  }),
-                );
-              else
-                save({
-                  ...editor,
-                  visibility: { ...editor.visibility, [id]: visible },
-                });
+              editLayers({
+                structureId: structure.conceptId,
+                scope: variantEditScope(active),
+                edit: { visibility: { id, visible } },
+              });
             } catch (error) {
               report(error);
             }

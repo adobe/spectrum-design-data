@@ -55,6 +55,10 @@ import { isFoundationPublished } from "../foundations/types";
 import type { TshirtArtifactBundle } from "../design-data/tshirtTypes";
 import type { PreviewOverrides } from "../modes/previewState";
 import { resolveBrowserColorTokens } from "./colorResolution";
+import {
+  normalizeBrowserColorOutputs,
+  opacityLinkedScaleIds,
+} from "./colorOutput";
 import type { ColorOutputError } from "../color-system/outputContrast";
 import { finalUiSwatches } from "../color-system/data-vis/resolution";
 import { categoricalBrowserSources } from "../color-system/data-vis/output";
@@ -345,10 +349,35 @@ export function canonicalBaseAliasRows(
         )
         .map((row) => semanticTokenSource(row, source.taxonomy)),
     );
+    const resolvedTokens = resolveBrowserTokens(
+      sources,
+      source.browserTokenEdits,
+      modeKey,
+      { includeManual: true },
+    );
+    // Manual color overrides are re-applied here after generation, so serialize
+    // them with the project's Color output settings like the token browser does.
+    // Only typed-in colors need this, and their format depends only on their own
+    // group, so format just that subset instead of every token in every mode.
+    const isManualColor = (token: (typeof resolvedTokens)[number]) =>
+      token.type === "colors" &&
+      token.valueOverridden &&
+      !token.referenceId &&
+      !token.literalShadows;
+    const manualColors = resolvedTokens.filter(isManualColor);
+    const serialized = manualColors.length
+      ? normalizeBrowserColorOutputs(
+          manualColors,
+          colors.settings.colorOutput,
+          new Map(),
+          opacityLinkedScaleIds(colors),
+        )
+      : [];
+    let next = 0;
     const effectiveTokens = projectBrowserTokens(
-      resolveBrowserTokens(sources, source.browserTokenEdits, modeKey, {
-        includeManual: true,
-      }),
+      resolvedTokens.map((token) =>
+        isManualColor(token) ? serialized[next++] : token,
+      ),
       source.taxonomy,
     );
     const referenceAxes = (

@@ -21,9 +21,9 @@ import {
 import type { PrimitiveReference } from "../../features/tokens/primitiveReferences";
 import type { TokenComboBoxOption } from "../../components/fields/TokenComboBox";
 import {
-  StructureAppearanceControls,
+  AppearanceControls,
   type AppearanceField,
-} from "./StructureAppearanceControls";
+} from "../design/AppearanceControls";
 import "./StructureEditorPanel.css";
 
 export interface StructureEditorPanelProps {
@@ -209,8 +209,8 @@ export function StructureEditorPanel({
     }
   };
   const content = (
-    <div className="structureAppearance">
-      <StructureAppearanceControls
+    <div className="designAppearance">
+      <AppearanceControls
         header={
           onRename ? (
             <EditableTextField

@@ -222,7 +222,10 @@ assert.deepEqual(
 );
 assert.equal(upgraded.radius!.scales[0].nameRef!.termId, scale.nameRef!.termId);
 const conflict = structuredClone(legacy);
-conflict.taxonomy!.terms[0].value = "radius";
+conflict.taxonomy!.terms = conflict.taxonomy!.terms.filter(
+  (term) => term.id !== scale.nameRef!.termId,
+);
+conflict.taxonomy!.terms[0].value = "corner radius";
 assert.throws(() => upgradeRadiusSnapshot(conflict), /different identity/);
 assert.throws(
   () => assertStoredSnapshot(legacy),
@@ -597,8 +600,20 @@ try {
     id: `radius:${scale.id}`,
     value: "Shared layout",
   });
-  assert.equal(store.get(spacingDocumentAtom).scales[0].name, "shared layout");
-  assert.equal(store.get(sizeDocumentAtom).scales[0].name, "shared layout");
+  assert.equal(
+    store.get(radiusDocumentAtom).scales[0].name,
+    scale.name,
+    "dimension scale names come from their classification, not typed text",
+  );
+  assert.equal(
+    store.get(spacingDocumentAtom).scales[0].name,
+    designSystemDefaults.system.foundations.spacing.scales[0].name,
+    "each foundation's scale has its own name term",
+  );
+  assert.equal(
+    store.get(sizeDocumentAtom).scales[0].name,
+    designSystemDefaults.system.foundations.size.scales[0].name,
+  );
   assert.equal(
     store.get(radiusDocumentAtom).scales[0].nameRef!.termId,
     scale.nameRef!.termId,

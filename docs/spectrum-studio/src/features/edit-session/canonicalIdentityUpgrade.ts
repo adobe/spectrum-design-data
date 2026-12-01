@@ -34,6 +34,8 @@ function serializedName(row: CanonicalAliasRow, axes: Set<string>) {
     ),
     { tokenType: row.token.type },
   ) as Record<string, string | number>;
+  // design-data names spell `number` as text, like the cascade export; Registry Number terms are numeric.
+  if (typeof result.number === "number") result.number = String(result.number);
   if (
     row.token.type === "typography" &&
     result.element === "text" &&

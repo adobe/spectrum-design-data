@@ -245,4 +245,21 @@ export const ReadOnly: Story = {
     canvasElement.dataset.playComplete = "true";
   },
 };
+export const DeleteBoolean: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("button", { name: "More actions for Has icon" }),
+    );
+    await userEvent.click(
+      await within(document.body).findByRole("menuitem", {
+        name: "Delete Has icon",
+      }),
+    );
+    // Small parts delete silently; Changes is their undo path.
+    await expect(canvas.getByRole("status")).toHaveTextContent("1 properties");
+    await expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
+    canvasElement.dataset.playComplete = "true";
+  },
+};
 export const Dark: Story = { globals: { colorScheme: "dark" } };

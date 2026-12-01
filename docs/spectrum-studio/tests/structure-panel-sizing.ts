@@ -33,10 +33,7 @@ function sizeAttribute(
 
 const panelControlSize = /const CONTROL_SIZE = "([A-Z]+)"/.exec(
   readFileSync(
-    new URL(
-      "../src/panels/structures/StructureAppearanceControls.tsx",
-      import.meta.url,
-    ),
+    new URL("../src/panels/design/AppearanceControls.tsx", import.meta.url),
     "utf8",
   ),
 )?.[1];
@@ -59,10 +56,11 @@ for (const name of [
   "StructureProperties",
   "StructureEditorPanel",
   "StructureElementEditorPanel",
-  "StructureAppearanceControls",
+  "AppearanceControls",
   "StructureRuleDialog",
 ]) {
-  for (const element of elements(`panels/structures/${name}.tsx`)) {
+  const folder = name === "AppearanceControls" ? "design" : "structures";
+  for (const element of elements(`panels/${folder}/${name}.tsx`)) {
     const size = sizeAttribute(element);
     const tag = element.tagName.getText();
     if (exempt[name]?.includes("*") || exempt[name]?.includes(tag)) continue;
@@ -77,9 +75,7 @@ for (const name of [
   }
 }
 
-const appearance = elements(
-  "panels/structures/StructureAppearanceControls.tsx",
-);
+const appearance = elements("panels/design/AppearanceControls.tsx");
 for (const name of ["TokenComboBox", "DividableComboBox"]) {
   const controls = appearance.filter(
     (element) => element.tagName.getText() === name,

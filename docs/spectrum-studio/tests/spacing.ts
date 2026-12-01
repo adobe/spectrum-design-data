@@ -119,7 +119,7 @@ assert.deepEqual(
     parameters: global.parameters,
   },
   {
-    name: "global",
+    name: "spacing",
     scaleTypeId: SPACING_SCALE_TYPE_ID,
     base: undefined,
     below: 4,
@@ -136,7 +136,7 @@ assert.deepEqual(
 );
 assert.equal(
   values[0].name,
-  "spacing-global-20",
+  `spacing-${global.name}-20`,
   "the smallest of four smaller values",
 );
 assert.deepEqual(
@@ -145,11 +145,11 @@ assert.deepEqual(
 );
 assert.equal(
   values.find((value) => value.index === 0)!.name,
-  "spacing-global-100",
+  `spacing-${global.name}-100`,
   "the base is step 100",
 );
 assert.equal(values.find((value) => value.index === 0)!.value, 8);
-assert.equal(values.at(-1)!.name, "spacing-global-1400");
+assert.equal(values.at(-1)!.name, `spacing-${global.name}-1400`);
 assert.deepEqual(spacingScaleIssues(values), []);
 
 const extended = generateSpacingScale({ ...global, above: 22 }).map(
@@ -215,7 +215,7 @@ assert.ok(
     SPACING_DEFAULTS.scales.length + 1,
   );
   assert.equal(
-    store.set(updateSpacingScaleAtom, { id, patch: { name: "global" } }),
+    store.set(updateSpacingScaleAtom, { id, patch: { name: global.name } }),
     false,
     "names are unique by token slug",
   );
@@ -223,10 +223,16 @@ assert.ok(
     store.set(updateSpacingScaleAtom, { id, patch: { name: "Layout" } }),
     true,
   );
-  assert.equal(
-    store.get(generatedSpacingAtom).find((entry) => entry.scale.id === id)!
-      .values[0].name,
-    "spacing-layout-20",
+  const generatedNames = (scaleId: string) =>
+    store
+      .get(generatedSpacingAtom)
+      .find((entry) => entry.scale.id === scaleId)!
+      .values.map((value) => value.name);
+  assert.ok(
+    generatedNames(id).every(
+      (name) => !generatedNames(global.id).includes(name),
+    ),
+    "a new scale never publishes the default scale's token names",
   );
   store.set(updateSpacingScaleAtom, { id, patch: { above: 999, below: 99 } });
   assert.equal(

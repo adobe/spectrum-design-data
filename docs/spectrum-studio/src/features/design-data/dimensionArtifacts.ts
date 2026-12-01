@@ -645,7 +645,8 @@ function emit(source: DimensionArtifactSource) {
         Object.entries(projection.flat).map(([key, value]) => {
           if (Array.isArray(value))
             fail("Only one term per dimension name group is supported.");
-          return [key, value];
+          // Token name fields are text; numeric Registry terms (Number) export as strings.
+          return [key, typeof value === "number" ? String(value) : value];
         }),
       );
       const token: DimensionToken = {

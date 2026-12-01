@@ -50,6 +50,9 @@ import {
   restoreEditorRemoval,
 } from "../src/features/structures/variantOperations";
 import { createDefaultSnapshot } from "../src/features/edit-session/state";
+import { EMPTY_STYLES } from "../src/features/styles/model";
+import { previewTextStyleSourceAtom } from "../src/features/styles/state";
+import { canonicalTokenModeKey } from "../src/features/tokens/browserModel";
 import { compareAuthoring } from "../src/features/changelog/registry";
 import { compareSemanticTokens } from "../src/features/changelog/tokenComparison";
 import {
@@ -187,11 +190,17 @@ assert.deepEqual(
 );
 assertTaxonomy(taxonomy);
 const generated = buildTshirtArtifacts(source);
+// The fixture drops the scale axis that shipped Style publications use; this compares Structure output only.
 const fullBefore = {
   ...createDefaultSnapshot(),
+  styles: EMPTY_STYLES,
   ...structuredClone(fixture.source),
 };
-const fullAfter = { ...createDefaultSnapshot(), ...structuredClone(source) };
+const fullAfter = {
+  ...createDefaultSnapshot(),
+  styles: EMPTY_STYLES,
+  ...structuredClone(source),
+};
 fullAfter.structures!.structures[0].description =
   "A description unrelated to token generation.";
 const authoredComparison = compareAuthoring(fullBefore, fullAfter);
@@ -529,6 +538,11 @@ for (const item of thumbnailCatalog.filter((item) => !item.parentStructureId)) {
     EMPTY_STRUCTURE_PREVIEW.options,
     EMPTY_STRUCTURE_PREVIEW.indentationLevel,
     { [item.conceptId]: EMPTY_STRUCTURE_PREVIEW },
+    // Mirrors StructureOptionSample, which supplies linked Text Style appearance.
+    {
+      ...thumbnailStore.get(previewTextStyleSourceAtom),
+      modeKey: canonicalTokenModeKey(thumbnails.selection),
+    },
   );
   assert(composition.status === "ready", `${item.name} resolves its default.`);
   assert.deepEqual(composition.value.issues, []);

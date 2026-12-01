@@ -4,7 +4,7 @@ import {
   APPEARANCE_SECTIONS,
   APPEARANCE_SLOT_SECTIONS,
   appearanceSectionsFor,
-} from "../src/panels/structures/appearanceSections";
+} from "../src/panels/design/appearanceSections";
 
 assert.deepEqual(
   APPEARANCE_SECTIONS.map((section) => section.label),

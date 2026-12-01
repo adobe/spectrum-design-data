@@ -110,14 +110,11 @@ const panel = readFileSync(
   "utf8",
 );
 const controls = readFileSync(
-  new URL(
-    "../src/panels/structures/StructureAppearanceControls.tsx",
-    import.meta.url,
-  ),
+  new URL("../src/panels/design/AppearanceControls.tsx", import.meta.url),
   "utf8",
 );
 const controlsSource = ts.createSourceFile(
-  "StructureAppearanceControls.tsx",
+  "AppearanceControls.tsx",
   controls,
   ts.ScriptTarget.Latest,
   true,
@@ -163,7 +160,7 @@ assert.deepEqual(
   ],
   "Each padding side uses the matching directional artwork.",
 );
-assert.match(panel, /<StructureAppearanceControls\b/);
+assert.match(panel, /<AppearanceControls\b/);
 assert.doesNotMatch(controls, /RectangleHoriz/);
 console.log(
   "Padding icons: supplied artwork, native Spectrum wrapper/color and all five field mappings passed.",

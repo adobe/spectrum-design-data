@@ -56,6 +56,7 @@ export type ChangeTopic =
   | "logic"
   | "registry"
   | "structures"
+  | "styles"
   | "components"
   | "platforms";
 export type ChangeKind = "modified" | "new" | "removed" | "deprecated";

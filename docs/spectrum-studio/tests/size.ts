@@ -62,7 +62,7 @@ assert.deepEqual(
     parameters: global.parameters,
   },
   {
-    name: "global",
+    name: "size",
     scaleTypeId: "scale-type-spacing",
     base: undefined,
     below: 2,
@@ -81,10 +81,12 @@ assert.deepEqual(
 );
 assert.equal(
   values.find((value) => value.index === 0)!.name,
-  "size-global-100",
+  `size-${global.name}-100`,
 );
 assert.equal(values.find((value) => value.index === 0)!.value, 24);
-assert.ok(values.every((value) => value.name.startsWith("size-global-")));
+assert.ok(
+  values.every((value) => value.name.startsWith(`size-${global.name}-`)),
+);
 assert.deepEqual(sizeScaleIssues(values), []);
 
 // Scale editing, naming, and deletion.
@@ -98,10 +100,18 @@ assert.deepEqual(sizeScaleIssues(values), []);
     40,
   );
   assert.ok(
-    isSizeScaleNameTaken(store.get(sizeDocumentAtom), " global ", "other"),
+    isSizeScaleNameTaken(
+      store.get(sizeDocumentAtom),
+      ` ${global.name} `,
+      "other",
+    ),
   );
   assert.ok(
-    !isSizeScaleNameTaken(store.get(sizeDocumentAtom), "Global", global.id),
+    !isSizeScaleNameTaken(
+      store.get(sizeDocumentAtom),
+      global.name.toUpperCase(),
+      global.id,
+    ),
   );
 
   const defaultCount = SIZE_DEFAULTS.scales.length;
@@ -177,12 +187,13 @@ assert.deepEqual(sizeScaleIssues(values), []);
   assert.equal(store.get(changeGroupsAtom).length, 0);
 
   store.set(addSizeScaleAtom);
+  // The new scale's unique name reuses an existing Number term, so the Registry is unchanged.
   assert.deepEqual(
     store
       .get(changeGroupsAtom)
       .map((group) => group.id)
       .sort(),
-    ["foundations", "registry", "tokens"],
+    ["foundations", "tokens"],
   );
   store.set(resetAllChangeDataAtom);
   assert.equal(
@@ -206,7 +217,7 @@ assert.deepEqual(sizeScaleIssues(values), []);
   assert.ok(
     store
       .get(ruleConsumersAtom)
-      .some((consumer) => consumer.label === "Size › global"),
+      .some((consumer) => consumer.label === `Size › ${global.name}`),
   );
   const custom = { ...createScaleType(), name: "Custom grid" };
   store.set(addScaleTypeAtom, custom);
@@ -219,7 +230,7 @@ assert.deepEqual(sizeScaleIssues(values), []);
       .get(scaleTypeConsumersAtom)
       .filter((consumer) => consumer.scaleTypeId === custom.id)
       .map((consumer) => consumer.label),
-    ["Size › global"],
+    [`Size › ${global.name}`],
   );
   assert.equal(
     store.set(deleteScaleTypeAtom, custom.id),

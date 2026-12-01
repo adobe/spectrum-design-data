@@ -121,7 +121,9 @@ assert.equal(
   store
     .get(taxonomyDocumentAtom)
     .terms.find((term) => term.id === scale.nameRef!.termId)?.value,
-  "dimension label",
+  snapshot.taxonomy!.terms.find((term) => term.id === scale.nameRef!.termId)
+    ?.value,
+  "typed dimension labels do not rewrite the scale's Registry term",
 );
 const classifiedBundle = await buildDimensionArtifacts(
   captureDimensionSource(classified),
@@ -131,7 +133,11 @@ assert.deepEqual(
   baseline.tokens,
   "Custom classifications do not rewrite the fixed proposed dimension profile",
 );
-assert.notEqual(classifiedBundle.sourceHash, baseline.sourceHash);
+assert.equal(
+  classifiedBundle.sourceHash,
+  baseline.sourceHash,
+  "typed dimension labels are re-derived from classification",
+);
 assert(
   classifiedBundle.lineage
     .filter((row) => row.scaleId === scale.id && row.domain === "spacing")
@@ -156,9 +162,23 @@ const renamedBundle = await buildDimensionArtifacts(
   captureDimensionSource(renamed),
 );
 assert.deepEqual(
-  renamedBundle.tokens,
-  baseline.tokens,
-  "Ordinary recipe rename never remints token UUIDs or rewrites structured identity",
+  renamedBundle.tokens.map(({ uuid, value }) => ({ uuid, value })),
+  baseline.tokens.map(({ uuid, value }) => ({ uuid, value })),
+  "Ordinary recipe rename never remints token UUIDs or changes values",
+);
+assert(
+  renamedBundle.tokens
+    .filter((token) => token.name.property !== "spacing")
+    .every((token) =>
+      baseline.tokens.some(
+        (before) =>
+          before.uuid === token.uuid &&
+          (before.name.property === "spacing"
+            ? token.name.property === "Renamed spacing"
+            : before.name.property === token.name.property),
+      ),
+    ),
+  "Renaming the scale's Property term relabels only that property",
 );
 assert.notEqual(renamedBundle.sourceHash, baseline.sourceHash);
 const negative = structuredClone(snapshot);
@@ -332,15 +352,15 @@ await repository.flush();
 assert.equal(state?.status, "ready");
 assert.equal(state?.isSaved, true);
 const generatedBaseline = canonicalJson(state?.bundle);
-repository.request(classified, snapshot);
+repository.request(renamed, snapshot);
 await repository.flush();
 assert.equal(
   state?.isSaved,
   false,
   "Working source classifications are provisional artifact evidence",
 );
-assert.equal(state?.bundle?.sourceHash, classifiedBundle.sourceHash);
-repository.request(classified, classified);
+assert.equal(state?.bundle?.sourceHash, renamedBundle.sourceHash);
+repository.request(renamed, renamed);
 await repository.flush();
 assert.equal(state?.isSaved, true);
 repository.request(snapshot, snapshot);

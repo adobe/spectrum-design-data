@@ -29,12 +29,18 @@ import {
   EMPTY_STYLES,
   isStylesDocument,
   type StyleRecipe,
+  type StylesDocument,
 } from "../src/features/styles/model";
 import { registerStyleName } from "../src/features/styles/vocabulary";
 import { synchronizeStylePublications } from "../src/features/styles/generation";
 import { buildStylesForSource } from "../src/features/styles/artifacts";
 import { modeSelections } from "../src/features/modes/combinations";
 import { compareAuthoring } from "../src/features/changelog/registry";
+import {
+  changeGroupsAtom,
+  revertChangeTopicAtom,
+} from "../src/features/changelog/state";
+import { addStructureAtom } from "../src/features/structures/state";
 import { readPath, restorePath } from "../src/features/changelog/contract";
 import {
   prepareChangeReset,
@@ -46,6 +52,8 @@ import {
   removeStyleOption,
   stylePreviewOptions,
   stylePropertiesEditor,
+  styleEditTarget,
+  applyStyleAppearanceEdit,
 } from "../src/features/styles/variants";
 import { createComponent } from "../src/features/components/model";
 import { componentImpactForSnapshots } from "../src/features/impact/componentImpact";
@@ -181,6 +189,42 @@ assert.deepEqual(
 assert.deepEqual(
   stylePreviewOptions(withProperty, { [property.id]: "deleted-option" }),
   { [property.id]: property.defaultOptionId },
+);
+// The edit target follows the shared preview state, so a shown variant receives the edit.
+const shownVariant = {
+  options: { [property.id]: property.options[1].id },
+  activePropertyId: property.id,
+};
+const black = {
+  color: { kind: "single" as const, binding: { value: "#000000" } },
+};
+assert.equal(
+  styleEditTarget(withProperty, shownVariant),
+  property.options[1].id,
+);
+const variantEdit = applyStyleAppearanceEdit(withProperty, shownVariant, black);
+assert.deepEqual(variantEdit.differences[property.options[1].id], black);
+assert.deepEqual(
+  variantEdit.appearance,
+  withProperty.appearance,
+  "A variant edit leaves the base appearance unchanged.",
+);
+assert.deepEqual(
+  applyStyleAppearanceEdit(
+    withProperty,
+    { ...shownVariant, activePropertyId: null },
+    black,
+  ).appearance.color,
+  black.color,
+  "With no active property, edits go to the base appearance.",
+);
+const previewStore = createStore();
+previewStore.set(stylePreviewAtom, { ...shownVariant, display: "tokens" });
+previewStore.set(selectedStyleIdAtom, "another-style");
+assert.equal(
+  styleEditTarget(withProperty, previewStore.get(stylePreviewAtom)),
+  undefined,
+  "Switching Styles clears the active property along with the shown options.",
 );
 const oneOption = removeStyleOption(
   withProperty,
@@ -608,17 +652,110 @@ assert.deepEqual(
   { styles: roleBaseline.styles, taxonomy: roleBaseline.taxonomy },
   "Cancel restores color roles and the matching Registry edit together.",
 );
+const roleToken = buildStylesForSource(roleBaseline).rows.find(
+  (row) => row.recipeId === negative.id,
+)!;
+assert(roleToken, "The negative role publishes tokens.");
+const rolePropertyCategory = roleBaseline.taxonomy!.categories.find(
+  (category) => category.key === "property",
+)!;
+const roleConsumer = createComponent({
+  ...roleBaseline.components!.components[0].declaration,
+  $id: `urn:leonardo:${crypto.randomUUID()}`,
+  name: "role-consumer",
+  displayName: "Role consumer",
+});
+roleConsumer.assignments = [
+  {
+    id: crypto.randomUUID(),
+    property: {
+      categoryId: rolePropertyCategory.id,
+      termId: roleBaseline.taxonomy!.terms.find(
+        (term) =>
+          term.categoryId === rolePropertyCategory.id && term.value === "color",
+      )!.id,
+    },
+    $ref: roleToken.token.uuid,
+  },
+];
+const consumerStore = createStore();
+consumerStore.set(restoreAuthoringSnapshotAtom, {
+  ...roleBaseline,
+  components: {
+    ...roleBaseline.components!,
+    components: [...roleBaseline.components!.components, roleConsumer],
+  },
+});
+consumerStore.set(enterEditModeAtom);
+assert.throws(
+  () => consumerStore.set(removeColorRoleAtom, negative.id),
+  /no longer published/i,
+  "Removing a color role a Component uses is blocked (DEBT-052).",
+);
+assert(
+  consumerStore
+    .get(stylesDocumentAtom)
+    .colorRoles.some((role) => role.id === negative.id),
+);
+consumerStore.set(setColorRoleScaleAtom, {
+  id: negative.id,
+  scaleId: "scale-14",
+});
+assert.equal(
+  consumerStore
+    .get(stylesDocumentAtom)
+    .colorRoles.find((role) => role.id === negative.id)?.scaleId,
+  "scale-14",
+  "Re-pointing keeps token identities, so Component references stay valid.",
+);
 const duplicateRoles = structuredClone(roleDefaults.styles!);
 duplicateRoles.colorRoles.push({
   ...duplicateRoles.colorRoles[0],
   id: crypto.randomUUID(),
 });
 assert(!isStylesDocument(duplicateRoles), "Role terms are unique.");
-const missingRoles: Partial<typeof duplicateRoles> = structuredClone(
+const missingRoles: Partial<StylesDocument> = structuredClone(
   roleDefaults.styles!,
 );
 delete missingRoles.colorRoles;
 assert(!isStylesDocument(missingRoles), "Color roles are required.");
+
+const topicStore = createStore();
+const topicBaseline = createDefaultSnapshot();
+const styledSnapshot = structuredClone(topicBaseline);
+styledSnapshot.styles!.recipes[0].appearance.color = {
+  kind: "single",
+  binding: { value: "#abcdef" },
+};
+topicStore.set(restoreAuthoringSnapshotAtom, styledSnapshot);
+topicStore.set(enterEditModeAtom);
+topicStore.set(addStructureAtom);
+const topicGroups = () =>
+  Object.fromEntries(
+    topicStore.get(changeGroupsAtom).map((group) => [group.id, group]),
+  );
+assert.equal(topicGroups().styles?.label, "Styles");
+assert.equal(topicGroups().structures?.label, "Structures");
+assert(
+  topicGroups().styles.items.every((item) => item.sourceKind === "style") &&
+    !topicGroups().structures.items.some((item) => item.sourceKind === "style"),
+  "Styles and Structures are separate Changes topics (DEBT-059).",
+);
+topicStore.set(revertChangeTopicAtom, "structures");
+assert.deepEqual(
+  topicStore.get(authoringSourceSnapshotAtom).structures,
+  topicBaseline.structures,
+);
+assert.deepEqual(
+  topicStore.get(stylesDocumentAtom),
+  styledSnapshot.styles,
+  "Resetting Structures keeps Style edits.",
+);
+topicStore.set(addStructureAtom);
+topicStore.set(revertChangeTopicAtom, "styles");
+assert.deepEqual(topicStore.get(stylesDocumentAtom), topicBaseline.styles);
+assert(topicGroups().structures, "Resetting Styles keeps Structure edits.");
+assert.equal(topicGroups().styles, undefined);
 console.log(
   "Styles field/domain resets, local options, real Component Impact, independent migrations, Save/Cancel/reload, Delete/Undo and color roles passed.",
 );

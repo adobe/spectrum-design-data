@@ -22,8 +22,10 @@ import {
   type TaxonomyDocument,
 } from "../taxonomy/model";
 import {
+  dimensionNameReference,
   reconcileDimensionSourceNames,
   resolveDimensionSourceNames,
+  uniqueDimensionClassification,
 } from "../taxonomy/naming";
 import { taxonomyDocumentAtom } from "../taxonomy/state";
 import { governedFoundationContext } from "../taxonomy/foundationGovernance";
@@ -209,11 +211,23 @@ export function createDimensionFoundationState<Version extends number>(
 
   const addScaleAtom = atom(null, (get, set) => {
     const document = get(documentAtom);
+    const unique = uniqueDimensionClassification(
+      get(taxonomyDocumentAtom),
+      document,
+      scope,
+    );
     const scale: DimensionScale = {
       ...structuredClone(defaults.scales[0]),
       id: `${customIdPrefix}-${crypto.randomUUID()}`,
       name: nextScaleName(document),
+      nameRef: dimensionNameReference(
+        unique.taxonomy,
+        unique.classification,
+        scope,
+      ),
     };
+    if (unique.taxonomy !== get(taxonomyDocumentAtom))
+      set(taxonomyDocumentAtom, unique.taxonomy);
     set(documentAtom, { ...document, scales: [scale, ...document.scales] });
     return scale.id;
   });
