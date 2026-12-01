@@ -37,6 +37,7 @@ import {
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const NORMALIZE = join(HERE, "../cli-minimum-gate/normalize.jq");
+const T_START = Date.now();
 const BINDING_WARNING = /no relationship|does not resolve|not resolve/i;
 
 const { values: opt } = parseArgs({
@@ -57,10 +58,10 @@ const { values: opt } = parseArgs({
     "no-spec-sheet": { type: "boolean", default: false },
     "no-collections": { type: "boolean", default: false },
     "collections-only": { type: "boolean", default: false },
-    jobs: {
-      type: "string",
-      default: String(Math.max(1, Math.min(4, cpus().length - 1))),
-    },
+    jobs: { type: "string", default: String(cpus().length) },
+    deadline: { type: "string" },
+    expect: { type: "string" },
+    "expect-from-env": { type: "string" },
     examples: { type: "string", default: "5" },
     out: { type: "string" },
     report: { type: "string" },
@@ -88,6 +89,87 @@ const SEED = num("seed");
 const PNG_N = num("png-sample");
 const JOBS = Math.max(1, num("jobs"));
 const EXAMPLES = num("examples");
+const DEADLINE = opt.deadline === undefined ? null : num("deadline");
+const pastDeadline = () =>
+  DEADLINE !== null && Date.now() - T_START >= DEADLINE * 1000;
+
+// ---- expectations (--expect FILE, --expect-from-env VAR) ------------------------------------
+// The text is untrusted (a PR body): size-capped, one fenced block, JSON.parse only, strict shape.
+
+const EXPECT_MAX_BYTES = 128 * 1024;
+const EXPECT_CATEGORIES = new Set([
+  "svg",
+  "scene",
+  "error",
+  "diag",
+  "stderr",
+  "exit",
+  "rowsLost",
+  "rowsGained",
+  "regrouped",
+  "outsideRows",
+  "sheetLost",
+  "sheetGained",
+]);
+const own = (o, k) => (Object.hasOwn(o, k) ? o[k] : undefined);
+const FENCE = /^```render-compare-expect[ \t]*\r?\n([\s\S]*?)\r?\n```[ \t]*$/gm;
+
+/** The expectations in `text`, or null when there is no block (a plain JSON file is accepted for --expect). */
+function parseExpect(text, label, plainJson) {
+  if (Buffer.byteLength(text) > EXPECT_MAX_BYTES)
+    setup(`${label} is larger than ${EXPECT_MAX_BYTES} bytes.`);
+  const blocks = [...text.matchAll(FENCE)].map((m) => m[1]);
+  if (blocks.length > 1)
+    setup(
+      `${label} has ${blocks.length} render-compare-expect blocks; keep one.`,
+    );
+  if (!blocks.length && !plainJson) return null;
+  let v;
+  try {
+    v = JSON.parse(blocks.length ? blocks[0] : text);
+  } catch (e) {
+    setup(
+      `${label}: the render-compare-expect JSON does not parse: ${e.message}`,
+    );
+  }
+  const bad = (m) => setup(`${label}: ${m}`);
+  const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
+  if (!isObj(v) || Object.keys(v).some((k) => k !== "components"))
+    bad('expected {"components": {...}} and nothing else.');
+  if (!isObj(v.components)) bad('"components" must be an object.');
+  for (const [name, spec] of Object.entries(v.components)) {
+    if (!isObj(spec)) bad(`"${name}" must be an object.`);
+    for (const [k, b] of Object.entries(spec))
+      if (
+        !EXPECT_CATEGORIES.has(k) ||
+        !(
+          typeof b === "boolean" ||
+          b === "*" ||
+          (Number.isInteger(b) && b >= 0)
+        )
+      )
+        bad(
+          `"${name}.${k}": categories are ${[...EXPECT_CATEGORIES].join(", ")}; a bound is true, "*", false or a whole number (the most allowed).`,
+        );
+  }
+  return v.components;
+}
+let expected = null;
+if (opt.expect && opt["expect-from-env"])
+  setup("use --expect or --expect-from-env, not both.");
+if (opt.expect) {
+  if (!existsSync(opt.expect)) setup(`no --expect file at ${opt.expect}`);
+  expected = parseExpect(
+    readFileSync(opt.expect, "utf8"),
+    `--expect ${opt.expect}`,
+    true,
+  );
+} else if (opt["expect-from-env"]) {
+  const name = opt["expect-from-env"];
+  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name))
+    setup(`--expect-from-env: bad variable name ${name}`);
+  expected = parseExpect(process.env[name] ?? "", `$${name}`, false);
+}
 
 const run = (cmd, args, o = {}) =>
   new Promise((res) => {
@@ -111,12 +193,14 @@ const run = (cmd, args, o = {}) =>
     );
   });
 
+// shortcut: a task that has started is not killed at the deadline, so the run can overshoot by one
+// batch (the largest component, about 2 minutes on a debug build); set --deadline with that margin.
 const pool = async (items, n, fn) => {
   const out = new Array(items.length);
   let i = 0;
   await Promise.all(
     Array.from({ length: Math.min(n, items.length) }, async () => {
-      while (i < items.length) {
+      while (i < items.length && !pastDeadline()) {
         const k = i++;
         out[k] = await fn(items[k], k);
       }
@@ -145,12 +229,19 @@ const prRoot = resolve(
     execFileSync("git", ["rev-parse", "--show-toplevel"]).toString().trim(),
 );
 const DATA = opt.data;
+const PROFILE = process.env.RC_PROFILE || "dev";
 const prCli = resolve(
-  opt["pr-cli"] ?? join(prRoot, "sdk/target/debug/design-data"),
+  opt["pr-cli"] ??
+    join(
+      prRoot,
+      "sdk/target",
+      PROFILE === "dev" ? "debug" : PROFILE,
+      "design-data",
+    ),
 );
 if (!existsSync(prCli))
   setup(
-    `no PR CLI at ${prCli}; build it (cd sdk && cargo build -p design-data-cli) or pass --pr-cli.`,
+    `no PR CLI at ${prCli}; build it (cd sdk && cargo build -p design-data-cli${PROFILE === "dev" ? "" : ` --profile ${PROFILE}`}) or pass --pr-cli.`,
   );
 
 // BASE is origin/main, or its merge base with the PR when the PR is behind: main's own newer
@@ -270,16 +361,37 @@ if (opt.components) {
     .toString()
     .split("\n")
     .filter(Boolean);
-  files.push(
-    ...execFileSync("git", ["ls-files", "--others", "--exclude-standard"], {
+  const untracked = new Set(
+    execFileSync("git", ["ls-files", "--others", "--exclude-standard"], {
       cwd: prRoot,
     })
       .toString()
       .split("\n")
       .filter(Boolean),
   );
+  files.push(...untracked);
+  // A release bump touches only `version` lines of package.json, Cargo.toml and Cargo.lock: no render
+  // can move. Any other changed line in such a file (a dependency, a profile, a checksum) still counts.
+  const VERSION_LINE =
+    /^[+-]\s*("version":\s*"[^"]*",?|version\s*=\s*"[^"]*")\s*$/;
+  const versionOnly = (f) => {
+    if (
+      !/(^|\/)(package\.json|Cargo\.toml|Cargo\.lock)$/.test(f) ||
+      untracked.has(f)
+    )
+      return false;
+    const changed = execFileSync("git", ["diff", "-U0", base, "--", f], {
+      cwd: prRoot,
+      maxBuffer: 256 * 1024 * 1024,
+    })
+      .toString()
+      .split("\n")
+      .filter((l) => /^[+-]/.test(l) && !/^(\+\+\+|---) /.test(l));
+    return changed.length > 0 && changed.every((l) => VERSION_LINE.test(l));
+  };
   const picked = new Set();
   let unmapped = 0;
+  let versionOnlyFiles = 0;
   for (const f of files) {
     const m = f.match(
       new RegExp(`^${DATA}/(components|visuals|relationships)/([^/]+)\\.json$`),
@@ -288,15 +400,20 @@ if (opt.components) {
     else if (
       (f.startsWith(`${DATA}/`) || f.startsWith("sdk/")) &&
       !/(^|\/)tests?\/|\.md$|\/(behaviors|guidelines|changelog)\//.test(f)
-    )
-      unmapped++;
+    ) {
+      if (versionOnly(f)) versionOnlyFiles++;
+      else unmapped++;
+    }
   }
+  const vo = versionOnlyFiles
+    ? `; ${versionOnlyFiles} version-only file(s) ignored`
+    : "";
   if (unmapped) {
     comps = [...available];
-    selection = `--changed: ${unmapped} changed file(s) under ${DATA}/ or sdk/ are not per-component (tokens, registry, engine), so every component runs`;
+    selection = `--changed: ${unmapped} changed file(s) under ${DATA}/ or sdk/ are not per-component (tokens, registry, engine), so every component runs${vo}`;
   } else {
     comps = [...picked].filter((c) => available.has(c));
-    selection = `--changed: ${files.length} changed file(s), ${comps.length} component(s)`;
+    selection = `--changed: ${files.length} changed file(s), ${comps.length} component(s)${vo}`;
   }
 } else comps = [...available];
 comps.sort();
@@ -314,7 +431,7 @@ const neutralLine = newRecipes.length
 
 const out = resolve(opt.out ?? mkdtempSync(join(tmpdir(), "render-compare-")));
 mkdirSync(out, { recursive: true });
-const plans = comps.map((name) => {
+let plans = comps.map((name) => {
   const {
     cases: all,
     params,
@@ -365,23 +482,57 @@ console.log(
 console.log(
   `matrix: ${totalCases} cases total, ${sampled} run${STEP > 1 ? ` (--sample ${STEP}, seed ${SEED})` : ""}; option-pair cover: ${pairCovered} of ${pairTotal} value pairs covered by the cases run`,
 );
+const prSha = (() => {
+  try {
+    return execFileSync("git", ["rev-parse", "HEAD"], {
+      cwd: prRoot,
+      stdio: ["ignore", "pipe", "ignore"],
+    })
+      .toString()
+      .trim();
+  } catch {
+    return null;
+  }
+})();
+// Fields every report carries; `version` is the report schema version.
+const meta = {
+  version: 1,
+  baseSha,
+  prSha,
+  selection,
+  sample: STEP,
+  seed: SEED,
+};
+const writeReport = (o) =>
+  opt.report &&
+  writeFileSync(
+    resolve(opt.report),
+    JSON.stringify({ ...meta, ...o }, null, 2),
+  );
 for (const n of notes) console.log(`NOTE: ${n}`);
 for (const w of warnings) console.log(`WARNING: ${w}`);
 if (sampled === 0) {
   if (newRecipes.length) {
     console.log(`\n${neutralLine}`);
     console.log(`\nrender-compare: ${neutralLine}`);
-    if (opt.report)
-      writeFileSync(
-        resolve(opt.report),
-        JSON.stringify({ result: "NEUTRAL", newRecipes }, null, 2),
-      );
+    writeReport({
+      result: "NEUTRAL",
+      newRecipes,
+      changedComponents: {},
+      complete: true,
+    });
     process.exit(0);
   }
   if (opt.changed && !opt.components) {
     console.log(
       "render-compare: --changed found no changed component, nothing to compare.",
     );
+    writeReport({
+      result: "NONE",
+      newRecipes,
+      changedComponents: {},
+      complete: true,
+    });
     process.exit(0);
   }
   setup("the matrix is empty: nothing to compare.");
@@ -396,14 +547,20 @@ const sides = [
 const timings = {};
 const t0 = Date.now();
 const renders = {};
+// Written once, before any task: BASE and PR render the same file in parallel, and a rewrite by the
+// second task truncates it under the first one's reader ("EOF while parsing" at high --jobs).
+mkdirSync(join(out, "cases"), { recursive: true });
+for (const p of plans)
+  writeFileSync(
+    join(out, "cases", `${p.name}.json`),
+    JSON.stringify({ states: p.cases }),
+  );
 await pool(
   plans.flatMap((p) => sides.map((s) => ({ p, s }))),
   JOBS,
   async ({ p, s }) => {
     const dir = join(out, s.key, p.name);
     const cases = join(out, "cases", `${p.name}.json`);
-    mkdirSync(dirname(cases), { recursive: true });
-    writeFileSync(cases, JSON.stringify({ states: p.cases }));
     const r = await run(
       s.cli,
       ["render", "--batch", cases, "--out", dir, "--path", DATA],
@@ -424,6 +581,15 @@ await pool(
   },
 );
 timings.render = (Date.now() - t0) / 1000;
+// A component is compared only when both sides rendered; the rest are reported as skipped.
+const skipped = plans
+  .filter((p) => !renders[`base/${p.name}`] || !renders[`pr/${p.name}`])
+  .map((p) => p.name);
+plans = plans.filter((p) => !skipped.includes(p.name));
+if (skipped.length)
+  console.log(
+    `INCOMPLETE: --deadline ${DEADLINE}s reached; ${skipped.length} component(s) not rendered: ${skipped.join(", ")}`,
+  );
 
 // ---- jq-normalized scenes and spec sheets ----------------------------------------------
 
@@ -517,7 +683,7 @@ for (const p of plans) {
   T.cases += c.cases;
   if (!b.index || !r.index) {
     c.notes.push(
-      `no index.json from ${!b.index ? "BASE" : "PR"}: the batch did not run (exit ${b.index ? r.code : b.code})`,
+      `no index.json from ${!b.index ? "BASE" : "PR"}: the batch did not run (exit ${b.index ? r.code : b.code}): ${(b.index ? r : b).stderr.trim().slice(0, 300)}`,
     );
     rep.vacuous.push(`${p.name}: ${c.notes[0]}`);
     T.errorDiff += c.cases;
@@ -648,7 +814,8 @@ for (const p of plans) {
 }
 
 // vacuous-run detection
-for (const k of ["base", "pr"]) {
+// A deadline that skipped every component leaves nothing to judge: INCOMPLETE says it.
+for (const k of skipped.length && !T.cases ? [] : ["base", "pr"]) {
   const label = k.toUpperCase();
   if (okCount[k] === 0)
     rep.vacuous.push(`${label} rendered nothing: no case succeeded.`);
@@ -668,7 +835,9 @@ timings.compare = (Date.now() - t1) / 1000;
 // ---- PNG sample ------------------------------------------------------------------------
 
 const png = { n: 0, diff: 0, examples: [] };
-if (PNG_N > 0) {
+let deadlineHit = skipped.length > 0;
+if (PNG_N > 0 && pastDeadline()) deadlineHit = true;
+if (PNG_N > 0 && !pastDeadline()) {
   const pool_ = plans.flatMap((p) => {
     const ok = new Set(
       (renders[`base/${p.name}`].index ?? [])
@@ -715,6 +884,7 @@ if (PNG_N > 0) {
     }
   });
   timings.png = (Date.now() - t2) / 1000;
+  if (png.n < picked.length) deadlineHit = true;
 }
 
 // ---- spec sheets -----------------------------------------------------------------------
@@ -752,7 +922,8 @@ function leafDiff(a, b) {
 const NEUTRAL_SECTIONS = new Set(["accessibility", "usage", "decision-log"]);
 /** Keys of the sections that differ between two `sections` lists (added or removed ones included). */
 function sectionKeysChanged(a, b) {
-  const by = (l) => new Map((l ?? []).map((sec) => [sec.key, JSON.stringify(sec)]));
+  const by = (l) =>
+    new Map((l ?? []).map((sec) => [sec.key, JSON.stringify(sec)]));
   const x = by(a);
   const y = by(b);
   return [...new Set([...x.keys(), ...y.keys()])].filter(
@@ -771,7 +942,8 @@ function sectionsDiff(a, b, keys) {
     try {
       execFileSync("diff", ["-u", join(d, "base"), join(d, "pr")]);
     } catch (e) {
-      if (e.code === "ENOENT") return ["(diff is not installed: no sections diff)"];
+      if (e.code === "ENOENT")
+        return ["(diff is not installed: no sections diff)"];
       text = String(e.stdout ?? "");
     }
     const lines = text.split("\n").filter(Boolean).slice(2);
@@ -796,8 +968,10 @@ const sheets = {
   gainedComponents: [],
   examples: [],
   failed: [],
+  byComponent: {},
 };
-if (!opt["no-spec-sheet"]) {
+if (!opt["no-spec-sheet"] && pastDeadline()) deadlineHit = true;
+if (!opt["no-spec-sheet"] && !pastDeadline()) {
   const t3 = Date.now();
   sheets.run = true;
   const dirs = {};
@@ -858,9 +1032,9 @@ if (!opt["no-spec-sheet"]) {
       sha(numberGradients(JSON.stringify(x.rest))) !==
       sha(numberGradients(JSON.stringify(y.rest)));
     const restKeys = restChanged
-      ? [
-          ...new Set([...Object.keys(x.rest), ...Object.keys(y.rest)]),
-        ].filter((k) => JSON.stringify(x.rest[k]) !== JSON.stringify(y.rest[k]))
+      ? [...new Set([...Object.keys(x.rest), ...Object.keys(y.rest)])].filter(
+          (k) => JSON.stringify(x.rest[k]) !== JSON.stringify(y.rest[k]),
+        )
       : [];
     // Allowlist by section key: these sections come from behavior contracts and authored docs, not from
     // relationships, tokens or options (anatomy--api, anatomy--tokens, states and the anatomy gallery live
@@ -872,6 +1046,12 @@ if (!opt["no-spec-sheet"]) {
       restKeys.length > 0 &&
       restKeys.every((k) => k === "sections") &&
       secChanged.every((k) => NEUTRAL_SECTIONS.has(k));
+    const sb = (sheets.byComponent[f.slice(0, -5)] = {
+      rowsLost: 0,
+      rowsGained: 0,
+      regrouped: 0,
+      outsideRows: restChanged && !sectionsOnly ? 1 : 0,
+    });
     if (restChanged && sectionsOnly)
       sheets.sectionsNeutral.push({
         component: f.slice(0, -5),
@@ -922,6 +1102,8 @@ if (!opt["no-spec-sheet"]) {
       const gained = Math.max(0, bb.length - a.length);
       sheets.lost += lost;
       sheets.gained += gained;
+      sb.rowsLost += lost;
+      sb.rowsGained += gained;
       if (lost && sheets.examples.length < EXAMPLES)
         sheets.examples.push({
           component: f.slice(0, -5),
@@ -938,8 +1120,10 @@ if (!opt["no-spec-sheet"]) {
         a.length &&
         bb.length &&
         JSON.stringify([...a].sort()) !== JSON.stringify([...bb].sort())
-      )
+      ) {
         sheets.regrouped += Math.min(a.length, bb.length);
+        sb.regrouped += Math.min(a.length, bb.length);
+      }
     }
   }
   timings.specSheet = (Date.now() - t3) / 1000;
@@ -965,6 +1149,59 @@ const diffs =
   T.exitDiff +
   png.diff;
 const fail = rep.vacuous.length > 0 || diffs > 0 || sheetFail;
+const incomplete = deadlineHit;
+
+// Per component, the categories that differ and by how much (only non-zero ones).
+const changedComponents = {};
+const bump = (name, k, n) => {
+  if (n) (changedComponents[name] ??= {})[k] = n;
+};
+for (const [name, c] of Object.entries(rep.components)) {
+  bump(name, "svg", c.svgDiff);
+  bump(name, "scene", c.sceneDiff);
+  bump(name, "error", c.errorDiff);
+  bump(name, "diag", c.diagDiff);
+  bump(name, "stderr", c.stderrDiff);
+  bump(name, "exit", c.exitDiff ? 1 : 0);
+}
+for (const [name, b] of Object.entries(sheets.byComponent))
+  for (const [k, n] of Object.entries(b)) bump(name, k, n);
+for (const name of sheets.lostComponents) bump(name, "sheetLost", 1);
+for (const name of sheets.gainedComponents) bump(name, "sheetGained", 1);
+
+// EXPECTED/UNEXPECTED applies to a run that found diffs and is complete and not vacuous. Every
+// differing component must be declared, each category within its bound. PNG differences are the
+// same pixels as SVG differences, so they are allowed only when an SVG difference was declared.
+const verdict = { declared: expected ? Object.keys(expected) : null };
+if (expected && fail && !rep.vacuous.length && !incomplete) {
+  const bad = [];
+  for (const [name, cats] of Object.entries(changedComponents)) {
+    const spec = own(expected, name);
+    if (!spec) {
+      bad.push(
+        `${name}: not declared (${Object.entries(cats)
+          .map(([k, n]) => `${k} ${n}`)
+          .join(", ")})`,
+      );
+      continue;
+    }
+    for (const [k, n] of Object.entries(cats)) {
+      const b = own(spec, k);
+      if (!(b === true || b === "*" || (Number.isInteger(b) && n <= b)))
+        bad.push(
+          `${name}: ${k} ${n} (declared ${b === undefined ? "nothing" : JSON.stringify(b)})`,
+        );
+    }
+  }
+  if (png.diff && !T.svgDiff)
+    bad.push(`png: ${png.diff} differ with no SVG difference`);
+  for (const f of sheets.failed) bad.push(f);
+  verdict.unexpected = bad;
+  verdict.result = bad.length ? "UNEXPECTED" : "EXPECTED";
+  verdict.declaredButIdentical = Object.keys(expected).filter(
+    (n) => !changedComponents[n],
+  );
+}
 
 const pad = (s, n) => String(s).padEnd(n);
 console.log(
@@ -1036,14 +1273,40 @@ const total =
 console.log(
   `\ntimings (s): render ${timings.render.toFixed(1)}, compare ${timings.compare.toFixed(1)}${PNG_N ? `, png ${timings.png?.toFixed(1)}` : ""}${sheets.run ? `, spec-sheet ${timings.specSheet.toFixed(1)}` : ""}, total ${total.toFixed(1)}`,
 );
-console.log(
-  `\nrender-compare: ${rep.vacuous.length ? "VACUOUS (exit 2)" : fail ? "FAIL" : newRecipes.length ? `PASS (${neutralLine}; the other components compared)` : "PASS"}`,
-);
+if (verdict.unexpected?.length)
+  console.log(
+    `\nUNEXPECTED differences (not declared in the render-compare-expect block):\n  ${verdict.unexpected.join("\n  ")}`,
+  );
+if (verdict.declaredButIdentical?.length)
+  console.log(
+    `\nNOTE: declared but identical: ${verdict.declaredButIdentical.join(", ")}`,
+  );
+const result = incomplete
+  ? "INCOMPLETE"
+  : rep.vacuous.length
+    ? "VACUOUS"
+    : fail
+      ? (verdict.result ?? "FAIL")
+      : "PASS";
+const lastLine = {
+  INCOMPLETE: `INCOMPLETE (--deadline ${DEADLINE}s reached: ${skipped.length} component(s) not rendered${skipped.length ? "" : ", later phases skipped"}; exit 2)`,
+  VACUOUS: "VACUOUS (exit 2)",
+  EXPECTED: `EXPECTED (${Object.keys(changedComponents).length} differing component(s), all declared)`,
+  UNEXPECTED: `UNEXPECTED (${verdict.unexpected?.length} undeclared difference(s))`,
+  FAIL: "FAIL",
+  PASS: newRecipes.length
+    ? `PASS (${neutralLine}; the other components compared)`
+    : "PASS",
+}[result];
 
 const summary = {
-  result: rep.vacuous.length ? "VACUOUS" : fail ? "FAIL" : "PASS",
+  result,
+  complete: !incomplete,
+  skipped,
+  deadline: DEADLINE,
+  changedComponents,
+  expect: expected ? verdict : null,
   newRecipes,
-  baseSha,
   totals: T,
   distinct: { base: distinct.base.size, pr: distinct.pr.size },
   png,
@@ -1055,9 +1318,15 @@ const summary = {
   timings,
   matrix: { total: totalCases, run: sampled },
 };
-if (opt.report)
-  writeFileSync(resolve(opt.report), JSON.stringify(summary, null, 2));
-if (!fail && !opt.keep && !opt.out)
+writeReport(summary);
+if (!fail && !incomplete && !opt.keep && !opt.out)
   rmSync(out, { recursive: true, force: true });
 else console.log(`outputs kept in ${out}`);
-process.exit(rep.vacuous.length ? 2 : fail ? 1 : 0);
+console.log(`\nrender-compare: ${lastLine}`);
+process.exit(
+  result === "INCOMPLETE" || result === "VACUOUS"
+    ? 2
+    : result === "FAIL" || result === "UNEXPECTED"
+      ? 1
+      : 0,
+);
