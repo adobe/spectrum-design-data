@@ -923,11 +923,11 @@ fn run_vector(
     registry: &RegistryData,
     caps: &HashSet<String>,
     bindings: Option<&Value>,
-    collection: Option<&Value>,
-    overlay: Option<&Value>,
+    contract: &Value,
     item: Option<&Result<Machine, String>>,
     v: &Value,
 ) -> Result<Vec<String>, String> {
+    let (collection, overlay) = (contract.get("collection"), contract.get("overlay"));
     let steps = v
         .get("steps")
         .and_then(Value::as_array)
@@ -1305,7 +1305,6 @@ pub fn run_vectors_with(
         .unwrap_or_default()
         .to_string();
     let machine = flatten(contract, patterns);
-    let collection = contract.get("collection");
     let item = item_of(contract, patterns, contracts);
     vectors
         .iter()
@@ -1335,8 +1334,7 @@ pub fn run_vectors_with(
                             registry,
                             capabilities,
                             bindings,
-                            collection,
-                            contract.get("overlay"),
+                            contract,
                             item.as_ref(),
                             v,
                         ) {
