@@ -8,7 +8,9 @@
 // OF ANY KIND, either express or implied. See the License for the specific language
 // governing permissions and limitations under the License.
 
+// CI `npm pack --dry-run` in test/pack-contents.test.js takes 5-12 s against AVA's default 10 s timeout (12 of 64 attempts failed on the release PR).
 export default {
+  timeout: "2m",
   files: ["test/**/*.test.js"],
   verbose: true,
   environmentVariables: {
