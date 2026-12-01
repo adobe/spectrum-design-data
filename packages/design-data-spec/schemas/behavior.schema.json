@@ -61,6 +61,34 @@
       "description": "Accessibility relations between elements: the `from` element's `aria-<kind>` names the `to` element. Either end is an anatomy part or a named external role (`registry/relation-roles.json`)."
     },
     "collection": { "$ref": "#/$defs/collection" },
+    "overlay": {
+      "type": "object",
+      "required": ["modal", "initialFocus", "restoreFocus"],
+      "properties": {
+        "modal": {
+          "type": "boolean",
+          "description": "Declares a focus trap, inert content outside the overlay and `aria-modal`. The contract must expose `aria-modal` as the constant `true` exactly when this is `true`, and a modal overlay has no `press-outside` transition. The adapter implements the Tab containment; the runner does not model it."
+        },
+        "initialFocus": {
+          "oneOf": [
+            { "enum": ["container", "first"] },
+            {
+              "type": "object",
+              "required": ["part"],
+              "properties": { "part": { "$ref": "#/$defs/name" } },
+              "additionalProperties": false
+            }
+          ],
+          "description": "Where the logical focus goes when the facet `open` turns `true`: the part named `container`, the first focusable element inside (`first`), or an anatomy part."
+        },
+        "restoreFocus": {
+          "type": "boolean",
+          "description": "When `true`, the logical focus goes back to the external role `trigger` when `open` turns `false`; when `false` the focus target is unset."
+        }
+      },
+      "additionalProperties": false,
+      "description": "The contract is an overlay: it declares a facet `open` (values `false` and `true`, derived from the option that shows it), and the runner tracks a logical focus target that a vector reads with `expect.focus`."
+    },
     "range": {
       "type": "object",
       "required": ["value"],
@@ -561,6 +589,10 @@
           "additionalProperties": { "type": ["boolean", "string", "number"] },
           "description": "With `copy`: the attribute is absent while every listed option has the listed value (an indeterminate progress bar has no value)."
         },
+        "value": {
+          "type": "string",
+          "description": "A constant: the attribute always has this value, whatever the state (`aria-modal` is `true`, `aria-haspopup` is `dialog`). The key is a name for the entry, not a facet or option. Only the contract's own `semantics` may use it, not an inline item's."
+        },
         "axis": {
           "$ref": "#/$defs/name",
           "description": "A `ranges` contract: the axis this attribute belongs to, so two entries can expose the same attribute (`aria-valuenow` for x and for y). An entry with an axis is read through `axisAria` in a vector's `expect`, not `aria`. Must be a key of `ranges`; not allowed on a contract with a single `range`, and an attribute may appear once per axis."
@@ -568,7 +600,8 @@
       },
       "oneOf": [
         { "required": ["map"], "not": { "required": ["absentWhen"] } },
-        { "required": ["copy"] }
+        { "required": ["copy"] },
+        { "required": ["value"] }
       ],
       "additionalProperties": false
     },
@@ -714,6 +747,11 @@
                 "type": "integer",
                 "minimum": 0,
                 "description": "A group contract: the index the logical focus is on after the step."
+              },
+              "focus": {
+                "type": ["string", "null"],
+                "minLength": 1,
+                "description": "An `overlay` contract: the logical focus target after the step: an anatomy part, `first` or `trigger`; `null` is an unset target (the overlay closed without `restoreFocus`)."
               },
               "itemAria": {
                 "type": "array",

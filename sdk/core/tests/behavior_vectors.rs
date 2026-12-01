@@ -3583,3 +3583,190 @@ fn hierarchy_aria_counts_every_sibling_including_a_disabled_one() {
         Status::Fail(f) if f[0].contains("aria-level")
     ));
 }
+
+fn overlay_fixture() -> (Value, Value, Vec<Value>, Value, Vec<Value>) {
+    let f: Value = serde_json::from_str(
+        &std::fs::read_to_string(
+            packages().join("design-data-spec/conformance/behavior-overlay/overlay.json"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    (
+        f["contract"].clone(),
+        f["bindings"].clone(),
+        f["vectors"].as_array().unwrap().clone(),
+        f["modalContract"].clone(),
+        f["modalVectors"].as_array().unwrap().clone(),
+    )
+}
+
+fn overlay_status(contract: &Value, start: Value, steps: Value, expect: Value) -> Status {
+    let (_, bindings, ..) = overlay_fixture();
+    let v = json!({ "name": "x", "start": start, "steps": steps, "expect": expect });
+    tree_results(contract, &bindings, &[v]).remove(0).status
+}
+
+#[test]
+fn the_overlay_fixture_passes() {
+    let (popup, bindings, popup_vectors, modal, modal_vectors) = overlay_fixture();
+    assert_eq!(popup_vectors.len(), 9);
+    assert_eq!(modal_vectors.len(), 4);
+    assert_eq!(tree_failures(&popup, &bindings, &popup_vectors), 0);
+    assert_eq!(tree_failures(&modal, &bindings, &modal_vectors), 0);
+}
+
+/// Every edit of an overlay contract or its bindings must fail a vector.
+#[test]
+fn a_broken_overlay_contract_fails_a_vector() {
+    let (popup, bindings, popup_vectors, modal, modal_vectors) = overlay_fixture();
+    let popup_cases = [
+        ("/overlay/initialFocus", json!("first")),
+        ("/overlay/initialFocus", json!({ "part": "opener" })),
+        ("/overlay/restoreFocus", json!(false)),
+        ("/transitions/0/do/set/isOpen", json!(false)),
+        ("/transitions/1/do/set/isOpen", json!(true)),
+        ("/transitions/2/do/set/isOpen", json!(true)),
+        ("/transitions/2/on", json!("pointer-leave")),
+        ("/transitions/0/emit", json!("changed")),
+        ("/semantics/opener/haspopup/value", json!("menu")),
+        (
+            "/semantics/opener/haspopup/ariaState",
+            json!("aria-expanded"),
+        ),
+        (
+            "/facets/open/values",
+            json!({ "false": true, "true": false }),
+        ),
+    ];
+    for (pointer, value) in popup_cases {
+        let mut broken = popup.clone();
+        *broken.pointer_mut(pointer).unwrap() = value;
+        assert!(
+            tree_failures(&broken, &bindings, &popup_vectors) > 0,
+            "breaking {pointer} failed no vector"
+        );
+    }
+    let mut no_escape = bindings.clone();
+    no_escape["roles"]["dialog"]["keyboard"][0]["down"] = json!("navigate-next");
+    assert!(tree_failures(&popup, &no_escape, &popup_vectors) > 0);
+    let modal_cases = [
+        ("/overlay/initialFocus", json!("container")),
+        ("/overlay/restoreFocus", json!(true)),
+        ("/semantics/container/modal/value", json!("false")),
+        ("/semantics/container/modal/ariaState", json!("aria-hidden")),
+    ];
+    for (pointer, value) in modal_cases {
+        let mut broken = modal.clone();
+        *broken.pointer_mut(pointer).unwrap() = value;
+        assert!(
+            tree_failures(&broken, &bindings, &modal_vectors) > 0,
+            "breaking {pointer} failed no vector"
+        );
+    }
+    // A modal overlay that dismisses on a press outside is a contract the rule forbids; the runner
+    // still shows the difference.
+    let mut leaky = modal.clone();
+    leaky["transitions"].as_array_mut().unwrap().push(
+        json!({ "on": "press-outside", "do": { "set": { "isOpen": false } }, "emit": "change" }),
+    );
+    assert!(tree_failures(&leaky, &bindings, &modal_vectors) > 0);
+}
+
+#[test]
+fn initial_focus_first_is_a_logical_target() {
+    let (_, _, _, mut modal, _) = overlay_fixture();
+    modal["overlay"]["initialFocus"] = json!("first");
+    let steps = json!([{ "intent": "trigger" }]);
+    let ok = overlay_status(
+        &modal,
+        json!({ "isOpen": false }),
+        steps.clone(),
+        json!([{ "after": 1, "focus": "first" }]),
+    );
+    assert_eq!(ok, Status::Pass);
+    let wrong = overlay_status(
+        &modal,
+        json!({ "isOpen": false }),
+        steps,
+        json!([{ "after": 1, "focus": "close" }]),
+    );
+    assert!(matches!(wrong, Status::Fail(f) if f[0].contains("focus want close got first")));
+}
+
+#[test]
+fn an_overlay_start_that_cannot_be_run_fails_with_a_reason() {
+    let (popup, _, _, _, _) = overlay_fixture();
+    let steps = json!([{ "intent": "trigger" }]);
+    let expect = json!([{ "after": 1, "focus": "container" }]);
+    let start = json!({ "isOpen": false });
+    let fails = |c: &Value, why: &str| {
+        let s = overlay_status(c, start.clone(), steps.clone(), expect.clone());
+        assert!(
+            matches!(&s, Status::Fail(f) if f[0].contains(why)),
+            "{why}: {s:?}"
+        );
+    };
+    let mut no_facet = popup.clone();
+    no_facet["facets"].as_object_mut().unwrap().remove("open");
+    fails(&no_facet, "declares no facet `open`");
+    let mut ghost = popup.clone();
+    ghost["overlay"]["initialFocus"] = json!("nowhere");
+    fails(&ghost, "`initialFocus` must be");
+    let mut ghost = popup.clone();
+    ghost["overlay"]["initialFocus"] = json!({ "part": "ghost" });
+    fails(&ghost, "names part 'ghost'");
+    let mut no_container = popup.clone();
+    no_container["parts"]
+        .as_object_mut()
+        .unwrap()
+        .remove("container");
+    fails(&no_container, "names part 'container'");
+    let mut plain = popup.clone();
+    plain.as_object_mut().unwrap().remove("overlay");
+    fails(&plain, "has no `overlay`");
+}
+
+fn overlay_findings(
+    c: &Value,
+    p: &[design_data_core::graph::BehaviorPatternRecord],
+    pins: Option<&Value>,
+) -> Vec<String> {
+    design_data_core::behavior::check_contract(c, p, pins)
+        .into_iter()
+        .filter(|f| !f.contains("no `pins`"))
+        .collect()
+}
+
+#[test]
+fn check_contract_flags_an_overlay_that_contradicts_itself() {
+    let (popup, _, _, modal, _) = overlay_fixture();
+    let found = overlay_findings(&popup, &[], None);
+    assert!(found.is_empty(), "{found:?}");
+    assert!(overlay_findings(&modal, &[], None).is_empty());
+    let mut m = modal.clone();
+    m["semantics"] = json!({});
+    let found = overlay_findings(&m, &[], None);
+    assert!(
+        found.iter().any(|f| f.contains("must expose `aria-modal`")),
+        "{found:?}"
+    );
+    let mut p = popup.clone();
+    p["overlay"]["modal"] = json!(true);
+    let found = overlay_findings(&p, &[], None);
+    assert!(
+        found.iter().any(|f| f.contains("press-outside")),
+        "{found:?}"
+    );
+    let mut n = modal.clone();
+    n["overlay"]["modal"] = json!(false);
+    let found = overlay_findings(&n, &[], None);
+    assert!(found.iter().any(|f| f.contains("not modal")), "{found:?}");
+    let mut o = popup.clone();
+    o["facets"]["open"]["values"] = json!({ "a": true });
+    let found = overlay_findings(&o, &[], None);
+    assert!(
+        found.iter().any(|f| f.contains("facet `open`")),
+        "{found:?}"
+    );
+}
