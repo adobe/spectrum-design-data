@@ -15,7 +15,7 @@ use std::collections::HashSet;
 use std::path::PathBuf;
 
 use design_data_core::behavior::{
-    all_capabilities, run_dir, run_vectors, run_vectors_with, Status,
+    all_capabilities, run_dir, run_dir_traced, run_vectors, run_vectors_with, Status,
 };
 use design_data_core::graph::TokenGraph;
 use design_data_core::registry::RegistryData;
@@ -3769,4 +3769,84 @@ fn check_contract_flags_an_overlay_that_contradicts_itself() {
         found.iter().any(|f| f.contains("facet `open`")),
         "{found:?}"
     );
+}
+
+#[test]
+fn tracing_does_not_change_any_vector_status() {
+    let (b, s) = dirs();
+    let caps = all_capabilities();
+    let plain = run_dir(&b, &s, None, None, &caps).unwrap();
+    let traced = run_dir_traced(&b, &s, None, None, &caps).unwrap();
+    assert_eq!(plain.len(), traced.len());
+    for (p, t) in plain.iter().zip(&traced) {
+        assert_eq!(
+            (&p.component, &p.name, &p.status),
+            (&t.component, &t.name, &t.status)
+        );
+        assert!(p.trace.is_none());
+        if t.status == Status::Pass {
+            assert!(!t.trace.as_ref().unwrap().steps.is_empty(), "{}", t.name);
+        }
+    }
+}
+
+#[test]
+fn checkbox_trace_matches_each_vectors_expectations() {
+    let (b, s) = dirs();
+    let suite: Value =
+        serde_json::from_str(&std::fs::read_to_string(s.join("checkbox.json")).unwrap()).unwrap();
+    let vectors = suite["vectors"].as_array().unwrap();
+    let results = run_dir_traced(&b, &s, Some("checkbox"), None, &all_capabilities()).unwrap();
+    let mut checked = 0;
+    for v in vectors {
+        let name = v["name"].as_str().unwrap();
+        let r = results.iter().find(|r| r.name == name).unwrap();
+        let Some(trace) = &r.trace else { continue };
+        assert_eq!(
+            trace.steps.len(),
+            v["steps"].as_array().unwrap().len(),
+            "{name}"
+        );
+        assert!(trace.start.step.is_null(), "{name}");
+        for (i, step) in v["steps"].as_array().unwrap().iter().enumerate() {
+            assert_eq!(&trace.steps[i].step, step, "{name}");
+        }
+        for e in v["expect"].as_array().into_iter().flatten() {
+            let at = &trace.steps[e["after"].as_u64().unwrap() as usize - 1];
+            for (f, want) in e["facets"].as_object().into_iter().flatten() {
+                let want = want.as_str().map_or_else(|| want.to_string(), String::from);
+                assert_eq!(at.facets[f], want, "{name} facet {f}");
+                checked += 1;
+            }
+            for (attr, want) in e["aria"].as_object().into_iter().flatten() {
+                let got = at.aria.values().find_map(|p| p.get(attr)).unwrap();
+                assert_eq!(got.as_deref(), want.as_str(), "{name} aria {attr}");
+                checked += 1;
+            }
+            if let Some(want) = e.get("emit") {
+                assert_eq!(&Value::Array(at.raised.clone()), want, "{name} emit");
+                checked += 1;
+            }
+        }
+    }
+    assert!(checked > 20, "only {checked} expectations compared");
+}
+
+#[test]
+fn group_trace_records_the_focused_item_and_item_facets() {
+    let (b, s) = dirs();
+    let results = run_dir_traced(&b, &s, Some("radio-group"), None, &all_capabilities()).unwrap();
+    let r = results
+        .iter()
+        .find(|r| r.name == "a horizontal left-to-right group keeps its arrows")
+        .unwrap();
+    let t = r.trace.as_ref().unwrap();
+    let g0 = t.start.group.as_ref().unwrap();
+    assert_eq!((g0.focused, g0.items.len()), (0, 3));
+    assert_eq!(g0.items[0].options["isSelected"], json!(true));
+    let g1 = t.steps[0].group.as_ref().unwrap();
+    assert_eq!(g1.focused, 1);
+    assert_eq!(g1.items[0].options["isSelected"], json!(false));
+    assert_eq!(g1.items[1].options["isSelected"], json!(true));
+    assert!(!g1.items[1].facets.is_empty());
 }
