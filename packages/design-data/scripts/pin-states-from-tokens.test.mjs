@@ -152,3 +152,34 @@ test("the plan is idempotent", () => {
   const first = plan(rec("t-hover"), ctx).next[0];
   assert.equal(plan(first, ctx).status, "ok");
 });
+
+test("staticColor comes only from a static variant with colorFamily white or black", () => {
+  const sctx = {
+    ...ctx,
+    component: { ...component, options: { staticColor: {} } },
+    tokens: new Map([
+      ["s-white", { name: { variant: "static", colorFamily: "white" } }],
+      ["s-black", { name: { variant: "static", colorFamily: "black" } }],
+      [
+        "s-tw",
+        { name: { variant: "static", colorFamily: "transparent-white" } },
+      ],
+      ["s-tsw", { name: { colorFamily: "transparent-static-white" } }],
+      ["n-white", { name: { colorFamily: "white" } }],
+      ["n-var", { name: { variant: "accent", colorFamily: "white" } }],
+    ]),
+  };
+  const pinned = (ref) => plan(rec(ref), sctx).next?.[0].scope.options;
+  assert.deepEqual(pinned("s-white"), { staticColor: "white" });
+  assert.deepEqual(pinned("s-black"), { staticColor: "black" });
+  for (const ref of ["s-tw", "s-tsw", "n-white", "n-var"])
+    assert.equal(plan(rec(ref), sctx).status, "ok", ref);
+  assert.equal(
+    plan(rec("s-white", { staticColor: "black" }), sctx).rule,
+    "staticColor differs",
+  );
+  assert.equal(
+    plan(rec("s-white", { staticColor: "white" }), sctx).status,
+    "ok",
+  );
+});
