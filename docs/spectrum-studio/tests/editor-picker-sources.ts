@@ -33,9 +33,11 @@ assert.match(
   "styleContexts must pass undefined (no semantics) to canonicalBaseAliasRows.",
 );
 
-// Files that render a token picker do not read generated semantics.
+// Files that render a token picker do not read generated semantics. Shared
+// editor blocks in src/panels/design render pickers for every editor.
 const pickerFiles = [structuresEditorDefinition, stylesEditorDefinition]
   .flatMap((editor) => editor.ui)
+  .concat("src/panels/design")
   .flatMap((directory) =>
     readdirSync(join(root, directory), { recursive: true })
       .map(String)

@@ -15,9 +15,8 @@ import {
   useMemo,
   useRef,
   useState,
-  type PointerEvent as ReactPointerEvent,
-  type WheelEvent as ReactWheelEvent,
 } from "react";
+import { useCanvasPanZoom } from "../../panels/design/useCanvasPanZoom";
 import { editModeAtom } from "../../state/view/editMode";
 import {
   assignStructureAtom,
@@ -123,12 +122,16 @@ export function StructureDesignView() {
     incoming.structure !== null &&
     incoming.structure.conceptId !== deferred.structure?.conceptId;
   const displayed = pending ? deferred : incoming;
+  const status = pending ? "pending" : result.status;
   const content = useMemo(
     () =>
       result.ready?.value.kind === "structures" &&
       result.ready.input.selectedId ===
         (displayed.structure?.conceptId ?? null) && (
         <StructureDesignContent
+          status={status}
+          error={result.error}
+          onRetry={result.retry}
           input={{
             ...result.ready.value,
             ...displayed,
@@ -138,33 +141,42 @@ export function StructureDesignView() {
           }}
         />
       ),
-    [displayed, result.ready, references],
+    [displayed, result.ready, references, status, result.error, result.retry],
   );
+  // Only the canvas waits for derived work; editing panels stay usable.
   return (
-    <DerivedContentBoundary
-      state={pending ? "pending" : result.status}
-      label="Updating Structure preview"
-      error={result.error}
-      onRetry={result.retry}
+    <div
+      className="structureDesignWork"
+      inert={
+        pending ||
+        result.ready?.input.selectedId !==
+          (incoming.structure?.conceptId ?? null) ||
+        undefined
+      }
     >
-      <div
-        className="structureDesignWork"
-        inert={
-          pending ||
-          result.ready?.input.selectedId !==
-            (incoming.structure?.conceptId ?? null) ||
-          undefined
-        }
-      >
-        {content}
-      </div>
-    </DerivedContentBoundary>
+      {content || (
+        <DerivedContentBoundary
+          state={status}
+          label="Updating Structure preview"
+          error={result.error}
+          onRetry={result.retry}
+        >
+          <div />
+        </DerivedContentBoundary>
+      )}
+    </div>
   );
 }
 
 function StructureDesignContent({
   input,
+  status,
+  error,
+  onRetry,
 }: {
+  status: "pending" | "ready" | "unavailable";
+  error?: string;
+  onRetry?: () => void;
   input: ExtractAtomValue<typeof structureDesignInputAtom> &
     Omit<
       Extract<EditorPreviewOutput, { kind: "structures" }>,
@@ -330,71 +342,7 @@ function StructureDesignContent({
   );
   const stage = useRef<HTMLDivElement>(null);
   const natural = useRef<HTMLDivElement>(null);
-  const panGesture = useRef<{
-    pointerId: number;
-    startX: number;
-    startY: number;
-    panX: number;
-    panY: number;
-    moved: boolean;
-  } | null>(null);
-  const suppressClick = useRef(false);
-  const [canvasPan, setCanvasPan] = useState({ x: 0, y: 0 });
-  const [canvasZoom, setCanvasZoom] = useState(1);
-  const [spacePressed, setSpacePressed] = useState(false);
-  const [isPanning, setIsPanning] = useState(false);
-  const beginPan = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0 || !(event.target instanceof Element)) return;
-    const target = event.target;
-    const control = target.closest(
-      "button, input, textarea, select, [role='button'], [role='combobox'], [role='switch'], [role='radio'], [role='checkbox']",
-    );
-    if (control || (!spacePressed && target.closest(".structurePreview")))
-      return;
-    panGesture.current = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startY: event.clientY,
-      panX: canvasPan.x,
-      panY: canvasPan.y,
-      moved: false,
-    };
-    event.currentTarget.setPointerCapture(event.pointerId);
-    setIsPanning(true);
-    event.preventDefault();
-  };
-  const movePan = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const gesture = panGesture.current;
-    if (!gesture || gesture.pointerId !== event.pointerId) return;
-    const dx = event.clientX - gesture.startX;
-    const dy = event.clientY - gesture.startY;
-    if (Math.hypot(dx, dy) > 3) gesture.moved = true;
-    setCanvasPan({ x: gesture.panX + dx, y: gesture.panY + dy });
-  };
-  const endPan = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const gesture = panGesture.current;
-    if (!gesture || gesture.pointerId !== event.pointerId) return;
-    suppressClick.current = gesture.moved;
-    panGesture.current = null;
-    setIsPanning(false);
-    if (event.currentTarget.hasPointerCapture(event.pointerId))
-      event.currentTarget.releasePointerCapture(event.pointerId);
-  };
-  const zoomCanvas = (event: ReactWheelEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    const frame = event.currentTarget.getBoundingClientRect();
-    const x = event.clientX - frame.left;
-    const y = event.clientY - frame.top;
-    const nextZoom = Math.min(
-      2.5,
-      Math.max(0.25, canvasZoom * Math.exp(-event.deltaY * 0.001)),
-    );
-    setCanvasPan((current) => ({
-      x: x - ((x - current.x) / canvasZoom) * nextZoom,
-      y: y - ((y - current.y) / canvasZoom) * nextZoom,
-    }));
-    setCanvasZoom(nextZoom);
-  };
+  const canvas = useCanvasPanZoom(".structurePreview");
   const [layout, setLayout] = useState<PreviewLayoutContext>(UNMEASURED_LAYOUT);
   const [moduleLayouts, setModuleLayouts] = useState<
     Record<string, PreviewLayoutContext>
@@ -662,228 +610,214 @@ function StructureDesignContent({
               isReadOnly={!editing}
             />
           )}
-          {/* eslint-disable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex */}
-          <div
-            className="structureDesignStage"
-            ref={stage}
-            role="application"
-            aria-label="Structure preview canvas"
-            tabIndex={0}
-            data-panning={isPanning || undefined}
-            onPointerDown={beginPan}
-            onPointerMove={movePan}
-            onPointerUp={endPan}
-            onPointerCancel={() => {
-              panGesture.current = null;
-              setIsPanning(false);
-            }}
-            onClickCapture={(event) => {
-              if (!suppressClick.current) return;
-              suppressClick.current = false;
-              event.preventDefault();
-              event.stopPropagation();
-            }}
-            onWheel={zoomCanvas}
-            onKeyDown={(event) => {
-              if (event.key === " " && event.target === event.currentTarget) {
-                event.preventDefault();
-                setSpacePressed(true);
-              }
-            }}
-            onKeyUp={(event) => {
-              if (event.key === " " && event.target === event.currentTarget)
-                setSpacePressed(false);
-            }}
-            onBlur={() => setSpacePressed(false)}
-          >
-            <div
-              className="structureDesignViewport"
-              style={{
-                transform: `translate3d(${canvasPan.x}px, ${canvasPan.y}px, 0) scale(${canvasZoom})`,
-              }}
+          <div className="structureDesignStageFrame">
+            <DerivedContentBoundary
+              state={status}
+              label="Updating Structure preview"
+              error={error}
+              onRetry={onRetry}
             >
-              {effective?.issues.length ? (
-                <EditorIssues
-                  heading="Resolve variant differences"
-                  issues={effective.issues}
-                />
-              ) : generation.status === "error" ||
-                compositionResult?.status === "error" ? (
-                <EditorIssues
-                  heading="Generation needs repair"
-                  issues={[
-                    generation.status === "error"
-                      ? generation.error
-                      : compositionResult?.status === "error"
-                        ? compositionResult.error
-                        : "",
-                  ]}
-                />
-              ) : (
-                <div className="structureVariantFrames">
-                  {canvasGrid.map((column) => (
-                    <div
-                      key={column.propertyId ?? "default"}
-                      className="structureVariantColumn"
-                    >
-                      {column.label && (
-                        <span
-                          className={`structureVariantLabel structureVariantColumnLabel ${variantColumnLabelTextStyles}`}
+              <div
+                className="structureDesignStage"
+                ref={stage}
+                aria-label="Structure preview canvas"
+                {...canvas.stageProps}
+              >
+                <div
+                  className="structureDesignViewport"
+                  style={canvas.viewportStyle}
+                >
+                  {effective?.issues.length ? (
+                    <EditorIssues
+                      heading="Resolve variant differences"
+                      issues={effective.issues}
+                    />
+                  ) : generation.status === "error" ||
+                    compositionResult?.status === "error" ? (
+                    <EditorIssues
+                      heading="Generation needs repair"
+                      issues={[
+                        generation.status === "error"
+                          ? generation.error
+                          : compositionResult?.status === "error"
+                            ? compositionResult.error
+                            : "",
+                      ]}
+                    />
+                  ) : (
+                    <div className="structureVariantFrames">
+                      {canvasGrid.map((column) => (
+                        <div
+                          key={column.propertyId ?? "default"}
+                          className="structureVariantColumn"
                         >
-                          {column.label}
-                        </span>
-                      )}
-                      {column.cells.map((cell) => {
-                        const choose = () => {
-                          if (!column.propertyId) return;
-                          setCanvasCell(cell.key);
-                          setPropertyScope("parent");
-                          setPreview({
-                            activePropertyId: cell.preview.activePropertyId,
-                            options: cell.preview.options,
-                            booleans: cell.preview.booleans,
-                          });
-                        };
-                        const insertionPreview = (layout?: {
-                          structureId: string;
-                        }) =>
-                          layout
-                            ? layoutInsertionPreview(layout.structureId)
-                            : cell.preview;
-                        const report = (failure: unknown) =>
-                          notify.error(
-                            failure instanceof Error
-                              ? failure.message
-                              : String(failure),
-                          );
-                        return (
-                          <div
-                            key={cell.key}
-                            className="structureVariantOption"
-                            data-selected={cell.isActive || undefined}
-                          >
-                            {cell.label && (
-                              <span
-                                className={`structureVariantLabel ${variantLabelTextStyles}`}
+                          {column.label && (
+                            <span
+                              className={`structureVariantLabel structureVariantColumnLabel ${variantColumnLabelTextStyles}`}
+                            >
+                              {column.label}
+                            </span>
+                          )}
+                          {column.cells.map((cell) => {
+                            const choose = () => {
+                              if (!column.propertyId) return;
+                              setCanvasCell(cell.key);
+                              setPropertyScope("parent");
+                              setPreview({
+                                activePropertyId: cell.preview.activePropertyId,
+                                options: cell.preview.options,
+                                booleans: cell.preview.booleans,
+                              });
+                            };
+                            const insertionPreview = (layout?: {
+                              structureId: string;
+                            }) =>
+                              layout
+                                ? layoutInsertionPreview(layout.structureId)
+                                : cell.preview;
+                            const report = (failure: unknown) =>
+                              notify.error(
+                                failure instanceof Error
+                                  ? failure.message
+                                  : String(failure),
+                              );
+                            return (
+                              <div
+                                key={cell.key}
+                                className="structureVariantOption"
+                                data-selected={cell.isActive || undefined}
                               >
-                                {cell.label}
-                              </span>
-                            )}
-                            <StructureOptionSample
-                              structure={previewStructure!}
-                              catalog={previewCatalog}
-                              references={references}
-                              rules={rules}
-                              bundle={
-                                generation.status === "ready"
-                                  ? generation.bundle
-                                  : undefined
-                              }
-                              mode={Object.fromEntries(
-                                JSON.parse(mode.key) as [string, string][],
-                              )}
-                              preview={cell.preview}
-                              structures={structureCandidates(
-                                catalog,
-                                structure.conceptId,
-                              )}
-                              taxonomy={taxonomy}
-                              selectedElementId={
-                                cell.isActive ? selectedElementId : null
-                              }
-                              onSelectElement={(id) => {
-                                choose();
-                                selectElement(id);
-                              }}
-                              onInsertStructure={
-                                editing
-                                  ? (targetId, index, expected, layout) => {
-                                      try {
-                                        requireCurrentStructure();
-                                        const id = insertStructure({
-                                          structureId:
-                                            layout?.structureId ??
-                                            structure.conceptId,
-                                          targetId,
-                                          index,
-                                          expected,
-                                          preview: insertionPreview(layout),
-                                        });
-                                        if (layout)
-                                          selectElement(`${layout.path}/${id}`);
-                                        choose();
-                                      } catch (failure) {
-                                        report(failure);
-                                      }
-                                    }
-                                  : undefined
-                              }
-                              onInsert={
-                                editing
-                                  ? (kind, index, expected, layout) => {
-                                      try {
-                                        requireCurrentStructure();
-                                        const id = insert({
-                                          structureId:
-                                            layout?.structureId ??
-                                            structure.conceptId,
-                                          kind,
-                                          index,
-                                          expected,
-                                          preview: insertionPreview(layout),
-                                        });
-                                        if (layout)
-                                          selectElement(`${layout.path}/${id}`);
-                                        choose();
-                                      } catch (failure) {
-                                        report(failure);
-                                      }
-                                    }
-                                  : undefined
-                              }
-                              onInsertLayout={
-                                editing
-                                  ? (index, expected, layout) => {
-                                      try {
-                                        requireCurrentStructure();
-                                        const id = insertLayout({
-                                          structureId:
-                                            layout?.structureId ??
-                                            structure.conceptId,
-                                          index,
-                                          expected,
-                                          preview: insertionPreview(layout),
-                                        });
-                                        if (layout)
-                                          selectElement(`${layout.path}/${id}`);
-                                        choose();
-                                      } catch (failure) {
-                                        report(failure);
-                                      }
-                                    }
-                                  : undefined
-                              }
-                            />
-                          </div>
-                        );
-                      })}
+                                {cell.label && (
+                                  <span
+                                    className={`structureVariantLabel ${variantLabelTextStyles}`}
+                                  >
+                                    {cell.label}
+                                  </span>
+                                )}
+                                <StructureOptionSample
+                                  structure={previewStructure!}
+                                  catalog={previewCatalog}
+                                  references={references}
+                                  rules={rules}
+                                  bundle={
+                                    generation.status === "ready"
+                                      ? generation.bundle
+                                      : undefined
+                                  }
+                                  mode={Object.fromEntries(
+                                    JSON.parse(mode.key) as [string, string][],
+                                  )}
+                                  preview={cell.preview}
+                                  structures={structureCandidates(
+                                    catalog,
+                                    structure.conceptId,
+                                  )}
+                                  taxonomy={taxonomy}
+                                  selectedElementId={
+                                    cell.isActive ? selectedElementId : null
+                                  }
+                                  onSelectElement={(id) => {
+                                    choose();
+                                    selectElement(id);
+                                  }}
+                                  onInsertStructure={
+                                    editing
+                                      ? (targetId, index, expected, layout) => {
+                                          try {
+                                            requireCurrentStructure();
+                                            const id = insertStructure({
+                                              structureId:
+                                                layout?.structureId ??
+                                                structure.conceptId,
+                                              targetId,
+                                              index,
+                                              expected,
+                                              preview: insertionPreview(layout),
+                                            });
+                                            if (layout)
+                                              selectElement(
+                                                `${layout.path}/${id}`,
+                                              );
+                                            choose();
+                                          } catch (failure) {
+                                            report(failure);
+                                          }
+                                        }
+                                      : undefined
+                                  }
+                                  onInsert={
+                                    editing
+                                      ? (kind, index, expected, layout) => {
+                                          try {
+                                            requireCurrentStructure();
+                                            const id = insert({
+                                              structureId:
+                                                layout?.structureId ??
+                                                structure.conceptId,
+                                              kind,
+                                              index,
+                                              expected,
+                                              preview: insertionPreview(layout),
+                                            });
+                                            if (layout)
+                                              selectElement(
+                                                `${layout.path}/${id}`,
+                                              );
+                                            choose();
+                                          } catch (failure) {
+                                            report(failure);
+                                          }
+                                        }
+                                      : undefined
+                                  }
+                                  onInsertLayout={
+                                    editing
+                                      ? (index, expected, layout) => {
+                                          try {
+                                            requireCurrentStructure();
+                                            const id = insertLayout({
+                                              structureId:
+                                                layout?.structureId ??
+                                                structure.conceptId,
+                                              index,
+                                              expected,
+                                              preview: insertionPreview(layout),
+                                            });
+                                            if (layout)
+                                              selectElement(
+                                                `${layout.path}/${id}`,
+                                              );
+                                            choose();
+                                          } catch (failure) {
+                                            report(failure);
+                                          }
+                                        }
+                                      : undefined
+                                  }
+                                />
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ))}
+                      {editing && (
+                        <ActionButton
+                          size="XS"
+                          aria-label="Add variant option"
+                          UNSAFE_className="structureVariantAdd"
+                          onPress={() =>
+                            setAddOptionRequest((value) => value + 1)
+                          }
+                        >
+                          <Add />
+                        </ActionButton>
+                      )}
                     </div>
-                  ))}
-                  {editing && (
-                    <ActionButton
-                      size="XS"
-                      aria-label="Add variant option"
-                      UNSAFE_className="structureVariantAdd"
-                      onPress={() => setAddOptionRequest((value) => value + 1)}
-                    >
-                      <Add />
-                    </ActionButton>
                   )}
                 </div>
-              )}
-            </div>
+              </div>
+            </DerivedContentBoundary>
           </div>
-          {/* eslint-enable jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/no-noninteractive-tabindex */}
           <StructurePreview
             name={structure.name}
             resolved={resolved}

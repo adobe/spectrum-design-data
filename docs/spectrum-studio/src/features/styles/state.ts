@@ -497,14 +497,25 @@ export const resetStyleOptionAppearanceAtom = atom(
 );
 export const addStyleApplicationAtom = atom(
   null,
-  (get, set, input: { recipeId: string; ruleId: string }) => {
+  (
+    get,
+    set,
+    input: { recipeId: string; ruleId: string; outputIds?: string[] },
+  ) => {
     const recipe = styleRecipe(get, input.recipeId);
+    const rule = get(authoringSourceSnapshotAtom).rules?.find(
+      (rule) => rule.id === input.ruleId,
+    );
+    if (!rule) throw new Error("This rule is no longer available.");
+    const outputIds = input.outputIds ?? [];
     if (
-      !get(authoringSourceSnapshotAtom).rules?.some(
-        (rule) => rule.id === input.ruleId,
+      outputIds.some(
+        (id) =>
+          rule.type !== "conditional" ||
+          !rule.outputs?.some((output) => output.id === id),
       )
     )
-      throw new Error("This rule is no longer available.");
+      throw new Error("Choose states that this rule provides.");
     if (recipe.applications.some((entry) => entry.ruleId === input.ruleId))
       return;
     writeStyleRecipe(
@@ -514,7 +525,7 @@ export const addStyleApplicationAtom = atom(
         ...recipe,
         applications: [
           ...recipe.applications,
-          { id: crypto.randomUUID(), ruleId: input.ruleId, outputIds: [] },
+          { id: crypto.randomUUID(), ruleId: input.ruleId, outputIds },
         ],
       },
       get(taxonomyDocumentAtom),

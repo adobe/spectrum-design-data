@@ -127,6 +127,53 @@ export function stylePreviewOptions(
     ),
   );
 }
+/**
+ * Preview state after clicking a canvas sample: shows the sample's options,
+ * state and color family, and makes a property whose option differs from its
+ * default the active edit target (keeping the current active property if valid).
+ */
+export function stylePreviewForSample<
+  Preview extends {
+    options: Record<string, string>;
+    activePropertyId?: string | null;
+    familyId?: string;
+    outputId?: string;
+  },
+>(
+  recipe: StyleRecipe,
+  preview: Preview,
+  sample: {
+    optionIds: readonly string[];
+    outputId?: string;
+    familyId?: string;
+  },
+): Preview {
+  const variants = recipe.options.filter(
+    (property): property is VariantProperty => property.kind === "variant",
+  );
+  const options = { ...preview.options };
+  variants.forEach((property, index) => {
+    const id = sample.optionIds[index];
+    if (property.options.some((option) => option.id === id))
+      options[property.id] = id;
+  });
+  const keep = variants.some(
+    (property) => property.id === preview.activePropertyId,
+  );
+  const changed = variants.find(
+    (property) => options[property.id] !== property.defaultOptionId,
+  );
+  return {
+    ...preview,
+    options,
+    activePropertyId: keep
+      ? preview.activePropertyId
+      : (changed?.id ?? preview.activePropertyId ?? null),
+    outputId: sample.outputId,
+    ...(sample.familyId !== undefined && { familyId: sample.familyId }),
+  };
+}
+
 /** The variant option an appearance edit writes to, or undefined for the base appearance. */
 export function styleEditTarget(
   recipe: StyleRecipe,

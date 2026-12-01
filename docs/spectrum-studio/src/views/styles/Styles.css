@@ -37,18 +37,79 @@
   min-width: 0;
   overflow: hidden;
 }
+.stylesCanvasFrame {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
 .stylesCanvas {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 200px;
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+.stylesCanvas[data-panning] {
+  cursor: grabbing;
+}
+.stylesCanvasViewport {
   display: flex;
   flex: 1;
   align-items: center;
   justify-content: center;
   gap: 24px;
   flex-wrap: wrap;
-  min-width: 0;
-  min-height: 200px;
   padding: 32px;
-  border-radius: 16px;
+  transform-origin: 0 0;
+}
+.stylesSampleButton {
+  all: unset;
+  display: flex;
+  border-radius: 8px;
+  outline: 2px solid transparent;
+  outline-offset: 6px;
+  cursor: pointer;
+}
+.stylesSampleButton[aria-pressed="true"],
+.stylesSampleButton:focus-visible {
+  outline-color: var(--studio-selection, #4b75ff);
+}
+.stylePermutations {
+  flex: 1;
+  min-width: 0;
+  padding: 24px;
   overflow: auto;
+}
+.stylePermutationsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+.stylePermutations figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 16px;
+  min-width: 0;
+}
+.stylePermutations figcaption,
+.stylePermutationTokens {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.stylePermutationTokens {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: monospace;
 }
 .stylesCanvas figure {
   display: flex;
@@ -79,9 +140,4 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-}
-.stylesEmpty {
-  display: grid;
-  flex: 1;
-  place-items: center;
 }

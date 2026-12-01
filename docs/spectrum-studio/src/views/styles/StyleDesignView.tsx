@@ -5,14 +5,14 @@ import {
   AccordionItemPanel,
   AccordionItemTitle,
   ActionButton,
+  Button,
   Checkbox,
   CheckboxGroup,
   PickerItem,
-  Text,
   TextField,
 } from "@react-spectrum/s2";
 import Delete from "@react-spectrum/s2/icons/Delete";
-import { memo } from "react";
+import { memo, useCallback, useMemo } from "react";
 import { useAtom, useAtomValue, useStore } from "jotai";
 import { DesignMetadataPanel } from "../../panels/design/DesignMetadataPanel";
 import {
@@ -20,6 +20,8 @@ import {
   DesignValueDisplay,
 } from "../../panels/design/DesignEditorPanel";
 import { DesignProperties } from "../../panels/design/DesignProperties";
+import { EditorEmptyState } from "../../panels/design/EditorEmptyState";
+import { EditorIssues } from "../../panels/design/EditorIssues";
 import { Picker } from "../../components/fields/Picker";
 import { IconSamplePicker } from "../../components/fields/IconSamplePicker";
 import { SideLabelRow } from "../../components/fields/SideLabelRow";
@@ -65,13 +67,23 @@ import {
   styleSampleIcon,
 } from "../../features/styles/iconPreview";
 import { ruleAppliesTo } from "../../features/logic/applicability";
+import type { ConditionalRule } from "../../features/logic/model";
+import { previewStyleApplication } from "../../features/styles/artifacts";
+import {
+  StyleRuleDialog,
+  type StyleRuleDraft,
+} from "../../panels/styles/StyleRuleDialog";
+import { resolvedStructuresAtom } from "../../features/structures/state";
+import { structuresUsingTextStyle } from "../../features/styles/textAppearance";
 import { termLabel } from "../../features/taxonomy/termPresentation";
 import {
   stylePropertiesEditor,
   stylePropertyOperations,
   stylePreviewOptions,
   styleEditTarget,
+  stylePreviewForSample,
 } from "../../features/styles/variants";
+import { useCanvasPanZoom } from "../../panels/design/useCanvasPanZoom";
 import "./Styles.css";
 import { useEditorPreview } from "../../features/edit-session/useEditorPreview";
 import { DerivedContentBoundary } from "../../components/DerivedContentBoundary";
@@ -91,42 +103,58 @@ export function StyleDesignView({
     result.ready.input.selectedId === selected
       ? result.ready
       : undefined;
-  return recipe ? (
+  if (!recipe)
+    return (
+      <EditorEmptyState
+        heading={
+          document.recipes.length
+            ? "Select a style to edit"
+            : "Add a style to begin"
+        }
+      />
+    );
+  // Only the preview waits for derived work; editing panels stay usable.
+  return ready && ready.value.kind === "styles" ? (
+    <StyleDesignContent
+      key={recipe.id}
+      recipe={recipe}
+      permutations={permutations}
+      computed={ready.value}
+      status={result.status}
+      error={result.error}
+      onRetry={result.retry}
+      sampleRecipe={
+        ready.input.source.styles?.recipes.find(
+          (item) => item.id === recipe.id,
+        ) ?? recipe
+      }
+    />
+  ) : (
     <DerivedContentBoundary
       state={result.status}
       label="Updating Style preview"
       error={result.error}
       onRetry={result.retry}
     >
-      {ready && ready.value.kind === "styles" && (
-        <StyleDesignContent
-          key={recipe.id}
-          recipe={recipe}
-          permutations={permutations}
-          computed={ready.value}
-          sampleRecipe={
-            ready.input.source.styles?.recipes.find(
-              (item) => item.id === recipe.id,
-            ) ?? recipe
-          }
-        />
-      )}
+      <div className="stylesWork" />
     </DerivedContentBoundary>
-  ) : (
-    <div className="stylesEmpty">
-      <Text>Select a style</Text>
-    </div>
   );
 }
 const StyleDesignContent = memo(function StyleDesignContent({
   recipe,
   permutations,
   computed,
+  status,
+  error,
+  onRetry,
   sampleRecipe,
 }: {
   recipe: StyleRecipe;
   permutations: boolean;
   computed: Extract<EditorPreviewOutput, { kind: "styles" }>;
+  status: "pending" | "ready" | "unavailable";
+  error?: string;
+  onRetry?: () => void;
   sampleRecipe: StyleRecipe;
 }) {
   const taxonomy = useAtomValue(taxonomyDocumentAtom),
@@ -215,19 +243,44 @@ const StyleDesignContent = memo(function StyleDesignContent({
       (row) => row.property !== "lineHeight" || row.scaleIndex === index,
     );
   };
-  const publications = new Set(
-    (source.styles?.publications ?? [])
-      .filter((row) => row.recipeId === recipe.id)
-      .flatMap((row) => Object.values(row.rows)),
+  const structures = useAtomValue(resolvedStructuresAtom);
+  const usedIn = useMemo(() => {
+    const publications = new Set(
+      (source.styles?.publications ?? [])
+        .filter((row) => row.recipeId === recipe.id)
+        .flatMap((row) => Object.values(row.rows)),
+    );
+    return [
+      ...(source.components?.components
+        .filter((component) =>
+          component.assignments.some(
+            (assignment) =>
+              assignment.$ref && publications.has(assignment.$ref),
+          ),
+        )
+        .map((component) => component.declaration.displayName) ?? []),
+      ...structuresUsingTextStyle(structures, recipe.id),
+    ];
+  }, [source.styles?.publications, source.components, structures, recipe.id]);
+  const rules = useMemo(
+    () =>
+      source.rules?.filter(
+        (rule): rule is ConditionalRule => rule.type === "conditional",
+      ) ?? [],
+    [source.rules],
   );
-  const usedIn =
-    source.components?.components.filter((component) =>
-      component.assignments.some(
-        (assignment) => assignment.$ref && publications.has(assignment.$ref),
+  const availableRules = rules.filter(
+    (rule) =>
+      ruleAppliesTo(rule, recipe.kind === "shadow" ? "elevation" : "color") &&
+      !recipe.applications.some(
+        (application) => application.ruleId === rule.id,
       ),
-    ) ?? [];
-  const rules =
-    source.rules?.filter((rule) => rule.type === "conditional") ?? [];
+  );
+  const previewRule = useCallback(
+    (draft: StyleRuleDraft) =>
+      previewStyleApplication(source, recipe.id, draft),
+    [source, recipe.id],
+  );
   const sampleIcon = styleSampleIcon(
     recipe,
     sampleIcons[recipe.id] ?? source.styles?.examples[recipe.id]?.icon,
@@ -239,58 +292,122 @@ const StyleDesignContent = memo(function StyleDesignContent({
         termLabel(taxonomy.terms.find((term) => term.id === id)?.value ?? id),
       )
       .join(" + ");
+  const canvas = useCanvasPanZoom(".stylesSampleButton");
+  const shownOptions = JSON.stringify(selectedOptions);
+  const issues = (
+    <EditorIssues
+      heading="Style preview needs repair"
+      issues={[
+        contexts.error ?? "",
+        ...artifacts.issues
+          .filter((issue) => !issue.recipeId || issue.recipeId === recipe.id)
+          .map((issue) => issue.message),
+      ]}
+    />
+  );
+  const figure = (color: StyleRow, details: boolean) => {
+    const label = [
+      styleVariantLabel(recipe, color.optionIds),
+      color.outputId && outputLabel(color.classification),
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    const sample = (
+      <StyleSample
+        recipe={sampleRecipe}
+        rows={sampleRows(color)}
+        surface={String(surface.backgroundColor)}
+        gamut={source.colorSystem.settings.colorOutput.authoringGamut}
+        icon={sampleIcon}
+        label={color.name}
+        sampleText={sampleText}
+        large
+      />
+    );
+    return (
+      <figure key={color.token.uuid}>
+        {label && <figcaption>{label}</figcaption>}
+        {details ? (
+          <>
+            {sample}
+            <ul className="stylesPermutationTokens">
+              {sampleRows(color).map((row) => (
+                <li key={row.conceptId}>{row.name}</li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <button
+            type="button"
+            className="stylesSampleButton"
+            aria-pressed={JSON.stringify(color.optionIds) === shownOptions}
+            aria-label={`Select ${label || name}`}
+            onClick={() =>
+              setPreview(stylePreviewForSample(recipe, preview, color))
+            }
+          >
+            {sample}
+          </button>
+        )}
+      </figure>
+    );
+  };
+  if (permutations)
+    return (
+      <div
+        className="stylePermutations"
+        data-component="StylePermutationsView"
+        style={surface}
+      >
+        <h1>{name} permutations</h1>
+        {!recipe.applications.length && (
+          <p>
+            Add an interaction rule to derive state-specific tokens. Untargeted
+            properties keep their default values.
+          </p>
+        )}
+        <DerivedContentBoundary
+          state={status}
+          label="Updating Style permutations"
+          error={error}
+          onRetry={onRetry}
+        >
+          {issues}
+          <div className="stylePermutationsGrid">
+            {colors.map((color) => figure(color, true))}
+          </div>
+        </DerivedContentBoundary>
+      </div>
+    );
   return (
-    <div
-      className={`stylesWork${permutations ? " stylesPermutations" : ""}`}
-      data-component="StyleDesignView"
-    >
+    <div className="stylesWork" data-component="StyleDesignView">
       <DesignMetadataPanel
         label="Style metadata"
         name={name}
         onRename={(name) => store.set(renameStyleAtom, { id: recipe.id, name })}
-        usedIn={
-          usedIn
-            .map((component) => component.declaration.displayName)
-            .join(", ") || "None"
-        }
+        usedIn={usedIn.join(", ") || "Not used in Components or Structures"}
         isReadOnly={!editing}
         report={notify.error}
         generation={
           <div className="structureEditorFields">
             {editing && (
-              <Picker
-                size="S"
-                label="Interaction rule"
-                selectedKey={null}
-                onSelectionChange={(id) => {
-                  if (typeof id === "string")
-                    report(() =>
-                      store.set(addStyleApplicationAtom, {
-                        recipeId: recipe.id,
-                        ruleId: id,
-                      }),
-                    );
-                }}
-              >
-                {rules
-                  .filter((rule) =>
-                    ruleAppliesTo(
-                      rule,
-                      recipe.kind === "shadow" ? "elevation" : "color",
-                    ),
-                  )
-                  .filter(
-                    (rule) =>
-                      !recipe.applications.some(
-                        (application) => application.ruleId === rule.id,
-                      ),
-                  )
-                  .map((rule) => (
-                    <PickerItem key={rule.id} id={rule.id}>
-                      {rule.name}
-                    </PickerItem>
-                  ))}
-              </Picker>
+              <StyleRuleDialog
+                rules={availableRules}
+                outputLabel={(output) => outputLabel(output.classification)}
+                preview={previewRule}
+                onApply={(draft) =>
+                  store.set(addStyleApplicationAtom, {
+                    recipeId: recipe.id,
+                    ruleId: draft.ruleId,
+                    outputIds: draft.outputIds,
+                  })
+                }
+                trigger={
+                  <Button variant="secondary" size="S">
+                    Add interaction rule
+                  </Button>
+                }
+              />
             )}
             {recipe.applications.map((application) => {
               const rule = rules.find((rule) => rule.id === application.ruleId);
@@ -343,267 +460,249 @@ const StyleDesignContent = memo(function StyleDesignContent({
           </div>
         }
       />
-      <div
-        className="stylesCanvas"
-        style={surface}
-        aria-label={`${name} ${permutations ? "permutations" : "preview"}`}
-      >
-        {contexts.error && <p role="alert">{contexts.error}</p>}
-        {artifacts.issues
-          .filter((issue) => !issue.recipeId || issue.recipeId === recipe.id)
-          .map((issue) => (
-            <p role="alert" key={issue.message}>
-              {issue.message}
-            </p>
-          ))}
-        {colors.map((color) => (
-          <figure key={color.token.uuid}>
-            {styleVariantLabel(recipe, color.optionIds) && (
-              <figcaption>
-                {styleVariantLabel(recipe, color.optionIds)}
-              </figcaption>
-            )}
-            <StyleSample
-              recipe={sampleRecipe}
-              rows={sampleRows(color)}
-              surface={String(surface.backgroundColor)}
-              gamut={source.colorSystem.settings.colorOutput.authoringGamut}
-              icon={sampleIcon}
-              label={color.name}
-              sampleText={sampleText}
-              large
-            />
-          </figure>
-        ))}
+      <div className="stylesCanvasFrame">
+        <DerivedContentBoundary
+          state={status}
+          label="Updating Style preview"
+          error={error}
+          onRetry={onRetry}
+        >
+          <div
+            className="stylesCanvas"
+            style={surface}
+            aria-label={`${name} preview canvas`}
+            {...canvas.stageProps}
+          >
+            <div className="stylesCanvasViewport" style={canvas.viewportStyle}>
+              {issues}
+              {colors.map((color) => figure(color, false))}
+            </div>
+          </div>
+        </DerivedContentBoundary>
       </div>
-      {!permutations && (
-        <DesignEditorPanel label="Style properties and appearance">
-          <DesignProperties
-            namingScope="styles"
-            previewControls={
-              appearance.color?.kind === "families" && (
+      <DesignEditorPanel label="Style properties and appearance">
+        <DesignProperties
+          namingScope="styles"
+          previewControls={
+            appearance.color?.kind === "families" && (
+              <Picker
+                size="S"
+                label="Color"
+                selectedKey={previewFamilyId ?? null}
+                onSelectionChange={(id) => {
+                  if (typeof id === "string")
+                    setPreview({ ...preview, familyId: id });
+                }}
+              >
+                {appearance.color.familyIds.map((id) => (
+                  <PickerItem key={id} id={id}>
+                    {source.colorSystem.scales.find((scale) => scale.id === id)
+                      ?.name ?? "Unavailable family"}
+                  </PickerItem>
+                ))}
+              </Picker>
+            )
+          }
+          editor={stylePropertiesEditor(recipe)}
+          operations={stylePropertyOperations}
+          supportedKinds={["variant"]}
+          taxonomy={taxonomy}
+          preview={{
+            activePropertyId,
+            options: previewOptions,
+            booleans: {},
+            indentationLevel: 0,
+          }}
+          isReadOnly={!editing}
+          report={notify.error}
+          onPreview={(patch) => {
+            if (patch.activePropertyId !== undefined || patch.options)
+              setPreview({
+                ...preview,
+                ...(patch.activePropertyId !== undefined && {
+                  activePropertyId: patch.activePropertyId,
+                }),
+                ...(patch.options && { options: patch.options }),
+              });
+          }}
+          onChange={(editor, nextTaxonomy) => {
+            const before = stylePropertiesEditor(recipe);
+            const removedProperty = before.properties.find(
+              (property) =>
+                !editor.properties.some((entry) => entry.id === property.id),
+            );
+            const removedOption = before.properties
+              .flatMap((property) =>
+                property.kind === "variant" ? property.options : [],
+              )
+              .find(
+                (option) =>
+                  !editor.properties.some(
+                    (property) =>
+                      property.kind === "variant" &&
+                      property.options.some((entry) => entry.id === option.id),
+                  ),
+              );
+            const input = {
+              recipeId: recipe.id,
+              editor,
+              taxonomy: nextTaxonomy,
+            };
+            if (removedProperty || removedOption) {
+              notify.remove({
+                kind: removedProperty ? "styleProperty" : "styleOption",
+                noun: (removedProperty ?? removedOption)!.name,
+                run: (store) => {
+                  store.set(editStylePropertiesAtom, input);
+                  return before;
+                },
+                undo: (editor) =>
+                  store.set(editStylePropertiesAtom, {
+                    recipeId: recipe.id,
+                    editor,
+                  }),
+              });
+            } else store.set(editStylePropertiesAtom, input);
+          }}
+        />
+        <div className="structureAppearanceLoose">
+          {recipe.kind === "icon" && (
+            <IconSamplePicker
+              selectedIcon={sampleIcon}
+              allowedIcons={styleIconChoices(recipe)}
+              size="S"
+              onChange={(icon) =>
+                setSampleIcons({ ...sampleIcons, [recipe.id]: icon })
+              }
+            />
+          )}
+          {recipe.kind === "text" && (
+            <SideLabelRow label="Sample text" size="S" labelWidth="auto">
+              {(labelId) => (
+                <TextField
+                  aria-labelledby={labelId}
+                  size="S"
+                  value={sampleText}
+                  onChange={setSampleText}
+                  styles={style({ width: "full", minWidth: 0 })}
+                />
+              )}
+            </SideLabelRow>
+          )}
+          <DesignValueDisplay
+            value={preview.display}
+            onChange={(display) => setPreview({ ...preview, display })}
+          />
+        </div>
+        <Accordion
+          size="S"
+          density="spacious"
+          defaultExpandedKeys={["appearance"]}
+        >
+          <AccordionItem id="appearance">
+            <AccordionItemTitle>Appearance</AccordionItemTitle>
+            <AccordionItemPanel>
+              <div className="structureEditorFields">
                 <Picker
                   size="S"
-                  label="Color"
-                  selectedKey={previewFamilyId ?? null}
+                  label="Preview state"
+                  selectedKey={previewOutputId ?? "base"}
                   onSelectionChange={(id) => {
                     if (typeof id === "string")
-                      setPreview({ ...preview, familyId: id });
+                      setPreview({
+                        ...preview,
+                        outputId: id === "base" ? undefined : id,
+                      });
                   }}
                 >
-                  {appearance.color.familyIds.map((id) => (
-                    <PickerItem key={id} id={id}>
-                      {source.colorSystem.scales.find(
-                        (scale) => scale.id === id,
-                      )?.name ?? "Unavailable family"}
-                    </PickerItem>
-                  ))}
-                </Picker>
-              )
-            }
-            editor={stylePropertiesEditor(recipe)}
-            operations={stylePropertyOperations}
-            supportedKinds={["variant"]}
-            taxonomy={taxonomy}
-            preview={{
-              activePropertyId,
-              options: previewOptions,
-              booleans: {},
-              indentationLevel: 0,
-            }}
-            isReadOnly={!editing}
-            report={notify.error}
-            onPreview={(patch) => {
-              if (patch.activePropertyId !== undefined || patch.options)
-                setPreview({
-                  ...preview,
-                  ...(patch.activePropertyId !== undefined && {
-                    activePropertyId: patch.activePropertyId,
-                  }),
-                  ...(patch.options && { options: patch.options }),
-                });
-            }}
-            onChange={(editor, nextTaxonomy) => {
-              const before = stylePropertiesEditor(recipe);
-              const removedProperty = before.properties.find(
-                (property) =>
-                  !editor.properties.some((entry) => entry.id === property.id),
-              );
-              const removedOption = before.properties
-                .flatMap((property) =>
-                  property.kind === "variant" ? property.options : [],
-                )
-                .find(
-                  (option) =>
-                    !editor.properties.some(
-                      (property) =>
-                        property.kind === "variant" &&
-                        property.options.some(
-                          (entry) => entry.id === option.id,
+                  <PickerItem id="base">Default</PickerItem>
+                  {recipe.applications
+                    .flatMap((application) =>
+                      rules
+                        .filter((rule) => rule.id === application.ruleId)
+                        .flatMap((rule) =>
+                          (rule.outputs ?? []).filter((output) =>
+                            application.outputIds.includes(output.id),
+                          ),
                         ),
-                    ),
-                );
-              const input = {
-                recipeId: recipe.id,
-                editor,
-                taxonomy: nextTaxonomy,
-              };
-              if (removedProperty || removedOption) {
-                notify.remove({
-                  kind: removedProperty ? "styleProperty" : "styleOption",
-                  noun: (removedProperty ?? removedOption)!.name,
-                  run: (store) => {
-                    store.set(editStylePropertiesAtom, input);
-                    return before;
-                  },
-                  undo: (editor) =>
-                    store.set(editStylePropertiesAtom, {
-                      recipeId: recipe.id,
-                      editor,
-                    }),
-                });
-              } else store.set(editStylePropertiesAtom, input);
-            }}
-          />
-          <div className="structureAppearanceLoose">
-            {recipe.kind === "icon" && (
-              <IconSamplePicker
-                selectedIcon={sampleIcon}
-                allowedIcons={styleIconChoices(recipe)}
-                size="S"
-                onChange={(icon) =>
-                  setSampleIcons({ ...sampleIcons, [recipe.id]: icon })
-                }
-              />
-            )}
-            {recipe.kind === "text" && (
-              <SideLabelRow label="Sample text" size="S" labelWidth="auto">
-                {(labelId) => (
-                  <TextField
-                    aria-labelledby={labelId}
-                    size="S"
-                    value={sampleText}
-                    onChange={setSampleText}
-                    styles={style({ width: "full", minWidth: 0 })}
-                  />
-                )}
-              </SideLabelRow>
-            )}
-            <DesignValueDisplay
-              value={preview.display}
-              onChange={(display) => setPreview({ ...preview, display })}
-            />
-          </div>
-          <Accordion
-            size="S"
-            density="spacious"
-            defaultExpandedKeys={["appearance"]}
-          >
-            <AccordionItem id="appearance">
-              <AccordionItemTitle>Appearance</AccordionItemTitle>
-              <AccordionItemPanel>
-                <div className="structureEditorFields">
+                    )
+                    .map((output) => (
+                      <PickerItem key={output.id} id={output.id}>
+                        {outputLabel(output.classification)}
+                      </PickerItem>
+                    ))}
+                </Picker>
+                {recipe.kind === "text" && appearance.lineHeight && (
                   <Picker
-                    size="S"
-                    label="Preview state"
-                    selectedKey={previewOutputId ?? "base"}
+                    label="Text size index"
+                    selectedKey={String(
+                      preview.scaleIndex ??
+                        references.find(
+                          (reference) =>
+                            reference.metricId ===
+                            appearance.lineHeight?.metricId,
+                        )?.index ??
+                        "",
+                    )}
                     onSelectionChange={(id) => {
                       if (typeof id === "string")
-                        setPreview({
-                          ...preview,
-                          outputId: id === "base" ? undefined : id,
-                        });
+                        setPreview({ ...preview, scaleIndex: Number(id) });
                     }}
                   >
-                    <PickerItem id="base">Default</PickerItem>
-                    {recipe.applications
-                      .flatMap((application) =>
-                        rules
-                          .filter((rule) => rule.id === application.ruleId)
-                          .flatMap((rule) =>
-                            (rule.outputs ?? []).filter((output) =>
-                              application.outputIds.includes(output.id),
-                            ),
-                          ),
+                    {references
+                      .filter(
+                        (reference) =>
+                          reference.metricId ===
+                            appearance.lineHeight?.metricId &&
+                          reference.index !== undefined,
                       )
-                      .map((output) => (
-                        <PickerItem key={output.id} id={output.id}>
-                          {outputLabel(output.classification)}
+                      .map((reference) => (
+                        <PickerItem
+                          key={reference.id}
+                          id={String(reference.index)}
+                        >
+                          {String(reference.index)}
                         </PickerItem>
                       ))}
                   </Picker>
-                  {recipe.kind === "text" && appearance.lineHeight && (
-                    <Picker
-                      label="Text size index"
-                      selectedKey={String(
-                        preview.scaleIndex ??
-                          references.find(
-                            (reference) =>
-                              reference.metricId ===
-                              appearance.lineHeight?.metricId,
-                          )?.index ??
-                          "",
-                      )}
-                      onSelectionChange={(id) => {
-                        if (typeof id === "string")
-                          setPreview({ ...preview, scaleIndex: Number(id) });
-                      }}
-                    >
-                      {references
-                        .filter(
-                          (reference) =>
-                            reference.metricId ===
-                              appearance.lineHeight?.metricId &&
-                            reference.index !== undefined,
+                )}
+                {editing &&
+                  differenceId &&
+                  recipe.differences[differenceId] && (
+                    <ActionButton
+                      onPress={() =>
+                        report(() =>
+                          store.set(resetStyleOptionAppearanceAtom, {
+                            recipeId: recipe.id,
+                            optionId: differenceId,
+                          }),
                         )
-                        .map((reference) => (
-                          <PickerItem
-                            key={reference.id}
-                            id={String(reference.index)}
-                          >
-                            {String(reference.index)}
-                          </PickerItem>
-                        ))}
-                    </Picker>
+                      }
+                    >
+                      Use base appearance
+                    </ActionButton>
                   )}
-                  {editing &&
-                    differenceId &&
-                    recipe.differences[differenceId] && (
-                      <ActionButton
-                        onPress={() =>
-                          report(() =>
-                            store.set(resetStyleOptionAppearanceAtom, {
-                              recipeId: recipe.id,
-                              optionId: differenceId,
-                            }),
-                          )
-                        }
-                      >
-                        Use base appearance
-                      </ActionButton>
-                    )}
-                  <StyleAppearanceFields
-                    key={differenceId ?? "base"}
-                    taxonomy={taxonomy}
-                    kind={recipe.kind}
-                    value={appearance}
-                    references={references}
-                    families={source.colorSystem.scales.map((scale) => ({
-                      id: scale.id,
-                      name: scale.name,
-                    }))}
-                    display={preview.display}
-                    isReadOnly={!editing}
-                    modeSets={source.modeSets}
-                    modeSelection={selection}
-                    onChange={changeAppearance}
-                  />
-                </div>
-              </AccordionItemPanel>
-            </AccordionItem>
-          </Accordion>
-        </DesignEditorPanel>
-      )}
+                <StyleAppearanceFields
+                  key={differenceId ?? "base"}
+                  taxonomy={taxonomy}
+                  kind={recipe.kind}
+                  value={appearance}
+                  references={references}
+                  families={source.colorSystem.scales.map((scale) => ({
+                    id: scale.id,
+                    name: scale.name,
+                  }))}
+                  display={preview.display}
+                  isReadOnly={!editing}
+                  modeSets={source.modeSets}
+                  modeSelection={selection}
+                  onChange={changeAppearance}
+                />
+              </div>
+            </AccordionItemPanel>
+          </AccordionItem>
+        </Accordion>
+      </DesignEditorPanel>
     </div>
   );
 });

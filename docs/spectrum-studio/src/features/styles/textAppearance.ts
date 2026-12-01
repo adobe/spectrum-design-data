@@ -31,33 +31,50 @@ export function textStyleReferenceIssues(
   });
 }
 
+/** Every text Style reference a Structure makes, including variant and layout overrides. */
+function structureTextStyleReferences(
+  structure: Structure,
+): TextStyleReference[] {
+  return [
+    ...leafElements(structure),
+    ...Object.values(structure.editor?.overrides ?? {}).flatMap((override) =>
+      Object.values(override.elements ?? {}),
+    ),
+    ...Object.values(structure.editor?.layouts ?? {}).flatMap((layout) =>
+      Object.values(layout.overrides ?? {}).flatMap((override) =>
+        Object.values(override.elements ?? {}),
+      ),
+    ),
+  ].flatMap((element) => (element.textStyle ? [element.textStyle] : []));
+}
+
 export function structureTextStyleIssues(
   structures: readonly Structure[],
   document: StylesDocument,
 ): string[] {
-  return structures.flatMap((structure) => [
-    ...leafElements(structure).flatMap((element) =>
-      element.textStyle
-        ? textStyleReferenceIssues(element.textStyle, document)
-        : [],
+  return structures.flatMap((structure) =>
+    structureTextStyleReferences(structure).flatMap((reference) =>
+      textStyleReferenceIssues(reference, document),
     ),
-    ...Object.values(structure.editor?.overrides ?? {}).flatMap((override) =>
-      Object.values(override.elements ?? {}).flatMap((element) =>
-        element.textStyle
-          ? textStyleReferenceIssues(element.textStyle, document)
-          : [],
-      ),
+  );
+}
+
+/** Names of Structures that use the text Style `recipeId`. */
+export function structuresUsingTextStyle(
+  structures: readonly Structure[],
+  recipeId: string,
+): string[] {
+  return [
+    ...new Set(
+      structures
+        .filter((structure) =>
+          structureTextStyleReferences(structure).some(
+            (reference) => reference.recipeId === recipeId,
+          ),
+        )
+        .map((structure) => structure.name),
     ),
-    ...Object.values(structure.editor?.layouts ?? {}).flatMap((layout) =>
-      Object.values(layout.overrides ?? {}).flatMap((override) =>
-        Object.values(override.elements ?? {}).flatMap((element) =>
-          element.textStyle
-            ? textStyleReferenceIssues(element.textStyle, document)
-            : [],
-        ),
-      ),
-    ),
-  ]);
+  ].sort((a, b) => a.localeCompare(b));
 }
 
 export function resolveTextStyleAppearance(

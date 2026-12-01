@@ -242,7 +242,8 @@ const thumbnail = renderToStaticMarkup(
 assert.match(thumbnail, />Custom sample</);
 assert.match(thumbnail, /valuePreviewCompact/);
 const view = source("views/styles/StyleDesignView.tsx").text;
-assert.match(view, /styleVariantLabel\(recipe, color\.optionIds\) &&/);
+assert.match(view, /styleVariantLabel\(recipe, color\.optionIds\),/);
+assert.match(view, /\{label && <figcaption>\{label\}<\/figcaption>\}/);
 assert.doesNotMatch(view, /<figcaption>\{permutations \? color\.name : name\}/);
 assert(
   view.indexOf('label="Sample text"') < view.indexOf("<DesignValueDisplay"),
