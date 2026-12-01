@@ -28,10 +28,10 @@
       "start": {
         "items": [
           {
-            "isPlaceholder": true
+            "value": null
           },
           {
-            "isPlaceholder": false
+            "value": 1
           }
         ]
       },
