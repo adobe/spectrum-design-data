@@ -15,6 +15,8 @@ expect() { # name want-prefix got
 c() { cli_version_result "$@"; }
 expect cli-nochange "PASS (no sdk source" "$(c "" 0.63.11 1 0.63.10 0.63.10 0.63.11 0 1 5 5)"
 expect cli-tagged "FAIL: sdk/ source changed and" "$(c sdk/core/src/a.rs 0.63.11 1 0.63.10 0.63.10 0.63.11 0 1 5 5)"
+expect cli-registry-only "PASS (only generated" "$(c sdk/core/src/registry_data.rs 0.63.11 1 0.63.10 0.63.10 0.63.11 0 1 5 5)"
+expect cli-registry-plus-src "FAIL: sdk/ source changed and" "$(c $'sdk/core/src/registry_data.rs\nsdk/core/src/behavior.rs' 0.63.11 1 0.63.10 0.63.10 0.63.11 0 1 5 5)"
 expect cli-untagged "PASS (0.63.12 untagged" "$(c sdk/core/src/a.rs 0.63.12 0 0.63.10 0.63.10 0.63.12 0 0 5 5)"
 expect cli-bump-ok "PASS (bumped" "$(c sdk/core/src/a.rs 0.63.12 0 0.63.10 0.63.10 0.63.11 1 1 5 5)"
 expect cli-nolock "FAIL: sdk/cli version changed" "$(c sdk/cli/src/a.rs 0.63.12 0 0.63.10 0.63.10 0.63.11 0 1 5 5)"
