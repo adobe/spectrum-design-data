@@ -65,9 +65,10 @@ appearance fields, color roles and the rule dialog.
 
 ## Known debt
 
-None open. A Style token with a validation error is left out of the component token catalog
+A Style token with a validation error is left out of the component token catalog
 (`buildComponentTokenCatalog`) rather than blocking other edits; the Styles editor still shows
-its issue.
+its issue. DEBT-067 in `docs/known-debt.md`: the component's missing-token message doesn't yet
+name the Style or the hidden foundation that caused it.
 
 ## Checks
 

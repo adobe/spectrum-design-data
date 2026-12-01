@@ -64,7 +64,7 @@ const ui = icons.find(
   (recipe) => recipe.name.termId === PREVIEW_TERM_IDS.uiIcon,
 )!;
 assert(workflow && ui);
-const color = workflow.appearance.color;
+const color = workflow.appearance.color!;
 assert(color.kind === "families" && color.indexModes);
 assert.equal(color.scaleIndex, 800);
 assert.deepEqual(
@@ -81,7 +81,7 @@ for (const value of [NaN, 800.5, "900", null]) {
   const invalid = structuredClone(styles);
   const invalidColor = invalid.recipes.find(
     (recipe) => recipe.id === workflow.id,
-  )!.appearance.color;
+  )!.appearance.color!;
   assert(invalidColor.kind === "families" && invalidColor.indexModes);
   Reflect.set(invalidColor.indexModes.values, dark.id, value);
   assert.equal(isStylesDocument(invalid), false);
@@ -103,6 +103,7 @@ assert.equal(
   ruleConsumers({
     ...defaults,
     color: defaults.colorSystem,
+    spacing: defaults.spacing!,
     snapshot: defaults,
   }).filter((consumer) => consumer.ruleId === rule.id).length,
   2,
@@ -160,7 +161,7 @@ for (const context of contexts) {
         ),
     );
     for (const row of rows) {
-      const base =
+      const base: number =
         recipe.id === workflow.id
           ? isDark
             ? 900
@@ -170,7 +171,8 @@ for (const context of contexts) {
                 row.optionIds.includes(option.id),
               )
             ];
-      const expectedIndex = base + (row.outputId ? (isDark ? -100 : 100) : 0);
+      const expectedIndex: number =
+        base + (row.outputId ? (isDark ? -100 : 100) : 0);
       assert.equal(row.scaleIndex, expectedIndex);
       const reference = context.references.find(
         (entry) =>
@@ -206,7 +208,7 @@ assert.equal(
 const unavailable = structuredClone(styles);
 const missingColor = unavailable.recipes.find(
   (recipe) => recipe.id === workflow.id,
-)!.appearance.color;
+)!.appearance.color!;
 assert(missingColor.kind === "families" && missingColor.indexModes);
 missingColor.indexModes.modeSetId = "missing-axis";
 assert(
@@ -224,7 +226,7 @@ const working = structuredClone(defaults);
 const edited = working.styles!.recipes.find(
   (recipe) => recipe.id === workflow.id,
 )!;
-const editedColor = edited.appearance.color;
+const editedColor = edited.appearance.color!;
 assert(editedColor.kind === "families" && editedColor.indexModes);
 editedColor.indexModes.values[dark.id] = 800;
 const changed = generate(working.styles);
