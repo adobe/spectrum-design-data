@@ -551,7 +551,8 @@ impl Run<'_> {
             let s = min.map_or(s, |m| s.max(m));
             max.map_or(s, |m| s.min(m))
         };
-        let wrap = r.get("wrap").and_then(Value::as_bool) == Some(true);
+        let inclusive = r.get("wrap").and_then(Value::as_str) == Some("inclusive");
+        let wrap = inclusive || r.get("wrap").and_then(Value::as_bool) == Some(true);
         let bounds = min.zip(max);
         let span = bounds.map_or(0.0, |(a, b)| b - a);
         if wrap && (span <= 0.0 || ((span / step) * 1e9).round() % 1e9 != 0.0) {
@@ -595,12 +596,22 @@ impl Run<'_> {
                 let Some(size) = size else {
                     return Ok((name.to_string(), norm(&json!(now)), norm(&json!(now))));
                 };
-                if wrap {
+                if inclusive && value.is_none() && by != 0.0 && !page {
+                    // A closed cycle from an empty field: up gives the minimum, down the maximum.
+                    from_empty = true;
+                    if by > 0.0 {
+                        origin
+                    } else {
+                        max.unwrap_or(origin)
+                    }
+                } else if wrap {
                     // A cycle: max is min again, so a step reduces into [min, max) and only
-                    // `to: max` or a `move` to 1 reaches max.
+                    // `to: max` or a `move` to 1 reaches max. An inclusive cycle has one more
+                    // lattice point (max), so its period is the span plus a step.
                     let raw = ((now + by * size) * 1e10).round() / 1e10;
                     let lo = origin;
-                    let x = lo + (raw - lo).rem_euclid(span);
+                    let period = if inclusive { span + step } else { span };
+                    let x = lo + (raw - lo).rem_euclid(period);
                     if !x.is_finite() {
                         return Err(format!(
                             "the value {now} is too large to wrap (unsupported above 1e298)"
@@ -609,8 +620,8 @@ impl Run<'_> {
                     let s = ((lo + (((x - lo) / step * 1e9).round() / 1e9).round() * step) * 1e10)
                         .round()
                         / 1e10;
-                    if s >= lo + span {
-                        s - span
+                    if s >= lo + period {
+                        s - period
                     } else {
                         s
                     }

@@ -404,7 +404,19 @@ impl ValidationRule for Rule {
                     }
                     values.push(o);
                 }
-                if r.get("wrap").and_then(Value::as_bool) == Some(true)
+                let wrap = r.get("wrap");
+                if !matches!(wrap, None | Some(Value::Bool(_)))
+                    && wrap.and_then(Value::as_str) != Some("inclusive")
+                {
+                    out.push(warning(
+                        self.id(),
+                        b,
+                        &format!("{at}/wrap"),
+                        format!("Behavior contract of '{}' has a `wrap` range with a value that is neither a boolean nor \"inclusive\"", b.component),
+                    ));
+                }
+                if (wrap == Some(&Value::Bool(true))
+                    || wrap.and_then(Value::as_str) == Some("inclusive"))
                     && (r.get("min").is_none() || r.get("max").is_none())
                 {
                     out.push(warning(
@@ -833,6 +845,20 @@ mod tests {
                     c["ranges"]["y"]["max"] = json!("isDisabled");
                 }),
                 "`wrap` range without a `min` and a `max`",
+            ),
+            (
+                Box::new(|c| {
+                    axes(c);
+                    c["ranges"]["y"]["wrap"] = json!("inclusive");
+                }),
+                "`wrap` range without a `min` and a `max`",
+            ),
+            (
+                Box::new(|c| {
+                    axes(c);
+                    c["ranges"]["x"]["wrap"] = json!("closed");
+                }),
+                "neither a boolean nor \"inclusive\"",
             ),
             (
                 Box::new(|c| {
