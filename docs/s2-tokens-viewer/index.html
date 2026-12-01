@@ -805,9 +805,9 @@
 
           // Try to get component count from cached data if available
           if (window.cachedTokenData && window.cachedTokenData[tokenName]) {
-            const impactData = window.cachedTokenData[tokenName];
-            const count = impactData.componentsCount || 0;
-            impactButton.textContent = `See impact (${count})`;
+            impactButton.textContent = impactLabel(
+              window.cachedTokenData[tokenName]
+            );
           } else {
             // Set a data attribute that we can update later when data is available
             impactButton.dataset.pendingCount = true;
@@ -2652,6 +2652,15 @@
         });
       }
 
+      // "See impact (N)" counts components; aliases-only tokens say so instead of reading as unused
+      function impactLabel(impact) {
+        const components = impact.componentsCount || 0;
+        const aliases = impact.aliases?.length || 0;
+        return components === 0 && aliases > 0
+          ? `See impact (0, ${aliases} alias${aliases !== 1 ? "es" : ""})`
+          : `See impact (${components})`;
+      }
+
       // Add a function to prefetch impact data
       async function prefetchImpactData() {
         try {
@@ -2671,8 +2680,7 @@
           buttons.forEach((button) => {
             const tokenName = button.dataset.tokenName;
             if (data[tokenName]) {
-              const count = data[tokenName].componentsCount || 0;
-              button.textContent = `See impact (${count})`;
+              button.textContent = impactLabel(data[tokenName]);
             }
             // Remove the pending attribute
             delete button.dataset.pendingCount;

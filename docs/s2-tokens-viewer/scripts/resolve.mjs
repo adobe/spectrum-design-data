@@ -78,7 +78,7 @@ function isTokenRecord(obj) {
 function loadObjectMap() {
   const slugs = new Map();
   const files = readdirSync(tokensDir)
-    .filter(f => f.endsWith('.json') && f !== 'package.json' && f !== 'resolved.json' && f !== 'color-component.json')
+    .filter(f => f.endsWith('.json') && f !== 'package.json' && f !== 'resolved.json' && f !== 'color-component.json' && f !== 'impact.json')
     .sort(); // deterministic order
 
   for (const file of files) {
@@ -153,7 +153,7 @@ function buildComponentFiles(ds) {
   const layoutAggregated = JSON.parse(readFileSync(layoutComponentSrcPath, 'utf-8'));
   const files = readdirSync(tokensDir)
     .filter(f => f.endsWith('.json') && f !== 'package.json' && f !== 'resolved.json'
-      && f !== 'color-component.json' && !FOUNDATION_FILES.has(f))
+      && f !== 'color-component.json' && f !== 'impact.json' && !FOUNDATION_FILES.has(f))
     .sort(); // deterministic order
 
   for (const file of files) {
@@ -239,11 +239,13 @@ function buildImpact() {
     for (const [slug, entry] of Object.entries(data)) if (isTokenRecord(entry)) collect(slug, entry);
   }
 
+  let unmatched = 0;
   const direct = new Map(); // slug -> relationship uses
   for (const file of readdirSync(relationshipsDir).filter(f => f.endsWith('.json')).sort()) {
     for (const r of JSON.parse(readFileSync(join(relationshipsDir, file), 'utf-8'))) {
+      if (!r.$ref || r.lifecycle?.deprecatedIn) continue;
       const slug = uuidToSlug.get(r.$ref);
-      if (!slug || r.lifecycle?.deprecatedIn) continue;
+      if (!slug) { unmatched++; continue; }
       if (!direct.has(slug)) direct.set(slug, []);
       direct.get(slug).push({
         component: r.scope.component,
@@ -256,6 +258,7 @@ function buildImpact() {
     }
   }
 
+  if (unmatched) console.warn(`[resolve] ${unmatched} relationship $refs match no token in tokens/ and are left out of impact.json`);
   const impact = {};
   const slugs = new Set([...uuidToSlug.values()]);
   for (const slug of slugs) {
