@@ -13,16 +13,10 @@
     "script": {
       "$ref": "https://opensource.adobe.com/spectrum-design-data/schemas/types/typography-script.json"
     },
-    "classification": {
-      "$ref": "https://opensource.adobe.com/spectrum-design-data/schemas/types/typography-classification.json"
-    },
     "weight": {
       "type": "string",
       "default": "default",
       "values": [
-        {
-          "value": "light"
-        },
         {
           "value": "default"
         },
@@ -68,23 +62,11 @@
       ]
     },
     "emphasis": {
-      "type": "string",
-      "description": "Emphasis of the text run: emphasized is italic, strong is bolder, and the two combine. Unset is the regular style.",
+      "type": "array",
+      "uniqueItems": true,
       "values": [
         {
           "value": "emphasized"
-        },
-        {
-          "value": "heavy"
-        },
-        {
-          "value": "heavy-emphasized"
-        },
-        {
-          "value": "heavy-strong"
-        },
-        {
-          "value": "heavy-strong-emphasized"
         },
         {
           "value": "light",
@@ -93,30 +75,10 @@
           }
         },
         {
-          "value": "light-emphasized",
-          "lifecycle": {
-            "deprecatedIn": "13.0.0"
-          }
-        },
-        {
-          "value": "light-strong",
-          "lifecycle": {
-            "deprecatedIn": "13.0.0"
-          }
-        },
-        {
-          "value": "light-strong-emphasized",
-          "lifecycle": {
-            "deprecatedIn": "13.0.0"
-          }
-        },
-        {
           "value": "strong"
-        },
-        {
-          "value": "strong-emphasized"
         }
-      ]
+      ],
+      "description": "Emphasis modifiers layered on the style, as a set (for example [\"strong\", \"emphasized\"]). Not the CSS font-weight axis."
     },
     "family": {
       "type": "string",

@@ -35,19 +35,17 @@
       ]
     },
     "emphasis": {
-      "type": "string",
-      "description": "Emphasis of the text run: emphasized is italic, strong is bolder, and the two combine. Unset is the regular style.",
+      "type": "array",
+      "uniqueItems": true,
       "values": [
         {
           "value": "emphasized"
         },
         {
           "value": "strong"
-        },
-        {
-          "value": "strong-emphasized"
         }
-      ]
+      ],
+      "description": "Emphasis modifiers layered on the style, as a set (for example [\"strong\", \"emphasized\"]). Not the CSS font-weight axis."
     }
   },
   "anatomy": [

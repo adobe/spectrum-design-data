@@ -3,7 +3,7 @@
   "specVersion": "1.0.0-draft",
   "component": "heading",
   "root": "container",
-  "notVisual": ["classification", "weight"],
+  "notVisual": [],
   "sizeScale": {
     "xxs": 50,
     "xs": 75,
