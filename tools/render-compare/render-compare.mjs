@@ -547,14 +547,20 @@ const sides = [
 const timings = {};
 const t0 = Date.now();
 const renders = {};
+// Written once, before any task: BASE and PR render the same file in parallel, and a rewrite by the
+// second task truncates it under the first one's reader ("EOF while parsing" at high --jobs).
+mkdirSync(join(out, "cases"), { recursive: true });
+for (const p of plans)
+  writeFileSync(
+    join(out, "cases", `${p.name}.json`),
+    JSON.stringify({ states: p.cases }),
+  );
 await pool(
   plans.flatMap((p) => sides.map((s) => ({ p, s }))),
   JOBS,
   async ({ p, s }) => {
     const dir = join(out, s.key, p.name);
     const cases = join(out, "cases", `${p.name}.json`);
-    mkdirSync(dirname(cases), { recursive: true });
-    writeFileSync(cases, JSON.stringify({ states: p.cases }));
     const r = await run(
       s.cli,
       ["render", "--batch", cases, "--out", dir, "--path", DATA],
