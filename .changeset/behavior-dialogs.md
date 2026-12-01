@@ -16,5 +16,7 @@ Add the Standard dialog and Takeover dialog behavior contracts and exempt Tray
 - Spec: a Dialogs section, and 10 component vectors plus 3 web key vectors.
   Initial and return focus, the focus trap, outside press and Alert dialog are
   not covered.
-- The `accessibility` block stays; the spec sheet and the render are
-  unchanged. The embedded registry changes, hence the wasm patch.
+- The `accessibility` block stays and the render is unchanged. The spec sheets
+  of both dialogs change: a new `isOpen` Options row and the Keyboard row label
+  `Web key bindings (dialog)`. The embedded registry changes, hence the wasm
+  patch.
