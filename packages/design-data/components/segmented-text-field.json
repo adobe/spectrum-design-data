@@ -77,6 +77,51 @@
             "type": "boolean",
             "default": false,
             "description": "Whether the entry is a separator between segments, drawn as plain text without a segment cell."
+          },
+          "type": {
+            "type": "string",
+            "description": "What the segment edits. A literal entry has no type.",
+            "values": [
+              {
+                "value": "year"
+              },
+              {
+                "value": "month"
+              },
+              {
+                "value": "day"
+              },
+              {
+                "value": "hour"
+              },
+              {
+                "value": "minute"
+              },
+              {
+                "value": "second"
+              },
+              {
+                "value": "dayPeriod"
+              },
+              {
+                "value": "era"
+              },
+              {
+                "value": "timeZoneName"
+              }
+            ]
+          },
+          "value": {
+            "type": "string",
+            "description": "The segment's current value as text (for example 07 or PM). The request supplies it; the runner does no calendar math."
+          },
+          "minValue": {
+            "type": "number",
+            "description": "Lowest value the segment accepts."
+          },
+          "maxValue": {
+            "type": "number",
+            "description": "Highest value the segment accepts. For a day segment the request supplies the month's last day."
           }
         }
       }
