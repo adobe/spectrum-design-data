@@ -28,11 +28,10 @@ import {
 import {
   stylesDocumentAtom,
   selectedStyleIdAtom,
-  createStyleAtom,
+  addStyleAtom,
   removeStyleAtom,
   restoreStyleAtom,
   styleLibraryArtifactsAtom,
-  stylePreviewContextsStateAtom,
   styleSampleTextAtom,
   styleSampleIconsAtom,
 } from "../../features/styles/state";
@@ -46,7 +45,6 @@ import { elementsSurfaceStyleAtom } from "../../state/view/elementsSurface";
 import { colorSystemDocumentAtom } from "../../features/color-system/state";
 import { browserModeContextAtom } from "../../features/tokens/browserState";
 import { popoverDialogStyles } from "../../components/popoverLayout";
-import { canonicalTokenModeKey } from "../../features/tokens/browserModel";
 import { styleSampleIcon } from "../../features/styles/iconPreview";
 import { ColorRolesAccordionItem } from "./ColorRoles";
 import "../../views/styles/Styles.css";
@@ -66,9 +64,7 @@ const tabPanelStyles = style({
 });
 
 function AddStyleButton({ kind }: { kind: StyleKind }) {
-  const contexts = useAtomValue(stylePreviewContextsStateAtom),
-    mode = useAtomValue(browserModeContextAtom),
-    store = useStore(),
+  const store = useStore(),
     notify = useNotify();
   const [open, setOpen] = useState(false),
     [name, setName] = useState("");
@@ -94,57 +90,7 @@ function AddStyleButton({ kind }: { kind: StyleKind }) {
             onSubmit={(event) => {
               event.preventDefault();
               try {
-                if (contexts.error) throw new Error(contexts.error);
-                const context = contexts.contexts.find(
-                  (context) =>
-                    canonicalTokenModeKey(context.selection) === mode.key,
-                );
-                const color = context?.references.find(
-                  (reference) => reference.property === "color",
-                );
-                const shadow = context?.references.find(
-                  (reference) =>
-                    reference.property === "shadow" &&
-                    reference.familyId &&
-                    reference.index !== undefined,
-                );
-                if (kind === "shadow" && !shadow)
-                  throw new Error(
-                    "Publish an Elevation scale before adding a Shadow Style.",
-                  );
-                store.set(createStyleAtom, {
-                  name,
-                  recipe: {
-                    kind,
-                    classification: {},
-                    appearance:
-                      kind === "shadow"
-                        ? {
-                            shadow: {
-                              elevationId: shadow!.familyId!,
-                              scaleIndex: shadow!.index!,
-                            },
-                          }
-                        : {
-                            color: {
-                              kind: "single",
-                              binding: color
-                                ? { $ref: color.id }
-                                : { value: "#000000" },
-                            },
-                            ...(kind === "text" && {
-                              fontFamily: { value: "sans-serif" },
-                              fontWeight: { value: 400 },
-                            }),
-                            ...(kind === "border" && {
-                              borderWidth: { value: 1 },
-                            }),
-                          },
-                    options: [],
-                    differences: {},
-                    applications: [],
-                  },
-                });
+                store.set(addStyleAtom, { kind, name });
                 setOpen(false);
                 setName("");
               } catch (failure) {

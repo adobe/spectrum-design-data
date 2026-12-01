@@ -20,15 +20,22 @@ import {
   mergeStyleArtifacts,
   type StyleContext,
 } from "./generation";
-import { registerStyleName } from "./vocabulary";
+import { registerStyleName, releaseStyleName } from "./vocabulary";
 import {
   EMPTY_STYLES,
   isStylesDocument,
+  type StyleAppearance,
   type StyleColorRole,
+  type StyleKind,
   type StyleRecipe,
+  type StyleRuleApplication,
   type StylesDocument,
 } from "./model";
-import type { StylePropertiesEditor } from "./variants";
+import {
+  applyStyleAppearanceEdit,
+  defaultStyleRecipe,
+  type StylePropertiesEditor,
+} from "./variants";
 import { designSystemDefaults } from "../../data/defaults";
 import { browserModeContextAtom } from "../tokens/browserState";
 import { canonicalTokenModeKey } from "../tokens/browserModel";
@@ -330,15 +337,25 @@ export const renameStyleAtom = atom(
         item.id === input.id ? { ...recipe, name: named.name } : item,
       ),
     };
+    const taxonomy =
+      named.name.termId === recipe.name.termId
+        ? named.taxonomy
+        : releaseStyleName(named.taxonomy, recipe.name.termId, {
+            ...get(authoringSourceSnapshotAtom),
+            taxonomy: undefined,
+            styles: next,
+          });
     withValidatedAuthoringUpdates(
       get,
       new Map<string, unknown>([
-        ["registry/taxonomy", named.taxonomy],
+        ["registry/taxonomy", taxonomy],
         ["design/styles", next],
       ]),
       () => {
+        // The Registry accepts additions and removals only as separate writes.
         set(taxonomyDocumentAtom, named.taxonomy);
         set(stylesDocumentAtom, next);
+        if (taxonomy !== named.taxonomy) set(taxonomyDocumentAtom, taxonomy);
       },
     );
   },
@@ -432,6 +449,157 @@ export const editStylePropertiesAtom = atom(
     );
   },
 );
+function styleRecipe(get: Getter, recipeId: string) {
+  const recipe = get(stylesDocumentAtom).recipes.find(
+    (entry) => entry.id === recipeId,
+  );
+  if (!recipe) throw new Error("This style is no longer available.");
+  return recipe;
+}
+/** Applies an appearance edit to the base or to the option being previewed. */
+export const editStyleAppearanceAtom = atom(
+  null,
+  (
+    get,
+    set,
+    input: {
+      recipeId: string;
+      preview: Parameters<typeof applyStyleAppearanceEdit>[1];
+      difference: Partial<StyleAppearance>;
+    },
+  ) =>
+    writeStyleRecipe(
+      get,
+      set,
+      applyStyleAppearanceEdit(
+        styleRecipe(get, input.recipeId),
+        input.preview,
+        input.difference,
+      ),
+      get(taxonomyDocumentAtom),
+    ),
+);
+/** Clears an option's appearance differences so it uses the base appearance. */
+export const resetStyleOptionAppearanceAtom = atom(
+  null,
+  (get, set, input: { recipeId: string; optionId: string }) => {
+    const recipe = styleRecipe(get, input.recipeId);
+    if (!recipe.differences[input.optionId]) return;
+    const differences = { ...recipe.differences };
+    delete differences[input.optionId];
+    writeStyleRecipe(
+      get,
+      set,
+      { ...recipe, differences },
+      get(taxonomyDocumentAtom),
+    );
+  },
+);
+export const addStyleApplicationAtom = atom(
+  null,
+  (get, set, input: { recipeId: string; ruleId: string }) => {
+    const recipe = styleRecipe(get, input.recipeId);
+    if (
+      !get(authoringSourceSnapshotAtom).rules?.some(
+        (rule) => rule.id === input.ruleId,
+      )
+    )
+      throw new Error("This rule is no longer available.");
+    if (recipe.applications.some((entry) => entry.ruleId === input.ruleId))
+      return;
+    writeStyleRecipe(
+      get,
+      set,
+      {
+        ...recipe,
+        applications: [
+          ...recipe.applications,
+          { id: crypto.randomUUID(), ruleId: input.ruleId, outputIds: [] },
+        ],
+      },
+      get(taxonomyDocumentAtom),
+    );
+  },
+);
+export const setStyleApplicationOutputsAtom = atom(
+  null,
+  (
+    get,
+    set,
+    input: { recipeId: string; applicationId: string; outputIds: string[] },
+  ) => {
+    const recipe = styleRecipe(get, input.recipeId);
+    if (!recipe.applications.some((entry) => entry.id === input.applicationId))
+      throw new Error("This rule application is no longer available.");
+    writeStyleRecipe(
+      get,
+      set,
+      {
+        ...recipe,
+        applications: recipe.applications.map((entry) =>
+          entry.id === input.applicationId
+            ? { ...entry, outputIds: input.outputIds }
+            : entry,
+        ),
+      },
+      get(taxonomyDocumentAtom),
+    );
+  },
+);
+export interface RemovedStyleApplication {
+  recipeId: string;
+  application: StyleRuleApplication;
+  index: number;
+}
+export const removeStyleApplicationAtom = atom(
+  null,
+  (
+    get,
+    set,
+    input: { recipeId: string; applicationId: string },
+  ): RemovedStyleApplication => {
+    const recipe = styleRecipe(get, input.recipeId);
+    const index = recipe.applications.findIndex(
+      (entry) => entry.id === input.applicationId,
+    );
+    if (index < 0)
+      throw new Error("This rule application is no longer available.");
+    writeStyleRecipe(
+      get,
+      set,
+      {
+        ...recipe,
+        applications: recipe.applications.filter(
+          (entry) => entry.id !== input.applicationId,
+        ),
+      },
+      get(taxonomyDocumentAtom),
+    );
+    return {
+      recipeId: recipe.id,
+      application: recipe.applications[index],
+      index,
+    };
+  },
+);
+export const restoreStyleApplicationAtom = atom(
+  null,
+  (get, set, removed: RemovedStyleApplication) => {
+    const recipe = styleRecipe(get, removed.recipeId);
+    if (
+      recipe.applications.some((entry) => entry.id === removed.application.id)
+    )
+      throw new Error("This rule application already exists.");
+    const applications = [...recipe.applications];
+    applications.splice(removed.index, 0, removed.application);
+    writeStyleRecipe(
+      get,
+      set,
+      { ...recipe, applications },
+      get(taxonomyDocumentAtom),
+    );
+  },
+);
 export const createStyleAtom = atom(
   null,
   (
@@ -451,39 +619,82 @@ export const createStyleAtom = atom(
     return recipe;
   },
 );
-export const removeStyleAtom = atom(null, (get, set, id: string) => {
-  if (!get(editModeAtom)) throw new Error("Enter Edit mode to delete a style.");
-  const document = get(stylesDocumentAtom);
-  const recipe = document.recipes.find((recipe) => recipe.id === id);
-  if (!recipe) throw new Error("This style is no longer available.");
-  const next = {
-    ...document,
-    recipes: document.recipes.filter((recipe) => recipe.id !== id),
-  };
-  const issues = structureTextStyleIssues(
-    get(authoringSourceSnapshotAtom).structures?.structures ?? [],
-    next,
-  );
-  if (issues.length)
-    throw new Error(
-      "This Text Style is used by a Structure. Change its Style reference before deleting it.",
+/** Adds a Style of a kind with defaults bound to the current mode's references. */
+export const addStyleAtom = atom(
+  null,
+  (get, set, input: { kind: StyleKind; name: string }) => {
+    const state = get(stylePreviewContextsStateAtom);
+    if (state.error) throw new Error(state.error);
+    return set(createStyleAtom, {
+      name: input.name,
+      recipe: defaultStyleRecipe(
+        input.kind,
+        get(styleCurrentContextsAtom)[0]?.references ?? [],
+      ),
+    });
+  },
+);
+export interface RemovedStyle {
+  recipe: StyleRecipe;
+  index: number;
+  example?: StylesDocument["examples"][string];
+}
+export const removeStyleAtom = atom(
+  null,
+  (get, set, id: string): RemovedStyle => {
+    if (!get(editModeAtom))
+      throw new Error("Enter Edit mode to delete a style.");
+    const document = get(stylesDocumentAtom);
+    const recipe = document.recipes.find((recipe) => recipe.id === id);
+    if (!recipe) throw new Error("This style is no longer available.");
+    const examples = { ...document.examples };
+    const example = examples[id];
+    delete examples[id];
+    const next = {
+      ...document,
+      recipes: document.recipes.filter((recipe) => recipe.id !== id),
+      examples,
+    };
+    const issues = structureTextStyleIssues(
+      get(authoringSourceSnapshotAtom).structures?.structures ?? [],
+      next,
     );
-  set(stylesDocumentAtom, {
-    ...next,
-  });
-  if (get(selectedStyleIdAtom) === id) set(selectedStyleIdAtom, null);
-  return {
-    recipe,
-    index: document.recipes.findIndex((recipe) => recipe.id === id),
-  };
-});
+    if (issues.length)
+      throw new Error(
+        "This Text Style is used by a Structure. Change its Style reference before deleting it.",
+      );
+    set(stylesDocumentAtom, next);
+    if (get(selectedStyleIdAtom) === id) set(selectedStyleIdAtom, null);
+    return {
+      recipe,
+      index: document.recipes.findIndex((recipe) => recipe.id === id),
+      ...(example && { example }),
+    };
+  },
+);
 export const restoreStyleAtom = atom(
   null,
-  (get, set, removed: { recipe: StyleRecipe; index: number }) => {
-    const { recipe, index } = removed;
-    if (get(stylesDocumentAtom).recipes.some((item) => item.id === recipe.id))
+  (get, set, removed: RemovedStyle) => {
+    const { recipe, index, example } = removed;
+    const document = get(stylesDocumentAtom);
+    if (document.recipes.some((item) => item.id === recipe.id))
       throw new Error("This style already exists.");
-    writeStyleRecipe(get, set, recipe, get(taxonomyDocumentAtom), index);
+    if (!get(editModeAtom))
+      throw new Error("Enter Edit mode to change styles.");
+    const recipes = [...document.recipes];
+    recipes.splice(index, 0, recipe);
+    writeStylesDocument(
+      get,
+      set,
+      {
+        ...document,
+        recipes,
+        examples: example
+          ? { ...document.examples, [recipe.id]: example }
+          : document.examples,
+      },
+      get(taxonomyDocumentAtom),
+    );
   },
 );
 

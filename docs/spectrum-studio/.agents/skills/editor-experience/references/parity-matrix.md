@@ -16,7 +16,7 @@ user's required parity list and the standard's high-risk criteria.
 
 | Capability                               | Criterion  | Structures            | Styles                 | Debt                 |
 | ---------------------------------------- | ---------- | --------------------- | ---------------------- | -------------------- |
-| List: add, select, delete                | UL-1       | ✅                    | ⚠️ defaults built in UI | DEBT-054             |
+| List: add, select, delete                | UL-1       | ✅                    | ✅                     |                      |
 | Metadata and "Used in"                   | PC-3       | ✅                    | ⚠️ components only      | DEBT-057             |
 | Layers                                   | PR-3       | ✅                    | ❌                     | DEBT-057             |
 | Canvas selection, pan and zoom           | PR-3       | ✅                    | ❌                     | DEBT-057             |
@@ -25,11 +25,11 @@ user's required parity list and the standard's high-risk criteria.
 | Appearance fields bound to tokens        | TE-1, TE-5 | ✅                    | ✅                     |                      |
 | Edit target matches preview              | ET-1       | ✅                    | ✅                     |                      |
 | Rule dialog with generated-token preview | RG-2       | ✅                    | ❌                     | DEBT-057             |
-| Remove a rule application                | RG-5       | ✅                    | ❌                     | DEBT-057             |
+| Remove a rule application                | RG-5       | ✅                    | ✅                     |                      |
 | Every delete uses `notify.remove`        | UL-1       | ✅                    | ✅                     |                      |
 | Reference guard on every change          | EM-3       | ✅                    | ✅                     |                      |
-| Rename reconciles Registry terms         | UL-5       | ✅                    | ❌                     | DEBT-055             |
-| Narrow write commands                    | WP-1       | ✅                    | ❌ whole-record saves   | DEBT-054             |
+| Rename reconciles Registry terms         | UL-5       | ✅                    | ✅                     |                      |
+| Narrow write commands                    | WP-1       | ✅                    | ✅                     |                      |
 | Per-field Changes reset                  | PC-1       | ✅                    | ❌                     | DEBT-057             |
 | Own Changes topic                        | PC-1       | ✅                    | ✅                     |                      |
 | Issues as InlineAlerts                   | DG-1       | ✅                    | ❌ bare text            | DEBT-057             |

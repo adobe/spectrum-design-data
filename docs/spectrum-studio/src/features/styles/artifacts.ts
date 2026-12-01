@@ -21,7 +21,7 @@ import {
   type StyleReference,
   type StyleRow,
 } from "./generation";
-import { EMPTY_STYLES, type StyleProperty } from "./model";
+import { EMPTY_STYLES, styleSizeField, type StyleProperty } from "./model";
 import type { PreviewOverrides } from "../modes/previewState";
 
 export type StyleAuthoringSource = Partial<AliasAuthoringSource> &
@@ -76,7 +76,7 @@ export function styleContexts(
               : metricId?.endsWith("-unitlessLineHeight")
                 ? "lineHeight"
                 : token.type === "size"
-                  ? "borderWidth"
+                  ? styleSizeField(row.canonicalName?.property)
                   : row.canonicalName?.property === "font-family"
                     ? "fontFamily"
                     : row.canonicalName?.property === "font-weight"
