@@ -24,6 +24,7 @@ import {
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildBehaviorMap } from "./behavior-map.mjs";
 
 const platforms = [
   {
@@ -133,6 +134,23 @@ run(
   ],
   root,
 );
+
+// Keyboard and ARIA map and coverage board: generated from the contracts, the platform key
+// bindings and the exemption registry. A platform with no bindings file (iOS) shows intents only.
+const keyBindings = { "react-spectrum": "web" };
+const sheetIndex = JSON.parse(
+  readFileSync(join(data, "sheets/index.json"), "utf8"),
+).components;
+writeFileSync(
+  join(data, "behavior-map.json"),
+  JSON.stringify(
+    buildBehaviorMap(
+      join(root, "packages/design-data"),
+      platforms.map((p) => ({ ...p, bindings: keyBindings[p.id] })),
+      sheetIndex,
+    ),
+  ) + "\n",
+);
 cpSync(join(here, "specs"), join(dist, "specs"), { recursive: true });
 cpSync(data, join(dist, "specs/data"), { recursive: true });
 cpSync(changelogs, join(dist, "specs/data/changelog"), { recursive: true });
@@ -176,13 +194,26 @@ for (const p of files.sort()) {
   hash.update(readFileSync(p));
 }
 const buildId = hash.digest("hex").slice(0, 16);
-const specModules = ["sections.js", "fetch-v.js", "specs.js", "index.js"];
+const specModules = [
+  "sections.js",
+  "fetch-v.js",
+  "specs.js",
+  "index.js",
+  "behavior-view.js",
+  "behavior.js",
+  "coverage.js",
+];
 const importMap = JSON.stringify({
   imports: Object.fromEntries(
     specModules.map((m) => [`./${m}`, `./${m}?v=${buildId}`]),
   ),
 });
-for (const page of ["index.html", "sheet.html"]) {
+for (const page of [
+  "index.html",
+  "sheet.html",
+  "behavior.html",
+  "coverage.html",
+]) {
   const p = join(dist, "specs", page);
   const html = readFileSync(p, "utf8")
     .replace(

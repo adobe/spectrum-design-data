@@ -1117,7 +1117,7 @@ test("design-data-component-tokens view states gives one row per context with a 
     "only the requested size is listed",
   );
   const noState = await tool.handler({
-    component: "switch",
+    component: "badge",
     view: "states",
     options: { size: "m" },
   });
