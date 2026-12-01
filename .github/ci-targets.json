@@ -21,6 +21,7 @@
     "design-data:validate-guidelines",
     "design-data:test",
     "token-mapping-analyzer:test",
+    "viewer:test",
     "root:test-platform-recipes-guard",
     "root:test-component-content-changes",
     "figma-spec-plugin:check",
