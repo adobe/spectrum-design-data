@@ -1,0 +1,228 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "tag-group",
+  "pins": {
+    "wcag": [
+      {
+        "criterion": "2.1.1",
+        "level": "A",
+        "title": "Keyboard"
+      },
+      {
+        "criterion": "4.1.2",
+        "level": "A",
+        "title": "Name, Role, Value"
+      }
+    ],
+    "parts": {
+      "container": {
+        "role": "list",
+        "focus": "none"
+      }
+    }
+  },
+  "vectors": [
+    {
+      "name": "the group raises no event of its own",
+      "start": {},
+      "steps": [
+        {
+          "intent": "focus",
+          "via": "keyboard"
+        },
+        {
+          "intent": "press-start"
+        },
+        {
+          "intent": "press-end"
+        },
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 4,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "arrows move focus by index",
+      "start": {
+        "items": [{}, {}, {}],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "focused": 2,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "navigate-previous moves back",
+      "start": {
+        "items": [{}, {}, {}],
+        "focused": 2
+      },
+      "steps": [
+        {
+          "intent": "navigate-previous"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "no wrap at the last tag",
+      "start": {
+        "items": [{}, {}, {}],
+        "focused": 2
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 2,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "no wrap at the first tag",
+      "start": {
+        "items": [{}, {}, {}],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-previous"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "navigation skips a disabled tag",
+      "start": {
+        "items": [
+          {},
+          {
+            "isDisabled": true
+          },
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 2,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "navigate-first and navigate-last jump to the ends",
+      "start": {
+        "items": [{}, {}, {}, {}],
+        "focused": 1
+      },
+      "steps": [
+        {
+          "intent": "navigate-last"
+        },
+        {
+          "intent": "navigate-first"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 3,
+          "emit": []
+        },
+        {
+          "after": 2,
+          "focused": 0,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "dismiss on a removable tag raises remove",
+      "start": {
+        "items": [
+          {},
+          {
+            "isRemovable": true
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "remove": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dismiss on a tag that is not removable does nothing",
+      "start": {
+        "items": [{}, {}, {}]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ]
+    }
+  ]
+}

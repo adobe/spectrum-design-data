@@ -1,0 +1,143 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "tag",
+  "pins": {
+    "state": ["isRemovable", "isDisabled"],
+    "wcag": [
+      {
+        "criterion": "2.1.1",
+        "level": "A",
+        "title": "Keyboard"
+      },
+      {
+        "criterion": "4.1.2",
+        "level": "A",
+        "title": "Name, Role, Value"
+      }
+    ],
+    "parts": {
+      "container": {
+        "role": "listitem",
+        "focus": "roving",
+        "handles": ["dismiss"]
+      },
+      "clear-button": {
+        "role": "button",
+        "focus": "none",
+        "press": "dismiss"
+      }
+    }
+  },
+  "vectors": [
+    {
+      "name": "dismiss on a removable tag raises remove",
+      "start": {
+        "isRemovable": true
+      },
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "removable": true,
+            "disabled": false
+          },
+          "emit": [
+            {
+              "remove": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dismiss on a tag that is not removable does nothing",
+      "start": {},
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "removable": false
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "dismiss on a disabled removable tag does nothing",
+      "start": {
+        "isRemovable": true,
+        "isDisabled": true
+      },
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "removable": true,
+            "disabled": true
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "a completed press on the clear button dismisses a removable tag",
+      "start": {
+        "isRemovable": true
+      },
+      "steps": [
+        {
+          "intent": "press-start"
+        },
+        {
+          "intent": "press-end"
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "emit": [
+            {
+              "remove": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a completed press on the clear button of a disabled tag does nothing",
+      "start": {
+        "isRemovable": true,
+        "isDisabled": true
+      },
+      "steps": [
+        {
+          "intent": "press-start"
+        },
+        {
+          "intent": "press-end"
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "emit": []
+        }
+      ]
+    }
+  ]
+}
