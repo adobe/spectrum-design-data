@@ -271,6 +271,49 @@ impl ValidationRule for Rule {
                     }
                 }
             }
+            if let (Some(h), Some(i)) = (traversal.get("hierarchy"), &item) {
+                let at = "/collection/traversal/hierarchy";
+                let facet = h
+                    .get("expanded")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default();
+                match facet_values_of(ctx.graph, &i.raw, ctx.registry, facet) {
+                    None => out.push(warning(
+                        self.id(),
+                        b,
+                        at,
+                        format!("Behavior contract of '{}' has a traversal `hierarchy` reading facet '{facet}', which the item contract does not declare", b.component),
+                    )),
+                    Some(values) => {
+                        if !(values.contains("expanded") && values.contains("collapsed")) {
+                            out.push(warning(
+                                self.id(),
+                                b,
+                                at,
+                                format!("Behavior contract of '{}' has a traversal `hierarchy` reading facet '{facet}', which must have the values 'expanded' and 'collapsed'", b.component),
+                            ));
+                        }
+                    }
+                }
+                for intent in ["expand", "collapse"] {
+                    let handled = i
+                        .raw
+                        .get("transitions")
+                        .and_then(Value::as_array)
+                        .is_some_and(|ts| {
+                            ts.iter()
+                                .any(|t| t.get("on").and_then(Value::as_str) == Some(intent))
+                        });
+                    if !handled {
+                        out.push(warning(
+                            self.id(),
+                            b,
+                            at,
+                            format!("Behavior contract of '{}' has a traversal `hierarchy`, but its item contract has no transition on '{intent}'", b.component),
+                        ));
+                    }
+                }
+            }
         }
         for b in &ctx.graph.behaviors {
             let state = state_ids(b);
@@ -783,6 +826,59 @@ mod tests {
             (
                 Box::new(|c| c["transitions"][0]["do"] = json!({ "choose": "isGhost" })),
                 "changing 'isGhost'",
+            ),
+        ];
+        for (edit, why) in cases {
+            let m = check(edit);
+            assert!(m.iter().any(|m| m.contains(why)), "{why}: {m:?}");
+        }
+    }
+
+    fn tree(c: &mut serde_json::Value) {
+        c["collection"] = json!({ "slot": "default",
+            "item": {
+                "state": ["isExpanded"],
+                "facets": { "expanded": { "from": "isExpanded", "values": { "collapsed": false, "expanded": true } } },
+                "transitions": [
+                    { "on": "expand", "do": { "set": { "isExpanded": true } }, "emit": "change" },
+                    { "on": "collapse", "do": { "set": { "isExpanded": false } }, "emit": "change" }
+                ]
+            },
+            "traversal": { "hierarchy": { "expanded": "expanded" } } });
+    }
+
+    #[test]
+    fn flags_a_traversal_hierarchy_that_does_not_resolve() {
+        assert!(check(tree).is_empty());
+        let cases: Vec<Case> = vec![
+            (
+                Box::new(|c| {
+                    tree(c);
+                    c["collection"]["traversal"]["hierarchy"]["expanded"] = json!("ghost");
+                }),
+                "`hierarchy` reading facet 'ghost'",
+            ),
+            (
+                Box::new(|c| {
+                    tree(c);
+                    c["collection"]["item"]["facets"]["expanded"]["values"] =
+                        json!({ "closed": false, "open": true });
+                }),
+                "must have the values 'expanded' and 'collapsed'",
+            ),
+            (
+                Box::new(|c| {
+                    tree(c);
+                    c["collection"]["item"]["transitions"][0]["on"] = json!("activate");
+                }),
+                "no transition on 'expand'",
+            ),
+            (
+                Box::new(|c| {
+                    tree(c);
+                    c["collection"]["item"]["transitions"][1]["on"] = json!("activate");
+                }),
+                "no transition on 'collapse'",
             ),
         ];
         for (edit, why) in cases {

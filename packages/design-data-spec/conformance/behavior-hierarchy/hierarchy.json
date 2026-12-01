@@ -1,0 +1,941 @@
+{
+  "description": "Vectors for hierarchical collections (`traversal.hierarchy`, nested `children`, `navigate-in` and `navigate-out`) on a tiny tree contract with its own key bindings. Not a component; run by sdk/core/tests/behavior_vectors.rs.",
+  "contract": {
+    "component": "tree-fixture",
+    "state": ["direction"],
+    "facets": {
+      "arrowOrder": {
+        "from": "direction",
+        "values": {
+          "mirrored": "rtl",
+          "natural": "ltr"
+        }
+      }
+    },
+    "parts": {
+      "container": {
+        "role": "tree",
+        "focus": "none"
+      }
+    },
+    "collection": {
+      "slot": "default",
+      "item": {
+        "state": ["isExpanded", "isDisabled", "isSelected"],
+        "facets": {
+          "expanded": {
+            "from": "isExpanded",
+            "values": {
+              "collapsed": false,
+              "expanded": true
+            }
+          },
+          "disabled": {
+            "from": "isDisabled",
+            "values": {
+              "false": false,
+              "true": true
+            }
+          }
+        },
+        "parts": {
+          "row": {
+            "role": "treeitem",
+            "focus": "roving",
+            "press": "activate"
+          }
+        },
+        "semantics": {
+          "row": {
+            "expanded": {
+              "ariaState": "aria-expanded",
+              "map": {
+                "collapsed": "false",
+                "expanded": "true"
+              }
+            }
+          }
+        },
+        "transitions": [
+          {
+            "on": "expand",
+            "do": {
+              "set": {
+                "isExpanded": true
+              }
+            },
+            "emit": "change"
+          },
+          {
+            "on": "collapse",
+            "do": {
+              "set": {
+                "isExpanded": false
+              }
+            },
+            "emit": "change"
+          },
+          {
+            "on": "activate",
+            "do": {
+              "choose": "isSelected"
+            },
+            "emit": "select"
+          }
+        ]
+      },
+      "choose": {
+        "mode": "single",
+        "allowsEmpty": false
+      },
+      "traversal": {
+        "wrap": false,
+        "skip": {
+          "facet": "disabled",
+          "is": "true"
+        },
+        "first": true,
+        "last": true,
+        "mirror": {
+          "facet": "arrowOrder",
+          "is": "mirrored"
+        },
+        "hierarchy": {
+          "expanded": "expanded"
+        }
+      }
+    }
+  },
+  "bindings": {
+    "platform": "web",
+    "capabilities": ["keyboard"],
+    "roles": {
+      "tree": {
+        "keyboard": [
+          {
+            "key": "ArrowDown",
+            "down": "navigate-next"
+          },
+          {
+            "key": "ArrowUp",
+            "down": "navigate-previous"
+          },
+          {
+            "key": "ArrowRight",
+            "down": "navigate-in"
+          },
+          {
+            "key": "ArrowLeft",
+            "down": "navigate-out"
+          },
+          {
+            "key": "Home",
+            "down": "navigate-first"
+          },
+          {
+            "key": "End",
+            "down": "navigate-last"
+          }
+        ]
+      },
+      "treeitem": {
+        "keyboard": []
+      }
+    }
+  },
+  "vectors": [
+    {
+      "name": "next and previous pass over the children of a collapsed item and over a disabled item",
+      "start": {
+        "items": [
+          {
+            "children": [
+              {},
+              {
+                "children": [{}]
+              }
+            ]
+          },
+          {
+            "isDisabled": true
+          },
+          {
+            "isExpanded": true,
+            "children": [
+              {
+                "isDisabled": true
+              },
+              {}
+            ]
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "intent": "navigate-previous"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 5
+        },
+        {
+          "after": 2,
+          "focused": 7
+        },
+        {
+          "after": 3,
+          "focused": 8
+        },
+        {
+          "after": 4,
+          "focused": 7
+        }
+      ]
+    },
+    {
+      "name": "navigate-in on a collapsed item expands it and keeps the focus",
+      "start": {
+        "items": [
+          {
+            "children": [
+              {},
+              {
+                "children": [{}]
+              }
+            ]
+          },
+          {
+            "isDisabled": true
+          },
+          {
+            "isExpanded": true,
+            "children": [
+              {
+                "isDisabled": true
+              },
+              {}
+            ]
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "navigate-in"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0,
+          "emit": [
+            {
+              "change": {
+                "isExpanded": true
+              }
+            }
+          ],
+          "items": [
+            {
+              "expanded": "expanded"
+            },
+            {
+              "expanded": "collapsed"
+            },
+            {
+              "expanded": "collapsed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "navigate-in on an expanded item moves to its first child, then the next item reaches the collapsed sibling",
+      "start": {
+        "items": [
+          {
+            "children": [
+              {},
+              {
+                "children": [{}]
+              }
+            ]
+          },
+          {
+            "isDisabled": true
+          },
+          {
+            "isExpanded": true,
+            "children": [
+              {
+                "isDisabled": true
+              },
+              {}
+            ]
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "navigate-in"
+        },
+        {
+          "intent": "navigate-in"
+        },
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "focused": 1,
+          "emit": []
+        },
+        {
+          "after": 3,
+          "focused": 2
+        },
+        {
+          "after": 4,
+          "focused": 5
+        }
+      ]
+    },
+    {
+      "name": "navigate-in skips a disabled first child",
+      "start": {
+        "items": [
+          {
+            "children": [
+              {},
+              {
+                "children": [{}]
+              }
+            ]
+          },
+          {
+            "isDisabled": true
+          },
+          {
+            "isExpanded": true,
+            "children": [
+              {
+                "isDisabled": true
+              },
+              {}
+            ]
+          },
+          {}
+        ],
+        "focused": 5
+      },
+      "steps": [
+        {
+          "intent": "navigate-in"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 7,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "navigate-in on a leaf does nothing",
+      "start": {
+        "items": [
+          {
+            "children": [
+              {},
+              {
+                "children": [{}]
+              }
+            ]
+          },
+          {
+            "isDisabled": true
+          },
+          {
+            "isExpanded": true,
+            "children": [
+              {
+                "isDisabled": true
+              },
+              {}
+            ]
+          },
+          {}
+        ],
+        "focused": 8
+      },
+      "steps": [
+        {
+          "intent": "navigate-in"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 8,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "navigate-out collapses an expanded item and keeps the focus",
+      "start": {
+        "items": [
+          {
+            "children": [
+              {},
+              {
+                "children": [{}]
+              }
+            ]
+          },
+          {
+            "isDisabled": true
+          },
+          {
+            "isExpanded": true,
+            "children": [
+              {
+                "isDisabled": true
+              },
+              {}
+            ]
+          },
+          {}
+        ],
+        "focused": 5
+      },
+      "steps": [
+        {
+          "intent": "navigate-out"
+        },
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 5,
+          "emit": [
+            {
+              "change": {
+                "isExpanded": false
+              }
+            }
+          ],
+          "items": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            {
+              "expanded": "collapsed"
+            }
+          ]
+        },
+        {
+          "after": 2,
+          "focused": 8
+        }
+      ]
+    },
+    {
+      "name": "navigate-out on a child or a collapsed item moves to its parent, and on a top-level item does nothing",
+      "start": {
+        "items": [
+          {
+            "children": [
+              {},
+              {
+                "children": [{}]
+              }
+            ]
+          },
+          {
+            "isDisabled": true
+          },
+          {
+            "isExpanded": true,
+            "children": [
+              {
+                "isDisabled": true
+              },
+              {}
+            ]
+          },
+          {}
+        ],
+        "focused": 7
+      },
+      "steps": [
+        {
+          "intent": "navigate-out"
+        },
+        {
+          "intent": "navigate-out"
+        },
+        {
+          "intent": "navigate-out"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 5,
+          "emit": []
+        },
+        {
+          "after": 2,
+          "focused": 5,
+          "emit": [
+            {
+              "change": {
+                "isExpanded": false
+              }
+            }
+          ]
+        },
+        {
+          "after": 3,
+          "focused": 5,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "navigate-first and navigate-last move over visible items only",
+      "start": {
+        "items": [
+          {},
+          {
+            "children": [{}, {}]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "navigate-last"
+        },
+        {
+          "intent": "navigate-first"
+        },
+        {
+          "intent": "navigate-in"
+        },
+        {
+          "intent": "navigate-last"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1
+        },
+        {
+          "after": 2,
+          "focused": 0
+        }
+      ]
+    },
+    {
+      "name": "collapsing an ancestor of the focused item moves the focus to that ancestor",
+      "start": {
+        "items": [
+          {
+            "children": [
+              {},
+              {
+                "children": [{}]
+              }
+            ]
+          },
+          {
+            "isDisabled": true
+          },
+          {
+            "isExpanded": true,
+            "children": [
+              {
+                "isDisabled": true
+              },
+              {}
+            ]
+          },
+          {}
+        ],
+        "focused": 7
+      },
+      "steps": [
+        {
+          "item": 5,
+          "intent": "collapse"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 5,
+          "items": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            {
+              "expanded": "collapsed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "aria-level, aria-setsize and aria-posinset come from the nesting; aria-expanded only on an item with children",
+      "start": {
+        "items": [
+          {
+            "children": [
+              {},
+              {
+                "children": [{}]
+              }
+            ]
+          },
+          {
+            "isDisabled": true
+          },
+          {
+            "isExpanded": true,
+            "children": [
+              {
+                "isDisabled": true
+              },
+              {}
+            ]
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "navigate-in"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "itemAria": [
+            {
+              "aria-level": "1",
+              "aria-setsize": "4",
+              "aria-posinset": "1",
+              "aria-expanded": "true"
+            },
+            {
+              "aria-level": "2",
+              "aria-setsize": "2",
+              "aria-posinset": "1",
+              "aria-expanded": null
+            },
+            {
+              "aria-level": "2",
+              "aria-setsize": "2",
+              "aria-posinset": "2",
+              "aria-expanded": "false"
+            },
+            {
+              "aria-level": "3",
+              "aria-setsize": "1",
+              "aria-posinset": "1",
+              "aria-expanded": null
+            },
+            {
+              "aria-level": "1",
+              "aria-setsize": "4",
+              "aria-posinset": "2"
+            },
+            {
+              "aria-level": "1",
+              "aria-setsize": "4",
+              "aria-posinset": "3",
+              "aria-expanded": "true"
+            },
+            {
+              "aria-level": "2",
+              "aria-setsize": "2",
+              "aria-posinset": "1"
+            },
+            {
+              "aria-level": "2",
+              "aria-setsize": "2",
+              "aria-posinset": "2"
+            },
+            {
+              "aria-level": "1",
+              "aria-setsize": "4",
+              "aria-posinset": "4",
+              "aria-expanded": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ArrowRight and ArrowLeft expand, descend, collapse and ascend through the tree role",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "children": [
+              {},
+              {
+                "children": [{}]
+              }
+            ]
+          },
+          {
+            "isDisabled": true
+          },
+          {
+            "isExpanded": true,
+            "children": [
+              {
+                "isDisabled": true
+              },
+              {}
+            ]
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowLeft",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowLeft",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowLeft",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0,
+          "emit": [
+            {
+              "change": {
+                "isExpanded": true
+              }
+            }
+          ]
+        },
+        {
+          "after": 2,
+          "focused": 1
+        },
+        {
+          "after": 3,
+          "focused": 2
+        },
+        {
+          "after": 4,
+          "focused": 0,
+          "emit": []
+        },
+        {
+          "after": 5,
+          "focused": 0,
+          "emit": [
+            {
+              "change": {
+                "isExpanded": false
+              }
+            }
+          ]
+        },
+        {
+          "after": 6,
+          "focused": 0,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "a key on an item the treeitem role does not bind reaches the tree role",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "children": [
+              {},
+              {
+                "children": [{}]
+              }
+            ]
+          },
+          {
+            "isDisabled": true
+          },
+          {
+            "isExpanded": true,
+            "children": [
+              {
+                "isDisabled": true
+              },
+              {}
+            ]
+          },
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down",
+            "item": 0
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0
+        },
+        {
+          "after": 2,
+          "focused": 1
+        }
+      ]
+    },
+    {
+      "name": "in a right-to-left tree ArrowLeft expands and ArrowRight collapses",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "children": [
+              {},
+              {
+                "children": [{}]
+              }
+            ]
+          },
+          {
+            "isDisabled": true
+          },
+          {
+            "isExpanded": true,
+            "children": [
+              {
+                "isDisabled": true
+              },
+              {}
+            ]
+          },
+          {}
+        ],
+        "direction": "rtl"
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowLeft",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0,
+          "emit": [
+            {
+              "change": {
+                "isExpanded": true
+              }
+            }
+          ]
+        },
+        {
+          "after": 2,
+          "focused": 0,
+          "emit": [
+            {
+              "change": {
+                "isExpanded": false
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

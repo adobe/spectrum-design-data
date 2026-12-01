@@ -41,6 +41,11 @@
 //!   `press` intent on arrival; a key step swaps ArrowLeft and ArrowRight first while the
 //!   traversal `mirror` guard holds. An item's `do.choose` is applied by the group's `choose`
 //!   mode and raises one group event listing the indices that are on (`behavior/group.rs`).
+//!   A collection whose `traversal` has a `hierarchy` nests its items (`children`, numbered in
+//!   document order): `navigate-in` expands a collapsed item or moves to its first child,
+//!   `navigate-out` collapses an expanded item or moves to its parent, traversal passes over
+//!   the descendants of a collapsed item, and each item exposes `aria-level`, `aria-setsize` and
+//!   `aria-posinset` from the nesting.
 //! * `emit` lists the events a step raised (`{ name: { option: new value } }`), not a running
 //!   total. An expected event matches exactly (same options and values). A vector may set
 //!   `emitOptions: "listed"` to check only the options it lists: for a role key vector that runs on
@@ -75,6 +80,8 @@ pub const INTERACTION_EVENTS: &[&str] = &[
     "navigate-previous",
     "navigate-first",
     "navigate-last",
+    "navigate-in",
+    "navigate-out",
     "move",
     "timeout",
 ];
@@ -205,6 +212,27 @@ pub(crate) fn flatten(
         );
     }
     Ok(m)
+}
+
+/// A group's `start.items` in document order (an item, then its `children`, depth first), each
+/// with the index of its parent. A vector addresses items by this index.
+pub(crate) fn tree_items(items: &[Value]) -> Vec<(&Value, Option<usize>)> {
+    fn walk<'a>(
+        list: &'a [Value],
+        parent: Option<usize>,
+        out: &mut Vec<(&'a Value, Option<usize>)>,
+    ) {
+        for item in list {
+            let at = out.len();
+            out.push((item, parent));
+            if let Some(kids) = item.get("children").and_then(Value::as_array) {
+                walk(kids, Some(at), out);
+            }
+        }
+    }
+    let mut out = Vec::new();
+    walk(items, None, &mut out);
+    out
 }
 
 fn option(options: &Map<String, Value>, name: &str) -> Value {

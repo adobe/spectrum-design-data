@@ -3229,3 +3229,357 @@ fn the_item_role_wins_a_shared_key_and_a_missing_container_entry_is_a_no_op() {
         "no group entry: the key does nothing and focus stays"
     );
 }
+
+fn hierarchy_fixture() -> (Value, Value, Vec<Value>) {
+    let f: Value = serde_json::from_str(
+        &std::fs::read_to_string(
+            packages().join("design-data-spec/conformance/behavior-hierarchy/hierarchy.json"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    (
+        f["contract"].clone(),
+        f["bindings"].clone(),
+        f["vectors"].as_array().unwrap().clone(),
+    )
+}
+
+fn tree_results(
+    contract: &Value,
+    bindings: &Value,
+    vectors: &[Value],
+) -> Vec<design_data_core::behavior::VectorResult> {
+    run_vectors_with(
+        contract,
+        &[],
+        vectors,
+        RegistryData::embedded(),
+        &all_capabilities(),
+        Some(bindings),
+        &[],
+    )
+}
+
+fn tree_failures(contract: &Value, bindings: &Value, vectors: &[Value]) -> usize {
+    tree_results(contract, bindings, vectors)
+        .iter()
+        .inspect(|r| {
+            if let Status::Fail(f) = &r.status {
+                eprintln!("{}: {f:?}", r.name);
+            }
+        })
+        .filter(|r| matches!(r.status, Status::Fail(_)))
+        .count()
+}
+
+fn tree_status(contract: &Value, start: Value, steps: Value, expect: Value) -> Status {
+    let (_, bindings, _) = hierarchy_fixture();
+    let v = json!({ "name": "x", "start": start, "steps": steps, "expect": expect });
+    tree_results(contract, &bindings, &[v]).remove(0).status
+}
+
+#[test]
+fn the_hierarchy_fixture_passes() {
+    let (contract, bindings, vectors) = hierarchy_fixture();
+    assert_eq!(vectors.len(), 13);
+    assert_eq!(tree_failures(&contract, &bindings, &vectors), 0);
+}
+
+/// Every edit of the tree contract or its bindings must fail a vector.
+#[test]
+fn a_broken_hierarchy_contract_or_binding_fails_a_vector() {
+    let (contract, bindings, vectors) = hierarchy_fixture();
+    let item = "/collection/item";
+    let cases = [
+        ("/collection/traversal/skip/is", json!("false")),
+        ("/collection/traversal/first", json!(false)),
+        ("/collection/traversal/last", json!(false)),
+        ("/collection/traversal/mirror/is", json!("natural")),
+        ("/facets/arrowOrder/values/mirrored", json!("ltr")),
+        (&format!("{item}/transitions/0/on"), json!("press-start")),
+        (
+            &format!("{item}/transitions/0/do/set/isExpanded"),
+            json!(false),
+        ),
+        (
+            &format!("{item}/transitions/1/do/set/isExpanded"),
+            json!(true),
+        ),
+        (&format!("{item}/transitions/0/emit"), json!("changed")),
+        (
+            &format!("{item}/facets/expanded/values"),
+            json!({ "collapsed": true, "expanded": false }),
+        ),
+        (
+            &format!("{item}/semantics/row/expanded/map/expanded"),
+            json!("false"),
+        ),
+        (
+            &format!("{item}/semantics/row/expanded/ariaState"),
+            json!("aria-selected"),
+        ),
+    ];
+    for (pointer, value) in cases {
+        let mut broken = contract.clone();
+        *broken.pointer_mut(pointer).unwrap() = value;
+        assert!(
+            tree_failures(&broken, &bindings, &vectors) > 0,
+            "breaking {pointer} failed no vector"
+        );
+    }
+    for (key, intent) in [
+        ("ArrowRight", "navigate-out"),
+        ("ArrowLeft", "navigate-in"),
+        ("ArrowDown", "navigate-previous"),
+    ] {
+        let mut broken = bindings.clone();
+        let keys = broken["roles"]["tree"]["keyboard"].as_array_mut().unwrap();
+        keys.iter_mut().find(|e| e["key"] == key).unwrap()["down"] = json!(intent);
+        assert!(
+            tree_failures(&contract, &broken, &vectors) > 0,
+            "binding {key} to {intent} failed no vector"
+        );
+    }
+    let mut greedy = bindings.clone();
+    greedy["roles"]["treeitem"]["keyboard"] =
+        json!([{ "key": "ArrowRight", "down": "navigate-next" }]);
+    assert!(
+        tree_failures(&contract, &greedy, &vectors) > 0,
+        "item role binds the key"
+    );
+}
+
+#[test]
+fn a_hierarchy_start_that_cannot_be_run_fails_with_a_reason() {
+    let (contract, _, _) = hierarchy_fixture();
+    let steps = json!([{ "intent": "navigate-next" }]);
+    let expect = json!([{ "after": 1, "focused": 0 }]);
+    let why = |s: Status, text: &str| {
+        assert!(
+            matches!(&s, Status::Fail(f) if f[0].contains(text)),
+            "{text}: {s:?}"
+        );
+    };
+    why(
+        tree_status(
+            &contract,
+            json!({ "items": [{ "children": [{}] }], "focused": 1 }),
+            steps.clone(),
+            expect.clone(),
+        ),
+        "starts focused on item 1, which is inside a collapsed item",
+    );
+    why(
+        tree_status(
+            &contract,
+            json!({ "items": [{ "children": {} }] }),
+            steps.clone(),
+            expect.clone(),
+        ),
+        "`children` is not a list",
+    );
+    why(
+        tree_status(
+            &contract,
+            json!({ "items": [{ "children": [{ "isGhost": true }] }] }),
+            steps.clone(),
+            expect.clone(),
+        ),
+        "'isGhost'",
+    );
+    let mut flat = contract.clone();
+    flat["collection"]["traversal"]
+        .as_object_mut()
+        .unwrap()
+        .remove("hierarchy");
+    why(
+        tree_status(
+            &flat,
+            json!({ "items": [{ "children": [{}] }] }),
+            steps.clone(),
+            expect.clone(),
+        ),
+        "declares no `hierarchy`",
+    );
+    let mut nameless = contract.clone();
+    nameless["collection"]["traversal"]["hierarchy"] = json!({});
+    why(
+        tree_status(
+            &nameless,
+            json!({ "items": [{}] }),
+            steps.clone(),
+            expect.clone(),
+        ),
+        "names no `expanded` facet",
+    );
+    let mut ghost = contract.clone();
+    ghost["collection"]["traversal"]["hierarchy"]["expanded"] = json!("ghost");
+    why(
+        tree_status(
+            &ghost,
+            json!({ "items": [{ "children": [{}] }] }),
+            steps.clone(),
+            expect.clone(),
+        ),
+        "facet 'ghost'",
+    );
+    let mut no_expand = contract.clone();
+    no_expand["collection"]["item"]["transitions"]
+        .as_array_mut()
+        .unwrap()
+        .remove(0);
+    why(
+        tree_status(
+            &no_expand,
+            json!({ "items": [{ "children": [{}] }] }),
+            json!([{ "intent": "navigate-in" }]),
+            expect.clone(),
+        ),
+        "does not handle intent 'expand'",
+    );
+    // Without `children` nowhere, a flat tree contract still runs, and navigate-in is a no-op.
+    assert_eq!(
+        tree_status(
+            &contract,
+            json!({ "items": [{}, {}] }),
+            json!([{ "intent": "navigate-in" }, { "intent": "navigate-out" }]),
+            json!([{ "after": 2, "focused": 0, "emit": [] }])
+        ),
+        Status::Pass
+    );
+}
+
+#[test]
+fn navigation_wraps_over_visible_items_and_select_on_move_follows_in_and_out() {
+    let (contract, _, _) = hierarchy_fixture();
+    let mut wrapping = contract.clone();
+    wrapping["collection"]["traversal"]["wrap"] = json!(true);
+    let items = json!([{ "children": [{}] }, { "isDisabled": true }, {}]);
+    // Items 0 to 3: 1 (0's child) is hidden and 2 is disabled, so next wraps 3 to 0 and previous 0 to 3.
+    assert_eq!(
+        tree_status(
+            &wrapping,
+            json!({ "items": items, "focused": 3 }),
+            json!([{ "intent": "navigate-next" }, { "intent": "navigate-previous" }]),
+            json!([{ "after": 1, "focused": 0 }, { "after": 2, "focused": 3 }])
+        ),
+        Status::Pass
+    );
+    assert!(matches!(
+        tree_status(
+            &contract,
+            json!({ "items": items, "focused": 3 }),
+            json!([{ "intent": "navigate-next" }]),
+            json!([{ "after": 1, "focused": 0 }])
+        ),
+        Status::Fail(_)
+    ));
+    let mut selecting = contract.clone();
+    selecting["collection"]["traversal"]["selectOnMove"] = json!(true);
+    let items = json!([{ "isExpanded": true, "children": [{}] }]);
+    let want = json!([
+        { "after": 1, "focused": 1, "emit": [{ "select": { "isSelected": [1] } }] },
+        { "after": 2, "focused": 0, "emit": [{ "select": { "isSelected": [0] } }] }
+    ]);
+    assert_eq!(
+        tree_status(
+            &selecting,
+            json!({ "items": items }),
+            json!([{ "intent": "navigate-in" }, { "intent": "navigate-out" }]),
+            want.clone()
+        ),
+        Status::Pass
+    );
+    assert!(matches!(
+        tree_status(
+            &contract,
+            json!({ "items": items }),
+            json!([{ "intent": "navigate-in" }, { "intent": "navigate-out" }]),
+            want
+        ),
+        Status::Fail(_)
+    ));
+}
+
+#[test]
+fn a_disabled_parent_or_first_child_is_not_a_target_and_a_blocked_group_does_not_move() {
+    let (contract, _, _) = hierarchy_fixture();
+    // The parent is disabled: navigate-out from the child stays put.
+    let items = json!([{ "isDisabled": true, "isExpanded": true, "children": [{}] }]);
+    assert_eq!(
+        tree_status(
+            &contract,
+            json!({ "items": items, "focused": 1 }),
+            json!([{ "intent": "navigate-out" }]),
+            json!([{ "after": 1, "focused": 1 }])
+        ),
+        Status::Pass
+    );
+    // The first top-level item is disabled and collapsed: navigate-first lands on the next
+    // visible item, not on the disabled item's hidden child, and navigate-last passes over the
+    // hidden children of the last item.
+    let items = json!([{ "isDisabled": true, "children": [{}] }, {}, { "children": [{}] }]);
+    assert_eq!(
+        tree_status(
+            &contract,
+            json!({ "items": items, "focused": 3 }),
+            json!([{ "intent": "navigate-first" }, { "intent": "navigate-last" }]),
+            json!([{ "after": 1, "focused": 2 }, { "after": 2, "focused": 3 }])
+        ),
+        Status::Pass
+    );
+    // Every child is disabled: navigate-in on the expanded item stays put.
+    let items = json!([{ "isExpanded": true, "children": [{ "isDisabled": true }] }]);
+    assert_eq!(
+        tree_status(
+            &contract,
+            json!({ "items": items }),
+            json!([{ "intent": "navigate-in" }]),
+            json!([{ "after": 1, "focused": 0 }])
+        ),
+        Status::Pass
+    );
+}
+
+#[test]
+fn hierarchy_aria_counts_every_sibling_including_a_disabled_one() {
+    let (contract, _, _) = hierarchy_fixture();
+    let items = json!([{ "isExpanded": true, "children": [{ "isDisabled": true }, {}, {}] }]);
+    let aria = |at: u64, level: &str, size: &str, pos: &str| {
+        json!({ "after": 1, "itemAria": (0..=at).map(|i| if i == at {
+            json!({ "aria-level": level, "aria-setsize": size, "aria-posinset": pos })
+        } else { Value::Null }).collect::<Vec<_>>() })
+    };
+    for (at, want) in [
+        (0, ("1", "1", "1")),
+        (1, ("2", "3", "1")),
+        (3, ("2", "3", "3")),
+    ] {
+        assert_eq!(
+            tree_status(
+                &contract,
+                json!({ "items": items }),
+                json!([{ "intent": "navigate-next" }]),
+                json!([aria(at, want.0, want.1, want.2)])
+            ),
+            Status::Pass,
+            "item {at}"
+        );
+    }
+    // A flat collection with no `hierarchy` exposes none of the three attributes.
+    let mut flat = contract.clone();
+    flat["collection"]["traversal"]
+        .as_object_mut()
+        .unwrap()
+        .remove("hierarchy");
+    assert!(matches!(
+        tree_status(
+            &flat,
+            json!({ "items": [{}] }),
+            json!([{ "intent": "navigate-next" }]),
+            json!([aria(0, "1", "1", "1")])
+        ),
+        Status::Fail(f) if f[0].contains("aria-level")
+    ));
+}
