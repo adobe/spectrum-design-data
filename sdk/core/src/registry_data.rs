@@ -4026,6 +4026,14 @@ const FACETS_JSON: &str = r##"{
       "from": ["isPending"]
     },
     {
+      "id": "current",
+      "label": "Current",
+      "description": "Whether a navigation item is the current location (aria-current). Derived from `isSelected`.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["isSelected"]
+    },
+    {
       "id": "expanded",
       "label": "Expanded",
       "description": "Whether a disclosure item shows its content (aria-expanded). Derived from `isExpanded`.",
@@ -4610,6 +4618,11 @@ const BEHAVIOR_EXEMPTIONS_JSON: &str = r##"{
     {
       "id": "scroll-zoom-bar",
       "label": "Scroll zoom bar",
+      "reason": "deprecated"
+    },
+    {
+      "id": "bottom-navigation-android",
+      "label": "Bottom navigation (Android)",
       "reason": "deprecated"
     }
   ]
