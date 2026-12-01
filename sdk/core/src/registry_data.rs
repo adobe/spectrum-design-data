@@ -4350,6 +4350,12 @@ const INTENTS_JSON: &str = r##"{
       "category": "event"
     },
     {
+      "id": "press-outside",
+      "label": "Press outside",
+      "description": "A press that lands outside the component. Only a non-modal popup dismisses on it; a modal overlay has no transition for it.",
+      "category": "event"
+    },
+    {
       "id": "move",
       "label": "Move",
       "description": "A pointer drag moves a ranged value to a logical position, 0 to 1 from the minimum; the adapter resolves geometry and direction.",

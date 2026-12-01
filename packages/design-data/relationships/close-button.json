@@ -115,7 +115,10 @@
     "scope": {
       "component": "close-button",
       "part": "container",
-      "property": "component-size-difference"
+      "property": "component-size-difference",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Button size (down)",
     "contextRole": ["size"],
@@ -127,7 +130,10 @@
     "scope": {
       "component": "close-button",
       "part": "container",
-      "property": "component-size-width-ratio"
+      "property": "component-size-width-ratio",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Button size (down)",
     "contextRole": ["size"],
@@ -139,7 +145,10 @@
     "scope": {
       "component": "close-button",
       "part": "container",
-      "property": "component-size-minimum-perspective"
+      "property": "component-size-minimum-perspective",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Button size (down)",
     "contextRole": ["size"],
@@ -296,7 +305,10 @@
     "scope": {
       "component": "close-button",
       "part": "icon",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "state": ["hover"]
+      }
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
@@ -307,7 +319,10 @@
     "scope": {
       "component": "close-button",
       "part": "icon",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
@@ -318,7 +333,10 @@
     "scope": {
       "component": "close-button",
       "part": "icon",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "state": ["keyboard-focus"]
+      }
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
@@ -329,7 +347,10 @@
     "scope": {
       "component": "close-button",
       "part": "icon",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "isDisabled": true
+      }
     },
     "context": "Cross icon",
     "contextRole": ["icon"],

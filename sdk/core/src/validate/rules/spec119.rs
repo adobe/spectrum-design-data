@@ -124,6 +124,48 @@ impl ValidationRule for Rule {
                     format!("lists option '{o}', which is also an interaction facet"),
                 );
             }
+            if let Some(overlay) = b.raw.get("overlay") {
+                let at = "/overlay";
+                match facet_values(ctx.graph, b, ctx.registry, "open") {
+                    Some(v) if v.contains("true") && v.contains("false") => {}
+                    _ => problem(
+                        at.into(),
+                        "has an `overlay`, which reads facet 'open': the contract must declare it with the values 'false' and 'true'".into(),
+                    ),
+                }
+                let modal = overlay.get("modal") == Some(&Value::Bool(true));
+                let exposes = b
+                    .raw
+                    .get("semantics")
+                    .and_then(Value::as_object)
+                    .into_iter()
+                    .flat_map(|p| p.values())
+                    .filter_map(Value::as_object)
+                    .flat_map(|e| e.values())
+                    .any(|s| {
+                        s.get("ariaState").and_then(Value::as_str) == Some("aria-modal")
+                            && s.get("value").and_then(Value::as_str) == Some("true")
+                    });
+                if modal && !exposes {
+                    problem(at.into(), "has a modal `overlay`, but exposes no `aria-modal` with the constant 'true'".into());
+                }
+                if !modal && exposes {
+                    problem(
+                        at.into(),
+                        "has a non-modal `overlay`, but exposes `aria-modal` as 'true'".into(),
+                    );
+                }
+                let outside = b
+                    .raw
+                    .get("transitions")
+                    .and_then(Value::as_array)
+                    .into_iter()
+                    .flatten()
+                    .any(|t| t.get("on").and_then(Value::as_str) == Some("press-outside"));
+                if modal && outside {
+                    problem("/transitions".into(), "has a modal `overlay` and a transition on 'press-outside', which only a non-modal popup may have".into());
+                }
+            }
             let raises = |raw: &Value| {
                 raw.get("transitions")
                     .and_then(Value::as_array)
@@ -885,5 +927,69 @@ mod tests {
             let m = check(edit);
             assert!(m.iter().any(|m| m.contains(why)), "{why}: {m:?}");
         }
+    }
+
+    fn overlay(c: &mut serde_json::Value, modal: bool) {
+        c["facets"]["open"] =
+            json!({ "from": "isSelected", "values": { "false": false, "true": true } });
+        c["overlay"] =
+            json!({ "modal": modal, "initialFocus": { "part": "handle" }, "restoreFocus": true });
+        if modal {
+            c["semantics"]["track"]["modal"] =
+                json!({ "ariaState": "aria-modal", "value": "true" });
+        }
+    }
+
+    #[test]
+    fn flags_an_overlay_that_contradicts_its_contract() {
+        assert!(check(|c| overlay(c, true)).is_empty());
+        assert!(check(|c| overlay(c, false)).is_empty());
+        let cases: Vec<Case> = vec![
+            (
+                Box::new(|c| {
+                    overlay(c, true);
+                    c["facets"].as_object_mut().unwrap().remove("open");
+                }),
+                "must declare it with the values 'false' and 'true'",
+            ),
+            (
+                Box::new(|c| {
+                    overlay(c, true);
+                    c["semantics"]["track"]
+                        .as_object_mut()
+                        .unwrap()
+                        .remove("modal");
+                }),
+                "exposes no `aria-modal`",
+            ),
+            (
+                Box::new(|c| {
+                    overlay(c, true);
+                    c["overlay"]["modal"] = json!(false);
+                }),
+                "non-modal `overlay`, but exposes `aria-modal`",
+            ),
+            (
+                Box::new(|c| {
+                    overlay(c, true);
+                    c["transitions"].as_array_mut().unwrap().push(
+                        json!({ "on": "press-outside", "do": { "set": { "isSelected": false } } }),
+                    );
+                }),
+                "only a non-modal popup may have",
+            ),
+        ];
+        for (edit, why) in cases {
+            let m = check(edit);
+            assert!(m.iter().any(|m| m.contains(why)), "{why}: {m:?}");
+        }
+        assert!(check(|c| {
+            overlay(c, false);
+            c["transitions"]
+                .as_array_mut()
+                .unwrap()
+                .push(json!({ "on": "press-outside", "do": { "set": { "isSelected": false } } }));
+        })
+        .is_empty());
     }
 }
