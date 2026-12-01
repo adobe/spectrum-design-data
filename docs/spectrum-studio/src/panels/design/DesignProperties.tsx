@@ -36,6 +36,8 @@ import {
 import { Dialog } from "react-aria-components";
 import { style } from "@react-spectrum/s2/style" with { type: "macro" };
 import { Picker } from "../../components/fields/Picker";
+import { useNotify } from "../../components/notifications/notificationContext";
+import type { Store } from "../../features/notifications/impact";
 import { popoverDialogStyles } from "../../components/popoverLayout";
 import {
   createBooleanProperty,
@@ -98,6 +100,13 @@ export interface DesignPropertiesProps<T extends PropertiesEditor> {
   showIndentationLevel?: boolean;
   isReadOnly: boolean;
   onChange: (editor: T, taxonomy?: TaxonomyDocument) => void;
+  /**
+   * Store-aware delete. Lets `notify.remove` dry-run the delete and confirm
+   * when it would remove exported token names. Falls back to `onChange`.
+   */
+  onRemove?: (store: Store, editor: T) => void;
+  /** Restores `before` when the user chooses Undo after a delete. */
+  onUndo?: (before: T, after: T) => void;
   onPreview: (state: Partial<DesignPropertyPreview>) => void;
   report: (error: unknown) => void;
   addOptionRequest?: number;
@@ -110,6 +119,7 @@ export function DesignProperties<T extends PropertiesEditor>(
   props: DesignPropertiesProps<T>,
 ) {
   const { preview, isReadOnly, onChange, onPreview, report } = props;
+  const notify = useNotify();
   const namingScope = props.namingScope ?? "structures";
   const editor = registeredPropertyNames(props.editor, props.taxonomy);
   const {
@@ -140,6 +150,36 @@ export function DesignProperties<T extends PropertiesEditor>(
       report(error);
       return false;
     }
+  };
+  const remove = (
+    next: T,
+    removed: { name: string; part: "property" | "option" },
+    onDone?: () => void,
+  ) => {
+    const onUndo = props.onUndo;
+    if (!onUndo) {
+      if (change(next)) onDone?.();
+      return;
+    }
+    const before = props.editor;
+    const onRemove = props.onRemove;
+    notify.remove({
+      kind:
+        namingScope === "styles"
+          ? removed.part === "option"
+            ? "styleOption"
+            : "styleProperty"
+          : "structureProperty",
+      noun: removed.name,
+      local: !onRemove,
+      run: (store) => {
+        if (onRemove) onRemove(store, next);
+        else onChange(next);
+        return next;
+      },
+      onDone,
+      undo: (after) => onUndo(before, after),
+    });
   };
   const select = (property: VariantProperty, id: string) =>
     onPreview({
@@ -378,23 +418,36 @@ export function DesignProperties<T extends PropertiesEditor>(
                                 key === "delete-property" &&
                                 props.operations.removeProperty
                               ) {
-                                change(
+                                remove(
                                   props.operations.removeProperty(
                                     editor,
                                     property.id,
                                   ),
+                                  { name: property.name, part: "property" },
                                 );
                               } else if (key === "delete" && !deletingDefault) {
-                                const next =
-                                  property.kind === "boolean"
-                                    ? removeBooleanProperty(editor, property.id)
-                                    : removeVariantOption(
-                                        editor,
-                                        property.id,
-                                        selected!.id,
-                                      );
-                                if (change(next) && property.kind === "variant")
-                                  select(property, property.defaultOptionId);
+                                if (property.kind === "boolean")
+                                  remove(
+                                    removeBooleanProperty(editor, property.id),
+                                    { name: property.name, part: "property" },
+                                  );
+                                else
+                                  remove(
+                                    removeVariantOption(
+                                      editor,
+                                      property.id,
+                                      selected!.id,
+                                    ),
+                                    {
+                                      name: selected?.name ?? property.name,
+                                      part: "option",
+                                    },
+                                    () =>
+                                      select(
+                                        property,
+                                        property.defaultOptionId,
+                                      ),
+                                  );
                               }
                             } catch (error) {
                               report(error);

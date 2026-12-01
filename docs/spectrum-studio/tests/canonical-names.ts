@@ -270,10 +270,13 @@ assert(
 const artifact = await buildDimensionArtifacts(
   captureDimensionSource(store.get(authoringSnapshotAtom)),
 );
-assert.deepEqual(artifact.foundation.source.spacing.scales[0].name, reference);
+assert.deepEqual(
+  artifact.foundation.source.spacing.scales[0].name,
+  store.get(spacingDocumentAtom).scales[0].nameRef,
+);
 assert.equal(
   designSystemDefaults.system.foundations.spacing.scales[0].name,
-  "global",
+  spacing.scales[0].name,
   "Session changes never mutate shipped default data.",
 );
 console.log(

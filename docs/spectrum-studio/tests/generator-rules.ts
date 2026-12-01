@@ -50,6 +50,8 @@ import {
   AUTHORING_RECORD_VERSION,
 } from "../src/features/edit-session/storage";
 import { isSnapshot } from "../src/features/edit-session/state";
+import { semanticBrowserStateAtom } from "../src/features/tokens/semanticBrowserState";
+import { EMPTY_STYLES } from "../src/features/styles/model";
 import { supportedStructureSize } from "../src/features/structures/composition";
 import { generateDimensionScale } from "../src/features/scales/foundation";
 import { compareSemanticTokens } from "../src/features/changelog/tokenComparison";
@@ -356,6 +358,18 @@ assert.ok(
     (row) => row.size === customId && row.token.name.size === "jumbo",
   ),
 );
+const customBrowserStore = createStore();
+customBrowserStore.set(restoreAuthoringSnapshotAtom, {
+  ...createDefaultSnapshot(),
+  ...customSource,
+  components: EMPTY_COMPONENTS,
+});
+assert.ok(
+  customBrowserStore
+    .get(semanticBrowserStateAtom)
+    .tokens.some((token) => token.name.includes("jumbo")),
+  "The semantic browser lists custom Registry sizes (DEBT-061).",
+);
 const withoutSmall = {
   ...custom,
   mappings: custom.mappings.filter(
@@ -589,6 +603,8 @@ assert.notEqual(spacingValues[0].value, spacingValues[0].raw);
 const fullSnapshot = {
   ...createDefaultSnapshot(),
   ...source,
+  // The T-shirt fixture drops the scale mode set, which shipped Style publications key on.
+  styles: EMPTY_STYLES,
   components: EMPTY_COMPONENTS,
 };
 const propertyCategory = fullSnapshot.taxonomy!.categories.find(

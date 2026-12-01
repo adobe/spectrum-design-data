@@ -23,20 +23,38 @@ export const semanticBrowserStateAtom = atom(
     | { status: "ready"; tokens: BrowserToken[] }
     | { status: "error"; error: string; tokens: BrowserToken[] } => {
     const state = get(workingTshirtArtifactsAtom);
-    if (state.status === "error") return { ...state, tokens: [] };
+    const errors: string[] = [];
+    const tokens: BrowserToken[] = [];
+    const message = (failure: unknown) =>
+      failure instanceof Error ? failure.message : String(failure);
+    let selection: Record<string, string> = {};
     try {
-      const registry = get(taxonomyDocumentAtom);
-      const references = get(primitiveReferencesAtom);
-      const selection = Object.fromEntries(
+      selection = Object.fromEntries(
         JSON.parse(get(browserModeContextAtom).key) as [string, string][],
       );
-      const owners = new Set(
-        state.bundle.semantics.map((row) => row.structureId),
-      );
-      const tokens: BrowserToken[] = [...owners].flatMap((owner) =>
-        (["xs", "s", "m", "l", "xl"] as const).flatMap((size) =>
-          selectedTshirtRows(state.bundle, owner, size, selection).map(
-            (canonical) => {
+    } catch (failure) {
+      return { status: "error", error: message(failure), tokens: [] };
+    }
+    if (state.status === "error") errors.push(state.error);
+    else {
+      const registry = get(taxonomyDocumentAtom);
+      const references = get(primitiveReferencesAtom);
+      // Sizes come from the generated rows, which follow each Structure's Registry sizes.
+      const sizesByOwner = new Map<string, Set<string>>();
+      for (const row of state.bundle.semantics) {
+        const sizes = sizesByOwner.get(row.structureId) ?? new Set<string>();
+        sizes.add(row.size);
+        sizesByOwner.set(row.structureId, sizes);
+      }
+      for (const [owner, sizes] of sizesByOwner)
+        for (const size of sizes)
+          for (const canonical of selectedTshirtRows(
+            state.bundle,
+            owner,
+            size,
+            selection,
+          )) {
+            try {
               const row = liveTshirtRow(canonical, references);
               const source = semanticTokenSource(row, registry);
               const blockingIssues = blockingProjectionIssues(
@@ -44,39 +62,37 @@ export const semanticBrowserStateAtom = atom(
               );
               if (blockingIssues.length)
                 throw new Error(blockingIssues.join(" "));
-              return {
+              tokens.push({
                 ...source,
                 description: row.mapping.warning ?? "",
                 status: "draft",
                 nameOverridden: false,
                 valueOverridden: false,
                 stale: false,
-              };
-            },
-          ),
-        ),
-      );
-      const styles = get(styleArtifactsAtom);
-      tokens.push(
-        ...styles.rows
-          .filter((row) => row.modeKey === canonicalTokenModeKey(selection))
-          .map((row) =>
-            styleBrowserToken(row, get(authoringSourceSnapshotAtom)),
-          ),
-      );
-      return styles.issues.length
-        ? {
-            status: "error",
-            tokens,
-            error: styles.issues.map((issue) => issue.message).join(" "),
+              });
+            } catch (failure) {
+              errors.push(message(failure));
+            }
           }
-        : { status: "ready", tokens };
-    } catch (failure) {
-      return {
-        status: "error",
-        error: failure instanceof Error ? failure.message : String(failure),
-        tokens: [],
-      };
     }
+    try {
+      const styles = get(styleArtifactsAtom);
+      const snapshot = get(authoringSourceSnapshotAtom);
+      for (const row of styles.rows.filter(
+        (row) => row.modeKey === canonicalTokenModeKey(selection),
+      )) {
+        try {
+          tokens.push(styleBrowserToken(row, snapshot));
+        } catch (failure) {
+          errors.push(message(failure));
+        }
+      }
+      errors.push(...styles.issues.map((issue) => issue.message));
+    } catch (failure) {
+      errors.push(message(failure));
+    }
+    return errors.length
+      ? { status: "error", tokens, error: [...new Set(errors)].join(" ") }
+      : { status: "ready", tokens };
   },
 );

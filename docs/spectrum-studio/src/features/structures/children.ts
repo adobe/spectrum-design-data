@@ -27,6 +27,33 @@ export function ownedStructureIds(
 }
 export const isLeaf = (child: StructureChild): child is StructureElement =>
   child.kind !== "structureReference";
+/** Names of top-level Structures that place an instance of `id`. */
+export function structureUsedIn(
+  structures: readonly Structure[],
+  id: string,
+): string[] {
+  const catalog = new Map(structures.map((item) => [item.conceptId, item]));
+  const root = (source: Structure) => {
+    let current = source;
+    const seen = new Set<string>();
+    while (current.parentStructureId && !seen.has(current.conceptId)) {
+      seen.add(current.conceptId);
+      const parent = catalog.get(current.parentStructureId);
+      if (!parent) break;
+      current = parent;
+    }
+    return current;
+  };
+  const names = new Set<string>();
+  for (const source of structures)
+    if (
+      (source.elements ?? []).some(
+        (child) => !isLeaf(child) && child.structureId === id,
+      )
+    )
+      names.add(root(source).name);
+  return [...names].sort((a, b) => a.localeCompare(b));
+}
 export const leafElements = (structure: Pick<Structure, "elements">) =>
   (structure.elements ?? []).filter(isLeaf);
 export function isStructureInstance(

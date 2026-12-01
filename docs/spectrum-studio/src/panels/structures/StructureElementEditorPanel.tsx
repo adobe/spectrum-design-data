@@ -1,5 +1,5 @@
 // Copyright 2026 Adobe. All rights reserved.
-import { Content, Heading, InlineAlert, PickerItem } from "@react-spectrum/s2";
+import { PickerItem } from "@react-spectrum/s2";
 import { useEffect, useState } from "react";
 import { Panel } from "../../components/Panel";
 import { EditablePicker, EditableTextField } from "../../components/editable";
@@ -20,9 +20,10 @@ import type { StructureNumberLiteral } from "../../features/structures/model";
 import { STRUCTURE_TERM_IDS } from "../../features/structures/vocabulary";
 import type { PrimitiveReference } from "../../features/tokens/primitiveReferences";
 import {
-  StructureAppearanceControls,
+  AppearanceControls,
   type AppearanceField,
-} from "./StructureAppearanceControls";
+} from "../design/AppearanceControls";
+import { EditorIssues } from "../design/EditorIssues";
 import "./StructureEditorPanel.css";
 import type { StylesDocument } from "../../features/styles/model";
 import type { TaxonomyDocument } from "../../features/taxonomy/model";
@@ -213,8 +214,8 @@ export function StructureElementEditorPanel({
       </>
     ) : undefined;
   const content = (
-    <div className="structureAppearance">
-      <StructureAppearanceControls
+    <div className="designAppearance">
+      <AppearanceControls
         fields={fields}
         sizingLayout="individual"
         isReadOnly={isReadOnly}
@@ -254,10 +255,7 @@ export function StructureElementEditorPanel({
       />
       {error && (
         <div className="structureAppearanceLoose">
-          <InlineAlert variant="negative">
-            <Heading>Check this element</Heading>
-            <Content>{error}</Content>
-          </InlineAlert>
+          <EditorIssues heading="Check this element" issues={[error]} />
         </div>
       )}
     </div>

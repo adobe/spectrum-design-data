@@ -63,7 +63,8 @@ The shipped slice is narrower than the epics; do not build beyond the request (`
   exist in every applied Generator; do not constrain this list to the old five sizes.
 - A `StructureRuleApplication` targets `all` or `custom` binding ids, using the rule engine in
   `formula-engine`. `previewTargets` select element previews separately from layout-token `targets`.
-- Only token-backed slots (`$ref`, with a family) are eligible. Applicability intersects authored
+- Eligible slots have a token `family` and a binding that is a `$ref`, a typed `px` number or a
+  derived (centered) value (`isGeneratingBinding`). Applicability intersects authored
   All/Custom targets for layout and element previews. Excluded bindings retain their anchor;
   inactive applications retain saved targets. Only active targets may not overlap.
   Use the shared applicability predicate and actual typography metric metadata.
@@ -113,8 +114,12 @@ it does not imply a reduction in total storage.
 ## UI
 
 Edit mode has Add insertion points; readonly allows inspection. Before adding a new unique component,
-ask about a Storybook story (`AGENTS.md`). Stories exist for the editor, elements, references, rule
-dialog and permutations. Use `component-catalog` for shared controls.
+ask about a Storybook story (`AGENTS.md`). Stories exist for properties, layers, the element editor,
+the rule dialog, the value-scale dialog, add-element, elements, reusable references, the preview and
+permutations; the full editor view has none. Use `component-catalog` for shared controls.
+
+Structures is the reference editor. Its regions are declared in `panels/structures/editorDefinition.ts`
+and checked by `editor-contract-static`. Follow `editor-experience` when changing the editor.
 
 ## Known debt and what not to copy
 
@@ -123,6 +128,8 @@ Open items are in `docs/known-debt.md`. Follow Working rule 5 in `AGENTS.md`. Do
 - Ids derived from parts (`structureBindingId`, `elementBindingId` use `tokenUuid`): follow the
   design-data UUID guidelines for new identities (`tokens`, DEBT-017).
 - Throws on load or restore for Structure problems (DEBT-025). Return issues instead.
+- Writing a delete outside `notify.remove`, or routing an appearance edit
+  anywhere but the shared `EditScope` command.
 
 ## Checks
 

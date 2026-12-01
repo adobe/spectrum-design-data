@@ -507,7 +507,13 @@ for (const field of ["color", "spacing", "typography"] as const) {
       ...baseline.typography,
       smallSizes: baseline.typography.smallSizes + 1,
     });
-  if (field === "typography") {
+  if (field === "spacing")
+    assert.deepEqual(
+      store.get(taxonomyDocumentAtom),
+      baseline.taxonomy,
+      "Typed dimension labels are derived from classification and add no vocabulary.",
+    );
+  else if (field === "typography") {
     assert.equal(
       store.get(typographyDocumentAtom).smallSizes,
       baseline.typography.smallSizes + 1,

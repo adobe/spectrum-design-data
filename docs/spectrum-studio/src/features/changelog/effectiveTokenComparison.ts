@@ -7,15 +7,88 @@ import {
 } from "../tokens/aliasTargets";
 import { buildTshirtArtifacts } from "../design-data/tshirtArtifacts";
 import { sourceValuePreview } from "../tokens/valuePreview";
-import { tokenValueText } from "../tokens/browserModel";
+import {
+  canonicalTokenModeKey,
+  tokenValueText,
+  type BrowserToken,
+} from "../tokens/browserModel";
 import { modePairs } from "../tokens/tokenAssignments";
 import type { TokenComparison } from "./tokenComparison";
 import type { AuthoringComparison } from "./registry";
 import type { ChangeField } from "./changes";
-import { sameValue } from "./contract";
+import { sameValue, type SourcePath } from "./contract";
 import { buildStylesForSource } from "../styles/artifacts";
+import { modeCombinationCount, modeSelections } from "../modes/combinations";
 
 const inventories = new WeakMap<EditSessionSnapshot, CanonicalAliasRow[]>();
+
+/** Every full mode context an owner-scoped context covers, so a reset can target one exactly. */
+function fullContexts(snapshot: EditSessionSnapshot, context: string) {
+  const seed = Object.fromEntries(modePairs(context));
+  const axes = snapshot.modeSets.filter(
+    (axis) => axis.modes.length && seed[axis.id] === undefined,
+  );
+  if (modeCombinationCount(axes) > 4096)
+    throw new Error(
+      "Too many authored mode combinations to assess Changes. No values were omitted.",
+    );
+  return modeSelections(axes, seed).map((selection) => {
+    const key = canonicalTokenModeKey(selection);
+    return {
+      key,
+      label:
+        modePairs(key)
+          .map(([setId, modeId]) => {
+            const set = snapshot.modeSets.find((axis) => axis.id === setId);
+            return `${set?.name ?? setId}: ${set?.modes.find((mode) => mode.id === modeId)?.name ?? modeId}`;
+          })
+          .join(" / ") || "Default",
+    };
+  });
+}
+
+/** Where a manual value change lives in the authored source, so its Changes row can be reset alone. */
+export function manualValueAddress(
+  working: EditSessionSnapshot,
+  id: string,
+  token: BrowserToken | undefined,
+  editKey: string | undefined,
+): ChangeField["address"] {
+  const staticScale = token?.dataVis?.static
+    ? working.colorSystem.dataVisScales.find(
+        (scale) => scale.id === token.dataVis?.scaleId,
+      )
+    : undefined;
+  const staticColor =
+    staticScale?.kind === "categorical"
+      ? staticScale.staticColors?.find(
+          (color) => color.id === token?.dataVis?.memberId,
+        )
+      : undefined;
+  if (staticColor?.overrideValue !== undefined)
+    return {
+      path: [
+        "colorSystem",
+        "dataVisScales",
+        { key: "id", id: staticScale!.id },
+        "staticColors",
+        { key: "id", id: staticColor.id },
+        "overrideValue",
+      ],
+      expected: staticColor.overrideValue,
+    };
+  if (token?.dataVis?.static) return undefined;
+  const edit = editKey && working.browserTokenEdits?.[id]?.values[editKey];
+  if (edit)
+    return {
+      path: ["browserTokenEdits", id, "values", editKey!],
+      expected: edit,
+    };
+  const legacy = working.tokenOverrides[id];
+  return legacy?.value !== undefined
+    ? { path: ["tokenOverrides", id, "value"], expected: legacy.value }
+    : undefined;
+}
 function inventory(snapshot: EditSessionSnapshot) {
   const cached = inventories.get(snapshot);
   if (cached) return cached;
@@ -31,6 +104,55 @@ function inventory(snapshot: EditSessionSnapshot) {
   if (blocked?.outputError) throw blocked.outputError;
   inventories.set(snapshot, rows);
   return rows;
+}
+
+type AlignedRows = [
+  CanonicalAliasRow | undefined,
+  CanonicalAliasRow | undefined,
+];
+
+// When owning modes change (for example, component size scaling is turned off),
+// compare each value on the combined scope so unchanged contexts stay unchanged.
+function alignContexts(
+  left: Map<string, CanonicalAliasRow> | undefined,
+  right: Map<string, CanonicalAliasRow> | undefined,
+): Map<string, AlignedRows> {
+  const aligned = new Map<string, AlignedRows>();
+  const leftKeys = [...(left?.keys() ?? [])],
+    rightKeys = [...(right?.keys() ?? [])];
+  const sameScope =
+    leftKeys.length === rightKeys.length &&
+    leftKeys.every((key) => right!.has(key));
+  if (!left || !right || sameScope) {
+    for (const key of new Set([...leftKeys, ...rightKeys]))
+      aligned.set(key, [left?.get(key), right?.get(key)]);
+    return aligned;
+  }
+  const matched = new Set<string>();
+  for (const leftKey of leftKeys)
+    for (const rightKey of rightKeys) {
+      const merged: Record<string, string> = Object.fromEntries(
+        modePairs(leftKey),
+      );
+      if (
+        modePairs(rightKey).some(
+          ([axis, mode]) => merged[axis] !== undefined && merged[axis] !== mode,
+        )
+      )
+        continue;
+      for (const [axis, mode] of modePairs(rightKey)) merged[axis] = mode;
+      aligned.set(canonicalTokenModeKey(merged), [
+        left.get(leftKey),
+        right.get(rightKey),
+      ]);
+      matched.add(`l:${leftKey}`).add(`r:${rightKey}`);
+    }
+  for (const key of leftKeys)
+    if (!matched.has(`l:${key}`)) aligned.set(key, [left.get(key), undefined]);
+  for (const key of rightKeys)
+    if (!matched.has(`r:${key}`))
+      aligned.set(key, [aligned.get(key)?.[0], right.get(key)]);
+  return aligned;
 }
 
 export function hasEffectiveTokenEdits(...snapshots: EditSessionSnapshot[]) {
@@ -54,6 +176,8 @@ export function compareEffectiveTokens(
   working: EditSessionSnapshot,
   authored: AuthoringComparison,
   semantic: boolean,
+  /** Authored source paths a token value derives from, so Changes can name its upstream edits. */
+  dependencies?: (token: BrowserToken, context: string) => SourcePath[],
 ): TokenComparison {
   const group = (snapshot: EditSessionSnapshot) => {
     const result = new Map<string, Map<string, CanonicalAliasRow>>();
@@ -128,14 +252,14 @@ export function compareEffectiveTokens(
       });
     }
     const modeValues = [];
+    const dependencyPaths: SourcePath[] = [];
     let manuallyOverridden = false,
       referenceChanged = false;
-    for (const context of new Set([
-      ...(left?.keys() ?? []),
-      ...(right?.keys() ?? []),
-    ])) {
-      const old = left?.get(context)?.token,
-        next = right?.get(context)?.token;
+    for (const [context, [oldRow, nextRow]] of alignContexts(left, right)) {
+      const old = oldRow?.token,
+        next = nextRow?.token;
+      if (next && dependencies)
+        dependencyPaths.push(...dependencies(next, context));
       const changed = !sameValue(
         old?.literalShadows ?? old?.value,
         next?.literalShadows ?? next?.value,
@@ -152,7 +276,7 @@ export function compareEffectiveTokens(
         .sort((a, b) => modePairs(b).length - modePairs(a).length)[0];
       const address =
         assignmentKey === undefined
-          ? undefined
+          ? manualValueAddress(working, id, next, next?.modeKey ?? context)
           : {
               path: [
                 "browserTokenEdits",
@@ -172,7 +296,8 @@ export function compareEffectiveTokens(
             );
           })
           .join(" / ") || "Default";
-      if (changed)
+      if (changed) {
+        const contexts = fullContexts(working, context);
         fields.push({
           id: `value:${context}`,
           key: "Value",
@@ -183,12 +308,14 @@ export function compareEffectiveTokens(
           address,
           tokenValue: {
             tokenId: id,
-            modeKey: context,
+            modeKey: contexts[0]?.key ?? context,
             shippedValue: old?.value,
+            contexts,
           },
           ...(old && { beforePreview: sourceValuePreview(old) }),
           ...(next && { afterPreview: sourceValuePreview(next) }),
         });
+      }
       if (reference)
         fields.push({
           id: `reference:${context}`,
@@ -264,7 +391,12 @@ export function compareEffectiveTokens(
                       typeof part === "object" &&
                       "id" in part &&
                       styleRuleIds.has(part.id),
-                  )))
+                  )) ||
+                dependencyPaths.some((prefix) =>
+                  prefix.every((part, index) =>
+                    sameValue(part, field.address!.path[index]),
+                  ),
+                ))
                 ? [
                     {
                       title: `${item.title} / ${field.key}`,

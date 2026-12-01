@@ -62,7 +62,7 @@ for (const [path, tag] of [
   ["panels/structures/StructureMetadataPanel.tsx", "DesignMetadataPanel"],
   ["panels/structures/StructureProperties.tsx", "DesignProperties"],
   ["views/structures/StructureDesignView.tsx", "DesignEditorPanel"],
-  ["panels/structures/StructureAppearanceControls.tsx", "DesignValueDisplay"],
+  ["panels/design/AppearanceControls.tsx", "DesignValueDisplay"],
 ])
   assert.equal(
     elements(source(path), tag).length,

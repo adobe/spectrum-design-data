@@ -42,7 +42,6 @@ import {
 import {
   activeVariant,
   reorderLayers,
-  updateOptionOverrides,
 } from "../../features/structures/variantOperations";
 import { hasCustomElementTargets } from "../../features/structures/elementResolution";
 import {
@@ -55,10 +54,11 @@ import { useAtomValue, useSetAtom, useStore } from "jotai";
 import { structurePreviewsAtom } from "../../features/structures/documentState";
 import { updateStructureEditorAtom } from "../../features/structures/variantState";
 import {
-  editElementsAtom,
+  editStructureLayersAtom,
   removeElementAtom,
   restoreElementAtom,
 } from "../../features/structures/elementState";
+import { variantEditScope } from "../../features/edit-session/editScope";
 import { useNotify } from "../../components/notifications/notificationContext";
 import { withLayoutConfiguration } from "../../features/structures/configuration";
 import "./StructureEditorPanel.css";
@@ -82,7 +82,7 @@ export function StructureLayers(props: StructureLayersProps) {
   const { structure, order, selectedId, isReadOnly, report } = props;
   const previews = useAtomValue(structurePreviewsAtom);
   const updateEditor = useSetAtom(updateStructureEditorAtom);
-  const editElements = useSetAtom(editElementsAtom);
+  const editLayers = useSetAtom(editStructureLayersAtom);
   const notify = useNotify();
   const store = useStore();
   const layers = structureLayers(structure, props.catalog, previews);
@@ -212,54 +212,21 @@ export function StructureLayers(props: StructureLayersProps) {
                   if (isRootChild) props.onVisibility(id, !visible);
                   else {
                     try {
-                      if (rootVariant.option && !rootVariant.isDefault) {
-                        const override =
-                          configuration?.overrides?.[rootVariant.option.id];
-                        updateEditor({
-                          structureId: structure.conceptId,
-                          editor: withLayoutConfiguration(
-                            rootEditor,
-                            ownerPath,
-                            {
-                              ...configuration,
-                              overrides: {
-                                ...configuration?.overrides,
-                                [rootVariant.option.id]: {
-                                  ...override,
-                                  visibility: {
-                                    ...override?.visibility,
-                                    [id]: !visible,
-                                  },
-                                },
+                      editLayers(
+                        rootVariant.option && !rootVariant.isDefault
+                          ? {
+                              structureId: structure.conceptId,
+                              scope: {
+                                kind: "path",
+                                path: ownerPath,
+                                optionId: rootVariant.option.id,
                               },
-                            },
-                          ),
-                        });
-                        return;
-                      }
-                      const override =
-                        active.option && !active.isDefault
-                          ? (ownerEditor.overrides[active.option.id] ?? {})
-                          : null;
-                      change(
-                        override && active.option
-                          ? updateOptionOverrides(
-                              ownerEditor,
-                              active.option.id,
-                              {
-                                ...override,
-                                visibility: {
-                                  ...override.visibility,
-                                  [id]: !visible,
-                                },
-                              },
-                            )
+                              edit: { visibility: { id, visible: !visible } },
+                            }
                           : {
-                              ...ownerEditor,
-                              visibility: {
-                                ...ownerEditor.visibility,
-                                [id]: !visible,
-                              },
+                              structureId: owner.conceptId,
+                              scope: variantEditScope(active),
+                              edit: { visibility: { id, visible: !visible } },
                             },
                       );
                     } catch (error) {
@@ -344,50 +311,28 @@ export function StructureLayers(props: StructureLayersProps) {
           event.target.dropPosition,
         );
         if (owner.conceptId === structure.conceptId) props.onOrder(nextOrder);
-        else {
-          if (rootVariant.option && !rootVariant.isDefault) {
-            const path = target.path.slice(0, target.path.lastIndexOf("/"));
-            const configuration = rootEditor.layouts?.[path];
-            updateEditor({
-              structureId: structure.conceptId,
-              editor: withLayoutConfiguration(rootEditor, path, {
-                ...configuration,
-                overrides: {
-                  ...configuration?.overrides,
-                  [rootVariant.option.id]: {
-                    ...configuration?.overrides?.[rootVariant.option.id],
-                    order: nextOrder,
-                  },
-                },
-              }),
-            });
-            return;
-          }
-          const active = activeVariant(
-            owner,
-            ownerPreview.activePropertyId,
-            ownerPreview.options,
-          );
-          const editor = structureEditor(owner);
-          if (active.option && !active.isDefault)
-            updateEditor({
-              structureId: owner.conceptId,
-              editor: updateOptionOverrides(editor, active.option.id, {
-                ...editor.overrides[active.option.id],
-                order: nextOrder,
-              }),
-            });
-          else
-            editElements({
-              structureId: owner.conceptId,
-              elements: nextOrder.map((id) => {
-                const child = owner.elements?.find((item) => item.id === id);
-                if (!child)
-                  throw new Error("The reordered layer is unavailable.");
-                return child;
-              }),
-            });
-        }
+        else if (rootVariant.option && !rootVariant.isDefault)
+          editLayers({
+            structureId: structure.conceptId,
+            scope: {
+              kind: "path",
+              path: target.path.slice(0, target.path.lastIndexOf("/")),
+              optionId: rootVariant.option.id,
+            },
+            edit: { order: nextOrder },
+          });
+        else
+          editLayers({
+            structureId: owner.conceptId,
+            scope: variantEditScope(
+              activeVariant(
+                owner,
+                ownerPreview.activePropertyId,
+                ownerPreview.options,
+              ),
+            ),
+            edit: { order: nextOrder },
+          });
       } catch (error) {
         report(error);
       }

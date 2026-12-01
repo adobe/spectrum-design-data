@@ -405,12 +405,16 @@ categorical.staticColors = categorical.members.map((member) => ({
   overrideValue: "#654321",
 }));
 const dormantId = dataVisMemberId(categorical.id, categorical.members[0].id);
+const shippedIdentityPins = structuredClone(fixture.browserTokenEdits ?? {});
 fixture.browserTokenEdits = {
+  // Shipped Styles bind to tokens through these identity pins.
+  ...shippedIdentityPins,
   [dormantId]: {
     description: "clear active metadata",
     values: { [modeKey]: { value: "#ff0000", baseline: "#123456" } },
   },
   [source.id]: {
+    ...shippedIdentityPins[source.id],
     description: "clear this",
     values: { [modeKey]: { value: 10, baseline: 14 } },
   },
@@ -440,6 +444,7 @@ assert.equal(hasManualTokenEdits(fixture), true);
 const manualPlan = manualTokenResetPlan(fixture);
 const manual = prepareChangeReset(fixture, manualPlan);
 assert.deepEqual(manual.browserTokenEdits, {
+  ...shippedIdentityPins,
   [dormantId]: { values: fixture.browserTokenEdits[dormantId].values },
 });
 assert.deepEqual(
@@ -463,7 +468,7 @@ assert.equal(hasManualTokenEdits(manual), false, "only dormant edits remain");
 const { attachments: fixtureAttachments, ...fixtureSource } = fixture;
 assert.deepEqual(fixtureAttachments, {});
 const staticBaseline = structuredClone(fixtureSource);
-staticBaseline.browserTokenEdits = {};
+staticBaseline.browserTokenEdits = structuredClone(shippedIdentityPins);
 staticBaseline.tokenOverrides = {};
 for (const scale of staticBaseline.colorSystem.dataVisScales)
   if (scale.kind === "categorical") {
@@ -584,9 +589,10 @@ const originalColor = originalColors.find(
 )!;
 assert.ok(originalColor);
 contrast.value += 0.5;
+const colorModeKey = modeKey;
 const updatedColor = sourceForResetContext(
   increasedContrast,
-  modeKey,
+  colorModeKey,
   originalColor.id,
 )!;
 const colorField: ChangeField = {
@@ -594,7 +600,7 @@ const colorField: ChangeField = {
   generated: true,
   tokenValue: {
     tokenId: originalColor.id,
-    modeKey,
+    modeKey: colorModeKey,
     shippedValue: originalColor.value,
   },
 };
@@ -614,18 +620,37 @@ const rejectedPin = generatedResetOptions(
 )[0].plan!;
 const retainedContrast = structuredClone(increasedContrast);
 assertStoredSnapshot(increasedContrast);
-assert.throws(
-  () =>
-    prepareChangeReset({ ...increasedContrast, attachments: {} }, rejectedPin, [
-      updatedColor,
-    ]),
-  /contrast/i,
-  "a shipped color pin must still meet the selected working context's contrast target",
+// Override contrast is an advisory diagnostic (see token-override-diagnostics),
+// so pinning the shipped value succeeds and surfaces a warning instead of throwing.
+const pinnedColor = prepareChangeReset(
+  { ...increasedContrast, attachments: {} },
+  rejectedPin,
+  [updatedColor],
+);
+assert.equal(
+  pinnedColor.browserTokenEdits?.[originalColor.id]?.values[colorModeKey]
+    ?.value,
+  originalColor.value,
+  "the shipped color is pinned in the selected context",
+);
+const pinnedSource = sourceForResetContext(
+  pinnedColor,
+  colorModeKey,
+  originalColor.id,
+);
+assert.equal(
+  pinnedSource?.value,
+  originalColor.value,
+  "the pinned color resolves in the selected context",
+);
+assert.ok(
+  pinnedSource?.contrastWarning,
+  "a pinned color below the raised contrast target shows the advisory warning",
 );
 assert.deepEqual(
   increasedContrast,
   retainedContrast,
-  "rejected final output leaves every authored source untouched",
+  "preparing a reset leaves the working sources untouched",
 );
 console.log(
   "Changes resets: exact source/card scope, stale contexts, current generation, independent overrides, unsupported reasons, dormant edits, attachment validation, cancellation and atomic lifecycle passed.",

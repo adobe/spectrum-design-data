@@ -187,10 +187,14 @@ const renamed = store.get(authoringSnapshotAtom);
 const nameField = compareAuthoring(edited, renamed)
   .groups.flatMap((group) => group.items)
   .flatMap((item) => item.fields)
-  .find((field) => field.address?.path.at(-1) === "elements");
+  .find(
+    (field) =>
+      field.address?.path.at(-1) === "name" &&
+      field.address.path.includes("elements"),
+  );
 assert.ok(
   nameField?.address,
-  "Slot names participate in the existing element-collection reset.",
+  "Slot names have their own element-level reset address.",
 );
 const reset = restorePath(renamed, edited, nameField.address);
 store.set(restoreAuthoringSnapshotAtom, reset);

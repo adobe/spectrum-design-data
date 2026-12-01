@@ -49,19 +49,13 @@ import { buildIconScaleComparisons } from "../icons/comparisons";
 import { opacityResultAtom, opacitySourceAtom } from "../opacity/state";
 import { opacityObservations } from "../opacity/analysis";
 import type { DimensionDocument } from "../scales/foundation";
+import {
+  assertEditorPreviewKind,
+  type EditorPreviewKind,
+} from "./editorPreviewKinds";
 
 export interface EditorPreviewInput {
-  kind:
-    | "styles"
-    | "structures"
-    | "spacing"
-    | "size"
-    | "radius"
-    | "elevation"
-    | "elevation-analysis"
-    | "icons"
-    | "icon-analysis"
-    | "opacity";
+  kind: EditorPreviewKind;
   source: EditSessionSnapshot;
   selection: ExtractAtomValue<typeof modeSelectionAtom>;
   overrides: PreviewOverrides;
@@ -77,6 +71,7 @@ export function computeEditorPreview(
   input: EditorPreviewInput,
   referencesCache?: StructurePreviewReferencesCache,
 ) {
+  assertEditorPreviewKind(input.kind);
   const store = createNumericValidationStore(input.source);
   store.set(modeSelectionAtom, input.selection);
   store.set(previewOverridesAtom, input.overrides);
@@ -180,6 +175,8 @@ export function computeEditorPreview(
       contexts: store.get(stylePreviewContextsStateAtom),
     };
   }
+  if (input.kind !== "structures")
+    throw new Error(`No editor preview is defined for "${input.kind}".`);
   store.set(selectedStructureIdAtom, input.selectedId);
   // Structure edits do not change the upstream primitive reference inputs.
   const referenceKey = referencesCache

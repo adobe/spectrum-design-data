@@ -476,6 +476,51 @@ export function defaultDimensionClassification(
   });
 }
 
+/** A new scale gets the default classification, numbered when another scale already publishes its names. */
+export function uniqueDimensionClassification(
+  taxonomy: TaxonomyDocument,
+  document: DimensionDocument,
+  scope: DimensionScope,
+  allocate: (suffix: number) => string = () => crypto.randomUUID(),
+): { taxonomy: TaxonomyDocument; classification: Classification } {
+  const nameOf = (registry: TaxonomyDocument, classification: Classification) =>
+    projectClassification(registry, classification, scope).name;
+  const taken = new Set(
+    document.scales.map((item) =>
+      nameOf(
+        taxonomy,
+        item.nameRef?.classification ??
+          defaultDimensionClassification(taxonomy, scope),
+      ),
+    ),
+  );
+  const base = defaultDimensionClassification(taxonomy, scope);
+  let registry = taxonomy;
+  let classification = base;
+  if (!taken.has(nameOf(registry, classification)))
+    return { taxonomy, classification };
+  const numberCategory = registry.categories.find(
+    (item) => item.key === "number",
+  );
+  if (!numberCategory)
+    throw new Error("The Number category is unavailable in the Registry.");
+  for (let suffix = 2; taken.has(nameOf(registry, classification)); suffix++) {
+    registry = registerTerm(
+      registry,
+      numberCategory.id,
+      suffix,
+      allocate(suffix),
+    );
+    const term = registry.terms.find(
+      (item) =>
+        item.categoryId === numberCategory.id &&
+        taxonomyValueKey(item.value) === taxonomyValueKey(suffix),
+    )!;
+    classification = { ...base, [numberCategory.id]: term.id };
+  }
+  return { taxonomy: registry, classification };
+}
+
 /** Scales that share a classification would publish the same token names. Reported, never thrown. */
 export function dimensionScaleNameCollisions(
   document: DimensionDocument,

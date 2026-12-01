@@ -45,16 +45,13 @@ import {
 } from "./variants";
 import { updateStructureEditorAtom } from "./variantState";
 import { structureEditor } from "./variants";
+import { reconcileOwnedConfigurations, ownedLayoutAt } from "./configuration";
 import {
-  reconcileOwnedConfigurations,
-  ownedLayoutAt,
-  withLayoutConfiguration,
-} from "./configuration";
-import {
-  updateOptionOverrides,
+  withScopedOverrides,
   planLayerInsertion,
   editorAfterLayerInsertion,
 } from "./variantOperations";
+import type { EditScope } from "../edit-session/editScope";
 import { textStyleSourceAtom } from "../styles/state";
 import { textStyleReferenceIssues } from "../styles/textAppearance";
 import { deferNumericBatch } from "../edit-session/numericProposal";
@@ -126,6 +123,60 @@ export const editElementsAtom = atom(null, (get, set, input: ElementEdit) => {
     set(structuresDocumentAtom, updated);
   });
 });
+export type StructureLayerEdit =
+  | { visibility: { id: string; visible: boolean } }
+  | { order: string[] };
+/** The one routed command for layer visibility and order at any edit scope. */
+export const editStructureLayersAtom = atom(
+  null,
+  (
+    get,
+    set,
+    input: { structureId: string; scope: EditScope; edit: StructureLayerEdit },
+  ) => {
+    const current = get(structuresDocumentAtom).structures.find(
+      (structure) => structure.conceptId === input.structureId,
+    );
+    if (!current) throw new Error("The selected Structure is unavailable.");
+    const editor = structureEditor(current);
+    const { edit, scope } = input;
+    if (scope.kind === "base") {
+      if ("order" in edit)
+        return set(editElementsAtom, {
+          structureId: current.conceptId,
+          elements: edit.order.map((id) => {
+            const child = current.elements?.find((item) => item.id === id);
+            if (!child) throw new Error("The reordered layer is unavailable.");
+            return child;
+          }),
+        });
+      return set(updateStructureEditorAtom, {
+        structureId: current.conceptId,
+        editor: {
+          ...editor,
+          visibility: {
+            ...editor.visibility,
+            [edit.visibility.id]: edit.visibility.visible,
+          },
+        },
+      });
+    }
+    set(updateStructureEditorAtom, {
+      structureId: current.conceptId,
+      editor: withScopedOverrides(editor, scope, (override) =>
+        "order" in edit
+          ? { ...override, order: edit.order }
+          : {
+              ...override,
+              visibility: {
+                ...override.visibility,
+                [edit.visibility.id]: edit.visibility.visible,
+              },
+            },
+      ),
+    });
+  },
+);
 export const insertElementAtom = atom(
   null,
   (
@@ -334,26 +385,19 @@ export const updateElementAtom = atom(
         get(textStyleSourceAtom),
       ).find((item) => item.element.id === next.id);
       if (resolved?.issues.length) throw new Error(resolved.issues.join(" "));
-      const editor = structureEditor(root!);
-      const override =
-        (input.configuration ? configuration?.overrides : editor.overrides)?.[
-          input.optionId
-        ] ?? {};
-      const changes = {
-        ...override,
-        elements: { ...override.elements, [next.id]: next },
-      };
+      const optionId = input.optionId;
       set(updateStructureEditorAtom, {
         structureId: root!.conceptId,
-        editor: input.configuration
-          ? withLayoutConfiguration(editor, input.configuration.path, {
-              ...configuration,
-              overrides: {
-                ...configuration?.overrides,
-                [input.optionId]: changes,
-              },
-            })
-          : updateOptionOverrides(editor, input.optionId, changes),
+        editor: withScopedOverrides(
+          structureEditor(root!),
+          input.configuration
+            ? { kind: "path", path: input.configuration.path, optionId }
+            : { kind: "option", optionId },
+          (override) => ({
+            ...override,
+            elements: { ...override.elements, [next.id]: next },
+          }),
+        ),
       });
       return;
     }

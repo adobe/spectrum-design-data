@@ -223,17 +223,13 @@ named.browserTokenEdits![sizeSource.id] = {
   name: "A custom size",
   values: {},
 };
-const namedField = comparePrimitiveTokens(
-  shipped,
-  named,
-  compareAuthoring(shipped, named),
-)
-  .items.find((item) => item.id === sizeSource.id)!
-  .fields.find((field) => field.key === "Name")!;
-assert.deepEqual(
-  namedField.address?.path,
-  ["browserTokenEdits", sizeSource.id, "name"],
-  "manual names have precise reset addresses",
+// A bare name edit without a reviewed classification is the legacy shape. It
+// blocks generation, so Changes reports the comparison as unavailable instead
+// of guessing a final output.
+assert.throws(
+  () =>
+    comparePrimitiveTokens(shipped, named, compareAuthoring(shipped, named)),
+  "legacy name edits block the final-output comparison",
 );
 const sources = browserSourcesForSnapshot(
   shipped,

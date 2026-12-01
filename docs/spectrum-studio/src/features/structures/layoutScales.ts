@@ -12,7 +12,11 @@ import {
   scaleStepName,
 } from "../scales/stepNames";
 import { scaleTypeIssues, type ScaleType } from "../scales/scaleType";
-import { reconcileDimensionSourceNames } from "../taxonomy/naming";
+import {
+  dimensionNameReference,
+  reconcileDimensionSourceNames,
+  uniqueDimensionClassification,
+} from "../taxonomy/naming";
 import { registerTerm } from "../taxonomy/model";
 import { primitiveReferenceId } from "../tokens/primitiveIdentity";
 import {
@@ -234,6 +238,18 @@ export function createLayoutScale<Source extends LayoutScaleSource>(
       allocate(`scale-step:${step}`),
     );
   }
+  const unique = uniqueDimensionClassification(
+    registry,
+    document,
+    family,
+    (suffix) => allocate(`scale-number:${suffix}`),
+  );
+  registry = unique.taxonomy;
+  scale.nameRef = dimensionNameReference(
+    registry,
+    unique.classification,
+    family,
+  );
   const named = reconcileDimensionSourceNames(
     registry,
     document,

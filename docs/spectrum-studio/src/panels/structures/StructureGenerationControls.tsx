@@ -1,8 +1,10 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { ActionButton, Checkbox } from "@react-spectrum/s2";
+import Delete from "@react-spectrum/s2/icons/Delete";
 import Edit from "@react-spectrum/s2/icons/Edit";
-import { useAtomValue, useSetAtom } from "jotai";
+import { useAtomValue, useSetAtom, useStore } from "jotai";
 import { useState } from "react";
+import { useNotify } from "../../components/notifications/notificationContext";
 import { rulesAtom } from "../../features/logic/library";
 import { primitiveReferencesAtom } from "../../features/tokens/primitiveReferenceState";
 import { authoringSnapshotAtom } from "../../features/edit-session/state";
@@ -10,6 +12,8 @@ import { buildTshirtArtifacts } from "../../features/design-data/tshirtArtifacts
 import { SIZE_TERM_IDS } from "../../features/taxonomy/variantVocabulary";
 import {
   applyStructureRuleAtom,
+  removeStructureRuleAtom,
+  restoreStructureRuleAtom,
   setStructureSizesAtom,
 } from "../../features/structures/state";
 import {
@@ -35,6 +39,8 @@ export function StructureGenerationControls({
   const snapshot = useAtomValue(authoringSnapshotAtom);
   const setSizes = useSetAtom(setStructureSizesAtom);
   const apply = useSetAtom(applyStructureRuleAtom);
+  const store = useStore();
+  const notify = useNotify();
   const generation = structureGeneration(structure);
   const [nameTermId] = useState(() => crypto.randomUUID());
   const [applicationId, setApplicationId] = useState<string | null>(null);
@@ -122,6 +128,30 @@ export function StructureGenerationControls({
               });
             }}
           />
+        )}
+        {!isReadOnly && application && (
+          <ActionButton
+            size="S"
+            isQuiet
+            aria-label="Remove sizing rule"
+            onPress={() =>
+              notify.remove({
+                kind: "rule",
+                noun:
+                  rules.find((rule) => rule.id === application.ruleId)?.name ??
+                  "Sizing rule",
+                run: (target) =>
+                  target.set(removeStructureRuleAtom, {
+                    structureId: structure.conceptId,
+                    applicationId: application.id,
+                  }),
+                undo: (removed) => store.set(restoreStructureRuleAtom, removed),
+                onDone: () => setApplicationId(null),
+              })
+            }
+          >
+            <Delete />
+          </ActionButton>
         )}
       </div>
       {generation.applications.length > 1 && (

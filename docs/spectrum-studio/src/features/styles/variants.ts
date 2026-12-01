@@ -1,8 +1,12 @@
 // Copyright 2026 Adobe. All rights reserved.
-import type { StyleRecipe, StyleColor } from "./model";
+import type { StyleAppearance, StyleRecipe, StyleColor } from "./model";
 import type { StyleReference } from "./generation";
 import { styleColorIndex } from "./generation";
-import type { OptionProperty, VariantOption } from "../option-groups/model";
+import type {
+  OptionProperty,
+  VariantOption,
+  VariantProperty,
+} from "../option-groups/model";
 
 export interface StylePropertiesEditor {
   properties: OptionProperty[];
@@ -71,6 +75,46 @@ export function stylePreviewOptions(
     ),
   );
 }
+/** The variant option an appearance edit writes to, or undefined for the base appearance. */
+export function styleEditTarget(
+  recipe: StyleRecipe,
+  preview: {
+    options: Record<string, string>;
+    activePropertyId?: string | null;
+  },
+): string | undefined {
+  const active = recipe.options.find(
+    (property): property is VariantProperty =>
+      property.kind === "variant" && property.id === preview.activePropertyId,
+  );
+  if (!active) return;
+  const option = stylePreviewOptions(recipe, preview.options)[active.id];
+  return option !== active.defaultOptionId || recipe.differences[option]
+    ? option
+    : undefined;
+}
+
+/** Applies an appearance edit to the option the preview shows as active. */
+export function applyStyleAppearanceEdit(
+  recipe: StyleRecipe,
+  preview: {
+    options: Record<string, string>;
+    activePropertyId?: string | null;
+  },
+  difference: Partial<StyleAppearance>,
+): StyleRecipe {
+  const target = styleEditTarget(recipe, preview);
+  return target
+    ? {
+        ...recipe,
+        differences: {
+          ...recipe.differences,
+          [target]: { ...recipe.differences[target], ...difference },
+        },
+      }
+    : { ...recipe, appearance: { ...recipe.appearance, ...difference } };
+}
+
 export function removeStyleProperty<
   T extends Pick<StyleRecipe, "options" | "differences">,
 >(recipe: T, propertyId: string): T {

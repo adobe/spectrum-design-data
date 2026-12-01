@@ -156,6 +156,7 @@ import {
   selectedStructureIdAtom,
   structurePreviewsAtom,
 } from "../structures/documentState";
+import { structureEditor } from "../structures/variants";
 import {
   assertStructureReferences,
   assertStructureTaxonomy,
@@ -715,20 +716,46 @@ export const authoringResetRevisionAtom = atom(0);
 
 /** View settings survive a data restore unless they point at something the restored data lacks. */
 const keepValidViewStateAtom = atom(null, (get, set) => {
-  const structureIds = new Set(
-    get(structuresDocumentAtom).structures.map((item) => item.conceptId),
+  const structures = new Map(
+    get(structuresDocumentAtom).structures.map((item) => [
+      item.conceptId,
+      item,
+    ]),
   );
   const selectedStructure = get(selectedStructureIdAtom);
-  if (selectedStructure && !structureIds.has(selectedStructure))
+  if (selectedStructure && !structures.has(selectedStructure))
     set(selectedStructureIdAtom, null);
   const previews = get(structurePreviewsAtom);
-  if (Object.keys(previews).some((id) => !structureIds.has(id)))
-    set(
-      structurePreviewsAtom,
-      Object.fromEntries(
-        Object.entries(previews).filter(([id]) => structureIds.has(id)),
-      ),
-    );
+  let previewsChanged = false;
+  const keptPreviews = Object.fromEntries(
+    Object.entries(previews).flatMap(([id, preview]) => {
+      const structure = structures.get(id);
+      if (!structure) {
+        previewsChanged = true;
+        return [];
+      }
+      // Drop choices for properties the restored data lacks, so a re-added property starts at its default.
+      const propertyIds = new Set(
+        structureEditor(structure).properties.map((property) => property.id),
+      );
+      const options = Object.fromEntries(
+        Object.entries(preview.options).filter(([key]) => propertyIds.has(key)),
+      );
+      const booleans = Object.fromEntries(
+        Object.entries(preview.booleans).filter(([key]) =>
+          propertyIds.has(key),
+        ),
+      );
+      if (
+        Object.keys(options).length === Object.keys(preview.options).length &&
+        Object.keys(booleans).length === Object.keys(preview.booleans).length
+      )
+        return [[id, preview]];
+      previewsChanged = true;
+      return [[id, { ...preview, options, booleans }]];
+    }),
+  );
+  if (previewsChanged) set(structurePreviewsAtom, keptPreviews);
   const selectedStyle = get(selectedStyleIdAtom);
   if (
     selectedStyle &&
@@ -905,6 +932,10 @@ export const saveEditAtom = atom(null, (get, set) => {
     snapshot.taxonomy &&
     JSON.stringify(get(taxonomyDocumentAtom)) !==
       JSON.stringify(snapshot.taxonomy);
+  // Save reconciles Style publications; working data must keep the same result.
+  const stylesChanged =
+    snapshot.styles &&
+    JSON.stringify(get(stylesDocumentAtom)) !== JSON.stringify(snapshot.styles);
   withValidatedAuthoringUpdates(
     get,
     new Map<string, unknown>([
@@ -913,6 +944,7 @@ export const saveEditAtom = atom(null, (get, set) => {
       ...(componentsChanged
         ? [["components", snapshot.components] as const]
         : []),
+      ...(stylesChanged ? [["design/styles", snapshot.styles] as const] : []),
       ...(taxonomyChanged
         ? [["registry/taxonomy", snapshot.taxonomy] as const]
         : []),
@@ -927,6 +959,7 @@ export const saveEditAtom = atom(null, (get, set) => {
         savedAttachments: attachments,
       });
       if (componentsChanged) set(componentsDocumentAtom, snapshot.components!);
+      if (stylesChanged) set(stylesDocumentAtom, snapshot.styles!);
       set(browserTokenEditsAtom, edits);
       set(aliasesAtom, snapshot.aliases!);
       if (taxonomyChanged) set(restoreTaxonomySnapshotAtom, snapshot.taxonomy!);
@@ -1151,7 +1184,8 @@ registerAuthoringGuard("component-dependencies", (get, updates) => {
     if (
       candidate.styles?.schemaVersion === current.schemaVersion &&
       candidate.styles.recipes === current.recipes &&
-      candidate.styles.publications === current.publications
+      candidate.styles.publications === current.publications &&
+      candidate.styles.colorRoles === current.colorRoles
     )
       return;
   }

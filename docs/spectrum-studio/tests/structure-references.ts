@@ -20,6 +20,7 @@ import {
   leafElements,
   assertStructureGraph,
   structureCandidates,
+  structureUsedIn,
 } from "../src/features/structures/children";
 import {
   resolveComposition,
@@ -45,6 +46,7 @@ import {
 } from "../src/features/structures/elements";
 import { SIZE_TERM_IDS } from "../src/features/taxonomy/variantVocabulary";
 import { primitiveReferencesAtom } from "../src/features/tokens/primitiveReferenceState";
+import { textStyleSourceAtom } from "../src/features/styles/state";
 import {
   addStructureAtom,
   renameStructureAtom,
@@ -112,6 +114,8 @@ assert.deepEqual(
   Object.values(SIZE_TERM_IDS),
 );
 const references = createStore().get(primitiveReferencesAtom);
+// Shipped Text leaves link Text Styles, so compositions need their appearance.
+const textStyles = createStore().get(textStyleSourceAtom);
 const leaves = leafElements(text);
 assert.equal(leaves.length, 2);
 assert.deepEqual(
@@ -229,7 +233,18 @@ legacy.taxonomy!.terms = legacy.taxonomy!.terms.filter(
 );
 const upgraded = upgradeStructureCompositionSnapshot(legacy, 10);
 assertStoredSnapshot(upgraded);
-const upgradedBundle = buildTshirtArtifacts(upgraded, "shipped");
+const upgradedBundle = buildTshirtArtifacts(
+  {
+    ...upgraded,
+    // The legacy copy isolates Base; typed values still prefer tokens other Structures link.
+    linkedReferenceIds: snapshot.structures!.structures.flatMap((structure) =>
+      structure.properties.flatMap((binding) =>
+        "$ref" in binding ? [binding.$ref] : [],
+      ),
+    ),
+  },
+  "shipped",
+);
 assert.ok(upgradedBundle.semantics.length > 0);
 assert.deepEqual(
   bundle.semantics.filter(
@@ -294,6 +309,14 @@ const composed = resolveComposition(
   references,
   snapshot.rules!,
   bundle,
+  {},
+  "m",
+  undefined,
+  {},
+  {},
+  1,
+  {},
+  textStyles,
 );
 assert.equal(composed.children.length, 1);
 const module = composed.children[0];
@@ -318,6 +341,14 @@ assert.ok(
     references,
     snapshot.rules!,
     bundle,
+    {},
+    "m",
+    undefined,
+    {},
+    {},
+    1,
+    {},
+    textStyles,
   ).issues.length,
 );
 const measured = resolveComposition(
@@ -337,6 +368,10 @@ const measured = resolveComposition(
       naturalHeight: 40,
     },
   },
+  {},
+  1,
+  {},
+  textStyles,
 );
 assert.deepEqual(measured.issues, []);
 assert.ok("composition" in measured.children[0]);
@@ -387,6 +422,32 @@ const columnPreview = resolveComposition(
 assert.equal(columnPreview.resolved.styles.alignItems, "flex-end");
 assert.equal(columnPreview.resolved.styles.justifyContent, "flex-end");
 assert.deepEqual(structureCandidates([base, text], text.conceptId), []);
+assert.deepEqual(structureUsedIn([base, text], text.conceptId), [base.name]);
+assert.deepEqual(structureUsedIn([base, text], base.conceptId), []);
+assert.deepEqual(
+  structureUsedIn(
+    [
+      text,
+      { ...base, elements: [] },
+      {
+        ...text,
+        conceptId: crypto.randomUUID(),
+        name: "Nested owner",
+        parentStructureId: base.conceptId,
+        elements: [
+          {
+            id: crypto.randomUUID(),
+            kind: "structureReference",
+            structureId: text.conceptId,
+          },
+        ],
+      },
+    ],
+    text.conceptId,
+  ),
+  [base.name],
+  "A nested Structure reports its top-level owner",
+);
 assert.throws(
   () =>
     assertStructureGraph([
@@ -523,6 +584,12 @@ const nestedComposition = resolveComposition(
   bundle,
   {},
   "s",
+  undefined,
+  {},
+  {},
+  1,
+  {},
+  textStyles,
 );
 assert.ok("composition" in nestedComposition.children[0]);
 assert.equal(nestedComposition.children[0].composition.children.length, 2);

@@ -10,6 +10,8 @@ import {
 import { structureSelection, type Structure } from "./model";
 import type { StructureInsertionContext } from "./children";
 import { STRUCTURE_TERM_IDS } from "./vocabulary";
+import { withLayoutConfiguration } from "./configuration";
+import type { EditScope } from "../edit-session/editScope";
 export {
   renameVariantOption,
   renameVariantProperty,
@@ -141,6 +143,33 @@ export function updateOptionOverrides(
   )
     throw new Error("Choose a non-default option before saving differences.");
   return { ...editor, overrides: { ...editor.overrides, [optionId]: patch } };
+}
+
+/**
+ * Applies a change to the option differences an option or nested-layout scope
+ * targets. Base edits change authored layers directly, so they are not handled here.
+ */
+export function withScopedOverrides(
+  editor: StructureEditorData,
+  scope: Exclude<EditScope, { kind: "base" }>,
+  change: (current: StructureOptionOverrides) => StructureOptionOverrides,
+): StructureEditorData {
+  if (scope.kind === "option")
+    return updateOptionOverrides(
+      editor,
+      scope.optionId,
+      change(editor.overrides[scope.optionId] ?? {}),
+    );
+  const configuration = editor.layouts?.[scope.path];
+  return withLayoutConfiguration(editor, scope.path, {
+    ...configuration,
+    overrides: {
+      ...configuration?.overrides,
+      [scope.optionId]: change(
+        configuration?.overrides?.[scope.optionId] ?? {},
+      ),
+    },
+  });
 }
 
 export function duplicateVariantOption(
