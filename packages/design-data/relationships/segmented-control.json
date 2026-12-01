@@ -451,7 +451,8 @@
       "part": "item",
       "property": "content-color",
       "options": {
-        "hideTracker": true
+        "hideTracker": true,
+        "state": ["keyboard-focus"]
       }
     },
     "context": "Control",
@@ -493,7 +494,8 @@
       "part": "item",
       "property": "content-color",
       "options": {
-        "hideTracker": true
+        "hideTracker": true,
+        "state": ["keyboard-focus"]
       }
     },
     "context": "Control",
