@@ -456,6 +456,23 @@ function styleRecipe(get: Getter, recipeId: string) {
   if (!recipe) throw new Error("This style is no longer available.");
   return recipe;
 }
+/** Sets a style's description; an empty description is removed. */
+export const setStyleDescriptionAtom = atom(
+  null,
+  (get, set, input: { recipeId: string; description: string }) => {
+    const recipe = styleRecipe(get, input.recipeId);
+    const description = input.description.trim();
+    if ((recipe.description ?? "") === description) return;
+    const { description: _previous, ...rest } = recipe;
+    void _previous;
+    writeStyleRecipe(
+      get,
+      set,
+      description ? { ...rest, description } : rest,
+      get(taxonomyDocumentAtom),
+    );
+  },
+);
 /** Applies an appearance edit to the base or to the option being previewed. */
 export const editStyleAppearanceAtom = atom(
   null,

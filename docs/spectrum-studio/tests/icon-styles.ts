@@ -338,7 +338,7 @@ const createPicker = runInNewContext(
     useRef: () => ({ current: null }),
     useState: () => [0],
     useLayoutEffect() {},
-    items: spectrumIconNames.map((id) => ({ id, label: id })),
+    SPECTRUM_ICON_OPTIONS: spectrumIconNames.map((id) => ({ id, label: id })),
     ComboBox: "div",
     ComboBoxItem: "span",
     Text: "span",

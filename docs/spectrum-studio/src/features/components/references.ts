@@ -467,7 +467,11 @@ function buildComponentTokenCatalog(
           { excludeColors: hasAuthoringEdits && reuseColors },
         )
       : [];
-  for (const row of rows.filter((row) => row.token.style)) {
+  // An invalid Style token is not a usable target; the Styles editor reports
+  // its issue, and a component that uses it fails as an unavailable token.
+  for (const row of rows.filter(
+    (row) => row.token.style && !row.token.validationError,
+  )) {
     add(componentStyleToken(row));
   }
   for (const row of variants.semantics) {

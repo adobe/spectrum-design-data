@@ -10,7 +10,10 @@ export const stylesEditorDefinition: EditorDefinition = {
   regions: {
     list: { status: "domain", component: "StylesPanel" },
     metadata: { status: "shared", component: "DesignMetadataPanel" },
-    layers: { status: "gap", debt: "DEBT-057", note: "No layers tree." },
+    layers: {
+      status: "not-applicable",
+      reason: "A Style has no child elements to list.",
+    },
     canvas: { status: "domain", component: "StyleDesignView" },
     properties: { status: "shared", component: "DesignProperties" },
     appearance: { status: "domain", component: "StyleAppearanceFields" },

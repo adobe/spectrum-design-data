@@ -66,6 +66,7 @@ export interface StyleRecipe {
   id: string;
   kind: StyleKind;
   name: TaxonomyNameReference;
+  description?: string;
   classification: Classification;
   appearance: StyleAppearance;
   options: OptionProperty[];
@@ -221,6 +222,8 @@ export function isStylesDocument(value: unknown): value is StylesDocument {
         !record(recipe.name) ||
         !uuid(recipe.name.categoryId) ||
         !uuid(recipe.name.termId) ||
+        (recipe.description !== undefined &&
+          typeof recipe.description !== "string") ||
         !classification(recipe.classification) ||
         !isStyleAppearance(
           recipe.appearance,
