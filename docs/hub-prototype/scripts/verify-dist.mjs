@@ -29,6 +29,11 @@ export const MARKERS = [
     "in-field-button",
     "combo-box in-field button",
   ],
+  [
+    "specs/data/behavior-map.json",
+    '"ariaState":"aria-checked"',
+    "keyboard and ARIA map data",
+  ],
 ];
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), "../dist");

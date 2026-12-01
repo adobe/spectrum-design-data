@@ -121,7 +121,10 @@
     "scope": {
       "component": "side-navigation",
       "part": "item",
-      "property": "component-size-difference"
+      "property": "component-size-difference",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Component size (down)",
     "contextRole": ["size"],
@@ -133,7 +136,10 @@
     "scope": {
       "component": "side-navigation",
       "part": "item",
-      "property": "component-size-width-ratio"
+      "property": "component-size-width-ratio",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Component size (down)",
     "contextRole": ["size"],
@@ -145,7 +151,10 @@
     "scope": {
       "component": "side-navigation",
       "part": "item",
-      "property": "component-size-minimum-perspective"
+      "property": "component-size-minimum-perspective",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Component size (down)",
     "contextRole": ["size"],
@@ -667,7 +676,10 @@
     "scope": {
       "component": "side-navigation",
       "part": "item",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "state": ["hover"]
+      }
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -678,7 +690,10 @@
     "scope": {
       "component": "side-navigation",
       "part": "item",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -689,7 +704,10 @@
     "scope": {
       "component": "side-navigation",
       "part": "item",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "state": ["keyboard-focus"]
+      }
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],

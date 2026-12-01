@@ -376,7 +376,7 @@ export function plan(record, ctx) {
   return out("mechanical", rule.join(" + "), notes, result);
 }
 
-function loadContext(dir) {
+export function loadContext(dir) {
   const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
   const list = (d) =>
     readdirSync(join(dir, d))
