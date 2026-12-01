@@ -1008,6 +1008,24 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.15.0",
+      "version": "3.2.0",
+      "bump": "minor",
+      "date": "2026-12-01",
+      "commit": "ad110465d9dbd2215e5133b49683840b28af674f",
+      "commits": [
+        {
+          "commit": "bce3fd86b939aed9173d7af7cbf10b56eb062add",
+          "date": "2026-12-01",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2327,"title":"feat(design-data): add flat items option to picker and combo-box","url":"https://github.com/adobe/spectrum-design-data/pull/2327"},
+          "entries": [
+            {"id":"bce3fd86-0","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"picker/options/items","name":"items","fields":[],"after":{"type":"array","description":"The options listed in the menu, as a flat list.","items":{"type":"object","properties":{"label":{"type":"string"},"icon":{"$ref":"https://opensource.adobe.com/spectrum-design-data/schemas/types/workflow-icon.json","description":"Icon must be present if the label is not defined."},"description":{"type":"string"},"value":{"type":"string"},"isSelected":{"type":"boolean","default":false},"hasIcon":{"type":"boolean","default":false},"isDisabled":{"type":"boolean","default":false},"isUnavailable":{"type":"boolean","default":false}}}}},
+            {"id":"bce3fd86-1","kind":"visual","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"picker/visual/notVisual","name":"notVisual","fields":[{"path":"notVisual","before":["labelPosition","width","menuContainer","errorMessage"],"after":["labelPosition","width","menuContainer","errorMessage","items"]}]}
+          ]
+        }
+      ]
     }
   ]
 }
