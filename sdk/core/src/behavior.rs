@@ -46,6 +46,11 @@
 //!   `navigate-out` collapses an expanded item or moves to its parent, traversal passes over
 //!   the descendants of a collapsed item, and each item exposes `aria-level`, `aria-setsize` and
 //!   `aria-posinset` from the nesting.
+//! * A contract with an `overlay` block keeps a logical focus target (a part name, `first` or
+//!   `trigger`): it is `trigger` while the `open` facet is `false`, becomes the `initialFocus`
+//!   when `open` turns `true`, and goes back to `trigger` when it turns `false` and
+//!   `restoreFocus` is set (else it is unset). The runner models no Tab cycling: `modal` only
+//!   declares the trap, and the contract exposes `aria-modal` as a constant semantic.
 //! * `emit` lists the events a step raised (`{ name: { option: new value } }`), not a running
 //!   total. An expected event matches exactly (same options and values). A vector may set
 //!   `emitOptions: "listed"` to check only the options it lists: for a role key vector that runs on
@@ -82,6 +87,7 @@ pub const INTERACTION_EVENTS: &[&str] = &[
     "navigate-last",
     "navigate-in",
     "navigate-out",
+    "press-outside",
     "move",
     "timeout",
 ];
@@ -307,7 +313,9 @@ fn aria_state(
             if own != axis {
                 continue;
             }
-            let value = if sem.get("copy") == Some(&Value::Bool(true)) {
+            let value = if let Some(constant) = sem.get("value") {
+                Some(show(constant))
+            } else if sem.get("copy") == Some(&Value::Bool(true)) {
                 let absent = sem
                     .get("absentWhen")
                     .and_then(Value::as_object)
@@ -852,6 +860,51 @@ fn init_options(
     Ok(options)
 }
 
+/// Where an overlay's focus goes when it opens: a part name, or `first` (the first focusable
+/// element inside, which only the adapter can name).
+fn initial_focus(overlay: &Value, parts: &Map<String, Value>) -> Result<String, String> {
+    let part = |p: &str| {
+        if parts.contains_key(p) {
+            Ok(p.to_string())
+        } else {
+            Err(format!("the overlay's `initialFocus` names part '{p}', which the contract does not declare"))
+        }
+    };
+    match overlay.get("initialFocus") {
+        Some(Value::String(s)) if s == "container" => part("container"),
+        Some(Value::String(s)) if s == "first" => Ok("first".into()),
+        Some(Value::Object(o)) => part(o.get("part").and_then(Value::as_str).unwrap_or_default()),
+        other => Err(format!(
+            "the overlay's `initialFocus` must be `container`, `first` or {{ part }}, got {}",
+            other.unwrap_or(&Value::Null)
+        )),
+    }
+}
+
+impl Run<'_> {
+    fn is_open(&self) -> bool {
+        self.facets().get("open").is_some_and(|v| v == "true")
+    }
+
+    /// Moves the logical focus when `open` changed during a step.
+    fn track_focus(
+        &self,
+        focus: &mut Option<String>,
+        overlay: &Value,
+        was_open: bool,
+    ) -> Result<(), String> {
+        match (was_open, self.is_open()) {
+            (false, true) => *focus = Some(initial_focus(overlay, &self.m.parts)?),
+            (true, false) => {
+                *focus = (overlay.get("restoreFocus") == Some(&Value::Bool(true)))
+                    .then(|| "trigger".to_string());
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+}
+
 /// An intent on the group: a collection resolves `navigate-*` itself, else the group machine runs.
 fn dispatch(
     run: &mut Run,
@@ -871,6 +924,7 @@ fn run_vector(
     caps: &HashSet<String>,
     bindings: Option<&Value>,
     collection: Option<&Value>,
+    overlay: Option<&Value>,
     item: Option<&Result<Machine, String>>,
     v: &Value,
 ) -> Result<Vec<String>, String> {
@@ -913,8 +967,29 @@ fn run_vector(
         axis: None,
         clock: 0,
     };
+    // An `overlay` contract's logical focus target; `None` once it is left unset.
+    let mut focus: Option<String> = None;
+    if let Some(o) = overlay {
+        if !m.facets.contains_key("open") {
+            return Err("the contract has an `overlay`, but declares no facet `open`".into());
+        }
+        focus = if run.is_open() {
+            Some(initial_focus(o, &m.parts)?)
+        } else {
+            Some("trigger".into())
+        };
+    }
     let mut failures = Vec::new();
     let expects = v.get("expect").and_then(Value::as_array);
+    if overlay.is_none() {
+        for e in expects.into_iter().flatten() {
+            if e.get("focus").is_some() {
+                return Err(
+                    "expects `focus`, but the contract has no `overlay` to track it".into(),
+                );
+            }
+        }
+    }
     if group.is_none() {
         for e in expects.into_iter().flatten() {
             if let Some(k) = ["items", "focused", "itemAria"]
@@ -931,6 +1006,7 @@ fn run_vector(
         let n = i + 1;
         run.position = s.get("position").and_then(Value::as_f64);
         run.axis = s.get("axis").and_then(Value::as_str).map(String::from);
+        let was_open = overlay.is_some() && run.is_open();
         let raised = if let Some(tick) = s.get("tick") {
             let ms = tick
                 .get("ms")
@@ -1033,12 +1109,25 @@ fn run_vector(
             )
             .map_err(|e| format!("step {n}: {e}"))?
         };
+        if let Some(o) = overlay {
+            run.track_focus(&mut focus, o, was_open)
+                .map_err(|e| format!("step {n}: {e}"))?;
+        }
         let facets = run.facets();
         for e in expects
             .into_iter()
             .flatten()
             .filter(|e| e.get("after").and_then(Value::as_u64) == Some(n as u64))
         {
+            if let Some(want) = e.get("focus") {
+                if want.as_str() != focus.as_deref() {
+                    failures.push(format!(
+                        "after step {n}: focus want {} got {}",
+                        want.as_str().unwrap_or("none"),
+                        focus.as_deref().unwrap_or("none")
+                    ));
+                }
+            }
             for (f, want) in e
                 .get("facets")
                 .and_then(Value::as_object)
@@ -1247,6 +1336,7 @@ pub fn run_vectors_with(
                             capabilities,
                             bindings,
                             collection,
+                            contract.get("overlay"),
                             item.as_ref(),
                             v,
                         ) {
@@ -1270,6 +1360,45 @@ fn part_role(parts: &Map<String, Value>) -> Option<&str> {
     parts
         .values()
         .find_map(|p| p.get("role").and_then(Value::as_str))
+}
+
+/// An `overlay` block must read a facet `open` (values `false` and `true`), name an
+/// `initialFocus` part the contract declares, expose `aria-modal` exactly when `modal`, and a
+/// modal overlay has no `press-outside` transition (only a non-modal popup dismisses that way).
+fn check_overlay(o: &Value, m: &Machine, out: &mut Vec<String>) {
+    match m.facets.get("open").and_then(|f| f.get("values")).and_then(Value::as_object) {
+        Some(v) if v.contains_key("true") && v.contains_key("false") => {}
+        _ => out.push(
+            "the `overlay` reads facet `open`, which the contract must declare with the values 'false' and 'true'".into(),
+        ),
+    }
+    if let Err(e) = initial_focus(o, &m.parts) {
+        out.push(e);
+    }
+    let modal = o.get("modal") == Some(&Value::Bool(true));
+    let exposes = m
+        .semantics
+        .values()
+        .filter_map(Value::as_object)
+        .flat_map(|e| e.values())
+        .any(|s| {
+            s.get("ariaState").and_then(Value::as_str) == Some("aria-modal")
+                && s.get("value").and_then(Value::as_str) == Some("true")
+        });
+    if modal != exposes {
+        out.push(if modal {
+            "the `overlay` is modal, so the contract must expose `aria-modal` as the constant 'true'".into()
+        } else {
+            "the `overlay` is not modal, but the contract exposes `aria-modal` as 'true'".into()
+        });
+    }
+    if modal
+        && m.transitions
+            .iter()
+            .any(|t| t.get("on").and_then(Value::as_str) == Some("press-outside"))
+    {
+        out.push("the `overlay` is modal, but the contract has a `press-outside` transition (only a non-modal popup is dismissed by a press outside)".into());
+    }
 }
 
 /// What a component suite must hold true of its contract, independent of the vectors: the
@@ -1327,6 +1456,9 @@ pub fn check_contract(
     }
     if m.range.is_some() && m.ranges.is_some() {
         out.push("the contract has both `range` and `ranges`".into());
+    }
+    if let Some(o) = contract.get("overlay") {
+        check_overlay(o, &m, &mut out);
     }
     let blocks = m.range.iter().map(|r| ("range".to_string(), r)).chain(
         m.ranges

@@ -1,0 +1,476 @@
+{
+  "description": "Vectors for the `overlay` block: a logical focus target (initialFocus on open, restoreFocus on close), `expect.focus`, the `press-outside` event intent and constant `value` semantics, on two tiny contracts: a non-modal popup and a modal overlay. Not components; run by sdk/core/tests/behavior_vectors.rs.",
+  "contract": {
+    "component": "popup-fixture",
+    "state": ["isOpen"],
+    "facets": {
+      "open": {
+        "from": "isOpen",
+        "values": {
+          "false": false,
+          "true": true
+        }
+      }
+    },
+    "overlay": {
+      "modal": false,
+      "initialFocus": "container",
+      "restoreFocus": true
+    },
+    "parts": {
+      "container": {
+        "role": "dialog",
+        "focus": "none"
+      },
+      "opener": {
+        "role": "button",
+        "focus": "tab-stop",
+        "press": "activate"
+      }
+    },
+    "semantics": {
+      "opener": {
+        "haspopup": {
+          "ariaState": "aria-haspopup",
+          "value": "dialog"
+        }
+      }
+    },
+    "transitions": [
+      {
+        "on": "trigger",
+        "do": {
+          "set": {
+            "isOpen": true
+          }
+        },
+        "emit": "change"
+      },
+      {
+        "on": "dismiss",
+        "do": {
+          "set": {
+            "isOpen": false
+          }
+        },
+        "emit": "change",
+        "guard": {
+          "facet": "open",
+          "is": "true"
+        }
+      },
+      {
+        "on": "press-outside",
+        "do": {
+          "set": {
+            "isOpen": false
+          }
+        },
+        "emit": "change",
+        "guard": {
+          "facet": "open",
+          "is": "true"
+        }
+      }
+    ]
+  },
+  "bindings": {
+    "roles": {
+      "dialog": {
+        "keyboard": [
+          {
+            "key": "Escape",
+            "down": "dismiss"
+          }
+        ]
+      }
+    }
+  },
+  "vectors": [
+    {
+      "name": "opening moves the focus to the container",
+      "start": {
+        "isOpen": false
+      },
+      "steps": [
+        {
+          "intent": "trigger"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "true"
+          },
+          "focus": "container",
+          "emit": [
+            {
+              "change": {
+                "isOpen": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dismiss closes and restores the focus to the trigger",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false"
+          },
+          "focus": "trigger",
+          "emit": [
+            {
+              "change": {
+                "isOpen": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Escape on the container dismisses",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Escape",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false"
+          },
+          "focus": "trigger"
+        }
+      ]
+    },
+    {
+      "name": "a press outside closes a non-modal popup",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "press-outside"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false"
+          },
+          "focus": "trigger",
+          "emit": [
+            {
+              "change": {
+                "isOpen": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a popup that starts open has the focus on its container and keeps it",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "pointer-enter"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "true"
+          },
+          "focus": "container",
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "the trigger holds the focus while the popup is closed",
+      "start": {
+        "isOpen": false
+      },
+      "steps": [
+        {
+          "intent": "press-outside"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false"
+          },
+          "focus": "trigger",
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "a press outside a closed popup raises nothing",
+      "start": {
+        "isOpen": false
+      },
+      "steps": [
+        {
+          "intent": "press-outside"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "the haspopup value is constant, open or closed",
+      "start": {
+        "isOpen": false
+      },
+      "steps": [
+        {
+          "intent": "trigger"
+        },
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "aria": {
+            "aria-haspopup": "dialog"
+          }
+        },
+        {
+          "after": 2,
+          "aria": {
+            "aria-haspopup": "dialog"
+          }
+        }
+      ]
+    },
+    {
+      "name": "the focus goes to the container each time it opens",
+      "start": {
+        "isOpen": false
+      },
+      "steps": [
+        {
+          "intent": "trigger"
+        },
+        {
+          "intent": "dismiss"
+        },
+        {
+          "intent": "trigger"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "container"
+        },
+        {
+          "after": 2,
+          "focus": "trigger"
+        },
+        {
+          "after": 3,
+          "focus": "container"
+        }
+      ]
+    }
+  ],
+  "modalContract": {
+    "component": "modal-fixture",
+    "state": ["isOpen"],
+    "facets": {
+      "open": {
+        "from": "isOpen",
+        "values": {
+          "false": false,
+          "true": true
+        }
+      }
+    },
+    "overlay": {
+      "modal": true,
+      "initialFocus": {
+        "part": "close"
+      },
+      "restoreFocus": false
+    },
+    "parts": {
+      "container": {
+        "role": "dialog",
+        "focus": "none"
+      },
+      "close": {
+        "role": "button",
+        "focus": "tab-stop",
+        "press": "activate"
+      }
+    },
+    "semantics": {
+      "container": {
+        "modal": {
+          "ariaState": "aria-modal",
+          "value": "true"
+        }
+      }
+    },
+    "transitions": [
+      {
+        "on": "trigger",
+        "do": {
+          "set": {
+            "isOpen": true
+          }
+        },
+        "emit": "change"
+      },
+      {
+        "on": "dismiss",
+        "do": {
+          "set": {
+            "isOpen": false
+          }
+        },
+        "emit": "change",
+        "guard": {
+          "facet": "open",
+          "is": "true"
+        }
+      }
+    ]
+  },
+  "modalVectors": [
+    {
+      "name": "opening moves the focus to the named part and exposes aria-modal",
+      "start": {
+        "isOpen": false
+      },
+      "steps": [
+        {
+          "intent": "trigger"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "true"
+          },
+          "focus": "close",
+          "aria": {
+            "aria-modal": "true"
+          },
+          "emit": [
+            {
+              "change": {
+                "isOpen": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a modal overlay does not close on a press outside",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "press-outside"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "true"
+          },
+          "focus": "close",
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "dismiss closes it and, without restoreFocus, leaves no focus target",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false"
+          },
+          "focus": null,
+          "emit": [
+            {
+              "change": {
+                "isOpen": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a closed modal overlay still reads the constant aria-modal",
+      "start": {
+        "isOpen": false
+      },
+      "steps": [
+        {
+          "intent": "press-outside"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "aria": {
+            "aria-modal": "true"
+          },
+          "focus": "trigger"
+        }
+      ]
+    }
+  ]
+}
