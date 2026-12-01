@@ -46,7 +46,9 @@ item when it is fixed and its check passes; do not mark it done and leave it.
 
 The Styles editor (`views/styles/`, `panels/styles/`, `features/styles/`) is checked against Structures with the `editor-experience` skill. Its region gaps are declared in `panels/styles/editorDefinition.ts`. Layers and Boolean properties do not apply to Styles, because a Style has no child elements to show or hide.
 
-No open items.
+| ID       | What and where                                                                                                                                                                                                                                                                                                                                                 | Why it matters                                                                             | Intended fix                                                                 |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| DEBT-067 | When a foundation a Style uses is hidden (for example typography), the Style's tokens become invalid and are left out of the component token catalog (`buildComponentTokenCatalog` in `components/references.ts`). A component that uses one of them shows "This token is no longer published or available," without naming the Style or the hidden foundation | A designer sees that a token is missing but not which Style or hidden foundation caused it | Name the Style and the hidden foundation in the message, like color roles do |
 
 ## Typography
 
