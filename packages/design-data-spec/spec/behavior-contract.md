@@ -28,6 +28,8 @@ Status: **draft**. [Proposal 022](../../../docs/proposals/022-behavior-contract.
 
 `value` names the one option the user changes through interaction and that an app binds two-way (a React controlled prop with `onChange`, an A2UI `@path` binding): checkbox, switch and action-button `isSelected`, text-field `value`. A contract in which the user changes no option (button, progress-bar, meter, tooltip, feedback messages) omits it, and so does a group or collection whose selection is held by its items rather than by an option in its own `state`.
 
+The contract-level `value` field holds an option id. It is not `range.value` (which also holds an option id, inside a `range` or `ranges` block) and not the component option that happens to be called `value` (text-field has one, and `value` names it there). A range contract never sets the contract `value` field; a consumer reads `range.value` (or each axis `value`) for it.
+
 The option MUST be listed in `state`, and a contract with a `range` or `ranges` block MUST NOT declare `value`: a consumer reads `range.value` (or each axis `value`) instead. SPEC-127 is an error for both.
 
 ### Facets
