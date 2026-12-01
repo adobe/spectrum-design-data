@@ -16,6 +16,7 @@
 
 use serde_json::Value;
 
+use crate::behavior::tree_items;
 use crate::report::Diagnostic;
 use crate::validate::rule::{ValidationContext, ValidationRule};
 use crate::validate::rules::behavior_util::{
@@ -104,10 +105,12 @@ impl ValidationRule for Rule {
                         }
                     }
                 }
-                let items = v
-                    .pointer("/start/items")
-                    .and_then(Value::as_array)
-                    .map_or(0, Vec::len);
+                let nodes = tree_items(
+                    v.pointer("/start/items")
+                        .and_then(Value::as_array)
+                        .map_or(&[][..], Vec::as_slice),
+                );
+                let items = nodes.len();
                 if v.get("start").is_some_and(|s| s.get("items").is_some()) {
                     let item = collection_item(ctx.graph, b);
                     if b.raw.get("collection").is_none() {
@@ -116,15 +119,19 @@ impl ValidationRule for Rule {
                             "starts `items`, but the contract has no `collection`".into(),
                         );
                     }
-                    for (i, o) in v
-                        .pointer("/start/items")
-                        .and_then(Value::as_array)
-                        .into_iter()
-                        .flatten()
-                        .enumerate()
-                    {
+                    for (i, (o, _)) in nodes.iter().enumerate() {
+                        if o.get("children").is_some()
+                            && b.raw.pointer("/collection/traversal/hierarchy").is_none()
+                        {
+                            problem("/start/items", format!("starts item {i} with `children`, but the collection's traversal declares no `hierarchy`"));
+                        }
                         let known = item.as_ref().and_then(|i| i.options.as_ref());
-                        for k in o.as_object().into_iter().flat_map(|o| o.keys()) {
+                        for k in o
+                            .as_object()
+                            .into_iter()
+                            .flat_map(|o| o.keys())
+                            .filter(|k| *k != "children")
+                        {
                             if known.is_some_and(|known| !known.contains(k)) {
                                 problem("/start/items", format!("starts item {i} with '{k}', which is not an option of the item"));
                             }
@@ -387,5 +394,42 @@ mod tests {
             let m = check(edit);
             assert!(m.iter().any(|m| m.contains(why)), "{why}: {m:?}");
         }
+    }
+
+    #[test]
+    fn nested_start_items_count_in_document_order() {
+        let tree = |c: &mut serde_json::Value, hierarchy: bool| {
+            c["collection"] = json!({ "slot": "default", "item": "switch" });
+            if hierarchy {
+                c["collection"]["traversal"] = json!({ "hierarchy": { "expanded": "checked" } });
+            }
+            c["vectors"][0]["start"] =
+                json!({ "items": [{ "children": [{}, { "children": [{}] }] }, {}], "focused": 4 });
+            c["vectors"][0]["steps"] = json!([{ "item": 4, "intent": "navigate-next" }]);
+        };
+        let m = check(|c| tree(c, true));
+        assert!(m.is_empty(), "{m:?}");
+        let m = check(|c| {
+            tree(c, true);
+            c["vectors"][0]["start"]["focused"] = json!(5);
+        });
+        assert!(
+            m.iter()
+                .any(|m| m.contains("starts focused on item 5, but has 5 items")),
+            "{m:?}"
+        );
+        let m = check(|c| {
+            tree(c, true);
+            c["vectors"][0]["start"]["items"][0]["children"][0] = json!({ "isGhost": true });
+        });
+        assert!(
+            m.iter().any(|m| m.contains("starts item 1 with 'isGhost'")),
+            "{m:?}"
+        );
+        let m = check(|c| tree(c, false));
+        assert!(
+            m.iter().any(|m| m.contains("declares no `hierarchy`")),
+            "{m:?}"
+        );
     }
 }

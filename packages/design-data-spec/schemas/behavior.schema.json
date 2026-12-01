@@ -396,6 +396,18 @@
               "$ref": "#/$defs/guard",
               "description": "A guard over the group's facets: while it holds, the runner swaps ArrowLeft and ArrowRight before it looks the key up in the bindings."
             },
+            "hierarchy": {
+              "type": "object",
+              "required": ["expanded"],
+              "properties": {
+                "expanded": {
+                  "$ref": "#/$defs/name",
+                  "description": "A facet of the item contract with the values `expanded` and `collapsed`: the runner reads it to know whether an item's children are shown."
+                }
+              },
+              "additionalProperties": false,
+              "description": "The items nest: a vector's `start.items` entry may carry `children`, and items are numbered in document order (an item, then its children). `navigate-in` expands a collapsed item that has children (the item's `expand` intent) or moves to its first child; `navigate-out` collapses an expanded item (the item's `collapse` intent) or moves to its parent. The children of a collapsed item are passed over by every `navigate-*` intent. Each item exposes `aria-level`, `aria-setsize` and `aria-posinset` from the nesting."
+            },
             "focus": {
               "enum": ["tab-stop", "roving", "none"],
               "description": "Overrides the focus model of the item's part, when the group sets one. Metadata only; the runner does not model focus."
@@ -582,7 +594,7 @@
             "items": {
               "type": "array",
               "items": { "type": "object" },
-              "description": "A group contract: one option set per item, run as the item contract."
+              "description": "A group contract: one option set per item, run as the item contract. With a traversal `hierarchy` an item may carry `children`, a list of items of the same shape; every other key is an option."
             },
             "focused": {
               "type": "integer",

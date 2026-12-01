@@ -15,6 +15,7 @@
     "menuTrigger",
     "isReadOnly",
     "errorMessage",
+    "items",
     "hover-button-area"
   ],
   "derived": [
