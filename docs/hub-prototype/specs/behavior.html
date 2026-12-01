@@ -1,0 +1,31 @@
+<!-- Copyright 2026 Adobe. All rights reserved. -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Keyboard and ARIA map (generated)</title>
+    <link rel="stylesheet" href="https://use.typekit.net/flz1ovt.css" />
+    <link rel="stylesheet" href="specs.css" />
+  </head>
+  <body>
+    <header>
+      <a href="./" class="back">All components</a>
+      <h1>Keyboard and ARIA map</h1>
+      <nav id="platforms" aria-label="Platforms"></nav>
+      <a href="coverage.html">Coverage board</a>
+    </header>
+    <main>
+      <p id="summary" role="status">Loading…</p>
+      <p>
+        A contract names intents, not keys: each platform's key bindings say
+        which keys raise an intent. Attribute names such as
+        <code>aria-checked</code> are the accessibility vocabulary the contract
+        uses, not markup. Adapter-owned behavior (tooltip delays, a toast that
+        pauses on hover) is not in the contract.
+      </p>
+      <div id="map"></div>
+    </main>
+    <script type="module" src="behavior.js"></script>
+  </body>
+</html>

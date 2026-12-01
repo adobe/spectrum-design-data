@@ -104,3 +104,18 @@ Open `/specs/` for the component index: each component links to its sheet and sh
 ## Spec sheet sections
 
 `specs/sheet.html` draws `sheet.sections` (template sections: prose, table, placeholder blocks) below the measurement blocks, with a section nav in the header and `#section-<key>` anchors. Placeholders carry a "Manual" badge. The HTML comes from `specs/sections.js` and is tested by `moon run hub-prototype:test`. Sheets without `sections` show nothing extra.
+
+* `data.json` (about 113 KB, was 7.4 MB) holds the component list, options, constraints, icons, Figma names, the platform and, per component, a summary (variant keys, option defaults, whether the recipe has a label and a swappable icon).
+* `variants/<component>/<size>-<scheme>-<scale>.json` is one precompiled variant (about 74 KB, 7 KB gzip), the document `new Engine(json)` reads. `backend.js` fetches one the first time it draws that size and mode, builds an `Engine`, and keeps it.
+* `engine/` is `design_data_wasm_visual.js` plus the `.wasm` (about 297 KB raw), loaded with a dynamic `import()` on the first scene.
+* `text-metrics.json` is the table the CLI used (a `--text-metrics` file or the committed Source Sans 3 default). `backend.js` sends it as `request.textMetrics`, so labels measure as in `design-data render`. Never ship an Adobe Clean (kit) table with a hosted site.
+* A failed fetch or solve shows a red message at the top of the page.
+
+## Behavior contract pages
+
+`build.mjs` also writes `dist/specs/data/behavior-map.json` (`behavior-map.mjs`), generated from `packages/design-data`: the behavior contracts and patterns, the platform key bindings (`behaviors/bindings/<platform>.json`), the exemption registry and the component records. Two pages draw it, and neither names a component:
+
+* `/specs/behavior.html?platform=<id>`: the keyboard and ARIA map. Per component: parts with their role and focus mode, each intent with the keys the platform's bindings give it (labeled with the platform, `adapter-owned` where the bindings leave an intent out; the spec sheet's informative default keys never appear), and the accessibility attributes (`aria-checked` and so on) with their values. A platform with no bindings file (iOS) shows intents only, no keys. Add a bindings file and map the hub platform to it in `build.mjs` (`keyBindings`) to give a platform a key view.
+* `/specs/coverage.html`: the coverage board. A text summary, then components with neither a contract nor an exemption (and whether they carry only a legacy `accessibility.role`), exempt components with their reason, and components with a contract. Counts are computed at build time.
+
+Adapter-owned behavior (tooltip delays, a toast that pauses on hover) is not in the contract, and both pages say so. The HTML comes from `specs/behavior-view.js` and is tested by `moon run hub-prototype:test`.

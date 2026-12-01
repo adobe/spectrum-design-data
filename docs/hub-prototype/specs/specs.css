@@ -285,3 +285,55 @@ table.grid th {
   background: #666;
   color: #fff;
 }
+
+/* Keyboard and ARIA map, coverage board */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+table caption {
+  text-align: left;
+  font-weight: 600;
+  font-size: 14px;
+  margin: 16px 0 6px;
+}
+table.grid th[scope="row"] {
+  font-weight: 600;
+}
+nav a[aria-current="page"] {
+  font-weight: 700;
+  text-decoration: underline;
+}
+a:focus-visible {
+  outline: 2px solid #4b75ff;
+  outline-offset: 2px;
+}
+ul.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  list-style: none;
+  padding: 0;
+  font-size: 13px;
+}
+main > div > section {
+  margin-top: 40px;
+  scroll-margin-top: 80px;
+}
+main h2 {
+  font-size: 24px;
+  margin: 32px 0 8px;
+}
+dl.reasons dt {
+  font-weight: 600;
+  margin-top: 8px;
+}
+dl.reasons dd {
+  margin: 0;
+  color: #444;
+  font-size: 13px;
+}
