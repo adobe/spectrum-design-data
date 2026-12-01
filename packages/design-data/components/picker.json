@@ -132,7 +132,27 @@
     "isDisabled": { "type": "boolean", "default": false },
     "isError": { "type": "boolean", "default": false },
     "description": { "type": "string", "default": null },
-    "errorMessage": { "type": "string", "default": null }
+    "errorMessage": { "type": "string", "default": null },
+    "items": {
+      "type": "array",
+      "description": "The options listed in the menu, as a flat list.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": { "type": "string" },
+          "icon": {
+            "$ref": "https://opensource.adobe.com/spectrum-design-data/schemas/types/workflow-icon.json",
+            "description": "Icon must be present if the label is not defined."
+          },
+          "description": { "type": "string" },
+          "value": { "type": "string" },
+          "isSelected": { "type": "boolean", "default": false },
+          "hasIcon": { "type": "boolean", "default": false },
+          "isDisabled": { "type": "boolean", "default": false },
+          "isUnavailable": { "type": "boolean", "default": false }
+        }
+      }
+    }
   },
   "states": [
     { "name": "hover", "trigger": "interaction" },
