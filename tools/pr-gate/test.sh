@@ -15,6 +15,8 @@ expect() { # name want-prefix got
 c() { cli_version_result "$@"; }
 expect cli-nochange "PASS (no sdk source" "$(c "" 0.63.11 1 0.63.10 0.63.10 0.63.11 0 1 5 5)"
 expect cli-tagged "FAIL: sdk/ source changed and" "$(c sdk/core/src/a.rs 0.63.11 1 0.63.10 0.63.10 0.63.11 0 1 5 5)"
+expect cli-registry-only "PASS (only generated" "$(c sdk/core/src/registry_data.rs 0.63.11 1 0.63.10 0.63.10 0.63.11 0 1 5 5)"
+expect cli-registry-plus-src "FAIL: sdk/ source changed and" "$(c $'sdk/core/src/registry_data.rs\nsdk/core/src/behavior.rs' 0.63.11 1 0.63.10 0.63.10 0.63.11 0 1 5 5)"
 expect cli-untagged "PASS (0.63.12 untagged" "$(c sdk/core/src/a.rs 0.63.12 0 0.63.10 0.63.10 0.63.12 0 0 5 5)"
 expect cli-bump-ok "PASS (bumped" "$(c sdk/core/src/a.rs 0.63.12 0 0.63.10 0.63.10 0.63.11 1 1 5 5)"
 expect cli-nolock "FAIL: sdk/cli version changed" "$(c sdk/cli/src/a.rs 0.63.12 0 0.63.10 0.63.10 0.63.11 0 1 5 5)"
@@ -72,5 +74,25 @@ printf -- '---\n"@adobe/design-data-wasm": patch\n---\n\ndata\n' >.changeset/x.m
 node "$root/tools/changeset-linter/src/cli.js" check-data-bump --base "$mb" >/dev/null 2>&1; rc=$?
 expect bump-present-passes 0 "$rc"
 cd "$root" || exit 1; rm -rf "$t"
+
+# sdk-wasm-visual latency flake: the re-run command and the load are injected.
+lat=$'✖ a scene solves within its latency budget (95.2ms)\nℹ fail 1\n✖ failing tests:\n✖ a scene solves within its latency budget (95.2ms)'
+oth=$'✖ the wasm is within its size budget (1.1ms)\n✖ a scene solves within its latency budget (95.2ms)'
+tap=$'not ok 3 - a scene solves within its latency budget\n  ---'
+pass() { echo ok; }; failrun() { echo "$lat"; return 1; }
+expect lat-pass-on-rerun "passed on re-run" "$(wasm_visual_latency_row "$lat" pass)"
+expect lat-tap "passed on re-run" "$(wasm_visual_latency_row "$tap" pass)"
+expect lat-flake-high-load "latency flake (load 9.5), CI authoritative" "$(PR_GATE_LOAD=9.5 wasm_visual_latency_row "$lat" failrun)"
+expect lat-fail-low-load "FAIL: latency budget missed twice at load 2.1" "$(PR_GATE_LOAD=2.1 wasm_visual_latency_row "$lat" failrun)"
+expect lat-other-first "FAIL" "$(PR_GATE_LOAD=20 wasm_visual_latency_row "$oth" pass)"
+expect lat-load-8-fails "FAIL" "$(PR_GATE_LOAD=8 wasm_visual_latency_row "$lat" failrun)"
+expect lat-load-8.01-flake "latency flake (load 8.01)" "$(PR_GATE_LOAD=8.01 wasm_visual_latency_row "$lat" failrun)"
+expect exit-flake-only 0 "$(moon_exit_code 1 1 0)"
+expect exit-flake-plus-real 1 "$(moon_exit_code 1 1 1)"
+expect exit-no-flake 1 "$(moon_exit_code 1 0 0)"
+expect exit-ok 0 "$(moon_exit_code 0 0 0)"
+otherrun() { echo "$oth"; return 1; }
+expect lat-other-second "FAIL" "$(PR_GATE_LOAD=20 wasm_visual_latency_row "$lat" otherrun)"
+expect lat-no-test-line "FAIL" "$(PR_GATE_LOAD=20 wasm_visual_latency_row 'error: cargo build failed' pass)"
 echo "pr-gate selftest: $((n-bad))/$n passed"
 [ "$bad" = 0 ]

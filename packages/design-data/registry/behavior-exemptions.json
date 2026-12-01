@@ -167,6 +167,11 @@
       "id": "scroll-zoom-bar",
       "label": "Scroll zoom bar",
       "reason": "deprecated"
+    },
+    {
+      "id": "bottom-navigation-android",
+      "label": "Bottom navigation (Android)",
+      "reason": "deprecated"
     }
   ]
 }
