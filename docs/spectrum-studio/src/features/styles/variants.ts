@@ -1,5 +1,10 @@
 // Copyright 2026 Adobe. All rights reserved.
-import type { StyleAppearance, StyleRecipe, StyleColor } from "./model";
+import type {
+  StyleAppearance,
+  StyleRecipe,
+  StyleColor,
+  StyleKind,
+} from "./model";
 import type { StyleReference } from "./generation";
 import { styleColorIndex } from "./generation";
 import type {
@@ -17,6 +22,53 @@ export function stylePropertiesEditor(
   recipe: Pick<StyleRecipe, "options" | "differences">,
 ): StylePropertiesEditor {
   return { properties: recipe.options, differences: recipe.differences };
+}
+
+/** Starting recipe for a new Style, bound to the first matching reference. */
+export function defaultStyleRecipe(
+  kind: StyleKind,
+  references: readonly StyleReference[],
+): Omit<StyleRecipe, "id" | "name"> {
+  const base = {
+    kind,
+    classification: {},
+    options: [],
+    differences: {},
+    applications: [],
+  };
+  if (kind === "shadow") {
+    const shadow = references.find(
+      (reference) =>
+        reference.property === "shadow" &&
+        reference.familyId &&
+        reference.index !== undefined,
+    );
+    if (!shadow)
+      throw new Error(
+        "Publish an Elevation scale before adding a Shadow Style.",
+      );
+    return {
+      ...base,
+      appearance: {
+        shadow: { elevationId: shadow.familyId, scaleIndex: shadow.index! },
+      },
+    };
+  }
+  const color = references.find((reference) => reference.property === "color");
+  return {
+    ...base,
+    appearance: {
+      color: {
+        kind: "single",
+        binding: color ? { $ref: color.id } : { value: "#000000" },
+      },
+      ...(kind === "text" && {
+        fontFamily: { value: "sans-serif" },
+        fontWeight: { value: 400 },
+      }),
+      ...(kind === "border" && { borderWidth: { value: 1 } }),
+    },
+  };
 }
 
 export function switchStyleColor(

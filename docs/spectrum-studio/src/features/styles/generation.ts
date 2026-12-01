@@ -95,6 +95,22 @@ function publicationIndex(publications: readonly StylePublication[]) {
   }
   return index;
 }
+/** Stable key that ties one generated Style row to its publication identity. */
+export function stylePublicationKey(input: {
+  property: StyleProperty;
+  optionIds: readonly string[];
+  familyId?: string;
+  outputId?: string;
+  index?: number;
+}) {
+  return JSON.stringify([
+    input.property,
+    [...input.optionIds].sort(),
+    input.familyId ?? null,
+    input.outputId ?? null,
+    input.property === "lineHeight" ? (input.index ?? null) : null,
+  ]);
+}
 const propertyValues: Record<StyleProperty, string[]> = {
   color: ["color"],
   fontFamily: ["font-family", "font family"],
@@ -605,13 +621,13 @@ export function buildStyleArtifacts(
                     );
                     continue;
                   }
-                  const key = JSON.stringify([
+                  const key = stylePublicationKey({
                     property,
-                    [...variant.optionIds].sort(),
-                    familyId ?? null,
-                    output.id ?? null,
-                    property === "lineHeight" ? reference?.index : null,
-                  ]);
+                    optionIds: variant.optionIds,
+                    familyId,
+                    outputId: output.id,
+                    index: reference?.index,
+                  });
                   const publication = indexedPublications
                     .get(recipe.id)
                     ?.get(key);
@@ -883,13 +899,13 @@ export function synchronizeStylePublications(
         for (const family of families)
           for (const output of outputs)
             for (const index of indices) {
-              const key = JSON.stringify([
+              const key = stylePublicationKey({
                 property,
-                [...variant.optionIds].sort(),
-                family ?? null,
-                output ?? null,
-                index ?? null,
-              ]);
+                optionIds: variant.optionIds,
+                familyId: family,
+                outputId: output,
+                index,
+              });
               let publication = indexedPublications.get(recipe.id)?.get(key);
               if (!publication) {
                 publication = {

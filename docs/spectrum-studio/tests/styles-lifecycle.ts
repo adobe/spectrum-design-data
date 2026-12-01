@@ -23,16 +23,28 @@ import {
   setColorRoleScaleAtom,
   removeColorRoleAtom,
   restoreColorRoleAtom,
+  editStyleAppearanceAtom,
+  resetStyleOptionAppearanceAtom,
+  addStyleApplicationAtom,
+  setStyleApplicationOutputsAtom,
+  removeStyleApplicationAtom,
+  restoreStyleApplicationAtom,
+  renameStyleAtom,
+  addStyleAtom,
 } from "../src/features/styles/state";
 import { ORDERED_CATEGORY_IDS } from "../src/features/taxonomy/orderedVocabulary";
 import {
   EMPTY_STYLES,
   isStylesDocument,
+  styleSizeField,
   type StyleRecipe,
   type StylesDocument,
 } from "../src/features/styles/model";
 import { registerStyleName } from "../src/features/styles/vocabulary";
-import { synchronizeStylePublications } from "../src/features/styles/generation";
+import {
+  synchronizeStylePublications,
+  stylePublicationKey,
+} from "../src/features/styles/generation";
 import { buildStylesForSource } from "../src/features/styles/artifacts";
 import { modeSelections } from "../src/features/modes/combinations";
 import { compareAuthoring } from "../src/features/changelog/registry";
@@ -54,6 +66,7 @@ import {
   stylePropertiesEditor,
   styleEditTarget,
   applyStyleAppearanceEdit,
+  defaultStyleRecipe,
 } from "../src/features/styles/variants";
 import { createComponent } from "../src/features/components/model";
 import { componentImpactForSnapshots } from "../src/features/impact/componentImpact";
@@ -756,6 +769,137 @@ topicStore.set(revertChangeTopicAtom, "styles");
 assert.deepEqual(topicStore.get(stylesDocumentAtom), topicBaseline.styles);
 assert(topicGroups().structures, "Resetting Styles keeps Structure edits.");
 assert.equal(topicGroups().styles, undefined);
+
+// Narrow Style commands (DEBT-054) and term/example cleanup (DEBT-055).
+const commandStore = createStore();
+const withExample = structuredClone(original);
+withExample.styles.examples[recipe.id] = { icon: null };
+commandStore.set(restoreAuthoringSnapshotAtom, withExample);
+commandStore.set(enterEditModeAtom);
+const commandRecipe = () =>
+  commandStore
+    .get(stylesDocumentAtom)
+    .recipes.find((item) => item.id === recipe.id)!;
+commandStore.set(editStyleAppearanceAtom, {
+  recipeId: recipe.id,
+  preview: { options: {} },
+  difference: black,
+});
+assert.deepEqual(commandRecipe().appearance.color, black.color);
+const beforeReset = commandStore.get(stylesDocumentAtom);
+commandStore.set(resetStyleOptionAppearanceAtom, {
+  recipeId: recipe.id,
+  optionId: "no-difference",
+});
+assert.equal(
+  commandStore.get(stylesDocumentAtom),
+  beforeReset,
+  "Resetting an option with no difference writes nothing.",
+);
+const commandRule = original.rules!.find(
+  (rule) => rule.type === "conditional" && rule.outputs?.length,
+)!;
+assert(commandRule.type === "conditional");
+assert.throws(
+  () =>
+    commandStore.set(addStyleApplicationAtom, {
+      recipeId: recipe.id,
+      ruleId: "missing-rule",
+    }),
+  /rule/i,
+);
+commandStore.set(addStyleApplicationAtom, {
+  recipeId: recipe.id,
+  ruleId: commandRule.id,
+});
+commandStore.set(addStyleApplicationAtom, {
+  recipeId: recipe.id,
+  ruleId: commandRule.id,
+});
+assert.equal(
+  commandRecipe().applications.length,
+  1,
+  "Applying the same rule twice keeps one application.",
+);
+const application = commandRecipe().applications[0];
+commandStore.set(setStyleApplicationOutputsAtom, {
+  recipeId: recipe.id,
+  applicationId: application.id,
+  outputIds: [commandRule.outputs![0].id],
+});
+assert.deepEqual(commandRecipe().applications[0].outputIds, [
+  commandRule.outputs![0].id,
+]);
+const applied = commandRecipe().applications;
+const removedApplication = commandStore.set(removeStyleApplicationAtom, {
+  recipeId: recipe.id,
+  applicationId: application.id,
+});
+assert.deepEqual(commandRecipe().applications, []);
+commandStore.set(restoreStyleApplicationAtom, removedApplication);
+assert.deepEqual(
+  commandRecipe().applications,
+  applied,
+  "Undo restores the removed rule application.",
+);
+const oldTermId = recipe.name.termId;
+commandStore.set(renameStyleAtom, {
+  id: recipe.id,
+  name: "lifecycle-renamed",
+});
+assert(
+  !commandStore
+    .get(authoringSourceSnapshotAtom)
+    .taxonomy!.terms.some((term) => term.id === oldTermId),
+  "Renaming releases the unused old Style term.",
+);
+const removedStyle = commandStore.set(removeStyleAtom, recipe.id);
+assert.equal(
+  commandStore.get(stylesDocumentAtom).examples[recipe.id],
+  undefined,
+  "Deleting a Style removes its example.",
+);
+commandStore.set(restoreStyleAtom, removedStyle);
+assert.deepEqual(
+  commandStore.get(stylesDocumentAtom).examples[recipe.id],
+  { icon: null },
+  "Undo restores the Style example.",
+);
+const addedRecipe = commandStore.set(addStyleAtom, {
+  kind: "border",
+  name: "lifecycle-border",
+});
+assert(
+  commandStore
+    .get(stylesDocumentAtom)
+    .recipes.some((item) => item.id === addedRecipe.id),
+);
+assert.equal(addedRecipe.kind, "border");
+assert.deepEqual(addedRecipe.appearance.borderWidth, { value: 1 });
+assert.deepEqual(defaultStyleRecipe("text", []).appearance, {
+  color: { kind: "single", binding: { value: "#000000" } },
+  fontFamily: { value: "sans-serif" },
+  fontWeight: { value: 400 },
+});
+assert.throws(() => defaultStyleRecipe("shadow", []), /Elevation/);
+
+// Only border-width size tokens are offered as a border width (DEBT-056).
+assert.equal(styleSizeField("border-width"), "borderWidth");
+assert.equal(styleSizeField("thickness"), "borderWidth");
+assert.equal(styleSizeField("width"), undefined);
+assert.equal(styleSizeField("spacing"), undefined);
+assert.equal(
+  stylePublicationKey({
+    property: "borderWidth",
+    optionIds: ["b", "a"],
+    index: 3,
+  }),
+  stylePublicationKey({
+    property: "borderWidth",
+    optionIds: ["a", "b"],
+  }),
+  "Publication keys ignore option order and non-line-height indexes.",
+);
 console.log(
   "Styles field/domain resets, local options, real Component Impact, independent migrations, Save/Cancel/reload, Delete/Undo and color roles passed.",
 );

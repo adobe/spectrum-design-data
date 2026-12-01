@@ -170,7 +170,7 @@ checkRule(
   editorUiFiles
     .filter((file) => /\bsave\w*Atom\b/.test(read(file)))
     .map(relativeTo),
-  { "views/styles/StyleDesignView.tsx": "DEBT-054" },
+  {},
 );
 
 // PR-2: no stray copies in src.

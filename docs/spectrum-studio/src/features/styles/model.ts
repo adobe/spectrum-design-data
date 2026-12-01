@@ -18,6 +18,17 @@ export type StyleProperty =
   | "lineHeight"
   | "borderWidth"
   | "shadow";
+/** Canonical property terms a size token needs before a Style field offers it. */
+export const STYLE_SIZE_FIELD_TERMS: Partial<
+  Record<StyleProperty, readonly string[]>
+> = { borderWidth: ["border-width", "thickness"] };
+export function styleSizeField(
+  canonicalProperty: unknown,
+): StyleProperty | undefined {
+  return (
+    Object.entries(STYLE_SIZE_FIELD_TERMS) as [StyleProperty, string[]][]
+  ).find(([, terms]) => terms.includes(String(canonicalProperty)))?.[0];
+}
 export type StyleBinding =
   | { $ref: string; value?: never }
   | { value: string | number; $ref?: never };

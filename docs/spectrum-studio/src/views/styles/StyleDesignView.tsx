@@ -33,9 +33,14 @@ import {
   stylePreviewAtom,
   styleSampleTextAtom,
   styleSampleIconsAtom,
-  saveStyleAtom,
   renameStyleAtom,
   editStylePropertiesAtom,
+  editStyleAppearanceAtom,
+  resetStyleOptionAppearanceAtom,
+  addStyleApplicationAtom,
+  setStyleApplicationOutputsAtom,
+  removeStyleApplicationAtom,
+  restoreStyleApplicationAtom,
 } from "../../features/styles/state";
 import {
   styleName,
@@ -65,7 +70,6 @@ import {
   stylePropertiesEditor,
   stylePropertyOperations,
   stylePreviewOptions,
-  applyStyleAppearanceEdit,
   styleEditTarget,
 } from "../../features/styles/variants";
 import "./Styles.css";
@@ -146,8 +150,6 @@ const StyleDesignContent = memo(function StyleDesignContent({
       notify.error(failure);
     }
   };
-  const save = (next: StyleRecipe) =>
-    report(() => store.set(saveStyleAtom, next));
   const variants = recipe.options.filter(
     (option): option is VariantProperty => option.kind === "variant",
   );
@@ -171,7 +173,13 @@ const StyleDesignContent = memo(function StyleDesignContent({
     preview.familyId,
   );
   const changeAppearance = (difference: Partial<StyleAppearance>) =>
-    save(applyStyleAppearanceEdit(recipe, preview, difference));
+    report(() =>
+      store.set(editStyleAppearanceAtom, {
+        recipeId: recipe.id,
+        preview,
+        difference,
+      }),
+    );
   const context = contexts.contexts.find((context) =>
     Object.entries(context.selection).every(
       ([axis, id]) => selection[axis] === id,
@@ -255,24 +263,13 @@ const StyleDesignContent = memo(function StyleDesignContent({
                 label="Interaction rule"
                 selectedKey={null}
                 onSelectionChange={(id) => {
-                  const rule = rules.find((rule) => rule.id === id);
-                  if (
-                    rule &&
-                    !recipe.applications.some(
-                      (application) => application.ruleId === id,
-                    )
-                  )
-                    save({
-                      ...recipe,
-                      applications: [
-                        ...recipe.applications,
-                        {
-                          id: crypto.randomUUID(),
-                          ruleId: rule.id,
-                          outputIds: [],
-                        },
-                      ],
-                    });
+                  if (typeof id === "string")
+                    report(() =>
+                      store.set(addStyleApplicationAtom, {
+                        recipeId: recipe.id,
+                        ruleId: id,
+                      }),
+                    );
                 }}
               >
                 {rules
@@ -304,14 +301,13 @@ const StyleDesignContent = memo(function StyleDesignContent({
                     value={application.outputIds}
                     isReadOnly={!editing}
                     onChange={(outputIds) =>
-                      save({
-                        ...recipe,
-                        applications: recipe.applications.map((entry) =>
-                          entry.id === application.id
-                            ? { ...entry, outputIds }
-                            : entry,
-                        ),
-                      })
+                      report(() =>
+                        store.set(setStyleApplicationOutputsAtom, {
+                          recipeId: recipe.id,
+                          applicationId: application.id,
+                          outputIds,
+                        }),
+                      )
                     }
                   >
                     {(rule?.outputs ?? []).map((output) => (
@@ -325,11 +321,16 @@ const StyleDesignContent = memo(function StyleDesignContent({
                       size="S"
                       aria-label={`Remove ${rule?.name ?? "rule"}`}
                       onPress={() =>
-                        save({
-                          ...recipe,
-                          applications: recipe.applications.filter(
-                            (entry) => entry.id !== application.id,
-                          ),
+                        notify.remove({
+                          kind: "rule",
+                          noun: rule?.name ?? "Rule",
+                          run: (target) =>
+                            target.set(removeStyleApplicationAtom, {
+                              recipeId: recipe.id,
+                              applicationId: application.id,
+                            }),
+                          undo: (removed) =>
+                            store.set(restoreStyleApplicationAtom, removed),
                         })
                       }
                     >
@@ -570,14 +571,12 @@ const StyleDesignContent = memo(function StyleDesignContent({
                     recipe.differences[differenceId] && (
                       <ActionButton
                         onPress={() =>
-                          save({
-                            ...recipe,
-                            differences: Object.fromEntries(
-                              Object.entries(recipe.differences).filter(
-                                ([id]) => id !== differenceId,
-                              ),
-                            ),
-                          })
+                          report(() =>
+                            store.set(resetStyleOptionAppearanceAtom, {
+                              recipeId: recipe.id,
+                              optionId: differenceId,
+                            }),
+                          )
                         }
                       >
                         Use base appearance
