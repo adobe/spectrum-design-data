@@ -78,6 +78,13 @@ ensure() {
   fi
   if [ "$want_bin" != 1 ]; then echo "$dir"; return; fi
   echo "base-cli: building $ref ($sha) into $dir" >&2
+  # A commit from before the profile existed gets this checkout's definition, so both sides compile alike.
+  if [ "$PROFILE" != dev ] && ! grep -q "^\[profile\.$PROFILE\]" "$dir/src/sdk/Cargo.toml"; then
+    local def; def="$(awk -v h="[profile.$PROFILE]" '$0 == h {on = 1; print; next} on && /^\[/ {exit} on' "$REPO/sdk/Cargo.toml")"
+    [ -n "$def" ] || fail "profile '$PROFILE' is defined neither in $ref nor in $REPO/sdk/Cargo.toml."
+    printf '\n%s\n' "$def" >>"$dir/src/sdk/Cargo.toml"
+    echo "base-cli: $ref has no [profile.$PROFILE]; appended this checkout's definition" >&2
+  fi
   local target="${RC_TARGET_DIR:-$dir/target}"
   (cd "$dir/src/sdk" && CARGO_TARGET_DIR="$target" cargo build -p design-data-cli --profile "$PROFILE") >&2
   cp -f "$target/$PROFILE_DIR/design-data" "$dir/bin/design-data"
