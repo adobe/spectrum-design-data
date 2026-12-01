@@ -426,7 +426,8 @@
     "scope": {
       "component": "coach-mark",
       "part": "pagination",
-      "property": "color"
+      "property": "color",
+      "attribute": "background"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "b49953b7-ef80-4e57-b1e7-546279b36bb4",

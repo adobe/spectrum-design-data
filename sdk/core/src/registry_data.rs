@@ -3946,6 +3946,14 @@ const FACETS_JSON: &str = r##"{
       "blocksInteraction": ["focus", "press-start", "pointer-enter"]
     },
     {
+      "id": "removable",
+      "label": "Removable",
+      "description": "Whether the item shows a control that removes it. Derived from `isRemovable`.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["isRemovable"]
+    },
+    {
       "id": "hasValue",
       "label": "Has value",
       "description": "Whether a text input holds a value: `false` while `value` is unset, null or an empty string, else `true`. A contract writes it as an any-of list plus `otherwise` (spec/behavior-contract.md, Text inputs), which a recipe cannot select.",
@@ -4028,10 +4036,10 @@ const FACETS_JSON: &str = r##"{
     {
       "id": "current",
       "label": "Current",
-      "description": "Whether a navigation item is the current location (aria-current). Derived from `isSelected`.",
+      "description": "Whether a collection item is the current one (aria-current): the current location in side navigation, the current page in breadcrumbs. Derived from `isSelected` or `isCurrent`, whichever the component declares.",
       "source": "state-group",
       "values": ["false", "true"],
-      "from": ["isSelected"]
+      "from": ["isSelected", "isCurrent"]
     },
     {
       "id": "expanded",
@@ -4048,14 +4056,6 @@ const FACETS_JSON: &str = r##"{
       "source": "state-group",
       "values": ["single", "multiple"],
       "from": ["isMultiple"]
-    },
-    {
-      "id": "current",
-      "label": "Current",
-      "description": "Whether a collection item is the current one (the current page in breadcrumbs). Derived from `isCurrent`.",
-      "source": "state-group",
-      "values": ["false", "true"],
-      "from": ["isCurrent"]
     },
     {
       "id": "stepState",
