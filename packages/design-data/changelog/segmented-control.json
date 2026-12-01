@@ -507,6 +507,23 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.14.0",
+      "version": "3.2.3",
+      "bump": "patch",
+      "date": "2026-11-30",
+      "commit": "caa21265f866f18dde2112f9aa301893aaa6db2b",
+      "commits": [
+        {
+          "commit": "8bde8e7f040d29cd0778688e502ecd6c9c30062d",
+          "date": "2026-11-29",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2308,"title":"feat(design-data): behavior contracts for tabs and segmented control","url":"https://github.com/adobe/spectrum-design-data/pull/2308"},
+          "entries": [
+            {"id":"8bde8e7f-0","kind":"component","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"segmented-control/accessibility","name":"accessibility","fields":[{"path":"accessibility.focusable","before":true,"after":false},{"path":"accessibility.role","after":"radiogroup"}]}
+          ]
+        }
+      ]
     }
   ]
 }

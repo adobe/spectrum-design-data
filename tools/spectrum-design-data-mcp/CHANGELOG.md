@@ -1,5 +1,13 @@
 # [**@adobe/spectrum-design-data-mcp**](https://github.com/adobe/spectrum-design-data-mcp)
 
+## 1.1.144
+
+### Patch Changes
+
+- Updated dependencies [[`8bde8e7`](https://github.com/adobe/spectrum-design-data/commit/8bde8e7f040d29cd0778688e502ecd6c9c30062d)]:
+  - @adobe/design-data-wasm@0.41.5
+  - @adobe/spectrum-component-api-schemas@7.1.13
+
 ## 1.1.143
 
 ### Patch Changes
