@@ -36,6 +36,7 @@ import {
   styleSampleTextAtom,
   styleSampleIconsAtom,
   renameStyleAtom,
+  setStyleDescriptionAtom,
   editStylePropertiesAtom,
   editStyleAppearanceAtom,
   resetStyleOptionAppearanceAtom,
@@ -385,6 +386,14 @@ const StyleDesignContent = memo(function StyleDesignContent({
         label="Style metadata"
         name={name}
         onRename={(name) => store.set(renameStyleAtom, { id: recipe.id, name })}
+        description={{
+          value: recipe.description ?? "",
+          onChange: (description) =>
+            store.set(setStyleDescriptionAtom, {
+              recipeId: recipe.id,
+              description,
+            }),
+        }}
         usedIn={usedIn.join(", ") || "Not used in Components or Structures"}
         isReadOnly={!editing}
         report={notify.error}

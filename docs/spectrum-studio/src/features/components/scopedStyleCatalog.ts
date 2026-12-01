@@ -122,6 +122,8 @@ export function createScopedStyleCatalog() {
         prepared.rows,
         output,
       );
+      if (rows.some((row) => row.token.validationError))
+        return componentTokenCatalog(candidate, colorWitness);
       const replacements = new Map(
         rows.map((row) => [
           row.rowId,

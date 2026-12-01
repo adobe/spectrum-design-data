@@ -87,6 +87,7 @@ import {
 } from "../src/features/tokens/state";
 import { inlineFixtureReferences } from "./fixtures/componentReferences";
 import { buildTshirtArtifacts } from "../src/features/design-data/tshirtArtifacts";
+import { buildStylesForSource } from "../src/features/styles/artifacts";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -170,8 +171,8 @@ assert.deepEqual(store.get(generatedColorTokensAtom), generated);
     publishingSource.size!.scales[0].id,
     publishingSource.radius!.scales[0].id,
   ]);
-  const hiddenConcepts = new Set(
-    publishingStore
+  const hiddenConcepts = new Set([
+    ...publishingStore
       .get(browserTokensAtom)
       .filter(
         (token) =>
@@ -179,7 +180,8 @@ assert.deepEqual(store.get(generatedColorTokensAtom), generated);
           (token.type === "typography" || hiddenGroups.has(token.groupId)),
       )
       .map((token) => token.id),
-  );
+    ...(publishingSource.typography?.fonts ?? []).map((font) => font.conceptId),
+  ]);
   publishingStore.set(
     restoreAuthoringSnapshotAtom,
     inlineFixtureReferences(
@@ -212,10 +214,17 @@ assert.deepEqual(store.get(generatedColorTokensAtom), generated);
     patch: { hideFromPublishing: true },
   });
   const published = publishingStore.get(browserTokensAtom);
+  // Hiding typography also withholds its font-family primitives.
+  const hiddenFonts = new Set(typography.fonts.map((font) => font.conceptId));
   assert.deepEqual(
     published.filter((token) => !token.semantic).map((token) => token.id),
     tokens
-      .filter((token) => !token.semantic && !hiddenGroups.has(token.groupId))
+      .filter(
+        (token) =>
+          !token.semantic &&
+          !hiddenGroups.has(token.groupId) &&
+          !hiddenFonts.has(token.id),
+      )
       .map((token) => token.id),
     "Only primitives belonging to the explicitly hidden scales are removed.",
   );
@@ -237,13 +246,20 @@ assert.deepEqual(store.get(generatedColorTokensAtom), generated);
       ]),
     "Hiding primitive publications preserves every semantic identity and value.",
   );
-  assert.ok(
-    semantics.every(
-      (token) =>
-        token.semantic &&
-        "value" in token.semantic.token &&
-        !("$ref" in token.semantic.token),
-    ),
+  const hiddenTargetSemantics = semantics.filter(
+    (token) => token.semantic!.target.hidden,
+  );
+  assert.ok(hiddenTargetSemantics.length > 0);
+  assert.deepEqual(
+    hiddenTargetSemantics
+      .filter(
+        (token) =>
+          !("value" in token.semantic!.token) ||
+          "$ref" in token.semantic!.token,
+      )
+      .map((token) => [token.id, JSON.stringify(token.semantic!.token)]),
+    [],
+    "Semantics referencing hidden primitives publish inline values.",
   );
   assert.deepEqual(
     publishingStore
@@ -251,7 +267,9 @@ assert.deepEqual(store.get(generatedColorTokensAtom), generated);
       .filter((token) => token.type === "typography")
       .map((token) => token.id),
     tokens
-      .filter((token) => token.type === "typography")
+      .filter(
+        (token) => token.type === "typography" && !hiddenFonts.has(token.id),
+      )
       .map((token) => token.id),
   );
   assert.ok(
@@ -332,7 +350,7 @@ assert.deepEqual(store.get(generatedColorTokensAtom), generated);
   );
   assert.deepEqual(
     publishingStore.get(savedBrowserConceptIdsAtom),
-    savedConcepts,
+    new Set([...savedConcepts].filter((id) => !hiddenFonts.has(id))),
   );
   publishingStore.set(updateTypographyAtom, { hideFromPublishing: false });
   assert.deepEqual(
@@ -791,6 +809,9 @@ assert.deepEqual(
     ...buildTshirtArtifacts(
       browserStore.get(authoringSnapshotAtom),
     ).semantics.map((row) => row.conceptId),
+    ...buildStylesForSource(browserStore.get(authoringSnapshotAtom)).rows.map(
+      (row) => row.conceptId,
+    ),
   ]),
   "Saved inventory includes concepts from every mode, not only the active browser selection.",
 );

@@ -31,6 +31,7 @@ import {
   restoreStyleApplicationAtom,
   renameStyleAtom,
   addStyleAtom,
+  setStyleDescriptionAtom,
 } from "../src/features/styles/state";
 import { ORDERED_CATEGORY_IDS } from "../src/features/taxonomy/orderedVocabulary";
 import {
@@ -920,6 +921,57 @@ assert.deepEqual(
   commandRecipe().applications,
   applied,
   "Undo restores the removed rule application.",
+);
+// A Style description is authored, shown in Changes and resettable.
+const beforeDescription = commandStore.get(authoringSourceSnapshotAtom);
+commandStore.set(setStyleDescriptionAtom, {
+  recipeId: recipe.id,
+  description: "  Primary text  ",
+});
+assert.equal(commandRecipe().description, "Primary text");
+const unchanged = commandStore.get(stylesDocumentAtom);
+commandStore.set(setStyleDescriptionAtom, {
+  recipeId: recipe.id,
+  description: "Primary text",
+});
+assert.equal(
+  commandStore.get(stylesDocumentAtom),
+  unchanged,
+  "An unchanged description writes nothing.",
+);
+assert(isStylesDocument(commandStore.get(stylesDocumentAtom)));
+const descriptionField = compareAuthoring(
+  beforeDescription,
+  commandStore.get(authoringSourceSnapshotAtom),
+)
+  .groups.flatMap((group) => group.items)
+  .filter((item) => item.sourceKind === "style")
+  .flatMap((item) => item.fields)
+  .find((field) => field.address?.path.includes("description"));
+assert(descriptionField?.address, "Description edits appear in Changes.");
+assert.equal(
+  restorePath(
+    commandStore.get(authoringSourceSnapshotAtom),
+    beforeDescription,
+    descriptionField.address,
+  ).styles!.recipes.find((item) => item.id === recipe.id)!.description,
+  undefined,
+  "Resetting the description field removes it.",
+);
+commandStore.set(setStyleDescriptionAtom, {
+  recipeId: recipe.id,
+  description: " ",
+});
+assert(
+  !("description" in commandRecipe()),
+  "Clearing the description removes the key.",
+);
+assert(
+  !isStylesDocument({
+    ...commandStore.get(stylesDocumentAtom),
+    recipes: [{ ...commandRecipe(), description: 3 as unknown as string }],
+  }),
+  "A non-text description is rejected.",
 );
 const oldTermId = recipe.name.termId;
 commandStore.set(renameStyleAtom, {

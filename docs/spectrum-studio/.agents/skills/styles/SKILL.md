@@ -18,7 +18,8 @@ editor change and keep `panels/styles/editorDefinition.ts` current.
   `stylesDocumentAtom` (`state.ts`, key `design/styles`) and is checked by `isStylesDocument`.
 - A `StyleRecipe` has a `kind` (`STYLE_KINDS`), a Registry `name` reference, a `classification`, a
   base `appearance`, variant `options`, per-option `differences` (only what changes) and
-  interaction rule `applications`. There is no description field (DEBT-057).
+  interaction rule `applications`, plus an optional `description` (`setStyleDescriptionAtom`).
+  Styles have no layers and no Boolean properties: a Style has no child elements to show or hide.
 - Appearance fields bind with `{ $ref }` to a token or `{ value }` for a literal. Color is either a
   single binding or color families with a scale index. Shadow references an Elevation level and
   never copies its values. Line height references a typography metric.
@@ -64,8 +65,9 @@ appearance fields, color roles and the rule dialog.
 
 ## Known debt
 
-DEBT-057 (Booleans, layers, description, unrun stories), DEBT-064 (catalog throws on an invalid
-Style token) and DEBT-065 (`icon-styles` check) in `docs/known-debt.md`.
+None open. A Style token with a validation error is left out of the component token catalog
+(`buildComponentTokenCatalog`) rather than blocking other edits; the Styles editor still shows
+its issue.
 
 ## Checks
 
