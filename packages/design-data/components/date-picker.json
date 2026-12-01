@@ -133,6 +133,10 @@
       "type": "string",
       "default": null
     },
+    "value": {
+      "type": "string",
+      "description": "The current value as an ISO string. The React Spectrum name; selectedDate and selectedRange stay as the data-driven equivalents."
+    },
     "selectedDate": {
       "type": "string",
       "description": "The currently selected date. Used when selectionMode is single."
