@@ -1,0 +1,67 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "tag",
+  "extends": ["interactive"],
+  "state": ["isRemovable", "isDisabled"],
+  "facets": {
+    "removable": {
+      "from": "isRemovable",
+      "values": {
+        "false": false,
+        "true": true
+      }
+    },
+    "disabled": {
+      "from": "isDisabled",
+      "values": {
+        "false": false,
+        "true": true
+      }
+    }
+  },
+  "parts": {
+    "container": {
+      "role": "listitem",
+      "focus": "roving",
+      "handles": ["dismiss"]
+    },
+    "clear-button": {
+      "role": "button",
+      "focus": "none",
+      "press": "dismiss"
+    }
+  },
+  "transitions": [
+    {
+      "on": "dismiss",
+      "guard": {
+        "all": [
+          {
+            "facet": "removable",
+            "is": "true"
+          },
+          {
+            "facet": "disabled",
+            "is": "false"
+          }
+        ]
+      },
+      "do": {
+        "set": {}
+      },
+      "emit": "remove"
+    }
+  ],
+  "wcag": [
+    {
+      "criterion": "2.1.1",
+      "level": "A",
+      "title": "Keyboard"
+    },
+    {
+      "criterion": "4.1.2",
+      "level": "A",
+      "title": "Name, Role, Value"
+    }
+  ]
+}
