@@ -172,6 +172,11 @@
       "id": "bottom-navigation-android",
       "label": "Bottom navigation (Android)",
       "reason": "deprecated"
+    },
+    {
+      "id": "tray",
+      "label": "Tray",
+      "reason": "deprecated"
     }
   ]
 }

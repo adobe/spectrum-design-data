@@ -57,6 +57,9 @@
     "tooltip": {
       "keyboard": [{ "key": "Escape", "down": "dismiss" }]
     },
+    "dialog": {
+      "keyboard": [{ "key": "Escape", "down": "dismiss" }]
+    },
     "searchbox": {
       "keyboard": [
         { "key": "Escape", "down": "clear" },
