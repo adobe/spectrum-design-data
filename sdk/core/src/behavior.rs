@@ -765,6 +765,18 @@ fn emits_match(want: &Value, got: &[Value], listed: bool) -> bool {
 }
 
 /// The event intents `bindings` raise for `key` in `phase` on `role`.
+fn binds_key(bindings: &Value, role: &str, key: &str) -> bool {
+    bindings
+        .get("roles")
+        .and_then(|r| r.get(role))
+        .and_then(|r| r.get("keyboard"))
+        .and_then(Value::as_array)
+        .is_some_and(|a| {
+            a.iter()
+                .any(|e| e.get("key").and_then(Value::as_str) == Some(key))
+        })
+}
+
 fn binding_intents(bindings: &Value, role: &str, key: &str, phase: &str) -> Vec<String> {
     let entries = bindings
         .get("roles")
@@ -947,9 +959,19 @@ fn run_vector(
                 (_, k) => k,
             };
             let mut raised = Vec::new();
-            for i in binding_intents(bindings, role, key, field("phase")) {
+            let mut intents = binding_intents(bindings, role, key, field("phase"));
+            let mut at_group = false;
+            if at.is_some() && !binds_key(bindings, role, key) {
+                if let Some(c) = part_role(&m.parts) {
+                    intents = binding_intents(bindings, c, key, field("phase"));
+                    at_group = true;
+                }
+            }
+            for i in intents {
                 let out = match (at, group.as_mut()) {
-                    (Some(at), Some(g)) => g.item_step(&run.facets(), at, &i, Some("keyboard")),
+                    (Some(at), Some(g)) if !at_group => {
+                        g.item_step(&run.facets(), at, &i, Some("keyboard"))
+                    }
                     _ => dispatch(&mut run, &mut group, &i, Some("keyboard")),
                 };
                 raised.extend(out.map_err(|e| format!("step {n}: {e}"))?);

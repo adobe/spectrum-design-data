@@ -5,6 +5,7 @@
 
 # cli_version_result CHANGED VERSION TAGGED REQ_BASE REQ_HEAD VER_BASE LOCK_CHANGED BASE_TAGGED LAYOUT_BASE LAYOUT_HEAD
 # CHANGED = non-test, non-markdown files changed under sdk/ (Cargo.lock aside).
+# A lone generated sdk/core/src/registry_data.rs counts as no CLI change.
 # Rules: .ai/rules/orchestrated-work.md, "Author: CLI version".
 cli_version_result() {
   local changed="$1" version="$2" tagged="$3" req_base="$4" req_head="$5" ver_base="$6" lock_changed="$7" base_tagged="$8" lay_base="$9" lay_head="${10}"
@@ -21,6 +22,11 @@ cli_version_result() {
     echo "PASS (bumped $ver_base -> $version)"; return
   fi
   if [ -z "$changed" ]; then echo "PASS (no sdk source change)"; return; fi
+  # sdk/core/src/registry_data.rs is generated from packages/design-data/registry (moon run sdk:codegen):
+  # on its own it is data, not CLI behavior. Any other sdk source change makes it count again.
+  if [ "$changed" = "sdk/core/src/registry_data.rs" ]; then
+    echo "PASS (only generated sdk/core/src/registry_data.rs changed: data-only, no bump needed)"; return
+  fi
   if [ "$tagged" = 1 ]; then
     echo "FAIL: sdk/ source changed and $version is already tagged (design-data-cli@$version): if the change is CLI-visible, bump to the next patch in sdk/cli/Cargo.toml and sdk/Cargo.lock"; return
   fi
@@ -86,4 +92,45 @@ pick_cli_dir() {
   done
   [ -n "$best" ] && dirname "$best"
   return 0
+}
+
+# sdk-wasm-visual:test latency flake. The test is "a scene solves within its latency budget"
+# (sdk/wasm-visual/test/budget.test.mjs); it fails under local load and passes in CI.
+LATENCY_TEST='a scene solves within its latency budget'
+
+# latency_only OUTPUT: 0 when the failing tests in node --test output (spec or TAP) are exactly the latency test.
+latency_only() {
+  local names
+  names=$(sed $'s/\x1b\\[[0-9;]*m//g' <<<"$1" \
+    | sed -nE 's/^[[:space:]]*(✖|not ok [0-9]+ -) (.*)$/\2/p' \
+    | sed -E 's/ \([0-9.]+ms\)$//; s/ # .*$//' | grep -v '^failing tests:$' | sort -u)
+  [ "$names" = "$LATENCY_TEST" ]
+}
+
+# load_avg: 1-minute load average; PR_GATE_LOAD overrides it (tests).
+load_avg() {
+  [ -n "${PR_GATE_LOAD:-}" ] && { echo "$PR_GATE_LOAD"; return; }
+  uptime | sed -E 's/.*load averages?: *//' | awk '{gsub(",","",$1); print $1}'
+}
+
+# wasm_visual_latency_row FIRST_OUTPUT RERUN_CMD...: prints the table row result.
+# A failure that is not only the latency test stays a failure. Otherwise re-run once, then
+# a second failure above load 8 is a flake row (non-failing); under load 8 it is a failure.
+wasm_visual_latency_row() {
+  local first="$1" second load; shift
+  latency_only "$first" || { echo "FAIL"; return; }
+  if second=$("$@" 2>&1 </dev/null); then echo "passed on re-run (latency flake)"; return; fi
+  latency_only "$second" || { echo "FAIL"; return; }
+  load=$(load_avg)
+  if awk -v l="$load" 'BEGIN{exit !(l > 8)}'; then
+    echo "latency flake (load $load), CI authoritative"
+  else
+    echo "FAIL: latency budget missed twice at load $load"
+  fi
+}
+
+# moon_exit_code RC FLAKED NFAILED: moon's exit code is overridden to 0 only when a latency flake
+# is the sole failure (no other requested target failed).
+moon_exit_code() {
+  if [ "$1" != 0 ] && [ "$2" = 1 ] && [ "$3" = 0 ]; then echo 0; else echo "$1"; fi
 }

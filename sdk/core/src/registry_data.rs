@@ -4026,6 +4026,14 @@ const FACETS_JSON: &str = r##"{
       "from": ["isPending"]
     },
     {
+      "id": "current",
+      "label": "Current",
+      "description": "Whether a collection item is the current one (aria-current): the current location in side navigation, the current page in breadcrumbs. Derived from `isSelected` or `isCurrent`, whichever the component declares.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["isSelected", "isCurrent"]
+    },
+    {
       "id": "expanded",
       "label": "Expanded",
       "description": "Whether a disclosure item shows its content (aria-expanded). Derived from `isExpanded`.",
@@ -4040,6 +4048,14 @@ const FACETS_JSON: &str = r##"{
       "source": "state-group",
       "values": ["single", "multiple"],
       "from": ["isMultiple"]
+    },
+    {
+      "id": "stepState",
+      "label": "Step state",
+      "description": "Where a step stands in a step list: `completed` (completed default or hover), `current` or `incomplete`. Derived from `stepState`.",
+      "source": "state-group",
+      "values": ["completed", "current", "incomplete"],
+      "from": ["stepState"]
     },
     {
       "id": "open",
@@ -4594,6 +4610,11 @@ const BEHAVIOR_EXEMPTIONS_JSON: &str = r##"{
     {
       "id": "scroll-zoom-bar",
       "label": "Scroll zoom bar",
+      "reason": "deprecated"
+    },
+    {
+      "id": "bottom-navigation-android",
+      "label": "Bottom navigation (Android)",
       "reason": "deprecated"
     }
   ]
