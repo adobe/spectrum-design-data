@@ -118,3 +118,66 @@ test("tables have captions and column and row headers", () => {
     assert.ok(html.match(/<th scope="row">/g).length > 0);
   }
 });
+
+test("every section is named by a heading that exists", () => {
+  const { html } = renderMap(map, "react-spectrum");
+  assert.doesNotMatch(html, /aria-labeledby/);
+  const sections = [...html.matchAll(/<section aria-labelledby="([^"]+)"/g)];
+  assert.equal(sections.length, map.contracts.length);
+  for (const [, id] of sections)
+    assert.ok(html.includes(`<h2 id="${id}">`), id);
+  assert.match(html, /<nav aria-label="Components">/);
+});
+
+// Expected keys, derived here from the bindings file and each contract's part roles (not from
+// the generator): an intent's keys come from every role the contract has, in part order.
+test("web keys per intent match the bindings for roles that differ", () => {
+  const web = JSON.parse(
+    readFileSync(join(data, "behaviors/bindings/web.json"), "utf8"),
+  ).roles;
+  const contract = (n) =>
+    JSON.parse(readFileSync(join(data, `behaviors/${n}.json`), "utf8"));
+  const roleOf = (c) => Object.values(c.parts ?? {}).map((p) => p.role);
+  const events = { activate: ["press-start", "press-end"] };
+  const keysFor = (role, intent) => {
+    const want = events[intent] ?? [intent];
+    return (web[role]?.keyboard ?? [])
+      .filter((e) => [e.down, e.up].flat().some((x) => x && want.includes(x)))
+      .map((e) => e.key);
+  };
+  const cases = {
+    "radio-group": ["radio-button"],
+    slider: [],
+    button: [],
+    tabs: [],
+  };
+  for (const [name, itemContracts] of Object.entries(cases)) {
+    const roles = [
+      ...roleOf(contract(name)),
+      ...itemContracts.flatMap((i) => roleOf(contract(i))),
+      ...(name === "tabs" ? ["tab"] : []),
+    ].filter(Boolean);
+    const got = find(name).keys["react-spectrum"];
+    assert.ok(Object.keys(got).length > 0, name);
+    for (const [intent, entries] of Object.entries(got)) {
+      const expected = roles
+        .map((role) => ({ role, keys: keysFor(role, intent) }))
+        .filter((e) => e.keys.length);
+      assert.deepEqual(entries, expected, `${name} ${intent}`);
+    }
+  }
+  assert.deepEqual(
+    find("radio-group").keys["react-spectrum"]["navigate-next"],
+    [{ role: "radiogroup", keys: ["ArrowDown", "ArrowRight"] }],
+  );
+  assert.deepEqual(find("radio-group").keys["react-spectrum"].activate, [
+    { role: "radio", keys: ["Space"] },
+  ]);
+  assert.deepEqual(find("slider").keys["react-spectrum"]["set-max"], [
+    { role: "slider", keys: ["End"] },
+  ]);
+  assert.deepEqual(find("button").keys["react-spectrum"].activate, [
+    { role: "button", keys: ["Enter", "Space"] },
+  ]);
+  assert.deepEqual(find("tabs").keys["react-spectrum"].activate, []);
+});

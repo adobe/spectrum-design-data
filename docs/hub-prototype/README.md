@@ -46,7 +46,7 @@ The `.awesome/state.json` link is git-ignored and must stay in place.
    ```
 
 3. From `docs/hub-prototype`, run `adt deploy dist --publish-mode replace --wait`. Replace mode removes files from earlier deployments, such as the old root build.
-   If the upload fails with `Unknown CLI error` (an HTTP 413: the full `dist/`, about 30 MB in 500 files, is too large for one directory upload), zip it and upload the archive instead. Run `adt --json deploy ...` to see the real error.
+   If the upload fails with `Unknown CLI error` (an HTTP 413: the full `dist/`, about 123 MB in 1,496 files (`du -sk dist` and `find dist -type f` after `build.mjs`; the zip is about 13.5 MB), is too large for one directory upload), zip it and upload the archive instead. Run `adt --json deploy ...` to see the real error.
 
    ```bash
    (cd dist && zip -qr /tmp/hub-dist.zip .)
@@ -118,4 +118,4 @@ Open `/specs/` for the component index: each component links to its sheet and sh
 * `/specs/behavior.html?platform=<id>`: the keyboard and ARIA map. Per component: parts with their role and focus mode, each intent with the keys the platform's bindings give it (labeled with the platform, `adapter-owned` where the bindings leave an intent out; the spec sheet's informative default keys never appear), and the accessibility attributes (`aria-checked` and so on) with their values. A platform with no bindings file (iOS) shows intents only, no keys. Add a bindings file and map the hub platform to it in `build.mjs` (`keyBindings`) to give a platform a key view.
 * `/specs/coverage.html`: the coverage board. A text summary, then components with neither a contract nor an exemption (and whether they carry only a legacy `accessibility.role`), exempt components with their reason, and components with a contract. Counts are computed at build time.
 
-Adapter-owned behavior (tooltip delays, a toast that pauses on hover) is not in the contract, and both pages say so. The HTML comes from `specs/behavior-view.js` and is tested by `moon run hub-prototype:test`.
+Adapter-owned behavior (tooltip delays, a toast that pauses on hover) is not in the contract, and both pages say so. The map lists keys without their phase (down or up: Space acts on release on a checkbox, switch, radio and button) and without right-to-left mirroring of ArrowLeft and ArrowRight; the platform's key bindings carry the phase. The HTML comes from `specs/behavior-view.js` and is tested by `moon run hub-prototype:test`.

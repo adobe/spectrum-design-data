@@ -101,7 +101,7 @@ function contractSection(c, platform, label, displayName) {
   const wcag = c.wcag.length
     ? `<p class="meta">WCAG: ${c.wcag.map((w) => `${esc(w.criterion)} ${esc(w.title)} (level ${esc(w.level)})`).join("; ")}.</p>`
     : "";
-  return `<section aria-labeledby="${esc(c.component)}">${heading}${meta}${parts}${intents}${semantics}${wcag}</section>`;
+  return `<section aria-labelledby="${esc(c.component)}">${heading}${meta}${parts}${intents}${semantics}${wcag}</section>`;
 }
 
 export function platformNav(map, current) {
@@ -129,12 +129,12 @@ export function renderMap(map, platformId) {
   const names = new Map(
     map.components.map((c) => [c.component, c.displayName]),
   );
-  const nav = `<ul class="jump">${map.contracts
+  const nav = `<nav aria-label="Components"><ul class="jump">${map.contracts
     .map(
       (c) =>
         `<li><a href="#${esc(c.component)}">${esc(names.get(c.component) ?? c.component)}</a></li>`,
     )
-    .join("")}</ul>`;
+    .join("")}</ul></nav>`;
   return {
     platform,
     summary: mapSummary(map, platform),
