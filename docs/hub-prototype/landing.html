@@ -35,6 +35,11 @@
         display: block;
         font-size: 18px;
       }
+      #build-info {
+        margin-top: 32px;
+        font-size: 13px;
+        color: #666;
+      }
     </style>
   </head>
   <body>
@@ -42,7 +47,18 @@
     <p>One build per platform. Pick one to explore its components.</p>
     <ul id="platforms"></ul>
     <p><a href="specs/">Component spec sheets and changelogs</a> (generated)</p>
+    <p id="build-info"></p>
     <script>
+      fetch("build-info.json", { cache: "no-cache" })
+        .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+        .then((b) => {
+          const when = new Date(b.builtAt);
+          document.getElementById("build-info").textContent =
+            `Deployed ${when.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} (${b.builtAt}) · ` +
+            `design data ${b.dataVersion} · spec ${b.specVersion} · CLI ${b.cliVersion} · ` +
+            `commit ${b.commit.slice(0, 9)}${b.dirty ? " (dirty)" : ""}`;
+        })
+        .catch(() => {});
       fetch("platforms.json", { cache: "no-cache" })
         .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
         .then((all) => {
