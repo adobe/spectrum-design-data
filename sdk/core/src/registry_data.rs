@@ -4338,6 +4338,18 @@ const INTENTS_JSON: &str = r##"{
       "category": "event"
     },
     {
+      "id": "navigate-in",
+      "label": "Navigate in",
+      "description": "Logical movement into a nested item: expands a collapsed item that has children, else moves to its first child. Only a collection whose traversal has a `hierarchy` handles it. The platform maps the arrow and flips it for right-to-left.",
+      "category": "event"
+    },
+    {
+      "id": "navigate-out",
+      "label": "Navigate out",
+      "description": "Logical movement out of a nested item: collapses an expanded item, else moves to its parent. Only a collection whose traversal has a `hierarchy` handles it.",
+      "category": "event"
+    },
+    {
       "id": "move",
       "label": "Move",
       "description": "A pointer drag moves a ranged value to a logical position, 0 to 1 from the minimum; the adapter resolves geometry and direction.",
