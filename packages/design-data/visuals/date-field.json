@@ -9,7 +9,15 @@
     "l": 200,
     "xl": 300
   },
-  "notVisual": ["granularity", "hourCycle", "hideTimeZone"],
+  "notVisual": [
+    "granularity",
+    "hourCycle",
+    "hideTimeZone",
+    "value",
+    "isReadOnly",
+    "minValue",
+    "maxValue"
+  ],
   "parts": {
     "container": {
       "kind": "box",

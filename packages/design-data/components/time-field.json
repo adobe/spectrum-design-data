@@ -76,6 +76,51 @@
             "type": "boolean",
             "default": false,
             "description": "Whether the entry is a separator between segments, drawn as plain text without a segment cell."
+          },
+          "type": {
+            "type": "string",
+            "description": "What the segment edits. A literal entry has no type.",
+            "values": [
+              {
+                "value": "year"
+              },
+              {
+                "value": "month"
+              },
+              {
+                "value": "day"
+              },
+              {
+                "value": "hour"
+              },
+              {
+                "value": "minute"
+              },
+              {
+                "value": "second"
+              },
+              {
+                "value": "dayPeriod"
+              },
+              {
+                "value": "era"
+              },
+              {
+                "value": "timeZoneName"
+              }
+            ]
+          },
+          "value": {
+            "type": "number",
+            "description": "The segment's current value, or null when empty (for example 7). The request supplies it; the runner does no calendar math."
+          },
+          "minValue": {
+            "type": "number",
+            "description": "Lowest value the segment accepts."
+          },
+          "maxValue": {
+            "type": "number",
+            "description": "Highest value the segment accepts. For a day segment the request supplies the month's last day."
           }
         }
       }
@@ -128,6 +173,22 @@
     "isDisabled": {
       "type": "boolean",
       "default": false
+    },
+    "value": {
+      "type": "string",
+      "description": "The current value as an ISO string."
+    },
+    "isReadOnly": {
+      "type": "boolean",
+      "default": false
+    },
+    "minValue": {
+      "type": "string",
+      "description": "The minimum allowed value (ISO format string)."
+    },
+    "maxValue": {
+      "type": "string",
+      "description": "The maximum allowed value (ISO format string)."
     }
   },
   "states": [
