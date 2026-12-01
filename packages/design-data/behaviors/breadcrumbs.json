@@ -1,0 +1,57 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "breadcrumbs",
+  "state": [],
+  "collection": {
+    "slot": "default",
+    "item": {
+      "extends": ["interactive"],
+      "state": ["isCurrent", "isDisabled"],
+      "facets": {
+        "current": {
+          "from": "isCurrent",
+          "values": { "false": false, "true": true }
+        },
+        "disabled": {
+          "from": "isDisabled",
+          "values": { "false": false, "true": true }
+        }
+      },
+      "parts": {
+        "breadcrumb-item": {
+          "role": "link",
+          "focus": "tab-stop",
+          "press": "activate"
+        }
+      },
+      "semantics": {
+        "breadcrumb-item": {
+          "current": {
+            "ariaState": "aria-current",
+            "map": { "false": "false", "true": "page" }
+          }
+        }
+      },
+      "transitions": [
+        {
+          "on": "activate",
+          "guard": { "facet": "disabled", "is": "false" },
+          "do": { "set": {} },
+          "emit": "press"
+        }
+      ]
+    },
+    "traversal": {
+      "wrap": false,
+      "skip": { "facet": "disabled", "is": "true" },
+      "first": true,
+      "last": true,
+      "selectOnMove": false,
+      "focus": "roving"
+    }
+  },
+  "wcag": [
+    { "criterion": "2.1.1", "level": "A", "title": "Keyboard" },
+    { "criterion": "4.1.2", "level": "A", "title": "Name, Role, Value" }
+  ]
+}
