@@ -27,21 +27,21 @@
     "name": "emphasis-emphasized",
     "label": "The quick brown fox jumps over the lazy dog",
     "options": {
-      "emphasis": "emphasized"
+      "emphasis": ["emphasized"]
     }
   },
   {
     "name": "emphasis-strong",
     "label": "The quick brown fox jumps over the lazy dog",
     "options": {
-      "emphasis": "strong"
+      "emphasis": ["strong"]
     }
   },
   {
     "name": "emphasis-strong-emphasized",
     "label": "The quick brown fox jumps over the lazy dog",
     "options": {
-      "emphasis": "strong-emphasized"
+      "emphasis": ["strong", "emphasized"]
     }
   },
   {
@@ -56,7 +56,7 @@
     "colorScheme": "dark",
     "label": "The quick brown fox jumps over the lazy dog",
     "options": {
-      "emphasis": "strong",
+      "emphasis": ["strong"],
       "family": "serif",
       "script": "cjk"
     }
