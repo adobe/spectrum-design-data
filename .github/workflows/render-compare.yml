@@ -41,6 +41,8 @@ concurrency:
 jobs:
   render-compare:
     name: Render compare
+    # An edit re-runs the job only when the PR body changed (the expectations live there), not for a title or base edit.
+    if: github.event.action != 'edited' || github.event.changes.body != null
     runs-on: ubuntu-latest
     continue-on-error: true
     timeout-minutes: 40
