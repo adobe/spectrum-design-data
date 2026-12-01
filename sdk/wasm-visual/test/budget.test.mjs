@@ -41,8 +41,9 @@ const { Engine } = createRequire(import.meta.url)(`${pkg}.js`);
 const MAX_RAW = 528_000;
 const MAX_GZIP = 201_100;
 // A shared CI runner, busy with other moon tasks, measured 0.48 and 0.65 ms where a laptop
-// measures 0.15 ms (PR #2124), so CI gets 2 ms: still a failure for a 10x regression, not noise.
-const MAX_SCENE_MS = process.env.CI ? 2 : 0.2;
+// measures 0.15 ms (PR #2124). 92 CI samples (2026-11-27 to 2026-12-01) had p50 1.02 ms,
+// p90 1.67 ms and max 2.59 ms; 4 of them (4.3%) were 2 ms or more and failed the job, so CI gets 4 ms.
+const MAX_SCENE_MS = process.env.CI ? 4 : 0.2;
 
 it("the wasm fits its size budget (node and web targets)", () => {
   const web = new URL(
