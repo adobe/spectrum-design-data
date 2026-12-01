@@ -1,5 +1,6 @@
 ---
 "@adobe/spectrum-design-data": patch
+"@adobe/design-data-wasm": patch
 ---
 
 Give `select-box-group` its own `documentationUrl` (`page/select-box-group/`).
