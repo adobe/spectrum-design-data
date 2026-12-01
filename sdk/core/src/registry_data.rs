@@ -4624,6 +4624,11 @@ const BEHAVIOR_EXEMPTIONS_JSON: &str = r##"{
       "id": "bottom-navigation-android",
       "label": "Bottom navigation (Android)",
       "reason": "deprecated"
+    },
+    {
+      "id": "tray",
+      "label": "Tray",
+      "reason": "deprecated"
     }
   ]
 }
