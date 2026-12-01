@@ -1243,6 +1243,11 @@
           // Add search-results ID to body when filtering
           document.body.id = "search-results-view";
 
+          // Fuzzy match: hyphens/underscores count as spaces and every word must appear,
+          // in any order, so "blue 100" finds "blue-100".
+          const normalize = (text) => text.replace(/[-_]+/g, " ");
+          const words = normalize(searchTerm).split(/\s+/).filter(Boolean);
+
           tabContents.forEach((content) => {
             content.classList.add("active");
             const table = content.querySelector(".color-table");
@@ -1252,9 +1257,9 @@
 
               rows.forEach((row) => {
                 // Get all text content from the row
-                const rowText = row.textContent.toLowerCase();
+                const rowText = normalize(row.textContent.toLowerCase());
 
-                const isMatch = rowText.includes(searchTerm);
+                const isMatch = words.every((word) => rowText.includes(word));
                 row.classList.toggle("table-hidden", !isMatch);
                 if (isMatch) visibleRows++;
               });
