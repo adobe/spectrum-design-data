@@ -10,6 +10,7 @@
     "xl": 300
   },
   "notVisual": ["isReadOnly"],
+  "impliesState": { "isIndeterminate": "selected" },
   "derived": [
     {
       "context": "Spacing (top edge to control)",

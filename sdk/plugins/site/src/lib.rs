@@ -310,14 +310,15 @@ fn summaries(
                 serde_json::json!({ "optional": icons.iter().all(|p| p["icon"]["optional"] == true) })
             };
             let keys: Vec<&String> = variants.into_iter().flat_map(|v| v.keys()).collect();
-            (
-                name.clone(),
-                serde_json::json!({
-                    "root": c["root"], "sizeScale": c["sizeScale"],
-                    "optionDefaults": c["optionDefaults"], "variants": keys,
-                    "content": { "label": parts.iter().any(|p| p["kind"] == "text"), "icon": icon },
-                }),
-            )
+            let mut summary = serde_json::json!({
+                "root": c["root"], "sizeScale": c["sizeScale"],
+                "optionDefaults": c["optionDefaults"], "variants": keys,
+                "content": { "label": parts.iter().any(|p| p["kind"] == "text"), "icon": icon },
+            });
+            if !c["impliesState"].is_null() {
+                summary["impliesState"] = c["impliesState"].clone();
+            }
+            (name.clone(), summary)
         })
         .collect()
 }
