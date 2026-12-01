@@ -63,6 +63,7 @@ The `role` field names the semantic role of the component. It maps conceptually 
 | `group`       | Generic container that groups related elements without a more specific role                      |
 | `toolbar`     | Container of related controls with arrow-key navigation between them                             |
 | `radiogroup`  | Group of mutually exclusive radio options with arrow-key selection                               |
+| `tablist`     | Container of tabs with arrow-key navigation; the panel link is the adapter's                     |
 | `searchbox`   | Text input for entering a search query                                                           |
 
 ### `intents`

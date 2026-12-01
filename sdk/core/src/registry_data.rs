@@ -3988,7 +3988,7 @@ const FACETS_JSON: &str = r##"{
     {
       "id": "selected",
       "label": "Selected",
-      "description": "Whether a pressable control is toggled on (aria-pressed). Derived from `isSelected`.",
+      "description": "Whether a pressable control or an item of a group is selected (aria-pressed on a toggle button, aria-selected on a tab). Derived from `isSelected`.",
       "source": "state-group",
       "values": ["unselected", "selected"],
       "from": ["isSelected"]
@@ -4008,6 +4008,14 @@ const FACETS_JSON: &str = r##"{
       "source": "state-group",
       "values": ["false", "true"],
       "from": ["allowsEmptySelection"]
+    },
+    {
+      "id": "followsFocus",
+      "label": "Follows focus",
+      "description": "Whether moving focus with the arrow keys also selects the item. Derived from `keyboardActivation`: `true` for `automatic`, `false` for `manual`.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["keyboardActivation"]
     },
     {
       "id": "pending",

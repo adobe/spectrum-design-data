@@ -1,5 +1,46 @@
 # @adobe/spectrum-design-data
 
+## 4.14.0
+
+### Minor Changes
+
+- [#2308](https://github.com/adobe/spectrum-design-data/pull/2308) [`8bde8e7`](https://github.com/adobe/spectrum-design-data/commit/8bde8e7f040d29cd0778688e502ecd6c9c30062d) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `tablist` to the canonical accessibility role vocabulary, with its web, iOS and Android adapter
+  mappings. Add behavior contracts for Tabs (`tablist`, `tab` items, selection follows focus by
+  default) and Segmented control (`radiogroup`, `radio` items, manual activation by default), both
+  with roving arrow traversal that skips disabled items and mirrors in right-to-left. Add the
+  `followsFocus` facet, derived from `keyboardActivation`.
+
+  Tabs: `keyboardActivation` moves from the `items` entry to a component option and now defaults to
+  `automatic`. The tab-to-panel link (`aria-controls`) is left to the adapter.
+
+### Patch Changes
+
+- [#2304](https://github.com/adobe/spectrum-design-data/pull/2304) [`e55a994`](https://github.com/adobe/spectrum-design-data/commit/e55a994b93bfa50639ca8166323a30d3de2295ed) Thanks [@GarthDB](https://github.com/GarthDB)! - Checkbox, radio-button and switch no longer stretch the container to the
+  component-height token. The token stays a minimum target size; the container
+  height now follows the label line height, like React Spectrum (single line at
+  size M: 18 instead of 32, wrapped labels shorter by 8 to 26 px by size).
+  Components that embed these controls (list-view, tree-view, menu and others)
+  render shorter rows.
+
+- [#2309](https://github.com/adobe/spectrum-design-data/pull/2309) [`caa2126`](https://github.com/adobe/spectrum-design-data/commit/caa21265f866f18dde2112f9aa301893aaa6db2b) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the recipe field `impliesState`, which maps a boolean option to the
+  interaction state it implies while true (SPEC-066 checks the names). The
+  checkbox recipe uses it: an indeterminate checkbox now draws the selected
+  hover, down and keyboard-focus tokens, not only the selected fill. Recipes
+  without the field render as before.
+
+- [#2302](https://github.com/adobe/spectrum-design-data/pull/2302) [`2250dd7`](https://github.com/adobe/spectrum-design-data/commit/2250dd718ce5d58ec85cde94fbb1ee243b427193) Thanks [@GarthDB](https://github.com/GarthDB)! - `design-data render` and `site` now honor a platform manifest's
+  `modeSetRestrictions`, as `resolve` and `export` already do. `render` (and
+  `render --batch` states) fails on a color scheme or scale the manifest does
+  not allow, and `site` writes only the allowed variants. Output without a
+  platform manifest is unchanged.
+
+- [#2303](https://github.com/adobe/spectrum-design-data/pull/2303) [`1c091eb`](https://github.com/adobe/spectrum-design-data/commit/1c091eb9c3fa38e39f76afdb754157ce89ccb4eb) Thanks [@GarthDB](https://github.com/GarthDB)! - Spec-sheet token labels are now the token's structured name: every populated
+  name field in field-catalog order (`focus-indicator-gap`, `content-color-default-neutral`,
+  `color-gray-900`), not the pinned legacy key (`focus-ring-gap`,
+  `neutral-content-color-default`, `gray-900`). The sheet's rows and values are
+  unchanged; only label text moves. Adds `naming::format_structured_name` to
+  design-data-core. Legacy output is unchanged.
+
 ## 4.13.0
 
 ### Minor Changes

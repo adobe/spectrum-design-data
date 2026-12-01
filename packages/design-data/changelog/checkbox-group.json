@@ -151,6 +151,23 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.14.0",
+      "version": "1.2.3",
+      "bump": "patch",
+      "date": "2026-11-30",
+      "commit": "caa21265f866f18dde2112f9aa301893aaa6db2b",
+      "commits": [
+        {
+          "commit": "e55a994b93bfa50639ca8166323a30d3de2295ed",
+          "date": "2026-11-29",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2304,"title":"fix(design-data): checkbox, radio, switch height is a min target size","url":"https://github.com/adobe/spectrum-design-data/pull/2304"},
+          "entries": [
+            {"id":"e55a994b-0","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"checkbox-group/visual/parts/options","name":"options","fields":[{"path":"props.gap","before":[{"when":{"options":{"orientation":"horizontal"}},"token":{"property":"spacing","scaleIndex":300}}],"after":{"token":{"property":"spacing","scaleIndex":300}}}]}
+          ]
+        }
+      ]
     }
   ]
 }
