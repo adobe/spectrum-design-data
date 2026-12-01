@@ -117,9 +117,7 @@ export function hasStructure(property, parts = []) {
 
 /** Same convention as backfill-relationship-uuid.mjs: the n-th occurrence of an identity. */
 function newUuid(record, ctx) {
-  const identity = `${ctx.file}|${canon(record.scope)}|${
-    record.$ref ?? canon(record.value)
-  }|${record.context ?? ""}`;
+  const identity = `${ctx.file}|${canon(record.scope)}|${record.$ref ?? canon(record.value)}|${record.context ?? ""}`;
   let n = 0;
   let id;
   while (ctx.used.has((id = uuidV5(`${identity}|${n}`)))) n++;
@@ -165,11 +163,9 @@ export function plan(record, ctx) {
       "mechanical",
       "type-style",
       [
-        `${
-          property || "(none)"
-        } -> ${TYPE_STYLE}: the $ref is a typography composite`,
+        `${property || "(none)"} -> ${TYPE_STYLE}: the $ref is a typography composite`,
       ],
-      [{ ...record, scope: { ...scope, property: TYPE_STYLE } }]
+      [{ ...record, scope: { ...scope, property: TYPE_STYLE } }],
     );
   }
 
@@ -184,9 +180,8 @@ export function plan(record, ctx) {
   if (record.value !== undefined && record.$ref === undefined)
     return out("skipped", "own value");
 
-  const label = `${record.context ?? ""} ${(record.contextRole ?? []).join(
-    " "
-  )}`.toLowerCase();
+  const label =
+    `${record.context ?? ""} ${(record.contextRole ?? []).join(" ")}`.toLowerCase();
 
   if (color) {
     if (/background (and|&|\/) border/.test(label)) {
@@ -195,7 +190,7 @@ export function plan(record, ctx) {
       if (ctx.holdColorSplit)
         return judgement(
           "color split",
-          "held (--hold-color-split): splitting an ambiguous group raises the same-pin-set baseline"
+          "held (--hold-color-split): splitting an ambiguous group raises the same-pin-set baseline",
         );
       const border = {
         ...structuredClone(record),
@@ -206,16 +201,16 @@ export function plan(record, ctx) {
         "mechanical",
         "color split",
         [],
-        [{ ...record, scope: { ...scope, attribute: "background" } }, border]
+        [{ ...record, scope: { ...scope, attribute: "background" } }, border],
       );
     }
     const attribute = /\bbackground\b/.test(label)
       ? "background"
       : /\bborder\b/.test(label)
-      ? "border"
-      : /\bshadow\b/.test(label)
-      ? "shadow"
-      : null;
+        ? "border"
+        : /\bshadow\b/.test(label)
+          ? "shadow"
+          : null;
     if (!attribute || !ctx.attributes.has(attribute)) {
       return out("ok", "", ["color without box role: no attribute needed"]);
     }
@@ -223,7 +218,7 @@ export function plan(record, ctx) {
       "mechanical",
       "color attribute",
       [],
-      [{ ...record, scope: { ...scope, attribute } }]
+      [{ ...record, scope: { ...scope, attribute } }],
     );
   }
 
@@ -235,7 +230,7 @@ export function plan(record, ctx) {
   let twinBetween = null;
 
   const sizeMatch = base.match(
-    /^(.*?)-(50|75|100|200|300|small|medium|large|extra-large)$/
+    /^(.*?)-(50|75|100|200|300|small|medium|large|extra-large)$/,
   );
   let size = null;
   if (sizeMatch) {
@@ -245,23 +240,21 @@ export function plan(record, ctx) {
     if (isScriptToken(token)) {
       return judgement(
         "script token",
-        `${
-          token.name.legacyKey ?? token.name.property
-        }: a script-specific token is never pinned by size (it would outrank its unpinned latin siblings)`
+        `${token.name.legacyKey ?? token.name.property}: a script-specific token is never pinned by size (it would outrank its unpinned latin siblings)`,
       );
     }
     const tokenSize = token?.name?.size;
     if (tokenSize && tokenSize !== size) {
       return judgement(
         "size",
-        `suffix ${sizeMatch[2]} is ${size}, token size is ${tokenSize}`
+        `suffix ${sizeMatch[2]} is ${size}, token size is ${tokenSize}`,
       );
     }
     if (!optionHas(ctx.component, "size", size)) {
       if (sizeMatch[2] === "50") {
         return judgement(
           "size",
-          `-50 (${size}) and the component has no ${size}; proposed: drop the suffix (no pin)`
+          `-50 (${size}) and the component has no ${size}; proposed: drop the suffix (no pin)`,
         );
       }
       notes.push(`size ${size} not declared: suffix dropped`);
@@ -281,7 +274,7 @@ export function plan(record, ctx) {
     if (!optionHas(ctx.component, m.option, m.value)) {
       return judgement(
         "modifier",
-        `${m.option}=${m.value} is not an option of ${ctx.component.name}`
+        `${m.option}=${m.value} is not an option of ${ctx.component.name}`,
       );
     }
     if (
@@ -290,7 +283,7 @@ export function plan(record, ctx) {
     ) {
       return judgement(
         "modifier",
-        `already pins ${m.option}=${s.options[m.option]}`
+        `already pins ${m.option}=${s.options[m.option]}`,
       );
     }
     s.options = { ...s.options, [m.option]: m.value };
@@ -302,7 +295,7 @@ export function plan(record, ctx) {
     if (!axis)
       return judgement(
         "edge",
-        "no start/end or top/bottom in the context, and the token is not padding-horizontal/vertical"
+        "no start/end or top/bottom in the context, and the token is not padding-horizontal/vertical",
       );
     const [first, second] = axis;
     const other =
@@ -320,14 +313,14 @@ export function plan(record, ctx) {
       if (!SPACING.test(base))
         return judgement(
           "spacing",
-          `${property} has between but is not a spacing name`
+          `${property} has between but is not a spacing name`,
         );
       newProperty = "space-between";
       rule.push("spacing");
     } else if (/(^|-)to-/.test(base) || /-to-/.test(base)) {
       return judgement(
         "between",
-        `${property}: X-to-Y without between; endpoints to be resolved by hand`
+        `${property}: X-to-Y without between; endpoints to be resolved by hand`,
       );
     } else {
       const kw =
@@ -336,9 +329,7 @@ export function plan(record, ctx) {
       const stripped = base.replace(/^component-/, "");
       const tokenProperty = ctx.tokens.get(record.$ref)?.name?.property;
       if (kw) {
-        newProperty = `${kw[0].startsWith("min") ? "minimum" : "maximum"}-${
-          kw[kw.length - 1]
-        }`;
+        newProperty = `${kw[0].startsWith("min") ? "minimum" : "maximum"}-${kw[kw.length - 1]}`;
         rule.push("constraint");
       } else if (ctx.terms.has(stripped)) {
         newProperty = stripped;
@@ -349,7 +340,7 @@ export function plan(record, ctx) {
       } else
         return judgement(
           "property",
-          `${property}: base is not a registered term`
+          `${property}: base is not a registered term`,
         );
     }
     if (!ctx.terms.has(newProperty))
@@ -364,7 +355,7 @@ export function plan(record, ctx) {
     if (roles.length && !roles.some(agree)) {
       return judgement(
         "role",
-        `contextRole ${roles.join("/")} disagrees with ${newProperty}`
+        `contextRole ${roles.join("/")} disagrees with ${newProperty}`,
       );
     }
     s.property = newProperty;
@@ -395,7 +386,7 @@ export function loadContext(dir) {
     list("components").map((f) => [
       f.slice(0, -5),
       readJson(join(dir, "components", f)),
-    ])
+    ]),
   );
   const tokens = new Map();
   for (const f of list("tokens"))
@@ -471,7 +462,7 @@ export function planFile(
   name,
   base,
   legacyKey = false,
-  holdColorSplit = false
+  holdColorSplit = false,
 ) {
   const component = base.components.get(name) ?? { name };
   const used = new Set(records.map((r) => r.uuid));
@@ -486,15 +477,13 @@ export function planFile(
   const results = records.map((r) =>
     isLive(r)
       ? plan(r, ctx)
-      : { status: "deprecated", rule: "", notes: [], next: null }
+      : { status: "deprecated", rule: "", notes: [], next: null },
   );
   pinTies(records, results, ctx);
   const after = new Map();
   results.forEach((res, i) => {
     for (const r of res.next ?? (isLive(records[i]) ? [records[i]] : [])) {
-      const k = `${canon(r.scope)}|${r.context ?? ""}|${
-        r.$ref ?? canon(r.value)
-      }`;
+      const k = `${canon(r.scope)}|${r.context ?? ""}|${r.$ref ?? canon(r.value)}`;
       after.set(k, [...(after.get(k) ?? []), i]);
     }
   });
@@ -503,7 +492,7 @@ export function planFile(
     for (const i of new Set(idx.slice(1))) {
       if (results[i].status === "mechanical")
         results[i].notes.push(
-          "duplicate after decomposition: run dedupe-relationship-records.mjs"
+          "duplicate after decomposition: run dedupe-relationship-records.mjs",
         );
     }
   }
@@ -517,12 +506,12 @@ export function totals(rows) {
       r.status === "mechanical"
         ? "mechanical"
         : r.status === "judgement"
-        ? "judgement"
-        : r.status === "held"
-        ? "held (1454)"
-        : r.status === "skipped"
-        ? `skipped (${r.rule})`
-        : null;
+          ? "judgement"
+          : r.status === "held"
+            ? "held (1454)"
+            : r.status === "skipped"
+              ? `skipped (${r.rule})`
+              : null;
     if (k) t[k] = (t[k] ?? 0) + 1;
     if (r.status === "mechanical")
       for (const rule of r.rule.split(" + "))
@@ -547,8 +536,8 @@ function main() {
     : null;
   const dir = resolve(
     args.filter(
-      (a, i) => !a.startsWith("--") && args[i - 1] !== "--family"
-    )[0] ?? join(here, "..")
+      (a, i) => !a.startsWith("--") && args[i - 1] !== "--family",
+    )[0] ?? join(here, ".."),
   );
   const write = flag("--write");
   const check = flag("--check");
@@ -565,7 +554,7 @@ function main() {
       name,
       base,
       flag("--legacy-key"),
-      flag("--hold-color-split")
+      flag("--hold-color-split"),
     );
     const rows = results.map((res, i) => ({
       name,
@@ -576,50 +565,40 @@ function main() {
     pending += rows.filter((r) => r.status === "mechanical").length;
     if (write && rows.some((r) => r.status === "mechanical")) {
       const next = rows.flatMap((r) =>
-        r.status === "mechanical" ? r.next : [r.record]
+        r.status === "mechanical" ? r.next : [r.record],
       );
       writeFileSync(path, `${JSON.stringify(next, null, 2)}\n`);
     }
   }
   if (!flag("--totals") && !check) {
     console.log(
-      "| family | uuid | old | new | rule |\n| --- | --- | --- | --- | --- |"
+      "| family | uuid | old | new | rule |\n| --- | --- | --- | --- | --- |",
     );
     for (const r of all.filter(
       (x) =>
         ["mechanical", "judgement", "held", "skipped"].includes(x.status) &&
-        x.rule
+        x.rule,
     )) {
       const sc = r.record.scope;
-      const old = `${sc.property}${
-        sc.between ? ` {${sc.between.from},${sc.between.to}}` : ""
-      }${sc.attribute ? ` [${sc.attribute}]` : ""}`;
+      const old = `${sc.property}${sc.between ? ` {${sc.between.from},${sc.between.to}}` : ""}${sc.attribute ? ` [${sc.attribute}]` : ""}`;
       const nw = (r.next ?? [])
         .map(
           (n) =>
-            `${n.scope.property}${
-              n.scope.between
-                ? ` {${n.scope.between.from},${n.scope.between.to}}`
-                : ""
-            }${n.scope.attribute ? ` [${n.scope.attribute}]` : ""}${
-              n.scope.options ? ` ${JSON.stringify(n.scope.options)}` : ""
-            }`
+            `${n.scope.property}${n.scope.between ? ` {${n.scope.between.from},${n.scope.between.to}}` : ""}${n.scope.attribute ? ` [${n.scope.attribute}]` : ""}${n.scope.options ? ` ${JSON.stringify(n.scope.options)}` : ""}`,
         )
         .join(" + ");
       console.log(
-        `| ${r.name} | ${r.record.uuid?.slice(0, 8)} | ${old} | ${
-          r.status === "mechanical" ? nw : `**${r.status}**`
-        } | ${r.rule}${r.notes.length ? ` (${r.notes.join("; ")})` : ""} |`
+        `| ${r.name} | ${r.record.uuid?.slice(0, 8)} | ${old} | ${r.status === "mechanical" ? nw : `**${r.status}**`} | ${r.rule}${r.notes.length ? ` (${r.notes.join("; ")})` : ""} |`,
       );
     }
   }
   console.log(
-    `\nTotals${family ? ` (${family.join(", ")})` : " (all families)"}:`
+    `\nTotals${family ? ` (${family.join(", ")})` : " (all families)"}:`,
   );
   for (const [k, v] of Object.entries(totals(all)).sort())
     console.log(`  ${k}: ${v}`);
   console.log(
-    write ? `wrote ${pending} records` : `${pending} records to change`
+    write ? `wrote ${pending} records` : `${pending} records to change`,
   );
   if (check && pending) process.exit(1);
 }

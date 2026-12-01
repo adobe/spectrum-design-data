@@ -26,6 +26,7 @@ const tokens = new Map([
   ["t-sel-hover", tok(["selected", "hover"])],
   ["t-sel-key", tok(["selected-key-focus"])],
   ["t-focus", tok(["focus"])],
+  ["t-fvis", tok(["focus-visible"])],
   ["t-pressed", tok(["pressed"])],
   ["t-active", tok(["active"])],
   ["t-drag", tok(["dragged"])],
@@ -44,7 +45,9 @@ test("stateIds splits like visual.rs state_ids", () => {
     "selected",
     "keyboard-focus",
   ]);
-  assert.deepEqual(stateIds("focus"), ["keyboard-focus"]);
+  assert.deepEqual(stateIds("focus"), ["focus"]);
+  assert.deepEqual(stateIds("focus-visible"), ["keyboard-focus"]);
+  assert.deepEqual(stateIds("key-focus"), ["keyboard-focus"]);
   assert.deepEqual(stateIds("pressed"), ["down"]);
   assert.deepEqual(stateIds("active"), ["down"]);
 });
@@ -54,7 +57,7 @@ test("a declared non-default state is pinned as an array", () => {
   assert.equal(r.status, "mechanical");
   assert.deepEqual(r.next[0].scope.options, { state: ["hover"] });
   assert.equal(r.next[0].uuid, "u1");
-  const k = plan(rec("t-focus", { size: "m" }), ctx);
+  const k = plan(rec("t-fvis", { size: "m" }), ctx);
   assert.deepEqual(k.next[0].scope.options, {
     size: "m",
     state: ["keyboard-focus"],
@@ -62,6 +65,22 @@ test("a declared non-default state is pinned as an array", () => {
   assert.deepEqual(plan(rec("t-pressed"), ctx).next[0].scope.options.state, [
     "down",
   ]);
+});
+
+test("focus stays focus: pinned when declared, reported when not", () => {
+  const declares = {
+    ...ctx,
+    component: {
+      ...component,
+      states: [...component.states, { name: "focus" }],
+    },
+  };
+  const r = plan(rec("t-focus"), declares);
+  assert.equal(r.status, "mechanical");
+  assert.deepEqual(r.next[0].scope.options.state, ["focus"]);
+  const no = plan(rec("t-focus"), ctx);
+  assert.equal(no.status, "judgement");
+  assert.equal(no.rule, "undeclared state");
 });
 
 test("default and stateless tokens are never pinned", () => {
@@ -93,7 +112,7 @@ test("a record pinning isSelected or isDisabled is reported", () => {
 test("a record whose state differs from the token is reported; a matching one is ok", () => {
   assert.equal(
     plan(rec("t-hover", { state: ["down"] }), ctx).status,
-    "judgement"
+    "judgement",
   );
   assert.equal(plan(rec("t-hover", { state: ["hover"] }), ctx).status, "ok");
   assert.equal(plan(rec("t-hover", { state: "hover" }), ctx).status, "ok");
@@ -102,14 +121,14 @@ test("a record whose state differs from the token is reported; a matching one is
 test("legacyKey, own-value and deprecated records are left alone", () => {
   assert.equal(
     plan(rec("t-hover", undefined, { legacyKey: "x" }), ctx).status,
-    "skipped"
+    "skipped",
   );
   const own = { uuid: "u", scope: { component: "switch" }, value: 1 };
   assert.equal(plan(own, ctx).status, "ok");
   const rows = planFile(
     [rec("t-hover", undefined, { lifecycle: { deprecatedIn: "1.0.0" } })],
     "switch",
-    { components: new Map([["switch", component]]), tokens }
+    { components: new Map([["switch", component]]), tokens },
   );
   assert.equal(rows[0].status, "deprecated");
 });

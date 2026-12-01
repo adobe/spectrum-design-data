@@ -12,7 +12,9 @@
 // so the record states it in scope instead of only in the token name (slice H1 of hzje.30).
 // Rules:
 //   - The token's `name.state` entries are split the way `state_ids` does (`selected-x` ->
-//     selected + x; key-focus/focus/focus-visible -> keyboard-focus; active/pressed -> down).
+//     selected + x; key-focus/focus-visible -> keyboard-focus; active/pressed -> down), except
+//     that `focus` stays `focus` (owner decision: focus and keyboard-focus are not merged). A
+//     `focus` pin is written only when the component declares `focus`, else it is reported.
 //   - `default` is never pinned (an unpinned record is the default state).
 //   - When every remaining state is declared by the component (`states[].name`), the record gets
 //     `scope.options.state = [..]` (the array form of PR 2293).
@@ -34,7 +36,7 @@ import { isLive, loadContext } from "./decompose-fused-properties.mjs";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 
-/** The `visual.rs` `state_ids` split of one legacy state name. */
+/** The `visual.rs` `state_ids` split of one legacy state name, but `focus` is kept as `focus`. */
 export function stateIds(raw) {
   const out = [];
   const rest = raw.startsWith("selected-")
@@ -43,11 +45,11 @@ export function stateIds(raw) {
   if (rest !== null) out.push("selected");
   const r = rest ?? raw;
   out.push(
-    ["key-focus", "focus", "focus-visible"].includes(r)
+    ["key-focus", "focus-visible"].includes(r)
       ? "keyboard-focus"
       : ["active", "pressed"].includes(r)
-      ? "down"
-      : r
+        ? "down"
+        : r,
   );
   return out;
 }
@@ -81,11 +83,11 @@ export function plan(record, ctx) {
       rest.length ? "partial" : "later slice",
       [
         `token state ${JSON.stringify(
-          raw
+          raw,
         )}: selected/disabled mapping is not part of this slice${
           rest.length ? `; ${rest.join("/")} not pinned` : ""
         }`,
-      ]
+      ],
     );
   }
   const declared = new Set((ctx.component.states ?? []).map((s) => s.name));
@@ -102,12 +104,12 @@ export function plan(record, ctx) {
       ? out("ok", "")
       : out("judgement", "state differs", [
           `scope pins ${JSON.stringify(pinned)}, token says ${JSON.stringify(
-            states
+            states,
           )}`,
         ]);
   }
   const clash = ["isSelected", "isDisabled"].filter(
-    (o) => options[o] !== undefined
+    (o) => options[o] !== undefined,
   );
   if (clash.length)
     return out("judgement", "pins selected/disabled", [
@@ -122,7 +124,7 @@ export function plan(record, ctx) {
         ...record,
         scope: { ...record.scope, options: { ...options, state: states } },
       },
-    ]
+    ],
   );
 }
 
@@ -132,7 +134,7 @@ export function planFile(records, name, base, legacyKey = false) {
   return records.map((r) =>
     isLive(r)
       ? plan(r, ctx)
-      : { status: "deprecated", rule: "", notes: [], next: null }
+      : { status: "deprecated", rule: "", notes: [], next: null },
   );
 }
 
@@ -156,8 +158,8 @@ function main() {
     : null;
   const dir = resolve(
     args.filter(
-      (a, i) => !a.startsWith("--") && args[i - 1] !== "--family"
-    )[0] ?? join(here, "..")
+      (a, i) => !a.startsWith("--") && args[i - 1] !== "--family",
+    )[0] ?? join(here, ".."),
   );
   const write = flag("--write");
   const check = flag("--check");
@@ -170,23 +172,23 @@ function main() {
     const path = join(dir, "relationships", f);
     const records = JSON.parse(readFileSync(path, "utf8"));
     const rows = planFile(records, name, base, flag("--legacy-key")).map(
-      (res, i) => ({ name, record: records[i], ...res })
+      (res, i) => ({ name, record: records[i], ...res }),
     );
     all.push(...rows);
     pending += rows.filter((r) => r.status === "mechanical").length;
     if (write && rows.some((r) => r.status === "mechanical")) {
       const next = rows.flatMap((r) =>
-        r.status === "mechanical" ? r.next : [r.record]
+        r.status === "mechanical" ? r.next : [r.record],
       );
       writeFileSync(path, `${JSON.stringify(next, null, 2)}\n`);
     }
   }
   if (!flag("--totals") && !check) {
     console.log(
-      "| family | uuid | token | old | new | rule |\n| --- | --- | --- | --- | --- | --- |"
+      "| family | uuid | token | old | new | rule |\n| --- | --- | --- | --- | --- | --- |",
     );
     for (const r of all.filter((x) =>
-      ["mechanical", "judgement", "skipped"].includes(x.status)
+      ["mechanical", "judgement", "skipped"].includes(x.status),
     )) {
       const sc = r.record.scope;
       const tok = asList(base.tokens.get(r.record.$ref)?.name?.state).join("+");
@@ -199,17 +201,17 @@ function main() {
           sc.property
         }: ${tok} | ${old} | ${nw} | ${r.rule}${
           r.notes.length ? ` (${r.notes.join("; ")})` : ""
-        } |`
+        } |`,
       );
     }
   }
   console.log(
-    `\nTotals${family ? ` (${family.join(", ")})` : " (all families)"}:`
+    `\nTotals${family ? ` (${family.join(", ")})` : " (all families)"}:`,
   );
   for (const [k, v] of Object.entries(totals(all)).sort())
     console.log(`  ${k}: ${v}`);
   console.log(
-    write ? `wrote ${pending} records` : `${pending} records to change`
+    write ? `wrote ${pending} records` : `${pending} records to change`,
   );
   if (check && pending) process.exit(1);
 }
