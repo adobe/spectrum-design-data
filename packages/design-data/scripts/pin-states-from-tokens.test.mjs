@@ -94,8 +94,23 @@ test("an undeclared state is reported", () => {
   assert.equal(r.rule, "undeclared state");
 });
 
-test("disabled and selected mapping belong to a later slice", () => {
-  assert.equal(plan(rec("t-disabled"), ctx).status, "skipped");
+test("disabled pins isDisabled when declared; selected with other states is reported", () => {
+  assert.equal(plan(rec("t-disabled"), ctx).rule, "undeclared option");
+  const withOpt = {
+    ...ctx,
+    component: { ...component, options: { isDisabled: {} } },
+  };
+  const d = plan(rec("t-disabled"), withOpt);
+  assert.equal(d.status, "mechanical");
+  assert.equal(d.next[0].scope.options.isDisabled, true);
+  assert.equal(
+    plan(rec("t-disabled", { isDisabled: true }), withOpt).status,
+    "ok",
+  );
+  assert.equal(
+    plan(rec("t-disabled", { isDisabled: false }), withOpt).rule,
+    "boolean differs",
+  );
   const sel = plan(rec("t-sel-hover"), ctx);
   assert.equal(sel.status, "judgement");
   assert.equal(sel.rule, "partial");
@@ -124,7 +139,7 @@ test("legacyKey, own-value and deprecated records are left alone", () => {
     "skipped",
   );
   const own = { uuid: "u", scope: { component: "switch" }, value: 1 };
-  assert.equal(plan(own, ctx).status, "ok");
+  assert.equal(plan(own, ctx).status, "skipped");
   const rows = planFile(
     [rec("t-hover", undefined, { lifecycle: { deprecatedIn: "1.0.0" } })],
     "switch",
