@@ -13,6 +13,7 @@ Status: **draft**. [Proposal 022](../../../docs/proposals/022-behavior-contract.
 | `component`   | string    | The component declaration this contract describes. **Required.**                                              |
 | `extends`     | string\[] | Shared base contracts: names of files in `behaviors/patterns/`, for example `interactive` (see Patterns).     |
 | `state`       | string\[] | Option ids the contract owns. The option stays the source; the contract does not redeclare it.                |
+| `value`       | string    | The one `state` option the user changes and an app binds two-way (see Bound value). Optional.                 |
 | `facets`      | object    | Facet id to its derivation from `state` options (see Facets).                                                 |
 | `parts`       | object    | Anatomy part name to `role`, `focus`, `press`, `handles`, `wcag`.                                             |
 | `transitions` | object\[] | Guarded table: `on` (intent), `needs`, `guard`, `do`, `emit`.                                                 |
@@ -22,6 +23,12 @@ Status: **draft**. [Proposal 022](../../../docs/proposals/022-behavior-contract.
 | `ranges`      | object    | One `range` block per axis (color-area `x`, `y`), instead of `range` (see Ranges).                            |
 | `wcag`        | object\[] | WCAG 2.x criteria that apply to the whole contract. Also allowed on a facet and on a part.                    |
 | `vectors`     | object\[] | Conformance vectors: `start`, `steps`, `expect`, optional `needs`.                                            |
+
+### Bound value
+
+`value` names the one option the user changes through interaction and that an app binds two-way (a React controlled prop with `onChange`, an A2UI `@path` binding): checkbox, switch and action-button `isSelected`, text-field `value`. A contract in which the user changes no option (button, progress-bar, meter, tooltip, feedback messages) omits it, and so does a group or collection whose selection is held by its items rather than by an option in its own `state`.
+
+The option MUST be listed in `state`, and a contract with a `range` or `ranges` block MUST NOT declare `value`: a consumer reads `range.value` (or each axis `value`) instead. SPEC-127 is an error for both.
 
 ### Facets
 
@@ -324,6 +331,7 @@ A contract names intents, never keys (principle 12). Which key raises which inte
 * **Key vectors** are per platform and role, at `conformance/behavior/bindings/<platform>/<role>.json` (`{ "platform", "role", "vectors" }`), and run against every component whose role-carrying part has that role. A component suite carries a key vector only to override its role's binding. A suite with `"item": true` (`<role>.item.json`) runs against every component whose collection item contract has a part with that role, whatever role the group itself has (Accordion's group has none and its header is a `button`); its vectors start `items` and address them with `input.item`. A step is `{ "input": { "key", "phase" } }`. The runner takes the role of the contract's role-carrying part (for an item suite, of the item contract's part, and an `input` step with `item` addresses that item), finds the entries for the key, runs the `down` or `up` intents as steps `via` the keyboard, and does nothing when no entry matches: "Enter does not toggle" is a vector that expects `emit: []`. Key vectors need `keyboard`, so on a platform without it they are not applicable. A vector in a role suite may carry `component`: the runner then runs it only against that component's contract and skips it on every other component of the role, so a vector that reads a facet one collection has (Accordion's `expanded`) does not fail on a component that shares the role (Action group's items are `action-button`). A vector with no `component` runs on all of them. A `component` that names no contract, or one the role does not reach, is a silent skip: the vector runs nowhere, and the runner does not check the name (a suite file is not linted, see above).
 * `design-data behavior test <component|--all> [--platform <id>]`: with `--platform` the run has that platform's capabilities (and its key vectors only); without it every platform's key vectors run with that platform's bindings.
 * **SPEC-124** `behavior-bindings-well-formed`: a bindings file lists registered capabilities, binds keys only with `keyboard`, and names registered intents that a contract with that role handles.
+* **SPEC-127** `behavior-value-well-formed` (error): `value` names an option in `state`, and a contract with `range` or `ranges` does not declare it.
 * **SPEC-126** `behavior-relations-well-formed`: a `relations` entry names anatomy parts and registered external roles, a `kind` of `labelledby` or `describedby`, at least one anatomy part, a `when` that reads a declared facet, and no element related to itself or in a cycle of one kind.
 
 ## Reference runner
