@@ -1,0 +1,65 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "side-navigation",
+  "state": ["isDisabled", "selectionMode"],
+  "facets": {
+    "disabled": {
+      "from": "isDisabled",
+      "values": { "false": false, "true": true }
+    },
+    "selection": {
+      "from": "selectionMode",
+      "values": {
+        "none": "none",
+        "multiple": "multiple",
+        "single": {}
+      },
+      "order": "first match wins"
+    }
+  },
+  "collection": {
+    "slot": "default",
+    "item": {
+      "extends": ["interactive"],
+      "state": ["isSelected", "isDisabled"],
+      "facets": {
+        "current": {
+          "from": "isSelected",
+          "values": { "false": false, "true": true }
+        },
+        "disabled": {
+          "from": "isDisabled",
+          "values": { "false": false, "true": true }
+        }
+      },
+      "parts": {
+        "row": {
+          "role": "link",
+          "focus": "tab-stop",
+          "press": "activate"
+        }
+      },
+      "semantics": {
+        "row": {
+          "current": {
+            "ariaState": "aria-current",
+            "map": { "false": "false", "true": "page" }
+          }
+        }
+      },
+      "transitions": [
+        {
+          "on": "activate",
+          "guard": { "facet": "disabled", "is": "false" },
+          "do": { "choose": "isSelected" },
+          "emit": "change"
+        }
+      ]
+    },
+    "choose": { "mode": { "facet": "selection" }, "allowsEmpty": false }
+  },
+  "wcag": [
+    { "criterion": "2.1.1", "level": "A", "title": "Keyboard" },
+    { "criterion": "4.1.2", "level": "A", "title": "Name, Role, Value" }
+  ]
+}

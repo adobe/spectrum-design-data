@@ -1,0 +1,433 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "side-navigation",
+  "pins": {
+    "state": ["isDisabled", "selectionMode"],
+    "wcag": [
+      {
+        "criterion": "2.1.1",
+        "level": "A",
+        "title": "Keyboard"
+      },
+      {
+        "criterion": "4.1.2",
+        "level": "A",
+        "title": "Name, Role, Value"
+      }
+    ],
+    "parts": {}
+  },
+  "vectors": [
+    {
+      "name": "activating an item makes it the current page and clears the other",
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "item": 2,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "selection": "single"
+          },
+          "items": [
+            {
+              "current": "false"
+            },
+            {
+              "current": "false"
+            },
+            {
+              "current": "true"
+            }
+          ],
+          "emit": [
+            {
+              "change": {
+                "isSelected": [2]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "selectionMode multiple leaves the other current items (several aria-current page)",
+      "start": {
+        "selectionMode": "multiple",
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "item": 2,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "selection": "multiple"
+          },
+          "items": [
+            {
+              "current": "true"
+            },
+            {
+              "current": "false"
+            },
+            {
+              "current": "true"
+            }
+          ],
+          "emit": [
+            {
+              "change": {
+                "isSelected": [0, 2]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "selectionMode none",
+      "start": {
+        "selectionMode": "none",
+        "items": [{}, {}]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "selection": "none"
+          },
+          "items": [
+            {
+              "current": "false"
+            },
+            {
+              "current": "false"
+            }
+          ],
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "activating the current item keeps it current",
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "item": 0,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "current": "true"
+            },
+            {
+              "current": "false"
+            },
+            {
+              "current": "false"
+            }
+          ],
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "with none current, activating an item makes it current",
+      "start": {
+        "items": [{}, {}, {}]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "current": "false"
+            },
+            {
+              "current": "true"
+            },
+            {
+              "current": "false"
+            }
+          ],
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a disabled item cannot become current",
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {
+            "isDisabled": true
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "current": "true"
+            },
+            {
+              "current": "false"
+            },
+            {
+              "current": "false"
+            }
+          ],
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "a completed press on an item makes it current",
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "press-start"
+        },
+        {
+          "item": 1,
+          "intent": "press-end"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "current": "true"
+            },
+            {
+              "current": "false"
+            }
+          ],
+          "emit": []
+        },
+        {
+          "after": 2,
+          "items": [
+            {
+              "current": "false"
+            },
+            {
+              "current": "true"
+            }
+          ],
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a press that never started chooses nothing",
+      "start": {
+        "items": [{}, {}]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "press-end"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "current": "false"
+            },
+            {
+              "current": "false"
+            }
+          ],
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "an item exposes aria-current page only while current",
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "itemAria": [
+            {
+              "aria-current": "false"
+            },
+            {
+              "aria-current": "page"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a disabled item keeps its aria-current",
+      "start": {
+        "items": [
+          {
+            "isDisabled": true
+          },
+          {
+            "isSelected": true,
+            "isDisabled": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "item": 0,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "itemAria": [
+            {
+              "aria-current": "false"
+            },
+            {
+              "aria-current": "page"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a collection with no traversal ignores navigate intents (focus moves by Tab)",
+      "start": {
+        "items": [{}, {}, {}],
+        "focused": 1
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "intent": "navigate-previous"
+        },
+        {
+          "intent": "navigate-first"
+        },
+        {
+          "intent": "navigate-last"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1,
+          "emit": []
+        },
+        {
+          "after": 2,
+          "focused": 1,
+          "emit": []
+        },
+        {
+          "after": 3,
+          "focused": 1,
+          "emit": []
+        },
+        {
+          "after": 4,
+          "focused": 1,
+          "emit": []
+        }
+      ]
+    }
+  ]
+}
