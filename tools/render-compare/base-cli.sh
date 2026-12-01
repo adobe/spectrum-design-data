@@ -22,6 +22,7 @@
 # Env: RC_CACHE (default ~/.cache/sdd-render-compare), RC_MIN_FREE_GB (default 15),
 #      RC_TARGET_DIR (build into this Cargo target dir instead of <cache>/<sha>/target and keep it,
 #      so CI can reuse the dependencies a restored rust-cache already compiled),
+#      RC_PROFILE (cargo profile, default dev; CI uses render-compare, the optimized one in sdk/Cargo.toml),
 #      KEEP_TARGET=1, RC_LOCK_WAIT (seconds to wait for another builder, default 1800).
 # Two callers building the same commit do not build twice: the second waits on the lock dir
 # (mkdir is atomic; macOS has no flock) and then reuses the first one's result.
@@ -31,6 +32,9 @@ set -euo pipefail
 CACHE="${RC_CACHE:-$HOME/.cache/sdd-render-compare}"
 MIN_FREE_GB="${RC_MIN_FREE_GB:-15}"
 LOCK_WAIT="${RC_LOCK_WAIT:-1800}"
+PROFILE="${RC_PROFILE:-dev}"
+# cargo writes the dev profile to target/debug, every other profile to target/<name>
+PROFILE_DIR="$PROFILE"; [ "$PROFILE" = dev ] && PROFILE_DIR=debug
 REPO="$(git rev-parse --show-toplevel)"
 
 fail() { echo "base-cli: $*" >&2; exit 1; }
@@ -39,7 +43,8 @@ free_gb() { df -Pk "$CACHE" | awk 'NR==2 {printf "%d", $4/1024/1024}'; }
 
 ensure() {
   local ref="${1:-origin/main}" sha dir lock waited=0 want_bin="${WANT_BIN:-1}" ready
-  ready() { if [ "$want_bin" = 1 ]; then [ -x "$dir/bin/design-data" ]; else [ -f "$dir/COMMIT" ]; fi; }
+  # a cached binary built with another profile is not reused (no PROFILE file means dev)
+  ready() { if [ "$want_bin" = 1 ]; then [ -x "$dir/bin/design-data" ] && [ "$(cat "$dir/PROFILE" 2>/dev/null || echo dev)" = "$PROFILE" ]; else [ -f "$dir/COMMIT" ]; fi; }
   git -C "$REPO" rev-parse --verify -q "$ref^{commit}" >/dev/null || fail "unknown ref '$ref' (git fetch origin first?)"
   sha="$(git -C "$REPO" rev-parse --short=12 "$ref^{commit}")"
   mkdir -p "$CACHE"
@@ -66,7 +71,7 @@ ensure() {
     local free; free="$(free_gb)"
     [ "$free" -ge "$MIN_FREE_GB" ] || fail "only ${free} GB free under $CACHE; a cold build needs $MIN_FREE_GB GB (RC_MIN_FREE_GB)."
   fi
-  if [ ! -f "$dir/COMMIT" ]; then
+  if [ -f "$dir/COMMIT" ]; then rm -f "$dir/bin/design-data" "$dir/PROFILE"; else
     rm -rf "$dir"; mkdir -p "$dir/src" "$dir/bin"
     git -C "$REPO" archive "$sha" | tar -x -C "$dir/src"
     echo "$sha" >"$dir/COMMIT"
@@ -74,8 +79,9 @@ ensure() {
   if [ "$want_bin" != 1 ]; then echo "$dir"; return; fi
   echo "base-cli: building $ref ($sha) into $dir" >&2
   local target="${RC_TARGET_DIR:-$dir/target}"
-  (cd "$dir/src/sdk" && CARGO_TARGET_DIR="$target" cargo build -p design-data-cli) >&2
-  cp -f "$target/debug/design-data" "$dir/bin/design-data"
+  (cd "$dir/src/sdk" && CARGO_TARGET_DIR="$target" cargo build -p design-data-cli --profile "$PROFILE") >&2
+  cp -f "$target/$PROFILE_DIR/design-data" "$dir/bin/design-data"
+  echo "$PROFILE" >"$dir/PROFILE"
   [ -n "${RC_TARGET_DIR:-}" ] || [ "${KEEP_TARGET:-0}" = 1 ] || rm -rf "$dir/target"
   echo "$dir"
 }

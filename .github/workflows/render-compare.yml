@@ -15,6 +15,8 @@
 name: Render compare (advisory)
 on:
   pull_request:
+    # edited: a change to the PR body (the render-compare-expect block) re-runs the check
+    types: [opened, synchronize, reopened, edited]
     paths:
       - "packages/design-data/components/**"
       - "packages/design-data/visuals/**"
@@ -41,11 +43,13 @@ jobs:
     name: Render compare
     runs-on: ubuntu-latest
     continue-on-error: true
-    timeout-minutes: 25
+    timeout-minutes: 40
     env:
       # Case-sampling: about 1 in 10 of the matrix keeps the run under ~15 minutes.
       RC_SAMPLE: "10"
       RC_CACHE: ${{ github.workspace }}/../rc-cache
+      # The optimized profile in sdk/Cargo.toml: both CLIs are built with it (render-compare.mjs reads it).
+      RC_PROFILE: render-compare
     steps:
       # The checkout is the PR merged into the base branch; full history for the merge base.
       - uses: actions/checkout@v5
@@ -87,7 +91,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ${{ env.RC_CACHE }}/${{ steps.base.outputs.sha }}
-          key: render-compare-base-${{ steps.base.outputs.sha }}-${{ hashFiles('sdk/Cargo.toml') }}
+          key: render-compare-base-${{ env.RC_PROFILE }}-${{ steps.base.outputs.sha }}-${{ hashFiles('sdk/Cargo.toml') }}
       # Builds into sdk/target so the dependencies rust-cache restored are reused.
       - name: Build the BASE CLI
         if: steps.base.outputs.sdk == 'true' && steps.base-cache.outputs.cache-hit != 'true'
@@ -96,12 +100,15 @@ jobs:
           RC_MIN_FREE_GB: "5"
         run: time tools/render-compare/base-cli.sh ensure "${{ steps.base.outputs.sha }}"
       - name: Build the PR CLI
-        run: time cargo build --manifest-path sdk/Cargo.toml -p design-data-cli
+        run: time cargo build --manifest-path sdk/Cargo.toml -p design-data-cli --profile "$RC_PROFILE"
       - name: Compare renders
+        env:
+          # Untrusted text: only ever read by render-compare.mjs (JSON.parse); never interpolated into a script.
+          PR_BODY: ${{ github.event.pull_request.body }}
         run: |
           [ "${{ steps.base.outputs.sdk }}" = true ] || set -- --same-cli
           run() {
-            node tools/render-compare/render-compare.mjs "$@" --sample "$RC_SAMPLE" --base-ref "${{ steps.base.outputs.sha }}" --no-fetch --report "$RUNNER_TEMP/render-compare.json" --out "$RUNNER_TEMP/render-compare-out" 2>&1 | tee "$RUNNER_TEMP/render-compare.log"
+            node tools/render-compare/render-compare.mjs "$@" --sample "$RC_SAMPLE" --jobs "$(nproc)" --expect-from-env PR_BODY --base-ref "${{ steps.base.outputs.sha }}" --no-fetch --report "$RUNNER_TEMP/render-compare.json" --out "$RUNNER_TEMP/render-compare-out" 2>&1 | tee "$RUNNER_TEMP/render-compare.log"
             return "${PIPESTATUS[0]}"
           }
           set +e
@@ -124,14 +131,21 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           exit "$rc"
-      - name: Upload the full report
+      - name: Upload the JSON report
         if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: render-compare-summary
+          path: ${{ runner.temp }}/render-compare.json
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Upload the log and case outputs
+        if: failure()
         uses: actions/upload-artifact@v6
         with:
           name: render-compare-report
           path: |
             ${{ runner.temp }}/render-compare.log
-            ${{ runner.temp }}/render-compare.json
             ${{ runner.temp }}/render-compare-out
           if-no-files-found: ignore
           retention-days: 14
