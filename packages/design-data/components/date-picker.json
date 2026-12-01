@@ -269,7 +269,7 @@
           },
           "value": {
             "type": "number",
-            "description": "The segment\'s current value, or null when empty (for example 7). The request supplies it; the runner does no calendar math."
+            "description": "The segment's current value, or null when empty (for example 7). The request supplies it; the runner does no calendar math."
           },
           "minValue": {
             "type": "number",
