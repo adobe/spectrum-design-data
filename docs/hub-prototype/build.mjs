@@ -76,6 +76,8 @@ writeFileSync(
   JSON.stringify(platforms, null, 2) + "\n",
 );
 copyFileSync(join(here, "landing.html"), join(dist, "index.html"));
+// Browsers ask for /favicon.ico at the site root, so every page picks it up.
+copyFileSync(join(here, "favicon.ico"), join(dist, "favicon.ico"));
 
 // Generated spec sheets (draft): one per component with relationships, plus index.json, from
 // current data on every build. data/ is generated and not committed; dist/specs/ is the page
