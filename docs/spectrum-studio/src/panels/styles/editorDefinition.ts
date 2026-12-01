@@ -11,32 +11,12 @@ export const stylesEditorDefinition: EditorDefinition = {
     list: { status: "domain", component: "StylesPanel" },
     metadata: { status: "shared", component: "DesignMetadataPanel" },
     layers: { status: "gap", debt: "DEBT-057", note: "No layers tree." },
-    canvas: {
-      status: "gap",
-      debt: "DEBT-057",
-      note: "Preview only; no selection or pan/zoom.",
-    },
+    canvas: { status: "domain", component: "StyleDesignView" },
     properties: { status: "shared", component: "DesignProperties" },
     appearance: { status: "domain", component: "StyleAppearanceFields" },
-    rules: {
-      status: "gap",
-      debt: "DEBT-057",
-      note: "No rule dialog or generated-token preview.",
-    },
-    issues: {
-      status: "gap",
-      debt: "DEBT-057",
-      note: "Shows bare error text, not InlineAlerts.",
-    },
-    empty: {
-      status: "gap",
-      debt: "DEBT-057",
-      note: "Plain text, not an illustrated empty state.",
-    },
-    permutations: {
-      status: "gap",
-      debt: "DEBT-057",
-      note: "Reuses the editor; no Permutations view of its own.",
-    },
+    rules: { status: "domain", component: "StyleRuleDialog" },
+    issues: { status: "shared", component: "EditorIssues" },
+    empty: { status: "shared", component: "EditorEmptyState" },
+    permutations: { status: "domain", component: "StyleDesignView" },
   },
 };

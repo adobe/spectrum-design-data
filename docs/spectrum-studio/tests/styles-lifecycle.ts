@@ -45,7 +45,11 @@ import {
   synchronizeStylePublications,
   stylePublicationKey,
 } from "../src/features/styles/generation";
-import { buildStylesForSource } from "../src/features/styles/artifacts";
+import {
+  buildStylesForSource,
+  previewStyleApplication,
+} from "../src/features/styles/artifacts";
+import type { ConditionalRule } from "../src/features/logic/model";
 import { modeSelections } from "../src/features/modes/combinations";
 import { compareAuthoring } from "../src/features/changelog/registry";
 import {
@@ -66,6 +70,7 @@ import {
   stylePropertiesEditor,
   styleEditTarget,
   applyStyleAppearanceEdit,
+  stylePreviewForSample,
   defaultStyleRecipe,
 } from "../src/features/styles/variants";
 import { createComponent } from "../src/features/components/model";
@@ -79,6 +84,8 @@ import { encodeStructureSource } from "../src/features/edit-session/structureSou
 import { registerTerm } from "../src/features/taxonomy/model";
 import { registerVariantProperty } from "../src/features/option-groups/naming";
 import { leafElements } from "../src/features/structures/children";
+import type { Structure } from "../src/features/structures/model";
+import { structuresUsingTextStyle } from "../src/features/styles/textAppearance";
 
 class MemoryStorage implements Storage {
   data = new Map<string, string>();
@@ -232,6 +239,78 @@ assert.deepEqual(
   "With no active property, edits go to the base appearance.",
 );
 const previewStore = createStore();
+// Clicking a canvas sample shows that variant and makes it the edit target.
+const picked = stylePreviewForSample(
+  withProperty,
+  { options: {}, activePropertyId: null, outputId: "hover" },
+  { optionIds: [property.options[1].id] },
+);
+assert.deepEqual(picked.options, { [property.id]: property.options[1].id });
+assert.equal(picked.activePropertyId, property.id);
+assert.equal(
+  picked.outputId,
+  undefined,
+  "A default-state sample clears the shown state.",
+);
+assert.equal(styleEditTarget(withProperty, picked), property.options[1].id);
+assert.deepEqual(
+  stylePreviewForSample(withProperty, picked, {
+    optionIds: ["not-an-option"],
+  }).options,
+  picked.options,
+  "Unknown option ids leave the shown option unchanged.",
+);
+// The rule dialog previews exactly the rows that Apply then generates.
+const interactionCategory = named.taxonomy.categories.find(
+  (category) => category.key === "interaction",
+)!;
+const hoverTerm = named.taxonomy.terms.find(
+  (term) =>
+    term.categoryId === interactionCategory.id && term.value === "hover",
+)!;
+assert(hoverTerm, "The default Registry has a hover interaction term.");
+const previewRuleChoice: ConditionalRule = {
+  id: crypto.randomUUID(),
+  type: "conditional",
+  name: "Lifecycle hover",
+  description: "",
+  when: {
+    id: "when",
+    kind: "group",
+    operator: "and",
+    children: [
+      {
+        id: "state",
+        kind: "condition",
+        source: "taxonomy",
+        sourceId: interactionCategory.id,
+        matcher: "is",
+        valueId: hoverTerm.id,
+      },
+    ],
+  },
+  branches: [],
+  otherwise: { offset: 0 },
+  outputs: [
+    {
+      id: crypto.randomUUID(),
+      classification: { [interactionCategory.id]: hoverTerm.id },
+    },
+  ],
+};
+const chosenOutput = previewRuleChoice.outputs![0].id;
+const ruleSource = {
+  ...original,
+  rules: [...defaults.rules!, previewRuleChoice],
+};
+const rulePreview = previewStyleApplication(ruleSource, recipe.id, {
+  ruleId: previewRuleChoice.id,
+  outputIds: [chosenOutput],
+});
+assert.deepEqual(rulePreview.issues, []);
+assert(rulePreview.rows.length > 0, "The preview lists generated tokens.");
+assert(rulePreview.rows.every((row) => row.outputId === chosenOutput));
+
 previewStore.set(stylePreviewAtom, { ...shownVariant, display: "tokens" });
 previewStore.set(selectedStyleIdAtom, "another-style");
 assert.equal(
@@ -900,6 +979,73 @@ assert.equal(
   }),
   "Publication keys ignore option order and non-line-height indexes.",
 );
+
+// "Used in" lists Structures whose text elements or overrides use the Style.
+const usingStyle = (
+  name: string,
+  elements: unknown[],
+  overrides: Record<string, unknown> = {},
+) =>
+  ({
+    conceptId: name.toLowerCase(),
+    name,
+    elements,
+    editor: { overrides },
+  }) as unknown as Structure;
+assert.deepEqual(
+  structuresUsingTextStyle(
+    [
+      usingStyle("Label", [
+        { id: "t", kind: "text", textStyle: { recipeId: "body", options: {} } },
+      ]),
+      usingStyle("Badge", [{ id: "t", kind: "text" }], {
+        large: {
+          elements: { t: { textStyle: { recipeId: "body", options: {} } } },
+        },
+      }),
+      usingStyle("Card", [
+        {
+          id: "t",
+          kind: "text",
+          textStyle: { recipeId: "title", options: {} },
+        },
+      ]),
+    ],
+    "body",
+  ),
+  ["Badge", "Label"],
+);
+
+// Apply writes the chosen rule states, and the result matches the dialog preview.
+const ruleStore = createStore();
+ruleStore.set(restoreAuthoringSnapshotAtom, ruleSource);
+ruleStore.set(enterEditModeAtom);
+assert.throws(
+  () =>
+    ruleStore.set(addStyleApplicationAtom, {
+      recipeId: recipe.id,
+      ruleId: previewRuleChoice.id,
+      outputIds: ["not-a-state"],
+    }),
+  /states that this rule provides/,
+);
+ruleStore.set(addStyleApplicationAtom, {
+  recipeId: recipe.id,
+  ruleId: previewRuleChoice.id,
+  outputIds: [chosenOutput],
+});
+assert.deepEqual(
+  new Set(rulePreview.rows.map((row) => row.name)),
+  new Set(
+    buildStylesForSource(ruleStore.get(authoringSourceSnapshotAtom))
+      .rows.filter(
+        (row) => row.recipeId === recipe.id && row.outputId === chosenOutput,
+      )
+      .map((row) => row.name),
+  ),
+  "The rule dialog previews exactly the names that Apply generates.",
+);
+ruleStore.set(cancelEditAtom);
 console.log(
-  "Styles field/domain resets, local options, real Component Impact, independent migrations, Save/Cancel/reload, Delete/Undo and color roles passed.",
+  "Styles field/domain resets, local options, real Component Impact, independent migrations, Save/Cancel/reload, Delete/Undo, color roles, canvas selection and rule preview passed.",
 );

@@ -14,6 +14,12 @@
   overflow: hidden;
 }
 
+.structureDesignStageFrame {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
 .structureDesignStage {
   position: absolute;
   inset: 0;

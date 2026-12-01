@@ -173,13 +173,67 @@ checkRule(
   {},
 );
 
+// PF-1: only derived preview content sits inside DerivedContentBoundary,
+// including panels rendered through a component defined in the same file or
+// through a local JSX variable such as `{content}`.
+const panelTag = /<(DesignEditorPanel|DesignMetadataPanel|DesignProperties)\b/;
+const panelsInsideBoundary = (source: string) => {
+  const panelComponents = source
+    .split(/^(?=(?:export )?(?:function|const) \w+)/m)
+    .filter((chunk) => panelTag.test(chunk))
+    .map((chunk) => /^(?:export )?(?:function|const) (\w+)/.exec(chunk)?.[1])
+    .filter(Boolean);
+  const expand = (block: string, depth = 0): string =>
+    depth > 3
+      ? block
+      : block.replace(/\{(\w+)\}/g, (match, name: string) => {
+          const value = new RegExp(
+            `\\n(\\s*)const ${name} = ([\\s\\S]*?)\\n\\1(?:const|let|return)\\b`,
+          ).exec(source)?.[2];
+          return value ? expand(value, depth + 1) : match;
+        });
+  return [
+    ...source.matchAll(
+      /<DerivedContentBoundary[\s\S]*?<\/DerivedContentBoundary>/g,
+    ),
+  ]
+    .map(([block]) => expand(block))
+    .some(
+      (block) =>
+        panelTag.test(block) ||
+        panelComponents.some((name) => new RegExp(`<${name}\\b`).test(block)),
+    );
+};
+assert.ok(
+  panelsInsideBoundary(
+    "const Content = memo(function Content() { return <DesignEditorPanel />; });\n" +
+      "export function View() { return <DerivedContentBoundary><Content /></DerivedContentBoundary>; }",
+  ),
+  "PF-1 check must see panels rendered through a local component",
+);
+assert.ok(
+  panelsInsideBoundary(
+    "function Content() { return <DesignEditorPanel />; }\n" +
+      "export function View() {\n  const content = useMemo(() => <Content />, []);\n" +
+      "  return <DerivedContentBoundary>{content}</DerivedContentBoundary>;\n}",
+  ),
+  "PF-1 check must follow a local JSX variable",
+);
+checkRule(
+  "Editing panels inside DerivedContentBoundary",
+  editorUiFiles
+    .filter((file) => panelsInsideBoundary(read(file)))
+    .map(relativeTo),
+  {},
+);
+
 // PR-2: no stray copies in src.
 checkRule(
   "A stray .new, .bak or .orig file",
   filesIn("src")
     .filter((file) => /\.(new|bak|orig)$/.test(file))
     .map(relativeTo),
-  { "panels/styles/StylesPanel.tsx.new": "DEBT-060" },
+  {},
 );
 
 console.log(

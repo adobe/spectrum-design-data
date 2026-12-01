@@ -142,6 +142,65 @@ export function buildStylesForSource(
     styleContexts(source, selections),
   );
 }
+/**
+ * The generated rows an interaction-rule application would add to a Style,
+ * built through the same generation path as saved output.
+ */
+export function previewStyleApplication(
+  source: StyleAuthoringSource,
+  recipeId: string,
+  application: { ruleId: string; outputIds: readonly string[] },
+  selections?: readonly Record<string, string>[],
+): { rows: StyleRow[]; issues: string[] } {
+  const styles = source.styles ?? EMPTY_STYLES;
+  if (!styles.recipes.some((recipe) => recipe.id === recipeId))
+    return { rows: [], issues: ["This Style is no longer available."] };
+  const candidate = {
+    ...source,
+    styles: {
+      ...styles,
+      recipes: styles.recipes.map((recipe) =>
+        recipe.id === recipeId
+          ? {
+              ...recipe,
+              applications: [
+                ...recipe.applications.filter(
+                  (entry) => entry.ruleId !== application.ruleId,
+                ),
+                {
+                  id: "preview",
+                  ruleId: application.ruleId,
+                  outputIds: [...application.outputIds],
+                },
+              ],
+            }
+          : recipe,
+      ),
+    },
+  };
+  const built = buildStylesForSource(
+    reconcileStyleSource(candidate),
+    selections,
+  );
+  const seen = new Set<string>();
+  return {
+    rows: built.rows.filter(
+      (row) =>
+        row.recipeId === recipeId &&
+        !!row.outputId &&
+        application.outputIds.includes(row.outputId) &&
+        !seen.has(row.conceptId) &&
+        !!seen.add(row.conceptId),
+    ),
+    issues: [
+      ...new Set(
+        built.issues
+          .filter((issue) => !issue.recipeId || issue.recipeId === recipeId)
+          .map((issue) => issue.message),
+      ),
+    ],
+  };
+}
 export function styleBrowserToken(
   row: StyleRow,
   source: StyleAuthoringSource,
