@@ -138,7 +138,7 @@ export function admitTool(input) {
       "Use the bounded Studio runner: pnpm --dir docs/spectrum-studio check:focused --only <check-id>. Inspect with check:list. No direct tests, broad searches, detached jobs or compound workarounds.",
     );
   if (
-    !/^(?:git (?:status|diff|log|show|rev-parse)|pwd|command -v|ps -|curl (?:--head|-I)|ls(?: |$))/.test(
+    !/^(?:git (?:status|diff|log|show|rev-parse|add|commit)|mkdir (?:-p )?docs\/spectrum-studio\/|pwd|command -v|ps -|curl (?:--head|-I)|ls(?: |$))/.test(
       command.trim(),
     )
   )
