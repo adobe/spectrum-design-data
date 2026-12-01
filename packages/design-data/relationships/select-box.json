@@ -561,7 +561,8 @@
     "scope": {
       "component": "select-box",
       "part": "focus-indicator",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Border (focus)",
     "contextRole": ["border"],
