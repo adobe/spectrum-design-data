@@ -27,6 +27,9 @@ const table = (caption, head, rows, cls = "grid") =>
 
 export const ADAPTER_OWNED = "adapter-owned";
 
+export const KEYS_NOTE =
+  "Keys are listed without their phase (down or up: Space acts on release on a checkbox, switch, radio and button) and without right-to-left mirroring of ArrowLeft and ArrowRight; the platform's key bindings carry the phase.";
+
 export const ADAPTER_NOTE =
   "Adapter-owned behavior (tooltip delays, a toast that pauses on hover) is not in the contract, so it does not appear on these pages.";
 
@@ -138,6 +141,7 @@ export function renderMap(map, platformId) {
   return {
     platform,
     summary: mapSummary(map, platform),
+    note: platform.hasKeys ? KEYS_NOTE : "",
     html: `${nav}${map.contracts.map((c) => contractSection(c, platform, label, names.get(c.component) ?? c.component)).join("")}`,
   };
 }

@@ -181,3 +181,20 @@ test("web keys per intent match the bindings for roles that differ", () => {
   ]);
   assert.deepEqual(find("tabs").keys["react-spectrum"].activate, []);
 });
+
+test("the iOS view text names no keys; the web view states the key limits", () => {
+  const page = readFileSync(
+    join(dirname(fileURLToPath(import.meta.url)), "../specs/behavior.html"),
+    "utf8",
+  );
+  const text = (r) =>
+    `${page} ${r.summary} ${r.note} ${r.html}`.replace(/<[^>]*>/g, " ");
+  const KEYS =
+    /\b(Space|Enter|Escape|Tab|Arrow\w*|Home|End|PageUp|PageDown|Backspace|Delete)\b/;
+  const ios = renderMap(map, "ios");
+  assert.doesNotMatch(text(ios), KEYS);
+  assert.equal(ios.note, "");
+  const web = renderMap(map, "react-spectrum");
+  assert.match(web.note, /without their phase/);
+  assert.doesNotMatch(page, /without their phase/);
+});

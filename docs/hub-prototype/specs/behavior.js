@@ -10,10 +10,13 @@ if (!res.ok) {
   throw new Error(`data/behavior-map.json: ${res.status}`);
 }
 const map = await res.json();
-const { platform, summary, html } = renderMap(
+const { platform, summary, note, html } = renderMap(
   map,
   new URLSearchParams(location.search).get("platform"),
 );
 document.getElementById("summary").textContent = summary;
 document.getElementById("platforms").innerHTML = platformNav(map, platform);
+const keysNote = document.getElementById("keys-note");
+keysNote.textContent = note;
+keysNote.hidden = !note;
 document.getElementById("map").innerHTML = html;
