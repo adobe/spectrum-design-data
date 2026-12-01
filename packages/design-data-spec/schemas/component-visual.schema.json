@@ -32,6 +32,12 @@
       "uniqueItems": true,
       "description": "Options and states the component declares that deliberately have no visual in this recipe (SPEC-066). Each name MUST be a declared option or state of the component."
     },
+    "impliesState": {
+      "type": "object",
+      "description": "Maps a boolean option to the interaction state it implies while true (for example an indeterminate checkbox draws as selected). Each key MUST be a declared option and each value a state of the component (declared, or selected or disabled) (SPEC-066).",
+      "propertyNames": { "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$" },
+      "additionalProperties": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$" }
+    },
     "sizeScale": {
       "type": "object",
       "description": "Maps each size option value to a numeric scale index, substituted for {sizeIndex} in selectors. Selectors may also use {size} and {<option>} for any declared option.",

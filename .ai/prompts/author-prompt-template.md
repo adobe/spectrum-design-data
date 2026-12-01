@@ -18,3 +18,14 @@ PR: title `<type(scope): description>`, base main, every template section filled
 Gate: tools/pr-gate/pr-gate.sh after your last commit and after every merge of origin/main; summary table in the PR body.
 Report: write the FULL report to <report path>, then end with the questions (or none), the path and a 5-line summary.
 ```
+
+## Contract slice checklist
+
+For behavior-contract data PRs (precedents: the tabs and segmented-control slices), add to the Constraints and Gates lines:
+
+* Changesets: `@adobe/spectrum-design-data` minor plus `@adobe/design-data-wasm` patch, plus `@adobe/design-data-spec` when spec text changes.
+* Pin each item role with a vector or test, so a role change fails it.
+* Engine data added: add a wasm-path test too.
+* List every spec-sheet diff and classify it (expected, or a regression).
+* No internal ids in the PR body.
+* Cargo bump only if the change is CLI-visible and the current version is tagged; `pr-gate` checks it.

@@ -1,5 +1,24 @@
 # @adobe/design-data-spec
 
+## 7.13.0
+
+### Minor Changes
+
+- [#2308](https://github.com/adobe/spectrum-design-data/pull/2308) [`8bde8e7`](https://github.com/adobe/spectrum-design-data/commit/8bde8e7f040d29cd0778688e502ecd6c9c30062d) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `tablist` to the canonical accessibility role vocabulary, with its web, iOS and Android adapter
+  mappings. Add behavior contracts for Tabs (`tablist`, `tab` items, selection follows focus by
+  default) and Segmented control (`radiogroup`, `radio` items, manual activation by default), both
+  with roving arrow traversal that skips disabled items and mirrors in right-to-left. Add the
+  `followsFocus` facet, derived from `keyboardActivation`.
+
+  Tabs: `keyboardActivation` moves from the `items` entry to a component option and now defaults to
+  `automatic`. The tab-to-panel link (`aria-controls`) is left to the adapter.
+
+- [#2309](https://github.com/adobe/spectrum-design-data/pull/2309) [`caa2126`](https://github.com/adobe/spectrum-design-data/commit/caa21265f866f18dde2112f9aa301893aaa6db2b) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the recipe field `impliesState`, which maps a boolean option to the
+  interaction state it implies while true (SPEC-066 checks the names). The
+  checkbox recipe uses it: an indeterminate checkbox now draws the selected
+  hover, down and keyboard-focus tokens, not only the selected fill. Recipes
+  without the field render as before.
+
 ## 7.12.0
 
 ### Minor Changes
