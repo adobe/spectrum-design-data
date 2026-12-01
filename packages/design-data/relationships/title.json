@@ -17,7 +17,8 @@
     "scope": {
       "component": "title",
       "part": "text",
-      "property": "color"
+      "property": "color",
+      "attribute": "background"
     },
     "context": "Color",
     "contextRole": ["background"],
