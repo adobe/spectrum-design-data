@@ -111,8 +111,8 @@
             ]
           },
           "value": {
-            "type": "string",
-            "description": "The segment's current value as text (for example 07 or PM). The request supplies it; the runner does no calendar math."
+            "type": "number",
+            "description": "The segment\'s current value, or null when empty (for example 7). The request supplies it; the runner does no calendar math."
           },
           "minValue": {
             "type": "number",
