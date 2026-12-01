@@ -963,11 +963,6 @@ fn run_vector(
             let mut at_group = false;
             if at.is_some() && !binds_key(bindings, role, key) {
                 if let Some(c) = part_role(&m.parts) {
-                    if bindings.get("roles").and_then(|r| r.get(c)).is_none() {
-                        return Err(format!(
-                            "step {n}: key '{key}' is not bound by the item role '{role}', and the key bindings have no entry for the group role '{c}' to fall through to"
-                        ));
-                    }
                     intents = binding_intents(bindings, c, key, field("phase"));
                     at_group = true;
                 }

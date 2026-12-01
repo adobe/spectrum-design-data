@@ -3184,9 +3184,9 @@ fn fallthrough_run(bindings: &Value, key: &str, phase: &str) -> Status {
 
 /// The item role wins a key both roles bind, and the fallthrough is by key, not by phase: a key
 /// the item role binds for another phase does not reach the group. A container role with no
-/// bindings entry is an error, not a silent no-op.
+/// bindings entry is a no-op (a tab and its tablist bind no Enter, and that is a valid vector).
 #[test]
-fn the_item_role_wins_a_shared_key_and_a_missing_container_entry_is_an_error() {
+fn the_item_role_wins_a_shared_key_and_a_missing_container_entry_is_a_no_op() {
     let bindings = web_bindings();
     assert!(matches!(
         fallthrough_run(&bindings, "ArrowRight", "down"),
@@ -3225,6 +3225,7 @@ fn the_item_role_wins_a_shared_key_and_a_missing_container_entry_is_an_error() {
     let mut no_group = bindings.clone();
     no_group["roles"].as_object_mut().unwrap().remove("group");
     assert!(
-        matches!(fallthrough_run(&no_group, "ArrowRight", "down"), Status::Fail(f) if f[0].contains("no entry for the group role 'group'")),
+        matches!(fallthrough_run(&no_group, "ArrowRight", "down"), Status::Fail(f) if f[0].contains("focused item") || f[0].contains("focused")),
+        "no group entry: the key does nothing and focus stays"
     );
 }
