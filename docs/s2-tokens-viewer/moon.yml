@@ -67,15 +67,17 @@ tasks:
       - scripts/resolve.mjs
       - tokens/**/*.json
       - cascade/**/*.json
+      - "/packages/design-data/relationships/**/*.json"
     outputs:
       - tokens/resolved.json
+      - tokens/impact.json
       - tokens/color-component.json
       - tokens/layout-component.json
   export:
     command:
       - sh
       - -c
-      - "mkdir -p ../../site/s2-tokens-viewer && cp -r ./index.html ../../site/s2-tokens-viewer/ && cp -r ./css ../../site/s2-tokens-viewer/ && cp -r ./data ../../site/s2-tokens-viewer/ && cp -r ./tokens ../../site/s2-tokens-viewer/"
+      - "mkdir -p ../../site/s2-tokens-viewer && cp -r ./index.html ../../site/s2-tokens-viewer/ && cp -r ./css ../../site/s2-tokens-viewer/ && cp -r ./tokens ../../site/s2-tokens-viewer/"
     deps:
       - ~:resolve
     toolchain: "system"
