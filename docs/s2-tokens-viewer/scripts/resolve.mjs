@@ -27,6 +27,7 @@
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildImpact, isTokenRecord } from './impact.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
@@ -60,14 +61,6 @@ const CTX_MAP = {
   desktop:   { scale: 'desktop' },
   mobile:    { scale: 'mobile' },
 };
-
-/**
- * Return true if obj looks like a token record (not a package.json, manifest, etc.)
- */
-function isTokenRecord(obj) {
-  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
-  return obj.$schema !== undefined || obj.value !== undefined || obj.sets !== undefined;
-}
 
 /**
  * Load and merge all object-map token files from tokensDir.
@@ -211,83 +204,6 @@ function loadCascadeTokens() {
   return tokens;
 }
 
-/**
- * Build tokens/impact.json for the "See impact" modal from the component relationship records
- * (packages/design-data/relationships) plus the alias graph in the token files.
- * Shape: { [slug]: { componentsCount, aliases: [slug], components: [{ component, uses: [
- *   { via, part, property, options, context }] }] } }, where `via` is the alias the component
- * reaches the token through (null when the relationship points at the token itself).
- */
-function buildImpact() {
-  const uuidToSlug = new Map();
-  const dependents = new Map(); // slug -> Set of aliases that reference it directly
-  const collect = (slug, node) => {
-    if (!node || typeof node !== 'object') return;
-    if (node.uuid) uuidToSlug.set(node.uuid, slug);
-    if (typeof node.value === 'string') {
-      for (const [, target] of node.value.matchAll(/\{([^}]+)\}/g)) {
-        if (!dependents.has(target)) dependents.set(target, new Set());
-        dependents.get(target).add(slug);
-      }
-    }
-    for (const v of Object.values(node)) if (v && typeof v === 'object') collect(slug, v);
-  };
-  for (const file of readdirSync(tokensDir).filter(f => f.endsWith('.json')).sort()) {
-    let data;
-    try { data = JSON.parse(readFileSync(join(tokensDir, file), 'utf-8')); } catch { continue; }
-    if (Array.isArray(data)) continue;
-    for (const [slug, entry] of Object.entries(data)) if (isTokenRecord(entry)) collect(slug, entry);
-  }
-
-  let unmatched = 0;
-  const direct = new Map(); // slug -> relationship uses
-  for (const file of readdirSync(relationshipsDir).filter(f => f.endsWith('.json')).sort()) {
-    for (const r of JSON.parse(readFileSync(join(relationshipsDir, file), 'utf-8'))) {
-      if (!r.$ref || r.lifecycle?.deprecatedIn) continue;
-      const slug = uuidToSlug.get(r.$ref);
-      if (!slug) { unmatched++; continue; }
-      if (!direct.has(slug)) direct.set(slug, []);
-      direct.get(slug).push({
-        component: r.scope.component,
-        part: r.scope.part ?? null,
-        property: r.scope.property ?? null,
-        options: r.scope.options ?? {},
-        context: r.context ?? null,
-        token: slug,
-      });
-    }
-  }
-
-  if (unmatched) console.warn(`[resolve] ${unmatched} relationship $refs match no token in tokens/ and are left out of impact.json`);
-  const impact = {};
-  const slugs = new Set([...uuidToSlug.values()]);
-  for (const slug of slugs) {
-    const aliases = new Set();
-    const stack = [slug];
-    while (stack.length) {
-      for (const a of dependents.get(stack.pop()) ?? []) {
-        if (a !== slug && !aliases.has(a)) { aliases.add(a); stack.push(a); }
-      }
-    }
-    const byComponent = new Map();
-    for (const t of [slug, ...aliases]) {
-      for (const { component, token, ...use } of direct.get(t) ?? []) {
-        if (!byComponent.has(component)) byComponent.set(component, []);
-        byComponent.get(component).push({ via: token === slug ? null : token, ...use });
-      }
-    }
-    if (aliases.size === 0 && byComponent.size === 0) continue;
-    impact[slug] = {
-      componentsCount: byComponent.size,
-      aliases: [...aliases].sort(),
-      components: [...byComponent].sort(([a], [b]) => a.localeCompare(b))
-        .map(([component, uses]) => ({ component, uses })),
-    };
-  }
-  writeFileSync(impactOutPath, JSON.stringify(impact));
-  console.log(`[resolve] Wrote ${impactOutPath} (${Object.keys(impact).length} tokens)`);
-}
-
 async function main() {
   // Load wasm — node build is synchronous; no init() call needed.
   const wasm = await import('@adobe/design-data-wasm');
@@ -299,7 +215,10 @@ async function main() {
   const datasetTokenCount = ds.tokenCount();
 
   buildComponentFiles(ds);
-  buildImpact();
+  const { impact, unmatched } = buildImpact(tokensDir, relationshipsDir);
+  if (unmatched) console.warn(`[resolve] ${unmatched} relationship $refs match no token in tokens/ and are left out of impact.json`);
+  writeFileSync(impactOutPath, JSON.stringify(impact));
+  console.log(`[resolve] Wrote ${impactOutPath} (${Object.keys(impact).length} tokens)`);
 
   const { slugs } = loadObjectMap();
   console.log(`[resolve] ${slugs.size} slugs, ${datasetTokenCount} tokens in cascade dataset`);
