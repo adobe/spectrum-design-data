@@ -9,7 +9,13 @@
     "l": 200,
     "xl": 300
   },
-  "notVisual": ["labelPosition", "width", "menuContainer", "errorMessage"],
+  "notVisual": [
+    "labelPosition",
+    "width",
+    "menuContainer",
+    "errorMessage",
+    "items"
+  ],
   "derived": [
     {
       "context": "Spacing (top/bottom edge to text)",
