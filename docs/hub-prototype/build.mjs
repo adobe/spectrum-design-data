@@ -237,6 +237,16 @@ writeFileSync(
       commit: gitOut("rev-parse", "HEAD"),
       dirty: gitOut("status", "--porcelain", "--untracked-files=no") !== "",
       buildId,
+      builtAt: new Date().toISOString(),
+      dataVersion: JSON.parse(
+        readFileSync(join(root, "packages/design-data/package.json"), "utf8"),
+      ).version,
+      specVersion: JSON.parse(
+        readFileSync(join(root, "packages/design-data/dataset.json"), "utf8"),
+      ).specVersion,
+      cliVersion: readFileSync(join(root, "sdk/cli/Cargo.toml"), "utf8").match(
+        /^version = "([^"]+)"/m,
+      )?.[1],
     },
     null,
     2,
