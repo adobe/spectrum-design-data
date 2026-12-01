@@ -260,7 +260,10 @@
     "scope": {
       "component": "clear-button",
       "part": "icon",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "state": ["hover"]
+      }
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
@@ -271,7 +274,10 @@
     "scope": {
       "component": "clear-button",
       "part": "icon",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
@@ -282,7 +288,10 @@
     "scope": {
       "component": "clear-button",
       "part": "icon",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "state": ["keyboard-focus"]
+      }
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
@@ -293,7 +302,10 @@
     "scope": {
       "component": "clear-button",
       "part": "icon",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "isDisabled": true
+      }
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
