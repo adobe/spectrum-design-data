@@ -61,10 +61,20 @@
     "emphasis": {
       "type": "array",
       "uniqueItems": true,
-      "items": {
-        "type": "string",
-        "enum": ["strong", "emphasized"]
-      },
+      "values": [
+        {
+          "value": "strong"
+        },
+        {
+          "value": "emphasized"
+        },
+        {
+          "value": "light",
+          "lifecycle": {
+            "deprecatedIn": "13.0.0"
+          }
+        }
+      ],
       "description": "Emphasis modifiers layered on the style, as a set (for example [\"strong\", \"emphasized\"]). Not the CSS font-weight axis."
     }
   },

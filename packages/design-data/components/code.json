@@ -37,10 +37,14 @@
     "emphasis": {
       "type": "array",
       "uniqueItems": true,
-      "items": {
-        "type": "string",
-        "enum": ["strong", "emphasized"]
-      },
+      "values": [
+        {
+          "value": "strong"
+        },
+        {
+          "value": "emphasized"
+        }
+      ],
       "description": "Emphasis modifiers layered on the style, as a set (for example [\"strong\", \"emphasized\"]). Not the CSS font-weight axis."
     }
   },
