@@ -17,6 +17,7 @@ tasks:
     command: node build.mjs
     inputs:
       - "build.mjs"
+      - "behavior-map.mjs"
       - "landing.html"
       - "specs/**/*"
       - "/packages/design-data/changelog/**/*"
@@ -39,6 +40,8 @@ tasks:
     command: node --test test
     inputs:
       - "specs/**/*"
+      - "behavior-map.mjs"
+      - "/packages/design-data/behaviors/**/*"
       - "test/**/*"
     options:
       runInCI: false
