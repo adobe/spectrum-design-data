@@ -1,0 +1,58 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "time-field",
+  "pins": {
+    "state": ["isDisabled"],
+    "wcag": [
+      {
+        "criterion": "2.1.1",
+        "level": "A",
+        "title": "Keyboard"
+      },
+      {
+        "criterion": "4.1.2",
+        "level": "A",
+        "title": "Name, Role, Value"
+      }
+    ],
+    "parts": {
+      "container": {
+        "role": "group",
+        "focus": "none"
+      }
+    }
+  },
+  "vectors": [
+    {
+      "name": "an empty segment reads hasValue false and a filled one true",
+      "start": {
+        "items": [
+          {
+            "isPlaceholder": true
+          },
+          {
+            "isPlaceholder": false
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "hasValue": "false"
+            },
+            {
+              "hasValue": "true"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
