@@ -27,12 +27,15 @@
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildImpact, isTokenRecord } from './impact.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
 const tokensDir = join(root, 'tokens');
 const cascadeDir = join(root, 'cascade');
 const outPath = join(tokensDir, 'resolved.json');
+const impactOutPath = join(tokensDir, 'impact.json');
+const relationshipsDir = join(root, '../../packages/design-data/relationships');
 const colorComponentOutPath = join(tokensDir, 'color-component.json');
 const layoutComponentOutPath = join(tokensDir, 'layout-component.json');
 const layoutComponentSrcPath = join(root, 'node_modules/@adobe/spectrum-tokens/src/layout-component.json');
@@ -60,14 +63,6 @@ const CTX_MAP = {
 };
 
 /**
- * Return true if obj looks like a token record (not a package.json, manifest, etc.)
- */
-function isTokenRecord(obj) {
-  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
-  return obj.$schema !== undefined || obj.value !== undefined || obj.sets !== undefined;
-}
-
-/**
  * Load and merge all object-map token files from tokensDir.
  * Returns:
  *   slugs: Map<string, Set<string>>  — slug → set of context keys it has
@@ -76,7 +71,7 @@ function isTokenRecord(obj) {
 function loadObjectMap() {
   const slugs = new Map();
   const files = readdirSync(tokensDir)
-    .filter(f => f.endsWith('.json') && f !== 'package.json' && f !== 'resolved.json' && f !== 'color-component.json')
+    .filter(f => f.endsWith('.json') && f !== 'package.json' && f !== 'resolved.json' && f !== 'color-component.json' && f !== 'impact.json')
     .sort(); // deterministic order
 
   for (const file of files) {
@@ -151,7 +146,7 @@ function buildComponentFiles(ds) {
   const layoutAggregated = JSON.parse(readFileSync(layoutComponentSrcPath, 'utf-8'));
   const files = readdirSync(tokensDir)
     .filter(f => f.endsWith('.json') && f !== 'package.json' && f !== 'resolved.json'
-      && f !== 'color-component.json' && !FOUNDATION_FILES.has(f))
+      && f !== 'color-component.json' && f !== 'impact.json' && !FOUNDATION_FILES.has(f))
     .sort(); // deterministic order
 
   for (const file of files) {
@@ -220,6 +215,10 @@ async function main() {
   const datasetTokenCount = ds.tokenCount();
 
   buildComponentFiles(ds);
+  const { impact, unmatched } = buildImpact(tokensDir, relationshipsDir);
+  if (unmatched) console.warn(`[resolve] ${unmatched} relationship $refs match no token in tokens/ and are left out of impact.json`);
+  writeFileSync(impactOutPath, JSON.stringify(impact));
+  console.log(`[resolve] Wrote ${impactOutPath} (${Object.keys(impact).length} tokens)`);
 
   const { slugs } = loadObjectMap();
   console.log(`[resolve] ${slugs.size} slugs, ${datasetTokenCount} tokens in cascade dataset`);

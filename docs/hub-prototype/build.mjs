@@ -76,6 +76,8 @@ writeFileSync(
   JSON.stringify(platforms, null, 2) + "\n",
 );
 copyFileSync(join(here, "landing.html"), join(dist, "index.html"));
+// Browsers ask for /favicon.ico at the site root, so every page picks it up.
+copyFileSync(join(here, "favicon.ico"), join(dist, "favicon.ico"));
 
 // Generated spec sheets (draft): one per component with relationships, plus index.json, from
 // current data on every build. data/ is generated and not committed; dist/specs/ is the page
@@ -237,6 +239,16 @@ writeFileSync(
       commit: gitOut("rev-parse", "HEAD"),
       dirty: gitOut("status", "--porcelain", "--untracked-files=no") !== "",
       buildId,
+      builtAt: new Date().toISOString(),
+      dataVersion: JSON.parse(
+        readFileSync(join(root, "packages/design-data/package.json"), "utf8"),
+      ).version,
+      specVersion: JSON.parse(
+        readFileSync(join(root, "packages/design-data/dataset.json"), "utf8"),
+      ).specVersion,
+      cliVersion: readFileSync(join(root, "sdk/cli/Cargo.toml"), "utf8").match(
+        /^version = "([^"]+)"/m,
+      )?.[1],
     },
     null,
     2,
