@@ -8248,8 +8248,14 @@ mod tests {
         assert_eq!(pick(None), "base");
         assert_eq!(pick(Some("strong".into())), "strong");
         assert_eq!(pick(Some(serde_json::json!(["emphasized"]))), "emph");
-        assert_eq!(pick(Some(serde_json::json!(["strong", "emphasized"]))), "both");
-        assert_eq!(pick(Some(serde_json::json!(["emphasized", "strong"]))), "both");
+        assert_eq!(
+            pick(Some(serde_json::json!(["strong", "emphasized"]))),
+            "both"
+        );
+        assert_eq!(
+            pick(Some(serde_json::json!(["emphasized", "strong"]))),
+            "both"
+        );
     }
 
     #[test]

@@ -85,15 +85,18 @@ fn key(v: &Value) -> String {
 /// True when a pinned value (scalar or any-of array) matches a request value.
 fn pin_matches(pin: &Value, request: &str) -> bool {
     match pin {
+        Value::Object(o) if o.contains_key("allOf") => {
+            let asked: BTreeSet<&str> = request.split('+').collect();
+            members(pin).iter().all(|m| asked.contains(m.as_str()))
+        }
         Value::Array(a) => a.iter().any(|x| key(x) == request),
         other => key(other) == request,
     }
 }
 
-/// A pin on an option declared `type: array` is an all-of set, so the set is one value of its own
-/// (`emphasized+strong`): it applies only to a request naming every member, and the request that
-/// names them all is what the check enumerates. Subset ties (`[a]` against `[b]` for a request of
-/// both) are not enumerated here.
+/// A pin on an option declared `type: array` is an all-of set: `{"allOf": [members]}`, sorted.
+/// It applies to a request whose set holds every member, and the pin naming more members is the
+/// better fit, as in the solver. Other pins are kept as they are.
 fn set_pin(options: Option<&serde_json::Map<String, Value>>, name: &str, pin: &Value) -> Value {
     let is_set = options
         .and_then(|o| o.get(name))
@@ -102,15 +105,48 @@ fn set_pin(options: Option<&serde_json::Map<String, Value>>, name: &str, pin: &V
         == Some("array");
     match pin {
         Value::Array(a) if is_set => {
-            let mut members: Vec<String> = a
+            let mut m: Vec<String> = a
                 .iter()
                 .map(|m| m.as_str().map_or_else(|| m.to_string(), String::from))
                 .collect();
-            members.sort();
-            Value::String(members.join("+"))
+            m.sort();
+            m.dedup();
+            serde_json::json!({ "allOf": m })
         }
         other => other.clone(),
     }
+}
+
+/// The members of a set pin (empty for any other pin).
+fn members(pin: &Value) -> Vec<String> {
+    pin.get("allOf")
+        .and_then(Value::as_array)
+        .map(|a| {
+            a.iter()
+                .filter_map(|m| m.as_str().map(String::from))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// How well a pin set fits: one per option, and one per member of a set pin.
+fn score(pins: &BTreeMap<String, Value>) -> usize {
+    pins.values().map(|v| members(v).len().max(1)).sum()
+}
+
+/// Every non-empty subset of `members`, each as its sorted `a+b` request value.
+fn subsets(members: &BTreeSet<String>) -> BTreeSet<String> {
+    let all: Vec<&String> = members.iter().collect();
+    (1u32..(1 << all.len()))
+        .map(|mask| {
+            all.iter()
+                .enumerate()
+                .filter(|(i, _)| mask & (1 << i) != 0)
+                .map(|(_, m)| m.as_str())
+                .collect::<Vec<_>>()
+                .join("+")
+        })
+        .collect()
 }
 
 /// What a record's scope says beyond its options: `between` and the descriptive fields. Two
@@ -201,9 +237,17 @@ fn tied_groups(component: &Value, records: &[Value]) -> (Vec<String>, Vec<String
         }
         // Every value an option takes in this group, plus a value no pin names.
         let mut values: BTreeMap<&str, BTreeSet<String>> = BTreeMap::new();
+        let mut set_members: BTreeMap<&str, BTreeSet<String>> = BTreeMap::new();
         for (pins, _) in sets.values() {
             for (k, v) in pins {
                 let e = values.entry(k.as_str()).or_default();
+                if v.get("allOf").is_some() {
+                    set_members
+                        .entry(k.as_str())
+                        .or_default()
+                        .extend(members(v));
+                    continue;
+                }
                 match v {
                     Value::Array(a) => e.extend(a.iter().map(key)),
                     other => {
@@ -211,6 +255,9 @@ fn tied_groups(component: &Value, records: &[Value]) -> (Vec<String>, Vec<String
                     }
                 }
             }
+        }
+        for (k, m) in &set_members {
+            values.entry(k).or_default().extend(subsets(m));
         }
         for (k, e) in values.iter_mut() {
             let is_bool = options
@@ -228,6 +275,11 @@ fn tied_groups(component: &Value, records: &[Value]) -> (Vec<String>, Vec<String
         let all: Vec<&(BTreeMap<String, Value>, BTreeSet<String>)> = sets.values().collect();
         let allowed = |pins: &BTreeMap<String, Value>, name: &str| -> Option<BTreeSet<String>> {
             pins.get(name).map(|v| match v {
+                Value::Object(_) => values[name]
+                    .iter()
+                    .filter(|r| pin_matches(v, r))
+                    .cloned()
+                    .collect(),
                 Value::Array(a) => a.iter().map(key).collect(),
                 other => BTreeSet::from([key(other)]),
             })
@@ -238,7 +290,7 @@ fn tied_groups(component: &Value, records: &[Value]) -> (Vec<String>, Vec<String
         // both, so each pair fixes its own options and enumerates the rest.
         'pairs: for (i, (pa, ra)) in all.iter().enumerate() {
             for (pb, rb) in &all[i + 1..] {
-                if pa.len() != pb.len() || ra == rb {
+                if score(pa) != score(pb) || ra == rb {
                     continue;
                 }
                 let mut lists: Vec<Vec<&String>> = Vec::new();
@@ -283,8 +335,8 @@ fn tied_groups(component: &Value, records: &[Value]) -> (Vec<String>, Vec<String
                             })
                         })
                         .collect();
-                    let best = matching.iter().map(|(p, _)| p.len()).max().unwrap_or(0);
-                    let top: Vec<_> = matching.iter().filter(|(p, _)| p.len() == best).collect();
+                    let best = matching.iter().map(|(p, _)| score(p)).max().unwrap_or(0);
+                    let top: Vec<_> = matching.iter().filter(|(p, _)| score(p) == best).collect();
                     let refs: BTreeSet<&BTreeSet<String>> = top.iter().map(|(_, r)| r).collect();
                     if top.len() > 1 && refs.len() > 1 {
                         tied = true;
@@ -713,6 +765,36 @@ mod tests {
             rec(json!({"isSelected": true, "isDisabled": true}), "b"),
         ];
         assert!(tied_groups(&comp(), &rs).0.is_empty());
+    }
+
+    fn set_comp() -> serde_json::Value {
+        json!({"options": {
+            "emphasis": {"type": "array", "values": [{"value": "strong"}, {"value": "emphasized"}]}
+        }})
+    }
+
+    #[test]
+    fn two_set_pins_tie_on_a_request_naming_both_until_a_combined_record_exists() {
+        let two = vec![
+            rec(json!({"emphasis": ["strong"]}), "a"),
+            rec(json!({"emphasis": ["emphasized"]}), "b"),
+        ];
+        assert_eq!(tied_groups(&set_comp(), &two).0.len(), 1);
+        let three = vec![
+            two[0].clone(),
+            two[1].clone(),
+            rec(json!({"emphasis": ["strong", "emphasized"]}), "c"),
+        ];
+        assert!(tied_groups(&set_comp(), &three).0.is_empty());
+    }
+
+    #[test]
+    fn a_set_pin_naming_more_members_outscores_one_naming_fewer() {
+        let rs = vec![
+            rec(json!({"emphasis": ["strong"]}), "a"),
+            rec(json!({"emphasis": ["strong", "emphasized"]}), "b"),
+        ];
+        assert!(tied_groups(&set_comp(), &rs).0.is_empty());
     }
 
     #[test]
