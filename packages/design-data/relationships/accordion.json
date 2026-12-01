@@ -480,6 +480,9 @@
       "between": {
         "from": "top-edge",
         "to": "disclosure-icon"
+      },
+      "options": {
+        "size": "s"
       }
     },
     "context": "Spacing (top/bottom to disclosure icon)",
@@ -496,6 +499,9 @@
       "between": {
         "from": "top-edge",
         "to": "disclosure-icon"
+      },
+      "options": {
+        "size": "m"
       }
     },
     "context": "Spacing (top/bottom to disclosure icon)",
@@ -512,6 +518,9 @@
       "between": {
         "from": "top-edge",
         "to": "disclosure-icon"
+      },
+      "options": {
+        "size": "l"
       }
     },
     "context": "Spacing (top/bottom to disclosure icon)",
@@ -528,6 +537,9 @@
       "between": {
         "from": "top-edge",
         "to": "disclosure-icon"
+      },
+      "options": {
+        "size": "xl"
       }
     },
     "context": "Spacing (top/bottom to disclosure icon)",
