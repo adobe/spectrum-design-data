@@ -71,6 +71,23 @@ tasks:
       - "scripts/validate-visuals.js"
       - "/packages/design-data-spec/schemas/component-visual.schema.json"
 
+  # Validate behavior contracts (behaviors/, when present) and the conformance baseline
+  # against behavior.schema.json (AJV).
+  validate-behaviors:
+    command: node
+    args:
+      - scripts/validate-behaviors.js
+    inputs:
+      - "behaviors/**/*.json"
+      - "components/**/*.json"
+      - "registry/**/*.json"
+      - "scripts/validate-behaviors.js"
+      - "/packages/design-data-spec/schemas/behavior.schema.json"
+      - "/packages/design-data-spec/schemas/behavior-pattern.schema.json"
+      - "/packages/design-data-spec/schemas/behavior-bindings.schema.json"
+      - "/packages/design-data-spec/conformance/behavior/**/*.json"
+      - "/packages/design-data-spec/conformance/valid/behavior-contract/dataset.json"
+
   # Self-tests of the icon importer and the fused-property codemod, plus invariants of the committed icons/ files. Regenerate with: node scripts/import-icons.mjs <react-spectrum checkout> <sha>
   test:
     command: node
@@ -78,7 +95,11 @@ tasks:
       - --test
       - scripts/import-icons.test.mjs
       - scripts/decompose-fused-properties.test.mjs
+      - scripts/implementations-contract.test.mjs
     inputs:
+      - "components/**/*.json"
+      - "/platforms/*/extensions/implementations/*.json"
+      - "scripts/implementations-contract.test.mjs"
       - "@globs(icons)"
       - "scripts/import-icons.mjs"
       - "scripts/import-icons.test.mjs"
@@ -153,6 +174,7 @@ tasks:
       - ~:validate-dataset
       - ~:validate-registry
       - ~:validate-visuals
+      - ~:validate-behaviors
     inputs:
       - "@globs(tokens)"
       - "@globs(catalogs)"
@@ -178,6 +200,8 @@ tasks:
     inputs:
       - "@globs(tokens)"
       - "@globs(relationships)"
+      - "registry/**/*.json"
+      - "fields/**/*.json"
     outputs:
       - "/packages/tokens/src/**/*.json"
 

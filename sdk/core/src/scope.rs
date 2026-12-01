@@ -45,7 +45,12 @@ const SCOPE_KEYS: &[&str] = &[
     "structure",
     "qualifier",
     "icon",
+    "itemPosition",
+    "ordinal",
 ];
+
+/// The values of `scope.itemPosition`: the place of one drawn copy of a repeated part.
+pub const ITEM_POSITIONS: [&str; 4] = ["first", "middle", "last", "only"];
 
 /// The descriptive scope fields that hold one registry term. `scope.between` is the pair
 /// `{from, to}` and is checked on its own.
@@ -86,7 +91,8 @@ fn state_alternatives(element: &Value) -> Option<&Vec<Value>> {
 /// understand: a solver that dropped an unknown pin would apply the record to every request,
 /// which is silent wrong output.
 ///
-/// A `scope` may only hold `component`, `part`, `property`, `options`, `between` (an object
+/// A `scope` may only hold `component`, `part`, `property`, `options`, `itemPosition` (one of
+/// [`ITEM_POSITIONS`]), `between` (an object
 /// with a non-empty string `from` and/or `to`) and the descriptive fields in
 /// [`DESCRIPTIVE_FIELDS`] (each a non-empty string).
 ///
@@ -220,6 +226,22 @@ fn unsupported_descriptive(raw: &Value) -> Option<String> {
                 "scope.{key} has a value this engine does not support ({v}). {NEWER}"
             ));
         }
+    }
+    if let Some(v) = scope
+        .get("itemPosition")
+        .filter(|v| !v.as_str().is_some_and(|p| ITEM_POSITIONS.contains(&p)))
+    {
+        return Some(format!(
+            "scope.itemPosition has a value this engine does not support ({v}). {NEWER}"
+        ));
+    }
+    if let Some(v) = scope
+        .get("ordinal")
+        .filter(|v| v.as_u64().is_none_or(|n| n < 1))
+    {
+        return Some(format!(
+            "scope.ordinal has a value this engine does not support ({v}). {NEWER}"
+        ));
     }
     let between = scope.get("between")?;
     let ok = between.as_object().is_some_and(|b| {
@@ -421,14 +443,16 @@ pub fn option_names(options: &Map<String, Value>) -> Vec<String> {
 
 /// The identity fields a structured selector may name, as `(selector key, record pointer)`.
 /// `contextRole` and `contextQualifier` are label inputs, not identity.
-const IDENTITY_FIELDS: [(&str, &str); 3] = [
+const IDENTITY_FIELDS: [(&str, &str); 4] = [
     ("attribute", "/scope/attribute"),
     ("part", "/scope/part"),
     ("between", "/scope/between"),
+    ("ordinal", "/scope/ordinal"),
 ];
 
 /// The record's identity as one line, `property / attribute / part / between`, with `-` for a field it
-/// does not have. Two records with the same line are one identity.
+/// does not have, and ` / #N` after it when the record has `scope.ordinal`. Two records with the
+/// same line are one identity.
 pub fn relationship_identity(rec: &Value) -> String {
     let text = |p: &str| match rec.pointer(p) {
         Some(Value::String(s)) => s.clone(),
@@ -447,6 +471,9 @@ pub fn relationship_identity(rec: &Value) -> String {
     ]
     .map(text)
     .join(" / ")
+        + &rec
+            .pointer("/scope/ordinal")
+            .map_or(String::new(), |n| format!(" / #{n}"))
 }
 
 /// Whether a recipe relationship selector names `rec` apart from its `property`: the same
@@ -454,12 +481,39 @@ pub fn relationship_identity(rec: &Value) -> String {
 /// the record's. A field the selector leaves out is not compared; SPEC-062 rejects a selector
 /// that then names more than one identity.
 pub fn selector_identity_matches(sel: &Value, rec: &Value) -> bool {
+    if !position_fits(sel, rec) {
+        return false;
+    }
     if let Some(c) = sel.get("context").and_then(Value::as_str) {
         return rec.get("context").and_then(Value::as_str).map(str::trim) == Some(c.trim());
     }
     IDENTITY_FIELDS
         .iter()
         .all(|(k, p)| sel.get(k).is_none_or(|v| Some(v) == rec.pointer(p)))
+}
+
+/// The stroke position a `border` record pins with `scope.options.position`: `inner` or `outer`.
+/// A record of another attribute, or any other value (a type-style `top`, a list) is a different option and `None`.
+pub fn stroke_position(rec: &Value) -> Option<&str> {
+    if rec.pointer("/scope/attribute").and_then(Value::as_str) != Some("border") {
+        return None;
+    }
+    rec.pointer("/scope/options/position")
+        .and_then(Value::as_str)
+        .filter(|p| matches!(*p, "inner" | "outer"))
+}
+
+/// The stroke position a selector asks for: its `position`, else `outer` (the first stroke).
+pub fn selector_position(sel: &Value) -> &str {
+    sel.get("position")
+        .and_then(Value::as_str)
+        .unwrap_or("outer")
+}
+
+/// Whether a record's stroke position does not rule it out for a selector: a record pinned to
+/// `inner` or `outer` serves only the selector with that `position`; any other record serves both.
+pub fn position_fits(sel: &Value, rec: &Value) -> bool {
+    stroke_position(rec).is_none_or(|p| p == selector_position(sel))
 }
 
 /// [`selector_identity_matches`] and the same `scope.property`.
@@ -510,6 +564,47 @@ mod tests {
     }
 
     #[test]
+    fn a_stroke_position_pin_serves_only_the_selector_with_that_position() {
+        let at = |p: Option<&str>| {
+            let mut r = match p {
+                Some(p) => rec(json!({"position": p})),
+                None => rec(json!({})),
+            };
+            r["scope"]["attribute"] = json!("border");
+            r
+        };
+        let sel = |p: Option<&str>| match p {
+            Some(p) => json!({"property": "y", "context": "c", "position": p}),
+            None => json!({"property": "y", "context": "c"}),
+        };
+        for (record, selector, fits) in [
+            (None, None, true),
+            (None, Some("inner"), true),
+            (Some("outer"), None, true),
+            (Some("outer"), Some("inner"), false),
+            (Some("inner"), None, false),
+            (Some("inner"), Some("outer"), false),
+            (Some("inner"), Some("inner"), true),
+        ] {
+            assert_eq!(
+                position_fits(&sel(selector), &at(record)),
+                fits,
+                "{record:?} {selector:?}"
+            );
+        }
+        // A record of another attribute keeps its `position` pin whatever the selector asks.
+        let corner = rec(json!({"position": "inner"}));
+        assert!(position_fits(&sel(None), &corner));
+        assert!(position_fits(&sel(Some("outer")), &corner));
+        // Another `position` option (a type style's `top`) is not a stroke position.
+        assert!(position_fits(&sel(None), &rec(json!({"position": "top"}))));
+        assert!(position_fits(
+            &sel(None),
+            &rec(json!({"position": ["top"]}))
+        ));
+    }
+
+    #[test]
     fn a_selector_names_a_record_by_context_or_by_the_identity_fields_it_gives() {
         let rec = json!({
             "scope": {"component": "x", "property": "space-between", "part": "p",
@@ -531,6 +626,42 @@ mod tests {
         assert!(!sel(
             json!({"property": "space-between", "between": {"from": "a", "to": "c"}})
         ));
+    }
+
+    #[test]
+    fn an_ordinal_makes_records_that_differ_only_by_it_distinct_identities() {
+        let rec = |n: Option<u64>| {
+            let mut r = json!({"scope": {"component": "x", "property": "position",
+                "attribute": "gradient", "part": "p"}, "$ref": "t"});
+            if let Some(n) = n {
+                r["scope"]["ordinal"] = json!(n);
+            }
+            r
+        };
+        assert_ne!(
+            relationship_identity(&rec(Some(1))),
+            relationship_identity(&rec(Some(2)))
+        );
+        assert_eq!(
+            relationship_identity(&rec(Some(2))),
+            relationship_identity(&rec(Some(2)))
+        );
+        assert_eq!(
+            relationship_identity(&rec(None)),
+            "position / gradient / p / -"
+        );
+        assert_eq!(
+            relationship_identity(&rec(Some(2))),
+            "position / gradient / p / - / #2"
+        );
+        let sel = json!({"property": "position", "part": "p", "ordinal": 2});
+        assert!(selector_matches(&sel, &rec(Some(2))));
+        assert!(!selector_matches(&sel, &rec(Some(1))));
+        assert!(!selector_matches(&sel, &rec(None)));
+        assert_eq!(unsupported_shape(&rec(Some(3))), None);
+        let mut bad = rec(Some(1));
+        bad["scope"]["ordinal"] = json!(0);
+        assert!(unsupported_shape(&bad).is_some());
     }
 
     #[test]

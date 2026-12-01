@@ -179,7 +179,7 @@
             {"id":"ec3376fa-11","kind":"document-block","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/documentBlocks/11","name":"guideline: Truncation.\n\nChoose a width for your combo boxes","fields":[{"path":"content","before":"Combo boxes can be marked as optional or required, depending on the situation. For required combo boxes, there are two styling options: a “(required)” label or an asterisk. If you use an asterisk, be sure to include hint text to explain what the asterisk means. Optional combo boxes are either denoted with text added to the end of the label — “(optional)” — or have no indication at all.","after":"Truncation.\n\nChoose a width for your combo boxes that is likely to accommodate the majority of selections available within it. When a combo box is in focus and the typed input exceeds the width of the field, push the leftmost text out of sight while allowing text to continue to be entered towards the chevron. When a combo box is deselected, truncate the selected entry with ellipsis before it collides with the chevron button."}]},
             {"id":"ec3376fa-12","kind":"document-block","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/documentBlocks/12","name":"guideline: Follow capitalization rules.\n\nField labels, plac","fields":[{"path":"content","before":"Combo boxes come in four different sizes: small, medium, large, and extra-large. The medium size is the default and most frequently used option. Use the other sizes sparingly; they should be used to create a hierarchy of importance within the page.","after":"Follow capitalization rules.\n\nField labels, placeholder text, and menu items should be in sentence case."}]},
             {"id":"ec3376fa-13","kind":"document-block","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/documentBlocks/13","name":"guideline: Marking required vs. optional combo boxes in for","fields":[{"path":"content","before":"The value shows a user’s entered text or the option they’ve selected.","after":"Marking required vs. optional combo boxes in forms.\n\nWhen labeling combo boxes in a form, only mark the minority type—either required or optional—to reduce visual clutter: If most combo boxes are optional, mark only the required ones (e.g., add an asterisk or \"(required)\"). If most combo boxes are required, mark only the optional ones (e.g., append \"(optional)\" to their labels). Important: Never use an asterisk to indicate an optional combo box."}]},
-            {"id":"ec3376fa-14","kind":"document-block","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/documentBlocks/14","name":"guideline: Use help text to show hints, formatting, and req","fields":[{"path":"content","before":"Combo boxes should always have an accessible name, typically provided by a visible text label. In rare cases where context is sufficient and an accessibility expert has reviewed the design, the visible label may be hidden. When no visible label is present, the input must still expose an accessible name (for example, in HTML via “aria-label” or “aria-labelledby,” and on other platforms via the platform’s accessible-name mechanism).","after":"Use help text to show hints, formatting, and requirements.\n\nThe description in the help text is flexible and encompasses a range of guidance. Sometimes this guidance is about what to input, and sometime it's about how to input. This includes information such as: An overall description of the input field Hints for what kind of information needs to be input Specific formatting examples or requirements The help text's message should not simply restate the same information in the label in order to prompt someone to interact with it. Don't add help text if it isn't actually relevant or meaningful to a user in order to try to maintain layout continuity with other inputs that require help text."}]},
+            {"id":"ec3376fa-14","kind":"document-block","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/documentBlocks/14","name":"guideline: Use help text to show hints, formatting, and req","fields":[{"path":"content","before":"Combo boxes should always have an accessible name, typically provided by a visible text label. In rare cases where context is sufficient and an accessibility expert has reviewed the design, the visible label may be hidden. When no visible label is present, the input must still expose an accessible name (for example, in HTML via “aria-label” or “aria-labeledby,” and on other platforms via the platform’s accessible-name mechanism).","after":"Use help text to show hints, formatting, and requirements.\n\nThe description in the help text is flexible and encompasses a range of guidance. Sometimes this guidance is about what to input, and sometime it's about how to input. This includes information such as: An overall description of the input field Hints for what kind of information needs to be input Specific formatting examples or requirements The help text's message should not simply restate the same information in the label in order to prompt someone to interact with it. Don't add help text if it isn't actually relevant or meaningful to a user in order to try to maintain layout continuity with other inputs that require help text."}]},
             {"id":"ec3376fa-15","kind":"document-block","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/documentBlocks/15","name":"guideline: Switch help text with error text.\n\nThe help text","fields":[{"path":"content","before":"Labels can be placed either on top or on the side. Top labels are the default and are recommended because they work better with long copy, localization, and responsive layouts. Side labels are most useful when vertical space is limited.","after":"Switch help text with error text.\n\nThe help text area also displays an error message. When a combo box already includes help text and an error is triggered, the help text is replaced with error text. Once the error is resolved, the help text description reappears below the field. Since one gets replaced by the other, the language of the help text and error text need to work together to convey the same messaging. Help text explains the requirement or adds supplementary context for how to successfully complete the input. Error text tells a user how to fix the error by re-stating the input requirements or describing the necessary interaction. Make sure that the help text and the error text include the same essential information so that it isn't lost if one replaces the other like minimum requirements."}]},
             {"id":"ec3376fa-16","kind":"document-block","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/documentBlocks/16","name":"guideline: Write error text that shows a solution.\n\nWrite e","fields":[{"path":"content","before":"When the field label and menu text are too long for the available horizontal space, they wrap to form another line. The field text itself truncates at the end, but the text can be shown in full in the menu.","after":"Write error text that shows a solution.\n\nWrite error messaging in a human-centered way by guiding a user and showing them a solution — don't simply state what's wrong and then leave them guessing as to how to resolve it. Ambiguous error messages can be frustrating and even shame-inducing for users. Also, keep in mind that something that a system may deem an error may not actually be perceived as an error to a user. Error text should be written in 1-2 short, complete sentences and in a clear and straightforward way. End sentences with a period, and never with an exclamation point. For combo boxes, the nature of the error is often related to something that needs to be fixed for in-line validation, so a helpful tone is most appropriate. For example, if someone were to miss filling out a combo box that asks for them to choose a topic, write the error text like you're offering a hint or a tip to help guide them to understand what needs to go in the missing field: \"Choose at least one topic."}]},
             {"id":"ec3376fa-17","kind":"document-block","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/documentBlocks/17","name":"guideline: RTL.\n\nFor RTL (right-to-left) languages, the lay","fields":[{"path":"content","before":"When the help text is too long for the available horizontal space, it wraps to form another line.","after":"RTL.\n\nFor RTL (right-to-left) languages, the layout of a combo box is mirrored. The label is right-aligned and various decorations (e.g., character count, validation icon, error icon) are left-aligned. Make sure to consider that some types of content (e.g., email addresses) are not translated."}]},
@@ -807,6 +807,206 @@
           "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":1992,"title":"feat(design-data): migrate tag and combo-box to level 2","url":"https://github.com/adobe/spectrum-design-data/pull/1992"},
           "entries": [
             {"id":"1eaeba52-0","kind":"relationship","change":"removed","class":"visual","bump":"major","indirect":false,"contexts":["S1 Spacing (alert icon/progress circle to field button)"],"scope":{"property":"visual-to-field-button-quiet","options":null},"record":"93762f2f-359f-538b-a887-4743a2dde574","name":"visual-to-field-button-quiet","fields":[],"before":"6c3c7201-2f5b-455a-bcbf-5e3d783887bf"}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "3.30.0",
+      "version": "4.0.1",
+      "bump": "patch",
+      "date": "2026-11-20",
+      "commit": "16de304f900ebb1d4021f71f5c57e9c5825668e5",
+      "commits": [
+        {
+          "commit": "de570f2598546e75f64ec6ae4322771c26569e89",
+          "date": "2026-11-20",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2000,"title":"feat(design-data): anatomy review and identity migration of anchored overlays and modal dialogs","url":"https://github.com/adobe/spectrum-design-data/pull/2000"},
+          "entries": [],
+          "metadata": {"count":1,"fields":["scope.part","scope.property"]}
+        }
+      ]
+    },
+    {
+      "release": "3.31.0",
+      "version": "4.1.0",
+      "bump": "minor",
+      "date": "2026-11-21",
+      "commit": "1aae2d73e9b2f2b5ba227881a8aaed230ddadc76",
+      "commits": [
+        {
+          "commit": "fd29bb7b5b24685c04b139207165b0bfbdc4a8a0",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2024,"title":"feat(design-data): add combo-box visual recipe","url":"https://github.com/adobe/spectrum-design-data/pull/2024"},
+          "entries": [
+            {"id":"fd29bb7b-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Value"],"scope":{"property":"content-color","options":{"state":["focus-hover"]}},"record":"60d246de-e617-5e1e-9cf5-fb62b64071e3","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["focus-hover"]}]},
+            {"id":"fd29bb7b-1","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Value"],"scope":{"property":"content-color","options":{"state":["focus-not-hover"]}},"record":"892de7e7-5547-5adc-9881-49e205b8f556","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["focus-not-hover"]}]},
+            {"id":"fd29bb7b-2","kind":"visual-recipe","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":[],"record":"combo-box/visual","name":"combo-box","fields":[]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.0.0",
+      "version": "4.1.1",
+      "bump": "patch",
+      "date": "2026-11-21",
+      "commit": "84a3a3a25b832fed1b94bd2edae8141c1013dd49",
+      "commits": [
+        {
+          "commit": "5d6bd008a946579c54356ac519cfb220dd07b3de",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2037,"title":"feat(design-data)!: anatomy component field and subcomponent flag; recipes read component from anatomy","url":"https://github.com/adobe/spectrum-design-data/pull/2037"},
+          "entries": [
+            {"id":"5d6bd008-0","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/anatomy/field-label","name":"field-label","fields":[{"path":"component","after":"field-label"}]},
+            {"id":"5d6bd008-1","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/anatomy/help-text","name":"help-text","fields":[{"path":"component","after":"help-text"}]},
+            {"id":"5d6bd008-2","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/anatomy/in-field-button","name":"in-field-button","fields":[{"path":"component","after":"in-field-button"}]},
+            {"id":"5d6bd008-3","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/anatomy/in-field-progress-circle","name":"in-field-progress-circle","fields":[{"path":"component","after":"in-field-progress-circle"}]},
+            {"id":"5d6bd008-4","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/visual/parts/field-label","name":"field-label","fields":[{"path":"component","before":"field-label"}]},
+            {"id":"5d6bd008-5","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/visual/parts/help-text","name":"help-text","fields":[{"path":"component","before":"help-text"}]}
+          ]
+        },
+        {
+          "commit": "55328ccb343be47b437ec1d56b40d76cfc9f19f1",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2042,"title":"feat(design-data): add the nested with value mapping (text-field isError to help-text negative)","url":"https://github.com/adobe/spectrum-design-data/pull/2042"},
+          "entries": [
+            {"id":"55328ccb-0","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/visual/parts/help-text","name":"help-text","fields":[{"path":"with.variant.map.false","after":"neutral"},{"path":"with.variant.map.true","after":"negative"},{"path":"with.variant.option","after":"isError"}]}
+          ]
+        },
+        {
+          "commit": "1951adf71da6c4b0d9e5419d91134dfe522e1b69",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2044,"title":"feat(design-data)!: presentWhen replaces presentIn on anatomy parts (spec 7.0.0)","url":"https://github.com/adobe/spectrum-design-data/pull/2044"},
+          "entries": [
+            {"id":"1951adf7-0","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/anatomy/field-label","name":"field-label","fields":[{"path":"presentWhen.options.label","after":true}]},
+            {"id":"1951adf7-1","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/anatomy/focus-indicator","name":"focus-indicator","fields":[{"path":"presentIn","before":["keyboard-focus"]},{"path":"presentWhen.states","after":["keyboard-focus"]}]},
+            {"id":"1951adf7-2","kind":"anatomy-part","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/anatomy/help-text","name":"help-text","fields":[{"path":"presentWhen.options.description","after":true}]},
+            {"id":"1951adf7-3","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/anatomy/value","name":"value","fields":[{"path":"presentWhen.options.value","after":true}]},
+            {"id":"1951adf7-4","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/visual/parts/field-label","name":"field-label","fields":[{"path":"visibleWhen.options.label","before":true}]},
+            {"id":"1951adf7-5","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/visual/parts/focus-indicator","name":"focus-indicator","fields":[{"path":"visibleWhen.states","before":["keyboard-focus"]}]},
+            {"id":"1951adf7-6","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/visual/parts/help-text","name":"help-text","fields":[{"path":"visibleWhen.options.description","before":true}]},
+            {"id":"1951adf7-7","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/visual/parts/value","name":"value","fields":[{"path":"visibleWhen.options.value","before":true}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.5.0",
+      "version": "4.2.0",
+      "bump": "minor",
+      "date": "2026-11-23",
+      "commit": "eb04d44c026bf9667f7bcede2ea19a6b79c7f2c0",
+      "commits": [
+        {
+          "commit": "84a4efed661b6b64348fe86f36e4ed8726f6661f",
+          "date": "2026-11-23",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2105,"title":"fix(design-data): combo-box recipe draws a sized field, the menu trigger button and the error icon","url":"https://github.com/adobe/spectrum-design-data/pull/2105"},
+          "entries": [
+            {"id":"84a4efed-0","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/anatomy/error-icon","name":"error-icon","fields":[{"path":"presentWhen.options.isError","after":true}]},
+            {"id":"84a4efed-1","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/visual/parts/container","name":"container","fields":[{"path":"props.width.dimension","before":"width"},{"path":"props.width.relationship.part","after":"container"},{"path":"props.width.relationship.property","after":"width"}]},
+            {"id":"84a4efed-2","kind":"visual-part","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":[],"record":"combo-box/visual/parts/error-icon","name":"error-icon","fields":[]},
+            {"id":"84a4efed-3","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/visual/parts/field","name":"field","fields":[{"path":"children","before":["value"],"after":["value","error-icon","in-field-button"]},{"path":"props.justify.value","after":"end"}]},
+            {"id":"84a4efed-4","kind":"visual-part","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":[],"record":"combo-box/visual/parts/in-field-button","name":"in-field-button","fields":[]},
+            {"id":"84a4efed-5","kind":"visual","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/visual/notVisual","name":"notVisual","fields":[{"path":"notVisual","before":["labelPosition","hasAutocomplete","menuTrigger","isReadOnly","errorMessage","hover-button-area"],"after":["labelPosition","width","hasAutocomplete","menuTrigger","isReadOnly","errorMessage","hover-button-area"]}]}
+          ]
+        },
+        {
+          "commit": "f3dbfc82b22d5bf72b1edbda8ca95cc999313b7e",
+          "date": "2026-11-23",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2119,"title":"feat(design-data): dimension fallback for the width option (combo-box, search-field)","url":"https://github.com/adobe/spectrum-design-data/pull/2119"},
+          "entries": [
+            {"id":"f3dbfc82-0","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/visual/parts/container","name":"container","fields":[{"path":"props.width.dimension","after":"width"},{"path":"props.width.fallback.relationship.part","after":"container"},{"path":"props.width.fallback.relationship.property","after":"width"},{"path":"props.width.relationship.part","before":"container"},{"path":"props.width.relationship.property","before":"width"}]},
+            {"id":"f3dbfc82-1","kind":"visual","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/visual/notVisual","name":"notVisual","fields":[{"path":"notVisual","before":["labelPosition","width","hasAutocomplete","menuTrigger","isReadOnly","errorMessage","hover-button-area"],"after":["labelPosition","hasAutocomplete","menuTrigger","isReadOnly","errorMessage","hover-button-area"]}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.6.0",
+      "version": "5.0.0",
+      "bump": "major",
+      "date": "2026-11-24",
+      "commit": "5b27625e31d7c3969edf8ec6bb9f982092761193",
+      "commits": [
+        {
+          "commit": "bceef532dc1943f67280563cc997f1cc40b57f81",
+          "date": "2026-11-24",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2157,"title":"fix(design-data): remove retired combo-box, calendar and close-button data","url":"https://github.com/adobe/spectrum-design-data/pull/2157"},
+          "entries": [
+            {"id":"bceef532-0","kind":"anatomy-part","change":"removed","class":"api","bump":"major","indirect":false,"contexts":[],"record":"combo-box/anatomy/placeholder","name":"placeholder","fields":[],"before":{"name":"placeholder","description":"Hint text shown while the field is empty."}},
+            {"id":"bceef532-1","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/anatomy/field","name":"field","fields":[{"path":"contains","before":["leading-icon","prefix","value","placeholder","error-icon","in-field-progress-circle","in-field-button","focus-indicator"],"after":["leading-icon","prefix","value","error-icon","in-field-progress-circle","in-field-button","focus-indicator"]}]},
+            {"id":"bceef532-2","kind":"anatomy-part","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/anatomy/prefix","name":"prefix","fields":[{"path":"description","before":"Short fixed text shown before the value or placeholder.","after":"Short fixed text shown before the value."}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.9.0",
+      "version": "5.0.1",
+      "bump": "patch",
+      "date": "2026-11-27",
+      "commit": "7a22cbd98e481c2d56af60373b60312c4008a14e",
+      "commits": [
+        {
+          "commit": "7161bb00cb098860da8b68a7859f4a2d5ae1c6f2",
+          "date": "2026-11-26",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2197,"title":"feat(sdk): show the derived legacy name for every token and drop 164 pins","url":"https://github.com/adobe/spectrum-design-data/pull/2197"},
+          "entries": [
+            {"id":"7161bb00-0","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Border"],"record":"496571fc-18ce-44a3-a89e-40ff6397adcd","name":"color[object=border,state=?,variant=negative]","fields":[{"path":"name.legacyKey","before":"negative-border-color-hover"}]},
+            {"id":"7161bb00-1","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Border"],"record":"6effed65-3d52-465f-9eb2-7994f1ee90fb","name":"color[object=border,state=?,variant=negative]","fields":[{"path":"name.legacyKey","before":"negative-border-color-default"}]},
+            {"id":"7161bb00-2","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Border"],"record":"aae2b3a5-1f68-4832-9539-62227179e69e","name":"color[object=border,state=?,variant=negative]","fields":[{"path":"name.legacyKey","before":"negative-border-color-focus"}]},
+            {"id":"7161bb00-3","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Focus ring"],"record":"fe914904-a368-414b-a4ac-21c0b0340d05","name":"color[object=focus-indicator]","fields":[{"path":"name.legacyKey","before":"focus-indicator-color"}]},
+            {"id":"7161bb00-4","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (prefix to value/placeholder)"],"record":"2f10fab2-66e0-4007-9c01-9643d472ba3b","name":"gap[size=l,structure=base]","fields":[{"path":"name.legacyKey","before":"base-gap-large"}]},
+            {"id":"7161bb00-5","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (prefix to value/placeholder)"],"record":"9898011f-a47c-4d5d-a74e-70b5f8d0b91c","name":"gap[size=m,structure=base]","fields":[{"path":"name.legacyKey","before":"base-gap-medium"}]},
+            {"id":"7161bb00-6","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (prefix to value/placeholder)"],"record":"1247c1ab-9e31-482a-832c-d32911a1e698","name":"gap[size=s,structure=base]","fields":[{"path":"name.legacyKey","before":"base-gap-small"}]},
+            {"id":"7161bb00-7","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (prefix to value/placeholder)"],"record":"42da5f00-7ba7-4a9a-8ab4-6f3552e22fdd","name":"gap[size=xl,structure=base]","fields":[{"path":"name.legacyKey","before":"base-gap-extra-large"}]},
+            {"id":"7161bb00-8","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"865f1ee3-4e60-433f-9685-1bf0ea9403de","name":"height[scale=desktop,size=l,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-large"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-9","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"61de58a3-53ed-4dd8-8937-08920b00968c","name":"height[scale=desktop,size=m,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-medium"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-10","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"e41a0142-7428-43bf-aedc-3b8d9c70bdf1","name":"height[scale=desktop,size=s,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-small"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-11","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"7b41adba-a18a-41c8-841f-b199f807e0a9","name":"height[scale=desktop,size=xl,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-extra-large"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-12","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"7b98b58f-4270-5191-81ce-a4f7a6917d40","name":"height[scale=mobile,size=l,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-large"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."},
+            {"id":"7161bb00-13","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"e770bf1c-435f-5480-962d-c4cac4480ee7","name":"height[scale=mobile,size=m,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-medium"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."},
+            {"id":"7161bb00-14","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"7e113a29-1713-5fba-9ecc-72edf3b2cbd9","name":"height[scale=mobile,size=s,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-small"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."},
+            {"id":"7161bb00-15","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"9b0fc8da-fc8a-5694-b5d5-b51775c8fb19","name":"height[scale=mobile,size=xl,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-extra-large"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."},
+            {"id":"7161bb00-16","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Leading icon (leading icon to end edge)","Spacing (start/end edge to value)"],"record":"ece70425-e509-45cc-8336-76fc8afdb921","name":"padding-horizontal[scale=desktop,size=l,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-horizontal-large"}]},
+            {"id":"7161bb00-17","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Leading icon (leading icon to end edge)","Spacing (start/end edge to value)"],"record":"52a75511-eb1b-4de2-a1bb-959365d8dc1a","name":"padding-horizontal[scale=desktop,size=m,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-horizontal-medium"}]},
+            {"id":"7161bb00-18","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Leading icon (leading icon to end edge)","Spacing (start/end edge to value)"],"record":"ba072414-2cdd-4773-86a5-11ca47c08e23","name":"padding-horizontal[scale=desktop,size=s,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-horizontal-small"}]},
+            {"id":"7161bb00-19","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Leading icon (leading icon to end edge)","Spacing (start/end edge to value)"],"record":"b32fb20b-31a7-43da-ba38-b9a177d0cffa","name":"padding-horizontal[scale=desktop,size=xl,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-horizontal-extra-large"}]},
+            {"id":"7161bb00-20","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Leading icon (leading icon to end edge)","Spacing (start/end edge to value)"],"record":"38e5af78-cb3e-4ff4-9849-28f9d4c56a38","name":"padding-horizontal[scale=mobile,size=l,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-horizontal-large"}]},
+            {"id":"7161bb00-21","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Leading icon (leading icon to end edge)","Spacing (start/end edge to value)"],"record":"71731484-e759-4a5f-89ed-9fe04ac19aed","name":"padding-horizontal[scale=mobile,size=m,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-horizontal-medium"}]},
+            {"id":"7161bb00-22","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Leading icon (leading icon to end edge)","Spacing (start/end edge to value)"],"record":"6b43633d-8f29-4c24-b26e-687d6f161bce","name":"padding-horizontal[scale=mobile,size=s,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-horizontal-small"}]},
+            {"id":"7161bb00-23","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Leading icon (leading icon to end edge)","Spacing (start/end edge to value)"],"record":"698fa3d4-32dc-4cd2-bb79-d320effd8674","name":"padding-horizontal[scale=mobile,size=xl,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-horizontal-extra-large"}]},
+            {"id":"7161bb00-24","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (top/bottom edge to alert icon)","Spacing (top/bottom edge to in-field progress circle icon)","Spacing (top/bottom edge to text: inline)"],"record":"cc707192-e70f-4965-8582-55fa97d02184","name":"padding-vertical[size=l,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-vertical-large"}]},
+            {"id":"7161bb00-25","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (top/bottom edge to alert icon)","Spacing (top/bottom edge to in-field progress circle icon)","Spacing (top/bottom edge to text: inline)"],"record":"5741f832-f012-45bc-9e87-6e07ab2cb87f","name":"padding-vertical[size=m,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-vertical-medium"}]},
+            {"id":"7161bb00-26","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (top/bottom edge to alert icon)","Spacing (top/bottom edge to in-field progress circle icon)"],"record":"80b4ea6a-2f97-4d23-9256-61e30ed07f4d","name":"padding-vertical[size=s,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-vertical-small"}]},
+            {"id":"7161bb00-27","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Leading icon (top/bottom edge to leading icon) position: inline","Spacing (top/bottom edge to alert icon)","Spacing (top/bottom edge to in-field progress circle icon)","Spacing (top/bottom edge to text: inline)"],"record":"62ea5f0e-3cb5-4535-8cd1-a7f30ba932fc","name":"padding-vertical[size=xl,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-vertical-extra-large"}]},
+            {"id":"7161bb00-28","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (top/bottom edge to text: inline)"],"record":"e4437bc9-3acf-4bb5-9dab-39157a0d5e47","name":"padding-vertical[size=xs,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-vertical-extra-small"}]},
+            {"id":"7161bb00-29","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width (default)"],"record":"0fb38ac8-dbfb-442a-b142-3435102fe879","name":"width[anatomy=field,scale=desktop,size=l]","fields":[{"path":"name.legacyKey","before":"field-width-large"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-30","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width (default)"],"record":"7f0d2bf8-2dda-4413-893e-1b1003e9c77d","name":"width[anatomy=field,scale=desktop,size=m]","fields":[{"path":"name.legacyKey","before":"field-width-medium"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-31","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width (default)"],"record":"188453d2-7e27-414d-b5a2-680653844526","name":"width[anatomy=field,scale=desktop,size=s]","fields":[{"path":"name.legacyKey","before":"field-width-small"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-32","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width (default)"],"record":"4c09da43-93d3-46ed-8302-dc685d099097","name":"width[anatomy=field,scale=desktop,size=xl]","fields":[{"path":"name.legacyKey","before":"field-width-extra-large"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-33","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width (default)"],"record":"2422391b-9ccc-521a-a4b8-0ce1aa01bb7b","name":"width[anatomy=field,scale=mobile,size=l]","fields":[{"path":"name.legacyKey","before":"field-width-large"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."},
+            {"id":"7161bb00-34","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width (default)"],"record":"96d49f3b-62aa-5948-ad46-4c069630ad48","name":"width[anatomy=field,scale=mobile,size=m]","fields":[{"path":"name.legacyKey","before":"field-width-medium"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."},
+            {"id":"7161bb00-35","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width (default)"],"record":"1e14bd31-91d6-5968-9a56-2c543145dc45","name":"width[anatomy=field,scale=mobile,size=s]","fields":[{"path":"name.legacyKey","before":"field-width-small"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."},
+            {"id":"7161bb00-36","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width (default)"],"record":"14c5152e-77ae-5f05-b80c-286323b648b4","name":"width[anatomy=field,scale=mobile,size=xl]","fields":[{"path":"name.legacyKey","before":"field-width-extra-large"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.13.0",
+      "version": "5.0.2",
+      "bump": "patch",
+      "date": "2026-11-29",
+      "commit": "4887fe24f97dc8204277b7b288cc6fe7694f6987",
+      "commits": [
+        {
+          "commit": "13c1fc26edc2a89090296252e110bafaf57fe4fc",
+          "date": "2026-11-28",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2277,"title":"feat(design-data): override a nested component's content icon, add calendar icon","url":"https://github.com/adobe/spectrum-design-data/pull/2277"},
+          "entries": [
+            {"id":"13c1fc26-0","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/visual/parts/in-field-button","name":"in-field-button","fields":[{"path":"with.icon","after":true}]}
           ]
         }
       ]

@@ -539,6 +539,126 @@
           "metadata": {"count":36,"fields":["context","contextQualifier","contextRole","scope.part"]}
         }
       ]
+    },
+    {
+      "release": "3.31.0",
+      "version": "3.1.0",
+      "bump": "minor",
+      "date": "2026-11-21",
+      "commit": "1aae2d73e9b2f2b5ba227881a8aaed230ddadc76",
+      "commits": [
+        {
+          "commit": "3576f7de9ea88eae0dd3db73734e3960d257e029",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2020,"title":"feat(design-data): add tag visual recipe","url":"https://github.com/adobe/spectrum-design-data/pull/2020"},
+          "entries": [
+            {"id":"3576f7de-0","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Label and icon"],"scope":{"property":"content-color","options":{"isSelected":true,"isEmphasized":true,"isDisabled":false}},"record":"a914a65e-52f3-5671-a205-89df7e40cf73","name":"content-color[isDisabled=?,isEmphasized=?,isSelected=?]","fields":[{"path":"scope.property","before":"color","after":"content-color"}]},
+            {"id":"3576f7de-1","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Label and icon"],"scope":{"property":"content-color","options":{"isSelected":true,"isEmphasized":false,"isDisabled":false}},"record":"57a45fdb-87df-556c-baa7-e94a415a51f4","name":"content-color[isDisabled=?,isEmphasized=?,isSelected=?]","fields":[{"path":"scope.property","before":"color","after":"content-color"}]},
+            {"id":"3576f7de-2","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Label and icon"],"scope":{"property":"content-color","options":{"isSelected":true,"isEmphasized":false,"isDisabled":false}},"record":"b04f6adc-fd94-592c-a7e0-7147b6191d54","name":"content-color[isDisabled=?,isEmphasized=?,isSelected=?]","fields":[{"path":"scope.property","before":"color","after":"content-color"}]},
+            {"id":"3576f7de-3","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Label and icon"],"scope":{"property":"content-color","options":{"isSelected":true,"isEmphasized":false,"isDisabled":false}},"record":"24e0bdc7-7bd6-54a0-9d45-7fe040b40ee8","name":"content-color[isDisabled=?,isEmphasized=?,isSelected=?]","fields":[{"path":"scope.property","before":"color","after":"content-color"}]},
+            {"id":"3576f7de-4","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Background"],"scope":{"property":"color","options":{"isSelected":false,"isDisabled":false,"state":["hover"]}},"record":"27ca88ce-9b83-598d-bc98-25ef57d9652d","name":"color[isDisabled=?,isSelected=?,state=?]","fields":[{"path":"scope.options.state","before":["hover","keyboard-focus"],"after":["hover"]}]},
+            {"id":"3576f7de-5","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Background"],"scope":{"property":"color","options":{"isSelected":false,"isDisabled":false,"state":["hover"]}},"record":"5402012a-e4c5-5e96-8630-c7397e71fecf","name":"color[isDisabled=?,isSelected=?,state=?]","fields":[{"path":"scope.options.state","before":["hover","keyboard-focus"],"after":["hover"]}]},
+            {"id":"3576f7de-6","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Background"],"scope":{"property":"color","options":{"isSelected":false,"isDisabled":false,"state":["hover"]}},"record":"0886d775-21b9-58e0-9e90-a6a915211936","name":"color[isDisabled=?,isSelected=?,state=?]","fields":[{"path":"scope.options.state","before":["hover","keyboard-focus"],"after":["hover"]}]},
+            {"id":"3576f7de-7","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Background"],"scope":{"property":"color","options":{"isSelected":false,"isDisabled":false,"state":["keyboard-focus"]}},"record":"042fa2f4-952b-5e50-ac3a-e7dcf7c85fd5","name":"color[isDisabled=?,isSelected=?,state=?]","fields":[],"after":"8de4888d-8da5-45a0-8d5d-64a734993ae4"},
+            {"id":"3576f7de-8","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Background"],"scope":{"property":"color","options":{"isSelected":false,"isDisabled":false,"state":["keyboard-focus"]}},"record":"060f5d2d-9fdb-5b3d-88be-1dac075ed051","name":"color[isDisabled=?,isSelected=?,state=?]","fields":[],"after":"0a676e7a-8a89-4607-a918-3abcfb0234a2"},
+            {"id":"3576f7de-9","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Background"],"scope":{"property":"color","options":{"isSelected":false,"isDisabled":false,"state":["keyboard-focus"]}},"record":"2f41b79d-575b-5628-b947-d1e7b831c842","name":"color[isDisabled=?,isSelected=?,state=?]","fields":[],"after":"eaad36fe-2827-4404-8876-060de75c2b34"},
+            {"id":"3576f7de-10","kind":"visual-recipe","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":[],"record":"tag/visual","name":"tag","fields":[]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.0.0",
+      "version": "3.1.1",
+      "bump": "patch",
+      "date": "2026-11-21",
+      "commit": "84a3a3a25b832fed1b94bd2edae8141c1013dd49",
+      "commits": [
+        {
+          "commit": "5d6bd008a946579c54356ac519cfb220dd07b3de",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2037,"title":"feat(design-data)!: anatomy component field and subcomponent flag; recipes read component from anatomy","url":"https://github.com/adobe/spectrum-design-data/pull/2037"},
+          "entries": [
+            {"id":"5d6bd008-0","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"tag/anatomy/avatar","name":"avatar","fields":[{"path":"component","after":"avatar"}]},
+            {"id":"5d6bd008-1","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"tag/anatomy/clear-button","name":"clear-button","fields":[{"path":"component","after":"clear-button"}]},
+            {"id":"5d6bd008-2","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"tag/visual/parts/avatar","name":"avatar","fields":[{"path":"component","before":"avatar"}]},
+            {"id":"5d6bd008-3","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"tag/visual/parts/clear-button","name":"clear-button","fields":[{"path":"component","before":"clear-button"}]}
+          ]
+        },
+        {
+          "commit": "1951adf71da6c4b0d9e5419d91134dfe522e1b69",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2044,"title":"feat(design-data)!: presentWhen replaces presentIn on anatomy parts (spec 7.0.0)","url":"https://github.com/adobe/spectrum-design-data/pull/2044"},
+          "entries": [
+            {"id":"1951adf7-0","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"tag/anatomy/avatar","name":"avatar","fields":[{"path":"presentWhen.options.hasAvatar","after":true}]},
+            {"id":"1951adf7-1","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"tag/anatomy/clear-button","name":"clear-button","fields":[{"path":"presentWhen.options.isRemovable","after":true}]},
+            {"id":"1951adf7-2","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"tag/anatomy/focus-indicator","name":"focus-indicator","fields":[{"path":"presentIn","before":["keyboard-focus"]},{"path":"presentWhen.states","after":["keyboard-focus"]}]},
+            {"id":"1951adf7-3","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"tag/anatomy/icon","name":"icon","fields":[{"path":"presentWhen.options.icon","after":true}]},
+            {"id":"1951adf7-4","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"tag/visual/parts/avatar","name":"avatar","fields":[{"path":"visibleWhen.options.hasAvatar","before":true}]},
+            {"id":"1951adf7-5","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"tag/visual/parts/clear-button","name":"clear-button","fields":[{"path":"visibleWhen.options.isRemovable","before":true}]},
+            {"id":"1951adf7-6","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"tag/visual/parts/focus-indicator","name":"focus-indicator","fields":[{"path":"visibleWhen.states","before":["keyboard-focus"]}]},
+            {"id":"1951adf7-7","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"tag/visual/parts/icon","name":"icon","fields":[{"path":"visibleWhen.options.icon","before":true}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.6.0",
+      "version": "3.1.2",
+      "bump": "patch",
+      "date": "2026-11-24",
+      "commit": "5b27625e31d7c3969edf8ec6bb9f982092761193",
+      "commits": [
+        {
+          "commit": "6d455abbccf06bba76ab55ea12aef8f431894a03",
+          "date": "2026-11-24",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2147,"title":"feat(design-data): nested component part can inherit the host's content color","url":"https://github.com/adobe/spectrum-design-data/pull/2147"},
+          "entries": [
+            {"id":"6d455abb-0","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"tag/visual/parts/clear-button","name":"clear-button","fields":[{"path":"inherit","after":["contentColor"]}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.9.0",
+      "version": "3.1.3",
+      "bump": "patch",
+      "date": "2026-11-27",
+      "commit": "7a22cbd98e481c2d56af60373b60312c4008a14e",
+      "commits": [
+        {
+          "commit": "7161bb00cb098860da8b68a7859f4a2d5ae1c6f2",
+          "date": "2026-11-26",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2197,"title":"feat(sdk): show the derived legacy name for every token and drop 164 pins","url":"https://github.com/adobe/spectrum-design-data/pull/2197"},
+          "entries": [
+            {"id":"7161bb00-0","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Focus indicator"],"record":"fe914904-a368-414b-a4ac-21c0b0340d05","name":"color[object=focus-indicator]","fields":[{"path":"name.legacyKey","before":"focus-indicator-color"}]},
+            {"id":"7161bb00-1","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (cross icon to end edge)","Spacing (visual to label)"],"record":"2f10fab2-66e0-4007-9c01-9643d472ba3b","name":"gap[size=l,structure=base]","fields":[{"path":"name.legacyKey","before":"base-gap-large"}]},
+            {"id":"7161bb00-2","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (cross icon to end edge)","Spacing (visual to label)"],"record":"9898011f-a47c-4d5d-a74e-70b5f8d0b91c","name":"gap[size=m,structure=base]","fields":[{"path":"name.legacyKey","before":"base-gap-medium"}]},
+            {"id":"7161bb00-3","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (cross icon to end edge)","Spacing (visual to label)"],"record":"1247c1ab-9e31-482a-832c-d32911a1e698","name":"gap[size=s,structure=base]","fields":[{"path":"name.legacyKey","before":"base-gap-small"}]},
+            {"id":"7161bb00-4","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Minimum height"],"record":"865f1ee3-4e60-433f-9685-1bf0ea9403de","name":"height[scale=desktop,size=l,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-large"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-5","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Minimum height"],"record":"61de58a3-53ed-4dd8-8937-08920b00968c","name":"height[scale=desktop,size=m,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-medium"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-6","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Minimum height"],"record":"e41a0142-7428-43bf-aedc-3b8d9c70bdf1","name":"height[scale=desktop,size=s,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-small"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-7","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Minimum height"],"record":"7b98b58f-4270-5191-81ce-a4f7a6917d40","name":"height[scale=mobile,size=l,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-large"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."},
+            {"id":"7161bb00-8","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Minimum height"],"record":"e770bf1c-435f-5480-962d-c4cac4480ee7","name":"height[scale=mobile,size=m,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-medium"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."},
+            {"id":"7161bb00-9","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Minimum height"],"record":"7e113a29-1713-5fba-9ecc-72edf3b2cbd9","name":"height[scale=mobile,size=s,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-small"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."},
+            {"id":"7161bb00-10","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (label to cross icon)","Spacing (start/end edges)","Spacing (top/bottom edge to cross icon)"],"record":"ece70425-e509-45cc-8336-76fc8afdb921","name":"padding-horizontal[scale=desktop,size=l,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-horizontal-large"}]},
+            {"id":"7161bb00-11","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (label to cross icon)","Spacing (start/end edges)","Spacing (top/bottom edge to cross icon)"],"record":"52a75511-eb1b-4de2-a1bb-959365d8dc1a","name":"padding-horizontal[scale=desktop,size=m,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-horizontal-medium"}]},
+            {"id":"7161bb00-12","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (label to cross icon)","Spacing (start/end edges)","Spacing (top/bottom edge to cross icon)"],"record":"ba072414-2cdd-4773-86a5-11ca47c08e23","name":"padding-horizontal[scale=desktop,size=s,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-horizontal-small"}]},
+            {"id":"7161bb00-13","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (label to cross icon)","Spacing (start/end edges)","Spacing (top/bottom edge to cross icon)"],"record":"38e5af78-cb3e-4ff4-9849-28f9d4c56a38","name":"padding-horizontal[scale=mobile,size=l,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-horizontal-large"}]},
+            {"id":"7161bb00-14","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (label to cross icon)","Spacing (start/end edges)","Spacing (top/bottom edge to cross icon)"],"record":"71731484-e759-4a5f-89ed-9fe04ac19aed","name":"padding-horizontal[scale=mobile,size=m,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-horizontal-medium"}]},
+            {"id":"7161bb00-15","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (label to cross icon)","Spacing (start/end edges)","Spacing (top/bottom edge to cross icon)"],"record":"6b43633d-8f29-4c24-b26e-687d6f161bce","name":"padding-horizontal[scale=mobile,size=s,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-horizontal-small"}]},
+            {"id":"7161bb00-16","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (top edge to label)","Spacing (top/bottom edge to avatar)","Spacing (top/bottom edge to icon)"],"record":"cc707192-e70f-4965-8582-55fa97d02184","name":"padding-vertical[size=l,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-vertical-large"}]},
+            {"id":"7161bb00-17","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (top edge to label)","Spacing (top/bottom edge to avatar)","Spacing (top/bottom edge to icon)"],"record":"5741f832-f012-45bc-9e87-6e07ab2cb87f","name":"padding-vertical[size=m,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-vertical-medium"}]},
+            {"id":"7161bb00-18","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (top edge to label)","Spacing (top/bottom edge to avatar)","Spacing (top/bottom edge to icon)"],"record":"80b4ea6a-2f97-4d23-9256-61e30ed07f4d","name":"padding-vertical[size=s,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-vertical-small"}]},
+            {"id":"7161bb00-19","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Components"],"record":"5ac99ff7-ff5d-48c3-96fd-6cd32a5d1306","name":"size[anatomy=visual,scale=desktop,scaleIndex=?]","fields":[{"path":"name.legacyKey","before":"visual-size-75"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-20","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Components"],"record":"c95dc6f0-3784-4367-86ea-bcccd6123a88","name":"size[anatomy=visual,scale=desktop,scaleIndex=?]","fields":[{"path":"name.legacyKey","before":"visual-size-50"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-21","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Components"],"record":"cae804bb-ebef-480b-a98f-15452dff5650","name":"size[anatomy=visual,scale=desktop,scaleIndex=?]","fields":[{"path":"name.legacyKey","before":"visual-size-100"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-22","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Components"],"record":"10ddbd2f-ebf5-5023-aa64-66378d702f99","name":"size[anatomy=visual,scale=mobile,scaleIndex=?]","fields":[{"path":"name.legacyKey","before":"visual-size-100"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."},
+            {"id":"7161bb00-23","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Components"],"record":"486839c8-66f0-58f8-a9c7-f2ca0272620d","name":"size[anatomy=visual,scale=mobile,scaleIndex=?]","fields":[{"path":"name.legacyKey","before":"visual-size-50"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."},
+            {"id":"7161bb00-24","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Components"],"record":"90cde499-440b-584a-af95-26799a05e23e","name":"size[anatomy=visual,scale=mobile,scaleIndex=?]","fields":[{"path":"name.legacyKey","before":"visual-size-75"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."}
+          ]
+        }
+      ]
     }
   ]
 }

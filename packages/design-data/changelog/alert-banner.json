@@ -196,7 +196,7 @@
             {"id":"8cbc6c0d-38","kind":"anatomy-part","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"alert-banner/anatomy/container","name":"container","fields":[],"after":{"name":"container","description":"Full-width surface that holds the message and its actions.","required":true,"contains":["icon","text","button","close-button"]}},
             {"id":"8cbc6c0d-39","kind":"anatomy-part","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"alert-banner/anatomy/icon","name":"icon","fields":[],"after":{"name":"icon","description":"Icon indicating the alert's severity (Figma alert icon)."}},
             {"id":"8cbc6c0d-40","kind":"anatomy-part","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"alert-banner/anatomy/text","name":"text","fields":[],"after":{"name":"text","description":"Message text.","required":true}},
-            {"id":"8cbc6c0d-41","kind":"component","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"alert-banner/anatomyReview","name":"anatomyReview","fields":[{"path":"anatomyReview.notes","after":"Owner decisions (A137, 2026-11-20): explicit root part container; icon (registry alias alert-icon); single text part named text; button and close-button are parts. The unpinned Background colour records are pinned to a variant by the bold-fill token they alias in in-line-alert. React Spectrum S2 has no alert banner; Figma POC not re-read."}]}
+            {"id":"8cbc6c0d-41","kind":"component","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"alert-banner/anatomyReview","name":"anatomyReview","fields":[{"path":"anatomyReview.notes","after":"Owner decisions (A137, 2026-11-20): explicit root part container; icon (registry alias alert-icon); single text part named text; button and close-button are parts. The unpinned Background color records are pinned to a variant by the bold-fill token they alias in in-line-alert. React Spectrum S2 has no alert banner; Figma POC not re-read."}]}
           ],
           "metadata": {"count":5,"fields":["anatomyReview.reviewedIn","anatomyReview.status","scope.part"]}
         }
@@ -222,6 +222,136 @@
             {"id":"fc69dda6-5","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"font-size","options":null},"record":"d300b05a-45bf-51f1-b33c-8d7bb0280375","name":"font-size","fields":[{"path":"scope.property","before":"font-size-100","after":"font-size"}]},
             {"id":"fc69dda6-6","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"line-height","options":null},"record":"3913938f-e79d-57f3-952a-46323a69fe84","name":"line-height","fields":[{"path":"scope.property","before":"line-height-100","after":"line-height"}]},
             {"id":"fc69dda6-7","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"line-height","options":null},"record":"9a980ebc-1a31-5197-b637-281c0381ebca","name":"line-height","fields":[{"path":"scope.property","before":"line-height-100","after":"line-height"}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "3.31.0",
+      "version": "2.1.0",
+      "bump": "minor",
+      "date": "2026-11-21",
+      "commit": "1aae2d73e9b2f2b5ba227881a8aaed230ddadc76",
+      "commits": [
+        {
+          "commit": "1ae6569690f1429b734139c8703f678e59884f64",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2022,"title":"feat(design-data): add toast, alert banner and in-line alert visual recipes","url":"https://github.com/adobe/spectrum-design-data/pull/2022"},
+          "entries": [
+            {"id":"1ae65696-0","kind":"visual-recipe","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":[],"record":"alert-banner/visual","name":"alert-banner","fields":[]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "3.31.1",
+      "version": "2.2.0",
+      "bump": "minor",
+      "date": "2026-11-21",
+      "commit": "6f91b0186b2b8907ab6ece55b4c0a5984dcc4fdb",
+      "commits": [
+        {
+          "commit": "2370b994c5b72d8a51672b6310d8df77c3293b8a",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2030,"title":"fix(design-data): engine slice 3 default fallback and scale pin","url":"https://github.com/adobe/spectrum-design-data/pull/2030"},
+          "entries": [
+            {"id":"2370b994-0","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"alert-banner/visual/parts/container","name":"container","fields":[{"path":"props.paddingInlineEnd.relationship.between.from","after":"end-edge"},{"path":"props.paddingInlineEnd.relationship.between.to","after":"close-button"},{"path":"props.paddingInlineEnd.relationship.part","after":"container"},{"path":"props.paddingInlineEnd.relationship.property","after":"space-between"}]}
+          ]
+        },
+        {
+          "commit": "6f91b0186b2b8907ab6ece55b4c0a5984dcc4fdb",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2033,"title":"feat(design-data): add type-style records to status-light, toast, alert-banner and in-line-alert","url":"https://github.com/adobe/spectrum-design-data/pull/2033"},
+          "entries": [
+            {"id":"6f91b018-0","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Text"],"scope":{"property":"type-style","options":null},"record":"a21940b0-5950-5a35-98a7-b211d38cfd4b","name":"type-style","fields":[],"after":"567a8eff-028f-4de1-b58a-a0473775219f"}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.0.0",
+      "version": "3.0.0",
+      "bump": "major",
+      "date": "2026-11-21",
+      "commit": "84a3a3a25b832fed1b94bd2edae8141c1013dd49",
+      "commits": [
+        {
+          "commit": "fcdce330770f35d5b768566b55219d17ee2d6940",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2036,"title":"feat(design-data): move status-light, toast and alert-banner recipes to typeStyle","url":"https://github.com/adobe/spectrum-design-data/pull/2036"},
+          "entries": [
+            {"id":"fcdce330-0","kind":"relationship","change":"removed","class":"visual","bump":"major","indirect":false,"contexts":["Text"],"scope":{"property":"font-family","options":null},"record":"21d0c575-663a-5f86-b8d4-4cf4bcd4d688","name":"font-family","fields":[],"before":"45d43d4e-a4e4-4c5f-94ec-644a81300eb0"},
+            {"id":"fcdce330-1","kind":"relationship","change":"removed","class":"visual","bump":"major","indirect":false,"contexts":["Text"],"scope":{"property":"font-weight","options":null},"record":"838cfd60-fc7d-591e-9668-7d61ced99d51","name":"font-weight","fields":[],"before":"02a94ddf-1007-4c86-8863-905874e40f95"},
+            {"id":"fcdce330-2","kind":"relationship","change":"removed","class":"visual","bump":"major","indirect":false,"contexts":["Text"],"scope":{"property":"font-style","options":null},"record":"87bf7f38-ce02-51ec-9060-e48dffd3fb0c","name":"font-style","fields":[],"before":"25668698-bf78-46f4-bc6c-8fea068ddb34"},
+            {"id":"fcdce330-3","kind":"relationship","change":"removed","class":"visual","bump":"major","indirect":false,"contexts":["Text"],"scope":{"property":"font-size","options":null},"record":"eb1358f7-4f82-504d-a360-8da387b4fcca","name":"font-size","fields":[],"before":"938e2d24-1e90-48f0-a596-595a69103707"},
+            {"id":"fcdce330-4","kind":"relationship","change":"removed","class":"visual","bump":"major","indirect":false,"contexts":["Text"],"scope":{"property":"font-size","options":null},"record":"d300b05a-45bf-51f1-b33c-8d7bb0280375","name":"font-size","fields":[],"before":"2f9ee3cf-ccb1-4f0b-aed6-96e472fb7411"},
+            {"id":"fcdce330-5","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"alert-banner/visual/parts/text","name":"text","fields":[{"path":"props.fontFamily.relationship.part","before":"text"},{"path":"props.fontFamily.relationship.property","before":"font-family"},{"path":"props.fontSize.relationship.part","before":"text"},{"path":"props.fontSize.relationship.property","before":"font-size"},{"path":"props.fontWeight.relationship.part","before":"text"},{"path":"props.fontWeight.relationship.property","before":"font-weight"},{"path":"props.typeStyle.relationship.part","after":"text"},{"path":"props.typeStyle.relationship.property","after":"type-style"}]}
+          ]
+        },
+        {
+          "commit": "5d6bd008a946579c54356ac519cfb220dd07b3de",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2037,"title":"feat(design-data)!: anatomy component field and subcomponent flag; recipes read component from anatomy","url":"https://github.com/adobe/spectrum-design-data/pull/2037"},
+          "entries": [
+            {"id":"5d6bd008-0","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"alert-banner/anatomy/button","name":"button","fields":[{"path":"component","after":"button"}]},
+            {"id":"5d6bd008-1","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"alert-banner/anatomy/close-button","name":"close-button","fields":[{"path":"component","after":"close-button"}]},
+            {"id":"5d6bd008-2","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"alert-banner/visual/parts/close-button","name":"close-button","fields":[{"path":"component","before":"close-button"}]}
+          ]
+        },
+        {
+          "commit": "1951adf71da6c4b0d9e5419d91134dfe522e1b69",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2044,"title":"feat(design-data)!: presentWhen replaces presentIn on anatomy parts (spec 7.0.0)","url":"https://github.com/adobe/spectrum-design-data/pull/2044"},
+          "entries": [
+            {"id":"1951adf7-0","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"alert-banner/anatomy/close-button","name":"close-button","fields":[{"path":"presentWhen.options.isDismissible","after":true}]},
+            {"id":"1951adf7-1","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"alert-banner/anatomy/icon","name":"icon","fields":[{"path":"presentWhen.options.variant","after":"negative"}]},
+            {"id":"1951adf7-2","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"alert-banner/visual/parts/close-button","name":"close-button","fields":[{"path":"visibleWhen.options.isDismissible","before":true}]},
+            {"id":"1951adf7-3","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"alert-banner/visual/parts/icon","name":"icon","fields":[{"path":"visibleWhen.options.variant","before":"negative"}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.5.0",
+      "version": "3.0.1",
+      "bump": "patch",
+      "date": "2026-11-23",
+      "commit": "eb04d44c026bf9667f7bcede2ea19a6b79c7f2c0",
+      "commits": [
+        {
+          "commit": "462d974f56b5d11a198c0ac5eb1ccda8d5c35369",
+          "date": "2026-11-23",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2109,"title":"chore: use US English spelling and add a spelling guard","url":"https://github.com/adobe/spectrum-design-data/pull/2109"},
+          "entries": [
+            {"id":"462d974f-0","kind":"component","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"alert-banner/anatomyReview","name":"anatomyReview","fields":[{"path":"anatomyReview.notes","before":"Owner decisions (A137, 2026-11-20): explicit root part container; icon (registry alias alert-icon); single text part named text; button and close-button are parts. The unpinned Background colour records are pinned to a variant by the bold-fill token they alias in in-line-alert. React Spectrum S2 has no alert banner; Figma POC not re-read.","after":"Owner decisions (A137, 2026-11-20): explicit root part container; icon (registry alias alert-icon); single text part named text; button and close-button are parts. The unpinned Background color records are pinned to a variant by the bold-fill token they alias in in-line-alert. React Spectrum S2 has no alert banner; Figma POC not re-read."}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.9.0",
+      "version": "3.0.2",
+      "bump": "patch",
+      "date": "2026-11-27",
+      "commit": "7a22cbd98e481c2d56af60373b60312c4008a14e",
+      "commits": [
+        {
+          "commit": "7161bb00cb098860da8b68a7859f4a2d5ae1c6f2",
+          "date": "2026-11-26",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2197,"title":"feat(sdk): show the derived legacy name for every token and drop 164 pins","url":"https://github.com/adobe/spectrum-design-data/pull/2197"},
+          "entries": [
+            {"id":"7161bb00-0","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Background"],"record":"da3a7c08-7f54-4486-bb66-146db21f0627","name":"color[colorScheme=dark,object=background,state=?,variant=informative]","fields":[{"path":"name.legacyKey","before":"informative-background-color-default"}]},
+            {"id":"7161bb00-1","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Background"],"record":"1117b73b-42e3-4ad6-8b26-af76859a27bb","name":"color[colorScheme=dark,object=background,state=?,variant=negative]","fields":[{"path":"name.legacyKey","before":"negative-background-color-default"}]},
+            {"id":"7161bb00-2","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Background"],"record":"3acd52f0-d19c-4174-9ad5-42885ec9d49d","name":"color[colorScheme=light,object=background,state=?,variant=informative]","fields":[{"path":"name.legacyKey","before":"informative-background-color-default"}]},
+            {"id":"7161bb00-3","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Background"],"record":"46204746-7fe7-4f22-887e-2c9b85c3b7bc","name":"color[colorScheme=light,object=background,state=?,variant=negative]","fields":[{"path":"name.legacyKey","before":"negative-background-color-default"}]},
+            {"id":"7161bb00-4","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Background"],"record":"02e7121e-71eb-4228-a61a-963d7f2a531b","name":"color[colorScheme=wireframe,object=background,state=?,variant=informative]","fields":[{"path":"name.legacyKey","before":"informative-background-color-default"}]},
+            {"id":"7161bb00-5","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Background"],"record":"ebadb88b-90a3-492e-ba3c-e9f1232b5ce5","name":"color[colorScheme=wireframe,object=background,state=?,variant=negative]","fields":[{"path":"name.legacyKey","before":"negative-background-color-default"}]},
+            {"id":"7161bb00-6","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (icon to text)"],"record":"42da5f00-7ba7-4a9a-8ab4-6f3552e22fdd","name":"gap[size=xl,structure=base]","fields":[{"path":"name.legacyKey","before":"base-gap-extra-large"}]},
+            {"id":"7161bb00-7","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"e271c350-f967-4425-8f24-12be5f43f7c7","name":"minimum-height[scale=desktop,structure=banner]","fields":[{"path":"name.legacyKey","before":"banner-minimum-height"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-8","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"e83b245c-387b-5e45-8bab-c862e624e9e7","name":"minimum-height[scale=mobile,structure=banner]","fields":[{"path":"name.legacyKey","before":"banner-minimum-height"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."},
+            {"id":"7161bb00-9","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (top/bottom edge to icon)","Spacing (top/bottom edge to text)"],"record":"64fa4ab7-be93-4420-8cdc-a6ef91499852","name":"padding-vertical[structure=banner]","fields":[{"path":"name.legacyKey","before":"banner-padding-vertical"}]},
+            {"id":"7161bb00-10","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width"],"record":"1236fe9c-ea39-415c-94b6-e35333bbfe39","name":"width[scale=desktop,structure=banner]","fields":[{"path":"name.legacyKey","before":"banner-width"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-11","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width"],"record":"bf8a005e-30cf-5497-9622-af0e0e5273fc","name":"width[scale=mobile,structure=banner]","fields":[{"path":"name.legacyKey","before":"banner-width"}],"rationale":"Mobile value hand-set to the previous S2 mobile value instead of desktop x 1.25 (Matt Davey, size tokens thread)."}
           ]
         }
       ]

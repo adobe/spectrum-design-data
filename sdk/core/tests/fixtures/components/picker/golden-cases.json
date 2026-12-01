@@ -1,0 +1,132 @@
+[
+  {
+    "name": "filled-s",
+    "options": {
+      "description": "Help text",
+      "label": "Label",
+      "value": "Selected"
+    },
+    "size": "s"
+  },
+  {
+    "name": "filled-m",
+    "options": {
+      "description": "Help text",
+      "label": "Label",
+      "value": "Selected"
+    }
+  },
+  {
+    "name": "filled-l",
+    "options": {
+      "description": "Help text",
+      "label": "Label",
+      "value": "Selected"
+    },
+    "size": "l"
+  },
+  {
+    "name": "filled-xl",
+    "options": {
+      "description": "Help text",
+      "label": "Label",
+      "value": "Selected"
+    },
+    "size": "xl"
+  },
+  {
+    "name": "placeholder",
+    "options": {
+      "description": "Help text",
+      "label": "Label",
+      "placeholder": "Select an option"
+    }
+  },
+  {
+    "name": "hover",
+    "options": {
+      "description": "Help text",
+      "label": "Label",
+      "value": "Selected"
+    },
+    "states": ["hover"]
+  },
+  {
+    "name": "hover-dark",
+    "colorScheme": "dark",
+    "options": {
+      "description": "Help text",
+      "label": "Label",
+      "value": "Selected"
+    },
+    "states": ["hover"]
+  },
+  {
+    "name": "down",
+    "options": {
+      "description": "Help text",
+      "label": "Label",
+      "value": "Selected"
+    },
+    "states": ["down"]
+  },
+  {
+    "name": "down-dark",
+    "colorScheme": "dark",
+    "options": {
+      "description": "Help text",
+      "label": "Label",
+      "value": "Selected"
+    },
+    "states": ["down"]
+  },
+  {
+    "name": "keyboard-focus",
+    "options": {
+      "description": "Help text",
+      "label": "Label",
+      "value": "Selected"
+    },
+    "states": ["keyboard-focus"]
+  },
+  {
+    "name": "invalid",
+    "options": {
+      "description": "Help text",
+      "isError": true,
+      "isRequired": true,
+      "label": "Label",
+      "value": "Selected"
+    }
+  },
+  {
+    "name": "invalid-placeholder-dark",
+    "colorScheme": "dark",
+    "options": {
+      "description": "Help text",
+      "isError": true,
+      "label": "Label",
+      "placeholder": "Select an option"
+    }
+  },
+  {
+    "name": "disabled",
+    "options": {
+      "description": "Help text",
+      "isDisabled": true,
+      "label": "Label",
+      "value": "Selected"
+    }
+  },
+  {
+    "name": "dark-mobile-xl",
+    "colorScheme": "dark",
+    "options": {
+      "description": "Help text",
+      "label": "Label",
+      "value": "Selected"
+    },
+    "scale": "mobile",
+    "size": "xl"
+  }
+]

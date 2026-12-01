@@ -1,6 +1,6 @@
 ---
 description: Principles for the structured design-data system (identity, anatomy, recipes, migration)
-globs: packages/design-data/**/*.json, packages/design-data-spec/**, docs/proposals/**, sdk/core/**, sdk/cli/src/spec_sheet.rs
+globs: packages/design-data/**/*.json, packages/design-data-spec/**, docs/proposals/**, sdk/core/**, sdk/plugins/spec-sheet/**, sdk/cli/src/spec_sheet.rs
 ---
 
 <!-- Copyright 2026 Adobe. All rights reserved. -->
@@ -37,7 +37,7 @@ globs: packages/design-data/**/*.json, packages/design-data-spec/**, docs/propos
 
 15. **Deprecated records are a frozen archive.** Do not rely on them or change them. If a live record needs one, repoint the live record or un-deprecate it on purpose. The identity check ignores them.
 
-16. **Parts cover slots and named layout groups.** A part is warranted when a design source names it and it owns a value, when it is a slot, or when it is an option-togglable region. RFC [#1801](https://github.com/adobe/spectrum-design-data/issues/1801) owns slot typing, with an explicit `slots[].part` link; the slot rules are in progress, so follow the RFC rather than inventing rules here. Pending 5m92.8: `anatomy-format.md` still forbids layout groups as parts.
+16. **Parts cover slots and named layout groups.** A part is warranted when a design source names it and it owns a value, when it is a slot, or when it is an option-togglable region (`anatomy-format.md`, "What is a part"). RFC [#1801](https://github.com/adobe/spectrum-design-data/issues/1801) owns slot typing, with an explicit `slots[].part` link. A part that is another component carries `component: <id>` (SPEC-106); a recipe `component` part reads it from the host's anatomy part of the same key and names no component itself. `subcomponent: true` marks a component with no stand-alone use; its hosts are derived, never stored.
 
 17. **Identity is `(property, attribute, part, between)`.** `contextRole` is derived from the property where the property implies it. `contextQualifier` is retired. Proposal 018 has the detail.
 
@@ -54,7 +54,7 @@ A call goes to Garth if it:
 * survives a review round;
 * costs real credits.
 
-Slice agents end their report with "Decisions I made", each labelled `meaning`, `contract`, `local-reversible` or `scope`, and "Questions for Garth", blocking first.
+Slice agents end their report with "Decisions I made", each labeled `meaning`, `contract`, `local-reversible` or `scope`, and "Questions for Garth", blocking first.
 
 ## CLI version
 

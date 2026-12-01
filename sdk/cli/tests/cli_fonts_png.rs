@@ -18,7 +18,7 @@ use std::path::PathBuf;
 /// Source Sans 3 VF (SIL OFL): the bundled fallback, reused here as a font to point at.
 fn font_path() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../core/src/raster/fonts/SourceSans3VF-Upright.ttf")
+        .join("../plugins/png/src/fonts/SourceSans3VF-Upright.ttf")
 }
 
 fn cli(home: &std::path::Path) -> Command {
@@ -209,4 +209,14 @@ fn a_supplied_font_also_drives_svg_layout() {
         "widths come from the font, not the committed table"
     );
     assert!((default - with_font).abs() / default < 0.1);
+}
+
+#[test]
+fn render_rejects_an_unknown_format() {
+    let home = tempfile::tempdir().unwrap();
+    cli(home.path())
+        .args(["render", "badge", "--format", "bmp"])
+        .assert()
+        .failure()
+        .stderr(predicates::str::contains("invalid value 'bmp'"));
 }

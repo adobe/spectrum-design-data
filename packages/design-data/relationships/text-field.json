@@ -1703,7 +1703,7 @@
       "property": "color",
       "attribute": "border",
       "options": {
-        "state": ["focus-+-hover"]
+        "state": ["focus", "hover"]
       }
     },
     "context": "Border",
@@ -1718,7 +1718,7 @@
       "property": "color",
       "attribute": "border",
       "options": {
-        "state": ["focus-+-hover"]
+        "state": ["focus", "hover"]
       }
     },
     "context": "Border",
@@ -1733,7 +1733,7 @@
       "property": "color",
       "attribute": "border",
       "options": {
-        "state": ["focus-+-hover"]
+        "state": ["focus", "hover"]
       }
     },
     "context": "Border",
@@ -1748,7 +1748,7 @@
       "property": "color",
       "attribute": "border",
       "options": {
-        "state": ["focus-+-not-hover"]
+        "state": ["focus"]
       }
     },
     "context": "Border",
@@ -1763,7 +1763,7 @@
       "property": "color",
       "attribute": "border",
       "options": {
-        "state": ["focus-+-not-hover"]
+        "state": ["focus"]
       }
     },
     "context": "Border",
@@ -1778,7 +1778,7 @@
       "property": "color",
       "attribute": "border",
       "options": {
-        "state": ["focus-+-not-hover"]
+        "state": ["focus"]
       }
     },
     "context": "Border",
@@ -1836,7 +1836,7 @@
       "attribute": "border",
       "options": {
         "isError": true,
-        "state": ["focus-+-hover"]
+        "state": ["focus", "hover"]
       }
     },
     "context": "Border",
@@ -1852,29 +1852,13 @@
       "attribute": "border",
       "options": {
         "isError": true,
-        "state": ["focus-+-not-hover"]
+        "state": ["focus"]
       }
     },
     "context": "Border",
     "contextRole": ["border"],
     "$ref": "aae2b3a5-1f68-4832-9539-62227179e69e",
     "uuid": "ab159fd9-ba46-5540-ac2c-8f26919ad89b"
-  },
-  {
-    "scope": {
-      "component": "text-field",
-      "part": "field",
-      "property": "color",
-      "attribute": "border",
-      "options": {
-        "isError": true,
-        "state": ["keyboard-focus"]
-      }
-    },
-    "context": "Border",
-    "contextRole": ["border"],
-    "$ref": "393cb93a-3d0a-4118-a2ee-451fdc871b0f",
-    "uuid": "15cf2278-5762-54da-89b7-b5c86f922d42"
   },
   {
     "scope": {
@@ -1918,7 +1902,8 @@
     "scope": {
       "component": "text-field",
       "part": "value",
-      "property": "content-color"
+      "property": "content-color",
+      "options": { "state": ["focus", "hover"] }
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1929,23 +1914,13 @@
     "scope": {
       "component": "text-field",
       "part": "value",
-      "property": "content-color"
+      "property": "content-color",
+      "options": { "state": ["focus"] }
     },
     "context": "Value",
     "contextRole": ["value"],
     "$ref": "f218dfd0-23be-4f07-becb-6027cc971c8b",
     "uuid": "3a99a586-4baa-5d47-9792-7a90ebdc296c"
-  },
-  {
-    "scope": {
-      "component": "text-field",
-      "part": "value",
-      "property": "content-color"
-    },
-    "context": "Value",
-    "contextRole": ["value"],
-    "$ref": "c2c538e0-6f8d-4586-953a-b98ef40c9eca",
-    "uuid": "7a935bad-a8a3-5b54-b752-208684b24dff"
   },
   {
     "scope": {
@@ -2511,5 +2486,128 @@
       "deprecatedComment": "Replaced by the shared aspect-ratio scale.",
       "replacedBy": "6475b781-e930-4cb1-860d-80386b75079f"
     }
+  },
+  {
+    "scope": {
+      "component": "text-field",
+      "part": "placeholder",
+      "property": "content-color"
+    },
+    "context": "Label",
+    "contextRole": ["label"],
+    "$ref": "7a058b23-341c-4dd3-83d8-358917277836",
+    "uuid": "8fefe0f0-3972-5eee-bbfd-f828d9c7f906"
+  },
+  {
+    "scope": {
+      "component": "text-field",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "s"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "f7d9ca4c-6d3f-4053-962a-152a19531389",
+    "uuid": "caea6be1-f533-538d-bed7-5a74b9662bc9"
+  },
+  {
+    "scope": {
+      "component": "text-field",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "s"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "a659c66d-1e77-4818-95ea-501e65162841",
+    "uuid": "7e90b418-207a-546d-b982-3c8b8d76e90b"
+  },
+  {
+    "scope": {
+      "component": "text-field",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "m"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "54a8eb69-a730-4871-b1eb-2958a2d9a8c5",
+    "uuid": "dd139b18-e22f-5747-b99d-4aca81d31cf2"
+  },
+  {
+    "scope": {
+      "component": "text-field",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "m"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "f272e08b-f6e6-4681-8dc0-abe071b8977a",
+    "uuid": "dc688908-d3b6-54df-b213-572b248e9bd6"
+  },
+  {
+    "scope": {
+      "component": "text-field",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "l"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "dc8b54c5-d70c-46ff-838f-9e64e1877cc0",
+    "uuid": "d4cfa973-02f1-5f5a-9b21-8939de0ce0ac"
+  },
+  {
+    "scope": {
+      "component": "text-field",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "l"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "94f62adc-c5fb-48f8-ba05-7c639b936643",
+    "uuid": "bedb0ce0-7f35-595f-b666-e05019f854b7"
+  },
+  {
+    "scope": {
+      "component": "text-field",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "xl"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "e12d9f17-3ddf-4fbc-ba06-79a92208c6b4",
+    "uuid": "97d060b4-63ca-51e6-8d43-aff84948617d"
+  },
+  {
+    "scope": {
+      "component": "text-field",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "xl"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "65f791f8-a88f-4765-a57e-3e023a436642",
+    "uuid": "083a806f-9668-59c7-9788-9ae5f3a2aadc"
   }
 ]

@@ -10,13 +10,16 @@
 $schema: "https://moonrepo.dev/schemas/project.json"
 layer: library
 language: rust
-# The slim solve-only visual engine (proposal 015, step 2). Not in .github/ci-targets.json: it
-# runs only when a task input changes, so PRs that do not touch the renderer hit the Moon cache.
-# It is listed in excludedFromCI (the CI guard requires every runInCI task to be listed).
-# The site loads it (step 3); the build-web and browser-parity tasks are also excluded from CI.
+# The slim solve-only visual engine (proposal 015, step 2). `test` (engine byte equality,
+# progress ring, size and latency budgets) runs in the Rust CI job (.github/ci-targets.json)
+# after `build`, and only when a task input changes, so PRs that do not touch the renderer hit
+# the Moon cache. The other tasks are listed in excludedFromCI (the CI guard requires every
+# runInCI task to be listed). The site loads the engine (step 3); the build-web and
+# browser-parity tasks are also excluded from CI.
 fileGroups:
   renderer:
     - "/sdk/core/src/visual*.rs"
+    - "/sdk/core/src/graph.rs"
     - "/sdk/core/src/text_metrics.rs"
     - "/sdk/core/src/text-metrics/*"
     - "/sdk/core/Cargo.toml"
@@ -63,6 +66,7 @@ tasks:
       - "/sdk/cli/src/**/*.rs"
       - "/sdk/plugins/site/**/*"
       - "/packages/design-data/visuals/*.json"
+      - "/packages/design-data/behaviors/**/*.json"
       - "/packages/design-data/relationships/*.json"
       - "/packages/design-data/tokens/*.tokens.json"
       - "/packages/design-data/icons/*.json"
@@ -98,14 +102,17 @@ tasks:
     command: bash
     args:
       - -c
-      - 'export PATH="$HOME/.cargo/bin:$PATH" && cargo build -q -p design-data-cli --manifest-path ../Cargo.toml && node --test test/'
+      - 'export PATH="$HOME/.cargo/bin:$PATH" && cargo build -q -p design-data-cli --manifest-path ../Cargo.toml && node --test test/*.mjs'
     inputs:
       - "@globs(renderer)"
       - "test/**/*.mjs"
       - "shared/*.mjs"
-      - "/sdk/cli/src/render_batch.rs"
+      - "/sdk/cli/src/**/*.rs"
       - "/sdk/plugins/site/src/**/*"
+      - "/sdk/plugins/site/assets/*.js"
+      - "/sdk/plugins/site/assets/index.html"
       - "/packages/design-data/visuals/*.json"
+      - "/packages/design-data/behaviors/**/*.json"
       - "/packages/design-data/icons/*.json"
       - "/platforms/ios/**/*"
       - "/.design-data.toml"
@@ -127,6 +134,7 @@ tasks:
       - "/sdk/cli/src/**/*.rs"
       - "/sdk/plugins/site/**/*"
       - "/packages/design-data/visuals/*.json"
+      - "/packages/design-data/behaviors/**/*.json"
       - "/packages/design-data/icons/*.json"
       - "/platforms/ios/**/*"
       - "/.design-data.toml"

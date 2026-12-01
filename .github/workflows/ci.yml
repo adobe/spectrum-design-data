@@ -24,7 +24,7 @@ jobs:
     name: Node
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
           # Blobless partial clone: fetches full commit graph but skips
@@ -69,7 +69,7 @@ jobs:
     name: Rust
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
           filter: blob:none
@@ -115,6 +115,17 @@ jobs:
         env:
           WASM_NO_OPT: "1"
         run: moon ci $(jq -r '.rust[]' .github/ci-targets.json | tr '\n' ' ')
+      # design-data:legacy-output rewrites packages/tokens/src in place, so the
+      # in-run legacy-verify/roundtrip tasks compare the output with itself and
+      # always pass. A dirty tree here means the committed legacy output drifted.
+      - name: Legacy output must match the committed packages/tokens/src
+        run: |
+          if [ -n "$(git status --porcelain -- packages/tokens/src)" ]; then
+            git status --short -- packages/tokens/src
+            git diff --stat -- packages/tokens/src
+            echo "::error::design-data changes altered the legacy token output. Add \"excludeFromLegacy\": true to new tokens (or fix the change) so 'design-data migrate legacy-output' leaves packages/tokens/src unchanged."
+            exit 1
+          fi
       - uses: moonrepo/run-report-action@v1
         if: success() || failure()
         with:
@@ -130,7 +141,7 @@ jobs:
     steps:
       # Shallow checkout is sufficient — this job only reads static config files
       # (moon.yml, .github/ci-targets.json) to verify task coverage.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: moonrepo/setup-toolchain@v0
         with:
           auto-install: true

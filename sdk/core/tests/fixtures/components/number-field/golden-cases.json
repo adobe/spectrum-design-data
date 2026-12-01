@@ -1,0 +1,129 @@
+[
+  {
+    "name": "filled-s",
+    "options": {
+      "label": "Quantity",
+      "value": "42"
+    },
+    "size": "s"
+  },
+  {
+    "name": "filled-m",
+    "options": {
+      "label": "Quantity",
+      "value": "42"
+    }
+  },
+  {
+    "name": "filled-l",
+    "options": {
+      "label": "Quantity",
+      "value": "42"
+    },
+    "size": "l"
+  },
+  {
+    "name": "filled-xl",
+    "options": {
+      "label": "Quantity",
+      "value": "42"
+    },
+    "size": "xl"
+  },
+  {
+    "name": "required-icon",
+    "options": {
+      "isRequired": true,
+      "label": "Quantity",
+      "value": "42"
+    }
+  },
+  {
+    "name": "hover",
+    "options": {
+      "label": "Quantity",
+      "value": "42"
+    },
+    "states": ["hover"]
+  },
+  {
+    "name": "keyboard-focus",
+    "options": {
+      "label": "Quantity",
+      "value": "42"
+    },
+    "states": ["keyboard-focus"]
+  },
+  {
+    "name": "keyboard-focus-dark",
+    "colorScheme": "dark",
+    "options": {
+      "label": "Quantity",
+      "value": "42"
+    },
+    "states": ["keyboard-focus"]
+  },
+  {
+    "name": "invalid",
+    "options": {
+      "isError": true,
+      "isRequired": true,
+      "label": "Quantity",
+      "value": "42"
+    }
+  },
+  {
+    "name": "invalid-hover-dark",
+    "colorScheme": "dark",
+    "options": {
+      "isError": true,
+      "label": "Quantity",
+      "value": "42"
+    },
+    "states": ["hover"]
+  },
+  {
+    "name": "disabled",
+    "options": {
+      "isDisabled": true,
+      "label": "Quantity",
+      "value": "42"
+    }
+  },
+  {
+    "name": "dark-mobile-xl",
+    "colorScheme": "dark",
+    "options": {
+      "label": "Quantity",
+      "value": "42"
+    },
+    "scale": "mobile",
+    "size": "xl"
+  },
+  {
+    "name": "help-text",
+    "options": {
+      "label": "Quantity",
+      "value": "42",
+      "helpText": "Enter a quantity"
+    }
+  },
+  {
+    "name": "help-text-disabled",
+    "options": {
+      "label": "Quantity",
+      "value": "42",
+      "helpText": "Enter a quantity",
+      "isDisabled": true
+    }
+  },
+  {
+    "name": "help-text-l",
+    "options": {
+      "label": "Quantity",
+      "value": "42",
+      "helpText": "Enter a quantity"
+    },
+    "size": "l"
+  }
+]

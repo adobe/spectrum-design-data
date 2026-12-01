@@ -66,7 +66,7 @@ use super::SourceConfig;
 /// Errors that can occur during remote fetch / cache operations.
 #[derive(Debug, Error)]
 pub enum FetchError {
-    /// The source type is recognised but not yet implemented.
+    /// The source type is recognized but not yet implemented.
     #[error("source type '{source_type}' is not yet fully implemented: {reason}")]
     NotYetSupported {
         source_type: &'static str,
@@ -94,6 +94,13 @@ pub enum FetchError {
         "no @adobe/spectrum-design-data release found in the newest {checked} releases of {repo}"
     )]
     NoRelease { repo: String, checked: usize },
+    /// The archive extracted, but a folder the cache must hold is absent.
+    #[error("{repo}@{git_ref} has no `{folder}` folder after extraction; the repo or ref does not hold the expected data layout")]
+    MissingFolder {
+        folder: &'static str,
+        repo: String,
+        git_ref: String,
+    },
     /// A local filesystem operation failed.
     #[error("cache I/O error: {0}")]
     Io(#[from] io::Error),
@@ -354,10 +361,44 @@ fn fetch_github(
     );
 
     let bytes = download_bytes(&url)?;
-    extract_github_tarball(&bytes, &url, &root, should_extract)?;
+    extract_and_verify_github(&bytes, &url, &root, repo, git_ref)?;
     prune_after_fetch(&root, base, &safe_repo, evict);
 
     Ok(root)
+}
+
+/// Folders a github fetch must hold: the entries [`should_extract`] keeps that every dataset
+/// has. The optional ones (`packages/tokens`, `design-data-spec/schemas`) are not required.
+const REQUIRED_FOLDERS: &[&str] = &["packages/design-data/tokens"];
+
+fn verify_required_folders(root: &Path, repo: &str, git_ref: &GithubRef) -> Result<(), FetchError> {
+    for folder in REQUIRED_FOLDERS {
+        if !root.join(folder).is_dir() {
+            return Err(FetchError::MissingFolder {
+                folder,
+                repo: repo.to_string(),
+                git_ref: git_ref.archive_path(),
+            });
+        }
+    }
+    Ok(())
+}
+
+/// Extract, then check the required folders; on failure remove the cache dir so the next run
+/// refetches instead of serving an incomplete tree.
+fn extract_and_verify_github(
+    bytes: &[u8],
+    url: &str,
+    root: &Path,
+    repo: &str,
+    git_ref: &GithubRef,
+) -> Result<(), FetchError> {
+    extract_github_tarball(bytes, url, root, should_extract)?;
+    if let Err(e) = verify_required_folders(root, repo, git_ref) {
+        let _ = std::fs::remove_dir_all(root);
+        return Err(e);
+    }
+    Ok(())
 }
 
 /// Ask GitHub for `repo`'s recent releases and pick the newest with `pick`. The API rejects a
@@ -985,6 +1026,48 @@ mod tests {
                 ..
             }
         ));
+    }
+
+    fn tarball_with(paths: &[&str]) -> Vec<u8> {
+        use flate2::write::GzEncoder;
+        use flate2::Compression;
+        use tar::{Builder, Header};
+        let mut b = Builder::new(GzEncoder::new(Vec::new(), Compression::fast()));
+        for p in paths {
+            let mut h = Header::new_gnu();
+            h.set_size(2);
+            h.set_mode(0o644);
+            h.set_cksum();
+            b.append_data(&mut h, format!("repo-main/{p}"), &b"{}"[..])
+                .unwrap();
+        }
+        b.into_inner().unwrap().finish().unwrap()
+    }
+
+    #[test]
+    fn github_fetch_without_tokens_dir_errors_and_cleans_up() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path().join("github/o-r@branch-main");
+        let r = GithubRef::Branch("main".into());
+        let bytes = tarball_with(&["packages/design-data/dataset.json"]);
+        let err = extract_and_verify_github(&bytes, "u", &root, "o/r", &r).unwrap_err();
+        let msg = err.to_string();
+        assert!(matches!(err, FetchError::MissingFolder { .. }));
+        assert!(
+            msg.contains("packages/design-data/tokens") && msg.contains("o/r"),
+            "{msg}"
+        );
+        assert!(!root.exists());
+    }
+
+    #[test]
+    fn github_fetch_with_tokens_dir_ok() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path().join("github/o-r@branch-main");
+        let r = GithubRef::Branch("main".into());
+        let bytes = tarball_with(&["packages/design-data/tokens/a.json"]);
+        extract_and_verify_github(&bytes, "u", &root, "o/r", &r).unwrap();
+        assert!(root.join(".complete").exists());
     }
 
     /// Build an in-memory `.tar.gz` with `entry_count` tiny entries (each

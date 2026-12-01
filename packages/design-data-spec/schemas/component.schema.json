@@ -44,6 +44,11 @@
       },
       "description": "Known platform implementations of this component. Foundation data carries canonical default mappings; a platform manifest refines its own rows through extensions/implementations/. See spec/component-format.md#implementations."
     },
+    "subcomponent": {
+      "type": "boolean",
+      "default": false,
+      "description": "True when the component exists only inside another component and has no stand-alone use. The hosts are derived from the anatomy parts and recipes that name it, never stored. See spec/component-format.md#sub-components."
+    },
     "options": {
       "$ref": "#/$defs/optionsMap"
     },
@@ -107,7 +112,7 @@
   "$defs": {
     "meta": {
       "type": "object",
-      "required": ["category", "documentationUrl"],
+      "required": ["category"],
       "properties": {
         "category": {
           "type": "string",
@@ -117,7 +122,7 @@
         "documentationUrl": {
           "type": "string",
           "format": "uri",
-          "description": "URL of the component's documentation page."
+          "description": "URL of the component's public documentation page. Omit for platform-owned components that have no public page."
         }
       },
       "additionalProperties": false
@@ -346,8 +351,41 @@
           "type": "string",
           "pattern": "^[a-zA-Z][a-zA-Z0-9]*$",
           "description": "The array option whose entries are drawn as copies of `part`. Must be a declared array option (SPEC-104)."
+        },
+        "demo": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "object" },
+          "description": "What a demo of this slot holds: the content a host shows when it presents the component with content (explorer, goldens, spec sheets). On a slot without `collection`, fills in the shape of a render request's `slots` entry (a `component` and its `options`). On a collection slot, the entries of the collection option: objects of the option's item fields, passed as that option's value. Checked by SPEC-104."
         }
       },
+      "allOf": [
+        {
+          "if": { "required": ["collection"] },
+          "else": {
+            "properties": {
+              "demo": {
+                "items": {
+                  "type": "object",
+                  "required": ["component"],
+                  "properties": {
+                    "component": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]*$",
+                      "description": "An accepted component."
+                    },
+                    "options": {
+                      "type": "object",
+                      "description": "Options of that component, as in a render request fill."
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      ],
       "additionalProperties": false
     },
     "anatomyPart": {
@@ -367,11 +405,13 @@
           "type": "boolean",
           "default": false
         },
-        "presentIn": {
-          "type": "array",
-          "items": { "type": "string" },
-          "uniqueItems": true,
-          "description": "Declared component states in which this part is present; drawn when any is active. Absent means any state. Not for state-dependent styling."
+        "presentWhen": {
+          "$ref": "#/$defs/presentWhen"
+        },
+        "component": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "Another component this part is (for example a progress circle in a button): the part is that component drawn inside this one. Names a declared, non-deprecated component other than the host (SPEC-106). A recipe `component` part reads it from here."
         },
         "contains": {
           "type": "array",
@@ -392,7 +432,40 @@
         "required": ["required"],
         "properties": { "required": { "const": true } }
       },
-      "then": { "not": { "required": ["presentIn"] } },
+      "then": { "not": { "required": ["presentWhen"] } },
+      "additionalProperties": false
+    },
+    "presentWhen": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "When an anatomy part is present: every listed state is active (all of) and every listed option has one of its values. Absent means the part is present in any configuration. Not for state-dependent styling. See spec/anatomy-format.md (presentWhen).",
+      "properties": {
+        "states": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "description": "Declared component states that must all be active (SPEC-074)."
+        },
+        "options": {
+          "type": "object",
+          "minProperties": 1,
+          "description": "Declared options and the value each must have; an array lists alternatives (any of). Option names and values are checked by SPEC-074 (as SPEC-064).",
+          "additionalProperties": {
+            "oneOf": [
+              { "type": ["string", "boolean", "number"] },
+              {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": ["string", "boolean", "number"] }
+              }
+            ]
+          }
+        }
+      },
       "additionalProperties": false
     },
     "stateDeclaration": {

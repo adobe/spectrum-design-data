@@ -1,5 +1,79 @@
 # @adobe/design-data-tui
 
+## 0.25.0
+
+### Minor Changes
+
+- [#2247](https://github.com/adobe/spectrum-design-data/pull/2247) [`f4c5ee1`](https://github.com/adobe/spectrum-design-data/commit/f4c5ee164c08f7031fa55ce07512ab0150220654) Thanks [@GarthDB](https://github.com/GarthDB)! - Let a collection slot declare a `demo`, and give date-field, time-field and
+  segmented-text-field one.
+  - **spec/component-format.md, schemas/component.schema.json**: a collection slot's `demo` is the
+    value of its collection option: item objects of the option's declared fields. A host passes
+    it as that option, not as `slots`. This relaxes the earlier ban, so existing data stays valid.
+  - **SPEC-104**: validates a collection demo (every entry an object, every key a declared item
+    field of the right type, the count within `min` and `max`). The conformance fixture covers it.
+  - **date-field, time-field, segmented-text-field**: the `segments` slot gains a demo (month, day
+    and year with separators and a placeholder; hour, minute and day period; a three-part code),
+    so the explorer shows real segments instead of one empty one.
+  - **explorer**: `demoOptions` sets a collection demo as the array option; an option the user
+    sets replaces it.
+  - **golden renders**: a `demo` golden for each of the three components.
+
+## 0.24.0
+
+### Minor Changes
+
+- [#2137](https://github.com/adobe/spectrum-design-data/pull/2137) [`9ac6deb`](https://github.com/adobe/spectrum-design-data/commit/9ac6deb925ea33b70d6c99cdb630cf5b4997d2e5) Thanks [@GarthDB](https://github.com/GarthDB)! - A component slot can declare `demo`, the fills a host shows it with.
+  - **@adobe/design-data-spec**: new optional `demo` array on a slot declaration (component schema,
+    component-format.md "Slot demo"). Entries have the shape of a render request slot fill
+    (`{component, options}`), so a host passes them through as `slots`. SPEC-104 checks them: the
+    slot has a part and is not a collection, each entry names an accepted component, options are
+    declared by it (and listed values respected), and the count is within `min` and `max`.
+  - **@adobe/spectrum-design-data**: `demo` on the 13 components that host slot fills
+    (radio-group, checkbox-group, button-group, action-group, swatch-group, popover, accordion,
+    alert-dialog, standard-dialog, coach-mark, bar-panel, stack-item, standard-panel), following
+    the Figma Web POC where it shows content.
+  - **@adobe/design-data-tui**: SPEC-104 validates `demo`; the explorer reads it (the first-accepted
+    component heuristic stays as the fallback for a slot without `demo`).
+
+## 0.23.0
+
+### Minor Changes
+
+- [#1512](https://github.com/adobe/spectrum-design-data/pull/1512) [`67396e5`](https://github.com/adobe/spectrum-design-data/commit/67396e52d68657e0c29ce2187236c21028f63242) Thanks [@GarthDB](https://github.com/GarthDB)! - Add shadcn registry exports for Spectrum tokens and component metadata.
+  - **design-data-tui**: add `export --format shadcn-theme` for light/dark
+    `registry:theme` output. Light and dark values resolve per scheme, and
+    keys are unprefixed (`spectrum-*`) so shadcn emits valid `var()` references.
+    Scheme-independent non-color values go in `cssVars.theme` to avoid
+    self-referencing `@theme inline` entries (closes spectrum-design-data-t19s).
+  - **design-data-tui**: add a `shadcn registry` subcommand that writes
+    metadata-only `registry:component` items and a `registry.json` index. It
+    reads the platform-merged catalog when a platform manifest is selected.
+  - **design-data-tui**: add `shadcn registry --base-url URL` for a flat, hosted
+    layout (`{component}.json`, `spectrum-theme.json`) with the theme dependency
+    pointing at the hosted URL (closes spectrum-design-data-ajc7).
+  - **sdk/moon.yml**: add the `sdk:shadcn-registry` task, run by deploy-docs to
+    publish `/r/` on GitHub Pages. The output is not committed.
+
+### Patch Changes
+
+- [#2110](https://github.com/adobe/spectrum-design-data/pull/2110) [`c95e16d`](https://github.com/adobe/spectrum-design-data/commit/c95e16dc1d35250ffe1043b43850463b846fbc4c) Thanks [@GarthDB](https://github.com/GarthDB)! - Fix the shadcn theme export (`export --format shadcn-theme`).
+  - **design-data-tui**: include the component-scoped legacy tokens
+    (`avatar-border-width`, `action-bar-height` and about 1,280 more). The export
+    never loaded the relationships catalog, so they were missing.
+  - **design-data-tui**: write `*-font-weight` tokens as numbers (300 to 900)
+    instead of `light`, `medium`, `bold` and so on, which are not valid CSS.
+  - **design-data-tui**: write `corner-radius-*` and `gradient-stop-*` fractions
+    as percentages (`corner-radius-full` is `50%`, not `0.5`).
+  - **design-data-tui**: add `spectrum-sans-font-family-stack`, a font stack that
+    falls back to system fonts.
+
+## 0.22.1
+
+### Patch Changes
+
+- [#1975](https://github.com/adobe/spectrum-design-data/pull/1975) [`80c3999`](https://github.com/adobe/spectrum-design-data/commit/80c399955eba3e1eeb484348b51a8c6dc1c26450) Thanks [@GarthDB](https://github.com/GarthDB)! - SPEC-073 skips deprecated components (`lifecycle.deprecatedIn`) when it lists components
+  with missing or draft anatomy.
+
 ## 0.22.0
 
 ### Minor Changes

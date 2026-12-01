@@ -20,6 +20,9 @@ Products and libraries for people building with Spectrum. Active and incubating 
 | [`sdk/core`](../sdk/core/) | `design-data-core` | active | no | no | Core library: token resolution, validation, registry, and diffing. |
 | [`sdk/plugins/dtcg`](../sdk/plugins/dtcg/) | `design-data-dtcg` | active | no | no | DTCG import and export plugin. |
 | [`sdk/plugins/figma`](../sdk/plugins/figma/) | `design-data-figma` | active | no | no | Figma variables import, export, and diff plugin. |
+| [`sdk/plugins/png`](../sdk/plugins/png/) | `design-data-png` | active | no | no | PNG scene renderer: pure-Rust rasterizer, font discovery and the bundled fallback font. |
+| [`sdk/plugins/spec-sheet`](../sdk/plugins/spec-sheet/) | `design-data-spec-sheet` | active | no | no | Component spec-sheet generator: the sheet model behind the Figma payloads and the web SVG. |
+| [`sdk/plugins/shadcn`](../sdk/plugins/shadcn/) | `design-data-shadcn` | active | no | no | shadcn theme and component registry export plugin. |
 | [`sdk/plugins/site`](../sdk/plugins/site/) | `design-data-site` | active | no | no | Static component explorer site generator. |
 | [`sdk/plugins/site/assets`](../sdk/plugins/site/assets/) | — | active | no | no | Browser assets (HTML and visual runtime) embedded by the site generator. |
 | [`sdk/plugins/site/controls`](../sdk/plugins/site/controls/) | `site-controls-bundle` | active | no | no | Build script and pinned lockfile for the Spectrum Web Components bundle in assets/. |
@@ -55,6 +58,7 @@ Repository housekeeping, release, taxonomy, and authoring tools. Not intended fo
 | [`tools/markdown-generator`](../tools/markdown-generator/) | `markdown-generator` | active | no | no | Generates markdown from tokens and schemas for docs and chatbot indexing. |
 | [`tools/platform-capture`](../tools/platform-capture/) | `@adobe/platform-capture` | active | no | no | Captures platform reference renderings (iOS simulator, Storybook) for comparison with renderer output. Images stay out of the repo. |
 | [`tools/release-analyzer`](../tools/release-analyzer/) | `release-analyzer` | active | no | no | Analyzes release history for the release-timeline visualization. |
+| [`tools/roadmap/paseo-plugin`](../tools/roadmap/paseo-plugin/) | `paseo-beads-roadmap` | active | no | no | Paseo plugin: live roadmap of beads epics with a Discuss action for the orchestrator. |
 | [`tools/s2-docs-to-document-blocks`](../tools/s2-docs-to-document-blocks/) | `@adobe/s2-docs-to-document-blocks` | active | no | no | Transforms s2-docs Markdown into documentBlocks for design-data. |
 | [`tools/s2-implementation-metadata`](../tools/s2-implementation-metadata/) | — | active | no | no | Verification scripts for S2 implementation metadata. |
 | [`tools/spectrum-hub-fetcher`](../tools/spectrum-hub-fetcher/) | `@adobe/spectrum-hub-fetcher` | active | no | no | Fetches public Spectrum Hub pages into s2-docs Markdown. |
@@ -72,6 +76,7 @@ Repository demonstrations.
 
 | Path | Package | Lifecycle | npm | llms.txt | Summary |
 | --- | --- | --- | --- | --- | --- |
+| [`sdk/plugins/shadcn/examples/quickstart`](../sdk/plugins/shadcn/examples/quickstart/) | `spectrum-shadcn-quickstart` | active | no | no | Vite, React and Tailwind v4 example app that applies the Spectrum shadcn theme to Button and Badge. |
 | [`tools/demo`](../tools/demo/) | — | active | no | no | Terminal demo videos and presentation decks for the CLI and TUI. |
 
 ## Deprecated and one-time

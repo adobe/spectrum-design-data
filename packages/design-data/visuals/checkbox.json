@@ -9,6 +9,8 @@
     "l": 200,
     "xl": 300
   },
+  "notVisual": ["isReadOnly"],
+  "impliesState": { "isIndeterminate": "selected" },
   "derived": [
     {
       "context": "Spacing (top edge to control)",
@@ -18,13 +20,13 @@
     },
     {
       "context": "Spacing (top/bottom edge to label)",
-      "property": "component-top-to-text-{sizeIndex}",
+      "property": "space-between",
       "part": "label",
       "from": "(height - label.lineHeight) / 2"
     },
     {
       "context": "Spacing (top/bottom edge to label)",
-      "property": "component-bottom-to-text-{sizeIndex}",
+      "property": "space-between",
       "part": "label",
       "edge": "bottom",
       "from": "(height - label.lineHeight) / 2"
@@ -44,12 +46,6 @@
         "justify": {
           "value": "start"
         },
-        "minHeight": {
-          "relationship": {
-            "property": "component-height-{sizeIndex}",
-            "part": "container"
-          }
-        },
         "gap": {
           "relationship": {
             "property": "space-between",
@@ -58,7 +54,9 @@
         },
         "pressDifference": {
           "when": {
-            "states": ["down"]
+            "facets": {
+              "pressed": "true"
+            }
           },
           "relationship": {
             "property": "component-size-difference",
@@ -67,7 +65,9 @@
         },
         "pressWidthRatio": {
           "when": {
-            "states": ["down"]
+            "facets": {
+              "pressed": "true"
+            }
           },
           "relationship": {
             "property": "component-size-width-ratio",
@@ -76,7 +76,9 @@
         },
         "pressMinPerspective": {
           "when": {
-            "states": ["down"]
+            "facets": {
+              "pressed": "true"
+            }
           },
           "relationship": {
             "property": "component-size-minimum-perspective",
@@ -114,8 +116,8 @@
           },
           {
             "when": {
-              "options": {
-                "isIndeterminate": true
+              "facets": {
+                "checked": "indeterminate"
               }
             },
             "value": 0,
@@ -136,8 +138,8 @@
           },
           {
             "when": {
-              "options": {
-                "isIndeterminate": true
+              "facets": {
+                "checked": "indeterminate"
               }
             },
             "relationship": { "property": "background-color", "part": "box" }
@@ -150,12 +152,9 @@
     },
     "checkmark": {
       "kind": "icon",
-      "icon": { "set": "ui", "name": "checkmark" },
-      "visibleWhen": {
-        "options": {
-          "isSelected": true,
-          "isIndeterminate": false
-        }
+      "icon": {
+        "set": "ui",
+        "name": "checkmark"
       },
       "props": {
         "width": [
@@ -233,11 +232,9 @@
     },
     "dash": {
       "kind": "icon",
-      "icon": { "set": "ui", "name": "dash" },
-      "visibleWhen": {
-        "options": {
-          "isIndeterminate": true
-        }
+      "icon": {
+        "set": "ui",
+        "name": "dash"
       },
       "props": {
         "width": [
@@ -315,24 +312,19 @@
     },
     "label": {
       "kind": "text",
-      "visibleWhen": {
-        "options": {
-          "label": true
-        }
-      },
       "props": {
         "overflow": {
           "value": "wrap"
         },
         "fontSize": {
           "relationship": {
-            "property": "font-size-{sizeIndex}",
+            "property": "font-size",
             "part": "label"
           }
         },
         "lineHeight": {
           "relationship": {
-            "property": "line-height-font-size-{sizeIndex}",
+            "property": "line-height",
             "part": "label"
           }
         },
@@ -347,9 +339,6 @@
     "focus-indicator": {
       "kind": "ring",
       "around": "box",
-      "visibleWhen": {
-        "states": ["keyboard-focus"]
-      },
       "props": {
         "stroke": {
           "relationship": { "property": "color", "part": "focus-indicator" }

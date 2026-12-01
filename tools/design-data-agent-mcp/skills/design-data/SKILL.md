@@ -6,7 +6,7 @@ description: >
   system, token lookup, spec-conformance, drift detection, or token authoring on custom data.
 metadata:
   author: adobe
-  version: "1.16.8"
+  version: "1.17.1"
 when_to_use: >
   Trigger on: design system, design tokens, spec-conformant, drift, validate tokens, token
   authoring, custom dataset, DESIGN_DATA_PATH, design-data validate, design-data diff,
@@ -100,6 +100,8 @@ $schema=https://spectrum.adobe.com/page/design-token/
 > component-indexed in this dataset. Use `describe_component` to see a component's known
 > token bindings instead.
 
+> Alias tokens add `value`, the token's own resolved value in its own mode (a dark token shows a dark value; modes the token does not name use `light`, `desktop`, `regular`). Composite values (typography, shadow) are not shown. `view: "full"` also adds `chain`, the alias path. `raw` no longer repeats `$schema` or `uuid`, and there is no `schemaUrl`.
+
 > **Exit codes:** `0` = matches found; empty array = no matches (not an error).
 
 ### Suggest a token from a description — `suggest_token`
@@ -108,6 +110,7 @@ Required: `intent` (string) — a natural-language description of the design nee
 such as `"primary CTA button background color"`.
 
 Optional: `limit` (number, default `5`) — the maximum number of suggestions to return.
+Each suggestion carries `value`, that token's own resolved value in its own mode (light, dark and wireframe twins each show theirs; composite values are omitted); `view: "full"` adds the alias `chain`. Results no longer carry `file`.
 Results are ranked by confidence using token names, name-object fields, and description
 text. Use this when the user describes what they need rather than knowing a token name.
 

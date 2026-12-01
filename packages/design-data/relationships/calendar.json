@@ -1,0 +1,658 @@
+[
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "title",
+        "to": "previous-button"
+      }
+    },
+    "context": "Spacing (month + year to chevron)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "month + year to chevron",
+    "$ref": "26639049-ec07-430d-983f-4d036758564a",
+    "uuid": "0db9dbf7-c8ac-5a08-8826-a827ad5e74ae"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "weekday-label",
+        "to": "weekday-label"
+      }
+    },
+    "context": "Spacing (between week labels)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "between week labels",
+    "$ref": "507c0b4a-9dbc-4242-89fd-5efc4d1c35b9",
+    "uuid": "b07a14f1-300f-52f1-bc63-9e314ad89438"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "weekday-label",
+        "to": "day"
+      }
+    },
+    "context": "Spacing (between week labels and days)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "between week labels and days",
+    "$ref": "79fca32b-214b-4760-9d3a-28f4d1bdf86f",
+    "uuid": "46c5e274-9fa8-5539-8731-7b71a4947092"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day",
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isSelected": true
+      }
+    },
+    "context": "Day values",
+    "contextRole": ["value"],
+    "$ref": "3451c170-3e78-449b-86f2-8b7dbea24c1c",
+    "uuid": "a918fdb0-b7dd-5e6a-9a0f-c1ba0d368408"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day",
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isSelected": true
+      }
+    },
+    "context": "Day values",
+    "contextRole": ["value"],
+    "$ref": "82b09b04-6a70-4a95-9eb5-a321a66a6465",
+    "uuid": "e56d6a65-fb5c-5dbf-bebd-c92d23a0835b"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day",
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isSelected": true
+      }
+    },
+    "context": "Day values",
+    "contextRole": ["value"],
+    "$ref": "895407bb-8fda-4857-92a9-bf0cc06f2c3f",
+    "uuid": "fb8b6de1-58e4-5908-a5f6-1cb346543576"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day",
+      "property": "content-color",
+      "options": {
+        "isSelected": true,
+        "isDisabled": false
+      }
+    },
+    "context": "Day values",
+    "contextRole": ["value"],
+    "$ref": "2b2717e1-3479-4dab-9609-0d694993a1af",
+    "uuid": "3059fe30-b04a-5540-b1a0-4aa7b5d07dd9"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day",
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isSelected": true,
+        "state": ["hover"]
+      }
+    },
+    "context": "Day values",
+    "contextRole": ["value"],
+    "$ref": "da15fc4a-a3ce-4cbe-a2d1-bf5a2e77e5c4",
+    "uuid": "c55ebefb-1a9f-5903-8189-ff8940cff42c"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day",
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isSelected": true,
+        "state": ["hover"]
+      }
+    },
+    "context": "Day values",
+    "contextRole": ["value"],
+    "$ref": "147ed079-b4f0-4cd7-89cd-7ec93750d688",
+    "uuid": "865c11f9-d4c3-55e3-ba11-5a57dcd89b4c"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day",
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isSelected": true,
+        "state": ["hover"]
+      }
+    },
+    "context": "Day values",
+    "contextRole": ["value"],
+    "$ref": "a50fef9e-d01f-490c-9baa-8c9672f1ac96",
+    "uuid": "d8e5c281-0df8-539c-b11d-b0ba36ee3b29"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "range-fill",
+      "property": "color",
+      "attribute": "border"
+    },
+    "context": "Day values",
+    "contextRole": ["value"],
+    "$ref": "fe914904-a368-414b-a4ac-21c0b0340d05",
+    "uuid": "8519bfd1-5be6-5109-b64b-7e4c90c7b998"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "title",
+      "property": "content-color"
+    },
+    "context": "Day values",
+    "contextRole": ["value"],
+    "$ref": "43ca4c0d-7803-4e8e-b444-26fe70d5304c",
+    "uuid": "28b52360-dd74-589b-bf95-2b71520e07be"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "weekday-label",
+      "property": "content-color"
+    },
+    "context": "Day values",
+    "contextRole": ["value"],
+    "$ref": "43ca4c0d-7803-4e8e-b444-26fe70d5304c",
+    "uuid": "6fa4fa4a-775e-5fbe-aafe-681e4ba99c10"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "weekday-label",
+      "property": "content-color",
+      "options": {
+        "isDisabled": true
+      }
+    },
+    "context": "Day values",
+    "contextRole": ["value"],
+    "$ref": "8bf69fd3-1462-49b9-a78a-cc2f03380823",
+    "uuid": "b59600ae-aff4-521f-a426-49a73e5819cd"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day",
+      "property": "content-color"
+    },
+    "context": "Day values",
+    "contextRole": ["value"],
+    "$ref": "43ca4c0d-7803-4e8e-b444-26fe70d5304c",
+    "uuid": "0a4f63d4-8a2a-51cd-a390-c6563a975a5c"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day",
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "state": ["hover"]
+      }
+    },
+    "context": "Day values",
+    "contextRole": ["value"],
+    "$ref": "64e2dbc2-05fa-43d7-80ae-d4d11c55348f",
+    "uuid": "17e43524-c788-51ff-8dbe-739a34a6e6fa"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day",
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "state": ["hover"]
+      }
+    },
+    "context": "Day values",
+    "contextRole": ["value"],
+    "$ref": "abd011c4-87a5-4b1f-82e2-e94d118f417f",
+    "uuid": "89c4315f-6119-5a64-ae31-25d0971bd185"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day",
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "state": ["hover"]
+      }
+    },
+    "context": "Day values",
+    "contextRole": ["value"],
+    "$ref": "3605974e-8f93-4907-81b3-fb6ab55d03f8",
+    "uuid": "f2aa04f6-d77a-5ba3-831c-7fa29d586d15"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day",
+      "property": "content-color",
+      "options": {
+        "isDisabled": true
+      }
+    },
+    "context": "Day values",
+    "contextRole": ["value"],
+    "$ref": "8bf69fd3-1462-49b9-a78a-cc2f03380823",
+    "uuid": "da82c574-8bb1-5a72-91c6-3b0ae10f7406"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day",
+      "property": "content-color",
+      "options": {
+        "isSelected": true,
+        "selectionMode": "range",
+        "isRangeStart": false,
+        "isRangeEnd": false
+      }
+    },
+    "context": "Day values",
+    "contextRole": ["value"],
+    "$ref": "43ca4c0d-7803-4e8e-b444-26fe70d5304c",
+    "uuid": "5d8dc94e-c4c4-51f9-800f-90e0e1a374ce"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day",
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isError": true,
+        "isSelected": true
+      }
+    },
+    "context": "Day values",
+    "contextRole": ["value"],
+    "$ref": "46204746-7fe7-4f22-887e-2c9b85c3b7bc",
+    "uuid": "2a626852-355b-5af1-91e4-5c1d8636e7cb"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day",
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isError": true,
+        "isSelected": true
+      }
+    },
+    "context": "Day values",
+    "contextRole": ["value"],
+    "$ref": "1117b73b-42e3-4ad6-8b26-af76859a27bb",
+    "uuid": "e34e3fad-a963-5b07-a11e-c35c5c6f6a35"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day",
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isError": true,
+        "isSelected": true
+      }
+    },
+    "context": "Day values",
+    "contextRole": ["value"],
+    "$ref": "ebadb88b-90a3-492e-ba3c-e9f1232b5ce5",
+    "uuid": "7caab498-7c8f-5af2-b429-e1cc2f71a60f"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day",
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isError": true,
+        "state": ["hover"],
+        "isSelected": true
+      }
+    },
+    "context": "Day values",
+    "contextRole": ["value"],
+    "$ref": "d2481a50-13a0-4f19-8faa-a1a215fee21d",
+    "uuid": "a0375bd1-7fc2-5879-a0ad-b3f6bdba74d6"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day",
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isError": true,
+        "state": ["hover"],
+        "isSelected": true
+      }
+    },
+    "context": "Day values",
+    "contextRole": ["value"],
+    "$ref": "648da867-549e-47c3-9312-e9cfda288705",
+    "uuid": "27e25d5d-d0ec-5cb6-9317-2cf16e7373f6"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day",
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isError": true,
+        "state": ["hover"],
+        "isSelected": true
+      }
+    },
+    "context": "Day values",
+    "contextRole": ["value"],
+    "$ref": "b1104fe3-4965-411e-95d3-87f59cdbc756",
+    "uuid": "62ac67dd-447a-5816-b75c-c0d5d6a79779"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "range-fill",
+      "property": "color",
+      "attribute": "background"
+    },
+    "context": "Range fill color",
+    "contextRole": ["track"],
+    "$ref": "7d52711e-43fa-4a95-a7b1-3a7367570596",
+    "uuid": "50f59a64-ccca-5887-8f3d-966ef3502b0a"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "range-fill",
+      "property": "color",
+      "attribute": "background"
+    },
+    "context": "Range fill color",
+    "contextRole": ["track"],
+    "$ref": "7da4709c-caf3-401a-a2ce-07186a7e8e8c",
+    "uuid": "e42cf56d-c064-5738-8fa3-a93fac088cc4"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "range-fill",
+      "property": "color",
+      "attribute": "background"
+    },
+    "context": "Range fill color",
+    "contextRole": ["track"],
+    "$ref": "93563495-60af-4a84-b811-9672fc46a1cc",
+    "uuid": "092a11ef-b0e4-56fd-9c45-c4ed88d48363"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "range-fill",
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isError": true
+      }
+    },
+    "context": "Range fill color",
+    "contextRole": ["track"],
+    "$ref": "5d7cd7c1-66fa-49d4-923b-8cca2dcb4726",
+    "uuid": "151b568d-78e2-5d80-8c1e-d2e4f0e68e96"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "range-fill",
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isError": true
+      }
+    },
+    "context": "Range fill color",
+    "contextRole": ["track"],
+    "$ref": "c098c385-7fce-4f16-b1d1-54a86c608e64",
+    "uuid": "249952a3-db92-5108-9cd3-a7ffc8663984"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "range-fill",
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isError": true
+      }
+    },
+    "context": "Range fill color",
+    "contextRole": ["track"],
+    "$ref": "8a6b560b-50b2-4dbf-900b-0ed63233df8b",
+    "uuid": "5f2f1bcb-f302-59e1-9a6b-32663b49b13a"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "unavailable-indicator",
+      "property": "thickness"
+    },
+    "context": "Thickness",
+    "contextRole": ["thickness"],
+    "$ref": "3766d95f-33c6-4b9d-84c8-1a546ee98d32",
+    "uuid": "48db65be-3fe3-5cd5-8016-2285c16de6f5"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "range-fill",
+      "property": "border-width"
+    },
+    "context": "Track (border)",
+    "contextRole": ["track"],
+    "contextQualifier": "border",
+    "$ref": "b5525080-28e7-4eb7-aee9-fb2c71a16f68",
+    "uuid": "da38a622-b0c5-5fc1-8e72-15294c204eb9"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "range-fill",
+      "property": "color",
+      "attribute": "border",
+      "options": {
+        "isError": true
+      }
+    },
+    "context": "Day values",
+    "contextRole": ["value"],
+    "$ref": "6effed65-3d52-465f-9eb2-7994f1ee90fb",
+    "uuid": "87e84f21-8eac-5f3b-a069-ab6661c1e9ba"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "title",
+      "property": "type-style"
+    },
+    "context": "Label (title)",
+    "contextRole": ["label"],
+    "$ref": "1e7e87a6-cf8f-4827-ba46-ca6a9152a6d7",
+    "contextQualifier": "title",
+    "uuid": "0a1174f8-06f6-5556-b7da-2db4e0394650"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "weekday-label",
+      "property": "type-style"
+    },
+    "context": "Label (weekday)",
+    "contextRole": ["label"],
+    "$ref": "48422ecb-3993-4a96-b785-7661b9f662d2",
+    "contextQualifier": "weekday",
+    "uuid": "6136c7c7-875b-50da-b8c1-1b0a442ca9d9"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day",
+      "property": "type-style"
+    },
+    "context": "Label (day)",
+    "contextRole": ["label"],
+    "$ref": "567a8eff-028f-4de1-b58a-a0473775219f",
+    "contextQualifier": "day",
+    "uuid": "bc45b79f-0ab0-5b30-a04c-e397444ed5b9"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day",
+      "property": "height"
+    },
+    "context": "Size",
+    "contextRole": ["size"],
+    "$ref": "9e6c70a8-d921-42b2-9084-7408424124ef",
+    "uuid": "aa45a629-2df4-5fa0-bdfc-9f5c57dfe971"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day",
+      "property": "width"
+    },
+    "context": "Size",
+    "contextRole": ["size"],
+    "$ref": "c46f0475-b34e-4f08-ae8c-728f23b09ef9",
+    "uuid": "2a2d24a3-8824-5966-91e0-5036f92ee1a3"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "weekday-label",
+      "property": "width"
+    },
+    "context": "Size",
+    "contextRole": ["size"],
+    "$ref": "c46f0475-b34e-4f08-ae8c-728f23b09ef9",
+    "uuid": "f350d728-8c44-52c1-bc73-8b0ec904be83"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day-fill",
+      "property": "size"
+    },
+    "context": "Size (day circle)",
+    "contextRole": ["size"],
+    "$ref": "9e6c70a8-d921-42b2-9084-7408424124ef",
+    "contextQualifier": "day circle",
+    "uuid": "693acbea-ab7e-599f-84fd-c490f53958f5"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "range-fill",
+      "property": "height"
+    },
+    "context": "Size",
+    "contextRole": ["size"],
+    "$ref": "9e6c70a8-d921-42b2-9084-7408424124ef",
+    "uuid": "6537e7b6-8304-5da7-99c2-35f8bd79de06"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "current-day-indicator",
+      "property": "size"
+    },
+    "context": "Size (today marker)",
+    "contextRole": ["size"],
+    "$ref": "cd8c0d5f-5796-4d89-9c89-3285abde6930",
+    "contextQualifier": "today marker",
+    "uuid": "a80b0452-8415-593c-9a7a-17b18cedcb92"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "day",
+      "property": "padding-vertical"
+    },
+    "context": "Spacing",
+    "contextRole": ["spacing"],
+    "$ref": "576a60a3-ca80-46c5-a066-ba7b6197decd",
+    "uuid": "40a96773-91e5-505d-bedc-19361a862fa8"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "day",
+        "to": "day"
+      }
+    },
+    "context": "Spacing (between day rows)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "between day rows",
+    "$ref": "576a60a3-ca80-46c5-a066-ba7b6197decd",
+    "uuid": "20e98162-bcf0-5569-b5c4-a19a9876c53d"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "month",
+        "to": "month"
+      }
+    },
+    "context": "Spacing (between months)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "between months",
+    "$ref": "ec565065-0820-460f-9a1b-b81911c48cb5",
+    "uuid": "d0c566a8-c7f9-5694-8c61-c65b403c30a4"
+  }
+]

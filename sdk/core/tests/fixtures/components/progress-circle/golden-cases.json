@@ -1,0 +1,37 @@
+[
+  {
+    "name": "half",
+    "options": {
+      "value": 50
+    }
+  },
+  {
+    "name": "indeterminate",
+    "options": {
+      "isIndeterminate": true
+    }
+  },
+  {
+    "name": "large-three-quarters",
+    "options": {
+      "value": 75
+    },
+    "size": "l"
+  },
+  {
+    "name": "static-white-small",
+    "colorScheme": "dark",
+    "options": {
+      "staticColor": "white",
+      "value": 25
+    },
+    "size": "s"
+  },
+  {
+    "name": "static-black-full",
+    "options": {
+      "staticColor": "black",
+      "value": 100
+    }
+  }
+]

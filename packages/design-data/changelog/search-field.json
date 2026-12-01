@@ -118,7 +118,7 @@
           "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":1524,"title":"feat(design-data): promote public Spectrum Hub guidance to main","url":"https://github.com/adobe/spectrum-design-data/pull/1524"},
           "entries": [
             {"id":"ec3376fa-0","kind":"document-block","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"search-field/documentBlocks/0","name":"guideline: Minimum width.\n\nThe minimum width for a search f","fields":[{"path":"content","before":"Search fields enable finding or filtering items based on text input.","after":"Minimum width.\n\nThe minimum width for a search field is 3× the height of the field, for both standard and quiet style. This minimum width guarantees that small search fields are readable and easy to target on touch devices."}]},
-            {"id":"ec3376fa-1","kind":"document-block","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"search-field/documentBlocks/1","name":"guideline: Text overflow.\n\nWhen the entered text is too lon","fields":[{"path":"content","before":"A search field should include a label and a search icon. In the default state before a search term is input, the label is in regular body text style to meet contrast ratios and to show that this is a field label, not placeholder text. When no visible label is present, the input must still expose an accessible name (for example, in HTML via “aria-label” or “aria-labelledby,” and on other platforms via the platform’s accessible-name mechanism).","after":"Text overflow.\n\nWhen the entered text is too long for the available horizontal space in the field, the text truncates."}]},
+            {"id":"ec3376fa-1","kind":"document-block","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"search-field/documentBlocks/1","name":"guideline: Text overflow.\n\nWhen the entered text is too lon","fields":[{"path":"content","before":"A search field should include a label and a search icon. In the default state before a search term is input, the label is in regular body text style to meet contrast ratios and to show that this is a field label, not placeholder text. When no visible label is present, the input must still expose an accessible name (for example, in HTML via “aria-label” or “aria-labeledby,” and on other platforms via the platform’s accessible-name mechanism).","after":"Text overflow.\n\nWhen the entered text is too long for the available horizontal space in the field, the text truncates."}]},
             {"id":"ec3376fa-2","kind":"document-block","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"search-field/documentBlocks/2","name":"guideline: Help text overflow.\n\nWhen the help text is too l","fields":[{"path":"content","before":"The value shows a user’s entered text in regular body text style.","after":"Help text overflow.\n\nWhen the help text is too long for the available horizontal space, it wraps to form another line."}]},
             {"id":"ec3376fa-3","kind":"document-block","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"search-field/documentBlocks/3","name":"guideline: Keyboard focus.\n\nA search field can be navigated","fields":[{"path":"content","before":"The width of a search field can be customized appropriately for its context.","after":"Keyboard focus.\n\nA search field can be navigated using a keyboard. The keyboard focus state takes the field's visual hover state and adds a blue ring to the field in focus."}]},
             {"id":"ec3376fa-4","kind":"document-block","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"search-field/documentBlocks/4","name":"guideline: In-field button.\n\nThe in-field button offers an ","fields":[{"path":"content","before":"Search fields come in four different sizes: small, medium, large, and extra-large. The medium size is the default and most frequently used option. Use the other sizes sparingly; they should be used to create a hierarchy of importance within the page.","after":"In-field button.\n\nThe in-field button offers an option to clear any input search term. If search results are being shown in a menu or popover, selecting this button will close the menu and clear the field. If a search term has been entered and the results have appeared, selecting this will only clear the field and not affect the list of results."}]},
@@ -612,6 +612,199 @@
             {"id":"3f4978c0-1","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"type-style","options":null},"record":"9d74d806-694a-523f-9435-a54c25073f23","name":"type-style","fields":[{"path":"scope.property","before":"typography","after":"type-style"}]},
             {"id":"3f4978c0-2","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"type-style","options":null},"record":"adf8072f-ae54-53b6-b64e-52cf7c9f1af5","name":"type-style","fields":[{"path":"scope.property","before":"typography","after":"type-style"}]},
             {"id":"3f4978c0-3","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"type-style","options":null},"record":"6d05d06d-cdbc-5630-ae1d-6dc9777bb715","name":"type-style","fields":[{"path":"scope.property","before":"typography","after":"type-style"}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "3.31.0",
+      "version": "1.4.0",
+      "bump": "minor",
+      "date": "2026-11-21",
+      "commit": "1aae2d73e9b2f2b5ba227881a8aaed230ddadc76",
+      "commits": [
+        {
+          "commit": "145cdf5d70ec23b3691a49ecbc1cc9f107484da9",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2019,"title":"fix(design-data): pin focus and focus-hover value color records to their states","url":"https://github.com/adobe/spectrum-design-data/pull/2019"},
+          "entries": [
+            {"id":"145cdf5d-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Value, label and icon"],"scope":{"property":"content-color","options":{"state":["focus-+-hover"]}},"record":"0a2b571c-869c-54ed-b4f0-238945d0ff2b","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["focus-+-hover"]}]},
+            {"id":"145cdf5d-1","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Value, label and icon"],"scope":{"property":"content-color","options":{"state":["focus-+-not-hover"]}},"record":"1a9e1f0b-01fe-512b-b08e-cbc79e2e4d31","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["focus-+-not-hover"]}]}
+          ]
+        },
+        {
+          "commit": "ce87951b8034359e5dc7320a5eae2564ed227861",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2025,"title":"feat(design-data): add search-field visual recipe","url":"https://github.com/adobe/spectrum-design-data/pull/2025"},
+          "entries": [
+            {"id":"ce87951b-0","kind":"visual-recipe","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":[],"record":"search-field/visual","name":"search-field","fields":[]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.0.0",
+      "version": "1.4.1",
+      "bump": "patch",
+      "date": "2026-11-21",
+      "commit": "84a3a3a25b832fed1b94bd2edae8141c1013dd49",
+      "commits": [
+        {
+          "commit": "5d6bd008a946579c54356ac519cfb220dd07b3de",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2037,"title":"feat(design-data)!: anatomy component field and subcomponent flag; recipes read component from anatomy","url":"https://github.com/adobe/spectrum-design-data/pull/2037"},
+          "entries": [
+            {"id":"5d6bd008-0","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"search-field/anatomy/field-label","name":"field-label","fields":[{"path":"component","after":"field-label"}]},
+            {"id":"5d6bd008-1","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"search-field/anatomy/help-text","name":"help-text","fields":[{"path":"component","after":"help-text"}]},
+            {"id":"5d6bd008-2","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"search-field/anatomy/in-field-button","name":"in-field-button","fields":[{"path":"component","after":"in-field-button"}]},
+            {"id":"5d6bd008-3","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"search-field/visual/parts/field-label","name":"field-label","fields":[{"path":"component","before":"field-label"}]},
+            {"id":"5d6bd008-4","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"search-field/visual/parts/help-text","name":"help-text","fields":[{"path":"component","before":"help-text"}]}
+          ]
+        },
+        {
+          "commit": "1951adf71da6c4b0d9e5419d91134dfe522e1b69",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2044,"title":"feat(design-data)!: presentWhen replaces presentIn on anatomy parts (spec 7.0.0)","url":"https://github.com/adobe/spectrum-design-data/pull/2044"},
+          "entries": [
+            {"id":"1951adf7-0","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"search-field/anatomy/field-label","name":"field-label","fields":[{"path":"presentWhen.options.hideLabel","after":false},{"path":"presentWhen.options.label","after":true}]},
+            {"id":"1951adf7-1","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"search-field/anatomy/focus-indicator","name":"focus-indicator","fields":[{"path":"presentIn","before":["keyboard-focus"]},{"path":"presentWhen.states","after":["keyboard-focus"]}]},
+            {"id":"1951adf7-2","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"search-field/anatomy/help-text","name":"help-text","fields":[{"path":"presentWhen.options.helpText","after":true}]},
+            {"id":"1951adf7-3","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"search-field/anatomy/placeholder","name":"placeholder","fields":[{"path":"presentWhen.options.placeholder","after":true},{"path":"presentWhen.options.value","after":false}]},
+            {"id":"1951adf7-4","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"search-field/anatomy/value","name":"value","fields":[{"path":"presentWhen.options.value","after":true}]},
+            {"id":"1951adf7-5","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"search-field/visual/parts/field-label","name":"field-label","fields":[{"path":"visibleWhen.options.hideLabel","before":false},{"path":"visibleWhen.options.label","before":true}]},
+            {"id":"1951adf7-6","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"search-field/visual/parts/focus-indicator","name":"focus-indicator","fields":[{"path":"visibleWhen.states","before":["keyboard-focus"]}]},
+            {"id":"1951adf7-7","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"search-field/visual/parts/help-text","name":"help-text","fields":[{"path":"visibleWhen.options.helpText","before":true}]},
+            {"id":"1951adf7-8","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"search-field/visual/parts/placeholder","name":"placeholder","fields":[{"path":"visibleWhen.options.placeholder","before":true},{"path":"visibleWhen.options.value","before":false}]},
+            {"id":"1951adf7-9","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"search-field/visual/parts/value","name":"value","fields":[{"path":"visibleWhen.options.value","before":true}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.2.0",
+      "version": "1.5.0",
+      "bump": "minor",
+      "date": "2026-11-22",
+      "commit": "87b260bbe5d94c023288877de921a06ef084fed3",
+      "commits": [
+        {
+          "commit": "793d0af5f07fb2cbc57434b93353cdfa2fa7b6ef",
+          "date": "2026-11-22",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2064,"title":"feat(design-data): bind search-field width and text-area height by size","url":"https://github.com/adobe/spectrum-design-data/pull/2064"},
+          "entries": [
+            {"id":"793d0af5-0","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Width (default)"],"scope":{"property":"width","options":{"size":"s"}},"record":"75f6cc78-45f1-514b-b2c0-05d3ecf5f2fe","name":"width[size=s]","fields":[],"after":"053da3a7-a0f8-4bf5-aa28-16ee7e8c4d68"},
+            {"id":"793d0af5-1","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Width (default)"],"scope":{"property":"width","options":{"size":"s"}},"record":"019b82f4-f7e6-5740-a83a-34529b851832","name":"width[size=s]","fields":[],"after":"6d7d1e9c-e136-426f-be98-0402b96dacbd"},
+            {"id":"793d0af5-2","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Width (default)"],"scope":{"property":"width","options":{"size":"m"}},"record":"7dd7665f-17f3-56b9-9c01-d8302d75a6f9","name":"width[size=m]","fields":[],"after":"3b62cbb9-c136-4cdb-958e-64648a19e633"},
+            {"id":"793d0af5-3","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Width (default)"],"scope":{"property":"width","options":{"size":"m"}},"record":"f9194eef-17fb-5aba-bff2-b732b9cc5652","name":"width[size=m]","fields":[],"after":"b8e998e4-6a5b-4a92-a8ba-49e345d5f785"},
+            {"id":"793d0af5-4","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Width (default)"],"scope":{"property":"width","options":{"size":"l"}},"record":"8a82e7dc-5237-5c0b-a3ea-ba96ab0edfa0","name":"width[size=l]","fields":[],"after":"4dd5493f-36d5-4d92-9fc8-875b3e738366"},
+            {"id":"793d0af5-5","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Width (default)"],"scope":{"property":"width","options":{"size":"l"}},"record":"114b155d-6c76-5d9f-ad6a-3fb95a5f342c","name":"width[size=l]","fields":[],"after":"0155ecd7-1542-4e6b-a6aa-539355afa76c"},
+            {"id":"793d0af5-6","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Width (default)"],"scope":{"property":"width","options":{"size":"xl"}},"record":"58f4ff7b-6cf3-51e3-a99b-7365645f8b37","name":"width[size=xl]","fields":[],"after":"61ba4dc9-8eb5-424e-86b3-a1cea51eda84"},
+            {"id":"793d0af5-7","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Width (default)"],"scope":{"property":"width","options":{"size":"xl"}},"record":"3ea9d326-ee81-5b73-9d3a-df37e533f683","name":"width[size=xl]","fields":[],"after":"77312824-8aab-46de-97c9-6a003b0e3baf"},
+            {"id":"793d0af5-8","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"search-field/visual/parts/container","name":"container","fields":[{"path":"props.width","before":[{"dimension":"width"},{"when":{"options":{"size":"m"}},"relationship":{"property":"width","part":"container"}}],"after":[{"dimension":"width"},{"relationship":{"property":"width","part":"container"}}]}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.5.0",
+      "version": "1.5.1",
+      "bump": "patch",
+      "date": "2026-11-23",
+      "commit": "eb04d44c026bf9667f7bcede2ea19a6b79c7f2c0",
+      "commits": [
+        {
+          "commit": "f3dbfc82b22d5bf72b1edbda8ca95cc999313b7e",
+          "date": "2026-11-23",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2119,"title":"feat(design-data): dimension fallback for the width option (combo-box, search-field)","url":"https://github.com/adobe/spectrum-design-data/pull/2119"},
+          "entries": [
+            {"id":"f3dbfc82-0","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"search-field/visual/parts/container","name":"container","fields":[{"path":"props.width","before":[{"dimension":"width"},{"relationship":{"property":"width","part":"container"}}],"after":{"dimension":"width","fallback":{"relationship":{"property":"width","part":"container"}}}}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.8.0",
+      "version": "2.0.0",
+      "bump": "major",
+      "date": "2026-11-26",
+      "commit": "1818e9c1035fd38f361a0698fb3453477b702552",
+      "commits": [
+        {
+          "commit": "a302bb18a4c62e28bcf2225cd1982565fa3b2e7c",
+          "date": "2026-11-25",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2184,"title":"fix(design-data): pin the field focus states to focus and focus + hover","url":"https://github.com/adobe/spectrum-design-data/pull/2184"},
+          "entries": [
+            {"id":"a302bb18-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"state":["focus","hover"]}},"record":"dbe95477-e126-5b07-b28d-1323393787f6","name":"color[state=?]","fields":[{"path":"scope.options.state","before":["focus-+-hover"],"after":["focus","hover"]}]},
+            {"id":"a302bb18-1","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"state":["focus","hover"]}},"record":"8ee43554-be10-5dbc-80c3-25fb4b674876","name":"color[state=?]","fields":[{"path":"scope.options.state","before":["focus-+-hover"],"after":["focus","hover"]}]},
+            {"id":"a302bb18-2","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"state":["focus","hover"]}},"record":"9bbf9ab4-2bc3-5c90-9c25-c87fcb5e5828","name":"color[state=?]","fields":[{"path":"scope.options.state","before":["focus-+-hover"],"after":["focus","hover"]}]},
+            {"id":"a302bb18-3","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"state":["focus"]}},"record":"e15bd1e1-100d-5b30-b3b7-549c7d6aca6c","name":"color[state=?]","fields":[{"path":"scope.options.state","before":["focus-+-not-hover"],"after":["focus"]}]},
+            {"id":"a302bb18-4","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"state":["focus"]}},"record":"73cde741-91cf-5f57-8ca4-b4665ae92bf4","name":"color[state=?]","fields":[{"path":"scope.options.state","before":["focus-+-not-hover"],"after":["focus"]}]},
+            {"id":"a302bb18-5","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"state":["focus"]}},"record":"8e03ac39-706a-55e4-83a5-e511cefb68a7","name":"color[state=?]","fields":[{"path":"scope.options.state","before":["focus-+-not-hover"],"after":["focus"]}]},
+            {"id":"a302bb18-6","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Value, label and icon"],"scope":{"property":"content-color","options":{"state":["focus","hover"]}},"record":"0a2b571c-869c-54ed-b4f0-238945d0ff2b","name":"content-color[state=?]","fields":[{"path":"scope.options.state","before":["focus-+-hover"],"after":["focus","hover"]}]},
+            {"id":"a302bb18-7","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Value, label and icon"],"scope":{"property":"content-color","options":{"state":["focus"]}},"record":"1a9e1f0b-01fe-512b-b08e-cbc79e2e4d31","name":"content-color[state=?]","fields":[{"path":"scope.options.state","before":["focus-+-not-hover"],"after":["focus"]}]},
+            {"id":"a302bb18-8","kind":"relationship","change":"removed","class":"visual","bump":"major","indirect":false,"contexts":["Value, label and icon"],"scope":{"property":"content-color","options":null},"record":"16df6d1f-fa49-5f7e-859c-f585f5d65fa2","name":"content-color","fields":[],"before":"c2c538e0-6f8d-4586-953a-b98ef40c9eca"},
+            {"id":"a302bb18-9","kind":"state","change":"removed","class":"api","bump":"major","indirect":false,"contexts":[],"record":"search-field/states/focus-+-hover","name":"focus-+-hover","fields":[],"before":{"name":"focus-+-hover","trigger":"prop"}},
+            {"id":"a302bb18-10","kind":"state","change":"removed","class":"api","bump":"major","indirect":false,"contexts":[],"record":"search-field/states/focus-+-not-hover","name":"focus-+-not-hover","fields":[],"before":{"name":"focus-+-not-hover","trigger":"prop"}},
+            {"id":"a302bb18-11","kind":"state","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"search-field/states/focus","name":"focus","fields":[],"after":{"name":"focus","trigger":"interaction"}}
+          ]
+        },
+        {
+          "commit": "a5c38722cd696272eeff263af75efa8c0b0aa1d8",
+          "date": "2026-11-26",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2190,"title":"chore(design-data): remove redundant token legacyKey pins","url":"https://github.com/adobe/spectrum-design-data/pull/2190"},
+          "entries": [
+            {"id":"a5c38722-0","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Rounding"],"record":"4853520b-bda3-45d1-bd20-8508cac08847","name":"corner-radius[shape=full]","fields":[{"path":"name.legacyKey","before":"corner-radius-full"}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.9.0",
+      "version": "2.0.1",
+      "bump": "patch",
+      "date": "2026-11-27",
+      "commit": "7a22cbd98e481c2d56af60373b60312c4008a14e",
+      "commits": [
+        {
+          "commit": "7161bb00cb098860da8b68a7859f4a2d5ae1c6f2",
+          "date": "2026-11-26",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2197,"title":"feat(sdk): show the derived legacy name for every token and drop 164 pins","url":"https://github.com/adobe/spectrum-design-data/pull/2197"},
+          "entries": [
+            {"id":"7161bb00-0","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Focus ring"],"record":"fe914904-a368-414b-a4ac-21c0b0340d05","name":"color[object=focus-indicator]","fields":[{"path":"name.legacyKey","before":"focus-indicator-color"}]},
+            {"id":"7161bb00-1","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (icon to text)"],"record":"2f10fab2-66e0-4007-9c01-9643d472ba3b","name":"gap[size=l,structure=base]","fields":[{"path":"name.legacyKey","before":"base-gap-large"}]},
+            {"id":"7161bb00-2","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (icon to text)"],"record":"9898011f-a47c-4d5d-a74e-70b5f8d0b91c","name":"gap[size=m,structure=base]","fields":[{"path":"name.legacyKey","before":"base-gap-medium"}]},
+            {"id":"7161bb00-3","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (icon to text)"],"record":"1247c1ab-9e31-482a-832c-d32911a1e698","name":"gap[size=s,structure=base]","fields":[{"path":"name.legacyKey","before":"base-gap-small"}]},
+            {"id":"7161bb00-4","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (icon to text)"],"record":"42da5f00-7ba7-4a9a-8ab4-6f3552e22fdd","name":"gap[size=xl,structure=base]","fields":[{"path":"name.legacyKey","before":"base-gap-extra-large"}]},
+            {"id":"7161bb00-5","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"865f1ee3-4e60-433f-9685-1bf0ea9403de","name":"height[scale=desktop,size=l,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-large"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-6","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"61de58a3-53ed-4dd8-8937-08920b00968c","name":"height[scale=desktop,size=m,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-medium"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-7","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"e41a0142-7428-43bf-aedc-3b8d9c70bdf1","name":"height[scale=desktop,size=s,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-small"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-8","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"7b41adba-a18a-41c8-841f-b199f807e0a9","name":"height[scale=desktop,size=xl,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-extra-large"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-9","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"7b98b58f-4270-5191-81ce-a4f7a6917d40","name":"height[scale=mobile,size=l,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-large"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."},
+            {"id":"7161bb00-10","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"e770bf1c-435f-5480-962d-c4cac4480ee7","name":"height[scale=mobile,size=m,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-medium"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."},
+            {"id":"7161bb00-11","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"7e113a29-1713-5fba-9ecc-72edf3b2cbd9","name":"height[scale=mobile,size=s,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-small"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."},
+            {"id":"7161bb00-12","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"9b0fc8da-fc8a-5694-b5d5-b51775c8fb19","name":"height[scale=mobile,size=xl,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-extra-large"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."},
+            {"id":"7161bb00-13","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (start/end edge to text)"],"record":"ece70425-e509-45cc-8336-76fc8afdb921","name":"padding-horizontal[scale=desktop,size=l,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-horizontal-large"}]},
+            {"id":"7161bb00-14","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (start/end edge to text)"],"record":"52a75511-eb1b-4de2-a1bb-959365d8dc1a","name":"padding-horizontal[scale=desktop,size=m,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-horizontal-medium"}]},
+            {"id":"7161bb00-15","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (start/end edge to text)"],"record":"ba072414-2cdd-4773-86a5-11ca47c08e23","name":"padding-horizontal[scale=desktop,size=s,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-horizontal-small"}]},
+            {"id":"7161bb00-16","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (start/end edge to text)"],"record":"b32fb20b-31a7-43da-ba38-b9a177d0cffa","name":"padding-horizontal[scale=desktop,size=xl,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-horizontal-extra-large"}]},
+            {"id":"7161bb00-17","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (start/end edge to text)"],"record":"38e5af78-cb3e-4ff4-9849-28f9d4c56a38","name":"padding-horizontal[scale=mobile,size=l,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-horizontal-large"}]},
+            {"id":"7161bb00-18","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (start/end edge to text)"],"record":"71731484-e759-4a5f-89ed-9fe04ac19aed","name":"padding-horizontal[scale=mobile,size=m,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-horizontal-medium"}]},
+            {"id":"7161bb00-19","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (start/end edge to text)"],"record":"6b43633d-8f29-4c24-b26e-687d6f161bce","name":"padding-horizontal[scale=mobile,size=s,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-horizontal-small"}]},
+            {"id":"7161bb00-20","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (start/end edge to text)"],"record":"698fa3d4-32dc-4cd2-bb79-d320effd8674","name":"padding-horizontal[scale=mobile,size=xl,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-horizontal-extra-large"}]},
+            {"id":"7161bb00-21","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (top edge to icon)"],"record":"cc707192-e70f-4965-8582-55fa97d02184","name":"padding-vertical[size=l,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-vertical-large"}]},
+            {"id":"7161bb00-22","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (top edge to icon)"],"record":"5741f832-f012-45bc-9e87-6e07ab2cb87f","name":"padding-vertical[size=m,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-vertical-medium"}]},
+            {"id":"7161bb00-23","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (top edge to icon)"],"record":"80b4ea6a-2f97-4d23-9256-61e30ed07f4d","name":"padding-vertical[size=s,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-vertical-small"}]},
+            {"id":"7161bb00-24","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (top edge to icon)"],"record":"62ea5f0e-3cb5-4535-8cd1-a7f30ba932fc","name":"padding-vertical[size=xl,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-vertical-extra-large"}]},
+            {"id":"7161bb00-25","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width (default)"],"record":"7f0d2bf8-2dda-4413-893e-1b1003e9c77d","name":"width[anatomy=field,scale=desktop,size=m]","fields":[{"path":"name.legacyKey","before":"field-width-medium"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-26","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width (default)"],"record":"96d49f3b-62aa-5948-ad46-4c069630ad48","name":"width[anatomy=field,scale=mobile,size=m]","fields":[{"path":"name.legacyKey","before":"field-width-medium"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."}
+          ]
+        },
+        {
+          "commit": "be416a95f6630f10528118bacab2932042185d4f",
+          "date": "2026-11-27",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2223,"title":"feat(design-data): behavior contracts for text field, text area and search field","url":"https://github.com/adobe/spectrum-design-data/pull/2223"},
+          "entries": [
+            {"id":"be416a95-0","kind":"component","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"search-field/accessibility","name":"accessibility","fields":[{"path":"accessibility.role","before":"textbox","after":"searchbox"}]}
           ]
         }
       ]

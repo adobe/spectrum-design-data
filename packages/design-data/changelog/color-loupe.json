@@ -167,7 +167,7 @@
         {
           "commit": "23810aed8b8f2fc745bbaa75b3e24a6be61c5c8a",
           "date": "2026-11-20",
-          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":1996,"title":"feat(design-data): colour anatomy apply and identity migration (A7)","url":"https://github.com/adobe/spectrum-design-data/pull/1996"},
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":1996,"title":"feat(design-data): color anatomy apply and identity migration (A7)","url":"https://github.com/adobe/spectrum-design-data/pull/1996"},
           "entries": [
             {"id":"23810aed-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"border-width","options":{"position":"outer"}},"record":"ee5a2569-aa3c-5a32-8408-a20135c41170","name":"border-width[position=outer]","fields":[{"path":"scope.options.position","after":"outer"}]},
             {"id":"23810aed-1","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"border-width","options":{"position":"inner"}},"record":"dfc2b4db-8554-53ca-8463-d6f818381692","name":"border-width[position=inner]","fields":[{"path":"scope.options.position","after":"inner"}]},
@@ -189,6 +189,98 @@
             {"id":"23810aed-17","kind":"component","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"color-loupe/anatomyReview","name":"anatomyReview","fields":[{"path":"anatomyReview.notes","before":"RSP ColorHandle.tsx:82-84,174-182 (loupe shadow on the container, checkerboard behind the fill).","after":"A7 (2026-11-20). RSP ColorHandle.tsx:82-84,174-182 (loupe shadow on the container, checkerboard behind the fill); Figma .Color loupe (Inner fill, Inner border 1px, Outer border 2px, elevated shadow). The loupe is placed by the color handle (space-between {container, color-loupe} on color-handle), not by its own records."}]}
           ],
           "metadata": {"count":12,"fields":["anatomyReview.status","context","contextRole","scope.attribute","scope.part"]}
+        }
+      ]
+    },
+    {
+      "release": "4.0.0",
+      "version": "2.1.0",
+      "bump": "minor",
+      "date": "2026-11-21",
+      "commit": "84a3a3a25b832fed1b94bd2edae8141c1013dd49",
+      "commits": [
+        {
+          "commit": "5d6bd008a946579c54356ac519cfb220dd07b3de",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2037,"title":"feat(design-data)!: anatomy component field and subcomponent flag; recipes read component from anatomy","url":"https://github.com/adobe/spectrum-design-data/pull/2037"},
+          "entries": [
+            {"id":"5d6bd008-0","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"color-loupe/anatomy/opacity-checkerboard","name":"opacity-checkerboard","fields":[{"path":"component","after":"opacity-checkerboard"}]},
+            {"id":"5d6bd008-1","kind":"component","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"color-loupe/subcomponent","name":"subcomponent","fields":[{"path":"subcomponent","after":true}]}
+          ]
+        },
+        {
+          "commit": "f563f96ff5aef38caa8c892263495bd6efbd76c2",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2039,"title":"feat(design-data): add color handle and color loupe visual recipes","url":"https://github.com/adobe/spectrum-design-data/pull/2039"},
+          "entries": [
+            {"id":"f563f96f-0","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"border-width","options":{"position":"outer"}},"record":"ee5a2569-aa3c-5a32-8408-a20135c41170","name":"border-width[position=outer]","fields":[{"path":"scope.attribute","after":"border"}]},
+            {"id":"f563f96f-1","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"border-width","options":{"position":"inner"}},"record":"dfc2b4db-8554-53ca-8463-d6f818381692","name":"border-width[position=inner]","fields":[{"path":"scope.attribute","after":"border"}]},
+            {"id":"f563f96f-2","kind":"visual-recipe","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":[],"record":"color-loupe/visual","name":"color-loupe","fields":[]}
+          ],
+          "metadata": {"count":2,"fields":["scope.attribute"]}
+        },
+        {
+          "commit": "1951adf71da6c4b0d9e5419d91134dfe522e1b69",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2044,"title":"feat(design-data)!: presentWhen replaces presentIn on anatomy parts (spec 7.0.0)","url":"https://github.com/adobe/spectrum-design-data/pull/2044"},
+          "entries": [
+            {"id":"1951adf7-0","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"color-loupe/anatomy/fill","name":"fill","fields":[{"path":"presentWhen.options.hasFill","after":true}]},
+            {"id":"1951adf7-1","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"color-loupe/anatomy/opacity-checkerboard","name":"opacity-checkerboard","fields":[{"path":"presentWhen.options.hasFill","after":true}]},
+            {"id":"1951adf7-2","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"color-loupe/visual/parts/fill","name":"fill","fields":[{"path":"visibleWhen.options.hasFill","before":true}]},
+            {"id":"1951adf7-3","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"color-loupe/visual/parts/opacity-checkerboard","name":"opacity-checkerboard","fields":[{"path":"visibleWhen.options.hasFill","before":true}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.3.0",
+      "version": "3.0.0",
+      "bump": "major",
+      "date": "2026-11-23",
+      "commit": "7b7c3350ac2f67ea62e2684b6c5737e7f01f344f",
+      "commits": [
+        {
+          "commit": "1501aeed0277a01d90e98f63e9a3e500af8242e8",
+          "date": "2026-11-22",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2078,"title":"feat(design-data): add color-slider and color-area visual recipes","url":"https://github.com/adobe/spectrum-design-data/pull/2078"},
+          "entries": [
+            {"id":"1501aeed-0","kind":"option","change":"updated","class":"api","bump":"major","indirect":false,"contexts":[],"record":"color-loupe/options/color","name":"color","fields":[{"path":"$ref","before":"https://opensource.adobe.com/spectrum-design-data/schemas/types/hex-color.json"},{"path":"type","after":"string"}]},
+            {"id":"1501aeed-1","kind":"option","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"color-loupe/options/color","name":"color","fields":[{"path":"description","before":"The sampled color: always one solid color, possibly with alpha.","after":"The sampled color: always one solid color, possibly with alpha. A CSS color string the renderer reads as a solid color: #rgb, #rgba, #rrggbb, #rrggbbaa, rgb(), rgba() or transparent."}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.8.0",
+      "version": "3.0.1",
+      "bump": "patch",
+      "date": "2026-11-26",
+      "commit": "1818e9c1035fd38f361a0698fb3453477b702552",
+      "commits": [
+        {
+          "commit": "a5c38722cd696272eeff263af75efa8c0b0aa1d8",
+          "date": "2026-11-26",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2190,"title":"chore(design-data): remove redundant token legacyKey pins","url":"https://github.com/adobe/spectrum-design-data/pull/2190"},
+          "entries": [
+            {"id":"a5c38722-0","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width"],"record":"03042116-4c2d-4a29-b17f-47da76f5e103","name":"size[scaleIndex=?]","fields":[{"path":"name.legacyKey","before":"size-700"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"a5c38722-1","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"67cafee2-a871-4689-a2d7-985eabe8c0b3","name":"size[scaleIndex=?]","fields":[{"path":"name.legacyKey","before":"size-800"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.13.0",
+      "version": "3.0.2",
+      "bump": "patch",
+      "date": "2026-11-29",
+      "commit": "4887fe24f97dc8204277b7b288cc6fe7694f6987",
+      "commits": [
+        {
+          "commit": "764ebe783279fc19bc5aca3cd5496d0b2742c5c5",
+          "date": "2026-11-28",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2278,"title":"chore(design-data): move two live relationship records to scope.between","url":"https://github.com/adobe/spectrum-design-data/pull/2278"},
+          "entries": [],
+          "metadata": {"count":1,"fields":["scope.between.from","scope.between.to","scope.options.from","scope.options.to"]}
         }
       ]
     }

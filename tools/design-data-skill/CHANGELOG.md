@@ -1,5 +1,169 @@
 # @adobe/design-data-skill
 
+## 2.2.42
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @adobe/design-data-mcp@1.19.5
+
+## 2.2.41
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @adobe/design-data-mcp@1.19.4
+
+## 2.2.40
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @adobe/design-data-mcp@1.19.3
+
+## 2.2.39
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @adobe/design-data-mcp@1.19.2
+
+## 2.2.38
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @adobe/design-data-mcp@1.19.1
+
+## 2.2.37
+
+### Patch Changes
+
+- [#2197](https://github.com/adobe/spectrum-design-data/pull/2197) [`7161bb0`](https://github.com/adobe/spectrum-design-data/commit/7161bb00cb098860da8b68a7859f4a2d5ae1c6f2) Thanks [@GarthDB](https://github.com/GarthDB)! - Every place that shows or matches a token name now uses the legacy name the engine
+  derives (`extract_legacy_key`), pinned or not (proposal 023, slice 1).
+  - Wasm `TokenResult` gains `legacyName`.
+  - Recipe renders, scene `token` labels, the site and spec sheets show legacy names for
+    unpinned tokens (about 1,808 live token rows, 930 distinct names; pixels do not).
+  - A recipe selector's `legacyKey` matches the derived legacy name, and `rank_key` no
+    longer counts the `legacyKey` pin as a name field, so site `candidates[].rank`
+    changes for pinned tokens and pinned and unpinned tokens can now tie.
+  - MCP `design-data-query`, `token-usage` and friends return the legacy name, resolve
+    mode-dependent aliases through it, and still accept the old `field=value` text.
+  - Removes 164 token `legacyKey` pins that now equal the derived name. Legacy output
+    (`@adobe/spectrum-tokens`) is byte-identical.
+
+- Updated dependencies [[`7161bb0`](https://github.com/adobe/spectrum-design-data/commit/7161bb00cb098860da8b68a7859f4a2d5ae1c6f2)]:
+  - @adobe/design-data-mcp@1.19.0
+
+## 2.2.36
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @adobe/design-data-mcp@1.18.2
+
+## 2.2.35
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @adobe/design-data-mcp@1.18.1
+
+## 2.2.34
+
+### Patch Changes
+
+- [#2138](https://github.com/adobe/spectrum-design-data/pull/2138) [`beecbcb`](https://github.com/adobe/spectrum-design-data/commit/beecbcbf15b219dbbcc8dd0dd76f62c8ae25707c) Thanks [@GarthDB](https://github.com/GarthDB)! - `design-data-component-tokens` gets `view: "states"`: one row per context and part
+  with the token and value for default, hover, down, keyboard-focus and disabled,
+  for the requested `options`, `colorScheme` and `scale`. Sizes are collapsed to
+  `options.size` (recognized from the `-75`/`-100`/... property or `-small`/`-medium`
+  token suffix), and `disabled` comes from the bindings pinned to `isDisabled`. For
+  a button this is about 4-5K characters instead of 24-44K.
+  - A component with no state-pinned relationships (switch) gets a `stateHint`
+    pointing at `design-data-query` with `component=` and `state=`.
+  - The default view adds a `viewHint` when a call returns more than 40 bindings.
+  - `design-data-component` and `design-data-component-tokens` descriptions now say
+    what a missing binding means and that `constraints` and guideline text are what
+    the system states, not a list of what is not allowed.
+
+- [#2134](https://github.com/adobe/spectrum-design-data/pull/2134) [`63c5350`](https://github.com/adobe/spectrum-design-data/commit/63c535056a497d21a4f340d0a6e372715f26c4c1) Thanks [@GarthDB](https://github.com/GarthDB)! - Name `design-data-contrast` in the skill's `allowed-tools` and tool list, so the plugin
+  can call the new MCP tool.
+
+- [#2135](https://github.com/adobe/spectrum-design-data/pull/2135) [`0d6193b`](https://github.com/adobe/spectrum-design-data/commit/0d6193bc248a68aee62eb5f88cae24915e0d5944) Thanks [@GarthDB](https://github.com/GarthDB)! - Name `design-data-token-usage` in the skill's `allowed-tools` and tool list, so the plugin
+  can call the new MCP tool.
+- Updated dependencies [[`07f5375`](https://github.com/adobe/spectrum-design-data/commit/07f53752810a26eba3c38cda1b10ecca95e499f5), [`beecbcb`](https://github.com/adobe/spectrum-design-data/commit/beecbcbf15b219dbbcc8dd0dd76f62c8ae25707c), [`63c5350`](https://github.com/adobe/spectrum-design-data/commit/63c535056a497d21a4f340d0a6e372715f26c4c1), [`0d6193b`](https://github.com/adobe/spectrum-design-data/commit/0d6193bc248a68aee62eb5f88cae24915e0d5944)]:
+  - @adobe/design-data-mcp@1.18.0
+
+## 2.2.33
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @adobe/design-data-mcp@1.17.6
+
+## 2.2.32
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @adobe/design-data-mcp@1.17.5
+
+## 2.2.31
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @adobe/design-data-mcp@1.17.4
+
+## 2.2.30
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @adobe/design-data-mcp@1.17.3
+
+## 2.2.29
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @adobe/design-data-mcp@1.17.2
+
+## 2.2.28
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @adobe/design-data-mcp@1.17.1
+
+## 2.2.27
+
+### Patch Changes
+
+- Updated dependencies [[`5d6bd00`](https://github.com/adobe/spectrum-design-data/commit/5d6bd008a946579c54356ac519cfb220dd07b3de)]:
+  - @adobe/design-data-mcp@1.17.0
+
+## 2.2.26
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @adobe/design-data-mcp@1.16.6
+
+## 2.2.25
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @adobe/design-data-mcp@1.16.5
+
+## 2.2.24
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @adobe/design-data-mcp@1.16.4
+
 ## 2.2.23
 
 ### Patch Changes

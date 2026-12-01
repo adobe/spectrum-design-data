@@ -224,7 +224,7 @@ pub fn resolve_owner_component(name: &Map<String, Value>) -> Option<String> {
 ///     `property` already contains the full legacy key (possibly with component prefix),
 ///     the result equals `property` directly.
 ///
-/// Returns `None` only when the name is not a recognised shape (neither string nor object
+/// Returns `None` only when the name is not a recognized shape (neither string nor object
 /// with a `property` field).
 pub fn extract_legacy_key(name_val: &Value) -> Option<String> {
     // String escape hatch: the string IS the legacy key.
@@ -493,6 +493,76 @@ pub fn extract_legacy_key(name_val: &Value) -> Option<String> {
     general_domain_key(name, None)
 }
 
+/// Mode-set selector fields: they pick the context (color scheme, platform scale,
+/// contrast) a token value belongs to, not the token's name.
+const MODE_SET_FIELDS: [&str; 3] = ["colorScheme", "scale", "contrast"];
+
+/// Format the structured name object as a kebab string: every populated name field,
+/// in field-catalog `serialization.position` order, joined with `-`.
+///
+/// Unlike [`extract_legacy_key`] this has no legacy special cases: a pinned
+/// `legacyKey`, `excludeFromLegacyKey`, thin-format `property` and the color and
+/// space-between branches are all ignored, so `colorFamily`, `colorRole`, `from`,
+/// `to`, `scaleIndex` and `referenceScaleIndex` all appear. Registry ids expand to
+/// their `tokenName` long form (`xl` -> `extra-large`). Mode-set selectors
+/// (`colorScheme`, `scale`, `contrast`) are the token's context, not its name, and are
+/// left out; two tokens may differ only by them.
+///
+/// `referenceScaleIndex` (a step in another scale) is written `reference-{n}` so it cannot
+/// read as the token's own `scaleIndex`.
+///
+/// The one omission is lossless: a `scaleIndex` already spelled as the trailing
+/// segment of `property` (`font-size-100` with `scaleIndex: 100`) is not repeated.
+///
+/// A string name is returned as is. Returns `None` for an object with no usable field.
+pub fn format_structured_name(name_val: &Value) -> Option<String> {
+    if let Some(s) = name_val.as_str() {
+        return Some(s.to_string());
+    }
+    let name = name_val.as_object()?;
+    let registry = crate::registry::RegistryData::embedded();
+    let catalog = crate::registry::FieldCatalog::embedded();
+    let property = name.get("property").and_then(Value::as_str);
+    let mut segments: Vec<String> = Vec::new();
+    for entry in catalog.entries_by_position() {
+        if MODE_SET_FIELDS.contains(&entry.name) {
+            continue;
+        }
+        match name.get(entry.name) {
+            Some(Value::String(v)) => {
+                segments.push(registry.token_name(entry.name, v).unwrap_or(v).to_string());
+            }
+            Some(Value::Array(items)) => {
+                for v in items.iter().filter_map(Value::as_str) {
+                    segments.push(registry.token_name(entry.name, v).unwrap_or(v).to_string());
+                }
+            }
+            Some(Value::Number(n)) => {
+                let digits = n.to_string();
+                let repeated = entry.name == "scaleIndex"
+                    && property.is_some_and(|p| {
+                        p.strip_suffix(digits.as_str())
+                            .is_some_and(|rest| rest.ends_with('-'))
+                    });
+                if entry.name == "referenceScaleIndex" {
+                    // An index into ANOTHER scale: the bare number would read as this
+                    // token's own `scaleIndex` (`line-height` + 100 vs `line-height-100`).
+                    segments.push("reference".to_string());
+                }
+                if !repeated {
+                    segments.push(digits);
+                }
+            }
+            _ => {}
+        }
+    }
+    if segments.is_empty() {
+        None
+    } else {
+        Some(segments.join("-"))
+    }
+}
+
 /// Manifest `formatting` config (`manifest.schema.json#/properties/formatting`) —
 /// rules for serializing a structured name object into a platform-specific token
 /// name string. `None` fields fall back to the legacy-key defaults (catalog
@@ -524,6 +594,8 @@ pub struct FormattingConfig {
 pub enum Casing {
     #[serde(rename = "kebab-case")]
     KebabCase,
+    #[serde(rename = "snake_case")]
+    SnakeCase,
     #[serde(rename = "camelCase")]
     CamelCase,
     #[serde(rename = "PascalCase")]
@@ -611,8 +683,13 @@ fn general_domain_key(
     match config {
         None => Some(segments.join("-")),
         Some(cfg) => {
-            let delimiter = cfg.delimiter.as_deref().unwrap_or("-");
             let casing = cfg.casing.unwrap_or(Casing::KebabCase);
+            let default_delimiter = if casing == Casing::SnakeCase {
+                "_"
+            } else {
+                "-"
+            };
+            let delimiter = cfg.delimiter.as_deref().unwrap_or(default_delimiter);
             // Abbreviations and registry expansions can themselves be multi-word
             // (e.g. "extra-large"); flatten to individual words before casing so
             // camelCase/PascalCase capitalize every word, not just each segment.
@@ -680,7 +757,7 @@ fn ordered_field_names(
 /// Apply a casing style to an already-tokenized word list.
 fn apply_casing(words: &[String], casing: Casing, delimiter: &str) -> String {
     match casing {
-        Casing::KebabCase => words.join(delimiter),
+        Casing::KebabCase | Casing::SnakeCase => words.join(delimiter),
         Casing::ScreamingSnakeCase => words
             .iter()
             .map(|w| w.to_uppercase())
@@ -1009,6 +1086,36 @@ mod tests {
             format_name(&name, &config).as_deref(),
             Some("--spectrum-button-background-color")
         );
+    }
+
+    #[test]
+    fn format_name_snake_case_matches_kebab_with_underscore_delimiter() {
+        let names = [
+            json!({"component": "button", "property": "background-color"}),
+            json!({"component": "avatar-group", "property": "size", "scaleIndex": 100}),
+            json!({"component": "button", "property": "border-width", "state": ["hover"]}),
+            json!({"component": "text-field", "property": "min-width-2x"}),
+            json!({"component": "url-input", "property": "rgb-value"}),
+        ];
+        for name in &names {
+            let snake = FormattingConfig {
+                casing: Some(Casing::SnakeCase),
+                ..Default::default()
+            };
+            let snake_explicit = FormattingConfig {
+                delimiter: Some("_".to_string()),
+                ..snake.clone()
+            };
+            let kebab = FormattingConfig {
+                casing: Some(Casing::KebabCase),
+                delimiter: Some("_".to_string()),
+                ..Default::default()
+            };
+            let expected = format_name(name, &kebab);
+            assert!(expected.as_deref().is_some_and(|s| !s.contains('-')));
+            assert_eq!(format_name(name, &snake), expected);
+            assert_eq!(format_name(name, &snake_explicit), expected);
+        }
     }
 
     #[test]

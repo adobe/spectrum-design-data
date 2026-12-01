@@ -311,6 +311,261 @@
           "metadata": {"count":1,"fields":["anatomyReview.status"]}
         }
       ]
+    },
+    {
+      "release": "3.30.0",
+      "version": "2.1.0",
+      "bump": "minor",
+      "date": "2026-11-20",
+      "commit": "16de304f900ebb1d4021f71f5c57e9c5825668e5",
+      "commits": [
+        {
+          "commit": "c66f9a2e7a40c2414e625cf76eb3bba3574dedc5",
+          "date": "2026-11-20",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2005,"title":"feat(design-data): migrate tabs and segmented-control to level 2 identity","url":"https://github.com/adobe/spectrum-design-data/pull/2005"},
+          "entries": [
+            {"id":"c66f9a2e-0","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"scope":{"property":"height","options":null},"record":"306493af-50b6-526f-abf3-84b1fa48e1fe","name":"height","fields":[{"path":"scope.part","after":"tab-item"}]},
+            {"id":"c66f9a2e-1","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Height"],"scope":{"property":"height","options":null},"record":"306493af-50b6-526f-abf3-84b1fa48e1fe","name":"height","fields":[{"path":"context","before":"Height (compact density)","after":"Height"}]},
+            {"id":"c66f9a2e-2","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"scope":{"property":"height","options":null},"record":"ac91d639-d076-548d-bdc5-e07be16b3f32","name":"height","fields":[{"path":"scope.part","after":"tab-item"}]},
+            {"id":"c66f9a2e-3","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Corner radius"],"scope":{"property":"corner-radius","options":null},"record":"6169d1de-4198-59da-8b62-60a744a66b1a","name":"corner-radius","fields":[{"path":"scope.part","after":"tab-item"}]},
+            {"id":"c66f9a2e-4","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Icon"],"scope":{"property":"size","options":{"scale":"desktop"}},"record":"161b5af1-18f0-538a-8ca7-88a35e5ddaab","name":"size[scale=desktop]","fields":[{"path":"scope.options.scale","after":"desktop"}]},
+            {"id":"c66f9a2e-5","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Icon"],"scope":{"property":"size","options":{"scale":"desktop"}},"record":"161b5af1-18f0-538a-8ca7-88a35e5ddaab","name":"size[scale=desktop]","fields":[{"path":"scope.part","after":"icon"},{"path":"scope.property","before":"workflow-icon-size-100","after":"size"}]},
+            {"id":"c66f9a2e-6","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Icon"],"scope":{"property":"size","options":{"scale":"mobile"}},"record":"547472d1-6925-5f6c-8932-09c82db7ad40","name":"size[scale=mobile]","fields":[{"path":"scope.options.scale","after":"mobile"}]},
+            {"id":"c66f9a2e-7","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Icon"],"scope":{"property":"size","options":{"scale":"mobile"}},"record":"547472d1-6925-5f6c-8932-09c82db7ad40","name":"size[scale=mobile]","fields":[{"path":"scope.part","after":"icon"},{"path":"scope.property","before":"workflow-icon-size-100","after":"size"}]},
+            {"id":"c66f9a2e-8","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (icon to label)"],"scope":{"property":"space-between","options":null},"record":"b8f81b81-493d-58bc-9ca3-a55eb9ae3c35","name":"space-between","fields":[{"path":"scope.between.from","after":"icon"},{"path":"scope.between.to","after":"label"},{"path":"scope.part","after":"tab-item"}]},
+            {"id":"c66f9a2e-9","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Spacing (top/bottom to edge, workflow icon only)"],"scope":{"property":"space-between","options":{"density":"compact"}},"record":"8768d1e6-a010-5870-a06c-f5a5e1cc50f5","name":"space-between[density=compact]","fields":[{"path":"scope.options.density","after":"compact"}]},
+            {"id":"c66f9a2e-10","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (top/bottom to edge, workflow icon only)"],"scope":{"property":"space-between","options":{"density":"compact"}},"record":"8768d1e6-a010-5870-a06c-f5a5e1cc50f5","name":"space-between[density=compact]","fields":[{"path":"scope.between.from","after":"top-edge"},{"path":"scope.between.to","after":"icon"},{"path":"scope.part","after":"tab-item"},{"path":"scope.property","before":"top-to-workflow-icon-compact-medium","after":"space-between"}]},
+            {"id":"c66f9a2e-11","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Spacing (top/bottom to edge, workflow icon only)"],"scope":{"property":"space-between","options":{"density":"regular"}},"record":"8feeff5a-8973-5bc4-adbd-572ad768a389","name":"space-between[density=regular]","fields":[{"path":"scope.options.density","after":"regular"}]},
+            {"id":"c66f9a2e-12","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (top/bottom to edge, workflow icon only)"],"scope":{"property":"space-between","options":{"density":"regular"}},"record":"8feeff5a-8973-5bc4-adbd-572ad768a389","name":"space-between[density=regular]","fields":[{"path":"scope.between.from","after":"top-edge"},{"path":"scope.between.to","after":"icon"},{"path":"scope.part","after":"tab-item"},{"path":"scope.property","before":"top-to-workflow-icon-medium","after":"space-between"}]},
+            {"id":"c66f9a2e-13","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (edge to edge)"],"scope":{"property":"spacing","options":null},"record":"ae891374-12cf-59dc-a6e4-0082f2ccb8c9","name":"spacing","fields":[{"path":"scope.part","after":"tab-item"}]},
+            {"id":"c66f9a2e-14","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Spacing (top edge to label)"],"scope":{"property":"space-between","options":{"density":"compact"}},"record":"a1ec389c-1034-5f0f-b205-cc0e6396b11a","name":"space-between[density=compact]","fields":[{"path":"scope.options.density","after":"compact"}]},
+            {"id":"c66f9a2e-15","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (top edge to label)"],"scope":{"property":"space-between","options":{"density":"compact"}},"record":"a1ec389c-1034-5f0f-b205-cc0e6396b11a","name":"space-between[density=compact]","fields":[{"path":"scope.between.from","after":"top-edge"},{"path":"scope.between.to","after":"label"},{"path":"scope.part","after":"tab-item"},{"path":"scope.property","before":"top-to-text-compact-medium","after":"space-between"}]},
+            {"id":"c66f9a2e-16","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Spacing (top edge to label)"],"scope":{"property":"space-between","options":{"density":"regular"}},"record":"84006095-45e2-5043-9a92-74820d3fb1eb","name":"space-between[density=regular]","fields":[{"path":"scope.options.density","after":"regular"}]},
+            {"id":"c66f9a2e-17","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (top edge to label)"],"scope":{"property":"space-between","options":{"density":"regular"}},"record":"84006095-45e2-5043-9a92-74820d3fb1eb","name":"space-between[density=regular]","fields":[{"path":"scope.between.from","after":"top-edge"},{"path":"scope.between.to","after":"label"},{"path":"scope.part","after":"tab-item"},{"path":"scope.property","before":"top-to-text-medium","after":"space-between"}]},
+            {"id":"c66f9a2e-18","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Spacing (bottom edge to label)"],"scope":{"property":"space-between","options":{"density":"compact"}},"record":"b1508aae-18be-54ea-a06e-e7797c49d058","name":"space-between[density=compact]","fields":[{"path":"scope.options.density","after":"compact"}]},
+            {"id":"c66f9a2e-19","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (bottom edge to label)"],"scope":{"property":"space-between","options":{"density":"compact"}},"record":"b1508aae-18be-54ea-a06e-e7797c49d058","name":"space-between[density=compact]","fields":[{"path":"scope.between.from","after":"label"},{"path":"scope.between.to","after":"bottom-edge"},{"path":"scope.part","after":"tab-item"},{"path":"scope.property","before":"bottom-to-text-compact-medium","after":"space-between"}]},
+            {"id":"c66f9a2e-20","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Spacing (bottom edge to label)"],"scope":{"property":"space-between","options":{"density":"regular"}},"record":"8a9953bb-744d-5543-afcf-4b23515a1528","name":"space-between[density=regular]","fields":[{"path":"scope.options.density","after":"regular"}]},
+            {"id":"c66f9a2e-21","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (bottom edge to label)"],"scope":{"property":"space-between","options":{"density":"regular"}},"record":"8a9953bb-744d-5543-afcf-4b23515a1528","name":"space-between[density=regular]","fields":[{"path":"scope.between.from","after":"label"},{"path":"scope.between.to","after":"bottom-edge"},{"path":"scope.part","after":"tab-item"},{"path":"scope.property","before":"bottom-to-text-medium","after":"space-between"}]},
+            {"id":"c66f9a2e-22","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (between tab items)"],"scope":{"property":"space-between","options":{"orientation":"horizontal"}},"record":"997ffb60-9e33-561b-a57a-bd268fc52a39","name":"space-between[orientation=horizontal]","fields":[{"path":"scope.between.from","after":"tab-item"},{"path":"scope.between.to","after":"tab-item"},{"path":"scope.part","after":"container"},{"path":"scope.property","before":"to-tab-item-horizontal-medium","after":"space-between"}]},
+            {"id":"c66f9a2e-23","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Focus ring"],"scope":{"property":"thickness","options":null},"record":"19379285-91bf-5590-91de-427a794b302a","name":"thickness","fields":[{"path":"scope.part","after":"focus-indicator"}]},
+            {"id":"c66f9a2e-24","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Focus ring"],"scope":{"property":"gap","options":null},"record":"8fde5051-f3be-5c8b-837b-7150ac042709","name":"gap","fields":[{"path":"scope.part","after":"focus-indicator"}]},
+            {"id":"c66f9a2e-25","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (selected)"],"scope":{"property":"spacing","options":null},"record":"5eedefa8-cec9-577b-8933-41b116a014c4","name":"spacing","fields":[{"path":"scope.part","after":"selection-indicator"}]},
+            {"id":"c66f9a2e-26","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (selected)"],"scope":{"property":"spacing","options":null},"record":"3466354b-9829-53db-9e65-23d9803e8e7f","name":"spacing","fields":[{"path":"scope.part","after":"selection-indicator"}]},
+            {"id":"c66f9a2e-27","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (selected with keyboard focus)"],"scope":{"property":"spacing","options":null},"record":"f1d8a41c-a3d6-5986-b1eb-7b1f72fcad01","name":"spacing","fields":[{"path":"scope.part","after":"focus-indicator"}]},
+            {"id":"c66f9a2e-28","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Tab items and selection indicator"],"scope":{"property":"content-color","options":null},"record":"76b15bd5-4183-5a55-acbf-6c71f80e5d3f","name":"content-color","fields":[{"path":"scope.part","after":"tab-item"}]},
+            {"id":"c66f9a2e-29","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Tab items and selection indicator"],"scope":{"property":"content-color","options":null},"record":"d2271af6-b916-544b-8cd8-f1ccc708fc01","name":"content-color","fields":[{"path":"scope.part","after":"tab-item"}]},
+            {"id":"c66f9a2e-30","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Tab items and selection indicator"],"scope":{"property":"content-color","options":null},"record":"d3c80b59-7234-54d6-a47f-8338d18bcd7a","name":"content-color","fields":[{"path":"scope.part","after":"tab-item"}]},
+            {"id":"c66f9a2e-31","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Tab items and selection indicator"],"scope":{"property":"content-color","options":null},"record":"3a4febc0-051a-557e-acf3-4766d9e3b0b8","name":"content-color","fields":[{"path":"scope.part","after":"tab-item"}]},
+            {"id":"c66f9a2e-32","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Tab items and selection indicator"],"scope":{"property":"content-color","options":null},"record":"3a8622f5-c4b7-5166-af51-3e2bd25b7e86","name":"content-color","fields":[{"path":"scope.part","after":"tab-item"}]},
+            {"id":"c66f9a2e-33","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Tab items and selection indicator"],"scope":{"property":"content-color","options":null},"record":"db2235db-d618-5841-8ec4-9c8503641c75","name":"content-color","fields":[{"path":"scope.part","after":"tab-item"}]},
+            {"id":"c66f9a2e-34","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Disabled"],"scope":{"property":"color","options":null},"record":"01f94f5d-9de4-50d7-b217-91d5834e01b2","name":"color","fields":[{"path":"scope.attribute","after":"border"},{"path":"scope.part","after":"selection-indicator"}]},
+            {"id":"c66f9a2e-35","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Disabled"],"scope":{"property":"content-color","options":null},"record":"b1c08998-2064-58c4-9e06-349ae16613fd","name":"content-color","fields":[{"path":"scope.part","after":"label"}]},
+            {"id":"c66f9a2e-36","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Focus ring"],"scope":{"property":"color","options":null},"record":"5742995a-8b49-545b-90da-74f6e535e0eb","name":"color","fields":[{"path":"scope.part","after":"focus-indicator"}]},
+            {"id":"c66f9a2e-37","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-family","options":null},"record":"8ec18c2c-a129-5f94-ba25-5d30b4602f23","name":"font-family","fields":[{"path":"scope.part","after":"label"}]},
+            {"id":"c66f9a2e-38","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-style","options":null},"record":"ff297d47-c4da-5f87-8156-5371dc48ca2b","name":"font-style","fields":[{"path":"scope.part","after":"label"}]},
+            {"id":"c66f9a2e-39","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-weight","options":null},"record":"a9021520-8385-5060-9086-7939cc925ee9","name":"font-weight","fields":[{"path":"scope.part","after":"label"}]},
+            {"id":"c66f9a2e-40","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"scale":"desktop"}},"record":"897e484a-a475-5831-ab8a-09a0d34300bd","name":"font-size[scale=desktop]","fields":[{"path":"scope.options.scale","after":"desktop"}]},
+            {"id":"c66f9a2e-41","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"scale":"desktop"}},"record":"897e484a-a475-5831-ab8a-09a0d34300bd","name":"font-size[scale=desktop]","fields":[{"path":"scope.part","after":"label"},{"path":"scope.property","before":"font-size-75","after":"font-size"}]},
+            {"id":"c66f9a2e-42","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"scale":"mobile"}},"record":"913588be-ee76-594c-a230-81419aef9a69","name":"font-size[scale=mobile]","fields":[{"path":"scope.options.scale","after":"mobile"}]},
+            {"id":"c66f9a2e-43","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"scale":"mobile"}},"record":"913588be-ee76-594c-a230-81419aef9a69","name":"font-size[scale=mobile]","fields":[{"path":"scope.part","after":"label"},{"path":"scope.property","before":"font-size-75","after":"font-size"}]},
+            {"id":"c66f9a2e-44","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"scale":"desktop"}},"record":"250aa466-c62d-5b79-9969-c9036dd00d01","name":"font-size[scale=desktop]","fields":[{"path":"scope.options.scale","after":"desktop"}]},
+            {"id":"c66f9a2e-45","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"scale":"desktop"}},"record":"250aa466-c62d-5b79-9969-c9036dd00d01","name":"font-size[scale=desktop]","fields":[{"path":"scope.part","after":"label"},{"path":"scope.property","before":"font-size-100","after":"font-size"}]},
+            {"id":"c66f9a2e-46","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"scale":"mobile"}},"record":"a4799c54-c072-5e37-9cf2-7799edecfa6e","name":"font-size[scale=mobile]","fields":[{"path":"scope.options.scale","after":"mobile"}]},
+            {"id":"c66f9a2e-47","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"scale":"mobile"}},"record":"a4799c54-c072-5e37-9cf2-7799edecfa6e","name":"font-size[scale=mobile]","fields":[{"path":"scope.part","after":"label"},{"path":"scope.property","before":"font-size-100","after":"font-size"}]},
+            {"id":"c66f9a2e-48","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"scale":"desktop"}},"record":"8576112b-3a71-5177-82f2-8bc076bd4a82","name":"font-size[scale=desktop]","fields":[{"path":"scope.options.scale","after":"desktop"}]},
+            {"id":"c66f9a2e-49","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"scale":"desktop"}},"record":"8576112b-3a71-5177-82f2-8bc076bd4a82","name":"font-size[scale=desktop]","fields":[{"path":"scope.part","after":"label"},{"path":"scope.property","before":"font-size-200","after":"font-size"}]},
+            {"id":"c66f9a2e-50","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"scale":"mobile"}},"record":"597c6859-4a14-5370-b37a-df3977743aa3","name":"font-size[scale=mobile]","fields":[{"path":"scope.options.scale","after":"mobile"}]},
+            {"id":"c66f9a2e-51","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"scale":"mobile"}},"record":"597c6859-4a14-5370-b37a-df3977743aa3","name":"font-size[scale=mobile]","fields":[{"path":"scope.part","after":"label"},{"path":"scope.property","before":"font-size-200","after":"font-size"}]},
+            {"id":"c66f9a2e-52","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"scale":"desktop"}},"record":"46f10443-7164-5ecd-91dd-15ad6c3de374","name":"font-size[scale=desktop]","fields":[{"path":"scope.options.scale","after":"desktop"}]},
+            {"id":"c66f9a2e-53","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"scale":"desktop"}},"record":"46f10443-7164-5ecd-91dd-15ad6c3de374","name":"font-size[scale=desktop]","fields":[{"path":"scope.part","after":"label"},{"path":"scope.property","before":"font-size-300","after":"font-size"}]},
+            {"id":"c66f9a2e-54","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"scale":"mobile"}},"record":"61cb7d3f-5375-5e31-b086-f8f775870683","name":"font-size[scale=mobile]","fields":[{"path":"scope.options.scale","after":"mobile"}]},
+            {"id":"c66f9a2e-55","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"scale":"mobile"}},"record":"61cb7d3f-5375-5e31-b086-f8f775870683","name":"font-size[scale=mobile]","fields":[{"path":"scope.part","after":"label"},{"path":"scope.property","before":"font-size-300","after":"font-size"}]},
+            {"id":"c66f9a2e-56","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"line-height","options":null},"record":"62076385-7804-5057-a4bf-273ed55c6fbe","name":"line-height","fields":[{"path":"scope.part","after":"label"},{"path":"scope.property","before":"line-height-100","after":"line-height"}]},
+            {"id":"c66f9a2e-57","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (between tab items)"],"scope":{"property":"space-between","options":{"orientation":"horizontal","density":"compact","size":"m"}},"record":"81614221-580b-5e2f-b3a3-9c9dfae26407","name":"space-between[density=compact,orientation=horizontal,size=m]","fields":[{"path":"scope.between.from","after":"tab-item"},{"path":"scope.between.to","after":"tab-item"},{"path":"scope.part","after":"container"},{"path":"scope.property","before":"gap","after":"space-between"}]},
+            {"id":"c66f9a2e-58","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Spacing (top/bottom to edge, workflow icon only)"],"scope":{"property":"space-between","options":{"density":"compact"}},"record":"68a60720-e5fb-58b6-84d5-a54645e34858","name":"space-between[density=compact]","fields":[],"after":"5741f832-f012-45bc-9e87-6e07ab2cb87f"},
+            {"id":"c66f9a2e-59","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Spacing (top/bottom to edge, workflow icon only)"],"scope":{"property":"space-between","options":{"density":"regular"}},"record":"49c6956b-5c8c-5859-a9e1-8537f3a387e1","name":"space-between[density=regular]","fields":[],"after":"71a2a059-e5d7-4965-a4c0-5ed1fee74c6a"}
+          ],
+          "metadata": {"count":9,"fields":["context","contextQualifier","contextRole","scope.between.from","scope.between.to","scope.part","scope.property"]}
+        }
+      ]
+    },
+    {
+      "release": "3.31.0",
+      "version": "3.0.0",
+      "bump": "major",
+      "date": "2026-11-21",
+      "commit": "1aae2d73e9b2f2b5ba227881a8aaed230ddadc76",
+      "commits": [
+        {
+          "commit": "4b64f17d6a8928e5fb3f67d7998ecaf11a96e400",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2017,"title":"feat(design-data): add size, density and selection options to collections","url":"https://github.com/adobe/spectrum-design-data/pull/2017"},
+          "entries": [
+            {"id":"4b64f17d-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Height"],"scope":{"property":"height","options":{"size":"m","density":"compact"}},"record":"306493af-50b6-526f-abf3-84b1fa48e1fe","name":"height[density=compact,size=m]","fields":[{"path":"scope.options.density","after":"compact"},{"path":"scope.options.size","after":"m"}]},
+            {"id":"4b64f17d-1","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Height"],"scope":{"property":"height","options":{"size":"m"}},"record":"ac91d639-d076-548d-bdc5-e07be16b3f32","name":"height[size=m]","fields":[{"path":"scope.options.size","after":"m"}]},
+            {"id":"4b64f17d-2","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Icon"],"scope":{"property":"size","options":{"scale":"desktop","size":"m"}},"record":"161b5af1-18f0-538a-8ca7-88a35e5ddaab","name":"size[scale=desktop,size=m]","fields":[{"path":"scope.options.size","after":"m"}]},
+            {"id":"4b64f17d-3","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Icon"],"scope":{"property":"size","options":{"scale":"mobile","size":"m"}},"record":"547472d1-6925-5f6c-8932-09c82db7ad40","name":"size[scale=mobile,size=m]","fields":[{"path":"scope.options.size","after":"m"}]},
+            {"id":"4b64f17d-4","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Spacing (icon to label)"],"scope":{"property":"space-between","options":{"size":"m"}},"record":"b8f81b81-493d-58bc-9ca3-a55eb9ae3c35","name":"space-between[size=m]","fields":[{"path":"scope.options.size","after":"m"}]},
+            {"id":"4b64f17d-5","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Spacing (top/bottom to edge, workflow icon only)"],"scope":{"property":"space-between","options":{"density":"compact","size":"m"}},"record":"8768d1e6-a010-5870-a06c-f5a5e1cc50f5","name":"space-between[density=compact,size=m]","fields":[{"path":"scope.options.size","after":"m"}]},
+            {"id":"4b64f17d-6","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Spacing (top/bottom to edge, workflow icon only)"],"scope":{"property":"space-between","options":{"density":"compact","size":"m"}},"record":"68a60720-e5fb-58b6-84d5-a54645e34858","name":"space-between[density=compact,size=m]","fields":[{"path":"scope.options.size","after":"m"}]},
+            {"id":"4b64f17d-7","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Spacing (top edge to label)"],"scope":{"property":"space-between","options":{"size":"m"}},"record":"a1ec389c-1034-5f0f-b205-cc0e6396b11a","name":"space-between[size=m]","fields":[{"path":"scope.options.density","before":"compact"},{"path":"scope.options.size","after":"m"}]},
+            {"id":"4b64f17d-8","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Spacing (bottom edge to label)"],"scope":{"property":"space-between","options":{"density":"compact","size":"m"}},"record":"b1508aae-18be-54ea-a06e-e7797c49d058","name":"space-between[density=compact,size=m]","fields":[{"path":"scope.options.size","after":"m"}]},
+            {"id":"4b64f17d-9","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Spacing (between tab items)"],"scope":{"property":"space-between","options":{"orientation":"horizontal","size":"m"}},"record":"997ffb60-9e33-561b-a57a-bd268fc52a39","name":"space-between[orientation=horizontal,size=m]","fields":[{"path":"scope.options.size","after":"m"}]},
+            {"id":"4b64f17d-10","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"scale":"desktop","size":"s"}},"record":"897e484a-a475-5831-ab8a-09a0d34300bd","name":"font-size[scale=desktop,size=s]","fields":[{"path":"scope.options.size","after":"s"}]},
+            {"id":"4b64f17d-11","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"scale":"mobile","size":"s"}},"record":"913588be-ee76-594c-a230-81419aef9a69","name":"font-size[scale=mobile,size=s]","fields":[{"path":"scope.options.size","after":"s"}]},
+            {"id":"4b64f17d-12","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"scale":"desktop","size":"m"}},"record":"250aa466-c62d-5b79-9969-c9036dd00d01","name":"font-size[scale=desktop,size=m]","fields":[{"path":"scope.options.size","after":"m"}]},
+            {"id":"4b64f17d-13","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"scale":"mobile","size":"m"}},"record":"a4799c54-c072-5e37-9cf2-7799edecfa6e","name":"font-size[scale=mobile,size=m]","fields":[{"path":"scope.options.size","after":"m"}]},
+            {"id":"4b64f17d-14","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"scale":"desktop","size":"l"}},"record":"8576112b-3a71-5177-82f2-8bc076bd4a82","name":"font-size[scale=desktop,size=l]","fields":[{"path":"scope.options.size","after":"l"}]},
+            {"id":"4b64f17d-15","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"scale":"mobile","size":"l"}},"record":"597c6859-4a14-5370-b37a-df3977743aa3","name":"font-size[scale=mobile,size=l]","fields":[{"path":"scope.options.size","after":"l"}]},
+            {"id":"4b64f17d-16","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"scale":"desktop","size":"xl"}},"record":"46f10443-7164-5ecd-91dd-15ad6c3de374","name":"font-size[scale=desktop,size=xl]","fields":[{"path":"scope.options.size","after":"xl"}]},
+            {"id":"4b64f17d-17","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"scale":"mobile","size":"xl"}},"record":"61cb7d3f-5375-5e31-b086-f8f775870683","name":"font-size[scale=mobile,size=xl]","fields":[{"path":"scope.options.size","after":"xl"}]},
+            {"id":"4b64f17d-18","kind":"relationship","change":"removed","class":"visual","bump":"major","indirect":false,"contexts":["Spacing (top edge to label)"],"scope":{"property":"space-between","options":{"density":"regular"}},"record":"84006095-45e2-5043-9a92-74820d3fb1eb","name":"space-between[density=regular]","fields":[],"before":"5741f832-f012-45bc-9e87-6e07ab2cb87f"},
+            {"id":"4b64f17d-19","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"tabs/options/size","name":"size","fields":[],"after":{"type":"string","default":"m","description":"The size of the tabs.","values":[{"value":"s"},{"value":"m"},{"value":"l"},{"value":"xl"}]}},
+            {"id":"4b64f17d-20","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"tabs/options/density","name":"density","fields":[],"after":{"type":"string","default":"regular","description":"The density of the tab items. Compact tab items are shorter and sit closer together.","values":[{"value":"regular"},{"value":"compact"}]}}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.0.0",
+      "version": "3.0.1",
+      "bump": "patch",
+      "date": "2026-11-21",
+      "commit": "84a3a3a25b832fed1b94bd2edae8141c1013dd49",
+      "commits": [
+        {
+          "commit": "1951adf71da6c4b0d9e5419d91134dfe522e1b69",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2044,"title":"feat(design-data)!: presentWhen replaces presentIn on anatomy parts (spec 7.0.0)","url":"https://github.com/adobe/spectrum-design-data/pull/2044"},
+          "entries": [
+            {"id":"1951adf7-0","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"tabs/anatomy/focus-indicator","name":"focus-indicator","fields":[{"path":"presentIn","before":["keyboard-focus"]},{"path":"presentWhen.states","after":["keyboard-focus"]}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.2.0",
+      "version": "3.1.0",
+      "bump": "minor",
+      "date": "2026-11-22",
+      "commit": "87b260bbe5d94c023288877de921a06ef084fed3",
+      "commits": [
+        {
+          "commit": "4e45d4c97756992716e6882e3edcea2b1b52015a",
+          "date": "2026-11-22",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2065,"title":"feat(design-data): add tabs and segmented-control visual recipes","url":"https://github.com/adobe/spectrum-design-data/pull/2065"},
+          "entries": [
+            {"id":"4e45d4c9-0","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Spacing"],"scope":{"property":"spacing","options":null},"record":"5eedefa8-cec9-577b-8933-41b116a014c4","name":"spacing","fields":[{"path":"context","before":"Spacing (selected)","after":"Spacing"}]},
+            {"id":"4e45d4c9-1","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Spacing"],"scope":{"property":"spacing","options":{"orientation":"vertical"}},"record":"3466354b-9829-53db-9e65-23d9803e8e7f","name":"spacing[orientation=vertical]","fields":[{"path":"scope.options.orientation","after":"vertical"}]},
+            {"id":"4e45d4c9-2","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Spacing"],"scope":{"property":"spacing","options":{"orientation":"vertical"}},"record":"3466354b-9829-53db-9e65-23d9803e8e7f","name":"spacing[orientation=vertical]","fields":[{"path":"context","before":"Spacing (selected)","after":"Spacing"}]},
+            {"id":"4e45d4c9-3","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Tab items and selection indicator"],"scope":{"property":"content-color","options":{"isSelected":true}},"record":"76b15bd5-4183-5a55-acbf-6c71f80e5d3f","name":"content-color[isSelected=?]","fields":[{"path":"scope.options.isSelected","after":true}]},
+            {"id":"4e45d4c9-4","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Tab items and selection indicator"],"scope":{"property":"content-color","options":{"isSelected":true}},"record":"d2271af6-b916-544b-8cd8-f1ccc708fc01","name":"content-color[isSelected=?]","fields":[{"path":"scope.options.isSelected","after":true}]},
+            {"id":"4e45d4c9-5","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Tab items and selection indicator"],"scope":{"property":"content-color","options":{"isSelected":true}},"record":"d3c80b59-7234-54d6-a47f-8338d18bcd7a","name":"content-color[isSelected=?]","fields":[{"path":"scope.options.isSelected","after":true}]},
+            {"id":"4e45d4c9-6","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Tab items and selection indicator"],"scope":{"property":"content-color","options":{"isSelected":false}},"record":"3a4febc0-051a-557e-acf3-4766d9e3b0b8","name":"content-color[isSelected=?]","fields":[{"path":"scope.options.isSelected","after":false}]},
+            {"id":"4e45d4c9-7","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Tab items and selection indicator"],"scope":{"property":"content-color","options":{"isSelected":false}},"record":"3a8622f5-c4b7-5166-af51-3e2bd25b7e86","name":"content-color[isSelected=?]","fields":[{"path":"scope.options.isSelected","after":false}]},
+            {"id":"4e45d4c9-8","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Tab items and selection indicator"],"scope":{"property":"content-color","options":{"isSelected":false}},"record":"db2235db-d618-5841-8ec4-9c8503641c75","name":"content-color[isSelected=?]","fields":[{"path":"scope.options.isSelected","after":false}]},
+            {"id":"4e45d4c9-9","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Height"],"scope":{"property":"height","options":{"size":"s","density":"regular"}},"record":"04966a17-6a69-5387-93d3-250494ad9998","name":"height[density=regular,size=s]","fields":[],"after":"865f1ee3-4e60-433f-9685-1bf0ea9403de"},
+            {"id":"4e45d4c9-10","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Height"],"scope":{"property":"height","options":{"size":"m","density":"regular"}},"record":"9b094f82-20f6-5e7e-93ee-2140ff7036af","name":"height[density=regular,size=m]","fields":[],"after":"7b41adba-a18a-41c8-841f-b199f807e0a9"},
+            {"id":"4e45d4c9-11","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Height"],"scope":{"property":"height","options":{"size":"l","density":"regular"}},"record":"8edc9cc9-bd02-58ae-8331-597a7c1ce6ae","name":"height[density=regular,size=l]","fields":[],"after":"2f79ea86-7400-464a-a04e-af2a156c87c3"},
+            {"id":"4e45d4c9-12","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Height"],"scope":{"property":"height","options":{"size":"xl","density":"regular"}},"record":"d7d555cc-16ce-53aa-9110-0a3ea7d8ce4c","name":"height[density=regular,size=xl]","fields":[],"after":"a3c39fe1-9f46-4e76-9176-c589f28aa39f"},
+            {"id":"4e45d4c9-13","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Height"],"scope":{"property":"height","options":{"size":"s","density":"regular","scale":"mobile"}},"record":"5737c61d-9922-5b95-bb3c-d1e9a957b349","name":"height[density=regular,scale=mobile,size=s]","fields":[],"after":"7b98b58f-4270-5191-81ce-a4f7a6917d40"},
+            {"id":"4e45d4c9-14","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Height"],"scope":{"property":"height","options":{"size":"m","density":"regular","scale":"mobile"}},"record":"a70227f2-7e03-5684-8680-d5bab5cbdaf7","name":"height[density=regular,scale=mobile,size=m]","fields":[],"after":"9b0fc8da-fc8a-5694-b5d5-b51775c8fb19"},
+            {"id":"4e45d4c9-15","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Height"],"scope":{"property":"height","options":{"size":"l","density":"regular","scale":"mobile"}},"record":"148c451b-8149-5534-8b91-bcc5a311efb2","name":"height[density=regular,scale=mobile,size=l]","fields":[],"after":"a768028d-cd86-5360-8b8b-4636aadccab3"},
+            {"id":"4e45d4c9-16","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Height"],"scope":{"property":"height","options":{"size":"xl","density":"regular","scale":"mobile"}},"record":"bb21f51b-11af-5d08-9990-06d780ba9828","name":"height[density=regular,scale=mobile,size=xl]","fields":[],"after":"4d741e1d-0e54-5554-a119-764ebd3dea57"},
+            {"id":"4e45d4c9-17","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"tabs/options/isSelected","name":"isSelected","fields":[],"after":{"type":"boolean","default":false,"description":"Whether the rendered item is the selected one. Drives the selection indicator and the item colors. Per-item in a data-driven component is items[].isSelected."}},
+            {"id":"4e45d4c9-18","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"tabs/options/isDisabled","name":"isDisabled","fields":[],"after":{"type":"boolean","default":false,"description":"Whether the rendered item is disabled. Per-item in a data-driven component is items[].isDisabled."}},
+            {"id":"4e45d4c9-19","kind":"option","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"tabs/options/items","name":"items","fields":[{"path":"items.properties.isSelected.default","after":false},{"path":"items.properties.isSelected.type","after":"boolean"}]},
+            {"id":"4e45d4c9-20","kind":"option","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"tabs/options/items","name":"items","fields":[{"path":"items.properties.isSelected.description","after":"Whether this item is the selected one."}]},
+            {"id":"4e45d4c9-21","kind":"anatomy-part","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"tabs/anatomy/row","name":"row","fields":[],"after":{"name":"row","description":"Row that holds the icon and the label, inside the item's padding.","contains":["icon","label"]}},
+            {"id":"4e45d4c9-22","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"tabs/anatomy/selection-indicator","name":"selection-indicator","fields":[{"path":"presentWhen.options.isSelected","after":true}]},
+            {"id":"4e45d4c9-23","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"tabs/anatomy/tab-item","name":"tab-item","fields":[{"path":"contains","before":["icon","label","selection-indicator","focus-indicator"],"after":["row","selection-indicator","focus-indicator"]}]},
+            {"id":"4e45d4c9-24","kind":"visual-recipe","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":[],"record":"tabs/visual","name":"tabs","fields":[]}
+          ],
+          "metadata": {"count":2,"fields":["contextQualifier"]}
+        }
+      ]
+    },
+    {
+      "release": "4.8.0",
+      "version": "3.1.1",
+      "bump": "patch",
+      "date": "2026-11-26",
+      "commit": "1818e9c1035fd38f361a0698fb3453477b702552",
+      "commits": [
+        {
+          "commit": "a5c38722cd696272eeff263af75efa8c0b0aa1d8",
+          "date": "2026-11-26",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2190,"title":"chore(design-data): remove redundant token legacyKey pins","url":"https://github.com/adobe/spectrum-design-data/pull/2190"},
+          "entries": [
+            {"id":"a5c38722-0","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (bottom edge to label)","Spacing (top/bottom to edge, workflow icon only)"],"record":"71a2a059-e5d7-4965-a4c0-5ed1fee74c6a","name":"padding-vertical[anatomy=item,density=spacious,structure=list]","fields":[{"path":"name.legacyKey","before":"list-item-padding-vertical-spacious"}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.9.0",
+      "version": "3.1.2",
+      "bump": "patch",
+      "date": "2026-11-27",
+      "commit": "7a22cbd98e481c2d56af60373b60312c4008a14e",
+      "commits": [
+        {
+          "commit": "7161bb00cb098860da8b68a7859f4a2d5ae1c6f2",
+          "date": "2026-11-26",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2197,"title":"feat(sdk): show the derived legacy name for every token and drop 164 pins","url":"https://github.com/adobe/spectrum-design-data/pull/2197"},
+          "entries": [
+            {"id":"7161bb00-0","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Focus ring"],"record":"fe914904-a368-414b-a4ac-21c0b0340d05","name":"color[object=focus-indicator]","fields":[{"path":"name.legacyKey","before":"focus-indicator-color"}]},
+            {"id":"7161bb00-1","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (icon to label)"],"record":"9898011f-a47c-4d5d-a74e-70b5f8d0b91c","name":"gap[size=m,structure=base]","fields":[{"path":"name.legacyKey","before":"base-gap-medium"}]},
+            {"id":"7161bb00-2","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"865f1ee3-4e60-433f-9685-1bf0ea9403de","name":"height[scale=desktop,size=l,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-large"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-3","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"7b41adba-a18a-41c8-841f-b199f807e0a9","name":"height[scale=desktop,size=xl,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-extra-large"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-4","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"2f79ea86-7400-464a-a04e-af2a156c87c3","name":"height[scale=desktop,size=xxl,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-2x-large"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-5","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"a3c39fe1-9f46-4e76-9176-c589f28aa39f","name":"height[scale=desktop,size=xxxl,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-3x-large"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-6","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"7b98b58f-4270-5191-81ce-a4f7a6917d40","name":"height[scale=mobile,size=l,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-large"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."},
+            {"id":"7161bb00-7","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"9b0fc8da-fc8a-5694-b5d5-b51775c8fb19","name":"height[scale=mobile,size=xl,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-extra-large"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."},
+            {"id":"7161bb00-8","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"a768028d-cd86-5360-8b8b-4636aadccab3","name":"height[scale=mobile,size=xxl,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-2x-large"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."},
+            {"id":"7161bb00-9","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"4d741e1d-0e54-5554-a119-764ebd3dea57","name":"height[scale=mobile,size=xxxl,structure=base]","fields":[{"path":"name.legacyKey","before":"base-height-3x-large"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."},
+            {"id":"7161bb00-10","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (bottom edge to label)","Spacing (top edge to label)","Spacing (top/bottom to edge, workflow icon only)"],"record":"5741f832-f012-45bc-9e87-6e07ab2cb87f","name":"padding-vertical[size=m,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-vertical-medium"}]},
+            {"id":"7161bb00-11","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Thickness (selection indicator)"],"record":"3766d95f-33c6-4b9d-84c8-1a546ee98d32","name":"thickness[anatomy=bar,size=xs]","fields":[{"path":"name.legacyKey","before":"bar-thickness-extra-small"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.13.0",
+      "version": "3.1.3",
+      "bump": "patch",
+      "date": "2026-11-29",
+      "commit": "4887fe24f97dc8204277b7b288cc6fe7694f6987",
+      "commits": [
+        {
+          "commit": "0c4e70aae9d0e936d13c463225ee8dac0f99811e",
+          "date": "2026-11-29",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2285,"title":"fix(design-data): repoint height relationships off deprecated tokens (SPEC-058)","url":"https://github.com/adobe/spectrum-design-data/pull/2285"},
+          "entries": [
+            {"id":"0c4e70aa-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Height"],"scope":{"property":"height","options":{"size":"m"}},"record":"ac91d639-d076-548d-bdc5-e07be16b3f32","name":"height[size=m]","fields":[{"path":"$ref","before":"5d2288f4-f383-47fa-baca-0168cb46750a","after":"7b41adba-a18a-41c8-841f-b199f807e0a9"}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.14.0",
+      "version": "3.2.0",
+      "bump": "minor",
+      "date": "2026-11-30",
+      "commit": "caa21265f866f18dde2112f9aa301893aaa6db2b",
+      "commits": [
+        {
+          "commit": "8bde8e7f040d29cd0778688e502ecd6c9c30062d",
+          "date": "2026-11-29",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2308,"title":"feat(design-data): behavior contracts for tabs and segmented control","url":"https://github.com/adobe/spectrum-design-data/pull/2308"},
+          "entries": [
+            {"id":"8bde8e7f-0","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"tabs/options/keyboardActivation","name":"keyboardActivation","fields":[],"after":{"type":"string","default":"automatic","description":"Whether moving focus with the arrow keys selects the tab (automatic) or only focuses it until Space or Enter (manual).","values":[{"value":"automatic"},{"value":"manual"}]}},
+            {"id":"8bde8e7f-1","kind":"option","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"tabs/options/items","name":"items","fields":[{"path":"items.properties.keyboardActivation.default","before":"manual"},{"path":"items.properties.keyboardActivation.enum","before":["manual","automatic"]},{"path":"items.properties.keyboardActivation.type","before":"string"}]},
+            {"id":"8bde8e7f-2","kind":"component","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"tabs/accessibility","name":"accessibility","fields":[{"path":"accessibility.focusable","before":true,"after":false},{"path":"accessibility.role","after":"tablist"}]},
+            {"id":"8bde8e7f-3","kind":"visual","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"tabs/visual/notVisual","name":"notVisual","fields":[{"path":"notVisual","after":["keyboardActivation"]}]}
+          ]
+        }
+      ]
     }
   ]
 }

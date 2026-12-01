@@ -1,0 +1,113 @@
+[
+  {
+    "name": "default",
+    "options": {
+      "description": "Use the toolbar to add shapes, text and images to your canvas.",
+      "title": "Welcome to the editor"
+    },
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Skip tour",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Next",
+            "style": "fill",
+            "variant": "primary"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "all-on-dark-mobile",
+    "options": {
+      "description": "Use the toolbar to add shapes, text and images to your canvas.",
+      "showImage": true,
+      "title": "Welcome to the editor"
+    },
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Skip tour",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Next",
+            "style": "fill",
+            "variant": "primary"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "first-values-wireframe",
+    "options": {
+      "description": "Use the toolbar to add shapes, text and images to your canvas.",
+      "title": "Welcome to the editor"
+    },
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Skip tour",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Next",
+            "style": "fill",
+            "variant": "primary"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "long-copy-mobile-dark",
+    "colorScheme": "dark",
+    "options": {
+      "description": "Use the toolbar to add shapes, text and images to your canvas. Drag any element to move it, and use the handles to resize it.",
+      "title": "Welcome to the editor"
+    },
+    "scale": "mobile",
+    "slots": {
+      "button-group": [
+        {
+          "component": "button",
+          "options": {
+            "label": "Skip",
+            "style": "outline",
+            "variant": "secondary"
+          }
+        },
+        {
+          "component": "button",
+          "options": {
+            "label": "Next",
+            "style": "fill",
+            "variant": "primary"
+          }
+        }
+      ]
+    }
+  }
+]

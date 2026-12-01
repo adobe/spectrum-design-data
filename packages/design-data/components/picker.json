@@ -36,7 +36,7 @@
     },
     {
       "type": "guideline",
-      "content": "Review label-less designs.\n\nIn rare cases where context is sufficient and a label could be absent, make sure to have the design reviewed and approved by an accessibility expert. These should still include an aria-label in HTML (depending on the context, \"aria-label\" or \"aria-labelledby\")."
+      "content": "Review label-less designs.\n\nIn rare cases where context is sufficient and a label could be absent, make sure to have the design reviewed and approved by an accessibility expert. These should still include an aria-label in HTML (depending on the context, \"aria-label\" or \"aria-labeledby\")."
     },
     {
       "type": "guideline",
@@ -132,12 +132,32 @@
     "isDisabled": { "type": "boolean", "default": false },
     "isError": { "type": "boolean", "default": false },
     "description": { "type": "string", "default": null },
-    "errorMessage": { "type": "string", "default": null }
+    "errorMessage": { "type": "string", "default": null },
+    "items": {
+      "type": "array",
+      "description": "The options listed in the menu, as a flat list.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": { "type": "string" },
+          "icon": {
+            "$ref": "https://opensource.adobe.com/spectrum-design-data/schemas/types/workflow-icon.json",
+            "description": "Icon must be present if the label is not defined."
+          },
+          "description": { "type": "string" },
+          "value": { "type": "string" },
+          "isSelected": { "type": "boolean", "default": false },
+          "hasIcon": { "type": "boolean", "default": false },
+          "isDisabled": { "type": "boolean", "default": false },
+          "isUnavailable": { "type": "boolean", "default": false }
+        }
+      }
+    }
   },
   "states": [
     { "name": "hover", "trigger": "interaction" },
-    { "name": "focus-+-hover", "trigger": "prop" },
-    { "name": "focus-+-not-hover", "trigger": "prop" },
+    { "name": "down", "trigger": "interaction" },
+    { "name": "focus", "trigger": "interaction" },
     { "name": "keyboard-focus", "trigger": "interaction" }
   ],
   "anatomy": [
@@ -149,6 +169,8 @@
     },
     {
       "name": "field-label",
+      "presentWhen": { "options": { "label": true } },
+      "component": "field-label",
       "description": "Text label that names the field, placed above or beside it."
     },
     {
@@ -176,18 +198,22 @@
     },
     {
       "name": "value",
-      "description": "Currently selected item."
+      "description": "Currently selected item.",
+      "presentWhen": { "options": { "value": true } }
     },
     {
       "name": "placeholder",
-      "description": "Hint text shown when nothing is selected."
+      "description": "Hint text shown when nothing is selected.",
+      "presentWhen": { "options": { "value": false, "placeholder": true } }
     },
     {
       "name": "error-icon",
-      "description": "Alert icon shown when the field is invalid."
+      "description": "Alert icon shown when the field is invalid.",
+      "presentWhen": { "options": { "isError": true } }
     },
     {
       "name": "in-field-progress-circle",
+      "component": "in-field-progress-circle",
       "description": "Progress circle shown before the chevron while options load."
     },
     {
@@ -197,6 +223,8 @@
     },
     {
       "name": "help-text",
+      "presentWhen": { "options": { "description": true } },
+      "component": "help-text",
       "description": "Description or error message shown below the field."
     },
     {
@@ -206,7 +234,7 @@
     {
       "name": "focus-indicator",
       "description": "Outline drawn around the field for keyboard focus.",
-      "presentIn": ["keyboard-focus"]
+      "presentWhen": { "states": ["keyboard-focus"] }
     }
   ],
   "anatomyReview": {

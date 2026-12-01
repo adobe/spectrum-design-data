@@ -195,6 +195,122 @@ impl ValidationRule for Rule {
                         ),
                     );
                 }
+                if let Some(demo) = slot.get("demo").and_then(Value::as_array) {
+                    let count = demo.len() as u64;
+                    let unit = if slot.get("collection").is_some() {
+                        "entries"
+                    } else {
+                        "fills"
+                    };
+                    if part.is_none() {
+                        err(
+                            at("demo"),
+                            format!("Slot '{slot_name}' of '{name}' has a demo but is not a slot with a part"),
+                        );
+                    }
+                    if min.is_some_and(|lo| count < lo) || max.is_some_and(|hi| count > hi) {
+                        err(
+                            at("demo"),
+                            format!("Demo of slot '{slot_name}' of '{name}' has {count} {unit}, outside its min and max"),
+                        );
+                    }
+                }
+                if let (Some(demo), Some(opt)) = (
+                    slot.get("demo").and_then(Value::as_array),
+                    slot.get("collection").and_then(Value::as_str),
+                ) {
+                    let item_props = comp
+                        .raw
+                        .pointer(&format!("/options/{opt}/items/properties"))
+                        .and_then(Value::as_object);
+                    for (j, entry) in demo.iter().enumerate() {
+                        let Some(fields) = entry.as_object() else {
+                            err(
+                                format!("/slots/{i}/demo/{j}"),
+                                format!("Demo entry {j} of slot '{slot_name}' of '{name}' is not an object"),
+                            );
+                            continue;
+                        };
+                        let Some(props) = item_props else { continue };
+                        for (key, value) in fields {
+                            let path = format!("/slots/{i}/demo/{j}/{key}");
+                            let Some(def) = props.get(key) else {
+                                err(
+                                    path,
+                                    format!("Demo of slot '{slot_name}' of '{name}' sets '{key}', which items of '{opt}' do not declare"),
+                                );
+                                continue;
+                            };
+                            let fits = match def.get("type").and_then(Value::as_str) {
+                                Some("string") => value.is_string(),
+                                Some("boolean") => value.is_boolean(),
+                                Some("number") => value.is_number(),
+                                Some("integer") => value.is_i64() || value.is_u64(),
+                                _ => true,
+                            };
+                            if !fits {
+                                err(
+                                    path,
+                                    format!("Demo of slot '{slot_name}' of '{name}' sets '{key}' to a value that is not its declared type"),
+                                );
+                            }
+                        }
+                    }
+                }
+                if let Some(demo) = slot
+                    .get("demo")
+                    .and_then(Value::as_array)
+                    .filter(|_| slot.get("collection").is_none())
+                {
+                    let accepts: Vec<&str> = slot
+                        .get("accepts")
+                        .and_then(Value::as_array)
+                        .map(|a| a.iter().filter_map(Value::as_str).collect())
+                        .unwrap_or_default();
+                    for (j, fill) in demo.iter().enumerate() {
+                        let Some(c) = fill.get("component").and_then(Value::as_str) else {
+                            continue;
+                        };
+                        if !accepts.contains(&c) {
+                            err(
+                                format!("/slots/{i}/demo/{j}/component"),
+                                format!("Demo of slot '{slot_name}' of '{name}' fills it with '{c}', which the slot does not accept"),
+                            );
+                            continue;
+                        }
+                        let Some(target) = components.get(c) else {
+                            continue;
+                        };
+                        for (key, value) in fill
+                            .get("options")
+                            .and_then(Value::as_object)
+                            .into_iter()
+                            .flatten()
+                        {
+                            if key == "label" {
+                                continue;
+                            }
+                            let path = format!("/slots/{i}/demo/{j}/options/{key}");
+                            match target.raw.pointer(&format!("/options/{key}")) {
+                                None => err(
+                                    path,
+                                    format!("Demo of slot '{slot_name}' of '{name}' sets option '{key}', which '{c}' does not declare"),
+                                ),
+                                Some(def) => {
+                                    let listed = def.get("values").and_then(Value::as_array);
+                                    if listed.is_some_and(|vs| {
+                                        !vs.iter().any(|v| v.get("value") == Some(value))
+                                    }) {
+                                        err(
+                                            path,
+                                            format!("Demo of slot '{slot_name}' of '{name}' sets option '{key}' of '{c}' to a value it does not list"),
+                                        );
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 if slot_name != "default" && part != Some(slot_name) {
                     out.push(diag(
                         self.id(),
@@ -346,6 +462,70 @@ mod tests {
         });
         let d = run(vec![c]);
         assert!(d.is_empty(), "{}", msgs(&d));
+    }
+
+    #[test]
+    fn a_demo_names_accepted_components_within_min_and_max_with_declared_options() {
+        let chip = json!({"name": "chip", "options": {
+            "tone": {"type": "string", "values": [{"value": "calm"}, {"value": "loud"}]},
+            "isSelected": {"type": "boolean"}
+        }});
+        let with_demo = |demo: Value| {
+            let mut c = list();
+            c["slots"] = json!([{
+                "name": "actions", "part": "actions", "accepts": ["chip"],
+                "min": 1, "max": 2, "demo": demo
+            }]);
+            run(vec![c, chip.clone()])
+        };
+        let ok = json!([
+            {"component": "chip", "options": {"tone": "calm", "label": "Label"}},
+            {"component": "chip", "options": {"isSelected": true}}
+        ]);
+        assert!(with_demo(ok).is_empty());
+        let d = with_demo(json!([{"component": "list"}]));
+        assert!(msgs(&d).contains("does not accept"), "{}", msgs(&d));
+        let d = with_demo(json!([{"component": "chip", "options": {"nope": 1}}]));
+        assert!(msgs(&d).contains("does not declare"), "{}", msgs(&d));
+        let d = with_demo(json!([{"component": "chip", "options": {"tone": "bold"}}]));
+        assert!(msgs(&d).contains("does not list"), "{}", msgs(&d));
+        let three = json!([{"component": "chip"}, {"component": "chip"}, {"component": "chip"}]);
+        assert!(msgs(&with_demo(three)).contains("outside its min and max"));
+        let mut c = list();
+        c["slots"] = json!([{"name": "footer", "demo": [{"component": "chip"}]}]);
+        assert!(msgs(&run(vec![c, chip.clone()])).contains("not a slot with a part"));
+    }
+
+    #[test]
+    fn a_collection_demo_is_item_objects_of_the_options_fields() {
+        let with_demo = |demo: Value| {
+            let mut c = list();
+            c["options"]["items"] = json!({"type": "array", "items": {"type": "object", "properties": {
+                "label": {"type": "string"}, "isLiteral": {"type": "boolean"}, "count": {"type": "integer"}
+            }}});
+            c["slots"] = json!([{
+                "name": "default", "part": "row", "collection": "items", "min": 1, "max": 3, "demo": demo
+            }]);
+            run(vec![c])
+        };
+        let ok = json!([{"label": "11"}, {"label": "/", "isLiteral": true}]);
+        assert!(with_demo(ok).is_empty());
+        let d = with_demo(json!([{"nope": 1}]));
+        assert!(
+            msgs(&d).contains("which items of 'items' do not declare"),
+            "{}",
+            msgs(&d)
+        );
+        let d = with_demo(json!([{"isLiteral": "yes"}]));
+        assert!(msgs(&d).contains("not its declared type"), "{}", msgs(&d));
+        let d = with_demo(json!(["text"]));
+        assert!(msgs(&d).contains("is not an object"), "{}", msgs(&d));
+        let d = with_demo(json!([{"count": 2}]));
+        assert!(d.is_empty(), "{}", msgs(&d));
+        let d = with_demo(json!([{"count": 2.5}]));
+        assert!(msgs(&d).contains("not its declared type"), "{}", msgs(&d));
+        let four = json!([{}, {}, {}, {}]);
+        assert!(msgs(&with_demo(four)).contains("outside its min and max"));
     }
 
     #[test]

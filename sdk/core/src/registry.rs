@@ -77,7 +77,7 @@ pub struct FieldCatalog {
 impl FieldCatalog {
     /// Return the catalog embedded at compile time (generated from `packages/design-data/fields/`).
     ///
-    /// Initialised once via `OnceLock`; subsequent calls return the same allocation
+    /// Initialized once via `OnceLock`; subsequent calls return the same allocation
     /// with no extra parsing or heap work.
     pub fn embedded() -> &'static Self {
         static INSTANCE: OnceLock<FieldCatalog> = OnceLock::new();
@@ -124,6 +124,32 @@ pub struct RegistryData {
     context_labels: HashMap<String, String>,
     /// Lower-cased label or alias → relationship-context term id.
     context_words: HashMap<String, String>,
+    /// Facet id → entry (`facets.json`), for behavior contract checks.
+    facets: HashMap<String, FacetEntry>,
+    /// Environment property id → entry (`environment.json`), for behavior contract checks.
+    environment: HashMap<String, EnvironmentEntry>,
+    /// Component name → exemption reason (`behavior-exemptions.json`).
+    behavior_exemptions: HashMap<String, String>,
+}
+
+/// A property of the environment from `environment.json` (for example `direction`): the values it
+/// may take and the one a run starts with (`initial`). It is not an option of any component.
+#[derive(Debug, Clone)]
+pub struct EnvironmentEntry {
+    pub values: HashSet<String>,
+    pub initial: String,
+}
+
+/// A facet from `facets.json`: its allowed values and whether it comes from the shared
+/// `interactive` base (`source: interaction`) rather than from a component's state options.
+#[derive(Debug, Clone)]
+pub struct FacetEntry {
+    pub interaction: bool,
+    pub values: HashSet<String>,
+    /// Event intents that do nothing while the facet is `true` (`blocksInteraction`).
+    pub blocks_interaction: HashSet<String>,
+    /// The interaction state name (`states.json`) an interaction facet resolves against.
+    pub state_name: Option<String>,
 }
 
 /// Split a relationship `context` into its main word and the text inside a trailing
@@ -223,6 +249,78 @@ fn parse_registry(json_str: &str) -> HashSet<String> {
     set
 }
 
+/// Parse `environment.json` into property id → entry.
+fn parse_environment(json_str: &str) -> HashMap<String, EnvironmentEntry> {
+    let v: Value = serde_json::from_str(json_str).expect("embedded registry JSON must be valid");
+    v.get("values")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|e| {
+            let id = e.get("id")?.as_str()?.to_string();
+            let values = e
+                .get("values")?
+                .as_array()?
+                .iter()
+                .filter_map(|x| x.as_str().map(String::from))
+                .collect();
+            let initial = e.get("initial")?.as_str()?.to_string();
+            Some((id, EnvironmentEntry { values, initial }))
+        })
+        .collect()
+}
+
+/// Parse `facets.json` into facet id → entry.
+fn parse_facets(json_str: &str) -> HashMap<String, FacetEntry> {
+    let v: Value = serde_json::from_str(json_str).expect("embedded registry JSON must be valid");
+    v.get("values")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|e| {
+            let id = e.get("id")?.as_str()?.to_string();
+            let values = e
+                .get("values")?
+                .as_array()?
+                .iter()
+                .filter_map(|x| x.as_str().map(String::from))
+                .collect();
+            let interaction = e.get("source")?.as_str()? == "interaction";
+            Some((
+                id,
+                FacetEntry {
+                    interaction,
+                    values,
+                    state_name: e.get("stateName").and_then(Value::as_str).map(String::from),
+                    blocks_interaction: e
+                        .get("blocksInteraction")
+                        .and_then(Value::as_array)
+                        .into_iter()
+                        .flatten()
+                        .filter_map(|x| x.as_str().map(String::from))
+                        .collect(),
+                },
+            ))
+        })
+        .collect()
+}
+
+/// Parse `behavior-exemptions.json` into component name → reason.
+fn parse_behavior_exemptions(json_str: &str) -> HashMap<String, String> {
+    let v: Value = serde_json::from_str(json_str).expect("embedded registry JSON must be valid");
+    v.get("values")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|e| {
+            Some((
+                e.get("id")?.as_str()?.to_string(),
+                e.get("reason")?.as_str()?.to_string(),
+            ))
+        })
+        .collect()
+}
+
 /// Parse `anatomy-terms.json` into its ids and an alias → id map. Unlike other registries,
 /// an anatomy alias is not a valid value: it only documents another implementation's name.
 fn parse_anatomy_terms(json_str: &str) -> (HashSet<String>, HashMap<String, String>) {
@@ -306,7 +404,7 @@ impl RegistryData {
     /// by running `moon run sdk:codegen`. Adding a new field declaration and
     /// re-running codegen is all that's needed to extend SPEC-009.
     ///
-    /// Initialised once via `OnceLock` — the 21 `serde_json::from_str` calls in
+    /// Initialized once via `OnceLock` — the 21 `serde_json::from_str` calls in
     /// `build_registry_map` run only on the first call per process.
     pub fn embedded() -> &'static Self {
         static INSTANCE: OnceLock<RegistryData> = OnceLock::new();
@@ -323,6 +421,9 @@ impl RegistryData {
                 context_labels,
                 context_words,
                 registries,
+                facets: parse_facets(FACETS_JSON),
+                environment: parse_environment(ENVIRONMENT_JSON),
+                behavior_exemptions: parse_behavior_exemptions(BEHAVIOR_EXEMPTIONS_JSON),
                 token_names: build_token_name_map(),
                 anatomy_standalone_scope: parse_standalone_scope_ids(ANATOMY_TERMS_JSON),
                 state_precedence: parse_state_precedence(STATES_JSON),
@@ -440,6 +541,47 @@ impl RegistryData {
     /// Derived from field declarations with `validation: "advisory"` and a registry.
     pub fn advisory_fields(&self) -> &[&str] {
         FIELD_ADVISORY_FIELDS
+    }
+
+    /// A registered environment property (`environment.json`), or `None` for an unregistered one.
+    pub fn environment_property(&self, name: &str) -> Option<&EnvironmentEntry> {
+        self.environment.get(name)
+    }
+
+    /// Every registered environment property, by id.
+    pub fn environment_properties(&self) -> impl Iterator<Item = (&String, &EnvironmentEntry)> {
+        self.environment.iter()
+    }
+
+    /// A registered behavior facet (`facets.json`), or `None` for an unregistered one.
+    pub fn facet(&self, facet: &str) -> Option<&FacetEntry> {
+        self.facets.get(facet)
+    }
+
+    /// The reason a component is exempt from a behavior contract (`behavior-exemptions.json`).
+    pub fn behavior_exemption(&self, component: &str) -> Option<&str> {
+        self.behavior_exemptions.get(component).map(String::as_str)
+    }
+
+    /// Registered exemption reason ids (`exemption-reasons.json`).
+    pub fn exemption_reasons(&self) -> &HashSet<String> {
+        &self.registries["exemption-reasons"]
+    }
+
+    /// Registered intent ids (`intents.json`): today's `intents` and `keyboardIntents` vocabulary.
+    pub fn intents(&self) -> &HashSet<String> {
+        &self.registries["intents"]
+    }
+
+    /// Registered relation role ids (`relation-roles.json`): the external elements a contract's
+    /// `relations` may name.
+    pub fn relation_roles(&self) -> &HashSet<String> {
+        &self.registries["relation-roles"]
+    }
+
+    /// Registered capability ids (`capabilities.json`).
+    pub fn capabilities(&self) -> &HashSet<String> {
+        &self.registries["capabilities"]
     }
 
     /// The set of valid component category ids from the categories registry.

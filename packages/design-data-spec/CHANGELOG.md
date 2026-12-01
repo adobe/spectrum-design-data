@@ -1,5 +1,932 @@
 # @adobe/design-data-spec
 
+## 7.13.0
+
+### Minor Changes
+
+- [#2308](https://github.com/adobe/spectrum-design-data/pull/2308) [`8bde8e7`](https://github.com/adobe/spectrum-design-data/commit/8bde8e7f040d29cd0778688e502ecd6c9c30062d) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `tablist` to the canonical accessibility role vocabulary, with its web, iOS and Android adapter
+  mappings. Add behavior contracts for Tabs (`tablist`, `tab` items, selection follows focus by
+  default) and Segmented control (`radiogroup`, `radio` items, manual activation by default), both
+  with roving arrow traversal that skips disabled items and mirrors in right-to-left. Add the
+  `followsFocus` facet, derived from `keyboardActivation`.
+
+  Tabs: `keyboardActivation` moves from the `items` entry to a component option and now defaults to
+  `automatic`. The tab-to-panel link (`aria-controls`) is left to the adapter.
+
+- [#2309](https://github.com/adobe/spectrum-design-data/pull/2309) [`caa2126`](https://github.com/adobe/spectrum-design-data/commit/caa21265f866f18dde2112f9aa301893aaa6db2b) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the recipe field `impliesState`, which maps a boolean option to the
+  interaction state it implies while true (SPEC-066 checks the names). The
+  checkbox recipe uses it: an indeterminate checkbox now draws the selected
+  hover, down and keyboard-focus tokens, not only the selected fill. Recipes
+  without the field render as before.
+
+## 7.12.0
+
+### Minor Changes
+
+- [#2266](https://github.com/adobe/spectrum-design-data/pull/2266) [`2246a09`](https://github.com/adobe/spectrum-design-data/commit/2246a098788c616b5f31a49b991de224d58c5a97) Thanks [@GarthDB](https://github.com/GarthDB)! - Add behavior contracts for Alert banner and In-line alert, and a shared `feedback` pattern.
+  - `feedback` pattern: `variant` read as the `politeness` (`assertive` for `negative`, else `polite`)
+    and `liveRole` (`alert` for `negative`, else `status`) facets, both registered.
+  - Both contracts expose them on `container` as `aria-live` and `role`; `status` and `alert` stay
+    custom roles (not added to the canonical vocabulary).
+  - Alert banner: a `dismissible` facet from `isDismissible` and a `dismiss` transition that emits
+    `dismiss` only while dismissible. In-line alert has no dismiss.
+  - One conformance suite per contract (18 vectors). Toast is not included.
+
+- [#2270](https://github.com/adobe/spectrum-design-data/pull/2270) [`d228f16`](https://github.com/adobe/spectrum-design-data/commit/d228f1660a5d0d9a8d7f72eb58617becdf09699d) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a clock to the behavior vector runner so a contract can express a time-based transition.
+  - Schema: a vector step may be `{ "tick": { "ms": <integer 1..86400000> } }`.
+  - Registry: `timeout` (category `event`), raised by the runner when a `tick` step advances the
+    clock, and by an adapter when its own timer ends.
+  - Spec: new "Clock" section. The vector says how many ms elapse, the contract says what `timeout`
+    does; the duration stays with the adapter. Pause on hover or focus (WCAG 2.2.1) is not covered.
+
+- [#2275](https://github.com/adobe/spectrum-design-data/pull/2275) [`08799f5`](https://github.com/adobe/spectrum-design-data/commit/08799f5a100a47c7b55d11094823d5ebc01a5002) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the Toast behavior contract (extends `feedback`) and its conformance suite.
+  - Toast options `isOpen` and `timeout` (ms, no default, adapter-owned: not compared).
+  - Every variant is `polite` and `status`; `dismiss` and `timeout` close an open toast and emit
+    `change`, and `timeout` closes only when `isAutoDismissible` is true.
+  - New registered facet `autoDismissible`. Pause on hover/focus and action dismissal: adapter.
+
+- [#2299](https://github.com/adobe/spectrum-design-data/pull/2299) [`90fcc06`](https://github.com/adobe/spectrum-design-data/commit/90fcc0664bcd6963183cbb3fe4aaf4bfe34e2484) Thanks [@GarthDB](https://github.com/GarthDB)! - `component.schema.json`: `meta.documentationUrl` is now optional, so
+  platform-owned components with no public page can omit it.
+  `button-ios` drops its stand-in URL.
+
+- [#2295](https://github.com/adobe/spectrum-design-data/pull/2295) [`d22fc86`](https://github.com/adobe/spectrum-design-data/commit/d22fc8630e5ede7cae3c03abb04799faa5040edd) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a `deprecated` behavior-exemption reason. Exempt the deprecated single, double and
+  triple calendars and the scroll zoom bar with it.
+
+- [#2286](https://github.com/adobe/spectrum-design-data/pull/2286) [`05127b9`](https://github.com/adobe/spectrum-design-data/commit/05127b942f8426c53be0cfb198f2ecbe9e2e521f) Thanks [@GarthDB](https://github.com/GarthDB)! - Add two opt-in box props to the visual recipe format. `fullBleed: true` makes a
+  flowed box of a column or stack root span the root's full width, ignoring its
+  inline padding. `aspectRatio` (width over height) derives a box's height from
+  its width. Recipes that bind neither draw exactly as before, and the layout
+  revision is unchanged.
+
+- [#2277](https://github.com/adobe/spectrum-design-data/pull/2277) [`13c1fc2`](https://github.com/adobe/spectrum-design-data/commit/13c1fc26edc2a89090296252e110bafaf57fe4fc) Thanks [@GarthDB](https://github.com/GarthDB)! - A host component can override the content icon of a nested component. The catalog gains a
+  calendar icon.
+  - Spec: a `component` part's `with` may carry `"icon": true`, which forwards the host
+    request's `icon` to the nested component. A request icon that replaces a content icon is
+    drawn upright: the part's `rotation` applies only to the recipe's own icon.
+  - Data: combo-box and date-picker forward `icon` to their in-field button, so
+    `render combo-box --icon workflow:edit` replaces the chevron. The default chevron still
+    draws rotated as before.
+  - Data: new `calendar` icon in the `workflow` set (20 px, drawn).
+  - Engine (wasm): `with.icon` forwarding and the upright replacement icon.
+
+### Patch Changes
+
+- [#2297](https://github.com/adobe/spectrum-design-data/pull/2297) [`23df6f4`](https://github.com/adobe/spectrum-design-data/commit/23df6f40ad8145070da0ab2ff48e8f6489abc2a3) Thanks [@GarthDB](https://github.com/GarthDB)! - Document that a relationship's `$ref` identifies the token.
+  `scope.property` is a label that may carry a deprecated name.
+
+- [#2272](https://github.com/adobe/spectrum-design-data/pull/2272) [`9a744e2`](https://github.com/adobe/spectrum-design-data/commit/9a744e2b2f1253e77762551363d2692432b5a228) Thanks [@GarthDB](https://github.com/GarthDB)! - `rules/rules.yaml` gains the missing SPEC-126 entry and SPEC-121's `introduced_in`,
+  so every registered validation rule is documented there.
+
+## 7.11.0
+
+### Minor Changes
+
+- [#2256](https://github.com/adobe/spectrum-design-data/pull/2256) [`b5269ab`](https://github.com/adobe/spectrum-design-data/commit/b5269ab5a98bd7d0673e0e0cb53d5c0bc5f423f8) Thanks [@GarthDB](https://github.com/GarthDB)! - Add behavior contracts for Action group, Action bar, Select box and Select box group.
+  - Action group: role `toolbar` (also set in its accessibility block), orientation, `arrowOrder`,
+    `disabled`, `selection` and `allowsEmpty` facets, and a `collection` of action buttons: choose by
+    selection mode, no wrap, skip a disabled button, roving focus, no Home or End. `aria-orientation`
+    is exposed. Overflow is left out.
+  - Action button now chooses itself with `choose` instead of `toggle`, so a group can coordinate
+    single and multiple selection. A standalone action button behaves as before.
+  - Action bar: role `toolbar` (also in its block), no state of its own.
+  - Select box: the box as an item, like Swatch (`isSelected`, `isDisabled`, `activate` chooses).
+  - Select box group: role `group`, a `collection` of select boxes chosen by `selectionMode`, empty
+    allowed, no wrap, skip a disabled box, roving focus.
+  - Role key vectors for the button item are scoped to Accordion, plus two for Action group.
+  - 67 new vectors; mutation tests fail when a flag, guard or facet is broken.
+
+- [#2263](https://github.com/adobe/spectrum-design-data/pull/2263) [`4f1b66c`](https://github.com/adobe/spectrum-design-data/commit/4f1b66c2e1f0cbfe6a541ab0c4c452c7bef72a22) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a `clear-selection` intent and use it in the Action bar contract.
+  - Registry: `clear-selection` (deselects every item of the collection a control acts on).
+  - Web bindings: role `toolbar` binds `Escape` (key down) to `clear-selection`.
+  - Action bar: a `hasSelection` facet read from the vector state `selectedItemCount` (not a
+    component option; the data has only `isEmphasized`) and a `clear-selection` transition that
+    emits `clear-selection` while items are selected and does nothing otherwise.
+  - Action group shares the role `toolbar`, has no such transition, so Escape does nothing there.
+  - The close button keeps its own `activate` contract; an adapter wires its `press` to the bar's
+    `clear-selection`, as React Spectrum S2 calls `onClearSelection` from both.
+
+- [#2244](https://github.com/adobe/spectrum-design-data/pull/2244) [`16a62d7`](https://github.com/adobe/spectrum-design-data/commit/16a62d747f2dd46fbb8b757af4a7960d20964fb6) Thanks [@GarthDB](https://github.com/GarthDB)! - Behavior contracts can name another element with `relations`.
+  - **design-data-spec**: `behavior.schema.json` gains `relations` (`from`, `kind`, `to`,
+    optional `when`) and a `relations` expectation in a vector. An end is an anatomy part or
+    an external role. `kind` is `labelledby` or `describedby`.
+  - **design-data-spec**: new rule SPEC-126 (`behavior-relations-well-formed`, warning), the
+    Relations section of the behavior contract spec, and `relation-roles.json` in the
+    registry docs.
+  - **spectrum-design-data**: new registry `relation-roles.json` (`trigger`, `owner`,
+    `label`, `description`). Tooltip declares that the trigger's `aria-describedby` refers
+    to the container while it is open.
+  - **design-data-wasm**: the embedded registries and contracts carry the new data; the
+    validator reports SPEC-126 and the behavior runner asserts relations.
+
+- [#2247](https://github.com/adobe/spectrum-design-data/pull/2247) [`f4c5ee1`](https://github.com/adobe/spectrum-design-data/commit/f4c5ee164c08f7031fa55ce07512ab0150220654) Thanks [@GarthDB](https://github.com/GarthDB)! - Let a collection slot declare a `demo`, and give date-field, time-field and
+  segmented-text-field one.
+  - **spec/component-format.md, schemas/component.schema.json**: a collection slot's `demo` is the
+    value of its collection option: item objects of the option's declared fields. A host passes
+    it as that option, not as `slots`. This relaxes the earlier ban, so existing data stays valid.
+  - **SPEC-104**: validates a collection demo (every entry an object, every key a declared item
+    field of the right type, the count within `min` and `max`). The conformance fixture covers it.
+  - **date-field, time-field, segmented-text-field**: the `segments` slot gains a demo (month, day
+    and year with separators and a placeholder; hour, minute and day period; a three-part code),
+    so the explorer shows real segments instead of one empty one.
+  - **explorer**: `demoOptions` sets a collection demo as the array option; an option the user
+    sets replaces it.
+  - **golden renders**: a `demo` golden for each of the three components.
+
+- [#2260](https://github.com/adobe/spectrum-design-data/pull/2260) [`0808628`](https://github.com/adobe/spectrum-design-data/commit/0808628bbe25253656968f41e57815c44ac00aed) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `radiogroup` and `searchbox` to the canonical accessibility role vocabulary, with their web, iOS
+  and Android adapter mappings. Radio group and Search field use them.
+
+- [#2252](https://github.com/adobe/spectrum-design-data/pull/2252) [`e378708`](https://github.com/adobe/spectrum-design-data/commit/e378708c50f7bb0e3428537c9f7ddd9bb36a4331) Thanks [@GarthDB](https://github.com/GarthDB)! - Role-suite behavior vectors can be scoped to a component.
+  - A vector in a bindings (role) suite may carry `component`. The runner runs it only
+    against that component's contract.
+  - The accordion vectors of `bindings/web/button.item.json` are scoped to `accordion`, so
+    they no longer fail on Action group, whose items are Action buttons.
+
+- [#2258](https://github.com/adobe/spectrum-design-data/pull/2258) [`a45f8f2`](https://github.com/adobe/spectrum-design-data/commit/a45f8f2feb757dc8010606ca81d2f22921794164) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `toolbar` to the canonical accessibility role vocabulary, with its web, iOS and Android adapter
+  mappings. Action group and Action bar use it, so they need no custom-role description.
+
+## 7.10.0
+
+### Minor Changes
+
+- [#2216](https://github.com/adobe/spectrum-design-data/pull/2216) [`e562a93`](https://github.com/adobe/spectrum-design-data/commit/e562a932cd3a026fd9b822fe4a75263883cf5f8c) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the behavior contracts for Color wheel and Color area on the range runner, covered by intent.
+  - Color wheel: one `range` with `wrap` over the hue 0 to 360 (`minValue`, `maxValue`, `step`), a
+    page of 15 degrees, no right-to-left mirror (React Aria; Spectrum Web Components flips the
+    arrows). `value`, `minValue` and `maxValue` are `aria-valuenow`, `aria-valuemin` and
+    `aria-valuemax` on the `color-handle` part. Steps give 0 to 359; 360 only from `set-max` or a
+    drag to the end.
+  - Color area: two axes, `x` and `y`, in `ranges` (`x-value`, `y-value` and their bounds, one
+    `step`), no wrap, a page of a tenth of each span. Every intent names its `axis`, a drag is one
+    `move` per axis. Its `semantics` (an `axis` on each entry) come with the per-axis semantics
+    change.
+  - `isDisabled` ignores every value intent. An unset value reads the minimum on a step.
+  - Component suites only. The `color-handle` part has focus `tab-stop` and no `role`, so no web
+    key suite runs (decision A662: a `slider` role would run the shared slider suite). Spec sheets
+    gain the keyboard-intent rows. No render change. The embedded dataset changes, so wasm gets
+    a patch.
+
+- [#2221](https://github.com/adobe/spectrum-design-data/pull/2221) [`5317fa5`](https://github.com/adobe/spectrum-design-data/commit/5317fa5872af945bb60382908eaf0beb1862180e) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the press-only behavior contract for Drop zone and exempt Color control as a sub-part.
+  - Drop zone extends `press`: `isDisabled`, one `container` part with focus `tab-stop` and press
+    `activate`, no `role` (decision A667 c). It has no drag-and-drop intents and no drop-target
+    facet. With no role no web key suite runs, so it is covered by intent.
+  - Color control gets a `sub-part` exemption (decision A665 a): it holds the shared `track` part
+    under Color slider, Color area and Color wheel, which carry the behavior.
+  - Scroll zoom bar is not covered here (deprecated, decision A733 a).
+  - Spec sheets and renders are byte-identical. The embedded registry changes, so wasm gets a patch.
+
+- [#2208](https://github.com/adobe/spectrum-design-data/pull/2208) [`e7ce3e2`](https://github.com/adobe/spectrum-design-data/commit/e7ce3e20426ed7809dbf428d97ca8969d8a2c28a) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the behavior contract for Number field on the range runner.
+  - Role `spinbutton` on the `field` part (a tab stop). ArrowUp and PageUp `increment`, ArrowDown
+    and PageDown `decrement`, Home `set-min`, End `set-max`, all on key down. A page is one `step`,
+    not a fraction of the span. ArrowLeft and ArrowRight are not bound: they move the caret.
+  - The `in-field-button` part (the stepper buttons) has focus `none`, so it is not in the tab order.
+  - `value`, `minValue` and `maxValue` are exposed as `aria-valuenow`, `aria-valuemin` and
+    `aria-valuemax`; `aria-valuenow` is absent while `value` is unset. `isDisabled` ignores every
+    value intent. An unset `minValue` or `maxValue` is unbounded and an unset
+    `value` follows React Aria (see range-unbounded-empty-value).
+  - A component suite and a web `spinbutton` key suite. Spec sheets gain the number field value
+    keyboard-intent rows. No render change. Read-only, hold to repeat, wheel, IME and number
+    formatting are not modeled. The embedded dataset changes, so wasm gets a patch.
+
+- [#2204](https://github.com/adobe/spectrum-design-data/pull/2204) [`c46cf6e`](https://github.com/adobe/spectrum-design-data/commit/c46cf6eebf93a9e11d401c8c5093855db5bb12fe) Thanks [@GarthDB](https://github.com/GarthDB)! - Add behavior contracts for Slider, Color slider and Rating on the range runner.
+  - Each is a single-thumb `range` contract with role `slider`: arrows step, PageUp and PageDown
+    page (a tenth of the span), Home and End set the bounds, a drag is `move` with a position.
+    Right to left swaps ArrowLeft and ArrowRight from `direction` only, so orientation does not
+    change the arrow order. `isDisabled` ignores every value intent.
+  - Semantics expose `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and `aria-orientation`
+    (Rating: value and `aria-valuemax` only; its minimum 0 is the ARIA default).
+  - Slider gains an `orientation` option (horizontal or vertical, as on Color slider). Rating
+    gains a `maxValue` option (default 5), because a range names its maximum as an option.
+  - A component suite per contract plus a shared `slider` web key suite. Spec sheets gain the
+    new option rows and the value keyboard-intent rows for the three components. No render change.
+  - Two thumbs (`isRange`) and read-only are not modeled. The embedded dataset changes, so wasm
+    gets a patch.
+
+- [#2224](https://github.com/adobe/spectrum-design-data/pull/2224) [`3c88728`](https://github.com/adobe/spectrum-design-data/commit/3c887287d06b810fcc8d08d32ceab5dc742c78ce) Thanks [@GarthDB](https://github.com/GarthDB)! - Key behavior contract `semantics` per axis, and give Color area its accessibility attributes.
+  - Spec: a `semantics` entry may name an `axis` (a key of the contract's `ranges`), so one
+    attribute can be exposed once per axis (`aria-valuenow` for x and for y). An entry without an
+    `axis` works as before. A vector reads an axis through `expect.axisAria`
+    (`{ "x": { "aria-valuenow": "40" } }`); `expect.aria` does not see an entry that names an axis.
+  - SPEC-118 and the runner's contract check reject an `axis` that is not a key of `ranges`, an
+    `axis` on a contract with a single `range`, and the same attribute twice for one axis. A vector
+    whose `axisAria` names an undeclared axis fails.
+  - Data: Color area exposes `aria-valuenow`, `aria-valuemin` and `aria-valuemax` per axis on the
+    `color-handle` part (copies of `x-value`, `x-minValue`, `x-maxValue` and the `y` equivalents,
+    absent while the option is unset). The part keeps no `role` (decision A721).
+  - 12 new Color area vectors: set and unset per axis, axis independence, bounds, disabled.
+  - The embedded dataset changes, so wasm gets a patch.
+  - An older CLI runs the new Color area suite without reading `axisAria` (it never checks those
+    expectations), so a release that ships this needs `requires.cli` raised to the CLI that has it.
+
+- [#2223](https://github.com/adobe/spectrum-design-data/pull/2223) [`be416a9`](https://github.com/adobe/spectrum-design-data/commit/be416a95f6630f10528118bacab2932042185d4f) Thanks [@GarthDB](https://github.com/GarthDB)! - Behavior contracts for text field, text area and search field, built on the text runner
+  (decisions A664 a, A666 a).
+  - Each contract extends `text` (`isDisabled`, `value`, `hasValue`, `clear`, `submit`) and has a
+    `field` part with focus `tab-stop`. Text field and text area are `textbox` and bind no key.
+    Search field is `searchbox`: Escape clears, Enter submits. Its `in-field-button` has focus `none`.
+  - `aria-invalid` and `aria-required` (text field, text area) are copied from `isError` and
+    `isRequired`, absent while `false`. `aria-label` is copied from `label`, absent unless
+    `hideLabel` is set. No `describedby` or `labelledby`, no `isReadOnly` (later changes).
+  - The search field component's `accessibility.role` changes from `textbox` to `searchbox`, so its
+    spec sheet role row changes. Text field and text area list the `clear` and `submit` intents in
+    their keyboard intents.
+  - Known: the spec sheet Keyboard table lists `clear` and `submit` rows with empty keys for text
+    field and text area, and no Escape or Enter row for search field (a later Rust change may fix).
+  - Conformance: a suite per component and the web key suites `searchbox` and `textbox`.
+
+- [#2210](https://github.com/adobe/spectrum-design-data/pull/2210) [`00620bb`](https://github.com/adobe/spectrum-design-data/commit/00620bb8d94d9e80347692e5f82c36384d09cee1) Thanks [@GarthDB](https://github.com/GarthDB)! - The behavior runner supports ranges keyed by axis and wrapping ranges (decisions A660, A661, A662).
+  - A contract may declare `ranges` (one `range` block per axis, for color-area `x` and `y`) instead
+    of `range`. `do.adjust` takes an `axis`, or else the `axis` of the vector step; a `move` carries
+    one axis and one `position`.
+  - `wrap: true` on a block makes a cycle (color-wheel hue 0 to 360): a step or page step reduces
+    into `[min, max)`, so 359 up is 0 and 0 down is 359. `to: max` and a `move` to 1 reach max;
+    `to: min` and `to: max` never wrap. Snap, clamp, decimals and emit-only-on-change are as before.
+  - A missing, unknown or conflicting axis, and a wrap span that is not a multiple of the step,
+    fail the vector. SPEC-119 warns on `range` with `ranges`, two axes with one value option, an
+    `adjust` axis the `ranges` do not list, and `wrap` without `min` and `max`.
+  - No component has an axis or wrap contract yet.
+
+- [#2195](https://github.com/adobe/spectrum-design-data/pull/2195) [`3f4c588`](https://github.com/adobe/spectrum-design-data/commit/3f4c5884c886cfebdef8a17384b19093cc7764f7) Thanks [@GarthDB](https://github.com/GarthDB)! - The behavior runner supports single-thumb value ranges (slider), decisions A658 and A661.
+  - A contract may carry a `range` block (value, min, max, step options, `page`, `mirror`) and the
+    one action `do.adjust` (`by` one step or page, or `to` min, max or a pointer position).
+  - The runner snaps to the step (half away from the minimum), clamps, keeps whole numbers whole
+    and emits `change` only when the value changed.
+  - New intents `increment-page`, `decrement-page`, `set-min`, `set-max` and the event `move`
+    (a step carries `position`, 0 to 1); a new `range` pattern; web binds the `slider` role.
+  - SPEC-119 warns on a `range` option missing from `state` and on `do.adjust` with no `range`.
+  - No component has a range contract yet.
+  - A decimal half snaps away from the minimum despite float noise; a non-numeric option fails.
+
+- [#2211](https://github.com/adobe/spectrum-design-data/pull/2211) [`9f22db7`](https://github.com/adobe/spectrum-design-data/commit/9f22db7215a4717a582c18742c14eda930984274) Thanks [@GarthDB](https://github.com/GarthDB)! - The behavior runner treats an unset range bound as unbounded and an empty value like React Aria
+  (decisions A712 b and A713 a).
+  - An unset `min` or `max` option means no bound on that side: no clamp, snapping from 0 when
+    there is no minimum, Home does nothing without a minimum and End nothing without a maximum.
+    A page by a fraction and a `move` position need both bounds and change nothing without them;
+    `wrap` needs both and fails the vector. A key a block leaves out (Rating's `min`) keeps its
+    default.
+  - With `value` unset, increment goes to the minimum and decrement to the maximum (0 without
+    one). Home and End are unchanged.
+  - The number-field `known limit` vectors are rewritten to this behavior. Rating's two vectors
+    that relied on an unset value and an unset `maxValue` follow it.
+
+- [#2215](https://github.com/adobe/spectrum-design-data/pull/2215) [`8d8c79e`](https://github.com/adobe/spectrum-design-data/commit/8d8c79ec0131dd7fc7abbaf20844bf80472cc630) Thanks [@GarthDB](https://github.com/GarthDB)! - The behavior runner models text inputs: a `text` pattern, the `hasValue` facet and the `clear`
+  and `submit` intents (decisions A664 a, A666 a, A667 c).
+  - A facet `values` entry may be an any-of array for one source option, and a facet may add
+    `otherwise`, the value when no entry matches. `hasValue` is `false` for an unset, null or
+    empty `value`, else `true`. A recipe cannot select such a facet value (SPEC-122).
+  - The `text` pattern answers `clear` (sets `value` to `""`, emits `change`, only while there is
+    a value) and `submit` (emits `submit`, changes nothing). Both are ignored while disabled.
+    `do: {}` is allowed only on a transition that emits (SPEC-119 warns otherwise). `clear` writes
+    `""`, which the range runner now reads as an unset value.
+  - Web bindings: role `searchbox` binds Escape to `clear` and Enter to `submit`; role `textbox`
+    binds no keys. SPEC-118 checks `otherwise` and any-of use.
+  - No component has a text contract yet (text field, text area and search field follow).
+
+### Patch Changes
+
+- [#2230](https://github.com/adobe/spectrum-design-data/pull/2230) [`34e9eaf`](https://github.com/adobe/spectrum-design-data/commit/34e9eaf5eff2be192d392b3cd231d9281f5f3471) Thanks [@GarthDB](https://github.com/GarthDB)! - SPEC-118 lints inline collection item semantics; a Range vector pins the snap-back tolerance.
+  - **sdk/core spec118.rs**: warns when an inline collection item names an unknown anatomy
+    part in `parts` or `semantics`, exposes a facet the item does not declare, maps a value
+    the facet lacks, or copies an option the item `state` omits. No new rule id, and no
+    existing contract warns.
+  - **conformance/invalid/SPEC-118**: gains an inline item with an unknown part and facet.
+  - **conformance/behavior/number-field.json**: a vector pins that decrement from an empty
+    value with max 0.3 and step 0.1 gives 0.3, not 0.2 (the 1e-9 snap-back tolerance).
+  - **sdk/core/tests/fixtures/behavior-range.json**: the same vector for ArrowDown and
+    for the decrement intent.
+
+- [#2226](https://github.com/adobe/spectrum-design-data/pull/2226) [`d3607c4`](https://github.com/adobe/spectrum-design-data/commit/d3607c49861f080513ef76d0633ac0a25cfb9fcd) Thanks [@GarthDB](https://github.com/GarthDB)! - Spec sheet Keyboard table lists the keys of the web key bindings, not the registry defaults.
+  - **sdk/plugins/spec-sheet**: for a contract whose part role the web bindings list, the table keeps
+    an intent only when a binding gives it a key, and shows those keys. Checkbox, switch and radio
+    button show Space only, link shows Enter only, number-field shows PageUp and PageDown and no
+    ArrowRight or ArrowLeft, slider, color slider and rating gain Page and Home/End keys.
+  - **sdk/plugins/spec-sheet**: color wheel and color area (no part role) drop the page and min/max
+    rows that had an empty Keys cell. A contract with no bound role keeps the default keys.
+  - **sdk/plugins/spec-sheet**: 18 sheets change: the 15 above plus text-field and text-area (no
+    empty `clear` and `submit` rows, so no Keyboard block) and search-field (Escape and Enter).
+  - **sdk/cli**: the spec-sheet graph loads `behaviors/bindings`.
+  - **packages/design-data-spec/spec/accessibility.md**: documents the rule.
+
+## 7.9.0
+
+### Minor Changes
+
+- [#2191](https://github.com/adobe/spectrum-design-data/pull/2191) [`36b0fcb`](https://github.com/adobe/spectrum-design-data/commit/36b0fcb5be3f5a56fc6823d87b5f2f801f71a968) Thanks [@GarthDB](https://github.com/GarthDB)! - Collection items can carry accessibility state, key steps can address an item, and a group with no
+  `traversal` ignores `navigate-*`.
+  - An inline collection item takes `semantics` (same shape as a contract's). A vector reads them with
+    the new `expect.itemAria` (per item).
+  - An `input` step takes `item`: the key resolves through the role of that item's part and the
+    intents run on that item.
+  - A collection with no `traversal` declares no navigation; `navigate-*` on its group does nothing.
+  - Accordion headers expose `aria-expanded` from the `expanded` facet; three vectors pin it and the
+    no-navigation rule.
+
+- [#2193](https://github.com/adobe/spectrum-design-data/pull/2193) [`19c3c5f`](https://github.com/adobe/spectrum-design-data/commit/19c3c5fc821ebc02a3d0da2ebf576cb0c0351b4d) Thanks [@GarthDB](https://github.com/GarthDB)! - A key suite can run against the item parts of a collection.
+  - A suite in `conformance/behavior/bindings/<platform>/<role>.item.json` sets `"item": true`. The
+    runner then selects every component whose collection item contract has a part with that role,
+    not the group's own part, so Accordion (a group with no role) runs the `button` key vectors.
+  - The Accordion key vectors (Enter, Space, an arrow) moved from a Rust-only test into
+    `bindings/web/button.item.json`.
+
+- [#2188](https://github.com/adobe/spectrum-design-data/pull/2188) [`849bd9a`](https://github.com/adobe/spectrum-design-data/commit/849bd9a1845e7257e4db1dd89e46e4e5891378bd) Thanks [@GarthDB](https://github.com/GarthDB)! - Relationships can carry an ordinal in their identity.
+  - **relationship-format.md, relationship.schema.json**: new `scope.ordinal` (integer, 1 or
+    more). Records that differ only by it are distinct identities, so the stops of one gradient
+    need no digit in the property name. A record without it is unchanged.
+  - **Rule SPEC-125** (`relationship-ordinal-valid`, error): the ordinal is a positive integer.
+  - **component-visual.schema.json**: a structured selector may name `ordinal`.
+  - **Engine**: the identity line, the status collision check, the changelog identity class
+    (an ordinal change is an API change) and the record diff label read the ordinal.
+  - No data uses the field yet; the avatar gradient stops migrate in a follow-up.
+
+## 7.8.0
+
+### Minor Changes
+
+- [#2176](https://github.com/adobe/spectrum-design-data/pull/2176) [`d574a13`](https://github.com/adobe/spectrum-design-data/commit/d574a1313b6ba5b5137639a0712891c53024dbda) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the Accordion behavior contract, the second to use the `collection` block.
+  - Data: Accordion has an inline item contract. Its header has role `button`,
+    `tab-stop` focus and `press: activate`. `activate` chooses `isExpanded`
+    unless the item is disabled, and emits `change`. The `choose` mode comes
+    from the new facet `expansion` (`isMultiple`: single or multiple) and
+    `allowsEmpty` is true, so closing the open item leaves none open. There is
+    no `traversal`: headers are not an arrow-key group.
+  - Registry: facets `expanded` (`collapsed`, `expanded`) and `expansion`
+    (`single`, `multiple`).
+  - Spec: 12 conformance vectors; the Collections section names Accordion.
+  - The `accessibility` block stays; the spec sheet and the render are
+    unchanged. The embedded registry changes, hence the wasm patch.
+
+- [#2172](https://github.com/adobe/spectrum-design-data/pull/2172) [`c0f615a`](https://github.com/adobe/spectrum-design-data/commit/c0f615a7a84012535d6f917459ec02b1dec2e554) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the `collection` block to behavior contracts; the radio group's rules become data.
+  - Spec: a group contract may carry `collection` (`slot`, `item`, `choose`, `traversal`). The new
+    item action `do.choose` is resolved by the group (single, multiple or none; `allowsEmpty`) and
+    raises one group `change` with the indices that are on. Traversal says `wrap`, `skip`,
+    `first`, `last`, `selectOnMove` and `mirror` (swaps ArrowLeft and ArrowRight while a group
+    guard holds). Vectors gain `start.items`, `start.focused`, item steps, `expect.items` and
+    `expect.focused`. SPEC-118 to SPEC-120 check them. New "Collections" section answers proposal
+    022 question 5 (a group is a collection).
+  - Data: Radio group declares its `collection` (single choice, wrap, skip a disabled radio,
+    select on move, mirror while `arrowOrder` is `mirrored`). Radio button's `activate` uses
+    `choose`, and its `navigate-next` and `navigate-previous` transitions are removed. The arrow
+    bindings move from role `radio` to role `radiogroup`. The four dead group vectors and the
+    "lands on a radio" key vectors are replaced by group vectors.
+  - Runner: executes a group over its items by index. Mutation tests fail when wrap, skip, mirror,
+    select-on-move, a choose mode or a pair of arrow bindings is broken.
+  - No render or spec sheet change. Embedded contracts change slightly, hence the wasm patch.
+
+- [#2160](https://github.com/adobe/spectrum-design-data/pull/2160) [`2da7210`](https://github.com/adobe/spectrum-design-data/commit/2da721047556bfaa4347f1c9d6621545191c5d54) Thanks [@GarthDB](https://github.com/GarthDB)! - Add behavior contracts for the display components and harden the runner.
+  - Runner: a suite now pins its contract's `state`, `wcag` and each part's
+    `role`, `focus`, `press` and `handles` (`pins`); a changed focus mode, a
+    dropped `isDisabled` or a mistyped role fails. A key step or key suite for
+    a role with no binding fails instead of skipping. The CLI is 0.63.7 (the
+    runner is in the binary); `requires.cli` is unchanged.
+  - Format: `semantics` may copy an option to an attribute (`copy`, with
+    `absentWhen`), and a vector may expect `aria` attributes.
+  - Data: contracts for Progress bar, Progress circle, In-field progress
+    circle and Meter (role, `focus: none`, value, `aria-valuetext` and
+    `aria-label` attributes, no transitions), with vectors. No accessibility
+    block changed; renders and spec sheets are unchanged.
+
+- [#2165](https://github.com/adobe/spectrum-design-data/pull/2165) [`9fe574d`](https://github.com/adobe/spectrum-design-data/commit/9fe574d74025256d5cac834679c922ddd1e7a56f) Thanks [@GarthDB](https://github.com/GarthDB)! - Add behavior contracts for the group components.
+  - Data: contracts for Button group, Swatch group, Checkbox group and
+    Avatar group: a `container` part with `focus: none` and the role the
+    component declares (Checkbox group declares none, so none is carried),
+    the `orientation` and `disabled` facets where the options exist, and
+    vectors with `pins`. Item behavior stays in the item contracts.
+  - No accessibility block, format, runner or CLI change; renders and spec
+    sheets are unchanged. Open questions are beads under hd0g.4.
+
+- [#2177](https://github.com/adobe/spectrum-design-data/pull/2177) [`bd1b27a`](https://github.com/adobe/spectrum-design-data/commit/bd1b27a7fd52b809ed92b3b734a59070ea71e4e2) Thanks [@GarthDB](https://github.com/GarthDB)! - Add behavior contracts for Swatch and Swatch group.
+  - Swatch: states `isSelected` and `isDisabled`; `activate` chooses it while enabled. No role yet
+    (open question), tab stop focus.
+  - Swatch group: `selection` (from `enableSelection` and `selectionMode`) and `allowsEmpty` facets,
+    registered in the facets registry, and a `collection` of swatches: choose by selection mode,
+    no wrap, skip a disabled swatch, no select on move. Role `group` and the accessibility blocks
+    stay. Arrow keys have no web binding until the role is decided.
+  - 23 group vectors and 7 swatch vectors; mutation tests fail when a traversal flag, choose mode
+    or guard is broken. No render or spec sheet change.
+  - Embedded contracts and the facets registry change, hence the wasm patch.
+
+- [#2174](https://github.com/adobe/spectrum-design-data/pull/2174) [`93ab1a2`](https://github.com/adobe/spectrum-design-data/commit/93ab1a2903998c6e224e9b408015921bace540fa) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the behavior contract for Tooltip's trigger semantics.
+  - Data: `behaviors/tooltip.json` extends the new `trigger-reveal` pattern (state `isOpen`,
+    `isDisabled`; part `container`, role `tooltip`, `focus: none`). Keyboard focus and hover open
+    it; pointer and programmatic focus do not. Leaving, blur, a press on the trigger and `dismiss`
+    close it, and leaving or blur closes it even while the other signal holds it (React Spectrum S2).
+    A disabled tooltip does not open. Escape is bound to `dismiss` on key down, as in S2 and SWC.
+  - Tooltip declares the options `isOpen` and `isDisabled`, listed in its recipe's `notVisual`; its
+    spec sheet gains two option rows and a Keyboard table (`keyboardIntents: ["dismiss"]`).
+  - Spec: a "Tooltip" section. Delays, one open tooltip at a time, `aria-describedby` and closing on
+    `isDisabled` are adapter-owned. The `open` facet is registered (hence the wasm patch).
+  - Vectors: 31 contract and 4 Escape key vectors, plus mutation tests.
+
+### Patch Changes
+
+- [#2173](https://github.com/adobe/spectrum-design-data/pull/2173) [`6a03010`](https://github.com/adobe/spectrum-design-data/commit/6a03010383dfd24e91f6e40ea85d71ee3fc25f61) Thanks [@GarthDB](https://github.com/GarthDB)! - Harden the behavior contract `collection` block.
+  - Spec: `traversal.focus` is metadata only (the runner does not model focus), in the schema
+    description and the Collections section. The section also says that the runner fails an
+    expectation on `items` or `focused` without `start.items`, and a start item that sets an option
+    its item contract does not list. A disabled group still navigates in the runner, because the
+    group's `isDisabled` reaches its items in the adapter; the radio group vector says so.
+  - Rules: SPEC-120 numbers `expect.items` per expectation, so a vector with several expectations
+    no longer gets false "expects item N" warnings.
+  - Runner: fails a vector that expects `items` or `focused` with no group, and a start item with an
+    option the item contract does not declare (a mistyped `isDisabeld`). New tests pin
+    `navigate-last`, the last-on guards of `single` and `multiple`, and a choose that changes nothing.
+  - No render, spec sheet or wasm size change. Linting the separate suite vectors with SPEC-118 to
+    SPEC-120 is a follow-up.
+
+- [#2166](https://github.com/adobe/spectrum-design-data/pull/2166) [`6e41b8e`](https://github.com/adobe/spectrum-design-data/commit/6e41b8e3231c197d72d751d0fd9554fe478c02ca) Thanks [@GarthDB](https://github.com/GarthDB)! - Declare role `group` for the Checkbox group.
+  - Data: the Checkbox group `accessibility` block gains `role: "group"` (the only
+    block change; nothing else in any block changes) and its behavior contract
+    carries the same role on the `container` part, pinned in its conformance suite.
+    Spec sheets and renders are unchanged: Checkbox group has no spec sheet.
+  - The contract still carries no arrow-key navigation: the usage prose says arrows
+    move focus, while React Spectrum S2 and Web Components give each checkbox its
+    own tab stop. This is an open decision (hd0g.4.15), not modeled.
+  - The wasm package embeds the contract, so it ships the changed data.
+
+- [#2170](https://github.com/adobe/spectrum-design-data/pull/2170) [`2db54c1`](https://github.com/adobe/spectrum-design-data/commit/2db54c11a255a8425466b50901f39e4b6aed82fc) Thanks [@GarthDB](https://github.com/GarthDB)! - SPEC-092 no longer flags a live relationship record that has a `legacyKey`. The legacy token name
+  addresses it, so it needs no `context` or contexted referrer. Deprecated records stay exempt. The
+  CLI check and the embedded `Dataset.validate()` output change with it (no CLI version bump).
+
+## 7.7.0
+
+### Minor Changes
+
+- [#2155](https://github.com/adobe/spectrum-design-data/pull/2155) [`ea5fa64`](https://github.com/adobe/spectrum-design-data/commit/ea5fa640075f81854392f207f22c5004eaef5f06) Thanks [@GarthDB](https://github.com/GarthDB)! - Add behavior contracts for Button and Close button on the `press` pattern, and
+  selected and pending behavior for Action button (proposal 022).
+  - Data: `button.json` and `close-button.json` extend `press`. Button adds a
+    `pending` facet and a rule that a pending button ignores `activate`. Action
+    button now toggles `isSelected` on `activate` (emits `press` with the new
+    value, exposes `aria-pressed`) and ignores `activate` while `isPending`.
+    The hold icon stays out. In-field progress button has no data, so no contract.
+  - Registry: facets `selected` and `pending`.
+  - Runner and spec: `emit` stays exact; a vector may set `emitOptions: "listed"`
+    (used by the shared `button` role key vectors) to check only listed options.
+  - Vectors: Button, Close button and Action button suites, including selected
+    plus press and pending. The `button` role key vectors now run on all three.
+  - No accessibility block changed; sheets derived from the contracts equal the
+    block-derived ones. No render or spec sheet output changes.
+
+- [#2158](https://github.com/adobe/spectrum-design-data/pull/2158) [`cfa233d`](https://github.com/adobe/spectrum-design-data/commit/cfa233d29d01dec8de0f25feb7a795ef68c3e9ed) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the behavior contract for Clear button (proposal 022).
+  - Data: `clear-button.json` extends `press` and raises `press` on `activate`,
+    the same shape as Close button. It is a subcomponent; the flag does not
+    change any contract rule.
+  - Bindings: the existing web role `button` applies without edits.
+  - Vectors: a suite for the component.
+  - No accessibility block changed; the Clear button sheet derived from the
+    contract equals the block-derived one. No render or spec sheet output changes.
+
+- [#2143](https://github.com/adobe/spectrum-design-data/pull/2143) [`ff59961`](https://github.com/adobe/spectrum-design-data/commit/ff59961021dd08b03a9490948cdfb112ea97c04b) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the behavior contract reference runner, event intents and patterns
+  (proposal 022), expand step. No render or spec sheet changes.
+  - Registry: `intents.json` gains the `event` intents (`focus`, `blur`,
+    `press-start`, `press-end`, `press-cancel`, `pointer-enter`, `pointer-leave`,
+    `navigate-next`, `navigate-previous`, `navigate-first`, `navigate-last`).
+    `facets.json` gains `blocksInteraction` (the `disabled` facet blocks focus,
+    press and hover).
+  - Spec: `parts.<part>.handles` lists intents that change no state; shared base
+    contracts live in `behaviors/patterns/` (`behavior-pattern.schema.json`,
+    first pattern `interactive`). SPEC-118 warns on an unresolved `extends`,
+    SPEC-119 on an unregistered `handles` intent.
+  - `design-data behavior test <component|--all>` runs conformance vectors against
+    the contract state machines with no browser; `conformance/behavior/` holds the
+    Switch and Checkbox suites, and `behaviors/switch.json` and `checkbox.json`
+    are their contracts.
+  - The `accessibility` block is untouched.
+
+- [#2139](https://github.com/adobe/spectrum-design-data/pull/2139) [`3d02271`](https://github.com/adobe/spectrum-design-data/commit/3d022713e7f332d6f8eb7912b5155fad6a06b03b) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the behavior contract format (proposal 022), expand step only. No
+  component has a contract yet and renders are unchanged.
+  - Spec: `spec/behavior-contract.md` and `schemas/behavior.schema.json` for
+    `behaviors/<component>.json` (state options, facets, intents, parts, guarded
+    transitions, `wcag`, conformance vectors).
+  - Registries `facets.json`, `intents.json` (today's `intents` and
+    `keyboardIntents` vocabulary, nothing else) and `capabilities.json`, embedded
+    in the SDK.
+  - Rules SPEC-118 to SPEC-120 (warnings) check that a contract's options,
+    facets, parts, intents, capabilities and vectors resolve. `behaviors/` is read
+    as a sibling of `visuals/`; a dataset without it is unaffected.
+  - `design-data:validate-behaviors` checks contracts against the schema.
+  - The `accessibility` block stays; the contract is planned to replace it.
+
+- [#2148](https://github.com/adobe/spectrum-design-data/pull/2148) [`184612a`](https://github.com/adobe/spectrum-design-data/commit/184612abb1695edca5b0415ae58c90351777cda3) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the behavior exemptions registry (proposal 022), expand step. No render or
+  spec sheet changes.
+  - Registry: `exemption-reasons.json` (`static-text`, `static-display`,
+    `container`, `sub-part`, `decorative`) and `behavior-exemptions.json`, which lists the 26
+    components that take no interaction and so have no contract, each with a
+    reason.
+  - New rule SPEC-123 (warning): a component with no `accessibility.role` needs a
+    contract or an exemption, not both, and an exemption's reason must be
+    registered. Components with neither are the migration backlog.
+  - Spec: new Exemptions section in the behavior contract page.
+
+- [#2144](https://github.com/adobe/spectrum-design-data/pull/2144) [`51696d4`](https://github.com/adobe/spectrum-design-data/commit/51696d4007e14d86aaaf70b76ba9a1a47ac79b31) Thanks [@GarthDB](https://github.com/GarthDB)! - Add facets to recipe conditions and a contract-driven spec sheet section
+  (proposal 022), expand step. No render or spec sheet changes.
+  - Recipes: `when` and `visibleWhen` accept `facets: { checked: "indeterminate" }`
+    beside `options` and `states`. Opt-in: a facet clause folds into the options
+    and states the compiler already solves, so recipes without it are unchanged.
+    New rule SPEC-122 (warning) flags a facet the component's contract cannot
+    publish.
+  - Spec sheet: for a component with a behavior contract (Switch, Checkbox), the
+    accessibility section reads role, focus, keyboard intents and WCAG criteria
+    from the contract. The result equals the one built from the `accessibility`
+    block; the component-level `intents` labels still come from the block.
+
+- [#2151](https://github.com/adobe/spectrum-design-data/pull/2151) [`16c9590`](https://github.com/adobe/spectrum-design-data/commit/16c95907ff7452b367417d03c123ac79f5751c65) Thanks [@GarthDB](https://github.com/GarthDB)! - Add per-platform key bindings to the behavior contract (proposal 022), and say
+  that Space alone toggles Switch and Checkbox. No render or spec sheet changes.
+  - Schema: `behavior-bindings.schema.json` for a bindings file keyed by role;
+    a vector step may be an `input` (`key`, `phase` of `down` or `up`).
+  - Data: `behaviors/bindings/web.json` (Space on Switch and Checkbox); key
+    vectors per platform and role in `conformance/behavior/bindings/web/`,
+    including "Space toggles" and "Enter does not toggle".
+  - Runner: `design-data behavior test --platform <id>`; a platform with no
+    keyboard makes key vectors not applicable.
+  - SPEC-124 checks a bindings file. Spec page and proposal text updated.
+  - Switch and Checkbox keyboard guideline text said "Space or Enter toggles";
+    it now says Space.
+
+- [#2156](https://github.com/adobe/spectrum-design-data/pull/2156) [`22a48fd`](https://github.com/adobe/spectrum-design-data/commit/22a48fda909f8a786ca8b4a3470cc6c1d54b36d3) Thanks [@GarthDB](https://github.com/GarthDB)! - Add behavior contracts for Link, Floating action button and In-field button
+  (proposal 022).
+  - Data: `link.json` extends `interactive` and raises `press` on `activate`
+    (the link declares no `isDisabled`). `in-field-button.json` and
+    `floating-action-button.json` extend `press`. The floating action button
+    data declares no `isDisabled`, so SPEC-118 warns once (accepted, A559).
+  - Bindings: web role `link` (Enter on key down, Space unbound), measured.
+  - Vectors: suites for the three components and the `link` key vectors.
+  - No accessibility block changed; the Link sheet derived from the contract
+    equals the block-derived one. No render or spec sheet output changes.
+
+- [#2149](https://github.com/adobe/spectrum-design-data/pull/2149) [`af2f1e8`](https://github.com/adobe/spectrum-design-data/commit/af2f1e805cb9b96ff9adfccf62fc848b9cabec71) Thanks [@GarthDB](https://github.com/GarthDB)! - Carry the interaction event transitions as data in the `interactive` behavior
+  pattern (proposal 022). No render or spec sheet changes.
+  - Schema: a transition may name the event's `via`, and `do` may `raise` the
+    part's `press` intent. A pattern's `do.set` may set the interaction facets it
+    publishes.
+  - Data: `behaviors/patterns/interactive.json` holds what `focus`, `blur`,
+    `press-start`, `press-end`, `press-cancel`, `pointer-enter` and
+    `pointer-leave` do to `focusVisible`, `pressed` and `hovered`.
+  - `press-end` without a prior `press-start` (or after `press-cancel`) no longer
+    raises `press`. Two new vectors each for Switch and Checkbox cover it.
+  - SPEC-119 now also checks a pattern's transitions. Spec page and proposal
+    text updated.
+
+- [#2153](https://github.com/adobe/spectrum-design-data/pull/2153) [`064fd46`](https://github.com/adobe/spectrum-design-data/commit/064fd46c901e7b9133929242c088a9e37a528a19) Thanks [@GarthDB](https://github.com/GarthDB)! - Add behavior contracts for Radio button, Radio group and Action button, and
+  the shared `press` pattern (proposal 022).
+  - Data: `behaviors/patterns/press.json` (extends `interactive`; `disabled`
+    facet, `activate` emits `press`) is the base of Action button.
+    `radio-button.json` selects on `activate` and when arrow navigation lands
+    on it; `radio-group.json` carries `orientation`, `direction` and the
+    `arrowOrder` facet (Left and Right swap only when horizontal and rtl).
+  - Registry: facets `orientation` and `arrowOrder`, and a new
+    `environment.json` (`direction`: ltr, rtl, initial ltr) that contracts may
+    list in `state` and vectors set in `start`. Radio group now has the role
+    `radiogroup` in its accessibility block and its contract.
+  - Web key bindings for `button` (Enter on key down, Space on key up) and
+    `radio` (Space on key up, arrows, no Home or End), with key vectors and
+    component vectors. Only radio-group's `accessibility` block changed (role
+    `radiogroup`); sheets derived from the contracts equal the block-derived.
+  - Proposal 022 evidence table: measured button, link and radio keys.
+  - The component explorer data gains the radio-group role; no render changes.
+
+- [#2152](https://github.com/adobe/spectrum-design-data/pull/2152) [`511dd95`](https://github.com/adobe/spectrum-design-data/commit/511dd9587e541cadb7be3fb345a7765756095c08) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the shared `toggle` behavior pattern (proposal 022) that Switch and
+  Checkbox extend, and a read-only Checkbox.
+  - Data: `behaviors/patterns/toggle.json` holds the `checked`, `disabled` and
+    `readOnly` facets and the `activate` transition. Switch extends it as is;
+    Checkbox overrides `checked` (adds indeterminate) and `activate` (also
+    clears `isIndeterminate`).
+  - Checkbox gains an `isReadOnly` option: it keeps focus and hover and press
+    feedback, ignores activation and exposes `aria-readonly` (Switch's contract
+    exposes it too). The component data and spec sheet option list
+    gain the option; no distinct read-only visual. Scenes list it in
+    `optionDefaults`; every other render is unchanged.
+  - Activating a checkbox with `isSelected` and `isIndeterminate` both true
+    unchecks it, as a native input does.
+  - Validation: SPEC-118 to SPEC-120 follow `extends` for facets, patterns may
+    toggle options, SPEC-124 warns when a binding targets an intent the role
+    does not handle. The spec page maps DOM keys to key names.
+  - The Checkbox group keyboard guideline says Space, not "Space or Enter".
+
+- [#2142](https://github.com/adobe/spectrum-design-data/pull/2142) [`b1da385`](https://github.com/adobe/spectrum-design-data/commit/b1da3859c7cd25a64dab4f98fe3046d518b0a969) Thanks [@GarthDB](https://github.com/GarthDB)! - The engine draws dashed and per-side strokes; the calendar range band gets its dashed outline.
+  - **@adobe/design-data-spec**: new optional box and root props `strokeDash`, `strokeGap`,
+    `strokeCap`, `strokeSides` and `strokeDashAnchor` (component-visuals.md, "Dashed and per-side
+    strokes"). A recipe that binds none draws what it did before. `strokeSides` lists top, end,
+    bottom, start; a corner arc is drawn where both its sides are, and a `scene` anchor lines up
+    the dashes of boxes that touch. New SPEC-121 checks the literal values.
+  - **@adobe/spectrum-design-data**: the calendar `range-fill` binds a 1px dashed stroke (3 on,
+    3 off) that outlines the joined band: top and bottom on every cell, start on the row's first
+    cell, end on its last. Color is the focus indicator, or the negative border for an error range
+    (two new relationship records: border width, error border color). Figma's stroke is solid; the
+    component docs say dashed.
+  - **@adobe/design-data-wasm**: the SVG writes `stroke-dasharray`, `stroke-dashoffset` and
+    `stroke-linecap` paths; scene nodes carry `stroke_style`; the PNG rasterizer draws the same.
+
+- [#2147](https://github.com/adobe/spectrum-design-data/pull/2147) [`6d455ab`](https://github.com/adobe/spectrum-design-data/commit/6d455abbccf06bba76ab55ea12aef8f431894a03) Thanks [@GarthDB](https://github.com/GarthDB)! - A nested `component` part can list `inherit: ["contentColor"]`: its icon and
+  text parts take the color of the host root's first icon or text child instead
+  of their own. The tag's clear button uses it, so the cross is drawn in the
+  label's color in every selected, emphasized and color scheme look (#2120).
+
+- [#2137](https://github.com/adobe/spectrum-design-data/pull/2137) [`9ac6deb`](https://github.com/adobe/spectrum-design-data/commit/9ac6deb925ea33b70d6c99cdb630cf5b4997d2e5) Thanks [@GarthDB](https://github.com/GarthDB)! - A component slot can declare `demo`, the fills a host shows it with.
+  - **@adobe/design-data-spec**: new optional `demo` array on a slot declaration (component schema,
+    component-format.md "Slot demo"). Entries have the shape of a render request slot fill
+    (`{component, options}`), so a host passes them through as `slots`. SPEC-104 checks them: the
+    slot has a part and is not a collection, each entry names an accepted component, options are
+    declared by it (and listed values respected), and the count is within `min` and `max`.
+  - **@adobe/spectrum-design-data**: `demo` on the 13 components that host slot fills
+    (radio-group, checkbox-group, button-group, action-group, swatch-group, popover, accordion,
+    alert-dialog, standard-dialog, coach-mark, bar-panel, stack-item, standard-panel), following
+    the Figma Web POC where it shows content.
+  - **@adobe/design-data-tui**: SPEC-104 validates `demo`; the explorer reads it (the first-accepted
+    component heuristic stays as the fallback for a slot without `demo`).
+
+### Patch Changes
+
+- [#2159](https://github.com/adobe/spectrum-design-data/pull/2159) [`5b27625`](https://github.com/adobe/spectrum-design-data/commit/5b27625e31d7c3969edf8ec6bb9f982092761193) Thanks [@GarthDB](https://github.com/GarthDB)! - Clarify when the layout revision is bumped: only for an engine change to how existing recipes
+  lay out that an older renderer cannot reproduce. New data or new features that older renderers
+  ignore are covered by `requires.cli`, not the revision.
+
+## 7.6.0
+
+### Minor Changes
+
+- [#2112](https://github.com/adobe/spectrum-design-data/pull/2112) [`5f32e67`](https://github.com/adobe/spectrum-design-data/commit/5f32e67bef710b6d1fc5dca1fca661ff06df8392) Thanks [@GarthDB](https://github.com/GarthDB)! - Recipe engine features for the calendar range band (all opt-in, no layout revision change).
+  - A stack child that binds no `direction` places itself with its own `justify` and `align`;
+    its `width` may be a fraction of the stack (`relativeTo: parent`).
+  - A flowed box below the root draws per-corner radii (`cornerRadiusStartStart`, ...).
+  - `when.rowPosition` (`first`, `middle`, `last`, `only`): a repeat inside a grid tells each copy
+    its place in its grid row. SPEC-061 validates it. Spec and schema updated.
+  - The calendar band is flush with the range end circles, continuous, and capped at week row
+    edges. Goldens and snapshots are regenerated. Legacy token output is unchanged.
+  - Not done: the dashed range border (needs per-side stroke and dashed stroke support).
+
+- [#2119](https://github.com/adobe/spectrum-design-data/pull/2119) [`f3dbfc8`](https://github.com/adobe/spectrum-design-data/commit/f3dbfc82b22d5bf72b1edbda8ca95cc999313b7e) Thanks [@GarthDB](https://github.com/GarthDB)! - Recipe engine: a `dimension` source may carry a `fallback` (opt-in, no layout revision change).
+  - `{"dimension": "width", "fallback": {"relationship": {...}}}` reads the numeric option when
+    it is a positive number, else resolves the fallback (usually the default width relationship).
+    Before, an unset `dimension` hugged the content and could not fall back.
+  - The combo-box and search-field recipes use it: hosts that pass the `width` option
+    (`--option width=300`, WASM `opt.width`) now get that width, and no option keeps the
+    relationship default (144/192/240/288). Search-field's `width` option was dead before.
+    The explorer's Width (px) control sets the demo width and is unchanged.
+  - A renderer that does not read `fallback` treats the size as unset (hug), as before.
+  - Limits: `fallback` is one source (not a `when` list); spec sheets do not read it.
+
+### Patch Changes
+
+- [#2125](https://github.com/adobe/spectrum-design-data/pull/2125) [`b32eb66`](https://github.com/adobe/spectrum-design-data/commit/b32eb6630a42f5f17cff4f59214e50afcbe1385d) Thanks [@GarthDB](https://github.com/GarthDB)! - Recipe engine: a nested component's label follows the request label (layout revision 8).
+  - A `with.label` that reads the host's `label` option got an empty label unless that option was a
+    string. The explorer and `design-data render --label "x"` send the label as the request label,
+    so the field label of checkbox-group, color-slider, combo-box, number-field, picker,
+    radio-group, search-field, slider, text-area and text-field drew nothing. The request label
+    now flows to the nested label when the option is a presence flag (`true`).
+  - An empty request label, a `label` option of `false` and a string option behave as before.
+  - Output changes for those ten recipes only (their snapshots and 29 goldens); every other
+    recipe is byte-identical. `LAYOUT_REVISION` and the dataset `layoutRevision` are now 8;
+    `requires.cli` stays at the unreleased 0.63.5, which carries revision 7 and 8 together.
+
+## 7.5.0
+
+### Minor Changes
+
+- [#2092](https://github.com/adobe/spectrum-design-data/pull/2092) [`9bea19e`](https://github.com/adobe/spectrum-design-data/commit/9bea19ee4aa4671ccff1f1fdbe5d94a5350256b8) Thanks [@GarthDB](https://github.com/GarthDB)! - Add an `image` fill to component visual recipes.
+
+  A `box` with `image` draws a picture from a `source` (a string option or a literal) with
+  `fit` (`cover`, `contain`, `fill`, `none`) and `position`, clipped to the box's corners. The
+  engine reads only `data:image/png;base64` URIs (2 MiB, 4096 px a side, 4 million pixels):
+  it never fetches a URL or reads a file. A part with no source draws a neutral checkerboard
+  placeholder; a source that cannot be drawn draws it with a diagnostic.
+
+  New rule SPEC-117 checks the declaration. The scene node carries `image` (`href`, `fit`,
+  `position`, `dest`, `size`, `placeholder`).
+
+### Patch Changes
+
+- [#2097](https://github.com/adobe/spectrum-design-data/pull/2097) [`59a4867`](https://github.com/adobe/spectrum-design-data/commit/59a4867312b2ddb6032f3888f714bde22f4958fd) Thanks [@GarthDB](https://github.com/GarthDB)! - Clarify that a single-size platform recipe serves every host size when nested.
+  - **spec/component-visuals.md**: a nested platform recipe with one `sizeScale` entry
+    (such as `switch-ios`) is used at every host size; a multi-size recipe that lacks
+    the size still fails to compile.
+
+## 7.4.0
+
+### Minor Changes
+
+- [#2086](https://github.com/adobe/spectrum-design-data/pull/2086) [`5195966`](https://github.com/adobe/spectrum-design-data/commit/5195966693d7d5a579d3bf890b740d4932178de5) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a `grid` layout, subtrees and nested repeats to component visual recipes.
+
+  `direction: "grid"` lays cells out in `columns` per row, with `columnGap` and `rowGap`,
+  filling row by row from flowed children or repeated copies (calendar months, tables).
+  A `box` child that is a grid or declares `repeat` is laid out as its own subtree, so a
+  calendar's title, weekday row and day grid, or a table's header and body, share one tree.
+  A `repeat` may sit on a part another `repeat` draws (a tree's levels); a nested repeat
+  with no entries draws nothing.
+
+  New rule SPEC-116 checks the declaration. The engine clamps a bad column count, draws at
+  most 5000 repeated copies and subtrees per scene, and nests at most 6 deep.
+
+## 7.3.0
+
+### Minor Changes
+
+- [#2079](https://github.com/adobe/spectrum-design-data/pull/2079) [`7b4561f`](https://github.com/adobe/spectrum-design-data/commit/7b4561fcae97ec7e33358c78dbd7536063017b7e) Thanks [@GarthDB](https://github.com/GarthDB)! - Let a nested component part float by `side`.
+  - SPEC-112 accepts a `component` part with `floating.side` (a slider's
+    field label above its track), as it already did for `position`.
+  - A nested floating component that is zero wide (a field label with no
+    text) is kept and draws nothing, with no diagnostic.
+  - Unit tests cover both; no recipe or data changes.
+
+- [#2068](https://github.com/adobe/spectrum-design-data/pull/2068) [`98214fa`](https://github.com/adobe/spectrum-design-data/commit/98214fab5b3b4e02a49bd51580a106f4af220b3e) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a `shadow` property to component visual recipes. A box draws one or more
+  drop shadows (`x`, `y`, `blur`, optional `spread`, `color`). Each field is a
+  value source, so a recipe binds the `drop-shadow` tokens. Blur is the Figma
+  radius (Gaussian sigma is half of it). The shadow is not drawn inside the box
+  and does not move layout.
+
+- [#2071](https://github.com/adobe/spectrum-design-data/pull/2071) [`2ccb22a`](https://github.com/adobe/spectrum-design-data/commit/2ccb22a92e6d32a2fc466f81446a084f4918885e) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a `floating` property to component visual recipes. A top-level part with
+  `floating` (`side`, `align`, `offset`, `crossOffset`) is drawn outside the root,
+  beside one of its edges, for overlays, tips and loupes, and is present when its
+  `visibleWhen` holds. The scene now grows to hold floating parts and the full
+  drop shadow (blur, offset, spread) instead of cutting shadows at the 8px
+  margin. Add rule SPEC-112, which checks a floating part's declaration.
+
+- [#2073](https://github.com/adobe/spectrum-design-data/pull/2073) [`34bc650`](https://github.com/adobe/spectrum-design-data/commit/34bc65088ca920813259ef1f103dbc50906f8767) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `floating.position` to component visual recipes: a part placed at a fraction
+  of a part's box along x and/or y, from a numeric option with `min`, `max`,
+  `invert` and `align`, or a part whose length on an axis is the span between two
+  fractions (`length`, `from`). It draws a slider or colour handle at a value and a
+  fill that grows with it. Out of range values are clamped with a diagnostic. Add
+  rule SPEC-114, which checks the declaration.
+
+  An unset option value draws at the start with no diagnostic. An axis can be a list
+  of entries picked by `when` (for example `orientation`), and a nested `component`
+  part (a colour handle) can be positioned. SPEC-114 checks that option names are
+  number options of the component.
+
+- [#2072](https://github.com/adobe/spectrum-design-data/pull/2072) [`37fbe10`](https://github.com/adobe/spectrum-design-data/commit/37fbe10e393858cb020b8fecd9b9483d117776c1) Thanks [@GarthDB](https://github.com/GarthDB)! - A floating part can now host `children`: it is laid out as a subtree (its size comes
+  from its own layout) anchored to the root, and the scene grows to hold the whole
+  subtree and its shadows. A box can bind `path` (`d` of SVG path data without arcs,
+  optional `viewBox` and `fillRule`) to draw as a closed shape, such as a teardrop loupe
+  or a tip with a rounded point, with fill, checker pattern, centered stroke and shadow
+  in the scene, SVG and PNG. Add rule SPEC-113 (path data the engine can draw) and relax
+  SPEC-112 for floating subtrees. A shadow layer with `x`, `y` or `spread` beyond 1000px
+  is skipped with a diagnostic, so SVG and PNG size the canvas alike; an unresolved
+  floating `offset` or `crossOffset` now reports a diagnostic; floating parts of a nested
+  recipe are dropped with a diagnostic.
+
+- [#2080](https://github.com/adobe/spectrum-design-data/pull/2080) [`9d2f343`](https://github.com/adobe/spectrum-design-data/commit/9d2f343750e012eb2d060875eee7fcae4cd02c43) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `gradient.ramp` to component visual recipes: a linear gradient whose stops the
+  engine computes from a color option and a channel (hue, saturation, lightness,
+  brightness, red, green, blue, alpha) in hsl, hsb or rgb, the way React Spectrum
+  draws a color slider's track (hue 7 stops, lightness 3, others 2). With `z` it is
+  one layer of a color area (hue, saturation, lightness or brightness layers with
+  the fixed channel held at its value). Add rule SPEC-115, which checks the
+  declaration. An unset or unreadable color draws the ramp for red with a
+  diagnostic, and a ramp that cannot be drawn (an rgb area) draws the plain fill.
+  Floating parts now draw a gradient fill.
+
+## 7.2.0
+
+### Minor Changes
+
+- [#2060](https://github.com/adobe/spectrum-design-data/pull/2060) [`07fc360`](https://github.com/adobe/spectrum-design-data/commit/07fc360003c82cfd5b277ffbf941c338465dd914) Thanks [@GarthDB](https://github.com/GarthDB)! - The reference SDK loads a platform manifest's `extensions/deviations/` and enforces SPEC-109 to 111.
+  - SPEC-109: a deviations file matches its schema; ids are unique per file.
+  - SPEC-110: component, part, states, options and modes of a deviation resolve.
+  - SPEC-111 (warning): a deviation's `property` is one its `part` sets in the recipe.
+  - `render-compare`, `validate-manifest` and `platform impact` ignore them for now.
+
+- [#2061](https://github.com/adobe/spectrum-design-data/pull/2061) [`770ee85`](https://github.com/adobe/spectrum-design-data/commit/770ee854ae3e0b477c6466da88366d6b290ba830) Thanks [@GarthDB](https://github.com/GarthDB)! - A `slot` part may sit directly under the root (row or column) and is
+  one flowed block. A component group (a box of `component` parts in a
+  row box) also accepts `direction: column`. SPEC-108 allows the root.
+
+## 7.1.0
+
+### Minor Changes
+
+- [#2050](https://github.com/adobe/spectrum-design-data/pull/2050) [`1509d43`](https://github.com/adobe/spectrum-design-data/commit/1509d43992dbf9564e9074dce79318821e937947) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `snake_case` as an explicit platform manifest `formatting.casing` value.
+  Lowercase words joined by `_` (the default delimiter for it). Same output as
+  `kebab-case` with delimiter `_`, which remains valid.
+
+- [#2051](https://github.com/adobe/spectrum-design-data/pull/2051) [`df4012b`](https://github.com/adobe/spectrum-design-data/commit/df4012b1d5b92bce207592e807483a734bf9255b) Thanks [@GarthDB](https://github.com/GarthDB)! - A nested component part's `with.label` sets the nested request's label text.
+  - `with.label` is a string literal or `{"option": name}` naming a string host option. It is
+    the nested component's text, not an option; SPEC-089 checks that it is a string.
+  - A slot fill's `options.label` works the same way.
+  - A group of labelled radios can now be expressed: each nested item carries its own text.
+  - Without `with.label` the nested label stays empty, as before.
+
+- [#2057](https://github.com/adobe/spectrum-design-data/pull/2057) [`a0564ae`](https://github.com/adobe/spectrum-design-data/commit/a0564ae218c819939d7b6a65fb606b4109ebe24d) Thanks [@GarthDB](https://github.com/GarthDB)! - Platform manifests can declare `deviations`: where a platform cannot match a component's recipe.
+  - New schema `platform-deviation.schema.json`; `manifest.md` gains `extensions/deviations/`.
+  - SPEC-109 to SPEC-111 are defined in `rules.yaml`. The SDK does not load the directory yet,
+    so none is enforced. Loading and tool behaviour follow.
+  - `component-visuals.md`: a renderer MUST NOT read deviations.
+  - Proposal 019 records the design.
+
+- [#2052](https://github.com/adobe/spectrum-design-data/pull/2052) [`ebe9f5e`](https://github.com/adobe/spectrum-design-data/commit/ebe9f5e8d29bf732208bf0b9de660a49c75e0613) Thanks [@GarthDB](https://github.com/GarthDB)! - Document the `MANIFEST-001` to `MANIFEST-006` diagnostics that `validate-manifest` and
+  `platform doctor` report, including the new checks for a platform's relationships,
+  implementations and component aliases.
+
+- [#2058](https://github.com/adobe/spectrum-design-data/pull/2058) [`7d30326`](https://github.com/adobe/spectrum-design-data/commit/7d30326545c8252f1b2e0d5bedb0fd28fa5dd758) Thanks [@GarthDB](https://github.com/GarthDB)! - A `slot` part accepts `direction: column`: fills stack vertically,
+  with `gap` and `align` on the cross axis.
+
+### Patch Changes
+
+- [#2059](https://github.com/adobe/spectrum-design-data/pull/2059) [`d919378`](https://github.com/adobe/spectrum-design-data/commit/d9193786f28838841f2e9db3601103e2c352d24d) Thanks [@GarthDB](https://github.com/GarthDB)! - Fix the rune issue links in proposal 019.
+  - `platform-deviation.schema.json` now notes that `when` mirrors the recipe condition.
+
+- [#2056](https://github.com/adobe/spectrum-design-data/pull/2056) [`d11b4ae`](https://github.com/adobe/spectrum-design-data/commit/d11b4ae1ee5254d29a3b59981c522485898fc472) Thanks [@GarthDB](https://github.com/GarthDB)! - feat(design-data): warn when a request slot key matches no slot
+  - A render request `slots` key that is no slot name of a slot part now adds a
+    scene warning. It lists the slots that have a part, and says so when the key
+    is the part id (radio-group: `default`, not `options`). The render succeeds.
+  - Document that `--slots` keys are slot names, not part ids.
+
+## 7.0.0
+
+### Major Changes
+
+- [#2044](https://github.com/adobe/spectrum-design-data/pull/2044) [`1951adf`](https://github.com/adobe/spectrum-design-data/commit/1951adf71da6c4b0d9e5419d91134dfe522e1b69) Thanks [@GarthDB](https://github.com/GarthDB)! - BREAKING: `presentWhen` replaces `presentIn` on anatomy parts (spec 7.0.0).
+  - **Migrate** `presentIn: ["keyboard-focus"]` to `presentWhen: {"states": ["keyboard-focus"]}`.
+    A part shown while an option is set takes `presentWhen: {"options": {"isSelected": true}}`. The
+    key holds only `states` and `options`; `position` and `modes` fail the schema.
+  - **ANY-of became ALL-of**: `presentIn` drew a part when any listed state was active, `states` needs
+    every listed state. Do not copy a multi-state `presentIn` over: `selected-keyboard-focus`
+    implies `keyboard-focus`, so stack-item takes `states: ["keyboard-focus"]`.
+  - **Recipes**: `visibleWhen` keeps only `position`. Its `states` and `options` move to the anatomy
+    part of the same name, and the renderer applies both (anatomy `presentWhen` and recipe position).
+  - **Rules**: SPEC-075 is removed. SPEC-074 (`anatomy-present-when-declared`) now covers the whole
+    condition: declared states, declared options, allowed values.
+  - **@adobe/spectrum-design-data**: 42 `presentIn` keys became `presentWhen`, and 62 recipe
+    conditions on 78 parts moved into 47 components. Renders are unchanged.
+  - **CLI 0.63.0**: older CLIs read no presence condition and draw every part, so the dataset
+    `requires.cli` is raised to 0.63.0. `presentIn` and recipe `states` and `options` are not read.
+
+### Minor Changes
+
+- [#2037](https://github.com/adobe/spectrum-design-data/pull/2037) [`5d6bd00`](https://github.com/adobe/spectrum-design-data/commit/5d6bd008a946579c54356ac519cfb220dd07b3de) Thanks [@GarthDB](https://github.com/GarthDB)! - Anatomy parts can be another component; recipes read that link. Part of the 7.0.0 bundle.
+  - **anatomy-format.md**: new "What is a part" rule replaces "What is not anatomy"; new `component`
+    field on a part, checked by SPEC-106.
+  - **component-format.md**: new `subcomponent: boolean`; hosts are derived ("Used in"), not stored.
+  - **component-visuals.md and schemas**: BREAKING. A recipe `kind: component` part drops its
+    `component` and reads the host's anatomy part of the same key (SPEC-089 reports a missing link).
+  - **@adobe/spectrum-design-data**: BREAKING data shape. `component` on 95 anatomy parts in 46
+    components, removed from 21 recipe parts in 12 recipes, 5 components marked `subcomponent`.
+  - **@adobe/design-data-wasm**: the engine reads the nested component from anatomy; spec sheets
+    and the site list gain `subcomponent` and `usedIn`. CLI is 0.62.2.
+  - **@adobe/design-data, @adobe/design-data-mcp**: component search results gain `subcomponent`
+    and `usedIn`.
+  - Dataset `requires.cli` is raised to 0.62.2: older CLIs cannot read a part `component`.
+
+- [#2041](https://github.com/adobe/spectrum-design-data/pull/2041) [`2ee32ce`](https://github.com/adobe/spectrum-design-data/commit/2ee32ce2e9c4de2a1542b0deb60ceb5c7de927c9) Thanks [@GarthDB](https://github.com/GarthDB)! - Relationships can scope to the place of a repeated item. Part of the 7.0.0 bundle.
+  - **relationship-format.md, relationship.schema.json**: new `scope.itemPosition` (`first`,
+    `middle`, `last`, `only`), counted over the drawn copies like a recipe `when.position`.
+    `scope.position` (sides and corners) is unchanged.
+  - **SPEC-107** (error): `itemPosition` needs a `scope.part` that is the repeated part of a
+    collection slot, or a part inside it.
+  - **@adobe/spectrum-design-data**: list-view's two "Item rounding" records move from
+    `options.position` top/bottom to `itemPosition` first/last. Their `legacyKey` pins stay, so the
+    legacy tokens are unchanged.
+  - **@adobe/design-data-wasm**: the engine resolves a record per drawn copy by `itemPosition`
+    (one satisfied condition) and refuses `itemPosition` values it does not know. CLI is 0.62.2.
+  - Dataset `requires.cli` is unchanged: 0.62.2 is untagged and carries this.
+
+- [#2042](https://github.com/adobe/spectrum-design-data/pull/2042) [`55328cc`](https://github.com/adobe/spectrum-design-data/commit/55328ccb343be47b437ec1d56b40d76cfc9f19f1) Thanks [@GarthDB](https://github.com/GarthDB)! - A nested recipe part's `with` entry can map a host option value to a nested value.
+  Part of the 7.0.0 bundle.
+  - **component-visuals.md, component-visual.schema.json**: a third `with` form,
+    `{"option": "<host option>", "map": {"<host value as string>": "<nested value>"}}`, next to the
+    literal and `{option}` forms. Booleans key as `"true"`/`"false"`.
+  - **SPEC-089** (error) now checks the form: the host option exists, every key is a value of it,
+    every mapped value is valid for the nested option. No new rule.
+  - **@adobe/spectrum-design-data**: text-field, text-area, combo-box and picker draw their help text
+    from `isError` (`true` is `negative`, `false` is `neutral`).
+  - **@adobe/design-data-wasm**: the engine resolves the map. A host value with no key keeps the
+    nested option's default and adds a scene diagnostic (a warning, not an error). CLI is 0.62.2.
+  - Dataset `requires.cli` is unchanged: 0.62.2 is untagged and carries this.
+
+- [#2045](https://github.com/adobe/spectrum-design-data/pull/2045) [`84a3a3a`](https://github.com/adobe/spectrum-design-data/commit/84a3a3a25b832fed1b94bd2edae8141c1013dd49) Thanks [@GarthDB](https://github.com/GarthDB)! - BREAKING: accordion drops the `hasActionButton` and `hasSwitch` options; slot fills replace them.
+  - **Migrate** a consumer that passed `hasActionButton` or `hasSwitch` (or the same keys on
+    `items[]`) to fill the `actions` slot: a render request `slots: {"actions": [{"component":
+"action-button"}, {"component": "switch"}]}`. The CLI takes `--slots <json>`, a batch state takes
+    `slots`. Fills are the same for every item of the accordion.
+  - **Spec**: a new `slot` recipe part kind draws a request's fills through the nested-component path.
+    Fills past the slot's `max`, or outside its `accepts`, are scene diagnostics, never a failure. An
+    optional `placeholder` literal (with a required `reason`) draws an empty slot. New rule SPEC-108.
+  - **Data**: accordion loses the two options, their `items[]` copies and the `action-button` and
+    `switch` parts; its `actions` part draws the slot. The "section title to action area" spacing
+    record is scoped by `between` (title, actions) instead of `part: header`.
+  - **Layout revision 6**: the accordion snapshot option sets changed. Renders with fills are
+    unchanged apart from the part ids (`actions-1`, `actions-2`, replacing `action-button`, `switch`).
+  - **Engine**: `RenderRequest` gains `slots`; older engines ignore it and draw no fills.
+
+- [#2034](https://github.com/adobe/spectrum-design-data/pull/2034) [`c37b680`](https://github.com/adobe/spectrum-design-data/commit/c37b6809884cac367c148b2f1f9e3d72c81ad407) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the optional `excludeFromLegacy` token field. When `true`, legacy
+  output generation omits the token. A token with no legacy counterpart
+  can then be authored without changing `@adobe/spectrum-tokens`.
+
+### Patch Changes
+
+- [#1975](https://github.com/adobe/spectrum-design-data/pull/1975) [`80c3999`](https://github.com/adobe/spectrum-design-data/commit/80c399955eba3e1eeb484348b51a8c6dc1c26450) Thanks [@GarthDB](https://github.com/GarthDB)! - Document that SPEC-073 skips deprecated components (`lifecycle.deprecatedIn`).
+
+## 6.4.0
+
+### Minor Changes
+
+- [#2006](https://github.com/adobe/spectrum-design-data/pull/2006) [`f6285d8`](https://github.com/adobe/spectrum-design-data/commit/f6285d8d380fa73810b4d63c5c25b560be0b7335) Thanks [@GarthDB](https://github.com/GarthDB)! - Visual recipes can draw a second stroke, stack parts and pick a stroke by position.
+  - Root props `innerStroke`, `innerStrokeWidth` and `innerStrokeOpacity` draw a second border
+    just inside the first, over the children, as the ring node `<root>.inner-border`.
+  - A root with `direction: "stack"` overlays its children in declaration order.
+  - A relationship selector can add `position: "inner"` or `"outer"` (default outer). A record
+    pinned to one position serves only that selector, so two strokes no longer collide.
+  - A nested component now inherits a corner radius given as a ratio of the host height.
+  - The swatch draws its checkerboard behind the fill and its inner band when selected.
+
+### Patch Changes
+
+- [#2003](https://github.com/adobe/spectrum-design-data/pull/2003) [`15f49f2`](https://github.com/adobe/spectrum-design-data/commit/15f49f2c55f494739e463b2029d9e91498d7f687) Thanks [@GarthDB](https://github.com/GarthDB)! - Document that a repeat `with` mapping can target a string option read by a text part
+  (`text.option`), so a repeated entry can carry copy beyond its label.
+
 ## 6.3.0
 
 ### Minor Changes

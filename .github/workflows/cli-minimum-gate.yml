@@ -32,7 +32,9 @@ jobs:
     name: CLI minimum gate
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+      - name: Self-test the scene comparison
+        run: tools/cli-minimum-gate/selftest.sh
       - uses: dtolnay/rust-toolchain@1.88.0
       # lld is the linker sdk/.cargo/config.toml sets for x86_64-unknown-linux-gnu.
       - name: Install lld

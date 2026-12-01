@@ -31,18 +31,19 @@ A component declaration **MUST** contain:
 
 ### Optional fields
 
-| Field             | Type   | Description                                                                                                                                |
-| ----------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `specVersion`     | string | Declares which spec version this document targets. Currently `"1.0.0-draft"`; future stable releases will accept their own version string. |
-| `description`     | string | Plain-text description of the component's purpose.                                                                                         |
-| `implementations` | array  | Known platform implementations — see [Implementations](#implementations).                                                                  |
-| `options`         | object | Component API options — see [Options](#options).                                                                                           |
-| `slots`           | array  | Named content injection points — see [Slots](#slots).                                                                                      |
-| `anatomy`         | array  | Named anatomy parts — see [Anatomy (stub)](#anatomy-stub).                                                                                 |
-| `states`          | array  | Per-component state declarations — see [States (stub)](#states-stub).                                                                      |
-| `lifecycle`       | object | Version lifecycle metadata — see [Lifecycle](#lifecycle).                                                                                  |
-| `documentBlocks`  | array  | Typed prose blocks for this component — see [Document blocks](#document-blocks) (Phase 9).                                                 |
-| `accessibility`   | object | Semantic accessibility vocabulary — see [Accessibility](accessibility.md) (Phase 7).                                                       |
+| Field             | Type    | Description                                                                                                                                |
+| ----------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `specVersion`     | string  | Declares which spec version this document targets. Currently `"1.0.0-draft"`; future stable releases will accept their own version string. |
+| `description`     | string  | Plain-text description of the component's purpose.                                                                                         |
+| `implementations` | array   | Known platform implementations — see [Implementations](#implementations).                                                                  |
+| `subcomponent`    | boolean | `true` when the component exists only inside another component — see [Sub-components](#sub-components).                                    |
+| `options`         | object  | Component API options — see [Options](#options).                                                                                           |
+| `slots`           | array   | Named content injection points — see [Slots](#slots).                                                                                      |
+| `anatomy`         | array   | Named anatomy parts — see [Anatomy (stub)](#anatomy-stub).                                                                                 |
+| `states`          | array   | Per-component state declarations — see [States (stub)](#states-stub).                                                                      |
+| `lifecycle`       | object  | Version lifecycle metadata — see [Lifecycle](#lifecycle).                                                                                  |
+| `documentBlocks`  | array   | Typed prose blocks for this component — see [Document blocks](#document-blocks) (Phase 9).                                                 |
+| `accessibility`   | object  | Semantic accessibility vocabulary — see [Accessibility](accessibility.md) (Phase 7).                                                       |
 
 **NORMATIVE:** No properties beyond those listed above are permitted at the top level of a component declaration. Additional fields **MUST** cause a Layer 1 schema error.
 
@@ -66,12 +67,12 @@ where `{name}` matches the component's `name` field.
 
 ### Meta
 
-**NORMATIVE:** `meta` **MUST** contain:
+**NORMATIVE:** `meta` **MUST** contain `category` and **MAY** contain `documentationUrl`. A component with no public documentation page (for example a platform-owned component such as `button-ios`) omits `documentationUrl`. When present, it **MUST** be a URI:
 
 | Field              | Type          | Values                                                                                                    |
 | ------------------ | ------------- | --------------------------------------------------------------------------------------------------------- |
 | `category`         | string (enum) | `actions`, `containers`, `data visualization`, `feedback`, `inputs`, `navigation`, `status`, `typography` |
-| `documentationUrl` | URI string    | Link to the component's documentation page.                                                               |
+| `documentationUrl` | URI string    | Optional. Link to the component's public documentation page.                                              |
 
 ```json
 "meta": {
@@ -229,6 +230,7 @@ The `slots` block declares the component's named **content injection points** �
 | `min`         | integer          | OPTIONAL | Fewest fills, or entries for a collection. `0` or absent means optional; `1` or more makes the slot required. This replaces the earlier `required` flag.                                                |
 | `max`         | integer          | OPTIONAL | Most fills, or entries for a collection. At least `1`; absent means no limit. **MUST NOT** be less than `min`.                                                                                          |
 | `collection`  | string           | OPTIONAL | The name of a declared array option whose entries are drawn as copies of `part`. Requires `part`.                                                                                                       |
+| `demo`        | array of objects | OPTIONAL | What a demo of the slot holds: fills in the render request shape, or for a `collection` slot the entries of its option (see [Slot demo](#slot-demo)).                                                   |
 
 ### The part link
 
@@ -238,7 +240,7 @@ The `slots` block declares the component's named **content injection points** �
 * With `collection`, `part` is the component's **own part that repeats**, once per entry of the option. Its host is its anatomy parent: the part whose `contains` lists it. A part hosts at most one collection slot. A group of other components (a button group's buttons) is not a collection; it is an ordinary slot with `max` greater than `1`.
 * A recipe's container `repeat` reads the repeated part and the option from the collection slot, so neither is stated twice ([Repeated parts](component-visuals.md#repeated-parts)).
 
-`accepts` entries name components only: each **MUST** be a declared, non-deprecated component other than this one (SPEC-104). A slot has no condition of its own: its presence follows its host part (that part's `presentIn` and the recipe's `visibleWhen`).
+`accepts` entries name components only: each **MUST** be a declared, non-deprecated component other than this one (SPEC-104). A slot has no condition of its own: its presence follows its host part (that part's `presentWhen`).
 
 ```json
 "slots": [
@@ -253,6 +255,55 @@ The `slots` block declares the component's named **content injection points** �
   { "name": "content", "part": "content" }
 ]
 ```
+
+### Slot demo
+
+A slot **MAY** declare `demo`: the fills a host puts in it to show the component with content (the design-data explorer, golden renders, spec sheets). It is data about the slot, like `accepts`, not about how a recipe draws it. On a slot without `collection`, each entry has the shape of a fill in a render request's `slots` ([Slot parts](component-visuals.md#slot-parts)), so a host passes the array through unchanged as `slots["<slot name>"]`:
+
+| Field       | Type   | Required | Description                                                                                           |
+| ----------- | ------ | -------- | ----------------------------------------------------------------------------------------------------- |
+| `component` | string | REQUIRED | An accepted component.                                                                                |
+| `options`   | object | OPTIONAL | Options of that component. Absent options take the nested component's defaults and the request label. |
+
+```json
+{
+  "name": "default",
+  "part": "options",
+  "accepts": ["radio-button"],
+  "min": 2,
+  "demo": [
+    { "component": "radio-button", "options": { "label": "Label" } },
+    { "component": "radio-button", "options": { "label": "Label" } }
+  ]
+}
+```
+
+**NORMATIVE:** The slot **MUST** have a `part`. The number of entries **MUST** be within `min` and `max`. A slot without `collection` has fills, and:
+
+* Every entry **MUST** name a component in the slot's `accepts`.
+* Every option other than `label` (the text a fill draws, which any component with a text part takes, as in a request fill) **MUST** be declared by the named component and, when the component lists `values` for it, **MUST** be one of them (SPEC-104).
+* A slot with no `accepts` (free content) has no `demo`: a fill is always a component.
+
+### Collection slot demo
+
+On a `collection` slot the `demo` is not a list of fills. It is the **value of the collection option**: an array of entries, each an object of the item fields the option declares in `items.properties`. A host passes it as that option (`options["<collection>"]`), never as `slots`, and an option the user sets replaces it. The slot's `part` is drawn once per entry.
+
+```json
+{
+  "name": "default",
+  "part": "segment",
+  "collection": "segments",
+  "demo": [
+    { "label": "11" },
+    { "label": "/", "isLiteral": true },
+    { "label": "dd", "isPlaceholder": true }
+  ]
+}
+```
+
+**NORMATIVE:** Every entry **MUST** be an object. Every key **MUST** be a property the option's `items.properties` declares (when it declares any), and its value **MUST** have that property's `type` (SPEC-104). The entries have no component and no `accepts`.
+
+Renderers and validators other than SPEC-104 ignore `demo`; a recipe never reads it. A host with no `demo` for a slot **MAY** leave it empty or choose its own content.
 
 ### Slot naming
 
@@ -285,13 +336,14 @@ The `anatomy` block declares the component's named **visual parts** — the anat
 
 Each anatomy part carries at minimum:
 
-| Field         | Type             | Required | Description                                                                                                         |
-| ------------- | ---------------- | -------- | ------------------------------------------------------------------------------------------------------------------- |
-| `name`        | string           | REQUIRED | Anatomy part identifier (e.g. `icon`, `label`, `handle`).                                                           |
-| `description` | string           | OPTIONAL | Plain-text description of the part.                                                                                 |
-| `required`    | boolean          | OPTIONAL | Whether this part is always present. Default: `false`.                                                              |
-| `contains`    | array of strings | OPTIONAL | Informative: other anatomy part names nested within this part.                                                      |
-| `lifecycle`   | object           | OPTIONAL | Version lifecycle metadata for this part. When `lifecycle.deprecated` is set, SPEC-037 fires on referencing tokens. |
+| Field         | Type             | Required | Description                                                                                                                               |
+| ------------- | ---------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`        | string           | REQUIRED | Anatomy part identifier (e.g. `icon`, `label`, `handle`).                                                                                 |
+| `description` | string           | OPTIONAL | Plain-text description of the part.                                                                                                       |
+| `required`    | boolean          | OPTIONAL | Whether this part is always present. Default: `false`.                                                                                    |
+| `component`   | string           | OPTIONAL | The part is another component drawn inside this one (SPEC-106). See [`anatomy-format.md`](anatomy-format.md#another-component-as-a-part). |
+| `contains`    | array of strings | OPTIONAL | Informative: other anatomy part names nested within this part.                                                                            |
+| `lifecycle`   | object           | OPTIONAL | Version lifecycle metadata for this part. When `lifecycle.deprecated` is set, SPEC-037 fires on referencing tokens.                       |
 
 See [`spec/anatomy-format.md`](anatomy-format.md) for constraints, cross-field validation, and the full anatomy part schema.
 
@@ -301,6 +353,12 @@ See [`spec/anatomy-format.md`](anatomy-format.md) for constraints, cross-field v
   { "name": "label", "description": "Button text.", "required": true }
 ]
 ```
+
+## Sub-components
+
+`subcomponent: true` marks a component that has no stand-alone use: it exists only inside another component (an in-field button, a color loupe). The flag is the only stored fact. The hosts are **derived**: the components with an anatomy part whose `component` names it, and the recipes that nest it. A component never lists its hosts, so the list cannot drift.
+
+**NORMATIVE:** `subcomponent` is a boolean, default `false`. A sub-component keeps its own options, records and recipe, and stays listed in catalogs, spec sheets and MCP tools. A consumer marks it as a sub-component and shows the derived hosts as "Used in".
 
 ## States (stub)
 
@@ -353,17 +411,18 @@ A component declaration does not list its tokens. Its token bindings are the Com
 
 The following rules are added to the Layer 2 rule catalog (`rules/rules.yaml`) by this chapter. New component cross-reference rules start at SPEC-018 to avoid collision with existing token rules (SPEC-001–SPEC-017).
 
-| Rule ID  | Name                             | Severity | Assert                                                                                                                                                                                                                                                                                                                                                                                                            |
-| -------- | -------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| SPEC-018 | `component-name-exists`          | error    | Token `component` field value **MUST** match the `name` of a declared component in the dataset.                                                                                                                                                                                                                                                                                                                   |
-| SPEC-019 | `component-variant-valid`        | error    | Token `variant` field value **MUST** match a value in the declared `variant` option `values` list for the referenced component (when that list exists).                                                                                                                                                                                                                                                           |
-| SPEC-020 | `component-anatomy-valid`        | error    | Token `anatomy` field value **MUST** match the `name` of a declared anatomy part on the referenced component.                                                                                                                                                                                                                                                                                                     |
-| SPEC-022 | `component-state-valid`          | error    | Token `state` field value **MUST** match the `name` of a declared state on the referenced component (when state declarations are present).                                                                                                                                                                                                                                                                        |
-| SPEC-036 | `component-deprecation-cascade`  | warning  | A non-deprecated token **SHOULD NOT** reference a deprecated component via `name.component`. Advisory warning prompts updating the component reference or marking the token deprecated.                                                                                                                                                                                                                           |
-| SPEC-037 | `sub-entity-deprecation-cascade` | warning  | A non-deprecated token **SHOULD NOT** reference a deprecated anatomy part, state, or option value via `name.*`. Advisory warning prompts migration. Requires `lifecycle` on anatomy/state or `lifecycle` on the matching `values` entry on the option descriptor.                                                                                                                                                 |
-| SPEC-038 | `option-enum-obsolete`           | warning  | An option descriptor **SHOULD NOT** use the JSON Schema `enum` keyword. `additionalProperties: true` silently accepts `enum` at Layer 1; SPEC-038 flags it at Layer 2 so authors replace it with the `values` array.                                                                                                                                                                                              |
-| SPEC-040 | `component-option-field-valid`   | warning  | Token name-object keys that match a declared `options.<key>` with a `values[]` list **SHOULD** use a value drawn from that list. Generalises SPEC-019 to non-`variant` option fields (e.g. `style`, `size`, `staticColor`). Advisory; silent when no `values` declared.                                                                                                                                           |
-| SPEC-104 | `component-slot-valid`           | error    | A slot's `part` **MUST** be a declared anatomy part and its `accepts` entries declared, non-deprecated components; `collection` **MUST** name a declared array option and its `part` have an anatomy parent that hosts one collection slot; `min` <= `max` and `max` >= 1; `acceptsOnly` needs `accepts`; names are unique. A name that is neither `default` nor the part's name is a warning. Replaces SPEC-021. |
+| Rule ID  | Name                             | Severity | Assert                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| -------- | -------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SPEC-018 | `component-name-exists`          | error    | Token `component` field value **MUST** match the `name` of a declared component in the dataset.                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| SPEC-019 | `component-variant-valid`        | error    | Token `variant` field value **MUST** match a value in the declared `variant` option `values` list for the referenced component (when that list exists).                                                                                                                                                                                                                                                                                                                                                                                                             |
+| SPEC-020 | `component-anatomy-valid`        | error    | Token `anatomy` field value **MUST** match the `name` of a declared anatomy part on the referenced component.                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| SPEC-022 | `component-state-valid`          | error    | Token `state` field value **MUST** match the `name` of a declared state on the referenced component (when state declarations are present).                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| SPEC-036 | `component-deprecation-cascade`  | warning  | A non-deprecated token **SHOULD NOT** reference a deprecated component via `name.component`. Advisory warning prompts updating the component reference or marking the token deprecated.                                                                                                                                                                                                                                                                                                                                                                             |
+| SPEC-037 | `sub-entity-deprecation-cascade` | warning  | A non-deprecated token **SHOULD NOT** reference a deprecated anatomy part, state, or option value via `name.*`. Advisory warning prompts migration. Requires `lifecycle` on anatomy/state or `lifecycle` on the matching `values` entry on the option descriptor.                                                                                                                                                                                                                                                                                                   |
+| SPEC-038 | `option-enum-obsolete`           | warning  | An option descriptor **SHOULD NOT** use the JSON Schema `enum` keyword. `additionalProperties: true` silently accepts `enum` at Layer 1; SPEC-038 flags it at Layer 2 so authors replace it with the `values` array.                                                                                                                                                                                                                                                                                                                                                |
+| SPEC-040 | `component-option-field-valid`   | warning  | Token name-object keys that match a declared `options.<key>` with a `values[]` list **SHOULD** use a value drawn from that list. Generalizes SPEC-019 to non-`variant` option fields (e.g. `style`, `size`, `staticColor`). Advisory; silent when no `values` declared.                                                                                                                                                                                                                                                                                             |
+| SPEC-106 | `anatomy-part-component-valid`   | error    | An anatomy part's `component` **MUST** name a declared, non-deprecated component other than the component itself.                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| SPEC-104 | `component-slot-valid`           | error    | A slot's `part` **MUST** be a declared anatomy part and its `accepts` entries declared, non-deprecated components; `collection` **MUST** name a declared array option and its `part` have an anatomy parent that hosts one collection slot; `min` <= `max` and `max` >= 1; `acceptsOnly` needs `accepts`; names are unique; a `demo` **MUST** match its slot kind (fills for a plain slot, item objects of the option's fields for a collection slot) within `min` and `max`. A name that is neither `default` nor the part's name is a warning. Replaces SPEC-021. |
 
 ## Full example
 

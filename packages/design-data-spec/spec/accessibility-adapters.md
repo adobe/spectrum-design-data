@@ -43,19 +43,23 @@ ARIA (Accessible Rich Internet Applications) is the primary web accessibility AP
 | `grid`            | `role="grid"`                                  |
 | `listitem`        | `<li>` or `role="listitem"`                    |
 | `group`           | `role="group"`                                 |
+| `toolbar`         | `role="toolbar"`                               |
+| `radiogroup`      | `role="radiogroup"`                            |
+| `tablist`         | `role="tablist"`                               |
+| `searchbox`       | `role="searchbox"`                             |
 
 ### `intents`
 
-| Foundation intent | Web guidance                                                                                      |
-| ----------------- | ------------------------------------------------------------------------------------------------- |
-| `trigger`         | Ensure the element has an accessible name via `aria-label`, `aria-labelledby`, or a visible label |
-| `select`          | Set `aria-selected` on child options; the container gets `role="listbox"` or `role="combobox"`    |
-| `navigate`        | Use `<a href>` or `role="link"`; ensure the destination is announced                              |
-| `expand`          | Set `aria-expanded="true"` / `"false"` on the trigger element                                     |
-| `collapse`        | Toggle `aria-expanded` to `"false"`                                                               |
-| `input`           | Associate a visible `<label>` or `aria-label`; use `aria-describedby` for hints                   |
-| `choose`          | Use `aria-valuenow`, `aria-valuemin`, `aria-valuemax` for range inputs                            |
-| `dismiss`         | Return focus to the trigger element on close; announce the closure if needed                      |
+| Foundation intent | Web guidance                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------------ |
+| `trigger`         | Ensure the element has an accessible name via `aria-label`, `aria-labeledby`, or a visible label |
+| `select`          | Set `aria-selected` on child options; the container gets `role="listbox"` or `role="combobox"`   |
+| `navigate`        | Use `<a href>` or `role="link"`; ensure the destination is announced                             |
+| `expand`          | Set `aria-expanded="true"` / `"false"` on the trigger element                                    |
+| `collapse`        | Toggle `aria-expanded` to `"false"`                                                              |
+| `input`           | Associate a visible `<label>` or `aria-label`; use `aria-describedby` for hints                  |
+| `choose`          | Use `aria-valuenow`, `aria-valuemin`, `aria-valuemax` for range inputs                           |
+| `dismiss`         | Return focus to the trigger element on close; announce the closure if needed                     |
 
 ### `focusable`
 
@@ -121,6 +125,10 @@ iOS exposes accessibility semantics through `UIAccessibility` protocol propertie
 | `grid`            | `accessibilityContainerType = .dataTable`                                       |
 | `listitem`        | Children of an accessibility container; `.staticText` trait on leaf items       |
 | `group`           | `accessibilityContainerType = .semanticGroup`                                   |
+| `toolbar`         | `accessibilityContainerType = .semanticGroup`; children keep their own traits   |
+| `radiogroup`      | `accessibilityContainerType = .semanticGroup`; children use the `radio` mapping |
+| `tablist`         | `accessibilityContainerType = .semanticGroup`; children use the `tab` mapping   |
+| `searchbox`       | `.searchField` trait on the text field                                          |
 
 ### `intents`
 
@@ -182,6 +190,10 @@ Android exposes accessibility semantics via `AccessibilityNodeInfo` populated th
 | `grid`            | `setCollectionInfo` with row/column counts                               |
 | `listitem`        | Children within a `setCollectionInfo` container                          |
 | `group`           | `setRoleDescription("group")` or `CollectionInfo` without selection      |
+| `toolbar`         | `setRoleDescription("toolbar")` on the container                         |
+| `radiogroup`      | `RadioGroup` container; children use the `radio` mapping                 |
+| `tablist`         | `TabLayout` container; children use the `tab` mapping                    |
+| `searchbox`       | `setEditable(true)` + `setRoleDescription("search")` on the field        |
 
 ### `intents`
 

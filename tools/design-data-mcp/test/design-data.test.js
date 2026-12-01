@@ -32,6 +32,8 @@ const EXPECTED_TOOLS = [
   "design-data-suggest",
   "design-data-refinements",
   "design-data-component-tokens",
+  "design-data-token-usage",
+  "design-data-contrast",
   "design-data-component",
   "design-data-component-search",
   "design-data-resolve",
@@ -83,7 +85,7 @@ test("design-data-suggest respects limit", async (t) => {
   t.true(results.length <= 3);
 });
 
-test("design-data-suggest returns empty array for unrecognised intent", async (t) => {
+test("design-data-suggest returns empty array for unrecognized intent", async (t) => {
   const tools = Object.fromEntries(
     createDesignDataTools().map((tool) => [tool.name, tool]),
   );
@@ -249,9 +251,9 @@ test("design-data-render rejects a component without a recipe", async (t) => {
 
 // ── structural tests ──────────────────────────────────────────────────────────
 
-test("createDesignDataTools exposes thirteen tools", (t) => {
+test("createDesignDataTools exposes fifteen tools", (t) => {
   const tools = createDesignDataTools();
-  t.is(tools.length, 13);
+  t.is(tools.length, 15);
   t.deepEqual(
     tools.map(({ name }) => name),
     EXPECTED_TOOLS,
@@ -487,6 +489,35 @@ test("design-data-query follows aliases to a final value", async (t) => {
   t.is(unresolved.length, 0, JSON.stringify(unresolved.slice(0, 2)));
 });
 
+test("design-data-query names every token by its derived legacy name and token-usage still takes the old field text", async (t) => {
+  const tools = byName();
+  const [token] = (
+    await tools["design-data-query"].handler({
+      filter: "uuid=fe914904-a368-414b-a4ac-21c0b0340d05",
+    })
+  ).tokens;
+  t.is(token.name, "focus-indicator-color");
+  t.truthy(
+    token.values?.colorScheme,
+    "a mode-dependent alias keeps its values",
+  );
+  const [full] = (
+    await tools["design-data-query"].handler({
+      filter: "component=accordion,property=padding",
+      limit: 1,
+      detail: "full",
+    })
+  ).tokens;
+  t.truthy(full.legacyName);
+  t.false(full.legacyName.includes("="), full.legacyName);
+  const { legacyKey, colorScheme, scale, contrast, ...fields } = full.raw.name;
+  const oldText = Object.entries(fields)
+    .map(([k, v]) => `${k}=${[v].flat().join("+")}`)
+    .join(" ");
+  const usage = (token) => tools["design-data-token-usage"].handler({ token });
+  t.deepEqual(await usage(oldText), await usage(full.legacyName));
+});
+
 test("design-data-query gives per-mode values when an alias depends on a mode it does not name", async (t) => {
   const query = byName()["design-data-query"];
   const find = async (filter, key) =>
@@ -651,7 +682,7 @@ test("design-data-primer reports mode-set modes", async (t) => {
 
 const FONT_FIXTURE = fileURLToPath(
   new URL(
-    "../../../sdk/core/src/raster/fonts/SourceSans3VF-Upright.ttf",
+    "../../../sdk/plugins/png/src/fonts/SourceSans3VF-Upright.ttf",
     import.meta.url,
   ),
 );
@@ -1009,6 +1040,120 @@ test("design-data-component-tokens lists what a component uses, by context and s
   t.is(capped.shown, 3);
   t.regex(capped.hint, /Narrow/);
   await t.throwsAsync(() => tool.handler({ component: "no-such-component" }));
+});
+
+test("design-data-contrast computes WCAG ratios for colors and tokens", async (t) => {
+  const tool = byName()["design-data-contrast"];
+  const bw = await tool.handler({ foreground: "#000", background: "#ffffff" });
+  t.is(bw.ratio, 21);
+  t.true(bw.meets["7:1"]);
+  const brand = await tool.handler({
+    foreground: "#7B3FE4",
+    background: "rgb(17, 17, 17)",
+  });
+  t.true(brand.ratio > 1 && brand.ratio < 21);
+  t.is(brand.meets["3:1"], brand.ratio >= 3);
+  const token = await tool.handler({
+    foreground: "neutral-content-color-default",
+    background: "#ffffff",
+    colorScheme: "light",
+  });
+  t.is(typeof token.foreground.value, "string");
+  t.true(token.ratio > 7);
+  await t.throwsAsync(() =>
+    tool.handler({ foreground: "nope", background: "#fff" }),
+  );
+});
+
+test("design-data-token-usage lists the components that bind a token, directly or through an alias", async (t) => {
+  const tool = byName()["design-data-token-usage"];
+  const accent = await tool.handler({
+    token: "accent-background-color-default",
+    limit: 50,
+  });
+  t.true(accent.total > 1);
+  const button = accent.usedBy.find((u) => u.component === "button");
+  t.true(button.uses.some((u) => u.context === "Background"));
+  const primitive = await tool.handler({
+    token: "property=color colorFamily=gray scaleIndex=100",
+    limit: 50,
+  });
+  t.true(primitive.usedBy.length > 0);
+  await t.throwsAsync(() => tool.handler({ token: "no-such-token" }));
+});
+
+test("design-data-component-tokens view states gives one row per context with a value per state", async (t) => {
+  const tool = byName()["design-data-component-tokens"];
+  const all = await tool.handler({ component: "button", limit: 500 });
+  const view = await tool.handler({
+    component: "button",
+    view: "states",
+    options: { variant: "accent", style: "fill", size: "m" },
+    colorScheme: "light",
+    scale: "desktop",
+  });
+  t.is(view.view, "states");
+  t.true(JSON.stringify(view).length < JSON.stringify(all).length / 4);
+  const background = view.rows.find((r) => r.context === "Background");
+  t.regex(background.default, /accent-background-color-default/);
+  t.regex(background.hover, /accent-background-color-hover/);
+  t.truthy(background.disabled);
+  const secondary = await tool.handler({
+    component: "button",
+    view: "states",
+    options: { variant: "secondary", style: "fill", size: "m" },
+    colorScheme: "light",
+    scale: "desktop",
+  });
+  const fill = secondary.rows.find((r) => r.context === "Background");
+  t.regex(fill.default, /gray-100: rgb\(233/);
+  t.notRegex(
+    fill.default,
+    /transparent/,
+    "static-color bindings are not a default",
+  );
+  t.false(
+    view.rows.some((r) => /small|-75/.test(r.default ?? "")),
+    "only the requested size is listed",
+  );
+  const noState = await tool.handler({
+    component: "badge",
+    view: "states",
+    options: { size: "m" },
+  });
+  t.regex(noState.stateHint, /design-data-query/);
+});
+
+test("design-data-component-tokens narrows by option values and collapses a mode to one value", async (t) => {
+  const tool = byName()["design-data-component-tokens"];
+  const all = await tool.handler({ component: "button", limit: 500 });
+  const accent = await tool.handler({
+    component: "button",
+    limit: 500,
+    options: { variant: "accent", style: "fill" },
+    colorScheme: "light",
+  });
+  t.true(accent.total > 0 && accent.total < all.total);
+  for (const b of accent.bindings) {
+    const variant = b.when?.variant;
+    t.true(variant === undefined || [variant].flat().includes("accent"));
+    t.is(b.values?.colorScheme, undefined);
+  }
+  t.true(accent.bindings.some((b) => typeof b.value === "string"));
+});
+
+test("design-data-component-tokens says when no binding pins the requested state", async (t) => {
+  const tool = byName()["design-data-component-tokens"];
+  const disabled = await tool.handler({
+    component: "action-button",
+    state: "disabled",
+  });
+  t.regex(disabled.stateHint, /isDisabled/);
+  const hover = await tool.handler({
+    component: "action-button",
+    state: "hover",
+  });
+  t.is(hover.stateHint, undefined);
 });
 
 test("design-data-query filters by purpose fields and sorts by specificity", async (t) => {

@@ -805,9 +805,9 @@
 
           // Try to get component count from cached data if available
           if (window.cachedTokenData && window.cachedTokenData[tokenName]) {
-            const impactData = window.cachedTokenData[tokenName];
-            const count = impactData.componentsCount || 0;
-            impactButton.textContent = `See impact (${count})`;
+            impactButton.textContent = impactLabel(
+              window.cachedTokenData[tokenName]
+            );
           } else {
             // Set a data attribute that we can update later when data is available
             impactButton.dataset.pendingCount = true;
@@ -1243,6 +1243,11 @@
           // Add search-results ID to body when filtering
           document.body.id = "search-results-view";
 
+          // Fuzzy match: hyphens/underscores count as spaces and every word must appear,
+          // in any order, so "blue 100" finds "blue-100".
+          const normalize = (text) => text.replace(/[-_]+/g, " ");
+          const words = normalize(searchTerm).split(/\s+/).filter(Boolean);
+
           tabContents.forEach((content) => {
             content.classList.add("active");
             const table = content.querySelector(".color-table");
@@ -1252,9 +1257,9 @@
 
               rows.forEach((row) => {
                 // Get all text content from the row
-                const rowText = row.textContent.toLowerCase();
+                const rowText = normalize(row.textContent.toLowerCase());
 
-                const isMatch = rowText.includes(searchTerm);
+                const isMatch = words.every((word) => rowText.includes(word));
                 row.classList.toggle("table-hidden", !isMatch);
                 if (isMatch) visibleRows++;
               });
@@ -2256,7 +2261,7 @@
 
             if (!data) {
               data = await this.fetchData(
-                "data/token-impact-analysis/tokens-detailed.json",
+                "tokens/impact.json",
                 "token impact"
               );
 
@@ -2304,89 +2309,60 @@
 
         // Display token summary information
         displayTokenSummary(tokenData, contentElement, tokenName) {
-          // Add summary section
-          const summaryContent = `
-            This token is used in <strong>${
-              tokenData.componentsCount
-            }</strong> component${
-            tokenData.componentsCount !== 1 ? "s" : ""
-          } with a total of <strong>${
-            tokenData.totalOccurrences
-          }</strong> occurrence${tokenData.totalOccurrences !== 1 ? "s" : ""}.
-          `;
-
-          // Create a summary section with proper DOM elements instead of innerHTML
+          const n = tokenData.componentsCount;
+          const m = tokenData.aliases.length;
           const summarySection = ElementFactory.createSection(null, {
             marginBottom: "20px",
           });
-
-          // Create the summary content with proper DOM elements
           const summaryContainer = ElementFactory.createDiv();
-
-          // Add text before first strong element
-          summaryContainer.appendChild(
-            document.createTextNode("This token is used in ")
-          );
-
-          // Add the component count with emphasis
-          const compCountElem = ElementFactory.createSpan({
-            className: "emphasis",
-            textContent: tokenData.componentsCount.toString(),
-          });
-          summaryContainer.appendChild(compCountElem);
-
-          // Add text after first strong element
-          const componentText = ` component${
-            tokenData.componentsCount !== 1 ? "s" : ""
-          } with a total of `;
-          summaryContainer.appendChild(document.createTextNode(componentText));
-
-          // Add the occurrences count with emphasis
-          const occCountElem = ElementFactory.createSpan({
-            className: "emphasis",
-            textContent: tokenData.totalOccurrences.toString(),
-          });
-          summaryContainer.appendChild(occCountElem);
-
-          // Add text after second strong element
-          const occurrencesText = ` occurrence${
-            tokenData.totalOccurrences !== 1 ? "s" : ""
-          }.`;
-          summaryContainer.appendChild(
-            document.createTextNode(occurrencesText)
-          );
-
-          // Add the summary container to the section
+          const add = (text, emphasis) =>
+            summaryContainer.appendChild(
+              emphasis
+                ? ElementFactory.createSpan({
+                    className: "emphasis",
+                    textContent: text,
+                  })
+                : document.createTextNode(text)
+            );
+          add("This token is used by ");
+          add(String(n), true);
+          add(` component${n !== 1 ? "s" : ""} and is referenced by `);
+          add(String(m), true);
+          add(` alias${m !== 1 ? "es" : ""}.`);
           summarySection.appendChild(summaryContainer);
-
           contentElement.appendChild(summarySection);
 
-          // Add components table
-          const headers = [
-            { text: "Component", width: "70%" },
-            { text: "Occurrences", width: "30%" },
-          ];
+          if (m > 0) {
+            contentElement.appendChild(
+              ElementFactory.createSection(
+                ElementFactory.createFormattedTable(
+                  [{ text: "Aliases", width: "100%" }],
+                  tokenData.aliases.map((alias) => ({ cells: [alias] })),
+                  { width: "100%" }
+                ),
+                { marginBottom: "20px" }
+              )
+            );
+          }
 
-          // Sort components by occurrences (descending)
-          const sortedComponents = [...tokenData.components].sort(
-            (a, b) => b.occurrences - a.occurrences
-          );
-
-          const rows = sortedComponents.map((comp) => ({
-            cells: [comp.component, comp.occurrences.toString()],
-          }));
-
-          contentElement.appendChild(
-            ElementFactory.createSection(
-              ElementFactory.createFormattedTable(headers, rows, {
-                width: "100%",
-              }),
-              { marginBottom: "20px" }
-            )
-          );
-
-          // Add details button
-          this.addDetailsButton(contentElement, tokenName);
+          if (n > 0) {
+            contentElement.appendChild(
+              ElementFactory.createSection(
+                ElementFactory.createFormattedTable(
+                  [
+                    { text: "Component", width: "70%" },
+                    { text: "Uses", width: "30%" },
+                  ],
+                  tokenData.components.map((comp) => ({
+                    cells: [comp.component, comp.uses.length.toString()],
+                  })),
+                  { width: "100%" }
+                ),
+                { marginBottom: "20px" }
+              )
+            );
+            this.addDetailsButton(contentElement, tokenName);
+          }
         }
 
         // Add details button to the modal
@@ -2446,7 +2422,7 @@
 
             if (!data) {
               data = await this.fetchData(
-                "data/token-impact-analysis/components-detailed.json",
+                "tokens/impact.json",
                 "component details"
               );
 
@@ -2539,136 +2515,50 @@
           );
           if (existingDetails) existingDetails.remove();
 
-          // Find components that use this token
-          const componentsUsingToken = this.getComponentsUsingToken(
-            data,
-            tokenName
-          );
+          const componentsUsingToken = data[tokenName]?.components ?? [];
 
           if (componentsUsingToken.length > 0) {
-            // Create details table
-            const detailsTable = this.createDetailsTable(componentsUsingToken);
-
-            // Prepare content elements
-            const contentElements = [detailsTable];
-
-            // Add warning for high dependency components if needed
-            const highDependencyComponents = componentsUsingToken.filter(
-              (comp) => (comp.occurrences / comp.totalTokens) * 100 > 5
-            );
-
-            if (highDependencyComponents.length > 0) {
-              contentElements.push(
-                this.createHighDependencyWarning(highDependencyComponents)
-              );
-            }
-
-            // Create and add the details section
             const componentDetails = ElementFactory.createDetailsSection({
               title: "Token usage details",
-              content: contentElements,
+              content: [this.createDetailsTable(componentsUsingToken)],
             });
-
             modalContent.appendChild(componentDetails);
           } else {
-            // Create empty state section
-            const componentDetails = ElementFactory.createDetailsSection({
-              content: "No detailed component data found for this token.",
-            });
-
-            modalContent.appendChild(componentDetails);
+            modalContent.appendChild(
+              ElementFactory.createDetailsSection({
+                content: "No detailed component data found for this token.",
+              })
+            );
           }
         }
 
-        // Get components using a token
-        getComponentsUsingToken(data, tokenName) {
-          const componentsUsingToken = [];
-
-          for (const [componentName, componentData] of Object.entries(data)) {
-            if (
-              componentData.tokenCounts &&
-              componentData.tokenCounts[tokenName]
-            ) {
-              componentsUsingToken.push({
-                name: componentName,
-                occurrences: componentData.tokenCounts[tokenName],
-                totalTokens: componentData.totalTokenOccurrences,
-              });
-            }
-          }
-
-          // Sort by occurrences
-          return componentsUsingToken.sort(
-            (a, b) => b.occurrences - a.occurrences
-          );
-        }
-
-        // Create details table
+        // One row per relationship: where in the component the token (or an alias) is used
         createDetailsTable(componentsUsingToken) {
-          // Use the TableFactory pattern instead of manual table creation
           const headers = [
-            { text: "Component", width: "40%" },
-            { text: "Uses of this token", width: "20%" },
-            { text: "Total tokens in component", width: "20%" },
-            { text: "Dependency %", width: "20%" },
+            { text: "Component", width: "15%" },
+            { text: "Part", width: "12%" },
+            { text: "Property", width: "13%" },
+            { text: "Context", width: "20%" },
+            { text: "Options", width: "15%" },
+            { text: "Via alias", width: "25%" },
           ];
-
-          const rows = componentsUsingToken.map((comp) => {
-            const dependencyPercentage = (
-              (comp.occurrences / comp.totalTokens) *
-              100
-            ).toFixed(1);
-            const isHighDependency = parseFloat(dependencyPercentage) > 5;
-
-            return {
-              highlight: isHighDependency ? "rgba(255, 200, 200, 0.3)" : null,
+          const rows = componentsUsingToken.flatMap((comp) =>
+            comp.uses.map((use) => ({
               cells: [
-                comp.name,
-                comp.occurrences.toString(),
-                comp.totalTokens.toString(),
-                `${dependencyPercentage}%`,
+                comp.component,
+                use.part || "",
+                use.property || "",
+                use.context || "",
+                Object.entries(use.options)
+                  .map(([k, v]) => `${k}: ${v}`)
+                  .join(", "),
+                use.via || "",
               ],
-            };
-          });
-
+            }))
+          );
           return ElementFactory.createFormattedTable(headers, rows, {
             width: "100%",
           });
-        }
-
-        // Create high dependency warning
-        createHighDependencyWarning(highDependencyComponents) {
-          const container = ElementFactory.createDiv({
-            className: "high-dependency-warning",
-          });
-
-          // Create the emphasized note prefix
-          const notePrefix = ElementFactory.createSpan({
-            className: "warning-emphasis",
-            textContent: "Note:",
-          });
-          container.appendChild(notePrefix);
-
-          // Add space after "Note:"
-          container.appendChild(document.createTextNode(" "));
-
-          // Build component count text
-          const countText = `${highDependencyComponents.length} component${
-            highDependencyComponents.length !== 1 ? "s" : ""
-          } ha${
-            highDependencyComponents.length === 1 ? "s" : "ve"
-          } a high dependency (>5%) on this token.`;
-          container.appendChild(document.createTextNode(countText));
-
-          // Add line break
-          container.appendChild(document.createElement("br"));
-
-          // Add impact message
-          const impactText =
-            "Changes to this token may significantly impact these components.";
-          container.appendChild(document.createTextNode(impactText));
-
-          return ElementFactory.createWarningNote(container);
         }
 
         // Display no data message
@@ -2692,7 +2582,7 @@
 
           // Add text with the formatted token
           const messageText = document.createTextNode(
-            " probably isn't being used."
+            " isn't used by any component or alias."
           );
           ElementFactory.appendExisting(noDataMessage, tokenContainer);
           ElementFactory.appendExisting(noDataMessage, messageText);
@@ -2762,11 +2652,20 @@
         });
       }
 
+      // "See impact (N)" counts components; aliases-only tokens say so instead of reading as unused
+      function impactLabel(impact) {
+        const components = impact.componentsCount || 0;
+        const aliases = impact.aliases?.length || 0;
+        return components === 0 && aliases > 0
+          ? `See impact (0, ${aliases} alias${aliases !== 1 ? "es" : ""})`
+          : `See impact (${components})`;
+      }
+
       // Add a function to prefetch impact data
       async function prefetchImpactData() {
         try {
           const response = await fetch(
-            "data/token-impact-analysis/tokens-detailed.json"
+            "tokens/impact.json"
           );
           if (!response.ok) throw new Error("Failed to fetch impact data");
 
@@ -2781,8 +2680,7 @@
           buttons.forEach((button) => {
             const tokenName = button.dataset.tokenName;
             if (data[tokenName]) {
-              const count = data[tokenName].componentsCount || 0;
-              button.textContent = `See impact (${count})`;
+              button.textContent = impactLabel(data[tokenName]);
             }
             // Remove the pending attribute
             delete button.dataset.pendingCount;

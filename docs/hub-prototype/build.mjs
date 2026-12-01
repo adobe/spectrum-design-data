@@ -12,6 +12,7 @@
 // landing page. To add a platform, add one entry here.
 
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
   copyFileSync,
   cpSync,
@@ -23,6 +24,7 @@ import {
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildBehaviorMap } from "./behavior-map.mjs";
 
 const platforms = [
   {
@@ -74,6 +76,8 @@ writeFileSync(
   JSON.stringify(platforms, null, 2) + "\n",
 );
 copyFileSync(join(here, "landing.html"), join(dist, "index.html"));
+// Browsers ask for /favicon.ico at the site root, so every page picks it up.
+copyFileSync(join(here, "favicon.ico"), join(dist, "favicon.ico"));
 
 // Generated spec sheets (draft): one per component with relationships, plus index.json, from
 // current data on every build. data/ is generated and not committed; dist/specs/ is the page
@@ -132,6 +136,23 @@ run(
   ],
   root,
 );
+
+// Keyboard and ARIA map and coverage board: generated from the contracts, the platform key
+// bindings and the exemption registry. A platform with no bindings file (iOS) shows intents only.
+const keyBindings = { "react-spectrum": "web" };
+const sheetIndex = JSON.parse(
+  readFileSync(join(data, "sheets/index.json"), "utf8"),
+).components;
+writeFileSync(
+  join(data, "behavior-map.json"),
+  JSON.stringify(
+    buildBehaviorMap(
+      join(root, "packages/design-data"),
+      platforms.map((p) => ({ ...p, bindings: keyBindings[p.id] })),
+      sheetIndex,
+    ),
+  ) + "\n",
+);
 cpSync(join(here, "specs"), join(dist, "specs"), { recursive: true });
 cpSync(data, join(dist, "specs/data"), { recursive: true });
 cpSync(changelogs, join(dist, "specs/data/changelog"), { recursive: true });
@@ -156,3 +177,81 @@ const stray = [];
 })(join(dist, "specs"));
 if (stray.length)
   throw new Error(`text-metrics table in the spec output: ${stray.join(", ")}`);
+
+// Cache-busting. The deploy replaces files but keeps their names, so a plain refresh could
+// keep stale data. Every page loads its scripts and data as `?v=<build id>`: the explorer's
+// id is stamped by `design-data site`, and the spec pages get theirs here from a content
+// hash of everything in dist/ (deterministic: no timestamp).
+const files = [];
+(function list(dir) {
+  for (const f of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, f.name);
+    if (f.isDirectory()) list(p);
+    else files.push(p);
+  }
+})(dist);
+const hash = createHash("sha256");
+for (const p of files.sort()) {
+  hash.update(p.slice(dist.length) + "\0");
+  hash.update(readFileSync(p));
+}
+const buildId = hash.digest("hex").slice(0, 16);
+const specModules = [
+  "sections.js",
+  "fetch-v.js",
+  "specs.js",
+  "index.js",
+  "behavior-view.js",
+  "behavior.js",
+  "coverage.js",
+];
+const importMap = JSON.stringify({
+  imports: Object.fromEntries(
+    specModules.map((m) => [`./${m}`, `./${m}?v=${buildId}`]),
+  ),
+});
+for (const page of [
+  "index.html",
+  "sheet.html",
+  "behavior.html",
+  "coverage.html",
+]) {
+  const p = join(dist, "specs", page);
+  const html = readFileSync(p, "utf8")
+    .replace(
+      /<script type="module" src="([\w-]+\.js)"><\/script>/,
+      `<script type="importmap">${importMap}</script>\n    <script type="module" src="$1?v=${buildId}"></script>`,
+    )
+    .replace('href="specs.css"', `href="specs.css?v=${buildId}"`);
+  if (!html.includes(`?v=${buildId}"></script>`))
+    throw new Error(`could not stamp the build id into specs/${page}`);
+  writeFileSync(p, html);
+}
+const gitOut = (...a) =>
+  execFileSync("git", ["-c", "core.fileMode=false", ...a], {
+    cwd: root,
+    encoding: "utf8",
+  }).trim();
+writeFileSync(
+  join(dist, "build-info.json"),
+  JSON.stringify(
+    {
+      commit: gitOut("rev-parse", "HEAD"),
+      dirty: gitOut("status", "--porcelain", "--untracked-files=no") !== "",
+      buildId,
+      builtAt: new Date().toISOString(),
+      dataVersion: JSON.parse(
+        readFileSync(join(root, "packages/design-data/package.json"), "utf8"),
+      ).version,
+      specVersion: JSON.parse(
+        readFileSync(join(root, "packages/design-data/dataset.json"), "utf8"),
+      ).specVersion,
+      cliVersion: readFileSync(join(root, "sdk/cli/Cargo.toml"), "utf8").match(
+        /^version = "([^"]+)"/m,
+      )?.[1],
+    },
+    null,
+    2,
+  ) + "\n",
+);
+console.log(`dist build id ${buildId}`);

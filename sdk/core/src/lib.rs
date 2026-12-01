@@ -12,6 +12,7 @@
 
 pub mod anatomy_suggest;
 pub mod authoring;
+pub mod behavior;
 #[cfg(feature = "cache")]
 pub mod cache;
 pub mod cascade;
@@ -26,6 +27,7 @@ pub mod diff;
 pub mod discovery;
 pub mod export;
 pub mod graph;
+pub mod image;
 pub mod legacy;
 pub mod manifest;
 pub mod migrate;
@@ -33,15 +35,16 @@ pub mod naming;
 pub mod platform_impact;
 pub mod primer;
 pub mod query;
-#[cfg(feature = "raster")]
-pub mod raster;
+pub mod ramp;
 pub mod record_diff;
 pub mod registry;
 pub mod report;
+pub mod scene_render;
 pub mod schema;
 pub mod scope;
 pub mod specificity;
 pub mod status;
+pub mod stroke;
 pub mod suggest;
 pub mod text_metrics;
 pub mod token_tier;
@@ -608,6 +611,48 @@ mod validation_conformance {
             graph = graph.with_visuals(visual_records);
         }
 
+        if let Some(behaviors) = dataset.get("behaviors").and_then(|v| v.as_array()) {
+            let records: Vec<crate::graph::BehaviorRecord> = behaviors
+                .iter()
+                .filter_map(|raw| {
+                    Some(crate::graph::BehaviorRecord {
+                        component: raw.get("component")?.as_str()?.to_string(),
+                        file: std::path::PathBuf::from("dataset.json"),
+                        raw: raw.clone(),
+                    })
+                })
+                .collect();
+            graph = graph.with_behaviors(records);
+        }
+
+        if let Some(patterns) = dataset.get("behaviorPatterns").and_then(|v| v.as_array()) {
+            graph = graph.with_behavior_patterns(
+                patterns
+                    .iter()
+                    .filter_map(|raw| {
+                        Some(crate::graph::BehaviorPatternRecord {
+                            pattern: raw.get("pattern")?.as_str()?.to_string(),
+                            file: std::path::PathBuf::from("dataset.json"),
+                            raw: raw.clone(),
+                        })
+                    })
+                    .collect(),
+            );
+        }
+
+        if let Some(bindings) = dataset.get("behaviorBindings").and_then(|v| v.as_array()) {
+            graph.behavior_bindings = bindings
+                .iter()
+                .filter_map(|raw| {
+                    Some(crate::graph::BehaviorBindingsRecord {
+                        platform: raw.get("platform")?.as_str()?.to_string(),
+                        file: std::path::PathBuf::from("dataset.json"),
+                        raw: raw.clone(),
+                    })
+                })
+                .collect();
+        }
+
         if let Some(icons) = dataset.get("icons").and_then(|v| v.as_array()) {
             let icon_records: Vec<crate::graph::IconSetRecord> = icons
                 .iter()
@@ -691,6 +736,15 @@ mod validation_conformance {
         let registered: std::collections::HashSet<String> =
             default_rules().iter().map(|r| r.id().to_string()).collect();
         let mut failures = Vec::new();
+        // The skip below must not hide a rule that is implemented: these fail if unregistered.
+        for id in [
+            "SPEC-074", "SPEC-104", "SPEC-106", "SPEC-107", "SPEC-108", "SPEC-109", "SPEC-110",
+            "SPEC-111", "SPEC-112", "SPEC-113", "SPEC-114", "SPEC-115", "SPEC-116", "SPEC-117",
+            "SPEC-118", "SPEC-119", "SPEC-120", "SPEC-121", "SPEC-122", "SPEC-123", "SPEC-125",
+            "SPEC-126",
+        ] {
+            assert!(registered.contains(id), "{id} is not in default_rules()");
+        }
 
         let mut dirs: Vec<_> = std::fs::read_dir(&base)
             .expect("conformance/invalid dir missing")
@@ -824,6 +878,16 @@ mod validation_conformance {
             // Deliberate policy: only error-severity diagnostics fail the valid
             // fixture. Warnings (e.g. undocumented custom states/slots) may still
             // fire on intentionally minimal valid fixtures.
+            // The behavior contract baseline is the worked example: it must not warn either.
+            if case == "behavior-contract" {
+                for d in diagnostics.iter().filter(|d| {
+                    d.rule_id
+                        .as_deref()
+                        .is_some_and(|r| ["SPEC-118", "SPEC-119", "SPEC-120"].contains(&r))
+                }) {
+                    failures.push(format!("{case}: unexpected {}", d.message));
+                }
+            }
             if !errors.is_empty() {
                 failures.push(format!(
                     "{case}: expected no errors but got: {}",
@@ -2224,5 +2288,96 @@ mod generation_conformance {
     #[test]
     fn ctr_legacy_key() {
         run_fixture("ctr-legacy-key");
+    }
+}
+
+/// Platform deviation conformance: runs `conformance/deviations/{valid,invalid}/<case>/`
+/// through `run_rules` and compares the SPEC-109 to SPEC-111 diagnostics with each case's
+/// `expected-errors.json` (a valid case expects none). Disabling any of the three rules
+/// fails it.
+#[cfg(test)]
+mod deviations_conformance {
+    use std::collections::HashSet;
+    use std::path::{Path, PathBuf};
+
+    use serde_json::{json, Value};
+
+    use crate::graph::{ComponentRecord, Layer, TokenGraph, VisualRecord};
+    use crate::validate::rules::run_rules;
+
+    const RULES: [&str; 3] = ["SPEC-109", "SPEC-110", "SPEC-111"];
+
+    fn graph() -> TokenGraph {
+        TokenGraph::default()
+            .with_components(vec![ComponentRecord {
+                name: "switch".into(),
+                file: "switch.json".into(),
+                raw: json!({ "name": "switch", "anatomy": [{ "name": "track" }],
+                    "states": [{ "name": "keyboard-focus" }],
+                    "options": { "isSelected": { "type": "boolean" } } }),
+                layer: Layer::Foundation,
+            }])
+            .with_visuals(vec![VisualRecord {
+                component: "switch".into(),
+                file: "switch.json".into(),
+                raw: json!({ "component": "switch", "parts": { "track": {
+                    "kind": "box", "props": { "fill": {}, "stroke": {} } } } }),
+                layer: Layer::Foundation,
+            }])
+    }
+
+    fn cases(dir: &Path) -> Vec<PathBuf> {
+        let mut v: Vec<PathBuf> = std::fs::read_dir(dir)
+            .unwrap()
+            .map(|e| e.unwrap().path())
+            .filter(|p| p.is_dir())
+            .collect();
+        v.sort();
+        v
+    }
+
+    fn diagnostics(case: &Path) -> Vec<(String, String)> {
+        let doc: Value =
+            serde_json::from_str(&std::fs::read_to_string(case.join("switch.json")).unwrap())
+                .unwrap();
+        let manifest = json!({ "extensions": { "deviations": [
+            { "file": "switch.json", "deviations": doc }] } });
+        run_rules(&graph(), &HashSet::new(), Some(&manifest))
+            .into_iter()
+            .filter_map(|d| {
+                let id = d.rule_id?;
+                RULES.contains(&id.as_str()).then_some((id, d.message))
+            })
+            .collect()
+    }
+
+    #[test]
+    fn cases_match_expected_errors() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../packages/design-data-spec/conformance/deviations");
+        for case in cases(&root.join("valid")) {
+            assert_eq!(diagnostics(&case), vec![], "{}", case.display());
+        }
+        let mut seen = HashSet::new();
+        for case in cases(&root.join("invalid")) {
+            let expected: Value = serde_json::from_str(
+                &std::fs::read_to_string(case.join("expected-errors.json")).unwrap(),
+            )
+            .unwrap();
+            let got = diagnostics(&case);
+            let want = expected["errors"].as_array().unwrap();
+            assert_eq!(got.len(), want.len(), "{}: {got:?}", case.display());
+            for (g, w) in got.iter().zip(want) {
+                assert_eq!(g.0, w["rule_id"].as_str().unwrap(), "{}", case.display());
+                assert!(
+                    g.1.contains(w["message_pattern"].as_str().unwrap()),
+                    "{}: {}",
+                    case.display(),
+                    g.1
+                );
+                seen.insert(g.0.clone());
+            }
+        }
+        assert_eq!(seen.len(), RULES.len(), "every rule has an invalid case");
     }
 }

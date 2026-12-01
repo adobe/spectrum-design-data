@@ -195,7 +195,7 @@
         {
           "commit": "23810aed8b8f2fc745bbaa75b3e24a6be61c5c8a",
           "date": "2026-11-20",
-          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":1996,"title":"feat(design-data): colour anatomy apply and identity migration (A7)","url":"https://github.com/adobe/spectrum-design-data/pull/1996"},
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":1996,"title":"feat(design-data): color anatomy apply and identity migration (A7)","url":"https://github.com/adobe/spectrum-design-data/pull/1996"},
           "entries": [
             {"id":"23810aed-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Length"],"scope":{"property":"length","options":{"scale":"desktop"}},"record":"3300c749-5daf-5c83-9ee1-8298311c1db5","name":"length[scale=desktop]","fields":[{"path":"scope.options.scale","after":"desktop"}]},
             {"id":"23810aed-1","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Length"],"scope":{"property":"length","options":{"scale":"mobile"}},"record":"98bcc125-1ac7-5730-8546-ce2a0fa3782f","name":"length[scale=mobile]","fields":[{"path":"scope.options.scale","after":"mobile"}]},
@@ -222,6 +222,106 @@
             {"id":"23810aed-22","kind":"component","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"color-slider/anatomyReview","name":"anatomyReview","fields":[{"path":"anatomyReview.notes","before":"RSP ColorSlider.tsx:89-156 (handle grows on focus, track draws no ring); container and focus-indicator dropped, no relationship scope.part names them.","after":"A7 (2026-11-20). RSP ColorSlider.tsx:89-156 (handle grows on focus, track draws no ring; label and output over the track); Figma Color slider (Field label, Value, Opacity checkerboard, Color slider fill, border, .Color slider track holding a Color handle). Explicit container added. Owner decision C5: the gradient is a fill part inside track. Option background dropped (no source has it). Owner decision C6: the label part is field-label (the nested field-label component)."}]}
           ],
           "metadata": {"count":13,"fields":["anatomyReview.status","context","contextRole","scope.attribute","scope.part","scope.property"]}
+        }
+      ]
+    },
+    {
+      "release": "4.0.0",
+      "version": "2.0.1",
+      "bump": "patch",
+      "date": "2026-11-21",
+      "commit": "84a3a3a25b832fed1b94bd2edae8141c1013dd49",
+      "commits": [
+        {
+          "commit": "5d6bd008a946579c54356ac519cfb220dd07b3de",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2037,"title":"feat(design-data)!: anatomy component field and subcomponent flag; recipes read component from anatomy","url":"https://github.com/adobe/spectrum-design-data/pull/2037"},
+          "entries": [
+            {"id":"5d6bd008-0","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"color-slider/anatomy/color-handle","name":"color-handle","fields":[{"path":"component","after":"color-handle"}]},
+            {"id":"5d6bd008-1","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"color-slider/anatomy/field-label","name":"field-label","fields":[{"path":"component","after":"field-label"}]},
+            {"id":"5d6bd008-2","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"color-slider/anatomy/opacity-checkerboard","name":"opacity-checkerboard","fields":[{"path":"component","after":"opacity-checkerboard"}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.2.0",
+      "version": "2.1.0",
+      "bump": "minor",
+      "date": "2026-11-22",
+      "commit": "87b260bbe5d94c023288877de921a06ef084fed3",
+      "commits": [
+        {
+          "commit": "87b260bbe5d94c023288877de921a06ef084fed3",
+          "date": "2026-11-22",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2081,"title":"feat(design-data): add S2 channel options to color slider, area and wheel","url":"https://github.com/adobe/spectrum-design-data/pull/2081"},
+          "entries": [
+            {"id":"87b260bb-0","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"color-slider/options/color","name":"color","fields":[],"after":{"type":"string","description":"The color whose channel the slider adjusts (S2 value). The gradient ramp is computed from it and the channel. Accepts a CSS color string: #rgb, #rgba, #rrggbb, #rrggbbaa, rgb(), rgba(), hsl(), hsla(), hsb(), hsba() or transparent (the forms the ramp engine parses)."}},
+            {"id":"87b260bb-1","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"color-slider/options/colorSpace","name":"colorSpace","fields":[],"after":{"type":"string","description":"The color space the channel belongs to (S2 colorSpace). Defaults to the color's own space.","values":[{"value":"rgb"},{"value":"hsl"},{"value":"hsb"}]}},
+            {"id":"87b260bb-2","kind":"option-value","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"color-slider/options/channel/values/brightness","name":"brightness","fields":[],"after":{"value":"brightness"}}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.3.0",
+      "version": "2.2.0",
+      "bump": "minor",
+      "date": "2026-11-23",
+      "commit": "7b7c3350ac2f67ea62e2684b6c5737e7f01f344f",
+      "commits": [
+        {
+          "commit": "1501aeed0277a01d90e98f63e9a3e500af8242e8",
+          "date": "2026-11-22",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2078,"title":"feat(design-data): add color-slider and color-area visual recipes","url":"https://github.com/adobe/spectrum-design-data/pull/2078"},
+          "entries": [
+            {"id":"1501aeed-0","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"color-slider/anatomy/container","name":"container","fields":[{"path":"contains","before":["field-label","value","track"],"after":["field-label","value","track","opacity-checkerboard","fill"]}]},
+            {"id":"1501aeed-1","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"color-slider/anatomy/field-label","name":"field-label","fields":[{"path":"presentWhen.options.label","after":true},{"path":"presentWhen.options.orientation","after":"horizontal"}]},
+            {"id":"1501aeed-2","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"color-slider/anatomy/fill","name":"fill","fields":[{"path":"presentWhen.options.color","after":true},{"path":"presentWhen.options.isDisabled","after":false}]},
+            {"id":"1501aeed-3","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"color-slider/anatomy/opacity-checkerboard","name":"opacity-checkerboard","fields":[{"path":"presentWhen.options.isDisabled","after":false}]},
+            {"id":"1501aeed-4","kind":"component","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"color-slider/anatomyReview","name":"anatomyReview","fields":[{"path":"anatomyReview.notes","before":"A7 (2026-11-20). RSP ColorSlider.tsx:89-156 (handle grows on focus, track draws no ring; label and output over the track); Figma Color slider (Field label, Value, Opacity checkerboard, Color slider fill, border, .Color slider track holding a Color handle). Explicit container added. Owner decision C5: the gradient is a fill part inside track. Option background dropped (no source has it). Owner decision C6: the label part is field-label (the nested field-label component).","after":"A7 (2026-11-20). RSP ColorSlider.tsx:89-156 (handle grows on focus, track draws no ring; label and output over the track); Figma Color slider (Field label, Value, Opacity checkerboard, Color slider fill, border, .Color slider track holding a Color handle). Explicit container added. Owner decision C5: the gradient is a fill part inside track. Option background dropped (no source has it). Owner decision C6: the label part is field-label (the nested field-label component). R4b (interim): the checkerboard and fill are also listed under container because the recipe stacks them in the root; the engine allows stack only on a root box. Remove those two entries from container.contains once stack is allowed on a non-root box."}]},
+            {"id":"1501aeed-5","kind":"visual-recipe","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":[],"record":"color-slider/visual","name":"color-slider","fields":[]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.6.0",
+      "version": "2.2.1",
+      "bump": "patch",
+      "date": "2026-11-24",
+      "commit": "5b27625e31d7c3969edf8ec6bb9f982092761193",
+      "commits": [
+        {
+          "commit": "96efb8e7adeb5ed093c4c755df110675e0ff7db3",
+          "date": "2026-11-24",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2146,"title":"fix(design-data): default color-slider and color-area color so the gradient draws","url":"https://github.com/adobe/spectrum-design-data/pull/2146"},
+          "entries": [
+            {"id":"96efb8e7-0","kind":"option","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"color-slider/options/channel","name":"channel","fields":[{"path":"default","before":"hue","after":"blue"}]},
+            {"id":"96efb8e7-1","kind":"option","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"color-slider/options/label","name":"label","fields":[{"path":"default","after":"Blue"}]},
+            {"id":"96efb8e7-2","kind":"option","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"color-slider/options/color","name":"color","fields":[{"path":"default","after":"#3b63fb"}]},
+            {"id":"96efb8e7-3","kind":"option","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"color-slider/options/colorSpace","name":"colorSpace","fields":[{"path":"description","before":"The color space the channel belongs to (S2 colorSpace). Defaults to the color's own space.","after":"The color space the channel belongs to (S2 colorSpace). Defaults to the color's own space, or the one the channel belongs to."}]},
+            {"id":"96efb8e7-4","kind":"component","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"color-slider/constraints","name":"constraints","fields":[{"path":"constraints","after":[{"when":{"colorSpace":"rgb"},"require":{"channel":["red","green","blue","alpha"]},"severity":"error","description":"The rgb color space has the red, green, blue and alpha channels."},{"when":{"colorSpace":"hsl"},"require":{"channel":["hue","saturation","lightness","alpha"]},"severity":"error","description":"The hsl color space has the hue, saturation, lightness and alpha channels."},{"when":{"colorSpace":"hsb"},"require":{"channel":["hue","saturation","brightness","alpha"]},"severity":"error","description":"The hsb color space has the hue, saturation, brightness and alpha channels."}]}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.9.0",
+      "version": "2.2.2",
+      "bump": "patch",
+      "date": "2026-11-27",
+      "commit": "7a22cbd98e481c2d56af60373b60312c4008a14e",
+      "commits": [
+        {
+          "commit": "7161bb00cb098860da8b68a7859f4a2d5ae1c6f2",
+          "date": "2026-11-26",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2197,"title":"feat(sdk): show the derived legacy name for every token and drop 164 pins","url":"https://github.com/adobe/spectrum-design-data/pull/2197"},
+          "entries": [
+            {"id":"7161bb00-0","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (field label value to track)"],"record":"80b4ea6a-2f97-4d23-9256-61e30ed07f4d","name":"padding-vertical[size=s,structure=base]","fields":[{"path":"name.legacyKey","before":"base-padding-vertical-small"}]},
+            {"id":"7161bb00-1","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Length"],"record":"f7cb09c8-a44c-4455-bffd-199b76fd1c25","name":"width[anatomy=bar,scale=desktop,size=l]","fields":[{"path":"name.legacyKey","before":"bar-width-large"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-2","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Length"],"record":"ec422181-d393-5f76-83c9-fc6a1a354262","name":"width[anatomy=bar,scale=mobile,size=l]","fields":[{"path":"name.legacyKey","before":"bar-width-large"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."}
+          ]
         }
       ]
     }

@@ -16,8 +16,8 @@ accurate as the code evolves.
 ## Today: compiled-in, in-monorepo plugins
 
 A plugin is a crate under `sdk/plugins/` that depends on `design-data-core`
-through its public API. There are two shapes, matching the two kinds of
-export target that actually exist:
+through its public API. There are several shapes, matching the kinds of export
+target that actually exist:
 
 * **Pure exporters** — a one-shot `TokenGraph` + resolved winners -> document
   transform, with no I/O or protocol of its own. These implement
@@ -31,10 +31,23 @@ export target that actually exist:
   }
   ```
 
-  `design-data-dtcg`'s `DtcgExporter` is the only implementor today. The CLI
-  looks it up by `format_id()` from a small static registry
-  (`cli/src/main.rs::exporters()`) instead of hardcoding a match arm — the
-  seam a second pure exporter would plug into.
+  `design-data-dtcg`'s `DtcgExporter` and `design-data-shadcn`'s
+  `ShadcnThemeExporter` implement this trait. The CLI looks them up by
+  `format_id()` from a small static registry (`cli/src/main.rs::exporters()`)
+  instead of hardcoding a match arm. Run `design-data export --format shadcn-theme`
+  for the shadcn theme. It ignores `winners`, resolves `light` and `dark` from
+  the graph itself, and emits keys without a `--` prefix (shadcn adds it).
+  Scheme-independent non-color values go in `cssVars.theme` so shadcn doesn't
+  emit self-referencing `var()` entries for them.
+
+* **Data-specific one-shot exports** — a pure transform that does not consume a
+  resolved token graph. `design-data-shadcn` also maps component declarations
+  into `registry:component` items with metadata only: no source files and no
+  Code Connect mappings. Run `design-data shadcn registry --output DIR`
+  (add `--component ID` for one component). It reads the platform-merged
+  catalog when a platform manifest is selected. It uses its own subcommand and the
+  component lookup path, and does not implement `TokenExporter`, whose inputs
+  are token-only. Build and test with `moon run sdk:build` and `moon run sdk:test`.
 
 * **Bidirectional / network-coupled plugins** — anything that isn't a
   one-shot transform. `design-data-figma` is this shape: it fetches live
@@ -49,11 +62,43 @@ export target that actually exist:
   directly and has its own `design-data site` subcommand, so it doesn't
   implement `TokenExporter`.
 
+* **Scene renderers** — a solved visual-recipe `Scene` -> one output format's
+  bytes. These implement \[`design_data_core::scene_render::SceneRenderer`]:
+  `format_id`, `media_type`, `binary` (true when the bytes must not go to a
+  terminal), `prepare(options) -> Prepared` and
+  `render(scene, options) -> Rendered`. `prepare` runs before layout, because a
+  format that draws text may need to choose its font first (the font sets the
+  text widths): it returns the settled `RenderOptions` (pixel ratio, user fonts),
+  an optional `TextMetrics` for layout, and diagnostics to show before the render.
+  `render` returns the bytes and the diagnostics for what it could not draw
+  faithfully. `SvgRenderer` (`svg`) and `SceneJsonRenderer` (`scene`) live in
+  core and keep the default `prepare`. `design-data-png`'s `PngRenderer` (`png`,
+  `image/png`) owns the pure-Rust rasterizer (`canvas`, `shape`, `path`, `png`),
+  the TrueType and variable-font reader, font discovery and resolution
+  (`font/`), and the bundled Source Sans 3 fallback font with its OFL text
+  (`src/fonts/`, behind the default `fallback-font` feature). The CLI looks a
+  renderer up by `format_id()` from a static registry
+  (`cli/src/main.rs::scene_renderers()`), and `render --format` accepts exactly
+  the ids in that list, so a plugin is added in one place. The TUI preview and
+  `sdk/wasm` (`renderPng`, `describeFont`, `chooseFont`) call the PNG crate's
+  functions directly; `sdk/wasm` turns `fallback-font` off because the MCP server
+  hands it the fonts it reads. `sdk/wasm-visual` does not depend on it.
+
+* **Spec-sheet generator** — `design-data-spec-sheet` builds the component
+  spec-sheet model (pages of blocks with scenes, token rows, change markers and
+  the filled template sections) from a loaded `TokenGraph`. It is a library with a
+  function API (`build_sheet`, `components_with_relationships`, `index_entry`),
+  not a `SceneRenderer`: its output is a JSON document that the Figma spec plugin
+  (`tools/figma-spec-plugin`, payloads) and the hub explorer (web SVG with `--svg`)
+  read. The CLI's `design-data spec-sheet` (`cli/src/spec_sheet.rs`) loads the
+  dataset and the text metrics, calls the plugin and writes the files. Only the
+  CLI depends on it; `sdk/wasm`, `sdk/wasm-visual` and core do not.
+
 **Adding a new in-monorepo plugin**: create `sdk/plugins/<name>/`, depend on
-`design-data-core` by path, implement `TokenExporter` if it fits (register it
-in the CLI's `exporters()`) or add its own subcommands if it doesn't. No new
-abstraction is owed until a second exporter actually needs one — one
-`match`/`Vec` entry is cheap at N=2.
+`design-data-core` by path, implement `TokenExporter` if it accepts resolved
+token graph inputs (register it in the CLI's `exporters()`), or add a
+data-specific subcommand if its input shape differs. No new abstraction is
+owed until a second plugin needs one.
 
 ## Later: a third-party subprocess protocol (not yet built)
 
@@ -90,13 +135,15 @@ foundation source, only the result.
 * Non-zero exit or anything on stderr is a hard failure — no partial/degraded
   output.
 
-**Open question — mode coverage**: `TokenExporter::export` hands the plugin
-one resolved winner per identity for one mode context. A target that needs
-every mode in one output (e.g. an iOS asset catalog with light/dark/increased
-contrast) needs more than that single slice. Whether the subprocess protocol
-invokes the plugin once per mode context or bundles all modes into one
-payload is unresolved — settle it when the protocol, or the first
-multi-mode in-process exporter, actually gets built.
+**Open question — mode coverage for subprocess plugins**:
+`TokenExporter::export` hands the plugin one resolved winner per identity for
+one mode context. An in-process exporter can re-resolve additional contexts
+from the graph (as `ShadcnThemeExporter` does for light/dark); a subprocess
+plugin receives only the serialized winners. A target needing every mode in
+one output (e.g. an iOS asset catalog with light/dark/increased contrast)
+therefore needs a protocol that supplies multiple contexts. Whether that
+protocol invokes the plugin once per context or bundles all contexts into one
+payload remains unresolved.
 
 This is a specification, not an implementation. Build it when a genuine
 external plugin author shows up, not speculatively.

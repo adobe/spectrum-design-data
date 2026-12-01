@@ -167,8 +167,9 @@ function modeSets(ds) {
 function tokenValue(ds, token) {
   if (token.raw.value !== undefined) return { value: token.raw.value };
   const name = token.raw.name ?? {};
-  if (name.legacyKey) {
-    const ref = `{${name.legacyKey}}`;
+  const legacy = token.legacyName ?? name.legacyKey;
+  if (legacy) {
+    const ref = `{${legacy}}`;
     const pinned = {};
     for (const mode of MODE_FIELDS) if (name[mode]) pinned[mode] = name[mode];
     const base = ds.resolveReference(ref, pinned);
@@ -212,14 +213,88 @@ function conceptRows(ds) {
   return _conceptRows;
 }
 
-/** A token's name without its mode fields, e.g. `property=color colorFamily=gray scaleIndex=300`. */
-function tokenLabel(token) {
+let _aliasChildren;
+/** uuid -> the tokens that alias it (by `$ref` or `aliasTarget`), built once. */
+function aliasChildren(ds) {
+  if (!_aliasChildren) {
+    _aliasChildren = new Map();
+    for (const t of ds.query("")) {
+      const ref = t.aliasTarget ?? t.raw.$ref;
+      if (ref) _aliasChildren.set(ref, [...(_aliasChildren.get(ref) ?? []), t]);
+    }
+  }
+  return _aliasChildren;
+}
+
+/** Every mode row of the token that `text` names: a uuid, conceptId, legacy name or token label. */
+function findTokenRows(ds, text) {
+  const name = String(text).replace(/^\{|\}$/g, "");
+  const byUuid = uuidIndex(ds).get(name);
+  const concept =
+    byUuid?.raw.conceptId ??
+    (conceptRows(ds).has(name) ? name : undefined) ??
+    ds
+      .query("")
+      .find(
+        (t) =>
+          t.legacyName === name ||
+          t.raw.name?.legacyKey === name ||
+          fieldsLabel(t) === name,
+      )?.raw.conceptId;
+  if (concept) return conceptRows(ds).get(concept) ?? [];
+  return byUuid ? [byUuid] : [];
+}
+
+/** Parse `#rgb`, `#rrggbb`, `rgb(r, g, b)` or `rgba(r, g, b, a)` to { r, g, b, a }, or undefined. */
+function parseColor(text) {
+  const value = String(text).trim().toLowerCase();
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/.exec(value);
+  if (hex) {
+    const h =
+      hex[1].length === 3 ? [...hex[1]].map((c) => c + c).join("") : hex[1];
+    return {
+      r: parseInt(h.slice(0, 2), 16),
+      g: parseInt(h.slice(2, 4), 16),
+      b: parseInt(h.slice(4, 6), 16),
+      a: 1,
+    };
+  }
+  const rgb =
+    /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+%?))?\s*\)$/.exec(
+      value,
+    );
+  if (rgb) {
+    const a =
+      rgb[4] === undefined
+        ? 1
+        : rgb[4].endsWith("%")
+          ? parseFloat(rgb[4]) / 100
+          : parseFloat(rgb[4]);
+    return { r: +rgb[1], g: +rgb[2], b: +rgb[3], a };
+  }
+}
+
+/** WCAG 2 relative luminance of an opaque color. */
+function luminance({ r, g, b }) {
+  const lin = (c) => {
+    const v = c / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+/** A token's name fields without its mode fields, e.g. `property=color colorFamily=gray scaleIndex=300`. */
+function fieldsLabel(token) {
   const { legacyKey, ...fields } = token.raw.name ?? {};
-  if (legacyKey) return legacyKey;
   return Object.entries(fields)
     .filter(([key]) => !MODE_FIELDS.includes(key))
     .map(([key, value]) => `${key}=${[value].flat().join("+")}`)
     .join(" ");
+}
+
+/** The legacy name the engine derives (or the pin), else the field text. Queries still accept either. */
+function tokenLabel(token) {
+  return token.legacyName ?? token.raw.name?.legacyKey ?? fieldsLabel(token);
 }
 
 /** The rows a relationship `$ref` points at: every mode row of the token, or just that row. */
@@ -343,6 +418,125 @@ function componentBindings(ds, component) {
   return [...bindings.values()];
 }
 
+/** Collapse a binding's per-mode `values` to one `value` for the requested modes. */
+function pickMode(binding, modes) {
+  let out = binding;
+  for (const [mode, wanted] of Object.entries(modes)) {
+    const byMode = out.values?.[mode];
+    if (!wanted || !byMode || !(wanted in byMode)) continue;
+    const { [mode]: _picked, ...rest } = out.values;
+    out = {
+      ...out,
+      values: undefined,
+      ...(Object.keys(rest).length
+        ? { values: rest }
+        : { value: byMode[wanted] }),
+    };
+    if (out.values === undefined) delete out.values;
+  }
+  return out;
+}
+
+const SIZE_MARKERS = {
+  xs: ["50", "extra-small"],
+  s: ["75", "small"],
+  m: ["100", "medium"],
+  l: ["200", "large"],
+  xl: ["300", "extra-large"],
+  xxl: ["400", "extra-extra-large"],
+};
+
+/** Whether a binding is for the given size. Sizes live in the property (`-100`) or token (`-medium`) name suffix. */
+function matchesSize(binding, size) {
+  const want = SIZE_MARKERS[size];
+  if (!want) return true;
+  const num = /-(50|75|100|200|300|400)$/.exec(
+    String(binding.property ?? ""),
+  )?.[1];
+  const word =
+    /-(extra-extra-large|extra-large|extra-small|small|medium|large)$/.exec(
+      String(binding.token ?? ""),
+    )?.[1];
+  const named = /(?:^|\s)size=([a-z0-9]+)/.exec(
+    String(binding.token ?? ""),
+  )?.[1];
+  return (
+    (!num || num === want[0]) &&
+    (!word || word === want[1]) &&
+    (!named || named === size)
+  );
+}
+
+const pinnedDisabledOnly = (b) => {
+  const pins = [b.when?.isDisabled].flat().filter((v) => v !== undefined);
+  return pins.length > 0 && pins.every((v) => v === true);
+};
+
+const optionPins = (b) =>
+  Object.keys(b.when ?? {}).filter((k) => k !== "state").length;
+
+const hasValue = (b) => b.value !== undefined || b.values !== undefined;
+
+const cellText = (b) => {
+  const value = b.value ?? b.values;
+  const text =
+    typeof value === "object" && value !== null
+      ? JSON.stringify(value)
+      : String(value);
+  return b.token ? `${b.token}: ${text}` : text;
+};
+
+/**
+ * One row per context and part, with a value for each state: the binding a renderer would pick.
+ * Within a row, a state with a binding of its own wins over the default; more pinned options win
+ * over fewer. A state whose cell equals the default is left out, and `disabled` comes from the
+ * bindings pinned to isDisabled true.
+ */
+function statesView(bindings, modes) {
+  const groups = new Map();
+  for (const b of bindings) {
+    if (!hasValue(b)) continue;
+    const key = JSON.stringify([b.context, b.part, b.property]);
+    groups.set(key, [...(groups.get(key) ?? []), b]);
+  }
+  const best = (list) => list.sort((a, b) => optionPins(b) - optionPins(a))[0];
+  const rows = [];
+  for (const group of groups.values()) {
+    const enabled = group.filter((b) => !pinnedDisabledOnly(b));
+    const pick = (state) => {
+      const own = enabled.filter(
+        (b) => b.when?.state && appliesInState(b.when.state, state),
+      );
+      const stateless = enabled.filter((b) => !b.when?.state);
+      return best(own.length ? own : stateless);
+    };
+    const base = best(enabled.filter((b) => !b.when?.state));
+    const row = { context: group[0].context };
+    if (group[0].part) row.part = group[0].part;
+    if (base) row.default = cellText(pickMode(base, modes));
+    for (const state of ["hover", "down", "keyboard-focus"]) {
+      const b = pick(state);
+      if (!b || b === base) continue;
+      const text = cellText(pickMode(b, modes));
+      if (text !== row.default) row[state] = text;
+    }
+    const disabled = best(group.filter(pinnedDisabledOnly));
+    if (disabled) row.disabled = cellText(pickMode(disabled, modes));
+    row.property = group[0].property;
+    if (Object.keys(row).length > (row.part ? 3 : 2)) rows.push(row);
+  }
+  // A property only helps tell apart rows that share a context and part.
+  const seen = new Map();
+  for (const r of rows) {
+    const k = `${r.context}|${r.part ?? ""}`;
+    seen.set(k, (seen.get(k) ?? 0) + 1);
+  }
+  for (const r of rows) {
+    if (seen.get(`${r.context}|${r.part ?? ""}`) === 1) delete r.property;
+  }
+  return rows;
+}
+
 const TIER_RANK = { primitive: 0, semantic: 1, component: 2 };
 
 /** Most specific first: tier, then purpose-field count (both from the token's name). */
@@ -357,6 +551,7 @@ function compactToken(ds, token) {
   const { legacyKey, ...fields } = token.raw.name ?? {};
   const out = {
     name:
+      token.legacyName ??
       legacyKey ??
       Object.entries(fields)
         .map(([key, value]) => `${key}=${[value].flat().join("+")}`)
@@ -672,8 +867,11 @@ export function createDesignDataTools() {
         "`focus-+-not-hover` and `keyboard-focus`; they are different states) and lists the other " +
         "states that have bindings in `otherStates`, so a state with no binding of its own is " +
         "visible without a second call; at most `limit` (default 40) are shown, so narrow the filter when `total` is " +
-        "larger. If the component has no binding for something, the data has none: say so " +
-        "instead of guessing.",
+        'larger. Narrow by option values with `options` (e.g. {"variant":"accent","style":"fill"}) and ' +
+        "collapse per-mode values to one with `colorScheme` and `scale`. Options like isDisabled are not " +
+        "states: pass them in `options`. For one row per context with a value per state (far smaller), use " +
+        '`view: "states"` with `options`, `colorScheme` and `scale`. If the component has no binding for ' +
+        "something, the data has none: assume a value and say you assumed it; do not present it as Spectrum's.",
       inputSchema: {
         type: "object",
         properties: {
@@ -697,6 +895,28 @@ export function createDesignDataTools() {
             description:
               'Only bindings that apply in this state, e.g. "hover" (bindings with no state are included)',
           },
+          view: {
+            type: "string",
+            enum: ["bindings", "states"],
+            description:
+              'Output shape. "bindings" (default) lists every binding. "states" returns one row per context and part with the token and value for default, hover, down, keyboard-focus and disabled, for the requested `options`, `colorScheme` and `scale`; sizes are collapsed to `options.size`. Much smaller.',
+          },
+          options: {
+            type: "object",
+            description:
+              'Only bindings that apply under these option values, e.g. {"variant":"accent","style":"fill","isSelected":true}. A binding that does not pin an option is kept; one that pins it to other values is dropped.',
+            additionalProperties: true,
+          },
+          colorScheme: {
+            type: "string",
+            description:
+              'Collapse `values.colorScheme` to the single `value` for this scheme, e.g. "dark"',
+          },
+          scale: {
+            type: "string",
+            description:
+              'Collapse `values.scale` to the single `value` for this scale, "desktop" or "mobile"',
+          },
           limit: {
             type: "integer",
             minimum: 1,
@@ -713,6 +933,10 @@ export function createDesignDataTools() {
         context,
         property,
         state,
+        view,
+        options,
+        colorScheme,
+        scale,
         limit = DEFAULT_COMPONENT_TOKENS_LIMIT,
       }) {
         const ds = await getDataset();
@@ -732,7 +956,66 @@ export function createDesignDataTools() {
         }
         if (property)
           bindings = bindings.filter((b) => b.property === property);
+        if (options) {
+          const asked =
+            view === "states"
+              ? Object.entries(options).filter(([key]) => key !== "isDisabled")
+              : Object.entries(options);
+          bindings = bindings.filter((b) =>
+            asked.every(([key, value]) => {
+              const pinned = b.when?.[key];
+              return pinned === undefined || [pinned].flat().includes(value);
+            }),
+          );
+        }
+        if (view === "states") {
+          // An option the caller did not name takes its declared default; a binding pinned to a
+          // declared option that has no default (staticColor) is for a case nobody asked for.
+          const declared = loadDataFile("components", component)?.options ?? {};
+          const effective = { ...options };
+          for (const [key, def] of Object.entries(declared)) {
+            if (effective[key] === undefined && def?.default !== undefined) {
+              effective[key] = def.default;
+            }
+          }
+          bindings = bindings.filter((b) =>
+            Object.entries(b.when ?? {}).every(([key, pins]) => {
+              if (
+                key === "state" ||
+                key === "isDisabled" ||
+                !(key in declared)
+              ) {
+                return true;
+              }
+              return (
+                effective[key] !== undefined &&
+                [pins].flat().includes(effective[key])
+              );
+            }),
+          );
+          bindings = bindings.filter((b) => matchesSize(b, options?.size));
+          const rows = statesView(bindings, { colorScheme, scale });
+          const out = {
+            component,
+            view: "states",
+            options: options ?? {},
+            total: rows.length,
+            rows,
+            note: "A state not listed in a row uses its default. `disabled` is the isDisabled option, not a state. No row for something means the data has none: assume a value and say so.",
+          };
+          if (options?.size === undefined)
+            out.sizeNote = "No options.size given, so every size is listed.";
+          if (
+            !rows.some((r) =>
+              ["hover", "down", "keyboard-focus"].some((st) => r[st]),
+            )
+          ) {
+            out.stateHint = `No relationship of ${component} pins a state, so no hover, down or keyboard-focus column is shown. Look for state tokens with design-data-query filter "component=${component},state=hover".`;
+          }
+          return out;
+        }
         let otherStates;
+        let unpinnedState = false;
         if (state) {
           const applies = (b) =>
             !b.when?.state || appliesInState(b.when.state, state);
@@ -746,6 +1029,11 @@ export function createDesignDataTools() {
                 ),
             ),
           ];
+          unpinnedState =
+            state !== "default" &&
+            !bindings.some(
+              (b) => b.when?.state && appliesInState(b.when.state, state),
+            );
           bindings = bindings.filter(applies);
         }
         const cap = Math.min(
@@ -759,12 +1047,212 @@ export function createDesignDataTools() {
           component,
           total: bindings.length,
           shown: Math.min(bindings.length, cap),
-          bindings: bindings.slice(0, cap),
+          bindings: bindings
+            .slice(0, cap)
+            .map((b) => pickMode(b, { colorScheme, scale })),
         };
         if (otherStates?.length) out.otherStates = otherStates;
+        if (unpinnedState) {
+          out.stateHint = `No binding pins state "${state}", so only bindings that apply in every state are shown. Options such as isDisabled or isSelected are not states: pass them in \`options\`.`;
+        }
         if (bindings.length > cap) {
           out.hint = `Showing ${cap} of ${bindings.length}. Narrow with context, property or state.`;
         }
+        if (bindings.length > 40 && !options) {
+          out.viewHint =
+            'For one row per context with a value per state, call again with view: "states" and options (e.g. {"variant":"accent","style":"fill","size":"m"}), colorScheme and scale.';
+        }
+        return out;
+      },
+    },
+
+    // ── token usage ─────────────────────────────────────────────────────────
+    {
+      name: "design-data-token-usage",
+      annotations: {
+        title: "Design Data: Token Usage",
+        readOnlyHint: true,
+        openWorldHint: false,
+      },
+      description:
+        "Which components bind a token, and for what: the reverse of design-data-component-tokens. " +
+        "Returns the components, parts, contexts and properties whose relationships use the token, " +
+        "directly or through tokens that alias it (`via` names the alias), so you can see what " +
+        "else a value change moves. Pass a token name (legacy name or `property=... colorFamily=...` " +
+        "label), uuid or conceptId. At most `limit` components (default 20) are listed.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          token: {
+            type: "string",
+            description:
+              "Token name, uuid or conceptId, e.g. accent-background-color-default",
+          },
+          limit: {
+            type: "integer",
+            minimum: 1,
+            maximum: MAX_QUERY_LIMIT,
+            description: "Maximum components to list (default 20)",
+            default: 20,
+          },
+        },
+        required: ["token"],
+        additionalProperties: false,
+      },
+      async handler({ token, limit = 20 }) {
+        const [wasm, ds] = await Promise.all([getWasm(), getDataset()]);
+        const rows = findTokenRows(ds, token);
+        if (!rows.length) {
+          throw new Error(
+            `No token found for "${token}". Use a token name, uuid or conceptId from design-data-query.`,
+          );
+        }
+        // Concepts that carry the token's value: itself, then up to 3 hops of aliases.
+        const carriers = new Map(); // conceptId -> label of the alias, or undefined for the token itself
+        const self = rows[0].raw.conceptId ?? rows[0].uuid;
+        carriers.set(self, undefined);
+        let frontier = rows.map((r) => r.uuid);
+        for (let hop = 0; hop < 3; hop++) {
+          const next = [];
+          for (const uuid of frontier) {
+            for (const child of aliasChildren(ds).get(uuid) ?? []) {
+              const id = child.raw.conceptId ?? child.uuid;
+              if (!carriers.has(id)) carriers.set(id, tokenLabel(child));
+              next.push(child.uuid);
+            }
+          }
+          frontier = next;
+        }
+        const usedBy = [];
+        for (const component of wasm.getFieldValues("component") ?? []) {
+          const uses = new Map();
+          for (const record of ds.componentRelationships(component)) {
+            if (!record.$ref) continue;
+            const id =
+              uuidIndex(ds).get(record.$ref)?.raw.conceptId ?? record.$ref;
+            if (!carriers.has(id)) continue;
+            const use = {
+              context: record.context,
+              property: record.scope?.property,
+            };
+            if (record.scope?.part) use.part = record.scope.part;
+            if (carriers.get(id)) use.via = carriers.get(id);
+            if (
+              record.scope?.options &&
+              Object.keys(record.scope.options).length
+            ) {
+              use.when = record.scope.options;
+            }
+            uses.set(JSON.stringify(use), use);
+          }
+          if (uses.size) usedBy.push({ component, uses: [...uses.values()] });
+        }
+        const cap = Math.min(
+          Math.max(Math.trunc(Number(limit)) || 20, 1),
+          MAX_QUERY_LIMIT,
+        );
+        const out = {
+          token: tokenLabel(rows[0]),
+          tier: rows[0].tier,
+          total: usedBy.length,
+          shown: Math.min(usedBy.length, cap),
+          usedBy: usedBy.slice(0, cap),
+        };
+        if (!usedBy.length) {
+          out.hint =
+            "No component relationship binds this token or an alias of it within 3 hops. It may be used by tokens or recipes directly.";
+        }
+        return out;
+      },
+    },
+
+    // ── contrast ────────────────────────────────────────────────────────────
+    {
+      name: "design-data-contrast",
+      annotations: {
+        title: "Design Data: Contrast Ratio",
+        readOnlyHint: true,
+        openWorldHint: false,
+      },
+      description:
+        "WCAG 2 contrast ratio between two colors, each a hex or rgb() value or a token name, uuid or " +
+        "conceptId (resolved for `colorScheme`, default light). Returns the ratio and whether it meets " +
+        "3:1 (non-text, large text), 4.5:1 (text) and 7:1. A semi-transparent color is flattened over the " +
+        "background (when the foreground is transparent) and the result says so. This reports a fact; " +
+        "whether a combination is acceptable is the author's call.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          foreground: { type: "string", description: "Hex, rgb() or token" },
+          background: { type: "string", description: "Hex, rgb() or token" },
+          colorScheme: {
+            type: "string",
+            description:
+              'Mode to resolve tokens in, "light" (default), "dark" or "wireframe"',
+          },
+        },
+        required: ["foreground", "background"],
+        additionalProperties: false,
+      },
+      async handler({ foreground, background, colorScheme = "light" }) {
+        const ds = await getDataset();
+        const resolve = (input) => {
+          const direct = parseColor(input);
+          if (direct) return { color: direct, from: String(input) };
+          const rows = findTokenRows(ds, input);
+          if (!rows.length) {
+            throw new Error(
+              `"${input}" is not a color (hex or rgb()) or a known token.`,
+            );
+          }
+          const result = rowsValue(ds, rows);
+          const value =
+            result.value ?? result.values?.colorScheme?.[colorScheme];
+          const color =
+            typeof value === "string" ? parseColor(value) : undefined;
+          if (!color) {
+            throw new Error(
+              `Token "${input}" has no color value for colorScheme "${colorScheme}".`,
+            );
+          }
+          return { color, from: tokenLabel(rows[0]), value };
+        };
+        const fg = resolve(foreground);
+        const bg = resolve(background);
+        const notes = [];
+        if (bg.color.a < 1)
+          notes.push(
+            "Background is semi-transparent; it was treated as opaque.",
+          );
+        let top = fg.color;
+        if (top.a < 1) {
+          const over = (c, b) => Math.round(c * top.a + b * (1 - top.a));
+          top = {
+            r: over(top.r, bg.color.r),
+            g: over(top.g, bg.color.g),
+            b: over(top.b, bg.color.b),
+            a: 1,
+          };
+          notes.push(
+            "Foreground is semi-transparent; it was flattened over the background.",
+          );
+        }
+        const [hi, lo] = [luminance(top), luminance(bg.color)].sort(
+          (a, b) => b - a,
+        );
+        const ratio = Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100;
+        const out = {
+          ratio,
+          meets: {
+            "3:1": ratio >= 3,
+            "4.5:1": ratio >= 4.5,
+            "7:1": ratio >= 7,
+          },
+          foreground: fg.value ? { token: fg.from, value: fg.value } : fg.from,
+          background: bg.value ? { token: bg.from, value: bg.value } : bg.from,
+          colorScheme,
+        };
+        if (notes.length) out.notes = notes;
         return out;
       },
     },
@@ -781,7 +1269,11 @@ export function createDesignDataTools() {
         "Get the full component declaration for a Spectrum component by ID. " +
         "Returns the component's displayName, description, and all available options " +
         "(variants, sizes, states, boolean props, etc.). " +
-        "Component IDs are kebab-case, e.g. button, action-button, text-field, picker.",
+        "Component IDs are kebab-case, e.g. button, action-button, text-field, picker. " +
+        "`constraints` (severity error: not valid in the system; advisory: recommended) and `documentBlocks` " +
+        "(guideline text) are what the system states about the component: context to weigh, not a list of " +
+        "what you may not do. For something with no component of its own, reuse the nearest component's " +
+        "bindings (design-data-component-tokens) and say which values you chose yourself.",
       inputSchema: {
         type: "object",
         properties: {
@@ -810,7 +1302,8 @@ export function createDesignDataTools() {
       description:
         "Search Spectrum components by name, description, or documentation text " +
         '(e.g. "date", "form input", "navigation"). Returns id, displayName, ' +
-        "category, and a snippet per match. Use the id with design-data-component " +
+        "category, and a snippet per match; a component that exists only inside another " +
+        "carries subcomponent: true and usedIn (its derived hosts). Use the id with design-data-component " +
         "for the full declaration.",
       inputSchema: {
         type: "object",

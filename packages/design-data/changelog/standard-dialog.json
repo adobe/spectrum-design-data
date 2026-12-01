@@ -138,6 +138,206 @@
           "metadata": {"count":9,"fields":["context","contextRole","scope.part"]}
         }
       ]
+    },
+    {
+      "release": "3.30.0",
+      "version": "2.0.0",
+      "bump": "major",
+      "date": "2026-11-20",
+      "commit": "16de304f900ebb1d4021f71f5c57e9c5825668e5",
+      "commits": [
+        {
+          "commit": "de570f2598546e75f64ec6ae4322771c26569e89",
+          "date": "2026-11-20",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2000,"title":"feat(design-data): anatomy review and identity migration of anchored overlays and modal dialogs","url":"https://github.com/adobe/spectrum-design-data/pull/2000"},
+          "entries": [
+            {"id":"de570f25-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Maximum width"],"scope":{"property":"maximum-width","options":{"size":"s"}},"record":"1e312963-150d-53d7-8867-c0f7af0df4bb","name":"maximum-width[size=s]","fields":[{"path":"scope.options.size","after":"s"}]},
+            {"id":"de570f25-1","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Maximum width"],"scope":{"property":"maximum-width","options":{"size":"m"}},"record":"02cff0f3-b914-51ba-aeba-f677d3d12f30","name":"maximum-width[size=m]","fields":[{"path":"scope.options.size","after":"m"}]},
+            {"id":"de570f25-2","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Maximum width"],"scope":{"property":"maximum-width","options":{"size":"l"}},"record":"519772cb-3122-524d-8edf-81a0328330b3","name":"maximum-width[size=l]","fields":[{"path":"scope.options.size","after":"l"}]},
+            {"id":"de570f25-3","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Spacing (edge to content)"],"scope":{"property":"padding","options":{"scale":"desktop"}},"record":"c8fbfa9c-4b0e-5ead-8513-07f80dc320f3","name":"padding[scale=desktop]","fields":[{"path":"scope.options.scale","after":"desktop"}]},
+            {"id":"de570f25-4","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (edge to content)"],"scope":{"property":"padding","options":{"scale":"desktop"}},"record":"c8fbfa9c-4b0e-5ead-8513-07f80dc320f3","name":"padding[scale=desktop]","fields":[{"path":"scope.part","after":"container"},{"path":"scope.property","before":"spacing","after":"padding"}]},
+            {"id":"de570f25-5","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Spacing (edge to content)"],"scope":{"property":"padding","options":{"scale":"mobile"}},"record":"6afc2d8b-1a7b-5d0c-b4bf-36992ddffc64","name":"padding[scale=mobile]","fields":[{"path":"scope.options.scale","after":"mobile"}]},
+            {"id":"de570f25-6","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (edge to content)"],"scope":{"property":"padding","options":{"scale":"mobile"}},"record":"6afc2d8b-1a7b-5d0c-b4bf-36992ddffc64","name":"padding[scale=mobile]","fields":[{"path":"scope.part","after":"container"},{"path":"scope.property","before":"spacing","after":"padding"}]},
+            {"id":"de570f25-7","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (title to description)"],"scope":{"property":"space-between","options":null},"record":"44094b55-21a2-5802-b3da-26608a7ba252","name":"space-between","fields":[{"path":"scope.between.from","after":"title"},{"path":"scope.between.to","after":"description"},{"path":"scope.property","before":"spacing","after":"space-between"}]},
+            {"id":"de570f25-8","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (edge to close button)"],"scope":{"property":"space-between","options":null},"record":"796aca09-e091-523b-86a4-7720ab796f6d","name":"space-between","fields":[{"path":"scope.between.from","after":"container"},{"path":"scope.between.to","after":"close-button"},{"path":"scope.property","before":"spacing","after":"space-between"}]},
+            {"id":"de570f25-9","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Background"],"scope":{"property":"color","options":{"colorScheme":"light"}},"record":"591fc0ab-5621-543d-b5b3-a8ba527f9a05","name":"color[colorScheme=light]","fields":[{"path":"scope.options.colorScheme","after":"light"}]},
+            {"id":"de570f25-10","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Background"],"scope":{"property":"color","options":{"colorScheme":"light"}},"record":"591fc0ab-5621-543d-b5b3-a8ba527f9a05","name":"color[colorScheme=light]","fields":[{"path":"scope.attribute","after":"background"},{"path":"scope.part","after":"container"}]},
+            {"id":"de570f25-11","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Background"],"scope":{"property":"color","options":{"colorScheme":"dark"}},"record":"83a75df5-35db-5098-8a49-03f3f4be3dbf","name":"color[colorScheme=dark]","fields":[{"path":"scope.options.colorScheme","after":"dark"}]},
+            {"id":"de570f25-12","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Background"],"scope":{"property":"color","options":{"colorScheme":"dark"}},"record":"83a75df5-35db-5098-8a49-03f3f4be3dbf","name":"color[colorScheme=dark]","fields":[{"path":"scope.attribute","after":"background"},{"path":"scope.part","after":"container"}]},
+            {"id":"de570f25-13","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Background"],"scope":{"property":"color","options":{"colorScheme":"wireframe"}},"record":"21204ff9-fc04-5616-aa92-38a12801d2f5","name":"color[colorScheme=wireframe]","fields":[{"path":"scope.options.colorScheme","after":"wireframe"}]},
+            {"id":"de570f25-14","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Background"],"scope":{"property":"color","options":{"colorScheme":"wireframe"}},"record":"21204ff9-fc04-5616-aa92-38a12801d2f5","name":"color[colorScheme=wireframe]","fields":[{"path":"scope.attribute","after":"background"},{"path":"scope.part","after":"container"}]},
+            {"id":"de570f25-15","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Overlay"],"scope":{"property":"color","options":null},"record":"3c9e251c-3241-5814-ada7-9c2585104ef0","name":"color","fields":[{"path":"scope.part","after":"overlay"}]},
+            {"id":"de570f25-16","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Overlay"],"scope":{"property":"opacity","options":{"colorScheme":"light"}},"record":"1689fe6d-9b9d-541c-8608-6ff68abe2f27","name":"opacity[colorScheme=light]","fields":[{"path":"scope.options.colorScheme","after":"light"}]},
+            {"id":"de570f25-17","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Overlay"],"scope":{"property":"opacity","options":{"colorScheme":"light"}},"record":"1689fe6d-9b9d-541c-8608-6ff68abe2f27","name":"opacity[colorScheme=light]","fields":[{"path":"scope.part","after":"overlay"}]},
+            {"id":"de570f25-18","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Overlay"],"scope":{"property":"opacity","options":{"colorScheme":"dark"}},"record":"0faba5db-717b-5c4f-9e18-cde524159db4","name":"opacity[colorScheme=dark]","fields":[{"path":"scope.options.colorScheme","after":"dark"}]},
+            {"id":"de570f25-19","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Overlay"],"scope":{"property":"opacity","options":{"colorScheme":"dark"}},"record":"0faba5db-717b-5c4f-9e18-cde524159db4","name":"opacity[colorScheme=dark]","fields":[{"path":"scope.part","after":"overlay"}]},
+            {"id":"de570f25-20","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Overlay"],"scope":{"property":"opacity","options":{"colorScheme":"wireframe"}},"record":"02ae0bfc-ee3c-50a0-bb0d-c927b4b34e1e","name":"opacity[colorScheme=wireframe]","fields":[{"path":"scope.options.colorScheme","after":"wireframe"}]},
+            {"id":"de570f25-21","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Overlay"],"scope":{"property":"opacity","options":{"colorScheme":"wireframe"}},"record":"02ae0bfc-ee3c-50a0-bb0d-c927b4b34e1e","name":"opacity[colorScheme=wireframe]","fields":[{"path":"scope.part","after":"overlay"}]},
+            {"id":"de570f25-22","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Title"],"scope":{"property":"font-family","options":null},"record":"aad6d232-7b82-51fa-9a76-30f4ad352c1e","name":"font-family","fields":[{"path":"scope.part","after":"title"}]},
+            {"id":"de570f25-23","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Title"],"scope":{"property":"font-weight","options":null},"record":"f32deb85-9d03-5aad-be43-c4a3141c4b5d","name":"font-weight","fields":[{"path":"scope.part","after":"title"}]},
+            {"id":"de570f25-24","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Title"],"scope":{"property":"font-style","options":null},"record":"89175f3f-9d13-5cf2-b70f-21b9bd577d7f","name":"font-style","fields":[{"path":"scope.part","after":"title"}]},
+            {"id":"de570f25-25","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Title"],"scope":{"property":"font-size","options":{"scale":"desktop"}},"record":"f84f9e0e-c890-525e-a5ca-c098684e1950","name":"font-size[scale=desktop]","fields":[{"path":"scope.options.scale","after":"desktop"}]},
+            {"id":"de570f25-26","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Title"],"scope":{"property":"font-size","options":{"scale":"desktop"}},"record":"f84f9e0e-c890-525e-a5ca-c098684e1950","name":"font-size[scale=desktop]","fields":[{"path":"scope.part","after":"title"}]},
+            {"id":"de570f25-27","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Title"],"scope":{"property":"font-size","options":{"scale":"mobile"}},"record":"76c50ef6-fe81-58dd-aea3-6f9876428a31","name":"font-size[scale=mobile]","fields":[{"path":"scope.options.scale","after":"mobile"}]},
+            {"id":"de570f25-28","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Title"],"scope":{"property":"font-size","options":{"scale":"mobile"}},"record":"76c50ef6-fe81-58dd-aea3-6f9876428a31","name":"font-size[scale=mobile]","fields":[{"path":"scope.part","after":"title"}]},
+            {"id":"de570f25-29","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Title"],"scope":{"property":"line-height","options":null},"record":"de2a552f-db40-504f-b63a-49921563f993","name":"line-height","fields":[{"path":"scope.part","after":"title"}]},
+            {"id":"de570f25-30","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Title"],"scope":{"property":"color","options":null},"record":"28cc3319-5b60-5098-a716-58e941d13788","name":"color","fields":[{"path":"scope.part","after":"title"}]},
+            {"id":"de570f25-31","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Description"],"scope":{"property":"font-family","options":null},"record":"37321929-641a-510d-a17d-3fea9ad174fa","name":"font-family","fields":[{"path":"scope.part","after":"description"}]},
+            {"id":"de570f25-32","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Description"],"scope":{"property":"font-weight","options":null},"record":"3d6bb661-c3c9-5013-be2c-1f716c331374","name":"font-weight","fields":[{"path":"scope.part","after":"description"}]},
+            {"id":"de570f25-33","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Description"],"scope":{"property":"font-style","options":null},"record":"2975ed0f-f88b-5ed2-976c-96e2bdb5bbf0","name":"font-style","fields":[{"path":"scope.part","after":"description"}]},
+            {"id":"de570f25-34","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Description"],"scope":{"property":"font-size","options":{"scale":"desktop"}},"record":"819d113b-5345-512f-862f-537d520d12b1","name":"font-size[scale=desktop]","fields":[{"path":"scope.options.scale","after":"desktop"}]},
+            {"id":"de570f25-35","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Description"],"scope":{"property":"font-size","options":{"scale":"desktop"}},"record":"819d113b-5345-512f-862f-537d520d12b1","name":"font-size[scale=desktop]","fields":[{"path":"scope.part","after":"description"}]},
+            {"id":"de570f25-36","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Description"],"scope":{"property":"font-size","options":{"scale":"mobile"}},"record":"02578632-a5a2-5ed1-8a90-b96524d0bc11","name":"font-size[scale=mobile]","fields":[{"path":"scope.options.scale","after":"mobile"}]},
+            {"id":"de570f25-37","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Description"],"scope":{"property":"font-size","options":{"scale":"mobile"}},"record":"02578632-a5a2-5ed1-8a90-b96524d0bc11","name":"font-size[scale=mobile]","fields":[{"path":"scope.part","after":"description"}]},
+            {"id":"de570f25-38","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Description"],"scope":{"property":"line-height","options":null},"record":"74dc9b96-0b13-50c4-96ec-12642af2fd36","name":"line-height","fields":[{"path":"scope.part","after":"description"},{"path":"scope.property","before":"line-height-200","after":"line-height"}]},
+            {"id":"de570f25-39","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Description"],"scope":{"property":"color","options":null},"record":"e9b72e79-f240-581e-a515-f9d8a601d182","name":"color","fields":[{"path":"scope.part","after":"description"}]},
+            {"id":"de570f25-40","kind":"anatomy-part","change":"removed","class":"api","bump":"major","indirect":false,"contexts":[],"record":"standard-dialog/anatomy/cancel-action","name":"cancel-action","fields":[],"before":{"name":"cancel-action","description":"Button that dismisses without acting."}},
+            {"id":"de570f25-41","kind":"anatomy-part","change":"removed","class":"api","bump":"major","indirect":false,"contexts":[],"record":"standard-dialog/anatomy/primary-action","name":"primary-action","fields":[],"before":{"name":"primary-action","description":"Main confirmation button."}},
+            {"id":"de570f25-42","kind":"anatomy-part","change":"removed","class":"api","bump":"major","indirect":false,"contexts":[],"record":"standard-dialog/anatomy/secondary-action","name":"secondary-action","fields":[],"before":{"name":"secondary-action","description":"Alternative action button."}},
+            {"id":"de570f25-43","kind":"anatomy-part","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"standard-dialog/anatomy/button-group","name":"button-group","fields":[],"after":{"name":"button-group","description":"The button-group component that holds the dialog actions. Its buttons are slot fills; the action label options map to them."}},
+            {"id":"de570f25-44","kind":"anatomy-part","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"standard-dialog/anatomy/description","name":"description","fields":[],"after":{"name":"description","description":"Explanatory text."}},
+            {"id":"de570f25-45","kind":"anatomy-part","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"standard-dialog/anatomy/overlay","name":"overlay","fields":[],"after":{"name":"overlay","description":"Semi-transparent backdrop behind the dialog. A top-level part, not drawn inside the surface; it owns its color and opacity."}},
+            {"id":"de570f25-46","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"standard-dialog/anatomy/body","name":"body","fields":[{"path":"contains","after":["description"]}]},
+            {"id":"de570f25-47","kind":"anatomy-part","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"standard-dialog/anatomy/body","name":"body","fields":[{"path":"description","before":"Description text.","after":"Region between the header and the footer. It hosts the default slot and holds the description."}]},
+            {"id":"de570f25-48","kind":"anatomy-part","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"standard-dialog/anatomy/close-button","name":"close-button","fields":[{"path":"description","before":"Button in the top corner that dismisses the dialog.","after":"Button in the top corner that dismisses the dialog. Hidden with hideCloseButton."}]},
+            {"id":"de570f25-49","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"standard-dialog/anatomy/container","name":"container","fields":[{"path":"contains","before":["cover-image","title","header-content","body","footer-content","primary-action","secondary-action","cancel-action","close-button"],"after":["cover-image","title","header-content","body","footer-content","button-group","close-button"]}]},
+            {"id":"de570f25-50","kind":"anatomy-part","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"standard-dialog/anatomy/container","name":"container","fields":[{"path":"description","before":"Dialog surface.","after":"Dialog surface. It is the root and carries the width, rounding, padding and background."}]},
+            {"id":"de570f25-51","kind":"anatomy-part","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"standard-dialog/anatomy/cover-image","name":"cover-image","fields":[{"path":"description","before":"Optional image at the top.","after":"Optional image at the top. Hidden with hideImage."}]},
+            {"id":"de570f25-52","kind":"anatomy-part","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"standard-dialog/anatomy/footer-content","name":"footer-content","fields":[{"path":"description","before":"Optional content at the start of the footer, such as a checkbox.","after":"Optional content at the start of the footer, such as a checkbox. Hosts the footer-content slot."}]},
+            {"id":"de570f25-53","kind":"anatomy-part","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"standard-dialog/anatomy/header-content","name":"header-content","fields":[{"path":"description","before":"Optional content beside or below the title.","after":"Optional content beside or below the title. Hosts the header-content slot."}]},
+            {"id":"de570f25-54","kind":"slot","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"standard-dialog/slots/default","name":"default","fields":[],"after":{"name":"default","part":"body","description":"The dialog content under the header."}},
+            {"id":"de570f25-55","kind":"slot","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"standard-dialog/slots/footer-content","name":"footer-content","fields":[],"after":{"name":"footer-content","part":"footer-content","accepts":["checkbox"],"description":"Optional content at the start of the footer, such as a checkbox."}},
+            {"id":"de570f25-56","kind":"slot","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"standard-dialog/slots/header-content","name":"header-content","fields":[],"after":{"name":"header-content","part":"header-content","description":"Optional content in the header, next to the title."}},
+            {"id":"de570f25-57","kind":"component","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"standard-dialog/anatomyReview","name":"anatomyReview","fields":[{"path":"anatomyReview.notes","before":"Figma S2 Web standard dialog and relationships (body, title). Unsure: overlay backdrop is not in the Figma tree, so left out.","after":"Figma S2 Web standard dialog (image, header, body slot plus Description text, footer content and Button group instance, close button), React Spectrum S2 Dialog and AlertDialog slot contexts. Decisions (Garth, 2026-11-20): C3 the backdrop is a top-level overlay part (color, opacity); C4 the three action parts are one button-group component part; C5 the secondary text is description, with body kept only as the region that hosts the default slot; C6 (default) cover image is cover-image. The Figma standard and alert sets do not draw the overlay; RSP has the Modal underlay. Max widths conflict across sources (gap bead)."}]}
+          ],
+          "metadata": {"count":11,"fields":["anatomyReview.status","context","contextRole","scope.part"]}
+        }
+      ]
+    },
+    {
+      "release": "4.0.0",
+      "version": "2.0.1",
+      "bump": "patch",
+      "date": "2026-11-21",
+      "commit": "84a3a3a25b832fed1b94bd2edae8141c1013dd49",
+      "commits": [
+        {
+          "commit": "5d6bd008a946579c54356ac519cfb220dd07b3de",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2037,"title":"feat(design-data)!: anatomy component field and subcomponent flag; recipes read component from anatomy","url":"https://github.com/adobe/spectrum-design-data/pull/2037"},
+          "entries": [
+            {"id":"5d6bd008-0","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"standard-dialog/anatomy/button-group","name":"button-group","fields":[{"path":"component","after":"button-group"}]},
+            {"id":"5d6bd008-1","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"standard-dialog/anatomy/close-button","name":"close-button","fields":[{"path":"component","after":"close-button"}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.2.0",
+      "version": "2.1.0",
+      "bump": "minor",
+      "date": "2026-11-22",
+      "commit": "87b260bbe5d94c023288877de921a06ef084fed3",
+      "commits": [
+        {
+          "commit": "575b3ece28c445b5959c8806b6dc97c975c69d5f",
+          "date": "2026-11-22",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2075,"title":"feat(design-data): add alert-dialog and standard-dialog visual recipes","url":"https://github.com/adobe/spectrum-design-data/pull/2075"},
+          "entries": [
+            {"id":"575b3ece-0","kind":"anatomy-part","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"standard-dialog/anatomy/footer","name":"footer","fields":[],"after":{"name":"footer","description":"Action row under the body. Holds the footer content at the start and the button group at the end.","contains":["footer-content","button-group"]}},
+            {"id":"575b3ece-1","kind":"anatomy-part","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"standard-dialog/anatomy/header","name":"header","fields":[],"after":{"name":"header","description":"Title row. Holds the title and the optional header content.","contains":["title","header-content"]}},
+            {"id":"575b3ece-2","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"standard-dialog/anatomy/container","name":"container","fields":[{"path":"contains","before":["cover-image","title","header-content","body","footer-content","button-group","close-button"],"after":["cover-image","header","body","footer","close-button"]}]},
+            {"id":"575b3ece-3","kind":"slot","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"standard-dialog/slots/button-group","name":"button-group","fields":[],"after":{"name":"button-group","part":"button-group","accepts":["button"],"acceptsOnly":true,"min":1,"max":3,"description":"The dialog actions, up to three buttons ordered by ascending importance. Temporary: a slot of buttons stands in for a nested button-group, because nested slot fills inside a slot-hosting component are not solved yet (bead 5m92.32.22)."}},
+            {"id":"575b3ece-4","kind":"visual-recipe","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":[],"record":"standard-dialog/visual","name":"standard-dialog","fields":[]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.5.0",
+      "version": "3.0.0",
+      "bump": "major",
+      "date": "2026-11-23",
+      "commit": "eb04d44c026bf9667f7bcede2ea19a6b79c7f2c0",
+      "commits": [
+        {
+          "commit": "ac0d75035b589ab4df3f3b2fe040068080b20767",
+          "date": "2026-11-23",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2101,"title":"feat(design-data): rename standard-dialog and coach-mark hideImage to showImage","url":"https://github.com/adobe/spectrum-design-data/pull/2101"},
+          "entries": [
+            {"id":"ac0d7503-0","kind":"option","change":"removed","class":"api","bump":"major","indirect":false,"contexts":[],"record":"standard-dialog/options/hideImage","name":"hideImage","fields":[],"before":{"type":"boolean","default":false,"description":"Optional image to display in dialog."}},
+            {"id":"ac0d7503-1","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"standard-dialog/options/showImage","name":"showImage","fields":[],"after":{"type":"boolean","default":false,"description":"Shows the optional cover image at the top of the dialog."}},
+            {"id":"ac0d7503-2","kind":"anatomy-part","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"standard-dialog/anatomy/cover-image","name":"cover-image","fields":[{"path":"description","before":"Optional image at the top. Hidden with hideImage.","after":"Optional image at the top. Shown with showImage."}]},
+            {"id":"ac0d7503-3","kind":"visual","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"standard-dialog/visual/notVisual","name":"notVisual","fields":[{"path":"notVisual","before":["hideImage","footerContent","primaryActionLabel","secondaryActionLabel","cancelActionLabel","hideCloseButton"],"after":["showImage","footerContent","primaryActionLabel","secondaryActionLabel","cancelActionLabel","hideCloseButton"]}]}
+          ]
+        },
+        {
+          "commit": "462d974f56b5d11a198c0ac5eb1ccda8d5c35369",
+          "date": "2026-11-23",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2109,"title":"chore: use US English spelling and add a spelling guard","url":"https://github.com/adobe/spectrum-design-data/pull/2109"},
+          "entries": [
+            {"id":"462d974f-0","kind":"anatomy-part","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"standard-dialog/anatomy/overlay","name":"overlay","fields":[{"path":"description","before":"Semi-transparent backdrop behind the dialog. A top-level part, not drawn inside the surface; it owns its colour and opacity.","after":"Semi-transparent backdrop behind the dialog. A top-level part, not drawn inside the surface; it owns its color and opacity."}]},
+            {"id":"462d974f-1","kind":"component","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"standard-dialog/anatomyReview","name":"anatomyReview","fields":[{"path":"anatomyReview.notes","before":"Figma S2 Web standard dialog (image, header, body slot plus Description text, footer content and Button group instance, close button), React Spectrum S2 Dialog and AlertDialog slot contexts. Decisions (Garth, 2026-11-20): C3 the backdrop is a top-level overlay part (colour, opacity); C4 the three action parts are one button-group component part; C5 the secondary text is description, with body kept only as the region that hosts the default slot; C6 (default) cover image is cover-image. The Figma standard and alert sets do not draw the overlay; RSP has the Modal underlay. Max widths conflict across sources (gap bead).","after":"Figma S2 Web standard dialog (image, header, body slot plus Description text, footer content and Button group instance, close button), React Spectrum S2 Dialog and AlertDialog slot contexts. Decisions (Garth, 2026-11-20): C3 the backdrop is a top-level overlay part (color, opacity); C4 the three action parts are one button-group component part; C5 the secondary text is description, with body kept only as the region that hosts the default slot; C6 (default) cover image is cover-image. The Figma standard and alert sets do not draw the overlay; RSP has the Modal underlay. Max widths conflict across sources (gap bead)."}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.6.0",
+      "version": "3.0.1",
+      "bump": "patch",
+      "date": "2026-11-24",
+      "commit": "5b27625e31d7c3969edf8ec6bb9f982092761193",
+      "commits": [
+        {
+          "commit": "9ac6deb925ea33b70d6c99cdb630cf5b4997d2e5",
+          "date": "2026-11-23",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2137,"title":"feat(design-data): demo field on component slots; explorer and goldens read it","url":"https://github.com/adobe/spectrum-design-data/pull/2137"},
+          "entries": [
+            {"id":"9ac6deb9-0","kind":"slot","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"standard-dialog/slots/button-group","name":"button-group","fields":[{"path":"demo","after":[{"component":"button","options":{"label":"Label","variant":"secondary","style":"outline"}},{"component":"button","options":{"label":"Label","variant":"accent","style":"fill"}}]}]},
+            {"id":"9ac6deb9-1","kind":"slot","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"standard-dialog/slots/footer-content","name":"footer-content","fields":[{"path":"demo","after":[{"component":"checkbox","options":{"label":"Label"}}]}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.8.0",
+      "version": "3.0.2",
+      "bump": "patch",
+      "date": "2026-11-26",
+      "commit": "1818e9c1035fd38f361a0698fb3453477b702552",
+      "commits": [
+        {
+          "commit": "a5c38722cd696272eeff263af75efa8c0b0aa1d8",
+          "date": "2026-11-26",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2190,"title":"chore(design-data): remove redundant token legacyKey pins","url":"https://github.com/adobe/spectrum-design-data/pull/2190"},
+          "entries": [
+            {"id":"a5c38722-0","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Overlay"],"record":"af66daa6-9e52-4e68-a605-86d1de4ee971","name":"color[anatomy=overlay]","fields":[{"path":"name.legacyKey","before":"overlay-color"}]},
+            {"id":"a5c38722-1","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Overlay"],"record":"31d5b502-6266-4309-8f8a-3892e6e158da","name":"opacity[anatomy=overlay,colorScheme=dark]","fields":[{"path":"name.legacyKey","before":"overlay-opacity"}]},
+            {"id":"a5c38722-2","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Overlay"],"record":"26b9803c-577f-4a29-badd-dfc459e8b73e","name":"opacity[anatomy=overlay,colorScheme=light]","fields":[{"path":"name.legacyKey","before":"overlay-opacity"}]},
+            {"id":"a5c38722-3","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Overlay"],"record":"8964a28b-af18-4623-b530-7f4446ee6fa4","name":"opacity[anatomy=overlay,colorScheme=wireframe]","fields":[{"path":"name.legacyKey","before":"overlay-opacity"}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.9.0",
+      "version": "3.0.3",
+      "bump": "patch",
+      "date": "2026-11-27",
+      "commit": "7a22cbd98e481c2d56af60373b60312c4008a14e",
+      "commits": [
+        {
+          "commit": "7161bb00cb098860da8b68a7859f4a2d5ae1c6f2",
+          "date": "2026-11-26",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2197,"title":"feat(sdk): show the derived legacy name for every token and drop 164 pins","url":"https://github.com/adobe/spectrum-design-data/pull/2197"},
+          "entries": [
+            {"id":"7161bb00-0","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Maximum width"],"record":"0d43922b-9c5b-4bd8-9e67-f53c8ffd44d3","name":"maximum-width[size=xl,structure=container]","fields":[{"path":"name.legacyKey","before":"container-maximum-width-extra-large"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-1","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Maximum width"],"record":"b9f37df2-24d3-4cbb-8ee7-e34d2f8b2057","name":"maximum-width[size=xxl,structure=container]","fields":[{"path":"name.legacyKey","before":"container-maximum-width-2x-large"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-2","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Maximum width"],"record":"59f1835d-dd9f-4ff1-aad6-ba9c7dcc272a","name":"maximum-width[size=xxxl,structure=container]","fields":[{"path":"name.legacyKey","before":"container-maximum-width-3x-large"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"}
+          ]
+        }
+      ]
     }
   ]
 }

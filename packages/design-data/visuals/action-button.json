@@ -14,13 +14,13 @@
   "derived": [
     {
       "context": "Spacing (top edge to icon)",
-      "property": "component-top-to-workflow-icon-{sizeIndex}",
+      "property": "space-between",
       "part": "icon",
       "from": "(height - label.lineHeight) / 2"
     },
     {
       "context": "Spacing (top edge to label)",
-      "property": "component-top-to-text-{sizeIndex}",
+      "property": "space-between",
       "part": "label",
       "from": "(height - label.lineHeight) / 2"
     }
@@ -41,15 +41,19 @@
         },
         "height": {
           "relationship": {
-            "property": "component-height-{sizeIndex}",
-            "context": "Height"
+            "property": "height",
+            "part": "container"
           }
         },
         "paddingInlineStart": [
           {
             "relationship": {
-              "property": "component-edge-to-visual-{sizeIndex}",
-              "context": "Spacing (start/end edges)"
+              "property": "space-between",
+              "part": "container",
+              "between": {
+                "from": "start-edge",
+                "to": "icon"
+              }
             }
           },
           {
@@ -59,16 +63,24 @@
               }
             },
             "relationship": {
-              "property": "component-edge-to-visual-only-{sizeIndex}",
-              "context": "Spacing (start/end edges, icon only)"
+              "property": "space-between",
+              "part": "container",
+              "between": {
+                "from": "start-edge",
+                "to": "icon"
+              }
             }
           }
         ],
         "paddingInlineEnd": [
           {
             "relationship": {
-              "property": "component-edge-to-visual-{sizeIndex}",
-              "context": "Spacing (start/end edges)"
+              "property": "space-between",
+              "part": "container",
+              "between": {
+                "from": "start-edge",
+                "to": "icon"
+              }
             }
           },
           {
@@ -78,21 +90,29 @@
               }
             },
             "relationship": {
-              "property": "component-edge-to-visual-only-{sizeIndex}",
-              "context": "Spacing (start/end edges, icon only)"
+              "property": "space-between",
+              "part": "container",
+              "between": {
+                "from": "start-edge",
+                "to": "icon"
+              }
             }
           }
         ],
         "gap": {
           "relationship": {
             "property": "space-between",
-            "context": "Spacing (icon to label)"
+            "part": "container",
+            "between": {
+              "from": "icon",
+              "to": "label"
+            }
           }
         },
         "cornerRadius": {
           "relationship": {
             "property": "corner-radius",
-            "context": "Rounding"
+            "part": "container"
           }
         },
         "fill": [
@@ -107,8 +127,10 @@
           {
             "when": {
               "options": {
-                "isQuiet": true,
-                "isDisabled": true
+                "isQuiet": true
+              },
+              "facets": {
+                "disabled": "true"
               }
             },
             "priority": 11,
@@ -122,110 +144,148 @@
             },
             "relationship": {
               "property": "color",
-              "context": "Background"
+              "attribute": "background",
+              "part": "container"
             }
           },
           {
             "when": {
               "options": {
-                "isDisabled": false,
                 "staticColor": ["black", "white"]
-              }
-            },
-            "relationship": {
-              "property": "color",
-              "context": "Background"
-            }
-          },
-          {
-            "when": {
-              "options": {
-                "isDisabled": false,
-                "isSelected": true
-              }
-            },
-            "relationship": {
-              "property": "color",
-              "context": "Background"
-            }
-          },
-          {
-            "when": {
-              "options": {
-                "isDisabled": false,
-                "isPending": true
-              }
-            },
-            "relationship": {
-              "property": "color",
-              "context": "Background"
-            }
-          },
-          {
-            "when": {
-              "options": {
-                "isDisabled": false,
-                "isPending": false,
-                "isQuiet": true,
-                "isSelected": false
               },
-              "states": ["hover"]
+              "facets": {
+                "disabled": "false"
+              }
             },
             "relationship": {
               "property": "color",
-              "context": "Background"
+              "attribute": "background",
+              "part": "container"
+            }
+          },
+          {
+            "when": {
+              "facets": {
+                "disabled": "false",
+                "selected": "selected"
+              }
+            },
+            "relationship": {
+              "property": "color",
+              "attribute": "background",
+              "part": "container"
+            }
+          },
+          {
+            "when": {
+              "facets": {
+                "disabled": "false",
+                "pending": "true"
+              }
+            },
+            "relationship": {
+              "property": "color",
+              "attribute": "background",
+              "part": "container"
             }
           },
           {
             "when": {
               "options": {
-                "isDisabled": false,
-                "isPending": false,
-                "isQuiet": true,
-                "isSelected": false
+                "isQuiet": true
               },
-              "states": ["down"]
+              "facets": {
+                "disabled": "false",
+                "selected": "unselected",
+                "pending": "false",
+                "hovered": "true"
+              }
             },
             "relationship": {
               "property": "color",
-              "context": "Background"
+              "attribute": "background",
+              "part": "container"
+            }
+          },
+          {
+            "when": {
+              "options": {
+                "isQuiet": true
+              },
+              "facets": {
+                "disabled": "false",
+                "selected": "unselected",
+                "pending": "false",
+                "pressed": "true"
+              }
+            },
+            "relationship": {
+              "property": "color",
+              "attribute": "background",
+              "part": "container"
+            }
+          },
+          {
+            "when": {
+              "options": {
+                "isQuiet": true
+              },
+              "facets": {
+                "disabled": "false",
+                "selected": "unselected",
+                "pending": "false",
+                "focusVisible": "true"
+              }
+            },
+            "relationship": {
+              "property": "color",
+              "attribute": "background",
+              "part": "container"
             }
           }
         ],
         "pressDifference": {
           "when": {
-            "states": ["down"]
+            "facets": {
+              "pressed": "true"
+            }
           },
           "relationship": {
             "property": "component-size-difference",
-            "context": "Component size (down)"
+            "part": "container"
           }
         },
         "pressWidthRatio": {
           "when": {
-            "states": ["down"]
+            "facets": {
+              "pressed": "true"
+            }
           },
           "relationship": {
             "property": "component-size-width-ratio",
-            "context": "Component size (down)"
+            "part": "container"
           }
         },
         "pressMinPerspective": {
           "when": {
-            "states": ["down"]
+            "facets": {
+              "pressed": "true"
+            }
           },
           "relationship": {
             "property": "component-size-minimum-perspective",
-            "context": "Component size (down)"
+            "part": "container"
           }
         },
         "pressMaxPerspective": {
           "when": {
-            "states": ["down"]
+            "facets": {
+              "pressed": "true"
+            }
           },
           "relationship": {
             "property": "component-size-maximum-perspective",
-            "context": "Component size (down)"
+            "part": "container"
           }
         }
       }
@@ -241,74 +301,65 @@
       "props": {
         "width": {
           "relationship": {
-            "property": "workflow-icon-size-{sizeIndex}",
-            "context": "Icon"
+            "property": "size",
+            "part": "icon"
           }
         },
         "height": {
           "relationship": {
-            "property": "workflow-icon-size-{sizeIndex}",
-            "context": "Icon"
+            "property": "size",
+            "part": "icon"
           }
         },
         "color": [
           {
             "when": {
-              "options": {
-                "isPending": false
+              "facets": {
+                "pending": "false"
               }
             },
             "relationship": {
               "property": "color",
-              "context": "Icon"
+              "part": "icon"
             }
           }
         ]
-      },
-      "visibleWhen": {
-        "options": {
-          "isPending": false
-        }
       }
     },
     "label": {
       "kind": "text",
-      "visibleWhen": {
-        "options": {
-          "hideLabel": false,
-          "isPending": false
-        }
-      },
       "props": {
         "fontSize": {
           "relationship": {
-            "property": "font-size-{sizeIndex}",
-            "context": "Label"
+            "property": "font-size",
+            "part": "label"
           }
         },
         "lineHeight": {
           "relationship": {
-            "property": "line-height-font-size-{sizeIndex}",
-            "context": "Label"
+            "property": "line-height",
+            "part": "label"
           }
         },
         "fontWeight": {
           "relationship": {
             "property": "font-weight",
-            "context": "Label"
+            "part": "label"
           }
         },
         "color": [
           {
             "when": {
               "options": {
-                "hideLabel": false,
-                "isPending": false
+                "hideLabel": false
+              },
+              "facets": {
+                "pending": "false"
               }
             },
             "relationship": {
               "property": "color",
-              "context": "Label"
+              "part": "label"
             }
           }
         ]
@@ -316,19 +367,20 @@
     },
     "hold-icon": {
       "kind": "icon",
-      "icon": { "set": "ui", "name": "corner-triangle" },
-      "visibleWhen": {
-        "options": {
-          "hasHoldIcon": true,
-          "isPending": false
-        }
+      "icon": {
+        "set": "ui",
+        "name": "corner-triangle"
       },
       "placement": {
         "anchor": "bottom-end",
         "inset": {
           "relationship": {
             "property": "space-between",
-            "context": "Spacing (edge to hold icon)"
+            "part": "container",
+            "between": {
+              "from": "bottom-edge",
+              "to": "hold-icon"
+            }
           }
         }
       },
@@ -337,13 +389,15 @@
           {
             "when": {
               "options": {
-                "hasHoldIcon": true,
-                "isPending": false
+                "hasHoldIcon": true
+              },
+              "facets": {
+                "pending": "false"
               }
             },
             "relationship": {
               "property": "color",
-              "context": "Hold icon"
+              "part": "hold-icon"
             }
           }
         ]
@@ -351,60 +405,52 @@
     },
     "focus-indicator": {
       "kind": "ring",
-      "visibleWhen": {
-        "states": ["keyboard-focus"]
-      },
       "props": {
         "stroke": {
           "relationship": {
             "property": "color",
-            "context": "Focus ring"
+            "part": "focus-indicator"
           }
         },
         "strokeWidth": {
           "relationship": {
             "property": "thickness",
-            "context": "Focus ring"
+            "part": "focus-indicator"
           }
         },
         "gapToParent": {
           "relationship": {
             "property": "gap",
-            "context": "Focus ring"
+            "part": "focus-indicator"
           }
         }
       }
     },
     "progress": {
       "kind": "progress",
-      "visibleWhen": {
-        "options": {
-          "isPending": true
-        }
-      },
       "props": {
         "width": {
           "relationship": {
-            "property": "workflow-icon-size-{sizeIndex}",
-            "context": "Icon"
+            "property": "size",
+            "part": "icon"
           }
         },
         "height": {
           "relationship": {
-            "property": "workflow-icon-size-{sizeIndex}",
-            "context": "Icon"
+            "property": "size",
+            "part": "icon"
           }
         },
         "trackColor": {
           "relationship": {
             "property": "color",
-            "context": "Progress track"
+            "part": "progress"
           }
         },
         "color": {
           "relationship": {
-            "property": "color",
-            "context": "Progress"
+            "property": "content-color",
+            "part": "progress"
           }
         }
       }

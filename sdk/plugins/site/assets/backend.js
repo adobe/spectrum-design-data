@@ -14,10 +14,19 @@
 // WASM) lays it out. No server; all URLs are relative so the site works under any base path.
 // Nothing loads at import time, so a failed fetch surfaces as a rejection the page shows.
 
-import { iconRequest } from "./content-controls.js";
+import { demoOptions, demoSlots, iconRequest } from "./content-controls.js";
+
+// The build id the page stamped on this module's URL (`backend.js?v=<id>`); every fetch carries
+// it so a redeploy that keeps file names cannot serve stale data. Empty when loaded bare.
+const v = new URL(import.meta.url).searchParams.get("v");
+const url = (path) => {
+  const u = new URL(path, import.meta.url);
+  if (v) u.searchParams.set("v", v);
+  return u;
+};
 
 const json = async (path) => {
-  const r = await fetch(new URL(path, import.meta.url));
+  const r = await fetch(url(path));
   if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
   return r.json();
 };
@@ -33,7 +42,7 @@ const loadData = once(async () => (data = await json("./data.json")));
 // the committed default), sent with every request so labels measure the same here as in
 // `design-data render`. Kept as text: it is spliced into the request JSON, not re-serialized.
 const loadMetrics = once(async () => {
-  const r = await fetch(new URL("./text-metrics.json", import.meta.url));
+  const r = await fetch(url("./text-metrics.json"));
   if (!r.ok) throw new Error(`text-metrics.json: HTTP ${r.status}`);
   return (await r.text()).trim();
 });
@@ -41,7 +50,9 @@ const loadMetrics = once(async () => {
 const loadEngine = once(async () => {
   try {
     const m = await import("./engine/design_data_wasm_visual.js");
-    await m.default();
+    await m.default({
+      module_or_path: url("./engine/design_data_wasm_visual_bg.wasm"),
+    });
     return m.Engine;
   } catch (e) {
     throw new Error(
@@ -96,12 +107,17 @@ export const backend = {
   // `q` holds `name`, `size`, `scheme`, `scale`, `label`, `width`, `state` and `opt.<option>` keys.
   scene: async (q) => {
     const [, metrics] = await Promise.all([loadData(), loadMetrics()]);
-    const options = {};
+    const options = { ...demoOptions(data.byName[q.name]) };
     for (const [k, v] of Object.entries(q)) {
       if (!k.startsWith("opt.") || v === "" || v === false || v === "false")
         continue;
       const opt = k.slice(4);
-      if (opt in (data.byName[q.name].options ?? {})) options[opt] = parse(v);
+      const def = data.byName[q.name].options?.[opt];
+      if (!def) continue;
+      // Number boxes hand over text; the engine wants a number, and junk is unset.
+      if (def.type === "number") {
+        if (Number.isFinite(Number(v))) options[opt] = Number(v);
+      } else options[opt] = parse(v);
     }
     const size = q.size ?? "m";
     const scheme = q.scheme ?? "light";
@@ -116,10 +132,16 @@ export const backend = {
       label: q.label ?? "Label",
       width: q.width ? Number(q.width) : undefined,
       icon: iconRequest(q.icon),
+      slots: demoSlots(data.byName[q.name], data.byName),
     });
-    const scene = JSON.parse(
-      engine.scene(`${request.slice(0, -1)},"textMetrics":${metrics}}`),
-    );
+    const full = `${request.slice(0, -1)},"textMetrics":${metrics}}`;
+    const scene = JSON.parse(engine.scene(full));
+    // The engine's own drawing of the scene: the page paints this, never the nodes. Solved on
+    // first read, so probes that only compare nodes (fingerprints, part counts) skip it.
+    let svg;
+    Object.defineProperty(scene, "svg", {
+      get: () => (svg ??= engine.svg(full)),
+    });
     const id = data.platform?.id;
     if (id)
       scene.diagnostics = scene.diagnostics.map(

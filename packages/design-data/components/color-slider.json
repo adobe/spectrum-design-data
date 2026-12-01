@@ -49,7 +49,7 @@
   "options": {
     "channel": {
       "type": "string",
-      "default": "hue",
+      "default": "blue",
       "description": "Which channel of the color this slider controls. Use 'alpha' for opacity.",
       "values": [
         {
@@ -60,6 +60,9 @@
         },
         {
           "value": "lightness"
+        },
+        {
+          "value": "brightness"
         },
         {
           "value": "red"
@@ -114,19 +117,85 @@
     },
     "label": {
       "type": "string",
+      "default": "Blue",
       "description": "The field label text (Figma Show label, RSP label)."
+    },
+    "color": {
+      "type": "string",
+      "default": "#3b63fb",
+      "description": "The color whose channel the slider adjusts (S2 value). The gradient ramp is computed from it and the channel. Accepts a CSS color string: #rgb, #rgba, #rrggbb, #rrggbbaa, rgb(), rgba(), hsl(), hsla(), hsb(), hsba() or transparent (the forms the ramp engine parses)."
+    },
+    "colorSpace": {
+      "type": "string",
+      "description": "The color space the channel belongs to (S2 colorSpace). Defaults to the color's own space, or the one the channel belongs to.",
+      "values": [
+        {
+          "value": "hsl"
+        },
+        {
+          "value": "hsb"
+        },
+        {
+          "value": "rgb"
+        }
+      ]
     }
   },
+  "constraints": [
+    {
+      "when": {
+        "colorSpace": "rgb"
+      },
+      "require": {
+        "channel": ["red", "green", "blue", "alpha"]
+      },
+      "severity": "error",
+      "description": "The rgb color space has the red, green, blue and alpha channels."
+    },
+    {
+      "when": {
+        "colorSpace": "hsl"
+      },
+      "require": {
+        "channel": ["hue", "saturation", "lightness", "alpha"]
+      },
+      "severity": "error",
+      "description": "The hsl color space has the hue, saturation, lightness and alpha channels."
+    },
+    {
+      "when": {
+        "colorSpace": "hsb"
+      },
+      "require": {
+        "channel": ["hue", "saturation", "brightness", "alpha"]
+      },
+      "severity": "error",
+      "description": "The hsb color space has the hue, saturation, brightness and alpha channels."
+    }
+  ],
   "anatomy": [
     {
       "name": "container",
       "description": "Root: owns the slider's length and minimum length.",
       "required": true,
-      "contains": ["field-label", "value", "track"]
+      "contains": [
+        "field-label",
+        "value",
+        "track",
+        "opacity-checkerboard",
+        "fill"
+      ]
     },
     {
       "name": "field-label",
-      "description": "The field label component above the track (Figma Field label instance, RSP FieldLabel)."
+      "component": "field-label",
+      "description": "The field label component above the track (Figma Field label instance, RSP FieldLabel).",
+      "presentWhen": {
+        "options": {
+          "orientation": "horizontal",
+          "label": true
+        }
+      }
     },
     {
       "name": "value",
@@ -140,14 +209,27 @@
     },
     {
       "name": "opacity-checkerboard",
-      "description": "Checkerboard behind the gradient so an opacity channel reads. Absent when disabled (Figma); sized m."
+      "component": "opacity-checkerboard",
+      "description": "Checkerboard behind the gradient so an opacity channel reads. Absent when disabled (Figma); sized m.",
+      "presentWhen": {
+        "options": {
+          "isDisabled": false
+        }
+      }
     },
     {
       "name": "fill",
-      "description": "The channel gradient drawn over the checkerboard (Figma Color slider fill). Owner decision C5."
+      "description": "The channel gradient drawn over the checkerboard (Figma Color slider fill). Owner decision C5.",
+      "presentWhen": {
+        "options": {
+          "isDisabled": false,
+          "color": true
+        }
+      }
     },
     {
       "name": "color-handle",
+      "component": "color-handle",
       "description": "Handle marking the selected channel value.",
       "required": true
     }
@@ -155,7 +237,7 @@
   "anatomyReview": {
     "status": "reviewed",
     "reviewedIn": "1.0.0-draft",
-    "notes": "A7 (2026-11-20). RSP ColorSlider.tsx:89-156 (handle grows on focus, track draws no ring; label and output over the track); Figma Color slider (Field label, Value, Opacity checkerboard, Color slider fill, border, .Color slider track holding a Color handle). Explicit container added. Owner decision C5: the gradient is a fill part inside track. Option background dropped (no source has it). Owner decision C6: the label part is field-label (the nested field-label component)."
+    "notes": "A7 (2026-11-20). RSP ColorSlider.tsx:89-156 (handle grows on focus, track draws no ring; label and output over the track); Figma Color slider (Field label, Value, Opacity checkerboard, Color slider fill, border, .Color slider track holding a Color handle). Explicit container added. Owner decision C5: the gradient is a fill part inside track. Option background dropped (no source has it). Owner decision C6: the label part is field-label (the nested field-label component). R4b (interim): the checkerboard and fill are also listed under container because the recipe stacks them in the root; the engine allows stack only on a root box. Remove those two entries from container.contains once stack is allowed on a non-root box."
   },
   "states": [
     {

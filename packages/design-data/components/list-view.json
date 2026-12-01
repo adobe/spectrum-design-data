@@ -72,6 +72,25 @@
       "default": false,
       "description": "If true, the list view uses a quiet visual style."
     },
+    "isSelected": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the row is selected. Draws the selected background and label color. Per row it is items[].isSelected."
+    },
+    "isDisabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the row is disabled. Per row it is items[].isDisabled."
+    },
+    "isFocusVisible": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the row shows the keyboard focus ring. Only one row holds keyboard focus at a time. Per row it is items[].isFocusVisible."
+    },
+    "description": {
+      "type": "string",
+      "description": "Secondary text under the label. Per row it is items[].description."
+    },
     "items": {
       "type": "array",
       "description": "An array of list view items.",
@@ -110,6 +129,11 @@
             "type": "boolean",
             "default": false,
             "description": "If true, the item is selected."
+          },
+          "isFocusVisible": {
+            "type": "boolean",
+            "default": false,
+            "description": "If true, the item shows the keyboard focus ring."
           },
           "overflowMode": {
             "type": "string",
@@ -164,13 +188,10 @@
       "required": true,
       "contains": [
         "drag-handle",
-        "checkbox",
-        "icon",
         "thumbnail",
-        "label",
+        "row",
         "description",
         "actions",
-        "drill-in-chevron",
         "focus-indicator"
       ]
     },
@@ -180,7 +201,13 @@
     },
     {
       "name": "checkbox",
-      "description": "Checkbox control for a list view item in checkbox selection style."
+      "component": "checkbox",
+      "description": "Checkbox control for a list view item in checkbox selection style.",
+      "presentWhen": {
+        "options": {
+          "selectionMode": "multiple"
+        }
+      }
     },
     {
       "name": "icon",
@@ -188,7 +215,13 @@
     },
     {
       "name": "thumbnail",
+      "component": "thumbnail",
       "description": "Thumbnail image of a list view item."
+    },
+    {
+      "name": "row",
+      "description": "The row of the selection checkbox, the leading icon, the label and the navigation chevron; the description sits below it.",
+      "contains": ["checkbox", "icon", "label", "drill-in-chevron"]
     },
     {
       "name": "label",
@@ -196,7 +229,12 @@
     },
     {
       "name": "description",
-      "description": "Secondary descriptive text of a list view item."
+      "description": "Secondary descriptive text of a list view item.",
+      "presentWhen": {
+        "options": {
+          "description": true
+        }
+      }
     },
     {
       "name": "actions",
@@ -209,7 +247,11 @@
     {
       "name": "focus-indicator",
       "description": "Outline drawn around the focused item.",
-      "presentIn": ["keyboard-focus"]
+      "presentWhen": {
+        "options": {
+          "isFocusVisible": true
+        }
+      }
     }
   ],
   "anatomyReview": {
@@ -219,8 +261,24 @@
   },
   "states": [
     {
+      "name": "hover",
+      "trigger": "interaction"
+    },
+    {
+      "name": "down",
+      "trigger": "interaction"
+    },
+    {
       "name": "keyboard-focus",
       "trigger": "interaction"
+    },
+    {
+      "name": "default",
+      "trigger": "prop"
+    },
+    {
+      "name": "selected",
+      "trigger": "prop"
     }
   ],
   "lifecycle": {

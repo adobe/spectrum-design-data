@@ -13,7 +13,8 @@
 //! Two or more records of one component that share `property`, `context` and `$ref` and
 //! have the same pins except for one declared option say the same thing twice: one record
 //! pinning an array (`size: ["m", "l"]`) says it once. Records with a `legacyKey` are
-//! skipped, because each names a legacy token, and so are records that use an any-of.
+//! skipped, because each names a legacy token, and so are records that use an any-of. An option the
+//! component declares `type: array` is a set (all-of), so records that differ in it do not merge.
 //!
 //! Warning, held at a baseline by `tests/recipe_lint_baseline.rs`.
 
@@ -82,6 +83,16 @@ impl ValidationRule for Rule {
             for (name, value) in options {
                 if RESERVED.contains(&name.as_str())
                     || !declared.is_some_and(|d| d.contains_key(name))
+                {
+                    continue;
+                }
+                // An array on a set option (`type: array`) is all-of, so records that differ in
+                // it cannot merge into one array pin, which would read as any-of.
+                if declared
+                    .and_then(|d| d.get(name))
+                    .and_then(|o| o.get("type"))
+                    .and_then(Value::as_str)
+                    == Some("array")
                 {
                     continue;
                 }
@@ -155,6 +166,7 @@ mod tests {
             file: PathBuf::from("components/x.json"),
             raw: json!({"name": "x", "options": {
                 "size": {"type": "string", "values": [{"value": "s"}, {"value": "m"}, {"value": "l"}]},
+                "emphasis": {"type": "array", "values": [{"value": "strong"}, {"value": "emphasized"}]},
                 "isQuiet": {"type": "boolean"}}}),
             layer: Layer::Foundation,
         }];
@@ -191,6 +203,15 @@ mod tests {
             rel(json!({"size": ["s", "m"]}), "t"),
         ]);
         assert_eq!(n, 1);
+    }
+
+    #[test]
+    fn records_differing_in_a_set_option_do_not_merge() {
+        let n = run(vec![
+            rel(json!({"emphasis": ["strong"]}), "t"),
+            rel(json!({"emphasis": ["strong", "emphasized"]}), "t"),
+        ]);
+        assert_eq!(n, 0);
     }
 
     #[test]

@@ -240,6 +240,20 @@ const VARIANTS_JSON: &str = r##"{
       "usedIn": ["tokens"]
     },
     {
+      "id": "title",
+      "label": "Title",
+      "description": "Page-level title typography role",
+      "category": "typography-role",
+      "usedIn": ["tokens"]
+    },
+    {
+      "id": "body",
+      "label": "Body",
+      "description": "Page-level body typography role",
+      "category": "typography-role",
+      "usedIn": ["tokens"]
+    },
+    {
       "id": "static",
       "label": "Static",
       "description": "Context variant indicating the token does not change with theme",
@@ -422,7 +436,8 @@ const COMPONENTS_JSON: &str = r##"{
     {
       "id": "bar-panel",
       "label": "Bar Panel",
-      "description": "A cross-cutting anatomy sub-part shared by multiple components (e.g. color area, color wheel) rather than a standalone top-level component."
+      "description": "A panel anchored to an edge that holds a bar of actions and a drag handle; also called a toolbar.",
+      "aliases": ["toolbar"]
     },
     {
       "id": "body",
@@ -542,7 +557,8 @@ const COMPONENTS_JSON: &str = r##"{
     {
       "id": "date-picker",
       "label": "Date Picker",
-      "documentationUrl": "https://spectrum.adobe.com/page/date-picker/"
+      "documentationUrl": "https://spectrum.adobe.com/page/date-picker/",
+      "aliases": ["date-range-picker"]
     },
     {
       "id": "detail",
@@ -601,8 +617,7 @@ const COMPONENTS_JSON: &str = r##"{
     },
     {
       "id": "in-field-button",
-      "label": "In-Field Button",
-      "description": "A cross-cutting anatomy sub-part shared by multiple field-adjacent components rather than a standalone top-level component."
+      "label": "In-Field Button"
     },
     {
       "id": "in-field-progress-circle",
@@ -692,11 +707,17 @@ const COMPONENTS_JSON: &str = r##"{
     {
       "id": "segmented-text-field",
       "label": "Segmented Text Field",
-      "documentationUrl": "https://spectrum.adobe.com/page/segmented-text-field/"
+      "documentationUrl": "https://spectrum.adobe.com/page/segmented-text-field/",
+      "description": "The shared segment base: a row of editable segments that date-field, time-field and date-picker copy."
     },
     {
       "id": "select-box",
       "label": "Select Box",
+      "documentationUrl": "https://spectrum.adobe.com/page/select-box/"
+    },
+    {
+      "id": "select-box-group",
+      "label": "Select Box Group",
       "documentationUrl": "https://spectrum.adobe.com/page/select-box/"
     },
     {
@@ -1018,8 +1039,9 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     {
       "id": "title",
       "label": "Title",
-      "description": "Title text element within a component",
-      "usedIn": ["tokens"]
+      "description": "Title text element within a component. In a calendar it is the month and year text of each month.",
+      "usedIn": ["tokens"],
+      "aliases": ["month-and-year", "calendar-heading"]
     },
     {
       "id": "description",
@@ -1055,6 +1077,31 @@ const ANATOMY_TERMS_JSON: &str = r##"{
       "id": "tip",
       "label": "Tip",
       "description": "Tooltip tip or arrow element",
+      "usedIn": ["tokens"],
+      "aliases": ["arrow", "popover-tip"]
+    },
+    {
+      "id": "tip-top",
+      "label": "Tip (top)",
+      "description": "Tip drawn on the top edge of the container, shown for the placement that faces the source from that edge",
+      "usedIn": ["tokens"]
+    },
+    {
+      "id": "tip-bottom",
+      "label": "Tip (bottom)",
+      "description": "Tip drawn on the bottom edge of the container, shown for the placement that faces the source from that edge",
+      "usedIn": ["tokens"]
+    },
+    {
+      "id": "tip-start",
+      "label": "Tip (start)",
+      "description": "Tip drawn on the start edge of the container, shown for the placement that faces the source from that edge",
+      "usedIn": ["tokens"]
+    },
+    {
+      "id": "tip-end",
+      "label": "Tip (end)",
+      "description": "Tip drawn on the end edge of the container, shown for the placement that faces the source from that edge",
       "usedIn": ["tokens"]
     },
     {
@@ -1085,7 +1132,7 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     {
       "id": "field",
       "label": "Field",
-      "description": "The box of an input component: the bordered or filled area that holds the value and its in-field icons and buttons (text-field, number-field, combo-box, picker, etc.). The labelled whole is the container.",
+      "description": "The box of an input component: the bordered or filled area that holds the value and its in-field icons and buttons (text-field, number-field, combo-box, picker, etc.). The labeled whole is the container.",
       "usedIn": ["tokens", "s2-docs"],
       "standaloneScope": true
     },
@@ -1105,7 +1152,8 @@ const ANATOMY_TERMS_JSON: &str = r##"{
       "id": "container",
       "label": "Container",
       "description": "Outer wrapper element of a component (cards, swatch, thumbnail, avatar)",
-      "usedIn": ["tokens", "s2-docs"]
+      "usedIn": ["tokens", "s2-docs"],
+      "aliases": ["popover-content"]
     },
     {
       "id": "chevron",
@@ -1170,12 +1218,6 @@ const ANATOMY_TERMS_JSON: &str = r##"{
       "usedIn": ["tokens", "s2-docs"]
     },
     {
-      "id": "gripper",
-      "label": "Gripper",
-      "description": "Draggable resize handle element (standard-panel)",
-      "usedIn": ["tokens", "s2-docs"]
-    },
-    {
       "id": "illustration",
       "label": "Illustration",
       "description": "Decorative or explanatory illustration within a component",
@@ -1229,7 +1271,8 @@ const ANATOMY_TERMS_JSON: &str = r##"{
       "id": "button-group",
       "label": "Button Group",
       "description": "A grouped set of action buttons, typically in dialog footers or coach-mark controls",
-      "usedIn": ["s2-docs"]
+      "usedIn": ["s2-docs"],
+      "aliases": ["actions"]
     },
     {
       "id": "clear-button",
@@ -1326,7 +1369,7 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     {
       "id": "popover",
       "label": "Popover",
-      "description": "Popover shell used as a named anatomy part within another component (menu, contextual-help)",
+      "description": "Popover shell used as a named anatomy part within another component (menu, contextual-help, date-picker)",
       "usedIn": ["s2-docs"]
     },
     {
@@ -1403,6 +1446,12 @@ const ANATOMY_TERMS_JSON: &str = r##"{
       "usedIn": ["s2-docs"]
     },
     {
+      "id": "number-field",
+      "label": "Number Field",
+      "description": "Number field component used as a named anatomy part (slider editable value)",
+      "usedIn": ["s2-docs"]
+    },
+    {
       "id": "input",
       "label": "Input",
       "description": "The actual input control(s) associated with a field-label component",
@@ -1417,19 +1466,92 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     {
       "id": "date-field",
       "label": "Date Field",
-      "description": "Date input component used as an anatomy part within a date-picker",
+      "description": "Date input component. date-picker keeps its own copy of the field parts rather than embedding a date-field",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "time-field",
       "label": "Time Field",
-      "description": "Time input component used as an anatomy part within a date-picker",
+      "description": "Time input component. date-picker keeps its own copy of the field parts rather than embedding a time-field",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "calendar",
       "label": "Calendar",
-      "description": "Calendar component used as an anatomy part within a date-picker",
+      "description": "Calendar component used as an anatomy part within a date-picker (nested in its popover). Also called RangeCalendar when it selects a range, or the calendar popover when it sits in a date-picker's popover.",
+      "usedIn": ["s2-docs"],
+      "aliases": ["range-calendar", "calendar-popover"]
+    },
+    {
+      "id": "day",
+      "label": "Day",
+      "description": "One date cell of a calendar",
+      "usedIn": ["s2-docs"]
+    },
+    {
+      "id": "month",
+      "label": "Month",
+      "description": "One month of a calendar: its title, weekday grid and day grid",
+      "usedIn": ["s2-docs"],
+      "aliases": ["calendar-grid"]
+    },
+    {
+      "id": "weekday-grid",
+      "label": "Weekday Grid",
+      "description": "Grid of the weekday labels above a calendar month's day grid",
+      "usedIn": ["s2-docs"],
+      "aliases": ["calendar-grid-header"]
+    },
+    {
+      "id": "day-grid",
+      "label": "Day Grid",
+      "description": "Grid of the day cells of one calendar month",
+      "usedIn": ["s2-docs"],
+      "aliases": ["calendar-grid-body"]
+    },
+    {
+      "id": "weekday-label",
+      "label": "Weekday Label",
+      "description": "Single-letter weekday heading above a calendar's day grid",
+      "usedIn": ["s2-docs"]
+    },
+    {
+      "id": "range-fill",
+      "label": "Range Fill",
+      "description": "Highlight band behind the days between the two ends of a selected date range",
+      "usedIn": ["s2-docs"],
+      "aliases": ["highlight-fill", "selection-background"]
+    },
+    {
+      "id": "day-fill",
+      "label": "Day Fill",
+      "description": "Circle behind the day number of a calendar day: the selected, hover, keyboard-focus and error fill",
+      "usedIn": ["s2-docs"],
+      "aliases": ["day-circle", "day-background"]
+    },
+    {
+      "id": "current-day-indicator",
+      "label": "Current Day Indicator",
+      "description": "Marker that sets today's cell apart in a calendar",
+      "usedIn": ["s2-docs"]
+    },
+    {
+      "id": "unavailable-indicator",
+      "label": "Unavailable Indicator",
+      "description": "Line struck through the day number of an unavailable calendar day",
+      "usedIn": ["s2-docs"],
+      "aliases": ["strikethrough"]
+    },
+    {
+      "id": "previous-button",
+      "label": "Previous Button",
+      "description": "Quiet action button that moves a calendar to the previous month",
+      "usedIn": ["s2-docs"]
+    },
+    {
+      "id": "next-button",
+      "label": "Next Button",
+      "description": "Quiet action button that moves a calendar to the next month",
       "usedIn": ["s2-docs"]
     },
     {
@@ -1483,9 +1605,10 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     {
       "id": "overlay",
       "label": "Overlay",
-      "description": "Semi-transparent backdrop element behind modal dialogs (alert-dialog, standard-dialog, takeover-dialog)",
+      "description": "Semi-transparent backdrop behind a modal dialog (alert-dialog, standard-dialog, takeover-dialog); a top-level part that owns the overlay color and opacity",
       "usedIn": ["s2-docs"],
-      "standaloneScope": true
+      "standaloneScope": true,
+      "aliases": ["underlay", "modal-overlay"]
     },
     {
       "id": "header-area",
@@ -1520,7 +1643,13 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     {
       "id": "cover-image",
       "label": "Cover Image",
-      "description": "Large decorative image at the top of a standard dialog",
+      "description": "Large decorative image at the top of a standard dialog or coach mark",
+      "usedIn": ["s2-docs"]
+    },
+    {
+      "id": "keyboard-shortcut",
+      "label": "Keyboard Shortcut",
+      "description": "Hint that shows the keyboard shortcut of an action (coach-mark)",
       "usedIn": ["s2-docs"]
     },
     {
@@ -1739,13 +1868,15 @@ const ANATOMY_TERMS_JSON: &str = r##"{
       "id": "segment",
       "label": "Segment",
       "description": "One editable unit of a segmented field (the day, month or year of a date; the hour or minute of a time)",
-      "usedIn": ["s2-docs"]
+      "usedIn": ["s2-docs"],
+      "aliases": ["Placeholder cell", "DateSegment"]
     },
     {
       "id": "drag-handle",
       "label": "Drag handle",
-      "description": "A grip affordance for reordering an item via drag",
-      "usedIn": ["tokens"]
+      "description": "A grip affordance for dragging: moves a panel or bar (standard-panel, bar-panel) or reorders an item in a list",
+      "aliases": ["gripper"],
+      "usedIn": ["tokens", "s2-docs"]
     },
     {
       "id": "in-field-stepper",
@@ -1755,15 +1886,34 @@ const ANATOMY_TERMS_JSON: &str = r##"{
       "aliases": ["stepper"]
     },
     {
+      "id": "banner",
+      "label": "Banner",
+      "description": "A pill or strip of text drawn over a component to announce a state (drop-zone replace message); not the alert-banner component",
+      "aliases": ["Drop info", "replace message"],
+      "usedIn": ["s2-docs"]
+    },
+    {
       "id": "pagination",
       "label": "Pagination",
-      "description": "Paged-navigation indicator element (e.g. coach-mark step dots)",
+      "description": "Paged-navigation indicator element (e.g. step dots, step count text or a page indicator)",
       "usedIn": ["tokens"]
     },
     {
       "id": "slash",
       "label": "Slash",
       "description": "Diagonal line element indicating an unavailable or crossed-out state (e.g. swatch)",
+      "usedIn": ["tokens"]
+    },
+    {
+      "id": "light-tile",
+      "label": "Light tile",
+      "description": "The lighter of the two alternating tiles of an opacity checkerboard",
+      "usedIn": ["tokens"]
+    },
+    {
+      "id": "dark-tile",
+      "label": "Dark tile",
+      "description": "The darker of the two alternating tiles of an opacity checkerboard",
       "usedIn": ["tokens"]
     },
     {
@@ -1947,7 +2097,7 @@ const TYPOGRAPHY_EMPHASIS_JSON: &str = r##"{
 const PROPERTY_TERMS_JSON: &str = r##"{
   "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/registry-value.json",
   "type": "property-term",
-  "description": "CSS/styling attributes or design-system abstractions thereof, assigned to token name objects via the `property` field. Not all entries are valid CSS property identifiers — some (e.g. padding-horizontal, overlay-color, size) are design-system-level abstractions. Not anatomy parts (which belong in anatomy-terms.json) and not styling surfaces (which belong in token-objects.json). Examples: color, width, padding, font-size.",
+  "description": "CSS/styling attributes or design-system abstractions thereof, assigned to token name objects via the `property` field. Not all entries are valid CSS property identifiers — some (e.g. padding-horizontal, size) are design-system-level abstractions. Not anatomy parts (which belong in anatomy-terms.json) and not styling surfaces (which belong in token-objects.json). Examples: color, width, padding, font-size.",
   "values": [
     {
       "id": "color",
@@ -1990,11 +2140,6 @@ const PROPERTY_TERMS_JSON: &str = r##"{
       "description": "Drop shadow color component"
     },
     {
-      "id": "overlay-color",
-      "label": "Overlay Color",
-      "description": "Overlay or scrim tint color"
-    },
-    {
       "id": "outline-color",
       "label": "Outline Color",
       "description": "CSS outline color"
@@ -2018,11 +2163,6 @@ const PROPERTY_TERMS_JSON: &str = r##"{
       "id": "border-opacity",
       "label": "Border Opacity",
       "description": "Border transparency level"
-    },
-    {
-      "id": "overlay-opacity",
-      "label": "Overlay Opacity",
-      "description": "Overlay or scrim transparency level"
     },
     {
       "id": "width",
@@ -3495,6 +3635,11 @@ const RELATIONSHIP_CONTEXTS_JSON: &str = r##"{
       ]
     },
     {
+      "id": "square",
+      "label": "Square",
+      "description": "The colors of the two alternating tiles of an opacity checkerboard"
+    },
+    {
       "id": "size",
       "label": "Size",
       "description": "Overall or part size",
@@ -3778,6 +3923,728 @@ const ATTRIBUTES_JSON: &str = r##"{
   ]
 }
 "##;
+const FACETS_JSON: &str = r##"{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/registry-value.json",
+  "type": "facet",
+  "description": "Facets: named, finite-valued views of a component's state that the appearance layer may read (spec/behavior-contract.md). `source: state-group` facets derive from state options a component declares, through the `from` and `values` mapping in its behavior contract; `source: interaction` facets come from the shared `interactive` base. `values` lists the allowed value ids. `stateName` maps an interaction facet to the interaction state name (states.json) a recipe resolves against. `blocksInteraction` lists the event intents that do nothing while the facet is `true` (a disabled control takes no focus, press or hover). A transition still guards `activate` itself.",
+  "values": [
+    {
+      "id": "checked",
+      "label": "Checked",
+      "description": "Whether a control is checked. Derived from `isSelected`, and for a tri-state control also `isIndeterminate` (first matching value wins; Checkbox is the worked example).",
+      "source": "state-group",
+      "values": ["unchecked", "checked", "indeterminate"],
+      "from": ["isSelected", "isIndeterminate"]
+    },
+    {
+      "id": "disabled",
+      "label": "Disabled",
+      "description": "Whether the control ignores all interaction and focus.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["isDisabled"],
+      "blocksInteraction": ["focus", "press-start", "pointer-enter"]
+    },
+    {
+      "id": "removable",
+      "label": "Removable",
+      "description": "Whether the item shows a control that removes it. Derived from `isRemovable`.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["isRemovable"]
+    },
+    {
+      "id": "hasValue",
+      "label": "Has value",
+      "description": "Whether a text input holds a value: `false` while `value` is unset, null or an empty string, else `true`. A contract writes it as an any-of list plus `otherwise` (spec/behavior-contract.md, Text inputs), which a recipe cannot select.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["value"]
+    },
+    {
+      "id": "hasSelection",
+      "label": "Has selection",
+      "description": "Whether the collection a control acts on has selected items: `false` while the selected item count is unset, null, false or 0, else `true`. A contract writes it as an any-of list plus `otherwise`, which a recipe cannot select.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["selectedItemCount"]
+    },
+    {
+      "id": "readOnly",
+      "label": "Read only",
+      "description": "Whether the control keeps focus and announces its state but ignores activation.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["isReadOnly"]
+    },
+    {
+      "id": "orientation",
+      "label": "Orientation",
+      "description": "Whether a group lays its items out horizontally or vertically. Derived from `orientation`.",
+      "source": "state-group",
+      "values": ["horizontal", "vertical"],
+      "from": ["orientation"]
+    },
+    {
+      "id": "arrowOrder",
+      "label": "Arrow order",
+      "description": "Whether a group's Left and Right arrows swap: `mirrored` only when the group is horizontal and `direction` is `rtl`, else `natural`. Up and Down never swap.",
+      "source": "state-group",
+      "values": ["natural", "mirrored"],
+      "from": ["orientation", "direction"]
+    },
+    {
+      "id": "selected",
+      "label": "Selected",
+      "description": "Whether a pressable control or an item of a group is selected (aria-pressed on a toggle button, aria-selected on a tab). Derived from `isSelected`.",
+      "source": "state-group",
+      "values": ["unselected", "selected"],
+      "from": ["isSelected"]
+    },
+    {
+      "id": "selection",
+      "label": "Selection",
+      "description": "How a group of items is chosen: `none` (selection is off), `single` or `multiple`. Derived from `enableSelection` and `selectionMode` (first matching value wins).",
+      "source": "state-group",
+      "values": ["none", "single", "multiple"],
+      "from": ["enableSelection", "selectionMode"]
+    },
+    {
+      "id": "allowsEmpty",
+      "label": "Allows empty",
+      "description": "Whether a group may have no item chosen. Derived from `allowsEmptySelection`.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["allowsEmptySelection"]
+    },
+    {
+      "id": "followsFocus",
+      "label": "Follows focus",
+      "description": "Whether moving focus with the arrow keys also selects the item. Derived from `keyboardActivation`: `true` for `automatic`, `false` for `manual`.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["keyboardActivation"]
+    },
+    {
+      "id": "pending",
+      "label": "Pending",
+      "description": "Whether the control is waiting on work and ignores presses. Derived from `isPending`.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["isPending"]
+    },
+    {
+      "id": "current",
+      "label": "Current",
+      "description": "Whether a collection item is the current one (aria-current): the current location in side navigation, the current page in breadcrumbs. Derived from `isSelected` or `isCurrent`, whichever the component declares.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["isSelected", "isCurrent"]
+    },
+    {
+      "id": "expanded",
+      "label": "Expanded",
+      "description": "Whether a disclosure item shows its content (aria-expanded). Derived from `isExpanded`.",
+      "source": "state-group",
+      "values": ["collapsed", "expanded"],
+      "from": ["isExpanded"]
+    },
+    {
+      "id": "expansion",
+      "label": "Expansion",
+      "description": "Whether a group of disclosure items lets one item or several be expanded at once. Derived from `isMultiple`.",
+      "source": "state-group",
+      "values": ["single", "multiple"],
+      "from": ["isMultiple"]
+    },
+    {
+      "id": "stepState",
+      "label": "Step state",
+      "description": "Where a step stands in a step list: `completed` (completed default or hover), `current` or `incomplete`. Derived from `stepState`.",
+      "source": "state-group",
+      "values": ["completed", "current", "incomplete"],
+      "from": ["stepState"]
+    },
+    {
+      "id": "open",
+      "label": "Open",
+      "description": "Whether the tooltip is showing. Derived from `isOpen`. The trigger carries `aria-describedby` pointing at the tooltip exactly while this is `true`.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["isOpen"]
+    },
+    {
+      "id": "hovered",
+      "label": "Hovered",
+      "description": "Whether a pointer is over the control.",
+      "source": "interaction",
+      "values": ["false", "true"],
+      "needs": ["pointer-hover"],
+      "stateName": "hover"
+    },
+    {
+      "id": "pressed",
+      "label": "Pressed",
+      "description": "Whether a press is in progress on the control.",
+      "source": "interaction",
+      "values": ["false", "true"],
+      "stateName": "down"
+    },
+    {
+      "id": "focusVisible",
+      "label": "Focus visible",
+      "description": "Whether focus is shown, which is when it arrived by keyboard.",
+      "source": "interaction",
+      "values": ["false", "true"],
+      "needs": ["keyboard"],
+      "stateName": "keyboard-focus"
+    },
+    {
+      "id": "dismissible",
+      "label": "Dismissible",
+      "description": "Whether the user can dismiss the component. Derived from `isDismissible`.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["isDismissible"]
+    },
+    {
+      "id": "autoDismissible",
+      "label": "Auto-dismissible",
+      "description": "Whether the component closes itself when its timer ends (the `timeout` intent). Derived from `isAutoDismissible`.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["isAutoDismissible"]
+    },
+    {
+      "id": "politeness",
+      "label": "Live-region politeness",
+      "description": "How assistive technology announces a feedback message: `assertive` for the `negative` variant, `polite` for every other variant. Derived from `variant`; a contract writes it with `otherwise`, which a recipe cannot select.",
+      "source": "state-group",
+      "values": ["polite", "assertive"],
+      "from": ["variant"]
+    },
+    {
+      "id": "liveRole",
+      "label": "Live-region role",
+      "description": "The ARIA role of a feedback message: `alert` for the `negative` variant, `status` for every other variant. Derived from `variant`; a contract writes it with `otherwise`, which a recipe cannot select. It moves with `politeness`; both exist because `semantics` exposes one attribute per facet.",
+      "source": "state-group",
+      "values": ["status", "alert"],
+      "from": ["variant"]
+    }
+  ]
+}
+"##;
+const INTENTS_JSON: &str = r##"{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/registry-value.json",
+  "type": "intent",
+  "description": "Interaction intents: the vocabulary of the `intents` and `keyboardIntents` arrays of a component `accessibility` block (spec/accessibility.md), reused unchanged as the events a behavior contract transition or conformance vector names (spec/behavior-contract.md). `usedAs` says which accessibility array carries the value today. Values with `category: event` are the proposal 022 event intents a platform maps a gesture to (focus, press, pointer, logical navigation); they exist only in behavior contracts, never in `accessibility`.",
+  "values": [
+    {
+      "id": "trigger",
+      "label": "Trigger",
+      "description": "Activates or invokes an action",
+      "usedAs": ["intents"]
+    },
+    {
+      "id": "select",
+      "label": "Select",
+      "description": "Selects from a set of options",
+      "usedAs": ["intents"]
+    },
+    {
+      "id": "navigate",
+      "label": "Navigate",
+      "description": "Moves the user to another context",
+      "usedAs": ["intents"]
+    },
+    {
+      "id": "expand",
+      "label": "Expand",
+      "description": "Reveals additional content",
+      "usedAs": ["intents", "keyboardIntents"]
+    },
+    {
+      "id": "collapse",
+      "label": "Collapse",
+      "description": "Conceals content",
+      "usedAs": ["intents", "keyboardIntents"]
+    },
+    {
+      "id": "input",
+      "label": "Input",
+      "description": "Accepts user-typed text",
+      "usedAs": ["intents"]
+    },
+    {
+      "id": "choose",
+      "label": "Choose",
+      "description": "Picks a value from a range or discrete set",
+      "usedAs": ["intents"]
+    },
+    {
+      "id": "dismiss",
+      "label": "Dismiss",
+      "description": "Closes or removes an element",
+      "usedAs": ["intents", "keyboardIntents"]
+    },
+    {
+      "id": "activate",
+      "label": "Activate",
+      "description": "Triggers the component's primary action",
+      "usedAs": ["keyboardIntents"]
+    },
+    {
+      "id": "navigate-options",
+      "label": "Navigate options",
+      "description": "Moves focus through a list of options",
+      "usedAs": ["keyboardIntents"]
+    },
+    {
+      "id": "navigate-items",
+      "label": "Navigate items",
+      "description": "Moves focus between peer elements (tabs, toolbar items)",
+      "usedAs": ["keyboardIntents"]
+    },
+    {
+      "id": "increment",
+      "label": "Increment",
+      "description": "Increases a numeric or ranged value",
+      "usedAs": ["keyboardIntents"]
+    },
+    {
+      "id": "decrement",
+      "label": "Decrement",
+      "description": "Decreases a numeric or ranged value",
+      "usedAs": ["keyboardIntents"]
+    },
+    {
+      "id": "increment-page",
+      "label": "Increment page",
+      "description": "Increases a ranged value by a page",
+      "usedAs": ["keyboardIntents"]
+    },
+    {
+      "id": "decrement-page",
+      "label": "Decrement page",
+      "description": "Decreases a ranged value by a page",
+      "usedAs": ["keyboardIntents"]
+    },
+    {
+      "id": "set-min",
+      "label": "Set min",
+      "description": "Sets a ranged value to its minimum",
+      "usedAs": ["keyboardIntents"]
+    },
+    {
+      "id": "set-max",
+      "label": "Set max",
+      "description": "Sets a ranged value to its maximum",
+      "usedAs": ["keyboardIntents"]
+    },
+    {
+      "id": "clear",
+      "label": "Clear",
+      "description": "Empties a text input's value",
+      "usedAs": ["keyboardIntents"]
+    },
+    {
+      "id": "submit",
+      "label": "Submit",
+      "description": "Submits a text input's value without changing it",
+      "usedAs": ["keyboardIntents"]
+    },
+    {
+      "id": "clear-selection",
+      "label": "Clear selection",
+      "description": "Deselects every item of the collection a control acts on",
+      "usedAs": ["keyboardIntents"]
+    },
+    {
+      "id": "select-all",
+      "label": "Select all",
+      "description": "Selects all items in a collection",
+      "usedAs": ["keyboardIntents"]
+    },
+    {
+      "id": "focus",
+      "label": "Focus",
+      "description": "The part receives focus. `via` (`keyboard`, `pointer`, `programmatic`) decides `focusVisible`.",
+      "category": "event"
+    },
+    {
+      "id": "blur",
+      "label": "Blur",
+      "description": "Focus leaves the part.",
+      "category": "event"
+    },
+    {
+      "id": "press-start",
+      "label": "Press start",
+      "description": "A press begins on the part.",
+      "category": "event"
+    },
+    {
+      "id": "press-end",
+      "label": "Press end",
+      "description": "A press completes on the part; the part's `press` intent follows.",
+      "category": "event"
+    },
+    {
+      "id": "press-cancel",
+      "label": "Press cancel",
+      "description": "A press ends somewhere other than the part.",
+      "category": "event"
+    },
+    {
+      "id": "pointer-enter",
+      "label": "Pointer enter",
+      "description": "A pointer moves over the part. Needs `pointer-hover`.",
+      "category": "event"
+    },
+    {
+      "id": "pointer-leave",
+      "label": "Pointer leave",
+      "description": "A pointer moves off the part. Needs `pointer-hover`.",
+      "category": "event"
+    },
+    {
+      "id": "timeout",
+      "label": "Timeout",
+      "description": "Time has passed. The behavior vector runner raises it when a `tick` step advances its clock; a platform adapter raises it when its own timer ends. What it does is contract data.",
+      "category": "event"
+    },
+    {
+      "id": "navigate-next",
+      "label": "Navigate next",
+      "description": "Logical movement to the next peer. The platform maps arrows and flips them for right-to-left.",
+      "category": "event"
+    },
+    {
+      "id": "navigate-previous",
+      "label": "Navigate previous",
+      "description": "Logical movement to the previous peer.",
+      "category": "event"
+    },
+    {
+      "id": "navigate-first",
+      "label": "Navigate first",
+      "description": "Logical movement to the first peer.",
+      "category": "event"
+    },
+    {
+      "id": "navigate-last",
+      "label": "Navigate last",
+      "description": "Logical movement to the last peer.",
+      "category": "event"
+    },
+    {
+      "id": "navigate-in",
+      "label": "Navigate in",
+      "description": "Logical movement into a nested item: expands a collapsed item that has children, else moves to its first child. Only a collection whose traversal has a `hierarchy` handles it. The platform maps the arrow and flips it for right-to-left.",
+      "category": "event"
+    },
+    {
+      "id": "navigate-out",
+      "label": "Navigate out",
+      "description": "Logical movement out of a nested item: collapses an expanded item, else moves to its parent. Only a collection whose traversal has a `hierarchy` handles it.",
+      "category": "event"
+    },
+    {
+      "id": "move",
+      "label": "Move",
+      "description": "A pointer drag moves a ranged value to a logical position, 0 to 1 from the minimum; the adapter resolves geometry and direction.",
+      "category": "event"
+    }
+  ]
+}
+"##;
+const CAPABILITIES_JSON: &str = r##"{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/registry-value.json",
+  "type": "capability",
+  "description": "Platform capabilities a behavior contract transition or vector may require (spec/behavior-contract.md). An implementation on a platform without a capability neither runs nor fails the vectors that need it.",
+  "values": [
+    {
+      "id": "pointer-hover",
+      "label": "Pointer hover",
+      "description": "The platform has a pointer that can hover without pressing. Without it (touch), the `hovered` facet never becomes true."
+    },
+    {
+      "id": "keyboard",
+      "label": "Keyboard",
+      "description": "The platform has a keyboard, so focus can arrive by keyboard and `focusVisible` can become true."
+    },
+    {
+      "id": "assistive-activation",
+      "label": "Assistive activation",
+      "description": "The platform lets assistive technology activate a control directly (a VoiceOver double tap, a screen reader activate action)."
+    }
+  ]
+}
+"##;
+const ENVIRONMENT_JSON: &str = r##"{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/registry-value.json",
+  "type": "environment",
+  "description": "Properties of the environment a behavior contract may list in `state` and a vector may set in `start` (spec/behavior-contract.md). They are not options of any component: the platform supplies them. `values` lists the allowed value ids and `initial` the one a run starts with.",
+  "values": [
+    {
+      "id": "direction",
+      "label": "Direction",
+      "description": "The text direction of the layout. A horizontal group swaps its Left and Right arrows when it is `rtl`.",
+      "values": ["ltr", "rtl"],
+      "initial": "ltr"
+    }
+  ]
+}
+"##;
+const RELATION_ROLES_JSON: &str = r##"{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/registry-value.json",
+  "type": "relation-role",
+  "description": "The elements a behavior contract `relations` entry may name that are not anatomy parts of the component (spec/behavior-contract.md#relations). The vocabulary is closed: add a role only with an owner decision. SPEC-126 reads this list.",
+  "values": [
+    {
+      "id": "trigger",
+      "label": "Trigger",
+      "description": "The element that shows, opens or controls the component and is supplied by the host (the control a tooltip describes). It is not part of the component's anatomy."
+    },
+    {
+      "id": "owner",
+      "label": "Owner",
+      "description": "The element that contains or owns the component in the host's tree (the field a help text belongs to)."
+    },
+    {
+      "id": "label",
+      "label": "Label",
+      "description": "An element outside the component's anatomy that names it."
+    },
+    {
+      "id": "description",
+      "label": "Description",
+      "description": "An element outside the component's anatomy that describes it."
+    }
+  ]
+}
+"##;
+const EXEMPTION_REASONS_JSON: &str = r##"{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/registry-value.json",
+  "type": "exemption-reason",
+  "description": "Reasons a component may have no behavior contract (spec/behavior-contract.md#exemptions). A component is exempt only because it takes no interaction; `behavior-exemptions.json` pairs each exempt component with one of these reasons.",
+  "values": [
+    {
+      "id": "static-text",
+      "label": "Static text",
+      "description": "Text that is read, not operated: a heading, a body paragraph, a label or help text. Nothing to press, focus or change."
+    },
+    {
+      "id": "static-display",
+      "label": "Static display",
+      "description": "Presents information or an image and takes no input: a badge, a status light, an avatar, a divider. If a platform makes one pressable or selectable, it needs a contract instead."
+    },
+    {
+      "id": "container",
+      "label": "Container",
+      "description": "Lays out, groups or wraps other components and has no interaction of its own: a card, a panel, a form item. Any behavior belongs to the components inside it."
+    },
+    {
+      "id": "decorative",
+      "label": "Decorative",
+      "description": "Visual embellishment with no meaning for assistive technology: a checkerboard behind a transparent color, a pulsing marker. The component it decorates carries any behavior."
+    },
+    {
+      "id": "sub-part",
+      "label": "Sub-part",
+      "description": "Part of another component, covered by the parent's contract: a draggable handle inside a color area, slider or wheel. It is not a stand-alone control, so the parent's contract carries its behavior."
+    },
+    {
+      "id": "deprecated",
+      "label": "Deprecated",
+      "description": "Deprecated component kept for legacy data; new work uses its replacement"
+    }
+  ]
+}
+"##;
+const BEHAVIOR_EXEMPTIONS_JSON: &str = r##"{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/registry-value.json",
+  "type": "behavior-exemption",
+  "description": "Components that deliberately have no behavior contract, each with a reason from `exemption-reasons.json` (spec/behavior-contract.md#exemptions). `id` is a component name. SPEC-123 reads this list: a component with no `accessibility.role` needs a contract or an entry here, and an entry MUST NOT also have a contract.",
+  "values": [
+    {
+      "id": "body",
+      "label": "Body",
+      "reason": "static-text"
+    },
+    {
+      "id": "code",
+      "label": "Code",
+      "reason": "static-text"
+    },
+    {
+      "id": "detail",
+      "label": "Detail",
+      "reason": "static-text"
+    },
+    {
+      "id": "heading",
+      "label": "Heading",
+      "reason": "static-text"
+    },
+    {
+      "id": "title",
+      "label": "Title",
+      "reason": "static-text"
+    },
+    {
+      "id": "field-label",
+      "label": "Field label",
+      "reason": "static-text"
+    },
+    {
+      "id": "help-text",
+      "label": "Help text",
+      "reason": "static-text"
+    },
+    {
+      "id": "badge",
+      "label": "Badge",
+      "reason": "static-display"
+    },
+    {
+      "id": "status-light",
+      "label": "Status light",
+      "reason": "static-display"
+    },
+    {
+      "id": "illustrated-message",
+      "label": "Illustrated message",
+      "reason": "static-display"
+    },
+    {
+      "id": "color-loupe",
+      "label": "Color loupe",
+      "reason": "static-display"
+    },
+    {
+      "id": "divider",
+      "label": "Divider",
+      "reason": "static-display"
+    },
+    {
+      "id": "avatar",
+      "label": "Avatar",
+      "reason": "static-display",
+      "description": "A pressable avatar is carried by the component that contains it (avatar-group)."
+    },
+    {
+      "id": "thumbnail",
+      "label": "Thumbnail",
+      "reason": "static-display",
+      "description": "Exempt unless selectable in a collection; a selectable thumbnail needs a contract through that collection."
+    },
+    {
+      "id": "opacity-checkerboard",
+      "label": "Opacity checkerboard",
+      "reason": "decorative"
+    },
+    {
+      "id": "coach-indicator",
+      "label": "Coach indicator",
+      "reason": "decorative",
+      "description": "Coach mark carries the behavior."
+    },
+    {
+      "id": "bar-panel",
+      "label": "Bar panel",
+      "reason": "container"
+    },
+    {
+      "id": "card",
+      "label": "Card",
+      "reason": "container"
+    },
+    {
+      "id": "card-horizontal",
+      "label": "Card horizontal",
+      "reason": "container"
+    },
+    {
+      "id": "collection-card",
+      "label": "Collection card",
+      "reason": "container"
+    },
+    {
+      "id": "user-card",
+      "label": "User card",
+      "reason": "container"
+    },
+    {
+      "id": "stack-item",
+      "label": "Stack item",
+      "reason": "container"
+    },
+    {
+      "id": "standard-panel",
+      "label": "Standard panel",
+      "reason": "container"
+    },
+    {
+      "id": "field",
+      "label": "Field",
+      "reason": "container",
+      "description": "The label and description association rule goes in the contract of each control."
+    },
+    {
+      "id": "form-item",
+      "label": "Form item",
+      "reason": "container",
+      "description": "The label and description association rule goes in the contract of each control."
+    },
+    {
+      "id": "color-handle",
+      "label": "Color handle",
+      "reason": "sub-part",
+      "description": "A sub-part of color-area, color-slider and color-wheel, covered by their contracts."
+    },
+    {
+      "id": "color-control",
+      "label": "Color control",
+      "reason": "sub-part",
+      "description": "The shared track base under color-slider, color-area and color-wheel (it declares a track part only), covered by their contracts."
+    },
+    {
+      "id": "single-calendar",
+      "label": "Single calendar",
+      "reason": "deprecated",
+      "description": "Deprecated; use calendar instead."
+    },
+    {
+      "id": "double-calendar",
+      "label": "Double calendar",
+      "reason": "deprecated",
+      "description": "Deprecated; use calendar instead."
+    },
+    {
+      "id": "triple-calendar",
+      "label": "Triple calendar",
+      "reason": "deprecated",
+      "description": "Deprecated; use calendar instead."
+    },
+    {
+      "id": "scroll-zoom-bar",
+      "label": "Scroll zoom bar",
+      "reason": "deprecated"
+    },
+    {
+      "id": "bottom-navigation-android",
+      "label": "Bottom navigation (Android)",
+      "reason": "deprecated"
+    },
+    {
+      "id": "tray",
+      "label": "Tray",
+      "reason": "deprecated"
+    }
+  ]
+}
+"##;
 
 pub(crate) const FIELD_ADVISORY_FIELDS: &[&str] = &["variant", "component", "structure", "substructure", "anatomy", "object", "script", "family", "emphasis", "property", "orientation", "position", "size", "density", "shape", "state", "colorRole", "colorFamily", "weight", "style", "motionRole", "easing", "alignment", "qualifier", "role", "icon"];
 
@@ -3837,6 +4704,13 @@ pub(crate) fn build_registry_map(
     map.insert("icon".to_string(), parse_registry(ICON_TERMS_JSON));
     map.insert("icon-terms".to_string(), parse_registry(ICON_TERMS_JSON));
     map.insert("categories".to_string(), parse_registry(CATEGORIES_JSON));
+    map.insert("facets".to_string(), parse_registry(FACETS_JSON));
+    map.insert("intents".to_string(), parse_registry(INTENTS_JSON));
+    map.insert("capabilities".to_string(), parse_registry(CAPABILITIES_JSON));
+    map.insert("environment".to_string(), parse_registry(ENVIRONMENT_JSON));
+    map.insert("relation-roles".to_string(), parse_registry(RELATION_ROLES_JSON));
+    map.insert("exemption-reasons".to_string(), parse_registry(EXEMPTION_REASONS_JSON));
+    map.insert("behavior-exemptions".to_string(), parse_registry(BEHAVIOR_EXEMPTIONS_JSON));
     map.insert("relationship-contexts".to_string(), parse_registry(RELATIONSHIP_CONTEXTS_JSON));
     map.insert("attribute".to_string(), parse_registry(ATTRIBUTES_JSON));
     map

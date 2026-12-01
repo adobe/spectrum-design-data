@@ -9,7 +9,6 @@
         "emphasis": ["emphasized"]
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "25668698-bf78-46f4-bc6c-8fea068ddb34",
@@ -26,7 +25,6 @@
         "emphasis": ["emphasized"]
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "ccadf44e-5424-4920-979f-ea1ef39687c4",
@@ -42,7 +40,6 @@
         "script": "cjk"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "034892ba-eff6-4193-b4c5-61d20c8f22eb",
@@ -58,7 +55,6 @@
         "script": "cjk"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "25668698-bf78-46f4-bc6c-8fea068ddb34",
@@ -74,7 +70,6 @@
         "script": "cjk"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "02a94ddf-1007-4c86-8863-905874e40f95",
@@ -90,7 +85,6 @@
         "script": "cjk"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "c5a5d186-54b3-44a0-b1c6-e9b102871015",
@@ -107,7 +101,6 @@
         "size": "l"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "fe457dd7-582a-4f0a-badc-7850adfd8cb7",
@@ -124,7 +117,6 @@
         "size": "m"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "ee894aad-f166-42eb-b08b-859f73db742a",
@@ -141,7 +133,6 @@
         "size": "s"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "8ce57c4e-6bbb-415f-b823-81c3af0acd6e",
@@ -158,7 +149,6 @@
         "size": "xl"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "278998ed-3a83-4c4d-aed3-ab5f6e1b218a",
@@ -175,7 +165,6 @@
         "size": "xs"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "c6074b73-d460-439d-9401-498f52c88340",
@@ -192,7 +181,6 @@
         "size": "xxl"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "7560656c-41c2-4b51-ba29-b04aa3cd386b",
@@ -209,7 +197,6 @@
         "size": "xxs"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "73ef03ac-5b7b-4182-8991-0bb62006d276",
@@ -226,7 +213,6 @@
         "size": "xxxl"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "935af8c5-6f70-49ee-b5ba-5e9650682753",
@@ -243,7 +229,6 @@
         "emphasis": ["strong", "emphasized"]
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "25668698-bf78-46f4-bc6c-8fea068ddb34",
@@ -260,7 +245,6 @@
         "emphasis": ["strong", "emphasized"]
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "ccadf44e-5424-4920-979f-ea1ef39687c4",
@@ -277,7 +261,6 @@
         "emphasis": ["strong"]
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "25668698-bf78-46f4-bc6c-8fea068ddb34",
@@ -294,7 +277,6 @@
         "emphasis": ["strong"]
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "ccadf44e-5424-4920-979f-ea1ef39687c4",
@@ -321,9 +303,7 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "832f2589-0e75-48dd-bbe3-e3f5b98e6c97",
     "uuid": "39accad7-3de1-4850-9773-4e0ff8080049",
-    "legacyKey": "body-line-height",
-    "context": "Text",
-    "contextRole": ["label"]
+    "legacyKey": "body-line-height"
   },
   {
     "scope": {
@@ -351,7 +331,6 @@
         "family": "sans-serif"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "9a58e4ae-dfa1-428b-9d90-11f4275418da",
@@ -368,7 +347,6 @@
         "family": "sans-serif"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "02a94ddf-1007-4c86-8863-905874e40f95",
@@ -387,9 +365,7 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "a552c422-c51c-458a-87b0-c6fe5178bf4b",
     "uuid": "32c3d84f-2b0d-4ccd-ba3c-b8475d82550b",
-    "legacyKey": "body-sans-serif-font-family",
-    "context": "Text",
-    "contextRole": ["label"]
+    "legacyKey": "body-sans-serif-font-family"
   },
   {
     "scope": {
@@ -403,9 +379,7 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "25668698-bf78-46f4-bc6c-8fea068ddb34",
     "uuid": "e1da0eff-7482-46a0-8190-4c54c6b1e1dd",
-    "legacyKey": "body-sans-serif-font-style",
-    "context": "Text",
-    "contextRole": ["label"]
+    "legacyKey": "body-sans-serif-font-style"
   },
   {
     "scope": {
@@ -419,9 +393,7 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "02a94ddf-1007-4c86-8863-905874e40f95",
     "uuid": "6813005d-9df4-459b-9fab-b2a054c32c31",
-    "legacyKey": "body-sans-serif-font-weight",
-    "context": "Text",
-    "contextRole": ["label"]
+    "legacyKey": "body-sans-serif-font-weight"
   },
   {
     "scope": {
@@ -433,7 +405,6 @@
         "family": "sans-serif"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "9a58e4ae-dfa1-428b-9d90-11f4275418da",
@@ -450,7 +421,6 @@
         "family": "sans-serif"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "ff246e6b-7515-49a2-9dc6-8cdf1ea9b2d8",
@@ -467,7 +437,6 @@
         "family": "sans-serif"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "25668698-bf78-46f4-bc6c-8fea068ddb34",
@@ -484,7 +453,6 @@
         "family": "sans-serif"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "ff246e6b-7515-49a2-9dc6-8cdf1ea9b2d8",
@@ -501,7 +469,6 @@
         "family": "serif"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "9a58e4ae-dfa1-428b-9d90-11f4275418da",
@@ -518,7 +485,6 @@
         "family": "serif"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "02a94ddf-1007-4c86-8863-905874e40f95",
@@ -534,7 +500,6 @@
         "family": "serif"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "7f83198f-26ec-4156-9573-826dd7feb718",
@@ -553,9 +518,7 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "25668698-bf78-46f4-bc6c-8fea068ddb34",
     "uuid": "d317d387-9bc8-4258-a79a-a0dd4e22d952",
-    "legacyKey": "body-serif-font-style",
-    "context": "Text",
-    "contextRole": ["label"]
+    "legacyKey": "body-serif-font-style"
   },
   {
     "scope": {
@@ -566,7 +529,6 @@
         "family": "serif"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "02a94ddf-1007-4c86-8863-905874e40f95",
@@ -583,7 +545,6 @@
         "family": "serif"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "9a58e4ae-dfa1-428b-9d90-11f4275418da",
@@ -600,7 +561,6 @@
         "family": "serif"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "ff246e6b-7515-49a2-9dc6-8cdf1ea9b2d8",
@@ -617,7 +577,6 @@
         "family": "serif"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "25668698-bf78-46f4-bc6c-8fea068ddb34",
@@ -634,7 +593,6 @@
         "family": "serif"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "ff246e6b-7515-49a2-9dc6-8cdf1ea9b2d8",
@@ -650,7 +608,6 @@
         "size": "l"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "278998ed-3a83-4c4d-aed3-ab5f6e1b218a",
@@ -669,9 +626,7 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "fe457dd7-582a-4f0a-badc-7850adfd8cb7",
     "uuid": "4f7f6878-5304-48d3-8a42-5bb452c2163b",
-    "legacyKey": "body-size-m",
-    "context": "Text",
-    "contextRole": ["label"]
+    "legacyKey": "body-size-m"
   },
   {
     "scope": {
@@ -685,9 +640,7 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "ee894aad-f166-42eb-b08b-859f73db742a",
     "uuid": "1194f7e3-e4c3-4a3a-bd19-50f4b48e1a6e",
-    "legacyKey": "body-size-s",
-    "context": "Text",
-    "contextRole": ["label"]
+    "legacyKey": "body-size-s"
   },
   {
     "scope": {
@@ -698,7 +651,6 @@
         "size": "xl"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "7560656c-41c2-4b51-ba29-b04aa3cd386b",
@@ -717,9 +669,7 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "8ce57c4e-6bbb-415f-b823-81c3af0acd6e",
     "uuid": "25e93322-8f0b-45f8-ae9a-18668251f064",
-    "legacyKey": "body-size-xs",
-    "context": "Text",
-    "contextRole": ["label"]
+    "legacyKey": "body-size-xs"
   },
   {
     "scope": {
@@ -730,7 +680,6 @@
         "size": "xxl"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "935af8c5-6f70-49ee-b5ba-5e9650682753",
@@ -746,7 +695,6 @@
         "size": "xxs"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "c6074b73-d460-439d-9401-498f52c88340",
@@ -762,11 +710,380 @@
         "size": "xxxl"
       }
     },
-    "context": "Text",
     "contextRole": ["label"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "8a6fc0d3-e584-4ce6-82d8-be8c275c865e",
     "uuid": "e0b8ceea-3404-4c4b-9145-fe5d445020fe",
     "legacyKey": "body-size-xxxl"
+  },
+  {
+    "scope": {
+      "component": "body",
+      "part": "text",
+      "property": "font-style",
+      "options": {
+        "script": "cjk",
+        "emphasis": ["emphasized"],
+        "family": "sans-serif"
+      }
+    },
+    "contextRole": ["label"],
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "25668698-bf78-46f4-bc6c-8fea068ddb34",
+    "uuid": "ed4debed-7421-5016-9924-18e2572c1545"
+  },
+  {
+    "scope": {
+      "component": "body",
+      "part": "text",
+      "property": "font-style",
+      "options": {
+        "script": "cjk",
+        "emphasis": ["emphasized"],
+        "family": "serif"
+      }
+    },
+    "contextRole": ["label"],
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "25668698-bf78-46f4-bc6c-8fea068ddb34",
+    "uuid": "90e86c45-d9b7-52c2-a9f4-c76ac448d48a"
+  },
+  {
+    "scope": {
+      "component": "body",
+      "part": "text",
+      "property": "font-weight",
+      "options": {
+        "script": "cjk",
+        "emphasis": ["emphasized"],
+        "family": "sans-serif"
+      }
+    },
+    "contextRole": ["label"],
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "ccadf44e-5424-4920-979f-ea1ef39687c4",
+    "uuid": "3fd0e209-6009-529a-b722-749c0133b515"
+  },
+  {
+    "scope": {
+      "component": "body",
+      "part": "text",
+      "property": "font-weight",
+      "options": {
+        "script": "cjk",
+        "emphasis": ["emphasized"],
+        "family": "serif"
+      }
+    },
+    "contextRole": ["label"],
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "ccadf44e-5424-4920-979f-ea1ef39687c4",
+    "uuid": "f55204b6-a6ba-5963-9a49-512c180eb354"
+  },
+  {
+    "scope": {
+      "component": "body",
+      "part": "text",
+      "property": "font-family",
+      "options": {
+        "script": "cjk",
+        "family": "sans-serif"
+      }
+    },
+    "contextRole": ["label"],
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "034892ba-eff6-4193-b4c5-61d20c8f22eb",
+    "uuid": "f5b61cce-76d0-5f9b-87bc-8b95754440f7"
+  },
+  {
+    "scope": {
+      "component": "body",
+      "part": "text",
+      "property": "font-family",
+      "options": {
+        "script": "cjk",
+        "family": "serif"
+      }
+    },
+    "contextRole": ["label"],
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "034892ba-eff6-4193-b4c5-61d20c8f22eb",
+    "uuid": "2cb6c598-24e9-5d58-b2d7-7d8cbf9f01de"
+  },
+  {
+    "scope": {
+      "component": "body",
+      "part": "text",
+      "property": "font-style",
+      "options": {
+        "script": "cjk",
+        "family": "sans-serif"
+      }
+    },
+    "contextRole": ["label"],
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "25668698-bf78-46f4-bc6c-8fea068ddb34",
+    "uuid": "b5a09a7b-8fb5-55db-bae6-69f6abfc3317"
+  },
+  {
+    "scope": {
+      "component": "body",
+      "part": "text",
+      "property": "font-style",
+      "options": {
+        "script": "cjk",
+        "family": "serif"
+      }
+    },
+    "contextRole": ["label"],
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "25668698-bf78-46f4-bc6c-8fea068ddb34",
+    "uuid": "d80614f2-c1eb-51f8-a3d2-4ed3b4dc3416"
+  },
+  {
+    "scope": {
+      "component": "body",
+      "part": "text",
+      "property": "font-weight",
+      "options": {
+        "script": "cjk",
+        "family": "sans-serif"
+      }
+    },
+    "contextRole": ["label"],
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "02a94ddf-1007-4c86-8863-905874e40f95",
+    "uuid": "74f2658c-124f-568a-8f17-00a98e31e47f"
+  },
+  {
+    "scope": {
+      "component": "body",
+      "part": "text",
+      "property": "font-weight",
+      "options": {
+        "script": "cjk",
+        "family": "serif"
+      }
+    },
+    "contextRole": ["label"],
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "02a94ddf-1007-4c86-8863-905874e40f95",
+    "uuid": "d25235ab-7995-5044-b6ce-93ae12406bac"
+  },
+  {
+    "scope": {
+      "component": "body",
+      "part": "text",
+      "property": "font-style",
+      "options": {
+        "script": "cjk",
+        "emphasis": ["strong", "emphasized"],
+        "family": "sans-serif"
+      }
+    },
+    "contextRole": ["label"],
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "25668698-bf78-46f4-bc6c-8fea068ddb34",
+    "uuid": "825ecb7a-790f-5188-97ef-d5e1d61cabc6"
+  },
+  {
+    "scope": {
+      "component": "body",
+      "part": "text",
+      "property": "font-style",
+      "options": {
+        "script": "cjk",
+        "emphasis": ["strong", "emphasized"],
+        "family": "serif"
+      }
+    },
+    "contextRole": ["label"],
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "25668698-bf78-46f4-bc6c-8fea068ddb34",
+    "uuid": "10a45c74-6425-5e8e-b698-a29438fb55e8"
+  },
+  {
+    "scope": {
+      "component": "body",
+      "part": "text",
+      "property": "font-weight",
+      "options": {
+        "script": "cjk",
+        "emphasis": ["strong", "emphasized"],
+        "family": "sans-serif"
+      }
+    },
+    "contextRole": ["label"],
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "ccadf44e-5424-4920-979f-ea1ef39687c4",
+    "uuid": "d29b2e8f-3eb3-54b1-842a-75aa34a88974"
+  },
+  {
+    "scope": {
+      "component": "body",
+      "part": "text",
+      "property": "font-weight",
+      "options": {
+        "script": "cjk",
+        "emphasis": ["strong", "emphasized"],
+        "family": "serif"
+      }
+    },
+    "contextRole": ["label"],
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "ccadf44e-5424-4920-979f-ea1ef39687c4",
+    "uuid": "dce67590-40ee-56ba-890f-f429852a8ac3"
+  },
+  {
+    "scope": {
+      "component": "body",
+      "part": "text",
+      "property": "font-style",
+      "options": {
+        "script": "cjk",
+        "emphasis": ["strong"],
+        "family": "sans-serif"
+      }
+    },
+    "contextRole": ["label"],
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "25668698-bf78-46f4-bc6c-8fea068ddb34",
+    "uuid": "ed23979c-57fe-5139-b4ab-6f0b69eaa738"
+  },
+  {
+    "scope": {
+      "component": "body",
+      "part": "text",
+      "property": "font-style",
+      "options": {
+        "script": "cjk",
+        "emphasis": ["strong"],
+        "family": "serif"
+      }
+    },
+    "contextRole": ["label"],
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "25668698-bf78-46f4-bc6c-8fea068ddb34",
+    "uuid": "e21ddc79-37e1-58e0-84f1-a3950b5d828f"
+  },
+  {
+    "scope": {
+      "component": "body",
+      "part": "text",
+      "property": "font-weight",
+      "options": {
+        "script": "cjk",
+        "emphasis": ["strong"],
+        "family": "sans-serif"
+      }
+    },
+    "contextRole": ["label"],
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "ccadf44e-5424-4920-979f-ea1ef39687c4",
+    "uuid": "4d559b4b-0d36-58b7-8dba-96aa40a007c4"
+  },
+  {
+    "scope": {
+      "component": "body",
+      "part": "text",
+      "property": "font-weight",
+      "options": {
+        "script": "cjk",
+        "emphasis": ["strong"],
+        "family": "serif"
+      }
+    },
+    "contextRole": ["label"],
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "ccadf44e-5424-4920-979f-ea1ef39687c4",
+    "uuid": "e8feaff1-1240-56db-a914-be4cce04a926"
+  },
+  {
+    "scope": {
+      "component": "body",
+      "part": "text",
+      "property": "type-style"
+    },
+    "context": "Text",
+    "contextRole": ["label"],
+    "$ref": "2ab742e3-ccb8-491d-b830-2303ac9a357c",
+    "uuid": "a9b40eeb-6967-51c2-842b-a1d0df9090c1"
+  },
+  {
+    "scope": {
+      "component": "body",
+      "part": "text",
+      "property": "type-style"
+    },
+    "context": "Text",
+    "contextRole": ["label"],
+    "$ref": "111f5e25-e8cc-41a6-9696-33eb9cc3eaf3",
+    "uuid": "6029d094-05ba-5b26-80c7-bc000d726eea"
+  },
+  {
+    "scope": {
+      "component": "body",
+      "part": "text",
+      "property": "type-style"
+    },
+    "context": "Text",
+    "contextRole": ["label"],
+    "$ref": "41537e21-a0a9-4933-b92e-10e72b291cbf",
+    "uuid": "2a7a98c9-1f93-5db6-93b3-33e636f10d2a"
+  },
+  {
+    "scope": {
+      "component": "body",
+      "part": "text",
+      "property": "type-style"
+    },
+    "context": "Text",
+    "contextRole": ["label"],
+    "$ref": "a0b7f7d8-7036-47ed-90ec-52d75a8b8e5a",
+    "uuid": "404c1b0d-f142-550c-aff1-b93fdf3c7985"
+  },
+  {
+    "scope": {
+      "component": "body",
+      "part": "text",
+      "property": "type-style"
+    },
+    "context": "Text",
+    "contextRole": ["label"],
+    "$ref": "93b4a81a-f131-4721-809e-16aaf71f5c02",
+    "uuid": "7510fee3-631d-52d9-a82f-1f2002431def"
+  },
+  {
+    "scope": {
+      "component": "body",
+      "part": "text",
+      "property": "type-style"
+    },
+    "context": "Text",
+    "contextRole": ["label"],
+    "$ref": "3b2548b0-0858-40bd-9ae0-79a7d9453f13",
+    "uuid": "472f00a2-01e1-5d34-84be-615aed3891a3"
+  },
+  {
+    "scope": {
+      "component": "body",
+      "part": "text",
+      "property": "type-style"
+    },
+    "context": "Text",
+    "contextRole": ["label"],
+    "$ref": "2ff9656a-c66c-4524-b9fc-6d6a097bcd26",
+    "uuid": "364056d6-38fa-5113-9ddc-3df0871f20e4"
+  },
+  {
+    "scope": {
+      "component": "body",
+      "part": "text",
+      "property": "type-style"
+    },
+    "context": "Text",
+    "contextRole": ["label"],
+    "$ref": "97f0cf98-e48f-42ef-801a-065b561e2a73",
+    "uuid": "bf9b78d3-2c01-5ec0-a681-b06163ace8c3"
   }
 ]

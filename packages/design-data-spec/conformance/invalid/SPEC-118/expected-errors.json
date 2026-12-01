@@ -1,0 +1,55 @@
+{
+  "layer": 2,
+  "errors": [
+    {
+      "rule_id": "SPEC-118",
+      "severity": "warning",
+      "message_pattern": ".*checkbox.*isGhost.*not an option.*"
+    },
+    {
+      "rule_id": "SPEC-118",
+      "severity": "warning",
+      "message_pattern": ".*extends 'ghost'.*not a pattern.*"
+    },
+    {
+      "rule_id": "SPEC-118",
+      "severity": "warning",
+      "message_pattern": ".*checked.*`otherwise` 'checked'.*already lists.*"
+    },
+    {
+      "rule_id": "SPEC-118",
+      "severity": "warning",
+      "message_pattern": ".*disabled.*value 'ghosty'.*does not list.*"
+    },
+    {
+      "rule_id": "SPEC-118",
+      "severity": "warning",
+      "message_pattern": ".*selected.*any-of list.*single source.*"
+    },
+    {
+      "rule_id": "SPEC-118",
+      "severity": "warning",
+      "message_pattern": ".*switch.*axis 'z'.*`ranges` do not declare.*"
+    },
+    {
+      "rule_id": "SPEC-118",
+      "severity": "warning",
+      "message_pattern": ".*switch.*'aria-valuenow' for axis 'z' a second time.*"
+    },
+    {
+      "rule_id": "SPEC-118",
+      "severity": "warning",
+      "message_pattern": ".*checkbox.*axis.*inline item contract.*"
+    },
+    {
+      "rule_id": "SPEC-118",
+      "severity": "warning",
+      "message_pattern": ".*checkbox.*part 'ghostpart'.*inline item `parts`.*not an anatomy part.*"
+    },
+    {
+      "rule_id": "SPEC-118",
+      "severity": "warning",
+      "message_pattern": ".*checkbox.*facet 'glow'.*inline item does not declare.*"
+    }
+  ]
+}

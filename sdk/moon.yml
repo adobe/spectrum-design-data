@@ -32,6 +32,7 @@ fileGroups:
     # silently never triggered affected-task detection.
     - "*.toml"
     - "*/*.toml"
+    - "plugins/*/*.toml"
 tasks:
   codegen:
     command: node
@@ -91,11 +92,32 @@ tasks:
       - "/packages/design-data/components/*.json"
       - "/packages/design-data/relationships/*.json"
       - "/packages/design-data/visuals/*.json"
+      - "/packages/design-data/behaviors/**/*.json"
       - "/packages/design-data/icons/*.json"
       - "/packages/design-data/fields/*.json"
       - "/packages/design-data/guidelines/*.json"
       - "/platforms/**/*"
       - "/.design-data.toml"
+    deps:
+      - codegen-check
+  # Hosted shadcn registry for GitHub Pages: site/r/registry.json,
+  # site/r/{component}.json and site/r/spectrum-theme.json. Generated in the
+  # deploy-docs workflow; the output is not committed.
+  shadcn-registry:
+    command: cargo
+    args:
+      - run
+      - --package
+      - design-data-cli
+      - --
+      - shadcn
+      - registry
+      - --output
+      - $workspaceRoot/site/r
+      - --base-url
+      - https://adobe.github.io/spectrum-design-data/r
+    options:
+      cache: false
     deps:
       - codegen-check
   # nextest doesn't run doctests — this covers the runnable ```rust examples

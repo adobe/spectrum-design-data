@@ -154,7 +154,27 @@
     "isDisabled": { "type": "boolean", "default": false },
     "isReadOnly": { "type": "boolean", "default": false },
     "description": { "type": "string" },
-    "errorMessage": { "type": "string" }
+    "errorMessage": { "type": "string" },
+    "items": {
+      "type": "array",
+      "description": "The options listed in the menu, as a flat list.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": { "type": "string" },
+          "icon": {
+            "$ref": "https://opensource.adobe.com/spectrum-design-data/schemas/types/workflow-icon.json",
+            "description": "Icon must be present if the label is not defined."
+          },
+          "description": { "type": "string" },
+          "value": { "type": "string" },
+          "isSelected": { "type": "boolean", "default": false },
+          "hasIcon": { "type": "boolean", "default": false },
+          "isDisabled": { "type": "boolean", "default": false },
+          "isUnavailable": { "type": "boolean", "default": false }
+        }
+      }
+    }
   },
   "states": [
     {
@@ -188,6 +208,8 @@
     },
     {
       "name": "field-label",
+      "presentWhen": { "options": { "label": true } },
+      "component": "field-label",
       "description": "Text label that names the field, placed above or beside it."
     },
     {
@@ -198,7 +220,6 @@
         "leading-icon",
         "prefix",
         "value",
-        "placeholder",
         "error-icon",
         "in-field-progress-circle",
         "in-field-button",
@@ -211,31 +232,33 @@
     },
     {
       "name": "prefix",
-      "description": "Short fixed text shown before the value or placeholder."
+      "description": "Short fixed text shown before the value."
     },
     {
       "name": "value",
-      "description": "Text the user entered or the selected item."
-    },
-    {
-      "name": "placeholder",
-      "description": "Hint text shown while the field is empty."
+      "description": "Text the user entered or the selected item.",
+      "presentWhen": { "options": { "value": true } }
     },
     {
       "name": "error-icon",
-      "description": "Alert icon shown when the field is invalid."
+      "description": "Alert icon shown when the field is invalid.",
+      "presentWhen": { "options": { "isError": true } }
     },
     {
       "name": "in-field-progress-circle",
+      "component": "in-field-progress-circle",
       "description": "Progress circle shown in the field while options load."
     },
     {
       "name": "in-field-button",
+      "component": "in-field-button",
       "description": "Square chevron button with its own background at the end of the field that opens the menu.",
       "required": true
     },
     {
       "name": "help-text",
+      "presentWhen": { "options": { "description": true } },
+      "component": "help-text",
       "description": "Description or error message shown below the field."
     },
     {
@@ -245,7 +268,7 @@
     {
       "name": "focus-indicator",
       "description": "Outline drawn around the field for keyboard focus.",
-      "presentIn": ["keyboard-focus"]
+      "presentWhen": { "states": ["keyboard-focus"] }
     }
   ],
   "anatomyReview": {

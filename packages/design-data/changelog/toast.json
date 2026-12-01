@@ -265,7 +265,7 @@
             {"id":"8cbc6c0d-39","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Value"],"scope":{"property":"line-height-100","options":null},"record":"77cb0b9f-8654-59ca-b86b-19ff4cc26d56","name":"line-height-100","fields":[{"path":"scope.part","after":"text"}]},
             {"id":"8cbc6c0d-40","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Value"],"scope":{"property":"line-height-100","options":null},"record":"d2a0bd68-c8ba-5b72-ac1d-f1640acbc1b5","name":"line-height-100","fields":[{"path":"scope.part","after":"text"}]},
             {"id":"8cbc6c0d-41","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Text and icon"],"scope":{"property":"color","options":null},"record":"1544f5d1-c9f6-5a72-82fa-6b2263ab10bc","name":"color","fields":[],"after":"9b799da8-2130-417e-b7ee-5e1154a89837"},
-            {"id":"8cbc6c0d-42","kind":"component","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"toast/anatomyReview","name":"anatomyReview","fields":[{"path":"anatomyReview.notes","before":"RSP Toast.tsx:622 (close button always drawn), Toast.tsx:331-333 (neutral has no icon), Toast.tsx:605-618 (optional action button). Figma S2 Web toast frames.","after":"Owner decisions (A137, 2026-11-20): explicit root part container; icon (registry alias alert-icon, Figma workflow icon); text part named text; the toast stack is a future Pattern (no part). RSP Toast.tsx:622 (close button always drawn), Toast.tsx:331-333 (neutral has no icon), Toast.tsx:605-618 (optional action button). The Background colour records are pinned to a variant by the bold-fill token they alias in in-line-alert."}]}
+            {"id":"8cbc6c0d-42","kind":"component","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"toast/anatomyReview","name":"anatomyReview","fields":[{"path":"anatomyReview.notes","before":"RSP Toast.tsx:622 (close button always drawn), Toast.tsx:331-333 (neutral has no icon), Toast.tsx:605-618 (optional action button). Figma S2 Web toast frames.","after":"Owner decisions (A137, 2026-11-20): explicit root part container; icon (registry alias alert-icon, Figma workflow icon); text part named text; the toast stack is a future Pattern (no part). RSP Toast.tsx:622 (close button always drawn), Toast.tsx:331-333 (neutral has no icon), Toast.tsx:605-618 (optional action button). The Background color records are pinned to a variant by the bold-fill token they alias in in-line-alert."}]}
           ],
           "metadata": {"count":6,"fields":["anatomyReview.status","scope.part"]}
         }
@@ -294,6 +294,168 @@
             {"id":"fc69dda6-8","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Background"],"scope":{"property":"color","options":{"variant":"neutral"}},"record":"7f343eb3-37f6-5e3d-9e1a-2a320d9182b9","name":"color[variant=neutral]","fields":[{"path":"context","before":"Toast token changes (Jan 2025)","after":"Background"}]}
           ],
           "metadata": {"count":1,"fields":["contextRole"]}
+        }
+      ]
+    },
+    {
+      "release": "3.31.0",
+      "version": "1.4.0",
+      "bump": "minor",
+      "date": "2026-11-21",
+      "commit": "1aae2d73e9b2f2b5ba227881a8aaed230ddadc76",
+      "commits": [
+        {
+          "commit": "1ae6569690f1429b734139c8703f678e59884f64",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2022,"title":"feat(design-data): add toast, alert banner and in-line alert visual recipes","url":"https://github.com/adobe/spectrum-design-data/pull/2022"},
+          "entries": [
+            {"id":"1ae65696-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Text and icon"],"scope":{"property":"color","options":null},"record":"99b84917-3395-5795-a62f-7a1fda121a29","name":"color","fields":[{"path":"$ref","before":"9b799da8-2130-417e-b7ee-5e1154a89837","after":"2b2717e1-3479-4dab-9609-0d694993a1af"}]},
+            {"id":"1ae65696-1","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Text and icon"],"scope":{"property":"color","options":null},"record":"1544f5d1-c9f6-5a72-82fa-6b2263ab10bc","name":"color","fields":[{"path":"$ref","before":"9b799da8-2130-417e-b7ee-5e1154a89837","after":"2b2717e1-3479-4dab-9609-0d694993a1af"}]},
+            {"id":"1ae65696-2","kind":"visual-recipe","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":[],"record":"toast/visual","name":"toast","fields":[]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "3.31.1",
+      "version": "1.5.0",
+      "bump": "minor",
+      "date": "2026-11-21",
+      "commit": "6f91b0186b2b8907ab6ece55b4c0a5984dcc4fdb",
+      "commits": [
+        {
+          "commit": "6f91b0186b2b8907ab6ece55b4c0a5984dcc4fdb",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2033,"title":"feat(design-data): add type-style records to status-light, toast, alert-banner and in-line-alert","url":"https://github.com/adobe/spectrum-design-data/pull/2033"},
+          "entries": [
+            {"id":"6f91b018-0","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Value"],"scope":{"property":"type-style","options":null},"record":"876ed969-e1eb-54bd-bad6-19b87411a327","name":"type-style","fields":[],"after":"567a8eff-028f-4de1-b58a-a0473775219f"}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.0.0",
+      "version": "2.0.0",
+      "bump": "major",
+      "date": "2026-11-21",
+      "commit": "84a3a3a25b832fed1b94bd2edae8141c1013dd49",
+      "commits": [
+        {
+          "commit": "fcdce330770f35d5b768566b55219d17ee2d6940",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2036,"title":"feat(design-data): move status-light, toast and alert-banner recipes to typeStyle","url":"https://github.com/adobe/spectrum-design-data/pull/2036"},
+          "entries": [
+            {"id":"fcdce330-0","kind":"relationship","change":"removed","class":"visual","bump":"major","indirect":false,"contexts":["Value"],"scope":{"property":"font-family","options":null},"record":"c3677542-e73a-5eb8-95ab-98973bc4c0a3","name":"font-family","fields":[],"before":"45d43d4e-a4e4-4c5f-94ec-644a81300eb0"},
+            {"id":"fcdce330-1","kind":"relationship","change":"removed","class":"visual","bump":"major","indirect":false,"contexts":["Value"],"scope":{"property":"font-weight","options":null},"record":"c063a1e1-a223-5d41-b684-35e45723ea7c","name":"font-weight","fields":[],"before":"02a94ddf-1007-4c86-8863-905874e40f95"},
+            {"id":"fcdce330-2","kind":"relationship","change":"removed","class":"visual","bump":"major","indirect":false,"contexts":["Value"],"scope":{"property":"font-style","options":null},"record":"27fe83d6-e215-59cf-ad7a-c29b21de6893","name":"font-style","fields":[],"before":"25668698-bf78-46f4-bc6c-8fea068ddb34"},
+            {"id":"fcdce330-3","kind":"relationship","change":"removed","class":"visual","bump":"major","indirect":false,"contexts":["Value"],"scope":{"property":"font-size","options":null},"record":"1479b02e-3e93-5130-99c7-949a3a8f7fda","name":"font-size","fields":[],"before":"938e2d24-1e90-48f0-a596-595a69103707"},
+            {"id":"fcdce330-4","kind":"relationship","change":"removed","class":"visual","bump":"major","indirect":false,"contexts":["Value"],"scope":{"property":"font-size","options":null},"record":"f6ddc2cd-481d-58e4-a71c-d995e68c44c1","name":"font-size","fields":[],"before":"2f9ee3cf-ccb1-4f0b-aed6-96e472fb7411"},
+            {"id":"fcdce330-5","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"toast/visual/parts/text","name":"text","fields":[{"path":"props.fontFamily.relationship.part","before":"text"},{"path":"props.fontFamily.relationship.property","before":"font-family"},{"path":"props.fontSize.relationship.part","before":"text"},{"path":"props.fontSize.relationship.property","before":"font-size"},{"path":"props.fontWeight.relationship.part","before":"text"},{"path":"props.fontWeight.relationship.property","before":"font-weight"},{"path":"props.typeStyle.relationship.part","after":"text"},{"path":"props.typeStyle.relationship.property","after":"type-style"}]}
+          ]
+        },
+        {
+          "commit": "5d6bd008a946579c54356ac519cfb220dd07b3de",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2037,"title":"feat(design-data)!: anatomy component field and subcomponent flag; recipes read component from anatomy","url":"https://github.com/adobe/spectrum-design-data/pull/2037"},
+          "entries": [
+            {"id":"5d6bd008-0","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"toast/anatomy/button","name":"button","fields":[{"path":"component","after":"button"}]},
+            {"id":"5d6bd008-1","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"toast/anatomy/close-button","name":"close-button","fields":[{"path":"component","after":"close-button"}]},
+            {"id":"5d6bd008-2","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"toast/visual/parts/close-button","name":"close-button","fields":[{"path":"component","before":"close-button"}]}
+          ]
+        },
+        {
+          "commit": "1951adf71da6c4b0d9e5419d91134dfe522e1b69",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2044,"title":"feat(design-data)!: presentWhen replaces presentIn on anatomy parts (spec 7.0.0)","url":"https://github.com/adobe/spectrum-design-data/pull/2044"},
+          "entries": [
+            {"id":"1951adf7-0","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"toast/anatomy/icon","name":"icon","fields":[{"path":"presentWhen.options.variant","after":"negative"}]},
+            {"id":"1951adf7-1","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"toast/visual/parts/icon","name":"icon","fields":[{"path":"visibleWhen.options.variant","before":"negative"}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.5.0",
+      "version": "2.0.1",
+      "bump": "patch",
+      "date": "2026-11-23",
+      "commit": "eb04d44c026bf9667f7bcede2ea19a6b79c7f2c0",
+      "commits": [
+        {
+          "commit": "462d974f56b5d11a198c0ac5eb1ccda8d5c35369",
+          "date": "2026-11-23",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2109,"title":"chore: use US English spelling and add a spelling guard","url":"https://github.com/adobe/spectrum-design-data/pull/2109"},
+          "entries": [
+            {"id":"462d974f-0","kind":"component","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"toast/anatomyReview","name":"anatomyReview","fields":[{"path":"anatomyReview.notes","before":"Owner decisions (A137, 2026-11-20): explicit root part container; icon (registry alias alert-icon, Figma workflow icon); text part named text; the toast stack is a future Pattern (no part). RSP Toast.tsx:622 (close button always drawn), Toast.tsx:331-333 (neutral has no icon), Toast.tsx:605-618 (optional action button). The Background colour records are pinned to a variant by the bold-fill token they alias in in-line-alert.","after":"Owner decisions (A137, 2026-11-20): explicit root part container; icon (registry alias alert-icon, Figma workflow icon); text part named text; the toast stack is a future Pattern (no part). RSP Toast.tsx:622 (close button always drawn), Toast.tsx:331-333 (neutral has no icon), Toast.tsx:605-618 (optional action button). The Background color records are pinned to a variant by the bold-fill token they alias in in-line-alert."}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.8.0",
+      "version": "2.0.2",
+      "bump": "patch",
+      "date": "2026-11-26",
+      "commit": "1818e9c1035fd38f361a0698fb3453477b702552",
+      "commits": [
+        {
+          "commit": "a5c38722cd696272eeff263af75efa8c0b0aa1d8",
+          "date": "2026-11-26",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2190,"title":"chore(design-data): remove redundant token legacyKey pins","url":"https://github.com/adobe/spectrum-design-data/pull/2190"},
+          "entries": [
+            {"id":"a5c38722-0","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width (maximum)"],"record":"b377dd74-b519-4a29-bba1-870b1861915a","name":"maximum-width[scale=desktop,structure=banner]","fields":[{"path":"name.legacyKey","before":"banner-maximum-width"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"a5c38722-1","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width (maximum)"],"record":"61fd56ca-7da4-5336-bc33-8f0df04b8b46","name":"maximum-width[scale=mobile,structure=banner]","fields":[{"path":"name.legacyKey","before":"banner-maximum-width"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.9.0",
+      "version": "2.0.3",
+      "bump": "patch",
+      "date": "2026-11-27",
+      "commit": "7a22cbd98e481c2d56af60373b60312c4008a14e",
+      "commits": [
+        {
+          "commit": "7161bb00cb098860da8b68a7859f4a2d5ae1c6f2",
+          "date": "2026-11-26",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2197,"title":"feat(sdk): show the derived legacy name for every token and drop 164 pins","url":"https://github.com/adobe/spectrum-design-data/pull/2197"},
+          "entries": [
+            {"id":"7161bb00-0","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Background"],"record":"da3a7c08-7f54-4486-bb66-146db21f0627","name":"color[colorScheme=dark,object=background,state=?,variant=informative]","fields":[{"path":"name.legacyKey","before":"informative-background-color-default"}]},
+            {"id":"7161bb00-1","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Background"],"record":"1117b73b-42e3-4ad6-8b26-af76859a27bb","name":"color[colorScheme=dark,object=background,state=?,variant=negative]","fields":[{"path":"name.legacyKey","before":"negative-background-color-default"}]},
+            {"id":"7161bb00-2","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Background"],"record":"82b54f71-7c9e-4388-9e3b-4d13f12fad60","name":"color[colorScheme=dark,object=background,state=?,variant=positive]","fields":[{"path":"name.legacyKey","before":"positive-background-color-default"}]},
+            {"id":"7161bb00-3","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Background"],"record":"3acd52f0-d19c-4174-9ad5-42885ec9d49d","name":"color[colorScheme=light,object=background,state=?,variant=informative]","fields":[{"path":"name.legacyKey","before":"informative-background-color-default"}]},
+            {"id":"7161bb00-4","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Background"],"record":"46204746-7fe7-4f22-887e-2c9b85c3b7bc","name":"color[colorScheme=light,object=background,state=?,variant=negative]","fields":[{"path":"name.legacyKey","before":"negative-background-color-default"}]},
+            {"id":"7161bb00-5","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Background"],"record":"d878d795-2292-4d90-a9e2-37af1d97a532","name":"color[colorScheme=light,object=background,state=?,variant=positive]","fields":[{"path":"name.legacyKey","before":"positive-background-color-default"}]},
+            {"id":"7161bb00-6","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Background"],"record":"02e7121e-71eb-4228-a61a-963d7f2a531b","name":"color[colorScheme=wireframe,object=background,state=?,variant=informative]","fields":[{"path":"name.legacyKey","before":"informative-background-color-default"}]},
+            {"id":"7161bb00-7","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Background"],"record":"ebadb88b-90a3-492e-ba3c-e9f1232b5ce5","name":"color[colorScheme=wireframe,object=background,state=?,variant=negative]","fields":[{"path":"name.legacyKey","before":"negative-background-color-default"}]},
+            {"id":"7161bb00-8","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Background"],"record":"27688f39-6b46-4b40-a3c5-67694a0ff672","name":"color[colorScheme=wireframe,object=background,state=?,variant=positive]","fields":[{"path":"name.legacyKey","before":"positive-background-color-default"}]},
+            {"id":"7161bb00-9","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Background"],"record":"95cf1481-f476-47ce-a45a-54da64b44255","name":"color[object=background,state=?,variant=neutral]","fields":[{"path":"name.legacyKey","before":"neutral-background-color-default"}]},
+            {"id":"7161bb00-10","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (icon to text)"],"record":"42da5f00-7ba7-4a9a-8ab4-6f3552e22fdd","name":"gap[size=xl,structure=base]","fields":[{"path":"name.legacyKey","before":"base-gap-extra-large"}]},
+            {"id":"7161bb00-11","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"b9e67494-44bb-48d9-b4e6-d2385c6ab41d","name":"height[scale=desktop,structure=banner]","fields":[{"path":"name.legacyKey","before":"banner-height"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-12","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height"],"record":"29848bbc-2cd1-5ca9-a0ee-238b841b1a28","name":"height[scale=mobile,structure=banner]","fields":[{"path":"name.legacyKey","before":"banner-height"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."},
+            {"id":"7161bb00-13","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["18px (desktop), 20px (mobile)","20px (desktop), 22px (mobile)"],"record":"64fa4ab7-be93-4420-8cdc-a6ef91499852","name":"padding-vertical[structure=banner]","fields":[{"path":"name.legacyKey","before":"banner-padding-vertical"}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.13.0",
+      "version": "2.1.0",
+      "bump": "minor",
+      "date": "2026-11-29",
+      "commit": "4887fe24f97dc8204277b7b288cc6fe7694f6987",
+      "commits": [
+        {
+          "commit": "08799f5a100a47c7b55d11094823d5ebc01a5002",
+          "date": "2026-11-28",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2275,"title":"feat(design-data): behavior contract for toast","url":"https://github.com/adobe/spectrum-design-data/pull/2275"},
+          "entries": [
+            {"id":"08799f5a-0","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"toast/options/isOpen","name":"isOpen","fields":[],"after":{"type":"boolean","default":false,"description":"Whether the toast is showing (as Tooltip; S2 has no controlled prop, its queue holds the entries). Dismiss, or a timeout while isAutoDismissible, closes it."}},
+            {"id":"08799f5a-1","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"toast/options/timeout","name":"timeout","fields":[],"after":{"type":"number","description":"units: milliseconds. No default: unset means the toast does not auto-dismiss. React Spectrum S2 addToast raises a set value to at least 5000 and drops it when the toast has an actionLabel (WCAG 2.2.1). The adapter runs the timer and raises timeout; the contract does not compare it."}},
+            {"id":"08799f5a-2","kind":"option","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"toast/options/isAutoDismissible","name":"isAutoDismissible","fields":[{"path":"description","after":"Whether the toast closes itself on timeout. An adapter does not auto-dismiss a toast that has an actionLabel (React Spectrum S2, WCAG 2.2.1)."}]},
+            {"id":"08799f5a-3","kind":"visual","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"toast/visual/notVisual","name":"notVisual","fields":[{"path":"notVisual","before":["isAutoDismissible","actionLabel"],"after":["isAutoDismissible","actionLabel","isOpen","timeout"]}]}
+          ]
         }
       ]
     }

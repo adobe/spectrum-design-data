@@ -27,6 +27,7 @@
     },
     "label": {
       "kind": "text",
+      "text": { "option": "label" },
       "props": {
         "overflow": { "value": "wrap" },
         "typeStyle": {
@@ -38,23 +39,23 @@
         "color": {
           "relationship": {
             "property": "content-color",
-            "context": "Label and asterisk icon"
+            "part": "container"
           }
         }
       }
     },
     "necessity-indicator": {
       "kind": "icon",
-      "icon": { "set": "ui", "name": "asterisk" },
-      "visibleWhen": {
-        "options": { "isRequired": true, "necessityIndicator": "icon" }
+      "icon": {
+        "set": "ui",
+        "name": "asterisk"
       },
       "props": {
         "width": [
           {
             "relationship": {
               "property": "size",
-              "context": "Asterisk UI icon asset"
+              "part": "necessity-indicator"
             }
           }
         ],
@@ -62,14 +63,14 @@
           {
             "relationship": {
               "property": "size",
-              "context": "Asterisk UI icon asset"
+              "part": "necessity-indicator"
             }
           }
         ],
         "color": {
           "relationship": {
             "property": "content-color",
-            "context": "Label and asterisk icon"
+            "part": "container"
           }
         }
       }

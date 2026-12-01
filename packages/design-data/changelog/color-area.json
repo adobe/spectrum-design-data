@@ -150,7 +150,7 @@
         {
           "commit": "23810aed8b8f2fc745bbaa75b3e24a6be61c5c8a",
           "date": "2026-11-20",
-          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":1996,"title":"feat(design-data): colour anatomy apply and identity migration (A7)","url":"https://github.com/adobe/spectrum-design-data/pull/1996"},
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":1996,"title":"feat(design-data): color anatomy apply and identity migration (A7)","url":"https://github.com/adobe/spectrum-design-data/pull/1996"},
           "entries": [
             {"id":"23810aed-0","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"border-width","options":null},"record":"e6851ae4-79da-57d1-8d80-4af81667294f","name":"border-width","fields":[{"path":"context","before":"Color area border","after":"Border"}]},
             {"id":"23810aed-1","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"corner-radius","options":null},"record":"eaced5b4-0560-5596-9571-9113d87c9c7e","name":"corner-radius","fields":[{"path":"context","before":"Color area border","after":"Border"}]},
@@ -163,6 +163,84 @@
             {"id":"23810aed-8","kind":"component","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"color-area/anatomyReview","name":"anatomyReview","fields":[{"path":"anatomyReview.notes","before":"RSP ColorArea.tsx:69-79 (border on the area), ColorHandle.tsx:37-40 and gen2 color-handle.css:85-95 (handle grows on focus, no separate ring); focus-indicator dropped.","after":"RSP ColorArea.tsx:69-79 (border on the area), ColorHandle.tsx:37-40 and gen2 color-handle.css:85-95 (handle grows on focus, no separate ring); focus-indicator dropped. A7 (2026-11-20): option background dropped (no source has it); every record is on container."}]}
           ],
           "metadata": {"count":25,"fields":["anatomyReview.status","context","contextRole","scope.attribute","scope.part"]}
+        }
+      ]
+    },
+    {
+      "release": "4.0.0",
+      "version": "2.0.1",
+      "bump": "patch",
+      "date": "2026-11-21",
+      "commit": "84a3a3a25b832fed1b94bd2edae8141c1013dd49",
+      "commits": [
+        {
+          "commit": "5d6bd008a946579c54356ac519cfb220dd07b3de",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2037,"title":"feat(design-data)!: anatomy component field and subcomponent flag; recipes read component from anatomy","url":"https://github.com/adobe/spectrum-design-data/pull/2037"},
+          "entries": [
+            {"id":"5d6bd008-0","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"color-area/anatomy/color-handle","name":"color-handle","fields":[{"path":"component","after":"color-handle"}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.2.0",
+      "version": "2.1.0",
+      "bump": "minor",
+      "date": "2026-11-22",
+      "commit": "87b260bbe5d94c023288877de921a06ef084fed3",
+      "commits": [
+        {
+          "commit": "87b260bbe5d94c023288877de921a06ef084fed3",
+          "date": "2026-11-22",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2081,"title":"feat(design-data): add S2 channel options to color slider, area and wheel","url":"https://github.com/adobe/spectrum-design-data/pull/2081"},
+          "entries": [
+            {"id":"87b260bb-0","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"color-area/options/color","name":"color","fields":[],"after":{"type":"string","description":"The color whose two channels the area adjusts (S2 value). The gradient is computed from it and the channels. Accepts a CSS color string: #rgb, #rgba, #rrggbb, #rrggbbaa, rgb(), rgba(), hsl(), hsla(), hsb(), hsba() or transparent (the forms the ramp engine parses)."}},
+            {"id":"87b260bb-1","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"color-area/options/colorSpace","name":"colorSpace","fields":[],"after":{"type":"string","description":"The color space of the two channels (S2 colorSpace). Defaults to the color's own space.","values":[{"value":"rgb"},{"value":"hsl"},{"value":"hsb"}]}},
+            {"id":"87b260bb-2","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"color-area/options/xChannel","name":"xChannel","fields":[],"after":{"type":"string","description":"The color channel on the horizontal axis (S2 xChannel). Must differ from yChannel.","values":[{"value":"hue"},{"value":"saturation"},{"value":"lightness"},{"value":"brightness"},{"value":"red"},{"value":"green"},{"value":"blue"}]}},
+            {"id":"87b260bb-3","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"color-area/options/yChannel","name":"yChannel","fields":[],"after":{"type":"string","description":"The color channel on the vertical axis (S2 yChannel). Must differ from xChannel.","values":[{"value":"hue"},{"value":"saturation"},{"value":"lightness"},{"value":"brightness"},{"value":"red"},{"value":"green"},{"value":"blue"}]}}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.3.0",
+      "version": "2.2.0",
+      "bump": "minor",
+      "date": "2026-11-23",
+      "commit": "7b7c3350ac2f67ea62e2684b6c5737e7f01f344f",
+      "commits": [
+        {
+          "commit": "1501aeed0277a01d90e98f63e9a3e500af8242e8",
+          "date": "2026-11-22",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2078,"title":"feat(design-data): add color-slider and color-area visual recipes","url":"https://github.com/adobe/spectrum-design-data/pull/2078"},
+          "entries": [
+            {"id":"1501aeed-0","kind":"anatomy-part","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"color-area/anatomy/fill","name":"fill","fields":[],"after":{"name":"fill","description":"The lower channel layer of the area gradient, computed from the color and the channels.","presentWhen":{"options":{"isDisabled":false,"color":true}}}},
+            {"id":"1501aeed-1","kind":"anatomy-part","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"color-area/anatomy/overlay","name":"overlay","fields":[],"after":{"name":"overlay","description":"The upper channel layer, drawn over the lower one.","presentWhen":{"options":{"isDisabled":false,"color":true}}}},
+            {"id":"1501aeed-2","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"color-area/anatomy/container","name":"container","fields":[{"path":"contains","before":["color-handle"],"after":["fill","overlay","color-handle"]}]},
+            {"id":"1501aeed-3","kind":"visual-recipe","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":[],"record":"color-area/visual","name":"color-area","fields":[]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.6.0",
+      "version": "2.2.1",
+      "bump": "patch",
+      "date": "2026-11-24",
+      "commit": "5b27625e31d7c3969edf8ec6bb9f982092761193",
+      "commits": [
+        {
+          "commit": "96efb8e7adeb5ed093c4c755df110675e0ff7db3",
+          "date": "2026-11-24",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2146,"title":"fix(design-data): default color-slider and color-area color so the gradient draws","url":"https://github.com/adobe/spectrum-design-data/pull/2146"},
+          "entries": [
+            {"id":"96efb8e7-0","kind":"option","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"color-area/options/color","name":"color","fields":[{"path":"default","after":"#ff0000"}]},
+            {"id":"96efb8e7-1","kind":"option","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"color-area/options/colorSpace","name":"colorSpace","fields":[{"path":"default","after":"hsb"}]},
+            {"id":"96efb8e7-2","kind":"option","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"color-area/options/colorSpace","name":"colorSpace","fields":[{"path":"description","before":"The color space of the two channels (S2 colorSpace). Defaults to the color's own space.","after":"The color space of the two channels (S2 colorSpace). Defaults to hsb."}]},
+            {"id":"96efb8e7-3","kind":"option","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"color-area/options/xChannel","name":"xChannel","fields":[{"path":"default","after":"saturation"}]},
+            {"id":"96efb8e7-4","kind":"option","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"color-area/options/yChannel","name":"yChannel","fields":[{"path":"default","after":"brightness"}]}
+          ]
         }
       ]
     }

@@ -1,0 +1,142 @@
+[
+  {
+    "name": "wrapped-label-narrow",
+    "label": "Three word label",
+    "width": 100
+  },
+  {
+    "name": "error",
+    "options": {
+      "isError": true
+    }
+  },
+  {
+    "name": "error-hover",
+    "options": {
+      "isError": true
+    },
+    "states": ["hover"]
+  },
+  {
+    "name": "error-keyboard-focus",
+    "options": {
+      "isError": true
+    },
+    "states": ["keyboard-focus"]
+  },
+  {
+    "name": "error-selected",
+    "options": {
+      "isError": true,
+      "isSelected": true
+    }
+  },
+  {
+    "name": "error-selected-hover",
+    "options": {
+      "isError": true,
+      "isSelected": true
+    },
+    "states": ["hover"]
+  },
+  {
+    "name": "error-selected-down",
+    "options": {
+      "isError": true,
+      "isSelected": true
+    },
+    "states": ["down"]
+  },
+  {
+    "name": "error-selected-dark",
+    "colorScheme": "dark",
+    "options": {
+      "isError": true,
+      "isSelected": true
+    }
+  },
+  {
+    "name": "error-dark",
+    "colorScheme": "dark",
+    "options": {
+      "isError": true
+    }
+  },
+  {
+    "name": "error-selected-keyboard-focus",
+    "options": {
+      "isError": true,
+      "isSelected": true
+    },
+    "states": ["keyboard-focus"]
+  },
+  {
+    "name": "error-down",
+    "options": {
+      "isError": true
+    },
+    "states": ["down"]
+  },
+  {
+    "name": "indeterminate-hover",
+    "options": {
+      "isIndeterminate": true
+    },
+    "states": ["hover"]
+  },
+  {
+    "name": "indeterminate-hover-dark",
+    "colorScheme": "dark",
+    "options": {
+      "isIndeterminate": true
+    },
+    "states": ["hover"]
+  },
+  {
+    "name": "indeterminate-down",
+    "options": {
+      "isIndeterminate": true
+    },
+    "states": ["down"]
+  },
+  {
+    "name": "indeterminate-down-dark",
+    "colorScheme": "dark",
+    "options": {
+      "isIndeterminate": true
+    },
+    "states": ["down"]
+  },
+  {
+    "name": "indeterminate-keyboard-focus",
+    "options": {
+      "isIndeterminate": true
+    },
+    "states": ["keyboard-focus"]
+  },
+  {
+    "name": "indeterminate-keyboard-focus-dark",
+    "colorScheme": "dark",
+    "options": {
+      "isIndeterminate": true
+    },
+    "states": ["keyboard-focus"]
+  },
+  {
+    "name": "single-line-m",
+    "size": "m",
+    "label": "Label"
+  },
+  {
+    "name": "wrapped-label-128-m",
+    "size": "m",
+    "label": "Three word long label for wrapping test here",
+    "width": 128
+  },
+  {
+    "name": "wrapped-label-128-xl",
+    "size": "xl",
+    "label": "Three word long label for wrapping test here",
+    "width": 128
+  }
+]

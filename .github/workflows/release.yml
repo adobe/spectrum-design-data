@@ -36,7 +36,7 @@ concurrency: ${{ github.workflow }}-${{ github.ref }}
 #     build failure blocks the publish.
 #
 # The native design-data-cli binary is delivered via GitHub Releases (and
-# optionally cargo install / Homebrew). The @adobe/design-data npm package is
+# Homebrew). The @adobe/design-data npm package is
 # now the JS/wasm library glue, not a CLI launcher.
 # ──────────────────────────────────────────────────────────────────────────────
 
@@ -55,7 +55,7 @@ jobs:
       # The checkout token is git's push credential. The default GITHUB_TOKEN is a GitHub App
       # and cannot push workflow files, so a version-branch or tag push is rejected whenever
       # main's .github/workflows changed since that commit. GH_TOKEN is a PAT with `workflow` scope.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
           token: ${{ secrets.GH_TOKEN }}
@@ -74,9 +74,10 @@ jobs:
             echo "cliReleaseNeeded=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: "20.17.0"
+          package-manager-cache: false
 
       - run: npm install -g npm@11.6.2
 
@@ -147,6 +148,8 @@ jobs:
           version: pnpm run version
         env:
           GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+          # The version commit is machine-generated; developer hooks (lint-staged) must not block it.
+          HUSKY: "0"
 
   # ── Phase 2a: build — runs only when CLI version is not yet released ────────
   # Builds design-data-wasm's pkg/** (gitignored, rebuilt from source) via
@@ -159,7 +162,7 @@ jobs:
     if: needs.changesets.outputs.hasChangesets == 'false'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Set up Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -182,9 +185,10 @@ jobs:
           shared-key: rust-ci-${{ hashFiles('sdk/Cargo.toml') }}
           save-if: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: "20.17.0"
+          package-manager-cache: false
 
       - run: npm install -g pnpm@10.17.1
 
@@ -207,7 +211,7 @@ jobs:
         run: moon run spectrum-hub-fetcher:test design-data-mcp:test design-data-agent-mcp:test design-data-mcp-eval:test
 
       - name: Upload wasm package build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: wasm-pkg-build
           path: sdk/wasm/pkg
@@ -218,7 +222,7 @@ jobs:
         run: moon run sdk-wasm-visual:build-package
 
       - name: Upload visual engine package build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: visual-pkg-build
           path: |
@@ -262,7 +266,7 @@ jobs:
             ext: ".exe"
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Set up Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -285,9 +289,10 @@ jobs:
           workspaces: "sdk -> sdk/target"
           key: ${{ matrix.target }}
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: "20.17.0"
+          package-manager-cache: false
 
       - run: npm install -g pnpm@10.17.1
 
@@ -323,7 +328,7 @@ jobs:
              dist/${{ matrix.platform }}/design-data${{ matrix.ext }}
 
       - name: Upload binary artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: design-data-${{ matrix.platform }}
           path: dist/${{ matrix.platform }}/design-data${{ matrix.ext }}
@@ -348,14 +353,15 @@ jobs:
       id-token: write # Required for npm trusted publishing (OIDC)
     steps:
       # Pushes the package tags, so it needs the PAT with `workflow` scope too (see the changesets job).
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
           token: ${{ secrets.GH_TOKEN }}
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: "20.17.0"
+          package-manager-cache: false
 
       # npm 11.6.2 required for OIDC trusted publishing
       - run: npm install -g npm@11.6.2
@@ -381,13 +387,13 @@ jobs:
       # a non-OIDC-capable npm/pnpm shim on PATH, which breaks the npm
       # trusted-publishing step below if it runs in this job.
       - name: Download wasm package build
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: wasm-pkg-build
           path: sdk/wasm/pkg
 
       - name: Download visual engine package build
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: visual-pkg-build
           path: sdk/wasm-visual
@@ -454,7 +460,7 @@ jobs:
       # npm-only releases) or when it failed.
       - name: Download binary artifacts
         if: needs.build-binaries.result == 'success' && github.ref == 'refs/heads/main'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           pattern: design-data-*
           merge-multiple: false
@@ -473,7 +479,7 @@ jobs:
           gh release create "${TAG}" \
             --target "${GITHUB_SHA}" \
             --title "design-data CLI ${CLI_VERSION}" \
-            --notes "Native CLI binary for \`design-data\` v${CLI_VERSION}. Install via \`cargo install design-data-cli\` or download below." \
+            --notes "Native CLI binary for \`design-data\` v${CLI_VERSION}. Install via Homebrew (\`brew tap adobe/spectrum-design-data https://github.com/adobe/spectrum-design-data && brew install adobe/spectrum-design-data/design-data\`) or download below." \
             || true
           # Each platform's artifact directory contains a same-named
           # `design-data` binary (matrix.platform disambiguates the dir, not

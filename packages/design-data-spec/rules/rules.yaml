@@ -404,7 +404,7 @@ rules:
       and that matches a declared component.options.<key> with a values[] list, the token's value
       MUST appear in that values[] list. Reserved fields (component, variant, state, anatomy,
       property, colorScheme, scale, contrast, uuid, object, category) are excluded; variant is
-      owned by SPEC-019. This rule generalises SPEC-019 to all remaining option-enum fields
+      owned by SPEC-019. This rule generalizes SPEC-019 to all remaining option-enum fields
       (style, size, staticColor, etc.) at advisory severity.
     message: "Token '{token}' has {field} '{value}' which is not declared on component '{component}'"
     spec_ref: spec/component-format.md#options
@@ -744,12 +744,12 @@ rules:
     layer: 2
     category: reference-integrity
     assert: >
-      Every `when.options` key (and `visibleWhen.options` key) in a visual recipe MUST be an
+      Every `when.options` key in a visual recipe MUST be an
       option of the component, with a value in that option's `values` (a boolean option
-      requires a boolean). Every `when.states` / `visibleWhen.states` entry MUST be the `name`
+      requires a boolean). Every `when.states` entry MUST be the `name`
       of a state declared by the component. Every `{name}` placeholder in a `token` or
       `relationship` selector MUST be `size`, `sizeIndex` or an option of the component that
-      declares `values`. A `position` condition MUST list only `first`, `middle`, `last` or `only`,
+      declares `values`. A `position` or `rowPosition` condition MUST list only `first`, `middle`, `last` or `only`,
       and MUST appear only on a part a root's `repeat` names or a part inside it.
     message: "Option '{option}' of '{component}' has no value {value}"
     spec_ref: spec/component-visuals.md#validation
@@ -820,7 +820,7 @@ rules:
     layer: 2
     category: component
     note: >
-      A name counts as used when a `when` or `visibleWhen` condition names it, when a token the
+      A name counts as used when a `when` condition or the `presentWhen` of an anatomy part the recipe draws names it, when a token the
       recipe binds carries the state, or when it is implied: `size` by `sizeScale`, `label` by a
       text part, and `isDisabled` or `isSelected` by the `disabled` or `selected` states (and the
       reverse). New recipes MUST be free of this warning; existing recipes are held at a baseline.
@@ -931,7 +931,7 @@ rules:
     category: component
     note: >
       One diagnostic for the whole dataset, so the gap stays visible without a line per
-      component. Never an error: anatomy is authored as recipes are built. A component with
+      component. Skips deprecated components (`lifecycle.deprecatedIn`). Never an error: anatomy is authored as recipes are built. A component with
       anatomy and no `anatomyReview` counts as draft.
     assert: >
       A component that has relationship records SHOULD declare anatomy, and a component's
@@ -941,36 +941,22 @@ rules:
     introduced_in: "1.0.0-draft"
 
   - id: SPEC-074
-    name: anatomy-present-in-declared
+    name: anatomy-present-when-declared
     severity: error
     layer: 2
     category: reference-integrity
     note: >
-      The anatomy version of SPEC-054. State names are compared after normalization, so
-      `focus`, `key-focus` and `keyboard-focus` are one state. A part that lists `presentIn`
-      on a component that declares no states is also reported.
+      The anatomy version of SPEC-054 and SPEC-064. State names are compared after normalization,
+      so `focus`, `key-focus` and `keyboard-focus` are one state. A part that lists
+      `presentWhen.states` on a component that declares no states is also reported. Option
+      names and values are checked as SPEC-064 checks them (an enum value is a listed value; a
+      boolean option takes a boolean).
     assert: >
-      Every entry of an anatomy part's `presentIn` MUST match a state declared on the same
-      component.
+      Every `presentWhen.states` entry of an anatomy part MUST match a state declared on the
+      same component, every `presentWhen.options` key MUST be an option the component declares,
+      and every value MUST be one that option allows.
     message: "Anatomy part '{part}' on component '{component}' is present in state '{state}', but it is not a declared state"
-    spec_ref: spec/anatomy-format.md#presentin
-    introduced_in: "1.0.0-draft"
-
-  - id: SPEC-075
-    name: visual-present-in-matches-anatomy
-    severity: error
-    layer: 2
-    category: component
-    note: >
-      Keeps a recipe's `visibleWhen.states` and the anatomy's `presentIn` from drifting. States
-      are compared after normalization. `visibleWhen.states` means every listed state, and
-      `presentIn` means any listed state, so a difference is an error only when neither side
-      lists more than one state; otherwise it is reported at info level.
-    assert: >
-      For a recipe part that is also an anatomy part, the recipe's `visibleWhen.states` MUST
-      equal the anatomy part's `presentIn`.
-    message: "Recipe part '{part}' of '{component}' is visible in {recipeStates}, but its anatomy presentIn lists {presentIn}"
-    spec_ref: spec/anatomy-format.md#presentin
+    spec_ref: spec/anatomy-format.md#presentwhen
     introduced_in: "1.0.0-draft"
 
   - id: SPEC-076
@@ -1180,7 +1166,7 @@ rules:
     assert: >
       A `component` part MUST name a declared component that has a visual recipe. Each `with`
       key MUST be an option of that component with a valid value, and a `{option}` binding MUST
-      name an option of the host of the same type. `sizeMap` MUST have an entry for every
+      name an option of the host of the same type. A `{option, map}` binding MUST name a host option, key only values of it (a boolean's as "true"/"false") and map to valid values of the nested option. `sizeMap` MUST have an entry for every
       `sizeScale` key of the host, each a `sizeScale` key of the nested recipe. A recipe MUST NOT
       nest itself, directly or through other recipes, or nest more than two levels deep. The part
       MUST NOT be the root and MUST be a child of the root or of a box with a `direction`.
@@ -1217,7 +1203,7 @@ rules:
     note: >
       The main word is the text before the first parenthesis. A compound is split at `and` and
       commas. Matching ignores case and stray whitespace. Existing data is held at a baseline
-      (sdk/core/tests/fixtures/recipe-lint-baseline.json) until the vocabulary is cleaned up.
+      (the lint section of sdk/core/tests/fixtures/components/<name>/baselines.json) until the vocabulary is cleaned up.
     assert: >
       The main word of a relationship `context` SHOULD be a label or alias in
       registry/relationship-contexts.json.
@@ -1232,11 +1218,13 @@ rules:
     category: relationship
     note: >
       A recipe binds on `(property, context)`, so a context-less record is only reachable through
-      an alias chain from a contexted record. Deprecated records are exempt. Existing data is
+      an alias chain from a contexted record. Deprecated records are exempt, and so is a record
+      with a non-empty `legacyKey`, which the legacy token name addresses. Existing data is
       held at a baseline until the contexts are applied.
     assert: >
-      A live relationship with no `context` SHOULD be referenced, directly or through other
-      relationships' `$ref` uuids, by a relationship that has a `context`.
+      A live relationship with no `context` and no `legacyKey` SHOULD be referenced, directly or
+      through other relationships' `$ref` uuids, by a relationship that has a `context`. A live
+      relationship with a non-empty `legacyKey` is exempt.
     message: "Relationship {scope} has no context and no contexted record references it; add a context so a recipe can bind it"
     spec_ref: spec/relationship-format.md#context
     introduced_in: "1.0.0-draft"
@@ -1431,7 +1419,10 @@ rules:
       array option; (4) a `collection` slot has a `part` with an anatomy parent (a part listing it
       in `contains`), and that parent hosts at most one collection slot; (5) `min` <= `max` and
       `max` >= 1; (6) `acceptsOnly` requires `accepts`; (7) slot names are unique (several slots
-      may share one part). (8) A slot SHOULD be named `default` or after its part.
+      may share one part). (8) A slot SHOULD be named `default` or after its part. (9) A slot's `demo`
+      is on a slot with a `part` and no `collection`; each entry names a component in `accepts`
+      and options that component declares, except `label` (a listed `values` set limits the value); the number of
+      entries is within `min` and `max`.
     message: "Slot '{slot}' of '{component}' names part '{part}', which is not a declared anatomy part"
     spec_ref: spec/component-format.md#slots
     introduced_in: "1.0.0-draft"
@@ -1453,4 +1444,387 @@ rules:
       never be chosen. Every inner `{alias}` of the composite MUST resolve in every `scale` mode.
     message: "A 'type-style' relationship must $ref a typography composite, but '{token}' is not one"
     spec_ref: spec/relationship-format.md#type-style-records
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-106
+    name: anatomy-part-component-valid
+    severity: error
+    layer: 2
+    category: component-contract
+    note: >
+      An anatomy part `component` says the part is another component drawn inside this one. A
+      deprecated part is skipped.
+    assert: >
+      An anatomy part's `component` MUST name a declared component that is not deprecated and is
+      not the component itself.
+    message: "Part '{part}' of '{component}' has component '{target}', which is {problem}"
+    spec_ref: spec/anatomy-format.md#another-component-as-a-part
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-107
+    name: relationship-item-position-valid
+    severity: error
+    layer: 2
+    category: reference-integrity
+    note: >
+      `scope.itemPosition` is the place of one drawn copy of a collection slot's repeated part.
+      It has no meaning on any other part.
+    assert: >
+      A relationship's `scope.itemPosition` MUST be `first`, `middle`, `last` or `only`, and its
+      `scope.part` MUST be the part of a collection slot of the component, or a part inside it.
+    message: "scope.part {part} is not the repeated part of a collection slot of '{component}' or a part inside it"
+    spec_ref: spec/relationship-format.md#derived-item-position
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-108
+    name: visual-slot-part-valid
+    severity: error
+    layer: 2
+    category: component-contract
+    note: >
+      A recipe part of kind `slot` draws the components a render request puts in one slot of the
+      component. The compiler embeds the recipe of every accepted component, so the slot has to
+      list them.
+    assert: >
+      A `slot` part MUST be the `part` of exactly one non-collection slot of the component, and
+      that slot MUST declare `accepts`. Every accepted component MUST be declared, have a recipe
+      and not nest the host. The part's `with` options MUST be options of at least one accepted
+      component and valid for every one that declares them, `sizeMap` MUST cover every host size
+      and map into each accepted recipe's `sizeScale`, and the part MUST sit in the root or a row box.
+    message: "Slot part '{part}' of '{component}': {problem}"
+    spec_ref: spec/component-visuals.md#slot-parts
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-109
+    name: platform-deviation-file-valid
+    severity: error
+    layer: 1
+    category: manifest
+    note: >
+      The schema half is checked when the manifest loads (a file that fails it rejects the
+      load); the uniqueness half is this rule. Conformance fixtures are in
+      `conformance/deviations/`.
+    assert: >
+      A platform manifest `extensions/deviations/` file MUST validate against
+      `platform-deviation.schema.json`, and each deviation `id` MUST be unique within the file.
+    message: "Deviations file '{file}': {problem}"
+    spec_ref: spec/manifest.md#extensionsdeviations
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-110
+    name: platform-deviation-selector-resolves
+    severity: error
+    layer: 2
+    category: reference-integrity
+    note: >
+      Follows the pattern of SPEC-060 and SPEC-061 for recipes. Skipped when no component
+      catalog is loaded. The reference SDK resolves against the platform's view: the manifest
+      is applied first, so `componentAliases`, platform-declared components and platform
+      anatomy are in effect (a file for an alias key checks against its target).
+    assert: >
+      A deviation's `component` MUST resolve to a declared component, directly or through
+      `componentAliases`. Its `part` MUST be a part of the resolved component's anatomy. Every
+      `when.states` value MUST be a state of the component, every `when.options` key MUST be an
+      option of the component with every value one of its values, and every `when.modes` key and
+      value MUST be a known mode set and mode.
+    message: "Deviation '{id}' of '{component}': {problem}"
+    spec_ref: spec/manifest.md#extensionsdeviations
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-111
+    name: platform-deviation-property-set
+    severity: warning
+    layer: 2
+    category: component-contract
+    note: >
+      A deviation with no `property` or no `part` is documentation and is not checked, and so
+      is a property `render-compare` does not compare yet (`fontFamily`, `opacity`). A
+      component with no recipe is skipped. The CLI `validate` loads foundation recipes only with
+      `--visuals-path` (a platform's own recipes are always in effect), so a foundation
+      recipe is checked only then.
+    assert: >
+      A deviation's `property`, when present together with `part`, SHOULD be a property the
+      effective recipe sets for that part.
+    message: "Deviation '{id}' of '{component}': part '{part}' has no '{property}' in the recipe"
+    spec_ref: spec/manifest.md#extensionsdeviations
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-112
+    name: floating-part-well-formed
+    severity: error
+    layer: 2
+    category: component
+    note: >
+      A part with `floating` is drawn outside the root, beside one of its sides. It takes no
+      part in the root's layout, so it cannot also be the root, a child or a `placement` part.
+      It is sized by its own `width` and `height`, or by its layout when it hosts `children`.
+    assert: >
+      A part with `floating` MUST NOT be the root or a child of another part, MUST be a `box`
+      (or a `component` placed by `side` or `position`) with no `placement`, and MUST either have `children` or bind both `width` and `height`.
+    message: "Floating part '{part}' of '{component}' {problem}"
+    spec_ref: spec/component-visuals.md#floating-parts
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-113
+    name: path-well-formed
+    severity: error
+    layer: 2
+    category: component
+    note: >
+      A part with `path` is drawn as a closed vector shape in its box. The engine reads a
+      small SVG path subset and refuses data it cannot draw (arcs, malformed or oversized
+      data), so a recipe that passes validation draws.
+    assert: >
+      A part with `path` MUST be a `box` that binds `width` and `height`, and its `path` MUST
+      have a string `d` of `M L H V C S Q T Z` commands within 4096 bytes, 1024 numbers and
+      coordinates of at most 1000000 (100000 after scaling to the box), an optional `viewBox` of two positive numbers, and an
+      optional `fillRule` of `nonzero` or `evenodd`.
+    message: "Path part '{part}' of '{component}' {problem}"
+    spec_ref: spec/component-visuals.md#path-shapes
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-114
+    name: floating-position-well-formed
+    severity: error
+    layer: 2
+    category: component
+    note: >
+      A `floating.position` places a floating part at a fraction of a part's box along one or
+      two axes, driven by an option. It replaces `side`, and a length axis sizes the part, so
+      the part binds no size there.
+    assert: >
+      A `floating` MUST have exactly one of `side` and `position`. A `position` MUST have `x`
+      or `y`; `of` MUST name a non-floating part; each axis (or entry of an axis list) MUST have a `value`, and optional
+      `min`, `max` and `from`, each `{ "option": name }` or `{ "value": number }`; `from`
+      and a part that binds no size on the axis need `length: true`, and a `length` axis part
+      MUST NOT bind that size, have `children` or be a `component` part; an option MUST be a number option of the component when it declares options.
+    message: "Floating part '{part}' of '{component}' {problem}"
+    spec_ref: spec/component-visuals.md#floating-parts
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-115
+    name: gradient-ramp-well-formed
+    severity: error
+    layer: 2
+    category: component
+    note: >
+      A `gradient` draws either listed `stops` or a `ramp` the engine computes from a color
+      option and a channel (a color slider's track, or one layer of a color area).
+    assert: >
+      A `gradient` MUST have exactly one of `stops` and `ramp`. A `ramp` MUST have a `color`
+      that is `{ "option": name }` and a `channel`; `channel`, `space` and `z` are each
+      `{ "option": name }` or `{ "value": name }`. An option MUST be a string option of the
+      component when it declares options; a literal channel MUST be hue, saturation, lightness,
+      brightness, red, green, blue or alpha, and a literal space hsl, hsb or rgb. With every
+      input a literal, the ramp MUST be drawable: the channel exists in the space, and an area
+      layer (`z` present) is hsl or hsb and not for `z` itself unless it is hue.
+    message: "Gradient of part '{part}' of '{component}' {problem}"
+    spec_ref: spec/component-visuals.md#value-sources
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-116
+    name: grid-and-nested-repeat-well-formed
+    severity: error
+    layer: 2
+    category: component
+    note: >
+      A `grid` lays a root's cells out in columns; a `repeat` may sit inside a repeated copy, so
+      a tree can repeat its children level by level.
+    assert: >
+      `direction: grid` MUST be declared only on the root, a repeated part, or a `box` child of one,
+      and MUST come
+      with `columns`, a whole number from 1 through 100 (a literal) or a `dimension` option.
+      `columnGap` and `rowGap` literals MUST NOT be negative, and `columns`, `columnGap` and
+      `rowGap` MUST NOT be bound on a part whose direction is not `grid`. `repeat` MUST be
+      declared on such a part too, and repeats, grids and subtrees MUST NOT nest deeper than 6.
+      The placement checks (a `repeat` or `grid` sits where the engine lays it out as a root) are
+      skipped when no component catalog is loaded, as in `validate-dataset`, because a repeated
+      part is known only from the component's slots.
+    message: "Recipe of '{component}': {problem}"
+    spec_ref: spec/component-visuals.md#subtrees
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-117
+    name: image-fill-well-formed
+    severity: error
+    layer: 2
+    category: component
+    note: >
+      A part's `image` draws a picture in a box, or a placeholder when it has no source. The
+      source is a data: URI the engine decodes itself; nothing is fetched.
+    assert: >
+      A part with `image` MUST be a `box` without `path`. `source`, when present, MUST be exactly
+      one of `{ "option": name }` (a string option of the component when it declares options)
+      and `{ "value": uri }`, and a literal `uri` MUST be a `data:image/png;base64` URI that
+      decodes within the size limits (2 MiB of URI, 4096 pixels a side, 4 million pixels). `fit`
+      MUST be cover, contain, fill or none, and `position` two numbers from 0 through 1.
+    message: "Image part '{part}' of '{component}' {problem}"
+    spec_ref: spec/component-visuals.md#image-fills
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-118
+    name: behavior-references-resolve
+    severity: warning
+    layer: 2
+    category: component
+    note: >
+      Behavior contracts (`behaviors/<component>.json`, spec/behavior-contract.md) are new and
+      no component has one yet, so the rules are warnings until a component migrates (expand,
+      migrate, contract). Skipped for a component that is not loaded. Schema shape is checked
+      by `design-data:validate-behaviors` (AJV), as for recipes.
+    assert: >
+      A behavior contract MUST name a declared component. Each `state` entry MUST be an option
+      of the component. Each facet MUST be in the facets registry, derive from options listed in
+      `state`, and use only values that registry lists for it. Each `parts` and `semantics` key
+      MUST be an anatomy part of the component, and each `semantics` entry MUST name a facet the
+      contract can read and map only values of that facet. Each `extends` name MUST be a pattern
+      in `behaviors/patterns/`, and a pattern MUST extend only patterns and publish only
+      registered interaction facets.
+    message: "Behavior contract of '{component}' {problem}"
+    spec_ref: spec/behavior-contract.md#validation
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-119
+    name: behavior-transitions-well-formed
+    severity: warning
+    layer: 2
+    category: component
+    note: >
+      Intents come from registry/intents.json: today's `intents` and `keyboardIntents`
+      vocabulary and the `event` intents of proposal 022 (`focus`, `press-start`,
+      `pointer-enter`, `navigate-next`).
+    assert: >
+      Each transition `on`, each part `press` and each part `handles` entry MUST be an intent in
+      the intents registry, and
+      each `needs` a capability in the capabilities registry. A guard MUST read only facets the
+      contract declares or interaction facets, with values those facets have. `do` MUST change
+      only options listed in `state`.
+      A pattern's transitions are held to the same: `do` MUST set only an interaction facet the
+      pattern (or one it extends) publishes, to `true` or `false`, and a guard MUST read only
+      published facets.
+    message: "Behavior contract of '{component}' {problem}"
+    spec_ref: spec/behavior-contract.md#validation
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-120
+    name: behavior-vectors-well-formed
+    severity: warning
+    layer: 2
+    category: component
+    note: >
+      Vectors are checked for well-formedness only. Running them against the data model is the
+      reference runner's job (`design-data behavior test`).
+    assert: >
+      A vector's `component`, when present, MUST be the contract's. Its `needs` MUST be
+      registered capabilities, each step intent a registered intent, each `start` key an option of
+      the component, and each `expect` a step that exists, facets the contract can read and
+      values those facets have.
+    message: "Vector '{vector}' of '{component}' {problem}"
+    spec_ref: spec/behavior-contract.md#validation
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-121
+    name: stroke-style-well-formed
+    severity: error
+    layer: 2
+    category: component
+    note: >
+      A part may bind a dashed stroke and the sides it is drawn on. The engine ignores a value it
+      cannot read, so a literal that cannot be read is an authoring mistake, reported here.
+    assert: >
+      A literal `strokeDash` or `strokeGap` MUST be a positive number, `strokeCap` MUST be `butt`
+      or `round`, `strokeDashAnchor` MUST be `box` or `scene`, and `strokeSides` MUST list only
+      `top`, `end`, `bottom`, `start`, `all` or `none`. A value bound from a token or
+      relationship is not judged.
+    message: "Stroke style of part '{part}' of '{component}': {problem}"
+    spec_ref: spec/component-visuals.md#dashed-and-per-side-strokes
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-122
+    name: recipe-facets-resolve
+    severity: warning
+    layer: 2
+    category: component
+    note: >
+      A `facets` clause in a recipe `when` or `visibleWhen` is opt-in and additive: it folds into
+      the `options` and `states` the recipe compiler already solves, so a recipe that does not use
+      it renders as before. An unresolved facet never matches. An interaction facet can be selected
+      only as `true` (`hovered`, `pressed`, `focusVisible`); a recipe cannot test a state's absence.
+    assert: >
+      Each facet a recipe condition names MUST be in the facets registry and, for a state-group
+      facet, declared by the component's behavior contract, or, for an interaction facet,
+      published by a pattern that contract extends. Its value MUST be one the facet has, and an
+      earlier value of the same facet MUST NOT overlap it (first match wins), so options alone can
+      select it.
+    message: "Recipe of '{component}' reads facet '{facet}': {problem}"
+    spec_ref: spec/behavior-contract.md#facets-in-recipes
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-123
+    name: component-has-contract-or-exemption
+    severity: warning
+    layer: 2
+    category: component
+    note: >
+      A component with an `accessibility.role` reaches its contract through the role, which the
+      `accessibility` migration carries into `parts.<part>.role`. Every other component is judged
+      here. The registry `behavior-exemptions.json` lists the components that deliberately have no
+      contract because they take no interaction, each with a reason from `exemption-reasons.json`.
+      Components with no contract and no exemption are the migration backlog; the severity becomes
+      `error` once that backlog reaches zero.
+    assert: >
+      A component with no `accessibility.role` MUST have a behavior contract or an entry in
+      `behavior-exemptions.json`, and MUST NOT have both. An entry's `reason` MUST be in
+      `exemption-reasons.json`.
+    message: "Component '{component}' {problem}"
+    spec_ref: spec/behavior-contract.md#exemptions
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-124
+    name: behavior-bindings-well-formed
+    severity: warning
+    layer: 2
+    category: component
+    note: >
+      A platform's key bindings (`behaviors/bindings/<platform>.json`) map a role, a key and a
+      phase (`down` or `up`) to existing event intents, so a contract names no key. Only verified
+      entries belong in a file; a role or platform with no verified binding stays empty. Whether
+      the bindings are right is the key vectors' job (`design-data behavior test`); this rule
+      checks that the file refers to things that exist.
+    assert: >
+      A bindings file's `capabilities` MUST be registered capabilities, it MUST list `keyboard`
+      when any role binds keys, and every intent in a `down` or `up` entry MUST be a registered
+      intent. When a loaded contract has a part with the entry's role, some contract with that
+      role MUST handle the intent (an event intent, a transition on it, or a part `handles`
+      entry, counting the patterns it extends).
+    message: "Key bindings of platform '{platform}' {problem}"
+    spec_ref: spec/behavior-contract.md#key-bindings
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-125
+    name: relationship-ordinal-valid
+    severity: error
+    layer: 2
+    category: reference-integrity
+    note: >
+      `scope.ordinal` is part of a relationship's identity: records that differ only by it are
+      distinct, such as the stops of one gradient. An ordinal is a position, so it starts at 1.
+    assert: >
+      A relationship's `scope.ordinal` MUST be an integer of 1 or more.
+    message: "scope.ordinal {value} is not an integer of 1 or more"
+    spec_ref: spec/relationship-format.md#identity
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-126
+    name: behavior-relations-well-formed
+    severity: warning
+    layer: 2
+    category: component
+    assert: >
+      A behavior contract's `relations` MUST name elements the dataset can resolve: an end is an
+      anatomy part of the component or a registered external role, and at least one end is an
+      anatomy part; `kind` is `labelledby` or `describedby`; no element relates to itself, and the
+      relations of one kind form no cycle; a `when` reads a facet the contract declares.
+    message: "Behavior contract of '{component}' relation {index} {problem}"
+    spec_ref: spec/behavior-contract.md#validation
     introduced_in: "1.0.0-draft"

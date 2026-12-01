@@ -1,0 +1,327 @@
+[
+  {
+    "name": "items-single",
+    "options": {
+      "items": [
+        {
+          "label": "Cut",
+          "isSelected": true,
+          "hasIcon": true,
+          "value": "⌘X"
+        },
+        {
+          "label": "Copy",
+          "hasIcon": true,
+          "value": "⌘C"
+        },
+        {
+          "label": "Paste",
+          "isDisabled": true,
+          "hasIcon": true
+        },
+        {
+          "label": "Duplicate",
+          "isSelected": true,
+          "isDisabled": true,
+          "hasThumbnail": true
+        },
+        {
+          "label": "Rename",
+          "hasThumbnail": true
+        }
+      ],
+      "selectionMode": "single"
+    },
+    "width": 224
+  },
+  {
+    "name": "items-checkbox",
+    "options": {
+      "items": [
+        {
+          "label": "Cut",
+          "isSelected": true,
+          "hasIcon": true,
+          "value": "⌘X"
+        },
+        {
+          "label": "Copy",
+          "hasIcon": true,
+          "value": "⌘C"
+        },
+        {
+          "label": "Paste",
+          "isDisabled": true,
+          "hasIcon": true
+        },
+        {
+          "label": "Duplicate",
+          "isSelected": true,
+          "isDisabled": true,
+          "hasThumbnail": true
+        },
+        {
+          "label": "Rename",
+          "hasThumbnail": true
+        }
+      ],
+      "selectionMode": "multiple",
+      "selectionStyle": "checkbox"
+    },
+    "width": 224
+  },
+  {
+    "name": "items-switch",
+    "options": {
+      "items": [
+        {
+          "label": "Cut",
+          "isSelected": true,
+          "hasIcon": true,
+          "value": "⌘X"
+        },
+        {
+          "label": "Copy",
+          "hasIcon": true,
+          "value": "⌘C"
+        },
+        {
+          "label": "Paste",
+          "isDisabled": true,
+          "hasIcon": true
+        },
+        {
+          "label": "Duplicate",
+          "isSelected": true,
+          "isDisabled": true,
+          "hasThumbnail": true
+        },
+        {
+          "label": "Rename",
+          "hasThumbnail": true
+        }
+      ],
+      "selectionMode": "multiple",
+      "selectionStyle": "switch"
+    },
+    "width": 224
+  },
+  {
+    "name": "items-no-selection",
+    "options": {
+      "items": [
+        {
+          "label": "Cut",
+          "isSelected": true,
+          "hasIcon": true,
+          "value": "⌘X"
+        },
+        {
+          "label": "Copy",
+          "hasIcon": true,
+          "value": "⌘C"
+        },
+        {
+          "label": "Paste",
+          "isDisabled": true,
+          "hasIcon": true
+        },
+        {
+          "label": "Duplicate",
+          "isSelected": true,
+          "isDisabled": true,
+          "hasThumbnail": true
+        },
+        {
+          "label": "Rename",
+          "hasThumbnail": true
+        }
+      ],
+      "selectionMode": "no selection"
+    },
+    "width": 224
+  },
+  {
+    "name": "items-single-size-s",
+    "options": {
+      "items": [
+        {
+          "label": "Cut",
+          "isSelected": true,
+          "hasIcon": true,
+          "value": "⌘X"
+        },
+        {
+          "label": "Copy",
+          "hasIcon": true,
+          "value": "⌘C"
+        },
+        {
+          "label": "Paste",
+          "isDisabled": true,
+          "hasIcon": true
+        },
+        {
+          "label": "Duplicate",
+          "isSelected": true,
+          "isDisabled": true,
+          "hasThumbnail": true
+        },
+        {
+          "label": "Rename",
+          "hasThumbnail": true
+        }
+      ],
+      "selectionMode": "single"
+    },
+    "size": "s",
+    "width": 224
+  },
+  {
+    "name": "items-single-size-l",
+    "options": {
+      "items": [
+        {
+          "label": "Cut",
+          "isSelected": true,
+          "hasIcon": true,
+          "value": "⌘X"
+        },
+        {
+          "label": "Copy",
+          "hasIcon": true,
+          "value": "⌘C"
+        },
+        {
+          "label": "Paste",
+          "isDisabled": true,
+          "hasIcon": true
+        },
+        {
+          "label": "Duplicate",
+          "isSelected": true,
+          "isDisabled": true,
+          "hasThumbnail": true
+        },
+        {
+          "label": "Rename",
+          "hasThumbnail": true
+        }
+      ],
+      "selectionMode": "single"
+    },
+    "size": "l",
+    "width": 224
+  },
+  {
+    "name": "items-checkbox-size-xl-dark-mobile",
+    "colorScheme": "dark",
+    "options": {
+      "items": [
+        {
+          "label": "Cut",
+          "isSelected": true,
+          "hasIcon": true,
+          "value": "⌘X"
+        },
+        {
+          "label": "Copy",
+          "hasIcon": true,
+          "value": "⌘C"
+        },
+        {
+          "label": "Paste",
+          "isDisabled": true,
+          "hasIcon": true
+        },
+        {
+          "label": "Duplicate",
+          "isSelected": true,
+          "isDisabled": true,
+          "hasThumbnail": true
+        },
+        {
+          "label": "Rename",
+          "hasThumbnail": true
+        }
+      ],
+      "selectionMode": "multiple",
+      "selectionStyle": "checkbox"
+    },
+    "scale": "mobile",
+    "size": "xl",
+    "width": 224
+  },
+  {
+    "name": "items-single-hover",
+    "options": {
+      "items": [
+        {
+          "label": "Cut",
+          "isSelected": true,
+          "hasIcon": true,
+          "value": "⌘X"
+        },
+        {
+          "label": "Copy",
+          "hasIcon": true,
+          "value": "⌘C"
+        },
+        {
+          "label": "Paste",
+          "isDisabled": true,
+          "hasIcon": true
+        },
+        {
+          "label": "Duplicate",
+          "isSelected": true,
+          "isDisabled": true,
+          "hasThumbnail": true
+        },
+        {
+          "label": "Rename",
+          "hasThumbnail": true
+        }
+      ],
+      "selectionMode": "single"
+    },
+    "states": ["hover"],
+    "width": 224
+  },
+  {
+    "name": "items-single-keyboard-focus",
+    "options": {
+      "items": [
+        {
+          "label": "Cut",
+          "isSelected": true,
+          "hasIcon": true,
+          "value": "⌘X"
+        },
+        {
+          "label": "Copy",
+          "hasIcon": true,
+          "value": "⌘C"
+        },
+        {
+          "label": "Paste",
+          "isDisabled": true,
+          "hasIcon": true
+        },
+        {
+          "label": "Duplicate",
+          "isSelected": true,
+          "isDisabled": true,
+          "hasThumbnail": true
+        },
+        {
+          "label": "Rename",
+          "hasThumbnail": true
+        }
+      ],
+      "selectionMode": "single"
+    },
+    "states": ["keyboard-focus"],
+    "width": 224
+  }
+]

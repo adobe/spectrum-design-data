@@ -13,15 +13,15 @@
   "parts": {
     "container": {
       "kind": "box",
-      "children": ["fill"],
+      "children": ["opacity-checkerboard", "fill"],
       "props": {
         "direction": {
-          "value": "column"
+          "value": "stack"
         },
         "width": {
           "relationship": {
             "property": "size",
-            "context": "Size"
+            "part": "container"
           }
         },
         "minWidth": [
@@ -33,7 +33,7 @@
             },
             "relationship": {
               "property": "width-multiplier",
-              "context": "Width"
+              "part": "container"
             },
             "relativeTo": "height"
           }
@@ -41,10 +41,18 @@
         "height": {
           "relationship": {
             "property": "size",
-            "context": "Size"
+            "part": "container"
           }
         },
         "cornerRadius": [
+          {
+            "when": {
+              "options": {
+                "cornerRounding": "none"
+              }
+            },
+            "value": 0
+          },
           {
             "when": {
               "options": {
@@ -53,7 +61,7 @@
             },
             "relationship": {
               "property": "corner-radius",
-              "context": "Rounding"
+              "part": "container"
             }
           },
           {
@@ -69,20 +77,21 @@
         "stroke": {
           "relationship": {
             "property": "color",
-            "context": "Border"
+            "attribute": "border",
+            "part": "container"
           }
         },
         "strokeOpacity": [
           {
             "relationship": {
               "property": "opacity",
-              "context": "Border"
+              "part": "container"
             }
           },
           {
             "when": {
-              "options": {
-                "isSelected": true
+              "facets": {
+                "selected": "selected"
               }
             },
             "value": 1
@@ -92,25 +101,62 @@
           {
             "relationship": {
               "property": "border-width",
-              "context": "Border"
+              "attribute": "border",
+              "part": "container"
             }
           },
           {
             "when": {
-              "options": {
-                "isSelected": true
+              "facets": {
+                "selected": "selected"
               }
             },
             "relationship": {
               "property": "border-width",
-              "context": "Border"
+              "attribute": "border",
+              "part": "container"
             }
           }
         ],
         "strokeOver": {
           "value": true
+        },
+        "innerStroke": {
+          "when": {
+            "facets": {
+              "selected": "selected"
+            }
+          },
+          "relationship": {
+            "property": "color",
+            "attribute": "border",
+            "part": "container",
+            "position": "inner"
+          }
+        },
+        "innerStrokeWidth": {
+          "when": {
+            "facets": {
+              "selected": "selected"
+            }
+          },
+          "relationship": {
+            "property": "border-width",
+            "attribute": "border",
+            "part": "container"
+          }
         }
       }
+    },
+    "opacity-checkerboard": {
+      "kind": "component",
+      "sizeMap": {
+        "xs": "m",
+        "s": "m",
+        "m": "m",
+        "l": "m"
+      },
+      "inherit": ["width", "height", "cornerRadius"]
     },
     "fill": {
       "kind": "box",
@@ -119,7 +165,7 @@
         "height": {
           "relationship": {
             "property": "size",
-            "context": "Size"
+            "part": "container"
           }
         },
         "cornerRadius": [
@@ -131,7 +177,7 @@
             },
             "relationship": {
               "property": "corner-radius",
-              "context": "Rounding"
+              "part": "container"
             }
           },
           {
@@ -151,11 +197,6 @@
     },
     "slash": {
       "kind": "icon",
-      "visibleWhen": {
-        "options": {
-          "preview": false
-        }
-      },
       "icon": {
         "set": "workflow",
         "name": "slash"
@@ -164,30 +205,25 @@
         "color": {
           "relationship": {
             "property": "color",
-            "context": "Slash"
+            "part": "slash"
           }
         },
         "width": {
           "relationship": {
             "property": "size",
-            "context": "Size"
+            "part": "container"
           }
         },
         "height": {
           "relationship": {
             "property": "size",
-            "context": "Size"
+            "part": "container"
           }
         }
       }
     },
     "icon": {
       "kind": "icon",
-      "visibleWhen": {
-        "options": {
-          "isDisabled": true
-        }
-      },
       "icon": {
         "set": "workflow",
         "name": "cancel"
@@ -202,39 +238,36 @@
         "width": {
           "relationship": {
             "property": "size",
-            "context": "Disabled icon asset"
+            "part": "icon"
           }
         },
         "height": {
           "relationship": {
             "property": "size",
-            "context": "Disabled icon asset"
+            "part": "icon"
           }
         }
       }
     },
     "focus-indicator": {
       "kind": "ring",
-      "visibleWhen": {
-        "states": ["keyboard-focus"]
-      },
       "props": {
         "stroke": {
           "relationship": {
             "property": "color",
-            "context": "Focus ring"
+            "part": "focus-indicator"
           }
         },
         "strokeWidth": {
           "relationship": {
             "property": "thickness",
-            "context": "Focus ring"
+            "part": "focus-indicator"
           }
         },
         "gapToParent": {
           "relationship": {
             "property": "gap",
-            "context": "Focus ring"
+            "part": "focus-indicator"
           }
         }
       }

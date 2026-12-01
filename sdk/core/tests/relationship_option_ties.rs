@@ -22,7 +22,8 @@
 //! counts once), a record with a pin that does not match is dropped, and the highest score
 //! wins. A pin on an option the component does not declare, or on `state`, `scale` or
 //! `colorScheme`, is ignored, as `pinned_options` ignores it, so two records that differ only
-//! by such a pin count as one pin set. If the solver's scoring changes, change this test too.
+//! by such a pin count as one pin set. The exception is a `position` pin of `inner` or `outer`:
+//! the solver picks the stroke it serves, so such records are grouped apart from the rest. If the solver's scoring changes, change this test too.
 //!
 //! It looks at option pins only. Token states and modes can still tell two records apart at
 //! solve time, so a counted group is a candidate for review, not proof of a bug. A group with
@@ -34,15 +35,20 @@
 //! name field the solver ranks by (state, color scheme, scale, size, or the number of name
 //! fields), and an
 //! ambiguity when the targets are indistinguishable. The groups where they are indistinguishable
-//! are counted per component against `relationship-same-pin-set-baseline.json`. Context-less
+//! are counted per component against the `samePinSet` section of
+//! `tests/fixtures/components/<name>/baselines.json`. Context-less
 //! records are skipped, because a recipe cannot bind them (SPEC-092), and so are dangling
 //! `$ref`s (SPEC-055).
 //!
 //! Regenerate after fixing a group with:
 //! `UPDATE_OPTION_TIES_BASELINE=1 cargo test -p design-data-core --test relationship_option_ties`
 
+mod common;
+
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::PathBuf;
+
+use common::baselines;
 
 use serde_json::Value;
 
@@ -65,11 +71,6 @@ fn baseline_path() -> PathBuf {
         .join("tests/fixtures/relationship-option-ties-baseline.json")
 }
 
-fn same_pin_set_baseline_path() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/fixtures/relationship-same-pin-set-baseline.json")
-}
-
 fn read_json(path: &std::path::Path) -> Value {
     let text =
         std::fs::read_to_string(path).unwrap_or_else(|e| panic!("read {}: {e}", path.display()));
@@ -86,6 +87,29 @@ fn pin_matches(pin: &Value, request: &str) -> bool {
     match pin {
         Value::Array(a) => a.iter().any(|x| key(x) == request),
         other => key(other) == request,
+    }
+}
+
+/// A pin on an option declared `type: array` is an all-of set, so the set is one value of its own
+/// (`emphasized+strong`): it applies only to a request naming every member, and the request that
+/// names them all is what the check enumerates. Subset ties (`[a]` against `[b]` for a request of
+/// both) are not enumerated here.
+fn set_pin(options: Option<&serde_json::Map<String, Value>>, name: &str, pin: &Value) -> Value {
+    let is_set = options
+        .and_then(|o| o.get(name))
+        .and_then(|o| o.get("type"))
+        .and_then(Value::as_str)
+        == Some("array");
+    match pin {
+        Value::Array(a) if is_set => {
+            let mut members: Vec<String> = a
+                .iter()
+                .map(|m| m.as_str().map_or_else(|| m.to_string(), String::from))
+                .collect();
+            members.sort();
+            Value::String(members.join("+"))
+        }
+        other => other.clone(),
     }
 }
 
@@ -113,7 +137,15 @@ fn scope_identity(r: &Value) -> String {
 
 /// A record's context with its scope identity, so the group label says what tells them apart.
 fn group_context(r: &Value, context: &str) -> String {
-    match scope_identity(r) {
+    let id = scope_identity(r);
+    // A record pinned to a stroke position is only compared with records of that position: the
+    // solver drops the other position's records and lets a pinned one replace an unpinned one.
+    let border = r.pointer("/scope/attribute").and_then(Value::as_str) == Some("border");
+    let id = match r.pointer("/scope/options/position").and_then(Value::as_str) {
+        Some(p @ ("inner" | "outer")) if border => format!("{id} stroke={p}").trim().to_string(),
+        _ => id,
+    };
+    match id {
         id if id.is_empty() => context.to_string(),
         id => format!("{context} [{id}]"),
     }
@@ -130,6 +162,11 @@ fn tied_groups(component: &Value, records: &[Value]) -> (Vec<String>, Vec<String
         let Some(property) = r.pointer("/scope/property").and_then(Value::as_str) else {
             continue;
         };
+        // A deprecated record pins a value its component no longer offers (`light`), so a request
+        // that mixes it with a live pin is not one a render can make.
+        if r.pointer("/lifecycle/deprecatedIn").is_some() {
+            continue;
+        }
         let context = r
             .get("context")
             .and_then(Value::as_str)
@@ -144,7 +181,7 @@ fn tied_groups(component: &Value, records: &[Value]) -> (Vec<String>, Vec<String
             .map(|o| {
                 o.iter()
                     .filter(|(k, _)| declared(k))
-                    .map(|(k, v)| (k.clone(), v.clone()))
+                    .map(|(k, v)| (k.clone(), set_pin(options, k, v)))
                     .collect()
             })
             .unwrap_or_default();
@@ -602,16 +639,23 @@ fn same_pin_set_duplicates_match_the_baseline() {
     let (actual, detail) = actual_same_pin_set();
 
     if std::env::var_os("UPDATE_OPTION_TIES_BASELINE").is_some() {
-        let json = serde_json::to_string_pretty(&actual).unwrap() + "\n";
-        std::fs::write(same_pin_set_baseline_path(), json).expect("write baseline");
+        let values = actual
+            .iter()
+            .map(|(name, n)| (name.clone(), serde_json::json!(n)))
+            .collect();
+        baselines::write_section(baselines::SAME_PIN_SET, &values);
         return;
     }
 
-    let baseline: Counts = serde_json::from_str(
-        &std::fs::read_to_string(same_pin_set_baseline_path())
-            .expect("read relationship-same-pin-set-baseline.json"),
-    )
-    .expect("parse baseline");
+    let baseline: Counts = baselines::read_section(baselines::SAME_PIN_SET)
+        .into_iter()
+        .map(|(name, v)| {
+            let n = v
+                .as_u64()
+                .unwrap_or_else(|| panic!("{name}: samePinSet baseline {v} is not a count"));
+            (name, n as usize)
+        })
+        .collect();
 
     let mut problems = Vec::new();
     let names: BTreeSet<&String> = actual.keys().chain(baseline.keys()).collect();
@@ -976,40 +1020,13 @@ fn a_disabled_field_border_is_not_overridden_by_state_records() {
     }
 }
 
-/// Token `uuid` or `conceptId` -> its `name` object.
-fn token_names() -> HashMap<String, Value> {
-    let mut out = HashMap::new();
-    for entry in std::fs::read_dir(data_dir().join("tokens"))
-        .expect("read tokens")
-        .filter_map(Result::ok)
-    {
-        let path = entry.path();
-        if path.extension().is_none_or(|e| e != "json") {
-            continue;
-        }
-        for token in read_json(&path).as_array().cloned().unwrap_or_default() {
-            let Some(name) = token.get("name") else {
-                continue;
-            };
-            for id in ["uuid", "conceptId"] {
-                if let Some(v) = token.get(id).and_then(Value::as_str) {
-                    out.insert(v.to_string(), name.clone());
-                }
-            }
-        }
-    }
-    out
-}
-
-/// Number field does not declare `keyboard-focus`, so its keyboard-focus error border cannot pin
-/// that state in `scope.options.state` (SPEC-054). A record with no pinned state takes the state
-/// of its token (`Candidate` in `visual.rs`), so it still differs from the default error border:
-/// the two have the same option pins and are told apart by state.
+/// Number field's keyboard-focus error border is a record that pins `focus` in
+/// `scope.options.state`. Only the default error border is stateless: a second keyboard-focus candidate
+/// would make every keyboard-focus render report an ambiguous candidate.
 #[test]
-fn number_field_keyboard_focus_error_border_is_told_apart_by_its_token_state() {
-    let names = token_names();
+fn number_field_keyboard_focus_error_border_is_pinned_to_the_focus_state() {
     let records = read_json(&data_dir().join("relationships/number-field.json"));
-    let states: Vec<Value> = records
+    let states: Vec<Option<Value>> = records
         .as_array()
         .cloned()
         .unwrap_or_default()
@@ -1019,22 +1036,21 @@ fn number_field_keyboard_focus_error_border_is_told_apart_by_its_token_state() {
                 && r.pointer("/scope/property").and_then(Value::as_str) == Some("color")
                 && r.get("context").and_then(Value::as_str) == Some("Border")
                 && r.pointer("/scope/options/isError") == Some(&Value::Bool(true))
-                && r.pointer("/scope/options/state").is_none()
         })
-        .filter_map(|r| {
-            let name = names.get(r.get("$ref")?.as_str()?)?;
-            let light = name.get("colorScheme").is_none_or(|c| c == "light");
-            light.then(|| name.get("state").cloned().unwrap_or(Value::Null))
-        })
+        .map(|r| r.pointer("/scope/options/state").cloned())
         .collect();
-    let unique: BTreeSet<String> = states.iter().map(key).collect();
     assert_eq!(
-        unique.len(),
-        states.len(),
-        "stateless error borders share a state: {states:?}"
+        states.iter().filter(|s| s.is_none()).count(),
+        1,
+        "only the default error border is stateless: {states:?}"
     );
-    assert!(
-        unique.contains(&key(&serde_json::json!(["keyboard-focus"]))),
-        "the keyboard-focus error border should carry its state on the token: {states:?}"
-    );
+    for want in [
+        serde_json::json!(["focus"]),
+        serde_json::json!(["focus", "hover"]),
+    ] {
+        assert!(
+            states.contains(&Some(want.clone())),
+            "no error border pins {want}: {states:?}"
+        );
+    }
 }

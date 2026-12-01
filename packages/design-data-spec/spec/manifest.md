@@ -25,6 +25,7 @@ The manifest supports a fixed, enumerated set of operations against the foundati
 | Annotate existing terminology (cannot add new ids)        | Yes                                                          | `extensions/platform-extensions/` | Existing registry ids or modes               |
 | Upsert / remove own implementation mappings               | Yes                                                          | `extensions/implementations/`     | Component `implementations`                  |
 | Add / replace a component's visual recipe                 | Yes (loaded into the graph; `render` and `site` read it)     | `extensions/visuals/`             | Visual recipes                               |
+| Record where the platform cannot match a recipe           | Yes (loaded and validated; no renderer reads it)             | `extensions/deviations/`          | Component, part, property, state or option   |
 | Alias a foundation component name to a platform component | Field and SPEC-081 enforced; renderers apply it              | `componentAliases`                | `render`, `site`, WASM render, recipe lookup |
 | Restrict allowed mode-set values                          | Yes                                                          | `modeSetRestrictions`             | Mode sets                                    |
 | Reformat name serialization                               | Schema-declared only, not yet applied by the reference SDK   | `formatting`                      | Token name strings                           |
@@ -119,6 +120,7 @@ extensions/
   platform-extensions/   <platform>-<registry>.json
   implementations/       <component>.json      one component's implementation rows
   visuals/               <component>.json      one visual recipe per file
+  deviations/            <component>.json      one component's deviations
 ```
 
 **NORMATIVE:** Each subdirectory is discovered by a recursive glob for `*.json` files (for
@@ -155,6 +157,8 @@ load time — this is enforced reference-SDK behavior, not an aspirational goal:
 * **`implementations/`** → `implementation-mapping.schema.json` (see
   [`extensions/implementations/`](#extensionsimplementations) below)
 * **`tokens/`** → `cascade-file.schema.json` (see above)
+* **`deviations/`** → `platform-deviation.schema.json` (see
+  [`extensions/deviations/`](#extensionsdeviations) below)
 
 A fragment that fails validation against its category schema is a manifest error — the
 reference SDK rejects the load rather than silently skipping the malformed file.
@@ -272,6 +276,60 @@ a different `implementation` id are never modified or removed.
   `implementation`, `package`, `importPath`. It deletes every owned row whose values equal every
   selector field given. A remove that matches no owned row is a manifest error.
 
+#### `extensions/deviations/`
+
+> **Status:** the reference SDK loads `extensions/deviations/` and enforces SPEC-109 to SPEC-111. `render-compare`, `validate-manifest` / `platform doctor` (`MANIFEST-007`) and `platform impact` do not read deviations yet ([Proposal 019](../../../docs/proposals/019-platform-deviations.md)).
+
+Records where the platform cannot match a component's foundation recipe, for example because its renderer has no API for a focus-visible stroke. A deviation changes no value and no scene; it is a declaration other tools read. (A token `override` changes the value; a deviation does not.) One file per component:
+
+```json
+{
+  "component": "switch",
+  "deviations": [
+    {
+      "id": "track-focus-stroke",
+      "part": "track",
+      "property": "stroke",
+      "when": {
+        "states": ["keyboard-focus"],
+        "options": { "isSelected": false }
+      },
+      "status": "accepted",
+      "reason": "No focus-visible stroke API; the stroke stays at its rest color.",
+      "upstream": "https://github.com/anomalyco/rune/issues/106"
+    }
+  ]
+}
+```
+
+**NORMATIVE:** each file **MUST** validate against `platform-deviation.schema.json`. As for every other category, the reference SDK rejects the manifest load on a file that fails it (a manifest error, with no rule id) rather than reporting a diagnostic.
+
+| Field                    | Required | Description                                                                                                                               |
+| ------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `component`              | yes      | The component. A foundation name, a platform-local name, or a key of `componentAliases`. No wildcard: repeat an entry for each component. |
+| `deviations[].id`        | yes      | Slug, unique within the file.                                                                                                             |
+| `deviations[].status`    | yes      | `accepted` (the platform will not match) or `planned` (it expects to).                                                                    |
+| `deviations[].reason`    | yes      | Why.                                                                                                                                      |
+| `deviations[].part`      | no       | An anatomy part. Absent means any part.                                                                                                   |
+| `deviations[].property`  | no       | A visual property. Absent means documentation only: nothing is matched against it.                                                        |
+| `deviations[].when`      | no       | `states`, `options`, `modes`, the shape of a recipe condition without `position`. Absent keys mean any.                                   |
+| `deviations[].upstream`  | no       | URI of the blocking issue.                                                                                                                |
+| `deviations[].tolerance` | no       | Largest difference a tool treats as the deviation.                                                                                        |
+
+**NORMATIVE:** a renderer **MUST NOT** read a deviation (see [Component visuals](component-visuals.md)). Files are processed in sorted path order; a file is a list of independent entries, so there is no merge between files.
+
+Rules ([rules.yaml](../rules/rules.yaml)), enforced by the reference SDK. Limits today: the SDK applies the platform manifest before checking, so `component` may be a foundation name, an alias key or a platform-declared component, and SPEC-110 and SPEC-111 read the platform's anatomy and recipe; SPEC-111 reads a foundation recipe only when recipes are loaded (`--visuals-path`) and skips properties `render-compare` does not compare yet:
+
+* **SPEC-109** (Layer 1, error): the file validates against the schema and `id` is unique within the file.
+* **SPEC-110** (Layer 2, error): `component` resolves directly or through `componentAliases`; `part` is in the resolved anatomy; every `when.states` value is a state of the component; every `when.options` key is an option and every value one of its values; every `when.modes` key and value is a known mode set and mode (the pattern of SPEC-060 and SPEC-061).
+* **SPEC-111** (Layer 2, warning): `property`, when present with `part`, is a property the effective recipe sets for that part.
+
+**RECOMMENDED** tool behavior, not implemented yet (follow-up PRs):
+
+* `render-compare` matches a difference to a deviation by `part`, `property` and `when`. A matched difference is reported as a known deviation with its `id`, `reason` and `upstream`, gets no gap suggestion and does not fail `--fail-on-diff`. A deviation whose selector was compared and produced no difference is reported as stale (a warning: the platform now matches). A deviation that was not compared in the run is not evaluated, never stale. A deviation with no `property` is listed only.
+* `validate-manifest` and `platform doctor` report `MANIFEST-007` for a deviation whose component, part, state or option no longer resolves.
+* `platform impact` reports a deviation whose selector names something the change removed (`deviation-dangling`), and one whose part or property the change touched (`deviation-review`).
+
 ### `componentAliases`
 
 The field, `TokenGraph::canonical_component` and SPEC-081 are implemented; `render`, `site`, WASM render and recipe lookup call it, so a request for the alias key draws the target's recipe ([Proposal 014](../../../docs/proposals/014-platform-owned-visual-recipes.md)). A map from a foundation component name to a component the platform declares in `extensions/components/`, for example `{ "button": "button-ios" }`.
@@ -300,8 +358,8 @@ A platform **MAY** declare formatting rules that control how structured name obj
 | Field           | Type            | Description                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | --------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `conceptOrder`  | array of string | Ordered list of name object field names for serialization. Each entry **MUST** be a declared field name from the design system's [field catalog](../fields/) (see [Token format — Name object](token-format.md#name-object)). Omitted fields are appended in the default order defined by each field declaration's `serialization.position` (see [Taxonomy — Default serialization](taxonomy.md#default-serialization-legacy-format)). |
-| `casing`        | string          | One of: `kebab-case`, `camelCase`, `PascalCase`, `SCREAMING_SNAKE_CASE`. Default: `kebab-case`.                                                                                                                                                                                                                                                                                                                                        |
-| `delimiter`     | string          | Character(s) separating concepts in the serialized string (e.g. `-`, `_`, `.`, `/`). Default: `-`.                                                                                                                                                                                                                                                                                                                                     |
+| `casing`        | string          | One of: `kebab-case`, `snake_case`, `camelCase`, `PascalCase`, `SCREAMING_SNAKE_CASE`. Default: `kebab-case`. `snake_case` is lowercase words joined by `_`; it equals `kebab-case` with delimiter `_`, which stays valid.                                                                                                                                                                                                             |
+| `delimiter`     | string          | Character(s) separating concepts in the serialized string (e.g. `-`, `_`, `.`, `/`). Default: `-` (`_` when `casing` is `snake_case`).                                                                                                                                                                                                                                                                                                 |
 | `abbreviations` | object          | Map of full term → abbreviated form (e.g. `{ "background": "bg" }`). Abbreviations are applied after concept ordering and before casing.                                                                                                                                                                                                                                                                                               |
 | `prefix`        | string          | Literal string prepended to the fully-formatted token name, applied after `casing`/`delimiter` and unaffected by either — for platform naming conventions that wrap the token name rather than reshape it (e.g. CSS custom properties like `--spectrum-`).                                                                                                                                                                             |
 
@@ -321,6 +379,18 @@ A platform **MAY** declare formatting rules that control how structured name obj
 dataset (`packages/design-data/*`), not a pre-cascade legacy release predating the structured
 `name` object, mode sets, and UUIDs — a manifest cascaded against a pre-cascade pin is not
 meaningful. Report a pre-cascade pin as an error per product policy.
+
+**RECOMMENDED:** The reference CLI's `validate-manifest` and `platform doctor` also report these manifest diagnostics. They are not registry rules, so `validate` does not run them.
+
+| Id             | Reports                                                                                                                                                               |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MANIFEST-001` | A platform recipe binding a token or relationship the data does not have.                                                                                             |
+| `MANIFEST-002` | `foundationVersion` and the project's `[source]` pin naming different releases.                                                                                       |
+| `MANIFEST-003` | A relationship the platform adds or overrides whose component, option value, state or `$ref` does not resolve (SPEC-051 to SPEC-055, on the platform's records only). |
+| `MANIFEST-004` | An `extensions/relationships` `override` or `remove` whose `uuid` targets no record.                                                                                  |
+| `MANIFEST-005` | An `extensions/implementations` entry naming a component that does not exist, or an `op: "remove"` that matches none of the platform's rows.                          |
+| `MANIFEST-006` | A `componentAliases` entry SPEC-081 rejects, or whose target component is deprecated.                                                                                 |
+| `MANIFEST-007` | A deviation whose component, part, state or option no longer resolves (not yet implemented; see [`extensions/deviations/`](#extensionsdeviations)).                   |
 
 ## Automated upgrades
 

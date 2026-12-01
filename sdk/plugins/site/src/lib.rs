@@ -23,7 +23,6 @@ use design_data_figma as figma;
 
 const INDEX: &str = include_str!("../assets/index.html");
 const BACKEND: &str = include_str!("../assets/backend.js");
-const DRAW: &str = include_str!("../assets/draw-helpers.js");
 const CONTENT: &str = include_str!("../assets/content-controls.js");
 const CONSTRAINTS: &str = include_str!("../assets/constraints.js");
 const SWITCHER: &str = include_str!("../assets/platform-switcher.js");
@@ -45,21 +44,31 @@ const ENGINE_FILES: [&str; 2] = [
 /// lists the alias key with its target's data and hides the target.
 pub fn write_site(
     graph: &TokenGraph,
+    restrictions: &HashMap<String, Vec<String>>,
     components: &[String],
     out: &Path,
     platform: Option<&PlatformIdentity>,
     text_metrics: Option<&str>,
     engine: Option<&Path>,
 ) -> Result<usize, String> {
+    let allowed = |set: &str, mode: &str| {
+        restrictions
+            .get(set)
+            .is_none_or(|a| a.iter().any(|m| m == mode))
+    };
     let modes: Vec<HashMap<String, String>> = ["light", "dark", "wireframe"]
         .iter()
+        .filter(|cs| allowed("colorScheme", cs))
         .flat_map(|cs| {
-            ["desktop", "mobile"].iter().map(move |sc| {
-                HashMap::from([
-                    ("colorScheme".to_string(), cs.to_string()),
-                    ("scale".to_string(), sc.to_string()),
-                ])
-            })
+            ["desktop", "mobile"]
+                .iter()
+                .filter(|sc| allowed("scale", sc))
+                .map(move |sc| {
+                    HashMap::from([
+                        ("colorScheme".to_string(), cs.to_string()),
+                        ("scale".to_string(), sc.to_string()),
+                    ])
+                })
         })
         .collect();
 
@@ -89,6 +98,13 @@ pub fn write_site(
         let mut entry = serde_json::json!({
             "name": c.name, "displayName": display, "hasVisual": recipe.is_some()
         });
+        if c.raw.get("subcomponent").and_then(|v| v.as_bool()) == Some(true) {
+            entry["subcomponent"] = true.into();
+        }
+        let hosts = graph.component_hosts(&c.name);
+        if !hosts.is_empty() {
+            entry["usedIn"] = hosts.into();
+        }
         if platform.is_some() {
             let platform_owned =
                 recipe.map_or(c.layer == Layer::Platform, |r| r.layer == Layer::Platform);
@@ -118,6 +134,7 @@ pub fn write_site(
             "sizeScale": recipe.get("sizeScale"),
             "used": used,
             "structural": structural,
+            "notVisual": recipe.get("notVisual"),
         });
         by_name.insert(c.name.clone(), def);
         compiled.insert(
@@ -152,26 +169,38 @@ pub fn write_site(
     let write = |name: &str, body: &str| -> Result<(), String> {
         std::fs::write(out.join(name), body).map_err(|e| format!("failed to write {name}: {e}"))
     };
-    write("index.html", INDEX)?;
+    let table = text_metrics.unwrap_or(DEFAULT_TABLE_JSON);
+    let data_json = serde_json::to_string(&data).map_err(|e| e.to_string())?;
+    let fixed = [
+        INDEX,
+        BACKEND,
+        CONTENT,
+        CONSTRAINTS,
+        SWITCHER,
+        CONTROLS,
+        table,
+        &data_json,
+    ];
+    let id = build_id(
+        fixed
+            .iter()
+            .map(|s| s.as_bytes())
+            .chain(variants.iter().map(|(_, b)| b.as_bytes()))
+            .chain(engine_files.iter().map(|(_, b)| b.as_slice())),
+    );
+    write("index.html", &INDEX.replace("__BUILD_ID__", &id))?;
     write("backend.js", BACKEND)?;
-    write("draw-helpers.js", DRAW)?;
     write("spectrum-controls.js", CONTROLS)?;
     write("THIRD-PARTY-NOTICES.txt", NOTICES)?;
     write("constraints.js", CONSTRAINTS)?;
     write("content-controls.js", CONTENT)?;
     write("platform-switcher.js", SWITCHER)?;
-    // The caller validated an override; with none, ship the default table and its licence.
-    write(
-        "text-metrics.json",
-        text_metrics.unwrap_or(DEFAULT_TABLE_JSON),
-    )?;
+    // The caller validated an override; with none, ship the default table and its license.
+    write("text-metrics.json", table)?;
     if text_metrics.is_none() {
         write("OFL-SourceSans3.txt", DEFAULT_TABLE_LICENSE)?;
     }
-    write(
-        "data.json",
-        &serde_json::to_string(&data).map_err(|e| e.to_string())?,
-    )?;
+    write("data.json", &data_json)?;
     write(".nojekyll", "")?;
     for (rel, body) in &variants {
         let path = out.join(rel);
@@ -189,7 +218,53 @@ pub fn write_site(
     Ok(compiled.len())
 }
 
-/// One `(relative path, JSON)` per component, size, colour scheme and scale: the document
+/// Content hash (FNV-1a, 64 bits) of everything the page loads. `index.html` stamps it into
+/// every script, data and engine URL (`?v=<id>`), so a redeploy that keeps file names still
+/// makes browsers fetch the new files. Deterministic: same inputs, same id.
+fn build_id<'a>(chunks: impl Iterator<Item = &'a [u8]>) -> String {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for chunk in chunks {
+        // JSON is hashed with sorted keys: the generator's map order varies run to run, and the
+        // id must change only when content does.
+        let canon = serde_json::from_slice::<serde_json::Value>(chunk)
+            .ok()
+            .map(|v| sorted(&v));
+        for b in canon.as_deref().unwrap_or(chunk).iter().chain(&[0xff]) {
+            h = (h ^ u64::from(*b)).wrapping_mul(0x0100_0000_01b3);
+        }
+    }
+    format!("{h:016x}")
+}
+
+fn sorted(v: &serde_json::Value) -> Vec<u8> {
+    use serde_json::Value;
+    match v {
+        Value::Object(m) => {
+            let mut keys: Vec<_> = m.keys().collect();
+            keys.sort();
+            let mut out = b"{".to_vec();
+            for k in keys {
+                out.extend(format!("{k:?}:").bytes());
+                out.extend(sorted(&m[k]));
+                out.push(b',');
+            }
+            out.push(b'}');
+            out
+        }
+        Value::Array(a) => {
+            let mut out = b"[".to_vec();
+            for x in a {
+                out.extend(sorted(x));
+                out.push(b',');
+            }
+            out.push(b']');
+            out
+        }
+        other => other.to_string().into_bytes(),
+    }
+}
+
+/// One `(relative path, JSON)` per component, size, color scheme and scale: the document
 /// `Engine` reads, so the page fetches only the variant it draws.
 fn split_variants(
     compiled: &serde_json::Map<String, serde_json::Value>,
@@ -235,14 +310,15 @@ fn summaries(
                 serde_json::json!({ "optional": icons.iter().all(|p| p["icon"]["optional"] == true) })
             };
             let keys: Vec<&String> = variants.into_iter().flat_map(|v| v.keys()).collect();
-            (
-                name.clone(),
-                serde_json::json!({
-                    "root": c["root"], "sizeScale": c["sizeScale"],
-                    "optionDefaults": c["optionDefaults"], "variants": keys,
-                    "content": { "label": parts.iter().any(|p| p["kind"] == "text"), "icon": icon },
-                }),
-            )
+            let mut summary = serde_json::json!({
+                "root": c["root"], "sizeScale": c["sizeScale"],
+                "optionDefaults": c["optionDefaults"], "variants": keys,
+                "content": { "label": parts.iter().any(|p| p["kind"] == "text"), "icon": icon },
+            });
+            if !c["impliesState"].is_null() {
+                summary["impliesState"] = c["impliesState"].clone();
+            }
+            (name.clone(), summary)
         })
         .collect()
 }

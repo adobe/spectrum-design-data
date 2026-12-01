@@ -40,7 +40,7 @@ const COMPONENTS = [
 // button-ios and switch-ios (the site entries named `button` and `switch`).
 export const PLATFORMS = { foundation: COMPONENTS, ios: ["button", "switch"] };
 
-// A table with every advance 15% wider, to prove a request's own table is honoured.
+// A table with every advance 15% wider, to prove a request's own table is honored.
 export const wide = structuredClone(defaultTable);
 for (const w of Object.values(wide))
   if (w.adv) w.adv = w.adv.map((a) => Math.round(a * 1.15));
@@ -130,6 +130,12 @@ export function buildStates(sites) {
           add(`opt-${name}`, mid, "light", "desktop", {
             request: { options: { [name]: !value } },
           });
+      // The checkbox's `impliesState`: indeterminate draws the selected state tokens.
+      if (site === "checkbox" && platform === "foundation")
+        for (const state of ["hover", "down", "keyboard-focus"])
+          add(`indeterminate-${state}`, mid, "light", "desktop", {
+            request: { states: [state], options: { isIndeterminate: true } },
+          });
       if (c.content.icon) {
         const first = Object.keys(uiIcons)[0];
         const icons = {
@@ -148,7 +154,12 @@ export function buildStates(sites) {
           for (const scheme of ["light", "dark"])
             add("direct-actions", size, scheme, "desktop", {
               request: {
-                options: { hasActionButton: true, hasSwitch: true },
+                slots: {
+                  actions: [
+                    { component: "action-button" },
+                    { component: "switch" },
+                  ],
+                },
                 width: 300,
               },
             });
@@ -188,6 +199,7 @@ export function cliRender(dir, states) {
       label: s.request.label,
       width: s.request.width,
       icon: s.request.icon,
+      slots: s.request.slots,
     }));
     const file = join(dir, `${name}-batch.json`);
     const outDir = join(dir, `${name}-out`);

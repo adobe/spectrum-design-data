@@ -52,7 +52,7 @@
     },
     {
       "type": "guideline",
-      "content": "Keyboard interactions.\n\nKey Interaction Tab Tabbing into a group of checkboxes places the focus on the first checkbox (only one checkbox receives the keyboard focus at a time). Shift + Tab Moves focus to the previous item or group of items. Space or Enter Toggles the checkbox between selected and not selected. If the checkbox is partially selected initially, the checkbox becomes selected first (subsequent toggles alternate normally between selected and not selected)."
+      "content": "Keyboard interactions.\n\nKey Interaction Tab Moves focus to the checkbox (each checkbox is its own tab stop). Shift + Tab Moves focus to the previous checkbox, or to the previous item before it. Space Toggles the checkbox between selected and not selected. If the checkbox is partially selected initially, the checkbox becomes selected first (subsequent toggles alternate normally between selected and not selected)."
     },
     {
       "type": "guideline",
@@ -93,6 +93,11 @@
     },
     "isEmphasized": { "type": "boolean", "default": false },
     "isDisabled": { "type": "boolean", "default": false },
+    "isReadOnly": {
+      "type": "boolean",
+      "default": false,
+      "description": "Behavior only: the checkbox stays focusable and shows hover and press feedback but does not change value, and exposes aria-readonly. No distinct read-only visual is defined in react-spectrum S2."
+    },
     "isError": { "type": "boolean", "default": false }
   },
   "constraints": [
@@ -119,17 +124,25 @@
     },
     {
       "name": "checkmark",
-      "description": "Mark drawn inside the box while the checkbox is selected."
+      "description": "Mark drawn inside the box while the checkbox is selected.",
+      "presentWhen": {
+        "options": { "isSelected": true, "isIndeterminate": false }
+      }
     },
     {
       "name": "dash",
-      "description": "Mark drawn inside the box while the checkbox is indeterminate; it replaces the checkmark."
+      "description": "Mark drawn inside the box while the checkbox is indeterminate; it replaces the checkmark.",
+      "presentWhen": { "options": { "isIndeterminate": true } }
     },
-    { "name": "label", "description": "Text label." },
+    {
+      "name": "label",
+      "description": "Text label.",
+      "presentWhen": { "options": { "label": true } }
+    },
     {
       "name": "focus-indicator",
       "description": "Outline drawn outside the box for keyboard focus.",
-      "presentIn": ["keyboard-focus"]
+      "presentWhen": { "states": ["keyboard-focus"] }
     }
   ],
   "anatomyReview": {

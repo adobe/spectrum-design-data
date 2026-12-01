@@ -62,6 +62,10 @@ Validates the `category` field on component declarations.
 **Validated by:** SPEC-034 (advisory — `meta.category` field values SHOULD match the categories registry)\
 **See also:** [Component format](component-format.md)
 
+### Behavior contract registries
+
+`facets.json`, `intents.json`, `capabilities.json`, `relation-roles.json` (the external elements a contract's `relations` may name: `trigger`, `owner`, `label`, `description`; SPEC-126) and `environment.json` (properties of the environment such as `direction`, each with `values` and an `initial` value) validate `behaviors/<component>.json` (SPEC-118 to SPEC-120; see [Behavior contract](behavior-contract.md)). `intents.json` holds today's `intents` and `keyboardIntents` vocabulary from the [`accessibility`](accessibility.md) block, with `usedAs` naming the array that carries each value, plus the `category: event` intents (`focus`, `press-start`, `navigate-next`, ...) that only contracts use. `facets.json` entries may carry `blocksInteraction`. `exemption-reasons.json` and `behavior-exemptions.json` list the components that have no contract because they take no interaction, each with a reason (SPEC-123; see [Exemptions](behavior-contract.md#exemptions)); a `behavior-exemptions.json` entry's `id` is a component name and its `reason` an `exemption-reasons.json` id. They are not name-object fields, so no field declaration points at them.
+
 ## ID scoping
 
 Registry IDs are scoped to their registry. The same ID **MAY** appear in multiple registries when the same word is a valid term in each registry's distinct validation context. For example, `actions` is a legitimate anatomy term (a group of action controls within a list item) and also a component category — these are unrelated concepts that happen to share a label.

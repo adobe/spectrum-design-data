@@ -36,7 +36,7 @@
     },
     {
       "type": "guideline",
-      "content": "Review label-less designs.\n\nIn rare cases where context is sufficient and a label could be absent, make sure to have the design reviewed and approved by an accessibility expert. These should still include an aria-label in HTML (depending on the context, aria-label or aria-labelledby)."
+      "content": "Review label-less designs.\n\nIn rare cases where context is sufficient and a label could be absent, make sure to have the design reviewed and approved by an accessibility expert. These should still include an aria-label in HTML (depending on the context, aria-label or aria-labeledby)."
     },
     {
       "type": "guideline",
@@ -115,6 +115,7 @@
     "isRequired": { "type": "boolean", "default": false },
     "hasCharacterCount": { "type": "boolean", "default": false },
     "showValidIcon": { "type": "boolean", "default": false },
+    "placeholder": { "type": "string" },
     "isError": {
       "type": "boolean",
       "default": false,
@@ -126,8 +127,7 @@
   },
   "states": [
     { "name": "hover", "trigger": "interaction" },
-    { "name": "focus-+-hover", "trigger": "prop" },
-    { "name": "focus-+-not-hover", "trigger": "prop" },
+    { "name": "focus", "trigger": "interaction" },
     { "name": "keyboard-focus", "trigger": "interaction" }
   ],
   "anatomy": [
@@ -139,6 +139,8 @@
     },
     {
       "name": "field-label",
+      "presentWhen": { "options": { "hideLabel": false } },
+      "component": "field-label",
       "description": "Text label that names the field, placed above or beside it."
     },
     {
@@ -165,19 +167,23 @@
     },
     {
       "name": "value",
-      "description": "Text the user entered."
+      "description": "Text the user entered.",
+      "presentWhen": { "options": { "value": true } }
     },
     {
       "name": "placeholder",
-      "description": "Hint text shown while the field is empty."
+      "description": "Hint text shown while the field is empty.",
+      "presentWhen": { "options": { "value": false, "placeholder": true } }
     },
     {
       "name": "error-icon",
-      "description": "Alert icon shown at the end of the field when it is invalid."
+      "description": "Alert icon shown at the end of the field when it is invalid.",
+      "presentWhen": { "options": { "isError": true } }
     },
     {
       "name": "validation-marker",
-      "description": "Checkmark shown at the end of the field when the value is valid."
+      "description": "Checkmark shown at the end of the field when the value is valid.",
+      "presentWhen": { "options": { "showValidIcon": true, "isError": false } }
     },
     {
       "name": "character-count",
@@ -185,12 +191,14 @@
     },
     {
       "name": "help-text",
+      "presentWhen": { "options": { "helpText": true } },
+      "component": "help-text",
       "description": "Description or error message shown below the field."
     },
     {
       "name": "focus-indicator",
       "description": "Outline drawn around the field for keyboard focus.",
-      "presentIn": ["keyboard-focus"]
+      "presentWhen": { "states": ["keyboard-focus"] }
     }
   ],
   "anatomyReview": {

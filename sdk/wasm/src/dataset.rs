@@ -78,6 +78,12 @@ include!(concat!(env!("OUT_DIR"), "/embedded_icons.rs"));
 include!(concat!(env!("OUT_DIR"), "/embedded_visuals.rs"));
 
 #[cfg(feature = "embedded")]
+include!(concat!(env!("OUT_DIR"), "/embedded_behaviors.rs"));
+
+#[cfg(feature = "embedded")]
+include!(concat!(env!("OUT_DIR"), "/embedded_behavior_patterns.rs"));
+
+#[cfg(feature = "embedded")]
 fn load_embedded_graph() -> Result<TokenGraph, String> {
     let graph = cache::load_from_bytes(EMBEDDED_CACHE_BYTES).map_err(|e| e.to_string())?;
     let mut relationships = Vec::new();
@@ -116,10 +122,38 @@ fn load_embedded_graph() -> Result<TokenGraph, String> {
             });
         }
     }
-    Ok(graph
+    // A recipe `facets` clause resolves against the contracts and patterns, as in the CLI.
+    let mut behaviors = Vec::new();
+    for (filename, text) in EMBEDDED_BEHAVIORS {
+        let raw: serde_json::Value =
+            serde_json::from_str(text).map_err(|e| format!("{filename}: {e}"))?;
+        if let Some(component) = raw.get("component").and_then(|v| v.as_str()) {
+            behaviors.push(design_data_core::graph::BehaviorRecord {
+                component: component.to_string(),
+                file: std::path::PathBuf::from("behaviors").join(filename),
+                raw: raw.clone(),
+            });
+        }
+    }
+    let mut patterns = Vec::new();
+    for (filename, text) in EMBEDDED_BEHAVIOR_PATTERNS {
+        let raw: serde_json::Value =
+            serde_json::from_str(text).map_err(|e| format!("{filename}: {e}"))?;
+        if let Some(pattern) = raw.get("pattern").and_then(|v| v.as_str()) {
+            patterns.push(design_data_core::graph::BehaviorPatternRecord {
+                pattern: pattern.to_string(),
+                file: std::path::PathBuf::from("behaviors/patterns").join(filename),
+                raw: raw.clone(),
+            });
+        }
+    }
+    let mut graph = graph
         .with_relationships(relationships)
         .with_icons(icons)
-        .with_visuals(visuals))
+        .with_visuals(visuals);
+    graph.behaviors = behaviors;
+    graph.behavior_patterns = patterns;
+    Ok(graph)
 }
 
 // ---------------------------------------------------------------------------
@@ -336,7 +370,7 @@ impl Dataset {
         request: JsValue,
         fonts: Option<JsValue>,
     ) -> Result<String, JsValue> {
-        use design_data_core::raster::font::Font;
+        use design_data_png::font::Font;
         let fonts = fonts.unwrap_or(JsValue::UNDEFINED);
         let mut request: design_data_core::visual::RenderRequest =
             serde_wasm_bindgen::from_value(request).map_err(js_err)?;
@@ -381,7 +415,7 @@ impl Dataset {
         fonts: JsValue,
         options: JsValue,
     ) -> Result<JsValue, JsValue> {
-        use design_data_core::raster::{font::Font, scene_to_png, RasterOptions};
+        use design_data_png::{font::Font, scene_to_png, RasterOptions};
         let mut request: design_data_core::visual::RenderRequest =
             serde_wasm_bindgen::from_value(request).map_err(js_err)?;
         request.component = self
@@ -826,7 +860,7 @@ impl Dataset {
 /// The font entries of a `renderComponentPng` call, and the index of the one layout follows.
 fn read_fonts(
     fonts: &JsValue,
-) -> Result<(Vec<design_data_core::raster::FontSource>, Option<usize>), JsValue> {
+) -> Result<(Vec<design_data_png::FontSource>, Option<usize>), JsValue> {
     use wasm_bindgen::JsCast;
     let mut out = Vec::new();
     let mut layout = None;
@@ -849,7 +883,7 @@ fn read_fonts(
         if layout.is_none() && !fallback {
             layout = Some(out.len());
         }
-        out.push(design_data_core::raster::FontSource {
+        out.push(design_data_png::FontSource {
             data: data.to_vec(),
             origin,
         });

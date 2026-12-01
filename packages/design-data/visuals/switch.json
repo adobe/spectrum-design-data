@@ -14,13 +14,13 @@
     },
     {
       "context": "Spacing (top/bottom edge to label)",
-      "property": "component-top-to-text-{sizeIndex}",
+      "property": "space-between",
       "part": "label",
       "from": "(height - label.lineHeight) / 2"
     },
     {
       "context": "Spacing (top/bottom edge to label)",
-      "property": "component-bottom-to-text-{sizeIndex}",
+      "property": "space-between",
       "part": "label",
       "edge": "bottom",
       "from": "(height - label.lineHeight) / 2"
@@ -35,12 +35,6 @@
         "direction": { "value": "row" },
         "align": { "value": "center" },
         "justify": { "value": "start" },
-        "minHeight": {
-          "relationship": {
-            "property": "component-height-{sizeIndex}",
-            "part": "container"
-          }
-        },
         "gap": {
           "relationship": {
             "property": "space-between",
@@ -48,21 +42,21 @@
           }
         },
         "pressDifference": {
-          "when": { "states": ["down"] },
+          "when": { "facets": { "pressed": "true" } },
           "relationship": {
             "property": "component-size-difference",
             "part": "container"
           }
         },
         "pressWidthRatio": {
-          "when": { "states": ["down"] },
+          "when": { "facets": { "pressed": "true" } },
           "relationship": {
             "property": "component-size-width-ratio",
             "part": "container"
           }
         },
         "pressMinPerspective": {
-          "when": { "states": ["down"] },
+          "when": { "facets": { "pressed": "true" } },
           "relationship": {
             "property": "component-size-minimum-perspective",
             "part": "container"
@@ -92,15 +86,18 @@
             "relationship": { "property": "color", "part": "track" }
           },
           {
-            "when": { "options": { "isSelected": true } },
+            "when": { "facets": { "checked": "checked" } },
             "relationship": { "property": "background-color", "part": "track" }
           },
           {
-            "when": { "options": { "isSelected": true, "isEmphasized": true } },
+            "when": {
+              "options": { "isEmphasized": true },
+              "facets": { "checked": "checked" }
+            },
             "relationship": { "property": "content-color", "part": "track" }
           },
           {
-            "when": { "options": { "isSelected": true, "isDisabled": true } },
+            "when": { "facets": { "checked": "checked", "disabled": "true" } },
             "relationship": { "property": "background-color", "part": "track" },
             "priority": 10
           }
@@ -110,15 +107,18 @@
             "relationship": { "property": "border-color", "part": "track" }
           },
           {
-            "when": { "options": { "isSelected": true } },
+            "when": { "facets": { "checked": "checked" } },
             "relationship": { "property": "background-color", "part": "track" }
           },
           {
-            "when": { "options": { "isSelected": true, "isEmphasized": true } },
+            "when": {
+              "options": { "isEmphasized": true },
+              "facets": { "checked": "checked" }
+            },
             "relationship": { "property": "content-color", "part": "track" }
           },
           {
-            "when": { "options": { "isSelected": true, "isDisabled": true } },
+            "when": { "facets": { "checked": "checked", "disabled": "true" } },
             "relationship": { "property": "background-color", "part": "track" },
             "priority": 11
           }
@@ -144,18 +144,18 @@
         },
         "justify": [
           { "value": "start" },
-          { "when": { "options": { "isSelected": true } }, "value": "end" }
+          { "when": { "facets": { "checked": "checked" } }, "value": "end" }
         ],
         "fill": [
           {
             "relationship": { "property": "background-color", "part": "handle" }
           },
           {
-            "when": { "options": { "isSelected": true } },
+            "when": { "facets": { "checked": "checked" } },
             "relationship": { "property": "color", "part": "track" }
           },
           {
-            "when": { "options": { "isSelected": true, "isDisabled": true } },
+            "when": { "facets": { "checked": "checked", "disabled": "true" } },
             "relationship": { "property": "color", "part": "track" },
             "priority": 11
           }
@@ -164,20 +164,19 @@
     },
     "label": {
       "kind": "text",
-      "visibleWhen": { "options": { "hideLabel": false } },
       "props": {
         "overflow": {
           "value": "wrap"
         },
         "fontSize": {
           "relationship": {
-            "property": "font-size-{sizeIndex}",
+            "property": "font-size",
             "part": "label"
           }
         },
         "lineHeight": {
           "relationship": {
-            "property": "line-height-font-size-{sizeIndex}",
+            "property": "line-height",
             "part": "label"
           }
         },
@@ -194,7 +193,6 @@
     "focus-indicator": {
       "kind": "ring",
       "around": "track",
-      "visibleWhen": { "states": ["keyboard-focus"] },
       "props": {
         "stroke": {
           "relationship": { "property": "color", "part": "focus-indicator" }

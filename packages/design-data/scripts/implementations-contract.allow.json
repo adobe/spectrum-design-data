@@ -1,0 +1,10 @@
+{
+  "unchecked": { "ios": "Swift package, never resolvable from npm" },
+  "knownFailures": [
+    {
+      "file": "packages/design-data/components/clear-button.json",
+      "componentName": "ClearButton",
+      "bead": "spectrum-design-data-8pir.8"
+    }
+  ]
+}

@@ -8,14 +8,14 @@ description: >
   snapshot; it does not generate component code.
 metadata:
   author: adobe
-  version: "2.2.23"
-  designDataVersion: "3.29.0"
+  version: "2.2.42"
+  designDataVersion: "4.14.0"
 when_to_use: >
   Trigger on: token names (color, spacing, typography, dimension), "which token",
   "Spectrum component options", design-data primer, query tokens, suggest token,
   resolve token value, component schema, Spectrum guideline, render a component, component
   preview or image (SVG or PNG), Adobe Clean font, @adobe/design-data-mcp.
-allowed-tools: mcp__plugin_spectrum-design-data_design-data__design-data-primer, mcp__plugin_spectrum-design-data_design-data__design-data-query, mcp__plugin_spectrum-design-data_design-data__design-data-suggest, mcp__plugin_spectrum-design-data_design-data__design-data-refinements, mcp__plugin_spectrum-design-data_design-data__design-data-component-tokens, mcp__plugin_spectrum-design-data_design-data__design-data-component, mcp__plugin_spectrum-design-data_design-data__design-data-component-search, mcp__plugin_spectrum-design-data_design-data__design-data-resolve, mcp__plugin_spectrum-design-data_design-data__design-data-guideline-list, mcp__plugin_spectrum-design-data_design-data__design-data-guideline, mcp__plugin_spectrum-design-data_design-data__design-data-visual-recipe, mcp__plugin_spectrum-design-data_design-data__design-data-render, mcp__plugin_spectrum-design-data_design-data__design-data-font-status
+allowed-tools: mcp__plugin_spectrum-design-data_design-data__design-data-primer, mcp__plugin_spectrum-design-data_design-data__design-data-query, mcp__plugin_spectrum-design-data_design-data__design-data-suggest, mcp__plugin_spectrum-design-data_design-data__design-data-refinements, mcp__plugin_spectrum-design-data_design-data__design-data-component-tokens, mcp__plugin_spectrum-design-data_design-data__design-data-token-usage, mcp__plugin_spectrum-design-data_design-data__design-data-contrast, mcp__plugin_spectrum-design-data_design-data__design-data-component, mcp__plugin_spectrum-design-data_design-data__design-data-component-search, mcp__plugin_spectrum-design-data_design-data__design-data-resolve, mcp__plugin_spectrum-design-data_design-data__design-data-guideline-list, mcp__plugin_spectrum-design-data_design-data__design-data-guideline, mcp__plugin_spectrum-design-data_design-data__design-data-visual-recipe, mcp__plugin_spectrum-design-data_design-data__design-data-render, mcp__plugin_spectrum-design-data_design-data__design-data-font-status
 ---
 
 # Spectrum Design Data
@@ -43,7 +43,7 @@ skill was written for:
   "mcpServers": {
     "design-data": {
       "command": "npx",
-      "args": ["-y", "@adobe/design-data-mcp@1.16.3"]
+      "args": ["-y", "@adobe/design-data-mcp@1.19.5"]
     }
   }
 }
@@ -92,7 +92,7 @@ Rank tokens against a natural-language intent. Required: `intent` (string), e.g.
 ### `design-data-refinements`
 
 A token's specificity and its same-property neighbors (see Semantic specificity below).
-Required: `token` (name, uuid or conceptId; for a token without a name, the `property=… scaleIndex=…` text that query shows). Optional: `limit` (integer, default 10, max 50, for
+Required: `token` (name, uuid or conceptId; the older `property=… scaleIndex=…` field text is also accepted). Optional: `limit` (integer, default 10, max 50, for
 each of `narrower` and `broader`). Returns `{ token, specificity: { tier, purposeFields },
 narrower, narrowerTotal, broader, broaderTotal }`; each neighbor has `name`, `fields`,
 `specificity`, `valueMatch` and `differingModes`.
@@ -100,8 +100,11 @@ narrower, narrowerTotal, broader, broaderTotal }`; each neighbor has `name`, `fi
 ### `design-data-component-tokens`
 
 Which tokens a component uses for what. Required: `component` (kebab-case ID). Optional:
-`context` (text the binding's context contains, e.g. `border`), `property`, `state` and `limit`
-(default 40). Returns `{ component, total, shown, bindings }`. Each binding has `context`
+`context` (text the binding's context contains, e.g. `border`), `property`, `state`, `options`
+(option values, e.g. `{"variant":"accent","style":"fill","size":"m"}`), `colorScheme`, `scale`
+and `limit` (default 40). Prefer `view: "states"` with `options`, `colorScheme` and `scale`: one
+row per context and part with the token and value for default, hover, down, keyboard-focus and
+disabled, for one size, in about 3-5K characters instead of 15-45K. Returns `{ component, total, shown, bindings }`. Each binding has `context`
 (Background, Border, Label, ...), `property`, `part`, `when` (the options and `state` it applies
 under), `token`, `tier` and its value (`values` by mode when it differs). A binding without
 `when` is the default; one with `when` replaces it under those options. Prefer this over
@@ -110,6 +113,23 @@ returns tokens but not what each one is for. If the component has no binding for
 data has none; say so instead of guessing. `state` matches the component's declared state ids
 exactly, and states differ (`focus-+-not-hover` is not `keyboard-focus`); `otherStates` lists the
 other states with bindings, so check it before concluding a state has nothing.
+
+### `design-data-token-usage`
+
+The reverse of `design-data-component-tokens`: which components use a token. Required: `token`
+(name, uuid or conceptId). Optional: `limit` (default 20 components). Returns
+`{ token, tier, total, shown, usedBy }`, each entry a `component` with its `uses` (`context`,
+`property`, `part`, `when`, and `via` when the component binds an alias of the token, up to 3
+hops). Use it to see what else a value change moves.
+
+### `design-data-contrast`
+
+WCAG 2 contrast ratio of two colors. Required: `foreground` and `background`, each a hex or
+`rgb()` value or a token name, uuid or conceptId. Optional: `colorScheme` (default `light`) for
+resolving tokens. Returns `{ ratio, meets: { "3:1", "4.5:1", "7:1" } }`, and `notes` when a
+semi-transparent foreground was flattened over the background. Use it to check a color you chose
+yourself (a brand color, a badge on a button); it reports a fact, and whether the pair is
+acceptable is the author's call.
 
 ### `design-data-component`
 

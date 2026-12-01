@@ -1,0 +1,89 @@
+{
+  "platform": "web",
+  "role": "tab",
+  "item": true,
+  "vectors": [
+    {
+      "component": "tabs",
+      "name": "Enter on a tab does nothing (the adapter owns activation keys; the tab role binds none)",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Enter",
+            "phase": "down",
+            "item": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "emit": []
+        }
+      ]
+    },
+    {
+      "component": "tabs",
+      "name": "Space on a tab does nothing",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Space",
+            "phase": "down",
+            "item": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "emit": []
+        }
+      ]
+    }
+  ]
+}

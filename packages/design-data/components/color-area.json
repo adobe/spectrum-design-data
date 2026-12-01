@@ -84,6 +84,83 @@
     "isDisabled": {
       "type": "boolean",
       "default": false
+    },
+    "color": {
+      "type": "string",
+      "default": "#ff0000",
+      "description": "The color whose two channels the area adjusts (S2 value). The gradient is computed from it and the channels. Accepts a CSS color string: #rgb, #rgba, #rrggbb, #rrggbbaa, rgb(), rgba(), hsl(), hsla(), hsb(), hsba() or transparent (the forms the ramp engine parses)."
+    },
+    "colorSpace": {
+      "type": "string",
+      "default": "hsb",
+      "description": "The color space of the two channels (S2 colorSpace). Defaults to hsb.",
+      "values": [
+        {
+          "value": "rgb"
+        },
+        {
+          "value": "hsl"
+        },
+        {
+          "value": "hsb"
+        }
+      ]
+    },
+    "xChannel": {
+      "type": "string",
+      "default": "saturation",
+      "description": "The color channel on the horizontal axis (S2 xChannel). Must differ from yChannel.",
+      "values": [
+        {
+          "value": "hue"
+        },
+        {
+          "value": "saturation"
+        },
+        {
+          "value": "lightness"
+        },
+        {
+          "value": "brightness"
+        },
+        {
+          "value": "red"
+        },
+        {
+          "value": "green"
+        },
+        {
+          "value": "blue"
+        }
+      ]
+    },
+    "yChannel": {
+      "type": "string",
+      "default": "brightness",
+      "description": "The color channel on the vertical axis (S2 yChannel). Must differ from xChannel.",
+      "values": [
+        {
+          "value": "hue"
+        },
+        {
+          "value": "saturation"
+        },
+        {
+          "value": "lightness"
+        },
+        {
+          "value": "brightness"
+        },
+        {
+          "value": "red"
+        },
+        {
+          "value": "green"
+        },
+        {
+          "value": "blue"
+        }
+      ]
     }
   },
   "anatomy": [
@@ -91,10 +168,31 @@
       "name": "container",
       "description": "Two-dimensional gradient surface; border is container styling.",
       "required": true,
-      "contains": ["color-handle"]
+      "contains": ["fill", "overlay", "color-handle"]
+    },
+    {
+      "name": "fill",
+      "description": "The lower channel layer of the area gradient, computed from the color and the channels.",
+      "presentWhen": {
+        "options": {
+          "isDisabled": false,
+          "color": true
+        }
+      }
+    },
+    {
+      "name": "overlay",
+      "description": "The upper channel layer, drawn over the lower one.",
+      "presentWhen": {
+        "options": {
+          "isDisabled": false,
+          "color": true
+        }
+      }
     },
     {
       "name": "color-handle",
+      "component": "color-handle",
       "description": "Circular handle marking the selected color position.",
       "required": true
     }

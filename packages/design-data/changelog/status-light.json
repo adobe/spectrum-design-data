@@ -137,7 +137,7 @@
         {
           "commit": "d1123a17afa74644b4fab739e70d55077d1cd40f",
           "date": "2026-11-12",
-          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":1763,"title":"fix(design-data): pin variant on status-light dot colour relationships","url":"https://github.com/adobe/spectrum-design-data/pull/1763"},
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":1763,"title":"fix(design-data): pin variant on status-light dot color relationships","url":"https://github.com/adobe/spectrum-design-data/pull/1763"},
           "entries": [],
           "metadata": {"count":57,"fields":["scope.options.variant"]}
         }
@@ -498,6 +498,142 @@
             {"id":"fc69dda6-15","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"size":"xl"}},"record":"e9037fab-226a-5e0c-8d70-5e7702868aa7","name":"font-size[size=xl]","fields":[{"path":"scope.property","before":"font-size-300","after":"font-size"}]},
             {"id":"fc69dda6-16","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"line-height","options":null},"record":"6288e3c0-de76-531f-b5ca-6e653ff82473","name":"line-height","fields":[{"path":"scope.property","before":"line-height-100","after":"line-height"}]},
             {"id":"fc69dda6-17","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"line-height","options":null},"record":"fa00d6d7-0fcb-57bd-bd94-32d6fa9220e6","name":"line-height","fields":[{"path":"scope.property","before":"line-height-100","after":"line-height"}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "3.31.0",
+      "version": "3.1.0",
+      "bump": "minor",
+      "date": "2026-11-21",
+      "commit": "1aae2d73e9b2f2b5ba227881a8aaed230ddadc76",
+      "commits": [
+        {
+          "commit": "88a44271269f3f278f8de3a2841e4ae333b35d14",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2021,"title":"feat(design-data): add status-light visual recipe","url":"https://github.com/adobe/spectrum-design-data/pull/2021"},
+          "entries": [
+            {"id":"88a44271-0","kind":"visual-recipe","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":[],"record":"status-light/visual","name":"status-light","fields":[]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "3.31.1",
+      "version": "3.2.0",
+      "bump": "minor",
+      "date": "2026-11-21",
+      "commit": "6f91b0186b2b8907ab6ece55b4c0a5984dcc4fdb",
+      "commits": [
+        {
+          "commit": "6f91b0186b2b8907ab6ece55b4c0a5984dcc4fdb",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2033,"title":"feat(design-data): add type-style records to status-light, toast, alert-banner and in-line-alert","url":"https://github.com/adobe/spectrum-design-data/pull/2033"},
+          "entries": [
+            {"id":"6f91b018-0","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Label"],"scope":{"property":"type-style","options":null},"record":"e6b65b4d-1d22-5b65-8543-0cb83223fd08","name":"type-style","fields":[],"after":"cde5212c-520d-4657-8184-f07739ffed07"},
+            {"id":"6f91b018-1","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Label"],"scope":{"property":"type-style","options":null},"record":"8f01f964-09ce-575a-9190-b05bcba05c02","name":"type-style","fields":[],"after":"567a8eff-028f-4de1-b58a-a0473775219f"},
+            {"id":"6f91b018-2","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Label"],"scope":{"property":"type-style","options":null},"record":"9f353d4b-e874-5842-80fe-1810655ce74c","name":"type-style","fields":[],"after":"5a58a097-2235-4302-a6ed-6c1fa854c523"},
+            {"id":"6f91b018-3","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Label"],"scope":{"property":"type-style","options":null},"record":"eba27e64-818d-57db-8a6c-c34970a82fe0","name":"type-style","fields":[],"after":"5096f188-f728-4db4-8cd9-cc23b08956e1"}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.0.0",
+      "version": "4.0.0",
+      "bump": "major",
+      "date": "2026-11-21",
+      "commit": "84a3a3a25b832fed1b94bd2edae8141c1013dd49",
+      "commits": [
+        {
+          "commit": "fcdce330770f35d5b768566b55219d17ee2d6940",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2036,"title":"feat(design-data): move status-light, toast and alert-banner recipes to typeStyle","url":"https://github.com/adobe/spectrum-design-data/pull/2036"},
+          "entries": [
+            {"id":"fcdce330-0","kind":"relationship","change":"removed","class":"visual","bump":"major","indirect":false,"contexts":["Label"],"scope":{"property":"font-family","options":null},"record":"f72b9538-7849-5afb-a125-f604364c55a9","name":"font-family","fields":[],"before":"45d43d4e-a4e4-4c5f-94ec-644a81300eb0"},
+            {"id":"fcdce330-1","kind":"relationship","change":"removed","class":"visual","bump":"major","indirect":false,"contexts":["Label"],"scope":{"property":"font-weight","options":null},"record":"be512e8a-d186-5c98-a044-c62c35dabcfc","name":"font-weight","fields":[],"before":"02a94ddf-1007-4c86-8863-905874e40f95"},
+            {"id":"fcdce330-2","kind":"relationship","change":"removed","class":"visual","bump":"major","indirect":false,"contexts":["Label"],"scope":{"property":"font-style","options":null},"record":"8c534c39-6d67-5722-bada-d2f5e780aef7","name":"font-style","fields":[],"before":"25668698-bf78-46f4-bc6c-8fea068ddb34"},
+            {"id":"fcdce330-3","kind":"relationship","change":"removed","class":"visual","bump":"major","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"size":"s"}},"record":"4a5875e8-07d1-5125-a1e5-c4f4b9471742","name":"font-size[size=s]","fields":[],"before":"55d90327-8cc9-4d4f-891f-9d42751d989a"},
+            {"id":"fcdce330-4","kind":"relationship","change":"removed","class":"visual","bump":"major","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"size":"s"}},"record":"09f6c836-317e-561b-a6f3-bf347a266221","name":"font-size[size=s]","fields":[],"before":"07e1c2a8-3925-4d71-8fae-3486483ff44c"},
+            {"id":"fcdce330-5","kind":"relationship","change":"removed","class":"visual","bump":"major","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"size":"m"}},"record":"4153c286-8d61-5ee4-b96e-96ca5466d655","name":"font-size[size=m]","fields":[],"before":"938e2d24-1e90-48f0-a596-595a69103707"},
+            {"id":"fcdce330-6","kind":"relationship","change":"removed","class":"visual","bump":"major","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"size":"m"}},"record":"18625de4-164b-59b3-9b41-076518ddb29d","name":"font-size[size=m]","fields":[],"before":"2f9ee3cf-ccb1-4f0b-aed6-96e472fb7411"},
+            {"id":"fcdce330-7","kind":"relationship","change":"removed","class":"visual","bump":"major","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"size":"l"}},"record":"25dbf66c-6860-5eca-83e5-bdbd49706f33","name":"font-size[size=l]","fields":[],"before":"b36caaa3-7047-4dfb-8a84-f990a8ac3a91"},
+            {"id":"fcdce330-8","kind":"relationship","change":"removed","class":"visual","bump":"major","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"size":"l"}},"record":"a8bfd31e-fc59-549e-aebc-f63df1c8ce51","name":"font-size[size=l]","fields":[],"before":"7e51ff4e-2749-49d1-b9ed-75de92a73991"},
+            {"id":"fcdce330-9","kind":"relationship","change":"removed","class":"visual","bump":"major","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"size":"xl"}},"record":"78dbf526-0b5f-55b3-b221-5a24cf2a6559","name":"font-size[size=xl]","fields":[],"before":"3dc9b6a4-77e3-484b-be8c-fbc2f50e6175"},
+            {"id":"fcdce330-10","kind":"relationship","change":"removed","class":"visual","bump":"major","indirect":false,"contexts":["Label"],"scope":{"property":"font-size","options":{"size":"xl"}},"record":"e9037fab-226a-5e0c-8d70-5e7702868aa7","name":"font-size[size=xl]","fields":[],"before":"9b9a7175-dcca-43aa-98ce-f1c3e4eefda7"},
+            {"id":"fcdce330-11","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"status-light/visual/parts/label","name":"label","fields":[{"path":"props.fontFamily.relationship.part","before":"label"},{"path":"props.fontFamily.relationship.property","before":"font-family"},{"path":"props.fontSize.relationship.part","before":"label"},{"path":"props.fontSize.relationship.property","before":"font-size"},{"path":"props.fontWeight.relationship.part","before":"label"},{"path":"props.fontWeight.relationship.property","before":"font-weight"},{"path":"props.typeStyle.relationship.part","after":"label"},{"path":"props.typeStyle.relationship.property","after":"type-style"}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.1.0",
+      "version": "4.0.1",
+      "bump": "patch",
+      "date": "2026-11-22",
+      "commit": "7d30326545c8252f1b2e0d5bedb0fd28fa5dd758",
+      "commits": [
+        {
+          "commit": "9d4a10c0ceb37513db3985e24a23022004fd7204",
+          "date": "2026-11-22",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2053,"title":"fix(design-data): status-light label wraps and the dot size binds ui-icon tokens on both scales","url":"https://github.com/adobe/spectrum-design-data/pull/2053"},
+          "entries": [
+            {"id":"9d4a10c0-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Dot size"],"scope":{"property":"size","options":{"size":"s"}},"record":"4de101d7-6a1d-5385-a436-b072a8df2006","name":"size[size=s]","fields":[{"path":"$ref","before":"0d252df3-59fc-422e-8f47-d4c894660eb9","after":"8c4f32d5-746f-4dce-aca3-5e657a03afda"}]},
+            {"id":"9d4a10c0-1","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Dot size"],"scope":{"property":"size","options":{"size":"s"}},"record":"cdb5bb11-5867-5a51-98d8-634d1fb1fa80","name":"size[size=s]","fields":[{"path":"$ref","before":"5945e9fe-311a-4d2c-8052-ca4eae4c7c63","after":"d9e04bc9-d510-4bfb-8193-3269f0ed4e7c"}]},
+            {"id":"9d4a10c0-2","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Dot size"],"scope":{"property":"size","options":{"size":"m"}},"record":"24bbd4dc-0a12-538e-b63b-915acb3f006a","name":"size[size=m]","fields":[{"path":"$ref","before":"a7fc9ca1-ad6d-47cb-8798-4a18ba4acc79","after":"17cec018-ae0f-4aaf-ad6d-08b758f94c8c"}]},
+            {"id":"9d4a10c0-3","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Dot size"],"scope":{"property":"size","options":{"size":"l"}},"record":"b382d33d-7809-5e2c-ab8a-3946ef0a0d15","name":"size[size=l]","fields":[{"path":"$ref","before":"6554dae9-18b6-4c90-b2f4-8aeaab0724ad","after":"9516737f-6855-416e-adc0-f03e08f63259"}]},
+            {"id":"9d4a10c0-4","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Dot size"],"scope":{"property":"size","options":{"size":"xl"}},"record":"233e2ac3-3d39-5d98-bb51-8e097f783702","name":"size[size=xl]","fields":[{"path":"$ref","before":"b0281fdc-b044-45e6-af04-e56913432575","after":"2cc848e3-7990-4235-8cb6-6d246e1bf1df"}]},
+            {"id":"9d4a10c0-5","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Dot size"],"scope":{"property":"size","options":{"size":"xl"}},"record":"d4217b9c-28b3-5063-aaa8-bb0d0ea8bda3","name":"size[size=xl]","fields":[{"path":"$ref","before":"38b8d9c8-d340-4123-88bc-f739cfde91e9","after":"d6ab89f2-4d40-413c-ade4-95fb8a010665"}]},
+            {"id":"9d4a10c0-6","kind":"token","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"scope":{"property":"size","options":{"scale":"desktop","size":"s"}},"record":"04485265-2983-4377-9ec5-f2456863a1df","name":"size[scale=desktop,size=s]","fields":[{"path":"lifecycle.replacedBy","before":"0d252df3-59fc-422e-8f47-d4c894660eb9","after":"8c4f32d5-746f-4dce-aca3-5e657a03afda"}],"rationale":"Deprecated via refine-from-sheets from row 282 of the mapping sheet."},
+            {"id":"9d4a10c0-7","kind":"token","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Dot size"],"scope":{"property":"size","options":{"scale":"mobile","size":"s"}},"record":"5945e9fe-311a-4d2c-8052-ca4eae4c7c63","name":"size[scale=mobile,size=s]","fields":[{"path":"lifecycle.replacedBy","before":"0d252df3-59fc-422e-8f47-d4c894660eb9","after":"8c4f32d5-746f-4dce-aca3-5e657a03afda"}],"rationale":"Deprecated via refine-from-sheets from row 282 of the mapping sheet."},
+            {"id":"9d4a10c0-8","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"status-light/visual/parts/label","name":"label","fields":[{"path":"props.overflow.value","after":"wrap"}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.2.0",
+      "version": "5.0.0",
+      "bump": "major",
+      "date": "2026-11-22",
+      "commit": "87b260bbe5d94c023288877de921a06ef084fed3",
+      "commits": [
+        {
+          "commit": "93d07ba3f9b8b7f531e131614c1d1e5a35d018a7",
+          "date": "2026-11-22",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2066,"title":"feat(design-data): bind status-light label line height per size","url":"https://github.com/adobe/spectrum-design-data/pull/2066"},
+          "entries": [
+            {"id":"93d07ba3-0","kind":"relationship","change":"removed","class":"visual","bump":"major","indirect":false,"contexts":["Label"],"scope":{"property":"line-height","options":null},"record":"6288e3c0-de76-531f-b5ca-6e653ff82473","name":"line-height","fields":[],"before":"dd125d1d-cf4d-45c8-ab21-52331a9a264b"},
+            {"id":"93d07ba3-1","kind":"relationship","change":"removed","class":"visual","bump":"major","indirect":false,"contexts":["Label"],"scope":{"property":"line-height","options":null},"record":"fa00d6d7-0fcb-57bd-bd94-32d6fa9220e6","name":"line-height","fields":[],"before":"8b4ab68d-9060-4e11-9ecc-3b9d3db27fe4"},
+            {"id":"93d07ba3-2","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Label"],"scope":{"property":"line-height","options":{"size":"s"}},"record":"c64376c4-852f-5b87-82bb-1bb4e57b9ad2","name":"line-height[size=s]","fields":[],"after":"8e85a017-2c5d-4a52-92df-c0426e00c3c3"},
+            {"id":"93d07ba3-3","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Label"],"scope":{"property":"line-height","options":{"size":"s"}},"record":"3587786c-d005-5fd9-bceb-d216325d0a0b","name":"line-height[size=s]","fields":[],"after":"25be5bf4-e450-4a58-89e2-a04e02b7b78b"},
+            {"id":"93d07ba3-4","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Label"],"scope":{"property":"line-height","options":{"size":"m"}},"record":"6df6a1c4-bd2e-54a2-931f-102f6f527bec","name":"line-height[size=m]","fields":[],"after":"0c323ed8-47c4-4fbb-bb66-a393a1e992cd"},
+            {"id":"93d07ba3-5","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Label"],"scope":{"property":"line-height","options":{"size":"m"}},"record":"665f2b4c-b0f1-551c-ac00-7461c1c0f7f7","name":"line-height[size=m]","fields":[],"after":"898fde6d-f477-46a6-8323-698dee558580"},
+            {"id":"93d07ba3-6","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Label"],"scope":{"property":"line-height","options":{"size":"l"}},"record":"b7ae9a9c-a223-5878-928c-f8922e493dbf","name":"line-height[size=l]","fields":[],"after":"efb450f9-976a-47cb-a7cc-667b9fe967a9"},
+            {"id":"93d07ba3-7","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Label"],"scope":{"property":"line-height","options":{"size":"l"}},"record":"5bb22197-7f80-59c4-99e4-21a340613afb","name":"line-height[size=l]","fields":[],"after":"790dde8d-c117-4759-be93-2498297c6fa3"},
+            {"id":"93d07ba3-8","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Label"],"scope":{"property":"line-height","options":{"size":"xl"}},"record":"2bafc6a4-5f4d-5b7f-97ff-ba620d0a944f","name":"line-height[size=xl]","fields":[],"after":"52e64384-f918-4415-8d02-da3af639890f"},
+            {"id":"93d07ba3-9","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Label"],"scope":{"property":"line-height","options":{"size":"xl"}},"record":"95ad409a-07c5-5b2e-82ae-4044e36c8430","name":"line-height[size=xl]","fields":[],"after":"80beb678-586c-4277-9db0-1ab373ec8f80"}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.9.0",
+      "version": "5.0.1",
+      "bump": "patch",
+      "date": "2026-11-27",
+      "commit": "7a22cbd98e481c2d56af60373b60312c4008a14e",
+      "commits": [
+        {
+          "commit": "7161bb00cb098860da8b68a7859f4a2d5ae1c6f2",
+          "date": "2026-11-26",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2197,"title":"feat(sdk): show the derived legacy name for every token and drop 164 pins","url":"https://github.com/adobe/spectrum-design-data/pull/2197"},
+          "entries": [
+            {"id":"7161bb00-0","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (dot to label)"],"record":"2f10fab2-66e0-4007-9c01-9643d472ba3b","name":"gap[size=l,structure=base]","fields":[{"path":"name.legacyKey","before":"base-gap-large"}]},
+            {"id":"7161bb00-1","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (dot to label)"],"record":"9898011f-a47c-4d5d-a74e-70b5f8d0b91c","name":"gap[size=m,structure=base]","fields":[{"path":"name.legacyKey","before":"base-gap-medium"}]},
+            {"id":"7161bb00-2","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (dot to label)"],"record":"1247c1ab-9e31-482a-832c-d32911a1e698","name":"gap[size=s,structure=base]","fields":[{"path":"name.legacyKey","before":"base-gap-small"}]},
+            {"id":"7161bb00-3","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (dot to label)"],"record":"42da5f00-7ba7-4a9a-8ab4-6f3552e22fdd","name":"gap[size=xl,structure=base]","fields":[{"path":"name.legacyKey","before":"base-gap-extra-large"}]}
           ]
         }
       ]

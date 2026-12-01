@@ -3,16 +3,18 @@
 "@adobe/design-data-wasm": minor
 ---
 
-Rewrite the typography component options (D2a, H1a) and lift body and heading to level 3.
+Rewrite the typography options (D2a, H1a) and add set options to the engine.
 
-- **components/{body,heading,detail,title,code}.json**: `classification` becomes `family`;
-  `emphasis` is declared as a set with `values` (`strong`, `emphasized`, and `light` marked
-  deprecated in heading and detail for the 48 deprecated `light-*` records).
-- **components/heading.json**: `weight` is `default|heavy` (drops `light`) and `size` drops
-  `xxs`; both only had deprecated records.
-- **components/detail.json**: the unused `weight` option is removed.
+- **components/{body,heading,detail,title,code}.json**: `classification` is removed
+  (`family` is declared already); `emphasis` is a `type: array` option listing `emphasized`,
+  `strong` and, deprecated on heading and detail, `light`.
+- **components/heading.json**: `weight` is `default|heavy`. **components/detail.json**: the
+  unused `weight` option is removed.
 - **relationships/{body,heading,detail,title,code}.json**: hyphen-joined `emphasis` strings
-  become arrays; `heavy` moves to `options.weight` on heading. Every `uuid` and `legacyKey`
+  become arrays and `heavy` moves to `options.weight` on heading. Every `uuid` and `legacyKey`
   is unchanged.
-- **relationships/{body,heading}.json**: records with no context get `Text` and `contextRole`
-  `label`, which clears the identity collisions.
+- **visuals/{body,heading,detail,title}.json**: `notVisual` is empty, as records pin `weight`.
+- **sdk/core/src/visual.rs**: an array pin on a `type: array` option is all-of; the pin with
+  the most members wins, and a scalar request is a set of one.
+- **sdk/core/src/validate/rules/spec100.rs**: records differing in a set option do not merge.
+- **packages/design-data-spec/spec/relationship-format.md**: documents set options.

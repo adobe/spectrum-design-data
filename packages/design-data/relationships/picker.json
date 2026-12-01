@@ -1992,7 +1992,8 @@
       "component": "picker",
       "part": "field",
       "property": "color",
-      "attribute": "background"
+      "attribute": "background",
+      "options": { "state": ["hover"] }
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -2004,7 +2005,8 @@
       "component": "picker",
       "part": "field",
       "property": "color",
-      "attribute": "background"
+      "attribute": "background",
+      "options": { "state": ["hover"] }
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -2016,7 +2018,8 @@
       "component": "picker",
       "part": "field",
       "property": "color",
-      "attribute": "background"
+      "attribute": "background",
+      "options": { "state": ["hover"] }
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -2077,7 +2080,7 @@
       "attribute": "border",
       "options": {
         "isError": true,
-        "state": ["focus-+-hover"]
+        "state": ["focus", "hover"]
       }
     },
     "context": "Border",
@@ -2093,29 +2096,13 @@
       "attribute": "border",
       "options": {
         "isError": true,
-        "state": ["focus-+-not-hover"]
+        "state": ["focus"]
       }
     },
     "context": "Border",
     "contextRole": ["border"],
     "$ref": "aae2b3a5-1f68-4832-9539-62227179e69e",
     "uuid": "0c3af433-6a4f-5416-a45a-a37718cb01d1"
-  },
-  {
-    "scope": {
-      "component": "picker",
-      "part": "field",
-      "property": "color",
-      "attribute": "border",
-      "options": {
-        "isError": true,
-        "state": ["keyboard-focus"]
-      }
-    },
-    "context": "Border",
-    "contextRole": ["border"],
-    "$ref": "393cb93a-3d0a-4118-a2ee-451fdc871b0f",
-    "uuid": "1f7ad1dd-62ee-5fe7-a0d1-3b73c0d1716e"
   },
   {
     "scope": {
@@ -2154,7 +2141,8 @@
     "scope": {
       "component": "picker",
       "part": "value",
-      "property": "content-color"
+      "property": "content-color",
+      "options": { "state": ["focus", "hover"] }
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -2165,23 +2153,13 @@
     "scope": {
       "component": "picker",
       "part": "value",
-      "property": "content-color"
+      "property": "content-color",
+      "options": { "state": ["focus"] }
     },
     "context": "Value",
     "contextRole": ["value"],
     "$ref": "f218dfd0-23be-4f07-becb-6027cc971c8b",
     "uuid": "87a46be5-b789-51f8-8933-7d4c6f2715c7"
-  },
-  {
-    "scope": {
-      "component": "picker",
-      "part": "value",
-      "property": "content-color"
-    },
-    "context": "Value",
-    "contextRole": ["value"],
-    "$ref": "c2c538e0-6f8d-4586-953a-b98ef40c9eca",
-    "uuid": "1656c94a-c9e6-5971-96f7-607b326f7ac7"
   },
   {
     "scope": {
@@ -2764,5 +2742,117 @@
       "deprecatedComment": "Use semantic token base-gap-small instead.",
       "replacedBy": "1247c1ab-9e31-482a-832c-d32911a1e698"
     }
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "s"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "f7d9ca4c-6d3f-4053-962a-152a19531389",
+    "uuid": "0337223a-cf5b-5a31-888f-8344e1026ae9"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "s"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "a659c66d-1e77-4818-95ea-501e65162841",
+    "uuid": "ecf696c3-b534-5422-b0e4-5f909e483e88"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "m"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "54a8eb69-a730-4871-b1eb-2958a2d9a8c5",
+    "uuid": "adbb0010-d32b-5741-ae66-3ef96a34ffd4"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "m"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "f272e08b-f6e6-4681-8dc0-abe071b8977a",
+    "uuid": "58825e27-49f2-51dc-ac38-98508c488c51"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "l"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "dc8b54c5-d70c-46ff-838f-9e64e1877cc0",
+    "uuid": "40bc24a9-e7de-552e-b057-c53c91b5d26a"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "l"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "94f62adc-c5fb-48f8-ba05-7c639b936643",
+    "uuid": "f58f3bb9-92bf-50fb-ac5f-ff34b2144642"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "xl"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "e12d9f17-3ddf-4fbc-ba06-79a92208c6b4",
+    "uuid": "38cdb8e5-d344-56b5-beaa-e502c9f1ef5a"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "xl"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "65f791f8-a88f-4765-a57e-3e023a436642",
+    "uuid": "548b3a16-8e75-50a4-aa87-36446602664e"
   }
 ]

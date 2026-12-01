@@ -1,0 +1,143 @@
+[
+  {
+    "name": "value-0",
+    "options": {
+      "hasFill": true,
+      "label": "Brightness",
+      "value": 0
+    }
+  },
+  {
+    "name": "value-25",
+    "options": {
+      "hasFill": true,
+      "label": "Brightness",
+      "value": 25
+    }
+  },
+  {
+    "name": "value-50",
+    "options": {
+      "hasFill": true,
+      "label": "Brightness",
+      "value": 50
+    }
+  },
+  {
+    "name": "value-100",
+    "options": {
+      "hasFill": true,
+      "label": "Brightness",
+      "value": 100
+    }
+  },
+  {
+    "name": "value-unset",
+    "options": {
+      "hasFill": true,
+      "label": "Brightness"
+    }
+  },
+  {
+    "name": "size-s",
+    "options": {
+      "hasFill": true,
+      "label": "Brightness",
+      "value": 50
+    },
+    "size": "s"
+  },
+  {
+    "name": "size-l-mobile",
+    "options": {
+      "hasFill": true,
+      "label": "Brightness",
+      "value": 50
+    },
+    "scale": "mobile",
+    "size": "l"
+  },
+  {
+    "name": "size-xl",
+    "options": {
+      "hasFill": true,
+      "label": "Brightness",
+      "value": 50
+    },
+    "size": "xl"
+  },
+  {
+    "name": "state-hover",
+    "options": {
+      "hasFill": true,
+      "label": "Brightness",
+      "value": 40
+    },
+    "states": ["hover"]
+  },
+  {
+    "name": "state-down",
+    "options": {
+      "hasFill": true,
+      "label": "Brightness",
+      "value": 40
+    },
+    "states": ["down"]
+  },
+  {
+    "name": "state-keyboard-focus",
+    "options": {
+      "hasFill": true,
+      "label": "Brightness",
+      "value": 40
+    },
+    "states": ["keyboard-focus"]
+  },
+  {
+    "name": "emphasized-dark",
+    "colorScheme": "dark",
+    "options": {
+      "hasFill": true,
+      "isEmphasized": true,
+      "label": "Brightness",
+      "value": 60
+    }
+  },
+  {
+    "name": "disabled",
+    "options": {
+      "hasFill": true,
+      "isDisabled": true,
+      "label": "Brightness",
+      "value": 50
+    }
+  },
+  {
+    "name": "offset-fill-start-50",
+    "options": {
+      "fillStart": 50,
+      "hasFill": true,
+      "label": "Brightness",
+      "value": 25
+    }
+  },
+  {
+    "name": "thick-track",
+    "options": {
+      "hasFill": true,
+      "label": "Brightness",
+      "trackStyle": "thick",
+      "value": 50
+    },
+    "size": "l"
+  },
+  {
+    "name": "editable",
+    "options": {
+      "hasFill": true,
+      "isEditable": true,
+      "label": "Brightness",
+      "value": 50
+    }
+  }
+]

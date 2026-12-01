@@ -224,7 +224,7 @@ test("re-rendering replaces the root frame instead of adding another", async (t)
   );
 });
 
-test("measurements are drawn from the scene and labelled by the sheet", async (t) => {
+test("measurements are drawn from the scene and labeled by the sheet", async (t) => {
   const { figma, page } = mock();
   await figma.ui.onmessage({ type: "render-sheet", sheet, pages: ["Layout"] });
   const legends = [];
@@ -330,7 +330,7 @@ test("falls back to Inter when Adobe Clean cannot be loaded", async (t) => {
   );
 });
 
-test("blocks generated from context-less records are marked and inline values are labelled", async (t) => {
+test("blocks generated from context-less records are marked and inline values are labeled", async (t) => {
   const { figma, page, messages } = mock();
   for (const name of ["heading", "text-area"]) {
     await figma.ui.onmessage({ type: "render-sheet", sheet: generate(name) });
@@ -357,7 +357,7 @@ test("measurements of nested parts, the focus ring and the press ratio are drawn
     "switch-control-width-medium · 26px",
     "border-width-200 · 2px",
     "focus-indicator-thickness · 2px",
-    "focus-ring-gap · 2px",
+    "focus-indicator-gap · 2px",
     "component-size-width-ratio-down · 0.3333",
   ])
     t.true(legends.includes(expected), expected + " in " + legends.join("|"));
@@ -365,15 +365,15 @@ test("measurements of nested parts, the focus ring and the press ratio are drawn
 
 test("a nested recipe's namespaced parts are drawn as layers named by their part", async (t) => {
   const sheet = generate("accordion");
-  // The repeated item's copies are numbered: accordion-item-1.action-button.icon.
+  // The repeated item's copies are numbered: accordion-item-1.actions-1.icon (the slot's first fill).
   const block = sheet.pages
     .flatMap((p) => p.blocks)
     .find((b) =>
-      b.render?.scene?.nodes.some((n) => /(^|\.)action-button$/.test(n.part)),
+      b.render?.scene?.nodes.some((n) => /(^|\.)actions-1$/.test(n.part)),
     );
-  t.truthy(block, "an accordion block with the nested action button");
+  t.truthy(block, "an accordion block with the slot fill");
   const parts = block.render.scene.nodes.map((n) => n.part);
-  for (const part of ["action-button.icon", "switch", "switch.track"])
+  for (const part of ["actions-1.icon"])
     t.true(
       parts.some((p) => p === part || p.endsWith("." + part)),
       part,
@@ -381,11 +381,9 @@ test("a nested recipe's namespaced parts are drawn as layers named by their part
   const { figma, page, messages } = mock();
   await figma.ui.onmessage({ type: "render-sheet", sheet, pages: ["Layout"] });
   t.truthy(messages.find((m) => m.type === "render-complete"));
-  const layers = page.findAll((n) =>
-    /(^|\.)(action-button|switch)\b/.test(n.name),
-  );
+  const layers = page.findAll((n) => /(^|\.)actions-1\b/.test(n.name));
   const names = layers.map((n) => n.name);
-  for (const part of ["action-button", "action-button.icon", "switch.track"])
+  for (const part of ["actions-1", "actions-1.icon"])
     t.true(
       names.some((n) => n === part || n.endsWith("." + part)),
       `${part} in ${names.join("|")}`,
@@ -460,6 +458,48 @@ test("payloads fit use_figma, carry no plugin shell, and render the same tree as
       component,
     );
   }
+});
+
+test("a changelog too long for one payload is split and draws the same frame", async (t) => {
+  const commit = (n) => ({
+    date: "2026-01-01",
+    source: { type: "pr", number: n, title: `Change number ${n} `.repeat(3) },
+    entries: [{ class: "added" }, { class: "changed" }],
+  });
+  const release = (v, from) => ({
+    version: v,
+    bump: "minor",
+    release: `release-${v}`,
+    date: "2026-01-01",
+    commits: Array.from({ length: 300 }, (_, i) => commit(from + i)),
+  });
+  const long = {
+    baseline: { release: "0.0.1" },
+    releases: [release("1.0.0", 0), release("1.1.0", 1000)],
+  };
+  const sheetFor = generate("action-button");
+  const payloads = buildPayloads({
+    sheet: sheetFor,
+    changelog: long,
+    pages: ["Layout"],
+  });
+  t.true(payloads.every((p) => p.chars <= 44000));
+  t.true(
+    payloads.filter((p) => p.steps.some((s) => s === "changelog")).length > 1,
+  );
+  const plugin = mock();
+  await plugin.figma.ui.onmessage({
+    type: "render-sheet",
+    sheet: sheetFor,
+    changelog: long,
+    pages: ["Layout"],
+  });
+  const viaPayloads = fakeFigma();
+  for (const p of payloads) await runPayload(viaPayloads.figma, p);
+  t.deepEqual(
+    viaPayloads.page.children.map(dump),
+    plugin.page.children.map(dump),
+  );
 });
 
 test("payloads replace the previous render only in the last call and report counts", async (t) => {
@@ -722,7 +762,7 @@ test("undrawn markers get an outlined row badge and a note under the visual", as
 });
 
 // Each icon part is the catalog drawing from createNodeFromSvg: the part's own viewBox fitted
-// into the part box, filled with the resolved colour, rotated about the centre.
+// into the part box, filled with the resolved color, rotated about the center.
 const hex = (color) =>
   "#" +
   color
@@ -810,7 +850,7 @@ test("an icon Figma cannot import draws the placeholder instead of failing the s
   t.true(placeholder.length > 0);
 });
 
-test("a comma-separated viewBox still centres the rotation", async (t) => {
+test("a comma-separated viewBox still centers the rotation", async (t) => {
   const s = structuredClone(generate("accordion"));
   let n = 0;
   for (const node of s.pages
@@ -917,7 +957,7 @@ test("rings, stroke opacity and text underlines in a scene are drawn", async (t)
     pages: ["Layout"],
   });
   t.true(m.page.findAll((n) => n.name === "text underline").length > 0);
-  // A ring in any scene is a stroke-only rectangle on the centre line.
+  // A ring in any scene is a stroke-only rectangle on the center line.
   const rg = found("button", (n) => n.kind === "ring");
   if (rg.block) {
     m = mock();

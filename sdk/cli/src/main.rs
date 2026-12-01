@@ -53,6 +53,7 @@ use design_data_core::visual;
 use design_data_core::write::{write_token, WriteTokenInput};
 use design_data_dtcg as dtcg;
 use design_data_figma as figma;
+use design_data_shadcn as shadcn;
 use design_data_tui::{LaunchOptions, ThemeChoice};
 use miette::{IntoDiagnostic, WrapErr};
 
@@ -126,10 +127,38 @@ struct TuiArgs {
     snapshot_ansi: bool,
 }
 
+/// Load the relationships catalog into `graph`: the resolved directory, else a
+/// `relationships/` sibling of the tokens root (as `convert_dir` does). The shadcn
+/// theme needs them for the component-scoped legacy tokens.
+fn with_relationships_for_theme(
+    graph: TokenGraph,
+    resolved: &data_source::ResolvedData,
+) -> miette::Result<TokenGraph> {
+    let dir = resolved.relationships.clone().or_else(|| {
+        resolved
+            .tokens_root
+            .parent()
+            .map(|parent| parent.join("relationships"))
+            .filter(|dir| dir.is_dir())
+    });
+    let Some(dir) = dir else {
+        return Ok(graph);
+    };
+    let relationships = TokenGraph::load_spec_relationships(&dir)
+        .into_diagnostic()
+        .wrap_err_with(|| format!("failed to load relationships from {}", dir.display()))?;
+    Ok(graph.with_relationships(relationships))
+}
+
 // Parsed once at startup, so the size of the largest variant (`Render`) costs nothing.
 #[allow(clippy::large_enum_variant)]
 #[derive(Subcommand)]
 enum Commands {
+    /// Behavior contracts (`behaviors/<component>.json`): run the conformance vectors
+    Behavior {
+        #[command(subcommand)]
+        sub: BehaviorSub,
+    },
     /// Inspect configured `[platforms.<id>]` manifest profiles (h890.27.6)
     Platform {
         #[command(subcommand)]
@@ -287,11 +316,11 @@ enum Commands {
         #[arg(long = "option", value_name = "NAME=VALUE")]
         options: Vec<String>,
         /// Color scheme mode
-        #[arg(long, default_value = "light")]
-        color_scheme: String,
+        #[arg(long)]
+        color_scheme: Option<String>,
         /// Scale mode
-        #[arg(long, default_value = "desktop")]
-        scale: String,
+        #[arg(long)]
+        scale: Option<String>,
         /// Label text for text parts
         #[arg(long, default_value = "Label")]
         label: String,
@@ -301,6 +330,9 @@ enum Commands {
         /// Content icon: SET:NAME (e.g. workflow:edit) replaces it, `none` hides an optional one
         #[arg(long, value_name = "SET:NAME|none")]
         icon: Option<visual::IconOverride>,
+        /// Slot fills as JSON: {"<slot name>": [{"component": "switch", "options": {}}]}, drawn by the recipe's slot parts. Keys are slot names, not part ids (radio-group: "default", not "options"); an unmatched key is a scene warning
+        #[arg(long, value_name = "JSON", conflicts_with = "batch")]
+        slots: Option<String>,
         /// Directory containing visual recipes (default: sibling `visuals/` of the tokens root)
         #[arg(long, value_name = "DIR")]
         visuals_path: Option<PathBuf>,
@@ -308,7 +340,7 @@ enum Commands {
         #[arg(long, value_name = "PATH")]
         path: Option<PathBuf>,
         /// Output format: `svg`, `png` (needs --output) or `scene` (resolved scene graph as JSON)
-        #[arg(long, default_value = "svg", value_parser = ["svg", "png", "scene"])]
+        #[arg(long, default_value = "svg", value_parser = render_formats())]
         format: String,
         /// Pixels per unit for `--format png`
         #[arg(
@@ -327,7 +359,7 @@ enum Commands {
         /// Text-measurement table (advances and kerning per weight); default: committed Source Sans 3
         #[arg(long, value_name = "FILE")]
         text_metrics: Option<PathBuf>,
-        /// Exit 1 when the render reports any diagnostic, such as a binding that does not resolve (a part drawn without its colour or type).
+        /// Exit 1 when the render reports any diagnostic, such as a binding that does not resolve (a part drawn without its color or type).
         /// Output is still written; the warnings are on stderr
         #[arg(long)]
         strict: bool,
@@ -391,6 +423,13 @@ enum Commands {
         /// (45,000-character payloads, per-component hashes)
         #[arg(long)]
         svg: bool,
+        /// Output format: `json` (the component-spec-sheet model, default) or `markdown`
+        /// (the same sheet as a portable .md for tickets, PRs and AI tooling; with --all,
+        /// writes <component>.md files next to index.json). Markdown leaves out what only a
+        /// tool needs: scenes, render callout markers, per-row source, token uuids, block record
+        /// counts, specVersion and datasetRevision. The JSON output carries all of them
+        #[arg(long, value_enum, default_value_t = spec_sheet::Format::Json)]
+        format: spec_sheet::Format,
     },
     /// Append a release to each component's changelog (changelog/<component>.json) by diffing
     /// two git revisions of the dataset
@@ -567,6 +606,11 @@ enum Commands {
         #[arg(long, value_name = "DIR")]
         components_dir: Option<PathBuf>,
     },
+    /// Generate shadcn registry artifacts from Spectrum design data
+    Shadcn {
+        #[command(subcommand)]
+        sub: ShadcnSub,
+    },
     /// Export the component and guideline catalogs with the selected platform
     /// manifest applied (`--platform`, `DESIGN_DATA_PLATFORM`, or `default_platform`)
     Catalog {
@@ -713,6 +757,53 @@ enum Commands {
     },
     /// Launch the interactive TUI (same as running with no arguments)
     Tui(TuiArgs),
+}
+
+#[derive(Subcommand)]
+enum BehaviorSub {
+    /// Run the conformance vectors against the contract state machines (reference runner, no browser)
+    Test {
+        /// Component to run
+        #[arg(value_name = "COMPONENT", required_unless_present = "all")]
+        component: Option<String>,
+        /// Run every suite
+        #[arg(long, conflicts_with = "component")]
+        all: bool,
+        /// Directory of behavior contracts (default: packages/design-data/behaviors)
+        #[arg(long, value_name = "DIR")]
+        behaviors_path: Option<PathBuf>,
+        /// Directory of conformance suites (default: packages/design-data-spec/conformance/behavior)
+        #[arg(long, value_name = "DIR")]
+        suites_path: Option<PathBuf>,
+        /// Run as a platform without this capability (repeatable): its vectors are not applicable
+        #[arg(long = "without", value_name = "CAPABILITY")]
+        without: Vec<String>,
+        /// Run as this platform (`behaviors/bindings/<platform>.json`): its capabilities and
+        /// key bindings, and only its key vectors (default: every platform's key vectors)
+        #[arg(long, value_name = "PLATFORM")]
+        platform: Option<String>,
+    },
+}
+
+#[derive(Subcommand)]
+enum ShadcnSub {
+    /// Generate metadata-only component registry items and a registry index
+    Registry {
+        /// Output directory (contains registry.json and items/)
+        #[arg(long, value_name = "DIR")]
+        output: PathBuf,
+        /// Generate only this component (default: all components)
+        #[arg(long, value_name = "ID")]
+        component: Option<String>,
+        /// Override components directory
+        #[arg(long, value_name = "DIR")]
+        components_dir: Option<PathBuf>,
+        /// Hosted registry base URL (for example https://host/r). Writes a flat
+        /// layout (`registry.json`, `{name}.json`, `spectrum-theme.json`) and
+        /// points each item's `spectrum-theme` dependency at `{URL}/spectrum-theme.json`
+        #[arg(long, value_name = "URL")]
+        base_url: Option<String>,
+    },
 }
 
 #[derive(Subcommand)]
@@ -1111,6 +1202,9 @@ enum ExportFormat {
     #[default]
     Dtcg,
     Json,
+    /// shadcn `registry:theme` item (`cssVars.light`/`cssVars.dark`); see
+    /// `design_data_shadcn`.
+    ShadcnTheme,
 }
 
 /// Output format for the `query` command (superset of `OutputFormat` — adds `dtcg`,
@@ -1384,7 +1478,26 @@ fn resolve_dataset_winners(
 /// transform, so it keeps its own subcommands instead of this trait (see
 /// `design_data_core::export::TokenExporter`).
 fn exporters() -> Vec<Box<dyn TokenExporter>> {
-    vec![Box::new(dtcg::DtcgExporter)]
+    vec![
+        Box::new(dtcg::DtcgExporter),
+        Box::new(shadcn::ShadcnThemeExporter),
+    ]
+}
+
+/// Built-in scene renderers, looked up by `format_id()`. A renderer added here is also
+/// accepted by `render --format` (see [`render_formats`]).
+fn scene_renderers() -> Vec<Box<dyn design_data_core::scene_render::SceneRenderer>> {
+    use design_data_core::scene_render::{SceneJsonRenderer, SvgRenderer};
+    vec![
+        Box::new(SvgRenderer),
+        Box::new(design_data_png::PngRenderer),
+        Box::new(SceneJsonRenderer),
+    ]
+}
+
+/// The values `render --format` accepts: one per registered scene renderer.
+fn render_formats() -> clap::builder::PossibleValuesParser {
+    clap::builder::PossibleValuesParser::new(scene_renderers().iter().map(|r| r.format_id()))
 }
 
 /// Merge each winner's single-key DTCG document into one flat DTCG document.
@@ -1418,12 +1531,32 @@ fn load_visual_env_for(
     load_visuals: bool,
     platform: Option<String>,
 ) -> miette::Result<(TokenGraph, PathBuf, Option<manifest::PlatformIdentity>)> {
+    let (graph, dir, platform, _) =
+        load_visual_env_restricted(path, visuals_path, load_visuals, platform)?;
+    Ok((graph, dir, platform))
+}
+
+/// Mode-set restrictions a platform manifest declares: mode set name to allowed modes.
+type ModeRestrictions = HashMap<String, Vec<String>>;
+
+/// [`load_visual_env_for`], also returning the manifest's mode-set restrictions.
+fn load_visual_env_restricted(
+    path: Option<PathBuf>,
+    visuals_path: Option<PathBuf>,
+    load_visuals: bool,
+    platform: Option<String>,
+) -> miette::Result<(
+    TokenGraph,
+    PathBuf,
+    Option<manifest::PlatformIdentity>,
+    ModeRestrictions,
+)> {
     let resolved = resolve_data_source(CliPathOverrides {
         tokens_root: path,
         platform_id: platform,
         ..Default::default()
     })?;
-    load_visual_graph(&resolved, visuals_path, load_visuals)
+    load_visual_graph_restricted(&resolved, visuals_path, load_visuals)
 }
 
 /// [`load_visual_env_for`] on an already-resolved data source.
@@ -1432,6 +1565,56 @@ fn load_visual_graph(
     visuals_path: Option<PathBuf>,
     load_visuals: bool,
 ) -> miette::Result<(TokenGraph, PathBuf, Option<manifest::PlatformIdentity>)> {
+    let (graph, dir, platform, _) =
+        load_visual_graph_restricted(resolved, visuals_path, load_visuals)?;
+    Ok((graph, dir, platform))
+}
+
+/// The mode to render: an explicit request must be allowed by the manifest's restriction;
+/// without one, the restriction's first allowed mode, else the built-in `default`.
+pub(crate) fn pick_mode(
+    restrictions: &ModeRestrictions,
+    mode_set: &str,
+    requested: Option<String>,
+    default: &str,
+) -> Result<String, String> {
+    match requested {
+        Some(m) => check_mode_restrictions(restrictions, &[(mode_set, &m)]).map(|()| m),
+        None => Ok(restrictions
+            .get(mode_set)
+            .and_then(|a| a.first().cloned())
+            .unwrap_or_else(|| default.to_string())),
+    }
+}
+
+/// Error when a requested mode falls outside a manifest's mode-set restriction.
+pub(crate) fn check_mode_restrictions(
+    restrictions: &ModeRestrictions,
+    requested: &[(&str, &str)],
+) -> Result<(), String> {
+    for (mode_set, mode) in requested {
+        if let Some(allowed) = restrictions.get(*mode_set) {
+            if !allowed.iter().any(|a| a == mode) {
+                return Err(format!(
+                    "mode '{mode}' is not allowed for mode set '{mode_set}' by the platform manifest (allowed: {})",
+                    allowed.join(", ")
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
+fn load_visual_graph_restricted(
+    resolved: &data_source::ResolvedData,
+    visuals_path: Option<PathBuf>,
+    load_visuals: bool,
+) -> miette::Result<(
+    TokenGraph,
+    PathBuf,
+    Option<manifest::PlatformIdentity>,
+    ModeRestrictions,
+)> {
     let mut graph = TokenGraph::from_json_dir_with_catalogs(
         &resolved.tokens_root,
         resolved.mode_sets.as_deref(),
@@ -1477,14 +1660,39 @@ fn load_visual_graph(
             .into_diagnostic()
             .wrap_err_with(|| format!("failed to load recipes from {}", visuals_dir.display()))?;
     }
+    // shortcut: `behaviors/` is the sibling of `visuals/`, as in `validate`; read for the spec
+    // sheet's contract-driven accessibility section.
+    if load_visuals {
+        if let Some(dir) = visuals_dir
+            .parent()
+            .map(|p| p.join("behaviors"))
+            .filter(|d| d.is_dir())
+        {
+            graph.behaviors = TokenGraph::load_spec_behaviors(&dir)
+                .into_diagnostic()
+                .wrap_err_with(|| format!("failed to load behaviors from {}", dir.display()))?;
+            if dir.join("patterns").is_dir() {
+                graph.behavior_patterns =
+                    TokenGraph::load_spec_behavior_patterns(&dir.join("patterns"))
+                        .into_diagnostic()
+                        .wrap_err("failed to load behavior patterns")?;
+            }
+            if dir.join("bindings").is_dir() {
+                graph.behavior_bindings =
+                    TokenGraph::load_spec_behavior_bindings(&dir.join("bindings"))
+                        .into_diagnostic()
+                        .wrap_err("failed to load behavior key bindings")?;
+            }
+        }
+    }
     // Foundation→Platform cascade, after the relationships and recipes load so
     // extension relationships and recipes layer onto them. A no-op when no platform
     // is selected.
-    manifest::apply_configured(&mut graph, resolved)
+    let restrictions = manifest::apply_configured(&mut graph, resolved)
         .into_diagnostic()
         .wrap_err("failed to apply platform manifest cascade")?;
     let platform = manifest::platform_identity(resolved).into_diagnostic()?;
-    Ok((graph, visuals_dir, platform))
+    Ok((graph, visuals_dir, platform, restrictions))
 }
 
 /// Print candidate anatomy parts for review. Never writes component files.
@@ -1664,9 +1872,11 @@ fn run_site(
         }
         None => None,
     };
-    let (graph, _, platform) = load_visual_env(path, visuals_path, true)?;
+    let (graph, _, platform, restrictions) =
+        load_visual_env_restricted(path, visuals_path, true, None)?;
     let count = design_data_site::write_site(
         &graph,
+        &restrictions,
         &components,
         &out,
         platform.as_ref(),
@@ -1697,11 +1907,12 @@ fn run_render(
     size: String,
     states: Vec<String>,
     options: Vec<String>,
-    color_scheme: String,
-    scale: String,
+    color_scheme: Option<String>,
+    scale: Option<String>,
     label: String,
     width: Option<f64>,
     icon: Option<visual::IconOverride>,
+    slots: Option<String>,
     visuals_path: Option<PathBuf>,
     path: Option<PathBuf>,
     format: String,
@@ -1711,15 +1922,19 @@ fn run_render(
     text_metrics: Option<PathBuf>,
     strict: bool,
 ) -> miette::Result<ExitCode> {
-    if format == "png" && output.is_none() {
-        miette::bail!("--format png writes binary data: pass --output <FILE>");
+    let renderer = scene_renderers()
+        .into_iter()
+        .find(|r| r.format_id() == format)
+        .ok_or_else(|| miette::miette!("unknown render format '{format}'"))?;
+    if renderer.binary() && output.is_none() {
+        miette::bail!("--format {format} writes binary data: pass --output <FILE>");
     }
     let mut text_metrics = load_text_metrics(text_metrics.as_deref())?;
-    let mut sources = fonts
+    let sources = fonts
         .iter()
         .map(|p| {
             std::fs::read(p)
-                .map(|data| design_data_core::raster::FontSource {
+                .map(|data| design_data_core::scene_render::FontSource {
                     data,
                     origin: p.display().to_string(),
                 })
@@ -1727,37 +1942,34 @@ fn run_render(
                 .wrap_err_with(|| format!("failed to read --font {}", p.display()))
         })
         .collect::<miette::Result<Vec<_>>>()?;
-    // Without --font a PNG looks for Adobe Clean Spectrum VF on this machine, else uses the
-    // bundled Source Sans 3 and says so.
-    let mut font_status = None;
-    if sources.is_empty() && format == "png" {
-        use design_data_core::raster::font::{discover, resolve::TARGET_FAMILY};
-        let found = discover::discover(
-            TARGET_FAMILY,
-            &discover::Env::current(),
-            Some(design_data_core::raster::fallback_font()),
-        );
-        sources.extend(found.font);
-        font_status = Some(found.status);
-    }
-    // A chosen font sets the layout widths too, so boxes fit the text drawn in them; an
-    // explicit --text-metrics still wins. The fallback is the committed table's own font.
-    let chosen = font_status.as_ref().is_none_or(|s| s.installed);
-    if text_metrics.is_none() && chosen {
+    // The renderer settles its options (a PNG chooses its font) before layout, since a chosen
+    // font sets the layout widths too; an explicit --text-metrics still wins.
+    // A font the user supplies sets the layout for every format, not only the one drawing it.
+    if text_metrics.is_none() {
         if let Some(first) = sources.first() {
-            let font = design_data_core::raster::font::Font::parse(first.data.clone())
-                .map_err(|e| miette::miette!("--font {}: {e}", first.origin))?;
-            text_metrics = Some(
-                font.text_metrics()
-                    .map_err(|e| miette::miette!("--font {}: {e}", first.origin))?,
-            );
+            text_metrics =
+                Some(design_data_png::layout_metrics(first).map_err(|e| miette::miette!(e))?);
         }
+    }
+    let prepared = renderer
+        .prepare(design_data_core::scene_render::RenderOptions {
+            pixel_ratio,
+            fonts: sources,
+        })
+        .map_err(|e| miette::miette!(e))?;
+    if text_metrics.is_none() {
+        text_metrics = prepared.text_metrics;
     }
     if let (Some(file), Some(dir)) = (&batch, &out) {
         return render_batch::run_batch(file, dir, visuals_path, path, text_metrics, strict);
     }
     let component = component.expect("clap requires COMPONENT without --batch");
-    let (graph, visuals_dir, platform) = load_visual_env(path, visuals_path, true)?;
+    let (graph, visuals_dir, platform, restrictions) =
+        load_visual_env_restricted(path, visuals_path, true, None)?;
+    let color_scheme = pick_mode(&restrictions, "colorScheme", color_scheme, "light")
+        .map_err(|e| miette::miette!(e))?;
+    let scale =
+        pick_mode(&restrictions, "scale", scale, "desktop").map_err(|e| miette::miette!(e))?;
     let recipe = &graph
         .visual_recipe(&component)
         .ok_or_else(|| {
@@ -1777,6 +1989,12 @@ fn run_render(
         let val = serde_json::from_str(v).unwrap_or_else(|_| serde_json::Value::String(v.into()));
         opts.insert(k.to_string(), val);
     }
+    let slots = match slots {
+        Some(j) => serde_json::from_str(&j).into_diagnostic().wrap_err(
+            "--slots expects JSON: {\"<slot>\": [{\"component\": \"<name>\", \"options\": {}}]}",
+        )?,
+        None => HashMap::new(),
+    };
     let req = visual::RenderRequest {
         component,
         size,
@@ -1790,6 +2008,7 @@ fn run_render(
         icon,
         text_metrics,
         width,
+        slots,
     };
     let scene = visual::build_scene(&graph, recipe, &req).map_err(|e| miette::miette!(e))?;
     let exit = if strict && !scene.diagnostics.is_empty() {
@@ -1807,35 +2026,21 @@ fn run_render(
             None => eprintln!("warning: {d}"),
         }
     }
-    if format == "png" {
-        let opts = design_data_core::raster::RasterOptions {
-            scale: pixel_ratio,
-            background: None,
-        };
-        if let Some(st) = font_status.as_ref().filter(|s| s.fallback) {
-            eprintln!("warning: {}", st.help);
-        }
-        let out = design_data_core::raster::scene_to_png(&scene, &sources, &opts)
-            .map_err(|e| miette::miette!("{e}"))?;
-        for d in &out.diagnostics {
-            eprintln!("warning: {d}");
-        }
-        let p = output.expect("checked above");
-        std::fs::write(&p, out.png)
-            .into_diagnostic()
-            .wrap_err_with(|| format!("failed to write {}", p.display()))?;
-        return Ok(exit);
+    for d in &prepared.diagnostics {
+        eprintln!("warning: {d}");
     }
-    let svg = if format == "scene" {
-        serde_json::to_string_pretty(&scene).into_diagnostic()?
-    } else {
-        visual::scene_to_svg(&scene)
-    };
+    let rendered = renderer
+        .render(&scene, &prepared.options)
+        .map_err(|e| miette::miette!(e))?;
+    for d in &rendered.diagnostics {
+        eprintln!("warning: {d}");
+    }
+    let bytes = rendered.bytes;
     match output {
-        Some(p) => std::fs::write(&p, svg)
+        Some(p) => std::fs::write(&p, bytes)
             .into_diagnostic()
             .wrap_err_with(|| format!("failed to write {}", p.display()))?,
-        None => println!("{svg}"),
+        None => println!("{}", String::from_utf8_lossy(&bytes)),
     }
     Ok(exit)
 }
@@ -2048,6 +2253,82 @@ fn resolve_spec_schemas(
     candidates
         .into_iter()
         .find(|c| c.join("field.schema.json").is_file())
+}
+
+/// First of `explicit`, then the in-repo `rel` under the cwd or its parent.
+fn probe_dir(explicit: Option<PathBuf>, rel: &str) -> miette::Result<PathBuf> {
+    if let Some(p) = explicit {
+        return Ok(p);
+    }
+    let cwd = std::env::current_dir().into_diagnostic()?;
+    [cwd.join(rel), cwd.join("..").join(rel)]
+        .into_iter()
+        .find(|p| p.is_dir())
+        .ok_or_else(|| miette::miette!("cannot find {rel}; pass the directory explicitly"))
+}
+
+/// `design-data behavior test`: exit 1 when any vector fails.
+fn run_behavior_test(
+    component: Option<String>,
+    behaviors_path: Option<PathBuf>,
+    suites_path: Option<PathBuf>,
+    without: &[String],
+    platform: Option<String>,
+) -> miette::Result<ExitCode> {
+    use design_data_core::behavior::{all_capabilities, run_dir, Status};
+    let behaviors = probe_dir(behaviors_path, "packages/design-data/behaviors")?;
+    let suites = probe_dir(
+        suites_path,
+        "packages/design-data-spec/conformance/behavior",
+    )?;
+    let mut caps = all_capabilities();
+    for w in without {
+        if !caps.remove(w) {
+            miette::bail!("unknown capability '{w}'");
+        }
+    }
+    let results = run_dir(
+        &behaviors,
+        &suites,
+        component.as_deref(),
+        platform.as_deref(),
+        &caps,
+    )
+    .into_diagnostic()?;
+    if results.is_empty() {
+        miette::bail!(
+            "no conformance suite found for {}",
+            component.unwrap_or_default()
+        );
+    }
+    let (mut pass, mut fail, mut na) = (0, 0, 0);
+    for r in &results {
+        match &r.status {
+            Status::Pass => pass += 1,
+            Status::NotApplicable(missing) => {
+                na += 1;
+                println!(
+                    "n/a  {} / {} (needs {})",
+                    r.component,
+                    r.name,
+                    missing.join(", ")
+                );
+            }
+            Status::Fail(why) => {
+                fail += 1;
+                println!("FAIL {} / {}", r.component, r.name);
+                for w in why {
+                    println!("       {w}");
+                }
+            }
+        }
+    }
+    println!("{pass} passed, {fail} failed, {na} not applicable");
+    Ok(if fail == 0 {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::FAILURE
+    })
 }
 
 /// Validate a whole dataset directory: SPEC-044 structure pre-check, token rules,
@@ -2915,7 +3196,9 @@ fn check_project_pin(
     manifest::check_foundation_pin(manifest_pin, config.source.as_ref())
 }
 
-/// checks (include/exclude query parse, override-target resolution).
+/// checks (include/exclude query parse, override-target resolution), plus MANIFEST-001..006
+/// (recipe bindings, pin, platform relationships, override/remove targets, implementations,
+/// component aliases).
 ///
 /// Exit codes: `0` valid; `1` validation failure (schema violation, unlocatable schema,
 /// bad include/exclude query, missing override target); `2` no platform manifest
@@ -2989,6 +3272,19 @@ fn run_validate_manifest(
                 ));
             }
             messages.extend(unresolved.iter().map(|b| b.message()));
+            // MANIFEST-003/006: platform relationships and componentAliases that do not
+            // resolve. MANIFEST-004/005 (override/remove targets, implementations) fail in
+            // `apply_configured` above.
+            let extension_problems = manifest::load_configured_manifest(&resolved)
+                .into_diagnostic()?
+                .map(|m| {
+                    design_data_core::validate::rules::manifest_extensions::extension_problems(
+                        &full_graph,
+                        &m,
+                    )
+                })
+                .unwrap_or_default();
+            messages.extend(extension_problems.iter().map(|p| p.message.clone()));
             if !messages.is_empty() {
                 match format {
                     OutputFormat::Json => println!(
@@ -2999,6 +3295,7 @@ fn run_validate_manifest(
                             "error": messages.join("\n"),
                             "pin": pin,
                             "bindings": unresolved,
+                            "extensions": extension_problems,
                         })
                     ),
                     OutputFormat::Pretty => {
@@ -3534,6 +3831,10 @@ fn run_export(
     .into_diagnostic()
     .wrap_err_with(|| format!("failed to load tokens from {}", path.display()))?;
 
+    if matches!(format, ExportFormat::ShadcnTheme) {
+        graph = with_relationships_for_theme(graph, &resolved)?;
+    }
+
     let restrictions = manifest::apply_configured(&mut graph, &resolved)
         .into_diagnostic()
         .wrap_err("failed to apply platform manifest cascade")?;
@@ -3554,6 +3855,14 @@ fn run_export(
                 "{}",
                 serde_json::to_string_pretty(&raw_values).into_diagnostic()?
             );
+        }
+        ExportFormat::ShadcnTheme => {
+            let doc = exporters()
+                .into_iter()
+                .find(|e| e.format_id() == "shadcn-theme")
+                .expect("shadcn-theme exporter always registered")
+                .export(&graph, &winners, &resolve_ctx.mode_sets);
+            println!("{}", serde_json::to_string_pretty(&doc).into_diagnostic()?);
         }
     }
 
@@ -4622,12 +4931,79 @@ fn run_component(id: &str, components_dir: Option<PathBuf>) -> miette::Result<Ex
     }
 }
 
+fn run_shadcn_registry(
+    output_dir: &Path,
+    component: Option<&str>,
+    components_dir: Option<PathBuf>,
+    base_url: Option<&str>,
+) -> miette::Result<ExitCode> {
+    let components_dir_overridden = components_dir.is_some();
+    let resolved = resolve_data_source(CliPathOverrides {
+        components: components_dir,
+        ..Default::default()
+    })?;
+    // Like `component`, read through the platform cascade so implementation
+    // mappings and extension components appear; an explicit --components-dir
+    // or no selected platform keeps the raw-file read.
+    let components = if resolved.platform_manifest.is_some() && !components_dir_overridden {
+        let catalogs = manifest::load_merged_catalogs(&resolved)
+            .into_diagnostic()
+            .wrap_err("failed to apply platform manifest cascade")?;
+        let docs = catalogs
+            .components
+            .into_iter()
+            .map(|(_, doc)| doc)
+            .collect();
+        shadcn::select_components(docs, component)
+    } else {
+        let dir = resolved
+            .components
+            .as_deref()
+            .ok_or_else(|| miette::miette!("could not locate components directory"))?;
+        shadcn::read_component_declarations(dir, component)
+    }
+    .map_err(|error| miette::miette!("{error}"))?;
+    let count = match base_url {
+        Some(base_url) => {
+            let mut graph = TokenGraph::open_cached_with_catalogs(
+                &resolved.tokens_root,
+                resolved.mode_sets.as_deref(),
+                resolved.components.as_deref(),
+            )
+            .into_diagnostic()
+            .wrap_err_with(|| {
+                format!(
+                    "failed to load tokens from {}",
+                    resolved.tokens_root.display()
+                )
+            })?;
+            graph = with_relationships_for_theme(graph, &resolved)?;
+            let mut ctx = ResolutionContext::new();
+            let restrictions = manifest::apply_configured(&mut graph, &resolved)
+                .into_diagnostic()
+                .wrap_err("failed to apply platform manifest cascade")?;
+            for (mode_set, allowed) in &restrictions {
+                ctx = ctx.with_restriction(mode_set.clone(), allowed.clone());
+            }
+            let theme = shadcn::ShadcnThemeExporter.export(&graph, &[], &ctx.mode_sets);
+            shadcn::write_hosted_registry_from(&components, output_dir, base_url, &theme)
+        }
+        None => shadcn::write_component_registry_from(&components, output_dir),
+    }
+    .map_err(|error| miette::miette!("{error}"))?;
+    println!(
+        "Wrote {count} component registry item(s) to {}",
+        output_dir.display()
+    );
+    Ok(ExitCode::SUCCESS)
+}
+
 fn run_fonts(json: bool) -> miette::Result<ExitCode> {
-    use design_data_core::raster::font::{discover, resolve::TARGET_FAMILY};
+    use design_data_png::font::{discover, resolve::TARGET_FAMILY};
     let found = discover::discover(
         TARGET_FAMILY,
         &discover::Env::current(),
-        Some(design_data_core::raster::fallback_font()),
+        Some(design_data_png::fallback_font()),
     );
     let st = &found.status;
     if json {
@@ -5238,6 +5614,16 @@ fn main() -> ExitCode {
     }
 
     let result = match command {
+        Commands::Behavior { sub } => match sub {
+            BehaviorSub::Test {
+                component,
+                all: _,
+                behaviors_path,
+                suites_path,
+                without,
+                platform,
+            } => run_behavior_test(component, behaviors_path, suites_path, &without, platform),
+        },
         Commands::Platform { sub } => match sub {
             PlatformSub::List { format } => run_platform_list(format),
             PlatformSub::Show { id, format } => run_platform_show(&id, format),
@@ -5365,6 +5751,7 @@ fn main() -> ExitCode {
             label,
             width,
             icon,
+            slots,
             visuals_path,
             path,
             format,
@@ -5385,6 +5772,7 @@ fn main() -> ExitCode {
             label,
             width,
             icon,
+            slots,
             visuals_path,
             path,
             format,
@@ -5404,6 +5792,7 @@ fn main() -> ExitCode {
             output,
             text_metrics,
             svg,
+            format,
         } => spec_sheet::run(
             component,
             all,
@@ -5414,6 +5803,7 @@ fn main() -> ExitCode {
             output,
             text_metrics,
             svg,
+            format,
         ),
         Commands::Changelog {
             from,
@@ -5625,6 +6015,19 @@ fn main() -> ExitCode {
             mode_sets_dir,
         ),
         Commands::Component { id, components_dir } => run_component(&id, components_dir),
+        Commands::Shadcn { sub } => match sub {
+            ShadcnSub::Registry {
+                output,
+                component,
+                components_dir,
+                base_url,
+            } => run_shadcn_registry(
+                &output,
+                component.as_deref(),
+                components_dir,
+                base_url.as_deref(),
+            ),
+        },
         Commands::Catalog { sub } => match sub {
             CatalogSub::Export { out } => run_catalog_export(&out),
         },

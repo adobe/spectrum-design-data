@@ -14,12 +14,14 @@
     "component-options-editor:validate",
     "root:test",
     "root:ai-check",
+    "root:check-us-spelling",
     "root:check-legacy-consumers",
     "s2-docs-to-document-blocks:test",
     "spectrum-hub-fetcher:test",
     "design-data:validate-guidelines",
     "design-data:test",
     "token-mapping-analyzer:test",
+    "viewer:test",
     "root:test-platform-recipes-guard",
     "root:test-component-content-changes",
     "figma-spec-plugin:check",
@@ -49,11 +51,11 @@
     "token-naming-audit:ci",
     "root:validate-platform-recipes",
     "root:test-platform-recipes-e2e",
-    "figma-spec-plugin:test"
+    "figma-spec-plugin:test",
+    "sdk-wasm-visual:test"
   ],
   "excludedFromCI": [
     "sdk-wasm-visual:build",
-    "sdk-wasm-visual:test",
     "sdk-wasm-visual:build-web",
     "sdk-wasm-visual:build-package",
     "sdk-wasm-visual:verify-package",
@@ -93,6 +95,7 @@
     "viewer:prepare",
     "viewer:resolve",
     "visualizer:build",
-    "visualizer:typescript"
+    "visualizer:typescript",
+    "sdk:shadcn-registry"
   ]
 }

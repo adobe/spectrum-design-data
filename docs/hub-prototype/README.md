@@ -38,8 +38,15 @@ The `.awesome/state.json` link is git-ignored and must stay in place.
 
 1. Connect the VPN, then run `adt whoami`.
 
-2. From `docs/hub-prototype`, run `adt deploy dist --publish-mode replace --wait`. Replace mode removes files from earlier deployments, such as the old root build.
-   If the upload fails with `Unknown CLI error` (an HTTP 413: the full `dist/`, about 30 MB in 500 files, is too large for one directory upload), zip it and upload the archive instead. Run `adt --json deploy ...` to see the real error.
+2. Build from a clean checkout of the commit you mean to ship, then run the guard. It fails unless `dist/build-info.json` names `origin/main` (or `--commit <sha>`), the tree was clean (`--allow-dirty` overrides) and the marker files show recent changes (for example `in-field-button` in the combo-box variant). Add a marker to `MARKERS` in `scripts/verify-dist.mjs` when a change must not ship stale.
+
+   ```bash
+   moon run hub-prototype:build
+   node docs/hub-prototype/scripts/verify-dist.mjs   # or: moon run hub-prototype:verify-dist (builds first)
+   ```
+
+3. From `docs/hub-prototype`, run `adt deploy dist --publish-mode replace --wait`. Replace mode removes files from earlier deployments, such as the old root build.
+   If the upload fails with `Unknown CLI error` (an HTTP 413: the full `dist/`, about 123 MB in 1,496 files (`du -sk dist` and `find dist -type f` after `build.mjs`; the zip is about 13.5 MB), is too large for one directory upload), zip it and upload the archive instead. Run `adt --json deploy ...` to see the real error.
 
    ```bash
    (cd dist && zip -qr /tmp/hub-dist.zip .)
@@ -48,7 +55,11 @@ The `.awesome/state.json` link is git-ignored and must stay in place.
 
    Do not use `incremental` mode: it leaves files from earlier builds in place.
 
-3. If `.awesome/` is lost, relink with `adt deploy link --deployment-id 75e47275-3a8d-43cb-8db6-26076186fa3f`.
+4. If `.awesome/` is lost, relink with `adt deploy link --deployment-id 75e47275-3a8d-43cb-8db6-26076186fa3f`.
+
+## Cache busting
+
+A replace deploy keeps file names, so every page loads its scripts, data and engine with `?v=<build id>`. `design-data site` stamps a content hash (same data, same id; JSON keys are sorted before hashing) into `index.html`: an import map versions the modules, and `backend.js` adds the id to `data.json`, `text-metrics.json`, `variants/` and the `.wasm`. `build.mjs` stamps the spec pages the same way from `dist/build-info.json` (`{commit, dirty, buildId}`, a hash of all of `dist/`). `index.html`, `platforms.json` and `build-info.json` are fetched with `cache: "no-cache"` (revalidated). So a normal refresh always loads the data that matches the deployed `index.html`.
 
 The site is at <https://design-data-visual-render.entapp.adproto.com/>.
 
@@ -62,7 +73,7 @@ cd .. && sdk/target/debug/design-data site --engine sdk/wasm-visual/pkg/web --ou
 
 The site needs the engine: without `--engine`, `design-data site` stops with a message saying how to build and pass it. `--data-only` writes everything except the renderer (for tests and data checks); the page then shows a banner that the engine is missing. The CLI does not embed the `.wasm`, so the binary stays small and nothing built is committed.
 
-The output is `index.html`, `backend.js`, `constraints.js`, `content-controls.js`, `draw-helpers.js` (SVG path and icon helpers `index.html` uses to paint a scene), `spectrum-controls.js`, `THIRD-PARTY-NOTICES.txt`, `data.json`, `variants/`, `engine/`, `text-metrics.json`, `OFL-SourceSans3.txt`, `platform-switcher.js` and `.nojekyll`. The control panel uses Spectrum Web Components (Spectrum 2 theme), bundled into `spectrum-controls.js` by `sdk/plugins/site/controls/build.sh`. All URLs are relative, so you can publish it to any static host, including a GitHub Pages project site or a sub-path (checked at `/a/b/rsp/`). The page lists every component but only those with a recipe are selectable.
+The output is `index.html`, `backend.js`, `constraints.js`, `content-controls.js`, `spectrum-controls.js`, `THIRD-PARTY-NOTICES.txt`, `data.json`, `variants/`, `engine/`, `text-metrics.json`, `OFL-SourceSans3.txt`, `platform-switcher.js` and `.nojekyll`. The control panel uses Spectrum Web Components (Spectrum 2 theme), bundled into `spectrum-controls.js` by `sdk/plugins/site/controls/build.sh`. All URLs are relative, so you can publish it to any static host, including a GitHub Pages project site or a sub-path (checked at `/a/b/rsp/`). The page lists every component but only those with a recipe are selectable.
 
 How the page renders:
 
@@ -72,7 +83,7 @@ How the page renders:
 * `text-metrics.json` is the table the CLI used (a `--text-metrics` file or the committed Source Sans 3 default). `backend.js` sends it as `request.textMetrics`, so labels measure as in `design-data render`. Never ship an Adobe Clean (kit) table with a hosted site.
 * A failed fetch or solve shows a red message at the top of the page.
 
-The `.wasm` is served by `serve.mjs` as `application/wasm`. Browsers need that type only for streaming compile; wasm-bindgen falls back to a plain compile with a console warning on any other type. The adt host's header is not verified yet; check it on the first redeploy (`curl -I .../rsp/engine/design_data_wasm_visual_bg.wasm`).
+The `.wasm` is served by `serve.mjs` as `application/wasm`. Browsers need that type only for streaming compile; wasm-bindgen falls back to a plain compile with a console warning on any other type. The adt host's headers are not verified (the site is behind Adobe sign-in, so `curl` gets 401); the build id makes caching behavior irrelevant for correctness.
 
 There is no JavaScript renderer: layout and text measurement run once, in Rust (`design_data_core::visual::solve`), and the page loads it as the slim WASM. The site's engine is checked against `design-data render` byte for byte in headless Chrome by `moon run sdk-wasm-visual:browser-parity` (not in CI; needs Chrome). The WASM `Dataset.renderScene` API remains for apps that need live token data.
 
@@ -93,3 +104,18 @@ Open `/specs/` for the component index: each component links to its sheet and sh
 ## Spec sheet sections
 
 `specs/sheet.html` draws `sheet.sections` (template sections: prose, table, placeholder blocks) below the measurement blocks, with a section nav in the header and `#section-<key>` anchors. Placeholders carry a "Manual" badge. The HTML comes from `specs/sections.js` and is tested by `moon run hub-prototype:test`. Sheets without `sections` show nothing extra.
+
+* `data.json` (about 113 KB, was 7.4 MB) holds the component list, options, constraints, icons, Figma names, the platform and, per component, a summary (variant keys, option defaults, whether the recipe has a label and a swappable icon).
+* `variants/<component>/<size>-<scheme>-<scale>.json` is one precompiled variant (about 74 KB, 7 KB gzip), the document `new Engine(json)` reads. `backend.js` fetches one the first time it draws that size and mode, builds an `Engine`, and keeps it.
+* `engine/` is `design_data_wasm_visual.js` plus the `.wasm` (about 297 KB raw), loaded with a dynamic `import()` on the first scene.
+* `text-metrics.json` is the table the CLI used (a `--text-metrics` file or the committed Source Sans 3 default). `backend.js` sends it as `request.textMetrics`, so labels measure as in `design-data render`. Never ship an Adobe Clean (kit) table with a hosted site.
+* A failed fetch or solve shows a red message at the top of the page.
+
+## Behavior contract pages
+
+`build.mjs` also writes `dist/specs/data/behavior-map.json` (`behavior-map.mjs`), generated from `packages/design-data`: the behavior contracts and patterns, the platform key bindings (`behaviors/bindings/<platform>.json`), the exemption registry and the component records. Two pages draw it, and neither names a component:
+
+* `/specs/behavior.html?platform=<id>`: the keyboard and ARIA map. Per component: parts with their role and focus mode, each intent with the keys the platform's bindings give it (labeled with the platform, `adapter-owned` where the bindings leave an intent out; the spec sheet's informative default keys never appear), and the accessibility attributes (`aria-checked` and so on) with their values. A platform with no bindings file (iOS) shows intents only, no keys. Add a bindings file and map the hub platform to it in `build.mjs` (`keyBindings`) to give a platform a key view.
+* `/specs/coverage.html`: the coverage board. A text summary, then components with neither a contract nor an exemption (and whether they carry only a legacy `accessibility.role`), exempt components with their reason, and components with a contract. Counts are computed at build time.
+
+Adapter-owned behavior (tooltip delays, a toast that pauses on hover) is not in the contract, and both pages say so. On a platform with a key bindings file (web), the map lists keys without their phase (down or up: Space acts on release on a checkbox, switch, radio and button) and without right-to-left mirroring of ArrowLeft and ArrowRight; the platform's key bindings carry the phase. The HTML comes from `specs/behavior-view.js` and is tested by `moon run hub-prototype:test`.

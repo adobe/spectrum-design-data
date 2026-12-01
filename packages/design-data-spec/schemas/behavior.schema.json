@@ -1,0 +1,772 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "title": "Component behavior contract",
+  "description": "Layer 1 structural schema for a platform-agnostic behavior contract, `behaviors/<component>.json` (spec/behavior-contract.md, proposal 022). Semantic rules (options, facets, parts, intents and capabilities resolve) are Layer 2 (SPEC-118..120).",
+  "type": "object",
+  "required": ["component"],
+  "not": { "required": ["range", "ranges"] },
+  "properties": {
+    "$schema": { "type": "string" },
+    "$id": { "type": "string" },
+    "specVersion": { "type": "string", "const": "1.0.0-draft" },
+    "component": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "Name of the component declaration this contract describes."
+    },
+    "extends": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+      "uniqueItems": true,
+      "description": "Shared base contracts: names of pattern files in `behaviors/patterns/` (for example `interactive`, which publishes the interaction facets)."
+    },
+    "state": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/name" },
+      "uniqueItems": true,
+      "description": "Option ids of the component this contract owns. The option stays the source; the contract does not redeclare it."
+    },
+    "facets": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": { "$ref": "#/$defs/facet" },
+      "description": "What the appearance layer may read, each derived from state, keyed by facet id (registry/facets.json)."
+    },
+    "parts": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": { "$ref": "#/$defs/part" },
+      "description": "Per anatomy part: role, focus model and press behavior. Keys are anatomy part names."
+    },
+    "transitions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/transition" },
+      "description": "What each intent does to state: a guarded table, never a DOM event."
+    },
+    "semantics": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": { "$ref": "#/$defs/name" },
+        "additionalProperties": { "$ref": "#/$defs/semantic" }
+      },
+      "description": "Per anatomy part, facet id to the accessibility state it exposes."
+    },
+    "relations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/relation" },
+      "description": "Accessibility relations between elements: the `from` element's `aria-<kind>` names the `to` element. Either end is an anatomy part or a named external role (`registry/relation-roles.json`)."
+    },
+    "collection": { "$ref": "#/$defs/collection" },
+    "range": {
+      "type": "object",
+      "required": ["value"],
+      "properties": {
+        "value": {
+          "$ref": "#/$defs/name",
+          "description": "The option that holds the value (a number)."
+        },
+        "min": {
+          "$ref": "#/$defs/name",
+          "description": "Option holding the minimum (default 0 while unset)."
+        },
+        "max": {
+          "$ref": "#/$defs/name",
+          "description": "Option holding the maximum (default 100 while unset)."
+        },
+        "step": {
+          "$ref": "#/$defs/name",
+          "description": "Option holding the step (default 1 while unset); must be above 0."
+        },
+        "wrap": {
+          "type": "boolean",
+          "description": "A cycle (color-wheel hue 0 to 360): max is min again. A step or page step reduces into [min, max): a step up from the last lattice point below max lands on min, a step down from min on that point. `to: max` and a `move` to position 1 still reach max exactly. Needs `min` and `max` options and a span that is a multiple of the step."
+        },
+        "page": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": ["fraction"],
+              "properties": {
+                "fraction": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": ["size"],
+              "properties": {
+                "size": { "type": "number", "exclusiveMinimum": 0 }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "description": "The page: a fraction of the span rounded to the step (never below one step), or a fixed size. Default: fraction 0.1."
+        },
+        "mirror": {
+          "$ref": "#/$defs/guard",
+          "description": "A guard over the contract's facets: while it holds, the runner swaps ArrowLeft and ArrowRight before it looks the key up in the bindings. A `move` position is logical and is not mirrored."
+        }
+      },
+      "additionalProperties": false,
+      "description": "A single-thumb value range (decision A658): the options `do.adjust` reads and writes. The runner snaps to the step from the minimum (half away from the minimum), then clamps, and keeps whole numbers whole (41, not 41.0)."
+    },
+    "ranges": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": {
+        "$ref": "#/properties/range",
+        "not": { "required": ["mirror"] }
+      },
+      "description": "One `range` block per axis (color-area `x` and `y`), keyed by axis name; an alternative to `range`, not an addition. Each axis holds its value in its own option. A `do.adjust` names its `axis`, or takes the `axis` of the vector step that runs it."
+    },
+    "wcag": { "$ref": "#/$defs/wcag" },
+    "vectors": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/vector" },
+      "description": "Conformance vectors: start state, intents, expected facets and events."
+    },
+    "pins": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/name" },
+          "uniqueItems": true
+        },
+        "wcag": { "$ref": "#/$defs/wcag" },
+        "parts": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/name" },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "role": { "type": "string", "minLength": 1 },
+              "focus": { "enum": ["tab-stop", "roving", "none"] },
+              "press": { "$ref": "#/$defs/intent" },
+              "handles": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/intent" }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false,
+      "description": "Conformance suites only. What the suite holds true of the contract regardless of its vectors: the `state` list, the contract's `wcag` and each part's `role`, `focus`, `press` and `handles`. The runner fails a contract that differs."
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "name": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$" },
+    "intent": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "capability": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "needs": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/capability" },
+      "uniqueItems": true,
+      "description": "Capabilities (registry/capabilities.json) the platform must have for this to apply."
+    },
+    "wcagEntry": {
+      "type": "object",
+      "required": ["criterion", "level"],
+      "properties": {
+        "criterion": {
+          "type": "string",
+          "pattern": "^[1-4]\\.[0-9]+\\.[0-9]+$"
+        },
+        "level": { "type": "string", "enum": ["A", "AA", "AAA"] },
+        "title": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "wcag": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/wcagEntry" },
+      "uniqueItems": true,
+      "description": "Applicable WCAG 2.x success criteria, for the contract, a facet or a part."
+    },
+    "facet": {
+      "type": "object",
+      "required": ["from", "values"],
+      "properties": {
+        "from": {
+          "oneOf": [
+            { "$ref": "#/$defs/name" },
+            {
+              "type": "array",
+              "items": { "$ref": "#/$defs/name" },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          ],
+          "description": "The option id, or ids, the facet derives from."
+        },
+        "values": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": ["boolean", "string", "number", "object", "array"],
+            "minItems": 1,
+            "items": { "type": ["boolean", "string", "number", "null"] },
+            "description": "Single source option: the option value that selects the facet value, or an array of option values, any of which selects it. Several sources: an object of option values that must all match."
+          },
+          "description": "Facet value id to the option value (one source) or option-to-value match (several sources) that selects it."
+        },
+        "otherwise": {
+          "$ref": "#/$defs/name",
+          "description": "The facet value when no entry of `values` matches. It is not also a key of `values`, and a recipe cannot select it."
+        },
+        "order": { "const": "first match wins" },
+        "wcag": { "$ref": "#/$defs/wcag" }
+      },
+      "additionalProperties": false
+    },
+    "part": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Semantic role (spec/accessibility.md role vocabulary)."
+        },
+        "focus": {
+          "enum": ["tab-stop", "roving", "none"],
+          "description": "tab-stop: in the tab order. roving: one peer is the tab stop at a time. none: not focusable."
+        },
+        "press": { "$ref": "#/$defs/intent" },
+        "handles": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/intent" },
+          "uniqueItems": true,
+          "description": "Intents the part handles that change no state (for example `navigate-items`, `increment`). Intents that change state are `transitions`."
+        },
+        "wcag": { "$ref": "#/$defs/wcag" }
+      },
+      "additionalProperties": false
+    },
+    "guard": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["facet", "is"],
+          "properties": {
+            "facet": { "$ref": "#/$defs/name" },
+            "is": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["all"],
+          "properties": {
+            "all": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/guard" },
+              "minItems": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["any"],
+          "properties": {
+            "any": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/guard" },
+              "minItems": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["not"],
+          "properties": { "not": { "$ref": "#/$defs/guard" } },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "facetRef": {
+      "type": "object",
+      "required": ["facet"],
+      "properties": { "facet": { "$ref": "#/$defs/name" } },
+      "additionalProperties": false,
+      "description": "The value of a facet of the group contract, read when the intent runs."
+    },
+    "collection": {
+      "type": "object",
+      "required": ["slot", "item"],
+      "properties": {
+        "slot": {
+          "$ref": "#/$defs/name",
+          "description": "The slot of the component whose fills are the group's items."
+        },
+        "item": {
+          "oneOf": [
+            { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+            {
+              "type": "object",
+              "properties": {
+                "extends": { "type": "array", "items": { "type": "string" } },
+                "state": {
+                  "type": "array",
+                  "items": { "$ref": "#/$defs/name" }
+                },
+                "facets": { "type": "object" },
+                "parts": { "type": "object" },
+                "transitions": {
+                  "type": "array",
+                  "items": { "$ref": "#/$defs/transition" }
+                },
+                "semantics": {
+                  "type": "object",
+                  "propertyNames": { "$ref": "#/$defs/name" },
+                  "additionalProperties": {
+                    "type": "object",
+                    "propertyNames": { "$ref": "#/$defs/name" },
+                    "additionalProperties": { "$ref": "#/$defs/semantic" }
+                  },
+                  "description": "Per anatomy part of the item, facet id to the accessibility state it exposes. Same shape as the contract's `semantics`, read against the item's own facets."
+                }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "description": "The item's contract: the name of a component with a contract (an `accepts` slot), or an inline contract body (a `collection: items` slot, whose items are entries of an array option)."
+        },
+        "choose": {
+          "type": "object",
+          "required": ["mode"],
+          "properties": {
+            "mode": {
+              "oneOf": [
+                { "enum": ["none", "single", "multiple"] },
+                { "$ref": "#/$defs/facetRef" }
+              ],
+              "description": "`none`: choosing does nothing. `single`: choosing turns the item on and the others off. `multiple`: choosing toggles the item. A facet reference names a group facet whose values are these."
+            },
+            "allowsEmpty": {
+              "oneOf": [{ "type": "boolean" }, { "$ref": "#/$defs/facetRef" }],
+              "default": false,
+              "description": "Whether the group may have no item on. When false, choosing never turns the last item off. A facet reference names a group facet with values `true` and `false`."
+            }
+          },
+          "additionalProperties": false,
+          "description": "What the `choose` action (`do.choose`) does in this group. The group's value is derived from its items, never stored."
+        },
+        "traversal": {
+          "type": "object",
+          "properties": {
+            "wrap": {
+              "type": "boolean",
+              "default": false,
+              "description": "`navigate-next` on the last item goes to the first, and `navigate-previous` on the first to the last."
+            },
+            "skip": {
+              "$ref": "#/$defs/guard",
+              "description": "A guard over the item's facets: an item it holds for is passed over (for example `disabled` is `true`)."
+            },
+            "first": {
+              "type": "boolean",
+              "default": false,
+              "description": "`navigate-first` moves to the first item that is not skipped."
+            },
+            "last": {
+              "type": "boolean",
+              "default": false,
+              "description": "`navigate-last` moves to the last item that is not skipped."
+            },
+            "selectOnMove": {
+              "oneOf": [{ "type": "boolean" }, { "$ref": "#/$defs/facetRef" }],
+              "default": false,
+              "description": "Moving onto an item fires the item's `press` intent, so selection follows focus."
+            },
+            "mirror": {
+              "$ref": "#/$defs/guard",
+              "description": "A guard over the group's facets: while it holds, the runner swaps ArrowLeft and ArrowRight before it looks the key up in the bindings."
+            },
+            "hierarchy": {
+              "type": "object",
+              "required": ["expanded"],
+              "properties": {
+                "expanded": {
+                  "$ref": "#/$defs/name",
+                  "description": "A facet of the item contract with the values `expanded` and `collapsed`: the runner reads it to know whether an item's children are shown."
+                }
+              },
+              "additionalProperties": false,
+              "description": "The items nest: a vector's `start.items` entry may carry `children`, and items are numbered in document order (an item, then its children). `navigate-in` expands a collapsed item that has children (the item's `expand` intent) or moves to its first child; `navigate-out` collapses an expanded item (the item's `collapse` intent) or moves to its parent. The children of a collapsed item are passed over by every `navigate-*` intent. Each item exposes `aria-level`, `aria-setsize` and `aria-posinset` from the nesting."
+            },
+            "focus": {
+              "enum": ["tab-stop", "roving", "none"],
+              "description": "Overrides the focus model of the item's part, when the group sets one. Metadata only; the runner does not model focus."
+            }
+          },
+          "additionalProperties": false,
+          "description": "How `navigate-*` intents on the group move a logical focus over its items, by index."
+        }
+      },
+      "additionalProperties": false,
+      "description": "A group of items (a group is a collection, proposal 022 question 5). The group contract carries the traversal and choosing rules; the item contract keeps what one item does."
+    },
+    "action": {
+      "type": "object",
+      "properties": {
+        "choose": {
+          "$ref": "#/$defs/name",
+          "description": "An item option the enclosing group's `collection.choose` decides (single: on, others off; multiple: toggle; never the last off unless `allowsEmpty`). The group raises one event with the indices that are on. Outside a group it toggles the option."
+        },
+        "adjust": {
+          "type": "object",
+          "minProperties": 1,
+          "properties": {
+            "by": {
+              "enum": [-1, 1],
+              "description": "Moves the value one `unit` down or up, then snaps and clamps."
+            },
+            "unit": { "enum": ["step", "page"] },
+            "to": {
+              "enum": ["min", "max", "position"],
+              "description": "`min` and `max` set the bound exactly; `position` sets the value at the step's logical `position` (0 to 1 from the minimum), snapped and clamped."
+            },
+            "axis": {
+              "$ref": "#/$defs/name",
+              "description": "The key of the contract's `ranges` this action addresses; without it the step's `axis` is used. Not allowed with a single `range`."
+            }
+          },
+          "oneOf": [
+            { "required": ["by", "unit"], "not": { "required": ["to"] } },
+            {
+              "required": ["to"],
+              "not": {
+                "anyOf": [{ "required": ["by"] }, { "required": ["unit"] }]
+              }
+            }
+          ],
+          "additionalProperties": false,
+          "description": "Moves the value of the contract's `range` block. The runner snaps, clamps and normalizes numbers; a transition that raises an event emits it only when the value changed."
+        },
+        "toggle": { "$ref": "#/$defs/name" },
+        "raise": {
+          "const": "press",
+          "description": "After the transition, fire the `press` intent of the first part that declares one (`press-end` in the interactive pattern)."
+        },
+        "set": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/name" },
+          "additionalProperties": {
+            "oneOf": [
+              { "type": ["boolean", "string", "number"] },
+              {
+                "type": "object",
+                "required": ["not"],
+                "properties": { "not": { "$ref": "#/$defs/guard" } },
+                "additionalProperties": false
+              }
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "transition": {
+      "type": "object",
+      "required": ["on", "do"],
+      "properties": {
+        "on": { "$ref": "#/$defs/intent" },
+        "needs": { "$ref": "#/$defs/needs" },
+        "via": {
+          "enum": ["keyboard", "pointer", "programmatic"],
+          "description": "The event's `via` this transition applies to (for example `keyboard` on `focus`). Absent: any."
+        },
+        "guard": { "$ref": "#/$defs/guard" },
+        "do": { "$ref": "#/$defs/action" },
+        "emit": { "type": "string", "minLength": 1 }
+      },
+      "if": { "properties": { "do": { "maxProperties": 0 } } },
+      "then": {
+        "required": ["emit"],
+        "description": "An empty `do` is only valid on a transition that emits."
+      },
+      "additionalProperties": false
+    },
+    "relationEnd": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "properties": {
+        "part": {
+          "$ref": "#/$defs/name",
+          "description": "An anatomy part of the component."
+        },
+        "role": {
+          "$ref": "#/$defs/name",
+          "description": "An external role from `registry/relation-roles.json` (`trigger`, `owner`, `label`, `description`)."
+        }
+      },
+      "additionalProperties": false,
+      "description": "One end of a relation: `{ part }` or `{ role }`, never both, so an anatomy part named like a role is not ambiguous."
+    },
+    "relation": {
+      "type": "object",
+      "required": ["from", "kind", "to"],
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/relationEnd",
+          "description": "The element that carries the attribute."
+        },
+        "kind": {
+          "enum": ["labelledby", "describedby"],
+          "description": "The attribute: `aria-labelledby` or `aria-describedby`."
+        },
+        "to": {
+          "$ref": "#/$defs/relationEnd",
+          "description": "The element the attribute refers to."
+        },
+        "when": {
+          "$ref": "#/$defs/guard",
+          "description": "A guard over the contract's facets: the relation holds only while it does (a tooltip's trigger describes it only while it is open). Absent: the relation always holds."
+        }
+      },
+      "additionalProperties": false
+    },
+    "semantic": {
+      "type": "object",
+      "required": ["ariaState"],
+      "properties": {
+        "ariaState": { "type": "string", "minLength": 1 },
+        "map": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "description": "The key is a facet id: facet value to the attribute's value."
+        },
+        "copy": {
+          "const": true,
+          "description": "The key is an option id (listed in `state`): the attribute is the option's value as given, and absent while the option is unset."
+        },
+        "absentWhen": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "type": ["boolean", "string", "number"] },
+          "description": "With `copy`: the attribute is absent while every listed option has the listed value (an indeterminate progress bar has no value)."
+        },
+        "axis": {
+          "$ref": "#/$defs/name",
+          "description": "A `ranges` contract: the axis this attribute belongs to, so two entries can expose the same attribute (`aria-valuenow` for x and for y). An entry with an axis is read through `axisAria` in a vector's `expect`, not `aria`. Must be a key of `ranges`; not allowed on a contract with a single `range`, and an attribute may appear once per axis."
+        }
+      },
+      "oneOf": [
+        { "required": ["map"], "not": { "required": ["absentWhen"] } },
+        { "required": ["copy"] }
+      ],
+      "additionalProperties": false
+    },
+    "vector": {
+      "type": "object",
+      "required": ["name", "start", "steps", "expect"],
+      "properties": {
+        "component": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "In a role (bindings) suite, restricts the vector to the contract of this component; other components of the role skip it. Unset runs on every component of the role."
+        },
+        "name": { "type": "string", "minLength": 1 },
+        "needs": { "$ref": "#/$defs/needs" },
+        "emitOptions": {
+          "enum": ["exact", "listed"],
+          "default": "exact",
+          "description": "How an expected `emit` event is compared: `exact` (default) needs the same options and values; `listed` checks only the options the expectation lists. For a role key vector that runs on components that differ."
+        },
+        "start": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": { "type": "object" },
+              "description": "A group contract: one option set per item, run as the item contract. With a traversal `hierarchy` an item may carry `children`, a list of items of the same shape; every other key is an option."
+            },
+            "focused": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "A group contract: the index of the item the logical focus starts on (default 0)."
+            }
+          },
+          "description": "Start values of options, plus environment properties such as `direction` (`ltr`, `rtl`)."
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": ["intent"],
+                "properties": {
+                  "intent": { "$ref": "#/$defs/intent" },
+                  "via": { "enum": ["keyboard", "pointer", "programmatic"] },
+                  "item": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "A group contract: run the intent on this item (by index) instead of on the group."
+                  },
+                  "position": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "A `move` intent: the logical position, 0 at the minimum to 1 at the maximum (the adapter resolves geometry and direction)."
+                  },
+                  "axis": {
+                    "$ref": "#/$defs/name",
+                    "description": "A `ranges` contract: the axis this step's `move` or value intent addresses (an `adjust` without its own `axis` takes it)."
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": ["input"],
+                "properties": {
+                  "input": {
+                    "type": "object",
+                    "required": ["key", "phase"],
+                    "properties": {
+                      "key": {
+                        "$ref": "behavior-bindings.schema.json#/$defs/key"
+                      },
+                      "phase": { "enum": ["down", "up"] },
+                      "item": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "A group contract: resolve the key through the role of this item's contract (by index) and run the intents on that item, instead of the group's role."
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "A key press phase, resolved to intents through the platform's bindings for the role of the contract's role-carrying part. A key with no binding raises nothing."
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": ["tick"],
+                "properties": {
+                  "tick": {
+                    "type": "object",
+                    "required": ["ms"],
+                    "properties": {
+                      "ms": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 86400000,
+                        "description": "Milliseconds the vector's clock advances. The runner then raises the `timeout` intent once."
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Time passes. The runner adds `ms` to its clock and raises `timeout`; the contract says what `timeout` does."
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "expect": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["after"],
+            "properties": {
+              "after": { "type": "integer", "minimum": 1 },
+              "facets": {
+                "type": "object",
+                "additionalProperties": { "type": ["string", "boolean"] }
+              },
+              "emit": {
+                "type": "array",
+                "items": { "type": "object", "minProperties": 1 }
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    { "type": "null" },
+                    {
+                      "type": "object",
+                      "additionalProperties": { "type": ["string", "boolean"] }
+                    }
+                  ]
+                },
+                "description": "A group contract: per item, the facet values it must have after the step; `null` is an item not checked."
+              },
+              "focused": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "A group contract: the index the logical focus is on after the step."
+              },
+              "itemAria": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    { "type": "null" },
+                    {
+                      "type": "object",
+                      "additionalProperties": { "type": ["string", "null"] }
+                    }
+                  ]
+                },
+                "description": "A group contract: per item, the accessibility attributes the item contract's `semantics` expose after the step; `null` is an item not checked."
+              },
+              "aria": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": { "type": ["string", "null"] },
+                "description": "Accessibility attributes the contract's `semantics` expose after the step: attribute name to its value, or `null` when it is absent. Attributes whose semantics entry names an `axis` are read through `axisAria`."
+              },
+              "relations": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": ["from", "kind", "to"],
+                  "properties": {
+                    "from": { "$ref": "#/$defs/relationEnd" },
+                    "kind": { "enum": ["labelledby", "describedby"] },
+                    "to": { "$ref": "#/$defs/relationEnd" },
+                    "present": { "type": "boolean", "default": true }
+                  },
+                  "additionalProperties": false
+                },
+                "description": "Relations the contract's `relations` expose after the step, each a `{ from, kind, to }` (the produced accessibility tree names the `to` element as the `from` element's `kind` source). An item with `present: false` asserts the relation is not exposed."
+              },
+              "axisAria": {
+                "type": "object",
+                "minProperties": 1,
+                "propertyNames": { "$ref": "#/$defs/name" },
+                "additionalProperties": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": { "type": ["string", "null"] }
+                },
+                "description": "A `ranges` contract: per axis (a key of `ranges`), the attributes the semantics entries that name that `axis` expose after the step, as for `aria`."
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

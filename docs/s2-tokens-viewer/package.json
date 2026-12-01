@@ -2,7 +2,7 @@
   "name": "s2-tokens-viewer",
   "private": true,
   "access": "restricted",
-  "version": "0.3.39",
+  "version": "0.3.58",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/adobe/spectrum-design-data.git"
@@ -12,7 +12,8 @@
     "url": "https://github.com/adobe/spectrum-design-data/issues"
   },
   "scripts": {
-    "prepare": "mkdir -p tokens && cp -r node_modules/@adobe/spectrum-tokens/src/* tokens/ && cp node_modules/@adobe/spectrum-tokens/package.json tokens/"
+    "prepare": "mkdir -p tokens && cp -r node_modules/@adobe/spectrum-tokens/src/* tokens/ && cp node_modules/@adobe/spectrum-tokens/package.json tokens/",
+    "test": "ava test/**/*.test.mjs"
   },
   "homepage": "https://github.com/adobe/spectrum-design-data/tree/main/docs/s2-tokens-viewer#readme",
   "keywords": [],
@@ -20,5 +21,8 @@
   "dependencies": {
     "@adobe/design-data-wasm": "workspace:*",
     "@adobe/spectrum-tokens": "workspace:*"
+  },
+  "devDependencies": {
+    "ava": "^6.4.0"
   }
 }

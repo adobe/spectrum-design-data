@@ -1,0 +1,23 @@
+[
+  {
+    "name": "negative",
+    "options": {
+      "variant": "negative"
+    }
+  },
+  {
+    "name": "negative-disabled",
+    "options": {
+      "isDisabled": true,
+      "variant": "negative"
+    }
+  },
+  {
+    "name": "negative-disabled-hidden-icon",
+    "options": {
+      "hideIcon": true,
+      "isDisabled": true,
+      "variant": "negative"
+    }
+  }
+]

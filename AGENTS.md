@@ -16,6 +16,7 @@ Shared rules and skills live in `.ai/` (see [.ai/README.md](.ai/README.md)). Edi
 * **Tests**: `moon run test` (all), `pnpm --filter <package> test` (one), `moon run sdk:test` (Rust).
 * **GitHub**: use the `gh` CLI. Fill every section of `.github/PULL_REQUEST_TEMPLATE.md`; link issues and describe how you tested.
 * **Layout**: `packages/` core libraries, `tools/` internal tooling, `docs/` sites and explorers, `sdk/` Rust workspace, `platforms/` incubating platform manifests.
+* **Orchestrated work** (author or reviewer for an orchestrator): read `.ai/rules/orchestrated-work.md`; prompt templates are in `.ai/prompts/`.
 
 ## Maintainer Workflows
 
@@ -113,3 +114,7 @@ Beads sync to Jira (`DNA` project) weekly. Use the `beads-jira-sync` skill (`.ai
   * An agent that moves into a worktree later keeps talking to the original checkout. Run `ferrograph index --output .ferrograph` in the worktree's `sdk/` and use the CLI (`ferrograph callers`, `blast`), or restart the agent there.
   * Scout attaches a worktree on its own as an overlay of the main checkout. Its default repository is still the one the server started in, so pass `repo` with the worktree path on every Scout call, or you read the main checkout's files.
 * **corp-jira** needs a local `adobe-mcp-servers` checkout; its path in `.mcp.json` is machine-specific.
+
+## Render comparison harness
+
+For any change that can move a rendered pixel, scene value or spec-sheet row (recipes, relationships, tokens, components, the render engine), run `node tools/render-compare/render-compare.mjs --changed` from the repo root instead of comparing BASE and PR by hand. It builds one shared `origin/main` CLI (`~/.cache/sdd-render-compare/`), renders the option x state matrix (single factors plus an all-pairs cover of option, state and icon combinations; not slot fills, platform manifests, `behavior test` or `validate`) from identical repo-root layouts, against the merge base when the PR is behind main, compares SVG, scenes, PNG sample and `spec-sheet --all` rows, and fails on any diff or on a vacuous run. It also draws collection content (menu, tabs, side-navigation, segmented-control, steplist, accordion, breadcrumbs, calendar: items selected, unselected, disabled, mixed, crossed with `selection*` options) and compares every spec-sheet block scene, naming the differing block and its geometry; it refuses a tree without `packages/design-data-spec/schemas` (the CLI would silently draw its embedded data). Not covered: slot fills of non-collection slots, list-view and table (no recipe), `behavior test`, `validate`. Authors and reviewers quote its summary. CI runs it as an advisory, non-required job (`.github/workflows/render-compare.yml`, sampled): read its job summary, and see the README to promote it to required. Details: [tools/render-compare/README.md](tools/render-compare/README.md).

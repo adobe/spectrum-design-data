@@ -1,5 +1,1975 @@
 # @adobe/spectrum-design-data
 
+## 4.14.0
+
+### Minor Changes
+
+- [#2308](https://github.com/adobe/spectrum-design-data/pull/2308) [`8bde8e7`](https://github.com/adobe/spectrum-design-data/commit/8bde8e7f040d29cd0778688e502ecd6c9c30062d) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `tablist` to the canonical accessibility role vocabulary, with its web, iOS and Android adapter
+  mappings. Add behavior contracts for Tabs (`tablist`, `tab` items, selection follows focus by
+  default) and Segmented control (`radiogroup`, `radio` items, manual activation by default), both
+  with roving arrow traversal that skips disabled items and mirrors in right-to-left. Add the
+  `followsFocus` facet, derived from `keyboardActivation`.
+
+  Tabs: `keyboardActivation` moves from the `items` entry to a component option and now defaults to
+  `automatic`. The tab-to-panel link (`aria-controls`) is left to the adapter.
+
+### Patch Changes
+
+- [#2304](https://github.com/adobe/spectrum-design-data/pull/2304) [`e55a994`](https://github.com/adobe/spectrum-design-data/commit/e55a994b93bfa50639ca8166323a30d3de2295ed) Thanks [@GarthDB](https://github.com/GarthDB)! - Checkbox, radio-button and switch no longer stretch the container to the
+  component-height token. The token stays a minimum target size; the container
+  height now follows the label line height, like React Spectrum (single line at
+  size M: 18 instead of 32, wrapped labels shorter by 8 to 26 px by size).
+  Components that embed these controls (list-view, tree-view, menu and others)
+  render shorter rows.
+
+- [#2309](https://github.com/adobe/spectrum-design-data/pull/2309) [`caa2126`](https://github.com/adobe/spectrum-design-data/commit/caa21265f866f18dde2112f9aa301893aaa6db2b) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the recipe field `impliesState`, which maps a boolean option to the
+  interaction state it implies while true (SPEC-066 checks the names). The
+  checkbox recipe uses it: an indeterminate checkbox now draws the selected
+  hover, down and keyboard-focus tokens, not only the selected fill. Recipes
+  without the field render as before.
+
+- [#2302](https://github.com/adobe/spectrum-design-data/pull/2302) [`2250dd7`](https://github.com/adobe/spectrum-design-data/commit/2250dd718ce5d58ec85cde94fbb1ee243b427193) Thanks [@GarthDB](https://github.com/GarthDB)! - `design-data render` and `site` now honor a platform manifest's
+  `modeSetRestrictions`, as `resolve` and `export` already do. `render` (and
+  `render --batch` states) fails on a color scheme or scale the manifest does
+  not allow, and `site` writes only the allowed variants. Output without a
+  platform manifest is unchanged.
+
+- [#2303](https://github.com/adobe/spectrum-design-data/pull/2303) [`1c091eb`](https://github.com/adobe/spectrum-design-data/commit/1c091eb9c3fa38e39f76afdb754157ce89ccb4eb) Thanks [@GarthDB](https://github.com/GarthDB)! - Spec-sheet token labels are now the token's structured name: every populated
+  name field in field-catalog order (`focus-indicator-gap`, `content-color-default-neutral`,
+  `color-gray-900`), not the pinned legacy key (`focus-ring-gap`,
+  `neutral-content-color-default`, `gray-900`). The sheet's rows and values are
+  unchanged; only label text moves. Adds `naming::format_structured_name` to
+  design-data-core. Legacy output is unchanged.
+
+## 4.13.0
+
+### Minor Changes
+
+- [#2266](https://github.com/adobe/spectrum-design-data/pull/2266) [`2246a09`](https://github.com/adobe/spectrum-design-data/commit/2246a098788c616b5f31a49b991de224d58c5a97) Thanks [@GarthDB](https://github.com/GarthDB)! - Add behavior contracts for Alert banner and In-line alert, and a shared `feedback` pattern.
+  - `feedback` pattern: `variant` read as the `politeness` (`assertive` for `negative`, else `polite`)
+    and `liveRole` (`alert` for `negative`, else `status`) facets, both registered.
+  - Both contracts expose them on `container` as `aria-live` and `role`; `status` and `alert` stay
+    custom roles (not added to the canonical vocabulary).
+  - Alert banner: a `dismissible` facet from `isDismissible` and a `dismiss` transition that emits
+    `dismiss` only while dismissible. In-line alert has no dismiss.
+  - One conformance suite per contract (18 vectors). Toast is not included.
+
+- [#2270](https://github.com/adobe/spectrum-design-data/pull/2270) [`d228f16`](https://github.com/adobe/spectrum-design-data/commit/d228f1660a5d0d9a8d7f72eb58617becdf09699d) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a clock to the behavior vector runner so a contract can express a time-based transition.
+  - Schema: a vector step may be `{ "tick": { "ms": <integer 1..86400000> } }`.
+  - Registry: `timeout` (category `event`), raised by the runner when a `tick` step advances the
+    clock, and by an adapter when its own timer ends.
+  - Spec: new "Clock" section. The vector says how many ms elapse, the contract says what `timeout`
+    does; the duration stays with the adapter. Pause on hover or focus (WCAG 2.2.1) is not covered.
+
+- [#2275](https://github.com/adobe/spectrum-design-data/pull/2275) [`08799f5`](https://github.com/adobe/spectrum-design-data/commit/08799f5a100a47c7b55d11094823d5ebc01a5002) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the Toast behavior contract (extends `feedback`) and its conformance suite.
+  - Toast options `isOpen` and `timeout` (ms, no default, adapter-owned: not compared).
+  - Every variant is `polite` and `status`; `dismiss` and `timeout` close an open toast and emit
+    `change`, and `timeout` closes only when `isAutoDismissible` is true.
+  - New registered facet `autoDismissible`. Pause on hover/focus and action dismissal: adapter.
+
+- [#2264](https://github.com/adobe/spectrum-design-data/pull/2264) [`f982bdf`](https://github.com/adobe/spectrum-design-data/commit/f982bdfd07353b0dc844161411f31efa89f17f77) Thanks [@GarthDB](https://github.com/GarthDB)! - Pin `size: l` on the two unqualified breadcrumbs font-size relationship
+  records (desktop and mobile, `font-size-200`). They are the large variant,
+  so the spec sheet now groups them under size l instead of an unsized row.
+  Breadcrumbs renders are unchanged at sizes m and l.
+
+- [#2296](https://github.com/adobe/spectrum-design-data/pull/2296) [`6053bbc`](https://github.com/adobe/spectrum-design-data/commit/6053bbc3525b8fc716c199d2322639839c18f36e) Thanks [@GarthDB](https://github.com/GarthDB)! - Card `loading` is now an `isLoading` boolean option, not a state. The card
+  preview background record is scoped by `isLoading: true`; the `loading` state is
+  removed from the card component. Renders and legacy output are unchanged. The
+  embedded dataset changes, so wasm gets a patch.
+
+- [#2295](https://github.com/adobe/spectrum-design-data/pull/2295) [`d22fc86`](https://github.com/adobe/spectrum-design-data/commit/d22fc8630e5ede7cae3c03abb04799faa5040edd) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a `deprecated` behavior-exemption reason. Exempt the deprecated single, double and
+  triple calendars and the scroll zoom bar with it.
+
+- [#2271](https://github.com/adobe/spectrum-design-data/pull/2271) [`196b433`](https://github.com/adobe/spectrum-design-data/commit/196b4330ad07e5ba081862ad678df1c1fbd0e4a3) Thanks [@GarthDB](https://github.com/GarthDB)! - Draw the error icon on Picker, Text field and Text area, and the placeholder on the two text
+  fields.
+  - Picker, Text field, Text area: an `error-icon` part (alert triangle, `negative-visual-color`),
+    shown when `isError` is true, sized 16/18/20/22 px by `workflow-icon-*`. Padding and gap use
+    the existing alert-icon relationships.
+  - Text field, Text area: a `placeholder` option and part, drawn when there is no value, colored
+    by `neutral-subdued-content-color-default`.
+  - The Text area drag handle is not drawn yet (it is not in the Figma component).
+  - Recipe snapshots for the three components are regenerated.
+
+- [#2277](https://github.com/adobe/spectrum-design-data/pull/2277) [`13c1fc2`](https://github.com/adobe/spectrum-design-data/commit/13c1fc26edc2a89090296252e110bafaf57fe4fc) Thanks [@GarthDB](https://github.com/GarthDB)! - A host component can override the content icon of a nested component. The catalog gains a
+  calendar icon.
+  - Spec: a `component` part's `with` may carry `"icon": true`, which forwards the host
+    request's `icon` to the nested component. A request icon that replaces a content icon is
+    drawn upright: the part's `rotation` applies only to the recipe's own icon.
+  - Data: combo-box and date-picker forward `icon` to their in-field button, so
+    `render combo-box --icon workflow:edit` replaces the chevron. The default chevron still
+    draws rotated as before.
+  - Data: new `calendar` icon in the `workflow` set (20 px, drawn).
+  - Engine (wasm): `with.icon` forwarding and the upright replacement icon.
+
+- [#2300](https://github.com/adobe/spectrum-design-data/pull/2300) [`269d24f`](https://github.com/adobe/spectrum-design-data/commit/269d24f2d42f975495810652c1ad75c253261983) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a `helpText` option to number-field and make the `value` option a string.
+  The value part now draws the `value` option when it is set, and the help-text
+  part draws `helpText` (shown only when `helpText` is set). With no `value`, the
+  engine still falls back to the request label.
+
+- [#2284](https://github.com/adobe/spectrum-design-data/pull/2284) [`64039eb`](https://github.com/adobe/spectrum-design-data/commit/64039eb426a53185fa6575ebc97b80dfe766903b) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `design-data spec-sheet --format markdown`: the spec-sheet model as a portable Markdown
+  file for tickets, PRs and AI tooling. `--format json` (the default) is the existing
+  component-spec-sheet output, unchanged. With `--all`, Markdown writes `<component>.md` files
+  next to `index.json`.
+
+### Patch Changes
+
+- [#2280](https://github.com/adobe/spectrum-design-data/pull/2280) [`f8ce10c`](https://github.com/adobe/spectrum-design-data/commit/f8ce10cca525b4e062531f982d038e009222e68f) Thanks [@GarthDB](https://github.com/GarthDB)! - Fix the action-button keyboard-focus background. Unselected, non-static
+  action-buttons, quiet or not, now draw gray-200 like hover and SWC/RSP,
+  instead of the default gray-100.
+
+- [#2282](https://github.com/adobe/spectrum-design-data/pull/2282) [`8899481`](https://github.com/adobe/spectrum-design-data/commit/8899481eb97fdcb2fd3f1f68b25df830c0748f66) Thanks [@GarthDB](https://github.com/GarthDB)! - Calendar: the month title and weekday letters now use their own `content-color`
+  relationships (parts `title` and `weekday-label`) instead of the `day` part's.
+  A request-level `isSelected` or `isDisabled` no longer turns them white or grey.
+
+- [#2301](https://github.com/adobe/spectrum-design-data/pull/2301) [`7666449`](https://github.com/adobe/spectrum-design-data/commit/7666449ae3db1654288601f3135ca6dc53666e40) Thanks [@GarthDB](https://github.com/GarthDB)! - Calendar binds its title, weekday and day type styles, day size, row gap,
+  month gap, today-marker dot and day padding through relationships instead of
+  token selectors. Renders are byte-identical; the spec sheet gains rows for the
+  new relationships.
+
+- [#2298](https://github.com/adobe/spectrum-design-data/pull/2298) [`d56e122`](https://github.com/adobe/spectrum-design-data/commit/d56e122a9d744f5e23dd6742c31d58a30f1043ad) Thanks [@GarthDB](https://github.com/GarthDB)! - Add checkbox error goldens (default, hover, keyboard focus, selected, selected
+  hover, selected down, dark). The isError records bind negative-content-color
+  default/hover/down/keyboard-focus to the box stroke and the selected fill.
+
+- [#2292](https://github.com/adobe/spectrum-design-data/pull/2292) [`3886f7d`](https://github.com/adobe/spectrum-design-data/commit/3886f7d2a7ec9b50e40a1a179e861efc068630fe) Thanks [@GarthDB](https://github.com/GarthDB)! - A github source fetch now fails with a clear error when the extracted archive
+  has no `packages/design-data/tokens` folder, instead of caching an empty
+  result. The half-written cache is removed so the next run refetches.
+
+- [#2269](https://github.com/adobe/spectrum-design-data/pull/2269) [`d32928f`](https://github.com/adobe/spectrum-design-data/commit/d32928fd251158a3f1649da8343595588c49899e) Thanks [@GarthDB](https://github.com/GarthDB)! - Raise the dataset `requires.cli` from 0.63.9 to 0.63.10, the oldest released CLI
+  that reads and checks this data.
+  - Older CLIs now refuse the data with a `requires.cli` message instead of misreading it.
+    Behavior `relations`, the clear-selection intent with its Escape binding, and the
+    toolbar role are in the 0.63.10 binary only. 0.63.9 fails five `behavior test` cases
+    and reports SPEC-104 errors on collection slot demos.
+  - `layoutRevision` stays at 8. The smoke set renders byte-identical on both CLIs.
+
+- [#2278](https://github.com/adobe/spectrum-design-data/pull/2278) [`764ebe7`](https://github.com/adobe/spectrum-design-data/commit/764ebe783279fc19bc5aca3cd5496d0b2742c5c5) Thanks [@GarthDB](https://github.com/GarthDB)! - Move the `from`/`to` endpoints of two live relationship records (color-loupe bottom to
+  color-handle, stack-item item to item) from `scope.options` to `scope.between`.
+  Deprecated records are unchanged.
+
+- [#2285](https://github.com/adobe/spectrum-design-data/pull/2285) [`0c4e70a`](https://github.com/adobe/spectrum-design-data/commit/0c4e70aae9d0e936d13c463225ee8dac0f99811e) Thanks [@GarthDB](https://github.com/GarthDB)! - Repoint five relationship `$ref`s (action-bar, rating, segmented-control, tabs)
+  off deprecated component height tokens to their `replacedBy` base-height
+  tokens. Values are identical (24, 32, 48, 56px); renders are unchanged.
+
+- [#2276](https://github.com/adobe/spectrum-design-data/pull/2276) [`d9a7532`](https://github.com/adobe/spectrum-design-data/commit/d9a75327b50b079325ba05c62ea290ffddd18e60) Thanks [@GarthDB](https://github.com/GarthDB)! - Spec sheets read relationship endpoints from `scope.between`.
+  - A record that keeps `from` and `to` in `scope.between` now shows them as row
+    conditions, like records that keep them in `scope.options`.
+  - 55 of 92 component sheets change: rows that were folded into one empty-condition
+    row now appear separately, for example action-button, text-field, picker,
+    combo-box, badge, menu and tabs.
+
+- [#2293](https://github.com/adobe/spectrum-design-data/pull/2293) [`2a0c8bb`](https://github.com/adobe/spectrum-design-data/commit/2a0c8bbec8f706c947f6025f6440ac6f0068353c) Thanks [@GarthDB](https://github.com/GarthDB)! - Give the tag field color relationships a state (default, hover, focus, focus and hover), as
+  text field has. Background and border are now separate records; focus (not hover) keeps
+  gray-800 and focus with hover keeps gray-900.
+
+## 4.12.0
+
+### Minor Changes
+
+- [#2256](https://github.com/adobe/spectrum-design-data/pull/2256) [`b5269ab`](https://github.com/adobe/spectrum-design-data/commit/b5269ab5a98bd7d0673e0e0cb53d5c0bc5f423f8) Thanks [@GarthDB](https://github.com/GarthDB)! - Add behavior contracts for Action group, Action bar, Select box and Select box group.
+  - Action group: role `toolbar` (also set in its accessibility block), orientation, `arrowOrder`,
+    `disabled`, `selection` and `allowsEmpty` facets, and a `collection` of action buttons: choose by
+    selection mode, no wrap, skip a disabled button, roving focus, no Home or End. `aria-orientation`
+    is exposed. Overflow is left out.
+  - Action button now chooses itself with `choose` instead of `toggle`, so a group can coordinate
+    single and multiple selection. A standalone action button behaves as before.
+  - Action bar: role `toolbar` (also in its block), no state of its own.
+  - Select box: the box as an item, like Swatch (`isSelected`, `isDisabled`, `activate` chooses).
+  - Select box group: role `group`, a `collection` of select boxes chosen by `selectionMode`, empty
+    allowed, no wrap, skip a disabled box, roving focus.
+  - Role key vectors for the button item are scoped to Accordion, plus two for Action group.
+  - 67 new vectors; mutation tests fail when a flag, guard or facet is broken.
+
+- [#2263](https://github.com/adobe/spectrum-design-data/pull/2263) [`4f1b66c`](https://github.com/adobe/spectrum-design-data/commit/4f1b66c2e1f0cbfe6a541ab0c4c452c7bef72a22) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a `clear-selection` intent and use it in the Action bar contract.
+  - Registry: `clear-selection` (deselects every item of the collection a control acts on).
+  - Web bindings: role `toolbar` binds `Escape` (key down) to `clear-selection`.
+  - Action bar: a `hasSelection` facet read from the vector state `selectedItemCount` (not a
+    component option; the data has only `isEmphasized`) and a `clear-selection` transition that
+    emits `clear-selection` while items are selected and does nothing otherwise.
+  - Action group shares the role `toolbar`, has no such transition, so Escape does nothing there.
+  - The close button keeps its own `activate` contract; an adapter wires its `press` to the bar's
+    `clear-selection`, as React Spectrum S2 calls `onClearSelection` from both.
+
+- [#2244](https://github.com/adobe/spectrum-design-data/pull/2244) [`16a62d7`](https://github.com/adobe/spectrum-design-data/commit/16a62d747f2dd46fbb8b757af4a7960d20964fb6) Thanks [@GarthDB](https://github.com/GarthDB)! - Behavior contracts can name another element with `relations`.
+  - **design-data-spec**: `behavior.schema.json` gains `relations` (`from`, `kind`, `to`,
+    optional `when`) and a `relations` expectation in a vector. An end is an anatomy part or
+    an external role. `kind` is `labelledby` or `describedby`.
+  - **design-data-spec**: new rule SPEC-126 (`behavior-relations-well-formed`, warning), the
+    Relations section of the behavior contract spec, and `relation-roles.json` in the
+    registry docs.
+  - **spectrum-design-data**: new registry `relation-roles.json` (`trigger`, `owner`,
+    `label`, `description`). Tooltip declares that the trigger's `aria-describedby` refers
+    to the container while it is open.
+  - **design-data-wasm**: the embedded registries and contracts carry the new data; the
+    validator reports SPEC-126 and the behavior runner asserts relations.
+
+- [#2247](https://github.com/adobe/spectrum-design-data/pull/2247) [`f4c5ee1`](https://github.com/adobe/spectrum-design-data/commit/f4c5ee164c08f7031fa55ce07512ab0150220654) Thanks [@GarthDB](https://github.com/GarthDB)! - Let a collection slot declare a `demo`, and give date-field, time-field and
+  segmented-text-field one.
+  - **spec/component-format.md, schemas/component.schema.json**: a collection slot's `demo` is the
+    value of its collection option: item objects of the option's declared fields. A host passes
+    it as that option, not as `slots`. This relaxes the earlier ban, so existing data stays valid.
+  - **SPEC-104**: validates a collection demo (every entry an object, every key a declared item
+    field of the right type, the count within `min` and `max`). The conformance fixture covers it.
+  - **date-field, time-field, segmented-text-field**: the `segments` slot gains a demo (month, day
+    and year with separators and a placeholder; hour, minute and day period; a three-part code),
+    so the explorer shows real segments instead of one empty one.
+  - **explorer**: `demoOptions` sets a collection demo as the array option; an option the user
+    sets replaces it.
+  - **golden renders**: a `demo` golden for each of the three components.
+
+- [#2250](https://github.com/adobe/spectrum-design-data/pull/2250) [`19b9146`](https://github.com/adobe/spectrum-design-data/commit/19b9146a6f843c059710bb07ef320cf96365c17b) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a visual recipe for date-picker, closed state.
+  - The field reuses the date-field chrome: label, bordered field, help text (the
+    `description` option), the four sizes, the border and text colors for hover, focus, error
+    and disabled, the focus ring and the alert icon. A new `segments` collection slot takes
+    the segments from the request, so a range or a date with a time is the same slot with more
+    entries. The in-field button is the nested in-field-button recipe.
+  - date-picker gains the `focus` state, the options `segments`, `isPlaceholder` and
+    `isLiteral`, and a `value` anatomy part (the text inside a segment) as date-field has.
+    The label, the alert icon and the help text now declare when they are present.
+  - New relationship records for date-picker point at the same tokens as date-field. The three
+    field border records for light, dark and wireframe pointed at the field background token;
+    they now point at the border tokens.
+  - Not drawn yet: the open state (popover and calendar), the calendar icon on the button
+    (the nested button draws its chevron), and the button at the end of the field.
+
+## 4.11.0
+
+### Minor Changes
+
+- [#2246](https://github.com/adobe/spectrum-design-data/pull/2246) [`da7c4d1`](https://github.com/adobe/spectrum-design-data/commit/da7c4d1d18da6cd357329f66363fc1166e40a8a5) Thanks [@GarthDB](https://github.com/GarthDB)! - Added the `select-box-group` component, data only.
+
+  It holds select boxes in its default slot and takes the `orientation`,
+  `selectionMode` and `isDisabled` options of React Spectrum S2
+  `SelectBoxGroup`. Its anatomy is a proposal that Design has yet to confirm.
+
+## 4.10.0
+
+### Minor Changes
+
+- [#2243](https://github.com/adobe/spectrum-design-data/pull/2243) [`d515b35`](https://github.com/adobe/spectrum-design-data/commit/d515b350b2c69362b5433f9a1153abcb8f1e979e) Thanks [@GarthDB](https://github.com/GarthDB)! - Pin the cjk typography records to the family option as well, and list cjk as a legal script value.
+  - body, detail, heading and title gain 120 relationship records that pin both `script: cjk` and
+    `family` (`sans-serif` or `serif`) for font-family, font-weight and font-style. Each points at
+    the same token as the cjk record it refines.
+  - Once a component declares a `family` option, a script-only record and a family-only record no
+    longer tie on those properties: the record pinned to both is the better match.
+  - The `typography-script` type lists `cjk`, matching the `script` registry, so a `script: cjk`
+    pin is a declared value.
+  - No render, legacy output or token changes. The new records add rows to the spec sheets of the
+    four components.
+
+- [#2235](https://github.com/adobe/spectrum-design-data/pull/2235) [`ba2c840`](https://github.com/adobe/spectrum-design-data/commit/ba2c840e9fc8ab1b601244fc17b94f83aa27b74d) Thanks [@GarthDB](https://github.com/GarthDB)! - Draw the list-view focus ring on one row, not every row.
+  - New `isFocusVisible` option, per row as `items[].isFocusVisible`. The name follows the React
+    Spectrum S2 ListView item render prop of the same name. The `focus-indicator` ring is present
+    only for a row that sets it; with no row set, no ring is drawn.
+  - The `keyboard-focus` state no longer draws the ring. It still applies the background and text
+    color to every row, as before.
+  - The ring still uses the existing focus-indicator color, thickness and gap records. The
+    description stays under the checkbox and a multiple-selection row stays 48 px.
+  - Not verified against Figma: the Figma list view focus spec was not checked here.
+
+- [#2239](https://github.com/adobe/spectrum-design-data/pull/2239) [`0503e40`](https://github.com/adobe/spectrum-design-data/commit/0503e4088e2ec41def198bf88d5e6707da3cf5cd) Thanks [@GarthDB](https://github.com/GarthDB)! - Add visual recipes for date-field, time-field and segmented-text-field.
+  - Each component gains a `segments` collection slot: the request supplies the segments (a
+    value, a separator, or an empty segment that shows its format text) and the recipe draws
+    one copy of the `segment` part per entry. Nothing builds them from the granularity, the
+    hour cycle or the locale.
+  - date-field and time-field reuse the text-field chrome: label, bordered field, help text,
+    the four sizes, the border and text colors for hover, focus, error and disabled, the focus
+    ring and the alert icon. New relationship records point at the same tokens. The fields gain
+    the `focus` state and the options `label`, `size`, `necessityIndicator`, `isRequired`,
+    `helpText`, `isPlaceholder` and `isLiteral`.
+  - segmented-text-field draws only the row of segments, with no field chrome.
+  - Segment rounding and padding come from the existing segmented-text-field rounding
+    and `spacing-50` records. Deprecated records are not bound.
+  - Not drawn yet: the error icon inside the field, and the focused segment's own fill (no
+    token). The explorer shows one empty segment until `demo` can describe a collection slot.
+
+- [#2233](https://github.com/adobe/spectrum-design-data/pull/2233) [`cb17ae3`](https://github.com/adobe/spectrum-design-data/commit/cb17ae3eeb4f1293c2e4e713283d58fcc96abb76) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the visual recipes for drop-zone and select-box.
+  - drop-zone: a dashed container (the stroke reads the dash length and gap relationship records),
+    corner radius, padding, width, border color, the illustration image fill, title and description.
+    The component gains `title` and `description` string options. The gap between illustration and
+    title reads its relationship record. The `s`, `m` and `l` sizes render identically today (no
+    size-varying tokens).
+  - select-box: a vertical or horizontal card with corner radius, padding, background (and the
+    disabled background), the hover, keyboard-focus and rest shadows, the down press scale, the
+    illustration image fill and the label. The illustration part is present unless
+    `hideIllustration` is set.
+  - Description font-size records for drop-zone name the token of their own scale, as the
+    illustrated-message title records do.
+  - Not drawn yet: the drag-and-drop border and background (the 10% background cannot be drawn: no
+    fill alpha), the replace banner and action button, a disabled drop zone, the select-box selected
+    border (two records resolve to different colors), checkbox, description and focus ring, and the
+    illustration itself (no size record).
+  - Legacy output is unchanged; the embedded dataset changes, so wasm gets a patch.
+
+- [#2242](https://github.com/adobe/spectrum-design-data/pull/2242) [`2cce5ce`](https://github.com/adobe/spectrum-design-data/commit/2cce5ce06e559d3706e31b5938386cf6dd3148f2) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the visual recipe for tree-view, with nested items.
+  - New `items` collection slot on the `row` part: one tree item per
+    entry, each nesting its `children`, up to 6 levels in all.
+  - A level is its own part (`row-level-1` to `row-level-5`), indented
+    by one `level-increment`; the line of an item is `row-content`.
+  - New `hasChildren`, `isExpanded`, `isSelected`, `isDisabled` and
+    `isFocusVisible` options. A nested item that leaves a flag out
+    inherits its parent's value, so write `false` to clear it.
+  - Draws the checkbox, the disclosure chevron (right when collapsed,
+    down when expanded), the icon, the label, the selected, hover and
+    down background, and a focus ring per item.
+  - A selected row keeps the gray fill under down and focus, an
+    unselected highlight row takes no state fill, and a disabled row
+    greys its label and icon even when selected.
+  - Sizes s, l and xl use size tokens; l and xl have no minimum width.
+  - Not drawn yet: drag handle, thumbnail, actions, section header,
+    detached and emphasized styles.
+
+- [#2241](https://github.com/adobe/spectrum-design-data/pull/2241) [`37d82fc`](https://github.com/adobe/spectrum-design-data/commit/37d82fc12fcc72cbf0d64d52c196dd5daa0acaa4) Thanks [@GarthDB](https://github.com/GarthDB)! - Add visual recipes for the five text-only typography components: body, heading, code, detail
+  and title. Each draws one text run in a `container` root.
+  - The components gain a `container` anatomy part that holds `text`, plus `emphasis` and `family`
+    options (code has no `family`). These are the options their existing font records already pin.
+    The deprecated `light` emphasis values and heading size `xxs` are declared as deprecated.
+  - Body and title read their font size and line height from new type-style records (one per
+    composite size). Heading, detail and code have no composite, so they bind each font axis.
+  - Family, weight and color read the existing relationship records.
+  - Code draws `Source Code Pro` as a recipe literal: its font-family record is not a token.
+  - CJK text draws with the both-pinned script and family records that landed in #2243.
+  - Not drawn: italic (no font-style prop), letter spacing, uppercase detail and margins.
+  - Heading `xxs` has no live font-size record and draws at the default size.
+  - The family option makes SPEC-100 report same-token sans-serif and serif pairs; those counts are
+    baselined for body, detail, heading and title.
+  - Legacy output is unchanged; the embedded dataset changes, so wasm gets a patch.
+
+### Patch Changes
+
+- [#2238](https://github.com/adobe/spectrum-design-data/pull/2238) [`5e583a8`](https://github.com/adobe/spectrum-design-data/commit/5e583a8cd69e218987bba2e272664d5f356bf622) Thanks [@GarthDB](https://github.com/GarthDB)! - Raise the dataset `requires.cli` from 0.63.8 to 0.63.9, the oldest released CLI
+  that draws and checks this data.
+  - Older CLIs now refuse the data with a `requires.cli` message instead of misreading it.
+    The list-view, takeover-dialog and illustrated-message recipes, the per-axis aria checks
+    (`axisAria`) and the inline collection item semantics lint (SPEC-118) are in the 0.63.9
+    binary only.
+  - `layoutRevision` stays at 8. No recipe, data or engine change.
+
+## 4.9.0
+
+### Minor Changes
+
+- [#2216](https://github.com/adobe/spectrum-design-data/pull/2216) [`e562a93`](https://github.com/adobe/spectrum-design-data/commit/e562a932cd3a026fd9b822fe4a75263883cf5f8c) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the behavior contracts for Color wheel and Color area on the range runner, covered by intent.
+  - Color wheel: one `range` with `wrap` over the hue 0 to 360 (`minValue`, `maxValue`, `step`), a
+    page of 15 degrees, no right-to-left mirror (React Aria; Spectrum Web Components flips the
+    arrows). `value`, `minValue` and `maxValue` are `aria-valuenow`, `aria-valuemin` and
+    `aria-valuemax` on the `color-handle` part. Steps give 0 to 359; 360 only from `set-max` or a
+    drag to the end.
+  - Color area: two axes, `x` and `y`, in `ranges` (`x-value`, `y-value` and their bounds, one
+    `step`), no wrap, a page of a tenth of each span. Every intent names its `axis`, a drag is one
+    `move` per axis. Its `semantics` (an `axis` on each entry) come with the per-axis semantics
+    change.
+  - `isDisabled` ignores every value intent. An unset value reads the minimum on a step.
+  - Component suites only. The `color-handle` part has focus `tab-stop` and no `role`, so no web
+    key suite runs (decision A662: a `slider` role would run the shared slider suite). Spec sheets
+    gain the keyboard-intent rows. No render change. The embedded dataset changes, so wasm gets
+    a patch.
+
+- [#2221](https://github.com/adobe/spectrum-design-data/pull/2221) [`5317fa5`](https://github.com/adobe/spectrum-design-data/commit/5317fa5872af945bb60382908eaf0beb1862180e) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the press-only behavior contract for Drop zone and exempt Color control as a sub-part.
+  - Drop zone extends `press`: `isDisabled`, one `container` part with focus `tab-stop` and press
+    `activate`, no `role` (decision A667 c). It has no drag-and-drop intents and no drop-target
+    facet. With no role no web key suite runs, so it is covered by intent.
+  - Color control gets a `sub-part` exemption (decision A665 a): it holds the shared `track` part
+    under Color slider, Color area and Color wheel, which carry the behavior.
+  - Scroll zoom bar is not covered here (deprecated, decision A733 a).
+  - Spec sheets and renders are byte-identical. The embedded registry changes, so wasm gets a patch.
+
+- [#2208](https://github.com/adobe/spectrum-design-data/pull/2208) [`e7ce3e2`](https://github.com/adobe/spectrum-design-data/commit/e7ce3e20426ed7809dbf428d97ca8969d8a2c28a) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the behavior contract for Number field on the range runner.
+  - Role `spinbutton` on the `field` part (a tab stop). ArrowUp and PageUp `increment`, ArrowDown
+    and PageDown `decrement`, Home `set-min`, End `set-max`, all on key down. A page is one `step`,
+    not a fraction of the span. ArrowLeft and ArrowRight are not bound: they move the caret.
+  - The `in-field-button` part (the stepper buttons) has focus `none`, so it is not in the tab order.
+  - `value`, `minValue` and `maxValue` are exposed as `aria-valuenow`, `aria-valuemin` and
+    `aria-valuemax`; `aria-valuenow` is absent while `value` is unset. `isDisabled` ignores every
+    value intent. An unset `minValue` or `maxValue` is unbounded and an unset
+    `value` follows React Aria (see range-unbounded-empty-value).
+  - A component suite and a web `spinbutton` key suite. Spec sheets gain the number field value
+    keyboard-intent rows. No render change. Read-only, hold to repeat, wheel, IME and number
+    formatting are not modeled. The embedded dataset changes, so wasm gets a patch.
+
+- [#2204](https://github.com/adobe/spectrum-design-data/pull/2204) [`c46cf6e`](https://github.com/adobe/spectrum-design-data/commit/c46cf6eebf93a9e11d401c8c5093855db5bb12fe) Thanks [@GarthDB](https://github.com/GarthDB)! - Add behavior contracts for Slider, Color slider and Rating on the range runner.
+  - Each is a single-thumb `range` contract with role `slider`: arrows step, PageUp and PageDown
+    page (a tenth of the span), Home and End set the bounds, a drag is `move` with a position.
+    Right to left swaps ArrowLeft and ArrowRight from `direction` only, so orientation does not
+    change the arrow order. `isDisabled` ignores every value intent.
+  - Semantics expose `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and `aria-orientation`
+    (Rating: value and `aria-valuemax` only; its minimum 0 is the ARIA default).
+  - Slider gains an `orientation` option (horizontal or vertical, as on Color slider). Rating
+    gains a `maxValue` option (default 5), because a range names its maximum as an option.
+  - A component suite per contract plus a shared `slider` web key suite. Spec sheets gain the
+    new option rows and the value keyboard-intent rows for the three components. No render change.
+  - Two thumbs (`isRange`) and read-only are not modeled. The embedded dataset changes, so wasm
+    gets a patch.
+
+- [#2224](https://github.com/adobe/spectrum-design-data/pull/2224) [`3c88728`](https://github.com/adobe/spectrum-design-data/commit/3c887287d06b810fcc8d08d32ceab5dc742c78ce) Thanks [@GarthDB](https://github.com/GarthDB)! - Key behavior contract `semantics` per axis, and give Color area its accessibility attributes.
+  - Spec: a `semantics` entry may name an `axis` (a key of the contract's `ranges`), so one
+    attribute can be exposed once per axis (`aria-valuenow` for x and for y). An entry without an
+    `axis` works as before. A vector reads an axis through `expect.axisAria`
+    (`{ "x": { "aria-valuenow": "40" } }`); `expect.aria` does not see an entry that names an axis.
+  - SPEC-118 and the runner's contract check reject an `axis` that is not a key of `ranges`, an
+    `axis` on a contract with a single `range`, and the same attribute twice for one axis. A vector
+    whose `axisAria` names an undeclared axis fails.
+  - Data: Color area exposes `aria-valuenow`, `aria-valuemin` and `aria-valuemax` per axis on the
+    `color-handle` part (copies of `x-value`, `x-minValue`, `x-maxValue` and the `y` equivalents,
+    absent while the option is unset). The part keeps no `role` (decision A721).
+  - 12 new Color area vectors: set and unset per axis, axis independence, bounds, disabled.
+  - The embedded dataset changes, so wasm gets a patch.
+  - An older CLI runs the new Color area suite without reading `axisAria` (it never checks those
+    expectations), so a release that ships this needs `requires.cli` raised to the CLI that has it.
+
+- [#2223](https://github.com/adobe/spectrum-design-data/pull/2223) [`be416a9`](https://github.com/adobe/spectrum-design-data/commit/be416a95f6630f10528118bacab2932042185d4f) Thanks [@GarthDB](https://github.com/GarthDB)! - Behavior contracts for text field, text area and search field, built on the text runner
+  (decisions A664 a, A666 a).
+  - Each contract extends `text` (`isDisabled`, `value`, `hasValue`, `clear`, `submit`) and has a
+    `field` part with focus `tab-stop`. Text field and text area are `textbox` and bind no key.
+    Search field is `searchbox`: Escape clears, Enter submits. Its `in-field-button` has focus `none`.
+  - `aria-invalid` and `aria-required` (text field, text area) are copied from `isError` and
+    `isRequired`, absent while `false`. `aria-label` is copied from `label`, absent unless
+    `hideLabel` is set. No `describedby` or `labelledby`, no `isReadOnly` (later changes).
+  - The search field component's `accessibility.role` changes from `textbox` to `searchbox`, so its
+    spec sheet role row changes. Text field and text area list the `clear` and `submit` intents in
+    their keyboard intents.
+  - Known: the spec sheet Keyboard table lists `clear` and `submit` rows with empty keys for text
+    field and text area, and no Escape or Enter row for search field (a later Rust change may fix).
+  - Conformance: a suite per component and the web key suites `searchbox` and `textbox`.
+
+- [#2229](https://github.com/adobe/spectrum-design-data/pull/2229) [`a8c2821`](https://github.com/adobe/spectrum-design-data/commit/a8c28218ef86fc755f997cc7d3ff221092c61c3e) Thanks [@GarthDB](https://github.com/GarthDB)! - Deprecate five components (`lifecycle.deprecatedIn` on the component files).
+  - `single-calendar`, `double-calendar`, `triple-calendar`: use `calendar` with
+    its `months` slot (option `visibleMonths` 1, 2 or 3) instead.
+    Their two records each stay frozen with their legacy keys and are not
+    marked deprecated, so legacy output does not change.
+  - `scroll-zoom-bar`, `bottom-navigation-android`: no records, no anatomy and no
+    recipe, and the migration had already dropped them.
+
+  No record, relationship, recipe or behavior changes. `validate-dataset`,
+  `status`, `behavior test --all` and `spec-sheet --all` are unchanged.
+
+- [#2227](https://github.com/adobe/spectrum-design-data/pull/2227) [`6f12d24`](https://github.com/adobe/spectrum-design-data/commit/6f12d245d062e6f892c216e33a714bfcc80e0eab) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the options a later recipe slice and the Drop zone contract need.
+  - Drop zone gets `isDisabled` (boolean, default false), so the `isDisabled` state its behavior
+    contract lists is an option of the component. This clears one SPEC-118 warning.
+  - Drop zone and Select box each get an `illustration` string option, declared as Illustrated
+    message declares it. No recipe binds it yet.
+  - Renders are byte-identical. The embedded dataset changes, so wasm gets a patch.
+
+- [#2228](https://github.com/adobe/spectrum-design-data/pull/2228) [`33161dc`](https://github.com/adobe/spectrum-design-data/commit/33161dce8ed8f68ccd4054131c7b85d063571e85) Thanks [@GarthDB](https://github.com/GarthDB)! - Draw the list-view checkbox and give the focused row a focus ring.
+  - The `checkbox` part is present when `selectionMode` is `multiple`, as in menu. Each row draws
+    the checkbox recipe (checked when selected, dimmed when disabled) before the icon and label.
+    Single or no selection draws nothing. `selectionMode` leaves `notVisual`.
+  - The `keyboard-focus` state draws the `focus-indicator` ring around each row from the
+    focus-indicator color, thickness and gap records, replacing the row stroke workaround.
+  - Differs or not drawn: a multiple-selection row is 8 px taller than a single one (48 vs 40,
+    as in menu); a long label overflows 22 px further than before.
+  - The description starts under the checkbox, not under the label.
+  - The checkbox does not follow the hover or down state.
+  - The ring on the first and last row has radius 3 against a row corner of 8 (the engine ignores
+    per-corner radii).
+  - Keyboard focus is global, so multi-row goldens ring every row.
+  - Not drawn: per-item `hideCheckbox`, drag handle, actions, section header.
+
+- [#2211](https://github.com/adobe/spectrum-design-data/pull/2211) [`9f22db7`](https://github.com/adobe/spectrum-design-data/commit/9f22db7215a4717a582c18742c14eda930984274) Thanks [@GarthDB](https://github.com/GarthDB)! - The behavior runner treats an unset range bound as unbounded and an empty value like React Aria
+  (decisions A712 b and A713 a).
+  - An unset `min` or `max` option means no bound on that side: no clamp, snapping from 0 when
+    there is no minimum, Home does nothing without a minimum and End nothing without a maximum.
+    A page by a fraction and a `move` position need both bounds and change nothing without them;
+    `wrap` needs both and fails the vector. A key a block leaves out (Rating's `min`) keeps its
+    default.
+  - With `value` unset, increment goes to the minimum and decrement to the maximum (0 without
+    one). Home and End are unchanged.
+  - The number-field `known limit` vectors are rewritten to this behavior. Rating's two vectors
+    that relied on an unset value and an unset `maxValue` follow it.
+
+- [#2222](https://github.com/adobe/spectrum-design-data/pull/2222) [`ed99a50`](https://github.com/adobe/spectrum-design-data/commit/ed99a50ff4a1d96acf6192e54f4e2d153e85685d) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the visual recipe for illustrated-message.
+  - illustrated-message: a centered column with the illustration image fill (placeholder),
+    title, description and a `button-group` slot of buttons. The width follows `orientation`;
+    type and colors read the relationship records.
+  - The component gains a `button-group` slot (up to two buttons), a temporary stand-in for
+    the nested group (bead 5m92.32.22), as in the dialogs and coach-mark.
+  - The 16 title relationship records point at the final token, not at a `title` record that
+    carries a context, which a recipe binding cannot follow. Values are unchanged.
+  - The title font-size records name the token of their own scale, so the sheet shows
+    each scale's value.
+  - Not drawn yet: the illustration (a zero-height box: no size record, qkj5.243); spacing between
+    parts (qkj5.288; a column root takes one gap); the horizontal layout (the `horizontal` golden is
+    the vertical column at 512 px); wrapped lines are left-aligned in the centered column.
+
+- [#2217](https://github.com/adobe/spectrum-design-data/pull/2217) [`e9efde3`](https://github.com/adobe/spectrum-design-data/commit/e9efde3608f392c6b21d1d2ba81b04a1223b6f26) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the visual recipe for list-view.
+  - One row per `items` entry: selected, unselected and disabled rows,
+    an optional description line and the navigation chevron.
+  - First and last rows round their outer corners; the selected row gets
+    the accent border; the focus state draws the focus outline.
+  - New `isSelected`, `isDisabled` and `description` options, and the
+    `hover`, `down`, `default` and `selected` states.
+  - Row background, label and padding records pin state, selection and
+    scale; the background records reference their color tokens (not
+    stack-item records) and scope to `list-item`, so selected and
+    hovered rows draw a subtle fill.
+  - A disabled row only dims; it has no fill of its own.
+  - Not drawn yet: checkbox, drag handle, actions, section header,
+    container border and background, emphasized and dragged rows,
+    text truncation.
+
+- [#2231](https://github.com/adobe/spectrum-design-data/pull/2231) [`6c09a68`](https://github.com/adobe/spectrum-design-data/commit/6c09a68a1a5349f4769ba9fb4f1d459bc44dc0b8) Thanks [@GarthDB](https://github.com/GarthDB)! - Draw the takeover dialog full-screen variant with its background and square corners.
+  - The layer-2 background records now pin `variant` to `dialog` and `full screen`, so the full-screen
+    variant draws its fill. Its dark render no longer shows light text on no fill.
+  - New corner-radius record for `full screen` bound to `corner-radius-none` (0). The `dialog`
+    record points at `corner-radius-800` (16px, the value it resolved to) rather than the size
+    `xl` alias, because the render engine drops a size-named token when two records compete for
+    one binding.
+  - Not modeled on purpose: width and height. Figma shows both variants filling the parent (dialog is
+    the viewport minus the 40px margin, full screen is the viewport), so there is no fixed size to
+    record. The deprecated `takeover-dialog-width` and `-height` records are untouched.
+  - Not drawn (literals only, no records): margin (no recipe prop), overlay (Figma 0.44), padding 32,
+    container gap 32, header gap 24, button-group gap 8, title 22 bold. The recipe's title and button
+    gap differ from Figma: title 22 bold vs 14 regular, gap 8 vs `spacing-200`, which renders 12.
+  - Spec sheet: the dialog radius row loses its "Extra Large" label (same 16px value) and the
+    background rows lose their variant condition.
+  - Legacy output is unchanged. The embedded dataset changes, so wasm gets a patch.
+
+- [#2218](https://github.com/adobe/spectrum-design-data/pull/2218) [`b47404c`](https://github.com/adobe/spectrum-design-data/commit/b47404c4d050457146073ec3bfc0478afe8954c5) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a structure-only visual recipe for takeover-dialog.
+  - Structure only: no padding, title type or gaps (no records), so the title and
+    steplist touch and a long title does not wrap. Renders look unfinished.
+  - Rounding and background bind by relationship for the dialog variant only. The
+    full-screen variant has no records and draws no fill, so its dark render is
+    near-white text on nothing.
+  - The title binds its color. Header row: title, header-content slot, button
+    group. Body: the default slot.
+  - takeover-dialog gains a `header` anatomy part and a temporary `button-group`
+    slot (bead 5m92.32.22). Header-content and default slots declare `accepts`
+    and `demo`.
+  - Not drawn: overlay (its color record points at a deprecated black token),
+    margin, width and height (deprecated records). No shadow, as in Figma and S2.
+  - Snapshots and goldens are regenerated. Legacy token output is unchanged.
+
+- [#2215](https://github.com/adobe/spectrum-design-data/pull/2215) [`8d8c79e`](https://github.com/adobe/spectrum-design-data/commit/8d8c79ec0131dd7fc7abbaf20844bf80472cc630) Thanks [@GarthDB](https://github.com/GarthDB)! - The behavior runner models text inputs: a `text` pattern, the `hasValue` facet and the `clear`
+  and `submit` intents (decisions A664 a, A666 a, A667 c).
+  - A facet `values` entry may be an any-of array for one source option, and a facet may add
+    `otherwise`, the value when no entry matches. `hasValue` is `false` for an unset, null or
+    empty `value`, else `true`. A recipe cannot select such a facet value (SPEC-122).
+  - The `text` pattern answers `clear` (sets `value` to `""`, emits `change`, only while there is
+    a value) and `submit` (emits `submit`, changes nothing). Both are ignored while disabled.
+    `do: {}` is allowed only on a transition that emits (SPEC-119 warns otherwise). `clear` writes
+    `""`, which the range runner now reads as an unset value.
+  - Web bindings: role `searchbox` binds Escape to `clear` and Enter to `submit`; role `textbox`
+    binds no keys. SPEC-118 checks `otherwise` and any-of use.
+  - No component has a text contract yet (text field, text area and search field follow).
+
+### Patch Changes
+
+- [#2196](https://github.com/adobe/spectrum-design-data/pull/2196) [`335e55c`](https://github.com/adobe/spectrum-design-data/commit/335e55cddfa2dd35ed97c9f8fa4e848487bcc300) Thanks [@GarthDB](https://github.com/GarthDB)! - Migrate avatar relationship records and recipe to structured identity. Every record now has a part.
+  Avatar stays at status level 1 with 3 collisions (the gradient-stop value records) until the status
+  follow-up lands. The legacy `@adobe/spectrum-tokens` output is unchanged.
+  - All 24 live records without a `scope.part` get one: `container` (size, border, opacity, focus
+    indicator, gradient stops and fills), `initials` (font and text color), `guest-icon` (icon color).
+  - The three gradient stops become one identity each through the new `scope.ordinal` field:
+    `gradient-stop-1..3` becomes `gradient-stop` with ordinal 1 to 3 (the three private value records
+    too), and the three `Background (gradient stop N)` colors become `color` / `background` with
+    the same ordinals. The recipe selects the stops by `{part, ordinal}` instead of by context.
+  - Fused names decompose: `font-size-100` becomes `font-size`, `line-height-100` becomes
+    `line-height`; initials and icon `color` becomes `content-color`, as in other migrated components.
+  - Legacy names keep their `legacyKey` pins (`avatar-border-color`, `avatar-opacity-disabled`,
+    `avatar-border-width`, `gradient-stop-N-avatar`).
+  - Renders are unchanged: 6,434 avatar, tag and related scenes render byte-identical SVG before
+    and after, plus 600 PNGs. The avatar spec sheet merges the three gradient-stop token blocks into
+    one block with three rows; every row still appears once.
+
+- [#2202](https://github.com/adobe/spectrum-design-data/pull/2202) [`1eb5fb9`](https://github.com/adobe/spectrum-design-data/commit/1eb5fb94759c238d21e97b273c3238d308b76499) Thanks [@GarthDB](https://github.com/GarthDB)! - Migrate button, action-button and badge relationship records and recipes to structured identity.
+  The legacy `@adobe/spectrum-tokens` output and every rendered SVG are unchanged.
+  - Button, action-button and badge move from status level 1 to level 3. Every live record gets a
+    `scope.part` (and `scope.attribute` for background and border color), and the recipes bind by
+    property, part and `between` instead of `context` (context selectors 86 to 0).
+  - Fused names decompose: `component-height-*` becomes `minimum-height` (`height` on action-button),
+    `font-size-*` and `line-height-font-size-*` become `font-size` and `line-height`, and the edge
+    spacing names become `space-between` between a `start-edge`, `top-edge`, `bottom-edge` or
+    `end-edge` and `icon`, `label` or `hold-icon`, each with a `size` pin. The icon-only records pin
+    `isLabelHidden`, `hideLabel` or `label: false`.
+  - Identity collisions clear by giving the colliding records one `context`: button `Fill`, `Outline`
+    and the two static focus-indicator records (which pin `staticColor`), the badge `Background`
+    records, the button wrapping corner radii (which pin the new `isLabelWrapped` option, default
+    false) and the icon-only spacing records. The progress fill records of button and action-button
+    use `content-color`.
+  - Their spec sheets merge a few rows that share a token and value.
+
+- [#2214](https://github.com/adobe/spectrum-design-data/pull/2214) [`82a1b1d`](https://github.com/adobe/spectrum-design-data/commit/82a1b1dcb80bbef7cfe0946e190167bc579162ea) Thanks [@GarthDB](https://github.com/GarthDB)! - Migrate the clear-button, close-button and link recipes to structured identity. All three go from
+  status level 2 to level 3: their 61 recipe bindings select by `property` plus `part` instead of a
+  `context` label. The relationship records already carried a part, so no relationship record changes.
+  The legacy `@adobe/spectrum-tokens` output is unchanged.
+  - clear-button (16 bindings), close-button (30) and link (15): the contexts `Button size`, `Cross
+icon size`, `Cross icon`, `Focus ring`, `Background`, `Button size (down)` and `Text` become
+    `part` (container, icon, focus-indicator, text).
+  - Each selector resolves to the same records as before, so renders are byte-identical and the
+    spec sheets are unchanged.
+  - The status baseline moves the three components to level 3 and the context-selector baseline
+    drops their entries.
+
+- [#2212](https://github.com/adobe/spectrum-design-data/pull/2212) [`365bf9f`](https://github.com/adobe/spectrum-design-data/commit/365bf9f3b8f185ae1047195f6a40b88d68d77f78) Thanks [@GarthDB](https://github.com/GarthDB)! - Bind the progress-circle, in-field-progress-circle, divider, field-label and help-text
+  recipes to structured identity.
+  The legacy `@adobe/spectrum-tokens` output, every rendered SVG and every spec sheet are unchanged.
+  - The five components move from status level 2 to level 3. Each recipe binding that selected a
+    relationship by `context` now selects it by `property` and `part` (progress-circle and
+    in-field-progress-circle: `track` and `fill`; divider: `line`; field-label: `container` and
+    `necessity-indicator`; help-text: `icon`, `container` and `text`). Context selectors 31 to 0.
+  - No relationship record changes: they already carried the part.
+
+- [#2213](https://github.com/adobe/spectrum-design-data/pull/2213) [`37a8405`](https://github.com/adobe/spectrum-design-data/commit/37a8405aacbd838417eca0378fc8fe98729aa8e1) Thanks [@GarthDB](https://github.com/GarthDB)! - Bind 18 of the 19 swatch recipe selectors to structured identity. The legacy
+  `@adobe/spectrum-tokens` output, every rendered SVG and every spec sheet are unchanged.
+  - Swatch bindings select by `property`, `part` and (for the border color and width) `attribute`
+    instead of `context`: context selectors 19 to 1. Swatch stays at status level 2: the disabled
+    icon color binding keeps its `context`, because its record shares `property` and `part` with
+    the disabled icon outline color and a structured selector would name two identities.
+  - The swatch recipe snapshots gain the `value` option axis (24 option sets become 72): the
+    part-only selectors now also match the `value: add` records, so the recipe counts `value` as
+    read. Output is the same for every value.
+
+- [#2207](https://github.com/adobe/spectrum-design-data/pull/2207) [`1d15af6`](https://github.com/adobe/spectrum-design-data/commit/1d15af6649c9608a16a5da0831080140c1788c5e) Thanks [@GarthDB](https://github.com/GarthDB)! - Drop `maximum: 5` from the Rating `value` option, which conflicted with the
+  configurable `maxValue` option (default 5). `multipleOf: 0.5` stays as display precision.
+
+- [#2203](https://github.com/adobe/spectrum-design-data/pull/2203) [`ebc93d2`](https://github.com/adobe/spectrum-design-data/commit/ebc93d2844fe357dd9bff2b407b460913da3bf6e) Thanks [@GarthDB](https://github.com/GarthDB)! - Move the Switch, Checkbox, Radio button, Button, Action button, Close button, Clear button,
+  In-field button, Link and Swatch recipes from option names to behavior facets in their `when`
+  clauses (`disabled`, `selected`, `checked`, `pending`, and the `hovered`, `pressed` and
+  `focusVisible` interaction facets). Every rendered SVG and PNG, spec sheet and the legacy
+  `@adobe/spectrum-tokens` output are unchanged.
+
+  The recipes need an engine that reads facet clauses: CLI 0.63.7 or later, the first to load
+  contracts in wasm, the MCP server and the TUI preview (already the `requires.cli` of the dataset).
+  An older TUI build, which is not checked against `requires.cli`, may draw these components'
+  previews wrongly (a state or option clause that never matches).
+
+  Not converted: Checkbox `isSelected` (its `checked` facet also fixes `isIndeterminate`),
+  and the `orientation` clauses of Button group, Checkbox group and Radio group (SPEC-066 does not
+  yet read facet clauses and would warn that the option is unused).
+
+- [#2199](https://github.com/adobe/spectrum-design-data/pull/2199) [`3839b90`](https://github.com/adobe/spectrum-design-data/commit/3839b90d11459e815ab2665495fa6700825f9f45) Thanks [@GarthDB](https://github.com/GarthDB)! - Raise the dataset `requires.cli` from 0.63.7 to 0.63.8, the released CLI that reads this data.
+  - Older CLIs now refuse the data with a `requires.cli` message instead of misreading it.
+    The `scope.ordinal` identity field (SPEC-125) and the spec-sheet plugin are in the 0.63.8
+    binary only, so older CLIs cannot load datasets that use `scope.ordinal` (avatar is the first).
+  - `layoutRevision` stays at 8. No recipe, data or engine change.
+
+- [#2197](https://github.com/adobe/spectrum-design-data/pull/2197) [`7161bb0`](https://github.com/adobe/spectrum-design-data/commit/7161bb00cb098860da8b68a7859f4a2d5ae1c6f2) Thanks [@GarthDB](https://github.com/GarthDB)! - Every place that shows or matches a token name now uses the legacy name the engine
+  derives (`extract_legacy_key`), pinned or not (proposal 023, slice 1).
+  - Wasm `TokenResult` gains `legacyName`.
+  - Recipe renders, scene `token` labels, the site and spec sheets show legacy names for
+    unpinned tokens (about 1,808 live token rows, 930 distinct names; pixels do not).
+  - A recipe selector's `legacyKey` matches the derived legacy name, and `rank_key` no
+    longer counts the `legacyKey` pin as a name field, so site `candidates[].rank`
+    changes for pinned tokens and pinned and unpinned tokens can now tie.
+  - MCP `design-data-query`, `token-usage` and friends return the legacy name, resolve
+    mode-dependent aliases through it, and still accept the old `field=value` text.
+  - Removes 164 token `legacyKey` pins that now equal the derived name. Legacy output
+    (`@adobe/spectrum-tokens`) is byte-identical.
+
+## 4.8.0
+
+### Minor Changes
+
+- [#2191](https://github.com/adobe/spectrum-design-data/pull/2191) [`36b0fcb`](https://github.com/adobe/spectrum-design-data/commit/36b0fcb5be3f5a56fc6823d87b5f2f801f71a968) Thanks [@GarthDB](https://github.com/GarthDB)! - Collection items can carry accessibility state, key steps can address an item, and a group with no
+  `traversal` ignores `navigate-*`.
+  - An inline collection item takes `semantics` (same shape as a contract's). A vector reads them with
+    the new `expect.itemAria` (per item).
+  - An `input` step takes `item`: the key resolves through the role of that item's part and the
+    intents run on that item.
+  - A collection with no `traversal` declares no navigation; `navigate-*` on its group does nothing.
+  - Accordion headers expose `aria-expanded` from the `expanded` facet; three vectors pin it and the
+    no-navigation rule.
+
+- [#2192](https://github.com/adobe/spectrum-design-data/pull/2192) [`f9f6c7b`](https://github.com/adobe/spectrum-design-data/commit/f9f6c7b7fef02225ed6df7d5cb45237f6e6d6622) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the `value`, `minValue`, `maxValue` and `step` options to the number-field component.
+  - `value` is a number and `step` is a number that defaults to 1. `minValue` and `maxValue`
+    are numbers with no default, because a number field has no built-in bounds (slider defaults
+    them to 0 and 100).
+  - The options match the slider declarations, and the number-field recipe lists the four in
+    `notVisual`, so renders are unchanged. The spec sheet options table gains four rows.
+  - `isReadOnly` is not added here; it follows later for the text-entry components and slider.
+  - The legacy `@adobe/spectrum-tokens` output is unchanged.
+
+### Patch Changes
+
+- [#2181](https://github.com/adobe/spectrum-design-data/pull/2181) [`33a62fc`](https://github.com/adobe/spectrum-design-data/commit/33a62fc9e19a840655b6a07320a399645c4dfa48) Thanks [@GarthDB](https://github.com/GarthDB)! - Remove 17 misfiled `Step text` and `Step visual` records from the action-bar
+  relationships. Each `$ref` already has a record in `steplist.json` with the
+  proper `label`, `visual` or `track` part. The records had no legacy key and
+  nothing referenced them, so the legacy `@adobe/spectrum-tokens` output is
+  byte-identical. Action-bar now reads L2 (was L1). The embedded relationships
+  change, hence the wasm patch.
+
+- [#2184](https://github.com/adobe/spectrum-design-data/pull/2184) [`a302bb1`](https://github.com/adobe/spectrum-design-data/commit/a302bb18a4c62e28bcf2225cd1982565fa3b2e7c) Thanks [@GarthDB](https://github.com/GarthDB)! - Fix the focus states of text-field, number-field, text-area, search-field and picker.
+  Keyboard-focus and focus + hover borders now match Figma.
+  - The focus records pinned the composite states `focus-+-hover` and `focus-+-not-hover`,
+    which no render ever activates. They now pin `["focus", "hover"]` and `["focus"]`
+    (AND-state pins), and the components declare `focus` instead of the composite states.
+  - Keyboard focus draws the gray-800 border (was gray-300); keyboard focus + hover draws
+    gray-900 (was gray-400); error + keyboard focus + hover draws negative/focus-hover
+    (was negative/hover). Default, hover, error, error + hover and disabled are unchanged.
+  - The unpinned `key-focus` border and value records that duplicated the focus records are
+    removed, so keyboard-focus renders no longer report `ambiguous: 2 candidates remain`.
+  - The legacy `@adobe/spectrum-tokens` output is unchanged.
+
+- [#2180](https://github.com/adobe/spectrum-design-data/pull/2180) [`7f72fe6`](https://github.com/adobe/spectrum-design-data/commit/7f72fe60e6d08a50cdc0f1c20091b09161fb7391) Thanks [@GarthDB](https://github.com/GarthDB)! - Migrate accordion relationship records and recipe to structured identity. Accordion moves from
+  status level 1 to level 3. The legacy `@adobe/spectrum-tokens` output is unchanged.
+  - Fused names decompose: `component-height-75..300` becomes `height` with a `size` pin,
+    `font-size-100..400` becomes `font-size` with a `size` pin, `line-height-100` becomes
+    `line-height`, `accordion-focus-indicator-gap` becomes `gap`, and `content-color` becomes `color`.
+  - 30 header and content `space-between` records get a `between`, and the three header `Paddings`
+    records use `padding`, so each context has its own identity. The `Disabled` title color moves to
+    part `accordion-item`; the recipe's title, chevron and content colors read it when `isDisabled`.
+  - The recipe binds by part and identity instead of by `context` (context selectors 17 to 0).
+  - Renders are unchanged except one case: an open item with `content` text in the `down` state now
+    draws the content in the neutral text color; before, an accidental solver pick drew it in
+    disabled grey.
+  - The accordion spec sheet regroups size rows (the size moves into a row condition); every row
+    still appears once. The recipe snapshots now set `content` text for accordion.
+
+- [#2182](https://github.com/adobe/spectrum-design-data/pull/2182) [`142e355`](https://github.com/adobe/spectrum-design-data/commit/142e3551826885603e908c9a0c0fb6c5ae6ee9fd) Thanks [@GarthDB](https://github.com/GarthDB)! - Migrate list-view and table relationship records to structured identity. Both components move from
+  status level 1 to level 2 (neither has a recipe, so level 3 does not apply). The legacy
+  `@adobe/spectrum-tokens` output and every rendered SVG are unchanged.
+  - 149 live records get a `scope.part` from the components' anatomy, and fused names decompose:
+    `component-edge-to-text-100`, `component-top-to-text-100` and similar become `space-between`
+    with a `between`; `font-size-100` becomes `font-size` (with a `size` pin in table);
+    `row-height` becomes `height` on its part.
+  - Identity collisions (6 in list-view, 8 in table) are cleared by giving each colliding identity
+    one context and, in table, by a `density` pin on three checkbox spacing records. No uuid,
+    `legacyKey`, `$ref` or `contextRole` change; deprecated records are untouched.
+  - The list-view and table spec sheets regroup, and three duplicate `base-padding-vertical-medium`
+    rows (same token and value) collapse; the other 90 sheets are unchanged.
+
+- [#2183](https://github.com/adobe/spectrum-design-data/pull/2183) [`07569f2`](https://github.com/adobe/spectrum-design-data/commit/07569f2b0925208188b1b835236763abbec42a61) Thanks [@GarthDB](https://github.com/GarthDB)! - Migrate checkbox, switch and radio-button relationship records and recipes toward structured
+  identity. The legacy `@adobe/spectrum-tokens` output and every rendered SVG are unchanged.
+  - Checkbox, switch and radio-button move from status level 1 to level 3. The two switch
+    `line-height-100` records get `contextRole` `["label"]` and `context` `Label` (the `size` role was
+    an authoring slip). The 7 radio-button `background-color` records gain `scope.part` `control`;
+    the other 29 `background-color` and `border-color` records are left as they are.
+  - Fused names decompose: `component-height-*` becomes `minimum-height`, `font-size-*` and
+    `line-height-font-size-*` become `font-size` and `line-height`, and
+    `component-top|bottom-to-text-*` becomes `space-between` between `top-edge` or `bottom-edge` and
+    `label`, each with a `size` pin.
+  - Radio-button records get a `scope.part` and `between` from the anatomy. The recipes bind by
+    property, part and `between` instead of `context` (radio-button context selectors 24 to 0).
+  - 25 `legacyKey` records get the `context` of their alias record, which clears the identity
+    collisions. No uuid, `legacyKey` or `$ref` change; deprecated records are untouched.
+  - The switch, checkbox and radio-button spec sheets lose four duplicate bottom-edge rows each, and
+    the legacy-pinned switch rows split by scale.
+
+- [#2188](https://github.com/adobe/spectrum-design-data/pull/2188) [`849bd9a`](https://github.com/adobe/spectrum-design-data/commit/849bd9a1845e7257e4db1dd89e46e4e5891378bd) Thanks [@GarthDB](https://github.com/GarthDB)! - Relationships can carry an ordinal in their identity.
+  - **relationship-format.md, relationship.schema.json**: new `scope.ordinal` (integer, 1 or
+    more). Records that differ only by it are distinct identities, so the stops of one gradient
+    need no digit in the property name. A record without it is unchanged.
+  - **Rule SPEC-125** (`relationship-ordinal-valid`, error): the ordinal is a positive integer.
+  - **component-visual.schema.json**: a structured selector may name `ordinal`.
+  - **Engine**: the identity line, the status collision check, the changelog identity class
+    (an ordinal change is an API change) and the record diff label read the ordinal.
+  - No data uses the field yet; the avatar gradient stops migrate in a follow-up.
+
+- [#2190](https://github.com/adobe/spectrum-design-data/pull/2190) [`a5c3872`](https://github.com/adobe/spectrum-design-data/commit/a5c38722cd696272eeff263af75efa8c0b0aa1d8) Thanks [@GarthDB](https://github.com/GarthDB)! - Remove 194 redundant `name.legacyKey` pins from live tokens (color-aliases 7,
+  layout 133, layout-component 54). Each name is rebuilt from the name object,
+  so the legacy `@adobe/spectrum-tokens` output is byte-identical and the
+  spec-sheet, render and site output are unchanged. Deprecated tokens and
+  relationship record pins are untouched. The embedded tokens change, hence the
+  wasm patch.
+
+  For MCP users: `design-data-query` now returns the cascade-derived `name` for
+  these tokens (for example `property=key-color emphasis=emphasized
+structure=drop-shadow colorScheme=light` instead of
+  `drop-shadow-emphasized-key-color`), and `design-data-token-usage` no longer
+  finds up to 129 of them by their legacy name. Look them up by uuid or the
+  cascade label.
+
+- [#2186](https://github.com/adobe/spectrum-design-data/pull/2186) [`13bcdc5`](https://github.com/adobe/spectrum-design-data/commit/13bcdc59c1425704da0ec63bf7d480c5f66472a0) Thanks [@GarthDB](https://github.com/GarthDB)! - Raise the dataset `requires.cli` from 0.63.6 to 0.63.7, the released CLI that reads this data.
+  - Older CLIs now refuse the data with a `requires.cli` message instead of misreading it.
+    The behavior contracts (collection block, accordion, swatch, tooltip, group and display
+    contracts), the behavior runner and the registry facets are in the 0.63.7 binary only.
+  - `layoutRevision` stays at 8. No recipe, data or engine change.
+
+## 4.7.0
+
+### Minor Changes
+
+- [#2176](https://github.com/adobe/spectrum-design-data/pull/2176) [`d574a13`](https://github.com/adobe/spectrum-design-data/commit/d574a1313b6ba5b5137639a0712891c53024dbda) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the Accordion behavior contract, the second to use the `collection` block.
+  - Data: Accordion has an inline item contract. Its header has role `button`,
+    `tab-stop` focus and `press: activate`. `activate` chooses `isExpanded`
+    unless the item is disabled, and emits `change`. The `choose` mode comes
+    from the new facet `expansion` (`isMultiple`: single or multiple) and
+    `allowsEmpty` is true, so closing the open item leaves none open. There is
+    no `traversal`: headers are not an arrow-key group.
+  - Registry: facets `expanded` (`collapsed`, `expanded`) and `expansion`
+    (`single`, `multiple`).
+  - Spec: 12 conformance vectors; the Collections section names Accordion.
+  - The `accessibility` block stays; the spec sheet and the render are
+    unchanged. The embedded registry changes, hence the wasm patch.
+
+- [#2172](https://github.com/adobe/spectrum-design-data/pull/2172) [`c0f615a`](https://github.com/adobe/spectrum-design-data/commit/c0f615a7a84012535d6f917459ec02b1dec2e554) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the `collection` block to behavior contracts; the radio group's rules become data.
+  - Spec: a group contract may carry `collection` (`slot`, `item`, `choose`, `traversal`). The new
+    item action `do.choose` is resolved by the group (single, multiple or none; `allowsEmpty`) and
+    raises one group `change` with the indices that are on. Traversal says `wrap`, `skip`,
+    `first`, `last`, `selectOnMove` and `mirror` (swaps ArrowLeft and ArrowRight while a group
+    guard holds). Vectors gain `start.items`, `start.focused`, item steps, `expect.items` and
+    `expect.focused`. SPEC-118 to SPEC-120 check them. New "Collections" section answers proposal
+    022 question 5 (a group is a collection).
+  - Data: Radio group declares its `collection` (single choice, wrap, skip a disabled radio,
+    select on move, mirror while `arrowOrder` is `mirrored`). Radio button's `activate` uses
+    `choose`, and its `navigate-next` and `navigate-previous` transitions are removed. The arrow
+    bindings move from role `radio` to role `radiogroup`. The four dead group vectors and the
+    "lands on a radio" key vectors are replaced by group vectors.
+  - Runner: executes a group over its items by index. Mutation tests fail when wrap, skip, mirror,
+    select-on-move, a choose mode or a pair of arrow bindings is broken.
+  - No render or spec sheet change. Embedded contracts change slightly, hence the wasm patch.
+
+- [#2160](https://github.com/adobe/spectrum-design-data/pull/2160) [`2da7210`](https://github.com/adobe/spectrum-design-data/commit/2da721047556bfaa4347f1c9d6621545191c5d54) Thanks [@GarthDB](https://github.com/GarthDB)! - Add behavior contracts for the display components and harden the runner.
+  - Runner: a suite now pins its contract's `state`, `wcag` and each part's
+    `role`, `focus`, `press` and `handles` (`pins`); a changed focus mode, a
+    dropped `isDisabled` or a mistyped role fails. A key step or key suite for
+    a role with no binding fails instead of skipping. The CLI is 0.63.7 (the
+    runner is in the binary); `requires.cli` is unchanged.
+  - Format: `semantics` may copy an option to an attribute (`copy`, with
+    `absentWhen`), and a vector may expect `aria` attributes.
+  - Data: contracts for Progress bar, Progress circle, In-field progress
+    circle and Meter (role, `focus: none`, value, `aria-valuetext` and
+    `aria-label` attributes, no transitions), with vectors. No accessibility
+    block changed; renders and spec sheets are unchanged.
+
+- [#2165](https://github.com/adobe/spectrum-design-data/pull/2165) [`9fe574d`](https://github.com/adobe/spectrum-design-data/commit/9fe574d74025256d5cac834679c922ddd1e7a56f) Thanks [@GarthDB](https://github.com/GarthDB)! - Add behavior contracts for the group components.
+  - Data: contracts for Button group, Swatch group, Checkbox group and
+    Avatar group: a `container` part with `focus: none` and the role the
+    component declares (Checkbox group declares none, so none is carried),
+    the `orientation` and `disabled` facets where the options exist, and
+    vectors with `pins`. Item behavior stays in the item contracts.
+  - No accessibility block, format, runner or CLI change; renders and spec
+    sheets are unchanged. Open questions are beads under hd0g.4.
+
+- [#2177](https://github.com/adobe/spectrum-design-data/pull/2177) [`bd1b27a`](https://github.com/adobe/spectrum-design-data/commit/bd1b27a7fd52b809ed92b3b734a59070ea71e4e2) Thanks [@GarthDB](https://github.com/GarthDB)! - Add behavior contracts for Swatch and Swatch group.
+  - Swatch: states `isSelected` and `isDisabled`; `activate` chooses it while enabled. No role yet
+    (open question), tab stop focus.
+  - Swatch group: `selection` (from `enableSelection` and `selectionMode`) and `allowsEmpty` facets,
+    registered in the facets registry, and a `collection` of swatches: choose by selection mode,
+    no wrap, skip a disabled swatch, no select on move. Role `group` and the accessibility blocks
+    stay. Arrow keys have no web binding until the role is decided.
+  - 23 group vectors and 7 swatch vectors; mutation tests fail when a traversal flag, choose mode
+    or guard is broken. No render or spec sheet change.
+  - Embedded contracts and the facets registry change, hence the wasm patch.
+
+- [#2174](https://github.com/adobe/spectrum-design-data/pull/2174) [`93ab1a2`](https://github.com/adobe/spectrum-design-data/commit/93ab1a2903998c6e224e9b408015921bace540fa) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the behavior contract for Tooltip's trigger semantics.
+  - Data: `behaviors/tooltip.json` extends the new `trigger-reveal` pattern (state `isOpen`,
+    `isDisabled`; part `container`, role `tooltip`, `focus: none`). Keyboard focus and hover open
+    it; pointer and programmatic focus do not. Leaving, blur, a press on the trigger and `dismiss`
+    close it, and leaving or blur closes it even while the other signal holds it (React Spectrum S2).
+    A disabled tooltip does not open. Escape is bound to `dismiss` on key down, as in S2 and SWC.
+  - Tooltip declares the options `isOpen` and `isDisabled`, listed in its recipe's `notVisual`; its
+    spec sheet gains two option rows and a Keyboard table (`keyboardIntents: ["dismiss"]`).
+  - Spec: a "Tooltip" section. Delays, one open tooltip at a time, `aria-describedby` and closing on
+    `isDisabled` are adapter-owned. The `open` facet is registered (hence the wasm patch).
+  - Vectors: 31 contract and 4 Escape key vectors, plus mutation tests.
+
+- [#2166](https://github.com/adobe/spectrum-design-data/pull/2166) [`6e41b8e`](https://github.com/adobe/spectrum-design-data/commit/6e41b8e3231c197d72d751d0fd9554fe478c02ca) Thanks [@GarthDB](https://github.com/GarthDB)! - Declare role `group` for the Checkbox group.
+  - Data: the Checkbox group `accessibility` block gains `role: "group"` (the only
+    block change; nothing else in any block changes) and its behavior contract
+    carries the same role on the `container` part, pinned in its conformance suite.
+    Spec sheets and renders are unchanged: Checkbox group has no spec sheet.
+  - The contract still carries no arrow-key navigation: the usage prose says arrows
+    move focus, while React Spectrum S2 and Web Components give each checkbox its
+    own tab stop. This is an open decision (hd0g.4.15), not modeled.
+  - The wasm package embeds the contract, so it ships the changed data.
+
+### Patch Changes
+
+- [#2168](https://github.com/adobe/spectrum-design-data/pull/2168) [`a8a24d2`](https://github.com/adobe/spectrum-design-data/commit/a8a24d29a699a6bed5677050e24de236e3b4e72d) Thanks [@GarthDB](https://github.com/GarthDB)! - Correct the Checkbox group keyboard text: no arrow-key navigation.
+  - Each checkbox is its own tab stop; Tab and Shift + Tab move between them.
+  - The arrow keys, Page Up/Down and Home/End rows are removed: React Spectrum S2 and
+    Web Components do no roving focus in a checkbox group.
+  - Data text only. No render or spec sheet changes.
+
+- [#2175](https://github.com/adobe/spectrum-design-data/pull/2175) [`5f0cdaf`](https://github.com/adobe/spectrum-design-data/commit/5f0cdafd9ff88a89df8e0afb1dfca63072fe24da) Thanks [@GarthDB](https://github.com/GarthDB)! - Correct the Checkbox keyboard text: no group focus handling.
+  - Each checkbox is its own tab stop; Tab and Shift + Tab move between them.
+  - Removes "Tabbing into a group places the focus on the first checkbox".
+  - Data text only. No render or spec sheet changes.
+
+- [#2179](https://github.com/adobe/spectrum-design-data/pull/2179) [`a1f1b76`](https://github.com/adobe/spectrum-design-data/commit/a1f1b76b9d71353b17afb51de938cd09ad86ee80) Thanks [@GarthDB](https://github.com/GarthDB)! - Remove the unused composite states `focus-+-hover` and `focus-+-not-hover` from the
+  date-field, time-field and tag-field component declarations. No relationship, recipe
+  or visual uses them there, so renders and spec sheets are unchanged. The other field
+  components keep them: pinning `focus` there changes which record keyboard-focus
+  renders select.
+
+- [#2170](https://github.com/adobe/spectrum-design-data/pull/2170) [`2db54c1`](https://github.com/adobe/spectrum-design-data/commit/2db54c11a255a8425466b50901f39e4b6aed82fc) Thanks [@GarthDB](https://github.com/GarthDB)! - Migrate body and heading relationship records to structured identity (level 2). The status check
+  now reads level 3 for both (the recipe check is not applicable: one anatomy part, `text`, and no
+  recipe). The legacy `@adobe/spectrum-tokens` output is byte-identical.
+  - All 119 live records already had `scope.part: text`. Ten identities (property, part) mixed
+    records with `context: "Text"` and records with no `context`. The 101 `Text` records lose that
+    `context` (37 in body, 64 in heading), so each identity has one authored context. The 15
+    context-less records, which other components reference by uuid as scoped tokens, are not
+    touched. No uuid, `legacyKey`, `$ref`, option or `contextRole` changes; deprecated records are
+    untouched.
+  - Spec sheets for body and heading change shape: the 37 and 64 records that sat in one `Text`
+    block now sit in per-property blocks with their siblings. Every record still appears once.
+    Renders and every other component's sheet are unchanged.
+
+- [#2178](https://github.com/adobe/spectrum-design-data/pull/2178) [`0751b09`](https://github.com/adobe/spectrum-design-data/commit/0751b091c67e1d1f6864749bc27ade960ec4306a) Thanks [@GarthDB](https://github.com/GarthDB)! - Migrate progress-bar and meter relationship records and recipes to structured identity. Both
+  components move from status level 1 to level 3. The legacy `@adobe/spectrum-tokens` output and the
+  rendered SVGs are unchanged.
+  - All 97 live records get a `scope.part` (container, header, label, track, fill) from the
+    components' anatomy. The fused names decompose: `font-size-75..300` becomes `font-size` with a
+    `size` pin, `line-height-100` becomes `line-height`, `component-top-to-text-75..300` becomes
+    `space-between` between `top-edge` and `text` with a `size` pin.
+  - The recipes bind by part and identity instead of by `context`. Their context selectors go to 0.
+  - The `maximum-width` record pinned by `legacyKey` gets the same `context` as its alias record,
+    which clears the last identity collision in each component. No uuid, `legacyKey`, `$ref` or
+    `contextRole` change; deprecated records are untouched.
+  - The progress-bar and meter spec sheets drop one duplicate inline `maximum-width` row each and
+    regroup the size-dependent rows; the other 90 sheets are unchanged.
+
+- [#2162](https://github.com/adobe/spectrum-design-data/pull/2162) [`2ea6a24`](https://github.com/adobe/spectrum-design-data/commit/2ea6a246ae569a68facce12ae4440f81f59e5ce6) Thanks [@GarthDB](https://github.com/GarthDB)! - Raise the dataset `requires.cli` from 0.63.5 to 0.63.6, the released CLI that draws this data.
+  - Older CLIs now refuse the data with a `requires.cli` message instead of drawing it wrongly.
+    0.63.5 reads `inherit` contentColor as cornerRadius and ignores strokeDash, per-side stroke
+    properties, the new recipe features, and the color-slider and color-area defaults.
+  - `layoutRevision` stays at 8. No recipe, data or engine change.
+
+## 4.6.0
+
+### Minor Changes
+
+- [#2155](https://github.com/adobe/spectrum-design-data/pull/2155) [`ea5fa64`](https://github.com/adobe/spectrum-design-data/commit/ea5fa640075f81854392f207f22c5004eaef5f06) Thanks [@GarthDB](https://github.com/GarthDB)! - Add behavior contracts for Button and Close button on the `press` pattern, and
+  selected and pending behavior for Action button (proposal 022).
+  - Data: `button.json` and `close-button.json` extend `press`. Button adds a
+    `pending` facet and a rule that a pending button ignores `activate`. Action
+    button now toggles `isSelected` on `activate` (emits `press` with the new
+    value, exposes `aria-pressed`) and ignores `activate` while `isPending`.
+    The hold icon stays out. In-field progress button has no data, so no contract.
+  - Registry: facets `selected` and `pending`.
+  - Runner and spec: `emit` stays exact; a vector may set `emitOptions: "listed"`
+    (used by the shared `button` role key vectors) to check only listed options.
+  - Vectors: Button, Close button and Action button suites, including selected
+    plus press and pending. The `button` role key vectors now run on all three.
+  - No accessibility block changed; sheets derived from the contracts equal the
+    block-derived ones. No render or spec sheet output changes.
+
+- [#2158](https://github.com/adobe/spectrum-design-data/pull/2158) [`cfa233d`](https://github.com/adobe/spectrum-design-data/commit/cfa233d29d01dec8de0f25feb7a795ef68c3e9ed) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the behavior contract for Clear button (proposal 022).
+  - Data: `clear-button.json` extends `press` and raises `press` on `activate`,
+    the same shape as Close button. It is a subcomponent; the flag does not
+    change any contract rule.
+  - Bindings: the existing web role `button` applies without edits.
+  - Vectors: a suite for the component.
+  - No accessibility block changed; the Clear button sheet derived from the
+    contract equals the block-derived one. No render or spec sheet output changes.
+
+- [#2143](https://github.com/adobe/spectrum-design-data/pull/2143) [`ff59961`](https://github.com/adobe/spectrum-design-data/commit/ff59961021dd08b03a9490948cdfb112ea97c04b) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the behavior contract reference runner, event intents and patterns
+  (proposal 022), expand step. No render or spec sheet changes.
+  - Registry: `intents.json` gains the `event` intents (`focus`, `blur`,
+    `press-start`, `press-end`, `press-cancel`, `pointer-enter`, `pointer-leave`,
+    `navigate-next`, `navigate-previous`, `navigate-first`, `navigate-last`).
+    `facets.json` gains `blocksInteraction` (the `disabled` facet blocks focus,
+    press and hover).
+  - Spec: `parts.<part>.handles` lists intents that change no state; shared base
+    contracts live in `behaviors/patterns/` (`behavior-pattern.schema.json`,
+    first pattern `interactive`). SPEC-118 warns on an unresolved `extends`,
+    SPEC-119 on an unregistered `handles` intent.
+  - `design-data behavior test <component|--all>` runs conformance vectors against
+    the contract state machines with no browser; `conformance/behavior/` holds the
+    Switch and Checkbox suites, and `behaviors/switch.json` and `checkbox.json`
+    are their contracts.
+  - The `accessibility` block is untouched.
+
+- [#2139](https://github.com/adobe/spectrum-design-data/pull/2139) [`3d02271`](https://github.com/adobe/spectrum-design-data/commit/3d022713e7f332d6f8eb7912b5155fad6a06b03b) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the behavior contract format (proposal 022), expand step only. No
+  component has a contract yet and renders are unchanged.
+  - Spec: `spec/behavior-contract.md` and `schemas/behavior.schema.json` for
+    `behaviors/<component>.json` (state options, facets, intents, parts, guarded
+    transitions, `wcag`, conformance vectors).
+  - Registries `facets.json`, `intents.json` (today's `intents` and
+    `keyboardIntents` vocabulary, nothing else) and `capabilities.json`, embedded
+    in the SDK.
+  - Rules SPEC-118 to SPEC-120 (warnings) check that a contract's options,
+    facets, parts, intents, capabilities and vectors resolve. `behaviors/` is read
+    as a sibling of `visuals/`; a dataset without it is unaffected.
+  - `design-data:validate-behaviors` checks contracts against the schema.
+  - The `accessibility` block stays; the contract is planned to replace it.
+
+- [#2148](https://github.com/adobe/spectrum-design-data/pull/2148) [`184612a`](https://github.com/adobe/spectrum-design-data/commit/184612abb1695edca5b0415ae58c90351777cda3) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the behavior exemptions registry (proposal 022), expand step. No render or
+  spec sheet changes.
+  - Registry: `exemption-reasons.json` (`static-text`, `static-display`,
+    `container`, `sub-part`, `decorative`) and `behavior-exemptions.json`, which lists the 26
+    components that take no interaction and so have no contract, each with a
+    reason.
+  - New rule SPEC-123 (warning): a component with no `accessibility.role` needs a
+    contract or an exemption, not both, and an exemption's reason must be
+    registered. Components with neither are the migration backlog.
+  - Spec: new Exemptions section in the behavior contract page.
+
+- [#2144](https://github.com/adobe/spectrum-design-data/pull/2144) [`51696d4`](https://github.com/adobe/spectrum-design-data/commit/51696d4007e14d86aaaf70b76ba9a1a47ac79b31) Thanks [@GarthDB](https://github.com/GarthDB)! - Add facets to recipe conditions and a contract-driven spec sheet section
+  (proposal 022), expand step. No render or spec sheet changes.
+  - Recipes: `when` and `visibleWhen` accept `facets: { checked: "indeterminate" }`
+    beside `options` and `states`. Opt-in: a facet clause folds into the options
+    and states the compiler already solves, so recipes without it are unchanged.
+    New rule SPEC-122 (warning) flags a facet the component's contract cannot
+    publish.
+  - Spec sheet: for a component with a behavior contract (Switch, Checkbox), the
+    accessibility section reads role, focus, keyboard intents and WCAG criteria
+    from the contract. The result equals the one built from the `accessibility`
+    block; the component-level `intents` labels still come from the block.
+
+- [#2151](https://github.com/adobe/spectrum-design-data/pull/2151) [`16c9590`](https://github.com/adobe/spectrum-design-data/commit/16c95907ff7452b367417d03c123ac79f5751c65) Thanks [@GarthDB](https://github.com/GarthDB)! - Add per-platform key bindings to the behavior contract (proposal 022), and say
+  that Space alone toggles Switch and Checkbox. No render or spec sheet changes.
+  - Schema: `behavior-bindings.schema.json` for a bindings file keyed by role;
+    a vector step may be an `input` (`key`, `phase` of `down` or `up`).
+  - Data: `behaviors/bindings/web.json` (Space on Switch and Checkbox); key
+    vectors per platform and role in `conformance/behavior/bindings/web/`,
+    including "Space toggles" and "Enter does not toggle".
+  - Runner: `design-data behavior test --platform <id>`; a platform with no
+    keyboard makes key vectors not applicable.
+  - SPEC-124 checks a bindings file. Spec page and proposal text updated.
+  - Switch and Checkbox keyboard guideline text said "Space or Enter toggles";
+    it now says Space.
+
+- [#2156](https://github.com/adobe/spectrum-design-data/pull/2156) [`22a48fd`](https://github.com/adobe/spectrum-design-data/commit/22a48fda909f8a786ca8b4a3470cc6c1d54b36d3) Thanks [@GarthDB](https://github.com/GarthDB)! - Add behavior contracts for Link, Floating action button and In-field button
+  (proposal 022).
+  - Data: `link.json` extends `interactive` and raises `press` on `activate`
+    (the link declares no `isDisabled`). `in-field-button.json` and
+    `floating-action-button.json` extend `press`. The floating action button
+    data declares no `isDisabled`, so SPEC-118 warns once (accepted, A559).
+  - Bindings: web role `link` (Enter on key down, Space unbound), measured.
+  - Vectors: suites for the three components and the `link` key vectors.
+  - No accessibility block changed; the Link sheet derived from the contract
+    equals the block-derived one. No render or spec sheet output changes.
+
+- [#2149](https://github.com/adobe/spectrum-design-data/pull/2149) [`af2f1e8`](https://github.com/adobe/spectrum-design-data/commit/af2f1e805cb9b96ff9adfccf62fc848b9cabec71) Thanks [@GarthDB](https://github.com/GarthDB)! - Carry the interaction event transitions as data in the `interactive` behavior
+  pattern (proposal 022). No render or spec sheet changes.
+  - Schema: a transition may name the event's `via`, and `do` may `raise` the
+    part's `press` intent. A pattern's `do.set` may set the interaction facets it
+    publishes.
+  - Data: `behaviors/patterns/interactive.json` holds what `focus`, `blur`,
+    `press-start`, `press-end`, `press-cancel`, `pointer-enter` and
+    `pointer-leave` do to `focusVisible`, `pressed` and `hovered`.
+  - `press-end` without a prior `press-start` (or after `press-cancel`) no longer
+    raises `press`. Two new vectors each for Switch and Checkbox cover it.
+  - SPEC-119 now also checks a pattern's transitions. Spec page and proposal
+    text updated.
+
+- [#2153](https://github.com/adobe/spectrum-design-data/pull/2153) [`064fd46`](https://github.com/adobe/spectrum-design-data/commit/064fd46c901e7b9133929242c088a9e37a528a19) Thanks [@GarthDB](https://github.com/GarthDB)! - Add behavior contracts for Radio button, Radio group and Action button, and
+  the shared `press` pattern (proposal 022).
+  - Data: `behaviors/patterns/press.json` (extends `interactive`; `disabled`
+    facet, `activate` emits `press`) is the base of Action button.
+    `radio-button.json` selects on `activate` and when arrow navigation lands
+    on it; `radio-group.json` carries `orientation`, `direction` and the
+    `arrowOrder` facet (Left and Right swap only when horizontal and rtl).
+  - Registry: facets `orientation` and `arrowOrder`, and a new
+    `environment.json` (`direction`: ltr, rtl, initial ltr) that contracts may
+    list in `state` and vectors set in `start`. Radio group now has the role
+    `radiogroup` in its accessibility block and its contract.
+  - Web key bindings for `button` (Enter on key down, Space on key up) and
+    `radio` (Space on key up, arrows, no Home or End), with key vectors and
+    component vectors. Only radio-group's `accessibility` block changed (role
+    `radiogroup`); sheets derived from the contracts equal the block-derived.
+  - Proposal 022 evidence table: measured button, link and radio keys.
+  - The component explorer data gains the radio-group role; no render changes.
+
+- [#2152](https://github.com/adobe/spectrum-design-data/pull/2152) [`511dd95`](https://github.com/adobe/spectrum-design-data/commit/511dd9587e541cadb7be3fb345a7765756095c08) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the shared `toggle` behavior pattern (proposal 022) that Switch and
+  Checkbox extend, and a read-only Checkbox.
+  - Data: `behaviors/patterns/toggle.json` holds the `checked`, `disabled` and
+    `readOnly` facets and the `activate` transition. Switch extends it as is;
+    Checkbox overrides `checked` (adds indeterminate) and `activate` (also
+    clears `isIndeterminate`).
+  - Checkbox gains an `isReadOnly` option: it keeps focus and hover and press
+    feedback, ignores activation and exposes `aria-readonly` (Switch's contract
+    exposes it too). The component data and spec sheet option list
+    gain the option; no distinct read-only visual. Scenes list it in
+    `optionDefaults`; every other render is unchanged.
+  - Activating a checkbox with `isSelected` and `isIndeterminate` both true
+    unchecks it, as a native input does.
+  - Validation: SPEC-118 to SPEC-120 follow `extends` for facets, patterns may
+    toggle options, SPEC-124 warns when a binding targets an intent the role
+    does not handle. The spec page maps DOM keys to key names.
+  - The Checkbox group keyboard guideline says Space, not "Space or Enter".
+
+- [#2142](https://github.com/adobe/spectrum-design-data/pull/2142) [`b1da385`](https://github.com/adobe/spectrum-design-data/commit/b1da3859c7cd25a64dab4f98fe3046d518b0a969) Thanks [@GarthDB](https://github.com/GarthDB)! - The engine draws dashed and per-side strokes; the calendar range band gets its dashed outline.
+  - **@adobe/design-data-spec**: new optional box and root props `strokeDash`, `strokeGap`,
+    `strokeCap`, `strokeSides` and `strokeDashAnchor` (component-visuals.md, "Dashed and per-side
+    strokes"). A recipe that binds none draws what it did before. `strokeSides` lists top, end,
+    bottom, start; a corner arc is drawn where both its sides are, and a `scene` anchor lines up
+    the dashes of boxes that touch. New SPEC-121 checks the literal values.
+  - **@adobe/spectrum-design-data**: the calendar `range-fill` binds a 1px dashed stroke (3 on,
+    3 off) that outlines the joined band: top and bottom on every cell, start on the row's first
+    cell, end on its last. Color is the focus indicator, or the negative border for an error range
+    (two new relationship records: border width, error border color). Figma's stroke is solid; the
+    component docs say dashed.
+  - **@adobe/design-data-wasm**: the SVG writes `stroke-dasharray`, `stroke-dashoffset` and
+    `stroke-linecap` paths; scene nodes carry `stroke_style`; the PNG rasterizer draws the same.
+
+- [#2137](https://github.com/adobe/spectrum-design-data/pull/2137) [`9ac6deb`](https://github.com/adobe/spectrum-design-data/commit/9ac6deb925ea33b70d6c99cdb630cf5b4997d2e5) Thanks [@GarthDB](https://github.com/GarthDB)! - A component slot can declare `demo`, the fills a host shows it with.
+  - **@adobe/design-data-spec**: new optional `demo` array on a slot declaration (component schema,
+    component-format.md "Slot demo"). Entries have the shape of a render request slot fill
+    (`{component, options}`), so a host passes them through as `slots`. SPEC-104 checks them: the
+    slot has a part and is not a collection, each entry names an accepted component, options are
+    declared by it (and listed values respected), and the count is within `min` and `max`.
+  - **@adobe/spectrum-design-data**: `demo` on the 13 components that host slot fills
+    (radio-group, checkbox-group, button-group, action-group, swatch-group, popover, accordion,
+    alert-dialog, standard-dialog, coach-mark, bar-panel, stack-item, standard-panel), following
+    the Figma Web POC where it shows content.
+  - **@adobe/design-data-tui**: SPEC-104 validates `demo`; the explorer reads it (the first-accepted
+    component heuristic stays as the fallback for a slot without `demo`).
+
+### Patch Changes
+
+- [#2146](https://github.com/adobe/spectrum-design-data/pull/2146) [`96efb8e`](https://github.com/adobe/spectrum-design-data/commit/96efb8e7adeb5ed093c4c755df110675e0ff7db3) Thanks [@GarthDB](https://github.com/GarthDB)! - The color slider and color area default to Figma's default variants, so they draw a gradient
+  instead of a bare checkerboard or an empty square.
+  - **color-slider**: `color` `#3b63fb`, `channel` blue and `label` Blue. `colorSpace` has no
+    default: the space follows the channel and the color. It declares that each `colorSpace` only
+    has its own
+    channels (`hue` is not an `rgb` channel), and lists the spaces as hsl, hsb, rgb.
+  - **color-area**: `color` `#ff0000`, `xChannel` saturation, `yChannel` brightness and
+    `colorSpace` hsb, which is Figma's red square.
+
+- [#2157](https://github.com/adobe/spectrum-design-data/pull/2157) [`bceef53`](https://github.com/adobe/spectrum-design-data/commit/bceef532dc1943f67280563cc997f1cc40b57f81) Thanks [@GarthDB](https://github.com/GarthDB)! - Remove stale data the Design decisions retired. No render changes.
+  - `combo-box`: remove the unused `placeholder` anatomy part (React Spectrum has none).
+  - `calendar`: remove the unused `current-day-indicator` content-color relationship; the
+    recipe already binds the day content color through the `day` relationship.
+  - `close-button` docs no longer list the removed `iconSize` option.
+
+- [#2147](https://github.com/adobe/spectrum-design-data/pull/2147) [`6d455ab`](https://github.com/adobe/spectrum-design-data/commit/6d455abbccf06bba76ab55ea12aef8f431894a03) Thanks [@GarthDB](https://github.com/GarthDB)! - A nested `component` part can list `inherit: ["contentColor"]`: its icon and
+  text parts take the color of the host root's first icon or text child instead
+  of their own. The tag's clear button uses it, so the cross is drawn in the
+  label's color in every selected, emphasized and color scheme look (#2120).
+
+## 4.5.0
+
+### Minor Changes
+
+- [#2102](https://github.com/adobe/spectrum-design-data/pull/2102) [`53d831f`](https://github.com/adobe/spectrum-design-data/commit/53d831fc76fde3f2bb934c01256dc8229de9ccd6) Thanks [@GarthDB](https://github.com/GarthDB)! - Draw range selection in the calendar recipe.
+  - Anatomy: `range-fill` moves from `month` to `day`, and `day` gains a
+    `day-fill` part (the circle behind the number, new registry term
+    `day-fill`). `label` is now drawn on the day.
+  - A selected day in `selectionMode` range draws the range band behind its
+    number: the whole 40px day cell for a day inside the range, half a cell
+    for the two ends (`isRangeStart`, `isRangeEnd`), which also draw the
+    selected circle, so the band meets the circle flush and is continuous.
+    The band is capped (pill ends) at the ends of a week row. A one-day
+    range draws only the circle. A single selected day in `single` mode is
+    unchanged.
+  - Relationships: error range-fill band (red subtle background) and the
+    neutral day number inside a range (it is not white like the end circles).
+  - Day and weekday cells are 40 wide with no column gap (32 plus the 8
+    weekday gap), so the band is continuous within a week row.
+  - Not drawn: band stroke, unavailable strike.
+  - Snapshots and goldens are regenerated. Legacy token output is unchanged.
+
+- [#2116](https://github.com/adobe/spectrum-design-data/pull/2116) [`36748e9`](https://github.com/adobe/spectrum-design-data/commit/36748e96392f05b8e41c6b2aecfe480ec614b8af) Thanks [@GarthDB](https://github.com/GarthDB)! - Draw the calendar today marker.
+  - A day with `isToday` draws a 4px dot at the bottom of its cell (4px above the
+    edge, centered), the `current-day-indicator` anatomy part, as in Figma
+    `.Day` (Current day indicator) and React Spectrum S2 (bottom 12.5%).
+  - The dot takes the day's content color relationship, so it is white on a
+    selected or error day, gray on a disabled day and neutral otherwise.
+  - `isToday` leaves the recipe's `notVisual` list. The day box gains 4px block
+    padding (centered children do not move) so the dot can sit at the bottom
+    with the stack child `align: end`.
+  - The Figma-bound relationship on `current-day-indicator` (neutral hover
+    content color) is not used by the recipe.
+  - Goldens and snapshots are regenerated. Legacy token output is unchanged.
+
+- [#2101](https://github.com/adobe/spectrum-design-data/pull/2101) [`ac0d750`](https://github.com/adobe/spectrum-design-data/commit/ac0d75035b589ab4df3f3b2fe040068080b20767) Thanks [@GarthDB](https://github.com/GarthDB)! - Rename `hideImage` to `showImage` on `standard-dialog` and `coach-mark`, with Figma defaults.
+  - `standard-dialog` `showImage` defaults to false (Figma "Show preview" is false).
+  - `coach-mark` `showImage` defaults to true (Figma "Show cover image" is true).
+  - Migration: replace `hideImage: false` with `showImage: true` and drop `hideImage: true`.
+    A bare `standard-dialog` no longer includes the cover image.
+  - No other component nests either one, and neither recipe draws the cover image, so no
+    render changes.
+
+- [#2112](https://github.com/adobe/spectrum-design-data/pull/2112) [`5f32e67`](https://github.com/adobe/spectrum-design-data/commit/5f32e67bef710b6d1fc5dca1fca661ff06df8392) Thanks [@GarthDB](https://github.com/GarthDB)! - Recipe engine features for the calendar range band (all opt-in, no layout revision change).
+  - A stack child that binds no `direction` places itself with its own `justify` and `align`;
+    its `width` may be a fraction of the stack (`relativeTo: parent`).
+  - A flowed box below the root draws per-corner radii (`cornerRadiusStartStart`, ...).
+  - `when.rowPosition` (`first`, `middle`, `last`, `only`): a repeat inside a grid tells each copy
+    its place in its grid row. SPEC-061 validates it. Spec and schema updated.
+  - The calendar band is flush with the range end circles, continuous, and capped at week row
+    edges. Goldens and snapshots are regenerated. Legacy token output is unchanged.
+  - Not done: the dashed range border (needs per-side stroke and dashed stroke support).
+
+- [#2119](https://github.com/adobe/spectrum-design-data/pull/2119) [`f3dbfc8`](https://github.com/adobe/spectrum-design-data/commit/f3dbfc82b22d5bf72b1edbda8ca95cc999313b7e) Thanks [@GarthDB](https://github.com/GarthDB)! - Recipe engine: a `dimension` source may carry a `fallback` (opt-in, no layout revision change).
+  - `{"dimension": "width", "fallback": {"relationship": {...}}}` reads the numeric option when
+    it is a positive number, else resolves the fallback (usually the default width relationship).
+    Before, an unset `dimension` hugged the content and could not fall back.
+  - The combo-box and search-field recipes use it: hosts that pass the `width` option
+    (`--option width=300`, WASM `opt.width`) now get that width, and no option keeps the
+    relationship default (144/192/240/288). Search-field's `width` option was dead before.
+    The explorer's Width (px) control sets the demo width and is unchanged.
+  - A renderer that does not read `fallback` treats the size as unset (hug), as before.
+  - Limits: `fallback` is one source (not a `when` list); spec sheets do not read it.
+
+### Patch Changes
+
+- [#2117](https://github.com/adobe/spectrum-design-data/pull/2117) [`e7dd109`](https://github.com/adobe/spectrum-design-data/commit/e7dd109667fb380b6b7ef38d6ee9fe3d176e0e6d) Thanks [@GarthDB](https://github.com/GarthDB)! - Fix Button keyboard-focus and outline down colors.
+  - Keyboard-focus now takes the hover look for secondary and outline buttons: the
+    label and icon use `gray-900` (they stayed `gray-800`), and the outline border
+    uses `gray-900` (primary) or `gray-400` (secondary).
+  - Outline buttons get a `gray-100` background on keyboard-focus (it was
+    transparent). The visual recipe has a matching `keyboard-focus` fill entry.
+    Static outline buttons now draw the static overlay on focus as well.
+  - The outline `down` background is `gray-100`, the same as hover (it was
+    `gray-200`).
+
+  Figma draws only Default, Hover and Disabled for Button. React Spectrum S2 and
+  Spectrum Web Components gen 2 both give hover, pressed and focus the same colors.
+
+- [#2125](https://github.com/adobe/spectrum-design-data/pull/2125) [`b32eb66`](https://github.com/adobe/spectrum-design-data/commit/b32eb6630a42f5f17cff4f59214e50afcbe1385d) Thanks [@GarthDB](https://github.com/GarthDB)! - Recipe engine: a nested component's label follows the request label (layout revision 8).
+  - A `with.label` that reads the host's `label` option got an empty label unless that option was a
+    string. The explorer and `design-data render --label "x"` send the label as the request label,
+    so the field label of checkbox-group, color-slider, combo-box, number-field, picker,
+    radio-group, search-field, slider, text-area and text-field drew nothing. The request label
+    now flows to the nested label when the option is a presence flag (`true`).
+  - An empty request label, a `label` option of `false` and a string option behave as before.
+  - Output changes for those ten recipes only (their snapshots and 29 goldens); every other
+    recipe is byte-identical. `LAYOUT_REVISION` and the dataset `layoutRevision` are now 8;
+    `requires.cli` stays at the unreleased 0.63.5, which carries revision 7 and 8 together.
+
+- [#2108](https://github.com/adobe/spectrum-design-data/pull/2108) [`5129ac5`](https://github.com/adobe/spectrum-design-data/commit/5129ac567430ed2f752db1d35f0f78b55e8e101a) Thanks [@GarthDB](https://github.com/GarthDB)! - Fix two layout bugs in the visual recipe engine (layout revision 7).
+  - An icon that is a direct child of the root flow now honors its `rotation`.
+    The in-field button chevron (and so the combo-box chevron) points down, as in
+    Figma and React Spectrum S2.
+  - A row box now honors its `justify` (`start`, `center`, `end`). Before, it
+    packed items at the start whatever the recipe said. An unbound row box still
+    packs at the start. The alert dialog button row (`justify: end`) now draws at
+    the end, and the combo-box in-field button sits at the field end when empty.
+  - `LAYOUT_REVISION` and the dataset `layoutRevision` move to 7, and the dataset
+    `requires.cli` is raised to the unreleased 0.63.5. Goldens and recipe
+    snapshots are regenerated. Legacy token output is unchanged.
+
+- [#2105](https://github.com/adobe/spectrum-design-data/pull/2105) [`84a4efe`](https://github.com/adobe/spectrum-design-data/commit/84a4efed661b6b64348fe86f36e4ed8726f6661f) Thanks [@GarthDB](https://github.com/GarthDB)! - Fix the combo-box visual recipe, which drew every state as a tiny empty square.
+  - The container width now binds the `width` relationship (field-width-\*), so the
+    field has a size without a width option. `width` is listed in `notVisual`,
+    like picker and text-field.
+  - The field draws the in-field menu trigger button (the `in-field-button`
+    component) at the end and the alert icon when `isError` is set. The
+    `error-icon` anatomy part gains `presentWhen: isError`.
+  - Not drawn: the chevron points right (the engine ignores `rotation` on a root
+    icon), the button sits at the field start while there is no value (nested row
+    `justify` is not supported), the placeholder, autocomplete suggestion,
+    loading circle and the label position.
+  - Goldens and recipe snapshots are regenerated. Legacy token output is unchanged.
+
+## 4.4.0
+
+### Minor Changes
+
+- [#2094](https://github.com/adobe/spectrum-design-data/pull/2094) [`7f9260e`](https://github.com/adobe/spectrum-design-data/commit/7f9260eb9ee3c2de4829c4244ec3b4035e454e69) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the `src` image option to avatar and thumbnail and draw it in their recipes.
+  - `avatar` and `thumbnail` gain a string option `src` (React Spectrum S2 `Avatar` `src`;
+    the thumbnail picture). A host passes a `data:image/png;base64` URI.
+  - The avatar `image` part draws `src` clipped to the circle for the User image style
+    (`presentWhen` image is `user image`); the thumbnail `image` part draws it over the
+    checkerboard, hidden by `hideImage`. With no `src` both draw the placeholder.
+  - Both containers now stack their parts: the thumbnail image no longer lands beside the frame.
+  - The Gradient image swirl artwork is still not drawn (qkj5.198).
+
+- [#2090](https://github.com/adobe/spectrum-design-data/pull/2090) [`a6f11f0`](https://github.com/adobe/spectrum-design-data/commit/a6f11f066167f6baff7966074daed551c1320146) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a `months` collection slot to calendar.
+  - The calendar repeats a `month` part per entry of the new `months` option
+    (visibleMonths one to three). Each month holds a `title`, a `weekday-grid`
+    and a `day-grid`; the grids repeat `weekday-label` (option `weekdays`) and
+    `day` (the month's `days`).
+  - New anatomy registry terms: `month`, `weekday-grid`, `day-grid`.
+  - No recipe yet; the calendar and date-picker recipes follow.
+
+- [#2095](https://github.com/adobe/spectrum-design-data/pull/2095) [`c58d755`](https://github.com/adobe/spectrum-design-data/commit/c58d7552f51a359c06a70e0d6c54582487aa42b1) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a visual recipe for calendar.
+  - The calendar draws its months side by side, each a title, a weekday grid
+    and a day grid (nested repeat in the grid engine). Days draw a circle
+    that is filled when selected (accent, negative with `isError`), hover
+    fill, disabled text and the day number. Binds live tokens; day size is
+    the `size-500` token (32).
+  - Options: `isSelected`, `isRangeStart`, `isRangeEnd`, `isUnavailable` and
+    `isToday` on the component, and `label` on `days[]`. Anatomy gains a
+    `label` part in `day`, a `text` part in `weekday-label`, and
+    `presentWhen` on the current-day, unavailable and range-fill parts.
+  - Calendar relationships pin day colors to `isSelected` (and `isError`);
+    the selected text color now points at the live
+    `transparent-static-white-1000` instead of the deprecated `white`.
+  - Not drawn: previous and next buttons, help text, range band and ends,
+    today marker, unavailable strike, focus ring.
+  - SPEC-116 skips its placement check when no component catalog is loaded.
+  - Snapshots and goldens are regenerated. Legacy token output is unchanged.
+
+- [#2091](https://github.com/adobe/spectrum-design-data/pull/2091) [`bb3f543`](https://github.com/adobe/spectrum-design-data/commit/bb3f5435935c03cc4524010f8c0b8afea732e45d) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a `variant` option (`default`, `emphasized`) to steplist.
+  - `default` draws the neutral colours; `emphasized` draws the accent colours
+    (completed and current fills, current label, track), matching the Figma Web
+    POC step list.
+  - The accent relationship records pin `variant: emphasized` and the neutral
+    fill and label records pin `variant: default`. Disabled records pin both
+    variants so they still win.
+  - The default variant has no neutral track record, so its track is not drawn.
+  - Legacy token output is unchanged.
+
+- [#2096](https://github.com/adobe/spectrum-design-data/pull/2096) [`93cacaf`](https://github.com/adobe/spectrum-design-data/commit/93cacaf71c816a8487e0597ee731be0473434253) Thanks [@GarthDB](https://github.com/GarthDB)! - Rename the thumbnail option `hideImage` to `showImage` and default it to false.
+  - Figma Thumbnail "Show image" defaults to false, so a thumbnail draws only the
+    checkerboard until `showImage` is true. The `image` part is present when `showImage`
+    is true and draws `src`, or the placeholder when there is no `src`.
+  - Migration: replace `hideImage: false` with `showImage: true` and drop `hideImage: true`.
+    A bare thumbnail with no options no longer draws an image.
+  - `standard-dialog` and `coach-mark` keep `hideImage` (unchanged).
+  - Nested thumbnails in `menu` and `stack-item` pin `showImage: true` (Figma sets Show image
+    on those instances), so their renders are unchanged.
+
+## 4.3.0
+
+### Minor Changes
+
+- [#2078](https://github.com/adobe/spectrum-design-data/pull/2078) [`1501aee`](https://github.com/adobe/spectrum-design-data/commit/1501aeed0277a01d90e98f63e9a3e500af8242e8) Thanks [@GarthDB](https://github.com/GarthDB)! - Add visual recipes for color-slider and color-area.
+  - color-slider draws the channel ramp (computed from `color`, `channel`
+    and `colorSpace`) over the opacity checkerboard, the nested color-handle
+    at the value and the nested field-label above. One recipe covers both
+    orientations; the label is hidden when vertical.
+  - color-area draws two stacked ramps for `xChannel`, `yChannel` and
+    `colorSpace` (hsl and hsb) and the nested color-handle at (x, y).
+    An rgb area draws no ramp.
+  - A disabled control has no ramp or checkerboard. With no `color` the
+    ramp is not drawn.
+  - color-handle and color-loupe `color` is a plain string, like the
+    slider's, so a host can pass one color to both.
+  - Anatomy: color-area gains `fill` and `overlay`; color-slider
+    `container.contains` also lists the checkerboard and fill (interim).
+  - Snapshots and goldens are regenerated. Legacy token output is unchanged.
+
+- [#2088](https://github.com/adobe/spectrum-design-data/pull/2088) [`7b7c335`](https://github.com/adobe/spectrum-design-data/commit/7b7c3350ac2f67ea62e2684b6c5737e7f01f344f) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a visual recipe for menu.
+  - The menu draws its items as a repeat: each item has a leading check
+    mark (single selection), nested checkbox or switch (multiple), icon or
+    thumbnail, label and value, with hover and keyboard-focus fill and
+    disabled colors. Sizes s, m, l and xl bind live base tokens.
+  - Options: `isSelected`, `isDisabled`, `value`, `hasIcon` and `hasThumbnail`
+    on the component, and `isSelected`, `hasIcon` and `hasThumbnail` on
+    `items[]`. Anatomy parts checkmark, checkbox, switch, icon, thumbnail
+    and value gain `presentWhen`.
+  - The four menu-item `Rounding` records are pinned to a size (s 7px,
+    m 8px, l 9px, xl 10px) so the radius binds through the relationship.
+  - Not drawn: sections and section headers, submenus, indent, truncation,
+    description, the container surface and the focus ring.
+  - Snapshots and goldens are regenerated. Legacy token output is unchanged.
+
+- [#2085](https://github.com/adobe/spectrum-design-data/pull/2085) [`c148ebc`](https://github.com/adobe/spectrum-design-data/commit/c148ebc969a000dfcaefe717addec91b52341929) Thanks [@GarthDB](https://github.com/GarthDB)! - Add visual recipes for breadcrumbs and steplist.
+  - Both bind through the component relationships.
+  - Breadcrumbs: new `isCurrent` and `isDisabled` options.
+  - Breadcrumbs: `separator` is present only when the option is `chevron`.
+  - Breadcrumbs: size l spacing records pin `size: l`; disabled text pins `isDisabled`.
+  - Steplist: new `stepState` and `isDisabled` options and a `row` anatomy part.
+  - Steplist: text and visual colors pin `stepState` and `isDisabled`.
+  - Not drawn yet: multiline, truncation menu, hover and focus states.
+  - Not drawn yet: steplist vertical layout, check mark and step number.
+
+- [#2087](https://github.com/adobe/spectrum-design-data/pull/2087) [`b62d1a4`](https://github.com/adobe/spectrum-design-data/commit/b62d1a4536b7331391f3e26f4a8661067c75329e) Thanks [@GarthDB](https://github.com/GarthDB)! - Add visual recipes for side-navigation and stack-item.
+  - Side navigation draws a heading and selected, unselected and disabled items.
+  - New `sectionTitle` option; the selection indicator shows only when `isSelected`.
+  - Selection-indicator color records now pin `isSelected` (gray-800 or gray-400).
+  - Stack item gets `isSelected`, `isDisabled`, `selectionStyle`, `visual` and an `actions` slot.
+  - Stack item nests checkbox and thumbnail; new live padding, gap and label color records.
+  - Not drawn yet: indent levels, hover bar, focus ring, description, drag handle, chevron.
+
+## 4.2.0
+
+### Minor Changes
+
+- [#2081](https://github.com/adobe/spectrum-design-data/pull/2081) [`87b260b`](https://github.com/adobe/spectrum-design-data/commit/87b260bbe5d94c023288877de921a06ef084fed3) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the React Spectrum S2 channel options to the color components.
+  - color-slider and color-area: `color` and `colorSpace`.
+  - color-area: `xChannel` and `yChannel`.
+  - color-wheel: `color`.
+  - color-slider `channel`: add `brightness`.
+
+- [#2075](https://github.com/adobe/spectrum-design-data/pull/2075) [`575b3ec`](https://github.com/adobe/spectrum-design-data/commit/575b3ece28c445b5959c8806b6dc97c975c69d5f) Thanks [@GarthDB](https://github.com/GarthDB)! - Add visual recipes for alert-dialog and standard-dialog.
+  - The dialog surface binds width, minimum width, rounding, padding and
+    background through relationships. Dialogs have no shadow in Figma or S2.
+  - Title and description bind type, color and the title-to-description gap.
+  - Both dialogs gain `header` and `footer` anatomy parts (terms already in the
+    registry). alert-dialog draws the status icon at the end of the title row for
+    the warning and error variants.
+  - The actions are a slot that takes up to three buttons; both dialogs gain an
+    `button-group` slot (a temporary stand-in for a nested button-group, bead
+    5m92.32.22). standard-dialog draws the
+    footer-content slot (a checkbox) beside the actions in the footer.
+  - Not drawn yet: the overlay scrim, the standard-dialog cover image, header
+    content and close button. Long titles do not wrap in the header row.
+  - Render snapshots and goldens are regenerated. Legacy token output is unchanged.
+
+- [#2064](https://github.com/adobe/spectrum-design-data/pull/2064) [`793d0af`](https://github.com/adobe/spectrum-design-data/commit/793d0af5f07fb2cbc57434b93353cdfa2fa7b6ef) Thanks [@GarthDB](https://github.com/GarthDB)! - Bind search-field width and text-area field height through relationships for every size.
+  - Adds live field width tokens `width-field-{desktop,mobile}-{75,100,200,300}` (no legacy key).
+  - search-field width binds them for s, m, l and xl.
+    Desktop 192, 208, 224, 240; mobile 240, 256, 272, 288.
+    Size m now draws 208 instead of 192.
+  - text-area `minimum-height` binds `base-height-*` for s, m, l and xl.
+    Desktop 24, 32, 40, 48; mobile 30, 40, 50, 60.
+    Size l now draws 40 instead of 56.
+  - text-area size s gains top and bottom edge to text spacing (4px).
+  - Render snapshots and goldens are regenerated. Legacy token output is unchanged.
+
+- [#2067](https://github.com/adobe/spectrum-design-data/pull/2067) [`d7d3e96`](https://github.com/adobe/spectrum-design-data/commit/d7d3e968328070873cf228e99fdc4cd96cfda205) Thanks [@GarthDB](https://github.com/GarthDB)! - Add visual recipes for button-group, action-group, swatch-group,
+  checkbox-group and radio-group, drawn from their default slot.
+  Button, action and swatch groups get a host part for the slot
+  (`buttons`, `action-buttons`, `swatches`). The gap records of
+  button-group and action-group now pin `size` and `density`, and
+  swatch-group gains the missing regular-density gap record.
+
+- [#2077](https://github.com/adobe/spectrum-design-data/pull/2077) [`f65c726`](https://github.com/adobe/spectrum-design-data/commit/f65c726128ebd8c1b21f021d0eb1e3a47310dd44) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a visual recipe for slider.
+  - Draws the label, value text, track, fill and a handle at the value.
+  - The handle and fill use `floating.position` on the track; `fillStart` offsets the fill.
+  - Sizes s to xl, `trackStyle` thin and thick, `isEmphasized`, `hasFill`, disabled, hover, down
+    and keyboard focus.
+  - The editable field is the nested `number-field` recipe, placed beside the track.
+  - Handle colours bind through relationships that now pin `attribute` and the hover, down and
+    focus states. Live size pins also accept the deprecated size names.
+  - A floating leaf part reads a `cornerRadius` relative to its height (a round handle).
+  - Not drawn yet: range, vertical, ramp track, precise handle, focus ring, side label.
+
+- [#2076](https://github.com/adobe/spectrum-design-data/pull/2076) [`feb65dc`](https://github.com/adobe/spectrum-design-data/commit/feb65dc75506e06fe04dfc143cd80ac365945c98) Thanks [@GarthDB](https://github.com/GarthDB)! - Add visual recipes for contextual-help and coach-mark.
+  - contextual-help: nested action button and, while open, a popover with title,
+    description and a nested link.
+  - The popover surface is a box of the recipe, not the nested popover: a nested
+    popover gets no slot fills yet (bead 5m92.32.22). The anatomy still says
+    `component: popover`; they differ on purpose until then.
+  - coach-mark: card (width, padding, radius, fill, elevated shadow), title,
+    description and a `button-group` slot of buttons (temporary, bead 5m92.32.22).
+  - contextual-help gains `title` and `description` options; the link shows when `href` is set.
+  - SPEC-083 accepts root props on a floating part with children.
+  - Not drawn yet: coach-mark cover image (its height tokens are deprecated),
+    action button and pagination; popover border and three-layer shadow; the
+    nested button draws `+`, not the info/help icon; the mobile coach-mark footer
+    overflows the card.
+
+- [#2069](https://github.com/adobe/spectrum-design-data/pull/2069) [`e356cda`](https://github.com/adobe/spectrum-design-data/commit/e356cda6155f3db35a4db4cabbe9f52fa59d2f83) Thanks [@GarthDB](https://github.com/GarthDB)! - In-field button, coach indicator, standard panel and bar panel: first visual recipes.
+  - In-field button draws a square (16, 20, 24 or 32 px) with a gray-100 fill, a gray-200 hover
+    fill, a disabled look and a content icon.
+    The component gains `size`, `isDisabled` and the `hover` state.
+    Its four stacked-width records now use the sizes `s`, `m`, `l` and `xl`.
+  - Coach indicator draws a static frame of the ring: 4 px and full strength collapsed, 8 px and 20%
+    expanded, white or the default color, around a target with any `cornerRounding`.
+  - Standard panel draws the gripper, title, nested close button and divider, and an accordion in
+    its slot, in primary and secondary style, three densities and the anchored, floating and dragged
+    types.
+    The anatomy gains `header-area` and `content`, and the content slot accepts an accordion. The
+    dragged gripper record is pinned to `type: dragged`.
+  - Bar panel draws the gripper, action buttons and divider, vertical or horizontal, in five
+    densities. The component gains `style`, `density`, `orientation`, `isFloating`, `hideDragHandle`
+    and `hideDivider`.
+  - Not drawn yet: panel drop shadows, the back button, the second ring of the expanded coach
+    indicator, the stacked and quiet in-field button, the gripper as an icon (a plain box).
+
+- [#2065](https://github.com/adobe/spectrum-design-data/pull/2065) [`4e45d4c`](https://github.com/adobe/spectrum-design-data/commit/4e45d4c97756992716e6882e3edcea2b1b52015a) Thanks [@GarthDB](https://github.com/GarthDB)! - Add visual recipes for tabs and segmented-control.
+  - Both bind through the component relationships; all sizes draw from design-data tokens.
+  - New `isSelected` and `isDisabled` options and `items[].isSelected` on both components.
+  - `selection-indicator` is present only when `isSelected` is true.
+  - Tab text colors pin `isSelected`; segmented gap pins `hideTracker`.
+  - New live `Height` relationships for tabs `regular` density.
+  - The 12px tabs `Spacing` record is pinned to vertical orientation.
+  - Not drawn yet: overflow, truncation, vertical selection bar, focus ring and per-item states.
+
+- [#2074](https://github.com/adobe/spectrum-design-data/pull/2074) [`71a0014`](https://github.com/adobe/spectrum-design-data/commit/71a0014bd670c3e6b750ded51b28fa1feee811be) Thanks [@GarthDB](https://github.com/GarthDB)! - Add visual recipes for tooltip and popover.
+  - Both bind through the component relationships.
+  - The popover shadow binds the elevated drop-shadow tokens.
+  - The tip is a floating path part on the edge that faces the source.
+  - Each edge is its own anatomy part: `tip-top`, `tip-bottom`, `tip-start`, `tip-end`.
+  - `placement` picks the edge; popover `hideTip` draws no tip.
+  - The popover `default` slot moves to a new `content` part and lists `accepts`.
+  - Not drawn yet: popover border, tip shadow, tip radius, tooltip max width.
+  - Registers the `tip-top`, `tip-bottom`, `tip-start` and `tip-end` anatomy terms.
+
+- [#2066](https://github.com/adobe/spectrum-design-data/pull/2066) [`93d07ba`](https://github.com/adobe/spectrum-design-data/commit/93d07ba3f9b8b7f531e131614c1d1e5a35d018a7) Thanks [@GarthDB](https://github.com/GarthDB)! - Bind the status light label line height per size to the px line-height tokens instead of the 1.3
+  ratio: 16, 18, 20 and 22 px on desktop, 20, 22, 24 and 26 px on mobile (S, M, L, XL). This matches
+  the Figma Web POC, React Spectrum S2 and SWC. Rendered label heights change by +0.4, -0.2, -0.8
+  and -1.4 px on desktop and by +0.5, -0.1, -0.7 and -2.6 px on mobile. Fixes #1756.
+
+## 4.1.0
+
+### Minor Changes
+
+- [#2054](https://github.com/adobe/spectrum-design-data/pull/2054) [`3e55d13`](https://github.com/adobe/spectrum-design-data/commit/3e55d131306f367fc4c4e808bc6a3c12feb8a6cb) Thanks [@GarthDB](https://github.com/GarthDB)! - feat(design-data): accordion headingLevel option and per-item isDisabled
+  - Add the `headingLevel` option to accordion (integer 1 to 6, default 3).
+    It matches React Spectrum S2 `AccordionItemTitle` `level`.
+    It is an accessibility value and changes no render.
+  - Add `isDisabled` (boolean, default false) to the accordion `items[]`
+    entries, matching S2 `AccordionItem`.
+  - List `headingLevel` in the accordion visuals `notVisual`.
+  - The accordion visuals still read the component-level `isDisabled`.
+    Drawing one disabled item needs the engine to read `items[].isDisabled`.
+
+- [#2053](https://github.com/adobe/spectrum-design-data/pull/2053) [`9d4a10c`](https://github.com/adobe/spectrum-design-data/commit/9d4a10c0ceb37513db3985e24a23022004fd7204) Thanks [@GarthDB](https://github.com/GarthDB)! - Fix the status light label wrap and dot size.
+  - The label now wraps like the switch, checkbox and radio button (#2047).
+  - The dot binds the `ui-icon` size tokens on both scales (#2046). Small is 8px
+    desktop and 10px mobile again.
+  - The Extra-large dot is 16px desktop and 18px mobile (`ui-icon-2x-large`), up
+    from 14px and 16px (#1798).
+  - The deprecated `status-light-dot-size-small` now points to
+    `ui-icon-extra-small` (`renamed` in `@adobe/spectrum-tokens`).
+
+## 4.0.0
+
+### Major Changes
+
+- [#2037](https://github.com/adobe/spectrum-design-data/pull/2037) [`5d6bd00`](https://github.com/adobe/spectrum-design-data/commit/5d6bd008a946579c54356ac519cfb220dd07b3de) Thanks [@GarthDB](https://github.com/GarthDB)! - Anatomy parts can be another component; recipes read that link. Part of the 7.0.0 bundle.
+  - **anatomy-format.md**: new "What is a part" rule replaces "What is not anatomy"; new `component`
+    field on a part, checked by SPEC-106.
+  - **component-format.md**: new `subcomponent: boolean`; hosts are derived ("Used in"), not stored.
+  - **component-visuals.md and schemas**: BREAKING. A recipe `kind: component` part drops its
+    `component` and reads the host's anatomy part of the same key (SPEC-089 reports a missing link).
+  - **@adobe/spectrum-design-data**: BREAKING data shape. `component` on 95 anatomy parts in 46
+    components, removed from 21 recipe parts in 12 recipes, 5 components marked `subcomponent`.
+  - **@adobe/design-data-wasm**: the engine reads the nested component from anatomy; spec sheets
+    and the site list gain `subcomponent` and `usedIn`. CLI is 0.62.2.
+  - **@adobe/design-data, @adobe/design-data-mcp**: component search results gain `subcomponent`
+    and `usedIn`.
+  - Dataset `requires.cli` is raised to 0.62.2: older CLIs cannot read a part `component`.
+
+- [#2044](https://github.com/adobe/spectrum-design-data/pull/2044) [`1951adf`](https://github.com/adobe/spectrum-design-data/commit/1951adf71da6c4b0d9e5419d91134dfe522e1b69) Thanks [@GarthDB](https://github.com/GarthDB)! - BREAKING: `presentWhen` replaces `presentIn` on anatomy parts (spec 7.0.0).
+  - **Migrate** `presentIn: ["keyboard-focus"]` to `presentWhen: {"states": ["keyboard-focus"]}`.
+    A part shown while an option is set takes `presentWhen: {"options": {"isSelected": true}}`. The
+    key holds only `states` and `options`; `position` and `modes` fail the schema.
+  - **ANY-of became ALL-of**: `presentIn` drew a part when any listed state was active, `states` needs
+    every listed state. Do not copy a multi-state `presentIn` over: `selected-keyboard-focus`
+    implies `keyboard-focus`, so stack-item takes `states: ["keyboard-focus"]`.
+  - **Recipes**: `visibleWhen` keeps only `position`. Its `states` and `options` move to the anatomy
+    part of the same name, and the renderer applies both (anatomy `presentWhen` and recipe position).
+  - **Rules**: SPEC-075 is removed. SPEC-074 (`anatomy-present-when-declared`) now covers the whole
+    condition: declared states, declared options, allowed values.
+  - **@adobe/spectrum-design-data**: 42 `presentIn` keys became `presentWhen`, and 62 recipe
+    conditions on 78 parts moved into 47 components. Renders are unchanged.
+  - **CLI 0.63.0**: older CLIs read no presence condition and draw every part, so the dataset
+    `requires.cli` is raised to 0.63.0. `presentIn` and recipe `states` and `options` are not read.
+
+### Minor Changes
+
+- [#2041](https://github.com/adobe/spectrum-design-data/pull/2041) [`2ee32ce`](https://github.com/adobe/spectrum-design-data/commit/2ee32ce2e9c4de2a1542b0deb60ceb5c7de927c9) Thanks [@GarthDB](https://github.com/GarthDB)! - Relationships can scope to the place of a repeated item. Part of the 7.0.0 bundle.
+  - **relationship-format.md, relationship.schema.json**: new `scope.itemPosition` (`first`,
+    `middle`, `last`, `only`), counted over the drawn copies like a recipe `when.position`.
+    `scope.position` (sides and corners) is unchanged.
+  - **SPEC-107** (error): `itemPosition` needs a `scope.part` that is the repeated part of a
+    collection slot, or a part inside it.
+  - **@adobe/spectrum-design-data**: list-view's two "Item rounding" records move from
+    `options.position` top/bottom to `itemPosition` first/last. Their `legacyKey` pins stay, so the
+    legacy tokens are unchanged.
+  - **@adobe/design-data-wasm**: the engine resolves a record per drawn copy by `itemPosition`
+    (one satisfied condition) and refuses `itemPosition` values it does not know. CLI is 0.62.2.
+  - Dataset `requires.cli` is unchanged: 0.62.2 is untagged and carries this.
+
+- [#2043](https://github.com/adobe/spectrum-design-data/pull/2043) [`d6236ca`](https://github.com/adobe/spectrum-design-data/commit/d6236ca9bf616fa4a9933517061f0d3db386a895) Thanks [@GarthDB](https://github.com/GarthDB)! - Identity migration for opacity-checkerboard. It reaches level 2 (and its recipe selectors carry no
+  `context`, so the status check also reads level 3). The legacy `@adobe/spectrum-tokens` output is
+  byte-identical. Recipe snapshots and goldens pass unchanged; the standalone checkerboard
+  render now draws its pattern.
+  - New anatomy parts `light-tile` and `dark-tile` (new registry terms) model the two alternating
+    tiles; `square` keeps the size and now contains both. No tone option, no renamed terms.
+  - The `square-light` and `square-dark` properties become `color` on `light-tile` and `dark-tile`.
+    Records keep their uuids and legacy keys. Deprecated records are untouched.
+  - The 4 non-legacy color records get a `background` attribute (interim): without it the recipe finds
+    no relationship. `render --strict` still reports `patternFill` and `patternSize` as ambiguous
+    (main already failed --strict on these recipes); the unlabelled size records get the `Square size`
+    context their siblings already carry.
+  - The recipe binds `fill` to the light tile and `patternFill` to the dark tile by part, not by
+    context. `square` joins the relationship contexts registry.
+  - tree-view and thumbnail records that restate these tokens are not part of this change.
+
+- [#2042](https://github.com/adobe/spectrum-design-data/pull/2042) [`55328cc`](https://github.com/adobe/spectrum-design-data/commit/55328ccb343be47b437ec1d56b40d76cfc9f19f1) Thanks [@GarthDB](https://github.com/GarthDB)! - A nested recipe part's `with` entry can map a host option value to a nested value.
+  Part of the 7.0.0 bundle.
+  - **component-visuals.md, component-visual.schema.json**: a third `with` form,
+    `{"option": "<host option>", "map": {"<host value as string>": "<nested value>"}}`, next to the
+    literal and `{option}` forms. Booleans key as `"true"`/`"false"`.
+  - **SPEC-089** (error) now checks the form: the host option exists, every key is a value of it,
+    every mapped value is valid for the nested option. No new rule.
+  - **@adobe/spectrum-design-data**: text-field, text-area, combo-box and picker draw their help text
+    from `isError` (`true` is `negative`, `false` is `neutral`).
+  - **@adobe/design-data-wasm**: the engine resolves the map. A host value with no key keeps the
+    nested option's default and adds a scene diagnostic (a warning, not an error). CLI is 0.62.2.
+  - Dataset `requires.cli` is unchanged: 0.62.2 is untagged and carries this.
+
+- [#2039](https://github.com/adobe/spectrum-design-data/pull/2039) [`f563f96`](https://github.com/adobe/spectrum-design-data/commit/f563f96ff5aef38caa8c892263495bd6efbd76c2) Thanks [@GarthDB](https://github.com/GarthDB)! - Color handle and color loupe: first visual recipes.
+  - The handle draws a 16px circle (32px on keyboard focus, 20 and 40px on mobile) with the sampled
+    `color` over an opacity checkerboard, a 2px white ring, a dark outer border and a disabled look.
+    The loupe draws its sampled color over the checkerboard with a 2px white border and a 1px inner
+    border. Both are drawn in light, dark and wireframe, on desktop and mobile.
+  - Sizes, colors and border widths come from the relationships. The border width records of both
+    components now carry `attribute: border`, like the swatch, so the outer and inner position pins
+    select the right width.
+  - The loupe binds its white border and inner border by token name because its records still alias
+    palette tokens deprecated in 15.6.0.
+  - Not drawn yet: the loupe above the handle (`isOpen`) and its offset, the teardrop shape of the
+    loupe (drawn as a rounded box), the loupe drop shadow, the handle inner border over the fill,
+    the handle drop shadow.
+
+- [#2045](https://github.com/adobe/spectrum-design-data/pull/2045) [`84a3a3a`](https://github.com/adobe/spectrum-design-data/commit/84a3a3a25b832fed1b94bd2edae8141c1013dd49) Thanks [@GarthDB](https://github.com/GarthDB)! - BREAKING: accordion drops the `hasActionButton` and `hasSwitch` options; slot fills replace them.
+  - **Migrate** a consumer that passed `hasActionButton` or `hasSwitch` (or the same keys on
+    `items[]`) to fill the `actions` slot: a render request `slots: {"actions": [{"component":
+"action-button"}, {"component": "switch"}]}`. The CLI takes `--slots <json>`, a batch state takes
+    `slots`. Fills are the same for every item of the accordion.
+  - **Spec**: a new `slot` recipe part kind draws a request's fills through the nested-component path.
+    Fills past the slot's `max`, or outside its `accepts`, are scene diagnostics, never a failure. An
+    optional `placeholder` literal (with a required `reason`) draws an empty slot. New rule SPEC-108.
+  - **Data**: accordion loses the two options, their `items[]` copies and the `action-button` and
+    `switch` parts; its `actions` part draws the slot. The "section title to action area" spacing
+    record is scoped by `between` (title, actions) instead of `part: header`.
+  - **Layout revision 6**: the accordion snapshot option sets changed. Renders with fills are
+    unchanged apart from the part ids (`actions-1`, `actions-2`, replacing `action-button`, `switch`).
+  - **Engine**: `RenderRequest` gains `slots`; older engines ignore it and draw no fills.
+
+- [#2034](https://github.com/adobe/spectrum-design-data/pull/2034) [`c37b680`](https://github.com/adobe/spectrum-design-data/commit/c37b6809884cac367c148b2f1f9e3d72c81ad407) Thanks [@GarthDB](https://github.com/GarthDB)! - Add 15 Title and Body composite typography tokens (Title xs to xxxl,
+  Body xxs to xxxl), built from the per-axis aliases in `title.json` and
+  `body.json`. They set `excludeFromLegacy`, so legacy output is unchanged.
+  - Register the `title` and `body` typography-role variants.
+  - Add type-style records for the in-line-alert title and description.
+
+### Patch Changes
+
+- [#2040](https://github.com/adobe/spectrum-design-data/pull/2040) [`b836045`](https://github.com/adobe/spectrum-design-data/commit/b836045680bb838600769ba506e72bbdbb529c53) Thanks [@GarthDB](https://github.com/GarthDB)! - Identity migration for clear-button, close-button, link, in-field-progress-circle,
+  progress-circle and divider. All six reach level 2. The legacy `@adobe/spectrum-tokens` output is
+  byte-identical. opacity-checkerboard stays at level 1 (it needs an owner decision).
+  - clear-button and close-button: `component-height-75/100/200/300` becomes `height` on the
+    container with a `size` pin. Records get the parts `container`, `icon` and `focus-indicator`.
+    Static-color variants share one context per identity, and the close-button background records
+    get a `background` attribute.
+  - link: records move to `text`, `focus-indicator` and `container`. `font-size-100`,
+    `line-height-100` and `text-underline-gap` become `font-size`, `line-height` (the CJK record
+    pins `script`) and `gap`.
+  - progress-circle and in-field-progress-circle: records move to `track` and `fill`, and the
+    legacy size and thickness records share the context of their siblings.
+  - divider: records move to `line`, and `horizontal-minimum-width` and `vertical-minimum-height`
+    become `minimum-width` and `minimum-height`, with the existing `orientation` pin.
+  - The six recipes follow the renamed properties and contexts and render byte-identical.
+  - All record uuids are kept and deprecated records are untouched.
+
+- [#2036](https://github.com/adobe/spectrum-design-data/pull/2036) [`fcdce33`](https://github.com/adobe/spectrum-design-data/commit/fcdce330770f35d5b768566b55219d17ee2d6940) Thanks [@GarthDB](https://github.com/GarthDB)! - Move the status-light, toast and alert-banner visual recipes to `typeStyle`.
+  - Text parts bind `type-style` instead of font-family, font-weight and font-size.
+  - Removed the unused font-family, font-weight, font-style and font-size
+    relationship records of those text parts. Line-height records stay.
+  - Geometry, fills and font attributes render identically.
+  - The SVG `data-tokens` label now names the type style (for example
+    `component-m-regular` instead of `font-size-100`).
+
+## 3.31.1
+
+### Patch Changes
+
+- [#2030](https://github.com/adobe/spectrum-design-data/pull/2030) [`2370b99`](https://github.com/adobe/spectrum-design-data/commit/2370b994c5b72d8a51672b6310d8df77c3293b8a) Thanks [@GarthDB](https://github.com/GarthDB)! - Recipe renderer: no matching state now falls back to the default record, and a
+  relationship pinned to a `scale` applies only at that scale.
+  - Alert banner: the close button end spacing is bound, so the close button sits 8px
+    (desktop) or 16px (mobile) in from the end edge instead of flush.
+  - Dataset `layoutRevision` is now 5, since the recipe layout output changed.
+  - Dataset `requires.cli` is raised to 0.62.1 (the CLI bump in this change).
+
+- [#2029](https://github.com/adobe/spectrum-design-data/pull/2029) [`f3fa576`](https://github.com/adobe/spectrum-design-data/commit/f3fa5763b0060a71c0f9eec966078c228b38c222) Thanks [@GarthDB](https://github.com/GarthDB)! - Migrate menu relationship records to structured identity (level 2). Fused names
+  (`component-height-75`, `component-edge-to-text-100`, `font-size-100`) become real properties
+  with a part, a `between` and a size pin. The legacy `@adobe/spectrum-tokens` output is
+  byte-identical.
+  - Every live record has a part or a `between`; deprecated records and all uuids are untouched.
+  - Start/end edge-to-content records split into a start-edge and an end-edge record (new v5 uuids).
+
+- [#2031](https://github.com/adobe/spectrum-design-data/pull/2031) [`cc2bccd`](https://github.com/adobe/spectrum-design-data/commit/cc2bccd6fde88765f41ff4be282bc7dba58d8762) Thanks [@GarthDB](https://github.com/GarthDB)! - Identity migration for drop-zone, illustrated-message, coach-mark and contextual-help. All four
+  reach level 2. The legacy `@adobe/spectrum-tokens` output is byte-identical.
+  - drop-zone: fused banner and title properties (`component-height-300`,
+    `component-edge-to-text-300`, `component-bottom-to-text-300`, `font-size-300`,
+    `line-height-100`) become `height`, `padding-horizontal`, `padding-vertical`, `font-size` and
+    `line-height`, with `scale` pins. The part-less `font-family` record moves to `title`. Color
+    records split into `background` and `border` attributes. The two opacity records share the
+    context of their sibling.
+  - illustrated-message: `line-height-200` becomes `line-height`.
+  - coach-mark and contextual-help: part-less `spacing` records move to the root part `container`.
+    Color records get a `background` attribute.
+  - All record uuids are kept and deprecated records are untouched.
+
+- [#2033](https://github.com/adobe/spectrum-design-data/pull/2033) [`6f91b01`](https://github.com/adobe/spectrum-design-data/commit/6f91b0186b2b8907ab6ece55b4c0a5984dcc4fdb) Thanks [@GarthDB](https://github.com/GarthDB)! - Add type-style records to status-light, toast and alert-banner.
+
+  Each text part gets one `type-style` record that references the Component
+  composite typography token: `component-{s,m,l,xl}-regular` for status-light,
+  `component-m-regular` for toast and alert-banner.
+
+  The per-axis font records and the recipes are unchanged for now, so recipe
+  renders and the legacy token output stay byte-identical. Converting the
+  recipes to `typeStyle` changes the `data-tokens` labels in the rendered SVG,
+  so it waits for a decision on regenerating the snapshots and goldens.
+
+## 3.31.0
+
+### Minor Changes
+
+- [#2011](https://github.com/adobe/spectrum-design-data/pull/2011) [`dbedcc0`](https://github.com/adobe/spectrum-design-data/commit/dbedcc0084584e4cf75d6fcfd6d32aabd6dd548b) Thanks [@GarthDB](https://github.com/GarthDB)! - Anatomy review of the calendar and its three legacy holders (A9, part 2 of 3). calendar
+  and the holders reach level 2. The legacy `@adobe/spectrum-tokens` output is byte-identical.
+  - calendar: reviewed anatomy with container, previous-button, next-button, title, weekday-label,
+    day (current-day-indicator, unavailable-indicator, focus-indicator), range-fill and help-text,
+    plus a `days` slot. New option `visibleMonths` (1, 2, 3); `showTimeZone` is removed; the
+    `days[].state` value `keyboard focus` becomes `keyboard-focus`.
+  - single-, double- and triple-calendar: frozen legacy holders with a container part only. Their
+    six legacy records move from part `popover` to `container`; the components are not deprecated.
+  - The 27 calendar styling records move from date-picker to calendar (same uuids), with parts,
+    background and border attributes, `between` pairs and pins for hover, error and disabled.
+  - Registry: terms day, weekday-label, range-fill, current-day-indicator, unavailable-indicator,
+    previous-button and next-button; aliases on calendar, title and range-fill.
+  - CLI 0.62.0. Component-status and same-pin-set baselines are updated.
+
+- [#2018](https://github.com/adobe/spectrum-design-data/pull/2018) [`1712d51`](https://github.com/adobe/spectrum-design-data/commit/1712d5161d085f81ca157cdf6b3fb4cef30b5b38) Thanks [@GarthDB](https://github.com/GarthDB)! - Anatomy review of date-picker and level 2 identity (A9, PR 3 of 3). The legacy
+  `@adobe/spectrum-tokens` output is byte-identical.
+  - Anatomy: container, field-label, field (segment, error-icon, in-field-button, focus-indicator),
+    help-text, and a top-level popover (present when open, no tip) that holds the calendar and, with
+    time granularity, a time-field. The draft part `value` is removed; `day` is deprecated
+    (replaced by calendar's day) and stays declared only for the strikethrough tokens.
+  - Options flattened from the nested `dateField` and `calendarPopover` objects, matching picker.
+    Added `granularity`, `hourCycle`, `hideTimeZone`, `selectionMode` and `visibleMonths` (1, 2, 3).
+    Removed `variant`, the nested `state` enum, `showTimeZone`, `is24Hour` and `timeFields`.
+  - States hover, focus-+-hover, focus-+-not-hover, keyboard-focus and open.
+  - Records are scoped to field, segment, error-icon, in-field-button, focus-indicator, popover or a
+    `between`. The popover minimum sizes are pinned by `visibleMonths`. Removed records restate other
+    components: popover radius, date-field and time-field minimum widths, help-text colours.
+  - Registry: alias date-range-picker on date-picker. Component-status baseline is updated.
+
+- [#2013](https://github.com/adobe/spectrum-design-data/pull/2013) [`325fad1`](https://github.com/adobe/spectrum-design-data/commit/325fad1ff8a05ec6fe349ab5773bc1a2f8c9b85e) Thanks [@GarthDB](https://github.com/GarthDB)! - Anatomy review of date-field, time-field and segmented-text-field (A9, PR 1 of 3). The legacy
+  `@adobe/spectrum-tokens` output is byte-identical.
+  - date-field: adds `error-icon` and `focus-indicator`, options `granularity` (day, hour, minute,
+    second), `hourCycle`, `hideTimeZone`, `isError` and `isDisabled`, and the text-field state set.
+  - time-field: aligned to date-field. The bordered box is now the `field` part under a new root
+    `container`; adds `error-icon` and `focus-indicator`. It gets its first options, `granularity`,
+    `hourCycle`, `hideTimeZone`, `isError` and `isDisabled`, and the text-field states. The
+    minimum-width record moves to `container`.
+  - segmented-text-field: becomes the shared segment base (container and segment) that date-field,
+    time-field and date-picker copy. The rounding record moves to `segment`.
+  - Registry: aliases Placeholder cell and DateSegment on `segment`; date-field and time-field terms
+    reworded. Component-status baseline is updated.
+
+- [#2017](https://github.com/adobe/spectrum-design-data/pull/2017) [`4b64f17`](https://github.com/adobe/spectrum-design-data/commit/4b64f17d6a8928e5fb3f67d7998ecaf11a96e400) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the options that tell merged records apart in tabs, segmented control, steplist and side
+  navigation (5m92.6.2).
+
+  Tabs declare size (s, m, l, xl) and density (regular, compact). Segmented control and steplist
+  declare size. Side navigation declares isSelected and isDisabled.
+
+  Records pin them, read off the token a record points at or off its former context. Tabs and
+  steplist font sizes pin per size, tab height pins per density, segmented control items pin
+  hideTracker (no track or with track), and side navigation pins its selected (not disabled) and
+  disabled records.
+
+  Same pin set groups fall from 4 to 1 in tabs, and from 2 to 1 in steplist, side navigation and
+  segmented control. One tabs record that differed from its twin only by density, with the same
+  token, is merged.
+
+  Legacy `@adobe/spectrum-tokens` output is byte-identical.
+
+- [#2024](https://github.com/adobe/spectrum-design-data/pull/2024) [`fd29bb7`](https://github.com/adobe/spectrum-design-data/commit/fd29bb7b5b24685c04b139207165b0bfbdc4a8a0) Thanks [@GarthDB](https://github.com/GarthDB)! - Combo box: first visual recipe.
+  - The recipe draws the field label above a bordered field with the value, and the description
+    below, at sizes s, m, l and xl, in light, dark and wireframe, on desktop and mobile. The field
+    width comes from the `width` option, because the data has no width token.
+  - States drawn: default, hover over the text area, focus, keyboard focus, disabled and invalid
+    (error border). Heights, padding, radius, colors, type style, border and focus ring come from
+    the combo box relationships. The label and description reuse the field-label and help-text
+    recipes.
+  - The value color records for focus and focus-hover are pinned to their states, so a value at
+    keyboard focus no longer reports a tie. Resolved colors are unchanged.
+  - Not drawn yet: the field button (no recipe), menu container, placeholder, error icon and message,
+    in-field progress circle, leading icon, prefix, side and in line label, read-only look.
+
+- [#2022](https://github.com/adobe/spectrum-design-data/pull/2022) [`1ae6569`](https://github.com/adobe/spectrum-design-data/commit/1ae6569690f1429b734139c8703f678e59884f64) Thanks [@GarthDB](https://github.com/GarthDB)! - Toast, alert banner and in-line alert: first visual recipes.
+  - The three recipes share one structure and bind the same relationships where parts match: the
+    semantic fill, the edge to content spacing, the status icon, the message text and the nested
+    close button.
+  - Drawn: toast (neutral, informative, positive, negative) and alert banner (neutral, informative,
+    negative) with a close button; in-line alert in the outline, subtle and bold styles for five
+    variants. All in light, dark and wireframe, on desktop and mobile, with wrapped text.
+  - The toast and banner status icon draws for negative only, because the icon catalog has no info
+    or success icon.
+  - Six live toast and in-line alert text colour records now point at the replacement static white
+    and black tokens instead of the deprecated ones. The colors are unchanged.
+  - Not drawn yet: action button and link, the in-line alert icon, the accent variant, the banner
+    close button end spacing (two desktop and mobile records tie), shadow and animation.
+
+- [#2026](https://github.com/adobe/spectrum-design-data/pull/2026) [`e452a23`](https://github.com/adobe/spectrum-design-data/commit/e452a2357402f424ec10d115e23150b786a4f007) Thanks [@GarthDB](https://github.com/GarthDB)! - Number field: first visual recipe.
+  - The recipe draws the field label above a bordered field with the value, at sizes s, m, l and
+    xl, in light, dark and wireframe, on desktop and mobile. The value text is the render request
+    label, because the component has no value option.
+  - States drawn: default, hover, keyboard focus, disabled and invalid (error border). Width,
+    height, padding, radius, colors, type style, border and focus ring come from the number field
+    relationships. The label reuses the field-label recipe.
+  - Not drawn yet: the stepper buttons, help text (no text option), error icon, placeholder,
+    leading icon, prefix, minimum width, side label.
+
+- [#2015](https://github.com/adobe/spectrum-design-data/pull/2015) [`57f0542`](https://github.com/adobe/spectrum-design-data/commit/57f05425d8621bdd841a24ff5dfdc019ab4c7102) Thanks [@GarthDB](https://github.com/GarthDB)! - Picker: first visual recipe.
+  - The recipe draws the field label above a field with the selected value or the placeholder, a
+    chevron at the end and the description below, at sizes s, m, l and xl, in light, dark and
+    wireframe, on desktop and mobile.
+  - States drawn: default, hover, down (the box scales), keyboard focus, disabled and invalid (error
+    border). Fill, heights, padding, radius, type style, text colors, the error border, the press
+    look and the focus ring come from the picker relationships. The label and description reuse the
+    field-label and help-text recipes.
+  - Known limits: the chevron has no color and no size (no usable records, and its color would tie
+    at keyboard focus), and at keyboard focus the value color has two tied records.
+  - Not drawn yet: menu container, quiet look, error icon and message, in-field progress circle,
+    leading icon, prefix, side label.
+
+- [#2025](https://github.com/adobe/spectrum-design-data/pull/2025) [`ce87951`](https://github.com/adobe/spectrum-design-data/commit/ce87951b8034359e5dc7320a5eae2564ed227861) Thanks [@GarthDB](https://github.com/GarthDB)! - Search field: first visual recipe.
+  - The recipe draws the field label above a pill shaped field with the search icon and the value
+    or the placeholder, and the help text below, at sizes s, m, l and xl, in light, dark and
+    wireframe, on desktop and mobile.
+  - States drawn: default, hover, keyboard focus and disabled. Heights, padding, icon size, colors,
+    type style, border and focus ring come from the search field relationships. The label and help
+    text reuse the field-label and help-text recipes.
+  - The width token exists only for the medium size, so the other sizes take the `width` option.
+  - Not drawn yet: the clear button (no recipe), the pressed look (no records), a width token for the
+    other sizes, minimum width, side label.
+
+- [#2021](https://github.com/adobe/spectrum-design-data/pull/2021) [`88a4427`](https://github.com/adobe/spectrum-design-data/commit/88a44271269f3f278f8de3a2841e4ae333b35d14) Thanks [@GarthDB](https://github.com/GarthDB)! - Status light: first visual recipe.
+  - The recipe draws a round dot beside the label at sizes s, m, l and xl, in light, dark and
+    wireframe, on desktop and mobile.
+  - Variants drawn: the six semantic variants (informative, accent, neutral, positive, notice,
+    negative) and the named colors (celery, chartreuse, cyan, fuchsia, purple, magenta, indigo,
+    seafoam, yellow, pink, turquoise, cinnamon, brown, silver, gray, red, orange, green, blue).
+  - Dot size and color, the gap between dot and label, and the label font and color all come from
+    the relationships. No context selectors are used.
+  - Not drawn yet: wrapping of a long label, and the label type style (the component has no
+    type-style records, so the font axes are bound one by one).
+
+- [#2020](https://github.com/adobe/spectrum-design-data/pull/2020) [`3576f7d`](https://github.com/adobe/spectrum-design-data/commit/3576f7de9ea88eae0dd3db73734e3960d257e029) Thanks [@GarthDB](https://github.com/GarthDB)! - Tag: first visual recipe.
+  - The recipe draws a rounded tag with a label, an optional leading icon or avatar and an optional
+    clear button, at sizes s, m and l, in light, dark and wireframe, on desktop and mobile.
+  - States drawn: default, hover, down (label color only), keyboard focus, selected, selected and
+    emphasized, and disabled. Fill, height, minimum width, padding, radius, label font and colors and
+    the focus ring come from the tag relationships. The avatar and clear button reuse their recipes.
+  - Data fix: the four selected label color records are now `content-color` (they shared `color`
+    with the background and could not be told apart), and the unselected hover and keyboard focus
+    background record is split into one record per state (it required both states at once).
+  - Known limits: the clear button on a selected tag keeps its neutral color, so it is hard to see on
+    the dark fill. The label to clear button gap is 12px when there is no avatar, 6px with one.
+  - Not drawn yet: error look (no records), border, maximum width, avatar image and initials.
+
+- [#2027](https://github.com/adobe/spectrum-design-data/pull/2027) [`1aae2d7`](https://github.com/adobe/spectrum-design-data/commit/1aae2d73e9b2f2b5ba227881a8aaed230ddadc76) Thanks [@GarthDB](https://github.com/GarthDB)! - Text area: first visual recipe.
+  - The recipe draws the field label above a tall bordered field with the value at the top, a
+    valid check and the help text below, at sizes s, m, l and xl, in light, dark and wireframe, on
+    desktop and mobile.
+  - States drawn: default, hover, keyboard focus, disabled and invalid (error border). Width,
+    padding, radius, colors, type style, border and focus ring come from the text area
+    relationships. The label and help text reuse the field-label and help-text recipes.
+  - The height token exists only for the large size, so the other sizes take the `height` option.
+    Vertical padding is drawn for sizes m, l and xl only.
+  - Not drawn yet: wrapped multi line text, the drag handle, character count, error icon, minimum
+    width, size s vertical padding, side label.
+
+- [#2008](https://github.com/adobe/spectrum-design-data/pull/2008) [`4544078`](https://github.com/adobe/spectrum-design-data/commit/4544078251ccaee511a1e5aca89945d8d8f9ae82) Thanks [@GarthDB](https://github.com/GarthDB)! - Text field: first visual recipe.
+  - The recipe draws the field label above a bordered field, the value, a valid check and the help
+    text below, at sizes s, m, l and xl, in light, dark and wireframe, on desktop and mobile.
+  - States drawn: default, hover, keyboard focus, disabled and invalid (error border). Colors,
+    heights, padding, radius, border width and the focus ring come from the relationships.
+  - The label and help text reuse the field-label and help-text recipes. The field-label recipe now
+    reads its text from the `label` option when a host sets it.
+  - Known limit: at keyboard focus the value color has two records (focus and keyboard focus) that
+    tie, so a render with a value reports an ambiguity diagnostic.
+  - Not drawn yet: error icon, error message, placeholder, leading icon, prefix, character
+    count, in-field progress circle and button, side label.
+
+### Patch Changes
+
+- [#2019](https://github.com/adobe/spectrum-design-data/pull/2019) [`145cdf5`](https://github.com/adobe/spectrum-design-data/commit/145cdf5d70ec23b3691a49ecbc1cc9f107484da9) Thanks [@GarthDB](https://github.com/GarthDB)! - Field value text: the focus and focus-hover color records now say which state they apply to.
+  - In text-field, picker, search-field, number-field and text-area, the `focus` value color record
+    is pinned to `focus-+-not-hover` and the `focus-hover` one to `focus-+-hover`, as the border
+    records already are. At keyboard focus only the keyboard-focus record applies, so a render with a
+    value no longer reports two tied candidates (bead qkj5.293).
+  - Resolved colors are unchanged. Legacy `@adobe/spectrum-tokens` output is byte-identical.
+
+- [#2014](https://github.com/adobe/spectrum-design-data/pull/2014) [`500a4e0`](https://github.com/adobe/spectrum-design-data/commit/500a4e00ffce7eceabf26a826987fac54e2318e2) Thanks [@GarthDB](https://github.com/GarthDB)! - Migrate side-navigation, stack-item and tree-view to level 2 identity (5m92.6).
+  - Every live record now names a part or a between, no property name carries structure, and
+    no identity is shared by records with different contexts.
+  - Fused names are decomposed: icon size, minimum and fixed heights, font size and line height
+    get a part and a scale pin. Edge, item and indicator spacing becomes space-between with
+    start-edge, end-edge, top-edge and bottom-edge endpoints.
+  - Colour records get an attribute (background or border) and colorScheme pins. Background,
+    opacity and label colour records of stack-item and tree-view share one context each and pin
+    the state that the old qualifier named.
+  - Side navigation: the second and third level indent records pointed at the same tokens, so
+    four exact duplicates are removed.
+  - Deprecated records and legacy keys are untouched.
+
+  Legacy `@adobe/spectrum-tokens` output is byte-identical.
+
+- [#2016](https://github.com/adobe/spectrum-design-data/pull/2016) [`7130289`](https://github.com/adobe/spectrum-design-data/commit/7130289e7cdbbbb3cc278e7dfd49d7f6fb1d5057) Thanks [@GarthDB](https://github.com/GarthDB)! - Picker: the field background records now say which state they apply to.
+  - The three gray-200 background records are pinned to the hover state, so the default
+    background (gray-100) and the hover background no longer tie when a recipe binds them.
+  - Picker declares the `down` interaction state, as button and search-field do.
+  - Legacy `@adobe/spectrum-tokens` output is byte-identical.
+
+- [#2023](https://github.com/adobe/spectrum-design-data/pull/2023) [`003f55c`](https://github.com/adobe/spectrum-design-data/commit/003f55ca2089e2c6aeadbef21250e3bf7bc2cbe5) Thanks [@GarthDB](https://github.com/GarthDB)! - Picker: the chevron now has a color.
+  - The chevron takes the value text color from the picker relationships and the disabled text
+    color when the picker is disabled, so it is readable on the dark scheme.
+  - The chevron size is still the engine default: its size records are deprecated and have no size
+    pin.
+
+- [#2009](https://github.com/adobe/spectrum-design-data/pull/2009) [`76e46e3`](https://github.com/adobe/spectrum-design-data/commit/76e46e36b710a6362446a41504295b87284be80c) Thanks [@GarthDB](https://github.com/GarthDB)! - Fix the render ambiguity check so a record pinned to an inactive state
+  no longer ties with the chosen candidate. A text field in its default
+  or error state keeps its border and value text colors.
+
+## 3.30.0
+
+### Minor Changes
+
+- [#2003](https://github.com/adobe/spectrum-design-data/pull/2003) [`15f49f2`](https://github.com/adobe/spectrum-design-data/commit/15f49f2c55f494739e463b2029d9e91498d7f687) Thanks [@GarthDB](https://github.com/GarthDB)! - Accordion: expanded items now draw their content.
+  - The `content` part of the recipe is a text part bound to the entry's `content`,
+    through a new string option `content` and `repeat.with.content`.
+  - It uses the title's font and colour relationships and the content padding relationships.
+  - A collapsed item, or an expanded one with no content, draws no content area.
+
+- [#2000](https://github.com/adobe/spectrum-design-data/pull/2000) [`de570f2`](https://github.com/adobe/spectrum-design-data/commit/de570f2598546e75f64ec6ae4322771c26569e89) Thanks [@GarthDB](https://github.com/GarthDB)! - Anatomy review of the anchored overlays and modal dialogs (A8, part 1).
+  - popover and tooltip: explicit `container` root; `tip` is a top-level sibling part (popover
+    keeps a `default` slot on the container). tooltip loses `icon` and the `hasIcon` option.
+  - standard-dialog, alert-dialog, takeover-dialog: a top-level `overlay` part (colour, opacity),
+    one `button-group` part in place of the primary, secondary and cancel action parts, and
+    `description` as the secondary text (`body` stays only as the slot host in standard-dialog and
+    takeover). takeover-dialog declares slots and drops its `slots` option. The registry terms
+    `overlay-color` and `overlay-opacity` are retired.
+  - coach-mark: explicit root, `cover-image` (was `media`), `description` (was `body`),
+    `button-group`, `menu-container`; `pagination-text` removed. contextual-help: top-level
+    `popover` part with `description`; the radius record, two S2 records on deprecated
+    targets and the `down` and `keyboard-focus` states are removed.
+  - Records move to part, attribute, between and option pins; legacy records take their S2
+    alias's part and context. popover, tooltip and the three dialogs reach level 2; coach-mark
+    and contextual-help reach level 1. Legacy `@adobe/spectrum-tokens` output is byte-identical.
+
+- [#2001](https://github.com/adobe/spectrum-design-data/pull/2001) [`bc09586`](https://github.com/adobe/spectrum-design-data/commit/bc0958652fa2b1ad9cf8559f556d174be92c26cd) Thanks [@GarthDB](https://github.com/GarthDB)! - Anatomy review of panels and empty states (A8, part 2 of 3).
+  - standard-panel, bar-panel, drop-zone and illustrated-message are reviewed, each with a root
+    `container`. The panel grip part is `drag-handle` (was `gripper`; legacy records moved, gripper
+    contexts harmonised). standard-panel option `container` is now `type`. bar-panel gets an
+    `actions` slot and the alias `toolbar`.
+  - The secondary text part is `description` (was `body`); illustrated-message `actions` is the
+    `button-group` part; drop-zone has its own parts, `button` (was `action`) and a `banner` part
+    (state `drag-and-drop`, new option `isFilled`). tray is archived as Spectrum 1 only.
+  - Records get parts, `between` and size/script/scale pins from their `$ref` targets. New term
+    `banner`; `gripper` is an alias of `drag-handle`.
+  - Status: standard-panel and bar-panel reach level 2; drop-zone and illustrated-message level 1.
+    Legacy `@adobe/spectrum-tokens` output is byte-identical.
+  - **Published options:** standard-panel `hideGripper` is renamed `hideDragHandle`.
+
+- [#2002](https://github.com/adobe/spectrum-design-data/pull/2002) [`f6c40de`](https://github.com/adobe/spectrum-design-data/commit/f6c40de77fc87ca84dc1976ca6fb2e6f4e2f9230) Thanks [@GarthDB](https://github.com/GarthDB)! - Anatomy review and identity migration of slider, rating and select-box (A8, PR 3 of 3). All three
+  reach level 2. The legacy `@adobe/spectrum-tokens` output is byte-identical.
+  - slider: reviewed anatomy with container, field-label, value, control, track, fill, handle,
+    number-field and focus-indicator; `text-field` is removed. Options gain `size`, `isEmphasized`,
+    `trackStyle` (thin, thick, ramp) and `handleStyle`; `hasGradient` and `progressionScale` are
+    removed. Records get parts, size pins and `between`; `component-height-N`,
+    `control-to-field-label-*` and `font-size-N` are decomposed.
+    The Label font records move to `value`.
+  - slider: the old `size` values small, medium, large and extra-large stay as deprecated
+    values (replaced by s, m, l, xl).
+  - rating: the star part `indicator` is renamed `icon`; option `size` (s, m) added.
+    The `indicator` part is kept as deprecated.
+  - select-box: state `selected` is removed (the option `isSelected` covers it); the `vertical-` and
+    `horizontal-` name prefixes become an `orientation` pin; shadows get `attribute: shadow`.
+  - Registry: `number-field` anatomy term. Disabled and shadow collisions are resolved by a pin.
+    Component-status, recipe-lint and same-pin-set baselines are updated.
+
+### Patch Changes
+
+- [#2006](https://github.com/adobe/spectrum-design-data/pull/2006) [`f6285d8`](https://github.com/adobe/spectrum-design-data/commit/f6285d8d380fa73810b4d63c5c25b560be0b7335) Thanks [@GarthDB](https://github.com/GarthDB)! - Visual recipes can draw a second stroke, stack parts and pick a stroke by position.
+  - Root props `innerStroke`, `innerStrokeWidth` and `innerStrokeOpacity` draw a second border
+    just inside the first, over the children, as the ring node `<root>.inner-border`.
+  - A root with `direction: "stack"` overlays its children in declaration order.
+  - A relationship selector can add `position: "inner"` or `"outer"` (default outer). A record
+    pinned to one position serves only that selector, so two strokes no longer collide.
+  - A nested component now inherits a corner radius given as a ratio of the host height.
+  - The swatch draws its checkerboard behind the fill and its inner band when selected.
+
+- [#2007](https://github.com/adobe/spectrum-design-data/pull/2007) [`16de304`](https://github.com/adobe/spectrum-design-data/commit/16de304f900ebb1d4021f71f5c57e9c5825668e5) Thanks [@GarthDB](https://github.com/GarthDB)! - Migrate breadcrumbs and steplist to level 2 identity (5m92.6).
+  - Every live record now names a part or a between, no property name carries structure, and
+    no identity is shared by records with different contexts.
+  - Breadcrumbs: the current page title is a breadcrumb-title part that owns the multiline
+    font and the top text to bottom text spacing. Edge and item spacing becomes space-between
+    with start-edge, end-edge, top-edge and bottom-edge endpoints.
+  - Steplist: track is a child part of step. Font names lose their size suffix.
+  - Colour records get an attribute (background or border) and colorScheme pins. Records that
+    scale carry scale pins; breadcrumbs records are pinned to isMultiline false or true.
+  - Disabled colour records share the context of their sibling records, because the disabled
+    state is not a declared option. The state stays on the referenced token.
+
+  Legacy `@adobe/spectrum-tokens` output is byte-identical.
+
+- [#2005](https://github.com/adobe/spectrum-design-data/pull/2005) [`c66f9a2`](https://github.com/adobe/spectrum-design-data/commit/c66f9a2e7a40c2414e625cf76eb3bba3574dedc5) Thanks [@GarthDB](https://github.com/GarthDB)! - Migrate tabs and segmented-control to level 2 identity (5m92.6).
+  - Every live record now names a part or a between, so no record is left without structure.
+  - Fused names become real terms: `font-size-N` to `font-size`, `workflow-icon-size-100` to
+    `size` on the icon. Edge spacing becomes `space-between` with start-edge, end-edge,
+    top-edge and bottom-edge endpoints; symmetric pairs are two records sharing one `$ref`.
+  - Colour records get an `attribute` (background or border). No `background-color` or
+    `border-color` record is added.
+  - Records that scale or change by colour scheme carry `scale` and `colorScheme` pins.
+  - Contexts (and the qualifier that goes with them) were made equal only where two records
+    shared one identity. One duplicate segmented-control spacing pair was removed.
+  - Tab gap records and the compact tab heights now share one identity and context.
+
+  Legacy `@adobe/spectrum-tokens` output is byte-identical.
+
 ## 3.29.0
 
 ### Minor Changes

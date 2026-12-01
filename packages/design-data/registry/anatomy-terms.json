@@ -103,8 +103,9 @@
     {
       "id": "title",
       "label": "Title",
-      "description": "Title text element within a component",
-      "usedIn": ["tokens"]
+      "description": "Title text element within a component. In a calendar it is the month and year text of each month.",
+      "usedIn": ["tokens"],
+      "aliases": ["month-and-year", "calendar-heading"]
     },
     {
       "id": "description",
@@ -140,6 +141,31 @@
       "id": "tip",
       "label": "Tip",
       "description": "Tooltip tip or arrow element",
+      "usedIn": ["tokens"],
+      "aliases": ["arrow", "popover-tip"]
+    },
+    {
+      "id": "tip-top",
+      "label": "Tip (top)",
+      "description": "Tip drawn on the top edge of the container, shown for the placement that faces the source from that edge",
+      "usedIn": ["tokens"]
+    },
+    {
+      "id": "tip-bottom",
+      "label": "Tip (bottom)",
+      "description": "Tip drawn on the bottom edge of the container, shown for the placement that faces the source from that edge",
+      "usedIn": ["tokens"]
+    },
+    {
+      "id": "tip-start",
+      "label": "Tip (start)",
+      "description": "Tip drawn on the start edge of the container, shown for the placement that faces the source from that edge",
+      "usedIn": ["tokens"]
+    },
+    {
+      "id": "tip-end",
+      "label": "Tip (end)",
+      "description": "Tip drawn on the end edge of the container, shown for the placement that faces the source from that edge",
       "usedIn": ["tokens"]
     },
     {
@@ -170,7 +196,7 @@
     {
       "id": "field",
       "label": "Field",
-      "description": "The box of an input component: the bordered or filled area that holds the value and its in-field icons and buttons (text-field, number-field, combo-box, picker, etc.). The labelled whole is the container.",
+      "description": "The box of an input component: the bordered or filled area that holds the value and its in-field icons and buttons (text-field, number-field, combo-box, picker, etc.). The labeled whole is the container.",
       "usedIn": ["tokens", "s2-docs"],
       "standaloneScope": true
     },
@@ -190,7 +216,8 @@
       "id": "container",
       "label": "Container",
       "description": "Outer wrapper element of a component (cards, swatch, thumbnail, avatar)",
-      "usedIn": ["tokens", "s2-docs"]
+      "usedIn": ["tokens", "s2-docs"],
+      "aliases": ["popover-content"]
     },
     {
       "id": "chevron",
@@ -255,12 +282,6 @@
       "usedIn": ["tokens", "s2-docs"]
     },
     {
-      "id": "gripper",
-      "label": "Gripper",
-      "description": "Draggable resize handle element (standard-panel)",
-      "usedIn": ["tokens", "s2-docs"]
-    },
-    {
       "id": "illustration",
       "label": "Illustration",
       "description": "Decorative or explanatory illustration within a component",
@@ -314,7 +335,8 @@
       "id": "button-group",
       "label": "Button Group",
       "description": "A grouped set of action buttons, typically in dialog footers or coach-mark controls",
-      "usedIn": ["s2-docs"]
+      "usedIn": ["s2-docs"],
+      "aliases": ["actions"]
     },
     {
       "id": "clear-button",
@@ -411,7 +433,7 @@
     {
       "id": "popover",
       "label": "Popover",
-      "description": "Popover shell used as a named anatomy part within another component (menu, contextual-help)",
+      "description": "Popover shell used as a named anatomy part within another component (menu, contextual-help, date-picker)",
       "usedIn": ["s2-docs"]
     },
     {
@@ -488,6 +510,12 @@
       "usedIn": ["s2-docs"]
     },
     {
+      "id": "number-field",
+      "label": "Number Field",
+      "description": "Number field component used as a named anatomy part (slider editable value)",
+      "usedIn": ["s2-docs"]
+    },
+    {
       "id": "input",
       "label": "Input",
       "description": "The actual input control(s) associated with a field-label component",
@@ -502,19 +530,92 @@
     {
       "id": "date-field",
       "label": "Date Field",
-      "description": "Date input component used as an anatomy part within a date-picker",
+      "description": "Date input component. date-picker keeps its own copy of the field parts rather than embedding a date-field",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "time-field",
       "label": "Time Field",
-      "description": "Time input component used as an anatomy part within a date-picker",
+      "description": "Time input component. date-picker keeps its own copy of the field parts rather than embedding a time-field",
       "usedIn": ["s2-docs"]
     },
     {
       "id": "calendar",
       "label": "Calendar",
-      "description": "Calendar component used as an anatomy part within a date-picker",
+      "description": "Calendar component used as an anatomy part within a date-picker (nested in its popover). Also called RangeCalendar when it selects a range, or the calendar popover when it sits in a date-picker's popover.",
+      "usedIn": ["s2-docs"],
+      "aliases": ["range-calendar", "calendar-popover"]
+    },
+    {
+      "id": "day",
+      "label": "Day",
+      "description": "One date cell of a calendar",
+      "usedIn": ["s2-docs"]
+    },
+    {
+      "id": "month",
+      "label": "Month",
+      "description": "One month of a calendar: its title, weekday grid and day grid",
+      "usedIn": ["s2-docs"],
+      "aliases": ["calendar-grid"]
+    },
+    {
+      "id": "weekday-grid",
+      "label": "Weekday Grid",
+      "description": "Grid of the weekday labels above a calendar month's day grid",
+      "usedIn": ["s2-docs"],
+      "aliases": ["calendar-grid-header"]
+    },
+    {
+      "id": "day-grid",
+      "label": "Day Grid",
+      "description": "Grid of the day cells of one calendar month",
+      "usedIn": ["s2-docs"],
+      "aliases": ["calendar-grid-body"]
+    },
+    {
+      "id": "weekday-label",
+      "label": "Weekday Label",
+      "description": "Single-letter weekday heading above a calendar's day grid",
+      "usedIn": ["s2-docs"]
+    },
+    {
+      "id": "range-fill",
+      "label": "Range Fill",
+      "description": "Highlight band behind the days between the two ends of a selected date range",
+      "usedIn": ["s2-docs"],
+      "aliases": ["highlight-fill", "selection-background"]
+    },
+    {
+      "id": "day-fill",
+      "label": "Day Fill",
+      "description": "Circle behind the day number of a calendar day: the selected, hover, keyboard-focus and error fill",
+      "usedIn": ["s2-docs"],
+      "aliases": ["day-circle", "day-background"]
+    },
+    {
+      "id": "current-day-indicator",
+      "label": "Current Day Indicator",
+      "description": "Marker that sets today's cell apart in a calendar",
+      "usedIn": ["s2-docs"]
+    },
+    {
+      "id": "unavailable-indicator",
+      "label": "Unavailable Indicator",
+      "description": "Line struck through the day number of an unavailable calendar day",
+      "usedIn": ["s2-docs"],
+      "aliases": ["strikethrough"]
+    },
+    {
+      "id": "previous-button",
+      "label": "Previous Button",
+      "description": "Quiet action button that moves a calendar to the previous month",
+      "usedIn": ["s2-docs"]
+    },
+    {
+      "id": "next-button",
+      "label": "Next Button",
+      "description": "Quiet action button that moves a calendar to the next month",
       "usedIn": ["s2-docs"]
     },
     {
@@ -568,9 +669,10 @@
     {
       "id": "overlay",
       "label": "Overlay",
-      "description": "Semi-transparent backdrop element behind modal dialogs (alert-dialog, standard-dialog, takeover-dialog)",
+      "description": "Semi-transparent backdrop behind a modal dialog (alert-dialog, standard-dialog, takeover-dialog); a top-level part that owns the overlay color and opacity",
       "usedIn": ["s2-docs"],
-      "standaloneScope": true
+      "standaloneScope": true,
+      "aliases": ["underlay", "modal-overlay"]
     },
     {
       "id": "header-area",
@@ -605,7 +707,13 @@
     {
       "id": "cover-image",
       "label": "Cover Image",
-      "description": "Large decorative image at the top of a standard dialog",
+      "description": "Large decorative image at the top of a standard dialog or coach mark",
+      "usedIn": ["s2-docs"]
+    },
+    {
+      "id": "keyboard-shortcut",
+      "label": "Keyboard Shortcut",
+      "description": "Hint that shows the keyboard shortcut of an action (coach-mark)",
       "usedIn": ["s2-docs"]
     },
     {
@@ -824,13 +932,15 @@
       "id": "segment",
       "label": "Segment",
       "description": "One editable unit of a segmented field (the day, month or year of a date; the hour or minute of a time)",
-      "usedIn": ["s2-docs"]
+      "usedIn": ["s2-docs"],
+      "aliases": ["Placeholder cell", "DateSegment"]
     },
     {
       "id": "drag-handle",
       "label": "Drag handle",
-      "description": "A grip affordance for reordering an item via drag",
-      "usedIn": ["tokens"]
+      "description": "A grip affordance for dragging: moves a panel or bar (standard-panel, bar-panel) or reorders an item in a list",
+      "aliases": ["gripper"],
+      "usedIn": ["tokens", "s2-docs"]
     },
     {
       "id": "in-field-stepper",
@@ -840,15 +950,34 @@
       "aliases": ["stepper"]
     },
     {
+      "id": "banner",
+      "label": "Banner",
+      "description": "A pill or strip of text drawn over a component to announce a state (drop-zone replace message); not the alert-banner component",
+      "aliases": ["Drop info", "replace message"],
+      "usedIn": ["s2-docs"]
+    },
+    {
       "id": "pagination",
       "label": "Pagination",
-      "description": "Paged-navigation indicator element (e.g. coach-mark step dots)",
+      "description": "Paged-navigation indicator element (e.g. step dots, step count text or a page indicator)",
       "usedIn": ["tokens"]
     },
     {
       "id": "slash",
       "label": "Slash",
       "description": "Diagonal line element indicating an unavailable or crossed-out state (e.g. swatch)",
+      "usedIn": ["tokens"]
+    },
+    {
+      "id": "light-tile",
+      "label": "Light tile",
+      "description": "The lighter of the two alternating tiles of an opacity checkerboard",
+      "usedIn": ["tokens"]
+    },
+    {
+      "id": "dark-tile",
+      "label": "Dark tile",
+      "description": "The darker of the two alternating tiles of an opacity checkerboard",
       "usedIn": ["tokens"]
     },
     {

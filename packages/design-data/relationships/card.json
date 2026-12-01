@@ -5,9 +5,10 @@
       "part": "preview",
       "property": "color",
       "options": {
-        "state": ["loading"],
+        "isLoading": true,
         "object": "background"
-      }
+      },
+      "attribute": "background"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "16d156d1-4af9-4878-9984-643a2c08aff8",
@@ -24,7 +25,8 @@
       "property": "color",
       "options": {
         "object": "background"
-      }
+      },
+      "attribute": "background"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "16d156d1-4af9-4878-9984-643a2c08aff8",

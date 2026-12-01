@@ -72,7 +72,7 @@
     },
     {
       "type": "guideline",
-      "content": "Keyboard interactions.\n\nKey Interaction Tab Moves focus to the next item or group of items. Shift + Tab Moves focus to the previous item or group of items. Space or Enter Toggles the switch between on and off."
+      "content": "Keyboard interactions.\n\nKey Interaction Tab Moves focus to the next item or group of items. Shift + Tab Moves focus to the previous item or group of items. Space Toggles the switch between on and off."
     },
     {
       "type": "guideline",
@@ -108,7 +108,7 @@
     "isReadOnly": {
       "type": "boolean",
       "default": false,
-      "description": "Behavior only: the switch keeps its default or selected appearance and does not respond to hover or press. No distinct read-only visual is defined in Figma (Web POC), react-spectrum S2, or Spectrum Web Components 1st-gen."
+      "description": "Behavior only: the switch stays focusable and shows hover and press feedback but does not change value, and exposes aria-readonly. No distinct read-only visual is defined in Figma (Web POC), react-spectrum S2, or Spectrum Web Components 1st-gen."
     },
     "hideLabel": { "type": "boolean", "default": false }
   },
@@ -130,11 +130,15 @@
       "description": "Circle that sits at the start of the track when off and at the end when on.",
       "required": true
     },
-    { "name": "label", "description": "Text label." },
+    {
+      "name": "label",
+      "description": "Text label.",
+      "presentWhen": { "options": { "hideLabel": false } }
+    },
     {
       "name": "focus-indicator",
       "description": "Outline drawn outside the track for keyboard focus.",
-      "presentIn": ["keyboard-focus"]
+      "presentWhen": { "states": ["keyboard-focus"] }
     }
   ],
   "anatomyReview": {

@@ -148,6 +148,37 @@ pub struct VisualRecord {
     pub layer: Layer,
 }
 
+/// One behavior contract (`behaviors/<component>.json`, `behavior.schema.json`), loaded for
+/// cross-file Layer 2 checks against component data and the facet, intent and capability
+/// registries.
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct BehaviorRecord {
+    /// The contract's `component` field.
+    pub component: String,
+    pub file: PathBuf,
+    pub raw: Value,
+}
+
+/// One shared base contract (`behaviors/patterns/<pattern>.json`, `behavior-pattern.schema.json`)
+/// that component contracts name in `extends`.
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct BehaviorPatternRecord {
+    /// The pattern's `pattern` field.
+    pub pattern: String,
+    pub file: PathBuf,
+    pub raw: Value,
+}
+
+/// One platform's key bindings (`behaviors/bindings/<platform>.json`,
+/// `behavior-bindings.schema.json`): role, key and phase to event intents.
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct BehaviorBindingsRecord {
+    /// The file's `platform` field.
+    pub platform: String,
+    pub file: PathBuf,
+    pub raw: Value,
+}
+
 /// One icon set (`icons/<set>.json`, `icon-set.schema.json`): path geometry keyed by
 /// icon id. UI icons hold one drawing per size under `sizes`, keyed by scale index.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -205,6 +236,12 @@ pub struct TokenGraph {
     pub relationships: Vec<RelationshipRecord>,
     /// Component visual recipes from the `visuals/` catalog.
     pub visuals: Vec<VisualRecord>,
+    /// Behavior contracts from the `behaviors/` catalog.
+    pub behaviors: Vec<BehaviorRecord>,
+    /// Shared base contracts from `behaviors/patterns/`.
+    pub behavior_patterns: Vec<BehaviorPatternRecord>,
+    /// Per-platform key bindings from `behaviors/bindings/`.
+    pub behavior_bindings: Vec<BehaviorBindingsRecord>,
     /// Icon sets from the `icons/` catalog.
     pub icons: Vec<IconSetRecord>,
     /// Cache: CTR `legacyKey` → synthetic leaf [`TokenRecord`] for inline-value
@@ -657,6 +694,9 @@ impl TokenGraph {
             fields: Vec::new(),
             relationships: Vec::new(),
             visuals: Vec::new(),
+            behaviors: Vec::new(),
+            behavior_patterns: Vec::new(),
+            behavior_bindings: Vec::new(),
             icons: Vec::new(),
             relationship_tokens: HashMap::new(),
             relationship_tokens_by_key: HashMap::new(),
@@ -703,6 +743,9 @@ impl TokenGraph {
             fields: Vec::new(),
             relationships: Vec::new(),
             visuals: Vec::new(),
+            behaviors: Vec::new(),
+            behavior_patterns: Vec::new(),
+            behavior_bindings: Vec::new(),
             icons: Vec::new(),
             relationship_tokens: HashMap::new(),
             relationship_tokens_by_key: HashMap::new(),
@@ -852,7 +895,7 @@ impl TokenGraph {
     ///
     /// The caller is responsible for Layer 1 schema validation of the manifest
     /// (see [`crate::schema::validate_manifest`]); this method assumes a
-    /// structurally valid document and ignores fields it does not recognise.
+    /// structurally valid document and ignores fields it does not recognize.
     pub fn apply_platform_manifest(
         &mut self,
         manifest: &Value,
@@ -1604,11 +1647,13 @@ impl TokenGraph {
                             .find(|r| r.uuid.as_deref() == Some(target_uuid))
                             .ok_or_else(|| {
                                 CoreError::ParseError(format!(
-                                    "platform manifest extensions.relationships override \
-                                     targets uuid \"{target_uuid}\" which does not exist"
+                                    "MANIFEST-004 (validate-manifest): platform manifest \
+                                     extensions.relationships override targets uuid \"{target_uuid}\" which does not exist"
                                 ))
                             })?;
                         target.raw = value;
+                        // Platform-owned from here on, so MANIFEST-003 can tell it apart.
+                        target.file = PathBuf::from("manifest.json");
                     }
                     Some("remove") => {
                         let target_uuid =
@@ -1625,8 +1670,8 @@ impl TokenGraph {
                             .retain(|r| r.uuid.as_deref() != Some(target_uuid));
                         if self.relationships.len() == before {
                             return Err(CoreError::ParseError(format!(
-                                "platform manifest extensions.relationships remove targets \
-                                 uuid \"{target_uuid}\" which does not exist"
+                                "MANIFEST-004 (validate-manifest): platform manifest \
+                                 extensions.relationships remove targets uuid \"{target_uuid}\" which does not exist"
                             )));
                         }
                     }
@@ -1961,6 +2006,82 @@ impl TokenGraph {
         Ok(out)
     }
 
+    /// Load behavior contracts from a `behaviors/` catalog directory. Files without a string
+    /// `component` field are skipped (Layer 1 reports their structure).
+    pub fn load_spec_behaviors(dir: &Path) -> Result<Vec<BehaviorRecord>, CoreError> {
+        let mut out = Vec::new();
+        for path in discover_json_files(dir)? {
+            let text = std::fs::read_to_string(&path)?;
+            let value: Value = serde_json::from_str(&text).map_err(|e| {
+                CoreError::ParseError(format!("{}: invalid JSON: {e}", path.display()))
+            })?;
+            if let Some(component) = value.get("component").and_then(|v| v.as_str()) {
+                out.push(BehaviorRecord {
+                    component: component.to_string(),
+                    file: path,
+                    raw: value,
+                });
+            }
+        }
+        Ok(out)
+    }
+
+    /// Load shared base contracts from a `behaviors/patterns/` directory. Files without a string
+    /// `pattern` field are skipped (Layer 1 reports their structure).
+    pub fn load_spec_behavior_patterns(
+        dir: &Path,
+    ) -> Result<Vec<BehaviorPatternRecord>, CoreError> {
+        let mut out = Vec::new();
+        for path in discover_json_files(dir)? {
+            let text = std::fs::read_to_string(&path)?;
+            let value: Value = serde_json::from_str(&text).map_err(|e| {
+                CoreError::ParseError(format!("{}: invalid JSON: {e}", path.display()))
+            })?;
+            if let Some(pattern) = value.get("pattern").and_then(|v| v.as_str()) {
+                out.push(BehaviorPatternRecord {
+                    pattern: pattern.to_string(),
+                    file: path,
+                    raw: value,
+                });
+            }
+        }
+        Ok(out)
+    }
+
+    /// Load per-platform key bindings from a `behaviors/bindings/` directory. Files without a
+    /// string `platform` field are skipped (Layer 1 reports their structure).
+    pub fn load_spec_behavior_bindings(
+        dir: &Path,
+    ) -> Result<Vec<BehaviorBindingsRecord>, CoreError> {
+        let mut out = Vec::new();
+        for path in discover_json_files(dir)? {
+            let text = std::fs::read_to_string(&path)?;
+            let value: Value = serde_json::from_str(&text).map_err(|e| {
+                CoreError::ParseError(format!("{}: invalid JSON: {e}", path.display()))
+            })?;
+            if let Some(platform) = value.get("platform").and_then(|v| v.as_str()) {
+                out.push(BehaviorBindingsRecord {
+                    platform: platform.to_string(),
+                    file: path,
+                    raw: value,
+                });
+            }
+        }
+        Ok(out)
+    }
+
+    /// Attach behavior pattern records loaded from `behaviors/patterns/`.
+    pub fn with_behavior_patterns(mut self, patterns: Vec<BehaviorPatternRecord>) -> Self {
+        self.behavior_patterns = patterns;
+        self
+    }
+
+    /// Attach behavior contract records loaded from a behaviors catalog directory.
+    pub fn with_behaviors(mut self, behaviors: Vec<BehaviorRecord>) -> Self {
+        self.behaviors = behaviors;
+        self
+    }
+
     /// The component a user-facing name resolves to under the active platform: the
     /// `componentAliases` target, else `name`. For render, site, WASM render and recipe
     /// lookup only. Query, validate, diff and export keep real names.
@@ -1968,6 +2089,31 @@ impl TokenGraph {
         self.component_aliases
             .get(name)
             .map_or(name, String::as_str)
+    }
+
+    /// The components that draw `name` inside themselves, sorted: those with a non-deprecated
+    /// anatomy part whose `component` is `name`. Derived, never stored (spec/component-format.md,
+    /// Sub-components).
+    pub fn component_hosts(&self, name: &str) -> Vec<&str> {
+        let mut hosts: Vec<&str> = self
+            .components
+            .iter()
+            .filter(|c| c.name != name)
+            .filter(|c| {
+                c.raw
+                    .get("anatomy")
+                    .and_then(Value::as_array)
+                    .into_iter()
+                    .flatten()
+                    .any(|p| {
+                        p.get("component").and_then(Value::as_str) == Some(name)
+                            && p.pointer("/lifecycle/deprecatedIn").is_none()
+                    })
+            })
+            .map(|c| c.name.as_str())
+            .collect();
+        hosts.sort_unstable();
+        hosts
     }
 
     /// True when `name` is the target of an active `componentAliases` entry.
@@ -1986,6 +2132,18 @@ impl TokenGraph {
     pub fn with_visuals(mut self, visuals: Vec<VisualRecord>) -> Self {
         self.visuals = visuals;
         self
+    }
+
+    /// Attach the behavior contracts of a `behaviors/` catalog directory and its `patterns/`
+    /// subdirectory, which a recipe `facets` clause needs to resolve. A missing `patterns/`
+    /// is fine; a missing `dir` is the caller's to check.
+    pub fn with_behaviors_dir(mut self, dir: &Path) -> Result<Self, CoreError> {
+        self.behaviors = Self::load_spec_behaviors(dir)?;
+        let patterns = dir.join("patterns");
+        if patterns.is_dir() {
+            self.behavior_patterns = Self::load_spec_behavior_patterns(&patterns)?;
+        }
+        Ok(self)
     }
 
     /// Load icon sets from an `icons/` catalog directory. Files without a string
@@ -2329,8 +2487,8 @@ fn merge_implementation_fragment(
         .find(|c| c.name == component)
         .ok_or_else(|| {
             CoreError::ParseError(format!(
-                "platform manifest extensions.implementations targets component \
-                 \"{component}\" which does not exist in the component catalog"
+                "MANIFEST-005 (validate-manifest): platform manifest \
+                 extensions.implementations targets component \"{component}\" which does not exist in the component catalog"
             ))
         })?;
     let Some(obj) = record.raw.as_object_mut() else {
@@ -2361,8 +2519,8 @@ fn merge_implementation_fragment(
             rows.retain(|row| !(row_owned_by(row, owner) && remove_selector_matches(entry, row)));
             if rows.len() == before {
                 return Err(CoreError::ParseError(format!(
-                    "platform manifest extensions.implementations op:\"remove\" on component \
-                     \"{component}\" matched no implementation row owned by {} ({entry})",
+                    "MANIFEST-005 (validate-manifest): platform manifest \
+                     extensions.implementations op:\"remove\" on component \"{component}\" matched no implementation row owned by {} ({entry})",
                     owner.map_or_else(|| "this manifest".to_string(), |o| format!("\"{o}\""))
                 )));
             }
@@ -4938,7 +5096,7 @@ mod tests {
     #[test]
     fn dangling_uuid_ref_returns_self_without_panic() {
         // An alias whose $ref UUID has no matching token must break the chain
-        // and return self (same behaviour as today for dangling name refs).
+        // and return self (same behavior as today for dangling name refs).
         let g = cascade_graph_from(json!([
             {
                 "name": { "property": "accent-background-color", "state": "default" },

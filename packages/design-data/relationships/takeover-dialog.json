@@ -2,6 +2,7 @@
   {
     "scope": {
       "component": "takeover-dialog",
+      "part": "container",
       "property": "width"
     },
     "context": "Width",
@@ -12,6 +13,7 @@
   {
     "scope": {
       "component": "takeover-dialog",
+      "part": "container",
       "property": "height"
     },
     "context": "Height",
@@ -22,7 +24,11 @@
   {
     "scope": {
       "component": "takeover-dialog",
-      "property": "window-to-edge"
+      "part": "container",
+      "property": "margin",
+      "options": {
+        "variant": "dialog"
+      }
     },
     "context": "Margins (dialog option)",
     "contextRole": ["spacing"],
@@ -33,18 +39,27 @@
   {
     "scope": {
       "component": "takeover-dialog",
-      "property": "corner-radius"
+      "part": "container",
+      "property": "corner-radius",
+      "options": {
+        "variant": "dialog"
+      }
     },
-    "context": "Rounding (dialog option)",
+    "context": "Rounding",
     "contextRole": ["rounding"],
-    "contextQualifier": "dialog option",
-    "$ref": "d639a0b5-16b4-4d75-ab37-d87815c7b500",
+    "$ref": "8fc023ca-8aec-40fe-9130-087aa035bac7",
     "uuid": "2d2cf941-77a6-5b40-bb19-06e144090be8"
   },
   {
     "scope": {
       "component": "takeover-dialog",
-      "property": "color"
+      "part": "container",
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "colorScheme": "light",
+        "variant": ["dialog", "full screen"]
+      }
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -54,7 +69,13 @@
   {
     "scope": {
       "component": "takeover-dialog",
-      "property": "color"
+      "part": "container",
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "colorScheme": "dark",
+        "variant": ["dialog", "full screen"]
+      }
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -64,7 +85,13 @@
   {
     "scope": {
       "component": "takeover-dialog",
-      "property": "color"
+      "part": "container",
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "colorScheme": "wireframe",
+        "variant": ["dialog", "full screen"]
+      }
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -74,6 +101,21 @@
   {
     "scope": {
       "component": "takeover-dialog",
+      "part": "container",
+      "property": "corner-radius",
+      "options": {
+        "variant": "full screen"
+      }
+    },
+    "context": "Rounding",
+    "contextRole": ["rounding"],
+    "$ref": "7a11b308-bed2-4b6f-bb4a-c9ae4ef8e03d",
+    "uuid": "5160e9bd-23ce-57f2-899e-f99b5b374435"
+  },
+  {
+    "scope": {
+      "component": "takeover-dialog",
+      "part": "overlay",
       "property": "color"
     },
     "context": "Overlay",
@@ -84,7 +126,11 @@
   {
     "scope": {
       "component": "takeover-dialog",
-      "property": "opacity"
+      "part": "overlay",
+      "property": "opacity",
+      "options": {
+        "colorScheme": "light"
+      }
     },
     "context": "Overlay",
     "contextRole": ["layout"],
@@ -94,7 +140,11 @@
   {
     "scope": {
       "component": "takeover-dialog",
-      "property": "opacity"
+      "part": "overlay",
+      "property": "opacity",
+      "options": {
+        "colorScheme": "dark"
+      }
     },
     "context": "Overlay",
     "contextRole": ["layout"],
@@ -104,7 +154,11 @@
   {
     "scope": {
       "component": "takeover-dialog",
-      "property": "opacity"
+      "part": "overlay",
+      "property": "opacity",
+      "options": {
+        "colorScheme": "wireframe"
+      }
     },
     "context": "Overlay",
     "contextRole": ["layout"],
@@ -114,6 +168,7 @@
   {
     "scope": {
       "component": "takeover-dialog",
+      "part": "title",
       "property": "color"
     },
     "context": "Title",

@@ -1,0 +1,80 @@
+[
+  {
+    "name": "size-s",
+    "options": {
+      "variant": "informative"
+    },
+    "size": "s"
+  },
+  {
+    "name": "size-l",
+    "options": {
+      "variant": "informative"
+    },
+    "size": "l"
+  },
+  {
+    "name": "size-xl",
+    "options": {
+      "variant": "informative"
+    },
+    "size": "xl"
+  },
+  {
+    "name": "neutral",
+    "options": {
+      "variant": "neutral"
+    }
+  },
+  {
+    "name": "positive",
+    "options": {
+      "variant": "positive"
+    }
+  },
+  {
+    "name": "notice",
+    "options": {
+      "variant": "notice"
+    }
+  },
+  {
+    "name": "negative",
+    "options": {
+      "variant": "negative"
+    }
+  },
+  {
+    "name": "accent",
+    "options": {
+      "variant": "accent"
+    }
+  },
+  {
+    "name": "celery",
+    "options": {
+      "variant": "celery"
+    }
+  },
+  {
+    "name": "positive-dark",
+    "colorScheme": "dark",
+    "options": {
+      "variant": "positive"
+    }
+  },
+  {
+    "name": "magenta-wireframe-xl-mobile",
+    "colorScheme": "wireframe",
+    "options": {
+      "variant": "magenta"
+    },
+    "scale": "mobile",
+    "size": "xl"
+  },
+  {
+    "name": "wrapped-label",
+    "label": "Wrapped label text goes here",
+    "width": 110
+  }
+]

@@ -13,19 +13,21 @@
 //! A component's computed level may not drop below the committed baseline. When it rises, the
 //! test also fails until the baseline is regenerated, so the gain is locked in:
 //! `UPDATE_COMPONENT_STATUS_BASELINE=1 cargo test -p design-data-core --test component_status_baseline`
+//!
+//! The baseline is the `status` section of `tests/fixtures/components/<name>/baselines.json`.
+
+mod common;
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
+
+use common::baselines;
 
 use design_data_core::graph::TokenGraph;
 use design_data_core::status::{levels, status_report};
 
 fn data_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../packages/design-data")
-}
-
-fn baseline_path() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/component-status-baseline.json")
 }
 
 fn actual_levels() -> BTreeMap<String, u8> {
@@ -38,7 +40,9 @@ fn actual_levels() -> BTreeMap<String, u8> {
     .expect("tokens")
     .with_relationships(
         TokenGraph::load_spec_relationships(&d.join("relationships")).expect("relationships"),
-    );
+    )
+    .with_behaviors_dir(&d.join("behaviors"))
+    .expect("behaviors");
     let mut graph = graph;
     graph.visuals = TokenGraph::load_spec_visuals(&d.join("visuals")).expect("visuals");
     levels(&status_report(&graph))
@@ -49,15 +53,24 @@ fn component_levels_match_the_baseline() {
     let actual = actual_levels();
 
     if std::env::var_os("UPDATE_COMPONENT_STATUS_BASELINE").is_some() {
-        let json = serde_json::to_string_pretty(&actual).unwrap() + "\n";
-        std::fs::write(baseline_path(), json).expect("write baseline");
+        let values = actual
+            .iter()
+            .map(|(name, level)| (name.clone(), serde_json::json!(level)))
+            .collect();
+        baselines::write_section(baselines::STATUS, &values);
         return;
     }
 
-    let baseline: BTreeMap<String, u8> = serde_json::from_str(
-        &std::fs::read_to_string(baseline_path()).expect("read component-status-baseline.json"),
-    )
-    .expect("parse baseline");
+    let baseline: BTreeMap<String, u8> = baselines::read_section(baselines::STATUS)
+        .into_iter()
+        .map(|(name, v)| {
+            let level = v.as_u64().and_then(|n| u8::try_from(n).ok());
+            (
+                name.clone(),
+                level.unwrap_or_else(|| panic!("{name}: status {v} is not a level")),
+            )
+        })
+        .collect();
 
     let mut dropped = Vec::new();
     let mut stale = Vec::new();

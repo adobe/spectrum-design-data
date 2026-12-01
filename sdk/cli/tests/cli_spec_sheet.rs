@@ -9,7 +9,7 @@
 // governing permissions and limitations under the License.
 
 //! `design-data spec-sheet action-button` emits a model that validates against the draft
-//! schema, with labelled token rows and a scene (with measurements) per block.
+//! schema, with labeled token rows and a scene (with measurements) per block.
 
 use std::path::PathBuf;
 
@@ -58,7 +58,12 @@ fn action_button_sheet_matches_the_schema_and_labels_rows_from_data() {
         .iter()
         .find(|b| b["title"] == "Height")
         .expect("a Height block");
-    let items = height["rows"][0]["items"].as_array().unwrap();
+    let items: Vec<&Value> = height["rows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .flat_map(|r| r["items"].as_array().unwrap())
+        .collect();
     assert_eq!(items.len(), 5);
     assert_eq!(items[0]["label"], "Extra Small");
     assert_eq!(items[0]["marker"], 1);
@@ -82,7 +87,7 @@ fn action_button_sheet_matches_the_schema_and_labels_rows_from_data() {
         .as_array()
         .unwrap()
         .iter()
-        .find(|b| b["title"] == "Spacing (start/end edges, icon only)")
+        .find(|b| b["title"] == "Spacing (start/end edges, hide label)")
         .expect("an icon-only spacing block");
     let labels: Vec<&str> = icon_only["render"]["measurements"]
         .as_array()
@@ -94,7 +99,7 @@ fn action_button_sheet_matches_the_schema_and_labels_rows_from_data() {
 }
 
 #[test]
-fn button_icon_only_block_is_labelled_by_the_icon_only_relationship() {
+fn button_icon_only_block_is_labeled_by_the_icon_only_relationship() {
     let out = Command::cargo_bin("design-data")
         .unwrap()
         .current_dir(repo_root())
@@ -123,7 +128,7 @@ fn button_icon_only_block_is_labelled_by_the_icon_only_relationship() {
             .map(|m| m["label"].as_str().unwrap().to_string())
             .collect()
     };
-    let icon_only = block("Spacing (start/end edges, icon only)");
+    let icon_only = block("Spacing (start/end edges, label hidden)");
     assert_eq!(
         icon_only["render"]["request"]["options"]["isLabelHidden"],
         true
@@ -217,7 +222,7 @@ fn all_writes_full_and_table_only_sheets_and_an_index() {
         .unwrap();
     assert!(entry["version"].is_string() && entry["latestRelease"]["release"].is_string());
 
-    // A table-only sheet: no visual, no render, still labelled token rows, and schema-valid.
+    // A table-only sheet: no visual, no render, still labeled token rows, and schema-valid.
     let stub = components.iter().find(|c| c["visual"] == false).unwrap();
     let sheet = read(stub["sheet"].as_str().unwrap());
     assert_eq!(sheet["visual"], false);
@@ -344,6 +349,60 @@ fn token_names_come_from_the_structured_name_not_the_relationship_property() {
         track.iter().any(|n| n.starts_with("switch-control-")),
         "{track:?}"
     );
+}
+
+#[test]
+fn token_labels_are_structured_names_never_legacy_pins() {
+    let sheets = all_sheets();
+    let tokens_rows = |component: &str| -> Vec<Vec<String>> {
+        let sheet = sheets.iter().find(|s| s["component"] == component).unwrap();
+        section(sheet, "anatomy")["blocks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|b| b["id"] == "anatomy--tokens")
+            .unwrap()["rows"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| {
+                r.as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|c| c.as_str().unwrap().to_string())
+                    .collect()
+            })
+            .collect()
+    };
+    let names: Vec<String> = tokens_rows("switch").iter().map(|r| r[0].clone()).collect();
+    // The pinned legacyKey (`focus-ring-gap`) is not the label; the structured name is.
+    assert!(
+        names.contains(&"focus-indicator-gap".to_string()),
+        "{names:?}"
+    );
+    assert!(!names.contains(&"focus-ring-gap".to_string()), "{names:?}");
+    // `line-height` + referenceScaleIndex 100 and the multiplier `line-height-100` are
+    // two tokens and keep two rows.
+    let badge: Vec<String> = tokens_rows("badge").iter().map(|r| r[0].clone()).collect();
+    for n in ["line-height-100", "line-height-reference-100"] {
+        assert!(badge.contains(&n.to_string()), "{n} missing: {badge:?}");
+    }
+    // `scaleIndex` already spelled in `property` is not repeated.
+    assert!(badge.contains(&"font-size-100".to_string()));
+    assert!(!badge.iter().any(|n| n == "font-size-100-100"));
+    // Every table keeps one row per distinct label.
+    for sheet in &sheets {
+        let rows = section(sheet, "anatomy")["blocks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|b| b["id"] == "anatomy--tokens")
+            .map(|b| b["rows"].as_array().unwrap().clone())
+            .unwrap_or_default();
+        let distinct: std::collections::BTreeSet<_> =
+            rows.iter().map(|r| r[0].as_str().unwrap()).collect();
+        assert_eq!(distinct.len(), rows.len(), "{}", sheet["component"]);
+    }
 }
 
 #[test]
@@ -483,17 +542,11 @@ fn marker_groups_in_a_block_have_distinct_labels_without_the_size_part() {
         .iter()
         .map(|m| m["label"].as_str().unwrap())
         .collect();
-    assert_eq!(
-        labels,
-        [
-            "component-pill-edge-to-visual",
-            "component-pill-edge-to-text"
-        ]
-    );
+    assert_eq!(labels, ["space-between"]);
 }
 
 #[test]
-fn derived_vertical_contexts_show_a_marker_and_a_measurement_labelled_derived() {
+fn derived_vertical_contexts_show_a_marker_and_a_measurement_labeled_derived() {
     for (component, titles) in [
         (
             "button",
@@ -502,13 +555,7 @@ fn derived_vertical_contexts_show_a_marker_and_a_measurement_labelled_derived() 
                 "Spacing (top/bottom edge to label)",
             ],
         ),
-        (
-            "checkbox",
-            vec![
-                "Spacing (top edge to control)",
-                "Spacing (top/bottom edge to label)",
-            ],
-        ),
+        ("text-field", vec!["Spacing (top/bottom edge to text)"]),
     ] {
         let out = Command::cargo_bin("design-data")
             .unwrap()
@@ -836,6 +883,13 @@ fn accordion_anatomy_has_a_multi_item_specimen_and_a_24_variant_board() {
     assert!(items.len() >= 3);
     assert!(items.iter().filter(|i| i["isExpanded"] == true).count() >= 2);
     assert!(render["scene"].get("measurements").is_none());
+    let nodes = render["scene"]["nodes"].as_array().unwrap();
+    let content = |part: &str| nodes.iter().find(|n| n["part"] == part);
+    assert_eq!(
+        content("accordion-item-1.content").unwrap()["text"],
+        "Content"
+    );
+    assert!(content("accordion-item-3.content").is_none());
 
     let board = blocks
         .iter()
@@ -1044,4 +1098,116 @@ fn a_recipe_without_repeat_gets_no_default_items() {
             assert!(!o.contains_key("items"));
         }
     }
+}
+
+/// The CLI loads `behaviors/bindings` for the sheet: a checkbox (role `checkbox`) shows the Space
+/// binding only, where the registry default would read "Enter, Space"; search-field (role
+/// `searchbox`) shows its Escape and Enter bindings; text-field (a `textbox` binds no key) has
+/// no Keyboard block.
+#[test]
+fn keyboard_table_shows_the_keys_of_the_web_bindings() {
+    let keyboard = |component: &str| -> Vec<Vec<String>> {
+        sheet_of(component)["sections"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .flat_map(|sec| sec["blocks"].as_array().unwrap().clone())
+            .filter(|b| b["id"] == "accessibility--keyboard")
+            .flat_map(|b| b["rows"].as_array().unwrap().clone())
+            .map(|r| {
+                r.as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|c| c.as_str().unwrap().to_string())
+                    .collect()
+            })
+            .collect()
+    };
+    assert_eq!(
+        keyboard("checkbox"),
+        [["activate", "Space", "Web key bindings (checkbox)"]]
+    );
+    assert_eq!(
+        keyboard("search-field"),
+        [
+            ["clear", "Escape", "Web key bindings (searchbox)"],
+            ["submit", "Enter", "Web key bindings (searchbox)"]
+        ]
+    );
+    assert!(keyboard("text-field").is_empty());
+}
+
+#[test]
+fn a_record_with_scope_between_shows_its_endpoints_as_row_conditions() {
+    for (component, from, to) in [
+        ("stack-item", "start-edge", "label"),
+        ("action-button", "icon", "label"),
+    ] {
+        let sheet = sheet_of(component);
+        let found = blocks_of(&sheet).iter().any(|b| {
+            b["rows"].as_array().is_some_and(|rows| {
+                rows.iter()
+                    .any(|r| r["conditions"]["from"] == from && r["conditions"]["to"] == to)
+            })
+        });
+        assert!(
+            found,
+            "{component}: no row carries the scope.between endpoints"
+        );
+    }
+}
+
+fn run_sheet(args: &[&str]) -> Vec<u8> {
+    Command::cargo_bin("design-data")
+        .unwrap()
+        .current_dir(repo_root())
+        .arg("spec-sheet")
+        .args(args)
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone()
+}
+
+#[test]
+fn format_json_is_the_default_and_validates_against_the_schema() {
+    let default = run_sheet(&["action-button"]);
+    assert_eq!(default, run_sheet(&["action-button", "--format", "json"]));
+    let sheet: Value = serde_json::from_slice(&default).unwrap();
+    assert_eq!(schema_errors(&sheet), Vec::<String>::new());
+}
+
+#[test]
+fn format_markdown_lists_sections_and_token_rows_deterministically() {
+    let md = String::from_utf8(run_sheet(&["action-button", "--format", "markdown"])).unwrap();
+    assert_eq!(
+        md.as_bytes(),
+        run_sheet(&["action-button", "--format", "markdown"]).as_slice()
+    );
+    assert!(md.starts_with("# Action button spec sheet\n"));
+    assert!(md.contains("## Anatomy\n"));
+    assert!(md.contains("| When | Label | Property | Token | Size | States | Values |"));
+    assert!(!md.contains("\"scene\""));
+    assert!(md.ends_with('\n'));
+    let sheet: Value = serde_json::from_slice(&run_sheet(&["action-button"])).unwrap();
+    let first = &sheet["pages"][0]["blocks"][0]["rows"][0]["items"][0]["token"]["name"];
+    assert!(md.contains(&format!("`{}`", first.as_str().unwrap())));
+}
+
+#[test]
+fn format_markdown_with_all_writes_md_files() {
+    let dir = std::env::temp_dir().join(format!("sdd-spec-md-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    Command::cargo_bin("design-data")
+        .unwrap()
+        .current_dir(repo_root())
+        .args(["spec-sheet", "--all", "--format", "markdown", "-o"])
+        .arg(&dir)
+        .assert()
+        .success();
+    assert!(dir.join("action-button.md").is_file());
+    assert!(dir.join("index.json").is_file());
+    assert!(!dir.join("action-button.json").exists());
+    std::fs::remove_dir_all(&dir).unwrap();
 }

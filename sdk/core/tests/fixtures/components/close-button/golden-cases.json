@@ -1,0 +1,26 @@
+[
+  {
+    "name": "hover",
+    "states": ["hover"]
+  },
+  {
+    "name": "keyboard-focus",
+    "states": ["keyboard-focus"]
+  },
+  {
+    "name": "static-black-disabled-hover",
+    "options": {
+      "isDisabled": true,
+      "staticColor": "black"
+    },
+    "states": ["hover"]
+  },
+  {
+    "name": "static-white-hover",
+    "colorScheme": "dark",
+    "options": {
+      "staticColor": "white"
+    },
+    "states": ["hover"]
+  }
+]

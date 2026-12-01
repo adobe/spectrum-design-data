@@ -139,13 +139,68 @@
           "selectedItem": {
             "description": "(list of available items)"
           },
-          "keyboardActivation": {
-            "type": "string",
-            "enum": ["manual", "automatic"],
-            "default": "manual"
+          "isSelected": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether this item is the selected one."
           }
         }
       }
+    },
+    "keyboardActivation": {
+      "type": "string",
+      "default": "automatic",
+      "description": "Whether moving focus with the arrow keys selects the tab (automatic) or only focuses it until Space or Enter (manual).",
+      "values": [
+        {
+          "value": "automatic"
+        },
+        {
+          "value": "manual"
+        }
+      ]
+    },
+    "size": {
+      "type": "string",
+      "default": "m",
+      "description": "The size of the tabs.",
+      "values": [
+        {
+          "value": "s"
+        },
+        {
+          "value": "m"
+        },
+        {
+          "value": "l"
+        },
+        {
+          "value": "xl"
+        }
+      ]
+    },
+    "density": {
+      "type": "string",
+      "default": "regular",
+      "description": "The density of the tab items. Compact tab items are shorter and sit closer together.",
+      "values": [
+        {
+          "value": "regular"
+        },
+        {
+          "value": "compact"
+        }
+      ]
+    },
+    "isSelected": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the rendered item is the selected one. Drives the selection indicator and the item colors. Per-item in a data-driven component is items[].isSelected."
+    },
+    "isDisabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the rendered item is disabled. Per-item in a data-driven component is items[].isDisabled."
     }
   },
   "slots": [
@@ -167,7 +222,12 @@
       "name": "tab-item",
       "description": "One tab; repeated once per entry of items.",
       "required": true,
-      "contains": ["icon", "label", "selection-indicator", "focus-indicator"]
+      "contains": ["row", "selection-indicator", "focus-indicator"]
+    },
+    {
+      "name": "row",
+      "description": "Row that holds the icon and the label, inside the item's padding.",
+      "contains": ["icon", "label"]
     },
     {
       "name": "icon",
@@ -179,12 +239,19 @@
     },
     {
       "name": "selection-indicator",
-      "description": "Underline (a bar beside the tabs when vertical) that marks the selected tab. It is drawn inside the tab item and is present on the selected tab only."
+      "description": "Underline (a bar beside the tabs when vertical) that marks the selected tab. It is drawn inside the tab item and is present on the selected tab only.",
+      "presentWhen": {
+        "options": {
+          "isSelected": true
+        }
+      }
     },
     {
       "name": "focus-indicator",
       "description": "Outline drawn around the focused tab.",
-      "presentIn": ["keyboard-focus"]
+      "presentWhen": {
+        "states": ["keyboard-focus"]
+      }
     }
   ],
   "anatomyReview": {
@@ -196,8 +263,9 @@
     "introduced": "1.0.0-draft"
   },
   "accessibility": {
+    "role": "tablist",
     "intents": ["navigate"],
-    "focusable": true,
+    "focusable": false,
     "keyboardIntents": ["navigate-items"],
     "wcag": [
       {

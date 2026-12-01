@@ -222,6 +222,101 @@
           "metadata": {"count":13,"fields":["anatomyReview.status","contextQualifier","contextRole","scope.options.isStandalone"]}
         }
       ]
+    },
+    {
+      "release": "4.0.0",
+      "version": "2.0.1",
+      "bump": "patch",
+      "date": "2026-11-21",
+      "commit": "84a3a3a25b832fed1b94bd2edae8141c1013dd49",
+      "commits": [
+        {
+          "commit": "b836045680bb838600769ba506e72bbdbb529c53",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2040,"title":"feat(design-data): migrate clear-button, close-button, link and 3 more to level 2","url":"https://github.com/adobe/spectrum-design-data/pull/2040"},
+          "entries": [
+            {"id":"b8360456-0","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"content-color","options":null},"record":"8c3ab299-e6fb-5eb7-b46e-75a190854c72","name":"content-color","fields":[{"path":"scope.part","after":"text"}]},
+            {"id":"b8360456-1","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"content-color","options":null},"record":"23a4b93f-3011-55c0-9c6d-d2ccb65d6450","name":"content-color","fields":[{"path":"scope.part","after":"text"}]},
+            {"id":"b8360456-2","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"content-color","options":null},"record":"f832683f-d75c-5c7d-891f-7fc18fbb550f","name":"content-color","fields":[{"path":"scope.part","after":"text"}]},
+            {"id":"b8360456-3","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"content-color","options":null},"record":"b49a4e0c-4a0b-55c4-b286-31f24703e5cd","name":"content-color","fields":[{"path":"scope.part","after":"text"}]},
+            {"id":"b8360456-4","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"content-color","options":{"variant":"secondary"}},"record":"640cbe74-685b-519e-8b0c-6f13ac74191c","name":"content-color[variant=secondary]","fields":[{"path":"scope.part","after":"text"}]},
+            {"id":"b8360456-5","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"content-color","options":{"variant":"secondary"}},"record":"08fbc0f3-b812-5e2e-9d00-2b86677917fb","name":"content-color[variant=secondary]","fields":[{"path":"scope.part","after":"text"}]},
+            {"id":"b8360456-6","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"content-color","options":{"variant":"secondary"}},"record":"44523a87-0a64-5955-92fc-a54ce98f1952","name":"content-color[variant=secondary]","fields":[{"path":"scope.part","after":"text"}]},
+            {"id":"b8360456-7","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"content-color","options":{"variant":"secondary"}},"record":"6d62c862-f102-5157-acae-566ad3c44e13","name":"content-color[variant=secondary]","fields":[{"path":"scope.part","after":"text"}]},
+            {"id":"b8360456-8","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"color","options":{"staticColor":"white"}},"record":"930a3dc6-7c29-5256-9a56-2cff79c0e8d1","name":"color[staticColor=white]","fields":[{"path":"scope.part","after":"text"}]},
+            {"id":"b8360456-9","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"color","options":{"staticColor":"white"}},"record":"930a3dc6-7c29-5256-9a56-2cff79c0e8d1","name":"color[staticColor=white]","fields":[{"path":"context","before":"Text (static white)","after":"Text"}]},
+            {"id":"b8360456-10","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"color","options":{"staticColor":"black"}},"record":"0d29a9e4-59af-5e44-868e-273d9c601505","name":"color[staticColor=black]","fields":[{"path":"scope.part","after":"text"}]},
+            {"id":"b8360456-11","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"color","options":{"staticColor":"black"}},"record":"0d29a9e4-59af-5e44-868e-273d9c601505","name":"color[staticColor=black]","fields":[{"path":"context","before":"Text (static black)","after":"Text"}]},
+            {"id":"b8360456-12","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"font-family","options":null},"record":"a2d12a2d-b9b5-58a2-abc3-e612fa7e64ff","name":"font-family","fields":[{"path":"scope.part","after":"text"}]},
+            {"id":"b8360456-13","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"font-weight","options":{"isStandalone":true}},"record":"55002166-0ced-5265-aedd-0a83f00b7390","name":"font-weight[isStandalone=?]","fields":[{"path":"scope.part","after":"text"}]},
+            {"id":"b8360456-14","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"font-style","options":null},"record":"0b6494e0-a497-5b66-ac60-23eee17d3cae","name":"font-style","fields":[{"path":"scope.part","after":"text"}]},
+            {"id":"b8360456-15","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"font-size","options":null},"record":"7ab67b6e-2bec-5dd6-a8aa-adcb625554e6","name":"font-size","fields":[{"path":"scope.part","after":"text"},{"path":"scope.property","before":"font-size-100","after":"font-size"}]},
+            {"id":"b8360456-16","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"font-size","options":null},"record":"d40866ca-1b6b-52e6-97c9-82ce662993a5","name":"font-size","fields":[{"path":"scope.part","after":"text"},{"path":"scope.property","before":"font-size-100","after":"font-size"}]},
+            {"id":"b8360456-17","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"line-height","options":null},"record":"3fcab670-7365-5d81-bf59-41807da32fd4","name":"line-height","fields":[{"path":"scope.part","after":"text"},{"path":"scope.property","before":"line-height-100","after":"line-height"}]},
+            {"id":"b8360456-18","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"line-height","options":{"script":"cjk"}},"record":"c8a148b0-8bce-55ea-bd64-561be894a86c","name":"line-height[script=cjk]","fields":[{"path":"scope.options.script","after":"cjk"}]},
+            {"id":"b8360456-19","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"line-height","options":{"script":"cjk"}},"record":"c8a148b0-8bce-55ea-bd64-561be894a86c","name":"line-height[script=cjk]","fields":[{"path":"scope.part","after":"text"},{"path":"scope.property","before":"line-height-100","after":"line-height"}]},
+            {"id":"b8360456-20","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"gap","options":null},"record":"f79caeb9-e395-5971-a984-858c027ec54c","name":"gap","fields":[{"path":"scope.part","after":"text"},{"path":"scope.property","before":"text-underline-gap","after":"gap"}]},
+            {"id":"b8360456-21","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"underline-thickness","options":null},"record":"e70bd5ec-28ff-5f5b-9caf-d4849ecf468b","name":"underline-thickness","fields":[{"path":"scope.part","after":"text"}]},
+            {"id":"b8360456-22","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"font-weight","options":{"isStandalone":false}},"record":"1a7ad5b0-01ac-5365-85fc-95e6faf55af2","name":"font-weight[isStandalone=?]","fields":[{"path":"scope.part","after":"text"}]},
+            {"id":"b8360456-23","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Focus ring"],"scope":{"property":"color","options":null},"record":"f1857445-3e5e-5fb1-8e4b-4e831ab85abf","name":"color","fields":[{"path":"scope.part","after":"focus-indicator"}]},
+            {"id":"b8360456-24","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Focus ring"],"scope":{"property":"thickness","options":null},"record":"29e7d4c4-8caf-587d-b810-07ec6a5de48a","name":"thickness","fields":[{"path":"scope.part","after":"focus-indicator"}]},
+            {"id":"b8360456-25","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Focus ring"],"scope":{"property":"gap","options":null},"record":"e6f5ba25-1386-5387-9010-72a74748f7c8","name":"gap","fields":[{"path":"scope.part","after":"focus-indicator"}]},
+            {"id":"b8360456-26","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Focus ring"],"scope":{"property":"color","options":{"staticColor":"white"}},"record":"eae738c4-7236-5bd9-ba94-8e63affa588c","name":"color[staticColor=white]","fields":[{"path":"scope.part","after":"focus-indicator"}]},
+            {"id":"b8360456-27","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Focus ring"],"scope":{"property":"color","options":{"staticColor":"white"}},"record":"eae738c4-7236-5bd9-ba94-8e63affa588c","name":"color[staticColor=white]","fields":[{"path":"context","before":"Focus ring (static white)","after":"Focus ring"}]},
+            {"id":"b8360456-28","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Focus ring"],"scope":{"property":"color","options":{"staticColor":"black"}},"record":"955df4be-a044-5e00-a8dd-18b2533aea32","name":"color[staticColor=black]","fields":[{"path":"scope.part","after":"focus-indicator"}]},
+            {"id":"b8360456-29","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Focus ring"],"scope":{"property":"color","options":{"staticColor":"black"}},"record":"955df4be-a044-5e00-a8dd-18b2533aea32","name":"color[staticColor=black]","fields":[{"path":"context","before":"Focus ring (static black)","after":"Focus ring"}]},
+            {"id":"b8360456-30","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"link/visual/parts/focus-indicator","name":"focus-indicator","fields":[{"path":"props.stroke","before":[{"relationship":{"property":"color","context":"Focus ring"}},{"when":{"options":{"staticColor":"white"}},"relationship":{"property":"color","context":"Focus ring (static white)"}},{"when":{"options":{"staticColor":"black"}},"relationship":{"property":"color","context":"Focus ring (static black)"}}],"after":[{"relationship":{"property":"color","context":"Focus ring"}},{"when":{"options":{"staticColor":"white"}},"relationship":{"property":"color","context":"Focus ring"}},{"when":{"options":{"staticColor":"black"}},"relationship":{"property":"color","context":"Focus ring"}}]}]},
+            {"id":"b8360456-31","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"link/visual/parts/text","name":"text","fields":[{"path":"props.color","before":[{"relationship":{"property":"content-color","context":"Text"}},{"when":{"options":{"staticColor":"white"}},"relationship":{"property":"color","context":"Text (static white)"}},{"when":{"options":{"staticColor":"black"}},"relationship":{"property":"color","context":"Text (static black)"}}],"after":[{"relationship":{"property":"content-color","context":"Text"}},{"when":{"options":{"staticColor":"white"}},"relationship":{"property":"color","context":"Text"}},{"when":{"options":{"staticColor":"black"}},"relationship":{"property":"color","context":"Text"}}]},{"path":"props.fontSize.relationship.property","before":"font-size-100","after":"font-size"},{"path":"props.lineHeight.relationship.property","before":"line-height-100","after":"line-height"},{"path":"props.underlineOffset.relationship.property","before":"text-underline-gap","after":"gap"}]}
+          ],
+          "metadata": {"count":5,"fields":["contextQualifier","scope.part"]}
+        },
+        {
+          "commit": "1951adf71da6c4b0d9e5419d91134dfe522e1b69",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2044,"title":"feat(design-data)!: presentWhen replaces presentIn on anatomy parts (spec 7.0.0)","url":"https://github.com/adobe/spectrum-design-data/pull/2044"},
+          "entries": [
+            {"id":"1951adf7-0","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"link/anatomy/focus-indicator","name":"focus-indicator","fields":[{"path":"presentIn","before":["keyboard-focus"]},{"path":"presentWhen.states","after":["keyboard-focus"]}]},
+            {"id":"1951adf7-1","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"link/visual/parts/focus-indicator","name":"focus-indicator","fields":[{"path":"visibleWhen.states","before":["keyboard-focus"]}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.9.0",
+      "version": "2.0.2",
+      "bump": "patch",
+      "date": "2026-11-27",
+      "commit": "7a22cbd98e481c2d56af60373b60312c4008a14e",
+      "commits": [
+        {
+          "commit": "7161bb00cb098860da8b68a7859f4a2d5ae1c6f2",
+          "date": "2026-11-26",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2197,"title":"feat(sdk): show the derived legacy name for every token and drop 164 pins","url":"https://github.com/adobe/spectrum-design-data/pull/2197"},
+          "entries": [
+            {"id":"7161bb00-0","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Focus ring"],"record":"fe914904-a368-414b-a4ac-21c0b0340d05","name":"color[object=focus-indicator]","fields":[{"path":"name.legacyKey","before":"focus-indicator-color"}]},
+            {"id":"7161bb00-1","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Text"],"record":"62e8853d-9c4f-4e9d-be75-0020344d13ee","name":"gap[anatomy=text,size=m]","fields":[{"path":"name.legacyKey","before":"text-gap-medium"}]},
+            {"id":"7161bb00-2","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Text"],"record":"13f36ce1-84bb-41db-bec8-6d6e8f5c6ed3","name":"underline-thickness[anatomy=text]","fields":[{"path":"name.legacyKey","before":"text-underline-thickness"}]}
+          ]
+        },
+        {
+          "commit": "ebc93d2844fe357dd9bff2b407b460913da3bf6e",
+          "date": "2026-11-26",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2203,"title":"feat(design-data): recipes read behavior facets for toggles, buttons, link and swatch","url":"https://github.com/adobe/spectrum-design-data/pull/2203"},
+          "entries": [
+            {"id":"ebc93d28-0","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"link/visual/parts/text","name":"text","fields":[{"path":"props.textDecoration","before":[{"when":{"options":{"isStandalone":false}},"value":"underline"},{"when":{"options":{"isStandalone":true,"isQuiet":false}},"value":"underline"},{"when":{"options":{"isStandalone":true,"isQuiet":true},"states":["hover"]},"value":"underline"},{"when":{"options":{"isStandalone":true,"isQuiet":true},"states":["keyboard-focus"]},"value":"underline"}],"after":[{"when":{"options":{"isStandalone":false}},"value":"underline"},{"when":{"options":{"isStandalone":true,"isQuiet":false}},"value":"underline"},{"when":{"options":{"isStandalone":true,"isQuiet":true},"facets":{"hovered":"true"}},"value":"underline"},{"when":{"options":{"isStandalone":true,"isQuiet":true},"facets":{"focusVisible":"true"}},"value":"underline"}]}]}
+          ]
+        },
+        {
+          "commit": "82a1b1dcb80bbef7cfe0946e190167bc579162ea",
+          "date": "2026-11-26",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2214,"title":"feat(design-data): migrate clear-button, close-button and link to level 3","url":"https://github.com/adobe/spectrum-design-data/pull/2214"},
+          "entries": [
+            {"id":"82a1b1dc-0","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"link/visual/parts/container","name":"container","fields":[{"path":"props.cornerRadius.relationship.context","before":"Focus ring"},{"path":"props.cornerRadius.relationship.part","after":"container"}]},
+            {"id":"82a1b1dc-1","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"link/visual/parts/focus-indicator","name":"focus-indicator","fields":[{"path":"props.gapToParent.relationship.context","before":"Focus ring"},{"path":"props.gapToParent.relationship.part","after":"focus-indicator"},{"path":"props.stroke","before":[{"relationship":{"property":"color","context":"Focus ring"}},{"when":{"options":{"staticColor":"white"}},"relationship":{"property":"color","context":"Focus ring"}},{"when":{"options":{"staticColor":"black"}},"relationship":{"property":"color","context":"Focus ring"}}],"after":[{"relationship":{"property":"color","part":"focus-indicator"}},{"when":{"options":{"staticColor":"white"}},"relationship":{"property":"color","part":"focus-indicator"}},{"when":{"options":{"staticColor":"black"}},"relationship":{"property":"color","part":"focus-indicator"}}]},{"path":"props.strokeWidth.relationship.context","before":"Focus ring"},{"path":"props.strokeWidth.relationship.part","after":"focus-indicator"}]},
+            {"id":"82a1b1dc-2","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"link/visual/parts/text","name":"text","fields":[{"path":"props.color","before":[{"relationship":{"property":"content-color","context":"Text"}},{"when":{"options":{"staticColor":"white"}},"relationship":{"property":"color","context":"Text"}},{"when":{"options":{"staticColor":"black"}},"relationship":{"property":"color","context":"Text"}}],"after":[{"relationship":{"property":"content-color","part":"text"}},{"when":{"options":{"staticColor":"white"}},"relationship":{"property":"color","part":"text"}},{"when":{"options":{"staticColor":"black"}},"relationship":{"property":"color","part":"text"}}]},{"path":"props.fontFamily.relationship.context","before":"Text"},{"path":"props.fontFamily.relationship.part","after":"text"},{"path":"props.fontSize.relationship.context","before":"Text"},{"path":"props.fontSize.relationship.part","after":"text"},{"path":"props.fontWeight.relationship.context","before":"Text"},{"path":"props.fontWeight.relationship.part","after":"text"},{"path":"props.lineHeight.relationship.context","before":"Text"},{"path":"props.lineHeight.relationship.part","after":"text"},{"path":"props.underlineOffset.relationship.context","before":"Text"},{"path":"props.underlineOffset.relationship.part","after":"text"},{"path":"props.underlineThickness.relationship.context","before":"Text"},{"path":"props.underlineThickness.relationship.part","after":"text"}]}
+          ]
+        }
+      ]
     }
   ]
 }

@@ -26,6 +26,112 @@ use crate::text_metrics::TextMetrics;
 
 const RING_MARGIN: f64 = 8.0;
 
+/// The largest floating-part size or offset the engine draws, in px; a larger one is skipped
+/// with a diagnostic so a bad value cannot make a huge canvas.
+pub const MAX_FLOATING: f64 = 2_000.0;
+
+/// The largest shadow `blur` a renderer draws, in px; a larger one is clamped with a diagnostic.
+pub const MAX_SHADOW_BLUR: f64 = 100.0;
+
+/// The largest shadow `x`, `y` or `spread` the engine draws, in px; a layer past it is skipped
+/// with a diagnostic, so SVG and PNG size the canvas the same way.
+pub const MAX_SHADOW_REACH: f64 = 1_000.0;
+
+/// The most columns a `grid` root lays out; a larger `columns` is clamped with a diagnostic.
+pub const MAX_GRID_COLUMNS: u64 = 100;
+
+/// The most copies one `repeat` draws; entries past it are dropped with a diagnostic, so a huge
+/// collection cannot make a huge scene.
+pub const MAX_REPEAT_COPIES: usize = 2_000;
+
+/// The deepest a `repeat` may nest inside a repeated copy; a deeper one is not drawn and the
+/// scene says so.
+pub const MAX_REPEAT_DEPTH: u32 = 6;
+
+thread_local! {
+    /// How many repeated copies are being solved inside one another.
+    static REPEAT_DEPTH: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
+}
+
+/// Keeps [`REPEAT_DEPTH`] one deeper for as long as it lives, also when the solve fails.
+struct DepthGuard;
+
+impl DepthGuard {
+    fn enter() -> Self {
+        REPEAT_DEPTH.set(REPEAT_DEPTH.get() + 1);
+        DepthGuard
+    }
+}
+
+impl Drop for DepthGuard {
+    fn drop(&mut self) {
+        REPEAT_DEPTH.set(REPEAT_DEPTH.get() - 1);
+    }
+}
+
+/// The most repeated copies and subtrees one scene solves in all, however they nest: the per
+/// repeat limit multiplies when repeats nest, so a scene has its own budget.
+pub const MAX_SCENE_COPIES: usize = 5_000;
+
+thread_local! {
+    /// Copies and subtrees the scene being solved may still draw.
+    static SCENE_BUDGET: std::cell::Cell<usize> = const { std::cell::Cell::new(MAX_SCENE_COPIES) };
+    /// How many `solve` calls are running inside one another (a nested component is one).
+    static SOLVE_NEST: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
+}
+
+/// Starts a scene's budget at the outermost `solve`; a nested recipe shares its host's.
+struct SceneGuard;
+
+impl SceneGuard {
+    fn enter() -> Self {
+        if SOLVE_NEST.get() == 0 {
+            SCENE_BUDGET.set(MAX_SCENE_COPIES);
+        }
+        SOLVE_NEST.set(SOLVE_NEST.get() + 1);
+        SceneGuard
+    }
+}
+
+impl Drop for SceneGuard {
+    fn drop(&mut self) {
+        SOLVE_NEST.set(SOLVE_NEST.get() - 1);
+    }
+}
+
+/// Take `items.len()` from the scene's budget; items past it are dropped with a diagnostic.
+fn take_budget<'a>(cx: &mut Ctx, id: &str, mut items: Vec<&'a Value>) -> Vec<&'a Value> {
+    let left = SCENE_BUDGET.get();
+    if items.len() > left {
+        cx.diags.push(format!(
+            "repeat: '{id}' has {} copies past the scene's limit of {MAX_SCENE_COPIES}; they are not drawn",
+            items.len() - left
+        ));
+        items.truncate(left);
+    }
+    SCENE_BUDGET.set(left - items.len());
+    items
+}
+
+/// A box prop (`fullBleed`, `aspectRatio`), resolved like any other.
+#[inline(never)]
+fn box_prop(cx: &mut Ctx, part: &Value, name: &str) -> Option<Resolved> {
+    cx.eval(part.get("props").and_then(|p| p.get(name)))
+}
+
+/// Joins `parts` with `sep`; one small loop in place of `[S]::join`, whose two copies in the
+/// wasm weigh more than the rest of this helper by far.
+pub(crate) fn join_parts<S: AsRef<str>>(parts: &[S], sep: &str) -> String {
+    let mut out = String::new();
+    for (i, p) in parts.iter().enumerate() {
+        if i > 0 {
+            out.push_str(sep);
+        }
+        out.push_str(p.as_ref());
+    }
+    out
+}
+
 /// The props the solver reads, by part role: `root` (the root box), a part `kind`, or `placed`
 /// (a part with a `placement`). `rp` checks every read against this table in debug builds, and
 /// SPEC-083 warns about a recipe prop missing from it (through `reads_prop`, which both use),
@@ -47,6 +153,9 @@ pub const READ_PROPS: &[(&str, &[&str])] = &[
             "paddingBlockStart",
             "paddingBlockEnd",
             "gap",
+            "columns",
+            "columnGap",
+            "rowGap",
             "cornerRadius",
             "cornerRadiusStartStart",
             "cornerRadiusStartEnd",
@@ -57,6 +166,14 @@ pub const READ_PROPS: &[(&str, &[&str])] = &[
             "strokeWidth",
             "strokeOpacity",
             "strokeOver",
+            "strokeDash",
+            "strokeGap",
+            "strokeCap",
+            "strokeSides",
+            "strokeDashAnchor",
+            "innerStroke",
+            "innerStrokeWidth",
+            "innerStrokeOpacity",
             "patternFill",
             "patternSize",
             "pressDifference",
@@ -64,6 +181,7 @@ pub const READ_PROPS: &[(&str, &[&str])] = &[
             "pressMinPerspective",
             "pressMaxPerspective",
             "opacity",
+            "shadow",
         ],
     ),
     (
@@ -73,17 +191,32 @@ pub const READ_PROPS: &[(&str, &[&str])] = &[
             "width",
             "height",
             "grow",
+            "fullBleed",
+            "aspectRatio",
+            "shadow",
             "cornerRadius",
+            "cornerRadiusStartStart",
+            "cornerRadiusStartEnd",
+            "cornerRadiusEndEnd",
+            "cornerRadiusEndStart",
             "fill",
             "stroke",
             "strokeWidth",
             "strokeOpacity",
+            "strokeDash",
+            "strokeGap",
+            "strokeCap",
+            "strokeSides",
+            "strokeDashAnchor",
             "patternFill",
             "patternSize",
             "justify",
             "direction",
             "align",
             "gap",
+            "columns",
+            "columnGap",
+            "rowGap",
             "paddingInlineStart",
             "paddingInlineEnd",
             "paddingBlockStart",
@@ -123,7 +256,21 @@ pub const READ_PROPS: &[(&str, &[&str])] = &[
         &["stroke", "strokeWidth", "strokeOpacity", "gapToParent"],
     ),
     ("placed", &["color"]),
+    (
+        "floating",
+        &[
+            "width",
+            "height",
+            "cornerRadius",
+            "fill",
+            "stroke",
+            "strokeWidth",
+            "strokeOpacity",
+            "shadow",
+        ],
+    ),
     ("component", &[]),
+    ("slot", &["width", "height", "direction", "align", "gap"]),
 ];
 
 /// The props the solver reads for a part: its role is `root` for the root part, `placed` when
@@ -138,13 +285,17 @@ pub fn read_props(role: &str) -> Option<&'static [&'static str]> {
 pub fn reads_prop(part: &Value, is_root: bool, name: &str) -> bool {
     let role = part_role(part, is_root);
     let has = |r: &str| read_props(r).is_some_and(|p| p.contains(&name));
-    has(role) || (matches!(role, "text" | "progress") && has("box"))
+    // A floating part with children is solved as the root of its own scene (spec: Floating parts).
+    let subtree = role == "floating" && part.get("children").is_some();
+    has(role) || (matches!(role, "text" | "progress") && has("box")) || (subtree && has("root"))
 }
 
 /// The role that selects a part's entry in `READ_PROPS`.
 pub fn part_role(part: &Value, is_root: bool) -> &str {
     if is_root {
         "root"
+    } else if part.get("floating").is_some() {
+        "floating"
     } else if part.get("placement").is_some() {
         "placed"
     } else {
@@ -153,6 +304,18 @@ pub fn part_role(part: &Value, is_root: bool) -> &str {
 }
 
 /// One render request: which component, at which size, in which state and mode.
+/// The request option a repeat inside a grid sets on each copy: its place in the grid row
+/// (`first`, `middle`, `last`, `only`), read by `when.rowPosition`.
+const ROW_POSITION: &str = "rowPosition";
+
+/// The per-corner radius props, in the order `[top-left, top-right, bottom-right, bottom-left]`.
+const CORNER_PROPS: [&str; 4] = [
+    "cornerRadiusStartStart",
+    "cornerRadiusStartEnd",
+    "cornerRadiusEndEnd",
+    "cornerRadiusEndStart",
+];
+
 #[derive(Debug, Clone, Default, serde::Deserialize)]
 #[serde(default)]
 pub struct RenderRequest {
@@ -170,6 +333,17 @@ pub struct RenderRequest {
     /// Replaces the default text-measurement table (the `textMetrics` request field).
     #[serde(rename = "textMetrics")]
     pub text_metrics: Option<TextMetrics>,
+    /// Components that fill the component's slots (`slots` request field), by slot name.
+    pub slots: HashMap<String, Vec<SlotFill>>,
+}
+
+/// One fill of a slot: a component and the options it is drawn with (spec: component-visuals.md,
+/// Slot parts).
+#[derive(Debug, Clone, Default, serde::Deserialize)]
+#[serde(default)]
+pub struct SlotFill {
+    pub component: String,
+    pub options: HashMap<String, Value>,
 }
 
 /// A request's `icon`: `{ "set", "name" }` or `"none"` (spec: component-visuals.md, Content icons).
@@ -213,28 +387,36 @@ impl std::str::FromStr for IconOverride {
     }
 }
 
-/// The label scenes and compiled recipes use for a token record.
 /// Sort key of a token among same-selector candidates: mode-context score, then the number of
 /// name fields (fewer is the more specific selector match). Equal keys are a true tie.
 fn rank_key(raw: &Value, ctx: &std::collections::HashMap<String, String>) -> (usize, usize) {
     let fields = raw
         .get("name")
         .and_then(Value::as_object)
-        .map_or(0, |o| o.len());
+        .map_or(0, |o| o.keys().filter(|k| *k != "legacyKey").count());
     (name_ctx_score(raw, ctx), fields)
 }
 
+/// The label scenes and compiled recipes use for a token record: its legacy name, derived by
+/// [`crate::naming::extract_legacy_key`] (a `legacyKey` pin wins), or the joined name fields
+/// for a name the derivation does not cover.
 pub fn token_label(rec: &crate::graph::TokenRecord) -> String {
-    let Some(name) = rec.raw.get("name").and_then(Value::as_object) else {
+    let Some(name) = rec.raw.get("name") else {
         return rec.name.clone();
     };
-    if let Some(k) = name.get("legacyKey").and_then(Value::as_str) {
-        return k.to_string();
+    if let Some(k) = crate::naming::extract_legacy_key(name) {
+        return k;
     }
-    name.values()
-        .filter_map(value_to_string)
-        .collect::<Vec<_>>()
-        .join("-")
+    let Some(name) = name.as_object() else {
+        return rec.name.clone();
+    };
+    join_parts(
+        &name
+            .values()
+            .filter_map(value_to_string)
+            .collect::<Vec<_>>(),
+        "-",
+    )
 }
 
 /// The relationship record that bound a token: its stable `uuid` (unset for a record without
@@ -294,6 +476,9 @@ pub struct SceneNode {
     /// Alpha of `stroke` (0 to 1), set when the recipe binds `strokeOpacity`; unset is opaque.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub stroke_opacity: Option<f64>,
+    /// A dashed or per-side stroke (`strokeDash`, `strokeSides`); unset draws the plain border.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub stroke_style: Option<crate::stroke::StrokeStyle>,
     /// Fraction of a `progress` ring the arc covers (0 to 1); unset draws the fixed spinner arc.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sweep: Option<f64>,
@@ -324,7 +509,266 @@ pub struct SceneNode {
     /// consumer that draws solid fills only.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub gradient: Option<Gradient>,
+    /// A picture drawn over `fill`, clipped to the box and its corners (see [`ImageFill`]).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub image: Option<ImageFill>,
+    /// Drop shadows drawn under the node, outside its box, first layer on top (CSS order).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub shadow: Vec<Shadow>,
+    /// Set when the part has a `path`: the box is drawn as this shape instead of a rounded
+    /// rectangle (fill, pattern, stroke and shadow follow the shape; `radius` is ignored).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub path: Option<PathShape>,
     pub tokens: Vec<TokenRef>,
+}
+
+/// A closed vector shape in a node's own pixel space (origin at the node's top-left corner):
+/// SVG path data of absolute or relative `M L H V C S Q T Z` commands, already scaled from the
+/// recipe's `viewBox` to the node's box, every subpath closed. Both renderers draw this string.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct PathShape {
+    pub d: String,
+    /// Fill with the even-odd rule instead of non-zero.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub even_odd: bool,
+}
+
+/// The longest `path.d` the engine reads, in bytes.
+pub const MAX_PATH_BYTES: usize = 4096;
+/// The most numbers a `path.d` may hold.
+pub const MAX_PATH_NUMBERS: usize = 1024;
+/// The largest coordinate magnitude a `path.d` may hold, in its own units.
+pub const MAX_PATH_COORD: f64 = 1.0e6;
+/// The largest coordinate magnitude after scaling to the part's box, in px.
+pub const MAX_PATH_SCALED: f64 = 100_000.0;
+/// The largest path part box, in px squared: a path costs a blur and a distance grid per pixel.
+pub const MAX_PATH_AREA: f64 = 250_000.0;
+
+/// Scale path data by `(sx, sy)` (relative commands scale the same way) and close every
+/// subpath, so a stroke and a fill see the same shape. Arcs are refused: a non-uniform scale
+/// does not map an arc to an arc.
+pub fn scale_path(d: &str, sx: f64, sy: f64) -> Result<String, String> {
+    if d.len() > MAX_PATH_BYTES {
+        return Err(format!("path data is longer than {MAX_PATH_BYTES} bytes"));
+    }
+    if !(sx.is_finite() && sy.is_finite() && sx > 0.0 && sy > 0.0) {
+        return Err("path scale is not a positive finite number".into());
+    }
+    let b = d.as_bytes();
+    let (mut i, mut out, mut open, mut started, mut count) = (0, String::new(), false, false, 0);
+    // The current point and subpath start, in scaled units, to turn a relative `m` that follows
+    // an implied close into an absolute `M`.
+    let (mut cur, mut start_pt) = ([0.0f64; 2], [0.0f64; 2]);
+    let skip = |i: &mut usize| {
+        while *i < b.len() && (b[*i].is_ascii_whitespace() || b[*i] == b',') {
+            *i += 1;
+        }
+    };
+    let at_num = |i: usize| {
+        b.get(i)
+            .is_some_and(|c| c.is_ascii_digit() || matches!(c, b'.' | b'-' | b'+'))
+    };
+    loop {
+        skip(&mut i);
+        let Some(&c) = b.get(i) else { break };
+        if !c.is_ascii_alphabetic() {
+            return Err(format!("expected a command at offset {i}"));
+        }
+        let up = c.to_ascii_uppercase();
+        let arity = match up {
+            b'M' | b'L' | b'T' => 2,
+            b'H' | b'V' => 1,
+            b'C' => 6,
+            b'S' | b'Q' => 4,
+            b'Z' => 0,
+            b'A' => return Err("arc commands are not supported; use C or Q".into()),
+            _ => return Err(format!("unknown path command '{}'", c as char)),
+        };
+        i += 1;
+        if up == b'Z' {
+            if open {
+                out.push('Z');
+                open = false;
+            }
+            cur = start_pt;
+            continue;
+        }
+        if !started && up != b'M' {
+            return Err("path data must start with a move".into());
+        }
+        started = true;
+        let mut first = true;
+        loop {
+            skip(&mut i);
+            if !at_num(i) {
+                if first {
+                    return Err(format!(
+                        "command '{}' needs numbers at offset {i}",
+                        c as char
+                    ));
+                }
+                break;
+            }
+            let mut vals = Vec::with_capacity(arity);
+            for k in 0..arity {
+                skip(&mut i);
+                let start = i;
+                if matches!(b.get(i), Some(b'-' | b'+')) {
+                    i += 1;
+                }
+                let digits = |i: &mut usize| {
+                    let from = *i;
+                    while b.get(*i).is_some_and(u8::is_ascii_digit) {
+                        *i += 1;
+                    }
+                    *i - from
+                };
+                let mut n = digits(&mut i);
+                if b.get(i) == Some(&b'.') {
+                    i += 1;
+                    n += digits(&mut i);
+                }
+                if n == 0 {
+                    return Err(format!("expected a number at offset {start}"));
+                }
+                if matches!(b.get(i), Some(b'e' | b'E')) {
+                    let save = i;
+                    i += 1;
+                    if matches!(b.get(i), Some(b'-' | b'+')) {
+                        i += 1;
+                    }
+                    if digits(&mut i) == 0 {
+                        i = save;
+                    }
+                }
+                let v: f64 = d[start..i]
+                    .parse()
+                    .ok()
+                    .filter(|v: &f64| v.is_finite() && v.abs() <= MAX_PATH_COORD)
+                    .ok_or_else(|| {
+                        format!("number at offset {start} is not within {MAX_PATH_COORD}")
+                    })?;
+                count += 1;
+                if count > MAX_PATH_NUMBERS {
+                    return Err(format!(
+                        "path data has more than {MAX_PATH_NUMBERS} numbers"
+                    ));
+                }
+                let scale = match (up, k % 2) {
+                    (b'V', _) | (_, 1) => sy,
+                    _ => sx,
+                };
+                let scaled = v * scale;
+                if !scaled.is_finite() || scaled.abs() > MAX_PATH_SCALED {
+                    return Err(format!(
+                        "number at offset {start} scales to beyond {MAX_PATH_SCALED}"
+                    ));
+                }
+                vals.push(((scaled * 1e4).round() / 1e4) + 0.0);
+            }
+            let rel = c.is_ascii_lowercase();
+            let base = if rel { cur } else { [0.0, 0.0] };
+            let end = match up {
+                b'H' => [base[0] + vals[0], cur[1]],
+                b'V' => [cur[0], base[1] + vals[0]],
+                b'C' => [base[0] + vals[4], base[1] + vals[5]],
+                b'S' | b'Q' => [base[0] + vals[2], base[1] + vals[3]],
+                _ => [base[0] + vals[0], base[1] + vals[1]],
+            };
+            if up == b'M' && first {
+                if open {
+                    // Closing returns to the subpath start, so a relative move is made absolute
+                    // from the point it was written relative to.
+                    out.push('Z');
+                    out.push('M');
+                    out.push_str(&format!("{} {}", end[0] + 0.0, end[1] + 0.0));
+                } else {
+                    out.push(c as char);
+                    out.push_str(&join_parts(
+                        &vals.iter().map(f64::to_string).collect::<Vec<_>>(),
+                        " ",
+                    ));
+                }
+                start_pt = end;
+            } else {
+                let letter = if up == b'M' {
+                    if rel {
+                        'l'
+                    } else {
+                        'L'
+                    }
+                } else {
+                    c as char
+                };
+                out.push(letter);
+                out.push_str(&join_parts(
+                    &vals.iter().map(f64::to_string).collect::<Vec<_>>(),
+                    " ",
+                ));
+            }
+            cur = end;
+            open = true;
+            first = false;
+        }
+    }
+    if open {
+        out.push('Z');
+    }
+    if out.is_empty() {
+        return Err("path data is empty".into());
+    }
+    Ok(out)
+}
+
+/// The shape a part's `path` source draws in a `w` x `h` box: its `d` scaled from `viewBox`
+/// (default: the box itself) to the box. `fillRule` is `nonzero` (default) or `evenodd`.
+pub fn path_shape(spec: &Value, w: f64, h: f64) -> Result<PathShape, String> {
+    let d = spec
+        .get("d")
+        .and_then(Value::as_str)
+        .ok_or("path needs a string `d`")?;
+    let (vw, vh) = match spec.get("viewBox") {
+        None => (w, h),
+        Some(v) => match v
+            .as_array()
+            .map(|a| a.iter().map(Value::as_f64).collect::<Vec<_>>())
+            .as_deref()
+        {
+            Some([Some(vw), Some(vh)])
+                if *vw > 0.0 && *vh > 0.0 && vw.is_finite() && vh.is_finite() =>
+            {
+                (*vw, *vh)
+            }
+            _ => return Err("path viewBox must be [width, height], both positive".into()),
+        },
+    };
+    let even_odd = match spec.get("fillRule").and_then(Value::as_str) {
+        None | Some("nonzero") => false,
+        Some("evenodd") => true,
+        Some(o) => return Err(format!("path fillRule '{o}' is not nonzero or evenodd")),
+    };
+    if !(w.is_finite() && h.is_finite() && w > 0.0 && h > 0.0) {
+        return Err("a path part needs a positive width and height".into());
+    }
+    if w * h > MAX_PATH_AREA {
+        return Err(format!("a path part is at most {MAX_PATH_AREA} px squared"));
+    }
+    Ok(PathShape {
+        d: scale_path(d, w / vw, h / vh)?,
+        even_odd,
+    })
+}
+
+/// One drop shadow layer: the box offset by (`x`, `y`) and grown by `spread` on every side,
+/// blurred by a Gaussian of standard deviation `blur / 2` (`blur` is the Figma radius and the
+/// CSS blur radius), filled with `color`. It is not drawn inside the node's own box.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Shadow {
+    pub x: f64,
+    pub y: f64,
+    pub blur: f64,
+    pub spread: f64,
+    pub color: String,
 }
 
 /// A linear gradient across a box. `from` and `to` are the ends of the gradient line in the
@@ -348,6 +792,50 @@ pub struct GradientStop {
     pub token: String,
 }
 
+/// An image fill on a box. A real image carries its `data:image/png;base64` URI in `href` and
+/// `dest`, the rectangle the whole image covers as `[x, y, w, h]` relative to the box's top-left
+/// (larger than the box for `cover`, clipped to it), computed from `fit` and `position`; every
+/// consumer draws the image stretched into `dest`. A placeholder (no source, or one that could
+/// not be drawn) has no `href` and `dest` is the box: the node itself then carries the neutral
+/// checkerboard in `fill` and `pattern`, so a consumer that draws no images still shows it.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct ImageFill {
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub href: String,
+    pub fit: String,
+    pub position: [f64; 2],
+    pub dest: [f64; 4],
+    /// The image's own size in pixels (0 for a placeholder).
+    pub size: [u32; 2],
+    pub placeholder: bool,
+}
+
+/// The colors of the placeholder checkerboard and the size of its squares.
+pub const IMAGE_PLACEHOLDER: (&str, &str, f64) = ("#d5d5d5", "#ebebeb", 8.0);
+
+/// Where the image of `iw` by `ih` pixels lands in a `w` by `h` box for `fit` (`cover`,
+/// `contain`, `fill` or `none`) aligned by `position` (`[0, 0]` start, `[1, 1]` end).
+pub fn image_dest(
+    fit: &str,
+    position: [f64; 2],
+    (iw, ih): (f64, f64),
+    (w, h): (f64, f64),
+) -> [f64; 4] {
+    let (dw, dh) = match fit {
+        "fill" => (w, h),
+        "contain" => {
+            let s = (w / iw).min(h / ih);
+            (iw * s, ih * s)
+        }
+        "none" => (iw, ih),
+        _ => {
+            let s = (w / iw).max(h / ih);
+            (iw * s, ih * s)
+        }
+    };
+    [(w - dw) * position[0], (h - dh) * position[1], dw, dh]
+}
+
 /// Alternating squares of `size` in `fill` and `alt`, starting with `fill` at the top-left of
 /// the node, clipped to its rounded box.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -357,7 +845,7 @@ pub struct Pattern {
 }
 
 /// An underline: `thickness` of the line and `offset`, the gap between the baseline and the
-/// top of the line. The baseline is taken 0.35 x `font_size` below the centre of the text's
+/// top of the line. The baseline is taken 0.35 x `font_size` below the center of the text's
 /// line box, so SVG and PNG agree whatever the font.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 pub struct Underline {
@@ -484,7 +972,7 @@ pub struct Scene {
 /// Solved container layout values, so a comparison can check literal (unbound) ones too.
 #[derive(Debug, Clone, Serialize)]
 pub struct Layout {
-    /// Set only when two or more children flow, since a gap needs a neighbour.
+    /// Set only when two or more children flow, since a gap needs a neighbor.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub gap: Option<f64>,
     /// `[top, right, bottom, left]`.
@@ -588,6 +1076,8 @@ impl Lookup {
 pub struct CompiledVariant {
     root: String,
     option_defaults: HashMap<String, Value>,
+    /// The recipe's `impliesState`: a true option counts as the state (see `active_states`).
+    implies: Value,
     parts: serde_json::Map<String, Value>,
     /// Icon geometry the parts' `drawing` keys name (see `CompileCx::attach_drawings`).
     drawings: serde_json::Map<String, Value>,
@@ -628,6 +1118,7 @@ impl CompiledVariant {
                 .as_object()
                 .map(|o| o.iter().map(|(k, v)| (k.clone(), v.clone())).collect())
                 .unwrap_or_default(),
+            implies: compiled["impliesState"].clone(),
             parts,
             drawings,
         })
@@ -635,12 +1126,16 @@ impl CompiledVariant {
 
     /// The variant as one JSON document, `{root, optionDefaults, parts, drawings}`.
     pub fn to_value(&self) -> Value {
-        serde_json::json!({
+        let mut v = serde_json::json!({
             "root": self.root,
             "optionDefaults": self.option_defaults,
             "parts": self.parts,
             "drawings": self.drawings,
-        })
+        });
+        if !self.implies.is_null() {
+            v["impliesState"] = self.implies.clone();
+        }
+        v
     }
 
     /// Read a variant written by [`CompiledVariant::to_value`].
@@ -648,6 +1143,7 @@ impl CompiledVariant {
         let wrap = serde_json::json!({
             "root": v["root"],
             "optionDefaults": v["optionDefaults"],
+            "impliesState": v["impliesState"],
             "variants": { "": v["parts"] },
             "drawings": v["drawings"],
         });
@@ -680,15 +1176,39 @@ struct CompileCx<'a> {
 /// How many levels of `component` parts a recipe may nest (host, nested, nested in nested).
 pub const MAX_NEST_DEPTH: usize = 2;
 
+/// The component a recipe `component` part draws: the `component` of the host's anatomy part
+/// of the same name (spec/anatomy-format.md, Another component as a part).
+pub(crate) fn part_component<'a>(graph: &'a TokenGraph, host: &str, part: &str) -> Option<&'a str> {
+    [graph.canonical_component(host), host]
+        .into_iter()
+        .find_map(|name| {
+            graph
+                .components
+                .iter()
+                .find(|c| c.name == name)?
+                .raw
+                .get("anatomy")?
+                .as_array()?
+                .iter()
+                .find(|p| p.get("name").and_then(Value::as_str) == Some(part))?
+                .get("component")?
+                .as_str()
+        })
+}
+
 /// Solve-time context: picks among compiled candidates for one request.
 struct Ctx<'a> {
     req: &'a RenderRequest,
     option_defaults: &'a HashMap<String, Value>,
+    implies: &'a Value,
     /// Where the copy being solved sits among a container's repeated copies (`first`,
     /// `middle`, `last`, `only`); `None` outside a repeated copy.
     position: Option<&'static str>,
     diags: Vec<String>,
 }
+
+/// Key of a set pin in a compiled candidate: `{ "allOf": [...] }` for an option declared `type: array`.
+const ALL_OF: &str = "allOf";
 
 /// Boolean options that act as an interaction state while true. Shared by `active_states`
 /// and `scoped_values`, so a relationship scoped by `isSelected: true` matches the same
@@ -921,7 +1441,10 @@ impl<'a> CompileCx<'a> {
                 Value::String(s) => Value::String(self.template(s)),
                 o => o.clone(),
             };
-            match name.get(k) {
+            let derived = (k == "legacyKey")
+                .then(|| crate::naming::extract_legacy_key(name).map(Value::String))
+                .flatten();
+            match derived.as_ref().or_else(|| name.get(k)) {
                 Some(Value::Array(a)) => a.contains(&want),
                 Some(have) => {
                     *have == want
@@ -1070,7 +1593,12 @@ impl<'a> CompileCx<'a> {
                 Value::Object(ident).to_string()
             }
         };
-        let key = format!("{}\u{1f}{property}\u{1f}{context}", self.req.component);
+        let position = crate::scope::selector_position(rel);
+        let scale = self.req.mode.get("scale").cloned().unwrap_or_default();
+        let key = format!(
+            "{}\u{1f}{property}\u{1f}{context}\u{1f}{position}\u{1f}{scale}",
+            self.req.component
+        );
         let cached = self.lookup.relationships.borrow().get(&key).cloned();
         let refs = cached.unwrap_or_else(|| {
             let declared: Vec<&str> = self
@@ -1081,6 +1609,20 @@ impl<'a> CompileCx<'a> {
                 .and_then(|c| c.raw.get("options"))
                 .and_then(Value::as_object)
                 .map(|o| o.keys().map(String::as_str).collect())
+                .unwrap_or_default();
+            let sets: Vec<&str> = self
+                .graph
+                .components
+                .iter()
+                .find(|c| c.name == self.req.component)
+                .and_then(|c| c.raw.get("options"))
+                .and_then(Value::as_object)
+                .map(|o| {
+                    o.iter()
+                        .filter(|(_, d)| d.get("type").and_then(Value::as_str) == Some("array"))
+                        .map(|(k, _)| k.as_str())
+                        .collect()
+                })
                 .unwrap_or_default();
             let by_scope = self.lookup.by_scope.get_or_init(|| {
                 let mut index: HashMap<(String, String, String), Vec<usize>> = HashMap::new();
@@ -1103,7 +1645,7 @@ impl<'a> CompileCx<'a> {
                 property.clone(),
                 context.clone(),
             );
-            let matched: Vec<usize> = if by_context.is_some() {
+            let mut matched: Vec<usize> = if by_context.is_some() {
                 by_scope.get(&scope_key).cloned().unwrap_or_default()
             } else {
                 let mut sel = rel.clone();
@@ -1117,13 +1659,46 @@ impl<'a> CompileCx<'a> {
                     })
                     .collect()
             };
+            // A record pinned to the stroke position the selector asks for replaces an unpinned
+            // record with the same other pins; a record pinned to the other position is not
+            // a candidate.
+            matched.retain(|&i| crate::scope::position_fits(rel, &self.graph.relationships[i].raw));
+            // A record pinned to the other scale is not a candidate at this one.
+            // shortcut: only a plain string scale is a pin; an array or anyOf scale still applies
+            // at every scale, upgrade when a recipe needs it.
+            matched.retain(|&i| {
+                self.graph.relationships[i]
+                    .raw
+                    .pointer("/scope/options/scale")
+                    .and_then(Value::as_str)
+                    .is_none_or(|s| scale.is_empty() || s == scale)
+            });
+            let other_pins = |raw: &Value| {
+                let mut o = raw
+                    .pointer("/scope/options")
+                    .and_then(Value::as_object)
+                    .cloned()
+                    .unwrap_or_default();
+                o.remove("position");
+                o
+            };
+            let pinned: Vec<_> = matched
+                .iter()
+                .map(|&i| &self.graph.relationships[i].raw)
+                .filter(|r| crate::scope::stroke_position(r).is_some())
+                .map(other_pins)
+                .collect();
+            matched.retain(|&i| {
+                let raw = &self.graph.relationships[i].raw;
+                crate::scope::stroke_position(raw).is_some() || !pinned.contains(&other_pins(raw))
+            });
             for i in matched {
                 let r = &self.graph.relationships[i];
                 let scope = r.raw.get("scope");
                 if let Some(rf) = r.raw.get("$ref").and_then(Value::as_str) {
                     // A record with an any-of is one candidate per alternative, so the solver
                     // and the compiled format only ever see plain pins and states.
-                    for (options, states) in scope_variants(scope, &declared) {
+                    for (options, states) in scope_variants(scope, &declared, &sets) {
                         refs.push((
                             rf.to_string(),
                             options,
@@ -1167,6 +1742,9 @@ impl<'a> CompileCx<'a> {
     /// A selector that uses `{option}` placeholders compiles once per declared value of that
     /// option, and each candidate pins that option, so the solver picks by the request.
     fn compile_source(&self, prop: &str, entry: &mut Value) {
+        if let Some(fallback) = entry.get_mut("fallback") {
+            self.compile_source(prop, fallback);
+        }
         let Some(obj) = entry.as_object_mut() else {
             return;
         };
@@ -1418,6 +1996,15 @@ impl<'a> CompileCx<'a> {
     /// Compile the sources of a `gradient` value source's stops, which bind colors and offsets
     /// like any other prop.
     fn compile_gradient(&self, entry: &mut Value) {
+        if let Some(layers) = entry.get_mut("shadow").and_then(Value::as_array_mut) {
+            for layer in layers {
+                for key in ["x", "y", "blur", "spread", "color"] {
+                    if let Some(source) = layer.get_mut(key) {
+                        self.compile_source("shadow", source);
+                    }
+                }
+            }
+        }
         let Some(stops) = entry
             .get_mut("gradient")
             .and_then(|g| g.get_mut("stops"))
@@ -1465,9 +2052,23 @@ impl<'a> CompileCx<'a> {
                 rep.insert("option".into(), o.into());
             }
             if part.get("kind").and_then(Value::as_str) == Some("component") {
-                let (nested, size) = self.compile_nested(id, part)?;
+                let name = part_component(self.graph, &self.req.component, id)
+                    .ok_or_else(|| {
+                        format!(
+                            "component part '{id}' has no anatomy part '{id}' with a `component` in '{}'",
+                            self.req.component
+                        )
+                    })?
+                    .to_string();
+                // The compiled part keeps carrying the component so readers of the compiled
+                // form (the solver, the slim WASM engine) are unchanged.
+                part["component"] = Value::String(name.clone());
+                let (nested, size) = self.compile_nested(id, &name, part)?;
                 part["nested"] = nested;
                 part["nestedSize"] = Value::String(size);
+            }
+            if part.get("kind").and_then(Value::as_str) == Some("slot") {
+                self.compile_slot(id, comp.map(|c| &c.raw), part)?;
             }
             if let Some(inset) = part.get_mut("placement").and_then(|p| p.get_mut("inset")) {
                 match inset {
@@ -1475,6 +2076,11 @@ impl<'a> CompileCx<'a> {
                         .iter_mut()
                         .for_each(|e| self.compile_source("inset", e)),
                     other => self.compile_source("inset", other),
+                }
+            }
+            for key in ["offset", "crossOffset"] {
+                if let Some(src) = part.get_mut("floating").and_then(|f| f.get_mut(key)) {
+                    self.compile_source(key, src);
                 }
             }
             if let Some(props) = part.get_mut("props").and_then(Value::as_object_mut) {
@@ -1493,27 +2099,97 @@ impl<'a> CompileCx<'a> {
                 expand_type_style(props);
             }
         }
+        // A ring listed in `children` is drawn around the scene its parent roots, after layout,
+        // so it leaves the flow and names that parent as its `host`.
+        let mut hosts = Vec::new();
+        for (id, part) in out_parts.iter_mut() {
+            if let Some(kids) = part.get_mut("children").and_then(Value::as_array_mut) {
+                kids.retain(|k| {
+                    let name = k.as_str().unwrap_or_default();
+                    let ring = parts
+                        .get(name)
+                        .is_some_and(|p| p.get("kind").and_then(Value::as_str) == Some("ring"));
+                    if ring {
+                        hosts.push((name.to_string(), id.clone()));
+                    }
+                    !ring
+                });
+            }
+        }
+        for (ring, host) in hosts {
+            if let Some(p) = out_parts.get_mut(&ring) {
+                p["host"] = Value::String(host);
+            }
+        }
         Ok(out_parts)
+    }
+
+    /// Embed what a `slot` part needs to draw any request fill without reading component data:
+    /// the slot's name, `acceptsOnly` and `max`, and for each accepted component its compiled
+    /// recipe at the size `sizeMap` chose and the part's `with` options (a nested solve ignores an
+    /// option its component does not declare).
+    /// The slot is the one of the host whose `part` is this recipe part.
+    fn compile_slot(&self, id: &str, host: Option<&Value>, part: &mut Value) -> Result<(), String> {
+        let slot = host
+            .and_then(|h| h.get("slots")?.as_array())
+            .and_then(|a| {
+                a.iter().find(|s| {
+                    s.get("part").and_then(Value::as_str) == Some(id)
+                        && s.get("collection").is_none()
+                })
+            })
+            .ok_or_else(|| {
+                format!(
+                    "slot part '{id}' is not the part of a slot of '{}'",
+                    self.req.component
+                )
+            })?
+            .clone();
+        let mut fills = serde_json::Map::new();
+        for name in slot
+            .get("accepts")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+        {
+            let (nested, size) = self.compile_nested(id, name, part)?;
+            let with = part.get("with").cloned().unwrap_or_default();
+            fills.insert(
+                name.to_string(),
+                serde_json::json!({ "nested": nested, "nestedSize": size, "with": with }),
+            );
+        }
+        part["slot"] = slot["name"].clone();
+        part["acceptsOnly"] =
+            Value::Bool(slot.get("acceptsOnly").and_then(Value::as_bool) == Some(true));
+        if let Some(max) = slot.get("max") {
+            part["max"] = max.clone();
+        }
+        part["fills"] = Value::Object(fills);
+        part.as_object_mut().map(|o| o.remove("with"));
+        Ok(())
     }
 
     /// The compiled variant of a `component` part's recipe, for this host size and mode, and
     /// the nested size `sizeMap` chose. The recipe resolves through the platform alias.
-    fn compile_nested(&self, id: &str, part: &Value) -> Result<(Value, String), String> {
-        let name = part
-            .get("component")
-            .and_then(Value::as_str)
-            .ok_or_else(|| format!("component part '{id}' names no component"))?;
+    fn compile_nested(
+        &self,
+        id: &str,
+        name: &str,
+        part: &Value,
+    ) -> Result<(Value, String), String> {
         let canonical = self.graph.canonical_component(name).to_string();
         if self.stack.contains(&canonical) {
             return Err(format!(
                 "component part '{id}' nests '{canonical}' inside itself ({})",
-                self.stack.join(" > ")
+                join_parts(self.stack, " > ")
             ));
         }
         if self.stack.len() > MAX_NEST_DEPTH {
             return Err(format!(
                 "component part '{id}' nests '{canonical}' more than {MAX_NEST_DEPTH} levels deep ({})",
-                self.stack.join(" > ")
+                join_parts(self.stack, " > ")
             ));
         }
         let recipe = self
@@ -1530,6 +2206,13 @@ impl<'a> CompileCx<'a> {
                 )
             })?
             .to_string();
+        // A recipe with one size (iOS switch-ios: the system control) serves every host size.
+        let size = match recipe.raw.get("sizeScale").and_then(Value::as_object) {
+            Some(scale) if scale.len() == 1 && !scale.contains_key(&size) => {
+                scale.keys().next().cloned().unwrap_or(size)
+            }
+            _ => size,
+        };
         let req = RenderRequest {
             component: canonical,
             size: size.clone(),
@@ -1592,6 +2275,7 @@ impl<'a> CompileCx<'a> {
             let mut cx = Ctx {
                 req: &req,
                 option_defaults: defaults,
+                implies: &Value::Null,
                 position: None,
                 diags: Vec::new(),
             };
@@ -1720,6 +2404,12 @@ impl Ctx<'_> {
         if name == "size" {
             return Value::String(self.req.size.clone());
         }
+        // A relationship's `scope.itemPosition` is compiled as this pin: the drawn copy's place.
+        if name == "itemPosition" {
+            return self
+                .position
+                .map_or(Value::Null, |p| Value::String(p.into()));
+        }
         self.req
             .options
             .get(name)
@@ -1750,6 +2440,20 @@ impl Ctx<'_> {
         if let Some(opts) = when.get("options").and_then(Value::as_object) {
             for (k, want) in opts {
                 let have = self.option(k);
+                if let Some(all) = want.get(ALL_OF).and_then(Value::as_array) {
+                    // A set pin applies when every member is in the requested set (a scalar
+                    // request is a set of one); the pin naming more members is the better fit.
+                    let held: Vec<&Value> = match &have {
+                        Value::Array(a) => a.iter().collect(),
+                        Value::Null => Vec::new(),
+                        one => vec![one],
+                    };
+                    if !all.iter().all(|m| held.contains(&m)) {
+                        return None;
+                    }
+                    score += all.len().max(1);
+                    continue;
+                }
                 let ok = match want {
                     Value::Array(any) => any.iter().any(|w| option_matches(&have, w)),
                     w => option_matches(&have, w),
@@ -1762,6 +2466,17 @@ impl Ctx<'_> {
         }
         if let Some(want) = when.get("position") {
             let ok = self.position.is_some_and(|p| match want {
+                Value::Array(any) => any.iter().any(|w| w.as_str() == Some(p)),
+                w => w.as_str() == Some(p),
+            });
+            if !ok {
+                return None;
+            }
+            score += 1;
+        }
+        if let Some(want) = when.get("rowPosition") {
+            let have = self.req.options.get(ROW_POSITION).and_then(Value::as_str);
+            let ok = have.is_some_and(|p| match want {
                 Value::Array(any) => any.iter().any(|w| w.as_str() == Some(p)),
                 w => w.as_str() == Some(p),
             });
@@ -1797,6 +2512,12 @@ impl Ctx<'_> {
                 active.push((*state).into());
             }
         }
+        for (opt, state) in self.implies.as_object().into_iter().flatten() {
+            let state = state.as_str().unwrap_or_default();
+            if self.option(opt) == Value::Bool(true) && !active.iter().any(|a| a == state) {
+                active.push(state.into());
+            }
+        }
         if self.req.states.is_empty() {
             active.push("default".into());
         }
@@ -1819,6 +2540,97 @@ impl Ctx<'_> {
         }
     }
 
+    /// Draw the part's `image` on a box: the picture its `source` names (an option or a
+    /// literal), laid out by `fit` and `position`. Without a source, or with one that cannot
+    /// be drawn (not a PNG data: URI, over a limit, corrupt), the box gets the placeholder;
+    /// only the second case reports a diagnostic. A path box ignores `image`.
+    fn apply_image(&mut self, n: &mut SceneNode, spec: &Value) {
+        let source = match spec.pointer("/source/option").and_then(Value::as_str) {
+            Some(name) => self.option(name),
+            None => spec
+                .pointer("/source/value")
+                .cloned()
+                .unwrap_or(Value::Null),
+        };
+        let uri = source.as_str().map(str::trim).filter(|s| !s.is_empty());
+        let fit = match spec.get("fit").and_then(Value::as_str) {
+            None => "cover",
+            Some(f @ ("cover" | "contain" | "fill" | "none")) => f,
+            Some(f) => {
+                self.diags.push(format!(
+                    "part '{}': image fit '{f}' is not cover, contain, fill or none; using cover",
+                    n.part
+                ));
+                "cover"
+            }
+        };
+        let position = match spec
+            .get("position")
+            .and_then(Value::as_array)
+            .map(Vec::as_slice)
+        {
+            Some([x, y]) => match (x.as_f64(), y.as_f64()) {
+                (Some(x), Some(y)) if x.is_finite() && y.is_finite() => {
+                    [x.clamp(0.0, 1.0), y.clamp(0.0, 1.0)]
+                }
+                _ => {
+                    self.diags.push(format!(
+                        "part '{}': image position must be two numbers; using the center",
+                        n.part
+                    ));
+                    [0.5, 0.5]
+                }
+            },
+            _ => [0.5, 0.5],
+        };
+        let mut why = None;
+        if let Some(uri) = uri {
+            match crate::image::decode_data_uri(uri) {
+                Ok(img) => {
+                    let dest = image_dest(
+                        fit,
+                        position,
+                        (f64::from(img.width), f64::from(img.height)),
+                        (n.w, n.h),
+                    );
+                    n.image = Some(ImageFill {
+                        href: uri.to_string(),
+                        fit: fit.into(),
+                        position,
+                        dest,
+                        size: [img.width, img.height],
+                        placeholder: false,
+                    });
+                    return;
+                }
+                Err(e) => why = Some(e),
+            }
+        } else if !source.is_null() && !source.is_string() {
+            why = Some("the source is not a string".to_string());
+        }
+        if let Some(e) = why {
+            self.diags.push(format!(
+                "part '{}': image not drawn: {e}; drawing the placeholder",
+                n.part
+            ));
+        }
+        let (fill, alt, size) = IMAGE_PLACEHOLDER;
+        n.gradient = None;
+        n.fill = Some(fill.into());
+        n.pattern = Some(Pattern {
+            alt: alt.into(),
+            size,
+        });
+        n.image = Some(ImageFill {
+            href: String::new(),
+            fit: fit.into(),
+            position,
+            dest: [0.0, 0.0, n.w, n.h],
+            size: [0, 0],
+            placeholder: true,
+        });
+    }
+
     /// The gradient a `gradient` value source describes. Every stop must resolve to a color
     /// and an offset; otherwise the whole gradient is dropped with a diagnostic, so a part
     /// never draws a gradient with a missing stop.
@@ -1832,6 +2644,14 @@ impl Ctx<'_> {
                 _ => default,
             }
         };
+        if let Some(ramp) = spec.get("ramp") {
+            let stops = self.ramp_stops(ramp)?;
+            return Some(Gradient {
+                from: end("from", [0.0, 0.0]),
+                to: end("to", [1.0, 1.0]),
+                stops,
+            });
+        }
         let mut stops = Vec::new();
         for (i, stop) in spec.get("stops")?.as_array()?.iter().enumerate() {
             let color = self.eval(stop.get("color"));
@@ -1872,6 +2692,103 @@ impl Ctx<'_> {
         })
     }
 
+    /// The stops of a `ramp` (see [`crate::ramp`]): a slider track, or with `z` one layer of a
+    /// color area. `color` is a string option (an unset one draws red with a diagnostic);
+    /// `channel`, `space` and `z` are options or literals. Anything that does not resolve
+    /// drops the gradient with a diagnostic, so the part draws its plain fill.
+    fn ramp_stops(&mut self, ramp: &Value) -> Option<Vec<GradientStop>> {
+        let text = |cx: &Self, key: &str| -> Option<String> {
+            let src = ramp.get(key)?;
+            let v = match src.get("option").and_then(Value::as_str) {
+                Some(name) => cx.option(name),
+                None => src.get("value").cloned().unwrap_or(Value::Null),
+            };
+            v.as_str().map(|s| s.trim().to_ascii_lowercase())
+        };
+        let color = match ramp.pointer("/color/option").and_then(Value::as_str) {
+            Some(name) => match self.option(name) {
+                Value::Null => None,
+                Value::String(s) => match crate::ramp::Color::parse(&s) {
+                    Some(c) => Some(c),
+                    None => {
+                        self.diags.push(format!(
+                            "ramp color option '{name}' value {s:?} is not a hex, rgb(), hsl() or hsb() color; drawing the default color"
+                        ));
+                        None
+                    }
+                },
+                v => {
+                    self.diags.push(format!(
+                        "ramp color option '{name}' value {v} is not a color string; drawing the default color"
+                    ));
+                    None
+                }
+            },
+            None => None,
+        };
+        let color = color.unwrap_or_else(|| {
+            if ramp.pointer("/color/option").is_some() {
+                self.diags.push(
+                    "ramp color is unset or invalid; drawing the ramp for hsl(0, 100%, 50%)".into(),
+                );
+            }
+            crate::ramp::Color {
+                space: crate::ramp::Space::Hsl,
+                c: [0.0, 100.0, 50.0],
+                a: 1.0,
+            }
+        });
+        let space = match text(self, "space") {
+            None if ramp.get("space").is_some() => {
+                self.diags
+                    .push("ramp space does not resolve; using the color's own".into());
+                None
+            }
+            None => None,
+            Some(s) => match crate::ramp::Space::parse(&s) {
+                Some(sp) => Some(sp),
+                None => {
+                    self.diags.push(format!(
+                        "ramp space {s:?} is not hsl, hsb or rgb; drawing the plain fill"
+                    ));
+                    return None;
+                }
+            },
+        };
+        let Some(channel) = text(self, "channel") else {
+            self.diags
+                .push("ramp channel does not resolve to a name; drawing the plain fill".into());
+            return None;
+        };
+        let stops = if ramp.get("z").is_some() {
+            let Some(z) = text(self, "z") else {
+                self.diags
+                    .push("ramp z does not resolve to a name; drawing the plain fill".into());
+                return None;
+            };
+            crate::ramp::area_layer(color, space, &channel, &z)
+        } else {
+            crate::ramp::track(color, &channel, space)
+        };
+        match stops {
+            Ok(stops) => Some(
+                stops
+                    .into_iter()
+                    .map(|(offset, color)| GradientStop {
+                        color,
+                        offset,
+                        token: String::new(),
+                    })
+                    .collect(),
+            ),
+            Err(why) => {
+                self.diags
+                    .push(format!("ramp: {why}; drawing the plain fill"));
+                None
+            }
+        }
+    }
+
     /// A text part's copy: its `text.option` when that string option is set, else its
     /// `text.fraction` as a percentage, else the request label.
     fn text_of(&self, part: &Value, label: &str) -> String {
@@ -1893,9 +2810,9 @@ impl Ctx<'_> {
         }
     }
 
-    fn eval(&mut self, source: Option<&Value>) -> Option<Resolved> {
-        let source = source?;
-        let chosen = match source {
+    /// The entry of a (possibly conditional) source whose `when` holds and ranks highest.
+    fn choose<'a>(&self, source: &'a Value) -> Option<&'a Value> {
+        match source {
             Value::Array(entries) => {
                 let mut best: Option<((i64, usize), &Value)> = None;
                 for e in entries {
@@ -1906,13 +2823,160 @@ impl Ctx<'_> {
                         }
                     }
                 }
-                best?.1
+                Some(best?.1)
             }
             other => {
                 self.when_score(other.get("when"))?;
-                other
+                Some(other)
             }
+        }
+    }
+
+    /// The dashed or per-side stroke a box part binds (`strokeDash`, `strokeGap`, `strokeCap`,
+    /// `strokeSides`, `strokeDashAnchor`). A value that cannot be read is reported and ignored:
+    /// that prop draws as unset.
+    fn stroke_style(&mut self, id: &str, part: &Value) -> Option<crate::stroke::StrokeStyle> {
+        let props = part.get("props")?;
+        let [dash, gap, cap, sides, anchor] = [
+            "strokeDash",
+            "strokeGap",
+            "strokeCap",
+            "strokeSides",
+            "strokeDashAnchor",
+        ]
+        .map(|name| self.eval(props.get(name)));
+        let mut bad = |what: &str, got: &str| {
+            self.diags.push(format!(
+                "part '{id}': {what} '{got}' is not a valid stroke style value; ignored"
+            ));
         };
+        let mut length = |what: &str, r: &Option<Resolved>| {
+            let r = r.as_ref()?;
+            let v = r.num().filter(|v| *v > 0.0);
+            if v.is_none() {
+                bad(what, &r.value);
+            }
+            v
+        };
+        let (d, g) = (length("strokeDash", &dash), length("strokeGap", &gap));
+        let mut flag = |what: &str, r: &Option<Resolved>, yes: &str, no: &str| {
+            let v = r.as_ref().map(|r| r.value.trim())?;
+            if v != yes && v != no {
+                bad(what, v);
+            }
+            Some(v == yes)
+        };
+        let round_cap = flag("strokeCap", &cap, "round", "butt").unwrap_or(false);
+        let scene_anchor = flag("strokeDashAnchor", &anchor, "scene", "box").unwrap_or(false);
+        let sides = sides.as_ref().and_then(|r| {
+            let mut on = [false; 4];
+            for word in r.value.split_whitespace() {
+                match ["top", "end", "bottom", "start"]
+                    .iter()
+                    .position(|s| *s == word)
+                {
+                    Some(i) => on[i] = true,
+                    None if word == "all" => on = [true; 4],
+                    None if word == "none" => {}
+                    None => {
+                        bad("strokeSides", &r.value);
+                        return None;
+                    }
+                }
+            }
+            Some(on)
+        });
+        let dash = d.map(|d| [d, g.unwrap_or(d)]);
+        let sides = sides.filter(|s| *s != [true; 4]);
+        (dash.is_some() || sides.is_some()).then_some(crate::stroke::StrokeStyle {
+            dash,
+            round_cap: round_cap && dash.is_some(),
+            sides,
+            scene_anchor: scene_anchor && dash.is_some(),
+        })
+    }
+
+    /// The drop shadows a `shadow` source describes. A layer whose `x`, `y`, `blur` or `color`
+    /// does not resolve (or whose `blur` or `spread` is not a number, `blur` not below 0) is
+    /// dropped with a diagnostic; `spread` defaults to 0.
+    fn shadows(&mut self, source: Option<&Value>) -> (Vec<Shadow>, Vec<TokenRef>) {
+        let layers = source
+            .and_then(|s| self.choose(s))
+            .and_then(|c| c.get("shadow"))
+            .and_then(Value::as_array);
+        let (mut out, mut tokens) = (Vec::new(), Vec::new());
+        for (i, layer) in layers.into_iter().flatten().enumerate() {
+            let mut num = |key: &str, default: Option<f64>| {
+                let r = self.eval(layer.get(key));
+                let n = r.as_ref().and_then(Resolved::num).or(default);
+                (n, r)
+            };
+            let (x, rx) = num("x", None);
+            let (y, ry) = num("y", None);
+            let (blur, rb) = num("blur", None);
+            let (spread, rs) = num("spread", Some(0.0));
+            let color = self.eval(layer.get("color"));
+            let blur = blur.filter(|b| *b >= 0.0).map(|b| {
+                if b > MAX_SHADOW_BLUR {
+                    self.diags.push(format!(
+                        "shadow layer {} blur {b} is above {MAX_SHADOW_BLUR}; drawing {MAX_SHADOW_BLUR}",
+                        i + 1
+                    ));
+                }
+                b.min(MAX_SHADOW_BLUR)
+            });
+            let color = color.filter(|c| css_color_alpha(&c.value).is_some());
+            match (x, y, blur, spread, color.as_ref()) {
+                (Some(x), Some(y), Some(_), Some(spread), Some(_))
+                    if ![x, y, spread]
+                        .iter()
+                        .all(|v| v.is_finite() && v.abs() <= MAX_SHADOW_REACH) =>
+                {
+                    self.diags.push(format!(
+                        "shadow layer {} x, y or spread is beyond {MAX_SHADOW_REACH}px; skipping it",
+                        i + 1
+                    ));
+                }
+                (Some(x), Some(y), Some(blur), Some(spread), Some(c)) => {
+                    out.push(Shadow {
+                        x,
+                        y,
+                        blur,
+                        spread,
+                        color: c.value.clone(),
+                    });
+                    let n = out.len();
+                    for (name, r) in [
+                        ("x", rx),
+                        ("y", ry),
+                        ("blur", rb),
+                        ("spread", rs),
+                        ("color", color),
+                    ] {
+                        let Some(r) = r.filter(|r| !r.token.is_empty()) else {
+                            continue;
+                        };
+                        tokens.push(TokenRef {
+                            prop: format!("shadow{n}.{name}"),
+                            token: r.token,
+                            value: r.value,
+                            chain: r.chain,
+                            relationship: r.relationship,
+                        });
+                    }
+                }
+                _ => self.diags.push(format!(
+                    "shadow layer {} needs x, y, a blur of 0 or more and a color (hex, rgb(), rgba() or transparent) that resolve (and a numeric spread); skipping it",
+                    i + 1
+                )),
+            }
+        }
+        (out, tokens)
+    }
+
+    fn eval(&mut self, source: Option<&Value>) -> Option<Resolved> {
+        let source = source?;
+        let chosen = self.choose(source)?;
         let relative_to = chosen
             .get("relativeTo")
             .and_then(Value::as_str)
@@ -1964,12 +3028,18 @@ impl Ctx<'_> {
                     gradient: None,
                 }),
                 None => {
+                    let fallback = chosen.get("fallback");
                     if !v.is_null() {
+                        let then = if fallback.is_some() {
+                            "using the fallback"
+                        } else {
+                            "drawing the unset size"
+                        };
                         self.diags.push(format!(
-                            "option '{name}' value {v} is not a positive number of pixels; drawing the unset size"
+                            "option '{name}' value {v} is not a positive number of pixels; {then}"
                         ));
                     }
-                    None
+                    self.eval(fallback)
                 }
             };
         }
@@ -2056,15 +3126,11 @@ impl Ctx<'_> {
                     .and_then(Value::as_array)
                     .is_none_or(|s| s.is_empty())
             };
-            if disabled {
-                fit.iter()
-                    .find(|c| no_states(c))
-                    .or_else(|| fit.iter().find(|c| precedence(c).is_empty()))
-                    .or_else(|| fit.first())
-                    .copied()
-            } else {
-                fit.first().copied()
-            }
+            fit.iter()
+                .find(|c| no_states(c))
+                .or_else(|| fit.iter().find(|c| disabled && precedence(c).is_empty()))
+                .or_else(|| fit.first())
+                .copied()
         });
         if let Some(c) = chosen {
             // Candidates tied with the chosen one that name a different token are ambiguous.
@@ -2081,9 +3147,18 @@ impl Ctx<'_> {
                             == c.get("states").and_then(Value::as_array).map(Vec::len)
                             && precedence(o) == precedence(c)))
             };
+            // A record pinned to a state that is not active takes no part in the render, so it
+            // cannot tie with the chosen candidate.
+            let applies = |o: &&Value| {
+                std::ptr::eq(*o, c)
+                    || o.get("states").and_then(Value::as_array).is_none_or(|st| {
+                        st.iter()
+                            .all(|x| x.as_str().is_some_and(|x| active.iter().any(|a| a == x)))
+                    })
+            };
             let mut tokens: Vec<&str> = fit
                 .iter()
-                .filter(|o| tied(o))
+                .filter(|o| applies(o) && tied(o))
                 .filter_map(|o| o.get("token").and_then(Value::as_str))
                 .collect();
             tokens.sort_unstable();
@@ -2154,24 +3229,43 @@ const RELATIONSHIP_RESERVED_OPTIONS: &[&str] = &["state", "scale", "colorScheme"
 /// component declares and leave out `state`, `scale`, `colorScheme` and `anyOf`; the states are
 /// normalized like a token `name.state` (so `key-focus` is `keyboard-focus`) and replace the
 /// token's own.
-fn scope_variants(scope: Option<&Value>, declared: &[&str]) -> Vec<(Option<Value>, Vec<String>)> {
+fn scope_variants(
+    scope: Option<&Value>,
+    declared: &[&str],
+    sets: &[&str],
+) -> Vec<(Option<Value>, Vec<String>)> {
     let options = scope
         .and_then(|s| s.get("options"))
         .and_then(Value::as_object);
-    let Some(options) = options else {
-        return vec![(None, Vec::new())];
+    let none = serde_json::Map::new();
+    let options = match options {
+        Some(o) => o,
+        None if scope.is_some_and(|s| s.get("itemPosition").is_some()) => &none,
+        None => return vec![(None, Vec::new())],
     };
     crate::scope::variants(options)
         .into_iter()
         .map(|v| {
-            let pinned: serde_json::Map<String, Value> = v
+            let mut pinned: serde_json::Map<String, Value> = v
                 .options
                 .into_iter()
                 .filter(|(k, _)| {
                     !RELATIONSHIP_RESERVED_OPTIONS.contains(&k.as_str())
                         && declared.contains(&k.as_str())
                 })
+                .map(|(k, v)| match v {
+                    // A set-valued option (`type: array`) pins every member, not any one of them.
+                    Value::Array(_) if sets.contains(&k.as_str()) => {
+                        let mut set = serde_json::Map::new();
+                        set.insert(ALL_OF.into(), v);
+                        (k, Value::Object(set))
+                    }
+                    v => (k, v),
+                })
                 .collect();
+            if let Some(p) = scope.and_then(|s| s.get("itemPosition")) {
+                pinned.insert("itemPosition".into(), p.clone());
+            }
             let states = v.states.iter().flat_map(|s| state_ids(s)).collect();
             (
                 (!pinned.is_empty()).then_some(Value::Object(pinned)),
@@ -2360,7 +3454,7 @@ fn split_top_level(s: &str) -> Vec<&str> {
 /// A CSS `linear-gradient(...)` a request can carry in an option read by an `option` value
 /// source, drawn over a `w` by `h` box. Reads an angle in `deg` or a `to` side or corner
 /// (default `180deg`), then two or more `<color> [<percentage>]` stops. A stop with no
-/// position is spread evenly between its neighbours. `None`: not that form, a stop color that
+/// position is spread evenly between its neighbors. `None`: not that form, a stop color that
 /// is not a solid color, a position outside 0 through 100%, or positions that decrease.
 fn parse_css_linear_gradient(s: &str, w: f64, h: f64) -> Option<Gradient> {
     let s = s.trim();
@@ -2415,7 +3509,7 @@ fn parse_css_linear_gradient(s: &str, w: f64, h: f64) -> Option<Gradient> {
         }
         stops.push((color.to_string(), pos));
     }
-    // The first and last stops default to the ends; the rest spread between their neighbours.
+    // The first and last stops default to the ends; the rest spread between their neighbors.
     let last = stops.len() - 1;
     stops[0].1.get_or_insert(0.0);
     stops[last].1.get_or_insert(1.0);
@@ -2474,7 +3568,10 @@ fn option_source_names(parts: &serde_json::Map<String, Value>) -> Vec<String> {
                         out.push(n.to_string());
                     }
                 }
-                o.values().for_each(|x| walk(x, out));
+                // A ramp reads its own options (a color string, a channel name), not solid colors.
+                o.iter()
+                    .filter(|(k, _)| k.as_str() != "ramp")
+                    .for_each(|(_, x)| walk(x, out));
             }
             _ => {}
         }
@@ -2564,13 +3661,14 @@ pub fn recipe_options(recipe: &Value) -> (Vec<String>, Vec<String>) {
 
 /// [`recipe_options`] for a recipe bound to a component's data: it also counts the component
 /// options pinned (`scope.options`) by the relationships the recipe binds, since a recipe
-/// that moves its conditions into relationships no longer names those options itself.
+/// that moves its conditions into relationships no longer names those options itself. A part's
+/// anatomy `presentWhen` counts as its recipe condition.
 pub fn recipe_options_in(
     graph: &TokenGraph,
     recipe: &Value,
     component: &str,
 ) -> (Vec<String>, Vec<String>) {
-    let (mut used, structural) = recipe_options(recipe);
+    let (mut used, structural) = recipe_options(&recipe_with_presence(graph, recipe, component));
     // The array option a container repeats a child over counts as read.
     let comp = graph.components.iter().find(|c| c.name == component);
     for part in recipe
@@ -2659,10 +3757,14 @@ pub fn with_context_selectors(recipe: &Value, graph: &TokenGraph, component: &st
                         });
                         if let Some(c) = ctx {
                             let property = sel.get("property").cloned().unwrap_or_default();
+                            let position = sel.get("position").cloned();
                             *sel = serde_json::Map::from_iter([
                                 ("property".to_string(), property),
                                 ("context".to_string(), Value::String(c.trim().to_string())),
                             ]);
+                            if let Some(p) = position {
+                                sel.insert("position".into(), p);
+                            }
                         }
                     }
                 }
@@ -2704,6 +3806,50 @@ fn component_option_defaults(graph: &TokenGraph, component: &str) -> HashMap<Str
         .unwrap_or_default()
 }
 
+/// The recipe's parts with each anatomy part's `presentWhen` folded into the part's
+/// `visibleWhen`: presence is read from the anatomy, and the recipe keeps only `position`
+/// (spec/anatomy-format.md, `presentWhen`).
+fn parts_with_presence(
+    graph: &TokenGraph,
+    component: &str,
+    parts: &serde_json::Map<String, Value>,
+) -> serde_json::Map<String, Value> {
+    let anatomy = [graph.canonical_component(component), component]
+        .into_iter()
+        .find_map(|name| graph.components.iter().find(|c| c.name == name))
+        .and_then(|c| c.raw.get("anatomy")?.as_array());
+    let mut parts = parts.clone();
+    for (name, part) in parts.iter_mut() {
+        crate::behavior::expand_facets(graph, component, part);
+        let when = anatomy
+            .and_then(|a| {
+                a.iter()
+                    .find(|p| p.get("name").and_then(Value::as_str) == Some(name))
+            })
+            .and_then(|p| p.get("presentWhen")?.as_object());
+        let (Some(when), Some(part)) = (when, part.as_object_mut()) else {
+            continue;
+        };
+        let visible = part
+            .entry("visibleWhen")
+            .or_insert_with(|| Value::Object(Default::default()));
+        if let Some(visible) = visible.as_object_mut() {
+            visible.extend(when.iter().map(|(k, v)| (k.clone(), v.clone())));
+        }
+    }
+    parts
+}
+
+/// `recipe` with each part's anatomy `presentWhen` folded into its `visibleWhen`, so a reader
+/// of a recipe's conditions sees presence as well.
+pub fn recipe_with_presence(graph: &TokenGraph, recipe: &Value, component: &str) -> Value {
+    let mut folded = recipe.clone();
+    if let Some(parts) = recipe.get("parts").and_then(Value::as_object) {
+        folded["parts"] = Value::Object(parts_with_presence(graph, component, parts));
+    }
+    folded
+}
+
 /// Pre-resolve every token and relationship binding in a recipe so a renderer needs
 /// no token graph. Each binding becomes a `candidates` list (`{value, token, states}`,
 /// best mode fit first) per `size|colorScheme|scale`; the renderer only applies the
@@ -2722,6 +3868,7 @@ pub fn compile_recipe(
         .get("parts")
         .and_then(Value::as_object)
         .ok_or("recipe has no parts")?;
+    let parts = &parts_with_presence(graph, component, parts);
     let option_defaults = component_option_defaults(graph, component);
 
     let lookup = Lookup::default();
@@ -2760,6 +3907,7 @@ pub fn compile_recipe(
         "root": recipe.get("root"),
         "sizeScale": recipe.get("sizeScale"),
         "optionDefaults": option_defaults,
+        "impliesState": recipe.get("impliesState"),
         "variants": variants,
         "drawings": drawings,
     }))
@@ -2784,6 +3932,7 @@ fn compile_variant(
         .get("parts")
         .and_then(Value::as_object)
         .ok_or("recipe has no parts")?;
+    let parts = &parts_with_presence(graph, &req.component, parts);
     let root = recipe
         .get("root")
         .and_then(Value::as_str)
@@ -2812,6 +3961,7 @@ fn compile_variant(
     Ok(CompiledVariant {
         root: root.into(),
         option_defaults,
+        implies: recipe["impliesState"].clone(),
         parts: compiled,
         drawings,
     })
@@ -2900,7 +4050,52 @@ pub fn build_scene_cached(
 /// `req` must have the size and mode the variant was compiled for. A container whose
 /// `repeat` names a child draws that child once per entry (see [`solve_copies`]).
 pub fn solve(variant: &CompiledVariant, req: &RenderRequest) -> Result<Scene, String> {
-    solve_root(variant, &variant.root, req, None)
+    let _scene = SceneGuard::enter();
+    let mut scene = solve_root(variant, &variant.root, req, None)?;
+    scene.diagnostics.extend(unmatched_slot_keys(variant, req));
+    Ok(scene)
+}
+
+/// One warning per request `slots` key that is no slot name of the recipe's slot parts. A key
+/// that is a part id (`options` for slot `default`) is called out: the request keys by name.
+fn unmatched_slot_keys(variant: &CompiledVariant, req: &RenderRequest) -> Vec<String> {
+    let mut slots: Vec<(&str, &str)> = variant
+        .parts
+        .iter()
+        .filter(|(_, p)| p.get("kind").and_then(Value::as_str) == Some("slot"))
+        .filter_map(|(id, p)| Some((p.get("slot")?.as_str()?, id.as_str())))
+        .collect();
+    slots.sort_unstable();
+    let mut keys: Vec<&String> = req
+        .slots
+        .keys()
+        .filter(|k| !slots.iter().any(|(n, _)| n == k))
+        .collect();
+    keys.sort_unstable();
+    let list = if slots.is_empty() {
+        "none".to_string()
+    } else {
+        join_parts(
+            &slots
+                .iter()
+                .map(|(n, id)| format!("{n} (part '{id}')"))
+                .collect::<Vec<_>>(),
+            ", ",
+        )
+    };
+    keys.into_iter()
+        .map(|k| {
+            let c = &req.component;
+            match slots.iter().find(|(_, id)| id == k) {
+                Some((n, _)) => format!(
+                    "slots: request key '{k}' is the part id of slot '{n}'; use the slot name. Slots with a part: {list}"
+                ),
+                None => format!(
+                    "slots: request key '{k}' is not a slot of '{c}'; slots with a part: {list}"
+                ),
+            }
+        })
+        .collect()
 }
 
 /// [`solve`] with `root_id` as the root: a repeated part is solved as the root of its own
@@ -2951,6 +4146,7 @@ fn solve_root(
     let mut cx = Ctx {
         req,
         option_defaults: &variant.option_defaults,
+        implies: &variant.implies,
         position,
         diags,
     };
@@ -3051,12 +4247,10 @@ fn solve_root(
     let stroke_w = rp(&mut cx, root, "strokeWidth");
     let stroke_o = rp(&mut cx, root, "strokeOpacity");
     let stroke_over = rp(&mut cx, root, "strokeOver").is_some_and(|r| r.value.trim() == "true");
-    let corner_names = [
-        "cornerRadiusStartStart",
-        "cornerRadiusStartEnd",
-        "cornerRadiusEndEnd",
-        "cornerRadiusEndStart",
-    ];
+    let inner_stroke = rp(&mut cx, root, "innerStroke");
+    let inner_w = rp(&mut cx, root, "innerStrokeWidth");
+    let inner_o = rp(&mut cx, root, "innerStrokeOpacity");
+    let corner_names = CORNER_PROPS;
     let corners: Vec<Option<Resolved>> =
         corner_names.iter().map(|n| rp(&mut cx, root, n)).collect();
     for (n, r) in corner_names.iter().zip(&corners) {
@@ -3066,6 +4260,9 @@ fn solve_root(
         ("stroke", &stroke),
         ("strokeWidth", &stroke_w),
         ("strokeOpacity", &stroke_o),
+        ("innerStroke", &inner_stroke),
+        ("innerStrokeWidth", &inner_w),
+        ("innerStrokeOpacity", &inner_o),
         ("width", &root_width),
         ("minWidth", &min_width),
         ("height", &height),
@@ -3129,13 +4326,46 @@ fn solve_root(
         defer_width: false,
         width: fixed_w.map(|w| w.max(min_w) - pad_s - pad_e),
         height: explicit_h.map(|h| h - pad_bs - pad_be),
-        corner_radius: radius.as_ref().and_then(Resolved::num),
+        // A ratio of the height (a pill is 0.5) needs the root's height; without one the
+        // nested root cannot inherit it.
+        corner_radius: radius.as_ref().and_then(|r| {
+            let v = r.num()?;
+            match r.relative_to.as_deref() {
+                Some("height") => explicit_h.map(|h| v * h),
+                _ => Some(v),
+            }
+        }),
+        content_color: None,
+    };
+    let content_color = host_content_color(&mut cx, root, parts);
+    let host = Host {
+        content_color: content_color.as_deref(),
+        ..host
     };
     let gap = gap.as_ref().and_then(Resolved::num).unwrap_or(0.0);
     let direction = rp(&mut cx, root, "direction");
     let align = rp(&mut cx, root, "align");
     let justify = rp(&mut cx, root, "justify");
-    let column = layout_keyword(&mut cx, "direction", &direction, &["row", "column"]) == "column";
+    let direction = layout_keyword(
+        &mut cx,
+        "direction",
+        &direction,
+        &["row", "column", "stack", "grid"],
+    );
+    let (column, stack, grid) = (
+        direction == "column",
+        direction == "stack",
+        direction == "grid",
+    );
+    let grid_props = grid.then(|| {
+        let cols = rp(&mut cx, root, "columns");
+        let col_gap = rp(&mut cx, root, "columnGap");
+        let row_gap = rp(&mut cx, root, "rowGap");
+        for (n, r) in [("columnGap", &col_gap), ("rowGap", &row_gap)] {
+            track(&mut container_tokens, n, r);
+        }
+        (cols, col_gap, row_gap)
+    });
     let align = layout_keyword(&mut cx, "align", &align, &["start", "center", "end"]);
     let justify = layout_keyword(&mut cx, "justify", &justify, &["start", "center", "end"]);
     let press_diff = rp(&mut cx, root, "pressDifference");
@@ -3174,6 +4404,13 @@ fn solve_root(
         stroke_opacity: Option<f64>,
         sweep: Option<f64>,
         radius: Option<Resolved>,
+        // Per-corner radii `[start-start, start-end, end-end, end-start]` a flowed box binds.
+        corners: [Option<Resolved>; 4],
+        // A stack child's own `justify` and `align`; unset follows the stack root's.
+        own_justify: Option<String>,
+        own_align: Option<String>,
+        // A stack child's width as a fraction of the stack's inner width (`relativeTo: parent`).
+        w_of_parent: Option<f64>,
         tokens: Vec<TokenRef>,
         row: Option<Row>,
         auto_w: bool,
@@ -3185,9 +4422,14 @@ fn solve_root(
         lines: Vec<String>,
         // A `component` part's solved recipe.
         nested: Option<Nested>,
+        rotation: Option<f64>,
         // A `component` part that inherits a width the root does not fix: solved again once
         // the root's width is known.
         refill: bool,
+        // A box that ignores the root's inline padding (`fullBleed`) and one whose height is
+        // its width over a ratio (`aspectRatio`).
+        full_bleed: bool,
+        aspect: f64,
     }
     // A flowed box with a bound `direction` lays its children out in a row. Items keep their
     // outer size (a text part includes its padding) and the offset of the node inside it.
@@ -3203,10 +4445,12 @@ fn solve_root(
         group: Vec<Nested>,
         group_gap: f64,
         group_align: String,
+        group_col: bool,
     }
     struct Row {
         items: Vec<RowItem>,
         align: String,
+        justify: String,
         gap: f64,
         pad_s: f64,
         pad_e: f64,
@@ -3241,8 +4485,13 @@ fn solve_root(
                 id,
                 rep,
                 column,
-                inner,
-                min_w - pad_s - pad_e,
+                (inner, min_w - pad_s - pad_e),
+                grid_props
+                    .as_ref()
+                    .and_then(|g| g.0.as_ref())
+                    .and_then(Resolved::num)
+                    .filter(|c| *c >= 1.0)
+                    .map(|c| c.min(MAX_GRID_COLUMNS as f64) as usize),
             )?;
             for n in copies {
                 flow.push(Child {
@@ -3264,6 +4513,36 @@ fn solve_root(
             continue;
         }
         let kind = part.get("kind").and_then(Value::as_str).unwrap_or("box");
+        // A box that is a grid or repeats a child lays out as the root of its own scene.
+        if kind == "box"
+            && (part.get("repeat").is_some()
+                || rp(&mut cx, part, "direction").is_some_and(|d| d.value.trim() == "grid"))
+        {
+            if let Some(n) = solve_subtree(&mut cx, variant, id, position)? {
+                flow.push(Child {
+                    id: id.clone(),
+                    kind: "component".into(),
+                    w: n.w,
+                    h: n.h,
+                    nested: Some(n),
+                    ..Default::default()
+                });
+            }
+            continue;
+        }
+        if kind == "slot" {
+            if let Some(n) = slot_nested(&mut cx, id, part, (&rp, &track)) {
+                flow.push(Child {
+                    id: id.clone(),
+                    kind: "component".into(),
+                    w: n.w,
+                    h: n.h,
+                    nested: Some(n),
+                    ..Default::default()
+                });
+            }
+            continue;
+        }
         let mut tokens = Vec::new();
         let color = (kind != "component")
             .then(|| rp(&mut cx, part, "color"))
@@ -3288,6 +4567,10 @@ fn solve_root(
             stroke_opacity: None,
             sweep: None,
             radius: None,
+            corners: Default::default(),
+            own_justify: None,
+            own_align: None,
+            w_of_parent: None,
             tokens,
             row: None,
             auto_w: false,
@@ -3296,7 +4579,10 @@ fn solve_root(
             line_h: 0.0,
             lines: Vec::new(),
             nested: None,
+            rotation: None,
             refill: false,
+            full_bleed: false,
+            aspect: 0.0,
         };
         match kind {
             "component" => {
@@ -3319,12 +4605,38 @@ fn solve_root(
                 track(&mut c.tokens, "width", &w);
                 track(&mut c.tokens, "height", &bh);
                 c.w = w.as_ref().and_then(Resolved::num).unwrap_or(0.0);
+                if let Some(f) = w
+                    .as_ref()
+                    .filter(|w| w.relative_to.as_deref() == Some("parent"))
+                {
+                    (c.w, c.w_of_parent) = (0.0, f.num());
+                }
                 c.auto_w = w.is_none();
                 let g = rp(&mut cx, part, "grow");
                 c.grow = grow_share(&g);
                 c.h = bh.as_ref().and_then(Resolved::num).unwrap_or(0.0);
+                c.full_bleed =
+                    box_prop(&mut cx, part, "fullBleed").is_some_and(|r| r.value == "true");
+                if part.pointer("/props/aspectRatio").is_some() {
+                    match box_prop(&mut cx, part, "aspectRatio")
+                        .and_then(|r| r.num())
+                        .filter(|v| *v > 0.0)
+                    {
+                        _ if c.h != 0.0 => cx.diags.push(format!(
+                            "part '{id}' binds a height and an aspectRatio; the height wins"
+                        )),
+                        Some(v) => c.aspect = v,
+                        None => cx.diags.push(format!(
+                            "part '{id}': aspectRatio is not a positive number; ignoring it"
+                        )),
+                    }
+                }
                 c.radius = rp(&mut cx, part, "cornerRadius");
                 track(&mut c.tokens, "cornerRadius", &c.radius);
+                for (i, name) in CORNER_PROPS.iter().enumerate() {
+                    c.corners[i] = rp(&mut cx, part, name);
+                    track(&mut c.tokens, name, &c.corners[i]);
+                }
                 // A flowed box paints itself and hosts its children, like a nested box.
                 let bfill = rp(&mut cx, part, "fill");
                 let bstroke = rp(&mut cx, part, "stroke");
@@ -3359,11 +4671,34 @@ fn solve_root(
                     if bh.is_none() {
                         c.h = pads[2] + pads[3];
                     }
+                    // Inside a stack root a child places itself with its own `justify` and `align`.
+                    for (name, slot) in
+                        [("justify", &mut c.own_justify), ("align", &mut c.own_align)]
+                    {
+                        let r = rp(&mut cx, part, name);
+                        track(&mut c.tokens, name, &r);
+                        if r.is_some() {
+                            *slot = Some(layout_keyword(
+                                &mut cx,
+                                name,
+                                &r,
+                                &["start", "center", "end"],
+                            ));
+                        }
+                    }
                 } else {
                     layout_keyword(&mut cx, "direction", &rdir, &["row"]);
                     let ralign = rp(&mut cx, part, "align");
                     let ralign =
                         layout_keyword(&mut cx, "align", &ralign, &["start", "center", "end"]);
+                    // Unlike the root, an unbound row box packs at the start.
+                    let rjustify = rp(&mut cx, part, "justify");
+                    track(&mut c.tokens, "justify", &rjustify);
+                    let rjustify = if rjustify.is_some() {
+                        layout_keyword(&mut cx, "justify", &rjustify, &["start", "center", "end"])
+                    } else {
+                        "start".into()
+                    };
                     let rgap = rp(&mut cx, part, "gap");
                     track(&mut c.tokens, "gap", &rgap);
                     let rgap = rgap.as_ref().and_then(Resolved::num).unwrap_or(0.0);
@@ -3383,6 +4718,55 @@ fn solve_root(
                             continue;
                         }
                         let nkind = np.get("kind").and_then(Value::as_str).unwrap_or("box");
+                        if nkind == "slot" {
+                            let group = solve_slot(&mut cx, &nid, np);
+                            let mut tokens = Vec::new();
+                            let nw = rp(&mut cx, np, "width");
+                            let nh = rp(&mut cx, np, "height");
+                            track(&mut tokens, "width", &nw);
+                            track(&mut tokens, "height", &nh);
+                            let mut node = blank_node(&nid, "box");
+                            let (mut group_gap, mut group_align) = (0.0, String::new());
+                            let mut group_col = false;
+                            if group.is_empty() {
+                                // The empty-slot placeholder is a recipe literal (spec:
+                                // component-visuals.md, Slot parts); no placeholder, no node.
+                                let Some(ph) = np.get("placeholder") else {
+                                    continue;
+                                };
+                                let side =
+                                    |k: &str| ph.get(k).and_then(Value::as_f64).unwrap_or(0.0);
+                                (node.w, node.h) = (side("width"), side("height"));
+                            } else {
+                                let g = group_layout(
+                                    &mut cx,
+                                    np,
+                                    &group,
+                                    &nw,
+                                    &nh,
+                                    &mut tokens,
+                                    (&rp, &track),
+                                );
+                                (node.w, node.h) = (g.w, g.h);
+                                (group_gap, group_align, group_col) = (g.gap, g.align, g.col);
+                            }
+                            node.tokens = tokens;
+                            items.push(RowItem {
+                                ow: node.w,
+                                oh: node.h,
+                                node,
+                                ox: 0.0,
+                                oy: 0.0,
+                                grow: 0.0,
+                                nested: None,
+                                group,
+                                group_gap,
+                                group_align,
+                                group_col,
+                            });
+                            continue;
+                        }
+                        let nkind = np.get("kind").and_then(Value::as_str).unwrap_or("box");
                         if nkind == "component" {
                             if let Some(n) = solve_component(&mut cx, &nid, np, &Host::default()) {
                                 let mut node = blank_node(&nid, nkind);
@@ -3398,6 +4782,7 @@ fn solve_root(
                                     group: Vec::new(),
                                     group_gap: 0.0,
                                     group_align: String::new(),
+                                    group_col: false,
                                 });
                             }
                             continue;
@@ -3426,7 +4811,11 @@ fn solve_root(
                             underline: None,
                             pattern: None,
                             gradient: None,
+                            image: None,
+                            shadow: Vec::new(),
+                            path: None,
                             stroke_opacity: None,
+                            stroke_style: None,
                             tokens: Vec::new(),
                         };
                         let nw = rp(&mut cx, np, "width");
@@ -3440,6 +4829,7 @@ fn solve_root(
                         let (mut ox, mut oy) = (0.0, 0.0);
                         let mut group: Vec<Nested> = Vec::new();
                         let (mut group_gap, mut group_align) = (0.0, String::new());
+                        let mut group_col2 = false;
                         let grow = if matches!(nkind, "text" | "box") {
                             grow_share(&rp(&mut cx, np, "grow"))
                         } else {
@@ -3564,27 +4954,17 @@ fn solve_root(
                                     if group.is_empty() {
                                         continue;
                                     }
-                                    let gdir = rp(&mut cx, np, "direction");
-                                    layout_keyword(&mut cx, "direction", &gdir, &["row"]);
-                                    let galign = rp(&mut cx, np, "align");
-                                    group_align = layout_keyword(
+                                    let g = group_layout(
                                         &mut cx,
-                                        "align",
-                                        &galign,
-                                        &["start", "center", "end"],
+                                        np,
+                                        &group,
+                                        &nw,
+                                        &nh,
+                                        &mut tokens,
+                                        (&rp, &track),
                                     );
-                                    let ggap = rp(&mut cx, np, "gap");
-                                    track(&mut tokens, "gap", &ggap);
-                                    group_gap =
-                                        ggap.as_ref().and_then(Resolved::num).unwrap_or(0.0);
-                                    let sum = group.iter().map(|n| n.w).sum::<f64>()
-                                        + group_gap * (group.len() - 1) as f64;
-                                    if nw.is_none() {
-                                        node.w = sum;
-                                    }
-                                    if nh.is_none() {
-                                        node.h = group.iter().map(|n| n.h).fold(0.0, f64::max);
-                                    }
+                                    (group_gap, group_align, group_col2) = (g.gap, g.align, g.col);
+                                    (node.w, node.h) = (g.w, g.h);
                                     (ow, oh) = (node.w, node.h);
                                 }
                             }
@@ -3601,6 +4981,7 @@ fn solve_root(
                             group,
                             group_gap,
                             group_align,
+                            group_col: group_col2,
                         });
                     }
                     let sum = items.iter().map(|i| i.ow).sum::<f64>()
@@ -3615,6 +4996,7 @@ fn solve_root(
                     c.row = Some(Row {
                         items,
                         align: ralign,
+                        justify: rjustify,
                         gap: rgap,
                         pad_s: pads[0],
                         pad_e: pads[1],
@@ -3638,6 +5020,10 @@ fn solve_root(
                     track(&mut c.tokens, "strokeWidth", &psw);
                     c.stroke_width = psw.as_ref().and_then(Resolved::num).unwrap_or(0.0);
                     c.sweep = rp(&mut cx, part, "sweep").as_ref().and_then(Resolved::num);
+                } else {
+                    c.rotation = rp(&mut cx, part, "rotation")
+                        .as_ref()
+                        .and_then(Resolved::num);
                 }
             }
             "text" => {
@@ -3685,13 +5071,17 @@ fn solve_root(
     // A text part with `overflow` breaks (or truncates) against the width the root leaves it:
     // the fixed width minus the inline padding, the gaps and the other parts. Several such
     // parts share what is left equally. With no fixed width the text hugs and never breaks.
-    let gaps = gap * flow.len().saturating_sub(1) as f64;
+    let gaps = if stack {
+        0.0
+    } else {
+        gap * flow.len().saturating_sub(1) as f64
+    };
     let mut word_overflow = false;
     let mut fixed_over = false;
     let n_wrap = flow.iter().filter(|c| c.overflow.is_some()).count();
     if let (Some(fw), true) = (fixed_w, n_wrap > 0) {
         let inner = fw.max(min_w) - pad_s - pad_e;
-        let raw = if column {
+        let raw = if column || stack || grid {
             inner
         } else {
             let others: f64 = flow
@@ -3753,11 +5143,18 @@ fn solve_root(
             })
             .fold(0.0, f64::max)
     };
-    let (tallest, tallest_one_line) = (tall(false), tall(true));
+    let (mut tallest, tallest_one_line) = (tall(false), tall(true));
     let multi_line = flow.iter().any(|c| !c.lines.is_empty());
-    let sum_w = flow.iter().map(|c| c.w).sum::<f64>() + gaps;
-    let sum_h = flow.iter().map(|c| c.h).sum::<f64>() + gaps;
-    let content_w = pad_s + if column { widest } else { sum_w } + pad_e;
+    let grid_dims = grid_props.map(|(cols, col_gap, row_gap)| {
+        let sizes: Vec<(f64, f64)> = flow.iter().map(|c| (c.w, c.h)).collect();
+        grid_tracks(&mut cx, &sizes, (&cols, &col_gap, &row_gap), gap)
+    });
+    let sum_w = match &grid_dims {
+        Some(g) => g.w,
+        None => flow.iter().map(|c| c.w).sum::<f64>() + gaps,
+    };
+    let mut sum_h = flow.iter().map(|c| c.h).sum::<f64>() + gaps;
+    let content_w = pad_s + if column || stack { widest } else { sum_w } + pad_e;
     let w = fixed_w.unwrap_or(content_w).max(min_w);
     if w < content_w - 1e-6 && (!word_overflow || fixed_over) {
         cx.diags.push(format!(
@@ -3777,11 +5174,34 @@ fn solve_root(
             c.nested = Some(n);
         }
     }
+    // A box with `aspectRatio` is as high as its width over the ratio (see the spec, Full bleed).
+    for c in flow.iter_mut() {
+        let ratio = c.aspect;
+        if ratio <= 0.0 {
+            continue;
+        }
+        let inner = w - pad_s - pad_e;
+        let basis = match (column || stack, c.full_bleed, c.auto_w) {
+            (true, true, _) => w,
+            (true, _, true) => inner,
+            _ => c.w,
+        };
+        if grid || basis <= 0.0 {
+            cx.diags.push(format!(
+                "part '{}': aspectRatio needs a width the layout knows; the height is not derived",
+                c.id
+            ));
+            continue;
+        }
+        sum_h += basis / ratio - c.h;
+        c.h = basis / ratio;
+        tallest = tallest.max(c.h);
+    }
     // A row with a `minHeight` and no block padding of its own pads each side by
     // `(minHeight - one line) / 2`, the single-line padding, so a label that wraps grows the
     // container and keeps that padding.
     let (pad_bs, pad_be) = match min_h {
-        Some(m) if explicit_h.is_none() && !column && !block_padded => {
+        Some(m) if explicit_h.is_none() && !column && !stack && !grid && !block_padded => {
             let p = ((m - tallest_one_line) / 2.0).max(0.0);
             (p, p)
         }
@@ -3792,6 +5212,8 @@ fn solve_root(
     let h = explicit_h.unwrap_or_else(|| {
         let content = if column {
             sum_h + pad_bs + pad_be
+        } else if let Some(g) = &grid_dims {
+            g.h + pad_bs + pad_be
         } else {
             tallest + pad_bs + pad_be
         };
@@ -3839,6 +5261,7 @@ fn solve_root(
         stroke: stroke.clone().filter(|_| !stroke_over).map(|s| s.value),
         stroke_width: stroke_w.as_ref().and_then(Resolved::num).unwrap_or(0.0),
         stroke_opacity: stroke_o.as_ref().and_then(Resolved::num),
+        stroke_style: None,
         sweep: None,
         radius: root_radius,
         radii,
@@ -3851,7 +5274,10 @@ fn solve_root(
         rotation: None,
         underline: None,
         pattern: root_pattern,
+        image: None,
         gradient: root_gradient,
+        shadow: Vec::new(),
+        path: None,
         tokens: container_tokens,
     }];
 
@@ -3897,7 +5323,7 @@ fn solve_root(
             .unwrap_or(0.0)
     };
     let layout = Layout {
-        gap: (flow.len() > 1).then_some(gap),
+        gap: (flow.len() > 1 && !stack && !grid).then_some(gap),
         padding: [pad_bs, pad_e, pad_be, pad_s],
     };
     let mut y = oy
@@ -3908,7 +5334,7 @@ fn solve_root(
             0.0
         };
     let mut gap_from: Option<f64> = None;
-    let total_grow: f64 = if column {
+    let total_grow: f64 = if column || stack || grid {
         0.0
     } else {
         flow.iter().map(|c| c.grow).sum()
@@ -3917,15 +5343,26 @@ fn solve_root(
     // A row with no growing part justifies its content in the space a minWidth or width leaves.
     let mut x = ox
         + pad_s
-        + if column || total_grow > 0.0 {
+        + if column || stack || total_grow > 0.0 || grid {
             0.0
         } else {
             axis_offset(&justify, free_w)
         };
-    for mut c in flow {
-        // A column stretches a box that has no width of its own across its inner width.
-        let cw = if column && c.kind == "box" && c.auto_w {
+    for (index, mut c) in flow.into_iter().enumerate() {
+        let cell = grid_dims
+            .as_ref()
+            .map(|g| (g, index / g.cols, index % g.cols));
+        // A column stretches a box that has no width of its own across its inner width; a grid
+        // cell, across its column.
+        let bleed = c.full_bleed && c.kind == "box" && (column || stack);
+        let cw = if bleed {
+            w
+        } else if let Some((g, _, col)) = cell.filter(|_| c.kind == "box" && c.auto_w) {
+            g.col_w[col]
+        } else if (column || stack) && c.kind == "box" && c.auto_w {
             w - pad_s - pad_e
+        } else if let Some(f) = c.w_of_parent.filter(|_| stack) {
+            f * (w - pad_s - pad_e)
         } else {
             c.w
         };
@@ -3938,22 +5375,44 @@ fn solve_root(
         };
         let adv = cw + extra;
         let cw = if c.kind == "box" { adv } else { cw };
-        let (cx0, cy0) = if column {
+        let (cx0, cy0) = if let Some((g, row, col)) = cell {
+            // A grid cell holds its content in the cell: `justify` across the column, `align`
+            // down the row.
+            (
+                ox + pad_s + g.col_x[col] + axis_offset(&justify, g.col_w[col] - cw),
+                oy + pad_bs + g.row_y[row] + axis_offset(&align, g.row_h[row] - c.h),
+            )
+        } else if stack {
+            // Siblings overlay: each sits in the inner box, `justify` across and `align` down.
+            (
+                ox + pad_s
+                    + axis_offset(
+                        c.own_justify.as_deref().unwrap_or(&justify),
+                        w - pad_s - pad_e - cw,
+                    ),
+                oy + pad_bs
+                    + axis_offset(
+                        c.own_align.as_deref().unwrap_or(&align),
+                        h - pad_bs - pad_be - c.h,
+                    ),
+            )
+        } else if column {
             (x + axis_offset(&align, w - pad_s - pad_e - cw), y)
         } else {
             (
                 x,
                 oy + pad_bs
                     + if multi_line && align == "center" && c.kind != "text" {
-                        // Beside a wrapped label a part centres on the first line.
+                        // Beside a wrapped label a part centers on the first line.
                         (line - c.h) / 2.0
                     } else {
                         axis_offset(&align, h - pad_bs - pad_be - c.h)
                     },
             )
         };
+        let cx0 = if bleed { ox } else { cx0 };
         let ch = c.h;
-        if let Some(from) = gap_from {
+        if let Some(from) = gap_from.filter(|_| !stack && !grid) {
             if let Some(token) = m_gap.clone() {
                 let span = if column {
                     (cx0, from, cw, gap)
@@ -3984,7 +5443,13 @@ fn solve_root(
                         m
                     }),
             );
-            place_nested(&mut nested_out, n, cx0, cy0);
+            // A stack draws in declaration order, so a nested recipe joins the nodes now.
+            place_nested(
+                if stack { &mut nodes } else { &mut nested_out },
+                n,
+                cx0,
+                cy0,
+            );
             if column {
                 y += ch + gap;
             } else {
@@ -4015,6 +5480,7 @@ fn solve_root(
             stroke: c.stroke,
             stroke_width: c.stroke_width,
             stroke_opacity: c.stroke_opacity,
+            stroke_style: None,
             sweep: c.sweep,
             radius: 0.0,
             radii: None,
@@ -4024,14 +5490,39 @@ fn solve_root(
             font_family: c.font_family,
             underline: c.underline,
             pattern: c.pattern,
+            image: None,
             gradient: c.gradient,
+            shadow: Vec::new(),
+            path: None,
             color: c.color,
             icon: None,
-            rotation: None,
+            rotation: c.rotation,
             tokens: c.tokens,
         };
         if c.kind == "box" {
             own.radius = clamp_radius(px(&c.radius, ch), cw, ch);
+            if c.corners.iter().any(Option::is_some) {
+                let base = px(&c.radius, ch);
+                let r = [0, 1, 2, 3].map(|i| {
+                    c.corners[i]
+                        .as_ref()
+                        .and_then(|r| {
+                            r.num().map(|v| {
+                                if r.relative_to.as_deref() == Some("height") {
+                                    v * ch
+                                } else {
+                                    v
+                                }
+                            })
+                        })
+                        .unwrap_or(base)
+                });
+                if r.iter().any(|v| (v - r[0]).abs() > 1e-9) {
+                    own.radii = Some(r.map(|v| clamp_radius(v, cw, ch)));
+                } else {
+                    own.radius = clamp_radius(r[0], cw, ch);
+                }
+            }
         }
         if lines.is_empty() {
             nodes.push(own);
@@ -4052,11 +5543,17 @@ fn solve_root(
         }
         if let Some(row) = row {
             let inner_h = ch - row.pad_bs - row.pad_be;
-            let mut rx = cx0 + row.pad_s;
             let used = row.items.iter().map(|i| i.ow).sum::<f64>()
                 + row.gap * row.items.len().saturating_sub(1) as f64;
             let free = (cw - row.pad_s - row.pad_e - used).max(0.0);
             let shares: f64 = row.items.iter().map(|i| i.grow).sum();
+            let mut rx = cx0
+                + row.pad_s
+                + if shares > 0.0 {
+                    0.0
+                } else {
+                    axis_offset(&row.justify, free)
+                };
             for mut it in row.items {
                 if shares > 0.0 && it.grow > 0.0 {
                     let extra = free * it.grow / shares;
@@ -4072,13 +5569,20 @@ fn solve_root(
                     place_nested(&mut nested_out, n, it.node.x, it.node.y);
                     continue;
                 }
-                let (gx, gy, gh) = (it.node.x, it.node.y, it.node.h);
+                let (gx, gy, gh, gw) = (it.node.x, it.node.y, it.node.h, it.node.w);
                 nodes.push(it.node);
                 let mut gx = gx;
+                let mut gy2 = gy;
                 for n in it.group {
-                    let (w, y) = (n.w, gy + axis_offset(&it.group_align, gh - n.h));
-                    place_nested(&mut nested_out, n, gx, y);
-                    gx += w + it.group_gap;
+                    if it.group_col {
+                        let (h, x) = (n.h, gx + axis_offset(&it.group_align, gw - n.w));
+                        place_nested(&mut nested_out, n, x, gy2);
+                        gy2 += h + it.group_gap;
+                    } else {
+                        let (w, y) = (n.w, gy + axis_offset(&it.group_align, gh - n.h));
+                        place_nested(&mut nested_out, n, gx, y);
+                        gx += w + it.group_gap;
+                    }
                 }
             }
             continue;
@@ -4092,9 +5596,18 @@ fn solve_root(
             if !cx.visible(np) {
                 continue;
             }
-            if np.get("kind").and_then(Value::as_str) == Some("component") {
+            if let Some(k) = np
+                .get("kind")
+                .and_then(Value::as_str)
+                .filter(|k| matches!(*k, "component" | "slot"))
+            {
+                let place = if k == "slot" {
+                    "a row box"
+                } else {
+                    "the root's flow or a row box"
+                };
                 cx.diags.push(format!(
-                    "component part '{nid}' is only laid out in the root's flow or a row box; it is not drawn"
+                    "{k} part '{nid}' is only laid out in {place}; it is not drawn"
                 ));
                 continue;
             }
@@ -4134,7 +5647,11 @@ fn solve_root(
                     underline: None,
                     pattern: None,
                     gradient: None,
+                    image: None,
+                    shadow: Vec::new(),
+                    path: None,
                     stroke_opacity: None,
+                    stroke_style: None,
                     tokens,
                 });
                 continue;
@@ -4187,6 +5704,7 @@ fn solve_root(
                 stroke: nstroke.map(|s| s.value),
                 stroke_width: nsw.as_ref().and_then(Resolved::num).unwrap_or(0.0),
                 stroke_opacity: nso.as_ref().and_then(Resolved::num),
+                stroke_style: None,
                 sweep: None,
                 radius: clamp_radius(px(&nradius, h2), w2, h2),
                 radii: None,
@@ -4199,7 +5717,10 @@ fn solve_root(
                 rotation: None,
                 underline: None,
                 pattern: None,
+                image: None,
                 gradient: nfill.as_ref().and_then(|f| f.gradient.clone()),
+                shadow: Vec::new(),
+                path: None,
                 tokens,
             });
         }
@@ -4237,9 +5758,260 @@ fn solve_root(
             underline: None,
             pattern: None,
             gradient: None,
+            image: None,
+            shadow: Vec::new(),
+            path: None,
             stroke_opacity: None,
+            stroke_style: None,
             tokens,
         });
+    }
+
+    // Floating parts sit outside the root: a leaf box beside one side of the root, never a
+    // layout input. They are solved after the root, so the root's box is final.
+    let mut floating: Vec<(&String, &Value)> = parts
+        .iter()
+        .filter(|(id, p)| {
+            p.get("floating").is_some()
+                && id.as_str() != root_id
+                && root_id == variant.root
+                && parts
+                    .get(root_id)
+                    .is_some_and(|r| r.get("floating").is_none())
+        })
+        .collect();
+    floating.sort_by(|a, b| a.0.cmp(b.0));
+    let mut floating_ids: Vec<String> = Vec::new();
+    for (id, part) in floating {
+        if !cx.visible(part) {
+            continue;
+        }
+        let spec = &part["floating"];
+        let finite = |r: Option<Resolved>| r.and_then(|r| r.num()).filter(|v| v.is_finite());
+        let offset = finite(cx.eval(spec.get("offset")));
+        let cross = finite(cx.eval(spec.get("crossOffset")));
+        for (key, v) in [("offset", offset), ("crossOffset", cross)] {
+            if spec.get(key).is_some() && v.is_none() {
+                cx.diags.push(format!(
+                    "floating part '{id}': {key} does not resolve to a finite number; using 0"
+                ));
+            }
+        }
+        let hosts_children = part
+            .get("children")
+            .and_then(Value::as_array)
+            .is_some_and(|c| !c.is_empty());
+        // A floating part with children is a subtree: solved as the root of its own scene (as a
+        // repeated copy is), sized by its own layout, then moved to the anchor.
+        let mut sub = None;
+        let mut comp = None;
+        let axes: [Option<Value>; 2] = ["x", "y"].map(|k| {
+            let src = spec.pointer(&format!("/position/{k}"))?;
+            cx.choose(src).cloned()
+        });
+        let is_component = part.get("kind").and_then(Value::as_str) == Some("component");
+        let (fw, fh) = if is_component {
+            match solve_component(&mut cx, id, part, &host) {
+                Some(n) => {
+                    comp = Some(n);
+                    (None, None)
+                }
+                None => {
+                    cx.diags.push(format!(
+                        "floating part '{id}': the nested component could not be laid out; skipping it"
+                    ));
+                    continue;
+                }
+            }
+        } else if hosts_children {
+            match solve_root(variant, id, req, cx.position) {
+                Ok(sc) if !sc.nodes.is_empty() => {
+                    cx.diags.extend(
+                        sc.diagnostics
+                            .iter()
+                            .map(|d| format!("floating part '{id}': {d}")),
+                    );
+                    sub = Some(sc);
+                    (None, None)
+                }
+                _ => {
+                    cx.diags.push(format!(
+                        "floating part '{id}' could not be laid out; skipping it"
+                    ));
+                    continue;
+                }
+            }
+        } else {
+            (rp(&mut cx, part, "width"), rp(&mut cx, part, "height"))
+        };
+        let is_len = |i: usize| {
+            axes[i]
+                .as_ref()
+                .and_then(|a| a.get("length"))
+                .and_then(Value::as_bool)
+                == Some(true)
+        };
+        let size = match (&sub, &comp) {
+            (Some(sc), _) => Some((sc.nodes[0].w, sc.nodes[0].h)),
+            (_, Some(n)) => Some((n.w, n.h)),
+            _ => fw
+                .as_ref()
+                .and_then(Resolved::num)
+                .or(is_len(0).then_some(1.0))
+                .zip(
+                    fh.as_ref()
+                        .and_then(Resolved::num)
+                        .or(is_len(1).then_some(1.0)),
+                ),
+        };
+        let Some((fw_n, fh_n)) = size else {
+            cx.diags.push(format!(
+                "floating part '{id}' needs a width and a height that resolve; skipping it"
+            ));
+            continue;
+        };
+        let sane = |v: f64| v.is_finite() && v.abs() <= MAX_FLOATING;
+        let (offset, cross) = (offset.unwrap_or(0.0), cross.unwrap_or(0.0));
+        // A nested component may be zero wide (a field label with no text): it draws nothing.
+        let wide = fw_n > 0.0 || (comp.is_some() && fw_n == 0.0);
+        if !(sane(fw_n) && sane(fh_n) && wide && fh_n > 0.0 && sane(offset) && sane(cross)) {
+            cx.diags.push(format!(
+                "floating part '{id}' needs a positive width and height and an offset within {MAX_FLOATING}px; skipping it"
+            ));
+            continue;
+        }
+        let align = spec
+            .get("align")
+            .and_then(Value::as_str)
+            .unwrap_or("center");
+        let (mut fw_n, mut fh_n) = (fw_n, fh_n);
+        let positioned = if let Some(pos) = spec.get("position") {
+            let of = pos.get("of").and_then(Value::as_str).unwrap_or(root_id);
+            let Some(b) = nodes.iter().find(|n| n.part == of) else {
+                cx.diags.push(format!(
+                    "floating part '{id}': position.of '{of}' is not a drawn part; skipping it"
+                ));
+                continue;
+            };
+            let parent = (b.x, b.y, b.w, b.h);
+            let x = place_axis(
+                &mut cx,
+                id,
+                "x",
+                axes[0].as_ref(),
+                (parent.0, parent.2),
+                fw_n,
+                align,
+            );
+            let y = place_axis(
+                &mut cx,
+                id,
+                "y",
+                axes[1].as_ref(),
+                (parent.1, parent.3),
+                fh_n,
+                align,
+            );
+            let (Some((px, pw)), Some((py, ph))) = (x, y) else {
+                continue;
+            };
+            fw_n = pw;
+            fh_n = ph;
+            Some((px, py))
+        } else {
+            None
+        };
+        if !(sane(fw_n) && sane(fh_n) && fw_n > 0.0 && fh_n > 0.0) && positioned.is_some() {
+            cx.diags.push(format!(
+                "floating part '{id}' needs a positive width and height; skipping it"
+            ));
+            continue;
+        }
+        let side = spec.get("side").and_then(Value::as_str).unwrap_or("top");
+        let (rx, ry, rw, rh) = (nodes[0].x, nodes[0].y, nodes[0].w, nodes[0].h);
+        let along = |start: f64, len: f64, own: f64| match align {
+            "start" => start,
+            "end" => start + len - own,
+            _ => start + (len - own) / 2.0,
+        };
+        let (fx, fy) = if let Some(p) = positioned {
+            p
+        } else {
+            match side {
+                "bottom" => (along(rx, rw, fw_n) + cross, ry + rh + offset),
+                "start" => (rx - offset - fw_n, along(ry, rh, fh_n) + cross),
+                "end" => (rx + rw + offset, along(ry, rh, fh_n) + cross),
+                _ => (along(rx, rw, fw_n) + cross, ry - offset - fh_n),
+            }
+        };
+        if let Some(mut n) = comp {
+            floating_ids.extend(n.nodes.iter().map(|x| x.part.clone()));
+            measurements.extend(
+                std::mem::take(&mut n.measurements)
+                    .into_iter()
+                    .map(|mut m| {
+                        m.x += fx;
+                        m.y += fy;
+                        m
+                    }),
+            );
+            place_nested(&mut nodes, n, fx, fy);
+            continue;
+        }
+        if let Some(sc) = sub {
+            let (ox, oy) = (sc.nodes[0].x, sc.nodes[0].y);
+            let (mx, my) = (fx - ox, fy - oy);
+            for mut n in sc.nodes {
+                n.x += mx;
+                n.y += my;
+                floating_ids.push(n.part.clone());
+                nodes.push(n);
+            }
+            measurements.extend(sc.measurements.into_iter().map(|mut m| {
+                m.x += mx;
+                m.y += my;
+                m
+            }));
+            continue;
+        }
+        let fill = rp(&mut cx, part, "fill");
+        let stroke = rp(&mut cx, part, "stroke");
+        let sw = rp(&mut cx, part, "strokeWidth");
+        let so = rp(&mut cx, part, "strokeOpacity");
+        let radius = rp(&mut cx, part, "cornerRadius");
+        let mut node = blank_node(id, "box");
+        for (n, r) in [
+            ("width", &fw),
+            ("height", &fh),
+            ("fill", &fill),
+            ("stroke", &stroke),
+            ("strokeWidth", &sw),
+            ("strokeOpacity", &so),
+            ("cornerRadius", &radius),
+        ] {
+            track(&mut node.tokens, n, r);
+        }
+        (node.x, node.y, node.w, node.h) = (fx, fy, fw_n, fh_n);
+        node.gradient = fill.as_ref().and_then(|f| f.gradient.clone());
+        node.fill = fill.map(|f| f.value);
+        node.stroke = stroke.map(|s| s.value);
+        node.stroke_width = sw.as_ref().and_then(Resolved::num).unwrap_or(0.0);
+        node.stroke_opacity = so.as_ref().and_then(Resolved::num);
+        node.radius = clamp_radius(
+            radius
+                .as_ref()
+                .and_then(|r| {
+                    r.num().map(|v| match r.relative_to.as_deref() {
+                        Some("height") => v * fh_n,
+                        _ => v,
+                    })
+                })
+                .unwrap_or(0.0),
+            fw_n,
+            fh_n,
+        );
+        floating_ids.push(id.clone());
+        nodes.push(node);
     }
 
     // Token-bound sizes of the laid-out parts. The root's height, padding, gap and radius are
@@ -4300,8 +6072,14 @@ fn solve_root(
     }
 
     // Rings wrap the root, or the part named by `around`, outside its box.
+    // A scene draws the rings `compile_parts` hosts on its root (the recipe root for an orphan
+    // ring), so a copy of a repeated part draws only its own.
     for (id, part) in parts {
-        if part.get("kind").and_then(Value::as_str) != Some("ring") || !cx.visible(part) {
+        let host = part.get("host").and_then(Value::as_str);
+        if part.get("kind").and_then(Value::as_str) != Some("ring")
+            || host.unwrap_or(&variant.root) != root_id
+            || !cx.visible(part)
+        {
             continue;
         }
         let stroke = rp(&mut cx, part, "stroke");
@@ -4363,6 +6141,7 @@ fn solve_root(
             stroke: stroke.map(|s| s.value),
             stroke_width: sw_n,
             stroke_opacity: so.as_ref().and_then(Resolved::num),
+            stroke_style: None,
             sweep: None,
             radius: (r0 + off).max(0.0),
             radii: None,
@@ -4376,13 +6155,16 @@ fn solve_root(
             underline: None,
             pattern: None,
             gradient: None,
+            image: None,
+            shadow: Vec::new(),
+            path: None,
             tokens,
         });
     }
 
     // Pressed scale-down: CSS `perspective(p) translateZ(z)` scales by p / (p - z), where
     // p = clamp(width * ratio, min, max).
-    let press = match (
+    let mut press = match (
         press_diff.as_ref().and_then(Resolved::num),
         press_ratio.as_ref().and_then(Resolved::num),
     ) {
@@ -4452,6 +6234,9 @@ fn solve_root(
             ));
         }
         let (icon, key, miss) = part_icon(part, req);
+        if matches!(req.icon, Some(IconOverride::Icon { .. })) && is_content_icon(part).0 {
+            n.rotation = None;
+        }
         n.icon = icon.map(|mut icon| {
             icon.drawing = key.and_then(|k| variant.drawings.get(k)).cloned();
             icon
@@ -4460,6 +6245,64 @@ fn solve_root(
     }
 
     nodes.extend(nested_out);
+    for n in nodes.iter_mut().filter(|n| n.kind == "box") {
+        let Some(source) = parts
+            .get(&n.part)
+            .and_then(|p| p.get("props")?.get("shadow"))
+        else {
+            continue;
+        };
+        let (layers, tokens) = cx.shadows(Some(source));
+        let (w, h) = (n.w, n.h);
+        n.shadow = layers
+            .into_iter()
+            .filter(|l| {
+                let ok = w + 2.0 * l.spread > 0.0 && h + 2.0 * l.spread > 0.0;
+                if !ok {
+                    cx.diags.push(format!(
+                        "shadow spread {} leaves nothing of part '{}'; skipping the layer",
+                        l.spread, n.part
+                    ));
+                }
+                ok
+            })
+            .collect();
+        n.tokens.extend(tokens);
+    }
+    for n in nodes.iter_mut().filter(|n| n.kind == "box") {
+        if let Some(spec) = parts.get(&n.part).and_then(|p| p.get("image")) {
+            cx.apply_image(n, spec);
+        }
+    }
+    for n in nodes.iter_mut().filter(|n| n.kind == "box") {
+        let Some(spec) = parts.get(&n.part).and_then(|p| p.get("path")) else {
+            continue;
+        };
+        match path_shape(spec, n.w, n.h) {
+            Ok(shape) => n.path = Some(shape),
+            Err(e) => cx
+                .diags
+                .push(format!("part '{}': {e}; drawing the plain box", n.part)),
+        }
+    }
+    for n in nodes.iter_mut().filter(|n| {
+        n.kind == "box"
+            && n.path.is_none()
+            && (n.stroke.is_some() || (stroke_over && n.part == root_id))
+    }) {
+        let Some(part) = parts.get(&n.part) else {
+            continue;
+        };
+        let style = cx.stroke_style(&n.part, part);
+        if style.is_some() && n.stroke_width <= 0.0 {
+            cx.diags.push(format!(
+                "part '{}' binds a dashed or per-side stroke but draws no stroke width; ignored",
+                n.part
+            ));
+        } else {
+            n.stroke_style = style;
+        }
+    }
     // `strokeOver`: the root's border is drawn after everything else, as a ring node, so it
     // lies over the children. Same band as the box stroke: inside the box.
     if stroke_over && radii.is_some() {
@@ -4478,7 +6321,31 @@ fn solve_root(
             border.stroke = Some(c.value.clone());
             border.stroke_width = sw;
             border.stroke_opacity = nodes[0].stroke_opacity;
+            border.stroke_style = nodes[0].stroke_style.clone();
             nodes.push(border);
+        }
+    }
+
+    // `innerStroke`: a second border just inside the first, drawn over the children as a ring
+    // node `<root>.inner-border`. It starts where the outer stroke ends.
+    if let Some(c) = inner_stroke.as_ref() {
+        let outer = nodes[0].stroke_width;
+        let sw = inner_w.as_ref().and_then(Resolved::num).unwrap_or(0.0);
+        if radii.is_some() {
+            cx.diags
+                .push("innerStroke draws one corner radius; the root's corners differ".into());
+        }
+        if sw > 0.0 && w - 2.0 * outer - sw > 0.0 && h - 2.0 * outer - sw > 0.0 {
+            let mut band = blank_node(&format!("{root_id}.inner-border"), "ring");
+            band.x = ox + outer + sw / 2.0;
+            band.y = oy + outer + sw / 2.0;
+            band.w = w - 2.0 * outer - sw;
+            band.h = h - 2.0 * outer - sw;
+            band.radius = (nodes[0].radius - outer - sw / 2.0).max(0.0);
+            band.stroke = Some(c.value.clone());
+            band.stroke_width = sw;
+            band.stroke_opacity = inner_o.as_ref().and_then(Resolved::num);
+            nodes.push(band);
         }
     }
 
@@ -4514,10 +6381,38 @@ fn solve_root(
         }
     }
 
+    // The canvas is the root plus its ring margin, grown to hold every floating part and every
+    // drop shadow; an origin shift keeps the top-left at 0, so a recipe with neither is unchanged.
+    let (x0, y0, x1, y1) = scene_extent(
+        &nodes,
+        &floating_ids,
+        (
+            ox - RING_MARGIN,
+            oy - RING_MARGIN,
+            w + 2.0 * RING_MARGIN,
+            h + 2.0 * RING_MARGIN,
+        ),
+    );
+    let (dx, dy) = (-x0, -y0);
+    if dx != 0.0 || dy != 0.0 {
+        for n in nodes.iter_mut() {
+            n.x += dx;
+            n.y += dy;
+        }
+        for m in measurements.iter_mut() {
+            m.x += dx;
+            m.y += dy;
+        }
+        if let Some(p) = press.as_mut() {
+            p.cx += dx;
+            p.cy += dy;
+        }
+    }
+
     Ok(Scene {
         component: req.component.clone(),
-        width: w + 2.0 * RING_MARGIN,
-        height: h + 2.0 * RING_MARGIN,
+        width: x1 - x0,
+        height: y1 - y0,
         press,
         measurements,
         opacity: opacity.as_ref().and_then(Resolved::num).or(copy_opacity),
@@ -4527,16 +6422,170 @@ fn solve_root(
     })
 }
 
+/// A number read from a position source: `{ "option": name }` (a numeric option) or
+/// `{ "value": n }`. `None` when it is absent, unset or not a finite number.
+fn position_number(cx: &Ctx, src: Option<&Value>) -> Option<f64> {
+    let src = src?;
+    let n = match src.get("option").and_then(Value::as_str) {
+        Some(name) => cx.option(name).as_f64(),
+        None => src.get("value").and_then(Value::as_f64),
+    };
+    n.filter(|n| n.is_finite())
+}
+
+/// The fraction `(value - min) / (max - min)` of a position source, clamped to 0..=1 (with a
+/// diagnostic when it had to be), and flipped by `invert`. An unset value, a NaN or infinite
+/// number and an empty range give a diagnostic and 0.
+fn position_fraction(
+    cx: &mut Ctx,
+    id: &str,
+    axis: &str,
+    key: &str,
+    axis_spec: &Value,
+    src: &Value,
+) -> f64 {
+    let lo = position_number(cx, axis_spec.get("min")).unwrap_or(0.0);
+    let hi = position_number(cx, axis_spec.get("max")).unwrap_or(1.0);
+    let raw = position_number(cx, Some(src));
+    let unset = src
+        .get("option")
+        .and_then(Value::as_str)
+        .is_some_and(|n| cx.option(n).is_null());
+    let f = match raw {
+        _ if unset => 0.0,
+        Some(v) if hi > lo && (hi - lo).is_finite() => (v - lo) / (hi - lo),
+        _ => {
+            cx.diags.push(format!(
+                "floating part '{id}': position.{axis}.{key} does not resolve to a number inside a non-empty min..max range; using 0"
+            ));
+            0.0
+        }
+    };
+    let clamped = if f.is_finite() {
+        f.clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    if clamped != f {
+        cx.diags.push(format!(
+            "floating part '{id}': position.{axis}.{key} is outside min..max; clamping to {clamped}"
+        ));
+    }
+    if axis_spec.get("invert").and_then(Value::as_bool) == Some(true) {
+        1.0 - clamped
+    } else {
+        clamped
+    }
+}
+
+/// One axis of a `floating.position`: `(start, length)` of the part along `parent`
+/// `(start, length)`. A point axis centers (or `align`s) the part's `own` size on the fraction
+/// of the parent; a `length` axis spans from the `from` fraction (default 0) to the value's,
+/// and is `None` when empty. No spec: the part is centerd on the parent.
+fn place_axis(
+    cx: &mut Ctx,
+    id: &str,
+    axis: &str,
+    spec: Option<&Value>,
+    parent: (f64, f64),
+    own: f64,
+    align: &str,
+) -> Option<(f64, f64)> {
+    let Some(spec) = spec else {
+        return Some((parent.0 + (parent.1 - own) / 2.0, own));
+    };
+    let f = position_fraction(
+        cx,
+        id,
+        axis,
+        "value",
+        spec,
+        spec.get("value").unwrap_or(&Value::Null),
+    );
+    if spec.get("length").and_then(Value::as_bool) == Some(true) {
+        let from = match spec.get("from") {
+            Some(src) => position_fraction(cx, id, axis, "from", spec, src),
+            None if spec.get("invert").and_then(Value::as_bool) == Some(true) => 1.0,
+            None => 0.0,
+        };
+        let (a, b) = (from.min(f), from.max(f));
+        return (b > a).then_some((parent.0 + a * parent.1, (b - a) * parent.1));
+    }
+    let c = parent.0 + f * parent.1;
+    let start = match align {
+        "start" => c,
+        "end" => c - own,
+        _ => c - own / 2.0,
+    };
+    Some((start, own))
+}
+
+/// The bounding box `(x0, y0, x1, y1)` of `base` (`x, y, w, h`), every floating part in
+/// `floating` (with half its stroke) and every drop shadow of every node (the
+/// shadow box grown by three standard deviations, the blur the renderers draw).
+fn scene_extent(
+    nodes: &[SceneNode],
+    floating: &[String],
+    base: (f64, f64, f64, f64),
+) -> (f64, f64, f64, f64) {
+    let mut e = (base.0, base.1, base.0 + base.2, base.1 + base.3);
+    let mut grow = |x0: f64, y0: f64, x1: f64, y1: f64| {
+        if [x0, y0, x1, y1].iter().all(|v| v.is_finite()) {
+            e = (e.0.min(x0), e.1.min(y0), e.2.max(x1), e.3.max(y1));
+        }
+    };
+    for n in nodes {
+        if floating.contains(&n.part) {
+            let half = n.stroke_width / 2.0;
+            grow(n.x - half, n.y - half, n.x + n.w + half, n.y + n.h + half);
+        }
+        for s in &n.shadow {
+            let pad = 1.5 * s.blur + s.spread;
+            let cap = |v: f64| v.clamp(-MAX_FLOATING, MAX_FLOATING);
+            grow(
+                cap(n.x + s.x - pad),
+                cap(n.y + s.y - pad),
+                cap(n.x + n.w + s.x + pad),
+                cap(n.y + n.h + s.y + pad),
+            );
+        }
+    }
+    e
+}
+
 /// The host root's box a `component` part can `inherit` from: its inner size (outer size
 /// less padding) and corner radius, where the root fixes them.
-#[derive(Default)]
-struct Host {
+#[derive(Default, Clone, Copy)]
+struct Host<'a> {
     /// The width is not known yet: this is the first pass, which leaves the nested root's own
     /// width and reports nothing; the second pass reports.
     defer_width: bool,
     width: Option<f64>,
     height: Option<f64>,
     corner_radius: Option<f64>,
+    /// The color of the host root's first icon or text part, for `inherit: contentColor`.
+    content_color: Option<&'a str>,
+}
+
+/// The host root's content color, for `inherit: contentColor`: that of its first icon or text
+/// child that has one. Read only when a component child inherits it.
+fn host_content_color(
+    cx: &mut Ctx,
+    root: &Value,
+    parts: &serde_json::Map<String, Value>,
+) -> Option<String> {
+    let kids: Vec<&Value> = root["children"]
+        .as_array()?
+        .iter()
+        .filter_map(|id| parts.get(id.as_str()?))
+        .collect();
+    if !kids.iter().any(|p| inherits(p, "contentColor")) {
+        return None;
+    }
+    kids.into_iter()
+        .filter(|p| matches!(p["kind"].as_str(), Some("icon" | "text")))
+        .find_map(|p| cx.eval(p["props"].get("color")))
+        .map(|r| r.value)
 }
 
 /// A `component` part solved on its own: its root size and its nodes, relative to the root's
@@ -4553,15 +6602,47 @@ struct Nested {
 
 /// Solve a `component` part's embedded recipe (see `CompileCx::compile_nested`). The nested
 /// request has its own component and size, the host's mode and text metrics, no states (the
-/// host's hover, down and focus do not reach it) and no label or icon override; `with`
-/// options are literals or `{ "option": name }`, read from the host request.
+/// host's hover, down and focus do not reach it) and no icon override; `with`
+/// options (and its `label`, the nested text) are literals or `{ "option": name }`, read from the host request.
+/// A `label` that reads a presence flag (`true`, the host has no string `label` option) takes the
+/// request's label; `false` or an empty request label leaves the nested label empty.
 fn inherits(part: &Value, name: &str) -> bool {
     part.get("inherit")
         .and_then(Value::as_array)
         .is_some_and(|a| a.iter().any(|v| v.as_str() == Some(name)))
 }
 
-fn solve_component(cx: &mut Ctx, id: &str, part: &Value, host: &Host) -> Option<Nested> {
+/// The ids of every floating part and of the parts below it, with their `.border` rings.
+fn floating_subtree_ids(parts: &serde_json::Map<String, Value>) -> Vec<String> {
+    let mut ids: Vec<String> = parts
+        .iter()
+        .filter(|(_, p)| p.get("floating").is_some())
+        .map(|(id, _)| id.clone())
+        .collect();
+    let mut i = 0;
+    while i < ids.len() {
+        let kids = parts[&ids[i]]
+            .get("children")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str);
+        let new: Vec<String> = kids
+            .filter(|k| !ids.iter().any(|x| x == k))
+            .map(String::from)
+            .collect();
+        ids.extend(new);
+        i += 1;
+    }
+    let rings: Vec<String> = ids
+        .iter()
+        .flat_map(|id| [format!("{id}.border"), format!("{id}.inner-border")])
+        .collect();
+    ids.extend(rings);
+    ids
+}
+
+fn solve_component(cx: &mut Ctx, id: &str, part: &Value, host: &Host<'_>) -> Option<Nested> {
     let mut nested = part.get("nested")?.clone();
     for name in part
         .get("inherit")
@@ -4572,9 +6653,10 @@ fn solve_component(cx: &mut Ctx, id: &str, part: &Value, host: &Host) -> Option<
     {
         let value = match name {
             "width" if host.defer_width => continue,
-            "width" => host.width,
-            "height" => host.height,
-            _ => host.corner_radius,
+            "width" => host.width.map(Value::from),
+            "height" => host.height.map(Value::from),
+            "contentColor" => host.content_color.map(Value::from),
+            _ => host.corner_radius.map(Value::from),
         };
         let Some(value) = value else {
             if !host.defer_width {
@@ -4584,8 +6666,17 @@ fn solve_component(cx: &mut Ctx, id: &str, part: &Value, host: &Host) -> Option<
             }
             continue;
         };
+        let bound = serde_json::json!({ "value": value });
+        if name == "contentColor" {
+            for p in nested["parts"].as_object_mut()?.values_mut() {
+                if matches!(p["kind"].as_str(), Some("icon" | "text")) {
+                    p["props"]["color"] = bound.clone();
+                }
+            }
+            continue;
+        }
         let root = nested["root"].as_str().unwrap_or_default().to_string();
-        nested["parts"][&root]["props"][name] = serde_json::json!({ "value": value });
+        nested["parts"][&root]["props"][name] = bound;
     }
     let variant = match CompiledVariant::from_value(&nested) {
         Ok(v) => v,
@@ -4595,6 +6686,8 @@ fn solve_component(cx: &mut Ctx, id: &str, part: &Value, host: &Host) -> Option<
         }
     };
     let mut options = HashMap::new();
+    let mut label = String::new();
+    let mut icon = None;
     for (name, v) in part
         .get("with")
         .and_then(Value::as_object)
@@ -4602,22 +6695,55 @@ fn solve_component(cx: &mut Ctx, id: &str, part: &Value, host: &Host) -> Option<
         .flatten()
     {
         let v = match v.get("option").and_then(Value::as_str) {
-            Some(host) => cx.option(host),
+            Some(host) => {
+                let have = cx.option(host);
+                match v.get("map").and_then(Value::as_object) {
+                    None => have,
+                    Some(_) if have.is_null() => have,
+                    Some(map) => {
+                        let key = have
+                            .as_str()
+                            .map_or_else(|| have.to_string(), str::to_string);
+                        match map.get(&key) {
+                            Some(mapped) => mapped.clone(),
+                            None => {
+                                cx.diags.push(format!(
+                                    "component part '{id}': option '{host}' value '{key}' has no entry in the `with` map for '{name}'; the nested default is used"
+                                ));
+                                Value::Null
+                            }
+                        }
+                    }
+                }
+            }
             None => v.clone(),
         };
-        if !v.is_null() {
+        if name == "label" {
+            if let Some(s) = v.as_str() {
+                label = s.to_string();
+            } else if v == Value::Bool(true) {
+                // The host's label option is a presence flag: the request label is the copy.
+                label = cx.req.label.clone();
+            }
+        } else if name == "icon" {
+            if v == Value::Bool(true) && matches!(cx.req.icon, Some(IconOverride::Icon { .. })) {
+                icon = cx.req.icon.clone();
+            }
+        } else if !v.is_null() {
             options.insert(name.clone(), v);
         }
     }
     let req = RenderRequest {
+        icon,
         component: part.get("component")?.as_str()?.to_string(),
         size: part.get("nestedSize")?.as_str()?.to_string(),
         options,
+        label,
         mode: cx.req.mode.clone(),
         text_metrics: cx.req.text_metrics.clone(),
         ..Default::default()
     };
-    let scene = match solve(&variant, &req) {
+    let mut scene = match solve(&variant, &req) {
         Ok(s) => s,
         Err(e) => {
             cx.diags.push(format!("component part '{id}': {e}"));
@@ -4626,6 +6752,15 @@ fn solve_component(cx: &mut Ctx, id: &str, part: &Value, host: &Host) -> Option<
     };
     cx.diags
         .extend(scene.diagnostics.iter().map(|d| format!("{id}: {d}")));
+    // A floating part sits outside its root, which a nested recipe has no room for.
+    let hidden = floating_subtree_ids(&variant.parts);
+    let drawn = scene.nodes.len();
+    scene.nodes.retain(|n| !hidden.contains(&n.part));
+    if scene.nodes.len() != drawn {
+        cx.diags.push(format!(
+            "component part '{id}': floating parts of the nested recipe are not drawn"
+        ));
+    }
     let root = scene.nodes.first()?;
     let (ox, oy, w, h) = (root.x, root.y, root.w, root.h);
     let nodes = scene
@@ -4651,6 +6786,154 @@ fn solve_component(cx: &mut Ctx, id: &str, part: &Value, host: &Host) -> Option<
     })
 }
 
+type RpFn<'a> = &'a dyn Fn(&mut Ctx, &Value, &str) -> Option<Resolved>;
+type TrackFn<'a> = &'a dyn Fn(&mut Vec<TokenRef>, &str, &Option<Resolved>);
+
+struct GroupLayout {
+    w: f64,
+    h: f64,
+    gap: f64,
+    align: String,
+    col: bool,
+}
+
+/// Size a slot part's (or component group's) fills along its `direction` (`row` or `column`).
+fn group_layout(
+    cx: &mut Ctx,
+    np: &Value,
+    group: &[Nested],
+    nw: &Option<Resolved>,
+    nh: &Option<Resolved>,
+    tokens: &mut Vec<TokenRef>,
+    (rp, track): (RpFn, TrackFn),
+) -> GroupLayout {
+    let gdir = rp(cx, np, "direction");
+    let col = layout_keyword(cx, "direction", &gdir, &["row", "column"]) == "column";
+    let galign = rp(cx, np, "align");
+    let align = layout_keyword(cx, "align", &galign, &["start", "center", "end"]);
+    let ggap = rp(cx, np, "gap");
+    track(tokens, "gap", &ggap);
+    let gap = ggap.as_ref().and_then(Resolved::num).unwrap_or(0.0);
+    let gaps = gap * group.len().saturating_sub(1) as f64;
+    let (sw, sh) = if col {
+        (
+            group.iter().map(|n| n.w).fold(0.0, f64::max),
+            group.iter().map(|n| n.h).sum::<f64>() + gaps,
+        )
+    } else {
+        (
+            group.iter().map(|n| n.w).sum::<f64>() + gaps,
+            group.iter().map(|n| n.h).fold(0.0, f64::max),
+        )
+    };
+    GroupLayout {
+        w: nw.as_ref().and_then(Resolved::num).unwrap_or(sw),
+        h: nh.as_ref().and_then(Resolved::num).unwrap_or(sh),
+        gap,
+        align,
+        col,
+    }
+}
+
+/// A slot part directly under the root: the slot box and its placed fills as one nested block.
+fn slot_nested(cx: &mut Ctx, id: &str, np: &Value, f: (RpFn, TrackFn)) -> Option<Nested> {
+    let (rp, track) = f;
+    let group = solve_slot(cx, id, np);
+    let mut tokens = Vec::new();
+    let nw = rp(cx, np, "width");
+    let nh = rp(cx, np, "height");
+    track(&mut tokens, "width", &nw);
+    track(&mut tokens, "height", &nh);
+    let mut node = blank_node(id, "box");
+    let mut out = Nested::default();
+    if group.is_empty() {
+        let ph = np.get("placeholder")?;
+        let side = |k: &str| ph.get(k).and_then(Value::as_f64).unwrap_or(0.0);
+        (node.w, node.h) = (side("width"), side("height"));
+    } else {
+        let g = group_layout(cx, np, &group, &nw, &nh, &mut tokens, (rp, track));
+        (node.w, node.h) = (g.w, g.h);
+        let (mut x, mut y) = (0.0, 0.0);
+        for n in group {
+            if g.col {
+                let (h, dx) = (n.h, axis_offset(&g.align, g.w - n.w));
+                place_nested(&mut out.nodes, n, dx, y);
+                y += h + g.gap;
+            } else {
+                let (w, dy) = (n.w, axis_offset(&g.align, g.h - n.h));
+                place_nested(&mut out.nodes, n, x, dy);
+                x += w + g.gap;
+            }
+        }
+    }
+    node.tokens = tokens;
+    (out.w, out.h) = (node.w, node.h);
+    out.nodes.insert(0, node);
+    Some(out)
+}
+
+/// Solve a `slot` part: one nested component per request fill of its slot, in order, as
+/// `<id>-<n>`. A fill the slot does not accept (not in `accepts`, or not in `accepts` at all
+/// when `acceptsOnly`) or that is not drawable (no embedded recipe), and a fill past `max`, is
+/// dropped with a scene diagnostic; the render does not fail. The part's `with` options are
+/// the defaults of every fill and a fill's own `options` win.
+fn solve_slot(cx: &mut Ctx, id: &str, part: &Value) -> Vec<Nested> {
+    let slot = part.get("slot").and_then(Value::as_str).unwrap_or(id);
+    let max = part.get("max").and_then(Value::as_u64);
+    let strict = part.get("acceptsOnly").and_then(Value::as_bool) == Some(true);
+    let fills = cx
+        .req
+        .slots
+        .get(slot)
+        .map(Vec::as_slice)
+        .unwrap_or_default();
+    let mut out: Vec<Nested> = Vec::new();
+    for fill in fills {
+        let Some(recipe) = part.pointer(&format!("/fills/{}", fill.component)) else {
+            let why = if strict {
+                "the slot accepts only the components it lists"
+            } else {
+                "only the components the slot lists are drawn"
+            };
+            cx.diags.push(format!(
+                "slot '{slot}': fill '{}' is not drawn: {why}",
+                fill.component
+            ));
+            continue;
+        };
+        if max.is_some_and(|m| out.len() as u64 >= m) {
+            cx.diags.push(format!(
+                "slot '{slot}': fill '{}' is past the slot's max of {}; it is not drawn",
+                fill.component,
+                max.unwrap_or_default()
+            ));
+            continue;
+        }
+        let mut with = recipe
+            .get("with")
+            .and_then(Value::as_object)
+            .cloned()
+            .unwrap_or_default();
+        // shortcut: a fill option whose value is an object with an `option` key is read as a
+        // host binding by `solve_component`; no component option has such a value.
+        with.extend(fill.options.iter().map(|(k, v)| (k.clone(), v.clone())));
+        let synth = serde_json::json!({
+            "kind": "component",
+            "component": fill.component,
+            "nested": recipe["nested"],
+            "nestedSize": recipe["nestedSize"],
+            "with": with,
+        });
+        out.extend(solve_component(
+            cx,
+            &format!("{id}-{}", out.len() + 1),
+            &synth,
+            &Host::default(),
+        ));
+    }
+    out
+}
+
 /// Solve the part a container's `repeat` names, once per entry of the array option, each copy
 /// as the root of its own request: the container's size, mode, states and options reach every
 /// copy, and an entry's fields override them. Copies come back relative to their top-left
@@ -4664,13 +6947,18 @@ fn solve_copies(
     id: &str,
     rep: &Value,
     column: bool,
-    inner: Option<f64>,
-    min_inner: f64,
+    (inner, min_inner): (Option<f64>, f64),
+    grid_cols: Option<usize>,
 ) -> Result<Vec<Nested>, String> {
+    if REPEAT_DEPTH.get() >= MAX_REPEAT_DEPTH {
+        cx.diags.push(format!(
+            "repeat: '{id}' is nested more than {MAX_REPEAT_DEPTH} repeats deep; it is not drawn"
+        ));
+        return Ok(Vec::new());
+    }
     let req = cx.req;
-    let entries = rep
-        .get("option")
-        .and_then(Value::as_str)
+    let option = rep.get("option").and_then(Value::as_str);
+    let entries = option
         .and_then(|o| req.options.get(o))
         .and_then(Value::as_array);
     let mut items: Vec<&Value> = entries
@@ -4682,15 +6970,44 @@ fn solve_copies(
             a.len() - items.len()
         ));
     }
+    if items.len() > MAX_REPEAT_COPIES {
+        cx.diags.push(format!(
+            "repeat: {} entries are past the limit of {MAX_REPEAT_COPIES}; they are not drawn",
+            items.len() - MAX_REPEAT_COPIES
+        ));
+        items.truncate(MAX_REPEAT_COPIES);
+    }
+    // Every copy starts from this request without the collection itself: a copy is one entry,
+    // and a copy that carried the whole array made every nested repeat quadratic.
+    let mut base = req.clone();
+    if let Some(o) = option {
+        base.options.remove(o);
+    }
     let none = Value::Null;
     if items.is_empty() {
+        // A repeat inside a copy draws nothing for an entry with no children (a tree leaf); the
+        // outermost one draws one copy with the request's own options.
+        if REPEAT_DEPTH.get() > 0 {
+            return Ok(Vec::new());
+        }
         items.push(&none);
     }
-    // shortcut: copy_req clones the options (the whole items array) per copy, quadratic for a
-    // very long list; borrow the array if a collection ever has hundreds of entries.
-    let copy_req = |item: &Value, width: Option<f64>| {
-        let mut r = req.clone();
+    let _depth = DepthGuard::enter();
+    let copy_req = |item: &Value, width: Option<f64>, place: (usize, usize)| {
+        let mut r = base.clone();
         r.width = width;
+        if let Some(cols) = grid_cols {
+            let (n, of) = place;
+            let first = n % cols == 0;
+            let last = n % cols == cols - 1 || n + 1 == of;
+            let pos = match (first, last) {
+                (true, true) => "only",
+                (true, false) => "first",
+                (false, true) => "last",
+                _ => "middle",
+            };
+            r.options.insert(ROW_POSITION.into(), pos.into());
+        }
         if let Some(l) = rep
             .get("label")
             .and_then(Value::as_str)
@@ -4726,10 +7043,11 @@ fn solve_copies(
         .iter()
         .enumerate()
         .filter(|(n, i)| {
-            let r = copy_req(i, None);
+            let r = copy_req(i, None, (*n, total));
             let copy_cx = Ctx {
                 req: &r,
                 option_defaults: cx.option_defaults,
+                implies: cx.implies,
                 position: position(*n, total),
                 diags: Vec::new(),
             };
@@ -4740,11 +7058,22 @@ fn solve_copies(
     if items.is_empty() {
         return Ok(Vec::new());
     }
+    let items = take_budget(cx, id, items);
+    if items.is_empty() {
+        return Ok(Vec::new());
+    }
     let solve_all = |width: Option<f64>| {
         items
             .iter()
             .enumerate()
-            .map(|(n, i)| solve_root(variant, id, &copy_req(i, width), position(n, items.len())))
+            .map(|(n, i)| {
+                solve_root(
+                    variant,
+                    id,
+                    &copy_req(i, width, (n, items.len())),
+                    position(n, items.len()),
+                )
+            })
             .collect::<Result<Vec<_>, _>>()
     };
     let mut scenes = solve_all(if column { inner } else { None })?;
@@ -4809,6 +7138,145 @@ fn solve_copies(
     Ok(out)
 }
 
+struct GridTracks {
+    cols: usize,
+    col_w: Vec<f64>,
+    row_h: Vec<f64>,
+    col_x: Vec<f64>,
+    row_y: Vec<f64>,
+    w: f64,
+    h: f64,
+}
+
+/// A grid root's tracks: `columns` (a whole number from 1 through [`MAX_GRID_COLUMNS`]; any
+/// other value is clamped with a diagnostic) cells per row, filled row-major. A column is as
+/// wide as its widest cell and a row as tall as its tallest. `column_gap` and `row_gap` fall
+/// back to `gap`.
+fn grid_tracks(
+    cx: &mut Ctx,
+    cells: &[(f64, f64)],
+    (cols, col_gap, row_gap): (&Option<Resolved>, &Option<Resolved>, &Option<Resolved>),
+    gap: f64,
+) -> GridTracks {
+    let max = MAX_GRID_COLUMNS as f64;
+    let n = match cols.as_ref().and_then(Resolved::num) {
+        Some(v) if v.fract() == 0.0 && (1.0..=max).contains(&v) => v as usize,
+        Some(v) if v >= 1.0 => {
+            cx.diags.push(format!(
+                "columns {v} is not a whole number up to {MAX_GRID_COLUMNS}; using {}",
+                v.floor().min(max)
+            ));
+            v.floor().min(max) as usize
+        }
+        _ => {
+            cx.diags.push(format!(
+                "columns {} is not a number of at least 1; using 1",
+                cols.as_ref()
+                    .map_or("is not set".into(), |c| format!("'{}'", c.value))
+            ));
+            1
+        }
+    };
+    let mut gap_of = |name: &str, r: &Option<Resolved>| match r.as_ref().and_then(Resolved::num) {
+        Some(v) if v >= 0.0 => v,
+        Some(v) => {
+            cx.diags.push(format!("{name} {v} is negative; using 0"));
+            0.0
+        }
+        None => gap,
+    };
+    let (col_gap, row_gap) = (gap_of("columnGap", col_gap), gap_of("rowGap", row_gap));
+    if cells.is_empty() {
+        cx.diags.push("grid has no cells".into());
+    }
+    let used = n.min(cells.len());
+    let rows = cells.len().div_ceil(n);
+    let mut col_w = vec![0.0f64; used];
+    let mut row_h = vec![0.0f64; rows];
+    for (i, (w, h)) in cells.iter().enumerate() {
+        col_w[i % n] = col_w[i % n].max(*w);
+        row_h[i / n] = row_h[i / n].max(*h);
+    }
+    let starts = |sizes: &[f64], gap: f64| -> Vec<f64> {
+        sizes
+            .iter()
+            .scan(0.0, |at, s| {
+                let start = *at;
+                *at += s + gap;
+                Some(start)
+            })
+            .collect()
+    };
+    let extent = |sizes: &[f64], gap: f64| {
+        sizes.iter().sum::<f64>() + gap * sizes.len().saturating_sub(1) as f64
+    };
+    GridTracks {
+        cols: n,
+        col_x: starts(&col_w, col_gap),
+        row_y: starts(&row_h, row_gap),
+        w: extent(&col_w, col_gap),
+        h: extent(&row_h, row_gap),
+        col_w,
+        row_h,
+    }
+}
+
+/// Solve a flowed box that is a grid or repeats a child as the root of its own scene (the
+/// request, states and options are the host's), and return it as one block with its own ids.
+fn solve_subtree(
+    cx: &mut Ctx,
+    variant: &CompiledVariant,
+    id: &str,
+    position: Option<&'static str>,
+) -> Result<Option<Nested>, String> {
+    if REPEAT_DEPTH.get() >= MAX_REPEAT_DEPTH {
+        cx.diags.push(format!(
+            "part '{id}' is nested more than {MAX_REPEAT_DEPTH} grids or repeats deep; it is not drawn"
+        ));
+        return Ok(None);
+    }
+    let left = SCENE_BUDGET.get();
+    if left == 0 {
+        cx.diags.push(format!(
+            "part '{id}' is past the scene's limit of {MAX_SCENE_COPIES} copies; it is not drawn"
+        ));
+        return Ok(None);
+    }
+    SCENE_BUDGET.set(left - 1);
+    let _depth = DepthGuard::enter();
+    let mut req = cx.req.clone();
+    req.width = None;
+    let mut s = solve_root(variant, id, &req, position)?;
+    cx.diags.append(&mut s.diagnostics);
+    let Some(root) = s.nodes.first() else {
+        return Ok(None);
+    };
+    let (ox, oy, w, h) = (root.x, root.y, root.w, root.h);
+    let nodes = std::mem::take(&mut s.nodes)
+        .into_iter()
+        .map(|mut n| {
+            n.x -= ox;
+            n.y -= oy;
+            n
+        })
+        .collect();
+    let measurements = std::mem::take(&mut s.measurements)
+        .into_iter()
+        .map(|mut m| {
+            m.x -= ox;
+            m.y -= oy;
+            m
+        })
+        .collect();
+    Ok(Some(Nested {
+        w,
+        h,
+        nodes,
+        measurements,
+        opacity: s.opacity,
+    }))
+}
+
 /// Append a nested part's nodes with its top-left corner at `(x, y)`.
 fn place_nested(out: &mut Vec<SceneNode>, n: Nested, x: f64, y: f64) {
     out.extend(n.nodes.into_iter().map(|mut node| {
@@ -4843,7 +7311,11 @@ fn blank_node(part: &str, kind: &str) -> SceneNode {
         underline: None,
         pattern: None,
         gradient: None,
+        image: None,
+        shadow: Vec::new(),
+        path: None,
         stroke_opacity: None,
+        stroke_style: None,
         tokens: Vec::new(),
     }
 }
@@ -4874,8 +7346,10 @@ fn layout_keyword(cx: &mut Ctx, name: &str, r: &Option<Resolved>, allowed: &[&st
         None => default.into(),
         Some(v) if allowed.contains(&v) => v.into(),
         Some(v) => {
-            cx.diags
-                .push(format!("{name} '{v}' is not one of {}", allowed.join(", ")));
+            cx.diags.push(format!(
+                "{name} '{v}' is not one of {}",
+                join_parts(allowed, ", ")
+            ));
             default.into()
         }
     }
@@ -4897,6 +7371,34 @@ fn clamp_radius(r: f64, w: f64, h: f64) -> f64 {
 }
 
 /// Closed outline of a rect with independent corner radii `[tl, tr, br, bl]`.
+/// The `<image>` of a box with a real image fill, stretched into its `dest` and clipped to the
+/// box's rounded shape. The id names the clip's whole definition, so SVGs inlined in one page
+/// share an id only when the clips are identical.
+fn write_image(s: &mut String, n: &SceneNode) {
+    let Some(img) = n.image.as_ref().filter(|i| !i.href.is_empty()) else {
+        return;
+    };
+    let shape = match n.radii {
+        Some(r) => format!("<path d=\"{}\"/>", rounded_path(n.x, n.y, n.w, n.h, r)),
+        None => format!(
+            "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"{}\"/>",
+            n.x, n.y, n.w, n.h, n.radius
+        ),
+    };
+    let key = shape.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| {
+        (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
+    });
+    let id = format!("image-clip-{key:016x}");
+    let [dx, dy, dw, dh] = img.dest;
+    let _ = write!(
+        s,
+        "<defs><clipPath id=\"{id}\">{shape}</clipPath></defs><image x=\"{}\" y=\"{}\" width=\"{dw}\" height=\"{dh}\" preserveAspectRatio=\"none\" clip-path=\"url(#{id})\" href=\"{}\"/>",
+        n.x + dx,
+        n.y + dy,
+        esc(&img.href)
+    );
+}
+
 fn rounded_path(x: f64, y: f64, w: f64, h: f64, r: [f64; 4]) -> String {
     let [tl, tr, br, bl] = r;
     format!(
@@ -4958,12 +7460,12 @@ fn css_font_family(f: Option<&str>) -> String {
     if bound.is_empty() {
         DEFAULT_FONT_STACK.into()
     } else {
-        format!("{}, {DEFAULT_FONT_STACK}", bound.join(", "))
+        format!("{}, {DEFAULT_FONT_STACK}", join_parts(&bound, ", "))
     }
 }
 
 /// SVG needs numeric weights; tokens carry names such as `medium`.
-pub(crate) fn css_font_weight(w: Option<&str>) -> String {
+pub fn css_font_weight(w: Option<&str>) -> String {
     match w.unwrap_or("400") {
         "thin" => "100",
         "extra-light" | "ultra-light" => "200",
@@ -5071,6 +7573,165 @@ fn placeholder_svg(n: &SceneNode, attrs: &str) -> String {
     )
 }
 
+/// The node's drop shadows, last layer first so the first is on top: each is a blurred rect of
+/// the shadow's color, masked so nothing lands inside the node's own box. Ids hash the whole
+/// definition, so SVGs inlined in one page share an id only when they are identical.
+fn write_shadows(s: &mut String, n: &SceneNode) {
+    for sh in n.shadow.iter().rev() {
+        let sigma = sh.blur / 2.0;
+        let (x, y) = (n.x + sh.x - sh.spread, n.y + sh.y - sh.spread);
+        let (w, h) = (n.w + 2.0 * sh.spread, n.h + 2.0 * sh.spread);
+        if w <= 0.0 || h <= 0.0 {
+            continue;
+        }
+        let pad = (3.0 * sigma).ceil();
+        let region = format!(
+            "x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\"",
+            x - pad,
+            y - pad,
+            w + 2.0 * pad,
+            h + 2.0 * pad
+        );
+        let key = format!("{sh:?}|{}|{}|{}|{}|{}", n.x, n.y, n.w, n.h, n.radius)
+            .bytes()
+            .fold(0xcbf2_9ce4_8422_2325u64, |h, b| {
+                (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
+            });
+        let (fid, mid) = (
+            format!("shadow-{key:016x}"),
+            format!("shadow-mask-{key:016x}"),
+        );
+        let hole = match n.radii {
+            Some(r) => format!(
+                "<path d=\"{}\" fill=\"#000\"/>",
+                rounded_path(n.x, n.y, n.w, n.h, r)
+            ),
+            None => format!(
+                "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"{}\" fill=\"#000\"/>",
+                n.x, n.y, n.w, n.h, n.radius
+            ),
+        };
+        let blur = if sigma > 0.0 {
+            format!(
+                "<filter id=\"{fid}\" filterUnits=\"userSpaceOnUse\" {region}><feGaussianBlur stdDeviation=\"{sigma}\"/></filter>"
+            )
+        } else {
+            String::new()
+        };
+        let _ = write!(
+            s,
+            "<defs>{blur}<mask id=\"{mid}\" maskUnits=\"userSpaceOnUse\" {region}><rect {region} fill=\"#fff\"/>{hole}</mask></defs>"
+        );
+        let filter = if sigma > 0.0 {
+            format!(" filter=\"url(#{fid})\"")
+        } else {
+            String::new()
+        };
+        let common = format!(
+            "data-part=\"{}\" data-shadow=\"true\" fill=\"{}\"{filter}",
+            esc(&n.part),
+            esc(&sh.color)
+        );
+        let shape = match n.radii {
+            Some(r) => format!(
+                "<path {common} d=\"{}\"/>",
+                rounded_path(x, y, w, h, r.map(|v| (v + sh.spread).max(0.0)))
+            ),
+            None => format!(
+                "<rect {common} x=\"{x}\" y=\"{y}\" width=\"{w}\" height=\"{h}\" rx=\"{}\"/>",
+                (n.radius + sh.spread).max(0.0)
+            ),
+        };
+        let _ = write!(s, "<g mask=\"url(#{mid})\">{shape}</g>");
+    }
+}
+
+/// A box drawn as its `path`: drop shadows (spread is not applied to a shape), fill, checker
+/// pattern and a stroke centered on the outline with round joins. The path is in the node's
+/// own pixel space, so a `translate` places it and leaves the stroke width alone.
+fn write_path_box(s: &mut String, n: &SceneNode, attrs: &str, so: &str) {
+    let Some(p) = &n.path else { return };
+    let tf = format!("transform=\"translate({} {})\"", n.x, n.y);
+    let rule = if p.even_odd {
+        " fill-rule=\"evenodd\""
+    } else {
+        ""
+    };
+    let d = esc(&p.d);
+    let hash = |key: String| {
+        key.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| {
+            (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)
+        })
+    };
+    for sh in n.shadow.iter().rev() {
+        let sigma = sh.blur / 2.0;
+        let pad = (3.0 * sigma).ceil();
+        // The shadow element is translated, and a userSpaceOnUse filter region is in the
+        // element's own (translated) space, so the region is the box in local coordinates.
+        let region = format!(
+            "x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\"",
+            -pad,
+            -pad,
+            n.w + 2.0 * pad,
+            n.h + 2.0 * pad
+        );
+        // The hole is the node's own shape, at the node, so it needs the whole box in its region.
+        let mask_region = format!(
+            "x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\"",
+            n.x.min(n.x + sh.x) - pad,
+            n.y.min(n.y + sh.y) - pad,
+            n.w + sh.x.abs() + 2.0 * pad,
+            n.h + sh.y.abs() + 2.0 * pad
+        );
+        let key = hash(format!("{sh:?}|{}|{}|{}|{}|{p:?}", n.x, n.y, n.w, n.h));
+        let (fid, mid) = (
+            format!("shadow-{key:016x}"),
+            format!("shadow-mask-{key:016x}"),
+        );
+        let blur = if sigma > 0.0 {
+            format!("<filter id=\"{fid}\" filterUnits=\"userSpaceOnUse\" {region}><feGaussianBlur stdDeviation=\"{sigma}\"/></filter>")
+        } else {
+            String::new()
+        };
+        let filter = if sigma > 0.0 {
+            format!(" filter=\"url(#{fid})\"")
+        } else {
+            String::new()
+        };
+        let _ = write!(
+            s,
+            "<defs>{blur}<mask id=\"{mid}\" maskUnits=\"userSpaceOnUse\" {mask_region}><rect {mask_region} fill=\"#fff\"/><path {tf} d=\"{d}\" fill=\"#000\"{rule}/></mask></defs><g mask=\"url(#{mid})\"><path data-part=\"{}\" data-shadow=\"true\" transform=\"translate({} {})\" d=\"{d}\" fill=\"{}\"{rule}{filter}/></g>",
+            esc(&n.part),
+            n.x + sh.x,
+            n.y + sh.y,
+            esc(&sh.color)
+        );
+    }
+    let _ = write!(
+        s,
+        "<path {attrs} {tf} d=\"{d}\" fill=\"{}\"{rule}/>",
+        esc(n.fill.as_deref().unwrap_or("none"))
+    );
+    if let Some(pt) = &n.pattern {
+        let key: String = hash(format!("{}|{}|{p:?}", pt.alt, pt.size)).to_string();
+        let (id, z) = (format!("pattern-{key}"), pt.size * 2.0);
+        let _ = write!(
+            s,
+            "<defs><pattern id=\"{id}\" width=\"{z}\" height=\"{z}\" patternUnits=\"userSpaceOnUse\"><rect x=\"{sz}\" width=\"{sz}\" height=\"{sz}\" fill=\"{alt}\"/><rect y=\"{sz}\" width=\"{sz}\" height=\"{sz}\" fill=\"{alt}\"/></pattern></defs><path {tf} d=\"{d}\" fill=\"url(#{id})\"{rule}/>",
+            sz = pt.size,
+            alt = esc(&pt.alt)
+        );
+    }
+    if let (Some(c), true) = (n.stroke.as_deref(), n.stroke_width > 0.0) {
+        let _ = write!(
+            s,
+            "<path {tf} d=\"{d}\" fill=\"none\" stroke=\"{}\" stroke-width=\"{}\" stroke-linejoin=\"round\"{so}/>",
+            esc(c),
+            n.stroke_width
+        );
+    }
+}
+
 /// Serialize a scene as SVG. Parts carry `data-part`; token bindings are `data-tokens`.
 pub fn scene_to_svg(scene: &Scene) -> String {
     let mut s = String::new();
@@ -5109,12 +7770,13 @@ pub fn scene_to_svg(scene: &Scene) -> String {
         if let Some((_, _, p)) = pressed {
             s.push_str(&press_open(p));
         }
-        let toks = n
-            .tokens
-            .iter()
-            .map(|t| format!("{}={}", t.prop, t.token))
-            .collect::<Vec<_>>()
-            .join(";");
+        let toks = join_parts(
+            &n.tokens
+                .iter()
+                .map(|t| format!("{}={}", t.prop, t.token))
+                .collect::<Vec<_>>(),
+            ";",
+        );
         let attrs = format!(
             "data-part=\"{}\" data-tokens=\"{}\"",
             esc(&n.part),
@@ -5125,7 +7787,9 @@ pub fn scene_to_svg(scene: &Scene) -> String {
             .map(|o| format!(" stroke-opacity=\"{o}\""))
             .unwrap_or_default();
         match n.kind.as_str() {
+            "box" if n.path.is_some() => write_path_box(&mut s, n, &attrs, &so),
             "box" => {
+                write_shadows(&mut s, n);
                 let mut layers = vec![(attrs.clone(), n.fill.clone())];
                 if let Some(g) = &n.gradient {
                     // The ends are in the box's unit space; the gradient is drawn in user space,
@@ -5197,9 +7861,12 @@ pub fn scene_to_svg(scene: &Scene) -> String {
                         );
                     }
                 }
+                write_image(&mut s, n);
                 if let (Some(c), true) = (n.stroke.as_deref(), n.stroke_width > 0.0) {
                     let i = n.stroke_width / 2.0;
-                    if let Some(r) = n.radii {
+                    if n.stroke_style.is_some() {
+                        crate::stroke::write_svg(&mut s, n, &esc(c), &so);
+                    } else if let Some(r) = n.radii {
                         let _ = write!(
                             s,
                             "<path d=\"{}\" fill=\"none\" stroke=\"{}\" stroke-width=\"{}\"{so}/>",
@@ -5227,6 +7894,16 @@ pub fn scene_to_svg(scene: &Scene) -> String {
                         );
                     }
                 }
+            }
+            "ring" if n.stroke_style.is_some() => {
+                let _ = write!(s, "<g {attrs}>");
+                crate::stroke::write_svg(
+                    &mut s,
+                    n,
+                    &esc(n.stroke.as_deref().unwrap_or("none")),
+                    &so,
+                );
+                s.push_str("</g>");
             }
             "ring" => {
                 let _ = write!(
@@ -5320,11 +7997,13 @@ pub fn progress_geometry(n: &SceneNode) -> (f64, f64, f64, f64) {
     (n.x + n.w / 2.0, n.y + n.h / 2.0, side / 2.0 - sw / 2.0, sw)
 }
 
-/// Layout revision of this solver. Bump it, and `packages/design-data/dataset.json`, in the
-/// same change whenever a solver or layout-semantics change alters how existing recipes render
-/// (a changed `recipe-snapshots.json`). A data-only snapshot change (same geometry and resolved
-/// values) does not bump it.
-pub const LAYOUT_REVISION: u32 = 4;
+/// Layout revision of this solver. Bump it only when the engine changes how existing recipes lay
+/// out in a way an old CLI cannot reproduce from the same dataset (a geometry or structure change
+/// to existing scenes). A resolved color or value from new data, or from a new feature old CLIs
+/// ignore (a recipe prop, default or option), is not a bump: `requires.cli` covers that. A rev-N
+/// dataset is refused by a CLI below N, so bump this, the CLI version, `layoutRevision` and
+/// `requires.cli` together in one PR after the previous release is tagged.
+pub const LAYOUT_REVISION: u32 = 8;
 
 /// Warn when the dataset's `layoutRevision` (`dataset.json`; absent is 0) differs from
 /// [`LAYOUT_REVISION`]. `None` when they match or `root` holds no recipes.
@@ -5354,6 +8033,33 @@ pub fn layout_revision_warning(root: &std::path::Path) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn named(name: Value) -> crate::graph::TokenRecord {
+        crate::graph::TokenRecord {
+            name: "t".into(),
+            file: PathBuf::from("tokens.json"),
+            index: 0,
+            schema_url: None,
+            uuid: None,
+            alias_target: None,
+            raw: serde_json::json!({ "name": name, "value": "1px" }),
+            layer: Default::default(),
+        }
+    }
+
+    #[test]
+    fn a_token_label_is_its_derived_legacy_name_and_the_pin_is_not_a_name_field() {
+        let plain = named(serde_json::json!({"component": "gadget", "property": "width"}));
+        let pinned = named(serde_json::json!({
+            "component": "gadget", "property": "width", "legacyKey": "gadget-width"}));
+        assert_eq!(token_label(&plain), "gadget-width");
+        let ramp = named(serde_json::json!({
+            "property": "color", "colorFamily": "gray", "scaleIndex": 100}));
+        assert_eq!(token_label(&ramp), "gray-100");
+        assert_eq!(token_label(&pinned), "gadget-width");
+        let ctx = std::collections::HashMap::new();
+        assert_eq!(rank_key(&plain.raw, &ctx), rank_key(&pinned.raw, &ctx));
+    }
 
     #[test]
     fn layout_revision_matches_the_data() {
@@ -5392,7 +8098,9 @@ mod tests {
         .with_relationships(
             TokenGraph::load_spec_relationships(&r.join("relationships")).expect("rels"),
         )
-        .with_icons(TokenGraph::load_spec_icons(&r.join("icons")).expect("icons"));
+        .with_icons(TokenGraph::load_spec_icons(&r.join("icons")).expect("icons"))
+        .with_behaviors_dir(&r.join("behaviors"))
+        .expect("behaviors");
         let recipe: Value = serde_json::from_str(
             &std::fs::read_to_string(r.join("visuals/action-button.json")).unwrap(),
         )
@@ -5428,12 +8136,136 @@ mod tests {
         let mut cx = Ctx {
             req: &r,
             option_defaults: &defaults,
+            implies: &Value::Null,
             position: None,
             diags: Vec::new(),
         };
         cx.resolve_candidates(&serde_json::json!({ "candidates": list }))
             .map(|r| r.token)
             .unwrap_or_default()
+    }
+
+    #[test]
+    fn an_implied_state_picks_that_states_candidates() {
+        let cands: &[(&str, &[&str], &[u32])] = &[
+            ("plain-hover", &["hover"], &[1]),
+            ("selected-hover", &["selected", "hover"], &[2]),
+        ];
+        let list: Vec<Value> = cands
+            .iter()
+            .map(|(t, st, pr)| serde_json::json!({ "value": "v", "token": t, "states": st, "precedence": pr }))
+            .collect();
+        let pick = |implies: &Value, on: bool| {
+            let mut r = req(&["hover"]);
+            r.options.insert("isIndeterminate".into(), Value::Bool(on));
+            let defaults = HashMap::new();
+            let mut cx = Ctx {
+                req: &r,
+                option_defaults: &defaults,
+                implies,
+                position: None,
+                diags: Vec::new(),
+            };
+            cx.resolve_candidates(&serde_json::json!({ "candidates": list }))
+                .map(|r| r.token)
+                .unwrap_or_default()
+        };
+        let implies = serde_json::json!({ "isIndeterminate": "selected" });
+        assert_eq!(pick(&implies, true), "selected-hover");
+        assert_eq!(pick(&implies, false), "plain-hover");
+        assert_eq!(pick(&Value::Null, true), "plain-hover");
+    }
+
+    #[test]
+    fn an_item_position_pin_picks_the_copys_record_and_beats_an_unpinned_one() {
+        let list = serde_json::json!([
+            { "value": "base", "token": "base" },
+            { "value": "first", "token": "first", "options": { "itemPosition": "first" } },
+            { "value": "last", "token": "last", "options": { "itemPosition": "last" } },
+        ]);
+        let pick = |position: Option<&'static str>| {
+            let r = req(&[]);
+            let defaults = HashMap::new();
+            let mut cx = Ctx {
+                req: &r,
+                option_defaults: &defaults,
+                implies: &Value::Null,
+                position,
+                diags: Vec::new(),
+            };
+            cx.resolve_candidates(&serde_json::json!({ "candidates": list }))
+                .map(|r| r.token)
+                .unwrap_or_default()
+        };
+        assert_eq!(pick(Some("first")), "first");
+        assert_eq!(pick(Some("last")), "last");
+        assert_eq!(pick(Some("only")), "base");
+        assert_eq!(pick(Some("middle")), "base");
+        assert_eq!(pick(None), "base");
+    }
+
+    #[test]
+    fn a_set_option_pin_compiles_to_all_of_and_a_scalar_option_keeps_any_of() {
+        let scope = serde_json::json!({
+            "options": { "emphasis": ["strong", "emphasized"], "position": ["a", "b"] }
+        });
+        let v = scope_variants(Some(&scope), &["emphasis", "position"], &["emphasis"]);
+        assert_eq!(
+            v[0].0,
+            Some(serde_json::json!({
+                "emphasis": { "allOf": ["strong", "emphasized"] },
+                "position": ["a", "b"]
+            }))
+        );
+    }
+
+    #[test]
+    fn a_set_pin_applies_when_all_its_members_are_requested_and_the_biggest_set_wins() {
+        let list = serde_json::json!([
+            { "value": "base", "token": "base" },
+            { "value": "s", "token": "strong", "options": { "emphasis": { "allOf": ["strong"] } } },
+            { "value": "e", "token": "emph", "options": { "emphasis": { "allOf": ["emphasized"] } } },
+            { "value": "se", "token": "both",
+              "options": { "emphasis": { "allOf": ["strong", "emphasized"] } } },
+        ]);
+        let pick = |emphasis: Option<Value>| {
+            let mut r = req(&[]);
+            if let Some(e) = emphasis {
+                r.options.insert("emphasis".into(), e);
+            }
+            let defaults = HashMap::new();
+            let mut cx = Ctx {
+                req: &r,
+                option_defaults: &defaults,
+                implies: &Value::Null,
+                position: None,
+                diags: Vec::new(),
+            };
+            cx.resolve_candidates(&serde_json::json!({ "candidates": list }))
+                .map(|r| r.token)
+                .unwrap_or_default()
+        };
+        assert_eq!(pick(None), "base");
+        assert_eq!(pick(Some("strong".into())), "strong");
+        assert_eq!(pick(Some(serde_json::json!(["emphasized"]))), "emph");
+        assert_eq!(pick(Some(serde_json::json!(["strong", "emphasized"]))), "both");
+        assert_eq!(pick(Some(serde_json::json!(["emphasized", "strong"]))), "both");
+    }
+
+    #[test]
+    fn scope_item_position_compiles_to_a_pin() {
+        let scope = serde_json::json!({ "itemPosition": "last" });
+        let v = scope_variants(Some(&scope), &[], &[]);
+        assert_eq!(
+            v,
+            [(Some(serde_json::json!({ "itemPosition": "last" })), vec![])]
+        );
+        let scope = serde_json::json!({ "itemPosition": "first", "options": { "size": "m" } });
+        let v = scope_variants(Some(&scope), &["size"], &[]);
+        assert_eq!(
+            v[0].0,
+            Some(serde_json::json!({ "size": "m", "itemPosition": "first" }))
+        );
     }
 
     #[test]
@@ -5452,6 +8284,7 @@ mod tests {
             let mut cx = Ctx {
                 req: &r,
                 option_defaults: &defaults,
+                implies: &Value::Null,
                 position: None,
                 diags: Vec::new(),
             };
@@ -5470,6 +8303,94 @@ mod tests {
         // A candidate with fewer name fields wins the tie-break, so nothing is ambiguous.
         assert!(diags(&["x:row", "track"]).is_empty());
         assert!(diags(&["a"]).is_empty());
+    }
+
+    #[test]
+    fn inactive_state_records_do_not_tie_with_the_chosen_candidate() {
+        let diags = |active: &[&str]| {
+            let list = serde_json::json!([
+                { "value": "a", "token": "a", "states": ["focus-+-hover"], "precedence": [50] },
+                { "value": "b", "token": "b", "states": ["focus-+-not-hover"], "precedence": [50] },
+                { "value": "c", "token": "c", "states": ["hover"], "precedence": [50] },
+                { "value": "d", "token": "d", "states": ["down"], "precedence": [50] },
+            ]);
+            let r = req(active);
+            let defaults = HashMap::new();
+            let mut cx = Ctx {
+                req: &r,
+                option_defaults: &defaults,
+                implies: &Value::Null,
+                position: None,
+                diags: Vec::new(),
+            };
+            cx.resolve_candidates(&serde_json::json!({ "candidates": list, "miss": "x: no y" }));
+            cx.diags
+        };
+        // Nothing active: the fallback candidate ties only with active ones, so no diagnostic.
+        assert!(diags(&[]).is_empty());
+        // One active state wins alone.
+        assert!(diags(&["hover"]).is_empty());
+        // Two active states with equal precedence still tie and report.
+        assert_eq!(
+            diags(&["hover", "down"]),
+            ["x: y is ambiguous: 2 candidates remain after narrowing"]
+        );
+    }
+
+    #[test]
+    fn nothing_active_falls_back_to_the_default_record() {
+        let list = serde_json::json!([
+            { "value": "a", "token": "a", "states": ["hover"], "precedence": [50] },
+            { "value": "d", "token": "d" },
+        ]);
+        let r = req(&[]);
+        let defaults = HashMap::new();
+        let mut cx = Ctx {
+            req: &r,
+            option_defaults: &defaults,
+            implies: &Value::Null,
+            position: None,
+            diags: Vec::new(),
+        };
+        let got = cx
+            .resolve_candidates(&serde_json::json!({ "candidates": list, "miss": "x: no y" }))
+            .unwrap();
+        assert_eq!(got.token, "d");
+        assert!(cx.diags.is_empty(), "{:?}", cx.diags);
+    }
+
+    #[test]
+    fn a_scale_pinned_relationship_applies_only_at_its_scale() {
+        let g = any_of_graph(
+            serde_json::json!({"scale": "desktop"}),
+            serde_json::json!({"scale": "mobile"}),
+        );
+        let recipe = serde_json::json!({
+            "component": "gadget", "root": "box", "sizeScale": {"m": 100},
+            "parts": {"box": {"kind": "box", "props": {
+                "fill": {"relationship": {"property": "color", "context": "Control"}}}}}
+        });
+        let fill = |scale: &str| {
+            let r = RenderRequest {
+                component: "gadget".into(),
+                size: "m".into(),
+                mode: HashMap::from([("scale".to_string(), scale.to_string())]),
+                ..Default::default()
+            };
+            let scene = build_scene(&g, &recipe, &r).unwrap();
+            assert!(scene.diagnostics.is_empty(), "{:?}", scene.diagnostics);
+            scene.nodes[0].fill.clone().unwrap()
+        };
+        assert_eq!(fill("desktop"), "#111111");
+        assert_eq!(fill("mobile"), "#0000ff");
+        // No scale in the request: both records are kept, so they tie.
+        let r = RenderRequest {
+            component: "gadget".into(),
+            size: "m".into(),
+            ..Default::default()
+        };
+        let scene = build_scene(&g, &recipe, &r).unwrap();
+        assert!(scene.diagnostics.iter().any(|d| d.contains("ambiguous")));
     }
 
     #[test]
@@ -5614,6 +8535,128 @@ mod tests {
                 "c": { "kind": "box", "props": p(16) }
             }
         })
+    }
+
+    fn shadow_recipe(shadow: Value) -> Value {
+        serde_json::json!({
+            "component": "action-button", "root": "r", "sizeScale": { "m": 100 },
+            "parts": { "r": { "kind": "box", "props": {
+                "width": lit(40.into()), "height": lit(20.into()), "fill": lit("#ffffff".into()),
+                "shadow": shadow
+            } } }
+        })
+    }
+
+    fn layer(x: i32, y: i32, blur: i32, color: &str) -> Value {
+        serde_json::json!({ "x": lit(x.into()), "y": lit(y.into()), "blur": lit(blur.into()),
+            "color": lit(color.into()) })
+    }
+
+    #[test]
+    fn a_shadow_source_draws_layers_under_the_box_without_moving_layout() {
+        let plain = solve_width(&shadow_recipe(Value::Null), None);
+        let shadow = serde_json::json!({ "shadow": [
+            layer(0, 3, 8, "rgba(0, 0, 0, 0.15)"),
+            { "x": lit(1.into()), "y": lit(2.into()), "blur": lit(0.into()),
+              "spread": lit(2.into()), "color": lit("#000000".into()) }
+        ] });
+        let scene = solve_width(&shadow_recipe(shadow), None);
+        let n = &scene.nodes[0];
+        assert_eq!(n.shadow.len(), 2);
+        assert_eq!(n.shadow[0].color, "rgba(0, 0, 0, 0.15)");
+        assert_eq!((n.shadow[1].spread, n.shadow[1].blur), (2.0, 0.0));
+        // Layout is unchanged (same box size); only the canvas grows, and the origin shifts.
+        assert_eq!((n.w, n.h), (plain.nodes[0].w, plain.nodes[0].h));
+        assert_eq!(
+            (n.x, n.y, scene.width, scene.height),
+            (12.0, 9.0, 64.0, 44.0)
+        );
+        let svg = scene_to_svg(&scene);
+        assert!(
+            svg.contains("<feGaussianBlur stdDeviation=\"4\"/>"),
+            "{svg}"
+        );
+        assert_eq!(svg.matches("data-shadow=\"true\"").count(), 2, "{svg}");
+        // The blur-0 layer draws no filter; the box fill comes after every shadow.
+        assert_eq!(svg.matches("<filter ").count(), 1, "{svg}");
+        assert!(
+            svg.rfind("data-shadow").unwrap() < svg.find("fill=\"#ffffff\"").unwrap(),
+            "{svg}"
+        );
+        assert_eq!(
+            svg,
+            scene_to_svg(&solve_width(
+                &shadow_recipe(serde_json::json!({ "shadow": [
+            layer(0, 3, 8, "rgba(0, 0, 0, 0.15)"),
+            { "x": lit(1.into()), "y": lit(2.into()), "blur": lit(0.into()),
+              "spread": lit(2.into()), "color": lit("#000000".into()) }
+        ] })),
+                None
+            ))
+        );
+    }
+
+    #[test]
+    fn shadow_layers_bind_the_drop_shadow_tokens() {
+        let tok = |prop: &str| {
+            serde_json::json!({ "token": {
+            "structure": "drop-shadow", "property": prop, "scaleIndex": "100" } })
+        };
+        let src = serde_json::json!({ "shadow": [
+            { "x": tok("x"), "y": tok("y"), "blur": tok("blur"), "color": tok("color") }
+        ] });
+        let scene = solve_width(&shadow_recipe(src), None);
+        let n = &scene.nodes[0];
+        assert_eq!(n.shadow.len(), 1, "{:?}", scene.diagnostics);
+        assert_eq!(
+            (n.shadow[0].x, n.shadow[0].y, n.shadow[0].blur),
+            (0.0, 1.0, 6.0)
+        );
+        assert!(
+            n.shadow[0].color.starts_with("rgba(0, 0, 0,"),
+            "{}",
+            n.shadow[0].color
+        );
+        assert!(
+            n.tokens.iter().any(|t| t.prop == "shadow1.blur"),
+            "{:?}",
+            n.tokens
+        );
+    }
+
+    #[test]
+    fn a_shadow_layer_that_does_not_resolve_is_skipped_with_a_diagnostic() {
+        let bad = serde_json::json!({ "x": lit(0.into()), "y": lit(1.into()),
+            "blur": lit((-2).into()), "color": lit("#000000".into()) });
+        let src = serde_json::json!({ "shadow": [bad, layer(0, 1, 2, "#000000")] });
+        let scene = solve_width(&shadow_recipe(src), None);
+        assert_eq!(scene.nodes[0].shadow.len(), 1);
+        assert!(
+            scene
+                .diagnostics
+                .iter()
+                .any(|d| d.contains("shadow layer 1")),
+            "{:?}",
+            scene.diagnostics
+        );
+    }
+
+    #[test]
+    fn a_huge_blur_is_clamped_and_a_bad_color_or_spread_is_skipped() {
+        let src = serde_json::json!({ "shadow": [
+            layer(0, 1, 1_000_000_000, "#000000"),
+            layer(0, 1, 2, "notacolor"),
+            { "x": lit(0.into()), "y": lit(1.into()), "blur": lit(2.into()),
+              "spread": lit((-100).into()), "color": lit("#000000".into()) }
+        ] });
+        let scene = solve_width(&shadow_recipe(src), None);
+        assert_eq!(scene.nodes[0].shadow.len(), 1);
+        assert_eq!(scene.nodes[0].shadow[0].blur, MAX_SHADOW_BLUR);
+        let d = scene.diagnostics.join("|");
+        assert!(d.contains("above 100"), "{d}");
+        assert!(d.contains("shadow layer 2"), "{d}");
+        assert!(d.contains("shadow spread -100"), "{d}");
+        assert!(!scene_to_svg(&scene).contains("notacolor"));
     }
 
     #[test]
@@ -5819,6 +8862,52 @@ mod tests {
             diags.iter().any(|d| d.contains("positive number")),
             "{diags:?}"
         );
+    }
+
+    #[test]
+    fn a_dimension_fallback_applies_when_the_option_is_unset_or_not_a_size() {
+        let (g, _) = load();
+        let recipe = serde_json::json!({
+            "component": "action-button", "root": "r", "sizeScale": { "m": 100 },
+            "parts": { "r": { "kind": "box", "props": {
+                "width": { "dimension": "extent", "fallback": { "value": 20 } }
+            } } }
+        });
+        let at = |v: Option<Value>| {
+            let mut r = req(&[]);
+            if let Some(v) = v {
+                r.options.insert("extent".into(), v);
+            }
+            let s = build_scene(&g, &recipe, &r).unwrap();
+            (s.nodes[0].w, s.diagnostics)
+        };
+        assert_eq!(at(Some(32.into())), (32.0, vec![]));
+        assert_eq!(at(None), (20.0, vec![]));
+        let (w, diags) = at(Some("big".into()));
+        assert_eq!(w, 20.0);
+        assert!(
+            diags.iter().any(|d| d.contains("using the fallback")),
+            "{diags:?}"
+        );
+        // A nested relationship fallback is compiled like any binding: it draws the token's size.
+        let (_, real) = load();
+        let expected = build_scene(&g, &real, &req(&[])).unwrap().nodes[0].h;
+        let rel = serde_json::json!({
+            "component": "action-button", "root": "r", "sizeScale": { "m": 100 },
+            "parts": { "r": { "kind": "box", "props": { "height": {
+                "dimension": "extent",
+                "fallback": { "relationship": { "property": "height", "part": "container" } }
+            } } } }
+        });
+        let h = |v: Option<Value>| {
+            let mut r = req(&[]);
+            if let Some(v) = v {
+                r.options.insert("extent".into(), v);
+            }
+            build_scene(&g, &rel, &r).unwrap().nodes[0].h
+        };
+        assert_eq!(h(None), expected);
+        assert_eq!(h(Some(50.into())), 50.0);
     }
 
     #[test]
@@ -6103,7 +9192,7 @@ mod tests {
     }
 
     #[test]
-    fn a_row_centres_its_content_in_a_min_width_wider_than_the_content() {
+    fn a_row_centers_its_content_in_a_min_width_wider_than_the_content() {
         let (g, _) = load();
         let recipe = serde_json::json!({
             "component": "action-button", "root": "r", "sizeScale": { "m": 100 },
@@ -6264,7 +9353,7 @@ mod tests {
         assert_eq!(hug.nodes[0].h, 20.0);
         assert_eq!(s.nodes[0].h, 20.0 + 12.0 * (lines.len() - 1) as f64);
         assert_eq!(s.nodes[0].w, one * 0.6);
-        // The padding above the first line stays (20 - 12) / 2, and the icon sits centred on
+        // The padding above the first line stays (20 - 12) / 2, and the icon sits centerd on
         // the first line, as for a single line.
         assert_eq!(lines[0].y, s.nodes[0].y + 4.0);
         let icon = s.nodes.iter().find(|n| n.kind == "icon").unwrap();
@@ -6368,6 +9457,48 @@ mod tests {
         );
         assert_eq!((t.x - row.x, t.y - row.y), (23.0, 2.0));
         assert_eq!((bar.w, bar.y - row.y), (row.w, 24.0));
+    }
+
+    #[test]
+    fn a_row_box_honors_justify_and_a_root_icon_keeps_its_rotation() {
+        let (g, _) = load();
+        let lit = |v: Value| serde_json::json!({ "value": v });
+        let scene = |justify: Option<&str>| {
+            let mut row = serde_json::json!({ "kind": "box", "children": ["i"], "props": {
+                "direction": lit("row".into()), "gap": lit("0".into()) } });
+            if let Some(j) = justify {
+                row["props"]["justify"] = lit(j.into());
+            }
+            let recipe = serde_json::json!({
+                "component": "action-button", "root": "r", "sizeScale": { "m": 100 },
+                "parts": {
+                    "r": { "kind": "box", "children": ["row", "root-icon"], "props": {
+                        "direction": lit("column".into()), "align": lit("start".into()),
+                        "width": lit(100.into()) } },
+                    "row": row,
+                    "i": { "kind": "icon", "icon": { "set": "ui", "name": "chevron" },
+                        "props": { "width": lit("10".into()) } },
+                    "root-icon": { "kind": "icon", "icon": { "set": "ui", "name": "chevron" },
+                        "props": { "width": lit("10".into()), "rotation": lit(90.into()) } }
+                }
+            });
+            let scene = build_scene(&g, &recipe, &req(&[])).unwrap();
+            assert!(scene.diagnostics.is_empty(), "{:?}", scene.diagnostics);
+            scene
+        };
+        let off = |justify| {
+            let s = scene(justify);
+            let n = |id: &str| s.nodes.iter().find(|n| n.part == id).unwrap().clone();
+            (n("i").x - n("row").x, n("row").w - n("i").w)
+        };
+        assert_eq!(off(None).0, 0.0, "an unbound row box packs at the start");
+        assert_eq!(off(Some("start")).0, 0.0);
+        let (x, free) = off(Some("end"));
+        assert!(free > 0.0 && x == free, "end: {x} of {free}");
+        assert_eq!(off(Some("center")).0, free / 2.0);
+        let s = scene(None);
+        let icon = s.nodes.iter().find(|n| n.part == "root-icon").unwrap();
+        assert_eq!(icon.rotation, Some(90.0));
     }
 
     #[test]
@@ -6501,7 +9632,7 @@ mod tests {
             .unwrap();
         let rel = height.token.relationship.as_ref().expect("relationship");
         assert_eq!(rel.context, "Height");
-        assert_eq!(rel.property, "component-height-100");
+        assert_eq!(rel.property, "height");
         assert!(rel.uuid.is_some(), "every relationship has a uuid");
         let container = &scene.nodes[0];
         assert!(container
@@ -6735,9 +9866,9 @@ mod tests {
                 .token
                 .clone()
         };
-        let white = "color-transparent-static-white-1000";
-        let black = "color-transparent-static-black-1000";
-        let gray = "color-gray-1000-light";
+        let white = "transparent-static-white-1000";
+        let black = "transparent-static-black-1000";
+        let gray = "gray-1000";
         assert_eq!(
             label_color("accent", "bold"),
             white,
@@ -7588,7 +10719,7 @@ mod tests {
             .unwrap()
             .iter()
             .any(|e| e["candidates"].as_array().is_some_and(|c| !c.is_empty())));
-        let (used, structural) = recipe_options(&recipe);
+        let (used, structural) = recipe_options_in(&g, &recipe, "action-button");
         assert!(used.contains(&"isPending".to_string()));
         assert!(structural.contains(&"isPending".to_string()));
     }
@@ -8072,11 +11203,11 @@ mod tests {
         };
         assert!(warned(true));
         assert!(!warned(false));
-        let labelled = RenderRequest {
+        let labeled = RenderRequest {
             label: "Go".into(),
             ..req
         };
-        assert!(build_scene(&g, &recipe(true), &labelled)
+        assert!(build_scene(&g, &recipe(true), &labeled)
             .unwrap()
             .diagnostics
             .is_empty());
@@ -8283,12 +11414,34 @@ mod tests {
         assert!(svg.contains(&want), "{svg}");
     }
 
+    /// The graph with an anatomy part per `component` part of `recipe` on `host`, as the data
+    /// carries it (a test recipe keeps `component` inline for readability; the engine ignores it).
+    fn link_nested(mut g: TokenGraph, host: &str, recipe: &Value) -> TokenGraph {
+        let linked: Vec<(String, String)> = recipe["parts"]
+            .as_object()
+            .into_iter()
+            .flatten()
+            .filter(|(_, p)| p["kind"] == "component")
+            .filter_map(|(id, p)| Some((id.clone(), p["component"].as_str()?.to_string())))
+            .collect();
+        if let Some(c) = g.components.iter_mut().find(|c| c.name == host) {
+            let anatomy = c.raw["anatomy"].as_array_mut().unwrap();
+            for (id, component) in linked {
+                anatomy.retain(|p| p["name"] != id.as_str());
+                anatomy.push(serde_json::json!({ "name": id, "component": component }));
+            }
+        }
+        g
+    }
+
     fn nest_graph(replace: &[(&str, Value)]) -> TokenGraph {
         let (g, _) = load();
         let mut visuals = TokenGraph::load_spec_visuals(&root().join("visuals")).expect("visuals");
+        let mut g = g;
         for (name, raw) in replace {
             let v = visuals.iter_mut().find(|v| v.component == *name).unwrap();
             v.raw = raw.clone();
+            g = link_nested(g, name, raw);
         }
         g.with_visuals(visuals)
     }
@@ -8323,6 +11476,7 @@ mod tests {
         states: &[&str],
         opts: &[(&str, Value)],
     ) -> Result<Scene, String> {
+        let g = &link_nested(g.clone(), "accordion", recipe);
         let mut r = req(states);
         r.component = "accordion".into();
         r.size = size.into();
@@ -8365,6 +11519,443 @@ mod tests {
         assert!(s.diagnostics.is_empty(), "{:?}", s.diagnostics);
     }
 
+    fn slot_host(slot: Value) -> Value {
+        host(serde_json::json!({
+            "r": { "kind": "box", "children": ["row"] },
+            "row": { "kind": "box", "children": ["actions"], "props": lit_props(&[
+                ("paddingInlineStart", 6.0), ("paddingInlineEnd", 6.0)]) },
+            "actions": slot
+        }))
+        .tap_row()
+    }
+
+    trait TapRow {
+        fn tap_row(self) -> Value;
+    }
+    impl TapRow for Value {
+        fn tap_row(mut self) -> Value {
+            self["parts"]["row"]["props"]["direction"] = serde_json::json!({ "value": "row" });
+            self
+        }
+    }
+
+    fn actions_slot(extra: Value) -> Value {
+        let mut s = serde_json::json!({
+            "kind": "slot",
+            "sizeMap": { "s": "s", "m": "m", "l": "l", "xl": "xl" },
+            "with": { "hideLabel": true },
+            "props": lit_props(&[("gap", 4.0)])
+        });
+        for (k, v) in extra.as_object().unwrap() {
+            s[k] = v.clone();
+        }
+        s
+    }
+
+    fn fills(list: &[(&str, Value)]) -> HashMap<String, Vec<SlotFill>> {
+        HashMap::from([(
+            "actions".to_string(),
+            list.iter()
+                .map(|(c, o)| SlotFill {
+                    component: c.to_string(),
+                    options: o
+                        .as_object()
+                        .cloned()
+                        .unwrap_or_default()
+                        .into_iter()
+                        .collect(),
+                })
+                .collect(),
+        )])
+    }
+
+    fn slot_scene(recipe: &Value, slots: HashMap<String, Vec<SlotFill>>) -> Scene {
+        let g = nest_graph(&[]);
+        let g = &link_nested(g, "accordion", recipe);
+        let mut r = req(&[]);
+        r.component = "accordion".into();
+        r.slots = slots;
+        build_scene(g, recipe, &r).unwrap()
+    }
+
+    #[test]
+    fn a_request_slot_key_that_matches_no_slot_warns() {
+        let r = slot_host(actions_slot(serde_json::json!({})));
+        let warns = |key: &str| {
+            let f = fills(&[("action-button", Value::Null)])
+                .remove("actions")
+                .unwrap();
+            slot_scene(&r, HashMap::from([(key.to_string(), f)])).diagnostics
+        };
+        assert!(warns("actions").iter().all(|d| !d.starts_with("slots:")));
+        let unknown = warns("nope");
+        assert!(unknown.iter().any(|d| d.contains(
+            "slots: request key 'nope' is not a slot of 'accordion'; slots with a part: actions (part 'actions')"
+        )), "{unknown:?}");
+        // A slot named apart from its part: the part id is not a key.
+        let v = CompiledVariant {
+            root: "r".into(),
+            option_defaults: HashMap::new(),
+            implies: Value::Null,
+            parts: serde_json::json!({ "actions": { "kind": "slot", "slot": "default" } })
+                .as_object()
+                .unwrap()
+                .clone(),
+            drawings: Default::default(),
+        };
+        let mut q = req(&[]);
+        q.component = "accordion".into();
+        q.slots = fills(&[("action-button", Value::Null)]);
+        let d = unmatched_slot_keys(&v, &q);
+        assert_eq!(d.len(), 1, "{d:?}");
+        assert!(
+            d[0].contains("part id of slot 'default'") && d[0].contains("default (part 'actions')"),
+            "{d:?}"
+        );
+    }
+
+    #[test]
+    fn a_slot_part_draws_each_fill_in_a_row_as_a_nested_component() {
+        let r = slot_host(actions_slot(serde_json::json!({})));
+        let s = slot_scene(
+            &r,
+            fills(&[("action-button", Value::Null), ("switch", Value::Null)]),
+        );
+        let n = |id: &str| {
+            part(&s, id).unwrap_or_else(|| {
+                panic!(
+                    "no node {id}: {:?}",
+                    s.nodes.iter().map(|n| &n.part).collect::<Vec<_>>()
+                )
+            })
+        };
+        let (a, b, slot) = (n("actions-1"), n("actions-2"), n("actions"));
+        assert_eq!((a.w, a.h, b.w), (32.0, 32.0, 26.0));
+        assert_eq!(b.x, a.x + a.w + 4.0, "the part's own gap separates fills");
+        assert_eq!((slot.w, slot.h), (32.0 + 4.0 + 26.0, 32.0));
+        assert!(n("actions-1.icon").x >= a.x && part(&s, "actions-2.track").is_some());
+        assert!(s.diagnostics.is_empty(), "{:?}", s.diagnostics);
+    }
+
+    #[test]
+    fn a_column_slot_stacks_fills_with_gap_and_cross_axis_align() {
+        let col = |align: &str| {
+            let mut s = actions_slot(serde_json::json!({}));
+            s["props"]["direction"] = serde_json::json!({ "value": "column" });
+            s["props"]["align"] = serde_json::json!({ "value": align });
+            let sc = slot_scene(
+                &slot_host(s),
+                fills(&[("action-button", Value::Null), ("switch", Value::Null)]),
+            );
+            assert!(sc.diagnostics.is_empty(), "{:?}", sc.diagnostics);
+            sc
+        };
+        let sc = col("end");
+        let (slot, a, b) = (
+            part(&sc, "actions").unwrap(),
+            part(&sc, "actions-1").unwrap(),
+            part(&sc, "actions-2").unwrap(),
+        );
+        assert_eq!((slot.w, slot.h), (32.0, 32.0 + 4.0 + b.h));
+        assert_eq!(b.y, a.y + a.h + 4.0, "stacked with the gap");
+        assert_eq!(b.x, slot.x + slot.w - b.w, "align end on the cross axis");
+        assert_eq!(a.x, slot.x);
+        let start = col("start");
+        assert_eq!(
+            part(&start, "actions-2").unwrap().x,
+            part(&start, "actions").unwrap().x
+        );
+    }
+
+    #[test]
+    fn a_root_slot_sizes_itself_and_the_root() {
+        let run = |slot: Value, f: HashMap<String, Vec<SlotFill>>| {
+            let mut root = serde_json::json!({ "kind": "box", "children": ["sib", "actions"],
+                "props": lit_props(&[("gap", 10.0), ("paddingBlockStart", 8.0),
+                    ("paddingBlockEnd", 8.0)]) });
+            root["props"]["direction"] = serde_json::json!({ "value": "column" });
+            let r = host(serde_json::json!({ "r": root, "actions": slot,
+                "sib": { "kind": "box", "props": lit_props(&[("width", 50.0), ("height", 20.0)]) } }));
+            slot_scene(&r, f)
+        };
+        let mut s = actions_slot(serde_json::json!({}));
+        s["props"]["direction"] = serde_json::json!({ "value": "column" });
+        let sc = run(
+            s,
+            fills(&[("action-button", Value::Null), ("switch", Value::Null)]),
+        );
+        let (root, slot) = (part(&sc, "r").unwrap(), part(&sc, "actions").unwrap());
+        assert_eq!((slot.y - root.y, slot.w, slot.h), (38.0, 32.0, 52.0));
+        assert_eq!(root.h, 8.0 + 20.0 + 10.0 + 52.0 + 8.0);
+        let mut e = actions_slot(serde_json::json!({
+            "placeholder": { "width": 20, "height": 10, "reason": "x" }
+        }));
+        e["props"]["direction"] = serde_json::json!({ "value": "column" });
+        let sc = run(e, HashMap::new());
+        let (root, slot) = (part(&sc, "r").unwrap(), part(&sc, "actions").unwrap());
+        assert_eq!((slot.y - root.y, slot.w, slot.h), (38.0, 20.0, 10.0));
+        assert_eq!(root.h, 8.0 + 20.0 + 10.0 + 10.0 + 8.0);
+    }
+
+    #[test]
+    fn a_slot_directly_under_the_root_flows_in_a_row_or_column_root() {
+        let run = |root_dir: &str, slot_dir: &str| {
+            let mut s = actions_slot(serde_json::json!({}));
+            s["props"]["direction"] = serde_json::json!({ "value": slot_dir });
+            let mut root = serde_json::json!({ "kind": "box", "children": ["actions"],
+                "props": lit_props(&[("gap", 10.0)]) });
+            root["props"]["direction"] = serde_json::json!({ "value": root_dir });
+            let r = host(serde_json::json!({ "r": root, "actions": s }));
+            slot_scene(
+                &r,
+                fills(&[("action-button", Value::Null), ("switch", Value::Null)]),
+            )
+        };
+        let sc = run("column", "column");
+        assert!(sc.diagnostics.is_empty(), "{:?}", sc.diagnostics);
+        let (slot, a, b) = (
+            part(&sc, "actions").unwrap(),
+            part(&sc, "actions-1").unwrap(),
+            part(&sc, "actions-2").unwrap(),
+        );
+        assert_eq!(slot.h, 32.0 + 4.0 + b.h);
+        assert_eq!(b.y, a.y + a.h + 4.0);
+        let sc = run("row", "row");
+        let (a, b) = (
+            part(&sc, "actions-1").unwrap(),
+            part(&sc, "actions-2").unwrap(),
+        );
+        assert_eq!(b.x, a.x + a.w + 4.0);
+    }
+
+    #[test]
+    fn a_column_slot_is_one_flex_child_among_sibling_parts() {
+        let mut s = actions_slot(serde_json::json!({}));
+        s["props"]["direction"] = serde_json::json!({ "value": "column" });
+        let mut r = slot_host(s);
+        r["parts"]["row"]["children"] = serde_json::json!(["sib", "actions"]);
+        r["parts"]["row"]["props"]["gap"] = serde_json::json!({ "value": 10 });
+        r["parts"]["sib"] = serde_json::json!({ "kind": "box", "props": lit_props(&[
+            ("width", 12.0), ("height", 20.0)]) });
+        let sc = slot_scene(
+            &r,
+            fills(&[("action-button", Value::Null), ("switch", Value::Null)]),
+        );
+        let (sib, slot) = (part(&sc, "sib").unwrap(), part(&sc, "actions").unwrap());
+        assert_eq!((sib.w, sib.h), (12.0, 20.0));
+        assert_eq!(slot.x, sib.x + 12.0 + 10.0, "the group is one row item");
+        assert_eq!(slot.w, 32.0);
+        let (a, b) = (
+            part(&sc, "actions-1").unwrap(),
+            part(&sc, "actions-2").unwrap(),
+        );
+        assert_eq!((a.x, b.y), (slot.x, a.y + a.h + 4.0));
+    }
+
+    #[test]
+    fn fills_carry_their_label_in_a_column_slot() {
+        let mut s = actions_slot(serde_json::json!({}));
+        s["props"]["direction"] = serde_json::json!({ "value": "column" });
+        s["with"] = serde_json::json!({});
+        let sc = slot_scene(
+            &slot_host(s),
+            fills(&[
+                ("switch", serde_json::json!({ "label": "One" })),
+                ("switch", serde_json::json!({ "label": "Two" })),
+            ]),
+        );
+        let texts: Vec<_> = sc.nodes.iter().filter_map(|n| n.text.as_deref()).collect();
+        assert_eq!(texts, ["One", "Two"], "{:?}", sc.diagnostics);
+        let (a, b) = (
+            part(&sc, "actions-1").unwrap(),
+            part(&sc, "actions-2").unwrap(),
+        );
+        assert!(b.y > a.y);
+    }
+
+    #[test]
+    fn an_empty_column_slot_still_draws_its_placeholder() {
+        let mut s = actions_slot(serde_json::json!({
+            "placeholder": { "width": 20, "height": 10, "reason": "x" }
+        }));
+        s["props"]["direction"] = serde_json::json!({ "value": "column" });
+        let sc = slot_scene(&slot_host(s), HashMap::new());
+        let n = part(&sc, "actions").unwrap();
+        assert_eq!((n.w, n.h), (20.0, 10.0));
+    }
+
+    #[test]
+    fn an_empty_slot_draws_nothing_or_its_placeholder_literal() {
+        let none = slot_scene(
+            &slot_host(actions_slot(serde_json::json!({}))),
+            HashMap::new(),
+        );
+        assert!(part(&none, "actions").is_none() && none.diagnostics.is_empty());
+        let ph =
+            serde_json::json!({ "placeholder": { "width": 172, "height": 44, "reason": "x" } });
+        let s = slot_scene(&slot_host(actions_slot(ph)), HashMap::new());
+        let n = part(&s, "actions").expect("placeholder");
+        assert_eq!((n.w, n.h), (172.0, 44.0));
+    }
+
+    #[test]
+    fn fills_past_max_or_outside_accepts_are_diagnostics_not_failures() {
+        let r = slot_host(actions_slot(serde_json::json!({})));
+        // accordion's actions slot: accepts action-button and switch, acceptsOnly, max 2.
+        let s = slot_scene(
+            &r,
+            fills(&[
+                ("switch", Value::Null),
+                ("button", Value::Null),
+                ("switch", Value::Null),
+                ("action-button", Value::Null),
+            ]),
+        );
+        let drawn: Vec<_> = s
+            .nodes
+            .iter()
+            .filter(|n| n.part.starts_with("actions-") && !n.part.contains('.'))
+            .map(|n| n.part.as_str())
+            .collect();
+        assert_eq!(drawn, ["actions-1", "actions-2"]);
+        assert!(
+            s.diagnostics
+                .iter()
+                .any(|d| d.contains("'button'") && d.contains("accepts only")),
+            "{:?}",
+            s.diagnostics
+        );
+        assert!(
+            s.diagnostics
+                .iter()
+                .any(|d| d.contains("past the slot's max of 2")),
+            "{:?}",
+            s.diagnostics
+        );
+    }
+
+    #[test]
+    fn a_fills_options_win_over_the_parts_with_and_with_skips_undeclared_options() {
+        let colors = |with: Value, opts: Value| {
+            let r = slot_host(actions_slot(serde_json::json!({ "with": with })));
+            let s = slot_scene(&r, fills(&[("switch", opts)]));
+            assert!(s.diagnostics.is_empty(), "{:?}", s.diagnostics);
+            format!(
+                "{:?}",
+                s.nodes
+                    .iter()
+                    .map(|n| (&n.color, &n.fill))
+                    .collect::<Vec<_>>()
+            )
+        };
+        let off = colors(serde_json::json!({ "isDisabled": false }), Value::Null);
+        let with_on = colors(serde_json::json!({ "isDisabled": true }), Value::Null);
+        let fill_on = colors(
+            serde_json::json!({ "isDisabled": false }),
+            serde_json::json!({ "isDisabled": true }),
+        );
+        assert_ne!(off, with_on);
+        assert_eq!(with_on, fill_on, "the fill's own option wins");
+        // `hasHoldIcon` is an option of action-button only: the switch ignores it.
+        assert_eq!(
+            off,
+            colors(
+                serde_json::json!({ "isDisabled": false, "hasHoldIcon": true }),
+                Value::Null
+            )
+        );
+    }
+
+    #[test]
+    fn a_with_label_sets_the_nested_text_from_a_literal_or_a_host_option() {
+        let g = nest_graph(&[]);
+        let text = |with: Value, opts: &[(&str, Value)]| {
+            let r = host(serde_json::json!({
+                "r": { "kind": "box", "children": ["b"] },
+                "b": comp("action-button", with)
+            }));
+            let s = nest_scene(&g, &r, "m", &[], opts).unwrap();
+            assert!(s.diagnostics.is_empty(), "{:?}", s.diagnostics);
+            part(&s, "b.label").and_then(|n| n.text.clone())
+        };
+        assert_eq!(
+            text(serde_json::json!({ "label": "One" }), &[]).as_deref(),
+            Some("One")
+        );
+        let by_option = serde_json::json!({ "label": { "option": "title" } });
+        assert_eq!(
+            text(by_option, &[("title", Value::String("Two".into()))]).as_deref(),
+            Some("Two")
+        );
+    }
+
+    #[test]
+    fn a_host_forwards_its_request_icon_to_the_nested_content_icon_upright() {
+        let g = nest_graph(&[]);
+        let recipe = g.visual_recipe("combo-box").unwrap().raw.clone();
+        let chevron = |icon: Option<IconOverride>| {
+            let mut r = req(&[]);
+            r.component = "combo-box".into();
+            r.icon = icon;
+            let s = build_scene(&g, &recipe, &r).unwrap();
+            assert!(s.diagnostics.is_empty(), "{:?}", s.diagnostics);
+            let n = part(&s, "in-field-button.icon").unwrap().clone();
+            (n.icon.map(|i| i.name), n.rotation)
+        };
+        assert_eq!(chevron(None), (Some("chevron".into()), Some(90.0)));
+        let calendar = Some(IconOverride::Icon {
+            set: "workflow".into(),
+            name: "calendar".into(),
+        });
+        assert_eq!(chevron(calendar), (Some("calendar".into()), None));
+        assert_eq!(chevron(Some(IconOverride::None)).0, Some("chevron".into()));
+    }
+
+    #[test]
+    fn a_with_map_picks_the_nested_value_from_the_host_option() {
+        let g = nest_graph(&[]);
+        let map = serde_json::json!({ "true": "negative", "false": "neutral" });
+        let r = host(serde_json::json!({
+            "r": { "kind": "box", "children": ["h"] },
+            "h": comp("help-text", serde_json::json!({
+                "text": "Hi", "variant": { "option": "isError", "map": map } }))
+        }));
+        let colors = |opts: &[(&str, Value)]| {
+            let s = nest_scene(&g, &r, "m", &[], opts).unwrap();
+            (
+                s.nodes
+                    .iter()
+                    .map(|n| format!("{:?}", n.color))
+                    .collect::<Vec<_>>(),
+                s.diagnostics,
+            )
+        };
+        let (err, d1) = colors(&[("isError", Value::Bool(true))]);
+        let (ok, d2) = colors(&[("isError", Value::Bool(false))]);
+        let (unset, d3) = colors(&[]);
+        assert_ne!(err, ok, "the mapped variant must change the nested colors");
+        assert_eq!(ok, unset);
+        assert!(
+            d1.is_empty() && d2.is_empty() && d3.is_empty(),
+            "{d1:?}{d2:?}{d3:?}"
+        );
+        // A host value with no key keeps the nested default and says so.
+        let mut partial = r.clone();
+        partial["parts"]["h"]["with"]["variant"]["map"] = serde_json::json!({ "true": "negative" });
+        let s = nest_scene(&g, &partial, "m", &[], &[("isError", Value::Bool(false))]).unwrap();
+        assert!(s
+            .diagnostics
+            .iter()
+            .any(|d| d.contains("has no entry in the `with` map")));
+        assert_eq!(
+            s.nodes
+                .iter()
+                .map(|n| format!("{:?}", n.color))
+                .collect::<Vec<_>>(),
+            ok
+        );
+    }
+
     #[test]
     fn a_nested_root_can_inherit_the_host_roots_inner_size_and_radius() {
         let g = nest_graph(&[]);
@@ -8394,6 +11985,31 @@ mod tests {
             .diagnostics
             .iter()
             .any(|d| d.contains("cannot inherit height")));
+    }
+
+    #[test]
+    fn a_nested_recipe_can_inherit_the_host_roots_content_color() {
+        let g = nest_graph(&[]);
+        let mut r = host(serde_json::json!({
+            "r": { "kind": "box", "children": ["t", "a"], "props": lit_props(&[("width", 100.0)]) },
+            "t": { "kind": "text", "props": { "color": { "value": "rgb(1, 2, 3)" } } },
+            "a": comp("clear-button", serde_json::json!({}))
+        }));
+        let cross = |s: &Scene| part(s, "a.icon").unwrap().color.clone();
+        let own = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        assert_ne!(cross(&own).as_deref(), Some("rgb(1, 2, 3)"));
+        r["parts"]["a"]["inherit"] = serde_json::json!(["contentColor"]);
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        assert_eq!(cross(&s).as_deref(), Some("rgb(1, 2, 3)"));
+        assert!(s.diagnostics.is_empty(), "{:?}", s.diagnostics);
+        // A host with no icon or text color reports it and the nested recipe keeps its own.
+        r["parts"]["t"]["props"] = serde_json::json!({});
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        assert_eq!(cross(&s), cross(&own));
+        assert!(s
+            .diagnostics
+            .iter()
+            .any(|d| d.contains("cannot inherit contentColor")));
     }
 
     #[test]
@@ -8463,6 +12079,167 @@ mod tests {
             (9.0, 9.0, 98.0, 38.0, 4.0)
         );
         assert_eq!(border.stroke.as_deref(), Some("#ff0000"));
+    }
+
+    fn bleed_recipe() -> Value {
+        let mut r = host(serde_json::json!({
+            "r": { "kind": "box", "children": ["img", "b"], "props": lit_props(&[
+                ("width", 200.0), ("paddingInlineStart", 20.0), ("paddingInlineEnd", 20.0),
+                ("paddingBlockStart", 10.0), ("paddingBlockEnd", 10.0)]) },
+            "img": { "kind": "box", "props": {} },
+            "b": { "kind": "box", "props": lit_props(&[("height", 10.0)]) }
+        }));
+        r["parts"]["r"]["props"]["direction"] = serde_json::json!({ "value": "column" });
+        r
+    }
+
+    fn bleed_node<'a>(s: &'a Scene, part: &str) -> &'a SceneNode {
+        s.nodes.iter().find(|n| n.part == part).unwrap()
+    }
+
+    #[test]
+    fn a_full_bleed_box_ignores_the_root_inline_padding() {
+        let g = nest_graph(&[]);
+        let mut r = bleed_recipe();
+        r["parts"]["img"]["props"] = lit_props(&[("height", 50.0)]);
+        let padded = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        let n = bleed_node(&padded, "img");
+        assert_eq!((n.x, n.w), (28.0, 160.0));
+        r["parts"]["img"]["props"]["fullBleed"] = serde_json::json!({ "value": true });
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        let n = bleed_node(&s, "img");
+        assert_eq!((n.x, n.y, n.w, n.h), (8.0, 18.0, 200.0, 50.0));
+        let b = bleed_node(&s, "b");
+        assert_eq!((b.x, b.w), (28.0, 160.0));
+        assert_eq!(bleed_node(&s, "r").h, padded.nodes[0].h);
+        r["parts"]["img"]["props"]["fullBleed"] = serde_json::json!({ "value": false });
+        let off = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        assert_eq!(bleed_node(&off, "img").x, 28.0);
+    }
+
+    #[test]
+    fn an_aspect_ratio_derives_the_height_from_the_width() {
+        let g = nest_graph(&[]);
+        let mut r = bleed_recipe();
+        r["parts"]["img"]["props"] = lit_props(&[("aspectRatio", 2.0)]);
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        let n = bleed_node(&s, "img");
+        assert_eq!((n.w, n.h), (160.0, 80.0));
+        assert_eq!(bleed_node(&s, "b").y, 8.0 + 10.0 + 80.0);
+        assert_eq!(bleed_node(&s, "r").h, 10.0 + 80.0 + 10.0 + 10.0);
+        r["parts"]["img"]["props"]["fullBleed"] = serde_json::json!({ "value": true });
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        let n = bleed_node(&s, "img");
+        assert_eq!((n.x, n.w, n.h), (8.0, 200.0, 100.0));
+        assert_eq!(bleed_node(&s, "r").h, 130.0);
+        // An explicit height wins; a ratio that is not positive is ignored.
+        r["parts"]["img"]["props"]["height"] = serde_json::json!({ "value": 30.0 });
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        assert_eq!(bleed_node(&s, "img").h, 30.0);
+        assert!(s.diagnostics.iter().any(|d| d.contains("the height wins")));
+        r["parts"]["img"]["props"] = lit_props(&[("aspectRatio", 0.0)]);
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        assert_eq!(bleed_node(&s, "img").h, 0.0);
+        assert!(s
+            .diagnostics
+            .iter()
+            .any(|d| d.contains("not a positive number")));
+        r["parts"]["img"]["props"] = lit_props(&[("aspectRatio", 2.0)]);
+        r["parts"]["img"]["props"]["aspectRatio"] = serde_json::json!({ "value": true });
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        assert_eq!(bleed_node(&s, "img").h, 0.0);
+        assert!(s
+            .diagnostics
+            .iter()
+            .any(|d| d.contains("not a positive number")));
+        // In a row root the box takes its own width and the root grows to hold the height.
+        r["parts"]["r"]["props"]["direction"] = serde_json::json!({ "value": "row" });
+        r["parts"]["img"]["props"] = lit_props(&[("aspectRatio", 2.0)]);
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        assert!(s.diagnostics.iter().any(|d| d.contains("needs a width")));
+        r["parts"]["img"]["props"] = lit_props(&[("aspectRatio", 2.0), ("width", 50.0)]);
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        let n = bleed_node(&s, "img");
+        assert_eq!((n.y, n.w, n.h), (18.0, 50.0, 25.0));
+        assert_eq!(bleed_node(&s, "r").h, 45.0);
+        // A stack root is as high as its tallest child, a full-bleed one included.
+        r["parts"]["r"]["props"]["direction"] = serde_json::json!({ "value": "stack" });
+        r["parts"]["img"]["props"] = lit_props(&[("aspectRatio", 2.0)]);
+        r["parts"]["img"]["props"]["fullBleed"] = serde_json::json!({ "value": true });
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        let n = bleed_node(&s, "img");
+        assert_eq!((n.x, n.y, n.w, n.h), (8.0, 18.0, 200.0, 100.0));
+        assert_eq!(bleed_node(&s, "r").h, 120.0);
+    }
+
+    #[test]
+    fn a_stack_overlays_its_children_in_declaration_order() {
+        let g = nest_graph(&[]);
+        let mut r = host(serde_json::json!({
+            "r": { "kind": "box", "children": ["a", "c", "b"],
+                "props": lit_props(&[("gap", 9.0)]) },
+            "a": { "kind": "box", "props": lit_props(&[("width", 60.0), ("height", 20.0)]) },
+            "c": comp("action-button", serde_json::json!({ "hideLabel": true })),
+            "b": { "kind": "box", "props": lit_props(&[("width", 30.0), ("height", 30.0)]) }
+        }));
+        r["parts"]["a"]["props"]["fill"] = serde_json::json!({ "value": "#111111" });
+        r["parts"]["b"]["props"]["fill"] = serde_json::json!({ "value": "#222222" });
+        let flow = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        r["parts"]["r"]["props"]["direction"] = serde_json::json!({ "value": "stack" });
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        // The root is as big as its biggest child, not the sum, and no gap is measured.
+        assert!(flow.nodes[0].w > s.nodes[0].w + 30.0);
+        assert!(s.nodes[0].w >= 60.0 && s.nodes[0].h >= 30.0);
+        assert!(s.measurements.iter().all(|m| m.kind != "gap"));
+        assert_eq!(s.layout.gap, None);
+        // Siblings center on one another, and the nested recipe sits between them.
+        let (a, b) = (part(&s, "a").unwrap(), part(&s, "b").unwrap());
+        assert_eq!(a.x + a.w / 2.0, b.x + b.w / 2.0);
+        assert_eq!(a.y + a.h / 2.0, b.y + b.h / 2.0);
+        let order: Vec<usize> = ["a", "c", "b"]
+            .iter()
+            .map(|id| s.nodes.iter().position(|n| n.part == *id).unwrap())
+            .collect();
+        assert!(order[0] < order[1] && order[1] < order[2], "{order:?}");
+        // A box with no width fills the inner width, as in a column.
+        r["parts"]["a"]["props"]
+            .as_object_mut()
+            .unwrap()
+            .remove("width");
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        assert_eq!(part(&s, "a").unwrap().w, s.nodes[0].w);
+    }
+
+    #[test]
+    fn inner_stroke_draws_a_second_ring_inside_the_outer_stroke() {
+        let g = nest_graph(&[]);
+        let mut r = host(serde_json::json!({
+            "r": { "kind": "box", "children": [], "props": lit_props(&[
+                ("width", 100.0), ("height", 40.0), ("cornerRadius", 5.0),
+                ("strokeWidth", 2.0), ("innerStrokeWidth", 3.0)]) }
+        }));
+        for (prop, v) in [("stroke", "#ff0000"), ("innerStroke", "#0000ff")] {
+            r["parts"]["r"]["props"][prop] = serde_json::json!({ "value": v });
+        }
+        for over in [false, true] {
+            r["parts"]["r"]["props"]["strokeOver"] = serde_json::json!({ "value": over });
+            let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+            let band = s.nodes.last().unwrap();
+            assert_eq!(
+                (band.kind.as_str(), band.part.as_str()),
+                ("ring", "r.inner-border")
+            );
+            assert_eq!(
+                (band.x, band.y, band.w, band.h, band.radius),
+                (11.5, 11.5, 93.0, 33.0, 1.5)
+            );
+            assert_eq!(band.stroke.as_deref(), Some("#0000ff"));
+            assert_eq!(band.stroke_width, 3.0);
+        }
+        // No inner width draws nothing.
+        r["parts"]["r"]["props"]["innerStrokeWidth"] = serde_json::json!({ "value": 0.0 });
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        assert!(s.nodes.iter().all(|n| n.part != "r.inner-border"));
     }
 
     #[test]
@@ -8540,6 +12317,29 @@ mod tests {
     }
 
     #[test]
+    fn a_component_group_stacks_in_a_column() {
+        let g = nest_graph(&[]);
+        let a = comp("action-button", serde_json::json!({ "hideLabel": true }));
+        let b = comp("switch", serde_json::json!({ "hideLabel": true }));
+        let mut group_props = lit_props(&[("gap", 8.0)]);
+        group_props["direction"] = serde_json::json!({ "value": "column" });
+        let r = host(serde_json::json!({
+            "r": { "kind": "box", "children": ["h"], "props": lit_props(&[]) },
+            "h": { "kind": "box", "children": ["g"], "props": {
+                "direction": { "value": "row" } } },
+            "g": { "kind": "box", "children": ["a", "b"], "props": group_props },
+            "a": a, "b": b
+        }));
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        let group = part(&s, "g").unwrap();
+        // switch has no min-height now: its height is the 16px control
+        assert_eq!((group.w, group.h), (32.0, 32.0 + 8.0 + 16.0));
+        let (pa, pb) = (part(&s, "a").unwrap(), part(&s, "b").unwrap());
+        assert_eq!(pb.y, pa.y + pa.h + 8.0);
+        assert!(s.diagnostics.is_empty(), "{:?}", s.diagnostics);
+    }
+
+    #[test]
     fn a_nested_recipe_that_nests_itself_is_rejected() {
         let direct = nest_graph(&[(
             "switch",
@@ -8592,6 +12392,29 @@ mod tests {
     }
 
     #[test]
+    fn a_single_size_nested_recipe_serves_every_host_size() {
+        let g0 = nest_graph(&[]);
+        let mut sw = g0.visual_recipe("switch").unwrap().raw.clone();
+        sw["sizeScale"] = serde_json::json!({ "m": 100 });
+        let g = nest_graph(&[("switch", sw)]);
+        let at_m = nest_scene(&g, &row_host(), "m", &[], &[]).unwrap();
+        for size in ["s", "l", "xl"] {
+            let s = nest_scene(&g, &row_host(), size, &[], &[]).unwrap();
+            assert_eq!(
+                part(&s, "b").unwrap().w,
+                part(&at_m, "b").unwrap().w,
+                "{size}"
+            );
+        }
+        // Two sizes with the host size missing is still an error.
+        let mut two = g0.visual_recipe("switch").unwrap().raw.clone();
+        two["sizeScale"] = serde_json::json!({ "m": 100, "l": 200 });
+        let g = nest_graph(&[("switch", two)]);
+        let err = nest_scene(&g, &row_host(), "s", &[], &[]).unwrap_err();
+        assert!(err.contains("no sizeScale entry"), "{err}");
+    }
+
+    #[test]
     fn a_missing_component_or_size_is_a_compile_error() {
         let g = nest_graph(&[]);
         let mut r = row_host();
@@ -8605,6 +12428,32 @@ mod tests {
             .remove("m");
         let err = nest_scene(&g, &r, "m", &[], &[]).unwrap_err();
         assert!(err.contains("no sizeMap entry"), "{err}");
+        // The component comes from the host's anatomy part: a part with none cannot be drawn.
+        let mut g = nest_graph(&[]);
+        let anatomy = g
+            .components
+            .iter_mut()
+            .find(|c| c.name == "accordion")
+            .unwrap()
+            .raw["anatomy"]
+            .as_array_mut()
+            .unwrap();
+        anatomy.retain(|p| p["name"] != "a");
+        anatomy.push(serde_json::json!({ "name": "a" }));
+        let r = row_host();
+        let g2 = link_nested(g.clone(), "accordion", &r);
+        assert!(nest_scene(&g2, &r, "m", &[], &[]).is_ok());
+        let err = build_scene(&g, &r, &{
+            let mut q = req(&[]);
+            q.component = "accordion".into();
+            q.size = "m".into();
+            q
+        })
+        .unwrap_err();
+        assert!(
+            err.contains("has no anatomy part 'a' with a `component`"),
+            "{err}"
+        );
     }
 
     #[test]
@@ -8624,5 +12473,1866 @@ mod tests {
     fn recipe_options_counts_a_host_option_a_component_part_reads() {
         let (used, structural) = recipe_options(&row_host());
         assert!(used.contains(&"isSelected".to_string()) && structural.is_empty());
+    }
+
+    fn floating_recipe(floating: Value, props: Value) -> Value {
+        let mut tip = serde_json::json!({
+            "kind": "box", "floating": floating,
+            "visibleWhen": { "options": { "isOpen": true } },
+            "props": { "width": lit(10.into()), "height": lit(6.into()), "fill": lit("#ff0000".into()) }
+        });
+        tip["props"]
+            .as_object_mut()
+            .unwrap()
+            .extend(props.as_object().unwrap().clone());
+        serde_json::json!({
+            "component": "action-button", "root": "r", "sizeScale": { "m": 100 },
+            "parts": { "r": { "kind": "box", "props": {
+                "width": lit(40.into()), "height": lit(20.into()), "fill": lit("#ffffff".into())
+            } }, "tip": tip }
+        })
+    }
+
+    fn open_scene(recipe: &Value) -> Scene {
+        let (g, _) = load();
+        let mut r = req(&[]);
+        r.options.insert("isOpen".into(), Value::Bool(true));
+        build_scene(&g, recipe, &r).unwrap()
+    }
+
+    fn tip_at(floating: Value) -> (f64, f64, Scene) {
+        let s = open_scene(&floating_recipe(floating, serde_json::json!({})));
+        let t = s.nodes.iter().find(|n| n.part == "tip").expect("tip drawn");
+        (t.x - s.nodes[0].x, t.y - s.nodes[0].y, s)
+    }
+
+    #[test]
+    fn a_floating_part_sits_beside_its_side_relative_to_the_root() {
+        // Root is 40x20, tip 10x6; positions are relative to the root's top-left.
+        let f = |side: &str, align: &str, off: i32, cross: i32| {
+            let (x, y, _) = tip_at(serde_json::json!({ "side": side, "align": align,
+                "offset": lit(off.into()), "crossOffset": lit(cross.into()) }));
+            (x, y)
+        };
+        assert_eq!(f("top", "center", 2, 0), (15.0, -8.0));
+        assert_eq!(f("top", "start", 2, 0), (0.0, -8.0));
+        assert_eq!(f("top", "end", 2, 0), (30.0, -8.0));
+        assert_eq!(f("bottom", "center", 2, 0), (15.0, 22.0));
+        assert_eq!(f("start", "center", 2, 0), (-12.0, 7.0));
+        assert_eq!(f("end", "start", 2, 0), (42.0, 0.0));
+        assert_eq!(f("end", "end", 2, 0), (42.0, 14.0));
+        // A negative offset overlaps the root; crossOffset moves along the edge.
+        assert_eq!(f("top", "center", -2, 3), (18.0, -4.0));
+        assert_eq!(f("bottom", "start", 0, -3), (-3.0, 20.0));
+    }
+
+    #[test]
+    fn a_floating_part_is_drawn_only_when_its_condition_holds_and_never_moves_layout() {
+        let recipe = floating_recipe(
+            serde_json::json!({ "side": "top", "offset": lit(2.into()) }),
+            serde_json::json!({}),
+        );
+        let (g, _) = load();
+        let closed = build_scene(&g, &recipe, &req(&[])).unwrap();
+        assert!(closed.nodes.iter().all(|n| n.part != "tip"));
+        let open = open_scene(&recipe);
+        let (c, o) = (&closed.nodes[0], &open.nodes[0]);
+        assert_eq!((c.w, c.h), (o.w, o.h));
+        assert_eq!((closed.width, closed.height), (56.0, 36.0));
+        // The tip pokes 8 above the root top (offset 2 + height 6), 2 above the 8px margin:
+        // the canvas grows by 0 there, and the root is where it was.
+        assert_eq!((o.x, o.y), (8.0, 8.0));
+        assert_eq!((open.width, open.height), (56.0, 36.0));
+    }
+
+    #[test]
+    fn the_scene_grows_and_shifts_to_hold_a_floating_part() {
+        let (x, y, s) = tip_at(serde_json::json!({ "side": "top", "offset": lit(10.into()) }));
+        assert_eq!((x, y), (15.0, -16.0));
+        // 16 above the root and 8 of margin: the top is 8 above the old canvas.
+        assert_eq!((s.nodes[0].x, s.nodes[0].y), (8.0, 16.0));
+        assert_eq!((s.width, s.height), (56.0, 44.0));
+        let (_, _, s) = tip_at(serde_json::json!({ "side": "start", "offset": lit(20.into()) }));
+        assert_eq!((s.nodes[0].x, s.nodes[0].y), (30.0, 8.0));
+        assert_eq!((s.width, s.height), (78.0, 36.0));
+        assert!(scene_to_svg(&s).contains("viewBox=\"0 0 78 36\""));
+        let (_, _, s) = tip_at(serde_json::json!({ "side": "bottom", "offset": lit(10.into()) }));
+        assert_eq!((s.width, s.height), (56.0, 44.0));
+    }
+
+    #[test]
+    fn a_bad_floating_part_is_skipped_with_a_diagnostic_and_never_panics() {
+        let bad = [
+            serde_json::json!({ "width": lit(0.into()) }),
+            serde_json::json!({ "width": lit((-4).into()) }),
+            serde_json::json!({ "height": lit(1e300.into()) }),
+            serde_json::json!({ "width": lit("NaN".into()) }),
+            serde_json::json!({ "height": lit("inf".into()) }),
+            serde_json::json!({ "width": {"token": {"property": "nope"}} }),
+        ];
+        for props in bad {
+            let s = open_scene(&floating_recipe(
+                serde_json::json!({ "side": "top" }),
+                props.clone(),
+            ));
+            assert!(s.nodes.iter().all(|n| n.part != "tip"), "{props}");
+            assert!(
+                s.diagnostics
+                    .iter()
+                    .any(|d| d.contains("floating part 'tip'")),
+                "{props}: {:?}",
+                s.diagnostics
+            );
+            assert_eq!((s.width, s.height), (56.0, 36.0));
+        }
+        for off in [
+            serde_json::json!(1e300),
+            serde_json::json!(-1e300),
+            serde_json::json!("NaN"),
+        ] {
+            let s = open_scene(&floating_recipe(
+                serde_json::json!({ "side": "top", "offset": lit(off.clone()), "crossOffset": lit(off.clone()) }),
+                serde_json::json!({}),
+            ));
+            assert!(
+                s.width.is_finite() && s.height.is_finite() && s.width < 3.0 * MAX_FLOATING,
+                "{off}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_scene_grows_to_hold_a_large_shadow_and_shifts_its_origin() {
+        let scene = solve_width(
+            &shadow_recipe(
+                serde_json::json!({ "shadow": [layer(0, 6, 16, "rgba(0, 0, 0, 0.3)")] }),
+            ),
+            None,
+        );
+        // 40x20 root at (8, 8); the shadow reaches 1.5 * 16 = 24 on each side, 6 lower.
+        // Left -16, right 72, top -10, bottom 58.
+        assert_eq!((scene.width, scene.height), (88.0, 68.0));
+        let n = &scene.nodes[0];
+        assert_eq!((n.x, n.y, n.w, n.h), (24.0, 18.0, 40.0, 20.0));
+        assert!(scene_to_svg(&scene).contains("viewBox=\"0 0 88 68\""));
+        // A shadow inside the margin changes nothing; a huge offset is capped.
+        let small = solve_width(
+            &shadow_recipe(serde_json::json!({ "shadow": [layer(0, 1, 2, "#000000")] })),
+            None,
+        );
+        assert_eq!(
+            (small.width, small.height, small.nodes[0].x),
+            (56.0, 36.0, 8.0)
+        );
+        let huge = solve_width(
+            &shadow_recipe(
+                serde_json::json!({ "shadow": [layer(0, 1_000_000_000, 8, "#000000")] }),
+            ),
+            None,
+        );
+        assert!(huge.height <= 3.0 * MAX_FLOATING, "{}", huge.height);
+    }
+
+    // --- floating subtrees and path shapes ---
+
+    const TEARDROP: &str =
+        "M10 0C15.5 0 20 4.5 20 10C20 15 14 20 10 24C6 20 0 15 0 10C0 4.5 4.5 0 10 0Z";
+    const TIP: &str = "M0 0L10 0L6 5Q5 6.5 4 5Z";
+
+    /// A 40x20 root with a loupe-like floating teardrop (20x24, stack) over a checkerboard child.
+    fn loupe_recipe(floating: Value) -> Value {
+        let teardrop = |extra: Value| {
+            let mut p = serde_json::json!({ "kind": "box",
+                "path": { "d": TEARDROP, "viewBox": [20, 24] },
+                "props": { "width": lit(20.into()), "height": lit(24.into()) } });
+            p["props"]
+                .as_object_mut()
+                .unwrap()
+                .extend(extra.as_object().unwrap().clone());
+            p
+        };
+        let mut loupe = teardrop(serde_json::json!({
+            "direction": lit("stack".into()),
+            "fill": lit("#0000ff".into()),
+            "shadow": { "shadow": [layer(0, 2, 4, "#000000")] }
+        }));
+        loupe["floating"] = floating;
+        loupe["children"] = serde_json::json!(["chk"]);
+        loupe["visibleWhen"] = serde_json::json!({ "options": { "isOpen": true } });
+        serde_json::json!({
+            "component": "action-button", "root": "r", "sizeScale": { "m": 100 },
+            "parts": { "r": { "kind": "box", "props": {
+                "width": lit(40.into()), "height": lit(20.into()), "fill": lit("#ffffff".into())
+            } },
+            "loupe": loupe,
+            "chk": teardrop(serde_json::json!({
+                "fill": lit("#ffffff".into()), "patternFill": lit("#cccccc".into()),
+                "patternSize": lit(4.into()) })) }
+        })
+    }
+
+    fn node_of<'a>(s: &'a Scene, part: &str) -> &'a SceneNode {
+        s.nodes
+            .iter()
+            .find(|n| n.part == part)
+            .unwrap_or_else(|| panic!("no node {part}"))
+    }
+
+    #[test]
+    fn a_floating_part_hosts_children_laid_out_at_its_anchor() {
+        let s = open_scene(&loupe_recipe(serde_json::json!({
+            "side": "top", "align": "center", "offset": lit(2.into()) })));
+        let (root, loupe, chk) = (node_of(&s, "r"), node_of(&s, "loupe"), node_of(&s, "chk"));
+        // 20x24 above a 40x20 root, 2 apart, centered: (10, -26) from the root's top-left.
+        assert_eq!((loupe.x - root.x, loupe.y - root.y), (10.0, -26.0));
+        assert_eq!((loupe.w, loupe.h), (20.0, 24.0));
+        // The child fills the stack at the same corner and has a checker pattern.
+        assert_eq!((chk.x, chk.y, chk.w, chk.h), (loupe.x, loupe.y, 20.0, 24.0));
+        assert_eq!(chk.pattern.as_ref().map(|p| p.size), Some(4.0));
+        assert!(loupe.path.is_some() && chk.path.is_some());
+        // The root keeps its size, and a closed loupe leaves the scene as it was.
+        let (g, _) = load();
+        let closed = build_scene(
+            &g,
+            &loupe_recipe(serde_json::json!({ "side": "top" })),
+            &req(&[]),
+        )
+        .unwrap();
+        assert!(closed
+            .nodes
+            .iter()
+            .all(|n| n.part != "loupe" && n.part != "chk"));
+        assert_eq!((closed.nodes[0].w, closed.nodes[0].h), (root.w, root.h));
+        assert_eq!((closed.width, closed.height), (56.0, 36.0));
+    }
+
+    #[test]
+    fn the_scene_grows_to_hold_a_floating_subtree_and_its_shadow() {
+        let s = open_scene(&loupe_recipe(serde_json::json!({
+            "side": "top", "offset": lit(2.into()) })));
+        // The subtree reaches 26 above the root; the 8px margin leaves 18 of growth, so the root
+        // moves down to y 26 and the canvas is 26 + 20 + 8 tall. The shadow (blur 4, y 2) reaches
+        // 3 sigma = 6 beyond the loupe, 2 below: the loupe's top edge is at 0, so it grows by 4.
+        let root = node_of(&s, "r");
+        assert_eq!((root.x, root.y), (8.0, 30.0));
+        assert_eq!((s.width, s.height), (56.0, 58.0));
+        assert_eq!(node_of(&s, "loupe").y, 4.0);
+        // The same recipe with the loupe at the bottom grows the other way.
+        let b = open_scene(&loupe_recipe(serde_json::json!({
+            "side": "bottom", "offset": lit(2.into()) })));
+        assert_eq!((node_of(&b, "r").x, node_of(&b, "r").y), (8.0, 8.0));
+        assert_eq!(b.height, 8.0 + 20.0 + 2.0 + 24.0 + 2.0 + 6.0);
+    }
+
+    #[test]
+    fn a_second_floating_part_is_not_solved_again_inside_a_floating_subtree() {
+        let mut recipe = loupe_recipe(serde_json::json!({ "side": "top" }));
+        recipe["parts"]["tip"] = serde_json::json!({ "kind": "box", "floating": { "side": "bottom" },
+            "props": lit_props(&[("width", 4.0), ("height", 4.0)]) });
+        let s = open_scene(&recipe);
+        for id in ["loupe", "chk", "tip"] {
+            assert_eq!(s.nodes.iter().filter(|n| n.part == id).count(), 1, "{id}");
+        }
+        // The tip is anchored to the root (below it), not to the loupe.
+        let (root, tip) = (node_of(&s, "r"), node_of(&s, "tip"));
+        assert_eq!((tip.x - root.x, tip.y - root.y), (18.0, 20.0));
+    }
+
+    #[test]
+    fn a_floating_part_of_a_nested_recipe_is_dropped_with_a_diagnostic() {
+        let sizes = serde_json::json!({ "s": 100, "m": 100, "l": 100, "xl": 100 });
+        let nested = serde_json::json!({ "component": "action-button", "root": "n", "sizeScale": sizes,
+            "parts": { "n": { "kind": "box", "children": ["k"], "props": lit_props(&[("width", 10.0), ("height", 10.0)]) },
+                       "k": { "kind": "box", "props": lit_props(&[("width", 2.0), ("height", 2.0)]) },
+                       "f": { "kind": "box", "floating": { "side": "top" },
+                              "children": ["fk"],
+                              "props": lit_props(&[("width", 4.0), ("height", 4.0)]) },
+                       "fk": { "kind": "box", "props": lit_props(&[("width", 2.0), ("height", 2.0)]) } } });
+        let g = nest_graph(&[("action-button", nested)]);
+        let s = nest_scene(&g, &row_host(), "m", &[], &[]).unwrap();
+        let names: Vec<&String> = s.nodes.iter().map(|n| &n.part).collect();
+        assert!(names.contains(&&"a.k".to_string()), "{names:?}");
+        assert!(
+            !names
+                .iter()
+                .any(|n| n.ends_with(".f") || n.ends_with(".fk")),
+            "{names:?}"
+        );
+        assert!(
+            s.diagnostics
+                .iter()
+                .any(|d| d.contains("floating parts of the nested recipe are not drawn")),
+            "{:?}",
+            s.diagnostics
+        );
+    }
+
+    #[test]
+    fn an_unresolved_floating_offset_is_reported_and_taken_as_zero() {
+        for key in ["offset", "crossOffset"] {
+            let (x, y, s) = tip_at(serde_json::json!({ "side": "top", key: lit("NaN".into()) }));
+            assert_eq!((x, y), (15.0, -6.0), "{key}");
+            assert!(
+                s.diagnostics
+                    .iter()
+                    .any(|d| d.contains(key) && d.contains("does not resolve")),
+                "{key}: {:?}",
+                s.diagnostics
+            );
+        }
+    }
+
+    #[test]
+    fn a_huge_shadow_offset_or_spread_is_skipped_so_the_canvas_stays_small() {
+        for key in ["x", "y", "spread"] {
+            let mut l = layer(0, 0, 4, "#000000");
+            l[key] = lit(1e300.into());
+            let s = solve_width(&shadow_recipe(serde_json::json!({ "shadow": [l] })), None);
+            assert!(s.nodes[0].shadow.is_empty(), "{key}");
+            assert!(
+                s.width < 200.0 && s.height < 200.0,
+                "{key}: {}x{}",
+                s.width,
+                s.height
+            );
+            assert!(s.diagnostics.iter().any(|d| d.contains("beyond")), "{key}");
+            assert!(scene_to_svg(&s).contains(&format!("width=\"{}\"", s.width)));
+        }
+    }
+
+    #[test]
+    fn scale_path_scales_closes_and_refuses_bad_data() {
+        assert_eq!(
+            scale_path("M0 0L10 0L5 10", 2.0, 3.0).unwrap(),
+            "M0 0L20 0L10 30Z"
+        );
+        // Relative commands scale the same way; H and V use one axis; a second pair after M is a line.
+        assert_eq!(
+            scale_path("m1 1 2 2h3v4z", 2.0, 10.0).unwrap(),
+            "m2 10l4 20h6v40Z"
+        );
+        // Each subpath is closed, so a stroke and a fill see one shape.
+        assert_eq!(
+            scale_path("M0 0L1 0M5 5L6 5", 1.0, 1.0).unwrap(),
+            "M0 0L1 0ZM5 5L6 5Z"
+        );
+        for bad in [
+            "",
+            "   ",
+            "L1 1",
+            "M",
+            "M1",
+            "M1 2L",
+            "M1 2 A5 5 0 0 1 9 9",
+            "M1 2X3",
+            "M NaN 2",
+            "Minf 0",
+            "M1e999 0",
+            "M1e300 0",
+            "M0 0L-- 1",
+            "M 0 0 L 1 1 $",
+            "M0,0,,,L",
+            "5 5",
+        ] {
+            assert!(scale_path(bad, 1.0, 1.0).is_err(), "{bad:?}");
+        }
+        assert!(scale_path("M0 0", f64::NAN, 1.0).is_err());
+        assert!(scale_path("M0 0", 0.0, 1.0).is_err());
+        let long = format!("M0 0{}", "L1 1".repeat(2000));
+        assert!(scale_path(&long, 1.0, 1.0).is_err());
+        let wide = format!("M0 0{}", "L1 1".repeat(MAX_PATH_BYTES));
+        assert!(scale_path(&wide, 1.0, 1.0).is_err());
+        // Just inside the limits.
+        let ok = format!("M0 0{}", "L1 1".repeat(500));
+        assert!(scale_path(&ok, 1.0, 1.0).is_ok());
+    }
+
+    #[test]
+    fn path_shape_reads_view_box_and_fill_rule() {
+        let p = path_shape(&serde_json::json!({ "d": "M0 0L10 0L10 10", "viewBox": [10, 10], "fillRule": "evenodd" }), 20.0, 40.0).unwrap();
+        assert_eq!((p.d.as_str(), p.even_odd), ("M0 0L20 0L20 40Z", true));
+        assert!(
+            !path_shape(&serde_json::json!({ "d": "M0 0L1 1" }), 5.0, 5.0)
+                .unwrap()
+                .even_odd
+        );
+        for bad in [
+            serde_json::json!({}),
+            serde_json::json!({ "d": 5 }),
+            serde_json::json!({ "d": "M0 0L1 1", "viewBox": [0, 10] }),
+            serde_json::json!({ "d": "M0 0L1 1", "viewBox": [1] }),
+            serde_json::json!({ "d": "M0 0L1 1", "viewBox": "x" }),
+            serde_json::json!({ "d": "M0 0L1 1", "fillRule": "x" }),
+        ] {
+            assert!(path_shape(&bad, 5.0, 5.0).is_err(), "{bad}");
+        }
+        assert!(path_shape(&serde_json::json!({ "d": "M0 0L1 1" }), 0.0, 5.0).is_err());
+        assert!(path_shape(&serde_json::json!({ "d": "M0 0L1 1" }), f64::INFINITY, 5.0).is_err());
+    }
+
+    #[test]
+    fn a_bad_path_draws_the_plain_box_with_a_diagnostic() {
+        let mut recipe = loupe_recipe(serde_json::json!({ "side": "top" }));
+        recipe["parts"]["loupe"]["path"]["d"] = "M0 0 A1 1 0 0 1 2 2".into();
+        let s = open_scene(&recipe);
+        assert!(node_of(&s, "loupe").path.is_none());
+        assert!(s
+            .diagnostics
+            .iter()
+            .any(|d| d.contains("part 'loupe'") && d.contains("arc")));
+    }
+
+    #[test]
+    fn svg_draws_the_path_with_its_shadow_pattern_and_stroke() {
+        let mut recipe = loupe_recipe(serde_json::json!({ "side": "top" }));
+        recipe["parts"]["loupe"]["props"]["stroke"] = lit("#00ff00".into());
+        recipe["parts"]["loupe"]["props"]["strokeWidth"] = lit(2.into());
+        let s = open_scene(&recipe);
+        let svg = scene_to_svg(&s);
+        let l = node_of(&s, "loupe");
+        let tf = format!("translate({} {})", l.x, l.y);
+        let d = &l.path.as_ref().unwrap().d;
+        assert!(
+            svg.contains(&format!("transform=\"{tf}\" d=\"{d}\" fill=\"#0000ff\"")),
+            "{svg}"
+        );
+        assert!(svg.contains("stroke=\"#00ff00\" stroke-width=\"2\" stroke-linejoin=\"round\""));
+        assert!(svg.contains("data-shadow=\"true\"") && svg.contains("<pattern"));
+        // The box is not drawn as a rect for a path part.
+        assert!(!svg.contains("data-part=\"loupe\" x="));
+    }
+
+    #[test]
+    fn a_tooltip_like_recipe_draws_a_bubble_with_text_and_a_path_tip() {
+        let text = serde_json::json!({ "kind": "text", "props": {
+            "fontSize": lit(10.into()), "color": lit("#ffffff".into()) } });
+        let recipe = serde_json::json!({
+            "component": "action-button", "root": "r", "sizeScale": { "m": 100 },
+            "parts": {
+                "r": { "kind": "box", "props": lit_props(&[("width", 40.0), ("height", 20.0)]) },
+                "bubble": { "kind": "box", "floating": { "side": "top", "offset": lit(5.into()) },
+                    "children": ["label"],
+                    "props": { "fill": lit("#222222".into()), "cornerRadius": lit(4.into()),
+                        "paddingInlineStart": lit(6.into()), "paddingInlineEnd": lit(6.into()),
+                        "paddingBlockStart": lit(4.into()), "paddingBlockEnd": lit(4.into()) } },
+                "label": text,
+                "tip": { "kind": "box", "floating": { "side": "top", "offset": lit(0.into()) },
+                    "path": { "d": TIP, "viewBox": [10, 6] },
+                    "props": { "width": lit(10.into()), "height": lit(6.into()), "fill": lit("#222222".into()) } }
+            }
+        });
+        let (g, _) = load();
+        let mut r = req(&[]);
+        r.label = "Hi".into();
+        let s = build_scene(&g, &recipe, &r).unwrap();
+        let (root, bubble, label, tip) = (
+            node_of(&s, "r"),
+            node_of(&s, "bubble"),
+            node_of(&s, "label"),
+            node_of(&s, "tip"),
+        );
+        // The bubble is centered over the root, 5 above it, and holds the text inside its padding.
+        assert!((bubble.x - root.x - (root.w - bubble.w) / 2.0).abs() < 1e-9);
+        assert_eq!(bubble.y + bubble.h + 5.0, root.y);
+        assert!(label.x >= bubble.x + 6.0 && label.x + label.w <= bubble.x + bubble.w - 6.0 + 0.01);
+        assert_eq!(label.text.as_deref(), Some("Hi"));
+        // The tip is a path, centered on the root and touching it.
+        assert!(tip.path.is_some());
+        assert_eq!((tip.x - root.x, tip.y + tip.h - root.y), (15.0, 0.0));
+        assert!(
+            s.nodes.iter().all(|n| n.x >= 0.0 && n.y >= 0.0),
+            "nothing is cut off"
+        );
+    }
+
+    #[test]
+    fn the_svg_shadow_filter_region_is_local_to_the_translated_shadow_element() {
+        // The loupe sits away from the origin; its filter region must still cover the blurred shadow.
+        let s = open_scene(&loupe_recipe(
+            serde_json::json!({ "side": "top", "offset": lit(2.into()) }),
+        ));
+        let l = node_of(&s, "loupe");
+        assert!(l.x > 0.0 && l.y > 0.0);
+        let svg = scene_to_svg(&s);
+        // blur 4 reaches 3 sigma = 6 on every side of the 20x24 shape, in the element's own space.
+        assert!(
+            svg.contains(
+                "filterUnits=\"userSpaceOnUse\" x=\"-6\" y=\"-6\" width=\"32\" height=\"36\""
+            ),
+            "{svg}"
+        );
+        assert!(svg.contains(&format!(
+            "data-shadow=\"true\" transform=\"translate({} {})\"",
+            l.x,
+            l.y + 2.0
+        )));
+    }
+
+    #[test]
+    fn scale_path_keeps_a_relative_move_after_an_unclosed_subpath_where_it_was() {
+        // The second subpath starts at (10, 8) + (3, 3), not at the first one's start.
+        assert_eq!(
+            scale_path("M2 2L10 2L10 8 m 3 3 l 5 0 l 0 5", 1.0, 1.0).unwrap(),
+            "M2 2L10 2L10 8ZM13 11l5 0l0 5Z"
+        );
+        assert_eq!(
+            scale_path(
+                "m2 2 l8 0 l0 6 m 3 3 h5 v-1 c1 1 2 2 3 3 m1 1 l1 1",
+                2.0,
+                1.0
+            )
+            .unwrap(),
+            "m4 2l16 0l0 6ZM26 11h10v-1c2 1 4 2 6 3ZM44 14l2 1Z"
+        );
+        // After an explicit close the point is the subpath start, so `m` stays relative.
+        assert_eq!(
+            scale_path("M0 0L4 0Z m 1 1 L2 2", 1.0, 1.0).unwrap(),
+            "M0 0L4 0Zm1 1L2 2Z"
+        );
+    }
+
+    #[test]
+    fn a_path_is_refused_when_its_scaled_coordinates_or_box_are_too_big() {
+        let d = serde_json::json!({ "d": "M0 0L1 1", "viewBox": [1e-9, 1e-9] });
+        assert!(path_shape(&d, 5.0, 5.0)
+            .unwrap_err()
+            .contains("scales to beyond"));
+        let d = serde_json::json!({ "d": "M0 0L1 1" });
+        assert!(path_shape(&d, 500.0, 500.0).is_ok());
+        assert!(path_shape(&d, 501.0, 500.0)
+            .unwrap_err()
+            .contains("at most"));
+    }
+
+    #[test]
+    fn a_floating_offset_beyond_the_cap_is_skipped_so_svg_and_png_stay_drawable() {
+        let (_, _, s) = tip_at(serde_json::json!({ "side": "top", "offset": lit(2000.into()) }));
+        assert!(s.nodes.iter().any(|n| n.part == "tip"));
+        assert!(s.height < 2100.0);
+        let (g, _) = load();
+        let mut r = req(&[]);
+        r.options.insert("isOpen".into(), Value::Bool(true));
+        let s = build_scene(
+            &g,
+            &floating_recipe(
+                serde_json::json!({ "side": "top", "offset": lit(2001.into()) }),
+                serde_json::json!({}),
+            ),
+            &r,
+        )
+        .unwrap();
+        assert!(s.nodes.iter().all(|n| n.part != "tip"));
+        assert!(s
+            .diagnostics
+            .iter()
+            .any(|d| d.contains("floating part 'tip'")));
+    }
+
+    // --- floating position at a fraction ---
+
+    /// A 100x20 track at (8, 8) with a 10x10 red handle and a 4px blue fill, both placed from
+    /// `x` (and `y`) axes over the option `value` (0..200 unless `axis` overrides it).
+    fn slider_recipe(handle_pos: Value, fill_pos: Value, align: &str) -> Value {
+        let mut handle = serde_json::json!({
+            "kind": "box",
+            "floating": { "position": handle_pos, "align": align },
+            "props": { "width": lit(10.into()), "height": lit(10.into()), "fill": lit("#ff0000".into()) }
+        });
+        handle["floating"]["position"]["of"] = "track".into();
+        let mut fill = serde_json::json!({
+            "kind": "box", "floating": { "position": fill_pos },
+            "props": { "height": lit(4.into()), "fill": lit("#0000ff".into()) }
+        });
+        fill["floating"]["position"]["of"] = "track".into();
+        let mut recipe = serde_json::json!({
+            "component": "action-button", "root": "track", "sizeScale": { "m": 100 },
+            "parts": { "track": { "kind": "box", "props": {
+                "width": lit(100.into()), "height": lit(20.into()), "fill": lit("#ffffff".into())
+            } }, "handle": handle, "fill": fill }
+        });
+        if fill_pos.as_object().is_some_and(|o| o.is_empty()) {
+            recipe["parts"].as_object_mut().unwrap().remove("fill");
+        }
+        recipe
+    }
+
+    fn axis(extra: Value) -> Value {
+        let mut a = serde_json::json!({ "value": {"option": "value"},
+            "min": {"value": 0}, "max": {"value": 200} });
+        a.as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        a
+    }
+
+    fn at(recipe: &Value, value: Value) -> Scene {
+        let (g, _) = load();
+        let mut r = req(&[]);
+        r.options.insert("value".into(), value);
+        build_scene(&g, recipe, &r).unwrap()
+    }
+
+    /// The box of `part` relative to the track's top-left.
+    fn rel(s: &Scene, part: &str) -> (f64, f64, f64, f64) {
+        let t = &s.nodes[0];
+        let n = s
+            .nodes
+            .iter()
+            .find(|n| n.part == part)
+            .unwrap_or_else(|| panic!("{part} not drawn: {:?}", s.diagnostics));
+        (n.x - t.x, n.y - t.y, n.w, n.h)
+    }
+
+    fn handle_x(align: &str, value: Value, extra: Value) -> f64 {
+        let r = slider_recipe(
+            serde_json::json!({ "x": axis(extra) }),
+            serde_json::json!({}),
+            align,
+        );
+        rel(&at(&r, value), "handle").0
+    }
+
+    #[test]
+    fn a_handle_is_centerd_on_its_fraction_of_the_track() {
+        // 50 of 0..200 is 0.25 of 100px: center 25, so a 10px handle starts at 20, centerd on y.
+        let r = slider_recipe(
+            serde_json::json!({ "x": axis(serde_json::json!({})) }),
+            serde_json::json!({}),
+            "center",
+        );
+        assert_eq!(rel(&at(&r, 50.into()), "handle"), (20.0, 5.0, 10.0, 10.0));
+        assert_eq!(handle_x("start", 50.into(), serde_json::json!({})), 25.0);
+        assert_eq!(handle_x("end", 50.into(), serde_json::json!({})), 15.0);
+        // Inverted: 0.75 of the track.
+        assert_eq!(
+            handle_x("center", 50.into(), serde_json::json!({ "invert": true })),
+            70.0
+        );
+        // The handle's size does not change the track.
+        assert_eq!(rel(&at(&r, 50.into()), "track").2, 100.0);
+    }
+
+    #[test]
+    fn the_fraction_is_clamped_and_overhang_grows_the_scene() {
+        let ends = |v: Value| handle_x("center", v, serde_json::json!({}));
+        assert_eq!(ends(0.into()), -5.0);
+        assert_eq!(ends(200.into()), 95.0);
+        let r = slider_recipe(
+            serde_json::json!({ "x": axis(serde_json::json!({})) }),
+            serde_json::json!({}),
+            "center",
+        );
+        let s = at(&r, 200.into());
+        assert!(s.diagnostics.is_empty(), "{:?}", s.diagnostics);
+        // Value 400 clamps to the end with a diagnostic.
+        let s = at(&r, 400.into());
+        assert_eq!(rel(&s, "handle").0, 95.0);
+        assert!(
+            s.diagnostics.iter().any(|d| d.contains("clamping")),
+            "{:?}",
+            s.diagnostics
+        );
+        assert_eq!(rel(&at(&r, (-20).into()), "handle").0, -5.0);
+        // The 5px overhang is inside the 8px ring margin: the scene is the track plus the margin.
+        assert_eq!((s.width, s.height), (116.0, 36.0));
+        // A 30px handle overhangs the margin, so the scene and nodes shift.
+        let mut big = r.clone();
+        big["parts"]["handle"]["props"]["width"] = lit(30.into());
+        let s = at(&big, 0.into());
+        // The handle starts 15px left of the track, 7px past the canvas: everything shifts by 7.
+        assert_eq!((s.width, s.nodes[0].x), (123.0, 15.0));
+    }
+
+    #[test]
+    fn a_bad_value_draws_at_zero_with_a_diagnostic_and_never_panics() {
+        let r = slider_recipe(
+            serde_json::json!({ "x": axis(serde_json::json!({})) }),
+            serde_json::json!({}),
+            "center",
+        );
+        for v in ["abc".into(), serde_json::json!([1])] {
+            let s = at(&r, v.clone());
+            assert_eq!(rel(&s, "handle").0, -5.0, "{v}");
+            assert!(
+                s.diagnostics.iter().any(|d| d.contains("position.x.value")),
+                "{v}"
+            );
+        }
+        let empty = slider_recipe(
+            serde_json::json!({ "x": axis(serde_json::json!({ "max": {"value": 0} })) }),
+            serde_json::json!({}),
+            "center",
+        );
+        let s = at(&empty, 50.into());
+        assert_eq!(rel(&s, "handle").0, -5.0);
+        assert!(s.diagnostics.iter().any(|d| d.contains("non-empty")));
+        let gone = slider_recipe(
+            serde_json::json!({ "x": axis(serde_json::json!({})), "of": "nope" }),
+            serde_json::json!({}),
+            "center",
+        );
+        let mut gone = gone;
+        gone["parts"]["handle"]["floating"]["position"]["of"] = "nope".into();
+        let s = at(&gone, 50.into());
+        assert!(s.nodes.iter().all(|n| n.part != "handle"));
+        assert!(s
+            .diagnostics
+            .iter()
+            .any(|d| d.contains("position.of 'nope'")));
+    }
+
+    #[test]
+    fn a_fill_is_as_long_as_its_fraction_and_a_range_starts_at_from() {
+        let r = slider_recipe(
+            serde_json::json!({ "x": axis(serde_json::json!({})) }),
+            serde_json::json!({ "x": axis(serde_json::json!({ "length": true })) }),
+            "center",
+        );
+        // 0.25 of 100px, from the track's start, centerd on y.
+        assert_eq!(rel(&at(&r, 50.into()), "fill"), (0.0, 8.0, 25.0, 4.0));
+        // Inverted: the fill grows from the end.
+        let inv = slider_recipe(
+            serde_json::json!({ "x": axis(serde_json::json!({})) }),
+            serde_json::json!({ "x": axis(serde_json::json!({ "length": true, "invert": true })) }),
+            "center",
+        );
+        assert_eq!(rel(&at(&inv, 50.into()), "fill"), (75.0, 8.0, 25.0, 4.0));
+        // Range: from 0.1 to 0.25; from above the value swaps the ends.
+        let range = slider_recipe(
+            serde_json::json!({ "x": axis(serde_json::json!({})) }),
+            serde_json::json!({ "x": axis(serde_json::json!({ "length": true, "from": {"value": 20} })) }),
+            "center",
+        );
+        assert_eq!(rel(&at(&range, 50.into()), "fill"), (10.0, 8.0, 15.0, 4.0));
+        assert_eq!(rel(&at(&range, 10.into()), "fill"), (5.0, 8.0, 5.0, 4.0));
+        // An empty span draws nothing and is not an error.
+        let s = at(&range, 20.into());
+        assert!(s.nodes.iter().all(|n| n.part != "fill") && s.diagnostics.is_empty());
+    }
+
+    #[test]
+    fn a_two_dimensional_position_sets_x_and_y() {
+        let both = serde_json::json!({
+            "x": axis(serde_json::json!({})),
+            "y": { "value": {"value": 0.25}, "invert": true }
+        });
+        let r = slider_recipe(both, serde_json::json!({}), "center");
+        // x: 0.25 * 100 - 5; y: inverted 0.25 is 0.75 of 20 = 15, minus 5.
+        assert_eq!(rel(&at(&r, 50.into()), "handle"), (20.0, 10.0, 10.0, 10.0));
+    }
+
+    #[test]
+    fn a_floating_leaf_reads_a_corner_radius_relative_to_its_height() {
+        let mut r = slider_recipe(
+            serde_json::json!({ "x": axis(serde_json::json!({})) }),
+            serde_json::json!({}),
+            "center",
+        );
+        r["parts"]["handle"]["props"]["cornerRadius"] =
+            serde_json::json!({ "value": 0.5, "relativeTo": "height" });
+        let s = at(&r, serde_json::json!(100));
+        let handle = s.nodes.iter().find(|n| n.part == "handle").unwrap();
+        assert_eq!(handle.radius, 5.0);
+    }
+
+    #[test]
+    fn an_unset_value_draws_at_the_start_without_a_diagnostic() {
+        let r = slider_recipe(
+            serde_json::json!({ "x": axis(serde_json::json!({})) }),
+            serde_json::json!({ "x": axis(serde_json::json!({ "length": true })) }),
+            "center",
+        );
+        let (g, _) = load();
+        let s = build_scene(&g, &r, &req(&[])).unwrap();
+        assert_eq!(rel(&s, "handle").0, -5.0);
+        assert!(s.nodes.iter().all(|n| n.part != "fill"));
+        assert!(s.diagnostics.is_empty(), "{:?}", s.diagnostics);
+        // Inverted, the start is the far end.
+        let inv = slider_recipe(
+            serde_json::json!({ "x": axis(serde_json::json!({ "invert": true })) }),
+            serde_json::json!({}),
+            "center",
+        );
+        assert_eq!(
+            rel(&build_scene(&g, &inv, &req(&[])).unwrap(), "handle").0,
+            95.0
+        );
+    }
+
+    #[test]
+    fn a_range_too_wide_to_subtract_is_diagnosed_and_draws_at_zero() {
+        let wide = axis(serde_json::json!({ "min": {"value": -1e308}, "max": {"value": 1e308} }));
+        let r = slider_recipe(
+            serde_json::json!({ "x": wide }),
+            serde_json::json!({}),
+            "center",
+        );
+        let s = at(&r, serde_json::json!(1e300));
+        assert_eq!(rel(&s, "handle").0, -5.0);
+        assert!(
+            s.diagnostics.iter().any(|d| d.contains("non-empty")),
+            "{:?}",
+            s.diagnostics
+        );
+    }
+
+    #[test]
+    fn an_option_picks_the_axis_and_its_direction() {
+        let h = serde_json::json!([
+            { "when": { "options": { "orientation": "horizontal" } }, "value": {"option": "value"},
+              "min": {"value": 0}, "max": {"value": 200} },
+        ]);
+        let v = serde_json::json!([
+            { "when": { "options": { "orientation": "vertical" } }, "value": {"option": "value"},
+              "min": {"value": 0}, "max": {"value": 200}, "invert": true },
+        ]);
+        let r = slider_recipe(
+            serde_json::json!({ "x": h, "y": v }),
+            serde_json::json!({}),
+            "center",
+        );
+        let (g, _) = load();
+        let draw = |o: &str| {
+            let mut q = req(&[]);
+            q.options.insert("value".into(), 50.into());
+            q.options.insert("orientation".into(), o.into());
+            build_scene(&g, &r, &q).unwrap()
+        };
+        // Horizontal: x from the value, y centerd on the 20px track.
+        assert_eq!(rel(&draw("horizontal"), "handle"), (20.0, 5.0, 10.0, 10.0));
+        // Vertical: x centerd on the 100px track, y inverted 0.25 -> 0.75 of 20, minus 5.
+        assert_eq!(rel(&draw("vertical"), "handle"), (45.0, 10.0, 10.0, 10.0));
+    }
+
+    #[test]
+    fn a_nested_component_is_positioned_at_its_fraction() {
+        let recipe = host(serde_json::json!({
+            "r": { "kind": "box", "props": lit_props(&[("width", 100.0), ("height", 20.0)]) },
+            "h": {
+                "kind": "component", "component": "switch", "sizeMap": { "m": "m" },
+                "with": { "hideLabel": true },
+                "floating": { "position": { "x": axis(serde_json::json!({})) } }
+            }
+        }));
+        let g = nest_graph(&[]);
+        let s = nest_scene(&g, &recipe, "m", &[], &[("value", 100.into())]).unwrap();
+        let (r, h) = (part(&s, "r").unwrap(), part(&s, "h").unwrap());
+        // 100 of 0..200 is the middle of the track; the nested root is centerd on it and on y.
+        assert_eq!(h.x - r.x, 50.0 - h.w / 2.0);
+        assert_eq!(h.y - r.y, (20.0 - h.h) / 2.0);
+        // Its inner parts moved with it.
+        let track = part(&s, "h.track").unwrap();
+        assert!(track.x >= h.x && track.x + track.w <= h.x + h.w + 0.01);
+        assert!(s.diagnostics.is_empty(), "{:?}", s.diagnostics);
+        let s = nest_scene(&g, &recipe, "m", &[], &[("value", 0.into())]).unwrap();
+        let (r, h) = (part(&s, "r").unwrap(), part(&s, "h").unwrap());
+        assert_eq!(h.x - r.x, -h.w / 2.0);
+    }
+
+    /// A 100x20 root with a checkerboard (white and black 10px squares) and a child, the same
+    /// size, whose fill is `fill`.
+    fn ramp_recipe(fill: Value) -> Value {
+        serde_json::json!({
+            "component": "action-button", "root": "r", "sizeScale": { "m": 100 },
+            "parts": { "r": { "kind": "box", "children": ["c"], "props": {
+                "width": lit(100.into()), "height": lit(20.into()), "fill": lit("#ffffff".into()),
+                "patternFill": lit("#000000".into()), "patternSize": lit(10.into())
+            } }, "c": { "kind": "box", "props": {
+                "width": lit(100.into()), "height": lit(20.into()), "fill": fill
+            } } }
+        })
+    }
+
+    fn ramp_fill(ramp: Value, from: [f64; 2], to: [f64; 2]) -> Value {
+        serde_json::json!({ "gradient": { "from": from, "to": to, "ramp": ramp } })
+    }
+
+    fn ramp_scene(recipe: &Value, opts: &[(&str, Value)]) -> Scene {
+        let (g, _) = load();
+        let mut r = req(&[]);
+        for (k, v) in opts {
+            r.options.insert((*k).into(), v.clone());
+        }
+        build_scene(&g, recipe, &r).unwrap()
+    }
+
+    fn ramp_stops(s: &Scene, part: &str) -> Vec<(f64, String)> {
+        let g = s
+            .nodes
+            .iter()
+            .find(|n| n.part == part)
+            .and_then(|n| n.gradient.as_ref())
+            .unwrap_or_else(|| panic!("no gradient on {part}: {:?}", s.diagnostics));
+        g.stops
+            .iter()
+            .map(|s| (s.offset, s.color.clone()))
+            .collect()
+    }
+
+    fn hue_ramp() -> Value {
+        serde_json::json!({
+            "color": { "option": "color" }, "channel": { "value": "hue" }
+        })
+    }
+
+    #[test]
+    fn a_hue_ramp_has_the_stops_react_spectrum_computes() {
+        let r = ramp_recipe(ramp_fill(hue_ramp(), [0.0, 0.0], [1.0, 0.0]));
+        let s = ramp_scene(&r, &[("color", "hsl(0, 100%, 50%)".into())]);
+        let stops = ramp_stops(&s, "c");
+        let colors: Vec<&str> = stops.iter().map(|s| s.1.as_str()).collect();
+        assert_eq!(
+            colors,
+            ["#ff0000", "#ffff00", "#00ff00", "#00ffff", "#0000ff", "#ff00ff", "#ff0000"]
+        );
+        let offsets: Vec<f64> = stops.iter().map(|s| s.0).collect();
+        assert_eq!(
+            offsets,
+            [0.0, 1.0 / 6.0, 2.0 / 6.0, 0.5, 4.0 / 6.0, 5.0 / 6.0, 1.0]
+        );
+        assert!(s.diagnostics.is_empty(), "{:?}", s.diagnostics);
+        let svg = scene_to_svg(&s);
+        assert_eq!(svg.matches("<stop ").count(), 7, "{svg}");
+    }
+
+    #[test]
+    fn the_channel_and_space_come_from_options_and_the_color_keeps_its_other_channels() {
+        let ramp = serde_json::json!({
+            "color": { "option": "color" }, "channel": { "option": "channel" },
+            "space": { "option": "space" }
+        });
+        let r = ramp_recipe(ramp_fill(ramp, [0.0, 0.0], [1.0, 0.0]));
+        let at = |color: &str, channel: &str, space: Option<&str>| {
+            let mut o = vec![("color", color.into()), ("channel", channel.into())];
+            if let Some(sp) = space {
+                o.push(("space", sp.into()));
+            }
+            ramp_stops(&ramp_scene(&r, &o), "c")
+                .into_iter()
+                .map(|s| s.1)
+                .collect::<Vec<_>>()
+        };
+        // lightness: three stops, the middle at 50%
+        assert_eq!(
+            at("hsl(0, 100%, 20%)", "lightness", None),
+            ["#000000", "#ff0000", "#ffffff"]
+        );
+        // saturation: grey to full at the color's hue and lightness
+        assert_eq!(
+            at("hsl(0, 30%, 50%)", "saturation", None),
+            ["#808080", "#ff0000"]
+        );
+        // brightness is hsb: a hex color converts into it
+        assert_eq!(at("#ff0000", "brightness", None), ["#000000", "#ff0000"]);
+        // hue is the full-saturation rainbow whatever the color's saturation (a grey too)
+        assert_eq!(
+            at("hsb(0, 50%, 100%)", "hue", None)[..3],
+            ["#ff0000", "#ffff00", "#00ff00"]
+        );
+        assert_eq!(at("#808080", "hue", None)[1], "#ffff00");
+        // a translucent color gives an opaque track, except for alpha
+        assert_eq!(
+            at("rgba(0, 0, 255, 0.5)", "red", None),
+            ["#0000ff", "#ff00ff"]
+        );
+        // red, green and blue vary one channel
+        assert_eq!(at("rgb(10, 20, 30)", "green", None), ["#0a001e", "#0aff1e"]);
+        // an hsl color forced into rgb space
+        assert_eq!(
+            at("hsl(0, 100%, 50%)", "blue", Some("rgb")),
+            ["#ff0000", "#ff00ff"]
+        );
+        // alpha keeps the color and ramps from clear to its own alpha
+        assert_eq!(
+            at("#336699", "alpha", None),
+            ["rgba(51, 102, 153, 0)", "#336699"]
+        );
+    }
+
+    /// A 100x100 hsl color area: the base (z = hue) as the root fill, the saturation layer
+    /// (left to right) and the lightness layer (bottom to top) floating over it.
+    fn area_recipe() -> Value {
+        let layer = |channel: &str, to: [f64; 2], from: [f64; 2]| {
+            let fill = ramp_fill(
+                serde_json::json!({
+                    "color": { "option": "color" }, "channel": { "value": channel },
+                    "z": { "value": "hue" }
+                }),
+                from,
+                to,
+            );
+            serde_json::json!({
+                "kind": "box",
+                "floating": { "position": {
+                    "x": { "value": { "value": 1 }, "length": true },
+                    "y": { "value": { "value": 1 }, "length": true } } },
+                "props": { "fill": fill }
+            })
+        };
+        let base = ramp_fill(
+            serde_json::json!({
+                "color": { "option": "color" }, "channel": { "value": "hue" },
+                "z": { "value": "hue" }
+            }),
+            [0.0, 0.0],
+            [1.0, 0.0],
+        );
+        serde_json::json!({
+            "component": "action-button", "root": "r", "sizeScale": { "m": 100 },
+            "parts": {
+                "r": { "kind": "box", "children": [], "props": {
+                    "width": lit(100.into()), "height": lit(100.into()), "fill": base } },
+                "a-sat": layer("saturation", [1.0, 0.0], [0.0, 0.0]),
+                "b-light": layer("lightness", [0.0, 0.0], [0.0, 1.0])
+            }
+        })
+    }
+
+    #[test]
+    fn a_color_area_stacks_its_layers_with_the_stops_react_spectrum_computes() {
+        let s = ramp_scene(&area_recipe(), &[("color", "hsl(120, 80%, 30%)".into())]);
+        let col =
+            |part: &str| -> Vec<String> { ramp_stops(&s, part).into_iter().map(|s| s.1).collect() };
+        assert_eq!(col("r"), ["#00ff00", "#00ff00"]);
+        assert_eq!(col("a-sat"), ["#808080", "rgba(128, 128, 128, 0)"]);
+        assert_eq!(
+            col("b-light"),
+            [
+                "#000000",
+                "rgba(0, 0, 0, 0)",
+                "rgba(255, 255, 255, 0)",
+                "#ffffff"
+            ]
+        );
+        let offs: Vec<f64> = ramp_stops(&s, "b-light").iter().map(|s| s.0).collect();
+        assert_eq!(offs, [0.0, 0.5, 0.5, 1.0]);
+        // the lightness layer is drawn after (over) the saturation layer
+        let order: Vec<&str> = s.nodes.iter().map(|n| n.part.as_str()).collect();
+        assert_eq!(order, ["r", "a-sat", "b-light"]);
+        assert!(s.diagnostics.is_empty(), "{:?}", s.diagnostics);
+    }
+
+    #[test]
+    fn a_bad_ramp_never_panics_and_says_what_it_drew() {
+        let at = |ramp: Value, opts: &[(&str, Value)]| {
+            let r = ramp_recipe(ramp_fill(ramp, [0.0, 0.0], [1.0, 0.0]));
+            ramp_scene(&r, opts)
+        };
+        // an unset color draws the hue ramp of red, with a diagnostic
+        let s = at(hue_ramp(), &[]);
+        assert_eq!(ramp_stops(&s, "c")[1].1, "#ffff00");
+        assert!(
+            s.diagnostics.iter().any(|d| d.contains("unset or invalid")),
+            "{:?}",
+            s.diagnostics
+        );
+        // an unreadable color and a non-string color too
+        for bad in [
+            Value::from("blue-ish"),
+            Value::from(7),
+            Value::from("hsl(NaN, 1%, 1%)"),
+        ] {
+            let s = at(hue_ramp(), &[("color", bad)]);
+            assert_eq!(ramp_stops(&s, "c").len(), 7);
+            assert!(
+                s.diagnostics.iter().any(|d| d.contains("default color")),
+                "{:?}",
+                s.diagnostics
+            );
+        }
+        // an unknown channel, a channel the space lacks, an unknown space and an rgb area
+        // draw the plain fill (no gradient)
+        let cases = [
+            serde_json::json!({ "color": {"option": "color"}, "channel": {"value": "chroma"} }),
+            serde_json::json!({ "color": {"option": "color"}, "channel": {"value": "hue"},
+                "space": {"value": "rgb"} }),
+            serde_json::json!({ "color": {"option": "color"}, "channel": {"value": "hue"},
+                "space": {"value": "lab"} }),
+            serde_json::json!({ "color": {"option": "color"}, "channel": {"option": "missing"} }),
+            serde_json::json!({ "color": {"option": "color"}, "channel": {"value": "red"},
+                "z": {"value": "blue"}, "space": {"value": "rgb"} }),
+        ];
+        for ramp in cases {
+            let s = at(ramp.clone(), &[("color", "#336699".into())]);
+            let c = s.nodes.iter().find(|n| n.part == "c").unwrap();
+            assert!(c.gradient.is_none(), "{ramp}");
+            assert!(
+                s.diagnostics.iter().any(|d| d.contains("plain fill")),
+                "{ramp}: {:?}",
+                s.diagnostics
+            );
+        }
+    }
+
+    #[test]
+    fn a_nested_component_floats_by_side_and_may_be_zero_wide() {
+        let recipe = host(serde_json::json!({
+            "r": { "kind": "box", "props": lit_props(&[("width", 100.0), ("height", 20.0)]) },
+            "h": {
+                "kind": "component", "component": "switch", "sizeMap": { "m": "m" },
+                "with": { "hideLabel": true },
+                "floating": { "side": "top", "align": "start",
+                    "offset": { "value": 4 } }
+            },
+            "l": {
+                "kind": "component", "component": "field-label", "sizeMap": { "m": "m" },
+                "floating": { "side": "top", "align": "start" }
+            }
+        }));
+        let g = nest_graph(&[]);
+        let s = nest_scene(&g, &recipe, "m", &[], &[]).unwrap();
+        let (r, h) = (part(&s, "r").unwrap(), part(&s, "h").unwrap());
+        // Above the root by the 4px offset, its start edge on the root's.
+        assert_eq!(h.y + h.h + 4.0, r.y);
+        assert_eq!(h.x, r.x);
+        // A field label with no text is zero wide: kept, not skipped, and no diagnostic.
+        let l = part(&s, "l").expect("zero-wide nested label is kept");
+        assert_eq!(l.w, 0.0);
+        assert!(l.h > 0.0);
+        assert!(s.diagnostics.is_empty(), "{:?}", s.diagnostics);
+    }
+
+    // --- grid and nested repeat ---
+
+    fn cell(w: f64, h: f64, fill: &str) -> Value {
+        let mut props = lit_props(&[("width", w), ("height", h)]);
+        props["fill"] = serde_json::json!({ "value": fill });
+        serde_json::json!({ "kind": "box", "props": props })
+    }
+
+    /// A grid root over `cells` (`a`, `b`, ...) with these props merged over `direction: grid`.
+    fn grid_recipe(cells: &[(f64, f64)], props: Value) -> Value {
+        let ids: Vec<String> = (0..cells.len()).map(|i| format!("c{i}")).collect();
+        let mut root_props = serde_json::json!({ "direction": { "value": "grid" } });
+        root_props
+            .as_object_mut()
+            .unwrap()
+            .extend(props.as_object().unwrap().clone());
+        let mut parts = serde_json::Map::new();
+        parts.insert(
+            "r".into(),
+            serde_json::json!({ "kind": "box", "children": ids, "props": root_props }),
+        );
+        for (i, (w, h)) in cells.iter().enumerate() {
+            parts.insert(format!("c{i}"), cell(*w, *h, "#ff0000"));
+        }
+        host(Value::Object(parts))
+    }
+
+    fn grid_scene(cells: &[(f64, f64)], props: Value) -> Scene {
+        nest_scene(&nest_graph(&[]), &grid_recipe(cells, props), "m", &[], &[]).unwrap()
+    }
+
+    fn lit_num(v: f64) -> Value {
+        serde_json::json!({ "value": v })
+    }
+
+    #[test]
+    fn a_grid_fills_cells_row_major_with_the_column_count_and_gaps() {
+        let s = grid_scene(
+            &[(20.0, 10.0); 7],
+            serde_json::json!({ "columns": lit_num(3.0), "gap": lit_num(4.0) }),
+        );
+        let at = |i: usize| {
+            let n = part(&s, &format!("c{i}")).unwrap();
+            (n.x, n.y)
+        };
+        // The root starts at the 8px ring margin; a cell is 20x10 with a 4px gap each way.
+        assert_eq!(at(0), (8.0, 8.0));
+        assert_eq!(at(1), (32.0, 8.0));
+        assert_eq!(at(2), (56.0, 8.0));
+        assert_eq!(
+            at(3),
+            (8.0, 22.0),
+            "the fourth cell wraps to the second row"
+        );
+        assert_eq!(at(6), (8.0, 36.0), "the last row is short");
+        let root = &s.nodes[0];
+        assert_eq!((root.w, root.h), (68.0, 38.0));
+        assert!(s.diagnostics.is_empty(), "{:?}", s.diagnostics);
+        // The gap token is not measured between cells of a grid.
+        assert!(s.measurements.iter().all(|m| m.kind != "gap"));
+    }
+
+    #[test]
+    fn grid_column_gap_and_row_gap_override_gap() {
+        let s = grid_scene(
+            &[(20.0, 10.0); 4],
+            serde_json::json!({ "columns": lit_num(2.0), "gap": lit_num(4.0),
+                "columnGap": lit_num(10.0), "rowGap": lit_num(0.0) }),
+        );
+        let at = |i: usize| {
+            let n = part(&s, &format!("c{i}")).unwrap();
+            (n.x, n.y)
+        };
+        assert_eq!(at(1), (38.0, 8.0));
+        assert_eq!(at(2), (8.0, 18.0));
+        assert_eq!((s.nodes[0].w, s.nodes[0].h), (50.0, 20.0));
+    }
+
+    #[test]
+    fn grid_columns_take_the_widest_cell_and_rows_the_tallest_and_cells_align() {
+        let cells = [(30.0, 10.0), (10.0, 20.0), (10.0, 10.0), (20.0, 10.0)];
+        let at = |props: Value| {
+            let s = grid_scene(&cells, props);
+            let n = |i: usize| {
+                let n = part(&s, &format!("c{i}")).unwrap();
+                (n.x, n.y)
+            };
+            (n(0), n(1), n(2), n(3), (s.nodes[0].w, s.nodes[0].h))
+        };
+        let base = |extra: Value| {
+            let mut p = serde_json::json!({ "columns": lit_num(2.0), "gap": lit_num(2.0) });
+            p.as_object_mut()
+                .unwrap()
+                .extend(extra.as_object().unwrap().clone());
+            p
+        };
+        let (a, b, c, d, root) = at(base(serde_json::json!({
+            "justify": { "value": "start" }, "align": { "value": "start" } })));
+        // Column 0 is 30 wide, column 1 is 20 wide; row 0 is 20 tall, row 1 is 10 tall.
+        assert_eq!(root, (52.0, 32.0));
+        assert_eq!((a, b), ((8.0, 8.0), (40.0, 8.0)));
+        assert_eq!((c, d), ((8.0, 30.0), (40.0, 30.0)));
+        let (a, b, c, d, _) = at(base(serde_json::json!({
+            "justify": { "value": "end" }, "align": { "value": "end" } })));
+        assert_eq!(
+            (a, b),
+            ((8.0, 18.0), (50.0, 8.0)),
+            "end: right and bottom of the cell"
+        );
+        assert_eq!((c, d), ((28.0, 30.0), (40.0, 30.0)));
+        let (a, b, ..) = at(base(serde_json::json!({
+            "justify": { "value": "center" }, "align": { "value": "center" } })));
+        assert_eq!((a, b), ((8.0, 13.0), (45.0, 8.0)));
+    }
+
+    #[test]
+    fn a_grid_is_drawn_by_svg_at_its_cells() {
+        let s = grid_scene(
+            &[(20.0, 10.0); 4],
+            serde_json::json!({ "columns": lit_num(2.0), "gap": lit_num(4.0) }),
+        );
+        let svg = scene_to_svg(&s);
+        for i in 0..4 {
+            assert!(svg.contains(&format!("data-part=\"c{i}\"")));
+        }
+        assert!(
+            svg.contains("x=\"32\" y=\"22\" width=\"20\" height=\"10\""),
+            "{svg}"
+        );
+    }
+
+    #[test]
+    fn a_grid_clamps_a_bad_column_count_with_a_diagnostic() {
+        let run = |cols: Option<Value>| {
+            let mut p = serde_json::json!({});
+            if let Some(c) = cols {
+                p["columns"] = c;
+            }
+            let s = grid_scene(&[(10.0, 10.0); 4], p);
+            (s.nodes[0].w, s.diagnostics.join("|"))
+        };
+        for bad in [0.0, -3.0, f64::NAN] {
+            let (w, d) = run(Some(serde_json::json!({ "value": bad.to_string() })));
+            assert_eq!(w, 10.0, "{bad}: one column");
+            assert!(d.contains("columns"), "{bad}: {d}");
+        }
+        let (w, d) = run(None);
+        assert_eq!(w, 10.0);
+        assert!(d.contains("columns"), "{d}");
+        let (w, d) = run(Some(serde_json::json!({ "value": 2.5 })));
+        assert_eq!(w, 20.0, "2.5 floors to 2");
+        assert!(d.contains("whole number"), "{d}");
+        let (w, d) = run(Some(lit_num(1.0e9)));
+        assert_eq!(
+            w, 40.0,
+            "four cells in one row, clamped to the cells there are"
+        );
+        assert!(d.contains("up to 100"), "{d}");
+    }
+
+    #[test]
+    fn a_grid_with_no_cells_is_empty_with_a_diagnostic() {
+        let s = grid_scene(&[], serde_json::json!({ "columns": lit_num(3.0) }));
+        assert_eq!((s.nodes[0].w, s.nodes[0].h), (0.0, 0.0));
+        assert!(s.diagnostics.iter().any(|d| d.contains("no cells")));
+    }
+
+    #[test]
+    fn a_grid_of_a_huge_column_and_cell_count_is_clamped_and_fast() {
+        let t = std::time::Instant::now();
+        let entries: Vec<Value> = (0..1_000_000)
+            .map(|_| serde_json::json!({ "label": "x" }))
+            .collect();
+        let s = collection_part(
+            serde_json::json!({ "direction": { "value": "grid" }, "columns": lit_num(1.0e9) }),
+            serde_json::json!({ "props": lit_props(&[("width", 4.0), ("height", 4.0)]) }),
+            serde_json::json!({}),
+            serde_json::json!({}),
+            |_| {},
+            Value::Array(entries),
+        );
+        let copies = s
+            .nodes
+            .iter()
+            .filter(|n| n.part.starts_with("item-") && !n.part.contains('.'))
+            .count();
+        assert_eq!(copies, MAX_REPEAT_COPIES);
+        assert_eq!(s.nodes[0].w, 4.0 * MAX_GRID_COLUMNS as f64);
+        assert!(s.diagnostics.iter().any(|d| d.contains("past the limit")));
+        assert!(s.diagnostics.iter().any(|d| d.contains("up to 100")));
+        assert!(t.elapsed().as_secs() < 20, "{:?}", t.elapsed());
+    }
+
+    /// A tree: `tree` repeats `level1` (entries of `items`), whose `children` entries repeat
+    /// `level2`, whose `children` repeat `level3`. Each level indents by its own padding.
+    fn tree_scene(items: Value) -> Scene {
+        let (mut g, _) = load();
+        let comp = g
+            .components
+            .iter_mut()
+            .find(|c| c.name == "action-button")
+            .unwrap();
+        comp.raw["slots"] = serde_json::json!([
+            { "name": "default", "part": "level1", "collection": "items" },
+            { "name": "second", "part": "level2", "collection": "second" },
+            { "name": "third", "part": "level3", "collection": "third" }
+        ]);
+        let level = |kids: &[&str], indent: f64, repeat: Value| {
+            let mut p = serde_json::json!({
+                "kind": "box", "children": kids,
+                "props": { "direction": { "value": "column" },
+                    "align": { "value": "start" },
+                    "paddingInlineStart": { "value": indent } },
+            });
+            if !repeat.is_null() {
+                p["repeat"] = repeat;
+            }
+            p
+        };
+        let recipe = serde_json::json!({
+            "component": "action-button", "root": "tree", "sizeScale": { "m": 100 },
+            "parts": {
+                "tree": level(&["level1"], 0.0, serde_json::json!(
+                    { "slot": "default", "with": { "second": "children" } })),
+                "level1": level(&["row1", "level2"], 0.0, serde_json::json!(
+                    { "slot": "second", "with": { "third": "children" } })),
+                "level2": level(&["row2", "level3"], 10.0, serde_json::json!(
+                    { "slot": "third" })),
+                "level3": level(&["row3"], 20.0, Value::Null),
+                "row1": cell(30.0, 10.0, "#00ff00"),
+                "row2": cell(30.0, 10.0, "#00ff00"),
+                "row3": cell(30.0, 10.0, "#00ff00")
+            }
+        });
+        let mut r = req(&[]);
+        r.options.insert("items".into(), items);
+        build_scene(&g, &recipe, &r).unwrap()
+    }
+
+    #[test]
+    fn a_repeat_inside_a_repeat_draws_each_level_indented() {
+        let s = tree_scene(serde_json::json!([
+            { "children": [ { "children": [ {}, {} ] } ] },
+            {}
+        ]));
+        let at = |id: &str| {
+            let n = part(&s, id).unwrap_or_else(|| {
+                panic!(
+                    "no {id}: {:?}",
+                    s.nodes.iter().map(|n| &n.part).collect::<Vec<_>>()
+                )
+            });
+            (n.x, n.y)
+        };
+        assert!(s.diagnostics.is_empty(), "{:?}", s.diagnostics);
+        // Each level indents by its own padding: 0, then 10, then 10 + 20.
+        assert_eq!(at("level1-1.row1"), (8.0, 8.0));
+        assert_eq!(at("level1-1.row2"), (18.0, 18.0));
+        assert_eq!(at("level1-1.level3-1.row3"), (38.0, 28.0));
+        assert_eq!(at("level1-1.level3-2.row3"), (38.0, 38.0));
+        // A leaf entry has no children, so it draws no phantom copy of the level below.
+        assert_eq!(at("level1-2.row1"), (8.0, 48.0));
+        assert!(part(&s, "level1-2.row2").is_none());
+    }
+
+    /// A recipe with `depth` levels, each repeating the next over `children`.
+    fn deep_tree(depth: usize) -> (TokenGraph, Value) {
+        let (mut g, _) = load();
+        let comp = g
+            .components
+            .iter_mut()
+            .find(|c| c.name == "action-button")
+            .unwrap();
+        let slots: Vec<Value> = (0..=depth)
+            .map(|i| {
+                serde_json::json!({ "name": format!("s{i}"), "part": format!("l{}", i + 1),
+                "collection": format!("o{i}") })
+            })
+            .collect();
+        comp.raw["slots"] = Value::Array(slots);
+        let mut parts = serde_json::Map::new();
+        for i in 0..depth {
+            parts.insert(
+                format!("l{i}"),
+                serde_json::json!({
+                "kind": "box", "children": [format!("l{}", i + 1)],
+                "repeat": { "slot": format!("s{i}"), "with": { format!("o{}", i + 1): "c" } } }),
+            );
+        }
+        parts.insert(format!("l{depth}"), cell(4.0, 4.0, "#ff0000"));
+        let recipe = serde_json::json!({ "component": "action-button", "root": "l0",
+            "sizeScale": { "m": 100 }, "parts": parts });
+        (g, recipe)
+    }
+
+    #[test]
+    fn a_repeat_nested_too_deep_stops_with_a_diagnostic() {
+        let t = std::time::Instant::now();
+        for depth in [
+            MAX_REPEAT_DEPTH as usize,
+            MAX_REPEAT_DEPTH as usize + 1,
+            1000,
+        ] {
+            let (g, recipe) = deep_tree(depth);
+            let mut entry = serde_json::json!({});
+            // The data is as deep as JSON parsing allows (128); the recipe is the deep part.
+            for _ in 0..depth.min(100) {
+                entry = serde_json::json!({ "c": [entry] });
+            }
+            let mut r = req(&[]);
+            r.options.insert("o0".into(), serde_json::json!([entry]));
+            let s = build_scene(&g, &recipe, &r).unwrap();
+            let capped = s.diagnostics.iter().any(|d| d.contains("repeats deep"));
+            assert_eq!(
+                capped,
+                depth > MAX_REPEAT_DEPTH as usize,
+                "depth {depth}: {:?}",
+                s.diagnostics
+            );
+        }
+        assert!(t.elapsed().as_secs() < 20, "{:?}", t.elapsed());
+    }
+
+    /// A grid of `months` month grids, each a 7-column grid of `days` day cells.
+    fn months_scene(months: usize, days: usize) -> Scene {
+        let (mut g, _) = load();
+        let comp = g
+            .components
+            .iter_mut()
+            .find(|c| c.name == "action-button")
+            .unwrap();
+        comp.raw["slots"] = serde_json::json!([
+            { "name": "default", "part": "month", "collection": "months" },
+            { "name": "days", "part": "day", "collection": "days" }
+        ]);
+        let recipe = serde_json::json!({
+            "component": "action-button", "root": "cal", "sizeScale": { "m": 100 },
+            "parts": {
+                "cal": { "kind": "box", "children": ["month"],
+                    "props": { "direction": { "value": "grid" }, "columns": lit_num(2.0),
+                        "gap": lit_num(2.0) },
+                    "repeat": { "slot": "default", "with": { "days": "days" } } },
+                "month": { "kind": "box", "children": ["day"],
+                    "props": { "direction": { "value": "grid" }, "columns": lit_num(7.0) },
+                    "repeat": { "slot": "days" } },
+                "day": cell(4.0, 4.0, "#ff0000")
+            }
+        });
+        let day_entries: Vec<Value> = (0..days).map(|_| serde_json::json!({})).collect();
+        let entries: Vec<Value> = (0..months)
+            .map(|_| serde_json::json!({ "days": day_entries }))
+            .collect();
+        let mut r = req(&[]);
+        r.options.insert("months".into(), Value::Array(entries));
+        build_scene(&g, &recipe, &r).unwrap()
+    }
+
+    #[test]
+    fn nested_repeats_share_one_scene_budget_and_stay_fast() {
+        let t = std::time::Instant::now();
+        let small = months_scene(10, 10);
+        assert_eq!(
+            small.nodes.len(),
+            1 + 10 * (1 + 10),
+            "{}",
+            small.nodes.len()
+        );
+        assert!(t.elapsed().as_secs() < 5);
+        let t = std::time::Instant::now();
+        // 100 months of 100 days is 10,100 copies: past the budget, so it is cut and says so.
+        let big = months_scene(100, 100);
+        let big_time = t.elapsed();
+        assert!(
+            big.diagnostics.iter().any(|d| d.contains("scene's limit")),
+            "{:?}",
+            big.diagnostics.first()
+        );
+        assert!(
+            big.nodes.len() <= 1 + 2 * MAX_SCENE_COPIES,
+            "{}",
+            big.nodes.len()
+        );
+        // 70 months of 70 days stays under the budget; time grows with the copies, not their square.
+        let t = std::time::Instant::now();
+        let mid = months_scene(70, 70);
+        assert_eq!(mid.nodes.len(), 1 + 70 * 71);
+        assert!(t.elapsed().as_secs() < 5, "{:?}", t.elapsed());
+        assert!(big_time.as_secs() < 5, "{big_time:?}");
+    }
+
+    /// A column root of grids and repeating boxes, built from `parts` and these `slots`.
+    fn subtree_scene(parts: Value, slots: Value, opts: &[(&str, Value)]) -> Scene {
+        let (mut g, _) = load();
+        let comp = g
+            .components
+            .iter_mut()
+            .find(|c| c.name == "action-button")
+            .unwrap();
+        comp.raw["slots"] = slots;
+        let recipe = serde_json::json!({ "component": "action-button", "root": "root",
+            "sizeScale": { "m": 100 }, "parts": parts });
+        let mut r = req(&[]);
+        for (k, v) in opts {
+            r.options.insert(k.to_string(), v.clone());
+        }
+        build_scene(&g, &recipe, &r).unwrap()
+    }
+
+    fn pos_of(s: &Scene, id: &str) -> (f64, f64) {
+        let n = part(s, id).unwrap_or_else(|| {
+            panic!(
+                "no {id}: {:?}",
+                s.nodes.iter().map(|n| &n.part).collect::<Vec<_>>()
+            )
+        });
+        (n.x, n.y)
+    }
+
+    #[test]
+    fn a_calendar_is_a_title_a_weekday_grid_and_a_day_grid_in_one_tree() {
+        let mut parts = serde_json::json!({
+            "root": { "kind": "box", "children": ["title", "weekdays", "days"],
+                "props": { "direction": { "value": "column" }, "align": { "value": "start" },
+                    "gap": lit_num(4.0) } },
+            "title": cell(70.0, 8.0, "#0000ff"),
+            "weekdays": { "kind": "box", "children": (0..7).map(|i| format!("wd{i}")).collect::<Vec<_>>(),
+                "props": { "direction": { "value": "grid" }, "columns": lit_num(7.0),
+                    "gap": lit_num(2.0), "justify": { "value": "start" } } },
+            "days": { "kind": "box", "children": ["day"],
+                "props": { "direction": { "value": "grid" }, "columns": lit_num(7.0),
+                    "gap": lit_num(2.0) },
+                "repeat": { "slot": "days" } },
+            "day": cell(10.0, 10.0, "#ff0000")
+        });
+        for i in 0..7 {
+            parts[format!("wd{i}")] = cell(10.0, 6.0, "#00ff00");
+        }
+        let days: Vec<Value> = (0..10).map(|_| serde_json::json!({})).collect();
+        let s = subtree_scene(
+            parts,
+            serde_json::json!([{ "name": "days", "part": "day", "collection": "days" }]),
+            &[("days", Value::Array(days))],
+        );
+        assert!(s.diagnostics.is_empty(), "{:?}", s.diagnostics);
+        assert_eq!(pos_of(&s, "title"), (8.0, 8.0));
+        assert_eq!(pos_of(&s, "wd0"), (8.0, 20.0));
+        assert_eq!(pos_of(&s, "wd6"), (8.0 + 6.0 * 12.0, 20.0));
+        assert_eq!(pos_of(&s, "day-1"), (8.0, 30.0));
+        assert_eq!(pos_of(&s, "day-3"), (32.0, 30.0));
+        assert_eq!(
+            pos_of(&s, "day-8"),
+            (8.0, 42.0),
+            "the eighth day wraps to the second row"
+        );
+        let root = &s.nodes[0];
+        assert_eq!((root.w, root.h), (82.0, 8.0 + 4.0 + 6.0 + 4.0 + 22.0));
+        let svg = scene_to_svg(&s);
+        assert!(
+            svg.contains("data-part=\"day-8\"")
+                && svg.contains("x=\"8\" y=\"42\" width=\"10\" height=\"10\"")
+        );
+    }
+
+    #[test]
+    fn a_table_header_row_and_body_are_two_repeats_in_one_tree() {
+        let parts = serde_json::json!({
+            "root": { "kind": "box", "children": ["head", "body"],
+                "props": { "direction": { "value": "column" }, "align": { "value": "start" },
+                    "gap": lit_num(4.0) } },
+            "head": { "kind": "box", "children": ["hcell"],
+                "props": { "direction": { "value": "grid" }, "columns": lit_num(3.0),
+                    "gap": lit_num(2.0) },
+                "repeat": { "slot": "headers" } },
+            "body": { "kind": "box", "children": ["cell"],
+                "props": { "direction": { "value": "grid" }, "columns": lit_num(3.0),
+                    "gap": lit_num(2.0) },
+                "repeat": { "slot": "cells" } },
+            "hcell": cell(20.0, 8.0, "#0000ff"),
+            "cell": cell(20.0, 10.0, "#ff0000")
+        });
+        let objs = |n: usize| Value::Array((0..n).map(|_| serde_json::json!({})).collect());
+        let s = subtree_scene(
+            parts,
+            serde_json::json!([
+                { "name": "headers", "part": "hcell", "collection": "headers" },
+                { "name": "cells", "part": "cell", "collection": "cells" }
+            ]),
+            &[("headers", objs(3)), ("cells", objs(6))],
+        );
+        assert!(s.diagnostics.is_empty(), "{:?}", s.diagnostics);
+        assert_eq!(pos_of(&s, "hcell-1"), (8.0, 8.0));
+        assert_eq!(pos_of(&s, "hcell-3"), (52.0, 8.0));
+        assert_eq!(pos_of(&s, "cell-1"), (8.0, 20.0));
+        assert_eq!(pos_of(&s, "cell-2"), (30.0, 20.0));
+        assert_eq!(pos_of(&s, "cell-4"), (8.0, 32.0));
+    }
+
+    #[test]
+    fn grid_boxes_nested_too_deep_stop_with_a_diagnostic() {
+        let t = std::time::Instant::now();
+        for depth in [
+            MAX_REPEAT_DEPTH as usize,
+            MAX_REPEAT_DEPTH as usize + 1,
+            50,
+            1000,
+        ] {
+            let mut parts = serde_json::Map::new();
+            parts.insert(
+                "root".into(),
+                serde_json::json!({ "kind": "box", "children": ["g0"] }),
+            );
+            for i in 0..depth {
+                let kids = if i + 1 < depth {
+                    vec![format!("g{}", i + 1)]
+                } else {
+                    vec!["leaf".to_string()]
+                };
+                parts.insert(
+                    format!("g{i}"),
+                    serde_json::json!({ "kind": "box", "children": kids,
+                    "props": { "direction": { "value": "grid" }, "columns": lit_num(1.0) } }),
+                );
+            }
+            parts.insert("leaf".into(), cell(4.0, 4.0, "#ff0000"));
+            let s = subtree_scene(Value::Object(parts), serde_json::json!([]), &[]);
+            let capped = s.diagnostics.iter().any(|d| d.contains("deep"));
+            assert_eq!(capped, depth > MAX_REPEAT_DEPTH as usize, "depth {depth}");
+        }
+        assert!(t.elapsed().as_secs() < 20);
+    }
+
+    #[test]
+    fn a_non_grid_box_that_repeats_a_child_is_its_own_subtree() {
+        let parts = serde_json::json!({
+            "root": { "kind": "box", "children": ["row"],
+                "props": { "direction": { "value": "column" }, "align": { "value": "start" } } },
+            "row": { "kind": "box", "children": ["cell"],
+                "props": { "gap": lit_num(3.0) }, "repeat": { "slot": "cells" } },
+            "cell": cell(10.0, 10.0, "#ff0000")
+        });
+        let objs = Value::Array((0..3).map(|_| serde_json::json!({})).collect());
+        let s = subtree_scene(
+            parts,
+            serde_json::json!([{ "name": "cells", "part": "cell", "collection": "cells" }]),
+            &[("cells", objs)],
+        );
+        assert_eq!(pos_of(&s, "cell-1"), (8.0, 8.0));
+        assert_eq!(pos_of(&s, "cell-3"), (34.0, 8.0));
+    }
+
+    #[test]
+    fn a_floating_part_is_drawn_once_not_once_per_repeat_subtree() {
+        let mut tip = cell(10.0, 6.0, "#00ff00");
+        tip["floating"] = serde_json::json!({ "side": "bottom", "align": "center",
+            "offset": lit_num(2.0) });
+        let parts = serde_json::json!({
+            "root": { "kind": "box", "children": ["field"],
+                "props": { "direction": { "value": "column" } } },
+            "field": { "kind": "box", "children": ["seg"],
+                "props": { "gap": lit_num(3.0) }, "repeat": { "slot": "cells" } },
+            "seg": cell(10.0, 10.0, "#ff0000"),
+            "tip": tip
+        });
+        let objs = Value::Array((0..3).map(|_| serde_json::json!({})).collect());
+        let s = subtree_scene(
+            parts,
+            serde_json::json!([{ "name": "cells", "part": "seg", "collection": "cells" }]),
+            &[("cells", objs)],
+        );
+        let tips: Vec<_> = s.nodes.iter().filter(|n| n.part.ends_with("tip")).collect();
+        assert_eq!(
+            tips.iter().map(|n| n.part.as_str()).collect::<Vec<_>>(),
+            ["tip"],
+            "{:?}",
+            s.nodes.iter().map(|n| &n.part).collect::<Vec<_>>()
+        );
+        let root = &s.nodes[0];
+        assert_eq!(tips[0].y, root.y + root.h + 2.0);
+    }
+
+    #[test]
+    fn a_floating_part_anchored_to_a_repeat_copy_part_is_skipped_with_a_diagnostic() {
+        let mut tip = cell(10.0, 6.0, "#00ff00");
+        tip["floating"] = serde_json::json!({ "position": {
+            "of": "seg", "x": { "value": "end" }, "y": { "value": "end" } } });
+        let parts = serde_json::json!({
+            "root": { "kind": "box", "children": ["field"] },
+            "field": { "kind": "box", "children": ["seg"],
+                "props": { "gap": lit_num(3.0) }, "repeat": { "slot": "cells" } },
+            "seg": cell(10.0, 10.0, "#ff0000"),
+            "tip": tip
+        });
+        let objs = Value::Array((0..2).map(|_| serde_json::json!({})).collect());
+        let s = subtree_scene(
+            parts,
+            serde_json::json!([{ "name": "cells", "part": "seg", "collection": "cells" }]),
+            &[("cells", objs)],
+        );
+        assert!(s.nodes.iter().all(|n| !n.part.ends_with("tip")));
+        let hits: Vec<_> = s
+            .diagnostics
+            .iter()
+            .filter(|d| {
+                d.contains(
+                    "floating part 'tip': position.of 'seg' is not a drawn part; skipping it",
+                )
+            })
+            .collect();
+        assert_eq!(hits.len(), 1, "{:?}", s.diagnostics);
+    }
+
+    #[test]
+    fn a_stack_child_places_and_rounds_itself_and_a_grid_copy_knows_its_row_place() {
+        // A 20x10 stack cell holds a band: half the cell wide, at its end, red by its place in
+        // the grid row, with only its two left corners rounded.
+        let fill = |rp: &str, color: &str| serde_json::json!({ "when": { "rowPosition": rp }, "value": color });
+        let mut band = cell(0.0, 4.0, "#000000");
+        band["props"]["width"] = serde_json::json!({ "value": 0.5, "relativeTo": "parent" });
+        band["props"]["justify"] = serde_json::json!({ "value": "end" });
+        band["props"]["align"] = serde_json::json!({ "value": "start" });
+        band["props"]["cornerRadiusStartStart"] = lit_num(1.5);
+        band["props"]["cornerRadiusEndStart"] = lit_num(1.5);
+        band["props"]["fill"] = serde_json::json!([
+            fill("first", "#aa0000"),
+            fill("middle", "#bb0000"),
+            fill("last", "#cc0000"),
+        ]);
+        let parts = serde_json::json!({
+            "root": { "kind": "box", "children": ["day"],
+                "props": { "direction": { "value": "grid" }, "columns": lit_num(3.0) },
+                "repeat": { "slot": "days" } },
+            "day": { "kind": "box", "children": ["band"],
+                "props": { "direction": { "value": "stack" }, "width": lit_num(20.0),
+                    "height": lit_num(10.0) } },
+            "band": band
+        });
+        let objs = Value::Array((0..5).map(|_| serde_json::json!({})).collect());
+        let s = subtree_scene(
+            parts,
+            serde_json::json!([{ "name": "days", "part": "day", "collection": "days" }]),
+            &[("days", objs)],
+        );
+        assert!(s.diagnostics.is_empty(), "{:?}", s.diagnostics);
+        let band = |n: usize| part(&s, &format!("day-{n}.band")).unwrap();
+        // Column 0 is first, 1 middle, 2 last; copy 4 starts row 2 (first); the last copy
+        // (column 1 of row 2) ends the row.
+        let colors: Vec<_> = (1..=5).map(|n| band(n).fill.clone().unwrap()).collect();
+        assert_eq!(
+            colors,
+            ["#aa0000", "#bb0000", "#cc0000", "#aa0000", "#cc0000"]
+        );
+        let b = band(1);
+        assert_eq!((b.w, b.h), (10.0, 4.0));
+        // Half the cell wide, at the cell's end (x 10 of 20) and at its top.
+        let day = part(&s, "day-1").unwrap();
+        assert_eq!((b.x - day.x, b.y - day.y), (10.0, 0.0));
+        assert_eq!(b.radii, Some([1.5, 0.0, 0.0, 1.5]));
+    }
+
+    /// Three-column grid of 20x10 cells, each holding a band that binds the given stroke props.
+    fn banded_scene(props: Value) -> Scene {
+        let mut band = cell(20.0, 4.0, "#aaaaaa");
+        band["props"]["stroke"] = serde_json::json!({ "value": "#ff0000" });
+        band["props"]["strokeWidth"] = lit_num(1.0);
+        for (k, v) in props.as_object().unwrap() {
+            band["props"][k] = v.clone();
+        }
+        let parts = serde_json::json!({
+            "root": { "kind": "box", "children": ["day"],
+                "props": { "direction": { "value": "grid" }, "columns": lit_num(3.0) },
+                "repeat": { "slot": "days" } },
+            "day": { "kind": "box", "children": ["band"],
+                "props": { "direction": { "value": "stack" }, "width": lit_num(20.0),
+                    "height": lit_num(10.0) } },
+            "band": band
+        });
+        let objs = Value::Array((0..3).map(|_| serde_json::json!({})).collect());
+        subtree_scene(
+            parts,
+            serde_json::json!([{ "name": "days", "part": "day", "collection": "days" }]),
+            &[("days", objs)],
+        )
+    }
+
+    #[test]
+    fn a_band_draws_a_dashed_stroke_on_the_sides_its_row_place_asks_for() {
+        let side = |rp: &str, sides: &str| serde_json::json!({ "when": { "rowPosition": rp }, "value": sides });
+        let s = banded_scene(serde_json::json!({
+            "strokeDash": lit_num(3.0),
+            "strokeCap": { "value": "round" },
+            "strokeDashAnchor": { "value": "scene" },
+            "strokeSides": [
+                { "value": "top bottom" },
+                side("first", "top bottom start"),
+                side("last", "top bottom end"),
+            ],
+        }));
+        assert!(s.diagnostics.is_empty(), "{:?}", s.diagnostics);
+        let style = |n: usize| {
+            part(&s, &format!("day-{n}.band"))
+                .unwrap()
+                .stroke_style
+                .clone()
+        };
+        let sides: Vec<_> = (1..=3).map(|n| style(n).unwrap().sides.unwrap()).collect();
+        assert_eq!(
+            sides,
+            [
+                [true, false, true, true],
+                [true, false, true, false],
+                [true, true, true, false]
+            ]
+        );
+        // The gap defaults to the dash length.
+        let st = style(2).unwrap();
+        assert_eq!(
+            (st.dash, st.round_cap, st.scene_anchor),
+            (Some([3.0, 3.0]), true, true)
+        );
+        let svg = scene_to_svg(&s);
+        // One path per drawn straight side (3 + 2 + 3), none of them a plain `<rect>` border.
+        assert_eq!(svg.matches("stroke-dasharray=\"3 3\"").count(), 8);
+        assert_eq!(svg.matches("stroke-linecap=\"round\"").count(), 8);
+        assert!(!svg.contains("<rect x=\"0.5\""));
+        // The scene node says so too.
+        let json = serde_json::to_value(part(&s, "day-1.band").unwrap()).unwrap();
+        assert_eq!(json["stroke_style"]["dash"], serde_json::json!([3.0, 3.0]));
+    }
+
+    #[test]
+    fn a_bad_stroke_style_is_reported_and_draws_the_plain_border() {
+        let s = banded_scene(serde_json::json!({
+            "strokeDash": lit_num(0.0),
+            "strokeSides": { "value": "top diagonal" },
+            "strokeCap": { "value": "square" },
+        }));
+        assert_eq!(s.diagnostics.len(), 9, "{:?}", s.diagnostics);
+        assert!(part(&s, "day-1.band").unwrap().stroke_style.is_none());
+        assert!(!scene_to_svg(&s).contains("stroke-dasharray"));
+        // Every side listed is the plain border, with no style on the node.
+        let s = banded_scene(serde_json::json!({ "strokeSides": { "value": "all" } }));
+        assert!(part(&s, "day-1.band").unwrap().stroke_style.is_none());
     }
 }

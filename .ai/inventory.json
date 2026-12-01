@@ -109,6 +109,42 @@
       "summary": "Figma variables import, export, and diff plugin."
     },
     {
+      "path": "sdk/plugins/png",
+      "kind": "crate",
+      "audience": "consumer",
+      "lifecycle": "active",
+      "published": false,
+      "llms": false,
+      "summary": "PNG scene renderer: pure-Rust rasterizer, font discovery and the bundled fallback font."
+    },
+    {
+      "path": "sdk/plugins/spec-sheet",
+      "kind": "crate",
+      "audience": "consumer",
+      "lifecycle": "active",
+      "published": false,
+      "llms": false,
+      "summary": "Component spec-sheet generator: the sheet model behind the Figma payloads and the web SVG."
+    },
+    {
+      "path": "sdk/plugins/shadcn",
+      "kind": "crate",
+      "audience": "consumer",
+      "lifecycle": "active",
+      "published": false,
+      "llms": false,
+      "summary": "shadcn theme and component registry export plugin."
+    },
+    {
+      "path": "sdk/plugins/shadcn/examples/quickstart",
+      "kind": "package",
+      "audience": "demo",
+      "lifecycle": "active",
+      "published": false,
+      "llms": false,
+      "summary": "Vite, React and Tailwind v4 example app that applies the Spectrum shadcn theme to Button and Badge."
+    },
+    {
       "path": "sdk/plugins/site",
       "kind": "crate",
       "audience": "consumer",
@@ -315,6 +351,15 @@
       "published": false,
       "llms": false,
       "summary": "Analyzes release history for the release-timeline visualization."
+    },
+    {
+      "path": "tools/roadmap/paseo-plugin",
+      "kind": "package",
+      "audience": "maintainer",
+      "lifecycle": "active",
+      "published": false,
+      "llms": false,
+      "summary": "Paseo plugin: live roadmap of beads epics with a Discuss action for the orchestrator."
     },
     {
       "path": "tools/s2-docs-mcp",

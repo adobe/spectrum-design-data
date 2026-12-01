@@ -1,0 +1,501 @@
+// Copyright 2026 Adobe. All rights reserved.
+// This file is licensed to you under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License. You may obtain a copy
+// of the License at http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software distributed under
+// the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+// OF ANY KIND, either express or implied. See the License for the specific language
+// governing permissions and limitations under the License.
+
+//! The group half of the reference runner: a contract with a `collection` block
+//! (spec/behavior-contract.md, "Collections"). The group is one machine `Run`; each item is
+//! another `Run` of the item contract, and a logical focus index says which item the arrows
+//! are on. Items are addressed by index only. Whether the adapter moves DOM focus, scrolls or
+//! types ahead is not modeled.
+
+use std::collections::BTreeMap;
+
+use serde_json::{json, Map, Value};
+
+use super::{aria_state, holds, init_options, option, show, tree_items, Machine, Run};
+use crate::registry::RegistryData;
+
+/// Intents a group with a `collection` resolves itself instead of running a transition.
+pub(super) const NAVIGATION: &[&str] = &[
+    "navigate-next",
+    "navigate-previous",
+    "navigate-first",
+    "navigate-last",
+    "navigate-in",
+    "navigate-out",
+];
+
+pub(super) struct Group<'a> {
+    col: &'a Value,
+    item_m: &'a Machine,
+    items: Vec<Run<'a>>,
+    focus: usize,
+    /// Index of each item's parent (`None` for a top-level item); all `None` without `children`.
+    parent: Vec<Option<usize>>,
+    /// The item facet that says whether an item is expanded, from `traversal.hierarchy`.
+    hierarchy: Option<String>,
+}
+
+/// A literal or a `{ "facet": id }` reference, read as the string the facet value or literal
+/// stands for (`true` and `false` read as "true" and "false").
+fn resolve(spec: Option<&Value>, facets: &BTreeMap<String, String>) -> Option<String> {
+    match spec? {
+        Value::String(s) => Some(s.clone()),
+        Value::Bool(b) => Some(b.to_string()),
+        Value::Object(o) => facets.get(o.get("facet")?.as_str()?).cloned(),
+        _ => None,
+    }
+}
+
+impl<'a> Group<'a> {
+    pub(super) fn new(
+        col: &'a Value,
+        item_m: &'a Machine,
+        registry: &'a RegistryData,
+        caps: &'a std::collections::HashSet<String>,
+        start: &Map<String, Value>,
+    ) -> Result<Self, String> {
+        let hierarchy = match col.pointer("/traversal/hierarchy") {
+            None => None,
+            Some(h) => Some(
+                h.get("expanded")
+                    .and_then(Value::as_str)
+                    .ok_or("`traversal.hierarchy` names no `expanded` facet")?
+                    .to_string(),
+            ),
+        };
+        let nodes = tree_items(
+            start
+                .get("items")
+                .and_then(Value::as_array)
+                .map_or(&[][..], Vec::as_slice),
+        );
+        let mut items = Vec::new();
+        let mut parent = Vec::new();
+        for (i, (node, up)) in nodes.into_iter().enumerate() {
+            let mut options = node
+                .as_object()
+                .cloned()
+                .ok_or_else(|| format!("start item {i} is not an object of options"))?;
+            if let Some(kids) = options.remove("children") {
+                if hierarchy.is_none() {
+                    return Err(format!(
+                        "start item {i} has `children`, but the collection's traversal declares no `hierarchy`"
+                    ));
+                }
+                if !kids.is_array() {
+                    return Err(format!("start item {i}: `children` is not a list of items"));
+                }
+            }
+            if let Some(k) = options
+                .keys()
+                .find(|k| !item_m.state.contains(k) && registry.environment_property(k).is_none())
+            {
+                return Err(format!(
+                    "start item {i} sets '{k}', which the item contract does not list in `state`"
+                ));
+            }
+            parent.push(up);
+            items.push(Run {
+                m: item_m,
+                registry,
+                caps,
+                options: init_options(registry, options)?,
+                interaction: item_m
+                    .published
+                    .iter()
+                    .map(|p| (p.clone(), false))
+                    .collect(),
+                depth: 0,
+                in_group: true,
+                pending: Vec::new(),
+                position: None,
+                axis: None,
+                clock: 0,
+            });
+        }
+        let focus = start.get("focused").and_then(Value::as_u64).unwrap_or(0) as usize;
+        if focus >= items.len().max(1) {
+            return Err(format!(
+                "starts focused on item {focus}, but there are {} items",
+                items.len()
+            ));
+        }
+        let group = Group {
+            col,
+            item_m,
+            items,
+            focus,
+            parent,
+            hierarchy,
+        };
+        if !group.items.is_empty() && !group.visible()?.contains(&focus) {
+            return Err(format!(
+                "starts focused on item {focus}, which is inside a collapsed item"
+            ));
+        }
+        Ok(group)
+    }
+
+    fn children(&self, i: usize) -> Vec<usize> {
+        (0..self.items.len())
+            .filter(|c| self.parent[*c] == Some(i))
+            .collect()
+    }
+
+    /// Whether item `i` is expanded: the `hierarchy` facet reads `expanded`.
+    fn expanded(&self, i: usize) -> Result<bool, String> {
+        let Some(name) = &self.hierarchy else {
+            return Ok(false);
+        };
+        let facets = self.items[i].facets();
+        let got = facets.get(name).ok_or_else(|| {
+            format!("`traversal.hierarchy` reads facet '{name}', which item {i} has no value for")
+        })?;
+        Ok(got == "expanded")
+    }
+
+    /// The items traversal can reach, in document order: those with no collapsed ancestor.
+    fn visible(&self) -> Result<Vec<usize>, String> {
+        let mut shown = vec![false; self.items.len()];
+        let mut out = Vec::new();
+        for i in 0..self.items.len() {
+            shown[i] = match self.parent[i] {
+                None => true,
+                Some(p) => shown[p] && self.expanded(p)?,
+            };
+            if shown[i] {
+                out.push(i);
+            }
+        }
+        Ok(out)
+    }
+
+    /// The nearest visible ancestor (or itself): where the focus goes when its item is hidden.
+    fn settle_focus(&mut self) -> Result<(), String> {
+        if self.items.is_empty() {
+            return Ok(());
+        }
+        let visible = self.visible()?;
+        while !visible.contains(&self.focus) {
+            self.focus =
+                self.parent[self.focus].ok_or("the focused item has no visible ancestor")?;
+        }
+        Ok(())
+    }
+
+    /// `aria-level`, `aria-setsize` and `aria-posinset` of item `i`, counted from the nesting.
+    fn structure(&self, i: usize) -> [(&'static str, String); 3] {
+        let mut level = 1;
+        let mut up = self.parent[i];
+        while let Some(p) = up {
+            level += 1;
+            up = self.parent[p];
+        }
+        let siblings: Vec<usize> = (0..self.items.len())
+            .filter(|s| self.parent[*s] == self.parent[i])
+            .collect();
+        let pos = siblings.iter().position(|s| *s == i).unwrap_or(0) + 1;
+        [
+            ("aria-level", level.to_string()),
+            ("aria-setsize", siblings.len().to_string()),
+            ("aria-posinset", pos.to_string()),
+        ]
+    }
+
+    /// Whether the traversal `mirror` guard holds: the runner then swaps ArrowLeft and ArrowRight
+    /// before it looks the key up in the bindings.
+    pub(super) fn mirrors(&self, group_facets: &BTreeMap<String, String>) -> Result<bool, String> {
+        match self.col.pointer("/traversal/mirror") {
+            Some(g) => holds(g, group_facets),
+            None => Ok(false),
+        }
+    }
+
+    pub(super) fn item_machine(&self) -> &Machine {
+        self.item_m
+    }
+
+    fn on_set(&self, opt: &str) -> Vec<usize> {
+        (0..self.items.len())
+            .filter(|i| option(&self.items[*i].options, opt) == Value::Bool(true))
+            .collect()
+    }
+
+    /// An intent addressed to item `i`, with the group's `choose` applied to what it asked for.
+    pub(super) fn item_step(
+        &mut self,
+        group_facets: &BTreeMap<String, String>,
+        i: usize,
+        intent: &str,
+        via: Option<&str>,
+    ) -> Result<Vec<Value>, String> {
+        if i >= self.items.len() {
+            return Err(format!(
+                "addresses item {i}, but there are {} items",
+                self.items.len()
+            ));
+        }
+        let mut raised = self.items[i].step(intent, via)?;
+        for (opt, emit) in std::mem::take(&mut self.items[i].pending) {
+            let before = self.on_set(&opt);
+            self.choose(group_facets, i, &opt);
+            let after = self.on_set(&opt);
+            if before != after {
+                if let Some(name) = emit {
+                    raised.push(json!({ name: { opt: after } }));
+                }
+            }
+        }
+        // Collapsing an item that holds the focus (or an ancestor of it) hides the focus.
+        self.settle_focus()?;
+        Ok(raised)
+    }
+
+    /// `do.choose` for item `i` and option `opt`, by the group's `choose` mode.
+    fn choose(&mut self, group_facets: &BTreeMap<String, String>, i: usize, opt: &str) {
+        let mode = resolve(self.col.pointer("/choose/mode"), group_facets);
+        let allows_empty = resolve(self.col.pointer("/choose/allowsEmpty"), group_facets)
+            .as_deref()
+            == Some("true");
+        let on = option(&self.items[i].options, opt) == Value::Bool(true);
+        let set = |g: &mut Self, at: usize, v: bool| {
+            g.items[at].options.insert(opt.to_string(), Value::Bool(v));
+        };
+        match mode.as_deref() {
+            Some("single") => {
+                if on && !allows_empty {
+                    return;
+                }
+                for at in 0..self.items.len() {
+                    set(self, at, !on && at == i);
+                }
+            }
+            Some("multiple") => {
+                if on && !allows_empty && self.on_set(opt).len() <= 1 {
+                    return;
+                }
+                set(self, i, !on);
+            }
+            _ => {}
+        }
+    }
+
+    fn skipped(&self, i: usize) -> Result<bool, String> {
+        match self.col.pointer("/traversal/skip") {
+            Some(g) => holds(g, &self.items[i].facets()),
+            None => Ok(false),
+        }
+    }
+
+    /// A `navigate-*` intent: move the logical focus by index, over items the `skip` guard does
+    /// not skip, then select on move when the traversal says so.
+    pub(super) fn navigate(
+        &mut self,
+        group_facets: &BTreeMap<String, String>,
+        registry: &RegistryData,
+        intent: &str,
+    ) -> Result<Vec<Value>, String> {
+        // A collection with no `traversal` declares no navigation: `navigate-*` does nothing.
+        if self.col.get("traversal").is_none() {
+            return Ok(vec![]);
+        }
+        if group_facets.iter().any(|(name, value)| {
+            value == "true"
+                && registry
+                    .facet(name)
+                    .is_some_and(|f| f.blocks_interaction.contains(intent))
+        }) {
+            return Ok(vec![]);
+        }
+        let visible = self.visible()?;
+        if visible.is_empty() {
+            return Ok(vec![]);
+        }
+        let n = visible.len() as i64;
+        let pos = visible
+            .iter()
+            .position(|v| *v == self.focus)
+            .ok_or("the focus is on an item inside a collapsed item")? as i64;
+        let wrap = self.col.pointer("/traversal/wrap") == Some(&Value::Bool(true));
+        let flag =
+            |k: &str| self.col.pointer(&format!("/traversal/{k}")) == Some(&Value::Bool(true));
+        let mut target = None;
+        match intent {
+            "navigate-next" | "navigate-previous" => {
+                let dir: i64 = if intent == "navigate-next" { 1 } else { -1 };
+                for k in 1..n {
+                    let at = pos + dir * k;
+                    let at = if wrap {
+                        at.rem_euclid(n)
+                    } else if (0..n).contains(&at) {
+                        at
+                    } else {
+                        break;
+                    };
+                    let at = visible[at as usize];
+                    if !self.skipped(at)? {
+                        target = Some(at);
+                        break;
+                    }
+                }
+            }
+            "navigate-first" | "navigate-last" => {
+                let first = intent == "navigate-first";
+                if flag(if first { "first" } else { "last" }) {
+                    let order: Vec<usize> = if first {
+                        visible.clone()
+                    } else {
+                        visible.iter().rev().copied().collect()
+                    };
+                    for at in order {
+                        if !self.skipped(at)? {
+                            target = Some(at);
+                            break;
+                        }
+                    }
+                }
+            }
+            "navigate-in" | "navigate-out" if self.hierarchy.is_some() => {
+                let from = self.focus;
+                let kids = self.children(from);
+                let open = !kids.is_empty() && self.expanded(from)?;
+                if intent == "navigate-in" {
+                    if kids.is_empty() {
+                        return Ok(vec![]);
+                    }
+                    if !open {
+                        return self.item_step(group_facets, from, "expand", Some("keyboard"));
+                    }
+                    for k in kids {
+                        if !self.skipped(k)? {
+                            target = Some(k);
+                            break;
+                        }
+                    }
+                } else if open {
+                    return self.item_step(group_facets, from, "collapse", Some("keyboard"));
+                } else if let Some(p) = self.parent[from] {
+                    if !self.skipped(p)? {
+                        target = Some(p);
+                    }
+                }
+            }
+            _ => {}
+        }
+        let Some(at) = target.filter(|t| *t != self.focus) else {
+            return Ok(vec![]);
+        };
+        self.focus = at;
+        if resolve(self.col.pointer("/traversal/selectOnMove"), group_facets).as_deref()
+            == Some("true")
+        {
+            let press = self
+                .item_m
+                .parts
+                .values()
+                .find_map(|p| p.get("press").and_then(Value::as_str))
+                .map(String::from)
+                .ok_or("`selectOnMove` but no part of the item declares `press`")?;
+            return self.item_step(group_facets, at, &press, Some("keyboard"));
+        }
+        Ok(vec![])
+    }
+
+    /// Check `expect.items` and `expect.focused` of one expectation.
+    pub(super) fn check(&self, n: usize, e: &Value, failures: &mut Vec<String>) {
+        if let Some(want) = e.get("focused").and_then(Value::as_u64) {
+            if want as usize != self.focus {
+                failures.push(format!(
+                    "after step {n}: focused item want {want} got {}",
+                    self.focus
+                ));
+            }
+        }
+        for (i, want) in e
+            .get("items")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .enumerate()
+        {
+            let Some(want) = want.as_object() else {
+                continue;
+            };
+            let Some(item) = self.items.get(i) else {
+                failures.push(format!(
+                    "after step {n}: expects item {i}, which does not exist"
+                ));
+                continue;
+            };
+            let facets = item.facets();
+            for (f, want) in want {
+                match facets.get(f) {
+                    None => {
+                        failures.push(format!("after step {n}: item {i} facet '{f}' has no value"))
+                    }
+                    Some(got) if *got != show(want) => failures.push(format!(
+                        "after step {n}: item {i} facet '{f}' want {} got {got}",
+                        show(want)
+                    )),
+                    _ => {}
+                }
+            }
+        }
+        for (i, want) in e
+            .get("itemAria")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .enumerate()
+        {
+            let Some(want) = want.as_object() else {
+                continue;
+            };
+            let Some(item) = self.items.get(i) else {
+                failures.push(format!(
+                    "after step {n}: expects item {i}, which does not exist"
+                ));
+                continue;
+            };
+            let mut aria = aria_state(self.item_m, &item.options, &item.facets(), None);
+            if let Some(facet) = &self.hierarchy {
+                // An item with no children is not expandable: it exposes no `aria-expanded`.
+                if self.children(i).is_empty() {
+                    for entries in self.item_m.semantics.values().filter_map(Value::as_object) {
+                        if let Some(attr) = entries
+                            .get(facet)
+                            .and_then(|s| s.get("ariaState"))
+                            .and_then(Value::as_str)
+                        {
+                            aria.insert(attr.to_string(), None);
+                        }
+                    }
+                }
+                for (attr, value) in self.structure(i) {
+                    aria.insert(attr.to_string(), Some(value));
+                }
+            }
+            for (attr, want) in want {
+                let want = want.as_str();
+                match aria.get(attr) {
+                    None => failures.push(format!(
+                        "after step {n}: item {i}'s semantics expose no attribute '{attr}'"
+                    )),
+                    Some(got) if got.as_deref() != want => failures.push(format!(
+                        "after step {n}: item {i} '{attr}' want {} got {}",
+                        want.unwrap_or("absent"),
+                        got.as_deref().unwrap_or("absent")
+                    )),
+                    _ => {}
+                }
+            }
+        }
+    }
+}

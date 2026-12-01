@@ -126,11 +126,11 @@ test("snapshot wasm build is gated and transferred before publishing", (t) => {
   t.regex(build, /needs: get-snapshot-tag/);
   t.regex(build, /targets: wasm32-unknown-unknown/);
   t.regex(build, /run: moon run sdk-wasm:build/);
-  t.regex(build, /uses: actions\/upload-artifact@v4/);
+  t.regex(build, /uses: actions\/upload-artifact@v6/);
   t.regex(build, /name: wasm-pkg-build\n\s+path: sdk\/wasm\/pkg/);
   t.regex(build, /if-no-files-found: error/);
   t.regex(publish, /needs: \[get-snapshot-tag, build-wasm\]/);
-  t.regex(publish, /uses: actions\/download-artifact@v4/);
+  t.regex(publish, /uses: actions\/download-artifact@v7/);
   t.regex(publish, /name: wasm-pkg-build\n\s+path: sdk\/wasm\/pkg/);
   t.false(publish.includes("moonrepo/setup-toolchain"));
   t.false(publish.includes("moon run"));

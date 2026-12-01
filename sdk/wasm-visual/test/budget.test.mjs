@@ -8,7 +8,7 @@
 // OF ANY KIND, either express or implied. See the License for the specific language
 // governing permissions and limitations under the License.
 
-// Budgets: the .wasm stays within 326 KB raw and 127 KB gzip, and one scene (JSON in, JSON
+// Budgets: the .wasm stays within 535 KB raw and 203 KB gzip, and one scene (JSON in, JSON
 // out) solves in under 0.2 ms. Run after `node scripts/build.mjs`; `node --test test/`.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -27,11 +27,22 @@ const pkg = "../pkg/node/design_data_wasm_visual";
 const wasm = readFileSync(new URL(`${pkg}_bg.wasm`, import.meta.url));
 const { Engine } = createRequire(import.meta.url)(`${pkg}.js`);
 
-// Nested recipes (p6ga.8.76) cost +11.3 KB raw / +4.1 KB gzip over the 310.3 KB / 120.9 KB
-// engine before them (321.6 KB / 125.0 KB now); the limits keep the headroom they had.
-const MAX_RAW = 326_000;
-const MAX_GZIP = 127_000;
-const MAX_SCENE_MS = 0.2;
+// Measured 2026-11-23 on main with the pinned toolchain: 570.9 KB raw / 210.0 KB gzip, up
+// from 321.6 KB / 123.7 KB at nested recipes (#1703). The growth is solver features (slot
+// fills, gradients and ramps, drop shadows, floating parts, images, grid). Per-crate
+// opt-levels in scripts/build.mjs (core `z`, serde and hash crates `3`) cut it to 527.8 KB /
+// 199.4 KB. The limits keep about 1.4% headroom. Raise them only with the commit that grows
+// the engine, and say what grew.
+// Dashed and per-side strokes (the stroke geometry and the SVG writer, the prop reader, one
+// scene node field) took main's 527.8 KB / 199.8 KB to 538.2 KB / 203.7 KB, so the limits
+// rise to 541,000 / 205,000 (about 0.1% headroom: trim before the next feature; #2120 inherit contentColor).
+// Packing the default text-metrics table (a 3.1 KB varint file instead of 16.8 KB of JSON text)
+// took 13.0 KB raw and 3.9 KB gzip off, so the limits drop to 528,000 / 201,100.
+const MAX_RAW = 528_000;
+const MAX_GZIP = 201_100;
+// A shared CI runner, busy with other moon tasks, measured 0.48 and 0.65 ms where a laptop
+// measures 0.15 ms (PR #2124), so CI gets 2 ms: still a failure for a 10x regression, not noise.
+const MAX_SCENE_MS = process.env.CI ? 2 : 0.2;
 
 it("the wasm fits its size budget (node and web targets)", () => {
   const web = new URL(
@@ -73,7 +84,7 @@ it("a scene solves within its latency budget", () => {
     }),
   );
   for (let i = 0; i < 300; i++) for (const r of requests) engine.scene(r);
-  // The fastest of several batches, so a noisy CI neighbour does not fail the budget.
+  // The fastest of several batches, so a noisy CI neighbor does not fail the budget.
   const runs = Array.from({ length: 5 }, () => {
     const start = process.hrtime.bigint();
     for (let i = 0; i < 300; i++) for (const r of requests) engine.scene(r);

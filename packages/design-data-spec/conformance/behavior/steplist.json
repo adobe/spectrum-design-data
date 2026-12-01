@@ -1,0 +1,432 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "steplist",
+  "pins": {
+    "state": [],
+    "wcag": [
+      {
+        "criterion": "2.1.1",
+        "level": "A",
+        "title": "Keyboard"
+      },
+      {
+        "criterion": "4.1.2",
+        "level": "A",
+        "title": "Name, Role, Value"
+      }
+    ],
+    "parts": {}
+  },
+  "vectors": [
+    {
+      "name": "navigation passes over an incomplete step",
+      "start": {
+        "items": [
+          {
+            "stepState": "completed default"
+          },
+          {
+            "stepState": "incomplete default"
+          },
+          {
+            "stepState": "current default"
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 2,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "navigation passes over an incomplete step going back",
+      "start": {
+        "items": [
+          {
+            "stepState": "completed default"
+          },
+          {
+            "stepState": "incomplete default"
+          },
+          {
+            "stepState": "current default"
+          }
+        ],
+        "focused": 2
+      },
+      "steps": [
+        {
+          "intent": "navigate-previous"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "completed and current steps are reachable",
+      "start": {
+        "items": [
+          {
+            "stepState": "completed default"
+          },
+          {
+            "stepState": "completed hover"
+          },
+          {
+            "stepState": "current default"
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1
+        },
+        {
+          "after": 2,
+          "focused": 2
+        }
+      ]
+    },
+    {
+      "name": "no wrap at the last reachable step",
+      "start": {
+        "items": [
+          {
+            "stepState": "completed default"
+          },
+          {
+            "stepState": "current default"
+          },
+          {
+            "stepState": "incomplete default"
+          }
+        ],
+        "focused": 1
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "no wrap at the first step",
+      "start": {
+        "items": [
+          {
+            "stepState": "completed default"
+          },
+          {
+            "stepState": "current default"
+          },
+          {
+            "stepState": "incomplete default"
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-previous"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "navigate-first and navigate-last skip incomplete steps",
+      "start": {
+        "items": [
+          {
+            "stepState": "incomplete default"
+          },
+          {
+            "stepState": "completed default"
+          },
+          {
+            "stepState": "current default"
+          },
+          {
+            "stepState": "incomplete default"
+          }
+        ],
+        "focused": 1
+      },
+      "steps": [
+        {
+          "intent": "navigate-last"
+        },
+        {
+          "intent": "navigate-first"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 2
+        },
+        {
+          "after": 2,
+          "focused": 1
+        }
+      ]
+    },
+    {
+      "name": "navigation skips a disabled completed step",
+      "start": {
+        "items": [
+          {
+            "stepState": "completed default"
+          },
+          {
+            "stepState": "completed default",
+            "isDisabled": true
+          },
+          {
+            "stepState": "current default"
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 2,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "the current step exposes aria-current step and the others false",
+      "start": {
+        "items": [
+          {
+            "stepState": "completed default"
+          },
+          {
+            "stepState": "current default"
+          },
+          {
+            "stepState": "incomplete default"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "stepState": "completed"
+            },
+            {
+              "stepState": "current"
+            },
+            {
+              "stepState": "incomplete"
+            }
+          ],
+          "itemAria": [
+            {
+              "aria-current": "false"
+            },
+            {
+              "aria-current": "step"
+            },
+            {
+              "aria-current": "false"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a hovered completed step reads as completed",
+      "start": {
+        "items": [
+          {
+            "stepState": "completed hover"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "stepState": "completed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "activating a completed step raises press",
+      "start": {
+        "items": [
+          {
+            "stepState": "completed default"
+          },
+          {
+            "stepState": "current default"
+          },
+          {
+            "stepState": "incomplete default"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "item": 0,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "press": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "activating the current step raises press",
+      "start": {
+        "items": [
+          {
+            "stepState": "completed default"
+          },
+          {
+            "stepState": "current default"
+          },
+          {
+            "stepState": "incomplete default"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "press": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "activating an incomplete step raises nothing",
+      "start": {
+        "items": [
+          {
+            "stepState": "completed default"
+          },
+          {
+            "stepState": "current default"
+          },
+          {
+            "stepState": "incomplete default"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "item": 2,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "activating a disabled completed step raises nothing",
+      "start": {
+        "items": [
+          {
+            "stepState": "completed default",
+            "isDisabled": true
+          },
+          {
+            "stepState": "current default"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "item": 0,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ]
+    }
+  ]
+}

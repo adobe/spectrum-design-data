@@ -611,7 +611,7 @@
         vertical-align: -2px;
         margin-right: 6px;
       }
-      .pn.hl {
+      #zg [data-part].hl {
         filter: drop-shadow(0 0 3px #d83790);
       }
       .co.hl line {
@@ -809,16 +809,30 @@
         visibility: hidden;
       "
     ></svg>
-    <script type="module" src="spectrum-controls.js"></script>
+    <!-- The generator stamps the build id: every module and the engine load as ?v=<id>, so a
+         redeploy with the same file names never serves stale scripts from the HTTP cache. -->
+    <script type="importmap">
+      {
+        "imports": {
+          "./backend.js": "./backend.js?v=__BUILD_ID__",
+          "./platform-switcher.js": "./platform-switcher.js?v=__BUILD_ID__",
+          "./content-controls.js": "./content-controls.js?v=__BUILD_ID__",
+          "./constraints.js": "./constraints.js?v=__BUILD_ID__",
+          "./engine/design_data_wasm_visual.js": "./engine/design_data_wasm_visual.js?v=__BUILD_ID__"
+        }
+      }
+    </script>
+    <script type="module" src="spectrum-controls.js?v=__BUILD_ID__"></script>
     <script type="module">
       import { backend } from "./backend.js";
       import { platformSwitcher } from "./platform-switcher.js";
-      import { roundedPath, cssFontWeight, iconSvg } from "./draw-helpers.js";
       import {
         DEFAULT_LABEL,
         labelText,
         sceneQuery,
         iconChoices,
+        isNumberOption,
+        isTextOption,
         readContentParams,
         writeContentParams,
       } from "./content-controls.js";
@@ -836,7 +850,7 @@
         const lbl = e.target.closest?.('span[id^="lbl-"]');
         if (!lbl) return;
         const ctl = lbl.parentElement.querySelector(
-          `sp-picker[aria-labelledby="${lbl.id}"]`,
+          `sp-picker[aria-labeledby="${lbl.id}"]`,
         );
         ctl?.focus();
         ctl?.forceFocusVisible?.();
@@ -966,6 +980,7 @@
           : "";
         for (const [name, { type, supported }] of Object.entries(controlOpts)) {
           if (!supported || name === "size" || name === "label") continue;
+          if (isField(controlOpts[name].type)) continue;
           const el = $(`opt-${name}`);
           const bad = (v) =>
             errorsOf(matching(constraints, { ...combo, [name]: v }));
@@ -990,47 +1005,11 @@
       }
 
       // ---- scene -> SVG ------------------------------------------------------
-      function nodeSvg(n) {
-        const so =
-          n.stroke_opacity !== undefined
-            ? ` stroke-opacity="${n.stroke_opacity}"`
-            : "";
-        if (n.kind === "box" && n.radii) {
-          const i = n.stroke_width / 2;
-          const r = n.radii.map((v) => Math.max(v - i, 0));
-          return `<path d="${roundedPath(n.x, n.y, n.w, n.h, n.radii)}" fill="${n.fill ?? "none"}"/>${n.stroke && n.stroke_width > 0 ? `<path d="${roundedPath(n.x + i, n.y + i, n.w - n.stroke_width, n.h - n.stroke_width, r)}" fill="none" stroke="${n.stroke}" stroke-width="${n.stroke_width}"${so}/>` : ""}`;
-        }
-        if (n.kind === "box")
-          return `<rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${n.radius}" fill="${n.fill ?? "none"}" stroke="${n.stroke ?? "none"}" stroke-width="${n.stroke_width}"${so}/>`;
-        if (n.kind === "ring")
-          return `<rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${n.radius}" fill="none" stroke="${n.stroke}" stroke-width="${n.stroke_width}"${so}/>`;
-        if (n.kind === "icon")
-          return (
-            iconSvg(n) ??
-            `<circle cx="${n.x + n.w / 2}" cy="${n.y + n.h / 2}" r="${n.w * 0.4}" fill="none" stroke="${n.color}" stroke-width="1.5"/>`
-          );
-        if (n.kind === "progress") {
-          const cx = n.x + n.w / 2,
-            cy = n.y + n.h / 2,
-            r = Math.min(n.w, n.h) / 2 - Math.min(n.w, n.h) / 18;
-          return `<g fill="none" stroke-width="${Math.max(1, Math.min(n.w, n.h) / 9)}"><circle cx="${cx}" cy="${cy}" r="${r}" stroke="${n.stroke}"/><path d="M${cx} ${cy - r}A${r} ${r} 0 0 1 ${cx + r} ${cy}" stroke="${n.color}" stroke-linecap="round"/></g>`;
-        }
-        if (n.kind === "text") {
-          const u = n.underline;
-          // The renderer's rule: the baseline is 0.35 x the font size below the line box center.
-          const line = u
-            ? `<rect x="${n.x}" y="${n.y + n.h / 2 + 0.35 * n.font_size + u.offset}" width="${n.w}" height="${u.thickness}" fill="${n.color}"/>`
-            : "";
-          return `<text x="${n.x}" y="${n.y + n.h * 0.75}" font-size="${n.font_size}" font-weight="${cssFontWeight(n.font_weight)}" fill="${n.color}">${esc(n.text)}</text>${line}`;
-        }
-        return "";
-      }
-      const dimAttr = (s) =>
-        s.opacity !== undefined ? ` opacity="${s.opacity}"` : "";
-      const sceneSvg = (s, k = 1) => {
-        const body = s.nodes.map(nodeSvg).join("");
-        return `<svg width="${s.width * k}" height="${s.height * k}" viewBox="0 0 ${s.width} ${s.height}">${s.opacity !== undefined ? `<g${dimAttr(s)}>${body}</g>` : body}</svg>`;
-      };
+      // The engine draws (scene.svg, from Engine.svg); the page only places it. Each part's
+      // first element carries data-part and data-tokens; linkParts() copies the name onto the rest.
+      const sceneSvg = (s) => s.svg;
+      const svgInner = (s) =>
+        s.svg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "");
       const node = (s, part) => s.nodes.find((n) => n.part === part);
       const tok = (n, prop) => n?.tokens.find((t) => t.prop === prop);
 
@@ -1041,7 +1020,7 @@
         controlOpts = {};
         const rows = [];
         const picker = (id, title, values, value, extra = "") =>
-          `<div class="f ${extra}" id="${id}-wrap"><span id="lbl-${id}">${title}</span><sp-picker id="${id}" aria-labelledby="lbl-${id}" label="${title}" value="${value}" ${extra.includes("off") ? "disabled" : ""}>${values.map(([v, t]) => `<sp-menu-item value="${v}">${t}</sp-menu-item>`).join("")}</sp-picker></div>`;
+          `<div class="f ${extra}" id="${id}-wrap"><span id="lbl-${id}">${title}</span><sp-picker id="${id}" aria-labeledby="lbl-${id}" label="${title}" value="${value}" ${extra.includes("off") ? "disabled" : ""}>${values.map(([v, t]) => `<sp-menu-item value="${v}">${t}</sp-menu-item>`).join("")}</sp-picker></div>`;
         const mode = (id, title, values) =>
           picker(id, title, values, values[0][0]);
         for (const [name, def] of Object.entries(opts)) {
@@ -1054,8 +1033,20 @@
               ? "enum"
               : def.type === "boolean"
                 ? "bool"
-                : null;
+                : isTextOption(name, def)
+                  ? "text"
+                  : isNumberOption(name, def)
+                    ? "number"
+                    : null;
           if (!type) continue;
+          // A text or number option the recipe leaves out is shown only when it is not
+          // behavior-only, so the Behavior only group stays free of input boxes.
+          if (
+            isField(type) &&
+            !used.has(name) &&
+            (C.recipe.notVisual ?? []).includes(name)
+          )
+            continue;
           controlOpts[name] = {
             type,
             supported: used.has(name),
@@ -1083,7 +1074,15 @@
             ).concat(vals.map((v) => [v, shown(name, v)]));
             const label = humanize(name);
             const sel = def.default === undefined ? NONE : def.default;
-            return `<div class="f ${supported ? "" : "off"}"><span id="lbl-opt-${name}">${label}</span><sp-picker id="opt-${name}" aria-labelledby="lbl-opt-${name}" label="${label}" value="${sel}" ${dis}>${items.map(([v, t]) => `<sp-menu-item value="${v}">${t}</sp-menu-item>`).join("")}</sp-picker></div>`;
+            return `<div class="f ${supported ? "" : "off"}"><span id="lbl-opt-${name}">${label}</span><sp-picker id="opt-${name}" aria-labeledby="lbl-opt-${name}" label="${label}" value="${sel}" ${dis}>${items.map(([v, t]) => `<sp-menu-item value="${v}">${t}</sp-menu-item>`).join("")}</sp-picker></div>`;
+          }
+          if (isField(type)) {
+            const label = humanize(name);
+            const range =
+              type === "number"
+                ? ` min="${numberBound(name, def, "minimum", "minValue")}" max="${numberBound(name, def, "maximum", "maxValue")}" step="any"`
+                : "";
+            return `<label class="f ${supported ? "" : "off"}"><span id="lbl-opt-${name}">${label}</span><input type="${type}" id="opt-${name}" class="content" value="${attr(def.default ?? "")}"${range} ${dis} /></label>`;
           }
           return `<sp-switch id="opt-${name}" data-label="${humanize(name)}" ${dis} ${def.default ? "checked" : ""}>${humanize(name)}</sp-switch>`;
         };
@@ -1101,9 +1100,14 @@
         );
         const group = (names) => {
           const enums = names.filter((n) => controlOpts[n].type === "enum");
-          const bools = names.filter((n) => controlOpts[n].type !== "enum");
+          const texts = names.filter((n) => isField(controlOpts[n].type));
+          const bools = names.filter(
+            (n) =>
+              controlOpts[n].type !== "enum" && !isField(controlOpts[n].type),
+          );
           return (
             enums.map(ctl).join("") +
+            texts.map(ctl).join("") +
             (bools.length
               ? `<div class="switches">${bools.map(ctl).join("")}</div>`
               : "")
@@ -1113,10 +1117,10 @@
         const start = readContentParams(new URLSearchParams(location.search));
         if (content.label)
           rows.push(
-            `<label class="f" id="content-label-wrap"><span id="lbl-content-label">Label text</span><input type="text" id="content-label" aria-labelledby="lbl-content-label" class="content" value="${attr(start.label)}" /></label>`,
+            `<label class="f" id="content-label-wrap"><span id="lbl-content-label">Label text</span><input type="text" id="content-label" aria-labeledby="lbl-content-label" class="content" value="${attr(start.label)}" /></label>`,
           );
         rows.push(
-          `<label class="f" id="content-width-wrap"><span id="lbl-content-width">Width (px)</span><input type="number" id="content-width" aria-labelledby="lbl-content-width" class="content" min="1" step="1" placeholder="Hug" /></label>`,
+          `<label class="f" id="content-width-wrap"><span id="lbl-content-width">Width (px)</span><input type="number" id="content-width" aria-labeledby="lbl-content-width" class="content" min="1" step="1" placeholder="Hug" /></label>`,
         );
         if (content.icon) {
           const choices = iconChoices(
@@ -1130,12 +1134,17 @@
         }
         rows.push(group(order.filter((n) => controlOpts[n].supported)));
         const unsupported = order.filter((n) => !controlOpts[n].supported);
-        if (unsupported.length)
-          rows.push(`<h5>Not in the recipe yet</h5>${group(unsupported)}`);
+        const behavior = new Set(C.recipe.notVisual ?? []);
+        const notDrawn = unsupported.filter((n) => !behavior.has(n));
+        const behaviorOnly = unsupported.filter((n) => behavior.has(n));
+        if (notDrawn.length)
+          rows.push(`<h5>Not in the recipe yet</h5>${group(notDrawn)}`);
+        if (behaviorOnly.length)
+          rows.push(`<h5>Behavior only</h5>${group(behaviorOnly)}`);
         const stateNames = (C.states ?? []).map((st) => st.name);
         if (stateNames.length)
           rows.push(
-            `<div class="f hidden" id="state-wrap"><span id="lbl-state">State</span><sp-picker id="state" aria-labelledby="lbl-state" label="State" value="${NONE}"><sp-menu-item value="${NONE}">default</sp-menu-item>${stateNames.map((n) => `<sp-menu-item value="${n}">${n}</sp-menu-item>`).join("")}</sp-picker></div>`,
+            `<div class="f hidden" id="state-wrap"><span id="lbl-state">State</span><sp-picker id="state" aria-labeledby="lbl-state" label="State" value="${NONE}"><sp-menu-item value="${NONE}">default</sp-menu-item>${stateNames.map((n) => `<sp-menu-item value="${n}">${n}</sp-menu-item>`).join("")}</sp-picker></div>`,
           );
         rows.push(
           '<div id="support" class="support" role="status" aria-live="polite"></div>',
@@ -1147,6 +1156,16 @@
         };
         $("content-label")?.addEventListener("input", contentChanged);
         $("content-width").addEventListener("input", contentChanged);
+        // Typing redraws once the user pauses, not on every keystroke.
+        let typing;
+        $("controls")
+          .querySelectorAll("input[id^='opt-']")
+          .forEach((e) =>
+            e.addEventListener("input", () => {
+              clearTimeout(typing);
+              typing = setTimeout(contentChanged, 250);
+            }),
+          );
         $("content-icon")?.addEventListener("change", contentChanged);
         $("controls")
           .querySelectorAll("sp-picker:not(#content-icon), sp-switch")
@@ -1160,6 +1179,15 @@
 
       // sp-picker has no empty value, so "no selection" travels as a sentinel.
       const NONE = "__none";
+      const isField = (type) => type === "text" || type === "number";
+      // Bounds for a number box: the schema's own, else the sibling min/max option's default
+      // (value, x-value take minValue, x-minValue); empty when neither is given.
+      const numberBound = (name, def, key, sibling) =>
+        def[key] ??
+        (name.endsWith("value")
+          ? C.options[`${name.slice(0, -5)}${sibling}`]?.default
+          : undefined) ??
+        "";
       const SIZES = {
         xs: "Extra small",
         s: "Small",
@@ -1254,6 +1282,7 @@
       });
       const setWorld = (html) => {
         $("world").innerHTML = html;
+        linkParts();
       };
 
       function paint() {
@@ -1358,7 +1387,7 @@
         return { x: vbx, y: vby };
       }
 
-      // Switch label size. A fitted view refits; otherwise the point at the centre of the
+      // Switch label size. A fitted view refits; otherwise the point at the center of the
       // stage stays there.
       function setLabels(large) {
         try {
@@ -1372,7 +1401,7 @@
           if (vp.kind === "diagram") drawDiagram();
           return;
         }
-        const [px, py] = centre();
+        const [px, py] = center();
         const K = vp.z / vp.sigma;
         const sx = ((px - vp.tx) / vp.sigma + vp.vbx - PAD_X) / K,
           sy = ((py - vp.ty) / vp.sigma + vp.vby - PAD_Y) / K;
@@ -1417,11 +1446,11 @@
         vp.ty = py - (PAD_Y + sy * K2 - vb.y) * vp.sigma;
         paint();
       }
-      const centre = () => {
+      const center = () => {
         const { w, h } = stageSize();
         return [w / 2, h / 2];
       };
-      const step = (f) => zoomTo(vp.z * f, ...centre());
+      const step = (f) => zoomTo(vp.z * f, ...center());
 
       // Wheel and pinch redraw at most once per frame.
       let queued = null;
@@ -1508,7 +1537,7 @@
           "-": () => step(0.8),
           _: () => step(0.8),
           0: fitView,
-          1: () => zoomTo(1, ...centre()),
+          1: () => zoomTo(1, ...center()),
           f: toggleFull,
           l: () => setLabels(!$("z-labels").selected),
           ArrowLeft: () => panBy(big, 0),
@@ -1524,7 +1553,7 @@
 
       $("z-in").addEventListener("click", () => step(1.25));
       $("z-out").addEventListener("click", () => step(0.8));
-      $("z-level").addEventListener("click", () => zoomTo(1, ...centre()));
+      $("z-level").addEventListener("click", () => zoomTo(1, ...center()));
       $("z-fit").addEventListener("click", fitView);
       $("z-labels").addEventListener("change", () =>
         setLabels($("z-labels").selected),
@@ -1589,6 +1618,8 @@
             el.checked = req.label !== "";
           } else if (type === "bool") {
             el.checked = !!req[`opt.${name}`];
+          } else if (isField(type)) {
+            el.value = req[`opt.${name}`] ?? "";
           } else if (req[`opt.${name}`] !== undefined) {
             write(el, req[`opt.${name}`]);
           }
@@ -1687,6 +1718,7 @@
               !k.startsWith("opt.") ||
               structural.has(k.slice(4)) ||
               !controlOpts[k.slice(4)] ||
+              isField(controlOpts[k.slice(4)].type) ||
               (controlOpts[k.slice(4)].type === "enum" &&
                 !appearance.includes(k.slice(4))),
           ),
@@ -1879,6 +1911,21 @@
       }
 
       // Hover links the stage and the table by part name and token name.
+      // The engine puts data-part on a part's first element only. The elements after it
+      // (stroke, image, pattern overlay) belong to the same part: give them its name.
+      function linkParts() {
+        let part;
+        for (const e of $("zg")?.querySelectorAll(
+          "[data-part], rect, path, circle, ellipse, image, text, line, polygon, polyline",
+        ) ?? []) {
+          if (e.dataset.part) part = e.dataset.part;
+          else if (
+            part &&
+            !e.closest("defs, pattern, clipPath, mask, [data-part]")
+          )
+            e.dataset.part = part;
+        }
+      }
       const lit = (on, sel, attr, val) =>
         document
           .querySelectorAll(`${sel}[${attr}="${CSS.escape(val)}"]`)
@@ -1891,7 +1938,8 @@
           lit(on, "#tokens tr.tr", "data-token", token);
           lit(on, ".mono-pill", "data-token", token);
         } else if (part) {
-          lit(on, ".pn, .co", "data-part", part);
+          lit(on, "#zg [data-part]", "data-part", part);
+          lit(on, ".co", "data-part", part);
           lit(on, "#tokens details", "data-part", part);
         }
       }
@@ -1927,8 +1975,8 @@
         };
       })();
       const pillW = (text, mono) => Math.ceil(measure(text, mono)) + 28;
-      // A label: x is its left, middle or right edge by anchor, y its vertical centre.
-      // The text sits at the centre of the box, which is sized from the measured text.
+      // A label: x is its left, middle or right edge by anchor, y its vertical center.
+      // The text sits at the center of the box, which is sized from the measured text.
       const pill = (x, y, text, color, mono, anchor = "start") => {
         const w = pillW(text, mono);
         const left =
@@ -2145,11 +2193,8 @@
           );
         }
 
-        // The pressed scale applies to the drawing only; measurements stay at rest size.
+        // The engine's SVG applies the pressed scale to the drawing; measurements stay at rest size.
         const pr = s.press;
-        const pressAttr = pr
-          ? ` transform="translate(${pr.cx} ${pr.cy}) scale(${pr.scale}) translate(${-pr.cx} ${-pr.cy})"`
-          : "";
         if (pr) {
           const pd = tok(root, "pressDifference");
           const pt = (pr.part && node(s, pr.part)) || root;
@@ -2167,7 +2212,7 @@
           );
         }
 
-        return `<g id="zg"><g transform="translate(${padX} ${pad}) scale(${K})"${dimAttr(s)}><g${pr && !pr.part ? pressAttr : ""}>${s.nodes.map((n) => `<g class="pn" data-part="${esc(n.part)}"${pr?.part === n.part ? pressAttr : ""}>${nodeSvg(n)}</g>`).join("")}</g></g></g><g id="ovwrap">${view.mode === "specs" ? `<g class="ov ov-specs">${out.join("")}</g>` : `<g class="ov ov-anatomy">${callouts.join("")}</g>`}</g>`;
+        return `<g id="zg"><g transform="translate(${padX} ${pad}) scale(${K})">${svgInner(s)}</g></g><g id="ovwrap">${view.mode === "specs" ? `<g class="ov ov-specs">${out.join("")}</g>` : `<g class="ov ov-anatomy">${callouts.join("")}</g>`}</g>`;
       }
 
       // ---- page chrome --------------------------------------------------------
@@ -2323,7 +2368,9 @@
       // Links that embed the component name: other platforms and the spec sheet.
       async function updateLinks(name, seq) {
         // The spec sheets exist only on the multi-platform deployment (../specs/).
-        sheets ??= fetch("../specs/data/sheets/index.json")
+        sheets ??= fetch("../specs/data/sheets/index.json", {
+          cache: "no-cache",
+        })
           .then((r) => (r.ok ? r.json() : null))
           .catch(() => null);
         const [platforms, idx] = await Promise.all([

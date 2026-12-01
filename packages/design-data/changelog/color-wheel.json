@@ -134,7 +134,7 @@
         {
           "commit": "23810aed8b8f2fc745bbaa75b3e24a6be61c5c8a",
           "date": "2026-11-20",
-          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":1996,"title":"feat(design-data): colour anatomy apply and identity migration (A7)","url":"https://github.com/adobe/spectrum-design-data/pull/1996"},
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":1996,"title":"feat(design-data): color anatomy apply and identity migration (A7)","url":"https://github.com/adobe/spectrum-design-data/pull/1996"},
           "entries": [
             {"id":"23810aed-0","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"border-width","options":null},"record":"ceca0d86-45d5-5f8b-bd4c-7181ec2b8352","name":"border-width","fields":[{"path":"scope.part","after":"track"}]},
             {"id":"23810aed-1","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Track width"],"scope":{"property":"thickness","options":{"scale":"desktop"}},"record":"d26c357d-d4d4-5f4e-90c8-cb1e3d79ba83","name":"thickness[scale=desktop]","fields":[{"path":"scope.part","after":"track"},{"path":"scope.property","before":"width","after":"thickness"}]},
@@ -151,6 +151,40 @@
             {"id":"23810aed-12","kind":"component","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"color-wheel/anatomyReview","name":"anatomyReview","fields":[{"path":"anatomyReview.notes","before":"RSP ColorWheel.tsx:75-115 (ColorWheelTrack); relationship part color-area (Margin to color area) is the nested color area, ring is track; focus-indicator dropped.","after":"A7 (2026-11-20). RSP ColorWheel.tsx:75-115 (ColorWheelTrack, thickness 24); Figma Color wheel (fill image, inner and outer border vectors, a Color handle). Explicit container added. Option background dropped (no source has it). Owner decision C10: the color-area part is dropped (neither Figma nor RSP nests an area in the wheel); the 12px margin to it is track padding, the space inside the ring. A wheel plus an area is a future Pattern."}]}
           ],
           "metadata": {"count":14,"fields":["anatomyReview.status","context","contextQualifier","contextRole","scope.attribute","scope.part","scope.property"]}
+        }
+      ]
+    },
+    {
+      "release": "4.0.0",
+      "version": "2.0.1",
+      "bump": "patch",
+      "date": "2026-11-21",
+      "commit": "84a3a3a25b832fed1b94bd2edae8141c1013dd49",
+      "commits": [
+        {
+          "commit": "5d6bd008a946579c54356ac519cfb220dd07b3de",
+          "date": "2026-11-21",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2037,"title":"feat(design-data)!: anatomy component field and subcomponent flag; recipes read component from anatomy","url":"https://github.com/adobe/spectrum-design-data/pull/2037"},
+          "entries": [
+            {"id":"5d6bd008-0","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"color-wheel/anatomy/color-handle","name":"color-handle","fields":[{"path":"component","after":"color-handle"}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.2.0",
+      "version": "2.1.0",
+      "bump": "minor",
+      "date": "2026-11-22",
+      "commit": "87b260bbe5d94c023288877de921a06ef084fed3",
+      "commits": [
+        {
+          "commit": "87b260bbe5d94c023288877de921a06ef084fed3",
+          "date": "2026-11-22",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2081,"title":"feat(design-data): add S2 channel options to color slider, area and wheel","url":"https://github.com/adobe/spectrum-design-data/pull/2081"},
+          "entries": [
+            {"id":"87b260bb-0","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"color-wheel/options/color","name":"color","fields":[],"after":{"type":"string","description":"The color whose hue the wheel adjusts (S2 value, HSL or HSB). Accepts a CSS color string: #rgb, #rgba, #rrggbb, #rrggbbaa, rgb(), rgba(), hsl(), hsla(), hsb(), hsba() or transparent (the forms the ramp engine parses)."}}
+          ]
         }
       ]
     }

@@ -1549,7 +1549,7 @@
       "property": "color",
       "attribute": "border",
       "options": {
-        "state": ["focus-+-hover"]
+        "state": ["focus", "hover"]
       }
     },
     "context": "Border",
@@ -1564,7 +1564,7 @@
       "property": "color",
       "attribute": "border",
       "options": {
-        "state": ["focus-+-hover"]
+        "state": ["focus", "hover"]
       }
     },
     "context": "Border",
@@ -1579,7 +1579,7 @@
       "property": "color",
       "attribute": "border",
       "options": {
-        "state": ["focus-+-hover"]
+        "state": ["focus", "hover"]
       }
     },
     "context": "Border",
@@ -1594,7 +1594,7 @@
       "property": "color",
       "attribute": "border",
       "options": {
-        "state": ["focus-+-not-hover"]
+        "state": ["focus"]
       }
     },
     "context": "Border",
@@ -1609,7 +1609,7 @@
       "property": "color",
       "attribute": "border",
       "options": {
-        "state": ["focus-+-not-hover"]
+        "state": ["focus"]
       }
     },
     "context": "Border",
@@ -1624,7 +1624,7 @@
       "property": "color",
       "attribute": "border",
       "options": {
-        "state": ["focus-+-not-hover"]
+        "state": ["focus"]
       }
     },
     "context": "Border",
@@ -1682,7 +1682,7 @@
       "attribute": "border",
       "options": {
         "isError": true,
-        "state": ["focus-+-hover"]
+        "state": ["focus", "hover"]
       }
     },
     "context": "Border",
@@ -1698,29 +1698,13 @@
       "attribute": "border",
       "options": {
         "isError": true,
-        "state": ["focus-+-not-hover"]
+        "state": ["focus"]
       }
     },
     "context": "Border",
     "contextRole": ["border"],
     "$ref": "aae2b3a5-1f68-4832-9539-62227179e69e",
     "uuid": "55d41384-f0e0-584e-966f-fb52a2794e4e"
-  },
-  {
-    "scope": {
-      "component": "text-area",
-      "part": "field",
-      "property": "color",
-      "attribute": "border",
-      "options": {
-        "isError": true,
-        "state": ["keyboard-focus"]
-      }
-    },
-    "context": "Border",
-    "contextRole": ["border"],
-    "$ref": "393cb93a-3d0a-4118-a2ee-451fdc871b0f",
-    "uuid": "2b9f1be5-efec-5ea5-8786-9ec4dc40ac28"
   },
   {
     "scope": {
@@ -1764,7 +1748,8 @@
     "scope": {
       "component": "text-area",
       "part": "value",
-      "property": "content-color"
+      "property": "content-color",
+      "options": { "state": ["focus", "hover"] }
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1775,23 +1760,13 @@
     "scope": {
       "component": "text-area",
       "part": "value",
-      "property": "content-color"
+      "property": "content-color",
+      "options": { "state": ["focus"] }
     },
     "context": "Value",
     "contextRole": ["value"],
     "$ref": "f218dfd0-23be-4f07-becb-6027cc971c8b",
     "uuid": "0e047e70-6f13-5a31-a4f2-a6d57c501cf9"
-  },
-  {
-    "scope": {
-      "component": "text-area",
-      "part": "value",
-      "property": "content-color"
-    },
-    "context": "Value",
-    "contextRole": ["value"],
-    "$ref": "c2c538e0-6f8d-4586-953a-b98ef40c9eca",
-    "uuid": "3481bf42-7f55-567d-b2bd-53ffc0e78915"
   },
   {
     "scope": {
@@ -2426,5 +2401,252 @@
       "replacedBy": "83b01fb3-ddcd-4421-8b28-5240a2a1ab54"
     },
     "rationale": "Deprecated via refine-from-sheets from row 364 of the mapping sheet."
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "field",
+      "property": "minimum-height",
+      "options": { "size": "s" }
+    },
+    "context": "Height",
+    "contextRole": ["height"],
+    "$ref": "e41a0142-7428-43bf-aedc-3b8d9c70bdf1",
+    "uuid": "172475a5-4b1e-5f62-9ace-54609d379211"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "field",
+      "property": "minimum-height",
+      "options": { "size": "s" }
+    },
+    "context": "Height",
+    "contextRole": ["height"],
+    "$ref": "7e113a29-1713-5fba-9ecc-72edf3b2cbd9",
+    "uuid": "731d0578-e549-5e2f-baa5-693c4e129726"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "field",
+      "property": "minimum-height",
+      "options": { "size": "m" }
+    },
+    "context": "Height",
+    "contextRole": ["height"],
+    "$ref": "61de58a3-53ed-4dd8-8937-08920b00968c",
+    "uuid": "4a66b504-2336-5b47-bdec-49058d01e265"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "field",
+      "property": "minimum-height",
+      "options": { "size": "m" }
+    },
+    "context": "Height",
+    "contextRole": ["height"],
+    "$ref": "e770bf1c-435f-5480-962d-c4cac4480ee7",
+    "uuid": "456e9355-9403-5ecd-8ed9-a4cc87d2e758"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "field",
+      "property": "minimum-height",
+      "options": { "size": "l" }
+    },
+    "context": "Height",
+    "contextRole": ["height"],
+    "$ref": "865f1ee3-4e60-433f-9685-1bf0ea9403de",
+    "uuid": "ef13ba82-b77f-56e5-8936-909e8fd796da"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "field",
+      "property": "minimum-height",
+      "options": { "size": "l" }
+    },
+    "context": "Height",
+    "contextRole": ["height"],
+    "$ref": "7b98b58f-4270-5191-81ce-a4f7a6917d40",
+    "uuid": "542055a4-ec07-51fb-9628-6b4a01419bb2"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "field",
+      "property": "minimum-height",
+      "options": { "size": "xl" }
+    },
+    "context": "Height",
+    "contextRole": ["height"],
+    "$ref": "7b41adba-a18a-41c8-841f-b199f807e0a9",
+    "uuid": "8da1fda3-37bb-51bb-bafc-e67f074c59ee"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "field",
+      "property": "minimum-height",
+      "options": { "size": "xl" }
+    },
+    "context": "Height",
+    "contextRole": ["height"],
+    "$ref": "9b0fc8da-fc8a-5694-b5d5-b51775c8fb19",
+    "uuid": "de11a154-5068-52ca-b35d-521c563e264a"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "field",
+      "property": "space-between",
+      "between": { "from": "top-edge", "to": "value" },
+      "options": { "size": "s" }
+    },
+    "context": "Spacing (top/bottom edge to text)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "top/bottom edge to text",
+    "$ref": "80b4ea6a-2f97-4d23-9256-61e30ed07f4d",
+    "uuid": "c870dfbc-beb8-5076-872b-ad2d1452ae3f"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "field",
+      "property": "space-between",
+      "between": { "from": "value", "to": "bottom-edge" },
+      "options": { "size": "s" }
+    },
+    "context": "Spacing (top/bottom edge to text)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "top/bottom edge to text",
+    "$ref": "80b4ea6a-2f97-4d23-9256-61e30ed07f4d",
+    "uuid": "5a0fa2a4-e446-5661-b826-37571101d8cc"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "placeholder",
+      "property": "content-color"
+    },
+    "context": "Label",
+    "contextRole": ["label"],
+    "$ref": "7a058b23-341c-4dd3-83d8-358917277836",
+    "uuid": "cc1e00f3-3fb9-554e-9856-e8495946ab1f"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "s"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "f7d9ca4c-6d3f-4053-962a-152a19531389",
+    "uuid": "13d810da-0f17-54d0-acf7-bd272e249f1b"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "s"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "a659c66d-1e77-4818-95ea-501e65162841",
+    "uuid": "7e42fcf9-7b2c-5524-8458-68bea684c55f"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "m"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "54a8eb69-a730-4871-b1eb-2958a2d9a8c5",
+    "uuid": "95675e99-a5b7-56ae-a2f2-68a4bdbf8dda"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "m"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "f272e08b-f6e6-4681-8dc0-abe071b8977a",
+    "uuid": "0473b526-0e8f-51d4-b3c7-083d42a74220"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "l"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "dc8b54c5-d70c-46ff-838f-9e64e1877cc0",
+    "uuid": "f679a4e0-6213-54b5-b672-0e4c37d3ddd2"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "l"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "94f62adc-c5fb-48f8-ba05-7c639b936643",
+    "uuid": "622793c7-4a0d-5ad8-b489-664aff8ea46e"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "xl"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "e12d9f17-3ddf-4fbc-ba06-79a92208c6b4",
+    "uuid": "8d198823-e4e2-5ef4-b0c7-33d4a1291033"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "xl"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "65f791f8-a88f-4765-a57e-3e023a436642",
+    "uuid": "b6449ccc-1d56-52c6-98ea-39d25058c8f8"
   }
 ]

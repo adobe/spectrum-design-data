@@ -6,6 +6,8 @@ This chapter defines the **semantic accessibility vocabulary** that component de
 
 This mirrors how the cascade defines foundation→platform layering for tokens: the spec ships the vocabulary; platform repos ship the mapping.
 
+> **Draft:** [Behavior contract](behavior-contract.md) (proposal 022) is planned to replace this block. Both forms coexist until each component migrates; the contract carries `role`, `focusable` and `wcag`.
+
 Scoped under planned RFC-B. See [rfc-coordination.md](../docs/rfc-coordination.md).
 
 ## Accessibility declaration
@@ -59,6 +61,10 @@ The `role` field names the semantic role of the component. It maps conceptually 
 | `grid`        | Two-dimensional tabular data with keyboard navigation                                            |
 | `listitem`    | Individual item within a list container (anatomy-part role; per-part accessibility is Phase 7.3) |
 | `group`       | Generic container that groups related elements without a more specific role                      |
+| `toolbar`     | Container of related controls with arrow-key navigation between them                             |
+| `radiogroup`  | Group of mutually exclusive radio options with arrow-key selection                               |
+| `tablist`     | Container of tabs with arrow-key navigation; the panel link is the adapter's                     |
+| `searchbox`   | Text input for entering a search query                                                           |
 
 ### `intents`
 
@@ -114,6 +120,8 @@ and `navigate-items` have no `intents` counterpart and are keyboard-only.
 | `select-all`       | Ctrl+A                  | Selects all items in a collection                       |
 
 The "Default key(s)" column is informative. Platform adapters determine actual key bindings; the foundation layer declares intent only.
+
+The generated spec sheet's Keyboard table lists an intent only when a key gives it. When the component's behavior contract names a part role that the web key bindings (`behaviors/bindings/web.json`) list, the table shows the keys of those bindings and omits an intent no binding maps to a key (a `textbox` binds none). A component whose contract names no such role, or names more than one role-carrying part (none today), shows the default keys above, and an intent with no default key is omitted.
 
 ### `wcag`
 
@@ -184,7 +192,10 @@ A `button` component with a complete accessibility declaration and two states ca
 {
   "name": "button",
   "displayName": "Button",
-  "meta": { "category": "actions", "documentationUrl": "https://spectrum.adobe.com/page/button/" },
+  "meta": {
+    "category": "actions",
+    "documentationUrl": "https://spectrum.adobe.com/page/button/"
+  },
   "accessibility": {
     "role": "button",
     "intents": ["trigger"],

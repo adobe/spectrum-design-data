@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["core", "cli", "tui", "wasm", "wasm-visual", "plugins/dtcg", "plugins/figma", "plugins/site"]
+members = ["core", "cli", "tui", "wasm", "wasm-visual", "plugins/dtcg", "plugins/figma", "plugins/site", "plugins/shadcn", "plugins/png", "plugins/spec-sheet"]
 
 [workspace.package]
 edition = "2021"
@@ -28,3 +28,11 @@ split-debuginfo = "unpacked"
 # Workspace crates stay at opt-level 0 so incremental builds stay fast.
 [profile.dev.package."*"]
 opt-level = 2
+
+# Used only by tools/render-compare (RC_PROFILE): an optimized CLI draws each case about 2.4x
+# faster than the dev build. Not a release profile: no debuginfo, parallel codegen, incremental.
+[profile.render-compare]
+inherits = "release"
+debug = false
+incremental = true
+codegen-units = 16

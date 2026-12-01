@@ -1,0 +1,188 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "action-bar",
+  "pins": {
+    "wcag": [
+      {
+        "criterion": "4.1.2",
+        "level": "A",
+        "title": "Name, Role, Value"
+      }
+    ],
+    "parts": {
+      "container": {
+        "role": "toolbar",
+        "focus": "none"
+      }
+    },
+    "state": ["selectedItemCount"]
+  },
+  "vectors": [
+    {
+      "name": "the bar raises no event of its own: focus, press and pointer steps emit nothing",
+      "start": {},
+      "steps": [
+        {
+          "intent": "focus",
+          "via": "keyboard"
+        },
+        {
+          "intent": "press-start"
+        },
+        {
+          "intent": "press-end"
+        },
+        {
+          "intent": "pointer-enter"
+        },
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        },
+        {
+          "after": 2,
+          "emit": []
+        },
+        {
+          "after": 3,
+          "emit": []
+        },
+        {
+          "after": 4,
+          "emit": []
+        },
+        {
+          "after": 5,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "the bar keeps no focus of its own: navigation does nothing",
+      "start": {},
+      "steps": [
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "clear-selection clears while items are selected and emits once",
+      "start": {
+        "selectedItemCount": 3
+      },
+      "steps": [
+        {
+          "intent": "clear-selection"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "clear-selection": {}
+            }
+          ],
+          "facets": {
+            "hasSelection": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "clear-selection with a count of 1 emits",
+      "start": {
+        "selectedItemCount": 1
+      },
+      "steps": [
+        {
+          "intent": "clear-selection"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "clear-selection": {}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "clear-selection does nothing when nothing is selected",
+      "start": {
+        "selectedItemCount": 0
+      },
+      "steps": [
+        {
+          "intent": "clear-selection"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [],
+          "facets": {
+            "hasSelection": "false"
+          }
+        }
+      ]
+    },
+    {
+      "name": "clear-selection does nothing when the count is unset",
+      "start": {},
+      "steps": [
+        {
+          "intent": "clear-selection"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [],
+          "facets": {
+            "hasSelection": "false"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a negative count is not range-checked: any other number than 0 counts as selected",
+      "start": {
+        "selectedItemCount": -1
+      },
+      "steps": [
+        {
+          "intent": "clear-selection"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "clear-selection": {}
+            }
+          ],
+          "facets": {
+            "hasSelection": "true"
+          }
+        }
+      ]
+    }
+  ]
+}

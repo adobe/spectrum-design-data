@@ -280,6 +280,119 @@
           "metadata": {"count":124,"fields":["anatomyReview.reviewedIn","anatomyReview.status","context","contextQualifier","contextRole","scope.component","scope.part"]}
         }
       ]
+    },
+    {
+      "release": "3.30.0",
+      "version": "2.0.1",
+      "bump": "patch",
+      "date": "2026-11-20",
+      "commit": "16de304f900ebb1d4021f71f5c57e9c5825668e5",
+      "commits": [
+        {
+          "commit": "de570f2598546e75f64ec6ae4322771c26569e89",
+          "date": "2026-11-20",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2000,"title":"feat(design-data): anatomy review and identity migration of anchored overlays and modal dialogs","url":"https://github.com/adobe/spectrum-design-data/pull/2000"},
+          "entries": [],
+          "metadata": {"count":3,"fields":["context","contextRole","scope.attribute","scope.part"]}
+        }
+      ]
+    },
+    {
+      "release": "4.8.0",
+      "version": "2.0.2",
+      "bump": "patch",
+      "date": "2026-11-26",
+      "commit": "1818e9c1035fd38f361a0698fb3453477b702552",
+      "commits": [
+        {
+          "commit": "a5c38722cd696272eeff263af75efa8c0b0aa1d8",
+          "date": "2026-11-26",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2190,"title":"chore(design-data): remove redundant token legacyKey pins","url":"https://github.com/adobe/spectrum-design-data/pull/2190"},
+          "entries": [
+            {"id":"a5c38722-0","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width (maximum)"],"record":"231d919c-9219-4d12-8f3d-d7dc74695137","name":"maximum-width[scale=desktop,size=xxs,structure=container]","fields":[{"path":"name.legacyKey","before":"container-maximum-width-2x-small"}]},
+            {"id":"a5c38722-1","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width (maximum)"],"record":"ea8ff009-1e4b-42c7-9df0-1c8f33e7d322","name":"maximum-width[size=m,structure=container]","fields":[{"path":"name.legacyKey","before":"container-maximum-width-medium"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"a5c38722-2","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width (maximum)"],"record":"fc89675c-6344-443d-a1cd-aef607e0ae23","name":"maximum-width[size=s,structure=container]","fields":[{"path":"name.legacyKey","before":"container-maximum-width-small"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"a5c38722-3","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height (minimum)","Height (minimum), default variant"],"record":"50a7fb55-51f5-43e1-b931-16834a1f641e","name":"minimum-height[scale=desktop,size=xxxs,structure=container]","fields":[{"path":"name.legacyKey","before":"container-minimum-height-3x-small"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"a5c38722-4","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height (minimum)"],"record":"2c4fdbae-c98a-401a-b339-dd6b016c434a","name":"minimum-height[size=l,structure=container]","fields":[{"path":"name.legacyKey","before":"container-minimum-height-large"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"a5c38722-5","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height (minimum)","Height (minimum), default variant","Height (minimum), hero image variant","Height (minimum), title below variant"],"record":"066afe3c-54d2-491f-a6b9-f206c2e9a21d","name":"minimum-height[size=m,structure=container]","fields":[{"path":"name.legacyKey","before":"container-minimum-height-medium"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"a5c38722-6","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height (minimum)","Height (minimum), default variant","Height (minimum), title below variant"],"record":"74459e0f-2b9a-4577-8dde-e05f3ed5ef3e","name":"minimum-height[size=s,structure=container]","fields":[{"path":"name.legacyKey","before":"container-minimum-height-small"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"a5c38722-7","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height (minimum), hero image variant"],"record":"a6626a0d-3592-4ad7-8184-30c39b49a34d","name":"minimum-height[size=xl,structure=container]","fields":[{"path":"name.legacyKey","before":"container-minimum-height-extra-large"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"a5c38722-8","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height (minimum)","Height (minimum), default variant","Height (minimum), hero image variant"],"record":"5f05aab8-29de-4e83-affb-e018cd7570b2","name":"minimum-height[size=xs,structure=container]","fields":[{"path":"name.legacyKey","before":"container-minimum-height-extra-small"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"a5c38722-9","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height (minimum), hero image variant"],"record":"f933e568-2034-4194-962d-b5af7934d536","name":"minimum-height[size=xxl,structure=container]","fields":[{"path":"name.legacyKey","before":"container-minimum-height-2x-large"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"a5c38722-10","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height (minimum), default variant"],"record":"93663edb-9399-4ad9-9b53-41aae64a8a5b","name":"minimum-height[size=xxs,structure=container]","fields":[{"path":"name.legacyKey","before":"container-minimum-height-2x-small"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"a5c38722-11","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Height (minimum), hero image variant"],"record":"6dacb97d-a6c0-4346-8ff4-643456744379","name":"minimum-height[size=xxxl,structure=container]","fields":[{"path":"name.legacyKey","before":"container-minimum-height-3x-large"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"a5c38722-12","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width (minimum)"],"record":"21fbb997-609d-44f2-a3ac-44c8fd2b3d3d","name":"minimum-width[scale=desktop,size=m,structure=container]","fields":[{"path":"name.legacyKey","before":"container-minimum-width-medium"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"a5c38722-13","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width (minimum)"],"record":"0cf3ca29-4823-421a-a5c2-d2b3e1c4f959","name":"minimum-width[size=s,structure=container]","fields":[{"path":"name.legacyKey","before":"container-minimum-width-small"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"a5c38722-14","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width (minimum)"],"record":"7473d6b7-2cb0-4dc2-835b-6f8dd4bd8850","name":"minimum-width[size=xs,structure=container]","fields":[{"path":"name.legacyKey","before":"container-minimum-width-extra-small"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"a5c38722-15","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width (minimum)"],"record":"327565ee-24c0-4fce-bc15-a7fe3718c4e1","name":"minimum-width[size=xxl,structure=container]","fields":[{"path":"name.legacyKey","before":"container-minimum-width-2x-large"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"a5c38722-16","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (top/side/bottom edge to content)"],"record":"4cf528c8-fc7a-447b-ae4d-38b744ec1b0f","name":"padding[size=l,structure=container]","fields":[{"path":"name.legacyKey","before":"container-padding-large"}]},
+            {"id":"a5c38722-17","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (description to footer)","Spacing (top/side/bottom edge to content)"],"record":"81e5f983-4ca0-4d45-89f0-4accd78d7946","name":"padding[size=m,structure=container]","fields":[{"path":"name.legacyKey","before":"container-padding-medium"}]},
+            {"id":"a5c38722-18","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (top/side/bottom edge to content)"],"record":"9fcd2823-9a13-44c0-a613-7dbe272b99a9","name":"padding[size=xs,structure=container]","fields":[{"path":"name.legacyKey","before":"container-padding-extra-small"}]},
+            {"id":"a5c38722-19","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (top/side/bottom edge to content)"],"record":"3801295f-e52b-412a-baf4-0b8e20449333","name":"padding[size=xxl,structure=container]","fields":[{"path":"name.legacyKey","before":"container-padding-2x-large"}]},
+            {"id":"a5c38722-20","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (top/side/bottom edge to content)"],"record":"f0d9117a-5606-4e49-a81f-f89938b34ca4","name":"padding[size=xxs,structure=container]","fields":[{"path":"name.legacyKey","before":"container-padding-2x-small"}]},
+            {"id":"a5c38722-21","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width (default)"],"record":"d24e6f8e-4af2-4c4a-8a4a-f2cd06d8edb5","name":"width[scale=desktop,size=xxl,structure=container]","fields":[{"path":"name.legacyKey","before":"container-width-2x-large"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"a5c38722-22","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width (default)"],"record":"21150406-e0d0-4584-8e72-d852f6dc83a8","name":"width[size=l,structure=container]","fields":[{"path":"name.legacyKey","before":"container-width-large"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"a5c38722-23","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width (default)"],"record":"945e6087-09e9-4f7d-bc2c-a94b87b35d03","name":"width[size=m,structure=container]","fields":[{"path":"name.legacyKey","before":"container-width-medium"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"a5c38722-24","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width (default)"],"record":"04b1b698-7e07-4e47-9753-284de29c36a2","name":"width[size=xs,structure=container]","fields":[{"path":"name.legacyKey","before":"container-width-extra-small"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"a5c38722-25","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width (default)"],"record":"5f5773d3-e2d0-431b-b461-f472499a7a1f","name":"width[size=xxxl,structure=container]","fields":[{"path":"name.legacyKey","before":"container-width-3x-large"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.9.0",
+      "version": "2.0.3",
+      "bump": "patch",
+      "date": "2026-11-27",
+      "commit": "7a22cbd98e481c2d56af60373b60312c4008a14e",
+      "commits": [
+        {
+          "commit": "7161bb00cb098860da8b68a7859f4a2d5ae1c6f2",
+          "date": "2026-11-26",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2197,"title":"feat(sdk): show the derived legacy name for every token and drop 164 pins","url":"https://github.com/adobe/spectrum-design-data/pull/2197"},
+          "entries": [
+            {"id":"7161bb00-0","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Focus ring"],"record":"fe914904-a368-414b-a4ac-21c0b0340d05","name":"color[object=focus-indicator]","fields":[{"path":"name.legacyKey","before":"focus-indicator-color"}]},
+            {"id":"7161bb00-1","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Value"],"record":"a7e9c20c-ab9b-46de-bf6a-c8fec9a8986b","name":"color[object=title]","fields":[{"path":"name.legacyKey","before":"title-color"}]},
+            {"id":"7161bb00-2","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (header to description)"],"record":"62e8853d-9c4f-4e9d-be75-0020344d13ee","name":"gap[anatomy=text,size=m]","fields":[{"path":"name.legacyKey","before":"text-gap-medium"}]},
+            {"id":"7161bb00-3","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (title to action button)"],"record":"9898011f-a47c-4d5d-a74e-70b5f8d0b91c","name":"gap[size=m,structure=base]","fields":[{"path":"name.legacyKey","before":"base-gap-medium"}]},
+            {"id":"7161bb00-4","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width (maximum)"],"record":"0d43922b-9c5b-4bd8-9e67-f53c8ffd44d3","name":"maximum-width[size=xl,structure=container]","fields":[{"path":"name.legacyKey","before":"container-maximum-width-extra-large"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-5","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Width (maximum)"],"record":"b9f37df2-24d3-4cbb-8ee7-e34d2f8b2057","name":"maximum-width[size=xxl,structure=container]","fields":[{"path":"name.legacyKey","before":"container-maximum-width-2x-large"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-6","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (top/side/bottom edge to content)"],"record":"4c8d7d30-f0fb-4306-b78a-09ec0f2ffd97","name":"padding[size=s,structure=container]","fields":[{"path":"name.legacyKey","before":"container-padding-small"}]},
+            {"id":"7161bb00-7","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Spacing (top/side/bottom edge to content)"],"record":"2e855806-0f65-4df0-9d8f-74428daa358d","name":"padding[size=xl,structure=container]","fields":[{"path":"name.legacyKey","before":"container-padding-extra-large"}]},
+            {"id":"7161bb00-8","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Components"],"record":"0299a7c3-3a4c-424c-8ffd-4ea9cad62c3e","name":"size[anatomy=visual,scale=desktop,scaleIndex=?]","fields":[{"path":"name.legacyKey","before":"visual-size-700"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-9","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Components"],"record":"7d5d9d24-05ad-4438-8542-b79ae0593a56","name":"size[anatomy=visual,scale=desktop,scaleIndex=?]","fields":[{"path":"name.legacyKey","before":"visual-size-600"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-10","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Components"],"record":"9d50a6bc-7194-47f5-aef0-7b37446618ff","name":"size[anatomy=visual,scale=desktop,scaleIndex=?]","fields":[{"path":"name.legacyKey","before":"visual-size-300"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-11","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Components"],"record":"cae804bb-ebef-480b-a98f-15452dff5650","name":"size[anatomy=visual,scale=desktop,scaleIndex=?]","fields":[{"path":"name.legacyKey","before":"visual-size-100"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-12","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Components"],"record":"cbd0511f-c73d-40fa-9dfa-619ee5a38472","name":"size[anatomy=visual,scale=desktop,scaleIndex=?]","fields":[{"path":"name.legacyKey","before":"visual-size-800"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-13","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Components"],"record":"d2b6af19-0151-4203-89da-6f61f88358ae","name":"size[anatomy=visual,scale=desktop,scaleIndex=?]","fields":[{"path":"name.legacyKey","before":"visual-size-500"}],"rationale":"Pin legacyKey / attach NOTES description from refine-from-sheets"},
+            {"id":"7161bb00-14","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Components"],"record":"10ddbd2f-ebf5-5023-aa64-66378d702f99","name":"size[anatomy=visual,scale=mobile,scaleIndex=?]","fields":[{"path":"name.legacyKey","before":"visual-size-100"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."},
+            {"id":"7161bb00-15","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Components"],"record":"7d55cf1b-1f33-5549-9f3b-45f61f913d78","name":"size[anatomy=visual,scale=mobile,scaleIndex=?]","fields":[{"path":"name.legacyKey","before":"visual-size-800"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."},
+            {"id":"7161bb00-16","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Components"],"record":"8c1fbaf8-9117-5882-bf02-65bb8fca5e7d","name":"size[anatomy=visual,scale=mobile,scaleIndex=?]","fields":[{"path":"name.legacyKey","before":"visual-size-500"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."},
+            {"id":"7161bb00-17","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Components"],"record":"96dfba6c-1687-575f-bd7a-c6bc81962afe","name":"size[anatomy=visual,scale=mobile,scaleIndex=?]","fields":[{"path":"name.legacyKey","before":"visual-size-700"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."},
+            {"id":"7161bb00-18","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Components"],"record":"b1fb3013-a13a-56b3-9f91-e1099791759a","name":"size[anatomy=visual,scale=mobile,scaleIndex=?]","fields":[{"path":"name.legacyKey","before":"visual-size-600"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."},
+            {"id":"7161bb00-19","kind":"token","change":"renamed","class":"api","bump":"patch","indirect":false,"contexts":["Components"],"record":"cb2dbb62-9fe3-57b8-8497-c7b238154919","name":"size[anatomy=visual,scale=mobile,scaleIndex=?]","fields":[{"path":"name.legacyKey","before":"visual-size-300"}],"rationale":"Mobile value: desktop x 1.25, rounded half up."}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.13.0",
+      "version": "3.0.0",
+      "bump": "major",
+      "date": "2026-11-29",
+      "commit": "4887fe24f97dc8204277b7b288cc6fe7694f6987",
+      "commits": [
+        {
+          "commit": "6053bbc3525b8fc716c199d2322639839c18f36e",
+          "date": "2026-11-29",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2296,"title":"feat(design-data): card loading becomes an isLoading option","url":"https://github.com/adobe/spectrum-design-data/pull/2296"},
+          "entries": [
+            {"id":"6053bbc3-0","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"card/options/isLoading","name":"isLoading","fields":[],"after":{"type":"boolean","default":false,"description":"Whether the card is loading. A loading card shows a placeholder background in the preview."}},
+            {"id":"6053bbc3-1","kind":"state","change":"removed","class":"api","bump":"major","indirect":false,"contexts":[],"record":"card/states/loading","name":"loading","fields":[],"before":{"name":"loading","trigger":"prop","description":"Content is loading; the card shows a placeholder background."}}
+          ],
+          "metadata": {"count":1,"fields":["scope.options.isLoading","scope.options.state"]}
+        }
+      ]
     }
   ]
 }
