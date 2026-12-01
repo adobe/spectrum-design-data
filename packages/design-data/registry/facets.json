@@ -103,10 +103,10 @@
     {
       "id": "current",
       "label": "Current",
-      "description": "Whether a navigation item is the current location (aria-current). Derived from `isSelected`.",
+      "description": "Whether a collection item is the current one (aria-current): the current location in side navigation, the current page in breadcrumbs. Derived from `isSelected` or `isCurrent`, whichever the component declares.",
       "source": "state-group",
       "values": ["false", "true"],
-      "from": ["isSelected"]
+      "from": ["isSelected", "isCurrent"]
     },
     {
       "id": "expanded",
@@ -123,14 +123,6 @@
       "source": "state-group",
       "values": ["single", "multiple"],
       "from": ["isMultiple"]
-    },
-    {
-      "id": "current",
-      "label": "Current",
-      "description": "Whether a collection item is the current one (the current page in breadcrumbs). Derived from `isCurrent`.",
-      "source": "state-group",
-      "values": ["false", "true"],
-      "from": ["isCurrent"]
     },
     {
       "id": "stepState",

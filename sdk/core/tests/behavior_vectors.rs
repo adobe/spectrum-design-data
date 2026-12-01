@@ -3083,3 +3083,149 @@ fn a_contract_without_a_timeout_transition_ignores_a_tick() {
     let steps = json!([{ "intent": "activate" }, { "tick": { "ms": 10 } }]);
     assert_eq!(clock_status(&contract, steps), Status::Pass);
 }
+
+fn fallthrough_failures(bindings: &Value) -> usize {
+    let mut contract = inline_group(json!("none"), json!(false));
+    contract["collection"]["item"]["parts"] =
+        json!({ "segment": { "role": "spinbutton", "handles": ["increment", "decrement"] } });
+    let key = |k: &str, item: u64| json!({ "input": { "key": k, "phase": "down", "item": item } });
+    let vectors = [
+        json!({
+            "name": "a key the item role does not bind goes to the group role",
+            "needs": ["keyboard"],
+            "start": { "items": [{}, {}, {}], "focused": 0 },
+            "steps": [key("ArrowRight", 0), key("ArrowRight", 1), key("ArrowLeft", 2)],
+            "expect": [
+                { "after": 1, "focused": 1 },
+                { "after": 2, "focused": 2 },
+                { "after": 3, "focused": 1 }
+            ]
+        }),
+        json!({
+            "name": "a key the item role binds stays with the item",
+            "needs": ["keyboard"],
+            "start": { "items": [{}, {}, {}], "focused": 0 },
+            "steps": [key("ArrowUp", 0), key("ArrowDown", 0)],
+            "expect": [{ "after": 2, "focused": 0, "emit": [] }]
+        }),
+        json!({
+            "name": "a key neither role binds does nothing",
+            "needs": ["keyboard"],
+            "start": { "items": [{}, {}, {}], "focused": 0 },
+            "steps": [key("Enter", 0)],
+            "expect": [{ "after": 1, "focused": 0, "emit": [] }]
+        }),
+    ];
+    run_vectors_with(
+        &contract,
+        &[],
+        &vectors,
+        RegistryData::embedded(),
+        &all_capabilities(),
+        Some(bindings),
+        &[],
+    )
+    .iter()
+    .inspect(|r| {
+        if let Status::Fail(f) = &r.status {
+            eprintln!("{}: {f:?}", r.name);
+        }
+    })
+    .filter(|r| matches!(r.status, Status::Fail(_)))
+    .count()
+}
+
+/// An item-addressed key the item's role has no entry for runs the container role's binding, so
+/// Left and Right reach the group's traversal while Up and Down stay with the segment.
+#[test]
+fn an_item_key_its_role_does_not_bind_runs_the_container_role_binding() {
+    let bindings = web_bindings();
+    assert_eq!(fallthrough_failures(&bindings), 0);
+    let mut no_group = bindings.clone();
+    no_group["roles"].as_object_mut().unwrap().remove("group");
+    assert!(fallthrough_failures(&no_group) > 0, "no group binding");
+    let mut swapped = bindings.clone();
+    swapped["roles"]["group"]["keyboard"] = json!([
+        { "key": "ArrowRight", "down": "navigate-previous" },
+        { "key": "ArrowLeft", "down": "navigate-next" }
+    ]);
+    assert!(fallthrough_failures(&swapped) > 0, "swapped group binding");
+    let mut greedy = bindings.clone();
+    greedy["roles"]["spinbutton"]["keyboard"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({ "key": "ArrowRight", "down": "increment" }));
+    assert!(fallthrough_failures(&greedy) > 0, "item role binds the key");
+}
+
+fn fallthrough_run(bindings: &Value, key: &str, phase: &str) -> Status {
+    let mut contract = inline_group(json!("none"), json!(false));
+    contract["collection"]["item"]["parts"] =
+        json!({ "segment": { "role": "spinbutton", "handles": ["increment", "decrement"] } });
+    let vector = json!({
+        "name": "one key",
+        "needs": ["keyboard"],
+        "start": { "items": [{}, {}, {}], "focused": 0 },
+        "steps": [{ "input": { "key": key, "phase": phase, "item": 0 } }],
+        "expect": [{ "after": 1, "focused": 1 }]
+    });
+    run_vectors_with(
+        &contract,
+        &[],
+        &[vector],
+        RegistryData::embedded(),
+        &all_capabilities(),
+        Some(bindings),
+        &[],
+    )
+    .remove(0)
+    .status
+}
+
+/// The item role wins a key both roles bind, and the fallthrough is by key, not by phase: a key
+/// the item role binds for another phase does not reach the group. A container role with no
+/// bindings entry is a no-op (a tab and its tablist bind no Enter, and that is a valid vector).
+#[test]
+fn the_item_role_wins_a_shared_key_and_a_missing_container_entry_is_a_no_op() {
+    let bindings = web_bindings();
+    assert!(matches!(
+        fallthrough_run(&bindings, "ArrowRight", "down"),
+        Status::Pass
+    ));
+
+    let mut shared = bindings.clone();
+    shared["roles"]["group"]["keyboard"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({ "key": "ArrowUp", "down": "navigate-next" }));
+    assert!(
+        matches!(fallthrough_run(&shared, "ArrowUp", "down"), Status::Fail(f) if f[0].contains("focused")),
+        "the item role binds ArrowUp, the group's binding must not also run"
+    );
+    let mut item_swallows = shared.clone();
+    item_swallows["roles"]["spinbutton"]["keyboard"] = json!([]);
+    assert!(
+        matches!(
+            fallthrough_run(&item_swallows, "ArrowUp", "down"),
+            Status::Pass
+        ),
+        "with the item entry gone the group's ArrowUp runs"
+    );
+
+    let mut other_phase = bindings.clone();
+    other_phase["roles"]["group"]["keyboard"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({ "key": "ArrowUp", "up": "navigate-next" }));
+    assert!(
+        matches!(fallthrough_run(&other_phase, "ArrowUp", "up"), Status::Fail(f) if f[0].contains("focused")),
+        "the item role binds ArrowUp (down only): the key up must not reach the group"
+    );
+
+    let mut no_group = bindings.clone();
+    no_group["roles"].as_object_mut().unwrap().remove("group");
+    assert!(
+        matches!(fallthrough_run(&no_group, "ArrowRight", "down"), Status::Fail(f) if f[0].contains("focused item") || f[0].contains("focused")),
+        "no group entry: the key does nothing and focus stays"
+    );
+}
