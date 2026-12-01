@@ -283,7 +283,10 @@
     "scope": {
       "component": "radio-button",
       "part": "container",
-      "property": "component-size-difference"
+      "property": "component-size-difference",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Component size (down)",
     "contextRole": ["size"],
@@ -295,7 +298,10 @@
     "scope": {
       "component": "radio-button",
       "part": "container",
-      "property": "component-size-width-ratio"
+      "property": "component-size-width-ratio",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Component size (down)",
     "contextRole": ["size"],
@@ -307,7 +313,10 @@
     "scope": {
       "component": "radio-button",
       "part": "container",
-      "property": "component-size-minimum-perspective"
+      "property": "component-size-minimum-perspective",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Component size (down)",
     "contextRole": ["size"],
@@ -615,7 +624,10 @@
     "scope": {
       "component": "radio-button",
       "part": "label",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "state": ["hover"]
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -626,7 +638,10 @@
     "scope": {
       "component": "radio-button",
       "part": "label",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -637,7 +652,10 @@
     "scope": {
       "component": "radio-button",
       "part": "label",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "state": ["keyboard-focus"]
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -734,7 +752,10 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "state": ["hover"]
+      }
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -745,7 +766,10 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -756,7 +780,10 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "state": ["keyboard-focus"]
+      }
     },
     "context": "Control",
     "contextRole": ["control"],

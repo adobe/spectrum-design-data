@@ -14,7 +14,10 @@
     "scope": {
       "component": "link",
       "part": "text",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "state": ["hover"]
+      }
     },
     "context": "Text",
     "contextRole": ["label"],
@@ -25,7 +28,10 @@
     "scope": {
       "component": "link",
       "part": "text",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Text",
     "contextRole": ["label"],
@@ -36,7 +42,10 @@
     "scope": {
       "component": "link",
       "part": "text",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "state": ["keyboard-focus"]
+      }
     },
     "context": "Text",
     "contextRole": ["label"],
@@ -63,7 +72,8 @@
       "part": "text",
       "property": "content-color",
       "options": {
-        "variant": "secondary"
+        "variant": "secondary",
+        "state": ["hover"]
       }
     },
     "context": "Text",
@@ -77,7 +87,8 @@
       "part": "text",
       "property": "content-color",
       "options": {
-        "variant": "secondary"
+        "variant": "secondary",
+        "state": ["down"]
       }
     },
     "context": "Text",
@@ -91,7 +102,8 @@
       "part": "text",
       "property": "content-color",
       "options": {
-        "variant": "secondary"
+        "variant": "secondary",
+        "state": ["keyboard-focus"]
       }
     },
     "context": "Text",
