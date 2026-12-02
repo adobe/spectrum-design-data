@@ -15,7 +15,9 @@
     "errorMessage",
     "hideDragIcon",
     "inputType",
-    "width"
+    "width",
+    "minLength",
+    "maxLength"
   ],
   "parts": {
     "container": {

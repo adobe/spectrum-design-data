@@ -566,6 +566,24 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.16.0",
+      "version": "3.2.1",
+      "bump": "patch",
+      "date": "2026-12-02",
+      "commit": "3181025d5745be38a1be6f6e7ba7aceeb64ea8e9",
+      "commits": [
+        {
+          "commit": "703a27f3545374fa83d9911ba83c2858b530c09d",
+          "date": "2026-12-01",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2341,"title":"feat(design-data): pin token states in checkbox, menu and segmented-control relationships","url":"https://github.com/adobe/spectrum-design-data/pull/2341"},
+          "entries": [
+            {"id":"703a27f3-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Disabled"],"scope":{"property":"color","options":{"isDisabled":true}},"record":"01f94f5d-9de4-50d7-b217-91d5834e01b2","name":"color[isDisabled=?]","fields":[{"path":"scope.options.isDisabled","after":true}]},
+            {"id":"703a27f3-1","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Disabled"],"scope":{"property":"content-color","options":{"isDisabled":true}},"record":"b1c08998-2064-58c4-9e06-349ae16613fd","name":"content-color[isDisabled=?]","fields":[{"path":"scope.options.isDisabled","after":true}]}
+          ]
+        }
+      ]
     }
   ]
 }

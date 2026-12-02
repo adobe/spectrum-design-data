@@ -57,6 +57,10 @@
     "helpText": {
       "type": "string"
     },
+    "errorMessage": {
+      "type": "string",
+      "description": "Message shown when the value is invalid."
+    },
     "segments": {
       "type": "array",
       "description": "The segments of the field, in reading order. Each entry is drawn as one copy of the segment part. The request supplies them: the field does not build them from the granularity, the hour cycle or the locale. A placeholder segment shows its format text (for example hh) instead of a value, and a literal entry is a separator such as a colon.",

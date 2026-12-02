@@ -1682,6 +1682,222 @@
         }
       ],
       "component": "date-field"
+    },
+    {
+      "name": "segmented-text-field: ArrowRight in a disabled group does not move focus",
+      "needs": ["keyboard"],
+      "start": {
+        "isDisabled": true,
+        "items": [
+          {
+            "value": 1
+          },
+          {
+            "value": 1
+          },
+          {
+            "value": 1
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0,
+          "emit": []
+        }
+      ],
+      "component": "segmented-text-field"
+    },
+    {
+      "name": "segmented-text-field: ArrowLeft in a disabled group does not move focus",
+      "needs": ["keyboard"],
+      "start": {
+        "isDisabled": true,
+        "items": [
+          {
+            "value": 1
+          },
+          {
+            "value": 1
+          },
+          {
+            "value": 1
+          }
+        ],
+        "focused": 2
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowLeft",
+            "phase": "down",
+            "item": 2
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 2,
+          "emit": []
+        }
+      ],
+      "component": "segmented-text-field"
+    },
+    {
+      "name": "time-field: ArrowRight in a disabled group does not move focus",
+      "needs": ["keyboard"],
+      "start": {
+        "isDisabled": true,
+        "items": [
+          {
+            "value": 1
+          },
+          {
+            "value": 1
+          },
+          {
+            "value": 1
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0,
+          "emit": []
+        }
+      ],
+      "component": "time-field"
+    },
+    {
+      "name": "time-field: ArrowLeft in a disabled group does not move focus",
+      "needs": ["keyboard"],
+      "start": {
+        "isDisabled": true,
+        "items": [
+          {
+            "value": 1
+          },
+          {
+            "value": 1
+          },
+          {
+            "value": 1
+          }
+        ],
+        "focused": 2
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowLeft",
+            "phase": "down",
+            "item": 2
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 2,
+          "emit": []
+        }
+      ],
+      "component": "time-field"
+    },
+    {
+      "name": "date-field: ArrowRight in a disabled group does not move focus",
+      "needs": ["keyboard"],
+      "start": {
+        "isDisabled": true,
+        "items": [
+          {
+            "value": 1
+          },
+          {
+            "value": 1
+          },
+          {
+            "value": 1
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0,
+          "emit": []
+        }
+      ],
+      "component": "date-field"
+    },
+    {
+      "name": "date-field: ArrowLeft in a disabled group does not move focus",
+      "needs": ["keyboard"],
+      "start": {
+        "isDisabled": true,
+        "items": [
+          {
+            "value": 1
+          },
+          {
+            "value": 1
+          },
+          {
+            "value": 1
+          }
+        ],
+        "focused": 2
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowLeft",
+            "phase": "down",
+            "item": 2
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 2,
+          "emit": []
+        }
+      ],
+      "component": "date-field"
     }
   ]
 }
