@@ -1,9 +1,7 @@
 {
   "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
   "component": "calendar",
-  "state": [
-    "isDisabled"
-  ],
+  "state": ["isDisabled"],
   "facets": {
     "disabled": {
       "from": "isDisabled",
@@ -25,14 +23,8 @@
   "collection": {
     "slot": "day",
     "item": {
-      "extends": [
-        "interactive"
-      ],
-      "state": [
-        "isSelected",
-        "isDisabled",
-        "isUnavailable"
-      ],
+      "extends": ["interactive"],
+      "state": ["isSelected", "isDisabled", "isUnavailable"],
       "facets": {
         "selected": {
           "from": "isSelected",
@@ -56,10 +48,7 @@
           }
         },
         "inert": {
-          "from": [
-            "isDisabled",
-            "isUnavailable"
-          ],
+          "from": ["isDisabled", "isUnavailable"],
           "values": {
             "true": {
               "isDisabled": true
@@ -131,6 +120,10 @@
     "traversal": {
       "kind": "grid",
       "columns": 7,
+      "skipAll": {
+        "facet": "disabled",
+        "is": "true"
+      },
       "wrap": false,
       "skip": {
         "facet": "disabled",
@@ -158,5 +151,16 @@
       "level": "A",
       "title": "Name, Role, Value"
     }
-  ]
+  ],
+  "semantics": {
+    "day-grid": {
+      "disabled": {
+        "ariaState": "aria-disabled",
+        "map": {
+          "false": "false",
+          "true": "true"
+        }
+      }
+    }
+  }
 }

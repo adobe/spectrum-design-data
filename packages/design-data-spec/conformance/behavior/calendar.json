@@ -2,9 +2,7 @@
   "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
   "component": "calendar",
   "pins": {
-    "state": [
-      "isDisabled"
-    ],
+    "state": ["isDisabled"],
     "wcag": [
       {
         "criterion": "1.3.1",
@@ -88,11 +86,13 @@
       "expect": [
         {
           "after": 1,
-          "focused": 9
+          "focused": 9,
+          "emit": []
         },
         {
           "after": 2,
-          "focused": 8
+          "focused": 8,
+          "emit": []
         }
       ]
     },
@@ -151,11 +151,13 @@
       "expect": [
         {
           "after": 1,
-          "focused": 15
+          "focused": 15,
+          "emit": []
         },
         {
           "after": 2,
-          "focused": 8
+          "focused": 8,
+          "emit": []
         }
       ]
     },
@@ -220,11 +222,13 @@
       "expect": [
         {
           "after": 1,
-          "focused": 12
+          "focused": 12,
+          "emit": []
         },
         {
           "after": 2,
-          "focused": 9
+          "focused": 9,
+          "emit": []
         }
       ]
     },
@@ -285,7 +289,8 @@
       "expect": [
         {
           "after": 1,
-          "focused": 24
+          "focused": 24,
+          "emit": []
         }
       ]
     },
@@ -342,12 +347,13 @@
       "expect": [
         {
           "after": 1,
-          "focused": 10
+          "focused": 10,
+          "emit": []
         }
       ]
     },
     {
-      "name": "Home and End go to the start and end of the week",
+      "name": "Home and End go to the start and end of the week (the date grid pattern's choice)",
       "start": {
         "items": [
           {},
@@ -401,16 +407,18 @@
       "expect": [
         {
           "after": 1,
-          "focused": 7
+          "focused": 7,
+          "emit": []
         },
         {
           "after": 2,
-          "focused": 13
+          "focused": 13,
+          "emit": []
         }
       ]
     },
     {
-      "name": "Control+Home and Control+End go to the first and last day",
+      "name": "Control+Home and Control+End go to the first and last day (the date grid pattern's choice)",
       "start": {
         "items": [
           {},
@@ -462,11 +470,13 @@
       "expect": [
         {
           "after": 1,
-          "focused": 0
+          "focused": 0,
+          "emit": []
         },
         {
           "after": 2,
-          "focused": 34
+          "focused": 34,
+          "emit": []
         }
       ]
     },
@@ -683,9 +693,7 @@
           "emit": [
             {
               "change": {
-                "isSelected": [
-                  8
-                ]
+                "isSelected": [8]
               }
             }
           ]
@@ -1001,6 +1009,721 @@
               "aria-disabled": "false"
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "ArrowLeft at the first day stays put",
+      "start": {
+        "items": [
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-previous",
+          "axis": "column"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "ArrowRight at the last day stays put",
+      "start": {
+        "items": [
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ],
+        "focused": 34
+      },
+      "steps": [
+        {
+          "intent": "navigate-next",
+          "axis": "column"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 34,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "ArrowUp on the first week stays put",
+      "start": {
+        "items": [
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ],
+        "focused": 3
+      },
+      "steps": [
+        {
+          "intent": "navigate-previous",
+          "axis": "row"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 3,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "ArrowDown on the last week stays put",
+      "start": {
+        "items": [
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ],
+        "focused": 31
+      },
+      "steps": [
+        {
+          "intent": "navigate-next",
+          "axis": "row"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 31,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "pressing an already selected day emits nothing",
+      "start": {
+        "items": [
+          {},
+          {},
+          {},
+          {},
+          {
+            "isSelected": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "activate",
+          "item": 4
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [],
+          "itemAria": [
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "true",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "selecting a day clears the previously selected one",
+      "start": {
+        "items": [
+          {},
+          {},
+          {},
+          {
+            "isSelected": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "item": 8,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [8]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a disabled calendar does not move focus on ArrowRight",
+      "start": {
+        "items": [
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ],
+        "focused": 8,
+        "isDisabled": true
+      },
+      "steps": [
+        {
+          "intent": "navigate-next",
+          "axis": "column"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 8,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "a disabled calendar does not move focus on ArrowDown",
+      "start": {
+        "items": [
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ],
+        "focused": 8,
+        "isDisabled": true
+      },
+      "steps": [
+        {
+          "intent": "navigate-next",
+          "axis": "row"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 8,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "a disabled calendar sets aria-disabled on the day grid",
+      "start": {
+        "items": [
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ],
+        "isDisabled": true
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "disabled": "true"
+          },
+          "aria": {
+            "aria-disabled": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "an enabled calendar sets aria-disabled false on the day grid",
+      "start": {
+        "items": [
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "disabled": "false"
+          },
+          "aria": {
+            "aria-disabled": "false"
+          }
         }
       ]
     }
