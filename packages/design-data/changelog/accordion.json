@@ -900,6 +900,23 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.16.0",
+      "version": "5.1.5",
+      "bump": "patch",
+      "date": "2026-12-02",
+      "commit": "3181025d5745be38a1be6f6e7ba7aceeb64ea8e9",
+      "commits": [
+        {
+          "commit": "627137170933f6680dd5566c7413f8a0b931404d",
+          "date": "2026-12-02",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2328,"title":"feat(design-data): per-component sizeMap in a recipe slot (sizeMapByComponent)","url":"https://github.com/adobe/spectrum-design-data/pull/2328"},
+          "entries": [
+            {"id":"62713717-0","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"accordion/visual/parts/actions","name":"actions","fields":[{"path":"sizeMapByComponent.switch.s","after":"m"}]}
+          ]
+        }
+      ]
     }
   ]
 }

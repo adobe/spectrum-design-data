@@ -1,5 +1,89 @@
 # @adobe/spectrum-design-data
 
+## 4.16.0
+
+### Minor Changes
+
+- [#2340](https://github.com/adobe/spectrum-design-data/pull/2340) [`b1977c0`](https://github.com/adobe/spectrum-design-data/commit/b1977c08ed10dcbca23fa72b5ac5b5996690627e) Thanks [@GarthDB](https://github.com/GarthDB)! - Add an optional `value` to behavior contracts: the `state` option the user changes and an app
+  binds two-way.
+  - Schema and spec: `value` is a string option id. SPEC-127 (error) requires it in `state` and
+    rejects it on a contract with `range` or `ranges`, where `range.value` marks the bound option.
+  - Data: checkbox, switch and action-button bind `isSelected`; text-field, text-area and
+    search-field bind `value`. Contracts with no user-changed option, and groups whose selection
+    lives in their items, omit it.
+
+- [#2351](https://github.com/adobe/spectrum-design-data/pull/2351) [`ec721cc`](https://github.com/adobe/spectrum-design-data/commit/ec721cc77218ba2cb8119de29391437355948856) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the alert-dialog behavior contract. Alert, standard and takeover dialog
+  declare the `overlay` block: modal, focus on the container, focus restored and
+  a constant `aria-modal`. A press outside closes none of them.
+
+- [#2341](https://github.com/adobe/spectrum-design-data/pull/2341) [`703a27f`](https://github.com/adobe/spectrum-design-data/commit/703a27f3545374fa83d9911ba83c2858b530c09d) Thanks [@GarthDB](https://github.com/GarthDB)! - Pin the token state into `scope.options.state` for 23 menu, checkbox and
+  segmented-control relationship records, and the `isDisabled` boolean for 4
+  disabled records in segmented-control and tabs. Renders are unchanged; the
+  spec sheet states cells now show the pinned state.
+
+- [#2353](https://github.com/adobe/spectrum-design-data/pull/2353) [`c194d57`](https://github.com/adobe/spectrum-design-data/commit/c194d57e447ef7881ed93802984e6c2999714877) Thanks [@GarthDB](https://github.com/GarthDB)! - Add behavior contracts for popover, contextual help and coach mark, with
+  conformance suites. Popover and contextual help are non-modal dialogs: Escape
+  and a press outside close them, the focus moves in on open and returns to the
+  trigger on close. Contextual help's action button toggles the popover and
+  exposes `aria-expanded` and a constant `aria-haspopup`. A coach mark is a
+  non-modal dialog that Escape closes but a press outside does not. Each gets an
+  `isOpen` option. The accessibility spec's dialog row no longer says modal.
+
+- [#2354](https://github.com/adobe/spectrum-design-data/pull/2354) [`7f34d29`](https://github.com/adobe/spectrum-design-data/commit/7f34d29ad83d19bc9f6fa6c56fdebdf122d7743c) Thanks [@GarthDB](https://github.com/GarthDB)! - Add segment editing to the segmented-text-field, time-field and date-field
+  behavior contracts. A segment is a range item that wraps over its own
+  minValue and maxValue (an hour segment steps 12 to 1 and 1 to 12). ArrowUp
+  and ArrowDown step it, Home and End jump to the limits, and Backspace and
+  Delete clear it. The web spinbutton role gains the Backspace and Delete keys.
+  The behavior schema accepts `range` on an inline collection item.
+
+- [#2360](https://github.com/adobe/spectrum-design-data/pull/2360) [`c6973f9`](https://github.com/adobe/spectrum-design-data/commit/c6973f92bbe9e25589612788eeb40eaf2dac3b91) Thanks [@GarthDB](https://github.com/GarthDB)! - Disabling a date field, time field or segmented text field now disables every segment.
+  The segment traversal opts in to `skipAll`, so arrow keys no longer move focus and the
+  segments are not tab stops. Vectors cover the disabled and enabled group.
+
+- [#2328](https://github.com/adobe/spectrum-design-data/pull/2328) [`6271371`](https://github.com/adobe/spectrum-design-data/commit/627137170933f6680dd5566c7413f8a0b931404d) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `sizeMapByComponent` to a recipe `slot` part: a per-component override of the
+  slot's shared `sizeMap`, so one slot can size each accepted component on its own
+  scale. A size with no override uses `sizeMap`. SPEC-108 checks the override
+  (accepted component names, host sizes, nested sizes in the component's scale).
+
+  The accordion `actions` slot uses it so the Small switch draws at Medium (Figma
+  node 10093:5812: 58 wide); the Small action button stays Small. Every other
+  component renders unchanged.
+
+- [#2352](https://github.com/adobe/spectrum-design-data/pull/2352) [`9ca0880`](https://github.com/adobe/spectrum-design-data/commit/9ca0880a7ac00d0ec535f2aaf47bdc1a3409761f) Thanks [@GarthDB](https://github.com/GarthDB)! - Text field and text area behavior contracts now model validation display.
+  - New `invalid`, `hasHelpText` and `hasErrorMessage` facets.
+  - `aria-invalid` reads the `invalid` facet.
+  - An `aria-describedby` relation links the field to its help text: the error
+    message while invalid, otherwise the help text.
+  - Adds WCAG 3.3.1, 3.3.2 and 3.3.3, and conformance vectors.
+  - Validation rules are not modeled yet.
+
+- [#2355](https://github.com/adobe/spectrum-design-data/pull/2355) [`cccf95a`](https://github.com/adobe/spectrum-design-data/commit/cccf95a9cc07d0deb2fbec881815a63891f1b455) Thanks [@GarthDB](https://github.com/GarthDB)! - Add validation rule options to the input components: `minLength` and `maxLength` on text field
+  and text area, `pattern` on text field, `inputType` on text field, `errorMessage` on number
+  field, date field and time field, and `isRequired` on checkbox. Names match React Spectrum S2,
+  except `inputType`: it mirrors the text area option, and S2 calls it `type` (with `tel` and
+  `search`), tracked separately. No rendering changes.
+
+### Patch Changes
+
+- [#2350](https://github.com/adobe/spectrum-design-data/pull/2350) [`aefe694`](https://github.com/adobe/spectrum-design-data/commit/aefe694585512f8950f8804679d55359ee3f1071) Thanks [@GarthDB](https://github.com/GarthDB)! - Add grid traversal to behavior contracts.
+  - Schema: `collection.traversal` takes `kind: grid` and `columns` (a positive whole
+    number); a binding entry may carry `axis` (`row` or `column`) and the key names
+    `Shift+PageUp`, `Shift+PageDown`, `Control+Home` and `Control+End`.
+  - Registry: event intents `navigate-page-next`, `navigate-page-previous`,
+    `navigate-year-next` and `navigate-year-previous`.
+  - Runner: item `i` is at row `i / columns`, column `i % columns`. `navigate-next` and
+    `navigate-previous` move one item, or a row with axis `row`; `navigate-first` and
+    `navigate-last` with axis `column` go to the row ends. Edges do nothing unless `wrap`
+    is set, and `skip` applies in the direction of travel. The page and year intents keep
+    the focus and raise `visible-range-change` with the direction and the unit. A flat
+    collection is unchanged.
+  - SPEC-119 checks `kind` and `columns` of a grid traversal.
+  - Web bindings: role `grid`. Spec: new "Grid" section. No component uses it yet.
+
+- [#2356](https://github.com/adobe/spectrum-design-data/pull/2356) [`c254238`](https://github.com/adobe/spectrum-design-data/commit/c2542382ab053cd97364f3c94cd7bd1b266d3fa4) Thanks [@GarthDB](https://github.com/GarthDB)! - Add an opt-in `traversal.skipAll` guard to behavior collections.
+
+  A group's disabled state can now disable every item of its collection.
+
 ## 4.15.0
 
 ### Minor Changes

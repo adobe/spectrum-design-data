@@ -863,6 +863,34 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.16.0",
+      "version": "2.2.4",
+      "bump": "patch",
+      "date": "2026-12-02",
+      "commit": "3181025d5745be38a1be6f6e7ba7aceeb64ea8e9",
+      "commits": [
+        {
+          "commit": "703a27f3545374fa83d9911ba83c2858b530c09d",
+          "date": "2026-12-01",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2341,"title":"feat(design-data): pin token states in checkbox, menu and segmented-control relationships","url":"https://github.com/adobe/spectrum-design-data/pull/2341"},
+          "entries": [
+            {"id":"703a27f3-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Component size (down)"],"scope":{"property":"component-size-difference","options":{"state":["down"]}},"record":"ad3cb471-4c89-5194-bfd6-3e6bc5337580","name":"component-size-difference[state=?]","fields":[{"path":"scope.options.state","after":["down"]}]},
+            {"id":"703a27f3-1","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Component size (down)"],"scope":{"property":"component-size-width-ratio","options":{"state":["down"]}},"record":"e1ad2af8-62fb-5313-912a-db775aa7f146","name":"component-size-width-ratio[state=?]","fields":[{"path":"scope.options.state","after":["down"]}]},
+            {"id":"703a27f3-2","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Component size (down)"],"scope":{"property":"component-size-minimum-perspective","options":{"state":["down"]}},"record":"18d2ff5c-6527-58bc-aa5d-53fe634a117f","name":"component-size-minimum-perspective[state=?]","fields":[{"path":"scope.options.state","after":["down"]}]},
+            {"id":"703a27f3-3","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label and icon"],"scope":{"property":"content-color","options":{"state":["hover"]}},"record":"c3d2b98f-df5c-5b4a-990f-10205733e69b","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["hover"]}]},
+            {"id":"703a27f3-4","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label and icon"],"scope":{"property":"content-color","options":{"state":["down"]}},"record":"227949b0-8231-5846-b20b-adcfbe85ca71","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["down"]}]},
+            {"id":"703a27f3-5","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label and icon"],"scope":{"property":"content-color","options":{"state":["keyboard-focus"]}},"record":"1a2c5ecb-4560-5e86-af4a-af40049def34","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["keyboard-focus"]}]},
+            {"id":"703a27f3-6","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Description"],"scope":{"property":"content-color","options":{"state":["hover"]}},"record":"acc2d2a3-383d-56f9-8504-065074fa79ce","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["hover"]}]},
+            {"id":"703a27f3-7","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Description"],"scope":{"property":"content-color","options":{"state":["down"]}},"record":"5e0ed4d5-a712-5cdb-8b3f-5ba0c44a7afa","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["down"]}]},
+            {"id":"703a27f3-8","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Description"],"scope":{"property":"content-color","options":{"state":["keyboard-focus"]}},"record":"d51ac94f-0049-5438-845a-6a36708347be","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["keyboard-focus"]}]},
+            {"id":"703a27f3-9","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Checkmark icon"],"scope":{"property":"content-color","options":{"state":["hover"]}},"record":"c8127e3b-507d-5606-a5a3-e31313d37c85","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["hover"]}]},
+            {"id":"703a27f3-10","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Checkmark icon"],"scope":{"property":"content-color","options":{"state":["down"]}},"record":"87893cb3-0229-5569-9a88-8838afb295cc","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["down"]}]},
+            {"id":"703a27f3-11","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Checkmark icon"],"scope":{"property":"content-color","options":{"state":["keyboard-focus"]}},"record":"3d143718-b283-5f8e-9cdf-da0e703839c7","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["keyboard-focus"]}]}
+          ]
+        }
+      ]
     }
   ]
 }
