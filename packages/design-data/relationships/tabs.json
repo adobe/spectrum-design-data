@@ -404,7 +404,10 @@
       "component": "tabs",
       "part": "selection-indicator",
       "property": "color",
-      "attribute": "border"
+      "attribute": "border",
+      "options": {
+        "isDisabled": true
+      }
     },
     "context": "Disabled",
     "contextRole": ["state"],
@@ -415,7 +418,10 @@
     "scope": {
       "component": "tabs",
       "part": "label",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "isDisabled": true
+      }
     },
     "context": "Disabled",
     "contextRole": ["state"],

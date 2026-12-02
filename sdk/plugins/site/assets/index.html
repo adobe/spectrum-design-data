@@ -903,6 +903,7 @@
       import { platformSwitcher } from "./platform-switcher.js";
       import {
         altText,
+        announcement,
         stepOptions,
         stepRows,
         stepStates,
@@ -2394,7 +2395,14 @@
             $("bhv-fig").replaceChildren();
           }
         }
-        $("bhv-live").textContent = `${at === 0 ? "Start" : `Step ${at} of ${n}, ${text}`}: ${vector.status}`;
+        // Cleared first so an identical step on a repeated click is announced again.
+        const live = $("bhv-live");
+        const said = announcement(C.name, file, vector, at);
+        live.textContent = "";
+        requestAnimationFrame(() => {
+          if (seq === bhvSeq && bhv.at === at && bhv.vector === vector)
+            live.textContent = said;
+        });
       }
 
       $("bhv-vector").addEventListener("change", (e) => {
