@@ -290,16 +290,27 @@ fn replay(
         let start: Map<String, Value> = v["start"].as_object().cloned().unwrap_or_default();
         let mut s = Session::new(&model, registry, caps, bindings, &start).unwrap();
         assert_eq!(s.snapshot(), t.start, "{name} / {}: start", r.name);
+        let expects = v["expect"].as_array().cloned().unwrap_or_default();
         for (i, step) in v["steps"].as_array().unwrap().iter().enumerate() {
-            s.step(step)
-                .unwrap_or_else(|e| panic!("{name} / {} step {}: {e}", r.name, i + 1));
-            assert_eq!(
-                s.snapshot(),
-                t.steps[i],
-                "{name} / {} step {}",
-                r.name,
-                i + 1
-            );
+            let at = format!("{name} / {} step {}", r.name, i + 1);
+            let raised = s.step(step).unwrap_or_else(|e| panic!("{at}: {e}"));
+            let snap = s.snapshot();
+            assert_eq!(snap.raised, raised, "{at}");
+            assert_eq!(snap, t.steps[i], "{at}");
+            // Judged against the vector's own recorded expectations, not a second implementation.
+            for e in expects.iter().filter(|e| e["after"] == i as u64 + 1) {
+                for (f, want) in e["facets"].as_object().into_iter().flatten() {
+                    let want = want.as_str().map_or_else(|| want.to_string(), String::from);
+                    assert_eq!(snap.facets[f], want, "{at}: {f}");
+                }
+                if let Some(want) = e["focus"].as_str() {
+                    assert_eq!(snap.focus.as_deref(), Some(want), "{at}: focus");
+                }
+                for (attr, want) in e["aria"].as_object().into_iter().flatten() {
+                    let got = snap.aria.values().find_map(|a| a.get(attr)).cloned();
+                    assert_eq!(got.flatten().as_deref(), want.as_str(), "{at}: {attr}");
+                }
+            }
         }
         n += 1;
     }
@@ -318,11 +329,11 @@ fn suite_files(dir: &std::path::Path, out: &mut Vec<PathBuf>) {
     out.sort();
 }
 
-/// One semantics: a `Session` stepped through a vector gives, step by step, the snapshot the
-/// traced runner records. Component suites and the web key suites (`bindings/web`, whose `input`
+/// A `Session` stepped through a vector meets the vector's recorded expectations step by step
+/// (the runner drives the same `Session`, so its traced snapshots agree too). Component suites and the web key suites (`bindings/web`, whose `input`
 /// steps resolve through the real web key bindings, `axis` included) are all replayed.
 #[test]
-fn session_matches_every_traced_vector() {
+fn session_replays_every_vector_to_its_expectations() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../packages/design-data-spec/conformance/behavior");
     let all = contracts();
