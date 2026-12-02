@@ -70,7 +70,9 @@
         { "key": "PageUp", "down": "increment" },
         { "key": "PageDown", "down": "decrement" },
         { "key": "Home", "down": "set-min" },
-        { "key": "End", "down": "set-max" }
+        { "key": "End", "down": "set-max" },
+        { "key": "Backspace", "down": "clear" },
+        { "key": "Delete", "down": "clear" }
       ]
     },
     "toolbar": {

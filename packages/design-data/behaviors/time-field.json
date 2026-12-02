@@ -20,13 +20,13 @@
   "collection": {
     "slot": "default",
     "item": {
-      "extends": ["interactive"],
-      "state": ["isPlaceholder"],
+      "extends": ["range"],
+      "state": ["isDisabled", "value", "minValue", "maxValue"],
       "facets": {
         "hasValue": {
-          "from": "isPlaceholder",
+          "from": "value",
           "values": {
-            "false": true
+            "false": [null]
           },
           "otherwise": "true"
         }
@@ -36,7 +36,36 @@
           "role": "spinbutton",
           "focus": "tab-stop"
         }
-      }
+      },
+      "range": {
+        "value": "value",
+        "min": "minValue",
+        "max": "maxValue",
+        "wrap": "inclusive"
+      },
+      "transitions": [
+        {
+          "on": "clear",
+          "guard": {
+            "all": [
+              {
+                "facet": "disabled",
+                "is": "false"
+              },
+              {
+                "facet": "hasValue",
+                "is": "true"
+              }
+            ]
+          },
+          "do": {
+            "set": {
+              "value": null
+            }
+          },
+          "emit": "change"
+        }
+      ]
     },
     "traversal": {
       "wrap": false,
