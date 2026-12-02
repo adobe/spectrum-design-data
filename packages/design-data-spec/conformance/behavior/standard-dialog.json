@@ -132,6 +132,77 @@
           ]
         }
       ]
+    },
+    {
+      "name": "an open standard dialog has the focus on its container and exposes aria-modal",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "true"
+          },
+          "focus": "container",
+          "aria": {
+            "aria-modal": "true"
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "dismiss closes the standard dialog and restores the focus to the trigger",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false"
+          },
+          "focus": "trigger",
+          "emit": [
+            {
+              "change": {
+                "isOpen": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a press outside does not close the standard dialog",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "press-outside"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "true"
+          },
+          "emit": []
+        }
+      ]
     }
   ]
 }
