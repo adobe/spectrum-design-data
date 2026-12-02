@@ -1,5 +1,104 @@
 # @adobe/design-data-spec
 
+## 7.14.0
+
+### Minor Changes
+
+- [#2312](https://github.com/adobe/spectrum-design-data/pull/2312) [`e66025c`](https://github.com/adobe/spectrum-design-data/commit/e66025cd58d1cf439052cba0e7842ebe1af526d5) Thanks [@GarthDB](https://github.com/GarthDB)! - Add behavior contracts for Breadcrumbs and Steplist (arrow navigation).
+  - Both: a `collection` of inline link items with roving traversal (no wrap, Home and End reach the
+    first and last enabled item). The adapter binds the keys; no new bindings or roles.
+  - Breadcrumbs: facet `current` (from `isCurrent`) exposes `aria-current` `page` on the current item.
+    The truncated menu, separators and orientation keys are left out.
+  - Steplist: facet `stepState` (completed, current, incomplete) exposes `aria-current` `step` on the
+    current step. Incomplete steps are skipped by traversal and do not activate;
+    completed and current steps are reachable.
+  - Registry: facets `current` and `stepState`.
+
+- [#2323](https://github.com/adobe/spectrum-design-data/pull/2323) [`e6620e8`](https://github.com/adobe/spectrum-design-data/commit/e6620e8d1ce52f7476158a23da9986fd5ae48ec3) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the Standard dialog and Takeover dialog behavior contracts and exempt Tray
+  (deprecated).
+  - Data: both dialogs gain the `isOpen` option and extend the new `dialog`
+    pattern. `dismiss` closes an open dialog and emits `change`. The `container`
+    part has role `dialog` and no focus, and `aria-labelledby` points at the
+    `title` part. The web bindings map Escape on a `dialog` to `dismiss` on key
+    down.
+  - Registry: `tray` is a `deprecated` behavior exemption.
+  - Spec: a Dialogs section, and 10 component vectors plus 3 web key vectors.
+    Initial and return focus, the focus trap, outside press and Alert dialog are
+    not covered.
+  - The `accessibility` block stays and the render is unchanged. The spec sheets
+    of both dialogs change: a new `isOpen` Options row and the Keyboard row label
+    `Web key bindings (dialog)`. The embedded registry changes, hence the wasm
+    patch.
+
+- [#2324](https://github.com/adobe/spectrum-design-data/pull/2324) [`2bc2577`](https://github.com/adobe/spectrum-design-data/commit/2bc2577eb71868c1457b53fcc536e523378e7071) Thanks [@GarthDB](https://github.com/GarthDB)! - Add hierarchical collections to the behavior vector runner.
+  - Schema: a collection's `traversal` may have `hierarchy: { expanded: <item facet> }`; a
+    vector's `start.items` entries may then carry `children`.
+  - Registry: event intents `navigate-in` (expand a collapsed item, else move to its first
+    child) and `navigate-out` (collapse an expanded item, else move to its parent).
+  - Runner: items are numbered in document order; `navigate-*` and `wrap` pass over the
+    descendants of a collapsed item; each item exposes `aria-level`, `aria-setsize` and
+    `aria-posinset`, and a leaf exposes no `aria-expanded`.
+  - SPEC-119 checks the `hierarchy` facet and the item's `expand` and `collapse` transitions;
+    SPEC-120 numbers nested start items.
+  - Spec: new "Hierarchy" section. Nested `children` is the only shape; no component uses it yet.
+
+- [#2332](https://github.com/adobe/spectrum-design-data/pull/2332) [`f3817f0`](https://github.com/adobe/spectrum-design-data/commit/f3817f02db13ffe529a6d5080f412f73b010c38c) Thanks [@GarthDB](https://github.com/GarthDB)! - Add an `overlay` block to behavior contracts.
+  - Schema: `overlay: { modal, initialFocus, restoreFocus }`; a `semantics` entry may be a
+    constant (`value`, no facet), so `aria-modal` and `aria-haspopup` can be fixed values; a
+    vector's `expect` entry may carry `focus`.
+  - Registry: event intent `press-outside`.
+  - Runner: a logical focus target set from `initialFocus` when the `open` facet turns `true`
+    and back to the external role `trigger` when it turns `false` and `restoreFocus` is set.
+    `modal` only declares the focus trap, the inert page and `aria-modal`; the runner models
+    no Tab cycling.
+  - SPEC-118, SPEC-119 and SPEC-120 check the block, the constant semantic and `expect.focus`;
+    a modal overlay must expose `aria-modal` and have no `press-outside` transition.
+  - Spec: new "Overlays" section. No component uses the block yet.
+
+- [#2326](https://github.com/adobe/spectrum-design-data/pull/2326) [`1277600`](https://github.com/adobe/spectrum-design-data/commit/1277600ad08b345e73113a4f51295d3d5e59fb4f) Thanks [@GarthDB](https://github.com/GarthDB)! - Add behavior contracts for Segmented text field, Time field and Date field (segment navigation).
+  - Each: a `group` container and a `collection` of segments. Every segment is a tab stop and
+    carries the role `spinbutton`; ArrowLeft and ArrowRight move focus through the group role
+    (no wrap).
+  - Facet `hasValue` on each segment is `false` while `isPlaceholder` is set. The contract only says a
+    segment is empty; the platform supplies the localized text.
+  - Left out: increment and decrement keys, segment limits and values, and separator entries.
+
+- [#2310](https://github.com/adobe/spectrum-design-data/pull/2310) [`80bb941`](https://github.com/adobe/spectrum-design-data/commit/80bb9417a06d17480311c55cd093611d777e4686) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the Side navigation behavior contract (`collection` block) and exempt
+  Bottom navigation (Android).
+  - Data: Side navigation has an inline item contract. Its `row` has role `link`,
+    `tab-stop` focus and `press: activate`. `activate` chooses `isSelected` unless
+    the item is disabled, and emits `change`. The item exposes `aria-current`
+    (`true` maps to `page`, `false` to `false`) through the new facet `current`.
+    The `choose` mode comes from the `selection` facet (`selectionMode`: none,
+    single or multiple) and `allowsEmpty` is false, so the current page cannot be
+    cleared. There is no `traversal`: items are reached with Tab.
+  - Registry: facet `current` (`false`, `true`); `bottom-navigation-android` is a
+    `deprecated` behavior exemption.
+  - Spec: 11 conformance vectors. Nesting (`level`, `disclosure-button`) and the
+    container landmark are not covered.
+  - The `accessibility` block stays; the spec sheet and the render are
+    unchanged. The embedded registry changes, hence the wasm patch.
+
+- [#2316](https://github.com/adobe/spectrum-design-data/pull/2316) [`07a4a8c`](https://github.com/adobe/spectrum-design-data/commit/07a4a8cc692fa60bd1c05e37f2055997b1a67dcd) Thanks [@GarthDB](https://github.com/GarthDB)! - Add behavior contracts for Tag and Tag group. A tag has the `listitem` role, a `removable` facet
+  derived from `isRemovable`, and a `dismiss` intent that emits `remove` while the tag is removable
+  and not disabled; a completed press on its clear button dismisses it. A tag group has the `list`
+  role and a roving arrow traversal that does not wrap and skips disabled tags; choosing does
+  nothing, so `isSelected` on a tag stays display only. The adapter binds Delete and Backspace to
+  `dismiss` and moves focus after a removal.
+
+### Patch Changes
+
+- [#2311](https://github.com/adobe/spectrum-design-data/pull/2311) [`b12e603`](https://github.com/adobe/spectrum-design-data/commit/b12e603ce53b6271ade37939cbd8cbdf446dfa66) Thanks [@GarthDB](https://github.com/GarthDB)! - An item-addressed key (`input.item` in a behavior vector) that the item's role
+  has no binding for, in any phase, now runs the container role's binding on the
+  group, so Left and Right can reach a group's traversal while Up and Down stay
+  with an item that binds them. A key the item role binds, even for another
+  phase, stays with the item; a container role with no bindings entry does
+  nothing. The web bindings gain a `group` role with ArrowRight and ArrowLeft
+  (`navigate-next`, `navigate-previous`). Swatch group and Select box group
+  declare a traversal, so group-level arrows now navigate them (new vectors in
+  `bindings/web/group.json`); the other `group` contracts declare none and are
+  unchanged.
+
 ## 7.13.0
 
 ### Minor Changes

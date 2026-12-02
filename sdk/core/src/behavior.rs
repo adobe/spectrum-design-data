@@ -108,6 +108,54 @@ pub struct VectorResult {
     pub component: String,
     pub name: String,
     pub status: Status,
+    /// What every step did; `Some` only from the `*_traced` entry points. A vector that fails
+    /// part-way keeps the steps it reached.
+    pub trace: Option<VectorTrace>,
+}
+
+/// The state of a run at one point of a vector: `start` (step 0) and after each step. Serialized
+/// as the `design-data behavior test --trace json` output (documented in sdk/cli/AGENTS.md, "behavior test --trace").
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VectorTrace {
+    pub start: TraceStep,
+    pub steps: Vec<TraceStep>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TraceStep {
+    /// The step as the vector gave it; `null` for the start snapshot.
+    pub step: Value,
+    pub options: Map<String, Value>,
+    /// `hovered`, `pressed`, `focusVisible`: the interaction flags the contract publishes.
+    pub interaction: BTreeMap<String, bool>,
+    pub facets: BTreeMap<String, String>,
+    /// ARIA state keyed by part, then attribute (`null`: absent). `aria_state` flattens these.
+    pub aria: BTreeMap<String, BTreeMap<String, Option<String>>>,
+    /// Per-axis ARIA (`ranges` contracts): axis, then attribute.
+    pub axis_aria: BTreeMap<String, BTreeMap<String, Option<String>>>,
+    /// Events the step raised or emitted.
+    pub raised: Vec<Value>,
+    /// An `overlay` contract's logical focus target.
+    pub focus: Option<String>,
+    /// A `collection` contract's focused item and per-item state.
+    pub group: Option<GroupTrace>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GroupTrace {
+    pub focused: usize,
+    pub items: Vec<ItemTrace>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ItemTrace {
+    pub options: Map<String, Value>,
+    pub facets: BTreeMap<String, String>,
+    pub aria: BTreeMap<String, Option<String>>,
 }
 
 /// A contract flattened with the patterns it extends.
@@ -297,8 +345,25 @@ fn aria_state(
     facets: &BTreeMap<String, String>,
     axis: Option<&str>,
 ) -> BTreeMap<String, Option<String>> {
-    let mut out = BTreeMap::new();
-    for entries in m.semantics.values().filter_map(Value::as_object) {
+    aria_by_part(m, options, facets, axis)
+        .into_values()
+        .flatten()
+        .collect()
+}
+
+/// [`aria_state`] keyed by the part whose `semantics` expose each attribute.
+fn aria_by_part(
+    m: &Machine,
+    options: &Map<String, Value>,
+    facets: &BTreeMap<String, String>,
+    axis: Option<&str>,
+) -> BTreeMap<String, BTreeMap<String, Option<String>>> {
+    let mut parts = BTreeMap::new();
+    for (part, entries) in &m.semantics {
+        let Some(entries) = entries.as_object() else {
+            continue;
+        };
+        let mut out = BTreeMap::new();
         for (key, sem) in entries {
             let Some(attr) = sem.get("ariaState").and_then(Value::as_str) else {
                 continue;
@@ -330,8 +395,9 @@ fn aria_state(
             };
             out.insert(attr.to_string(), value);
         }
+        parts.insert(part.clone(), out);
     }
-    out
+    parts
 }
 
 /// Checks a vector's `relations` expectation against the contract's `relations` in the current
@@ -918,6 +984,7 @@ fn dispatch(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn run_vector(
     m: &Machine,
     registry: &RegistryData,
@@ -926,6 +993,7 @@ fn run_vector(
     contract: &Value,
     item: Option<&Result<Machine, String>>,
     v: &Value,
+    mut trace: Option<&mut VectorTrace>,
 ) -> Result<Vec<String>, String> {
     let (collection, overlay) = (contract.get("collection"), contract.get("overlay"));
     let steps = v
@@ -980,6 +1048,30 @@ fn run_vector(
         };
     }
     let mut failures = Vec::new();
+    let snapshot = |run: &Run,
+                    group: &Option<Group>,
+                    focus: &Option<String>,
+                    step: &Value,
+                    raised: &[Value]| {
+        let facets = run.facets();
+        TraceStep {
+            step: step.clone(),
+            aria: aria_by_part(m, &run.options, &facets, None),
+            axis_aria: axes_of(m)
+                .into_iter()
+                .map(|a| (a.to_string(), aria_state(m, &run.options, &facets, Some(a))))
+                .collect(),
+            options: run.options.clone(),
+            interaction: run.interaction.clone(),
+            facets,
+            raised: raised.to_vec(),
+            focus: focus.clone(),
+            group: group.as_ref().map(Group::trace),
+        }
+    };
+    if let Some(t) = trace.as_deref_mut() {
+        t.start = snapshot(&run, &group, &focus, &Value::Null, &[]);
+    }
     let expects = v.get("expect").and_then(Value::as_array);
     if overlay.is_none() {
         for e in expects.into_iter().flatten() {
@@ -1112,6 +1204,9 @@ fn run_vector(
         if let Some(o) = overlay {
             run.track_focus(&mut focus, o, was_open)
                 .map_err(|e| format!("step {n}: {e}"))?;
+        }
+        if let Some(t) = trace.as_deref_mut() {
+            t.steps.push(snapshot(&run, &group, &focus, s, &raised));
         }
         let facets = run.facets();
         for e in expects
@@ -1299,6 +1394,52 @@ pub fn run_vectors_with(
     bindings: Option<&Value>,
     contracts: &[Value],
 ) -> Vec<VectorResult> {
+    run_vectors_impl(
+        contract,
+        patterns,
+        vectors,
+        registry,
+        capabilities,
+        bindings,
+        contracts,
+        false,
+    )
+}
+
+/// [`run_vectors_with`] that also records a [`VectorTrace`] per vector. The same code judges the
+/// vector, so its status is the one the untraced run gives.
+pub fn run_vectors_traced(
+    contract: &Value,
+    patterns: &[BehaviorPatternRecord],
+    vectors: &[Value],
+    registry: &RegistryData,
+    capabilities: &HashSet<String>,
+    bindings: Option<&Value>,
+    contracts: &[Value],
+) -> Vec<VectorResult> {
+    run_vectors_impl(
+        contract,
+        patterns,
+        vectors,
+        registry,
+        capabilities,
+        bindings,
+        contracts,
+        true,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn run_vectors_impl(
+    contract: &Value,
+    patterns: &[BehaviorPatternRecord],
+    vectors: &[Value],
+    registry: &RegistryData,
+    capabilities: &HashSet<String>,
+    bindings: Option<&Value>,
+    contracts: &[Value],
+    traced: bool,
+) -> Vec<VectorResult> {
     let component = contract
         .get("component")
         .and_then(Value::as_str)
@@ -1323,6 +1464,7 @@ pub fn run_vectors_with(
                 .filter(|c| !capabilities.contains(*c))
                 .map(String::from)
                 .collect();
+            let mut trace = traced.then(VectorTrace::default);
             let status = if !missing.is_empty() {
                 Status::NotApplicable(missing)
             } else {
@@ -1337,6 +1479,7 @@ pub fn run_vectors_with(
                             contract,
                             item.as_ref(),
                             v,
+                            trace.as_mut(),
                         ) {
                             Ok(f) if f.is_empty() => Status::Pass,
                             Ok(f) => Status::Fail(f),
@@ -1349,6 +1492,7 @@ pub fn run_vectors_with(
                 component: component.clone(),
                 name,
                 status,
+                trace,
             }
         })
         .collect()
@@ -1598,6 +1742,7 @@ fn read_json(path: &Path) -> Result<Value, CoreError> {
 
 fn suite_failure(component: &str, why: String) -> VectorResult {
     VectorResult {
+        trace: None,
         component: component.to_string(),
         name: "(suite)".into(),
         status: Status::Fail(vec![why]),
@@ -1618,6 +1763,42 @@ pub fn run_dir(
     only: Option<&str>,
     platform: Option<&str>,
     capabilities: &HashSet<String>,
+) -> Result<Vec<VectorResult>, CoreError> {
+    run_dir_impl(
+        behaviors_dir,
+        suites_dir,
+        only,
+        platform,
+        capabilities,
+        false,
+    )
+}
+
+/// [`run_dir`] with a [`VectorTrace`] on every vector that ran.
+pub fn run_dir_traced(
+    behaviors_dir: &Path,
+    suites_dir: &Path,
+    only: Option<&str>,
+    platform: Option<&str>,
+    capabilities: &HashSet<String>,
+) -> Result<Vec<VectorResult>, CoreError> {
+    run_dir_impl(
+        behaviors_dir,
+        suites_dir,
+        only,
+        platform,
+        capabilities,
+        true,
+    )
+}
+
+fn run_dir_impl(
+    behaviors_dir: &Path,
+    suites_dir: &Path,
+    only: Option<&str>,
+    platform: Option<&str>,
+    capabilities: &HashSet<String>,
+    traced: bool,
 ) -> Result<Vec<VectorResult>, CoreError> {
     let contracts = TokenGraph::load_spec_behaviors(behaviors_dir)?;
     let pattern_dir = behaviors_dir.join("patterns");
@@ -1664,7 +1845,7 @@ pub fn run_dir(
             }
             match contracts.iter().find(|c| c.component == component) {
                 Some(c) => {
-                    out.extend(run_vectors_with(
+                    out.extend(run_vectors_impl(
                         &c.raw,
                         &patterns,
                         &vectors,
@@ -1672,11 +1853,13 @@ pub fn run_dir(
                         &component_caps,
                         platform.and_then(|p| bindings.get(p)),
                         &raws,
+                        traced,
                     ));
                     // Reported only when it fails, so a conformant suite's vector count is its own.
                     let issues = check_contract(&c.raw, &patterns, suite.get("pins"));
                     if !issues.is_empty() {
                         out.push(VectorResult {
+                            trace: None,
                             component: component.to_string(),
                             name: "(pins)".into(),
                             status: Status::Fail(issues),
@@ -1741,7 +1924,7 @@ pub fn run_dir(
                     })
                     .cloned()
                     .collect();
-                out.extend(run_vectors_with(
+                out.extend(run_vectors_impl(
                     &c.raw,
                     &patterns,
                     &scoped,
@@ -1749,6 +1932,7 @@ pub fn run_dir(
                     &caps,
                     Some(file),
                     &raws,
+                    traced,
                 ));
             }
             if !matched && only.is_none() {

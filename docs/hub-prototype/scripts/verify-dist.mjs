@@ -34,6 +34,11 @@ export const MARKERS = [
     '"ariaState":"aria-checked"',
     "keyboard and ARIA map data",
   ],
+  [
+    "rsp/behavior/checkbox.json",
+    "activate turns it on",
+    "behavior replay vectors",
+  ],
 ];
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), "../dist");

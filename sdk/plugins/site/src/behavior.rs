@@ -1,0 +1,161 @@
+// Copyright 2026 Adobe. All rights reserved.
+// This file is licensed to you under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License. You may obtain a copy
+// of the License at http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software distributed under
+// the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+// OF ANY KIND, either express or implied. See the License for the specific language
+// governing permissions and limitations under the License.
+
+//! `behavior/<component>.json`: a component's conformance vectors with the trace core's
+//! traced runner records for each, so the explorer replays them without a runner of its own.
+
+use std::collections::BTreeMap;
+use std::path::Path;
+
+use design_data_core::behavior::{all_capabilities, run_dir_traced, Status};
+use design_data_core::discovery::discover_json_files;
+use design_data_core::graph::TokenGraph;
+use design_data_core::registry::RegistryData;
+use serde_json::{json, Map, Value};
+
+/// Where the contracts and suites are, and which platform's key suites to show (none: the
+/// platform has no key bindings, so only intent vectors are written).
+pub struct BehaviorSource<'a> {
+    pub behaviors: &'a Path,
+    pub suites: &'a Path,
+    pub key_platform: Option<&'a str>,
+}
+
+/// One `(component, JSON)` per entry of `wanted` (`(file name, canonical name)`) that has a
+/// contract and at least one vector.
+pub fn behavior_files(
+    src: &BehaviorSource,
+    wanted: &[(String, String)],
+) -> Result<Vec<(String, String)>, String> {
+    let results = run_dir_traced(src.behaviors, src.suites, None, None, &all_capabilities())
+        .map_err(|e| e.to_string())?;
+    let contracts = TokenGraph::load_spec_behaviors(src.behaviors).map_err(|e| e.to_string())?;
+    let mut sources: Vec<(Option<String>, Value)> = Vec::new();
+    for path in discover_json_files(src.suites).map_err(|e| e.to_string())? {
+        let text = std::fs::read_to_string(&path).map_err(|e| e.to_string())?;
+        let suite: Value =
+            serde_json::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
+        let platform = suite
+            .get("platform")
+            .and_then(Value::as_str)
+            .map(String::from);
+        for v in suite["vectors"].as_array().into_iter().flatten() {
+            sources.push((platform.clone(), v.clone()));
+        }
+    }
+    let registry = RegistryData::embedded();
+    let mut out = Vec::new();
+    for (file, contract_name) in wanted {
+        // Under a platform alias the contract may be the alias's or its target's.
+        let Some(contract) = [file, contract_name]
+            .iter()
+            .find_map(|n| contracts.iter().find(|c| &&c.component == n))
+        else {
+            continue;
+        };
+        let contract_name = &contract.component;
+        let mut state_names = BTreeMap::new();
+        let mut vectors = Vec::new();
+        for r in results.iter().filter(|r| &r.component == contract_name) {
+            let traced: &[_] = r.trace.as_ref().map_or(&[], |t| &t.steps);
+            let Some((platform, v)) = sources.iter().find(|(_, v)| {
+                v["name"] == r.name.as_str()
+                    && v["steps"].as_array().is_some_and(|s| {
+                        s.len() >= traced.len() && traced.iter().zip(s).all(|(t, s)| &t.step == s)
+                    })
+            }) else {
+                continue;
+            };
+            if platform.is_some() && platform.as_deref() != src.key_platform {
+                continue;
+            }
+            let (status, reasons) = match &r.status {
+                Status::Pass => ("pass", vec![]),
+                Status::Fail(w) => ("fail", w.clone()),
+                Status::NotApplicable(m) => ("not-applicable", m.clone()),
+            };
+            let steps: Vec<Value> = v["steps"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .enumerate()
+                .map(|(i, step)| {
+                    let expect: Vec<&Value> = v["expect"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .filter(|e| e["after"] == i + 1)
+                        .collect();
+                    let mut s = traced
+                        .get(i)
+                        .and_then(|t| serde_json::to_value(t).ok())
+                        .unwrap_or_else(|| json!({ "step": step }));
+                    for k in s["interaction"]
+                        .as_object()
+                        .into_iter()
+                        .flatten()
+                        .map(|(k, _)| k.clone())
+                        .collect::<Vec<_>>()
+                    {
+                        if let Some(n) = registry.facet(&k).and_then(|f| f.state_name.clone()) {
+                            state_names.insert(k, n);
+                        }
+                    }
+                    s["expect"] = json!(expect);
+                    strip(&mut s);
+                    s
+                })
+                .collect();
+            let mut doc = json!({
+                "name": r.name, "status": status, "reasons": reasons, "steps": steps,
+                "start": r.trace.as_ref().and_then(|t| serde_json::to_value(&t.start).ok()).map(|mut s| { strip(&mut s); s }),
+            });
+            if let Some(n) = v.get("needs").filter(|n| !n.is_null()) {
+                doc["needs"] = n.clone();
+            }
+            if let Some(p) = platform {
+                doc["platform"] = json!(p);
+            }
+            vectors.push(doc);
+        }
+        // Intent vectors first, then the platform's key vectors; each group keeps suite order.
+        vectors.sort_by_key(|v: &Value| v.get("platform").is_some());
+        if vectors.is_empty() {
+            continue;
+        }
+        let parts: Map<String, Value> = contract.raw["parts"]
+            .as_object()
+            .into_iter()
+            .flatten()
+            .map(|(k, p)| (k.clone(), p.get("role").cloned().unwrap_or(Value::Null)))
+            .collect();
+        let doc = json!({
+            "component": file, "contract": contract_name, "parts": parts,
+            "stateNames": state_names, "vectors": vectors,
+        });
+        out.push((
+            format!("behavior/{file}.json"),
+            serde_json::to_string(&doc).map_err(|e| e.to_string())?,
+        ));
+    }
+    Ok(out)
+}
+
+/// Drop the fields a step left empty: they only cost bytes, and the page reads each as absent.
+fn strip(step: &mut Value) {
+    if let Some(m) = step.as_object_mut() {
+        m.retain(|k, v| {
+            k == "step"
+                || !(v.is_null()
+                    || v.as_array().is_some_and(Vec::is_empty)
+                    || v.as_object().is_some_and(Map::is_empty))
+        });
+    }
+}

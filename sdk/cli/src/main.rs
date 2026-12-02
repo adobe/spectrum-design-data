@@ -265,6 +265,15 @@ enum Commands {
         /// Write the data without the renderer; the page then shows that it has no engine
         #[arg(long)]
         data_only: bool,
+        /// Behavior contracts (default: `packages/design-data/behaviors`); with the suites, writes `behavior/<component>.json`
+        #[arg(long, value_name = "DIR")]
+        behaviors_path: Option<PathBuf>,
+        /// Conformance suites (default: `packages/design-data-spec/conformance/behavior`)
+        #[arg(long, value_name = "DIR")]
+        suites_path: Option<PathBuf>,
+        /// Show this platform's key vectors in the behavior files (e.g. `web`); without it only intent vectors
+        #[arg(long, value_name = "PLATFORM")]
+        key_platform: Option<String>,
     },
     /// Suggest candidate anatomy parts from relationships, for human review (draft)
     AnatomySuggest {
@@ -782,6 +791,14 @@ enum BehaviorSub {
         /// key bindings, and only its key vectors (default: every platform's key vectors)
         #[arg(long, value_name = "PLATFORM")]
         platform: Option<String>,
+        /// Also record what happened at every step (`json`): a JSON array with one object per
+        /// vector (suite, name, status, reasons, start, steps). Goes to stdout, with the usual
+        /// report on stderr, unless --trace-output names a file
+        #[arg(long, value_name = "FORMAT", value_parser = ["json"])]
+        trace: Option<String>,
+        /// Write the trace to this file instead of stdout
+        #[arg(long, value_name = "FILE", requires = "trace")]
+        trace_output: Option<PathBuf>,
     },
 }
 
@@ -1849,6 +1866,7 @@ fn run_suggest_context(
 }
 
 /// Write a static, server-free component explorer (see `design-data-site`).
+#[allow(clippy::too_many_arguments)]
 fn run_site(
     out: PathBuf,
     components: Vec<String>,
@@ -1857,6 +1875,9 @@ fn run_site(
     text_metrics: Option<PathBuf>,
     engine: Option<PathBuf>,
     data_only: bool,
+    behaviors_path: Option<PathBuf>,
+    suites_path: Option<PathBuf>,
+    key_platform: Option<String>,
 ) -> miette::Result<ExitCode> {
     if engine.is_none() && !data_only {
         miette::bail!(
@@ -1874,6 +1895,21 @@ fn run_site(
     };
     let (graph, _, platform, restrictions) =
         load_visual_env_restricted(path, visuals_path, true, None)?;
+    // Found from the working directory like `behavior test`; a tree without them has no replay.
+    let behaviors = probe_dir(behaviors_path, "packages/design-data/behaviors").ok();
+    let suites = probe_dir(
+        suites_path,
+        "packages/design-data-spec/conformance/behavior",
+    )
+    .ok();
+    let behavior = behaviors
+        .as_deref()
+        .zip(suites.as_deref())
+        .map(|(behaviors, suites)| design_data_site::BehaviorSource {
+            behaviors,
+            suites,
+            key_platform: key_platform.as_deref(),
+        });
     let count = design_data_site::write_site(
         &graph,
         &restrictions,
@@ -1882,6 +1918,7 @@ fn run_site(
         platform.as_ref(),
         table.as_deref(),
         engine.as_deref(),
+        behavior.as_ref(),
     )
     .map_err(|e| miette::miette!("{e}"))?;
     eprintln!("Wrote site for {count} component(s) to {}", out.display());
@@ -2274,8 +2311,10 @@ fn run_behavior_test(
     suites_path: Option<PathBuf>,
     without: &[String],
     platform: Option<String>,
+    trace: Option<String>,
+    trace_output: Option<PathBuf>,
 ) -> miette::Result<ExitCode> {
-    use design_data_core::behavior::{all_capabilities, run_dir, Status};
+    use design_data_core::behavior::{all_capabilities, run_dir, run_dir_traced, Status};
     let behaviors = probe_dir(behaviors_path, "packages/design-data/behaviors")?;
     let suites = probe_dir(
         suites_path,
@@ -2287,7 +2326,12 @@ fn run_behavior_test(
             miette::bail!("unknown capability '{w}'");
         }
     }
-    let results = run_dir(
+    let run = if trace.is_some() {
+        run_dir_traced
+    } else {
+        run_dir
+    };
+    let results = run(
         &behaviors,
         &suites,
         component.as_deref(),
@@ -2295,6 +2339,39 @@ fn run_behavior_test(
         &caps,
     )
     .into_diagnostic()?;
+    // The trace owns stdout unless it goes to a file, so the report moves to stderr.
+    let to_stderr = trace.is_some() && trace_output.is_none();
+    macro_rules! say {
+        ($($a:tt)*) => {
+            if to_stderr { eprintln!($($a)*) } else { println!($($a)*) }
+        };
+    }
+    if trace.is_some() {
+        let docs: Vec<serde_json::Value> = results
+            .iter()
+            .map(|r| {
+                let (status, reasons) = match &r.status {
+                    Status::Pass => ("pass", vec![]),
+                    Status::Fail(w) => ("fail", w.clone()),
+                    Status::NotApplicable(m) => ("not-applicable", m.clone()),
+                };
+                let t = serde_json::to_value(&r.trace).unwrap_or_default();
+                serde_json::json!({
+                    "suite": r.component,
+                    "name": r.name,
+                    "status": status,
+                    "reasons": reasons,
+                    "start": t.get("start"),
+                    "steps": t.get("steps").cloned().unwrap_or_else(|| serde_json::json!([])),
+                })
+            })
+            .collect();
+        let text = serde_json::to_string_pretty(&docs).into_diagnostic()?;
+        match &trace_output {
+            Some(f) => std::fs::write(f, text + "\n").into_diagnostic()?,
+            None => println!("{text}"),
+        }
+    }
     if results.is_empty() {
         miette::bail!(
             "no conformance suite found for {}",
@@ -2307,7 +2384,7 @@ fn run_behavior_test(
             Status::Pass => pass += 1,
             Status::NotApplicable(missing) => {
                 na += 1;
-                println!(
+                say!(
                     "n/a  {} / {} (needs {})",
                     r.component,
                     r.name,
@@ -2316,14 +2393,14 @@ fn run_behavior_test(
             }
             Status::Fail(why) => {
                 fail += 1;
-                println!("FAIL {} / {}", r.component, r.name);
+                say!("FAIL {} / {}", r.component, r.name);
                 for w in why {
-                    println!("       {w}");
+                    say!("       {w}");
                 }
             }
         }
     }
-    println!("{pass} passed, {fail} failed, {na} not applicable");
+    say!("{pass} passed, {fail} failed, {na} not applicable");
     Ok(if fail == 0 {
         ExitCode::SUCCESS
     } else {
@@ -5622,7 +5699,17 @@ fn main() -> ExitCode {
                 suites_path,
                 without,
                 platform,
-            } => run_behavior_test(component, behaviors_path, suites_path, &without, platform),
+                trace,
+                trace_output,
+            } => run_behavior_test(
+                component,
+                behaviors_path,
+                suites_path,
+                &without,
+                platform,
+                trace,
+                trace_output,
+            ),
         },
         Commands::Platform { sub } => match sub {
             PlatformSub::List { format } => run_platform_list(format),
@@ -5703,6 +5790,9 @@ fn main() -> ExitCode {
             text_metrics,
             engine,
             data_only,
+            behaviors_path,
+            suites_path,
+            key_platform,
         } => run_site(
             out,
             components,
@@ -5711,6 +5801,9 @@ fn main() -> ExitCode {
             text_metrics,
             engine,
             data_only,
+            behaviors_path,
+            suites_path,
+            key_platform,
         ),
         Commands::AnatomySuggest {
             components,
