@@ -23,6 +23,7 @@ fileGroups:
     - "tui/tests/**/*.rs"
     - "wasm/src/**/*.rs"
     - "wasm-visual/src/**/*.rs"
+    - "wasm-behavior/src/**/*.rs"
     - "plugins/*/src/**/*.rs"
     - "plugins/*/tests/**/*.rs"
     - "*/build.rs"
