@@ -17,6 +17,10 @@
     }
   ],
   "options": {
+    "errorMessage": {
+      "type": "string",
+      "description": "Message shown when the value is invalid."
+    },
     "label": {
       "type": "string"
     },

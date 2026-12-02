@@ -71,6 +71,11 @@
     }
   ],
   "options": {
+    "isRequired": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the checkbox must be selected to be valid."
+    },
     "label": {
       "type": "string",
       "description": "When the label is not defined, the checkbox appears as a standalone checkbox."

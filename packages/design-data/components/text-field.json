@@ -88,6 +88,39 @@
     }
   ],
   "options": {
+    "minLength": {
+      "type": "integer",
+      "description": "Minimum number of characters the value must have to be valid."
+    },
+    "maxLength": {
+      "type": "integer",
+      "description": "Maximum number of characters the value may have to be valid."
+    },
+    "pattern": {
+      "type": "string",
+      "description": "Regular expression the whole value must match to be valid."
+    },
+    "inputType": {
+      "type": "string",
+      "default": "text",
+      "values": [
+        {
+          "value": "text"
+        },
+        {
+          "value": "url"
+        },
+        {
+          "value": "phone"
+        },
+        {
+          "value": "email"
+        },
+        {
+          "value": "password"
+        }
+      ]
+    },
     "label": { "type": "string" },
     "labelPosition": {
       "type": "string",
