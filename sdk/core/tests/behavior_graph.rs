@@ -63,7 +63,12 @@ fn ids(g: &Graph) -> Vec<&str> {
     v
 }
 
-fn edge<'a>(g: &'a Graph, from: &str, to: &str, intent: &str) -> Option<&'a design_data_core::behavior::Edge> {
+fn edge<'a>(
+    g: &'a Graph,
+    from: &str,
+    to: &str,
+    intent: &str,
+) -> Option<&'a design_data_core::behavior::Edge> {
     g.edges
         .iter()
         .find(|e| e.from == from && e.to == to && e.intent == intent)
@@ -111,7 +116,10 @@ fn toast_times_out_only_when_auto_dismissible() {
     let g = graph("toast");
     assert_eq!(ids(&g), ["open=false", "open=true"]);
     let timeout = edge(&g, "open=true", "open=false", "timeout").unwrap();
-    assert_eq!(timeout.guard.as_deref(), Some("open=true and autoDismissible=true"));
+    assert_eq!(
+        timeout.guard.as_deref(),
+        Some("open=true and autoDismissible=true")
+    );
     assert!(edge(&g, "open=true", "open=false", "dismiss").is_some());
 
     // The same contract without the option has no timeout edge.
@@ -167,12 +175,24 @@ fn exploration_is_deterministic() {
 #[test]
 fn a_limit_sets_truncated_and_says_so() {
     let c = contract("radio-group");
-    let g = graph_with(&c, Limits { max_states: 2, max_depth: 12 });
+    let g = graph_with(
+        &c,
+        Limits {
+            max_states: 2,
+            max_depth: 12,
+        },
+    );
     assert!(g.truncated);
     assert!(g.nodes.len() <= 2);
     assert!(g.notes.iter().any(|n| n.starts_with("Truncated")));
     assert!(g.to_svg().contains("Truncated"));
-    let g = graph_with(&contract("checkbox"), Limits { max_states: 200, max_depth: 0 });
+    let g = graph_with(
+        &contract("checkbox"),
+        Limits {
+            max_states: 200,
+            max_depth: 0,
+        },
+    );
     assert!(g.truncated);
     assert_eq!(g.nodes.len(), 1);
     assert!(!graph("checkbox").truncated);
@@ -191,9 +211,19 @@ fn every_contract_explores_within_the_default_limits() {
     for c in contracts() {
         let name = c["component"].as_str().unwrap().to_string();
         let model = Model::new(&c, &patterns(), &contracts()).unwrap();
-        let g = explore(&model, RegistryData::embedded(), &all_capabilities(), Limits::default());
+        let g = explore(
+            &model,
+            RegistryData::embedded(),
+            &all_capabilities(),
+            Limits::default(),
+        );
         let g = g.unwrap_or_else(|e| panic!("{name}: {e}"));
-        eprintln!("{name}: {} nodes, {} edges, truncated {}", g.nodes.len(), g.edges.len(), g.truncated);
+        eprintln!(
+            "{name}: {} nodes, {} edges, truncated {}",
+            g.nodes.len(),
+            g.edges.len(),
+            g.truncated
+        );
     }
 }
 
@@ -238,7 +268,13 @@ fn session_matches_every_traced_vector() {
                     break;
                 }
                 s.step(step).unwrap();
-                assert_eq!(s.snapshot(), t.steps[i], "{component} / {} step {}", r.name, i + 1);
+                assert_eq!(
+                    s.snapshot(),
+                    t.steps[i],
+                    "{component} / {} step {}",
+                    r.name,
+                    i + 1
+                );
             }
             replayed += 1;
         }
@@ -257,11 +293,16 @@ fn a_session_rejects_what_it_cannot_run() {
     assert!(s.step(&json!({ "intent": "nope" })).is_err());
     assert!(s.step(&json!({})).is_err());
     assert!(s.step(&json!({ "item": 0, "intent": "activate" })).is_err());
-    assert!(s.step(&json!({ "input": { "key": "Enter", "phase": "down" } })).is_err());
+    assert!(s
+        .step(&json!({ "input": { "key": "Enter", "phase": "down" } }))
+        .is_err());
     assert!(s.step(&json!({ "set": { "hovered": true } })).is_err());
     let start: Map<String, Value> = json!({ "items": [{}] }).as_object().unwrap().clone();
     assert!(Session::new(&model, registry, &caps, None, &start).is_err());
     let raised = s.step(&json!({ "intent": "activate" })).unwrap();
-    assert_eq!(raised, vec![json!({ "change": { "isSelected": true, "isIndeterminate": false } })]);
+    assert_eq!(
+        raised,
+        vec![json!({ "change": { "isSelected": true, "isIndeterminate": false } })]
+    );
     assert_eq!(s.snapshot().facets["checked"], "checked");
 }

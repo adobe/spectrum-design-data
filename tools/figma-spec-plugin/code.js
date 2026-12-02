@@ -742,7 +742,7 @@ function placeholderBlock(b) {
 // continuation repeats the header), so a payload can carry part of a big block.
 const TABLE_CHUNK = 25;
 function splitBlocks(blocks) {
-  return blocks.flatMap((b) => {
+  return blocks.filter((b) => b.kind !== "diagram").flatMap((b) => {
     if (b.kind === "table" && b.rows.length > TABLE_CHUNK) {
       const out = [];
       for (let i = 0; i < b.rows.length; i += TABLE_CHUNK)

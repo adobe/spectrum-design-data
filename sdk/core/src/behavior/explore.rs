@@ -32,7 +32,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use serde_json::{json, Map, Value};
 
 use super::session::{Model, Session};
-use super::{NAVIGATION, TraceStep};
+use super::{TraceStep, NAVIGATION};
 use crate::registry::RegistryData;
 
 /// Items a collection is explored with.
@@ -310,6 +310,9 @@ struct Candidate {
     host: Option<(String, bool)>,
 }
 
+/// An intent, the axes it is tried on and the `move` positions it is tried at.
+type IntentPlan = (String, Vec<Option<String>>, Vec<Option<f64>>);
+
 struct Shape<'a> {
     model: &'a Model,
     ranges: Vec<Range>,
@@ -317,7 +320,7 @@ struct Shape<'a> {
     item_facets: Vec<String>,
     host: Vec<String>,
     config: Vec<String>,
-    intents: Vec<(String, Vec<Option<String>>, Vec<Option<f64>>)>,
+    intents: Vec<IntentPlan>,
     item_intents: Vec<String>,
     items: bool,
 }
@@ -344,11 +347,9 @@ fn shape(model: &Model) -> Result<Shape<'_>, String> {
         .filter(|o| {
             m.facets.iter().any(|(name, f)| {
                 from_of(f) == [o.as_str()]
-                    && f.get("values")
-                        .and_then(Value::as_object)
-                        .is_some_and(|v| {
-                            !v.is_empty() && v.keys().all(|k| k == "true" || k == "false")
-                        })
+                    && f.get("values").and_then(Value::as_object).is_some_and(|v| {
+                        !v.is_empty() && v.keys().all(|k| k == "true" || k == "false")
+                    })
                     && guards.contains(&format!("\"facet\":\"{name}\""))
             })
         })
@@ -439,7 +440,12 @@ fn key(sh: &Shape, snap: &TraceStep) -> String {
         let items: Vec<BTreeMap<String, Value>> = g
             .items
             .iter()
-            .map(|i| i.options.iter().map(|(k, v)| (k.clone(), v.clone())).collect())
+            .map(|i| {
+                i.options
+                    .iter()
+                    .map(|(k, v)| (k.clone(), v.clone()))
+                    .collect()
+            })
             .collect();
         items
     });
@@ -582,9 +588,18 @@ fn collection_start(model: &Model) -> Option<Map<String, Value>> {
     let single = col.pointer("/choose/mode").and_then(Value::as_str) == Some("single")
         && col.pointer("/choose/allowsEmpty") != Some(&Value::Bool(true));
     if single {
-        let option = model.item.as_ref()?.as_ref().ok()?.transitions.iter().find_map(|t| {
-            t.pointer("/do/choose").and_then(Value::as_str).map(String::from)
-        });
+        let option = model
+            .item
+            .as_ref()?
+            .as_ref()
+            .ok()?
+            .transitions
+            .iter()
+            .find_map(|t| {
+                t.pointer("/do/choose")
+                    .and_then(Value::as_str)
+                    .map(String::from)
+            });
         if let Some(o) = option {
             items[0].insert(o, Value::Bool(true));
         }
@@ -669,10 +684,7 @@ pub fn explore(
     let mut truncated = false;
 
     for start in starts {
-        let s = match search.session(&start, &[]) {
-            Ok(s) => s,
-            Err(e) => return Err(e),
-        };
+        let s = search.session(&start, &[])?;
         let snap = s.snapshot();
         let k = key(&sh, &snap);
         if !seen.insert(k) {

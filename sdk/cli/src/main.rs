@@ -800,6 +800,32 @@ enum BehaviorSub {
         #[arg(long, value_name = "FILE", requires = "trace")]
         trace_output: Option<PathBuf>,
     },
+    /// The state graph of a behavior contract, found by running it with the reference runner
+    /// (nodes: the facet values the contract's transitions move; edges: intents with guard and
+    /// emitted events; dashed host edges: prop changes by the app). Interaction flags are not drawn
+    Graph {
+        /// Component whose contract to explore
+        #[arg(value_name = "COMPONENT")]
+        component: String,
+        /// Directory of behavior contracts (default: packages/design-data/behaviors)
+        #[arg(long, value_name = "DIR")]
+        behaviors_path: Option<PathBuf>,
+        /// Output format
+        #[arg(long, value_enum, default_value_t = GraphFormat::Json)]
+        format: GraphFormat,
+        /// Stop after this many states (default 200); the graph then says `truncated`
+        #[arg(long, value_name = "N")]
+        max_states: Option<usize>,
+        /// Stop this many steps from a start state (default 12); the graph then says `truncated`
+        #[arg(long, value_name = "N")]
+        max_depth: Option<usize>,
+    },
+}
+
+#[derive(Clone, Copy, Debug, ValueEnum)]
+enum GraphFormat {
+    Json,
+    Svg,
 }
 
 #[derive(Subcommand)]
@@ -2302,6 +2328,57 @@ fn probe_dir(explicit: Option<PathBuf>, rel: &str) -> miette::Result<PathBuf> {
         .into_iter()
         .find(|p| p.is_dir())
         .ok_or_else(|| miette::miette!("cannot find {rel}; pass the directory explicitly"))
+}
+
+/// `design-data behavior graph`.
+fn run_behavior_graph(
+    component: &str,
+    behaviors_path: Option<PathBuf>,
+    format: GraphFormat,
+    max_states: Option<usize>,
+    max_depth: Option<usize>,
+) -> miette::Result<ExitCode> {
+    use design_data_core::behavior::{all_capabilities, explore, Limits, Model};
+    use design_data_core::graph::TokenGraph;
+    let dir = probe_dir(behaviors_path, "packages/design-data/behaviors")?;
+    let contracts: Vec<serde_json::Value> = TokenGraph::load_spec_behaviors(&dir)
+        .into_diagnostic()?
+        .into_iter()
+        .map(|c| c.raw)
+        .collect();
+    let contract = contracts
+        .iter()
+        .find(|c| c.get("component").and_then(|v| v.as_str()) == Some(component))
+        .ok_or_else(|| {
+            miette::miette!(
+                "no behavior contract for '{component}' in {}",
+                dir.display()
+            )
+        })?;
+    let patterns = if dir.join("patterns").is_dir() {
+        TokenGraph::load_spec_behavior_patterns(&dir.join("patterns")).into_diagnostic()?
+    } else {
+        Vec::new()
+    };
+    let model = Model::new(contract, &patterns, &contracts).map_err(|e| miette::miette!("{e}"))?;
+    let mut limits = Limits::default();
+    limits.max_states = max_states.unwrap_or(limits.max_states);
+    limits.max_depth = max_depth.unwrap_or(limits.max_depth);
+    let graph = explore(
+        &model,
+        design_data_core::registry::RegistryData::embedded(),
+        &all_capabilities(),
+        limits,
+    )
+    .map_err(|e| miette::miette!("{e}"))?;
+    match format {
+        GraphFormat::Json => println!(
+            "{}",
+            serde_json::to_string_pretty(&graph).into_diagnostic()?
+        ),
+        GraphFormat::Svg => println!("{}", graph.to_svg()),
+    }
+    Ok(ExitCode::SUCCESS)
 }
 
 /// `design-data behavior test`: exit 1 when any vector fails.
@@ -5692,6 +5769,13 @@ fn main() -> ExitCode {
 
     let result = match command {
         Commands::Behavior { sub } => match sub {
+            BehaviorSub::Graph {
+                component,
+                behaviors_path,
+                format,
+                max_states,
+                max_depth,
+            } => run_behavior_graph(&component, behaviors_path, format, max_states, max_depth),
             BehaviorSub::Test {
                 component,
                 all: _,

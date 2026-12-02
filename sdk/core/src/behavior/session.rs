@@ -165,7 +165,9 @@ impl<'a> Session<'a> {
         run.axis = s.get("axis").and_then(Value::as_str).map(String::from);
         let was_open = overlay.is_some() && run.is_open();
         let raised = if let Some(set) = s.get("set") {
-            let set = set.as_object().ok_or("`set` must be an object of options")?;
+            let set = set
+                .as_object()
+                .ok_or("`set` must be an object of options")?;
             for (name, v) in set {
                 if m.published.contains(name) {
                     return Err(format!("`set` addresses '{name}', an interaction flag"));
@@ -203,7 +205,9 @@ impl<'a> Session<'a> {
                 .map(|a| a as usize);
             let role = match (at, &*group) {
                 (Some(_), None) => {
-                    return Err("an `input` step addresses an item, but the run has no `items`".into())
+                    return Err(
+                        "an `input` step addresses an item, but the run has no `items`".into(),
+                    )
                 }
                 (Some(_), Some(g)) => part_role(&g.item_machine().parts),
                 (None, _) => part_role(&m.parts),
