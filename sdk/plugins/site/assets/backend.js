@@ -104,7 +104,12 @@ export const backend = {
     icons: Object.keys(data.icons ?? {}),
   }),
 
-  // `q` holds `name`, `size`, `scheme`, `scale`, `label`, `width`, `state` and `opt.<option>` keys.
+  // The conformance vectors of a component (`hasBehavior` in the component list), each with the
+  // trace core's runner recorded at build time.
+  behavior: (name) => json(`./behavior/${name}.json`),
+
+  // `q` holds `name`, `size`, `scheme`, `scale`, `label`, `width`, `state` (or `states`, a list:
+  // a replay step can hover and focus at once) and `opt.<option>` keys.
   scene: async (q) => {
     const [, metrics] = await Promise.all([loadData(), loadMetrics()]);
     const options = { ...demoOptions(data.byName[q.name]) };
@@ -126,7 +131,7 @@ export const backend = {
     const request = JSON.stringify({
       component: q.name,
       size,
-      states: q.state && q.state !== "default" ? [q.state] : [],
+      states: q.states ?? (q.state && q.state !== "default" ? [q.state] : []),
       options,
       mode: { colorScheme: scheme, scale },
       label: q.label ?? "Label",

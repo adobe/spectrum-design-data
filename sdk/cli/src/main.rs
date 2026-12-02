@@ -265,6 +265,15 @@ enum Commands {
         /// Write the data without the renderer; the page then shows that it has no engine
         #[arg(long)]
         data_only: bool,
+        /// Behavior contracts (default: `packages/design-data/behaviors`); with the suites, writes `behavior/<component>.json`
+        #[arg(long, value_name = "DIR")]
+        behaviors_path: Option<PathBuf>,
+        /// Conformance suites (default: `packages/design-data-spec/conformance/behavior`)
+        #[arg(long, value_name = "DIR")]
+        suites_path: Option<PathBuf>,
+        /// Show this platform's key vectors in the behavior files (e.g. `web`); without it only intent vectors
+        #[arg(long, value_name = "PLATFORM")]
+        key_platform: Option<String>,
     },
     /// Suggest candidate anatomy parts from relationships, for human review (draft)
     AnatomySuggest {
@@ -1865,6 +1874,9 @@ fn run_site(
     text_metrics: Option<PathBuf>,
     engine: Option<PathBuf>,
     data_only: bool,
+    behaviors_path: Option<PathBuf>,
+    suites_path: Option<PathBuf>,
+    key_platform: Option<String>,
 ) -> miette::Result<ExitCode> {
     if engine.is_none() && !data_only {
         miette::bail!(
@@ -1882,6 +1894,21 @@ fn run_site(
     };
     let (graph, _, platform, restrictions) =
         load_visual_env_restricted(path, visuals_path, true, None)?;
+    // Found from the working directory like `behavior test`; a tree without them has no replay.
+    let behaviors = probe_dir(behaviors_path, "packages/design-data/behaviors").ok();
+    let suites = probe_dir(
+        suites_path,
+        "packages/design-data-spec/conformance/behavior",
+    )
+    .ok();
+    let behavior = behaviors
+        .as_deref()
+        .zip(suites.as_deref())
+        .map(|(behaviors, suites)| design_data_site::BehaviorSource {
+            behaviors,
+            suites,
+            key_platform: key_platform.as_deref(),
+        });
     let count = design_data_site::write_site(
         &graph,
         &restrictions,
@@ -1890,6 +1917,7 @@ fn run_site(
         platform.as_ref(),
         table.as_deref(),
         engine.as_deref(),
+        behavior.as_ref(),
     )
     .map_err(|e| miette::miette!("{e}"))?;
     eprintln!("Wrote site for {count} component(s) to {}", out.display());
@@ -5761,6 +5789,9 @@ fn main() -> ExitCode {
             text_metrics,
             engine,
             data_only,
+            behaviors_path,
+            suites_path,
+            key_platform,
         } => run_site(
             out,
             components,
@@ -5769,6 +5800,9 @@ fn main() -> ExitCode {
             text_metrics,
             engine,
             data_only,
+            behaviors_path,
+            suites_path,
+            key_platform,
         ),
         Commands::AnatomySuggest {
             components,

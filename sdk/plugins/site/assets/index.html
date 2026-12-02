@@ -352,6 +352,59 @@
         border-radius: 999px;
         transition: transform 0.2s;
       }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+      .bhv-bar {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .bhv-bar select {
+        max-width: 28em;
+      }
+      .bhv-badge {
+        font-size: 12px;
+        font-weight: 700;
+        padding: 2px 10px;
+        border-radius: 999px;
+        background: #e6e6e6;
+      }
+      .bhv-badge[data-status="pass"] {
+        background: #c4efd9;
+      }
+      .bhv-badge[data-status="fail"] {
+        background: #fbcfcf;
+      }
+      .bhv-body {
+        display: flex;
+        gap: 24px;
+        align-items: flex-start;
+        margin-top: 16px;
+      }
+      .bhv-fig {
+        min-width: 160px;
+        min-height: 80px;
+        padding: 16px;
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+      }
+      .bhv-fig:empty {
+        display: none;
+      }
+      td.ok {
+        color: #12805c;
+      }
+      td.bad {
+        color: #c9252d;
+      }
       section.panel {
         padding: 24px 32px;
         margin-bottom: 16px;
@@ -787,6 +840,27 @@
           <h3>Resolved tokens</h3>
           <div id="tokens"></div>
         </section>
+
+        <section class="panel card hidden" id="behavior" aria-labelledby="bhv-h">
+          <h2 id="bhv-h">Behavior</h2>
+          <p class="note" id="bhv-intro"></p>
+          <div class="bhv-bar">
+            <label for="bhv-vector">Vector</label>
+            <select id="bhv-vector"></select>
+            <button type="button" id="bhv-prev" aria-label="Previous step">◀</button>
+            <button type="button" id="bhv-next" aria-label="Next step">▶</button>
+            <span id="bhv-badge" class="bhv-badge"></span>
+          </div>
+          <div class="bhv-body">
+            <div id="bhv-fig" class="bhv-fig" role="img"></div>
+            <div>
+              <p id="bhv-step"></p>
+              <table id="bhv-table"></table>
+              <p class="note" id="bhv-reasons"></p>
+            </div>
+          </div>
+          <div class="sr-only" id="bhv-live" aria-live="polite"></div>
+        </section>
       </main>
 
       <aside class="toc">
@@ -818,6 +892,7 @@
           "./platform-switcher.js": "./platform-switcher.js?v=__BUILD_ID__",
           "./content-controls.js": "./content-controls.js?v=__BUILD_ID__",
           "./constraints.js": "./constraints.js?v=__BUILD_ID__",
+          "./behavior-replay.js": "./behavior-replay.js?v=__BUILD_ID__",
           "./engine/design_data_wasm_visual.js": "./engine/design_data_wasm_visual.js?v=__BUILD_ID__"
         }
       }
@@ -826,6 +901,13 @@
     <script type="module">
       import { backend } from "./backend.js";
       import { platformSwitcher } from "./platform-switcher.js";
+      import {
+        altText,
+        stepOptions,
+        stepRows,
+        stepStates,
+        stepText,
+      } from "./behavior-replay.js";
       import {
         DEFAULT_LABEL,
         labelText,
@@ -2237,6 +2319,98 @@
           .join("");
       }
 
+      // ---- behavior replay ---------------------------------------------------
+      // Steps through a vector the build-time trace recorded and redraws the component at each
+      // step. Nothing here judges a vector: expected comes from the suite, actual from the trace.
+      let bhv; // { file, vector, at } for the shown component; at 0 is the start snapshot
+      let bhvSeq = 0;
+      const bhvStep = () =>
+        bhv.at === 0 ? bhv.vector.start : bhv.vector.steps[bhv.at - 1];
+
+      async function loadBehavior(name) {
+        const seq = ++bhvSeq;
+        bhv = undefined;
+        $("behavior").classList.add("hidden");
+        if (!components.find((c) => c.name === name)?.hasBehavior) return;
+        const file = await backend.behavior(name);
+        if (seq !== bhvSeq) return;
+        const platform = backend.platform();
+        $("bhv-intro").textContent =
+          `${file.vectors.length} conformance vectors from the behavior contract` +
+          (platform?.id === "react-spectrum"
+            ? "; keys are the web bindings."
+            : "; no key labels on this platform.");
+        $("bhv-vector").innerHTML = file.vectors
+          .map(
+            (v, i) =>
+              `<option value="${i}">${esc(v.name)}${v.platform ? ` (${esc(v.platform)})` : ""}${v.status === "pass" ? "" : ` [${v.status}]`}</option>`,
+          )
+          .join("");
+        bhv = { file, vector: file.vectors[0], at: 0 };
+        $("behavior").classList.remove("hidden");
+        await drawBehavior(seq);
+      }
+
+      async function drawBehavior(seq = bhvSeq) {
+        const { file, vector, at } = bhv;
+        const step = bhvStep();
+        const n = vector.steps.length;
+        $("bhv-prev").disabled = at === 0;
+        $("bhv-next").disabled = at >= n;
+        const b = $("bhv-badge");
+        b.dataset.status = vector.status;
+        b.textContent = vector.status === "not-applicable" ? "NOT APPLICABLE" : vector.status.toUpperCase();
+        const text = at === 0 ? "start" : stepText(step, vector.platform);
+        $("bhv-step").textContent = at === 0 ? `Start (step 0 of ${n})` : `Step ${at} of ${n}: ${text}`;
+        $("bhv-reasons").textContent = vector.reasons.length
+          ? `${vector.status === "fail" ? "Failed" : "Needs"}: ${vector.reasons.join("; ")}`
+          : "";
+        const rows = at === 0 ? [] : stepRows(step);
+        $("bhv-table").innerHTML = rows.length
+          ? `<tr><th>Check</th><th>Expected</th><th>Actual</th><th><span class="sr-only">Result</span></th></tr>` +
+            rows
+              .map(
+                (r) =>
+                  `<tr><td>${esc(r.what)}</td><td class="mono">${esc(r.expected)}</td><td class="mono">${esc(r.actual)}</td><td class="${r.ok ? "ok" : "bad"}">${r.ok ? "✓ pass" : "✗ fail"}</td></tr>`,
+              )
+              .join("")
+          : "";
+        $("bhv-fig").setAttribute("aria-label", "");
+        if (!step || vector.status === "not-applicable") {
+          $("bhv-fig").replaceChildren();
+        } else {
+          const alt = altText(C.name, file, step);
+          try {
+            const scene = await backend.scene({
+              name: C.name,
+              size: C.options?.size?.default,
+              states: stepStates(file, step),
+              ...stepOptions(step, C),
+            });
+            if (seq !== bhvSeq || bhv.at !== at || bhv.vector !== vector) return;
+            $("bhv-fig").innerHTML = scene.svg;
+            $("bhv-fig").setAttribute("aria-label", alt);
+          } catch {
+            $("bhv-fig").replaceChildren();
+          }
+        }
+        $("bhv-live").textContent = `${at === 0 ? "Start" : `Step ${at} of ${n}, ${text}`}: ${vector.status}`;
+      }
+
+      $("bhv-vector").addEventListener("change", (e) => {
+        bhv.vector = bhv.file.vectors[Number(e.target.value)];
+        bhv.at = 0;
+        drawBehavior();
+      });
+      $("bhv-prev").addEventListener("click", () => {
+        bhv.at = Math.max(0, bhv.at - 1);
+        drawBehavior();
+      });
+      $("bhv-next").addEventListener("click", () => {
+        bhv.at = Math.min(bhv.vector.steps.length, bhv.at + 1);
+        drawBehavior();
+      });
+
       let loadSeq = 0;
       let currentName;
       // Resolves false when a newer load superseded this one.
@@ -2253,6 +2427,7 @@
         renderPage();
         buildControls();
         await refresh({ refit: true });
+        loadBehavior(name).catch(showFatal);
         return seq === loadSeq;
       }
 
