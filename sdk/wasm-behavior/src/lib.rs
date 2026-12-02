@@ -123,7 +123,7 @@ impl Behavior {
         // a lie that holds only while two things stay true: `Player` declares `session` first, so
         // it drops before everything it borrows (the field order is load-bearing, do not
         // reorder), and the `Session` never escapes `Player` (no method returns or exposes it).
-        // Removed by bead hd0g.34.12 (Session::new_owned).
+        // A follow-up (an owning Session constructor) removes this unsafe.
         let session = unsafe {
             Session::new(
                 &*Rc::as_ptr(&self.0),
