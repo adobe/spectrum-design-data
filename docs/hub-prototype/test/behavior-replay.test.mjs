@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   altText,
+  announcement,
   stepOptions,
   stepRows,
   stepStates,
@@ -79,4 +80,17 @@ test("a passing vector's rows all pass, even where the emit lists fewer options"
   const listed = { ...step, raised: [{ change: {} }] };
   assert.ok(stepRows(listed).some((r) => !r.ok));
   assert.ok(stepRows(listed, true).every((r) => r.ok));
+});
+
+test("the live region says what the step did, the state it left and the status", () => {
+  const vector = { status: "pass", platform: "web", steps: [step, step] };
+  assert.equal(announcement("checkbox", file, vector, 0), "Start: pass");
+  assert.equal(
+    announcement("checkbox", file, vector, 1),
+    "Step 1 of 2: Space (web) key down. checkbox, checked, hover, keyboard focus. pass.",
+  );
+  assert.equal(
+    announcement("checkbox", file, { ...vector, status: "not-applicable" }, 2),
+    "Step 2 of 2: Space (web) key down. not-applicable.",
+  );
 });
