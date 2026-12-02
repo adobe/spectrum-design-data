@@ -204,6 +204,12 @@ fn a_range_is_bucketed_not_enumerated() {
     assert!(g.nodes.len() <= 2);
     assert!(g.notes.iter().any(|n| n.contains("bucketed")));
     assert!(!g.truncated);
+    // Unbucketed, the 101 values of the default range would not fit in 20 states.
+    let small = Limits {
+        max_states: 20,
+        max_depth: 12,
+    };
+    assert!(!graph_with(&contract("slider"), small).truncated);
 }
 
 #[test]
@@ -305,4 +311,31 @@ fn a_session_rejects_what_it_cannot_run() {
         vec![json!({ "change": { "isSelected": true, "isIndeterminate": false } })]
     );
     assert_eq!(s.snapshot().facets["checked"], "checked");
+}
+
+/// An `input` step goes through the platform's key bindings, as in a vector.
+#[test]
+fn a_session_resolves_an_input_step_through_the_bindings() {
+    let (all, pats) = (contracts(), patterns());
+    let registry = RegistryData::embedded();
+    let caps = all_capabilities();
+    let web: Value = serde_json::from_str(
+        &std::fs::read_to_string(behaviors().join("bindings/web.json")).unwrap(),
+    )
+    .unwrap();
+    let c = contract("checkbox");
+    let model = Model::new(&c, &pats, &all).unwrap();
+    let mut s = Session::new(&model, registry, &caps, Some(&web), &Map::new()).unwrap();
+    s.step(&json!({ "input": { "key": "Space", "phase": "down" } }))
+        .unwrap();
+    assert!(s.snapshot().interaction["pressed"]);
+    let raised = s
+        .step(&json!({ "input": { "key": "Space", "phase": "up" } }))
+        .unwrap();
+    assert_eq!(raised.len(), 1);
+    assert_eq!(s.snapshot().facets["checked"], "checked");
+    let none = s
+        .step(&json!({ "input": { "key": "Enter", "phase": "down" } }))
+        .unwrap();
+    assert!(none.is_empty(), "a key with no binding raises nothing");
 }
