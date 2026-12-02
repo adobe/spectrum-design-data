@@ -11,13 +11,22 @@ import {
 } from "../../../sdk/plugins/site/assets/behavior-replay.js";
 
 const file = {
-  stateNames: { hovered: "hover", pressed: "down", focusVisible: "keyboard-focus" },
+  stateNames: {
+    hovered: "hover",
+    pressed: "down",
+    focusVisible: "keyboard-focus",
+  },
 };
 const step = {
   step: { input: { key: "Space", phase: "down" } },
   options: { isSelected: true, direction: "ltr" },
   interaction: { hovered: true, pressed: false, focusVisible: true },
-  facets: { checked: "checked", disabled: "false", hovered: "true", focusVisible: "true" },
+  facets: {
+    checked: "checked",
+    disabled: "false",
+    hovered: "true",
+    focusVisible: "true",
+  },
   aria: { box: { "aria-checked": "true" } },
   raised: [{ change: { isSelected: true } }],
   expect: [
@@ -42,18 +51,32 @@ test("only options the recipe has become request keys", () => {
 
 test("keys carry their platform", () => {
   assert.equal(stepText(step, "web"), "Space (web) key down");
-  assert.equal(stepText({ step: { intent: "focus", via: "keyboard" } }), "focus (keyboard)");
+  assert.equal(
+    stepText({ step: { intent: "focus", via: "keyboard" } }),
+    "focus (keyboard)",
+  );
 });
 
 test("the text alternative names the facets and the shown states", () => {
-  assert.equal(altText("checkbox", file, step), "checkbox, checked, hover, keyboard focus");
+  assert.equal(
+    altText("checkbox", file, step),
+    "checkbox, checked, hover, keyboard focus",
+  );
 });
 
 test("rows pair expected with actual and mark a mismatch", () => {
   assert.ok(stepRows(step).every((r) => r.ok));
   const bad = { ...step, facets: { ...step.facets, checked: "unchecked" } };
   assert.deepEqual(
-    stepRows(bad).filter((r) => !r.ok).map((r) => r.what),
+    stepRows(bad)
+      .filter((r) => !r.ok)
+      .map((r) => r.what),
     ["facet checked"],
   );
+});
+
+test("a passing vector's rows all pass, even where the emit lists fewer options", () => {
+  const listed = { ...step, raised: [{ change: {} }] };
+  assert.ok(stepRows(listed).some((r) => !r.ok));
+  assert.ok(stepRows(listed, true).every((r) => r.ok));
 });

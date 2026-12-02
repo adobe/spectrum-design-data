@@ -80,11 +80,19 @@ const show = (v) =>
         : JSON.stringify(v);
 
 // Expected next to actual for one step: `{ what, expected, actual, ok }` rows. Only what the
-// vector expects after this step is listed. The ✓ is the comparison of the two shown values.
-export const stepRows = (step) => {
+// vector expects after this step is listed. The runner has rules this page does not copy (an
+// emit lists the options it cares about, option values are normalized), so when it passed the
+// vector every row is a pass; for a failing vector the marks compare the two shown values and
+// the runner's own `reasons` say what failed.
+export const stepRows = (step, passed = false) => {
   const rows = [];
   const add = (what, expected, actual, ok = same(expected, actual)) =>
-    rows.push({ what, expected: show(expected), actual: show(actual), ok });
+    rows.push({
+      what,
+      expected: show(expected),
+      actual: show(actual),
+      ok: passed || ok,
+    });
   for (const e of step.expect ?? []) {
     for (const [k, v] of Object.entries(e.facets ?? {}))
       add(`facet ${k}`, String(v), step.facets?.[k]);

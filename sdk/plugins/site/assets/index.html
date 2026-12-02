@@ -2365,7 +2365,7 @@
         $("bhv-reasons").textContent = vector.reasons.length
           ? `${vector.status === "fail" ? "Failed" : "Needs"}: ${vector.reasons.join("; ")}`
           : "";
-        const rows = at === 0 ? [] : stepRows(step);
+        const rows = at === 0 ? [] : stepRows(step, vector.status === "pass");
         $("bhv-table").innerHTML = rows.length
           ? `<tr><th>Check</th><th>Expected</th><th>Actual</th><th><span class="sr-only">Result</span></th></tr>` +
             rows
