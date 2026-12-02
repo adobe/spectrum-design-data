@@ -76,6 +76,11 @@
     }
   ],
   "options": {
+    "isOpen": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the coach mark is showing. Dismiss closes it; a press outside does not. Closing by a button or the menu is the adapter's wiring."
+    },
     "title": {
       "type": "string"
     },
