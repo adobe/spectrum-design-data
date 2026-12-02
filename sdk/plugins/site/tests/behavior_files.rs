@@ -1,0 +1,68 @@
+// Copyright 2026 Adobe. All rights reserved.
+// This file is licensed to you under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License. You may obtain a copy
+// of the License at http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software distributed under
+// the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+// OF ANY KIND, either express or implied. See the License for the specific language
+// governing permissions and limitations under the License.
+
+use std::path::PathBuf;
+
+use design_data_site::{behavior_files, BehaviorSource};
+use serde_json::Value;
+
+fn files(key_platform: Option<&str>, names: &[&str]) -> Vec<(String, Value)> {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+    let behaviors = root.join("packages/design-data/behaviors");
+    let suites = root.join("packages/design-data-spec/conformance/behavior");
+    let wanted: Vec<_> = names
+        .iter()
+        .map(|n| (n.to_string(), n.to_string()))
+        .collect();
+    let src = BehaviorSource {
+        behaviors: &behaviors,
+        suites: &suites,
+        key_platform,
+    };
+    behavior_files(&src, &wanted)
+        .unwrap()
+        .into_iter()
+        .map(|(f, b)| (f, serde_json::from_str(&b).unwrap()))
+        .collect()
+}
+
+#[test]
+fn checkbox_vectors_carry_the_trace_and_the_registry_state_names() {
+    let out = files(Some("web"), &["checkbox", "no-such-component"]);
+    assert_eq!(out.len(), 1, "a component with no contract gets no file");
+    let (name, doc) = &out[0];
+    assert_eq!(name, "behavior/checkbox.json");
+    assert_eq!(doc["stateNames"]["focusVisible"], "keyboard-focus");
+    assert_eq!(doc["stateNames"]["hovered"], "hover");
+    assert_eq!(doc["stateNames"]["pressed"], "down");
+    let v = doc["vectors"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|v| v["name"] == "activate turns it on")
+        .unwrap();
+    assert_eq!(v["status"], "pass");
+    assert_eq!(v["steps"][0]["facets"]["checked"], "checked");
+    assert_eq!(v["steps"][0]["expect"][0]["facets"]["checked"], "checked");
+    assert_eq!(v["steps"][0]["aria"]["box"]["aria-checked"], "true");
+}
+
+#[test]
+fn key_vectors_only_with_a_key_platform() {
+    let has_keys = |d: &Value| {
+        d["vectors"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v["platform"] == "web")
+    };
+    assert!(has_keys(&files(Some("web"), &["checkbox"])[0].1));
+    assert!(!has_keys(&files(None, &["checkbox"])[0].1));
+}
