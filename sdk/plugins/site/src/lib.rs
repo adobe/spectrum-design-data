@@ -46,6 +46,7 @@ const ENGINE_FILES: [&str; 2] = [
 /// which the engine reads whole. Recipes come from `graph.visuals`; under a
 /// platform, only components the platform implements are listed, and `componentAliases`
 /// lists the alias key with its target's data and hides the target.
+#[allow(clippy::too_many_arguments)]
 pub fn write_site(
     graph: &TokenGraph,
     restrictions: &HashMap<String, Vec<String>>,

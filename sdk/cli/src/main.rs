@@ -1866,6 +1866,7 @@ fn run_suggest_context(
 }
 
 /// Write a static, server-free component explorer (see `design-data-site`).
+#[allow(clippy::too_many_arguments)]
 fn run_site(
     out: PathBuf,
     components: Vec<String>,
