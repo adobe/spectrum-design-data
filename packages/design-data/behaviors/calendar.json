@@ -1,0 +1,162 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "calendar",
+  "state": [
+    "isDisabled"
+  ],
+  "facets": {
+    "disabled": {
+      "from": "isDisabled",
+      "values": {
+        "false": false,
+        "true": true
+      }
+    }
+  },
+  "parts": {
+    "container": {
+      "focus": "none"
+    },
+    "day-grid": {
+      "role": "grid",
+      "focus": "none"
+    }
+  },
+  "collection": {
+    "slot": "day",
+    "item": {
+      "extends": [
+        "interactive"
+      ],
+      "state": [
+        "isSelected",
+        "isDisabled",
+        "isUnavailable"
+      ],
+      "facets": {
+        "selected": {
+          "from": "isSelected",
+          "values": {
+            "unselected": false,
+            "selected": true
+          }
+        },
+        "disabled": {
+          "from": "isDisabled",
+          "values": {
+            "false": false,
+            "true": true
+          }
+        },
+        "unavailable": {
+          "from": "isUnavailable",
+          "values": {
+            "false": false,
+            "true": true
+          }
+        },
+        "inert": {
+          "from": [
+            "isDisabled",
+            "isUnavailable"
+          ],
+          "values": {
+            "true": {
+              "isDisabled": true
+            },
+            "unavailable": {
+              "isUnavailable": true
+            },
+            "false": {}
+          },
+          "order": "first match wins"
+        }
+      },
+      "parts": {
+        "day": {
+          "role": "gridcell",
+          "focus": "roving",
+          "press": "activate"
+        }
+      },
+      "semantics": {
+        "day": {
+          "selected": {
+            "ariaState": "aria-selected",
+            "map": {
+              "unselected": "false",
+              "selected": "true"
+            }
+          },
+          "inert": {
+            "ariaState": "aria-disabled",
+            "map": {
+              "true": "true",
+              "unavailable": "true",
+              "false": "false"
+            }
+          }
+        }
+      },
+      "transitions": [
+        {
+          "on": "activate",
+          "guard": {
+            "all": [
+              {
+                "facet": "disabled",
+                "is": "false"
+              },
+              {
+                "facet": "unavailable",
+                "is": "false"
+              },
+              {
+                "facet": "selected",
+                "is": "unselected"
+              }
+            ]
+          },
+          "do": {
+            "choose": "isSelected"
+          },
+          "emit": "change"
+        }
+      ]
+    },
+    "choose": {
+      "mode": "single",
+      "allowsEmpty": false
+    },
+    "traversal": {
+      "kind": "grid",
+      "columns": 7,
+      "wrap": false,
+      "skip": {
+        "facet": "disabled",
+        "is": "true"
+      },
+      "first": true,
+      "last": true,
+      "selectOnMove": false,
+      "focus": "roving"
+    }
+  },
+  "wcag": [
+    {
+      "criterion": "1.3.1",
+      "level": "A",
+      "title": "Info and Relationships"
+    },
+    {
+      "criterion": "2.1.1",
+      "level": "A",
+      "title": "Keyboard"
+    },
+    {
+      "criterion": "4.1.2",
+      "level": "A",
+      "title": "Name, Role, Value"
+    }
+  ]
+}
