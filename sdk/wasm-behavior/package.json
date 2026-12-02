@@ -1,0 +1,19 @@
+{
+  "name": "@adobe/design-data-behavior",
+  "version": "0.0.0",
+  "private": true,
+  "description": "WebAssembly build of the design-data behavior runner: step a component contract with intents, keys and ticks, and draw its state graph in the browser or Node",
+  "type": "module",
+  "main": "./pkg/node/design_data_wasm_behavior.js",
+  "types": "./pkg/node/design_data_wasm_behavior.d.ts",
+  "engines": {
+    "node": ">=20.12.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/adobe/spectrum-design-data.git",
+    "directory": "sdk/wasm-behavior"
+  },
+  "author": "Adobe",
+  "license": "Apache-2.0"
+}

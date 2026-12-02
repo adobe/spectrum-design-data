@@ -1,0 +1,70 @@
+# Copyright 2026 Adobe. All rights reserved.
+# This file is licensed to you under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License. You may obtain a copy
+# of the License at http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software distributed under
+# the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+# OF ANY KIND, either express or implied. See the License for the specific language
+# governing permissions and limitations under the License.
+$schema: "https://moonrepo.dev/schemas/project.json"
+layer: library
+language: rust
+# The behavior runner as a lazy-loaded wasm module (hub playground). `test` (size budget, and
+# every step of the checkbox, switch, radio-group and toast suites against `behavior test --trace
+# json`) runs in the Rust CI job (.github/ci-targets.json) after `build`. The build tasks are
+# listed in excludedFromCI.
+fileGroups:
+  runner:
+    - "/sdk/core/src/behavior.rs"
+    - "/sdk/core/src/behavior/*.rs"
+    - "/sdk/core/src/registry.rs"
+    - "/sdk/core/src/registry_data.rs"
+    - "/sdk/core/src/graph.rs"
+    - "/sdk/core/Cargo.toml"
+    - "/sdk/Cargo.lock"
+    - "src/**/*.rs"
+    - "Cargo.toml"
+    - "scripts/build.mjs"
+tasks:
+  # wasm-pack build for Node (pkg/node). Never committed.
+  build:
+    command: bash
+    args:
+      - -c
+      - 'export PATH="$HOME/.cargo/bin:$PATH" && node scripts/build.mjs'
+    inputs:
+      - "@globs(runner)"
+    outputs:
+      - "pkg/node"
+    toolchain: "system"
+
+  # The same module for the browser (pkg/web). Never committed.
+  build-web:
+    command: bash
+    args:
+      - -c
+      - 'export PATH="$HOME/.cargo/bin:$PATH" && node scripts/build.mjs web'
+    inputs:
+      - "@globs(runner)"
+    outputs:
+      - "pkg/web"
+    toolchain: "system"
+
+  # Size budget and parity with `design-data behavior test --trace json`. Builds the debug CLI
+  # here (not a separate cached task: a cache hit would not restore its binary).
+  test:
+    command: bash
+    args:
+      - -c
+      - 'export PATH="$HOME/.cargo/bin:$PATH" && cargo build -q -p design-data-cli --manifest-path ../Cargo.toml && node --test test/*.mjs'
+    inputs:
+      - "@globs(runner)"
+      - "test/**/*.mjs"
+      - "/sdk/cli/src/**/*.rs"
+      - "/packages/design-data/behaviors/**/*.json"
+      - "/packages/design-data-spec/conformance/behavior/**/*.json"
+      - "/.design-data.toml"
+    deps:
+      - build
+    toolchain: "system"
