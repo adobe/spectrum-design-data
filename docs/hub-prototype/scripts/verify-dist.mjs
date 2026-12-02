@@ -39,6 +39,11 @@ export const MARKERS = [
     "activate turns it on",
     "behavior replay vectors",
   ],
+  [
+    "rsp/behavior-play.js",
+    "export const diagramIndex",
+    "live behavior playground",
+  ],
 ];
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), "../dist");
@@ -86,7 +91,7 @@ for (const [file, text, why] of MARKERS) {
     if (f.isDirectory()) scan(p);
     else if (
       f.name.endsWith(".html") &&
-      read(p.slice(dist.length + 1)).includes("__BUILD_ID__")
+      /__BUILD_ID__|__BEHAVIOR_ENGINE_ID__/.test(read(p.slice(dist.length + 1)))
     )
       problems.push(`${p.slice(dist.length + 1)} has an unstamped build id`);
   }

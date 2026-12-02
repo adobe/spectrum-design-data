@@ -399,6 +399,92 @@
       .bhv-fig:empty {
         display: none;
       }
+      .play-grid {
+        display: grid;
+        grid-template-columns: minmax(260px, 1fr) minmax(300px, 1fr);
+        gap: 24px;
+        align-items: start;
+        margin-top: 12px;
+      }
+      #play-drive {
+        padding: 16px;
+        background: #fff;
+        border: 2px dashed #bbb;
+        border-radius: 8px;
+        min-height: 96px;
+      }
+      #play-drive:focus-visible {
+        outline: 3px solid #1473e6;
+        outline-offset: 2px;
+        border-style: solid;
+        border-color: #1473e6;
+      }
+      #play-fig {
+        display: inline-block;
+        cursor: pointer;
+        touch-action: none;
+        user-select: none;
+      }
+      #play-intents {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 8px 0;
+      }
+      #play-intents button,
+      #play-reset {
+        font: inherit;
+        padding: 4px 10px;
+        border: 1px solid #999;
+        border-radius: 6px;
+        background: #fff;
+        cursor: pointer;
+      }
+      #play-intents button:focus-visible,
+      #play-reset:focus-visible,
+      #play-label:focus-visible {
+        outline: 3px solid #1473e6;
+        outline-offset: 2px;
+      }
+      #play-a11y {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 13px;
+      }
+      #play-log {
+        margin: 0;
+        padding-left: 22px;
+        max-height: 11em;
+        overflow-y: auto;
+        font: 12px ui-monospace, monospace;
+      }
+      #play-diagram {
+        overflow-x: auto;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 8px;
+        background: #fff;
+      }
+      #play-diagram .play-now {
+        fill: #ffe29a;
+        stroke: #b36b00;
+        stroke-width: 3;
+      }
+      #play-diagram path.play-edge {
+        stroke: #b36b00;
+        stroke-width: 3;
+      }
+      #play-diagram text.play-edge {
+        font-weight: 700;
+      }
+      #play-keymap tr.play-lit td {
+        background: #ffe29a;
+        font-weight: 700;
+      }
+      .bhv-replay {
+        margin-top: 24px;
+        border-top: 1px solid #ddd;
+      }
       td.ok {
         color: #12805c;
       }
@@ -821,7 +907,7 @@
           <button data-tab="usage" class="on">Usage</button>
           <button data-tab="anatomy">Anatomy</button>
           <button data-tab="specs">Specs &amp; Tokens</button>
-          <button disabled>Accessibility</button>
+          <button data-tab="behavior" id="tab-behavior" hidden>Behavior</button>
         </div>
 
         <section class="panel card" data-panel="usage">
@@ -841,25 +927,60 @@
           <div id="tokens"></div>
         </section>
 
-        <section class="panel card hidden" id="behavior" aria-labelledby="bhv-h">
+        <section class="panel card hidden" id="behavior" data-panel="behavior" aria-labelledby="bhv-h">
           <h2 id="bhv-h">Behavior</h2>
           <p class="note" id="bhv-intro"></p>
-          <div class="bhv-bar">
-            <label for="bhv-vector">Vector</label>
-            <select id="bhv-vector"></select>
-            <button type="button" id="bhv-prev" aria-label="Previous step">◀</button>
-            <button type="button" id="bhv-next" aria-label="Next step">▶</button>
-            <span id="bhv-badge" class="bhv-badge"></span>
-          </div>
-          <div class="bhv-body">
-            <div id="bhv-fig" class="bhv-fig" role="img"></div>
-            <div>
-              <p id="bhv-step"></p>
-              <table id="bhv-table"></table>
-              <p class="note" id="bhv-reasons"></p>
+          <p id="play-status" role="status"></p>
+          <div id="play" hidden>
+            <h3 id="play-label" tabindex="-1">Drive the component</h3>
+            <p class="note" id="play-hint"></p>
+            <div class="play-grid">
+              <div>
+                <div id="play-drive" tabindex="0" role="group">
+                  <div id="play-fig" role="img"></div>
+                </div>
+                <p id="play-alt"></p>
+                <div id="play-intents" role="group" aria-label="Intents"></div>
+                <label id="play-item-wrap" hidden>Item <select id="play-item"></select></label>
+                <button type="button" id="play-reset">Reset</button>
+              </div>
+              <div>
+                <h3>Accessibility</h3>
+                <ul id="play-a11y"></ul>
+                <h3>Facets</h3>
+                <table id="play-facets"></table>
+                <h3 id="play-log-h">Event log</h3>
+                <ol id="play-log" aria-labelledby="play-log-h"></ol>
+                <div class="sr-only" id="play-live" aria-live="polite"></div>
+              </div>
+            </div>
+            <h3>State diagram</h3>
+            <p class="note" id="play-diagram-note">The highlighted state is where the run is now; the bold edge is the last one taken.</p>
+            <div id="play-diagram"></div>
+            <div id="play-keys">
+              <h3>Keyboard and ARIA map</h3>
+              <table id="play-keymap"></table>
             </div>
           </div>
-          <div class="sr-only" id="bhv-live" aria-live="polite"></div>
+          <div class="bhv-replay">
+            <h3>Replay a conformance vector</h3>
+            <div class="bhv-bar">
+              <label for="bhv-vector">Vector</label>
+              <select id="bhv-vector"></select>
+              <button type="button" id="bhv-prev" aria-label="Previous step">◀</button>
+              <button type="button" id="bhv-next" aria-label="Next step">▶</button>
+              <span id="bhv-badge" class="bhv-badge"></span>
+            </div>
+            <div class="bhv-body">
+              <div id="bhv-fig" class="bhv-fig" role="img"></div>
+              <div>
+                <p id="bhv-step"></p>
+                <table id="bhv-table"></table>
+                <p class="note" id="bhv-reasons"></p>
+              </div>
+            </div>
+            <div class="sr-only" id="bhv-live" aria-live="polite"></div>
+          </div>
         </section>
       </main>
 
@@ -893,6 +1014,7 @@
           "./content-controls.js": "./content-controls.js?v=__BUILD_ID__",
           "./constraints.js": "./constraints.js?v=__BUILD_ID__",
           "./behavior-replay.js": "./behavior-replay.js?v=__BUILD_ID__",
+          "./behavior-play.js": "./behavior-play.js?v=__BUILD_ID__",
           "./engine/design_data_wasm_visual.js": "./engine/design_data_wasm_visual.js?v=__BUILD_ID__"
         }
       }
@@ -909,6 +1031,24 @@
         stepStates,
         stepText,
       } from "./behavior-replay.js";
+      import {
+        a11yLines,
+        blurStep,
+        boundKeys,
+        diagramIndex,
+        edgeOf,
+        facetRows,
+        figureAlt,
+        figureStates,
+        focusStep,
+        intentButtons,
+        intentsOf,
+        keyRows,
+        keyStep,
+        logLine,
+        nodeOf,
+        pointerStep,
+      } from "./behavior-play.js";
       import {
         DEFAULT_LABEL,
         labelText,
@@ -2331,8 +2471,10 @@
       async function loadBehavior(name) {
         const seq = ++bhvSeq;
         bhv = undefined;
-        $("behavior").classList.add("hidden");
-        if (!components.find((c) => c.name === name)?.hasBehavior) return;
+        stopPlay();
+        const has = components.find((c) => c.name === name)?.hasBehavior;
+        $("tab-behavior").hidden = !has;
+        if (!has) return;
         const file = await backend.behavior(name);
         if (seq !== bhvSeq) return;
         const platform = backend.platform();
@@ -2348,7 +2490,6 @@
           )
           .join("");
         bhv = { file, vector: file.vectors[0], at: 0 };
-        $("behavior").classList.remove("hidden");
         await drawBehavior(seq);
       }
 
@@ -2419,6 +2560,326 @@
         drawBehavior();
       });
 
+      // ---- live behavior playground -------------------------------------------
+      // Drives the real runner (sdk/wasm-behavior, loaded when the tab first opens). This page only
+      // turns DOM events into Session steps and draws what each snapshot says; the diagram is the
+      // runner's own graphSvg with highlight classes added.
+      const ENGINE_ID = "__BEHAVIOR_ENGINE_ID__";
+      let enginePromise;
+      const loadEngine = () =>
+        (enginePromise ??= (async () => {
+          const mod = await import(
+            `../behavior-engine/design_data_wasm_behavior.js?v=${ENGINE_ID}`
+          );
+          await mod.default({
+            module_or_path: new URL(
+              `../behavior-engine/design_data_wasm_behavior_bg.wasm?v=${ENGINE_ID}`,
+              location.href,
+            ),
+          });
+          return mod;
+        })().catch((e) => {
+          enginePromise = undefined;
+          throw e;
+        }));
+
+      let play; // the running playground of the shown component, undefined until it is started
+      let playStarting;
+      let figSeq = 0;
+      const LOG_KEEP = 40;
+
+      const setPlayStatus = (text) => {
+        $("play-status").textContent = text;
+      };
+      const playError = (e) => {
+        play = undefined;
+        $("play").hidden = true;
+        setPlayStatus(`The live runner is not available: ${e?.message ?? e}`);
+      };
+
+      function stopPlay() {
+        play = undefined;
+        playStarting = undefined;
+        $("play").hidden = true;
+        setPlayStatus("");
+      }
+
+      async function startPlay() {
+        await bhvReady;
+        if (!bhv) {
+          setPlayStatus("This component has no behavior contract.");
+          return;
+        }
+        if (play?.file === bhv.file) return;
+        const mine = (playStarting = bhv.file);
+        setPlayStatus("Loading the behavior runner…");
+        const f = bhv.file;
+        const [mod, patterns, bindings] = await Promise.all([
+          loadEngine(),
+          backend.behaviorShared("patterns"),
+          f.keyPlatform ? backend.behaviorShared("bindings") : null,
+        ]);
+        if (playStarting !== mine) return;
+        const behavior = new mod.Behavior(
+          JSON.stringify(f.runner.contract),
+          JSON.stringify(patterns),
+          JSON.stringify(f.runner.items ?? []),
+        );
+        const graph = JSON.parse(behavior.graph(200, 12));
+        play = {
+          file: f,
+          behavior,
+          bindings,
+          keys: boundKeys(bindings),
+          rows: keyRows(f, bindings),
+          platform: bindings?.platform,
+          handled: new Set(intentsOf(f.runner.contract, patterns, f.runner.items)),
+          graph,
+          steps: [],
+          log: [],
+          held: new Set(),
+          pointerDown: false,
+        };
+        $("play-diagram").innerHTML = behavior.graphSvg(200, 12);
+        const svg = $("play-diagram").querySelector("svg");
+        const drawn = [...svg.children].filter(
+          (el) => !["title", "defs"].includes(el.tagName.toLowerCase()),
+        );
+        play.elements = drawn;
+        play.index = diagramIndex(
+          graph,
+          drawn.map((el) => el.tagName.toLowerCase()),
+        );
+        buildPlayChrome();
+        newSession();
+        $("play").hidden = false;
+        setPlayStatus("");
+      }
+
+      function buildPlayChrome() {
+        const f = play.file;
+        const name = C.displayName ?? C.name;
+        $("play-drive").setAttribute(
+          "aria-label",
+          `Drive area for ${name}: press keys here, Escape leaves`,
+        );
+        $("play-intents").innerHTML = intentButtons([...play.handled])
+          .map((b, i) => `<button type="button" data-i="${i}">${esc(b.label)}</button>`)
+          .join("");
+        play.buttons = intentButtons([...play.handled]);
+        $("play-hint").textContent = play.bindings
+          ? `Tab into the box, then use the keys in the map below (${play.platform} key bindings); hover and click the drawing; or press an intent button. Escape leaves the box.`
+          : "This platform has no key bindings file: keys are adapter-owned here, so the playground shows intent buttons only. Hover and click the drawing, or press an intent button.";
+        $("play-keys").hidden = !play.bindings;
+        $("play-keymap").innerHTML = play.bindings
+          ? `<tr><th>Key</th><th>Role</th><th>Key down</th><th>Key up</th><th><span class="sr-only">State</span></th></tr>` +
+            play.rows
+              .map(
+                (r, i) =>
+                  `<tr data-row="${i}"><td class="mono">${esc(r.label)}${r.key === "Escape" ? " (leaves the drive area here: use the intent button)" : ""}</td><td>${esc(r.role)}</td><td class="mono">${esc(r.down.join(", ") || "-")}</td><td class="mono">${esc(r.up.join(", ") || "-")}</td><td class="state"></td></tr>`,
+              )
+              .join("")
+          : "";
+        $("bhv-intro").textContent =
+          `${f.vectors.length} conformance vectors from the behavior contract` +
+          (play.bindings ? `; keys are the ${play.platform} bindings.` : "; no key labels on this platform.");
+      }
+
+      // A fresh run from the contract's start state; the log starts over.
+      function newSession() {
+        const bindings = play.bindings ? JSON.stringify(play.bindings) : undefined;
+        play.session = () =>
+          play.behavior.session(JSON.stringify(play.file.runner.start ?? {}), bindings);
+        play.player = play.session();
+        play.steps = [];
+        play.log = [];
+        play.held.clear();
+        play.pointerDown = false;
+        play.snap = JSON.parse(play.player.snapshot());
+        play.node = nodeOf(play.graph, play.snap);
+        play.edge = -1;
+        play.lit = undefined;
+        $("play-log").replaceChildren();
+        paintPlay();
+      }
+
+      // A failed step may leave the run part-way through it: rebuild the run from the steps that worked.
+      function resync() {
+        play.player = play.session();
+        for (const s of play.steps) play.player.step(JSON.stringify(s));
+        play.snap = JSON.parse(play.player.snapshot());
+      }
+
+      let livePending = [];
+      let liveTimer;
+      function say(line) {
+        livePending.push(line);
+        liveTimer ??= setTimeout(() => {
+          $("play-live").textContent = livePending.splice(0).join(". ");
+          liveTimer = undefined;
+        }, 500);
+      }
+
+      function addLog(line) {
+        play.log.push(line);
+        const ol = $("play-log");
+        const li = document.createElement("li");
+        li.textContent = line;
+        ol.append(li);
+        while (ol.children.length > LOG_KEEP) ol.firstChild.remove();
+        ol.scrollTop = ol.scrollHeight;
+        say(line);
+      }
+
+      function applyStep(step) {
+        if (!play) return;
+        if (step.intent && !play.handled.has(step.intent)) return;
+        const item = $("play-item-wrap").hidden ? undefined : Number($("play-item").value);
+        const sent = item !== undefined && step.intent && !("item" in step) ? { ...step, item } : step;
+        let raised;
+        try {
+          raised = JSON.parse(play.player.step(JSON.stringify(sent)));
+        } catch (e) {
+          resync();
+          addLog(`${logLine(sent, [], play.rows, play.platform)} -> error: ${e?.message ?? e}`);
+          paintPlay();
+          return;
+        }
+        play.steps.push(sent);
+        const before = play.node;
+        play.snap = JSON.parse(play.player.snapshot());
+        play.node = nodeOf(play.graph, play.snap);
+        play.edge = edgeOf(play.graph, before, play.node, sent, raised);
+        addLog(logLine(sent, raised, play.rows, play.platform));
+        paintPlay();
+      }
+
+      function paintPlay() {
+        const { snap, file } = play;
+        $("play-a11y").innerHTML = a11yLines(file, snap)
+          .map((l) => `<li>${esc(l)}</li>`)
+          .join("");
+        $("play-facets").innerHTML =
+          `<tr><th>Kind</th><th>Name</th><th>Value</th></tr>` +
+          facetRows(snap)
+            .map((r) => `<tr><td>${r.group}</td><td>${esc(r.name)}</td><td class="mono">${esc(r.value)}</td></tr>`)
+            .join("");
+        const items = snap.group?.items ?? [];
+        $("play-item-wrap").hidden = !items.length;
+        if ($("play-item").options.length !== items.length)
+          $("play-item").innerHTML = items
+            .map((_, i) => `<option value="${i}">${i + 1}</option>`)
+            .join("");
+        paintDiagram();
+        paintKeys();
+        drawFigure();
+      }
+
+      function paintDiagram() {
+        const ix = play.index;
+        for (const el of play.elements) el.classList.remove("play-now", "play-edge");
+        if (!ix) return;
+        if (play.node >= 0) play.elements[ix.nodes[play.node]].classList.add("play-now");
+        if (play.edge >= 0) {
+          const e = ix.edges[play.edge];
+          for (const i of [e.path, ...e.labels]) play.elements[i].classList.add("play-edge");
+        }
+      }
+
+      function paintKeys() {
+        $("play-keymap")
+          .querySelectorAll("tr[data-row]")
+          .forEach((tr) => {
+            const on = play.rows[Number(tr.dataset.row)].key === play.lit;
+            tr.classList.toggle("play-lit", on);
+            tr.querySelector(".state").textContent = on ? "pressed" : "";
+          });
+      }
+
+      async function drawFigure() {
+        const { snap, file } = play;
+        const seq = ++figSeq;
+        const alt = figureAlt(C.name, file, snap);
+        $("play-fig").setAttribute("aria-label", alt);
+        $("play-alt").textContent = `Now: ${alt}`;
+        try {
+          const scene = await backend.scene({
+            name: C.name,
+            size: C.options?.size?.default,
+            states: figureStates(file, snap),
+            ...stepOptions(snap, C),
+          });
+          if (seq !== figSeq) return;
+          $("play-fig").innerHTML = scene.svg;
+        } catch {
+          if (seq === figSeq) $("play-fig").textContent = "(not drawn)";
+        }
+      }
+
+      const drive = $("play-drive");
+      drive.addEventListener("focus", () => {
+        play && applyStep(focusStep(drive.matches(":focus-visible")));
+      });
+      drive.addEventListener("blur", () => {
+        if (!play) return;
+        play.held.clear();
+        play.lit = undefined;
+        applyStep(blurStep());
+      });
+      // Keys in the drive area go to the Session and nowhere else; Escape (and Tab) leave it.
+      drive.addEventListener("keydown", (e) => {
+        if (!play || e.target !== drive || e.metaKey || e.altKey) return;
+        if (e.key === "Tab") return;
+        e.stopPropagation();
+        if (e.key === "Escape") {
+          e.preventDefault();
+          $("play-label").focus();
+          return;
+        }
+        const step = keyStep(e, "down", play.keys);
+        if (!step) return;
+        e.preventDefault();
+        if (e.repeat) return;
+        play.held.add(step.input.key);
+        play.lit = step.input.key;
+        applyStep(step);
+      });
+      drive.addEventListener("keyup", (e) => {
+        if (!play || e.target !== drive) return;
+        const step = keyStep(e, "up", play.keys);
+        if (!step || !play.held.delete(step.input.key)) return;
+        e.stopPropagation();
+        e.preventDefault();
+        if (play.lit === step.input.key) play.lit = undefined;
+        applyStep(step);
+      });
+      const pointer = (kind) => play && applyStep(pointerStep(kind));
+      const fig = $("play-fig");
+      fig.addEventListener("pointerenter", () => pointer("enter"));
+      fig.addEventListener("pointerleave", () => {
+        if (play?.pointerDown) {
+          play.pointerDown = false;
+          pointer("cancel");
+        }
+        pointer("leave");
+      });
+      fig.addEventListener("pointerdown", (e) => {
+        if (!play || e.button !== 0) return;
+        play.pointerDown = true;
+        pointer("down");
+      });
+      document.addEventListener("pointerup", () => {
+        if (!play?.pointerDown) return;
+        play.pointerDown = false;
+        pointer("up");
+      });
+      $("play-intents").addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-i]");
+        if (b && play) applyStep(play.buttons[Number(b.dataset.i)].step);
+      });
+      $("play-reset").addEventListener("click", () => play && newSession());
+
+      let bhvReady = Promise.resolve();
       let loadSeq = 0;
       let currentName;
       // Resolves false when a newer load superseded this one.
@@ -2435,11 +2896,11 @@
         renderPage();
         buildControls();
         await refresh({ refit: true });
-        loadBehavior(name).catch(showFatal);
+        bhvReady = loadBehavior(name).catch(showFatal);
         return seq === loadSeq;
       }
 
-      const tabs = ["usage", "anatomy", "specs"];
+      const tabs = ["usage", "anatomy", "specs", "behavior"];
       function syncUrl() {
         const u = new URL(location.href);
         u.searchParams.set("tab", view.mode);
@@ -2447,7 +2908,8 @@
           label: $("content-label")?.value,
           icon: $("content-icon") ? read($("content-icon")) : "",
         });
-        if (view.mode === "usage") u.searchParams.delete("cell");
+        if (view.mode === "usage" || view.mode === "behavior")
+          u.searchParams.delete("cell");
         else {
           const { name, ...req } = liveOptions();
           u.searchParams.set("cell", JSON.stringify(req));
@@ -2465,6 +2927,8 @@
           .querySelectorAll("[data-panel]")
           .forEach((p) => p.classList.toggle("hidden", p.dataset.panel !== t));
         $("stage").dataset.mode = t;
+        // The Behavior tab has its own stage (the drive area), so the variants card steps aside.
+        $("live-component").classList.toggle("hidden", t === "behavior");
       }
 
       // What a page reload used to reset; buildControls (next) restores option,
@@ -2479,10 +2943,16 @@
       async function setMode(t, from) {
         const prev = view.mode;
         if (t === prev) return;
+        if (t === "behavior") {
+          applyTabUi(t);
+          syncUrl();
+          await startPlay().catch(playError);
+          return;
+        }
         if (prev === "usage" && !from)
           syncControls(await maxParts(liveOptions()));
         applyTabUi(t);
-        if (prev !== "usage" && t !== "usage") {
+        if (prev !== "usage" && prev !== "behavior" && t !== "usage") {
           $("stage").dataset.mode = t;
           vp.fit = true;
           drawDiagram();
@@ -2499,6 +2969,8 @@
       $("back").addEventListener("click", () => setMode("usage"));
       document.addEventListener("keydown", (e) => {
         if (e.key !== "Escape") return;
+        // Escape inside the drive area leaves it (see the playground); it never leaves the tab.
+        if (e.target.closest?.("#play-drive")) return;
         if ($("live-component").classList.contains("fs")) toggleFull();
         else if (view.mode !== "usage") setMode("usage");
       });
@@ -2592,7 +3064,12 @@
         $("nav-status").textContent = C.displayName;
         updateLinks(name, seq).catch(() => {});
         const initial = params.get("tab");
-        if (mine === showSeq && tabs.includes(initial) && initial !== "usage") {
+        if (
+          mine === showSeq &&
+          tabs.includes(initial) &&
+          initial !== "usage" &&
+          (initial !== "behavior" || !$("tab-behavior").hidden)
+        ) {
           const cell = params.get("cell");
           if (cell) syncControls({ ...JSON.parse(cell) });
           await setMode(initial, cell ? {} : undefined);
