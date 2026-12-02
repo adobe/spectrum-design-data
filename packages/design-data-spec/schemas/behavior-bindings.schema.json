@@ -40,7 +40,11 @@
         "Home",
         "End",
         "PageUp",
-        "PageDown"
+        "PageDown",
+        "Shift+PageUp",
+        "Shift+PageDown",
+        "Control+Home",
+        "Control+End"
       ],
       "description": "Key names. Arrow keys are physical: right-to-left mirroring stays in the `navigate-*` intents, never in a binding."
     },
@@ -63,7 +67,11 @@
       "properties": {
         "key": { "$ref": "#/$defs/key" },
         "down": { "$ref": "#/$defs/intents" },
-        "up": { "$ref": "#/$defs/intents" }
+        "up": { "$ref": "#/$defs/intents" },
+        "axis": {
+          "enum": ["row", "column"],
+          "description": "The direction of travel a grid collection reads for the key's `navigate-*` intents: `row` moves between rows, `column` along a row. Omitted, a grid moves one item."
+        }
       },
       "additionalProperties": false
     },

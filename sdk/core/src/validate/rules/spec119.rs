@@ -279,6 +279,29 @@ impl ValidationRule for Rule {
                 continue;
             };
             let item = collection_item(ctx.graph, b);
+            let grid = traversal.get("kind").and_then(Value::as_str) == Some("grid");
+            let columns = traversal.get("columns");
+            let mut grid_problem = |msg: &str| {
+                out.push(warning(
+                    self.id(),
+                    b,
+                    "/collection/traversal",
+                    format!(
+                        "Behavior contract of '{}' has a traversal {msg}",
+                        b.component
+                    ),
+                ));
+            };
+            match columns {
+                Some(c) if !grid => grid_problem(&format!(
+                    "with `columns` ({c}), but its `kind` is not 'grid'"
+                )),
+                Some(c) if c.as_u64().is_none_or(|n| n < 1) => grid_problem(&format!(
+                    "with `columns` {c}, which is not a positive whole number"
+                )),
+                None if grid => grid_problem("of `kind` 'grid' with no `columns`"),
+                _ => {}
+            }
             for (key, on_item) in [("mirror", false), ("skip", true)] {
                 let mut guards = Vec::new();
                 if let Some(g) = traversal.get(key) {
@@ -887,6 +910,41 @@ mod tests {
                 ]
             },
             "traversal": { "hierarchy": { "expanded": "expanded" } } });
+    }
+
+    #[test]
+    fn flags_a_grid_traversal_that_is_not_well_formed() {
+        let grid = |c: &mut serde_json::Value, t: serde_json::Value| {
+            tree(c);
+            c["collection"]["traversal"] = t;
+        };
+        assert!(check(|c| grid(c, json!({ "kind": "grid", "columns": 7 }))).is_empty());
+        let cases: Vec<Case> = vec![
+            (
+                Box::new(move |c| grid(c, json!({ "kind": "grid" }))),
+                "'grid' with no `columns`",
+            ),
+            (
+                Box::new(move |c| grid(c, json!({ "columns": 7 }))),
+                "its `kind` is not 'grid'",
+            ),
+            (
+                Box::new(move |c| grid(c, json!({ "kind": "list", "columns": 7 }))),
+                "its `kind` is not 'grid'",
+            ),
+            (
+                Box::new(move |c| grid(c, json!({ "kind": "grid", "columns": 0 }))),
+                "not a positive whole number",
+            ),
+            (
+                Box::new(move |c| grid(c, json!({ "kind": "grid", "columns": 2.5 }))),
+                "not a positive whole number",
+            ),
+        ];
+        for (edit, why) in cases {
+            let m = check(edit);
+            assert!(m.iter().any(|m| m.contains(why)), "{why}: {m:?}");
+        }
     }
 
     #[test]
