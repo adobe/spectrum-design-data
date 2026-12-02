@@ -217,6 +217,24 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.16.0",
+      "version": "1.4.0",
+      "bump": "minor",
+      "date": "2026-12-02",
+      "commit": "3181025d5745be38a1be6f6e7ba7aceeb64ea8e9",
+      "commits": [
+        {
+          "commit": "c194d57e447ef7881ed93802984e6c2999714877",
+          "date": "2026-12-02",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2353,"title":"feat(design-data): behavior contracts for popover, contextual-help and coach-mark","url":"https://github.com/adobe/spectrum-design-data/pull/2353"},
+          "entries": [
+            {"id":"c194d57e-0","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"popover/options/isOpen","name":"isOpen","fields":[],"after":{"type":"boolean","default":false,"description":"Whether the popover is showing. Dismiss and a press outside close it. Placement, flipping and offset are the adapter's."}},
+            {"id":"c194d57e-1","kind":"visual","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"popover/visual/notVisual","name":"notVisual","fields":[{"path":"notVisual","before":["offset","crossOffset","containerPadding"],"after":["isOpen","offset","crossOffset","containerPadding"]}]}
+          ]
+        }
+      ]
     }
   ]
 }

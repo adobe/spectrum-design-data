@@ -1,5 +1,12 @@
 # @adobe/design-data-skill
 
+## 2.2.44
+
+### Patch Changes
+
+- Updated dependencies [[`db05891`](https://github.com/adobe/spectrum-design-data/commit/db058915fc2413e18644f6d70083dadecf6bbf1c)]:
+  - @adobe/design-data-mcp@1.19.7
+
 ## 2.2.43
 
 ### Patch Changes

@@ -52,10 +52,13 @@
     "root:validate-platform-recipes",
     "root:test-platform-recipes-e2e",
     "figma-spec-plugin:test",
-    "sdk-wasm-visual:test"
+    "sdk-wasm-visual:test",
+    "sdk-wasm-behavior:test"
   ],
   "excludedFromCI": [
     "sdk-wasm-visual:build",
+    "sdk-wasm-behavior:build",
+    "sdk-wasm-behavior:build-web",
     "sdk-wasm-visual:build-web",
     "sdk-wasm-visual:build-package",
     "sdk-wasm-visual:verify-package",

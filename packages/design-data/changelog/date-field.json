@@ -283,6 +283,24 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.16.0",
+      "version": "2.3.0",
+      "bump": "minor",
+      "date": "2026-12-02",
+      "commit": "3181025d5745be38a1be6f6e7ba7aceeb64ea8e9",
+      "commits": [
+        {
+          "commit": "cccf95a9cc07d0deb2fbec881815a63891f1b455",
+          "date": "2026-12-02",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2355,"title":"feat(design-data): add validation rule options to input components","url":"https://github.com/adobe/spectrum-design-data/pull/2355"},
+          "entries": [
+            {"id":"cccf95a9-0","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"date-field/options/errorMessage","name":"errorMessage","fields":[],"after":{"type":"string","description":"Message shown when the value is invalid."}},
+            {"id":"cccf95a9-1","kind":"visual","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"date-field/visual/notVisual","name":"notVisual","fields":[{"path":"notVisual","before":["granularity","hourCycle","hideTimeZone","value","isReadOnly","minValue","maxValue"],"after":["granularity","hourCycle","hideTimeZone","value","isReadOnly","minValue","maxValue","errorMessage"]}]}
+          ]
+        }
+      ]
     }
   ]
 }

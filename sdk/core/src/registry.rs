@@ -431,6 +431,30 @@ impl RegistryData {
         })
     }
 
+    /// The registries the behavior runner reads: `facets`, `environment` and `capabilities`.
+    /// Everything else is left empty and never parsed, so a build that calls this and not
+    /// [`RegistryData::embedded`] does not link the other registries' JSON text. Use it only to
+    /// run or explore a behavior contract: the validation accessors (`intents`, `categories`,
+    /// `exemption_reasons`, `relation_roles`) panic on it.
+    pub fn for_behavior() -> &'static Self {
+        static INSTANCE: OnceLock<RegistryData> = OnceLock::new();
+        INSTANCE.get_or_init(|| Self {
+            anatomy_aliases: HashMap::new(),
+            context_labels: HashMap::new(),
+            context_words: HashMap::new(),
+            registries: HashMap::from([(
+                "capabilities".to_string(),
+                parse_registry(CAPABILITIES_JSON),
+            )]),
+            facets: parse_facets(FACETS_JSON),
+            environment: parse_environment(ENVIRONMENT_JSON),
+            behavior_exemptions: HashMap::new(),
+            token_names: HashMap::new(),
+            anatomy_standalone_scope: HashSet::new(),
+            state_precedence: HashMap::new(),
+        })
+    }
+
     /// The canonical anatomy term an alias stands for (`tab` → `tab-item`), if it is one.
     pub fn anatomy_alias(&self, name: &str) -> Option<&str> {
         self.anatomy_aliases.get(name).map(String::as_str)
@@ -596,6 +620,19 @@ impl RegistryData {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn for_behavior_agrees_with_embedded_on_what_the_runner_reads() {
+        let (slim, full) = (RegistryData::for_behavior(), RegistryData::embedded());
+        assert_eq!(slim.capabilities(), full.capabilities());
+        assert_eq!(slim.facets.len(), full.facets.len());
+        assert!(!slim.facets.is_empty());
+        for (id, f) in &full.facets {
+            let s = slim.facet(id).expect("facet");
+            assert_eq!((&s.values, s.interaction), (&f.values, f.interaction));
+        }
+        assert_eq!(slim.environment.len(), full.environment.len());
+    }
 
     #[test]
     fn related_terms_name_registry_terms() {

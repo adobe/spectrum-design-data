@@ -1,5 +1,92 @@
 # @adobe/design-data-spec
 
+## 7.15.0
+
+### Minor Changes
+
+- [#2340](https://github.com/adobe/spectrum-design-data/pull/2340) [`b1977c0`](https://github.com/adobe/spectrum-design-data/commit/b1977c08ed10dcbca23fa72b5ac5b5996690627e) Thanks [@GarthDB](https://github.com/GarthDB)! - Add an optional `value` to behavior contracts: the `state` option the user changes and an app
+  binds two-way.
+  - Schema and spec: `value` is a string option id. SPEC-127 (error) requires it in `state` and
+    rejects it on a contract with `range` or `ranges`, where `range.value` marks the bound option.
+  - Data: checkbox, switch and action-button bind `isSelected`; text-field, text-area and
+    search-field bind `value`. Contracts with no user-changed option, and groups whose selection
+    lives in their items, omit it.
+
+- [#2350](https://github.com/adobe/spectrum-design-data/pull/2350) [`aefe694`](https://github.com/adobe/spectrum-design-data/commit/aefe694585512f8950f8804679d55359ee3f1071) Thanks [@GarthDB](https://github.com/GarthDB)! - Add grid traversal to behavior contracts.
+  - Schema: `collection.traversal` takes `kind: grid` and `columns` (a positive whole
+    number); a binding entry may carry `axis` (`row` or `column`) and the key names
+    `Shift+PageUp`, `Shift+PageDown`, `Control+Home` and `Control+End`.
+  - Registry: event intents `navigate-page-next`, `navigate-page-previous`,
+    `navigate-year-next` and `navigate-year-previous`.
+  - Runner: item `i` is at row `i / columns`, column `i % columns`. `navigate-next` and
+    `navigate-previous` move one item, or a row with axis `row`; `navigate-first` and
+    `navigate-last` with axis `column` go to the row ends. Edges do nothing unless `wrap`
+    is set, and `skip` applies in the direction of travel. The page and year intents keep
+    the focus and raise `visible-range-change` with the direction and the unit. A flat
+    collection is unchanged.
+  - SPEC-119 checks `kind` and `columns` of a grid traversal.
+  - Web bindings: role `grid`. Spec: new "Grid" section. No component uses it yet.
+
+- [#2356](https://github.com/adobe/spectrum-design-data/pull/2356) [`c254238`](https://github.com/adobe/spectrum-design-data/commit/c2542382ab053cd97364f3c94cd7bd1b266d3fa4) Thanks [@GarthDB](https://github.com/GarthDB)! - Add an opt-in `traversal.skipAll` guard to behavior collections.
+
+  A group's disabled state can now disable every item of its collection.
+
+- [#2357](https://github.com/adobe/spectrum-design-data/pull/2357) [`9266ceb`](https://github.com/adobe/spectrum-design-data/commit/9266ceb647de7617c2fc54d84f7e1a7a43a63c45) Thanks [@GarthDB](https://github.com/GarthDB)! - Generate a state diagram for every behavior contract by running it (hd0g.34.4).
+  - **sdk/core/src/behavior/session.rs**: `Model` and `Session` (`new`, `step`, `snapshot`),
+    a public stepping API over the runner's own `Run` and `Group`. A test replays every
+    conformance vector through it and compares each snapshot with the traced run.
+  - **sdk/core/src/behavior/explore.rs, graph_svg.rs**: `explore` finds the contract's state
+    graph by bounded breadth-first search (state and depth caps, `truncated` flag) and draws
+    it as a layered SVG. Interaction flags are a separate layer, numeric options are
+    bucketed, collections use 3 items.
+  - **sdk/cli**: `design-data behavior graph <component> [--format json|svg]`.
+  - **sdk/plugins/spec-sheet**: the "States, interactions and responsive behavior" block shows
+    the diagram, a table of the same edges and the notes for components with a contract.
+    The placeholder stays for the rest.
+  - **component-spec-sheet.schema.json**: new `diagram` block kind (`svg`, `truncated`).
+  - **docs/hub-prototype, tools/figma-spec-plugin**: the hub draws the diagram block and the
+    Figma renderer skips it.
+
+- [#2349](https://github.com/adobe/spectrum-design-data/pull/2349) [`5484275`](https://github.com/adobe/spectrum-design-data/commit/5484275cc8484dd85e4eae97fa74c37c1524fd36) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `range.wrap: "inclusive"` to the behavior contract: a closed cycle over
+  `[min, max]`, so an hour 1 to 12 steps 12 up to 1 and 1 down to 12, and an
+  empty value steps up to `min` and down to `max`. `wrap: true` keeps its
+  half-open meaning. SPEC-119 warns on a `wrap` that is neither a boolean nor
+  `"inclusive"`.
+
+- [#2354](https://github.com/adobe/spectrum-design-data/pull/2354) [`7f34d29`](https://github.com/adobe/spectrum-design-data/commit/7f34d29ad83d19bc9f6fa6c56fdebdf122d7743c) Thanks [@GarthDB](https://github.com/GarthDB)! - Add segment editing to the segmented-text-field, time-field and date-field
+  behavior contracts. A segment is a range item that wraps over its own
+  minValue and maxValue (an hour segment steps 12 to 1 and 1 to 12). ArrowUp
+  and ArrowDown step it, Home and End jump to the limits, and Backspace and
+  Delete clear it. The web spinbutton role gains the Backspace and Delete keys.
+  The behavior schema accepts `range` on an inline collection item.
+
+- [#2328](https://github.com/adobe/spectrum-design-data/pull/2328) [`6271371`](https://github.com/adobe/spectrum-design-data/commit/627137170933f6680dd5566c7413f8a0b931404d) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `sizeMapByComponent` to a recipe `slot` part: a per-component override of the
+  slot's shared `sizeMap`, so one slot can size each accepted component on its own
+  scale. A size with no override uses `sizeMap`. SPEC-108 checks the override
+  (accepted component names, host sizes, nested sizes in the component's scale).
+
+  The accordion `actions` slot uses it so the Small switch draws at Medium (Figma
+  node 10093:5812: 58 wide); the Small action button stays Small. Every other
+  component renders unchanged.
+
+- [#2352](https://github.com/adobe/spectrum-design-data/pull/2352) [`9ca0880`](https://github.com/adobe/spectrum-design-data/commit/9ca0880a7ac00d0ec535f2aaf47bdc1a3409761f) Thanks [@GarthDB](https://github.com/GarthDB)! - Text field and text area behavior contracts now model validation display.
+  - New `invalid`, `hasHelpText` and `hasErrorMessage` facets.
+  - `aria-invalid` reads the `invalid` facet.
+  - An `aria-describedby` relation links the field to its help text: the error
+    message while invalid, otherwise the help text.
+  - Adds WCAG 3.3.1, 3.3.2 and 3.3.3, and conformance vectors.
+  - Validation rules are not modeled yet.
+
+### Patch Changes
+
+- [#2358](https://github.com/adobe/spectrum-design-data/pull/2358) [`ad3f2d3`](https://github.com/adobe/spectrum-design-data/commit/ad3f2d3be14071cde74e44d617ba9daff115067a) Thanks [@GarthDB](https://github.com/GarthDB)! - Fix the behavior schemas so the segment contracts validate: a transition's
+  `set` accepts `null` (clearing a value), and the web bindings key list gains
+  `Backspace` and `Delete`.
+
+- [#2351](https://github.com/adobe/spectrum-design-data/pull/2351) [`ec721cc`](https://github.com/adobe/spectrum-design-data/commit/ec721cc77218ba2cb8119de29391437355948856) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the alert-dialog behavior contract. Alert, standard and takeover dialog
+  declare the `overlay` block: modal, focus on the container, focus restored and
+  a constant `aria-modal`. A press outside closes none of them.
+
 ## 7.14.0
 
 ### Minor Changes
