@@ -3962,6 +3962,30 @@ const FACETS_JSON: &str = r##"{
       "from": ["value"]
     },
     {
+      "id": "invalid",
+      "label": "Invalid",
+      "description": "Whether a text input shows an invalid state. Derived from `isError` (a later change adds validation rules to the derivation); `true` always wins. Drives `aria-invalid` and which message the help text shows.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["isError"]
+    },
+    {
+      "id": "hasHelpText",
+      "label": "Has help text",
+      "description": "Whether `helpText` holds text: `false` while it is unset, null or empty, else `true`. A contract writes it as an any-of list plus `otherwise`, which a recipe cannot select.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["helpText"]
+    },
+    {
+      "id": "hasErrorMessage",
+      "label": "Has error message",
+      "description": "Whether `errorMessage` holds text: `false` while it is unset, null or empty, else `true`. A contract writes it as an any-of list plus `otherwise`, which a recipe cannot select.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["errorMessage"]
+    },
+    {
       "id": "hasSelection",
       "label": "Has selection",
       "description": "Whether the collection a control acts on has selected items: `false` while the selected item count is unset, null, false or 0, else `true`. A contract writes it as an any-of list plus `otherwise`, which a recipe cannot select.",
@@ -4347,6 +4371,30 @@ const INTENTS_JSON: &str = r##"{
       "id": "navigate-out",
       "label": "Navigate out",
       "description": "Logical movement out of a nested item: collapses an expanded item, else moves to its parent. Only a collection whose traversal has a `hierarchy` handles it.",
+      "category": "event"
+    },
+    {
+      "id": "navigate-page-next",
+      "label": "Navigate page next",
+      "description": "A page move forward in a grid collection (PageDown). The runner does not move the focus: it raises `visible-range-change` with direction `next` and unit `page`, and the adapter moves the visible range.",
+      "category": "event"
+    },
+    {
+      "id": "navigate-page-previous",
+      "label": "Navigate page previous",
+      "description": "A page move back in a grid collection (PageUp). Raises `visible-range-change` with direction `previous` and unit `page`; the focus stays on the same index.",
+      "category": "event"
+    },
+    {
+      "id": "navigate-year-next",
+      "label": "Navigate year next",
+      "description": "A larger move forward in a grid collection (Shift+PageDown). Raises `visible-range-change` with direction `next` and unit `year`; the focus stays on the same index.",
+      "category": "event"
+    },
+    {
+      "id": "navigate-year-previous",
+      "label": "Navigate year previous",
+      "description": "A larger move back in a grid collection (Shift+PageUp). Raises `visible-range-change` with direction `previous` and unit `year`; the focus stays on the same index.",
       "category": "event"
     },
     {

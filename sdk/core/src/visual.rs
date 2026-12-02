@@ -2197,7 +2197,9 @@ impl<'a> CompileCx<'a> {
             .visual_recipe(name)
             .ok_or_else(|| format!("component part '{id}': '{name}' has no visual recipe"))?;
         let size = part
-            .pointer(&format!("/sizeMap/{}", self.req.size))
+            .get("sizeMapByComponent")
+            .and_then(|m| m.get(name)?.get(&self.req.size))
+            .or_else(|| part.pointer(&format!("/sizeMap/{}", self.req.size)))
             .and_then(Value::as_str)
             .ok_or_else(|| {
                 format!(
@@ -11617,6 +11619,39 @@ mod tests {
         assert!(
             d[0].contains("part id of slot 'default'") && d[0].contains("default (part 'actions')"),
             "{d:?}"
+        );
+    }
+
+    #[test]
+    fn size_map_by_component_overrides_the_shared_map_for_one_accepted_component() {
+        let both = || fills(&[("action-button", Value::Null), ("switch", Value::Null)]);
+        let sizes = |r: &Value, size: &str| {
+            let g = nest_graph(&[]);
+            let g = &link_nested(g, "accordion", r);
+            let mut q = req(&[]);
+            q.component = "accordion".into();
+            q.size = size.into();
+            q.slots = both();
+            let v = compile_variant(g, r, &q, &Lookup::default(), &[]).unwrap();
+            let f = &v.parts["actions"]["fills"];
+            (
+                f["action-button"]["nestedSize"]
+                    .as_str()
+                    .unwrap()
+                    .to_string(),
+                f["switch"]["nestedSize"].as_str().unwrap().to_string(),
+            )
+        };
+        let plain = slot_host(actions_slot(serde_json::json!({})));
+        assert_eq!(sizes(&plain, "s"), ("s".into(), "s".into()));
+        let over = slot_host(actions_slot(
+            serde_json::json!({ "sizeMapByComponent": { "switch": { "s": "m" } } }),
+        ));
+        assert_eq!(sizes(&over, "s"), ("s".into(), "m".into()));
+        assert_eq!(
+            sizes(&over, "l"),
+            ("l".into(), "l".into()),
+            "other sizes fall back to sizeMap"
         );
     }
 

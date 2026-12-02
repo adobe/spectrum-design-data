@@ -1,0 +1,141 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "coach-mark",
+  "pins": {
+    "state": [
+      "isOpen"
+    ],
+    "wcag": [
+      {
+        "criterion": "2.4.3",
+        "level": "A",
+        "title": "Focus Order"
+      },
+      {
+        "criterion": "4.1.2",
+        "level": "A",
+        "title": "Name, Role, Value"
+      }
+    ],
+    "parts": {
+      "container": {
+        "role": "dialog",
+        "focus": "none",
+        "handles": [
+          "dismiss"
+        ]
+      },
+      "action-button": {
+        "role": "button",
+        "focus": "tab-stop"
+      }
+    }
+  },
+  "vectors": [
+    {
+      "name": "an open coach mark reports open and holds the focus on its container",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "pointer-enter"
+        }
+      ],
+      "expect": [
+        {
+          "facets": {
+            "open": "true"
+          },
+          "focus": "container",
+          "emit": [],
+          "after": 1
+        }
+      ]
+    },
+    {
+      "name": "a coach mark is closed unless isOpen is set",
+      "start": {},
+      "steps": [
+        {
+          "intent": "pointer-enter"
+        }
+      ],
+      "expect": [
+        {
+          "facets": {
+            "open": "false"
+          },
+          "emit": [],
+          "after": 1
+        }
+      ]
+    },
+    {
+      "name": "dismiss closes the coach mark and leaves no focus target",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "facets": {
+            "open": "false"
+          },
+          "focus": null,
+          "emit": [
+            {
+              "change": {
+                "isOpen": false
+              }
+            }
+          ],
+          "after": 1
+        }
+      ]
+    },
+    {
+      "name": "a press outside does not close a coach mark: it is persistent guidance",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "press-outside"
+        }
+      ],
+      "expect": [
+        {
+          "facets": {
+            "open": "true"
+          },
+          "focus": "container",
+          "emit": [],
+          "after": 1
+        }
+      ]
+    },
+    {
+      "name": "dismiss on a closed coach mark does nothing",
+      "start": {},
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "facets": {
+            "open": "false"
+          },
+          "emit": [],
+          "after": 1
+        }
+      ]
+    }
+  ]
+}

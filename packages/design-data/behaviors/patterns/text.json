@@ -1,7 +1,7 @@
 {
   "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior-pattern.schema.json",
   "pattern": "text",
-  "description": "The shared base of a text input (text field, text area, search field): it reads `isDisabled` as the `disabled` facet and whether `value` holds text as the `hasValue` facet (`false` while it is unset, null or empty). `clear` empties `value` and emits `change`, only while there is a value; `submit` emits `submit` and changes nothing. Both are ignored while the input is disabled. Typing, selection, IME and autocomplete are not modeled. The extending contract lists `isDisabled` and `value` in its `state`.",
+  "description": "The shared base of a text input (text field, text area, search field): it reads `isDisabled` as the `disabled` facet and whether `value` holds text as the `hasValue` facet (`false` while it is unset, null or empty). `clear` empties `value` and emits `change`, only while there is a value; `submit` emits `submit` and changes nothing. Both are ignored while the input is disabled. Typing, selection, IME and autocomplete are not modeled. Validation display (`invalid`, help and error text, `aria-describedby`) is modeled in text field and text area; validation rules are not yet. The extending contract lists `isDisabled` and `value` in its `state`.",
   "extends": ["interactive"],
   "facets": {
     "disabled": {

@@ -65,6 +65,11 @@
     }
   ],
   "options": {
+    "isOpen": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the popover is showing. Dismiss and a press outside close it. Placement, flipping and offset are the adapter's."
+    },
     "width": {
       "type": "number"
     },

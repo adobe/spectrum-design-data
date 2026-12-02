@@ -8,8 +8,11 @@
     "isError",
     "isRequired",
     "label",
-    "hideLabel"
+    "hideLabel",
+    "helpText",
+    "errorMessage"
   ],
+  "value": "value",
   "parts": {
     "field": {
       "role": "textbox",
@@ -18,11 +21,10 @@
   },
   "semantics": {
     "field": {
-      "isError": {
+      "invalid": {
         "ariaState": "aria-invalid",
-        "copy": true,
-        "absentWhen": {
-          "isError": false
+        "map": {
+          "true": "true"
         }
       },
       "isRequired": {
@@ -58,9 +60,86 @@
       "title": "Keyboard"
     },
     {
+      "criterion": "3.3.1",
+      "level": "A",
+      "title": "Error Identification"
+    },
+    {
+      "criterion": "3.3.2",
+      "level": "A",
+      "title": "Labels or Instructions"
+    },
+    {
+      "criterion": "3.3.3",
+      "level": "AA",
+      "title": "Error Suggestion"
+    },
+    {
       "criterion": "4.1.2",
       "level": "A",
       "title": "Name, Role, Value"
+    }
+  ],
+  "facets": {
+    "invalid": {
+      "from": "isError",
+      "values": {
+        "false": false,
+        "true": true
+      }
+    },
+    "hasHelpText": {
+      "from": "helpText",
+      "values": {
+        "false": [false, null, ""]
+      },
+      "otherwise": "true"
+    },
+    "hasErrorMessage": {
+      "from": "errorMessage",
+      "values": {
+        "false": [false, null, ""]
+      },
+      "otherwise": "true"
+    }
+  },
+  "relations": [
+    {
+      "from": {
+        "part": "field"
+      },
+      "kind": "describedby",
+      "to": {
+        "part": "help-text"
+      },
+      "when": {
+        "any": [
+          {
+            "all": [
+              {
+                "facet": "invalid",
+                "is": "true"
+              },
+              {
+                "facet": "hasErrorMessage",
+                "is": "true"
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "facet": "invalid",
+                "is": "false"
+              },
+              {
+                "facet": "hasHelpText",
+                "is": "true"
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

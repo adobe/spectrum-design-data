@@ -1,0 +1,1331 @@
+{
+  "description": "Vectors for a grid collection (`traversal.kind: grid` with `columns`): moves by one item and by a row, row start and end, the list ends, skipped items, and the page and year events that move no focus. A 7-column, 5-row grid; items 4, 10, 14, 17 and 20 are disabled. Not a component; run by sdk/core/tests/behavior_vectors.rs.",
+  "contract": {
+    "component": "grid-fixture",
+    "state": [],
+    "parts": {
+      "container": {
+        "role": "grid",
+        "focus": "none"
+      }
+    },
+    "collection": {
+      "slot": "default",
+      "choose": {
+        "mode": "none"
+      },
+      "item": {
+        "state": ["isDisabled"],
+        "facets": {
+          "disabled": {
+            "from": "isDisabled",
+            "values": {
+              "false": false,
+              "true": true
+            }
+          }
+        },
+        "parts": {
+          "cell": {
+            "role": "gridcell",
+            "focus": "roving"
+          }
+        }
+      },
+      "traversal": {
+        "kind": "grid",
+        "columns": 7,
+        "skip": {
+          "facet": "disabled",
+          "is": "true"
+        },
+        "first": true,
+        "last": true
+      }
+    }
+  },
+  "bindings": {
+    "platform": "web",
+    "capabilities": ["keyboard"],
+    "roles": {
+      "grid": {
+        "keyboard": [
+          {
+            "key": "ArrowRight",
+            "down": "navigate-next",
+            "axis": "column"
+          },
+          {
+            "key": "ArrowLeft",
+            "down": "navigate-previous",
+            "axis": "column"
+          },
+          {
+            "key": "ArrowDown",
+            "down": "navigate-next",
+            "axis": "row"
+          },
+          {
+            "key": "ArrowUp",
+            "down": "navigate-previous",
+            "axis": "row"
+          },
+          {
+            "key": "Home",
+            "down": "navigate-first",
+            "axis": "column"
+          },
+          {
+            "key": "End",
+            "down": "navigate-last",
+            "axis": "column"
+          },
+          {
+            "key": "Control+Home",
+            "down": "navigate-first"
+          },
+          {
+            "key": "Control+End",
+            "down": "navigate-last"
+          },
+          {
+            "key": "PageUp",
+            "down": "navigate-page-previous"
+          },
+          {
+            "key": "PageDown",
+            "down": "navigate-page-next"
+          },
+          {
+            "key": "Shift+PageUp",
+            "down": "navigate-year-previous"
+          },
+          {
+            "key": "Shift+PageDown",
+            "down": "navigate-year-next"
+          }
+        ]
+      },
+      "gridcell": {
+        "keyboard": []
+      }
+    }
+  },
+  "vectors": [
+    {
+      "name": "ArrowRight and ArrowLeft move one item and continue across a row boundary",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ],
+        "focused": 5
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowLeft",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowLeft",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 6
+        },
+        {
+          "after": 2,
+          "focused": 7
+        },
+        {
+          "after": 3,
+          "focused": 6
+        },
+        {
+          "after": 4,
+          "focused": 5
+        }
+      ]
+    },
+    {
+      "name": "ArrowRight skips a disabled item and ArrowLeft skips it back",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ],
+        "focused": 3
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowLeft",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 5
+        },
+        {
+          "after": 2,
+          "focused": 3
+        }
+      ]
+    },
+    {
+      "name": "ArrowDown and ArrowUp move a whole row and skip disabled items in the direction of travel",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ],
+        "focused": 3
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 24
+        },
+        {
+          "after": 2,
+          "focused": 31
+        },
+        {
+          "after": 3,
+          "focused": 24
+        }
+      ]
+    },
+    {
+      "name": "ArrowUp from the first row does nothing",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ],
+        "focused": 3
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 3
+        }
+      ]
+    },
+    {
+      "name": "ArrowDown from a row with no item below does nothing",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ],
+        "focused": 31
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 31
+        }
+      ]
+    },
+    {
+      "name": "ArrowLeft at the first item does nothing",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowLeft",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0
+        }
+      ]
+    },
+    {
+      "name": "Home and End go to the start and end of the row, passing over disabled items",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ],
+        "focused": 16
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Home",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "End",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 15
+        },
+        {
+          "after": 2,
+          "focused": 19
+        }
+      ]
+    },
+    {
+      "name": "Home and End on the first row stay put at the row ends",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ],
+        "focused": 9
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Home",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "End",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 7
+        },
+        {
+          "after": 2,
+          "focused": 13
+        }
+      ]
+    },
+    {
+      "name": "Control+Home and Control+End go to the first and last item",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ],
+        "focused": 16
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Control+Home",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "Control+End",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0
+        },
+        {
+          "after": 2,
+          "focused": 34
+        }
+      ]
+    },
+    {
+      "name": "the row axis on a step moves by a row, no axis moves by one",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ],
+        "focused": 1
+      },
+      "steps": [
+        {
+          "intent": "navigate-next",
+          "axis": "row"
+        },
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "intent": "navigate-previous",
+          "axis": "row"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 8
+        },
+        {
+          "after": 2,
+          "focused": 9
+        },
+        {
+          "after": 3,
+          "focused": 2
+        }
+      ]
+    },
+    {
+      "name": "PageDown and PageUp raise a page event and keep the focus on the same index",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ],
+        "focused": 9
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "PageDown",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "PageUp",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 9,
+          "emit": [
+            {
+              "visible-range-change": {
+                "direction": "next",
+                "unit": "page"
+              }
+            }
+          ]
+        },
+        {
+          "after": 2,
+          "focused": 9,
+          "emit": [
+            {
+              "visible-range-change": {
+                "direction": "previous",
+                "unit": "page"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shift+PageDown and Shift+PageUp raise a year event and keep the focus on the same index",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ],
+        "focused": 9
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Shift+PageDown",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "Shift+PageUp",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 9,
+          "emit": [
+            {
+              "visible-range-change": {
+                "direction": "next",
+                "unit": "year"
+              }
+            }
+          ]
+        },
+        {
+          "after": 2,
+          "focused": 9,
+          "emit": [
+            {
+              "visible-range-change": {
+                "direction": "previous",
+                "unit": "year"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the page and year intents raise their event with no key binding",
+      "start": {
+        "items": [
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ],
+        "focused": 9
+      },
+      "steps": [
+        {
+          "intent": "navigate-page-next"
+        },
+        {
+          "intent": "navigate-year-previous"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 9,
+          "emit": [
+            {
+              "visible-range-change": {
+                "direction": "next",
+                "unit": "page"
+              }
+            }
+          ]
+        },
+        {
+          "after": 2,
+          "focused": 9,
+          "emit": [
+            {
+              "visible-range-change": {
+                "direction": "previous",
+                "unit": "year"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a move raises no event",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ],
+        "focused": 9
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 11,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "ArrowRight at the last item does nothing and Home and End stay at the row ends there",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ],
+        "focused": 34
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "End",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 34
+        },
+        {
+          "after": 2,
+          "focused": 34
+        },
+        {
+          "after": 3,
+          "focused": 34
+        }
+      ]
+    }
+  ]
+}

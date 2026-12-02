@@ -35,6 +35,22 @@
         { "key": "ArrowLeft", "down": "navigate-previous" }
       ]
     },
+    "grid": {
+      "keyboard": [
+        { "key": "ArrowRight", "down": "navigate-next", "axis": "column" },
+        { "key": "ArrowLeft", "down": "navigate-previous", "axis": "column" },
+        { "key": "ArrowDown", "down": "navigate-next", "axis": "row" },
+        { "key": "ArrowUp", "down": "navigate-previous", "axis": "row" },
+        { "key": "Home", "down": "navigate-first", "axis": "column" },
+        { "key": "End", "down": "navigate-last", "axis": "column" },
+        { "key": "Control+Home", "down": "navigate-first" },
+        { "key": "Control+End", "down": "navigate-last" },
+        { "key": "PageUp", "down": "navigate-page-previous" },
+        { "key": "PageDown", "down": "navigate-page-next" },
+        { "key": "Shift+PageUp", "down": "navigate-year-previous" },
+        { "key": "Shift+PageDown", "down": "navigate-year-next" }
+      ]
+    },
     "slider": {
       "keyboard": [
         { "key": "ArrowRight", "down": "increment" },
@@ -54,7 +70,9 @@
         { "key": "PageUp", "down": "increment" },
         { "key": "PageDown", "down": "decrement" },
         { "key": "Home", "down": "set-min" },
-        { "key": "End", "down": "set-max" }
+        { "key": "End", "down": "set-max" },
+        { "key": "Backspace", "down": "clear" },
+        { "key": "Delete", "down": "clear" }
       ]
     },
     "toolbar": {

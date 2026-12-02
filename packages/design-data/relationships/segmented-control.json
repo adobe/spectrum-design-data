@@ -451,7 +451,8 @@
       "part": "item",
       "property": "content-color",
       "options": {
-        "hideTracker": true
+        "hideTracker": true,
+        "state": ["keyboard-focus"]
       }
     },
     "context": "Control",
@@ -493,7 +494,8 @@
       "part": "item",
       "property": "content-color",
       "options": {
-        "hideTracker": true
+        "hideTracker": true,
+        "state": ["keyboard-focus"]
       }
     },
     "context": "Control",
@@ -666,7 +668,10 @@
     "scope": {
       "component": "segmented-control",
       "part": "label",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "isDisabled": true
+      }
     },
     "context": "Disabled",
     "contextRole": ["state"],
@@ -678,7 +683,10 @@
       "component": "segmented-control",
       "part": "item",
       "property": "color",
-      "attribute": "background"
+      "attribute": "background",
+      "options": {
+        "isDisabled": true
+      }
     },
     "context": "Disabled",
     "contextRole": ["state"],

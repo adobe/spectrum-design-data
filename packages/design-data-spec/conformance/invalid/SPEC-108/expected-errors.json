@@ -9,6 +9,11 @@
     {
       "rule_id": "SPEC-108",
       "severity": "error",
+      "message_pattern": ".*'ghost' is not a component the slot accepts.*"
+    },
+    {
+      "rule_id": "SPEC-108",
+      "severity": "error",
       "message_pattern": ".*declares no `accepts`.*"
     },
     {
