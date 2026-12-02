@@ -67,4 +67,5 @@ tasks:
       - "/.design-data.toml"
     deps:
       - build
+      - build-web
     toolchain: "system"

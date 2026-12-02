@@ -25,8 +25,8 @@ fn js(e: impl ToString) -> JsError {
     JsError::new(&e.to_string())
 }
 
-fn parse(json: &str) -> Result<Value, JsError> {
-    serde_json::from_str(json).map_err(js)
+fn parse(what: &str, json: &str) -> Result<Value, JsError> {
+    serde_json::from_str(json).map_err(|e| js(format!("{what}: invalid JSON: {e}")))
 }
 
 fn caps_of(bindings: Option<&Value>) -> HashSet<String> {
@@ -60,7 +60,7 @@ impl Behavior {
         patterns_json: &str,
         contracts_json: &str,
     ) -> Result<Behavior, JsError> {
-        let patterns: Vec<BehaviorPatternRecord> = parse(patterns_json)?
+        let patterns: Vec<BehaviorPatternRecord> = parse("patterns", patterns_json)?
             .as_array()
             .ok_or_else(|| js("patterns must be an array"))?
             .iter()
@@ -72,11 +72,15 @@ impl Behavior {
                 })
             })
             .collect();
-        let contracts = parse(contracts_json)?
+        let contracts = parse("contracts", contracts_json)?
             .as_array()
             .ok_or_else(|| js("contracts must be an array"))?
             .clone();
-        let model = Model::new(&parse(contract_json)?, &patterns, &contracts).map_err(js)?;
+        let contract = parse("contract", contract_json)?;
+        if contract.as_object().is_none_or(|o| o.is_empty()) {
+            return Err(js("contract must be a non-empty behavior contract object"));
+        }
+        let model = Model::new(&contract, &patterns, &contracts).map_err(js)?;
         Ok(Behavior(Rc::new(model)))
     }
 
@@ -103,25 +107,29 @@ impl Behavior {
         start_json: &str,
         bindings_json: Option<String>,
     ) -> Result<Player, JsError> {
-        let start: Map<String, Value> = match parse(start_json)? {
+        let start: Map<String, Value> = match parse("start", start_json)? {
             Value::Object(m) => m,
             _ => return Err(js("start must be an object")),
         };
         let bindings = bindings_json
             .as_deref()
-            .map(parse)
+            .map(|b| parse("bindings", b))
             .transpose()?
-            .map(Box::new);
+            .map(Rc::new);
         let caps = Rc::new(caps_of(bindings.as_deref()));
-        // SAFETY: the session borrows the model (kept alive by `_model`), the bindings and
-        // the capabilities (boxed or reference-counted, so their addresses do not move). `Player` declares
-        // `session` first, so it drops before everything it borrows.
+        // SAFETY: the session borrows the model, the bindings and the capabilities, each kept
+        // alive by an `Rc` stored in the returned `Player` (the borrows come from `Rc::as_ptr`,
+        // so moving the `Rc` into `Player` does not invalidate them). The `'static` lifetime is
+        // a lie that holds only while two things stay true: `Player` declares `session` first, so
+        // it drops before everything it borrows (the field order is load-bearing, do not
+        // reorder), and the `Session` never escapes `Player` (no method returns or exposes it).
+        // Removed by bead hd0g.34.12 (Session::new_owned).
         let session = unsafe {
             Session::new(
                 &*Rc::as_ptr(&self.0),
                 RegistryData::for_behavior(),
                 &*Rc::as_ptr(&caps),
-                bindings.as_deref().map(|b| &*(b as *const Value)),
+                bindings.as_ref().map(|b| &*Rc::as_ptr(b)),
                 &start,
             )
         }
@@ -160,7 +168,7 @@ impl Behavior {
 pub struct Player {
     session: Session<'static>,
     _model: Rc<Model>,
-    _bindings: Option<Box<Value>>,
+    _bindings: Option<Rc<Value>>,
     _caps: Rc<HashSet<String>>,
 }
 
@@ -169,7 +177,7 @@ impl Player {
     /// Applies one step and returns the events it raised as JSON. A failed step may leave the
     /// run part-way through it: start a new session instead of continuing.
     pub fn step(&mut self, step_json: &str) -> Result<String, JsError> {
-        let raised = self.session.step(&parse(step_json)?).map_err(js)?;
+        let raised = self.session.step(&parse("step", step_json)?).map_err(js)?;
         serde_json::to_string(&raised).map_err(js)
     }
 

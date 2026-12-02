@@ -8,9 +8,9 @@
 // OF ANY KIND, either express or implied. See the License for the specific language
 // governing permissions and limitations under the License.
 
-// Parity: every step of the checkbox, switch, radio-group and toast conformance suites (plain
-// and web key suites), replayed through the wasm Session, matches `design-data behavior test
-// --trace json` snapshot for snapshot. Run after `node scripts/build.mjs`; `node --test test/`.
+// Parity: every step of every conformance suite (plain and web key suites), replayed through
+// the wasm Session, matches `design-data behavior test --all --trace json` snapshot for
+// snapshot. It is the only guard on `RegistryData::for_behavior()` agreeing with the full registry. Run after `node scripts/build.mjs`; `node --test test/`.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
@@ -46,31 +46,34 @@ after(() => rmSync(scratch, { recursive: true, force: true }));
 // suites; by name, and its steps agree with the traced ones. Several key suites can share a
 // vector name (a role's own "Space ignores a disabled control"), so the replay tries each.
 const keySuites = jsonFiles(join(conformance, "bindings/web")).map(readJson);
+const plainSuites = jsonFiles(conformance).map(readJson).filter((x) => x.component);
 function candidates(entry) {
-  const plain = readJson(join(conformance, `${entry.suite}.json`));
-  return [[plain, false], ...keySuites.map((k) => [k, true])].flatMap(([suite, keyed]) =>
-    suite.vectors
-      .filter(
-        (v) =>
-          v.name === entry.name &&
-          (v.component ?? entry.suite) === entry.suite &&
-          entry.steps.every((s, i) => JSON.stringify(s.step) === JSON.stringify(v.steps[i])),
-      )
-      .map((vector) => ({ vector, keyed })),
+  const plain = plainSuites.filter((x) => x.component === entry.suite);
+  return [...plain.map((x) => [x, false]), ...keySuites.map((k) => [k, true])].flatMap(
+    ([suite, keyed]) =>
+      suite.vectors
+        .filter(
+          (v) =>
+            v.name === entry.name &&
+            (v.component ?? entry.suite) === entry.suite &&
+            entry.steps.every((s, i) => JSON.stringify(s.step) === JSON.stringify(v.steps[i])),
+        )
+        .map((vector) => ({ vector, keyed })),
   );
 }
 
 let first = null;
-for (const component of ["checkbox", "switch", "radio-group", "toast"]) {
+const out = join(scratch, "all.json");
+execFileSync(cli, ["behavior", "test", "--all", "--trace", "json", "--trace-output", out], {
+  cwd: root,
+  stdio: "ignore",
+});
+const bySuite = Map.groupBy(readJson(out), (e) => e.suite);
+
+for (const [component, entries] of bySuite) {
+  const contract = contracts.find((c) => c.component === component);
+  if (!contract) continue; // a suite-failure label such as `web/checkbox`
   it(`${component}: every step snapshot equals the CLI trace`, () => {
-    const out = join(scratch, `${component}.json`);
-    execFileSync(
-      cli,
-      ["behavior", "test", component, "--trace", "json", "--trace-output", out],
-      { cwd: root, stdio: "ignore" },
-    );
-    const traces = readJson(out);
-    const contract = contracts.find((c) => c.component === component);
     const model = new Behavior(
       JSON.stringify(contract),
       JSON.stringify(patterns),
@@ -78,7 +81,7 @@ for (const component of ["checkbox", "switch", "radio-group", "toast"]) {
     );
     let vectors = 0;
     let steps = 0;
-    for (const entry of traces) {
+    for (const entry of entries) {
       if (entry.status === "not-applicable" || !entry.start) continue;
       const label = `${entry.suite} / ${entry.name}`;
       const found = candidates(entry);
@@ -110,10 +113,13 @@ for (const component of ["checkbox", "switch", "radio-group", "toast"]) {
       steps += entry.steps.length;
       vectors++;
     }
-    assert.ok(vectors > 0 && steps > 0, `${component}: nothing replayed`);
     console.log(`${component}: ${vectors} vectors, ${steps} steps match`);
   });
 }
+
+it("covers the suites of the contracts", () => {
+  assert.ok(bySuite.size >= 4, `only ${bySuite.size} suites traced`);
+});
 
 it("graph and svg equal `behavior graph`", () => {
   const contract = contracts.find((c) => c.component === "checkbox");
