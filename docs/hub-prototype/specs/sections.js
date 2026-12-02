@@ -95,6 +95,10 @@ function sectionBlock(b) {
     body =
       (b.caption ? `<p>${esc(b.caption)}</p>` : "") +
       `<div class="gallery" style="grid-template-columns:repeat(${Number(b.columns) || 1},${Number(b.cell.width)}px)">${b.items.map((i) => galleryCell(i, b.cell)).join("")}</div>`;
+  } else if (b.kind === "diagram") {
+    body =
+      (b.caption ? `<p>${esc(b.caption)}</p>` : "") +
+      `<div class="diagram" style="overflow-x:auto">${b.svg}</div>`;
   } else if (b.kind === "placeholder") {
     body = `<div class="placeholder"><span class="badge manual">Manual</span><p>${esc(b.hint)}</p></div>`;
   } else {

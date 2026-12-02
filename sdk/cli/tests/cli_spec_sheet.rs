@@ -1013,7 +1013,10 @@ fn accordion_states_and_decision_log_come_from_data() {
         .map(|r| r[0].as_str().unwrap())
         .collect();
     assert_eq!(names, ["hover", "down", "keyboard-focus"]);
-    assert_eq!(states[1]["kind"], "placeholder");
+    // Accordion has a behavior contract: the placeholder gives way to its generated diagram.
+    assert_eq!(states[1]["kind"], "diagram");
+    assert!(states[1]["svg"].as_str().unwrap().starts_with("<svg "));
+    assert!(states.iter().all(|b| b["kind"] != "placeholder"));
     let log = &section(&sheet, "decision-log")["blocks"][0];
     assert_eq!(log["kind"], "table");
     assert_eq!(log["columns"].as_array().unwrap().len(), 7);

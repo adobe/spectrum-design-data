@@ -104,6 +104,11 @@ fn section_block(out: &mut String, b: &Value) {
                 .collect();
             bullets(out, None, &titles);
         }
+        "diagram" => {
+            if !text(b, "caption").is_empty() {
+                out.push_str(&format!("{}\n\n", prose(text(b, "caption"))));
+            }
+        }
         "placeholder" => out.push_str(&format!("*Placeholder: {}*\n\n", text(b, "hint"))),
         _ => {}
     }
