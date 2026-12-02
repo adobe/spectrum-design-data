@@ -782,6 +782,14 @@ enum BehaviorSub {
         /// key bindings, and only its key vectors (default: every platform's key vectors)
         #[arg(long, value_name = "PLATFORM")]
         platform: Option<String>,
+        /// Also record what happened at every step (`json`): a JSON array with one object per
+        /// vector (suite, name, status, reasons, start, steps). Goes to stdout, with the usual
+        /// report on stderr, unless --trace-output names a file
+        #[arg(long, value_name = "FORMAT", value_parser = ["json"])]
+        trace: Option<String>,
+        /// Write the trace to this file instead of stdout
+        #[arg(long, value_name = "FILE", requires = "trace")]
+        trace_output: Option<PathBuf>,
     },
 }
 
@@ -2274,8 +2282,10 @@ fn run_behavior_test(
     suites_path: Option<PathBuf>,
     without: &[String],
     platform: Option<String>,
+    trace: Option<String>,
+    trace_output: Option<PathBuf>,
 ) -> miette::Result<ExitCode> {
-    use design_data_core::behavior::{all_capabilities, run_dir, Status};
+    use design_data_core::behavior::{all_capabilities, run_dir, run_dir_traced, Status};
     let behaviors = probe_dir(behaviors_path, "packages/design-data/behaviors")?;
     let suites = probe_dir(
         suites_path,
@@ -2287,7 +2297,12 @@ fn run_behavior_test(
             miette::bail!("unknown capability '{w}'");
         }
     }
-    let results = run_dir(
+    let run = if trace.is_some() {
+        run_dir_traced
+    } else {
+        run_dir
+    };
+    let results = run(
         &behaviors,
         &suites,
         component.as_deref(),
@@ -2295,6 +2310,39 @@ fn run_behavior_test(
         &caps,
     )
     .into_diagnostic()?;
+    // The trace owns stdout unless it goes to a file, so the report moves to stderr.
+    let to_stderr = trace.is_some() && trace_output.is_none();
+    macro_rules! say {
+        ($($a:tt)*) => {
+            if to_stderr { eprintln!($($a)*) } else { println!($($a)*) }
+        };
+    }
+    if trace.is_some() {
+        let docs: Vec<serde_json::Value> = results
+            .iter()
+            .map(|r| {
+                let (status, reasons) = match &r.status {
+                    Status::Pass => ("pass", vec![]),
+                    Status::Fail(w) => ("fail", w.clone()),
+                    Status::NotApplicable(m) => ("not-applicable", m.clone()),
+                };
+                let t = serde_json::to_value(&r.trace).unwrap_or_default();
+                serde_json::json!({
+                    "suite": r.component,
+                    "name": r.name,
+                    "status": status,
+                    "reasons": reasons,
+                    "start": t.get("start"),
+                    "steps": t.get("steps").cloned().unwrap_or_else(|| serde_json::json!([])),
+                })
+            })
+            .collect();
+        let text = serde_json::to_string_pretty(&docs).into_diagnostic()?;
+        match &trace_output {
+            Some(f) => std::fs::write(f, text + "\n").into_diagnostic()?,
+            None => println!("{text}"),
+        }
+    }
     if results.is_empty() {
         miette::bail!(
             "no conformance suite found for {}",
@@ -2307,7 +2355,7 @@ fn run_behavior_test(
             Status::Pass => pass += 1,
             Status::NotApplicable(missing) => {
                 na += 1;
-                println!(
+                say!(
                     "n/a  {} / {} (needs {})",
                     r.component,
                     r.name,
@@ -2316,14 +2364,14 @@ fn run_behavior_test(
             }
             Status::Fail(why) => {
                 fail += 1;
-                println!("FAIL {} / {}", r.component, r.name);
+                say!("FAIL {} / {}", r.component, r.name);
                 for w in why {
-                    println!("       {w}");
+                    say!("       {w}");
                 }
             }
         }
     }
-    println!("{pass} passed, {fail} failed, {na} not applicable");
+    say!("{pass} passed, {fail} failed, {na} not applicable");
     Ok(if fail == 0 {
         ExitCode::SUCCESS
     } else {
@@ -5622,7 +5670,17 @@ fn main() -> ExitCode {
                 suites_path,
                 without,
                 platform,
-            } => run_behavior_test(component, behaviors_path, suites_path, &without, platform),
+                trace,
+                trace_output,
+            } => run_behavior_test(
+                component,
+                behaviors_path,
+                suites_path,
+                &without,
+                platform,
+                trace,
+                trace_output,
+            ),
         },
         Commands::Platform { sub } => match sub {
             PlatformSub::List { format } => run_platform_list(format),
