@@ -193,6 +193,8 @@ pub struct Dataset {
     source: DatasetSource,
     /// Compiled visual recipes, reused across `renderScene` / `renderSvg` calls.
     scenes: design_data_core::visual::SceneCache,
+    /// Legacy-name index for `resolveReference`, built on first use and dropped when the graph changes.
+    legacy_keys: std::cell::OnceCell<design_data_core::cascade::LegacyKeys>,
 }
 
 #[wasm_bindgen]
@@ -215,6 +217,7 @@ impl Dataset {
                 graph,
                 source: DatasetSource::Embedded,
                 scenes: Default::default(),
+                legacy_keys: Default::default(),
             })
         }
         #[cfg(not(feature = "embedded"))]
@@ -259,6 +262,7 @@ impl Dataset {
             graph,
             source: DatasetSource::InMemory,
             scenes: Default::default(),
+            legacy_keys: Default::default(),
         })
     }
 
@@ -278,11 +282,7 @@ impl Dataset {
     pub fn apply_platform(&mut self, manifest: JsValue) -> Result<JsValue, JsValue> {
         let manifest: serde_json::Value =
             serde_wasm_bindgen::from_value(manifest).map_err(js_err)?;
-        let outcome = self
-            .graph
-            .apply_platform_manifest(&manifest)
-            .map_err(to_js_error)?;
-        self.scenes = Default::default();
+        let outcome = self.apply_manifest(&manifest).map_err(to_js_error)?;
         serde_wasm_bindgen::to_value(&outcome.mode_set_restrictions).map_err(js_err)
     }
 
@@ -737,7 +737,7 @@ impl Dataset {
         context: WasmContext,
     ) -> Result<Option<crate::types::ReferenceChainResult>, JsValue> {
         let ctx_map = context.into_inner();
-        let result = design_data_core::cascade::resolve_reference(&self.graph, token_ref, &ctx_map);
+        let result = self.resolve_indexed(token_ref, &ctx_map);
         Ok(result.map(|r| crate::types::ReferenceChainResult {
             value: r.value,
             chain: r.chain,
@@ -914,5 +914,88 @@ impl Dataset {
             .to_string();
         design_data_core::visual::build_scene_cached(&self.graph, &recipe, &request, &self.scenes)
             .map_err(js_err)
+    }
+}
+
+impl Dataset {
+    fn apply_manifest(
+        &mut self,
+        manifest: &serde_json::Value,
+    ) -> Result<design_data_core::graph::PlatformManifest, design_data_core::CoreError> {
+        self.legacy_keys = Default::default();
+        let outcome = self.graph.apply_platform_manifest(manifest)?;
+        self.scenes = Default::default();
+        Ok(outcome)
+    }
+
+    fn resolve_indexed(
+        &self,
+        token_ref: &str,
+        ctx: &std::collections::HashMap<String, String>,
+    ) -> Option<design_data_core::cascade::ReferenceChainResult> {
+        let index = self
+            .legacy_keys
+            .get_or_init(|| design_data_core::cascade::legacy_keys(&self.graph));
+        design_data_core::cascade::resolve_reference_in(&self.graph, token_ref, ctx, Some(index))
+    }
+}
+
+#[cfg(test)]
+mod index_tests {
+    use super::*;
+    use serde_json::json;
+
+    fn dataset() -> Dataset {
+        let tokens = [
+            ("a", json!({"name": {"property": "alpha"}, "value": "1"})),
+            (
+                "b",
+                json!({"name": {"property": "beta"}, "value": "{alpha}"}),
+            ),
+            (
+                "c",
+                json!({"name": {"property": "gamma", "colorScheme": "dark"}, "value": "3"}),
+            ),
+        ];
+        let pairs = tokens
+            .into_iter()
+            .map(|(k, v)| (k.to_string(), std::path::PathBuf::from("t.json"), v))
+            .collect();
+        Dataset {
+            graph: TokenGraph::from_pairs(pairs),
+            source: DatasetSource::InMemory,
+            scenes: Default::default(),
+            legacy_keys: Default::default(),
+        }
+    }
+
+    fn ctx() -> std::collections::HashMap<String, String> {
+        [("colorScheme".to_string(), "dark".to_string())].into()
+    }
+
+    #[test]
+    fn indexed_matches_unindexed() {
+        let ds = dataset();
+        for r in ["{alpha}", "beta", "{gamma}", "{missing}", "a"] {
+            let plain = design_data_core::cascade::resolve_reference(&ds.graph, r, &ctx());
+            let fast = ds.resolve_indexed(r, &ctx());
+            assert_eq!(
+                plain.as_ref().map(|x| (&x.value, &x.chain)),
+                fast.as_ref().map(|x| (&x.value, &x.chain)),
+                "{r}"
+            );
+        }
+    }
+
+    #[test]
+    fn apply_platform_invalidates_index() {
+        let mut ds = dataset();
+        assert!(ds.resolve_indexed("{delta}", &ctx()).is_none());
+        ds.apply_manifest(&json!({"platform": "p", "extensions": {"tokens": [
+            {"name": {"property": "delta"}, "value": "4"}
+        ]}}))
+        .unwrap();
+        let r = ds.resolve_indexed("{delta}", &ctx()).expect("new token");
+        assert_eq!(r.value, Some(json!("4")));
     }
 }
