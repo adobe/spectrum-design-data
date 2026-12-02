@@ -296,7 +296,7 @@ impl ValidationRule for Rule {
                 Some(c) if !grid => grid_problem(&format!(
                     "with `columns` ({c}), but its `kind` is not 'grid'"
                 )),
-                Some(c) if !c.as_u64().is_some_and(|n| n >= 1) => grid_problem(&format!(
+                Some(c) if c.as_u64().is_none_or(|n| n < 1) => grid_problem(&format!(
                     "with `columns` {c}, which is not a positive whole number"
                 )),
                 None if grid => grid_problem("of `kind` 'grid' with no `columns`"),
