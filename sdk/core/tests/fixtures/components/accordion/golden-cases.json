@@ -13,6 +13,20 @@
     }
   },
   {
+    "name": "direct-actions-small",
+    "size": "s",
+    "slots": {
+      "actions": [
+        {
+          "component": "action-button"
+        },
+        {
+          "component": "switch"
+        }
+      ]
+    }
+  },
+  {
     "name": "three-items",
     "options": {
       "items": [
