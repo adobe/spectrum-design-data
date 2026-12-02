@@ -13,6 +13,7 @@ Status: **draft**. [Proposal 022](../../../docs/proposals/022-behavior-contract.
 | `component`   | string    | The component declaration this contract describes. **Required.**                                              |
 | `extends`     | string\[] | Shared base contracts: names of files in `behaviors/patterns/`, for example `interactive` (see Patterns).     |
 | `state`       | string\[] | Option ids the contract owns. The option stays the source; the contract does not redeclare it.                |
+| `value`       | string    | The one `state` option the user changes and an app binds two-way (see Bound value). Optional.                 |
 | `facets`      | object    | Facet id to its derivation from `state` options (see Facets).                                                 |
 | `parts`       | object    | Anatomy part name to `role`, `focus`, `press`, `handles`, `wcag`.                                             |
 | `transitions` | object\[] | Guarded table: `on` (intent), `needs`, `guard`, `do`, `emit`.                                                 |
@@ -22,6 +23,14 @@ Status: **draft**. [Proposal 022](../../../docs/proposals/022-behavior-contract.
 | `ranges`      | object    | One `range` block per axis (color-area `x`, `y`), instead of `range` (see Ranges).                            |
 | `wcag`        | object\[] | WCAG 2.x criteria that apply to the whole contract. Also allowed on a facet and on a part.                    |
 | `vectors`     | object\[] | Conformance vectors: `start`, `steps`, `expect`, optional `needs`.                                            |
+
+### Bound value
+
+`value` names the one option the user changes through interaction and that an app binds two-way (a React controlled prop with `onChange`, an A2UI `@path` binding): checkbox, switch and action-button `isSelected`, text-field `value`. A contract in which the user changes no option (button, progress-bar, meter, tooltip, feedback messages) omits it, and so does a group or collection whose selection is held by its items rather than by an option in its own `state`.
+
+The contract-level `value` field holds an option id. It is not `range.value` (which also holds an option id, inside a `range` or `ranges` block) and not the component option that happens to be called `value` (text-field has one, and `value` names it there). A range contract never sets the contract `value` field; a consumer reads `range.value` (or each axis `value`) for it. `value` may name a boolean option (`isSelected`) or a string or number option (`value`): SPEC-127 checks only that the option is in `state` and does not check its type.
+
+The option MUST be listed in `state`, and a contract with a `range` or `ranges` block MUST NOT declare `value`: a consumer reads `range.value` (or each axis `value`) instead. SPEC-127 is an error for both.
 
 ### Facets
 
@@ -243,11 +252,11 @@ The tooltip closes as soon as either signal ends, whether or not the other still
 
 #### Dialogs
 
-Standard dialog and Takeover dialog extend the `dialog` pattern (`behaviors/patterns/dialog.json`), which reads `isOpen` as the `open` facet and holds one transition: `dismiss` closes an open dialog and emits `change` with `isOpen`, and does nothing on a closed one. Each contract lists `isOpen` in its `state` and has one part, `container`, with role `dialog`, `focus: none` (the dialog is a container, not a tab stop; WCAG 2.4.3 and 4.1.2) and `handles: ["dismiss"]`. A `labelledby` relation points the container at its `title` part, as React Aria's `useDialog` does (`aria-labelledby` is the title's id); it sets `aria-describedby` only for an `alertdialog`, so there is no `describedby`.
+Alert dialog, Standard dialog and Takeover dialog extend the `dialog` pattern (`behaviors/patterns/dialog.json`), which reads `isOpen` as the `open` facet and holds one transition: `dismiss` closes an open dialog and emits `change` with `isOpen`, and does nothing on a closed one. Each contract lists `isOpen` in its `state` and has one part, `container`, with role `dialog`, `focus: none` (the dialog is a container, not a tab stop; WCAG 2.4.3 and 4.1.2) and `handles: ["dismiss"]`. A `labelledby` relation points the container at its `title` part, as React Aria's `useDialog` does (`aria-labelledby` is the title's id); it sets `aria-describedby` only for an `alertdialog`, so there is no `describedby`.
 
 **Escape** is a web key binding on the `dialog` role: `Escape` raises `dismiss` on key down. React Spectrum S2 builds both dialogs on `ModalOverlay` (`Dialog` and `FullscreenDialog`, which covers the `fullscreenTakeover` variant), whose `useOverlay` closes on the Escape key down (`useKeyboard` shortcut) unless `isKeyboardDismissDisabled`. Spectrum Web Components closes a modal overlay on Escape key down (`OverlayStack.handleKeydown`). A DOM adapter that wants S2's `isKeyboardDismissDisabled` simply does not forward the key. The close button, a cancel button and a press on the backdrop are adapter wiring that sends `dismiss` (S2 `isDismissable`).
 
-Left out: initial focus, return focus, the focus trap, `aria-modal` and a press outside (the vocabulary for them is the `overlay` block, see [Overlays](#overlays); these two contracts do not declare it yet), the `alertdialog` role and Alert dialog.
+Each dialog declares the `overlay` block (see [Overlays](#overlays)): `modal` true, `initialFocus` `container`, `restoreFocus` true, with `aria-modal` a constant `true` on the container, and no `press-outside` transition. The focus trap and the inert page are adapter work. Alert dialog keeps the role `dialog`, not `alertdialog` (a decision; React Aria's `alertdialog` and its `autoFocusButton` stay adapter and are unverified here). Dismiss sources are fixed: Escape through the role binding, a press outside only for a non-modal popup; the close and cancel buttons are adapter wiring.
 
 #### Overlays
 
@@ -263,7 +272,7 @@ A contract for something that opens over the page (a dialog, a popover) adds an 
 * `restoreFocus`: when `true` the logical focus goes back to the external role `trigger` (a [relation role](registry.md#behavior-contract-registries)) when `open` turns `false`; when `false` the target is unset.
 * **The runner** keeps one logical focus target. It is `trigger` while `open` is `false` at the start, the `initialFocus` target when a vector starts open, and moves as above on every step that changes `open`. A flat or hierarchical collection is unaffected; an overlay runs no group focus. An `expect` entry may carry `focus`: a part name, `first` or `trigger`, or `null` for an unset target. A vector that expects `focus` on a contract with no `overlay` fails.
 * **Dismissal sources are fixed per component, not options.** Escape dismisses everywhere (a key binding on the role, as for the [dialogs](#dialogs)); a press outside (the event intent `press-outside`) dismisses a non-modal popup only; the close and cancel buttons are adapter wiring that sends `dismiss`. There is no `isDismissable` or `isKeyboardDismissDisabled` option. A popover is a non-modal dialog contract: an `overlay` with `modal: false` and a `press-outside` transition.
-* SPEC-118 checks that an `initialFocus` part is an anatomy part and that a constant semantic needs no facet; SPEC-119 that the `open` facet resolves with `false` and `true`, that `aria-modal` is exposed exactly when `modal`, and that a modal overlay has no `press-outside` transition; SPEC-120 that `expect.focus` is `trigger`, `first` or an anatomy part and the contract has an `overlay`. Positioning, the Tab trap and the inert page are adapter work. The vectors run on two tiny contracts (`conformance/behavior-overlay/overlay.json`, run by `sdk/core/tests/behavior_vectors.rs`); no component uses the block yet.
+* SPEC-118 checks that an `initialFocus` part is an anatomy part and that a constant semantic needs no facet; SPEC-119 that the `open` facet resolves with `false` and `true`, that `aria-modal` is exposed exactly when `modal`, and that a modal overlay has no `press-outside` transition; SPEC-120 that `expect.focus` is `trigger`, `first` or an anatomy part and the contract has an `overlay`. Positioning, the Tab trap and the inert page are adapter work. The vectors run on two tiny contracts (`conformance/behavior-overlay/overlay.json`, run by `sdk/core/tests/behavior_vectors.rs`); the three dialogs use it.
 
 ### Clock
 
@@ -325,6 +334,7 @@ A contract names intents, never keys (principle 12). Which key raises which inte
 * `design-data behavior test <component|--all> [--platform <id>]`: with `--platform` the run has that platform's capabilities (and its key vectors only); without it every platform's key vectors run with that platform's bindings.
 * **SPEC-124** `behavior-bindings-well-formed`: a bindings file lists registered capabilities, binds keys only with `keyboard`, and names registered intents that a contract with that role handles.
 * **SPEC-126** `behavior-relations-well-formed`: a `relations` entry names anatomy parts and registered external roles, a `kind` of `labelledby` or `describedby`, at least one anatomy part, a `when` that reads a declared facet, and no element related to itself or in a cycle of one kind.
+* **SPEC-127** `behavior-value-well-formed` (error): `value` names an option in `state`, and a contract with `range` or `ranges` does not declare it.
 
 ## Reference runner
 

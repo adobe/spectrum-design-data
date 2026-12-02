@@ -1,0 +1,49 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "alert-dialog",
+  "extends": ["dialog"],
+  "state": ["isOpen"],
+  "parts": {
+    "container": {
+      "role": "dialog",
+      "focus": "none",
+      "handles": ["dismiss"]
+    }
+  },
+  "overlay": {
+    "modal": true,
+    "initialFocus": "container",
+    "restoreFocus": true
+  },
+  "semantics": {
+    "container": {
+      "modal": {
+        "ariaState": "aria-modal",
+        "value": "true"
+      }
+    }
+  },
+  "relations": [
+    {
+      "from": {
+        "part": "container"
+      },
+      "kind": "labelledby",
+      "to": {
+        "part": "title"
+      }
+    }
+  ],
+  "wcag": [
+    {
+      "criterion": "2.4.3",
+      "level": "A",
+      "title": "Focus Order"
+    },
+    {
+      "criterion": "4.1.2",
+      "level": "A",
+      "title": "Name, Role, Value"
+    }
+  ]
+}

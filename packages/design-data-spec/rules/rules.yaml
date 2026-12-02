@@ -1828,3 +1828,15 @@ rules:
     message: "Behavior contract of '{component}' relation {index} {problem}"
     spec_ref: spec/behavior-contract.md#validation
     introduced_in: "1.0.0-draft"
+
+  - id: SPEC-127
+    name: behavior-value-well-formed
+    severity: error
+    layer: 2
+    category: component
+    assert: >
+      A behavior contract's `value` MUST name an option listed in the contract's `state`, and a
+      contract with a `range` or `ranges` block MUST NOT declare `value`.
+    message: "Behavior contract of '{component}' {problem}"
+    spec_ref: spec/behavior-contract.md#bound-value
+    introduced_in: "1.0.0-draft"
