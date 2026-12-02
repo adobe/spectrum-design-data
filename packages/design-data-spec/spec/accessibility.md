@@ -43,7 +43,7 @@ The `role` field names the semantic role of the component. It maps conceptually 
 | `button`      | Triggers a discrete action                                                                       |
 | `checkbox`    | Binary on/off selection                                                                          |
 | `combobox`    | Combined text input with a selectable option list                                                |
-| `dialog`      | Overlay requiring a user response; modal or not per contract                                     |
+| `dialog`      | Overlay; modal or not per contract                                                               |
 | `link`        | Navigates the user to another context                                                            |
 | `listbox`     | Selectable list of options                                                                       |
 | `menu`        | List of commands or options                                                                      |
