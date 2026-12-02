@@ -28,10 +28,10 @@
       "start": {
         "items": [
           {
-            "isPlaceholder": true
+            "value": null
           },
           {
-            "isPlaceholder": false
+            "value": 1
           }
         ]
       },
@@ -51,6 +51,360 @@
               "hasValue": "true"
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "date-field: hour 12 up wraps to 1",
+      "start": {
+        "items": [
+          {
+            "value": 12,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "increment",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "date-field: hour 1 down wraps to 12",
+      "start": {
+        "items": [
+          {
+            "value": 1,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "decrement",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 12
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "date-field: hour 5 up gives 6",
+      "start": {
+        "items": [
+          {
+            "value": 5,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "increment",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "date-field: minute 59 up wraps to 0",
+      "start": {
+        "items": [
+          {
+            "value": 59,
+            "minValue": 0,
+            "maxValue": 59
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "increment",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "date-field: minute 0 down wraps to 59",
+      "start": {
+        "items": [
+          {
+            "value": 0,
+            "minValue": 0,
+            "maxValue": 59
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "decrement",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 59
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "date-field: an empty hour steps up to the minimum",
+      "start": {
+        "items": [
+          {
+            "value": null,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "increment",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "date-field: an empty hour steps down to the maximum",
+      "start": {
+        "items": [
+          {
+            "value": null,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "decrement",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 12
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "date-field: Home sets the minimum",
+      "start": {
+        "items": [
+          {
+            "value": 7,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "set-min",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "date-field: End sets the maximum",
+      "start": {
+        "items": [
+          {
+            "value": 7,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "set-max",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 12
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "date-field: Backspace clears the segment",
+      "start": {
+        "items": [
+          {
+            "value": 7,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "clear",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "date-field: Delete clears the segment",
+      "start": {
+        "items": [
+          {
+            "value": 7,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "clear",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "date-field: clearing an empty segment raises no change",
+      "start": {
+        "items": [
+          {
+            "value": null,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "clear",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
         }
       ]
     }

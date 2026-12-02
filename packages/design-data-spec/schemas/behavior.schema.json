@@ -351,6 +351,7 @@
               "type": "object",
               "properties": {
                 "extends": { "type": "array", "items": { "type": "string" } },
+                "range": { "$ref": "#/properties/range" },
                 "state": {
                   "type": "array",
                   "items": { "$ref": "#/$defs/name" }
