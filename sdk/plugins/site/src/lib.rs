@@ -14,6 +14,9 @@
 use std::collections::HashMap;
 use std::path::Path;
 
+mod behavior;
+pub use behavior::{behavior_files, BehaviorSource};
+
 use design_data_core::graph::{Layer, TokenGraph};
 use design_data_core::manifest::PlatformIdentity;
 use design_data_core::naming::extract_legacy_key;
@@ -25,6 +28,7 @@ const INDEX: &str = include_str!("../assets/index.html");
 const BACKEND: &str = include_str!("../assets/backend.js");
 const CONTENT: &str = include_str!("../assets/content-controls.js");
 const CONSTRAINTS: &str = include_str!("../assets/constraints.js");
+const REPLAY: &str = include_str!("../assets/behavior-replay.js");
 const SWITCHER: &str = include_str!("../assets/platform-switcher.js");
 const CONTROLS: &str = include_str!("../assets/spectrum-controls.js");
 const NOTICES: &str = include_str!("../assets/THIRD-PARTY-NOTICES.txt");
@@ -42,6 +46,7 @@ const ENGINE_FILES: [&str; 2] = [
 /// which the engine reads whole. Recipes come from `graph.visuals`; under a
 /// platform, only components the platform implements are listed, and `componentAliases`
 /// lists the alias key with its target's data and hides the target.
+#[allow(clippy::too_many_arguments)]
 pub fn write_site(
     graph: &TokenGraph,
     restrictions: &HashMap<String, Vec<String>>,
@@ -50,6 +55,7 @@ pub fn write_site(
     platform: Option<&PlatformIdentity>,
     text_metrics: Option<&str>,
     engine: Option<&Path>,
+    behavior: Option<&BehaviorSource>,
 ) -> Result<usize, String> {
     let allowed = |set: &str, mode: &str| {
         restrictions
@@ -75,6 +81,7 @@ pub fn write_site(
     let mut list = Vec::new();
     let mut by_name = serde_json::Map::new();
     let mut compiled = serde_json::Map::new();
+    let mut behavior_names = Vec::new();
     let mut comps: Vec<_> = graph.components.iter().collect();
     comps.sort_by(|a, b| a.name.cmp(&b.name));
     for c in comps {
@@ -136,12 +143,26 @@ pub fn write_site(
             "structural": structural,
             "notVisual": recipe.get("notVisual"),
         });
+        behavior_names.push((c.name.clone(), canonical.to_string()));
         by_name.insert(c.name.clone(), def);
         compiled.insert(
             c.name.clone(),
             visual::compile_recipe(graph, recipe, canonical, &modes)
                 .map_err(|e| format!("{}: {e}", c.name))?,
         );
+    }
+    let behavior_files = match behavior {
+        Some(b) => behavior::behavior_files(b, &behavior_names)?,
+        None => Vec::new(),
+    };
+    for entry in &mut list {
+        let file = format!(
+            "behavior/{}.json",
+            entry["name"].as_str().unwrap_or_default()
+        );
+        if behavior_files.iter().any(|(rel, _)| *rel == file) {
+            entry["hasBehavior"] = true.into();
+        }
     }
     let engine_files = match engine {
         Some(dir) => ENGINE_FILES
@@ -177,6 +198,7 @@ pub fn write_site(
         CONTENT,
         CONSTRAINTS,
         SWITCHER,
+        REPLAY,
         CONTROLS,
         table,
         &data_json,
@@ -186,6 +208,7 @@ pub fn write_site(
             .iter()
             .map(|s| s.as_bytes())
             .chain(variants.iter().map(|(_, b)| b.as_bytes()))
+            .chain(behavior_files.iter().map(|(_, b)| b.as_bytes()))
             .chain(engine_files.iter().map(|(_, b)| b.as_slice())),
     );
     write("index.html", &INDEX.replace("__BUILD_ID__", &id))?;
@@ -195,6 +218,7 @@ pub fn write_site(
     write("constraints.js", CONSTRAINTS)?;
     write("content-controls.js", CONTENT)?;
     write("platform-switcher.js", SWITCHER)?;
+    write("behavior-replay.js", REPLAY)?;
     // The caller validated an override; with none, ship the default table and its license.
     write("text-metrics.json", table)?;
     if text_metrics.is_none() {
@@ -202,7 +226,7 @@ pub fn write_site(
     }
     write("data.json", &data_json)?;
     write(".nojekyll", "")?;
-    for (rel, body) in &variants {
+    for (rel, body) in variants.iter().chain(&behavior_files) {
         let path = out.join(rel);
         std::fs::create_dir_all(path.parent().unwrap_or(out))
             .and_then(|()| std::fs::write(&path, body))
