@@ -68,7 +68,11 @@ execFileSync(cli, ["behavior", "test", "--all", "--trace", "json", "--trace-outp
   cwd: root,
   stdio: "ignore",
 });
-const bySuite = Map.groupBy(readJson(out), (e) => e.suite);
+const bySuite = new Map();
+for (const e of readJson(out)) {
+  if (!bySuite.has(e.suite)) bySuite.set(e.suite, []);
+  bySuite.get(e.suite).push(e);
+}
 
 for (const [component, entries] of bySuite) {
   const contract = contracts.find((c) => c.component === component);
