@@ -3850,3 +3850,162 @@ fn group_trace_records_the_focused_item_and_item_facets() {
     assert_eq!(g1.items[1].options["isSelected"], json!(true));
     assert!(!g1.items[1].facets.is_empty());
 }
+
+fn grid_fixture() -> (Value, Value, Vec<Value>) {
+    let f: Value = serde_json::from_str(
+        &std::fs::read_to_string(
+            packages().join("design-data-spec/conformance/behavior-grid/grid.json"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    (
+        f["contract"].clone(),
+        f["bindings"].clone(),
+        f["vectors"].as_array().unwrap().clone(),
+    )
+}
+
+#[test]
+fn the_grid_fixture_passes() {
+    let (contract, bindings, vectors) = grid_fixture();
+    assert_eq!(vectors.len(), 15);
+    assert_eq!(tree_failures(&contract, &bindings, &vectors), 0);
+}
+
+/// Every edit of the grid contract or its bindings must fail a vector.
+#[test]
+fn a_broken_grid_contract_or_binding_fails_a_vector() {
+    let (contract, bindings, vectors) = grid_fixture();
+    let cases = [
+        ("/collection/traversal/columns", json!(1)),
+        ("/collection/traversal/columns", json!(6)),
+        ("/collection/traversal/wrap", json!(true)),
+        ("/collection/traversal/skip/is", json!("false")),
+        ("/collection/traversal/first", json!(false)),
+        ("/collection/traversal/last", json!(false)),
+        ("/collection/traversal/kind", json!("list")),
+    ];
+    for (pointer, value) in cases {
+        let mut broken = contract.clone();
+        let (parent, key) = pointer.rsplit_once('/').unwrap();
+        broken
+            .pointer_mut(parent)
+            .unwrap()
+            .as_object_mut()
+            .unwrap()
+            .insert(key.into(), value);
+        assert!(
+            tree_failures(&broken, &bindings, &vectors) > 0,
+            "breaking {pointer} failed no vector"
+        );
+    }
+    let grid = |b: &mut Value, key: &str| -> usize {
+        b["roles"]["grid"]["keyboard"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .position(|e| e["key"] == key)
+            .unwrap()
+    };
+    for key in [
+        "ArrowRight",
+        "ArrowDown",
+        "Home",
+        "End",
+        "PageUp",
+        "PageDown",
+        "Shift+PageUp",
+        "Shift+PageDown",
+        "Control+Home",
+        "Control+End",
+    ] {
+        let mut broken = bindings.clone();
+        let at = grid(&mut broken, key);
+        broken["roles"]["grid"]["keyboard"]
+            .as_array_mut()
+            .unwrap()
+            .remove(at);
+        assert!(
+            tree_failures(&contract, &broken, &vectors) > 0,
+            "removing the {key} binding failed no vector"
+        );
+    }
+    for (key, field, value) in [
+        ("ArrowDown", "axis", json!("column")),
+        ("ArrowRight", "axis", json!("row")),
+        ("Home", "axis", json!("row")),
+        ("PageDown", "down", json!("navigate-year-next")),
+        ("Shift+PageDown", "down", json!("navigate-page-next")),
+        ("PageUp", "down", json!("navigate-page-next")),
+    ] {
+        let mut broken = bindings.clone();
+        let at = grid(&mut broken, key);
+        broken["roles"]["grid"]["keyboard"][at][field] = value;
+        assert!(
+            tree_failures(&contract, &broken, &vectors) > 0,
+            "changing {field} of {key} failed no vector"
+        );
+    }
+}
+
+#[test]
+fn a_grid_wraps_only_when_wrap_is_set() {
+    let (mut contract, _, _) = grid_fixture();
+    let items: Vec<Value> = (0..35).map(|_| json!({})).collect();
+    let run = |contract: &Value, from: u64, intent: &str, axis: Option<&str>, want: u64| {
+        let mut step = json!({ "intent": intent });
+        if let Some(a) = axis {
+            step["axis"] = json!(a);
+        }
+        let (_, bindings, _) = grid_fixture();
+        let v = json!({ "name": "x", "start": { "items": items, "focused": from },
+            "steps": [step], "expect": [{ "after": 1, "focused": want }] });
+        tree_results(contract, &bindings, &[v]).remove(0).status
+    };
+    assert_eq!(run(&contract, 34, "navigate-next", None, 34), Status::Pass);
+    assert_eq!(
+        run(&contract, 31, "navigate-next", Some("row"), 31),
+        Status::Pass
+    );
+    contract["collection"]["traversal"]["wrap"] = json!(true);
+    assert_eq!(run(&contract, 34, "navigate-next", None, 0), Status::Pass);
+    assert_eq!(
+        run(&contract, 0, "navigate-previous", None, 34),
+        Status::Pass
+    );
+    assert_eq!(
+        run(&contract, 31, "navigate-next", Some("row"), 3),
+        Status::Pass
+    );
+    assert_eq!(
+        run(&contract, 3, "navigate-previous", Some("row"), 31),
+        Status::Pass
+    );
+}
+
+#[test]
+fn a_grid_step_with_an_unknown_axis_fails_with_a_reason() {
+    let (contract, bindings, _) = grid_fixture();
+    let v = json!({ "name": "x", "start": { "items": [{}, {}, {}] },
+        "steps": [{ "intent": "navigate-next", "axis": "depth" }],
+        "expect": [{ "after": 1, "focused": 1 }] });
+    let s = tree_results(&contract, &bindings, &[v]).remove(0).status;
+    assert!(
+        matches!(&s, Status::Fail(f) if f[0].contains("no axis 'depth'")),
+        "{s:?}"
+    );
+}
+
+#[test]
+fn a_flat_collection_ignores_the_grid_page_intents() {
+    let (mut contract, bindings, _) = grid_fixture();
+    let t = contract["collection"]["traversal"].as_object_mut().unwrap();
+    t.remove("kind");
+    t.remove("columns");
+    let v = json!({ "name": "x", "start": { "items": [{}, {}, {}] },
+        "steps": [{ "intent": "navigate-page-next" }, { "intent": "navigate-next", "axis": "row" }],
+        "expect": [{ "after": 1, "focused": 0, "emit": [] }, { "after": 2, "focused": 1 }] });
+    let s = tree_results(&contract, &bindings, &[v]).remove(0).status;
+    assert_eq!(s, Status::Pass);
+}

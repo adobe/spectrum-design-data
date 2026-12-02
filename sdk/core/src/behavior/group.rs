@@ -29,6 +29,10 @@ pub(super) const NAVIGATION: &[&str] = &[
     "navigate-last",
     "navigate-in",
     "navigate-out",
+    "navigate-page-next",
+    "navigate-page-previous",
+    "navigate-year-next",
+    "navigate-year-previous",
 ];
 
 pub(super) struct Group<'a> {
@@ -301,6 +305,7 @@ impl<'a> Group<'a> {
         group_facets: &BTreeMap<String, String>,
         registry: &RegistryData,
         intent: &str,
+        axis: Option<&str>,
     ) -> Result<Vec<Value>, String> {
         // A collection with no `traversal` declares no navigation: `navigate-*` does nothing.
         if self.col.get("traversal").is_none() {
@@ -318,7 +323,6 @@ impl<'a> Group<'a> {
         if visible.is_empty() {
             return Ok(vec![]);
         }
-        let n = visible.len() as i64;
         let pos = visible
             .iter()
             .position(|v| *v == self.focus)
@@ -327,6 +331,48 @@ impl<'a> Group<'a> {
         let flag =
             |k: &str| self.col.pointer(&format!("/traversal/{k}")) == Some(&Value::Bool(true));
         let mut target = None;
+        // A grid: the line the move runs along (the whole list, a row, or a column).
+        let columns = self
+            .col
+            .pointer("/traversal/columns")
+            .and_then(Value::as_u64)
+            .filter(|_| self.col.pointer("/traversal/kind") == Some(&json!("grid")))
+            .map(|c| c as usize);
+        if columns.is_some() {
+            let range = |unit: &str, dir: &str| {
+                vec![json!({ "visible-range-change": { "direction": dir, "unit": unit } })]
+            };
+            if let Some(dir) = intent.strip_prefix("navigate-page-") {
+                return Ok(range("page", dir));
+            }
+            if let Some(dir) = intent.strip_prefix("navigate-year-") {
+                return Ok(range("year", dir));
+            }
+        }
+        let mut line: Vec<usize> = visible.clone();
+        let mut pos = pos;
+        if let Some(c) = columns {
+            let (p, row_start) = (pos as usize, pos as usize / c * c);
+            match axis {
+                None => {}
+                Some("column") if intent == "navigate-first" || intent == "navigate-last" => {
+                    line = visible[row_start..(row_start + c).min(visible.len())].to_vec();
+                    pos = (p - row_start) as i64;
+                }
+                Some("row") => {
+                    line = visible.iter().skip(p % c).step_by(c).copied().collect();
+                    pos = (p / c) as i64;
+                }
+                Some("column") => {}
+                Some(other) => {
+                    return Err(format!(
+                        "the grid has no axis '{other}' (use `row` or `column`)"
+                    ))
+                }
+            }
+        }
+        let n = line.len() as i64;
+        let visible = line;
         match intent {
             "navigate-next" | "navigate-previous" => {
                 let dir: i64 = if intent == "navigate-next" { 1 } else { -1 };

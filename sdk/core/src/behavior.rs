@@ -87,6 +87,10 @@ pub const INTERACTION_EVENTS: &[&str] = &[
     "navigate-last",
     "navigate-in",
     "navigate-out",
+    "navigate-page-next",
+    "navigate-page-previous",
+    "navigate-year-next",
+    "navigate-year-previous",
     "press-outside",
     "move",
     "timeout",
@@ -879,6 +883,19 @@ fn binds_key(bindings: &Value, role: &str, key: &str) -> bool {
         })
 }
 
+/// The `axis` of the first binding entry for the key that has one, which a grid reads as the
+/// direction of travel of `navigate-*`.
+fn binding_axis(bindings: &Value, role: &str, key: &str) -> Option<String> {
+    bindings
+        .get("roles")?
+        .get(role)?
+        .get("keyboard")?
+        .as_array()?
+        .iter()
+        .filter(|e| e.get("key").and_then(Value::as_str) == Some(key))
+        .find_map(|e| e.get("axis").and_then(Value::as_str).map(String::from))
+}
+
 fn binding_intents(bindings: &Value, role: &str, key: &str, phase: &str) -> Vec<String> {
     let entries = bindings
         .get("roles")
@@ -979,7 +996,9 @@ fn dispatch(
     via: Option<&str>,
 ) -> Result<Vec<Value>, String> {
     match group {
-        Some(g) if NAVIGATION.contains(&intent) => g.navigate(&run.facets(), run.registry, intent),
+        Some(g) if NAVIGATION.contains(&intent) => {
+            g.navigate(&run.facets(), run.registry, intent, run.axis.as_deref())
+        }
         _ => run.step(intent, via),
     }
 }
@@ -1156,12 +1175,17 @@ fn run_vector(
             };
             let mut raised = Vec::new();
             let mut intents = binding_intents(bindings, role, key, field("phase"));
+            let mut bound_axis = binding_axis(bindings, role, key);
             let mut at_group = false;
             if at.is_some() && !binds_key(bindings, role, key) {
                 if let Some(c) = part_role(&m.parts) {
                     intents = binding_intents(bindings, c, key, field("phase"));
+                    bound_axis = binding_axis(bindings, c, key);
                     at_group = true;
                 }
+            }
+            if bound_axis.is_some() {
+                run.axis = bound_axis;
             }
             for i in intents {
                 let out = match (at, group.as_mut()) {
