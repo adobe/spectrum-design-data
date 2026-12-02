@@ -404,6 +404,1284 @@
         }
       ],
       "component": "date-field"
+    },
+    {
+      "name": "segmented-text-field: hour 12 up wraps to 1",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": 12,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "component": "segmented-text-field"
+    },
+    {
+      "name": "segmented-text-field: hour 1 down wraps to 12",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": 1,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 12
+              }
+            }
+          ]
+        }
+      ],
+      "component": "segmented-text-field"
+    },
+    {
+      "name": "segmented-text-field: hour 5 up gives 6",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": 5,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 6
+              }
+            }
+          ]
+        }
+      ],
+      "component": "segmented-text-field"
+    },
+    {
+      "name": "segmented-text-field: minute 59 up wraps to 0",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": 59,
+            "minValue": 0,
+            "maxValue": 59
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 0
+              }
+            }
+          ]
+        }
+      ],
+      "component": "segmented-text-field"
+    },
+    {
+      "name": "segmented-text-field: minute 0 down wraps to 59",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": 0,
+            "minValue": 0,
+            "maxValue": 59
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 59
+              }
+            }
+          ]
+        }
+      ],
+      "component": "segmented-text-field"
+    },
+    {
+      "name": "segmented-text-field: an empty hour steps up to the minimum",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": null,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "component": "segmented-text-field"
+    },
+    {
+      "name": "segmented-text-field: an empty hour steps down to the maximum",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": null,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 12
+              }
+            }
+          ]
+        }
+      ],
+      "component": "segmented-text-field"
+    },
+    {
+      "name": "segmented-text-field: Home sets the minimum",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": 7,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Home",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "component": "segmented-text-field"
+    },
+    {
+      "name": "segmented-text-field: End sets the maximum",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": 7,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "End",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 12
+              }
+            }
+          ]
+        }
+      ],
+      "component": "segmented-text-field"
+    },
+    {
+      "name": "segmented-text-field: Backspace clears the segment",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": 7,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Backspace",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": null
+              }
+            }
+          ]
+        }
+      ],
+      "component": "segmented-text-field"
+    },
+    {
+      "name": "segmented-text-field: Delete clears the segment",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": 7,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Delete",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": null
+              }
+            }
+          ]
+        }
+      ],
+      "component": "segmented-text-field"
+    },
+    {
+      "name": "segmented-text-field: clearing an empty segment raises no change",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": null,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Backspace",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ],
+      "component": "segmented-text-field"
+    },
+    {
+      "name": "time-field: hour 12 up wraps to 1",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": 12,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "component": "time-field"
+    },
+    {
+      "name": "time-field: hour 1 down wraps to 12",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": 1,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 12
+              }
+            }
+          ]
+        }
+      ],
+      "component": "time-field"
+    },
+    {
+      "name": "time-field: hour 5 up gives 6",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": 5,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 6
+              }
+            }
+          ]
+        }
+      ],
+      "component": "time-field"
+    },
+    {
+      "name": "time-field: minute 59 up wraps to 0",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": 59,
+            "minValue": 0,
+            "maxValue": 59
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 0
+              }
+            }
+          ]
+        }
+      ],
+      "component": "time-field"
+    },
+    {
+      "name": "time-field: minute 0 down wraps to 59",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": 0,
+            "minValue": 0,
+            "maxValue": 59
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 59
+              }
+            }
+          ]
+        }
+      ],
+      "component": "time-field"
+    },
+    {
+      "name": "time-field: an empty hour steps up to the minimum",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": null,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "component": "time-field"
+    },
+    {
+      "name": "time-field: an empty hour steps down to the maximum",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": null,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 12
+              }
+            }
+          ]
+        }
+      ],
+      "component": "time-field"
+    },
+    {
+      "name": "time-field: Home sets the minimum",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": 7,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Home",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "component": "time-field"
+    },
+    {
+      "name": "time-field: End sets the maximum",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": 7,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "End",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 12
+              }
+            }
+          ]
+        }
+      ],
+      "component": "time-field"
+    },
+    {
+      "name": "time-field: Backspace clears the segment",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": 7,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Backspace",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": null
+              }
+            }
+          ]
+        }
+      ],
+      "component": "time-field"
+    },
+    {
+      "name": "time-field: Delete clears the segment",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": 7,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Delete",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": null
+              }
+            }
+          ]
+        }
+      ],
+      "component": "time-field"
+    },
+    {
+      "name": "time-field: clearing an empty segment raises no change",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": null,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Backspace",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ],
+      "component": "time-field"
+    },
+    {
+      "name": "date-field: hour 12 up wraps to 1",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": 12,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "component": "date-field"
+    },
+    {
+      "name": "date-field: hour 1 down wraps to 12",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": 1,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 12
+              }
+            }
+          ]
+        }
+      ],
+      "component": "date-field"
+    },
+    {
+      "name": "date-field: hour 5 up gives 6",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": 5,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 6
+              }
+            }
+          ]
+        }
+      ],
+      "component": "date-field"
+    },
+    {
+      "name": "date-field: minute 59 up wraps to 0",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": 59,
+            "minValue": 0,
+            "maxValue": 59
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 0
+              }
+            }
+          ]
+        }
+      ],
+      "component": "date-field"
+    },
+    {
+      "name": "date-field: minute 0 down wraps to 59",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": 0,
+            "minValue": 0,
+            "maxValue": 59
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 59
+              }
+            }
+          ]
+        }
+      ],
+      "component": "date-field"
+    },
+    {
+      "name": "date-field: an empty hour steps up to the minimum",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": null,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "component": "date-field"
+    },
+    {
+      "name": "date-field: an empty hour steps down to the maximum",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": null,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 12
+              }
+            }
+          ]
+        }
+      ],
+      "component": "date-field"
+    },
+    {
+      "name": "date-field: Home sets the minimum",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": 7,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Home",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 1
+              }
+            }
+          ]
+        }
+      ],
+      "component": "date-field"
+    },
+    {
+      "name": "date-field: End sets the maximum",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": 7,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "End",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 12
+              }
+            }
+          ]
+        }
+      ],
+      "component": "date-field"
+    },
+    {
+      "name": "date-field: Backspace clears the segment",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": 7,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Backspace",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": null
+              }
+            }
+          ]
+        }
+      ],
+      "component": "date-field"
+    },
+    {
+      "name": "date-field: Delete clears the segment",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": 7,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Delete",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": null
+              }
+            }
+          ]
+        }
+      ],
+      "component": "date-field"
+    },
+    {
+      "name": "date-field: clearing an empty segment raises no change",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "value": null,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Backspace",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ],
+      "component": "date-field"
     }
   ]
 }

@@ -41,7 +41,7 @@
         "value": "value",
         "min": "minValue",
         "max": "maxValue",
-        "wrap": true
+        "wrap": "inclusive"
       },
       "transitions": [
         {
