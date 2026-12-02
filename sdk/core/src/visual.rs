@@ -1207,6 +1207,9 @@ struct Ctx<'a> {
     diags: Vec<String>,
 }
 
+/// Key of a set pin in a compiled candidate: `{ "allOf": [...] }` for an option declared `type: array`.
+const ALL_OF: &str = "allOf";
+
 /// Boolean options that act as an interaction state while true. Shared by `active_states`
 /// and `scoped_values`, so a relationship scoped by `isSelected: true` matches the same
 /// requests as one scoped by `state: ["selected"]`.
@@ -1607,6 +1610,20 @@ impl<'a> CompileCx<'a> {
                 .and_then(Value::as_object)
                 .map(|o| o.keys().map(String::as_str).collect())
                 .unwrap_or_default();
+            let sets: Vec<&str> = self
+                .graph
+                .components
+                .iter()
+                .find(|c| c.name == self.req.component)
+                .and_then(|c| c.raw.get("options"))
+                .and_then(Value::as_object)
+                .map(|o| {
+                    o.iter()
+                        .filter(|(_, d)| d.get("type").and_then(Value::as_str) == Some("array"))
+                        .map(|(k, _)| k.as_str())
+                        .collect()
+                })
+                .unwrap_or_default();
             let by_scope = self.lookup.by_scope.get_or_init(|| {
                 let mut index: HashMap<(String, String, String), Vec<usize>> = HashMap::new();
                 for (i, r) in self.graph.relationships.iter().enumerate() {
@@ -1681,7 +1698,7 @@ impl<'a> CompileCx<'a> {
                 if let Some(rf) = r.raw.get("$ref").and_then(Value::as_str) {
                     // A record with an any-of is one candidate per alternative, so the solver
                     // and the compiled format only ever see plain pins and states.
-                    for (options, states) in scope_variants(scope, &declared) {
+                    for (options, states) in scope_variants(scope, &declared, &sets) {
                         refs.push((
                             rf.to_string(),
                             options,
@@ -2425,6 +2442,20 @@ impl Ctx<'_> {
         if let Some(opts) = when.get("options").and_then(Value::as_object) {
             for (k, want) in opts {
                 let have = self.option(k);
+                if let Some(all) = want.get(ALL_OF).and_then(Value::as_array) {
+                    // A set pin applies when every member is in the requested set (a scalar
+                    // request is a set of one); the pin naming more members is the better fit.
+                    let held: Vec<&Value> = match &have {
+                        Value::Array(a) => a.iter().collect(),
+                        Value::Null => Vec::new(),
+                        one => vec![one],
+                    };
+                    if !all.iter().all(|m| held.contains(&m)) {
+                        return None;
+                    }
+                    score += all.len().max(1);
+                    continue;
+                }
                 let ok = match want {
                     Value::Array(any) => any.iter().any(|w| option_matches(&have, w)),
                     w => option_matches(&have, w),
@@ -3200,7 +3231,11 @@ const RELATIONSHIP_RESERVED_OPTIONS: &[&str] = &["state", "scale", "colorScheme"
 /// component declares and leave out `state`, `scale`, `colorScheme` and `anyOf`; the states are
 /// normalized like a token `name.state` (so `key-focus` is `keyboard-focus`) and replace the
 /// token's own.
-fn scope_variants(scope: Option<&Value>, declared: &[&str]) -> Vec<(Option<Value>, Vec<String>)> {
+fn scope_variants(
+    scope: Option<&Value>,
+    declared: &[&str],
+    sets: &[&str],
+) -> Vec<(Option<Value>, Vec<String>)> {
     let options = scope
         .and_then(|s| s.get("options"))
         .and_then(Value::as_object);
@@ -3219,6 +3254,15 @@ fn scope_variants(scope: Option<&Value>, declared: &[&str]) -> Vec<(Option<Value
                 .filter(|(k, _)| {
                     !RELATIONSHIP_RESERVED_OPTIONS.contains(&k.as_str())
                         && declared.contains(&k.as_str())
+                })
+                .map(|(k, v)| match v {
+                    // A set-valued option (`type: array`) pins every member, not any one of them.
+                    Value::Array(_) if sets.contains(&k.as_str()) => {
+                        let mut set = serde_json::Map::new();
+                        set.insert(ALL_OF.into(), v);
+                        (k, Value::Object(set))
+                    }
+                    v => (k, v),
                 })
                 .collect();
             if let Some(p) = scope.and_then(|s| s.get("itemPosition")) {
@@ -8163,15 +8207,69 @@ mod tests {
     }
 
     #[test]
+    fn a_set_option_pin_compiles_to_all_of_and_a_scalar_option_keeps_any_of() {
+        let scope = serde_json::json!({
+            "options": { "emphasis": ["strong", "emphasized"], "position": ["a", "b"] }
+        });
+        let v = scope_variants(Some(&scope), &["emphasis", "position"], &["emphasis"]);
+        assert_eq!(
+            v[0].0,
+            Some(serde_json::json!({
+                "emphasis": { "allOf": ["strong", "emphasized"] },
+                "position": ["a", "b"]
+            }))
+        );
+    }
+
+    #[test]
+    fn a_set_pin_applies_when_all_its_members_are_requested_and_the_biggest_set_wins() {
+        let list = serde_json::json!([
+            { "value": "base", "token": "base" },
+            { "value": "s", "token": "strong", "options": { "emphasis": { "allOf": ["strong"] } } },
+            { "value": "e", "token": "emph", "options": { "emphasis": { "allOf": ["emphasized"] } } },
+            { "value": "se", "token": "both",
+              "options": { "emphasis": { "allOf": ["strong", "emphasized"] } } },
+        ]);
+        let pick = |emphasis: Option<Value>| {
+            let mut r = req(&[]);
+            if let Some(e) = emphasis {
+                r.options.insert("emphasis".into(), e);
+            }
+            let defaults = HashMap::new();
+            let mut cx = Ctx {
+                req: &r,
+                option_defaults: &defaults,
+                implies: &Value::Null,
+                position: None,
+                diags: Vec::new(),
+            };
+            cx.resolve_candidates(&serde_json::json!({ "candidates": list }))
+                .map(|r| r.token)
+                .unwrap_or_default()
+        };
+        assert_eq!(pick(None), "base");
+        assert_eq!(pick(Some("strong".into())), "strong");
+        assert_eq!(pick(Some(serde_json::json!(["emphasized"]))), "emph");
+        assert_eq!(
+            pick(Some(serde_json::json!(["strong", "emphasized"]))),
+            "both"
+        );
+        assert_eq!(
+            pick(Some(serde_json::json!(["emphasized", "strong"]))),
+            "both"
+        );
+    }
+
+    #[test]
     fn scope_item_position_compiles_to_a_pin() {
         let scope = serde_json::json!({ "itemPosition": "last" });
-        let v = scope_variants(Some(&scope), &[]);
+        let v = scope_variants(Some(&scope), &[], &[]);
         assert_eq!(
             v,
             [(Some(serde_json::json!({ "itemPosition": "last" })), vec![])]
         );
         let scope = serde_json::json!({ "itemPosition": "first", "options": { "size": "m" } });
-        let v = scope_variants(Some(&scope), &["size"]);
+        let v = scope_variants(Some(&scope), &["size"], &[]);
         assert_eq!(
             v[0].0,
             Some(serde_json::json!({ "size": "m", "itemPosition": "first" }))

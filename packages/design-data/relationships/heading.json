@@ -6,7 +6,7 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "emphasized"
+        "emphasis": ["emphasized"]
       }
     },
     "contextRole": ["label"],
@@ -22,7 +22,7 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "emphasized"
+        "emphasis": ["emphasized"]
       }
     },
     "contextRole": ["label"],
@@ -83,7 +83,8 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "heavy-emphasized"
+        "weight": "heavy",
+        "emphasis": ["emphasized"]
       }
     },
     "contextRole": ["label"],
@@ -99,7 +100,8 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "heavy-emphasized"
+        "weight": "heavy",
+        "emphasis": ["emphasized"]
       }
     },
     "contextRole": ["label"],
@@ -115,7 +117,7 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "heavy"
+        "weight": "heavy"
       }
     },
     "contextRole": ["label"],
@@ -131,7 +133,7 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "heavy"
+        "weight": "heavy"
       }
     },
     "contextRole": ["label"],
@@ -147,7 +149,8 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "heavy-strong-emphasized"
+        "weight": "heavy",
+        "emphasis": ["strong", "emphasized"]
       }
     },
     "contextRole": ["label"],
@@ -163,7 +166,8 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "heavy-strong-emphasized"
+        "weight": "heavy",
+        "emphasis": ["strong", "emphasized"]
       }
     },
     "contextRole": ["label"],
@@ -179,7 +183,8 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "heavy-strong"
+        "weight": "heavy",
+        "emphasis": ["strong"]
       }
     },
     "contextRole": ["label"],
@@ -195,7 +200,8 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "heavy-strong"
+        "weight": "heavy",
+        "emphasis": ["strong"]
       }
     },
     "contextRole": ["label"],
@@ -210,7 +216,7 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "light-emphasized"
+        "emphasis": ["light", "emphasized"]
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -227,7 +233,7 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "light-emphasized"
+        "emphasis": ["light", "emphasized"]
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -244,7 +250,7 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "light"
+        "emphasis": ["light"]
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -261,7 +267,7 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "light"
+        "emphasis": ["light"]
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -278,7 +284,7 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "light-strong-emphasized"
+        "emphasis": ["light", "strong", "emphasized"]
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -295,7 +301,7 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "light-strong-emphasized"
+        "emphasis": ["light", "strong", "emphasized"]
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -312,7 +318,7 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "light-strong"
+        "emphasis": ["light", "strong"]
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -329,7 +335,7 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "light-strong"
+        "emphasis": ["light", "strong"]
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -507,7 +513,7 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "strong-emphasized"
+        "emphasis": ["strong", "emphasized"]
       }
     },
     "contextRole": ["label"],
@@ -523,7 +529,7 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "strong-emphasized"
+        "emphasis": ["strong", "emphasized"]
       }
     },
     "contextRole": ["label"],
@@ -539,7 +545,7 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "strong"
+        "emphasis": ["strong"]
       }
     },
     "contextRole": ["label"],
@@ -555,7 +561,7 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "strong"
+        "emphasis": ["strong"]
       }
     },
     "contextRole": ["label"],
@@ -624,7 +630,7 @@
       "part": "text",
       "property": "font-style",
       "options": {
-        "emphasis": "emphasized",
+        "emphasis": ["emphasized"],
         "family": "sans-serif"
       }
     },
@@ -641,7 +647,7 @@
       "property": "font-weight",
       "options": {
         "family": "sans-serif",
-        "emphasis": "emphasized"
+        "emphasis": ["emphasized"]
       }
     },
     "contextRole": ["label"],
@@ -698,7 +704,8 @@
       "part": "text",
       "property": "font-style",
       "options": {
-        "emphasis": "heavy-emphasized",
+        "weight": "heavy",
+        "emphasis": ["emphasized"],
         "family": "sans-serif"
       }
     },
@@ -714,7 +721,8 @@
       "part": "text",
       "property": "font-weight",
       "options": {
-        "emphasis": "heavy-emphasized",
+        "weight": "heavy",
+        "emphasis": ["emphasized"],
         "family": "sans-serif"
       }
     },
@@ -730,7 +738,7 @@
       "part": "text",
       "property": "font-style",
       "options": {
-        "emphasis": "heavy",
+        "weight": "heavy",
         "family": "sans-serif"
       }
     },
@@ -746,7 +754,7 @@
       "part": "text",
       "property": "font-weight",
       "options": {
-        "emphasis": "heavy",
+        "weight": "heavy",
         "family": "sans-serif"
       }
     },
@@ -762,7 +770,8 @@
       "part": "text",
       "property": "font-style",
       "options": {
-        "emphasis": "heavy-strong-emphasized",
+        "weight": "heavy",
+        "emphasis": ["strong", "emphasized"],
         "family": "sans-serif"
       }
     },
@@ -778,7 +787,8 @@
       "part": "text",
       "property": "font-weight",
       "options": {
-        "emphasis": "heavy-strong-emphasized",
+        "weight": "heavy",
+        "emphasis": ["strong", "emphasized"],
         "family": "sans-serif"
       }
     },
@@ -794,7 +804,8 @@
       "part": "text",
       "property": "font-style",
       "options": {
-        "emphasis": "heavy-strong",
+        "weight": "heavy",
+        "emphasis": ["strong"],
         "family": "sans-serif"
       }
     },
@@ -810,7 +821,8 @@
       "part": "text",
       "property": "font-weight",
       "options": {
-        "emphasis": "heavy-strong",
+        "weight": "heavy",
+        "emphasis": ["strong"],
         "family": "sans-serif"
       }
     },
@@ -825,7 +837,7 @@
       "component": "heading",
       "property": "font-style",
       "options": {
-        "emphasis": "light-emphasized",
+        "emphasis": ["light", "emphasized"],
         "family": "sans-serif"
       }
     },
@@ -842,7 +854,7 @@
       "component": "heading",
       "property": "font-weight",
       "options": {
-        "emphasis": "light-emphasized",
+        "emphasis": ["light", "emphasized"],
         "family": "sans-serif"
       }
     },
@@ -859,7 +871,7 @@
       "component": "heading",
       "property": "font-style",
       "options": {
-        "emphasis": "light",
+        "emphasis": ["light"],
         "family": "sans-serif"
       }
     },
@@ -876,7 +888,7 @@
       "component": "heading",
       "property": "font-weight",
       "options": {
-        "emphasis": "light",
+        "emphasis": ["light"],
         "family": "sans-serif"
       }
     },
@@ -893,7 +905,7 @@
       "component": "heading",
       "property": "font-style",
       "options": {
-        "emphasis": "light-strong-emphasized",
+        "emphasis": ["light", "strong", "emphasized"],
         "family": "sans-serif"
       }
     },
@@ -910,7 +922,7 @@
       "component": "heading",
       "property": "font-weight",
       "options": {
-        "emphasis": "light-strong-emphasized",
+        "emphasis": ["light", "strong", "emphasized"],
         "family": "sans-serif"
       }
     },
@@ -927,7 +939,7 @@
       "component": "heading",
       "property": "font-style",
       "options": {
-        "emphasis": "light-strong",
+        "emphasis": ["light", "strong"],
         "family": "sans-serif"
       }
     },
@@ -944,7 +956,7 @@
       "component": "heading",
       "property": "font-weight",
       "options": {
-        "emphasis": "light-strong",
+        "emphasis": ["light", "strong"],
         "family": "sans-serif"
       }
     },
@@ -962,7 +974,7 @@
       "part": "text",
       "property": "font-style",
       "options": {
-        "emphasis": "strong-emphasized",
+        "emphasis": ["strong", "emphasized"],
         "family": "sans-serif"
       }
     },
@@ -978,7 +990,7 @@
       "part": "text",
       "property": "font-weight",
       "options": {
-        "emphasis": "strong-emphasized",
+        "emphasis": ["strong", "emphasized"],
         "family": "sans-serif"
       }
     },
@@ -994,7 +1006,7 @@
       "part": "text",
       "property": "font-style",
       "options": {
-        "emphasis": "strong",
+        "emphasis": ["strong"],
         "family": "sans-serif"
       }
     },
@@ -1010,7 +1022,7 @@
       "part": "text",
       "property": "font-weight",
       "options": {
-        "emphasis": "strong",
+        "emphasis": ["strong"],
         "family": "sans-serif"
       }
     },
@@ -1026,7 +1038,7 @@
       "part": "text",
       "property": "font-style",
       "options": {
-        "emphasis": "emphasized",
+        "emphasis": ["emphasized"],
         "family": "serif"
       }
     },
@@ -1043,7 +1055,7 @@
       "property": "font-weight",
       "options": {
         "family": "serif",
-        "emphasis": "emphasized"
+        "emphasis": ["emphasized"]
       }
     },
     "contextRole": ["label"],
@@ -1103,7 +1115,8 @@
       "part": "text",
       "property": "font-style",
       "options": {
-        "emphasis": "heavy-emphasized",
+        "weight": "heavy",
+        "emphasis": ["emphasized"],
         "family": "serif"
       }
     },
@@ -1119,7 +1132,8 @@
       "part": "text",
       "property": "font-weight",
       "options": {
-        "emphasis": "heavy-emphasized",
+        "weight": "heavy",
+        "emphasis": ["emphasized"],
         "family": "serif"
       }
     },
@@ -1135,7 +1149,7 @@
       "part": "text",
       "property": "font-style",
       "options": {
-        "emphasis": "heavy",
+        "weight": "heavy",
         "family": "serif"
       }
     },
@@ -1151,7 +1165,7 @@
       "part": "text",
       "property": "font-weight",
       "options": {
-        "emphasis": "heavy",
+        "weight": "heavy",
         "family": "serif"
       }
     },
@@ -1167,7 +1181,8 @@
       "part": "text",
       "property": "font-style",
       "options": {
-        "emphasis": "heavy-strong-emphasized",
+        "weight": "heavy",
+        "emphasis": ["strong", "emphasized"],
         "family": "serif"
       }
     },
@@ -1183,7 +1198,8 @@
       "part": "text",
       "property": "font-weight",
       "options": {
-        "emphasis": "heavy-strong-emphasized",
+        "weight": "heavy",
+        "emphasis": ["strong", "emphasized"],
         "family": "serif"
       }
     },
@@ -1199,7 +1215,8 @@
       "part": "text",
       "property": "font-style",
       "options": {
-        "emphasis": "heavy-strong",
+        "weight": "heavy",
+        "emphasis": ["strong"],
         "family": "serif"
       }
     },
@@ -1215,7 +1232,8 @@
       "part": "text",
       "property": "font-weight",
       "options": {
-        "emphasis": "heavy-strong",
+        "weight": "heavy",
+        "emphasis": ["strong"],
         "family": "serif"
       }
     },
@@ -1230,7 +1248,7 @@
       "component": "heading",
       "property": "font-style",
       "options": {
-        "emphasis": "light-emphasized",
+        "emphasis": ["light", "emphasized"],
         "family": "serif"
       }
     },
@@ -1247,7 +1265,7 @@
       "component": "heading",
       "property": "font-weight",
       "options": {
-        "emphasis": "light-emphasized",
+        "emphasis": ["light", "emphasized"],
         "family": "serif"
       }
     },
@@ -1264,7 +1282,7 @@
       "component": "heading",
       "property": "font-style",
       "options": {
-        "emphasis": "light",
+        "emphasis": ["light"],
         "family": "serif"
       }
     },
@@ -1281,7 +1299,7 @@
       "component": "heading",
       "property": "font-weight",
       "options": {
-        "emphasis": "light",
+        "emphasis": ["light"],
         "family": "serif"
       }
     },
@@ -1298,7 +1316,7 @@
       "component": "heading",
       "property": "font-style",
       "options": {
-        "emphasis": "light-strong-emphasized",
+        "emphasis": ["light", "strong", "emphasized"],
         "family": "serif"
       }
     },
@@ -1315,7 +1333,7 @@
       "component": "heading",
       "property": "font-weight",
       "options": {
-        "emphasis": "light-strong-emphasized",
+        "emphasis": ["light", "strong", "emphasized"],
         "family": "serif"
       }
     },
@@ -1332,7 +1350,7 @@
       "component": "heading",
       "property": "font-style",
       "options": {
-        "emphasis": "light-strong",
+        "emphasis": ["light", "strong"],
         "family": "serif"
       }
     },
@@ -1349,7 +1367,7 @@
       "component": "heading",
       "property": "font-weight",
       "options": {
-        "emphasis": "light-strong",
+        "emphasis": ["light", "strong"],
         "family": "serif"
       }
     },
@@ -1367,7 +1385,7 @@
       "part": "text",
       "property": "font-style",
       "options": {
-        "emphasis": "strong-emphasized",
+        "emphasis": ["strong", "emphasized"],
         "family": "serif"
       }
     },
@@ -1383,7 +1401,7 @@
       "part": "text",
       "property": "font-weight",
       "options": {
-        "emphasis": "strong-emphasized",
+        "emphasis": ["strong", "emphasized"],
         "family": "serif"
       }
     },
@@ -1399,7 +1417,7 @@
       "part": "text",
       "property": "font-style",
       "options": {
-        "emphasis": "strong",
+        "emphasis": ["strong"],
         "family": "serif"
       }
     },
@@ -1415,7 +1433,7 @@
       "part": "text",
       "property": "font-weight",
       "options": {
-        "emphasis": "strong",
+        "emphasis": ["strong"],
         "family": "serif"
       }
     },
@@ -1567,7 +1585,7 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "emphasized",
+        "emphasis": ["emphasized"],
         "family": "sans-serif"
       }
     },
@@ -1583,7 +1601,7 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "emphasized",
+        "emphasis": ["emphasized"],
         "family": "serif"
       }
     },
@@ -1599,7 +1617,7 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "emphasized",
+        "emphasis": ["emphasized"],
         "family": "sans-serif"
       }
     },
@@ -1615,7 +1633,7 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "emphasized",
+        "emphasis": ["emphasized"],
         "family": "serif"
       }
     },
@@ -1721,7 +1739,8 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "heavy-emphasized",
+        "weight": "heavy",
+        "emphasis": ["emphasized"],
         "family": "sans-serif"
       }
     },
@@ -1737,7 +1756,8 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "heavy-emphasized",
+        "weight": "heavy",
+        "emphasis": ["emphasized"],
         "family": "serif"
       }
     },
@@ -1753,7 +1773,8 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "heavy-emphasized",
+        "weight": "heavy",
+        "emphasis": ["emphasized"],
         "family": "sans-serif"
       }
     },
@@ -1769,7 +1790,8 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "heavy-emphasized",
+        "weight": "heavy",
+        "emphasis": ["emphasized"],
         "family": "serif"
       }
     },
@@ -1785,7 +1807,7 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "heavy",
+        "weight": "heavy",
         "family": "sans-serif"
       }
     },
@@ -1801,7 +1823,7 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "heavy",
+        "weight": "heavy",
         "family": "serif"
       }
     },
@@ -1817,7 +1839,7 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "heavy",
+        "weight": "heavy",
         "family": "sans-serif"
       }
     },
@@ -1833,7 +1855,7 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "heavy",
+        "weight": "heavy",
         "family": "serif"
       }
     },
@@ -1849,7 +1871,8 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "heavy-strong-emphasized",
+        "weight": "heavy",
+        "emphasis": ["strong", "emphasized"],
         "family": "sans-serif"
       }
     },
@@ -1865,7 +1888,8 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "heavy-strong-emphasized",
+        "weight": "heavy",
+        "emphasis": ["strong", "emphasized"],
         "family": "serif"
       }
     },
@@ -1881,7 +1905,8 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "heavy-strong-emphasized",
+        "weight": "heavy",
+        "emphasis": ["strong", "emphasized"],
         "family": "sans-serif"
       }
     },
@@ -1897,7 +1922,8 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "heavy-strong-emphasized",
+        "weight": "heavy",
+        "emphasis": ["strong", "emphasized"],
         "family": "serif"
       }
     },
@@ -1913,7 +1939,8 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "heavy-strong",
+        "weight": "heavy",
+        "emphasis": ["strong"],
         "family": "sans-serif"
       }
     },
@@ -1929,7 +1956,8 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "heavy-strong",
+        "weight": "heavy",
+        "emphasis": ["strong"],
         "family": "serif"
       }
     },
@@ -1945,7 +1973,8 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "heavy-strong",
+        "weight": "heavy",
+        "emphasis": ["strong"],
         "family": "sans-serif"
       }
     },
@@ -1961,7 +1990,8 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "heavy-strong",
+        "weight": "heavy",
+        "emphasis": ["strong"],
         "family": "serif"
       }
     },
@@ -1976,7 +2006,7 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "light-emphasized",
+        "emphasis": ["light", "emphasized"],
         "family": "sans-serif"
       }
     },
@@ -1993,7 +2023,7 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "light-emphasized",
+        "emphasis": ["light", "emphasized"],
         "family": "serif"
       }
     },
@@ -2010,7 +2040,7 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "light-emphasized",
+        "emphasis": ["light", "emphasized"],
         "family": "sans-serif"
       }
     },
@@ -2027,7 +2057,7 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "light-emphasized",
+        "emphasis": ["light", "emphasized"],
         "family": "serif"
       }
     },
@@ -2044,7 +2074,7 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "light",
+        "emphasis": ["light"],
         "family": "sans-serif"
       }
     },
@@ -2061,7 +2091,7 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "light",
+        "emphasis": ["light"],
         "family": "serif"
       }
     },
@@ -2078,7 +2108,7 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "light",
+        "emphasis": ["light"],
         "family": "sans-serif"
       }
     },
@@ -2095,7 +2125,7 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "light",
+        "emphasis": ["light"],
         "family": "serif"
       }
     },
@@ -2112,7 +2142,7 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "light-strong-emphasized",
+        "emphasis": ["light", "strong", "emphasized"],
         "family": "sans-serif"
       }
     },
@@ -2129,7 +2159,7 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "light-strong-emphasized",
+        "emphasis": ["light", "strong", "emphasized"],
         "family": "serif"
       }
     },
@@ -2146,7 +2176,7 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "light-strong-emphasized",
+        "emphasis": ["light", "strong", "emphasized"],
         "family": "sans-serif"
       }
     },
@@ -2163,7 +2193,7 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "light-strong-emphasized",
+        "emphasis": ["light", "strong", "emphasized"],
         "family": "serif"
       }
     },
@@ -2180,7 +2210,7 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "light-strong",
+        "emphasis": ["light", "strong"],
         "family": "sans-serif"
       }
     },
@@ -2197,7 +2227,7 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "light-strong",
+        "emphasis": ["light", "strong"],
         "family": "serif"
       }
     },
@@ -2214,7 +2244,7 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "light-strong",
+        "emphasis": ["light", "strong"],
         "family": "sans-serif"
       }
     },
@@ -2231,7 +2261,7 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "light-strong",
+        "emphasis": ["light", "strong"],
         "family": "serif"
       }
     },
@@ -2249,7 +2279,7 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "strong-emphasized",
+        "emphasis": ["strong", "emphasized"],
         "family": "sans-serif"
       }
     },
@@ -2265,7 +2295,7 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "strong-emphasized",
+        "emphasis": ["strong", "emphasized"],
         "family": "serif"
       }
     },
@@ -2281,7 +2311,7 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "strong-emphasized",
+        "emphasis": ["strong", "emphasized"],
         "family": "sans-serif"
       }
     },
@@ -2297,7 +2327,7 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "strong-emphasized",
+        "emphasis": ["strong", "emphasized"],
         "family": "serif"
       }
     },
@@ -2313,7 +2343,7 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "strong",
+        "emphasis": ["strong"],
         "family": "sans-serif"
       }
     },
@@ -2329,7 +2359,7 @@
       "property": "font-style",
       "options": {
         "script": "cjk",
-        "emphasis": "strong",
+        "emphasis": ["strong"],
         "family": "serif"
       }
     },
@@ -2345,7 +2375,7 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "strong",
+        "emphasis": ["strong"],
         "family": "sans-serif"
       }
     },
@@ -2361,7 +2391,7 @@
       "property": "font-weight",
       "options": {
         "script": "cjk",
-        "emphasis": "strong",
+        "emphasis": ["strong"],
         "family": "serif"
       }
     },

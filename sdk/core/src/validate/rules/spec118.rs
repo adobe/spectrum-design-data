@@ -244,6 +244,19 @@ impl ValidationRule for Rule {
                     }
                 }
             }
+            if let (Some(parts), Some(part)) = (
+                part_names(ctx.graph, b),
+                b.raw
+                    .pointer("/overlay/initialFocus/part")
+                    .and_then(Value::as_str),
+            ) {
+                if !parts.contains(part) {
+                    problem(
+                        "/overlay/initialFocus/part",
+                        format!("names part '{part}' in the overlay `initialFocus`, which is not an anatomy part"),
+                    );
+                }
+            }
             let axes: Vec<&str> = b
                 .raw
                 .get("ranges")
@@ -289,6 +302,13 @@ impl ValidationRule for Rule {
                                 "names an `axis` in an inline item contract, which has no `ranges`"
                                     .into(),
                             );
+                        }
+                        if sem.get("value").is_some() {
+                            problem(
+                                &path,
+                                "gives an inline item a constant `value` semantic, which only the contract's own `semantics` may have".into(),
+                            );
+                            continue;
                         }
                         if sem.get("copy") == Some(&Value::Bool(true)) {
                             if !item_state.contains(&facet.as_str()) {
@@ -352,6 +372,9 @@ impl ValidationRule for Rule {
                             }
                             exposed.push((axis, attr));
                         }
+                    }
+                    if sem.get("value").is_some() {
+                        continue;
                     }
                     if sem.get("copy") == Some(&Value::Bool(true)) {
                         let absent = sem
@@ -690,5 +713,36 @@ mod tests {
             let m = check(edit);
             assert!(m.iter().any(|m| m.contains(why)), "{why}: {m:?}");
         }
+    }
+
+    fn overlay(c: &mut serde_json::Value, modal: bool) {
+        c["facets"]["open"] =
+            json!({ "from": "isSelected", "values": { "false": false, "true": true } });
+        c["overlay"] =
+            json!({ "modal": modal, "initialFocus": { "part": "handle" }, "restoreFocus": true });
+        if modal {
+            c["semantics"]["track"]["modal"] =
+                json!({ "ariaState": "aria-modal", "value": "true" });
+        }
+    }
+
+    #[test]
+    fn a_constant_semantic_needs_no_facet_and_an_overlay_part_must_exist() {
+        assert!(check(|c| overlay(c, true)).is_empty());
+        let m = check(|c| {
+            overlay(c, true);
+            c["overlay"]["initialFocus"] = json!({ "part": "ghost" });
+        });
+        assert!(
+            m.iter().any(|m| m.contains("overlay `initialFocus`")),
+            "{m:?}"
+        );
+        let m = check(|c| {
+            c["collection"] = json!({ "slot": "default", "item": { "state": [], "semantics": { "track": { "k": { "ariaState": "aria-modal", "value": "true" } } } } });
+        });
+        assert!(
+            m.iter().any(|m| m.contains("constant `value` semantic")),
+            "{m:?}"
+        );
     }
 }

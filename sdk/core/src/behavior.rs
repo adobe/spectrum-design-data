@@ -46,6 +46,11 @@
 //!   `navigate-out` collapses an expanded item or moves to its parent, traversal passes over
 //!   the descendants of a collapsed item, and each item exposes `aria-level`, `aria-setsize` and
 //!   `aria-posinset` from the nesting.
+//! * A contract with an `overlay` block keeps a logical focus target (a part name, `first` or
+//!   `trigger`): it is `trigger` while the `open` facet is `false`, becomes the `initialFocus`
+//!   when `open` turns `true`, and goes back to `trigger` when it turns `false` and
+//!   `restoreFocus` is set (else it is unset). The runner models no Tab cycling: `modal` only
+//!   declares the trap, and the contract exposes `aria-modal` as a constant semantic.
 //! * `emit` lists the events a step raised (`{ name: { option: new value } }`), not a running
 //!   total. An expected event matches exactly (same options and values). A vector may set
 //!   `emitOptions: "listed"` to check only the options it lists: for a role key vector that runs on
@@ -82,6 +87,7 @@ pub const INTERACTION_EVENTS: &[&str] = &[
     "navigate-last",
     "navigate-in",
     "navigate-out",
+    "press-outside",
     "move",
     "timeout",
 ];
@@ -102,6 +108,54 @@ pub struct VectorResult {
     pub component: String,
     pub name: String,
     pub status: Status,
+    /// What every step did; `Some` only from the `*_traced` entry points. A vector that fails
+    /// part-way keeps the steps it reached.
+    pub trace: Option<VectorTrace>,
+}
+
+/// The state of a run at one point of a vector: `start` (step 0) and after each step. Serialized
+/// as the `design-data behavior test --trace json` output (documented in sdk/cli/AGENTS.md, "behavior test --trace").
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VectorTrace {
+    pub start: TraceStep,
+    pub steps: Vec<TraceStep>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TraceStep {
+    /// The step as the vector gave it; `null` for the start snapshot.
+    pub step: Value,
+    pub options: Map<String, Value>,
+    /// `hovered`, `pressed`, `focusVisible`: the interaction flags the contract publishes.
+    pub interaction: BTreeMap<String, bool>,
+    pub facets: BTreeMap<String, String>,
+    /// ARIA state keyed by part, then attribute (`null`: absent). `aria_state` flattens these.
+    pub aria: BTreeMap<String, BTreeMap<String, Option<String>>>,
+    /// Per-axis ARIA (`ranges` contracts): axis, then attribute.
+    pub axis_aria: BTreeMap<String, BTreeMap<String, Option<String>>>,
+    /// Events the step raised or emitted.
+    pub raised: Vec<Value>,
+    /// An `overlay` contract's logical focus target.
+    pub focus: Option<String>,
+    /// A `collection` contract's focused item and per-item state.
+    pub group: Option<GroupTrace>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GroupTrace {
+    pub focused: usize,
+    pub items: Vec<ItemTrace>,
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ItemTrace {
+    pub options: Map<String, Value>,
+    pub facets: BTreeMap<String, String>,
+    pub aria: BTreeMap<String, Option<String>>,
 }
 
 /// A contract flattened with the patterns it extends.
@@ -291,8 +345,25 @@ fn aria_state(
     facets: &BTreeMap<String, String>,
     axis: Option<&str>,
 ) -> BTreeMap<String, Option<String>> {
-    let mut out = BTreeMap::new();
-    for entries in m.semantics.values().filter_map(Value::as_object) {
+    aria_by_part(m, options, facets, axis)
+        .into_values()
+        .flatten()
+        .collect()
+}
+
+/// [`aria_state`] keyed by the part whose `semantics` expose each attribute.
+fn aria_by_part(
+    m: &Machine,
+    options: &Map<String, Value>,
+    facets: &BTreeMap<String, String>,
+    axis: Option<&str>,
+) -> BTreeMap<String, BTreeMap<String, Option<String>>> {
+    let mut parts = BTreeMap::new();
+    for (part, entries) in &m.semantics {
+        let Some(entries) = entries.as_object() else {
+            continue;
+        };
+        let mut out = BTreeMap::new();
         for (key, sem) in entries {
             let Some(attr) = sem.get("ariaState").and_then(Value::as_str) else {
                 continue;
@@ -307,7 +378,9 @@ fn aria_state(
             if own != axis {
                 continue;
             }
-            let value = if sem.get("copy") == Some(&Value::Bool(true)) {
+            let value = if let Some(constant) = sem.get("value") {
+                Some(show(constant))
+            } else if sem.get("copy") == Some(&Value::Bool(true)) {
                 let absent = sem
                     .get("absentWhen")
                     .and_then(Value::as_object)
@@ -322,8 +395,9 @@ fn aria_state(
             };
             out.insert(attr.to_string(), value);
         }
+        parts.insert(part.clone(), out);
     }
-    out
+    parts
 }
 
 /// Checks a vector's `relations` expectation against the contract's `relations` in the current
@@ -852,6 +926,51 @@ fn init_options(
     Ok(options)
 }
 
+/// Where an overlay's focus goes when it opens: a part name, or `first` (the first focusable
+/// element inside, which only the adapter can name).
+fn initial_focus(overlay: &Value, parts: &Map<String, Value>) -> Result<String, String> {
+    let part = |p: &str| {
+        if parts.contains_key(p) {
+            Ok(p.to_string())
+        } else {
+            Err(format!("the overlay's `initialFocus` names part '{p}', which the contract does not declare"))
+        }
+    };
+    match overlay.get("initialFocus") {
+        Some(Value::String(s)) if s == "container" => part("container"),
+        Some(Value::String(s)) if s == "first" => Ok("first".into()),
+        Some(Value::Object(o)) => part(o.get("part").and_then(Value::as_str).unwrap_or_default()),
+        other => Err(format!(
+            "the overlay's `initialFocus` must be `container`, `first` or {{ part }}, got {}",
+            other.unwrap_or(&Value::Null)
+        )),
+    }
+}
+
+impl Run<'_> {
+    fn is_open(&self) -> bool {
+        self.facets().get("open").is_some_and(|v| v == "true")
+    }
+
+    /// Moves the logical focus when `open` changed during a step.
+    fn track_focus(
+        &self,
+        focus: &mut Option<String>,
+        overlay: &Value,
+        was_open: bool,
+    ) -> Result<(), String> {
+        match (was_open, self.is_open()) {
+            (false, true) => *focus = Some(initial_focus(overlay, &self.m.parts)?),
+            (true, false) => {
+                *focus = (overlay.get("restoreFocus") == Some(&Value::Bool(true)))
+                    .then(|| "trigger".to_string());
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+}
+
 /// An intent on the group: a collection resolves `navigate-*` itself, else the group machine runs.
 fn dispatch(
     run: &mut Run,
@@ -865,15 +984,18 @@ fn dispatch(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn run_vector(
     m: &Machine,
     registry: &RegistryData,
     caps: &HashSet<String>,
     bindings: Option<&Value>,
-    collection: Option<&Value>,
+    contract: &Value,
     item: Option<&Result<Machine, String>>,
     v: &Value,
+    mut trace: Option<&mut VectorTrace>,
 ) -> Result<Vec<String>, String> {
+    let (collection, overlay) = (contract.get("collection"), contract.get("overlay"));
     let steps = v
         .get("steps")
         .and_then(Value::as_array)
@@ -913,8 +1035,53 @@ fn run_vector(
         axis: None,
         clock: 0,
     };
+    // An `overlay` contract's logical focus target; `None` once it is left unset.
+    let mut focus: Option<String> = None;
+    if let Some(o) = overlay {
+        if !m.facets.contains_key("open") {
+            return Err("the contract has an `overlay`, but declares no facet `open`".into());
+        }
+        focus = if run.is_open() {
+            Some(initial_focus(o, &m.parts)?)
+        } else {
+            Some("trigger".into())
+        };
+    }
     let mut failures = Vec::new();
+    let snapshot = |run: &Run,
+                    group: &Option<Group>,
+                    focus: &Option<String>,
+                    step: &Value,
+                    raised: &[Value]| {
+        let facets = run.facets();
+        TraceStep {
+            step: step.clone(),
+            aria: aria_by_part(m, &run.options, &facets, None),
+            axis_aria: axes_of(m)
+                .into_iter()
+                .map(|a| (a.to_string(), aria_state(m, &run.options, &facets, Some(a))))
+                .collect(),
+            options: run.options.clone(),
+            interaction: run.interaction.clone(),
+            facets,
+            raised: raised.to_vec(),
+            focus: focus.clone(),
+            group: group.as_ref().map(Group::trace),
+        }
+    };
+    if let Some(t) = trace.as_deref_mut() {
+        t.start = snapshot(&run, &group, &focus, &Value::Null, &[]);
+    }
     let expects = v.get("expect").and_then(Value::as_array);
+    if overlay.is_none() {
+        for e in expects.into_iter().flatten() {
+            if e.get("focus").is_some() {
+                return Err(
+                    "expects `focus`, but the contract has no `overlay` to track it".into(),
+                );
+            }
+        }
+    }
     if group.is_none() {
         for e in expects.into_iter().flatten() {
             if let Some(k) = ["items", "focused", "itemAria"]
@@ -931,6 +1098,7 @@ fn run_vector(
         let n = i + 1;
         run.position = s.get("position").and_then(Value::as_f64);
         run.axis = s.get("axis").and_then(Value::as_str).map(String::from);
+        let was_open = overlay.is_some() && run.is_open();
         let raised = if let Some(tick) = s.get("tick") {
             let ms = tick
                 .get("ms")
@@ -1033,12 +1201,28 @@ fn run_vector(
             )
             .map_err(|e| format!("step {n}: {e}"))?
         };
+        if let Some(o) = overlay {
+            run.track_focus(&mut focus, o, was_open)
+                .map_err(|e| format!("step {n}: {e}"))?;
+        }
+        if let Some(t) = trace.as_deref_mut() {
+            t.steps.push(snapshot(&run, &group, &focus, s, &raised));
+        }
         let facets = run.facets();
         for e in expects
             .into_iter()
             .flatten()
             .filter(|e| e.get("after").and_then(Value::as_u64) == Some(n as u64))
         {
+            if let Some(want) = e.get("focus") {
+                if want.as_str() != focus.as_deref() {
+                    failures.push(format!(
+                        "after step {n}: focus want {} got {}",
+                        want.as_str().unwrap_or("none"),
+                        focus.as_deref().unwrap_or("none")
+                    ));
+                }
+            }
             for (f, want) in e
                 .get("facets")
                 .and_then(Value::as_object)
@@ -1210,13 +1394,58 @@ pub fn run_vectors_with(
     bindings: Option<&Value>,
     contracts: &[Value],
 ) -> Vec<VectorResult> {
+    run_vectors_impl(
+        contract,
+        patterns,
+        vectors,
+        registry,
+        capabilities,
+        bindings,
+        contracts,
+        false,
+    )
+}
+
+/// [`run_vectors_with`] that also records a [`VectorTrace`] per vector. The same code judges the
+/// vector, so its status is the one the untraced run gives.
+pub fn run_vectors_traced(
+    contract: &Value,
+    patterns: &[BehaviorPatternRecord],
+    vectors: &[Value],
+    registry: &RegistryData,
+    capabilities: &HashSet<String>,
+    bindings: Option<&Value>,
+    contracts: &[Value],
+) -> Vec<VectorResult> {
+    run_vectors_impl(
+        contract,
+        patterns,
+        vectors,
+        registry,
+        capabilities,
+        bindings,
+        contracts,
+        true,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn run_vectors_impl(
+    contract: &Value,
+    patterns: &[BehaviorPatternRecord],
+    vectors: &[Value],
+    registry: &RegistryData,
+    capabilities: &HashSet<String>,
+    bindings: Option<&Value>,
+    contracts: &[Value],
+    traced: bool,
+) -> Vec<VectorResult> {
     let component = contract
         .get("component")
         .and_then(Value::as_str)
         .unwrap_or_default()
         .to_string();
     let machine = flatten(contract, patterns);
-    let collection = contract.get("collection");
     let item = item_of(contract, patterns, contracts);
     vectors
         .iter()
@@ -1235,6 +1464,7 @@ pub fn run_vectors_with(
                 .filter(|c| !capabilities.contains(*c))
                 .map(String::from)
                 .collect();
+            let mut trace = traced.then(VectorTrace::default);
             let status = if !missing.is_empty() {
                 Status::NotApplicable(missing)
             } else {
@@ -1246,9 +1476,10 @@ pub fn run_vectors_with(
                             registry,
                             capabilities,
                             bindings,
-                            collection,
+                            contract,
                             item.as_ref(),
                             v,
+                            trace.as_mut(),
                         ) {
                             Ok(f) if f.is_empty() => Status::Pass,
                             Ok(f) => Status::Fail(f),
@@ -1261,6 +1492,7 @@ pub fn run_vectors_with(
                 component: component.clone(),
                 name,
                 status,
+                trace,
             }
         })
         .collect()
@@ -1270,6 +1502,45 @@ fn part_role(parts: &Map<String, Value>) -> Option<&str> {
     parts
         .values()
         .find_map(|p| p.get("role").and_then(Value::as_str))
+}
+
+/// An `overlay` block must read a facet `open` (values `false` and `true`), name an
+/// `initialFocus` part the contract declares, expose `aria-modal` exactly when `modal`, and a
+/// modal overlay has no `press-outside` transition (only a non-modal popup dismisses that way).
+fn check_overlay(o: &Value, m: &Machine, out: &mut Vec<String>) {
+    match m.facets.get("open").and_then(|f| f.get("values")).and_then(Value::as_object) {
+        Some(v) if v.contains_key("true") && v.contains_key("false") => {}
+        _ => out.push(
+            "the `overlay` reads facet `open`, which the contract must declare with the values 'false' and 'true'".into(),
+        ),
+    }
+    if let Err(e) = initial_focus(o, &m.parts) {
+        out.push(e);
+    }
+    let modal = o.get("modal") == Some(&Value::Bool(true));
+    let exposes = m
+        .semantics
+        .values()
+        .filter_map(Value::as_object)
+        .flat_map(|e| e.values())
+        .any(|s| {
+            s.get("ariaState").and_then(Value::as_str) == Some("aria-modal")
+                && s.get("value").and_then(Value::as_str) == Some("true")
+        });
+    if modal != exposes {
+        out.push(if modal {
+            "the `overlay` is modal, so the contract must expose `aria-modal` as the constant 'true'".into()
+        } else {
+            "the `overlay` is not modal, but the contract exposes `aria-modal` as 'true'".into()
+        });
+    }
+    if modal
+        && m.transitions
+            .iter()
+            .any(|t| t.get("on").and_then(Value::as_str) == Some("press-outside"))
+    {
+        out.push("the `overlay` is modal, but the contract has a `press-outside` transition (only a non-modal popup is dismissed by a press outside)".into());
+    }
 }
 
 /// What a component suite must hold true of its contract, independent of the vectors: the
@@ -1327,6 +1598,9 @@ pub fn check_contract(
     }
     if m.range.is_some() && m.ranges.is_some() {
         out.push("the contract has both `range` and `ranges`".into());
+    }
+    if let Some(o) = contract.get("overlay") {
+        check_overlay(o, &m, &mut out);
     }
     let blocks = m.range.iter().map(|r| ("range".to_string(), r)).chain(
         m.ranges
@@ -1468,6 +1742,7 @@ fn read_json(path: &Path) -> Result<Value, CoreError> {
 
 fn suite_failure(component: &str, why: String) -> VectorResult {
     VectorResult {
+        trace: None,
         component: component.to_string(),
         name: "(suite)".into(),
         status: Status::Fail(vec![why]),
@@ -1488,6 +1763,42 @@ pub fn run_dir(
     only: Option<&str>,
     platform: Option<&str>,
     capabilities: &HashSet<String>,
+) -> Result<Vec<VectorResult>, CoreError> {
+    run_dir_impl(
+        behaviors_dir,
+        suites_dir,
+        only,
+        platform,
+        capabilities,
+        false,
+    )
+}
+
+/// [`run_dir`] with a [`VectorTrace`] on every vector that ran.
+pub fn run_dir_traced(
+    behaviors_dir: &Path,
+    suites_dir: &Path,
+    only: Option<&str>,
+    platform: Option<&str>,
+    capabilities: &HashSet<String>,
+) -> Result<Vec<VectorResult>, CoreError> {
+    run_dir_impl(
+        behaviors_dir,
+        suites_dir,
+        only,
+        platform,
+        capabilities,
+        true,
+    )
+}
+
+fn run_dir_impl(
+    behaviors_dir: &Path,
+    suites_dir: &Path,
+    only: Option<&str>,
+    platform: Option<&str>,
+    capabilities: &HashSet<String>,
+    traced: bool,
 ) -> Result<Vec<VectorResult>, CoreError> {
     let contracts = TokenGraph::load_spec_behaviors(behaviors_dir)?;
     let pattern_dir = behaviors_dir.join("patterns");
@@ -1534,7 +1845,7 @@ pub fn run_dir(
             }
             match contracts.iter().find(|c| c.component == component) {
                 Some(c) => {
-                    out.extend(run_vectors_with(
+                    out.extend(run_vectors_impl(
                         &c.raw,
                         &patterns,
                         &vectors,
@@ -1542,11 +1853,13 @@ pub fn run_dir(
                         &component_caps,
                         platform.and_then(|p| bindings.get(p)),
                         &raws,
+                        traced,
                     ));
                     // Reported only when it fails, so a conformant suite's vector count is its own.
                     let issues = check_contract(&c.raw, &patterns, suite.get("pins"));
                     if !issues.is_empty() {
                         out.push(VectorResult {
+                            trace: None,
                             component: component.to_string(),
                             name: "(pins)".into(),
                             status: Status::Fail(issues),
@@ -1611,7 +1924,7 @@ pub fn run_dir(
                     })
                     .cloned()
                     .collect();
-                out.extend(run_vectors_with(
+                out.extend(run_vectors_impl(
                     &c.raw,
                     &patterns,
                     &scoped,
@@ -1619,6 +1932,7 @@ pub fn run_dir(
                     &caps,
                     Some(file),
                     &raws,
+                    traced,
                 ));
             }
             if !matched && only.is_none() {

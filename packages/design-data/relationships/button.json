@@ -198,7 +198,10 @@
     "scope": {
       "component": "button",
       "part": "container",
-      "property": "component-size-difference"
+      "property": "component-size-difference",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Component size (down)",
     "contextRole": ["size"],
@@ -210,7 +213,10 @@
     "scope": {
       "component": "button",
       "part": "container",
-      "property": "component-size-width-ratio"
+      "property": "component-size-width-ratio",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Component size (down)",
     "contextRole": ["size"],
@@ -222,7 +228,10 @@
     "scope": {
       "component": "button",
       "part": "container",
-      "property": "component-size-minimum-perspective"
+      "property": "component-size-minimum-perspective",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Component size (down)",
     "contextRole": ["size"],
@@ -234,7 +243,10 @@
     "scope": {
       "component": "button",
       "part": "container",
-      "property": "component-size-maximum-perspective"
+      "property": "component-size-maximum-perspective",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Component size (down)",
     "contextRole": ["size"],
@@ -1359,7 +1371,10 @@
       "component": "button",
       "part": "container",
       "property": "color",
-      "attribute": "background"
+      "attribute": "background",
+      "options": {
+        "state": ["keyboard-focus"]
+      }
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -1371,7 +1386,10 @@
       "component": "button",
       "part": "container",
       "property": "color",
-      "attribute": "background"
+      "attribute": "background",
+      "options": {
+        "state": ["keyboard-focus"]
+      }
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -1383,7 +1401,10 @@
       "component": "button",
       "part": "container",
       "property": "color",
-      "attribute": "background"
+      "attribute": "background",
+      "options": {
+        "state": ["keyboard-focus"]
+      }
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -1406,7 +1427,10 @@
       "component": "button",
       "part": "container",
       "property": "color",
-      "attribute": "background"
+      "attribute": "background",
+      "options": {
+        "state": ["keyboard-focus"]
+      }
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -1418,7 +1442,10 @@
       "component": "button",
       "part": "container",
       "property": "color",
-      "attribute": "background"
+      "attribute": "background",
+      "options": {
+        "state": ["keyboard-focus"]
+      }
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -1430,7 +1457,10 @@
       "component": "button",
       "part": "container",
       "property": "color",
-      "attribute": "background"
+      "attribute": "background",
+      "options": {
+        "state": ["keyboard-focus"]
+      }
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -1454,7 +1484,10 @@
       "component": "button",
       "part": "container",
       "property": "color",
-      "attribute": "background"
+      "attribute": "background",
+      "options": {
+        "state": ["hover"]
+      }
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -1466,7 +1499,10 @@
       "component": "button",
       "part": "container",
       "property": "color",
-      "attribute": "background"
+      "attribute": "background",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -1478,7 +1514,10 @@
       "component": "button",
       "part": "container",
       "property": "color",
-      "attribute": "background"
+      "attribute": "background",
+      "options": {
+        "state": ["keyboard-focus"]
+      }
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -1500,7 +1539,10 @@
     "scope": {
       "component": "button",
       "part": "icon",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "state": ["hover"]
+      }
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -1511,7 +1553,10 @@
     "scope": {
       "component": "button",
       "part": "icon",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -1522,7 +1567,10 @@
     "scope": {
       "component": "button",
       "part": "icon",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "state": ["keyboard-focus"]
+      }
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -1534,7 +1582,10 @@
       "component": "button",
       "part": "container",
       "property": "color",
-      "attribute": "background"
+      "attribute": "background",
+      "options": {
+        "isDisabled": true
+      }
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -1546,7 +1597,10 @@
       "component": "button",
       "part": "container",
       "property": "color",
-      "attribute": "border"
+      "attribute": "border",
+      "options": {
+        "isDisabled": true
+      }
     },
     "context": "Border",
     "contextRole": ["border"],
@@ -1557,7 +1611,10 @@
     "scope": {
       "component": "button",
       "part": "icon",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "isDisabled": true
+      }
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -1651,7 +1708,11 @@
       "component": "button",
       "part": "container",
       "property": "color",
-      "attribute": "background"
+      "attribute": "background",
+      "options": {
+        "isDisabled": true,
+        "staticColor": "white"
+      }
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -1662,7 +1723,11 @@
     "scope": {
       "component": "button",
       "part": "container",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "isDisabled": true,
+        "staticColor": "white"
+      }
     },
     "context": "Icon and label",
     "contextRole": ["icon", "label"],
@@ -1674,7 +1739,11 @@
       "component": "button",
       "part": "container",
       "property": "color",
-      "attribute": "border"
+      "attribute": "border",
+      "options": {
+        "isDisabled": true,
+        "staticColor": "white"
+      }
     },
     "context": "Border",
     "contextRole": ["border"],
@@ -1760,7 +1829,11 @@
       "component": "button",
       "part": "container",
       "property": "color",
-      "attribute": "background"
+      "attribute": "background",
+      "options": {
+        "isDisabled": true,
+        "staticColor": "black"
+      }
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -1771,7 +1844,11 @@
     "scope": {
       "component": "button",
       "part": "container",
-      "property": "content-color"
+      "property": "content-color",
+      "options": {
+        "isDisabled": true,
+        "staticColor": "black"
+      }
     },
     "context": "Icon and label",
     "contextRole": ["icon", "label"],
@@ -1783,7 +1860,11 @@
       "component": "button",
       "part": "container",
       "property": "color",
-      "attribute": "border"
+      "attribute": "border",
+      "options": {
+        "isDisabled": true,
+        "staticColor": "black"
+      }
     },
     "context": "Border",
     "contextRole": ["border"],

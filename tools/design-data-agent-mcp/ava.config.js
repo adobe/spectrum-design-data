@@ -8,7 +8,9 @@
 // OF ANY KIND, either express or implied. See the License for the specific language
 // governing permissions and limitations under the License.
 
+// read.test.js timed out in 3 of 74 attempts on AVA's default 10 s timeout.
 export default {
+  timeout: "2m",
   files: ["test/**/*.test.js"],
   verbose: true,
   environmentVariables: { NODE_ENV: "test" },
