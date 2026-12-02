@@ -230,3 +230,20 @@ test("a switch snapshot is a text alternative and ARIA lines", () => {
     a11yLines(file, snap).some((l) => l.includes('aria-checked="true"')),
   );
 });
+
+test("an inline collection item's intents and roles count, and absent attributes are not listed", () => {
+  const tabs = contractOf("tabs");
+  assert.ok(intentsOf(tabs, patterns).includes("activate"));
+  const inline = {
+    collection: { item: { parts: { box: { role: "checkbox" } } } },
+  };
+  assert.deepEqual(
+    keyRows({ runner: { contract: inline } }, bindings).map((r) => r.key),
+    ["Space"],
+  );
+  const lines = a11yLines(
+    { parts: { thumb: "slider" }, runner: { contract: { parts: {} } } },
+    { aria: { thumb: { "aria-valuenow": "50", "aria-orientation": null } } },
+  );
+  assert.deepEqual(lines, ['thumb (role slider): aria-valuenow="50"']);
+});

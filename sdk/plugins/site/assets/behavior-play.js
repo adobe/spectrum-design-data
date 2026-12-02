@@ -74,7 +74,12 @@ export const intentsOf = (contract, patterns = [], items = []) => {
     for (const t of c.transitions ?? []) if (t.on) out.add(t.on);
     for (const n of c.extends ?? []) walk(byName.get(n));
   };
-  [contract, ...items].forEach(walk);
+  const inline = contract.collection?.item;
+  [
+    contract,
+    ...items,
+    ...(inline && typeof inline === "object" ? [inline] : []),
+  ].forEach(walk);
   return [...out];
 };
 
@@ -97,7 +102,12 @@ export const keyRows = (file, bindings) => {
   if (!bindings) return [];
   const roles = new Set(Object.values(file.parts ?? {}).filter(Boolean));
   const contract = file.runner?.contract;
-  for (const item of file.runner?.items ?? [])
+  const inline = contract?.collection?.item;
+  const items = [
+    ...(file.runner?.items ?? []),
+    ...(inline && typeof inline === "object" ? [inline] : []),
+  ];
+  for (const item of items)
     for (const p of Object.values(item.parts ?? {}))
       if (p.role) roles.add(p.role);
   for (const p of Object.values(contract?.parts ?? {}))
@@ -148,6 +158,12 @@ export const logLine = (step, raised, rows, platform) => {
 };
 
 const show = (v) => (typeof v === "string" ? v : JSON.stringify(v));
+// The runner reports an absent attribute as null: it is not in the DOM, so it is not listed.
+const attrList = (attrs) =>
+  Object.entries(attrs ?? {})
+    .filter(([, v]) => v !== null)
+    .map(([k, v]) => `${k}="${show(v)}"`)
+    .join(", ");
 
 // The accessibility panel as text lines: role and ARIA attributes by part, and what has focus.
 export const a11yLines = (file, snap) => {
@@ -155,24 +171,16 @@ export const a11yLines = (file, snap) => {
   const lines = [];
   for (const [part, attrs] of Object.entries(snap.aria ?? {})) {
     const role = file.parts?.[part] ?? contractParts[part]?.role;
-    const list = Object.entries(attrs)
-      .map(([k, v]) => `${k}="${show(v)}"`)
-      .join(", ");
+    const list = attrList(attrs);
     lines.push(
       `${part}${role ? ` (role ${role})` : ""}: ${list || "no ARIA attributes"}`,
     );
   }
   for (const [axis, attrs] of Object.entries(snap.axisAria ?? {}))
-    lines.push(
-      `${axis}: ${Object.entries(attrs)
-        .map(([k, v]) => `${k}="${show(v)}"`)
-        .join(", ")}`,
-    );
+    lines.push(`${axis}: ${attrList(attrs)}`);
   const group = snap.group;
   group?.items?.forEach((item, i) => {
-    const list = Object.entries(item.aria ?? {})
-      .map(([k, v]) => `${k}="${show(v)}"`)
-      .join(", ");
+    const list = attrList(item.aria);
     lines.push(
       `item ${i + 1}${group.focused === i ? " (focused)" : ""}: ${list || "no ARIA attributes"}`,
     );

@@ -85,7 +85,7 @@ fn needs_is_written_only_when_the_vector_has_it() {
 
 #[test]
 fn the_runner_inputs_are_written_once_and_per_component() {
-    let out = files(Some("web"), &["checkbox", "radio-group"]);
+    let out = files(Some("web"), &["checkbox", "radio-group", "tabs"]);
     let by = |n: &str| &out.iter().find(|(f, _)| f == n).unwrap().1;
     let checkbox = by("behavior/checkbox.json");
     assert_eq!(checkbox["keyPlatform"], "web");
@@ -100,6 +100,9 @@ fn the_runner_inputs_are_written_once_and_per_component() {
         .unwrap()
         .iter()
         .any(|p| p["pattern"] == "toggle"));
+    // A collection starts with items: an inline `item` needs no contract file.
+    assert!(group["runner"]["start"]["items"].is_array());
+    assert!(by("behavior/tabs.json")["runner"]["start"]["items"].is_array());
     assert_eq!(by("behavior/bindings.json")["platform"], "web");
     let none = files(None, &["checkbox"]);
     assert!(none.iter().all(|(f, _)| f != "behavior/bindings.json"));

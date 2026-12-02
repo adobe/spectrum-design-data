@@ -148,7 +148,14 @@ pub fn behavior_files(
         if vectors.is_empty() {
             continue;
         }
-        let start = vectors[0]["_start"].clone();
+        // A collection needs items to start with: take the first vector that lists some.
+        let start = vectors
+            .iter()
+            .find(|v| {
+                contract.raw.get("collection").is_none() || v["_start"].get("items").is_some()
+            })
+            .unwrap_or(&vectors[0])["_start"]
+            .clone();
         for v in &mut vectors {
             if let Some(m) = v.as_object_mut() {
                 m.remove("_start");
