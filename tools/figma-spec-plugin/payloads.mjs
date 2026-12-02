@@ -116,24 +116,26 @@ const slimGallery = (b) =>
 export function slimSection(s) {
   return {
     ...pick(s, ["key", "title"]),
-    blocks: s.blocks.map((b) => ({
-      ...slimGallery(b),
-      ...pick(b, [
-        "kind",
-        "id",
-        "title",
-        "paragraphs",
-        "bullets",
-        "do",
-        "dont",
-        "columns",
-        "rows",
-        "hint",
-        "caption",
-        "columns",
-        "cell",
-      ]),
-    })),
+    blocks: s.blocks
+      .filter((b) => b.kind !== "diagram")
+      .map((b) => ({
+        ...slimGallery(b),
+        ...pick(b, [
+          "kind",
+          "id",
+          "title",
+          "paragraphs",
+          "bullets",
+          "do",
+          "dont",
+          "columns",
+          "rows",
+          "hint",
+          "caption",
+          "columns",
+          "cell",
+        ]),
+      })),
   };
 }
 

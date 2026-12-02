@@ -83,6 +83,7 @@
         { "$ref": "#/$defs/proseBlock" },
         { "$ref": "#/$defs/tableBlock" },
         { "$ref": "#/$defs/galleryBlock" },
+        { "$ref": "#/$defs/diagramBlock" },
         { "$ref": "#/$defs/placeholderBlock" }
       ]
     },
@@ -164,6 +165,26 @@
             },
             "additionalProperties": false
           }
+        }
+      },
+      "additionalProperties": false
+    },
+    "diagramBlock": {
+      "type": "object",
+      "required": ["kind", "id", "section", "title", "svg", "truncated"],
+      "properties": {
+        "kind": { "const": "diagram" },
+        "id": { "type": "string" },
+        "section": { "$ref": "#/$defs/sectionKey" },
+        "title": { "type": "string" },
+        "caption": { "type": "string" },
+        "svg": {
+          "description": "A standalone <svg> element drawn from text the generator escaped. A table block beside it carries the same content for a reader that cannot use the drawing.",
+          "type": "string"
+        },
+        "truncated": {
+          "description": "The exploration stopped at its state or depth limit, so the drawing leaves states out.",
+          "type": "boolean"
         }
       },
       "additionalProperties": false

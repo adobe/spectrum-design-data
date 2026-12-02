@@ -121,3 +121,26 @@ test("a long table shows 20 rows and puts the rest in a details with its own hea
   assert.equal((rest.match(/<td>/g) ?? []).length, 5);
   assert.doesNotMatch(renderSections(sections), /<details>/);
 });
+
+test("a diagram block draws its caption and its svg", () => {
+  const html = renderSections([
+    {
+      key: "states",
+      title: "States",
+      blocks: [
+        {
+          kind: "diagram",
+          id: "states--diagram",
+          section: "states",
+          title: "State diagram",
+          caption: "From the <contract>.",
+          svg: '<svg viewBox="0 0 10 10"><rect width="10" height="10"/></svg>',
+          truncated: false,
+        },
+      ],
+    },
+  ]);
+  assert.match(html, /<h3>State diagram<\/h3>/);
+  assert.match(html, /From the &lt;contract&gt;\./);
+  assert.match(html, /<div class="diagram"[^>]*><svg viewBox="0 0 10 10">/);
+});
