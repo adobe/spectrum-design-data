@@ -105,4 +105,23 @@ mod tests {
             );
         }
     }
+
+    #[test]
+    fn diagnostics_are_errors() {
+        use crate::report::Severity;
+        use crate::validate::rule::{ValidationContext, ValidationRule};
+        let mut c = good();
+        c["value"] = json!("isGhost");
+        let g = graph(vec![c]);
+        let exceptions = std::collections::HashSet::new();
+        let ctx = ValidationContext {
+            graph: &g,
+            naming_exceptions: &exceptions,
+            registry: crate::registry::RegistryData::embedded(),
+            manifest: None,
+        };
+        let d = Rule.validate(&ctx);
+        assert!(!d.is_empty());
+        assert!(d.iter().all(|d| matches!(d.severity, Severity::Error)));
+    }
 }
