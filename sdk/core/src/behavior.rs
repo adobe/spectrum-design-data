@@ -65,8 +65,14 @@ use crate::graph::{BehaviorPatternRecord, TokenGraph};
 use crate::registry::RegistryData;
 use crate::CoreError;
 
+mod explore;
+mod graph_svg;
 mod group;
+mod session;
 use group::{Group, NAVIGATION};
+
+pub use explore::{explore, Blocked, Edge, Graph, Limits, Node, ITEMS};
+pub use session::{Model, Session};
 
 const MAX_RAISE_DEPTH: usize = 8;
 
