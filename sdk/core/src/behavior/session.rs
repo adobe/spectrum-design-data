@@ -27,8 +27,8 @@ use serde_json::{Map, Value};
 
 use super::group::Group;
 use super::{
-    binding_intents, binds_key, dispatch, flatten, holds, init_options, initial_focus, item_of,
-    norm, part_role, Machine, Run, TraceStep, MAX_CLOCK_MS,
+    binding_axis, binding_intents, binds_key, dispatch, flatten, holds, init_options,
+    initial_focus, item_of, norm, part_role, Machine, Run, TraceStep, MAX_CLOCK_MS,
 };
 use crate::graph::BehaviorPatternRecord;
 use crate::registry::RegistryData;
@@ -150,6 +150,9 @@ impl<'a> Session<'a> {
     /// * `{ "tick": { "ms": 1000 } }`: advances the clock and raises `timeout`.
     /// * `{ "input": { "key": "Enter", "phase": "down", "item": 1 } }`: resolved through the key
     ///   bindings given to [`Session::new`].
+    ///   A key binding may name an `axis` (a grid's direction of travel, a `ranges` axis): the
+    ///   step then runs on that axis, taken from the item's role binding or, for a key the item
+    ///   role does not bind, from the group's.
     /// * `{ "set": { "isOpen": true } }`: the host changes the contract's own options (a prop
     ///   change, not an intent). It raises nothing, and it cannot set an interaction flag.
     ///
@@ -231,12 +234,17 @@ impl<'a> Session<'a> {
             };
             let mut raised = Vec::new();
             let mut intents = binding_intents(bindings, role, key, field("phase"));
+            let mut bound_axis = binding_axis(bindings, role, key);
             let mut at_group = false;
             if at.is_some() && !binds_key(bindings, role, key) {
                 if let Some(c) = part_role(&m.parts) {
                     intents = binding_intents(bindings, c, key, field("phase"));
+                    bound_axis = binding_axis(bindings, c, key);
                     at_group = true;
                 }
+            }
+            if bound_axis.is_some() {
+                run.axis = bound_axis;
             }
             for i in intents {
                 raised.extend(match (at, group.as_mut()) {

@@ -49,6 +49,9 @@ fn lines(e: &Edge) -> (String, Option<String>) {
     if let Some(a) = &e.axis {
         first.push_str(&format!(" ({a})"));
     }
+    if let Some(w) = &e.when {
+        first.push_str(&format!(" when {w}"));
+    }
     if !e.emit.is_empty() {
         first.push_str(&format!(" / {}", e.emit.join(", ")));
     }

@@ -523,6 +523,7 @@ fn behavior_graph(graph: &TokenGraph, component: &str) -> Option<Vec<Value>> {
                     }
                     i
                 },
+                e.when.clone().unwrap_or_default(),
                 e.guard.clone().unwrap_or_default(),
                 e.emit.join(", "),
                 e.to.clone(),
@@ -534,7 +535,7 @@ fn behavior_graph(graph: &TokenGraph, component: &str) -> Option<Vec<Value>> {
             "states",
             "states--diagram-edges",
             "State diagram edges",
-            &["From", "Intent", "Guard", "Emits", "To"],
+            &["From", "Intent", "When", "Guard", "Emits", "To"],
             rows,
         ));
     }
@@ -981,34 +982,52 @@ mod tests {
         assert_eq!(
             blocks[1]["rows"],
             json!([
-                ["unchecked", "activate", GUARD, "change", "checked"],
+                ["unchecked", "activate", "", GUARD, "change", "checked"],
                 [
                     "unchecked",
                     "host: isIndeterminate = true",
                     "",
                     "",
+                    "",
                     "indeterminate"
                 ],
-                ["checked", "activate", GUARD, "change", "unchecked"],
+                ["checked", "activate", "", GUARD, "change", "unchecked"],
                 [
                     "checked",
                     "host: isIndeterminate = true",
                     "",
                     "",
+                    "",
                     "indeterminate"
                 ],
-                ["indeterminate", "activate", GUARD, "change", "checked"],
+                [
+                    "indeterminate",
+                    "activate",
+                    "isSelected=false",
+                    GUARD,
+                    "change",
+                    "checked"
+                ],
                 [
                     "indeterminate",
                     "host: isIndeterminate = false",
+                    "isSelected=false",
                     "",
                     "",
                     "unchecked"
                 ],
-                ["indeterminate", "activate", GUARD, "change", "unchecked"],
+                [
+                    "indeterminate",
+                    "activate",
+                    "isSelected=true",
+                    GUARD,
+                    "change",
+                    "unchecked"
+                ],
                 [
                     "indeterminate",
                     "host: isIndeterminate = false",
+                    "isSelected=true",
                     "",
                     "",
                     "checked"

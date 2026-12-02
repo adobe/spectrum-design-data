@@ -32,7 +32,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use serde_json::{json, Map, Value};
 
 use super::session::{Model, Session};
-use super::{TraceStep, NAVIGATION};
+use super::{show, TraceStep, NAVIGATION};
 use crate::registry::RegistryData;
 
 /// Items a collection is explored with.
@@ -97,6 +97,10 @@ pub struct Edge {
     pub axis: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub guard: Option<String>,
+    /// The value of the state options that decide where this edge goes, when the same intent
+    /// leaves the same node to different nodes (`isSelected=false`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub when: Option<String>,
     pub emit: Vec<String>,
 }
 
@@ -319,6 +323,8 @@ struct Shape<'a> {
     facets: Vec<String>,
     item_facets: Vec<String>,
     host: Vec<String>,
+    /// The options transitions write (but not a range's value): what a node's states differ in.
+    ident: Vec<String>,
     config: Vec<String>,
     intents: Vec<IntentPlan>,
     item_intents: Vec<String>,
@@ -396,12 +402,19 @@ fn shape(model: &Model) -> Result<Shape<'_>, String> {
         Some(Err(e)) => return Err(e.clone()),
         None => (vec![], vec![]),
     };
+    let ident: Vec<String> = w
+        .all
+        .iter()
+        .filter(|o| !w.ranges.iter().any(|r| &r.value == *o))
+        .cloned()
+        .collect();
     Ok(Shape {
         model,
         facets: facets_of(m, &w.all),
         ranges: w.ranges,
         item_facets,
         host,
+        ident,
         config,
         intents,
         item_intents,
@@ -575,6 +588,70 @@ impl Search<'_> {
     }
 }
 
+/// `intent [guard] / emit`, with `when` after the intent.
+fn edge_label(e: &Edge) -> String {
+    let mut label = e.intent.clone();
+    if let Some(i) = e.item {
+        label.push_str(&format!(" (item {i})"));
+    }
+    if let Some(a) = &e.axis {
+        label.push_str(&format!(" ({a})"));
+    }
+    if let Some(w) = &e.when {
+        label.push_str(&format!(" when {w}"));
+    }
+    if let Some(g) = &e.guard {
+        label.push_str(&format!(" [{g}]"));
+    }
+    if !e.emit.is_empty() {
+        label.push_str(&format!(" / {}", e.emit.join(", ")));
+    }
+    if e.kind == "host" {
+        label = format!("host: {label}");
+    }
+    label
+}
+
+/// Where the same intent leaves a node for several nodes, the edges differ only in the options
+/// the node does not show (indeterminate hides `isSelected`): each gets a `when` naming the
+/// options that differ across its group. Then identical edges merge and labels are set.
+fn finish_edges(raw: Vec<(Edge, BTreeMap<String, String>)>) -> Vec<Edge> {
+    let group = |e: &Edge| {
+        let mut base = e.clone();
+        base.to = String::new();
+        edge_label(&base)
+    };
+    let mut targets: HashMap<(String, String), BTreeSet<String>> = HashMap::new();
+    let mut seen: HashMap<(String, String), Vec<&BTreeMap<String, String>>> = HashMap::new();
+    for (e, src) in &raw {
+        let k = (e.from.clone(), group(e));
+        targets.entry(k.clone()).or_default().insert(e.to.clone());
+        seen.entry(k).or_default().push(src);
+    }
+    let mut out: Vec<Edge> = Vec::new();
+    let mut done: HashSet<String> = HashSet::new();
+    for (e, src) in &raw {
+        let k = (e.from.clone(), group(e));
+        let mut e = e.clone();
+        if targets[&k].len() > 1 {
+            let all = &seen[&k];
+            let differing: Vec<String> = src
+                .iter()
+                .filter(|(o, v)| all.iter().any(|other| other.get(*o) != Some(*v)))
+                .map(|(o, v)| format!("{o}={v}"))
+                .collect();
+            if !differing.is_empty() {
+                e.when = Some(differing.join(", "));
+            }
+        }
+        e.label = edge_label(&e);
+        if done.insert(format!("{}|{}|{}", e.from, e.to, e.label)) {
+            out.push(e);
+        }
+    }
+    out
+}
+
 fn intern(nodes: &mut Vec<Node>, at: &mut HashMap<String, usize>, n: Node) -> usize {
     *at.entry(n.id.clone()).or_insert_with(|| {
         nodes.push(n);
@@ -677,13 +754,17 @@ pub fn explore(
     let mut node_at: HashMap<String, usize> = HashMap::new();
     let mut states: Vec<State> = Vec::new();
     let mut seen: HashSet<String> = HashSet::new();
-    let mut edges: Vec<Edge> = Vec::new();
-    let mut edge_seen: HashSet<(String, String, String)> = HashSet::new();
+    let mut raw: Vec<(Edge, BTreeMap<String, String>)> = Vec::new();
+    let mut raw_seen: HashSet<String> = HashSet::new();
     let mut blocked: BTreeSet<(String, String)> = BTreeSet::new();
     let mut errors: BTreeSet<String> = BTreeSet::new();
     let mut truncated = false;
 
     for start in starts {
+        if states.len() >= limits.max_states {
+            truncated = true;
+            break;
+        }
         let s = search.session(&start, &[])?;
         let snap = s.snapshot();
         let k = key(&sh, &snap);
@@ -789,39 +870,38 @@ pub fn explore(
                 None => intern(&mut nodes, &mut node_at, node_of(&sh, &component, &after)),
             };
             let guard = transition.and_then(|t| t.get("guard")).map(guard_text);
-            let mut label = c.intent.clone();
-            if let Some(i) = c.item {
-                label.push_str(&format!(" (item {i})"));
-            }
-            if let Some(a) = &c.axis {
-                label.push_str(&format!(" ({a})"));
-            }
-            if let Some(g) = &guard {
-                label.push_str(&format!(" [{g}]"));
-            }
-            if !emit.is_empty() {
-                label.push_str(&format!(" / {}", emit.join(", ")));
-            }
             let kind = if c.host.is_some() { "host" } else { "intent" };
-            if c.host.is_some() {
-                label = format!("host: {label}");
-            }
-            let (f, t) = (nodes[from].id.clone(), nodes[to].id.clone());
-            if edge_seen.insert((f.clone(), t.clone(), label.clone())) {
-                edges.push(Edge {
-                    from: f,
-                    to: t,
-                    kind: kind.into(),
-                    label,
-                    intent: c.intent,
-                    item: c.item,
-                    axis: c.axis,
-                    guard,
-                    emit,
-                });
+            let src: BTreeMap<String, String> = sh
+                .ident
+                .iter()
+                .map(|o| {
+                    let v = before.options.get(o).cloned().unwrap_or(Value::Bool(false));
+                    (o.clone(), show(&v))
+                })
+                .collect();
+            let edge = Edge {
+                from: nodes[from].id.clone(),
+                to: nodes[to].id.clone(),
+                kind: kind.into(),
+                label: String::new(),
+                intent: c.intent,
+                item: c.item,
+                axis: c.axis,
+                guard,
+                when: None,
+                emit,
+            };
+            if raw_seen.insert(format!(
+                "{}|{}|{}|{src:?}",
+                edge.from,
+                edge.to,
+                edge_label(&edge)
+            )) {
+                raw.push((edge, src));
             }
         }
     }
+    let edges = finish_edges(raw);
 
     if !sh.ranges.is_empty() {
         let names: Vec<&str> = sh.ranges.iter().map(|r| r.value.as_str()).collect();

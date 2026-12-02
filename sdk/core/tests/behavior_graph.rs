@@ -13,7 +13,7 @@
 use std::path::PathBuf;
 
 use design_data_core::behavior::{
-    all_capabilities, explore, run_vectors_traced, Graph, Limits, Model, Session,
+    all_capabilities, explore, run_vectors_traced, Graph, Limits, Model, Session, Status,
 };
 use design_data_core::graph::{BehaviorPatternRecord, TokenGraph};
 use design_data_core::registry::RegistryData;
@@ -95,6 +95,31 @@ fn checkbox_has_three_states_and_guarded_activate_edges() {
     let host = edge(&g, "unchecked", "indeterminate", "isIndeterminate = true").unwrap();
     assert_eq!(host.kind, "host");
     assert!(g.start_ids().contains(&"unchecked"));
+    // Same intent, same node, two targets: the label says which prior value decides it.
+    let to_checked = edge(&g, "indeterminate", "checked", "activate").unwrap();
+    let to_unchecked = edge(&g, "indeterminate", "unchecked", "activate").unwrap();
+    assert_eq!(to_checked.when.as_deref(), Some("isSelected=false"));
+    assert_eq!(to_unchecked.when.as_deref(), Some("isSelected=true"));
+    assert_ne!(to_checked.label, to_unchecked.label);
+    let host_checked = edge(&g, "indeterminate", "checked", "isIndeterminate = false").unwrap();
+    assert_eq!(host_checked.when.as_deref(), Some("isSelected=true"));
+    // An edge with one target carries no qualifier.
+    assert_eq!(
+        edge(&g, "unchecked", "checked", "activate").unwrap().when,
+        None
+    );
+    let leaving: Vec<&str> = g
+        .edges
+        .iter()
+        .filter(|e| e.from == "indeterminate")
+        .map(|e| e.label.as_str())
+        .collect();
+    let distinct: std::collections::HashSet<&str> = leaving.iter().copied().collect();
+    assert_eq!(
+        distinct.len(),
+        leaving.len(),
+        "no two edges leaving indeterminate share a label"
+    );
     // Interaction events are another layer: no node or edge carries them.
     assert!(g.edges.iter().all(|e| !e.intent.starts_with("press")
         && !e.intent.starts_with("pointer")
@@ -196,6 +221,17 @@ fn a_limit_sets_truncated_and_says_so() {
     assert!(g.truncated);
     assert_eq!(g.nodes.len(), 1);
     assert!(!graph("checkbox").truncated);
+    // The cap holds for the start states too: checkbox has 4 (the guard options' combinations).
+    let g = graph_with(
+        &contract("checkbox"),
+        Limits {
+            max_states: 2,
+            max_depth: 12,
+        },
+    );
+    assert!(g.truncated);
+    assert!(g.nodes.len() <= 2);
+    assert!(g.notes.iter().any(|n| n.starts_with("Truncated")));
 }
 
 #[test]
@@ -233,59 +269,111 @@ fn every_contract_explores_within_the_default_limits() {
     }
 }
 
-/// One semantics: a `Session` stepped through a vector gives, step by step, the snapshot the
-/// traced runner records.
-#[test]
-fn session_matches_every_traced_vector() {
-    let suites = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../packages/design-data-spec/conformance/behavior");
+/// Replays every passing vector of `vectors` through a `Session` and compares each snapshot with
+/// the traced run. Returns how many vectors it replayed.
+fn replay(
+    contract: &Value,
+    vectors: &[Value],
+    bindings: Option<&Value>,
+    caps: &std::collections::HashSet<String>,
+) -> usize {
     let (all, pats) = (contracts(), patterns());
     let registry = RegistryData::embedded();
-    let caps = all_capabilities();
-    let mut replayed = 0;
-    for entry in std::fs::read_dir(suites).unwrap() {
-        let path = entry.unwrap().path();
-        if path.extension().is_none_or(|e| e != "json") {
-            continue;
-        }
-        let suite: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
-        let Some(component) = suite["component"].as_str() else {
+    let traced = run_vectors_traced(contract, &pats, vectors, registry, caps, bindings, &all);
+    let model = Model::new(contract, &pats, &all).unwrap();
+    let name = contract["component"].as_str().unwrap();
+    let mut n = 0;
+    for (v, r) in vectors.iter().zip(&traced) {
+        let Some(t) = r.trace.as_ref().filter(|_| r.status == Status::Pass) else {
             continue;
         };
-        let c = all.iter().find(|c| c["component"] == component).unwrap();
-        let vectors = suite["vectors"].as_array().unwrap();
-        let traced = run_vectors_traced(c, &pats, vectors, registry, &caps, None, &all);
-        let model = Model::new(c, &pats, &all).unwrap();
-        for (v, r) in vectors.iter().zip(&traced) {
-            let Some(t) = &r.trace else { continue };
-            if v["steps"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .any(|s| s.get("input").is_some())
-            {
-                continue;
-            }
-            let start: Map<String, Value> = v["start"].as_object().cloned().unwrap_or_default();
-            let mut s = Session::new(&model, registry, &caps, None, &start).unwrap();
-            assert_eq!(s.snapshot(), t.start, "{component} / {}: start", r.name);
-            for (i, step) in v["steps"].as_array().unwrap().iter().enumerate() {
-                if i >= t.steps.len() {
-                    break;
-                }
-                s.step(step).unwrap();
-                assert_eq!(
-                    s.snapshot(),
-                    t.steps[i],
-                    "{component} / {} step {}",
-                    r.name,
-                    i + 1
-                );
-            }
-            replayed += 1;
+        let start: Map<String, Value> = v["start"].as_object().cloned().unwrap_or_default();
+        let mut s = Session::new(&model, registry, caps, bindings, &start).unwrap();
+        assert_eq!(s.snapshot(), t.start, "{name} / {}: start", r.name);
+        for (i, step) in v["steps"].as_array().unwrap().iter().enumerate() {
+            s.step(step)
+                .unwrap_or_else(|e| panic!("{name} / {} step {}: {e}", r.name, i + 1));
+            assert_eq!(
+                s.snapshot(),
+                t.steps[i],
+                "{name} / {} step {}",
+                r.name,
+                i + 1
+            );
+        }
+        n += 1;
+    }
+    n
+}
+
+fn suite_files(dir: &std::path::Path, out: &mut Vec<PathBuf>) {
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_dir() {
+            suite_files(&path, out);
+        } else if path.extension().is_some_and(|e| e == "json") {
+            out.push(path);
         }
     }
-    assert!(replayed > 50, "replayed only {replayed} vectors");
+    out.sort();
+}
+
+/// One semantics: a `Session` stepped through a vector gives, step by step, the snapshot the
+/// traced runner records. Component suites and the web key suites (`bindings/web`, whose `input`
+/// steps resolve through the real web key bindings, `axis` included) are all replayed.
+#[test]
+fn session_matches_every_traced_vector() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../packages/design-data-spec/conformance/behavior");
+    let all = contracts();
+    let every = all_capabilities();
+    let web: Value = serde_json::from_str(
+        &std::fs::read_to_string(behaviors().join("bindings/web.json")).unwrap(),
+    )
+    .unwrap();
+    let web_caps: std::collections::HashSet<String> = web["capabilities"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|c| c.as_str().map(String::from))
+        .filter(|c| every.contains(c))
+        .collect();
+    let (mut plain, mut keyed, mut with_input) = (0, 0, 0);
+    let mut files = Vec::new();
+    suite_files(&root, &mut files);
+    for path in files {
+        let suite: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+        let vectors = suite["vectors"].as_array().cloned().unwrap_or_default();
+        if let Some(component) = suite["component"].as_str() {
+            let c = all.iter().find(|c| c["component"] == component).unwrap();
+            plain += replay(c, &vectors, None, &every);
+            let (inputs, rest): (Vec<Value>, Vec<Value>) = vectors.into_iter().partition(|v| {
+                v["steps"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|s| s.get("input").is_some())
+            });
+            drop(rest);
+            with_input += replay(c, &inputs, Some(&web), &web_caps);
+        } else if suite["platform"] == "web" {
+            for c in &all {
+                let scoped: Vec<Value> = vectors
+                    .iter()
+                    .filter(|v| {
+                        v.get("component")
+                            .and_then(Value::as_str)
+                            .is_none_or(|n| c["component"] == n)
+                    })
+                    .cloned()
+                    .collect();
+                keyed += replay(c, &scoped, Some(&web), &web_caps);
+            }
+        }
+    }
+    eprintln!("replayed {plain} plain, {with_input} component input, {keyed} web key vectors");
+    assert!(plain > 50, "replayed only {plain} vectors");
+    assert!(keyed > 50, "replayed only {keyed} web key vectors");
 }
 
 #[test]
