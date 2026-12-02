@@ -121,6 +121,14 @@
     },
     "helpText": { "type": "string" },
     "errorMessage": { "type": "string" },
+    "minLength": {
+      "type": "integer",
+      "description": "Minimum number of characters the value must have."
+    },
+    "maxLength": {
+      "type": "integer",
+      "description": "Maximum number of characters the value may have."
+    },
     "inputType": {
       "type": "string",
       "default": "text",

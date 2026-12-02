@@ -16,7 +16,8 @@
     "value",
     "isReadOnly",
     "minValue",
-    "maxValue"
+    "maxValue",
+    "errorMessage"
   ],
   "parts": {
     "container": {

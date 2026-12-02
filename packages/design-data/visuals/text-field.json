@@ -9,7 +9,16 @@
     "l": 200,
     "xl": 300
   },
-  "notVisual": ["labelPosition", "hasCharacterCount", "width", "errorMessage"],
+  "notVisual": [
+    "labelPosition",
+    "hasCharacterCount",
+    "width",
+    "errorMessage",
+    "minLength",
+    "maxLength",
+    "pattern",
+    "inputType"
+  ],
   "derived": [
     {
       "context": "Spacing (top/bottom edge to text)",
