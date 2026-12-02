@@ -1,0 +1,208 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "alert-dialog",
+  "pins": {
+    "state": ["isOpen"],
+    "wcag": [
+      {
+        "criterion": "2.4.3",
+        "level": "A",
+        "title": "Focus Order"
+      },
+      {
+        "criterion": "4.1.2",
+        "level": "A",
+        "title": "Name, Role, Value"
+      }
+    ],
+    "parts": {
+      "container": {
+        "role": "dialog",
+        "focus": "none",
+        "handles": ["dismiss"]
+      }
+    }
+  },
+  "vectors": [
+    {
+      "name": "an open alert dialog reports open",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "true"
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "a alert dialog is closed unless isOpen is set",
+      "start": {},
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false"
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "dismiss closes an open alert dialog and emits change",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false"
+          },
+          "emit": [
+            {
+              "change": {
+                "isOpen": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dismiss on a closed alert dialog does nothing",
+      "start": {},
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false"
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "the alert dialog container is named by its title",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "relations": [
+            {
+              "from": {
+                "part": "container"
+              },
+              "kind": "labelledby",
+              "to": {
+                "part": "title"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an open alert dialog has the focus on its container and exposes aria-modal",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "true"
+          },
+          "focus": "container",
+          "aria": {
+            "aria-modal": "true"
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "dismiss closes the alert dialog and restores the focus to the trigger",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false"
+          },
+          "focus": "trigger",
+          "emit": [
+            {
+              "change": {
+                "isOpen": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a press outside does not close the alert dialog",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "press-outside"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "true"
+          },
+          "emit": []
+        }
+      ]
+    }
+  ]
+}
