@@ -37,6 +37,30 @@
       "from": ["value"]
     },
     {
+      "id": "invalid",
+      "label": "Invalid",
+      "description": "Whether a text input shows an invalid state. Derived from `isError` (a later change adds validation rules to the derivation); `true` always wins. Drives `aria-invalid` and which message the help text shows.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["isError"]
+    },
+    {
+      "id": "hasHelpText",
+      "label": "Has help text",
+      "description": "Whether `helpText` holds text: `false` while it is unset, null or empty, else `true`. A contract writes it as an any-of list plus `otherwise`, which a recipe cannot select.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["helpText"]
+    },
+    {
+      "id": "hasErrorMessage",
+      "label": "Has error message",
+      "description": "Whether `errorMessage` holds text: `false` while it is unset, null or empty, else `true`. A contract writes it as an any-of list plus `otherwise`, which a recipe cannot select.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["errorMessage"]
+    },
+    {
       "id": "hasSelection",
       "label": "Has selection",
       "description": "Whether the collection a control acts on has selected items: `false` while the selected item count is unset, null, false or 0, else `true`. A contract writes it as an any-of list plus `otherwise`, which a recipe cannot select.",
