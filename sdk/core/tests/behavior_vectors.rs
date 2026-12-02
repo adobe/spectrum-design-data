@@ -4104,3 +4104,62 @@ fn a_grid_row_axis_wraps_inside_a_short_column() {
     assert_eq!(grid_run(wrap, 30, &[], 28, down, &[0]), Status::Pass);
     assert_eq!(grid_run(wrap, 30, &[], 0, up, &[28]), Status::Pass);
 }
+
+fn group_disabled_fixture() -> (Value, Value, Vec<Value>) {
+    let f: Value = serde_json::from_str(
+        &std::fs::read_to_string(
+            packages()
+                .join("design-data-spec/conformance/behavior-group-disabled/group-disabled.json"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    (
+        f["contract"].clone(),
+        f["bindings"].clone(),
+        f["vectors"].as_array().unwrap().clone(),
+    )
+}
+
+#[test]
+fn the_group_disabled_fixture_passes() {
+    let (contract, bindings, vectors) = group_disabled_fixture();
+    assert_eq!(vectors.len(), 6);
+    assert_eq!(tree_failures(&contract, &bindings, &vectors), 0);
+}
+
+/// Without `skipAll` a disabled group still moves focus, and breaking the guard fails a vector.
+#[test]
+fn skip_all_is_opt_in_and_each_edit_of_it_fails_a_vector() {
+    let (contract, bindings, vectors) = group_disabled_fixture();
+    let mut off = contract.clone();
+    off["collection"]["traversal"]
+        .as_object_mut()
+        .unwrap()
+        .remove("skipAll");
+    let moved = tree_results(&off, &bindings, &vectors)
+        .into_iter()
+        .filter(|r| matches!(r.status, Status::Fail(_)))
+        .count();
+    assert_eq!(
+        moved, 4,
+        "only the disabled-group vectors depend on skipAll"
+    );
+    for (pointer, value) in [
+        ("/collection/traversal/skipAll/is", json!("false")),
+        ("/collection/traversal/skipAll/facet", json!("other")),
+    ] {
+        let mut broken = contract.clone();
+        let (parent, key) = pointer.rsplit_once('/').unwrap();
+        broken
+            .pointer_mut(parent)
+            .unwrap()
+            .as_object_mut()
+            .unwrap()
+            .insert(key.into(), value);
+        assert!(
+            tree_failures(&broken, &bindings, &vectors) > 0,
+            "breaking {pointer} failed no vector"
+        );
+    }
+}

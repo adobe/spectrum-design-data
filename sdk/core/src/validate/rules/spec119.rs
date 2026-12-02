@@ -302,7 +302,7 @@ impl ValidationRule for Rule {
                 None if grid => grid_problem("of `kind` 'grid' with no `columns`"),
                 _ => {}
             }
-            for (key, on_item) in [("mirror", false), ("skip", true)] {
+            for (key, on_item) in [("mirror", false), ("skipAll", false), ("skip", true)] {
                 let mut guards = Vec::new();
                 if let Some(g) = traversal.get(key) {
                     guard_facets(g, &mut guards);
@@ -880,6 +880,13 @@ mod tests {
                         "traversal": { "skip": { "facet": "ghost", "is": "true" } } })
                 }),
                 "traversal `skip` reading facet 'ghost'",
+            ),
+            (
+                Box::new(|c| {
+                    c["collection"] = json!({ "slot": "default", "item": "switch",
+                        "traversal": { "skipAll": { "facet": "ghost", "is": "true" } } })
+                }),
+                "traversal `skipAll` reading facet 'ghost'",
             ),
             (
                 Box::new(|c| {
