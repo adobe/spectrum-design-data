@@ -4,7 +4,7 @@
 
 WebAssembly build of the behavior runner, for the hub's live playground.
 
-* **Audience:** internal. **Lifecycle:** incubating. **npm:** private. No changeset.
+* **Audience:** maintainer. **Lifecycle:** incubating. **npm:** private. No changeset.
 * Repository-wide rules are in [the root AGENTS.md](../../AGENTS.md). The [repository index](../../docs/repo-index.md) lists every project.
 * No runner logic lives here: `src/lib.rs` calls `design_data_core::behavior::{Model, Session, explore}` and only parses JSON in and serializes JSON out. Never reimplement a step, a key binding or a guard in JS or in the glue.
 * **Lazy import only.** A page loads this module (`import()`) when the playground opens. It is never imported by a `@adobe/design-data-visual` consumer, and `sdk/wasm-visual` never depends on it or on its size budget.
