@@ -115,9 +115,11 @@ pub fn behavior_files(
                 .collect();
             let mut doc = json!({
                 "name": r.name, "status": status, "reasons": reasons, "steps": steps,
-                "needs": v.get("needs"),
                 "start": r.trace.as_ref().and_then(|t| serde_json::to_value(&t.start).ok()).map(|mut s| { strip(&mut s); s }),
             });
+            if let Some(n) = v.get("needs").filter(|n| !n.is_null()) {
+                doc["needs"] = n.clone();
+            }
             if let Some(p) = platform {
                 doc["platform"] = json!(p);
             }

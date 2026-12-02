@@ -66,3 +66,16 @@ fn key_vectors_only_with_a_key_platform() {
     assert!(has_keys(&files(Some("web"), &["checkbox"])[0].1));
     assert!(!has_keys(&files(None, &["checkbox"])[0].1));
 }
+
+#[test]
+fn needs_is_written_only_when_the_vector_has_it() {
+    let doc = &files(Some("web"), &["checkbox"])[0].1;
+    for v in doc["vectors"].as_array().unwrap() {
+        assert!(
+            v.get("needs").is_none_or(|n| !n.is_null()),
+            "{}: `needs` must be absent, not null",
+            v["name"]
+        );
+    }
+    assert!(doc["vectors"][0].get("needs").is_none());
+}
