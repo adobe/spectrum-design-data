@@ -115,7 +115,10 @@
     "scope": {
       "component": "menu",
       "property": "component-size-difference",
-      "part": "menu-item"
+      "part": "menu-item",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Component size (down)",
     "contextRole": ["size"],
@@ -127,7 +130,10 @@
     "scope": {
       "component": "menu",
       "property": "component-size-width-ratio",
-      "part": "menu-item"
+      "part": "menu-item",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Component size (down)",
     "contextRole": ["size"],
@@ -139,7 +145,10 @@
     "scope": {
       "component": "menu",
       "property": "component-size-minimum-perspective",
-      "part": "menu-item"
+      "part": "menu-item",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Component size (down)",
     "contextRole": ["size"],
@@ -2187,7 +2196,10 @@
     "scope": {
       "component": "menu",
       "property": "content-color",
-      "part": "menu-item"
+      "part": "menu-item",
+      "options": {
+        "state": ["hover"]
+      }
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -2198,7 +2210,10 @@
     "scope": {
       "component": "menu",
       "property": "content-color",
-      "part": "menu-item"
+      "part": "menu-item",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -2209,7 +2224,10 @@
     "scope": {
       "component": "menu",
       "property": "content-color",
-      "part": "menu-item"
+      "part": "menu-item",
+      "options": {
+        "state": ["keyboard-focus"]
+      }
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -2242,7 +2260,10 @@
     "scope": {
       "component": "menu",
       "property": "content-color",
-      "part": "description"
+      "part": "description",
+      "options": {
+        "state": ["hover"]
+      }
     },
     "context": "Description",
     "contextRole": ["label"],
@@ -2253,7 +2274,10 @@
     "scope": {
       "component": "menu",
       "property": "content-color",
-      "part": "description"
+      "part": "description",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Description",
     "contextRole": ["label"],
@@ -2264,7 +2288,10 @@
     "scope": {
       "component": "menu",
       "property": "content-color",
-      "part": "description"
+      "part": "description",
+      "options": {
+        "state": ["keyboard-focus"]
+      }
     },
     "context": "Description",
     "contextRole": ["label"],
@@ -2286,7 +2313,10 @@
     "scope": {
       "component": "menu",
       "property": "content-color",
-      "part": "checkmark"
+      "part": "checkmark",
+      "options": {
+        "state": ["hover"]
+      }
     },
     "context": "Checkmark icon",
     "contextRole": ["icon"],
@@ -2297,7 +2327,10 @@
     "scope": {
       "component": "menu",
       "property": "content-color",
-      "part": "checkmark"
+      "part": "checkmark",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Checkmark icon",
     "contextRole": ["icon"],
@@ -2308,7 +2341,10 @@
     "scope": {
       "component": "menu",
       "property": "content-color",
-      "part": "checkmark"
+      "part": "checkmark",
+      "options": {
+        "state": ["keyboard-focus"]
+      }
     },
     "context": "Checkmark icon",
     "contextRole": ["icon"],
