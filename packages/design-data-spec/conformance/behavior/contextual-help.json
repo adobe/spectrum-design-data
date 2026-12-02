@@ -1,0 +1,238 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "contextual-help",
+  "pins": {
+    "state": [
+      "isOpen"
+    ],
+    "wcag": [
+      {
+        "criterion": "2.1.1",
+        "level": "A",
+        "title": "Keyboard"
+      },
+      {
+        "criterion": "2.4.3",
+        "level": "A",
+        "title": "Focus Order"
+      },
+      {
+        "criterion": "4.1.2",
+        "level": "A",
+        "title": "Name, Role, Value"
+      }
+    ],
+    "parts": {
+      "popover": {
+        "role": "dialog",
+        "focus": "none",
+        "handles": [
+          "dismiss",
+          "press-outside"
+        ]
+      },
+      "action-button": {
+        "role": "button",
+        "focus": "tab-stop",
+        "press": "activate"
+      }
+    }
+  },
+  "vectors": [
+    {
+      "name": "pressing the action button opens the popover and moves the focus into it",
+      "start": {},
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "facets": {
+            "open": "true"
+          },
+          "focus": "popover",
+          "aria": {
+            "aria-expanded": "true"
+          },
+          "emit": [
+            {
+              "change": {
+                "isOpen": true
+              }
+            }
+          ],
+          "after": 1
+        }
+      ]
+    },
+    {
+      "name": "pressing the action button again closes the popover and restores the focus",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "facets": {
+            "open": "false"
+          },
+          "focus": "trigger",
+          "aria": {
+            "aria-expanded": "false"
+          },
+          "emit": [
+            {
+              "change": {
+                "isOpen": false
+              }
+            }
+          ],
+          "after": 1
+        }
+      ]
+    },
+    {
+      "name": "the action button reads aria-expanded false while closed",
+      "start": {},
+      "steps": [
+        {
+          "intent": "pointer-enter"
+        }
+      ],
+      "expect": [
+        {
+          "aria": {
+            "aria-expanded": "false"
+          },
+          "focus": "trigger",
+          "after": 1
+        }
+      ]
+    },
+    {
+      "name": "aria-haspopup is the constant dialog, open or closed",
+      "start": {},
+      "steps": [
+        {
+          "intent": "activate"
+        },
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "aria": {
+            "aria-haspopup": "dialog"
+          },
+          "after": 1
+        },
+        {
+          "aria": {
+            "aria-haspopup": "dialog"
+          },
+          "after": 2
+        }
+      ]
+    },
+    {
+      "name": "dismiss closes the popover and restores the focus to the action button",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "facets": {
+            "open": "false"
+          },
+          "focus": "trigger",
+          "emit": [
+            {
+              "change": {
+                "isOpen": false
+              }
+            }
+          ],
+          "after": 1
+        }
+      ]
+    },
+    {
+      "name": "a press outside closes the non-modal popover",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "press-outside"
+        }
+      ],
+      "expect": [
+        {
+          "facets": {
+            "open": "false"
+          },
+          "focus": "trigger",
+          "emit": [
+            {
+              "change": {
+                "isOpen": false
+              }
+            }
+          ],
+          "after": 1
+        }
+      ]
+    },
+    {
+      "name": "a press outside a closed contextual help raises nothing",
+      "start": {},
+      "steps": [
+        {
+          "intent": "press-outside"
+        }
+      ],
+      "expect": [
+        {
+          "facets": {
+            "open": "false"
+          },
+          "emit": [],
+          "after": 1
+        }
+      ]
+    },
+    {
+      "name": "an open contextual help starts with the focus in its popover",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "pointer-enter"
+        }
+      ],
+      "expect": [
+        {
+          "facets": {
+            "open": "true"
+          },
+          "focus": "popover",
+          "emit": [],
+          "after": 1
+        }
+      ]
+    }
+  ]
+}
