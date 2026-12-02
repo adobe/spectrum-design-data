@@ -4,4 +4,6 @@
 "@adobe/design-data-wasm": patch
 ---
 
-Add an opt-in `traversal.skipAll` guard to behavior collections, so a group's disabled state can disable every item.
+Add an opt-in `traversal.skipAll` guard to behavior collections.
+
+A group's disabled state can now disable every item of its collection.
