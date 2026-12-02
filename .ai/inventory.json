@@ -199,6 +199,15 @@
       "summary": "Slim WebAssembly renderer for component visual recipes, with precompiled variants."
     },
     {
+      "path": "sdk/wasm-behavior",
+      "kind": "package",
+      "audience": "maintainer",
+      "lifecycle": "incubating",
+      "published": false,
+      "llms": false,
+      "summary": "Lazy-loaded WebAssembly build of the behavior runner: step a contract, draw its state graph."
+    },
+    {
       "path": "platforms",
       "kind": "area",
       "audience": "consumer",

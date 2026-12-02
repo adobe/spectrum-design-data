@@ -8,6 +8,7 @@ projects:
   sdk: "sdk"
   sdk-wasm: "sdk/wasm"
   sdk-wasm-visual: "sdk/wasm-visual"
+  sdk-wasm-behavior: "sdk/wasm-behavior"
   visualizer: "docs/visualizer"
   s2-visualizer: "docs/s2-visualizer"
   site: "docs/site"
