@@ -338,6 +338,24 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.15.0",
+      "version": "3.1.0",
+      "bump": "minor",
+      "date": "2026-12-01",
+      "commit": "ad110465d9dbd2215e5133b49683840b28af674f",
+      "commits": [
+        {
+          "commit": "e6620e8d1ce52f7476158a23da9986fd5ae48ec3",
+          "date": "2026-11-30",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2323,"title":"feat(design-data): behavior contracts for standard and takeover dialogs; exempt tray","url":"https://github.com/adobe/spectrum-design-data/pull/2323"},
+          "entries": [
+            {"id":"e6620e8d-0","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"standard-dialog/options/isOpen","name":"isOpen","fields":[],"after":{"type":"boolean","default":false,"description":"Whether the dialog is showing. Dismiss closes it. Closing by the close or cancel button, or the backdrop, is the adapter's wiring."}},
+            {"id":"e6620e8d-1","kind":"visual","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"standard-dialog/visual/notVisual","name":"notVisual","fields":[{"path":"notVisual","before":["showImage","footerContent","primaryActionLabel","secondaryActionLabel","cancelActionLabel","hideCloseButton"],"after":["isOpen","showImage","footerContent","primaryActionLabel","secondaryActionLabel","cancelActionLabel","hideCloseButton"]}]}
+          ]
+        }
+      ]
     }
   ]
 }

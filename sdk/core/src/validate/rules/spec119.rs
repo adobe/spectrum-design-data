@@ -124,6 +124,48 @@ impl ValidationRule for Rule {
                     format!("lists option '{o}', which is also an interaction facet"),
                 );
             }
+            if let Some(overlay) = b.raw.get("overlay") {
+                let at = "/overlay";
+                match facet_values(ctx.graph, b, ctx.registry, "open") {
+                    Some(v) if v.contains("true") && v.contains("false") => {}
+                    _ => problem(
+                        at.into(),
+                        "has an `overlay`, which reads facet 'open': the contract must declare it with the values 'false' and 'true'".into(),
+                    ),
+                }
+                let modal = overlay.get("modal") == Some(&Value::Bool(true));
+                let exposes = b
+                    .raw
+                    .get("semantics")
+                    .and_then(Value::as_object)
+                    .into_iter()
+                    .flat_map(|p| p.values())
+                    .filter_map(Value::as_object)
+                    .flat_map(|e| e.values())
+                    .any(|s| {
+                        s.get("ariaState").and_then(Value::as_str) == Some("aria-modal")
+                            && s.get("value").and_then(Value::as_str) == Some("true")
+                    });
+                if modal && !exposes {
+                    problem(at.into(), "has a modal `overlay`, but exposes no `aria-modal` with the constant 'true'".into());
+                }
+                if !modal && exposes {
+                    problem(
+                        at.into(),
+                        "has a non-modal `overlay`, but exposes `aria-modal` as 'true'".into(),
+                    );
+                }
+                let outside = b
+                    .raw
+                    .get("transitions")
+                    .and_then(Value::as_array)
+                    .into_iter()
+                    .flatten()
+                    .any(|t| t.get("on").and_then(Value::as_str) == Some("press-outside"));
+                if modal && outside {
+                    problem("/transitions".into(), "has a modal `overlay` and a transition on 'press-outside', which only a non-modal popup may have".into());
+                }
+            }
             let raises = |raw: &Value| {
                 raw.get("transitions")
                     .and_then(Value::as_array)
@@ -237,6 +279,29 @@ impl ValidationRule for Rule {
                 continue;
             };
             let item = collection_item(ctx.graph, b);
+            let grid = traversal.get("kind").and_then(Value::as_str) == Some("grid");
+            let columns = traversal.get("columns");
+            let mut grid_problem = |msg: &str| {
+                out.push(warning(
+                    self.id(),
+                    b,
+                    "/collection/traversal",
+                    format!(
+                        "Behavior contract of '{}' has a traversal {msg}",
+                        b.component
+                    ),
+                ));
+            };
+            match columns {
+                Some(c) if !grid => grid_problem(&format!(
+                    "with `columns` ({c}), but its `kind` is not 'grid'"
+                )),
+                Some(c) if c.as_u64().is_none_or(|n| n < 1) => grid_problem(&format!(
+                    "with `columns` {c}, which is not a positive whole number"
+                )),
+                None if grid => grid_problem("of `kind` 'grid' with no `columns`"),
+                _ => {}
+            }
             for (key, on_item) in [("mirror", false), ("skip", true)] {
                 let mut guards = Vec::new();
                 if let Some(g) = traversal.get(key) {
@@ -362,7 +427,19 @@ impl ValidationRule for Rule {
                     }
                     values.push(o);
                 }
-                if r.get("wrap").and_then(Value::as_bool) == Some(true)
+                let wrap = r.get("wrap");
+                if !matches!(wrap, None | Some(Value::Bool(_)))
+                    && wrap.and_then(Value::as_str) != Some("inclusive")
+                {
+                    out.push(warning(
+                        self.id(),
+                        b,
+                        &format!("{at}/wrap"),
+                        format!("Behavior contract of '{}' has a `wrap` range with a value that is neither a boolean nor \"inclusive\"", b.component),
+                    ));
+                }
+                if (wrap == Some(&Value::Bool(true))
+                    || wrap.and_then(Value::as_str) == Some("inclusive"))
                     && (r.get("min").is_none() || r.get("max").is_none())
                 {
                     out.push(warning(
@@ -795,6 +872,20 @@ mod tests {
             (
                 Box::new(|c| {
                     axes(c);
+                    c["ranges"]["y"]["wrap"] = json!("inclusive");
+                }),
+                "`wrap` range without a `min` and a `max`",
+            ),
+            (
+                Box::new(|c| {
+                    axes(c);
+                    c["ranges"]["x"]["wrap"] = json!("closed");
+                }),
+                "neither a boolean nor \"inclusive\"",
+            ),
+            (
+                Box::new(|c| {
+                    axes(c);
                     c["transitions"][0]["do"] = json!({ "adjust": { "to": "min", "axis": "z" } });
                 }),
                 "axis 'z', which its `ranges` do not declare",
@@ -848,6 +939,41 @@ mod tests {
     }
 
     #[test]
+    fn flags_a_grid_traversal_that_is_not_well_formed() {
+        let grid = |c: &mut serde_json::Value, t: serde_json::Value| {
+            tree(c);
+            c["collection"]["traversal"] = t;
+        };
+        assert!(check(|c| grid(c, json!({ "kind": "grid", "columns": 7 }))).is_empty());
+        let cases: Vec<Case> = vec![
+            (
+                Box::new(move |c| grid(c, json!({ "kind": "grid" }))),
+                "'grid' with no `columns`",
+            ),
+            (
+                Box::new(move |c| grid(c, json!({ "columns": 7 }))),
+                "its `kind` is not 'grid'",
+            ),
+            (
+                Box::new(move |c| grid(c, json!({ "kind": "list", "columns": 7 }))),
+                "its `kind` is not 'grid'",
+            ),
+            (
+                Box::new(move |c| grid(c, json!({ "kind": "grid", "columns": 0 }))),
+                "not a positive whole number",
+            ),
+            (
+                Box::new(move |c| grid(c, json!({ "kind": "grid", "columns": 2.5 }))),
+                "not a positive whole number",
+            ),
+        ];
+        for (edit, why) in cases {
+            let m = check(edit);
+            assert!(m.iter().any(|m| m.contains(why)), "{why}: {m:?}");
+        }
+    }
+
+    #[test]
     fn flags_a_traversal_hierarchy_that_does_not_resolve() {
         assert!(check(tree).is_empty());
         let cases: Vec<Case> = vec![
@@ -885,5 +1011,69 @@ mod tests {
             let m = check(edit);
             assert!(m.iter().any(|m| m.contains(why)), "{why}: {m:?}");
         }
+    }
+
+    fn overlay(c: &mut serde_json::Value, modal: bool) {
+        c["facets"]["open"] =
+            json!({ "from": "isSelected", "values": { "false": false, "true": true } });
+        c["overlay"] =
+            json!({ "modal": modal, "initialFocus": { "part": "handle" }, "restoreFocus": true });
+        if modal {
+            c["semantics"]["track"]["modal"] =
+                json!({ "ariaState": "aria-modal", "value": "true" });
+        }
+    }
+
+    #[test]
+    fn flags_an_overlay_that_contradicts_its_contract() {
+        assert!(check(|c| overlay(c, true)).is_empty());
+        assert!(check(|c| overlay(c, false)).is_empty());
+        let cases: Vec<Case> = vec![
+            (
+                Box::new(|c| {
+                    overlay(c, true);
+                    c["facets"].as_object_mut().unwrap().remove("open");
+                }),
+                "must declare it with the values 'false' and 'true'",
+            ),
+            (
+                Box::new(|c| {
+                    overlay(c, true);
+                    c["semantics"]["track"]
+                        .as_object_mut()
+                        .unwrap()
+                        .remove("modal");
+                }),
+                "exposes no `aria-modal`",
+            ),
+            (
+                Box::new(|c| {
+                    overlay(c, true);
+                    c["overlay"]["modal"] = json!(false);
+                }),
+                "non-modal `overlay`, but exposes `aria-modal`",
+            ),
+            (
+                Box::new(|c| {
+                    overlay(c, true);
+                    c["transitions"].as_array_mut().unwrap().push(
+                        json!({ "on": "press-outside", "do": { "set": { "isSelected": false } } }),
+                    );
+                }),
+                "only a non-modal popup may have",
+            ),
+        ];
+        for (edit, why) in cases {
+            let m = check(edit);
+            assert!(m.iter().any(|m| m.contains(why)), "{why}: {m:?}");
+        }
+        assert!(check(|c| {
+            overlay(c, false);
+            c["transitions"]
+                .as_array_mut()
+                .unwrap()
+                .push(json!({ "on": "press-outside", "do": { "set": { "isSelected": false } } }));
+        })
+        .is_empty());
     }
 }

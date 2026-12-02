@@ -18,6 +18,22 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.15.0",
+      "version": "1.0.1",
+      "bump": "patch",
+      "date": "2026-12-01",
+      "commit": "ad110465d9dbd2215e5133b49683840b28af674f",
+      "commits": [
+        {
+          "commit": "5034a2fec98579df82e93ec5c87ba0f1601bd0f9",
+          "date": "2026-12-01",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2331,"title":"fix(design-data): give select-box-group its own documentationUrl","url":"https://github.com/adobe/spectrum-design-data/pull/2331"},
+          "entries": [],
+          "metadata": {"count":1,"fields":["meta.documentationUrl"]}
+        }
+      ]
     }
   ]
 }

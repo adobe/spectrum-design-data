@@ -7,6 +7,7 @@
     "m": 100
   },
   "notVisual": [
+    "isOpen",
     "icon",
     "popoverPlacement",
     "popoverOffset",

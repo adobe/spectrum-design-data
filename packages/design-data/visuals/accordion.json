@@ -114,6 +114,7 @@
     "actions": {
       "kind": "slot",
       "sizeMap": { "s": "s", "m": "m", "l": "l", "xl": "xl" },
+      "sizeMapByComponent": { "switch": { "s": "m" } },
       "with": {
         "hideLabel": true,
         "hasHoldIcon": true,
