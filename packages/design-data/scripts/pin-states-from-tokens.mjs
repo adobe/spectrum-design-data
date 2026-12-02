@@ -20,10 +20,12 @@
 //     `scope.options.state = [..]` (the array form of PR 2293).
 // Reported and never written (judgement): a state the component does not declare; a record that
 // already pins isSelected/isDisabled (a render would change); a record whose state differs from
-// the token. Skipped: `disabled` and `selected` states (the disabled/selected mapping is a
-// later slice, not implemented here), deprecated records, `legacyKey` records (unless
+// the token. A token state `disabled`/`selected` alone pins the boolean `isDisabled`/`isSelected`
+// (true) when the component declares it (slice H2); with other states it is reported.
+// A token `variant: static` with colorFamily white/black pins `staticColor` when declared.
+// Skipped: deprecated records, `legacyKey` records (unless
 // --legacy-key), records with an own value and no `$ref`.
-// Not implemented here: staticColor pins, the disabled/selected mapping, default pins.
+// Not implemented here: default pins.
 //
 // Usage: node scripts/pin-states-from-tokens.mjs [--report|--write|--check]
 //          [--family a,b] [--totals] [--legacy-key] [<design-data dir>]
@@ -68,27 +70,77 @@ export function plan(record, ctx) {
   });
   const token = ctx.tokens.get(record.$ref);
   const raw = asList(token?.name?.state);
-  if (!raw.length) return out("ok", "");
   if (record.legacyKey && !ctx.legacyKey) return out("skipped", "legacyKey");
   if (record.value !== undefined && record.$ref === undefined)
     return out("skipped", "own value");
+  const optDecl = new Set(Object.keys(ctx.component.options ?? {}));
+  const opts = record.scope?.options ?? {};
+  // staticColor: token variant static + colorFamily white/black (transparent-static-* is not it).
+  const sc =
+    token?.name?.variant === "static" &&
+    ["white", "black"].includes(token.name.colorFamily) &&
+    optDecl.has("staticColor")
+      ? token.name.colorFamily
+      : null;
+  if (sc && opts.staticColor !== undefined && opts.staticColor !== sc)
+    return out("judgement", "staticColor differs", [
+      `scope pins ${JSON.stringify(opts.staticColor)}, token says ${sc}`,
+    ]);
+  const setStatic =
+    sc && opts.staticColor === undefined ? { staticColor: sc } : {};
+  if (!raw.length)
+    return Object.keys(setStatic).length
+      ? out(
+          "mechanical",
+          "staticColor from token",
+          [],
+          [
+            {
+              ...record,
+              scope: { ...record.scope, options: { ...opts, ...setStatic } },
+            },
+          ],
+        )
+      : out("ok", "");
 
   const ids = [...new Set(raw.flatMap(stateIds))];
   const states = ids.filter((s) => s !== "default");
   if (!states.length) return out("ok", "");
   if (states.includes("selected") || states.includes("disabled")) {
     const rest = states.filter((s) => s !== "selected" && s !== "disabled");
-    return out(
-      rest.length ? "judgement" : "skipped",
-      rest.length ? "partial" : "later slice",
-      [
-        `token state ${JSON.stringify(
-          raw,
-        )}: selected/disabled mapping is not part of this slice${
-          rest.length ? `; ${rest.join("/")} not pinned` : ""
+    const bools = states
+      .filter((s) => s === "selected" || s === "disabled")
+      .map((s) => (s === "selected" ? "isSelected" : "isDisabled"));
+    if (rest.length || !bools.every((o) => optDecl.has(o)))
+      return out("judgement", rest.length ? "partial" : "undeclared option", [
+        `token state ${JSON.stringify(raw)}: ${
+          rest.length
+            ? `${rest.join("/")} not pinned with selected/disabled`
+            : `${bools.join("/")} not declared`
         }`,
-      ],
+      ]);
+    const bad = bools.filter((o) => opts[o] !== undefined && opts[o] !== true);
+    if (bad.length)
+      return out("judgement", "boolean differs", [
+        `scope pins ${bad.map((o) => `${o}=${JSON.stringify(opts[o])}`).join(", ")}, token says true`,
+      ]);
+    const add = Object.fromEntries(
+      bools.filter((o) => opts[o] === undefined).map((o) => [o, true]),
     );
+    const all = { ...add, ...setStatic };
+    return Object.keys(all).length
+      ? out(
+          "mechanical",
+          "boolean from token",
+          [],
+          [
+            {
+              ...record,
+              scope: { ...record.scope, options: { ...opts, ...all } },
+            },
+          ],
+        )
+      : out("ok", "");
   }
   const declared = new Set((ctx.component.states ?? []).map((s) => s.name));
   const undeclared = states.filter((s) => !declared.has(s));
@@ -97,11 +149,18 @@ export function plan(record, ctx) {
       `${undeclared.join("/")} is not a state of ${ctx.component.name}`,
     ]);
 
-  const options = record.scope?.options ?? {};
+  const options = { ...(record.scope?.options ?? {}), ...setStatic };
   const pinned = asList(options.state);
   if (pinned.length) {
     return sameSet(pinned, states)
-      ? out("ok", "")
+      ? Object.keys(setStatic).length
+        ? out(
+            "mechanical",
+            "staticColor from token",
+            [],
+            [{ ...record, scope: { ...record.scope, options } }],
+          )
+        : out("ok", "")
       : out("judgement", "state differs", [
           `scope pins ${JSON.stringify(pinned)}, token says ${JSON.stringify(
             states,

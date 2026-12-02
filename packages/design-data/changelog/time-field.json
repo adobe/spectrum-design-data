@@ -242,6 +242,29 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.15.0",
+      "version": "2.2.0",
+      "bump": "minor",
+      "date": "2026-12-01",
+      "commit": "ad110465d9dbd2215e5133b49683840b28af674f",
+      "commits": [
+        {
+          "commit": "a6b6d80a04a9f3ad3b095ab6f6b85b3fb2c49324",
+          "date": "2026-12-01",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2330,"title":"feat(design-data): add segment data options to field components","url":"https://github.com/adobe/spectrum-design-data/pull/2330"},
+          "entries": [
+            {"id":"a6b6d80a-0","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"time-field/options/value","name":"value","fields":[],"after":{"type":"string","description":"The current value as an ISO string."}},
+            {"id":"a6b6d80a-1","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"time-field/options/isReadOnly","name":"isReadOnly","fields":[],"after":{"type":"boolean","default":false}},
+            {"id":"a6b6d80a-2","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"time-field/options/minValue","name":"minValue","fields":[],"after":{"type":"string","description":"The minimum allowed value (ISO format string)."}},
+            {"id":"a6b6d80a-3","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"time-field/options/maxValue","name":"maxValue","fields":[],"after":{"type":"string","description":"The maximum allowed value (ISO format string)."}},
+            {"id":"a6b6d80a-4","kind":"option","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"time-field/options/segments","name":"segments","fields":[{"path":"items.properties.maxValue.type","after":"number"},{"path":"items.properties.minValue.type","after":"number"},{"path":"items.properties.type.type","after":"string"},{"path":"items.properties.type.values","after":[{"value":"year"},{"value":"month"},{"value":"day"},{"value":"hour"},{"value":"minute"},{"value":"second"},{"value":"dayPeriod"},{"value":"era"},{"value":"timeZoneName"}]},{"path":"items.properties.value.type","after":"number"}]},
+            {"id":"a6b6d80a-5","kind":"option","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"time-field/options/segments","name":"segments","fields":[{"path":"items.properties.maxValue.description","after":"Highest value the segment accepts. For a day segment the request supplies the month's last day."},{"path":"items.properties.minValue.description","after":"Lowest value the segment accepts."},{"path":"items.properties.type.description","after":"What the segment edits. A literal entry has no type."},{"path":"items.properties.value.description","after":"The segment's current value, or null when empty (for example 7). The request supplies it; the runner does no calendar math."}]},
+            {"id":"a6b6d80a-6","kind":"visual","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"time-field/visual/notVisual","name":"notVisual","fields":[{"path":"notVisual","before":["granularity","hourCycle","hideTimeZone"],"after":["granularity","hourCycle","hideTimeZone","value","isReadOnly","minValue","maxValue"]}]}
+          ]
+        }
+      ]
     }
   ]
 }

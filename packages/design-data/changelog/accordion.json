@@ -880,6 +880,26 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.15.0",
+      "version": "5.1.4",
+      "bump": "patch",
+      "date": "2026-12-01",
+      "commit": "ad110465d9dbd2215e5133b49683840b28af674f",
+      "commits": [
+        {
+          "commit": "6cb7e41d6c88e9cf3c94e66d7fc60c3577e64bf7",
+          "date": "2026-11-30",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2320,"title":"feat(design-data): apply the mechanical decompose rules to 10 relationship records","url":"https://github.com/adobe/spectrum-design-data/pull/2320"},
+          "entries": [
+            {"id":"6cb7e41d-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Spacing (top/bottom to disclosure icon)"],"scope":{"property":"space-between","options":{"size":"s"}},"record":"6a3b17f2-5e3b-5edc-ad16-e6fa830480b9","name":"space-between[size=s]","fields":[{"path":"scope.options.size","after":"s"}]},
+            {"id":"6cb7e41d-1","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Spacing (top/bottom to disclosure icon)"],"scope":{"property":"space-between","options":{"size":"m"}},"record":"6768bb7e-35b2-594e-89f8-dae0050e7f0e","name":"space-between[size=m]","fields":[{"path":"scope.options.size","after":"m"}]},
+            {"id":"6cb7e41d-2","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Spacing (top/bottom to disclosure icon)"],"scope":{"property":"space-between","options":{"size":"l"}},"record":"e3ad2f92-0dd6-5f65-a5da-6551138695df","name":"space-between[size=l]","fields":[{"path":"scope.options.size","after":"l"}]},
+            {"id":"6cb7e41d-3","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Spacing (top/bottom to disclosure icon)"],"scope":{"property":"space-between","options":{"size":"xl"}},"record":"587b74de-830d-54cc-b0d1-e0860c80eee2","name":"space-between[size=xl]","fields":[{"path":"scope.options.size","after":"xl"}]}
+          ]
+        }
+      ]
     }
   ]
 }

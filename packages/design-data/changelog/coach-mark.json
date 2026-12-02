@@ -329,6 +329,22 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.15.0",
+      "version": "3.0.4",
+      "bump": "patch",
+      "date": "2026-12-01",
+      "commit": "ad110465d9dbd2215e5133b49683840b28af674f",
+      "commits": [
+        {
+          "commit": "6cb7e41d6c88e9cf3c94e66d7fc60c3577e64bf7",
+          "date": "2026-11-30",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2320,"title":"feat(design-data): apply the mechanical decompose rules to 10 relationship records","url":"https://github.com/adobe/spectrum-design-data/pull/2320"},
+          "entries": [],
+          "metadata": {"count":1,"fields":["scope.attribute"]}
+        }
+      ]
     }
   ]
 }

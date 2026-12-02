@@ -1,5 +1,19 @@
 # s2-tokens-viewer
 
+## 0.3.59
+
+### Patch Changes
+
+- [#2329](https://github.com/adobe/spectrum-design-data/pull/2329) [`4f12e42`](https://github.com/adobe/spectrum-design-data/commit/4f12e42b5273b6b36b74f348cc7a5a505b986a32) Thanks [@GarthDB](https://github.com/GarthDB)! - "See impact" now reads the component relationship records and the alias graph.
+  - Lists the aliases that reference a token.
+  - Per component, shows the part, property and options that use it, and the alias it goes through.
+  - Replaces the stale `data/token-impact-analysis` snapshot, which is removed.
+  - Search ignores hyphens and word order, so `blue 100` finds `blue-100`.
+  - Relationships marked deprecated no longer count as usage.
+
+- Updated dependencies [[`e66025c`](https://github.com/adobe/spectrum-design-data/commit/e66025cd58d1cf439052cba0e7842ebe1af526d5), [`e6620e8`](https://github.com/adobe/spectrum-design-data/commit/e6620e8d1ce52f7476158a23da9986fd5ae48ec3), [`2bc2577`](https://github.com/adobe/spectrum-design-data/commit/2bc2577eb71868c1457b53fcc536e523378e7071), [`f3817f0`](https://github.com/adobe/spectrum-design-data/commit/f3817f02db13ffe529a6d5080f412f73b010c38c), [`1277600`](https://github.com/adobe/spectrum-design-data/commit/1277600ad08b345e73113a4f51295d3d5e59fb4f), [`80bb941`](https://github.com/adobe/spectrum-design-data/commit/80bb9417a06d17480311c55cd093611d777e4686), [`07a4a8c`](https://github.com/adobe/spectrum-design-data/commit/07a4a8cc692fa60bd1c05e37f2055997b1a67dcd), [`6cb7e41`](https://github.com/adobe/spectrum-design-data/commit/6cb7e41d6c88e9cf3c94e66d7fc60c3577e64bf7), [`eb08e29`](https://github.com/adobe/spectrum-design-data/commit/eb08e29000f32d48740719115c64bf1ab2fd87aa), [`b12e603`](https://github.com/adobe/spectrum-design-data/commit/b12e603ce53b6271ade37939cbd8cbdf446dfa66), [`bce3fd8`](https://github.com/adobe/spectrum-design-data/commit/bce3fd86b939aed9173d7af7cbf10b56eb062add), [`0bfc4c9`](https://github.com/adobe/spectrum-design-data/commit/0bfc4c92d034b217233ca3d6466f32a9f93c62e4), [`a6b6d80`](https://github.com/adobe/spectrum-design-data/commit/a6b6d80a04a9f3ad3b095ab6f6b85b3fb2c49324), [`5034a2f`](https://github.com/adobe/spectrum-design-data/commit/5034a2fec98579df82e93ec5c87ba0f1601bd0f9), [`5d07cf2`](https://github.com/adobe/spectrum-design-data/commit/5d07cf2ea58df7670371fb73106d03b0ea52a3a3)]:
+  - @adobe/design-data-wasm@0.42.0
+
 ## 0.3.58
 
 ### Patch Changes
