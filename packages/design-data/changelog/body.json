@@ -144,6 +144,28 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.15.0",
+      "version": "2.0.0",
+      "bump": "major",
+      "date": "2026-12-01",
+      "commit": "ad110465d9dbd2215e5133b49683840b28af674f",
+      "commits": [
+        {
+          "commit": "5d07cf2ea58df7670371fb73106d03b0ea52a3a3",
+          "date": "2026-12-01",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2336,"title":"feat(design-data): typography options rewrite, emphasis as a set, family replaces classification","url":"https://github.com/adobe/spectrum-design-data/pull/2336"},
+          "entries": [
+            {"id":"5d07cf2e-0","kind":"option","change":"removed","class":"api","bump":"major","indirect":false,"contexts":[],"record":"body/options/classification","name":"classification","fields":[],"before":{"$ref":"https://opensource.adobe.com/spectrum-design-data/schemas/types/typography-classification.json"}},
+            {"id":"5d07cf2e-1","kind":"option","change":"updated","class":"api","bump":"major","indirect":false,"contexts":[],"record":"body/options/emphasis","name":"emphasis","fields":[{"path":"type","before":"string","after":"array"},{"path":"uniqueItems","after":true}]},
+            {"id":"5d07cf2e-2","kind":"option","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"body/options/emphasis","name":"emphasis","fields":[{"path":"description","before":"Emphasis of the text run: emphasized is italic, strong is bolder, and the two combine. Unset is the regular style.","after":"Emphasis modifiers layered on the style, as a set (for example [\"strong\", \"emphasized\"]). Not the CSS font-weight axis."}]},
+            {"id":"5d07cf2e-3","kind":"option-value","change":"removed","class":"api","bump":"major","indirect":false,"contexts":[],"record":"body/options/emphasis/values/strong-emphasized","name":"strong-emphasized","fields":[],"before":{"value":"strong-emphasized"}},
+            {"id":"5d07cf2e-4","kind":"visual","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"body/visual/notVisual","name":"notVisual","fields":[{"path":"notVisual","before":["classification"],"after":[]}]}
+          ],
+          "metadata": {"count":30,"fields":["scope.options.emphasis"]}
+        }
+      ]
     }
   ]
 }

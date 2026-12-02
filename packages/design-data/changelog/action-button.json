@@ -1088,6 +1088,29 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.15.0",
+      "version": "3.1.2",
+      "bump": "patch",
+      "date": "2026-12-01",
+      "commit": "ad110465d9dbd2215e5133b49683840b28af674f",
+      "commits": [
+        {
+          "commit": "ad110465d9dbd2215e5133b49683840b28af674f",
+          "date": "2026-12-01",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2335,"title":"feat(design-data): pin states, disabled and static color in button family","url":"https://github.com/adobe/spectrum-design-data/pull/2335"},
+          "entries": [
+            {"id":"ad110465-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Component size (down)"],"scope":{"property":"component-size-difference","options":{"state":["down"]}},"record":"77fd0ef7-c7ab-5c1b-9f53-36b8acc41f34","name":"component-size-difference[state=?]","fields":[{"path":"scope.options.state","after":["down"]}]},
+            {"id":"ad110465-1","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Component size (down)"],"scope":{"property":"component-size-width-ratio","options":{"state":["down"]}},"record":"b6b8764d-eb2e-5fc5-b6ff-aef963bdde1b","name":"component-size-width-ratio[state=?]","fields":[{"path":"scope.options.state","after":["down"]}]},
+            {"id":"ad110465-2","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Component size (down)"],"scope":{"property":"component-size-minimum-perspective","options":{"state":["down"]}},"record":"f762b762-4a33-57c0-a3ff-5e99da5b2b6e","name":"component-size-minimum-perspective[state=?]","fields":[{"path":"scope.options.state","after":["down"]}]},
+            {"id":"ad110465-3","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Component size (down)"],"scope":{"property":"component-size-maximum-perspective","options":{"state":["down"]}},"record":"1724c9ae-fe34-5287-9057-db1a5b74f5b9","name":"component-size-maximum-perspective[state=?]","fields":[{"path":"scope.options.state","after":["down"]}]},
+            {"id":"ad110465-4","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label, icon, and hold icon"],"scope":{"property":"content-color","options":{"state":["hover"]}},"record":"d51db780-0216-597b-8235-c4247c77e7fc","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["hover"]}]},
+            {"id":"ad110465-5","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label, icon, and hold icon"],"scope":{"property":"content-color","options":{"state":["down"]}},"record":"1821a3d4-fb09-576c-b8ae-2fc0fdb29c8d","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["down"]}]},
+            {"id":"ad110465-6","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label, icon, and hold icon"],"scope":{"property":"content-color","options":{"state":["keyboard-focus"]}},"record":"476b4d0d-2d25-5780-a01b-65ddcc0d545d","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["keyboard-focus"]}]}
+          ]
+        }
+      ]
     }
   ]
 }
