@@ -930,7 +930,7 @@
       "attribute": "background"
     },
     "context": "Row",
-    "contextRole": ["background"],
+    "contextRole": ["layout"],
     "$ref": "b7537f50-bd49-44b6-a171-19943d443d24",
     "uuid": "f4dd8ece-3499-51e6-9c43-bb1ffe668a67"
   },
@@ -1030,7 +1030,7 @@
       "attribute": "background"
     },
     "context": "Row",
-    "contextRole": ["background"],
+    "contextRole": ["layout"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "fd1c9f2b-8358-4bd3-a5cc-d211673428bc",
     "uuid": "8578067a-6ce0-4059-84ad-4688c71df156",
