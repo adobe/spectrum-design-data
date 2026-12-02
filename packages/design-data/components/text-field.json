@@ -123,7 +123,30 @@
     },
     "isDisabled": { "type": "boolean", "default": false },
     "helpText": { "type": "string" },
-    "errorMessage": { "type": "string" }
+    "errorMessage": { "type": "string" },
+    "minLength": {
+      "type": "integer",
+      "description": "Minimum number of characters the value must have."
+    },
+    "maxLength": {
+      "type": "integer",
+      "description": "Maximum number of characters the value may have."
+    },
+    "pattern": {
+      "type": "string",
+      "description": "Regular expression the value must match."
+    },
+    "inputType": {
+      "type": "string",
+      "default": "text",
+      "values": [
+        { "value": "text" },
+        { "value": "url" },
+        { "value": "phone" },
+        { "value": "email" },
+        { "value": "password" }
+      ]
+    }
   },
   "states": [
     { "name": "hover", "trigger": "interaction" },
