@@ -1,0 +1,12 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "coach-mark",
+  "extends": ["dialog"],
+  "state": ["isOpen"],
+  "overlay": { "modal": false, "initialFocus": "container", "restoreFocus": false },
+  "parts": {
+    "container": { "role": "dialog", "focus": "none", "handles": ["dismiss"] },
+    "action-button": { "role": "button", "focus": "tab-stop" }
+  },
+  "wcag": [{"criterion":"2.4.3","level":"A","title":"Focus Order"},{"criterion":"4.1.2","level":"A","title":"Name, Role, Value"}]
+}
