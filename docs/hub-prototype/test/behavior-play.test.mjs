@@ -173,6 +173,15 @@ const tagsOf = (svg) =>
       .matchAll(/<(path|rect|text|circle)\b/g),
   ].map((m) => m[1]);
 
+// The drawn children with the text of each `text`, to check labels against their edges.
+const textsOf = (svg) =>
+  [
+    ...svg
+      .replace(/<title>.*?<\/title>/, "")
+      .replace(/<defs>.*<\/defs>/, "")
+      .matchAll(/<(path|rect|text|circle)\b[^>]*?(?:\/>|>([^<]*)<\/text>)/g),
+  ].map((m) => m[2] ?? "");
+
 test("every contract's graphSvg pairs node by node and edge by edge with graph()", () => {
   let checked = 0;
   for (const c of contracts) {
@@ -191,6 +200,21 @@ test("every contract's graphSvg pairs node by node and edge by edge with graph()
     const index = diagramIndex(graph, tagsOf(b.graphSvg(200, 12)));
     assert.ok(index, `${c.component}: the svg does not follow the graph order`);
     assert.equal(index.nodes.length, graph.nodes.length);
+    const texts = textsOf(b.graphSvg(200, 12)).map((t) =>
+      t.replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&amp;/g, "&"),
+    );
+    graph.nodes.forEach((n, i) =>
+      assert.equal(
+        texts[index.nodes[i] + 1],
+        n.label,
+        `${c.component} node ${i}`,
+      ),
+    );
+    graph.edges.forEach((e, i) => {
+      const [first, second] = index.edges[i].labels.map((l) => texts[l]);
+      assert.ok(first.includes(e.intent), `${c.component} edge ${i}: ${first}`);
+      if (second !== undefined) assert.equal(second, `[${e.guard}]`);
+    });
     checked++;
   }
   assert.ok(checked > 20, `only ${checked} contracts checked`);
@@ -246,4 +270,26 @@ test("an inline collection item's intents and roles count, and absent attributes
     { aria: { thumb: { "aria-valuenow": "50", "aria-orientation": null } } },
   );
   assert.deepEqual(lines, ['thumb (role slider): aria-valuenow="50"']);
+});
+
+test("a collection's node follows its per-item facets", () => {
+  const file = fileOf("radio-group");
+  const b = new Behavior(
+    JSON.stringify(file.runner.contract),
+    JSON.stringify(patterns),
+    JSON.stringify(file.runner.items),
+  );
+  const graph = JSON.parse(b.graph(200, 12));
+  const start = {
+    orientation: "vertical",
+    items: [{ isSelected: true }, {}, {}],
+  };
+  const player = b.session(JSON.stringify(start), JSON.stringify(bindings));
+  const at = () => nodeOf(graph, JSON.parse(player.snapshot()));
+  const first = at();
+  assert.ok(first >= 0);
+  player.step(JSON.stringify(keyStep({ key: "ArrowDown" }, "down", keys)));
+  const second = at();
+  assert.ok(second >= 0 && second !== first);
+  assert.notDeepEqual(graph.nodes[first].items, graph.nodes[second].items);
 });

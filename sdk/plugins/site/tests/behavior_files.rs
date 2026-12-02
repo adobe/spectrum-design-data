@@ -85,14 +85,21 @@ fn needs_is_written_only_when_the_vector_has_it() {
 
 #[test]
 fn the_runner_inputs_are_written_once_and_per_component() {
-    let out = files(Some("web"), &["checkbox", "radio-group", "tabs"]);
+    let out = files(
+        Some("web"),
+        &["checkbox", "radio-group", "tabs", "accordion"],
+    );
     let by = |n: &str| &out.iter().find(|(f, _)| f == n).unwrap().1;
     let checkbox = by("behavior/checkbox.json");
     assert_eq!(checkbox["keyPlatform"], "web");
     assert_eq!(checkbox["runner"]["contract"]["component"], "checkbox");
     assert!(checkbox["runner"]["start"].is_object());
-    // Flags a pattern publishes are named even when no vector shows them.
-    assert_eq!(checkbox["stateNames"]["hovered"], "hover");
+    // Flags a pattern publishes are named even when no vector's trace shows them (an
+    // accordion's vectors only record its items).
+    assert_eq!(
+        by("behavior/accordion.json")["stateNames"]["hovered"],
+        "hover"
+    );
     let group = by("behavior/radio-group.json");
     assert_eq!(group["runner"]["items"][0]["component"], "radio-button");
     assert!(by("behavior/patterns.json")
