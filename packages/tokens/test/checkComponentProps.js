@@ -12,15 +12,22 @@ governing permissions and limitations under the License.
 
 import { readFileSync } from "node:fs";
 import test from "ava";
-import { getFileTokens } from "../index.js";
+import { getAllTokens, getFileTokens } from "../index.js";
 
 // Anatomy sub-part tokens (e.g. tab-item-*) keep their legacy key (the
 // sub-part name) but carry their real parent component (e.g. "tabs"), so the
 // key no longer starts with the component value. The cascade source of
 // truth (packages/design-data/tokens/*.tokens.json) declares this explicitly
-// via a pinned `legacyKey` alongside `anatomy`; read that exact set instead
+// via `anatomy` on the record; its legacy key is the name the legacy output
+// carries for the same uuid. Read that exact set instead
 // of loosely matching any anatomy-registry id prefix, since many ids (icon,
 // label, field, item, ...) also legitimately prefix unrelated component keys.
+const legacyKeyByUuid = new Map();
+for (const [key, token] of Object.entries(await getAllTokens())) {
+  for (const t of token.sets ? Object.values(token.sets) : [token]) {
+    if (t.uuid) legacyKeyByUuid.set(t.uuid, key);
+  }
+}
 const cascadeDecomposedKeys = new Set(
   ["color-component.tokens.json", "layout-component.tokens.json"].flatMap(
     (file) =>
@@ -29,8 +36,8 @@ const cascadeDecomposedKeys = new Set(
           new URL(`../../design-data/tokens/${file}`, import.meta.url),
         ),
       )
-        .filter((t) => t.name?.anatomy && t.name?.legacyKey)
-        .map((t) => t.name.legacyKey),
+        .filter((t) => t.name?.anatomy)
+        .map((t) => legacyKeyByUuid.get(t.uuid)),
   ),
 );
 

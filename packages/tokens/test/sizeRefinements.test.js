@@ -14,13 +14,21 @@ const sourceTokens = (
     ),
   )
 ).flat();
-// A scale-set has a desktop and a mobile record that share one legacyKey.
+const legacyTokens = await getAllTokens();
+// Canonical records no longer pin legacyKey: find each by the uuid the legacy
+// output carries. A scale-set has a desktop and a mobile record.
+const keyByUuid = new Map();
+for (const [key, token] of Object.entries(legacyTokens)) {
+  for (const t of token.sets ? Object.values(token.sets) : [token]) {
+    if (t.uuid) keyByUuid.set(t.uuid, key);
+  }
+}
+const legacyKeyOf = (token) => keyByUuid.get(token.uuid);
 const byKey = new Map(
   sourceTokens
     .filter((token) => token.name.scale !== "mobile")
-    .map((token) => [token.name.legacyKey, token]),
+    .map((token) => [legacyKeyOf(token), token]),
 );
-const legacyTokens = await getAllTokens();
 const legacy = (key) => legacyTokens[key].sets?.desktop ?? legacyTokens[key];
 const aliasSchema =
   "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json";
@@ -54,7 +62,6 @@ test("the new container maximum width uses the 2x-small taxonomy", (t) => {
     property: "maximum-width",
     size: "xxs",
     scale: "desktop",
-    legacyKey: "container-maximum-width-2x-small",
   });
 });
 
@@ -139,13 +146,13 @@ test("mobile twins are desktop x 1.25, rounded half up", (t) => {
       (token) =>
         token.conceptId === twin.conceptId && token.name.scale === "desktop",
     );
-    t.truthy(desktop, twin.name.legacyKey);
+    t.truthy(desktop, legacyKeyOf(twin));
     t.is(
       Number.parseFloat(twin.value),
       Math.floor(resolvePx(desktop) * 1.25 + 0.5),
-      twin.name.legacyKey,
+      legacyKeyOf(twin),
     );
-    t.deepEqual(Object.keys(legacyTokens[twin.name.legacyKey].sets), [
+    t.deepEqual(Object.keys(legacyTokens[legacyKeyOf(twin)].sets), [
       "desktop",
       "mobile",
     ]);
