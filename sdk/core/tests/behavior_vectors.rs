@@ -3772,6 +3772,55 @@ fn check_contract_flags_an_overlay_that_contradicts_itself() {
 }
 
 #[test]
+fn the_inclusive_wrap_fixture_passes() {
+    let (contract, vectors) = fixture("behavior-range-inclusive.json");
+    assert_eq!(vectors.len(), 7);
+    let bad: Vec<_> = run_range(&contract, &vectors, &range_patterns())
+        .into_iter()
+        .filter(|r| r.status != Status::Pass)
+        .collect();
+    assert!(bad.is_empty(), "{bad:?}");
+}
+
+/// Treating inclusive as half-open, turning the wrap off, or ignoring the empty start must fail.
+#[test]
+fn a_broken_inclusive_wrap_fails_a_vector() {
+    let (contract, vectors) = fixture("behavior-range-inclusive.json");
+    let patterns = range_patterns();
+    for (pointer, value) in [
+        ("/ranges/x/wrap", json!(true)),
+        ("/ranges/x/wrap", json!(false)),
+        ("/ranges/y/wrap", json!(true)),
+        ("/ranges/z/wrap", json!("inclusive")),
+    ] {
+        let mut broken = contract.clone();
+        *broken.pointer_mut(pointer).unwrap() = value;
+        assert!(
+            range_failures(&broken, &vectors, &patterns) > 0,
+            "breaking {pointer} failed no vector"
+        );
+    }
+    let start = json!({ "xValue": 3, "xMin": 1, "xMax": 12, "step": 1 });
+    let v = json!([{ "name": "v", "start": start, "steps": [{ "intent": "increment", "axis": "x" }],
+        "expect": [{ "after": 1, "emit": [{ "change": { "xValue": 4 } }] }] }]);
+    assert_eq!(
+        range_failures(&contract, v.as_array().unwrap(), &patterns),
+        0
+    );
+}
+
+#[test]
+fn an_inclusive_wrap_needs_a_span_that_is_a_multiple_of_the_step() {
+    let (contract, _) = fixture("behavior-range-inclusive.json");
+    let v = json!([{ "name": "v", "start": { "xValue": 1, "xMin": 1, "xMax": 12, "step": 5 },
+        "steps": [{ "intent": "increment", "axis": "x" }], "expect": [{ "after": 1, "emit": [] }] }]);
+    let r = run_range(&contract, v.as_array().unwrap(), &range_patterns());
+    assert!(
+        matches!(&r[0].status, Status::Fail(f) if f.join(";").contains("multiple of the step"))
+    );
+}
+
+#[test]
 fn tracing_does_not_change_any_vector_status() {
     let (b, s) = dirs();
     let caps = all_capabilities();
