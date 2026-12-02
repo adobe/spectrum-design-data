@@ -408,6 +408,25 @@ impl<'a> Group<'a> {
         Ok(vec![])
     }
 
+    /// The focused index and each item's state, for a trace.
+    pub(super) fn trace(&self) -> super::GroupTrace {
+        super::GroupTrace {
+            focused: self.focus,
+            items: self
+                .items
+                .iter()
+                .map(|r| {
+                    let facets = r.facets();
+                    super::ItemTrace {
+                        aria: aria_state(self.item_m, &r.options, &facets, None),
+                        options: r.options.clone(),
+                        facets,
+                    }
+                })
+                .collect(),
+        }
+    }
+
     /// Check `expect.items` and `expect.focused` of one expectation.
     pub(super) fn check(&self, n: usize, e: &Value, failures: &mut Vec<String>) {
         if let Some(want) = e.get("focused").and_then(Value::as_u64) {

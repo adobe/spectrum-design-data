@@ -719,6 +719,25 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.15.0",
+      "version": "2.2.1",
+      "bump": "patch",
+      "date": "2026-12-01",
+      "commit": "ad110465d9dbd2215e5133b49683840b28af674f",
+      "commits": [
+        {
+          "commit": "0bfc4c92d034b217233ca3d6466f32a9f93c62e4",
+          "date": "2026-11-30",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2318,"title":"feat(design-data): pin interaction state from tokens in relationship scope","url":"https://github.com/adobe/spectrum-design-data/pull/2318"},
+          "entries": [
+            {"id":"0bfc4c92-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Component size (down)"],"scope":{"property":"component-size-difference","options":{"state":["down"]}},"record":"e0df8fc1-32a1-5d52-b319-7d243e1b1ce2","name":"component-size-difference[state=?]","fields":[{"path":"scope.options.state","after":["down"]}]},
+            {"id":"0bfc4c92-1","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Component size (down)"],"scope":{"property":"component-size-width-ratio","options":{"state":["down"]}},"record":"d3905be0-d387-5350-9b2b-bf75b5da30cc","name":"component-size-width-ratio[state=?]","fields":[{"path":"scope.options.state","after":["down"]}]},
+            {"id":"0bfc4c92-2","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Component size (down)"],"scope":{"property":"component-size-minimum-perspective","options":{"state":["down"]}},"record":"5ea3ae1b-a729-5bcc-9153-e924314db352","name":"component-size-minimum-perspective[state=?]","fields":[{"path":"scope.options.state","after":["down"]}]}
+          ]
+        }
+      ]
     }
   ]
 }

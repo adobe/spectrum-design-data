@@ -26,6 +26,9 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildBehaviorMap } from "./behavior-map.mjs";
 
+// Platform key bindings; the replay labels keys with them. A platform with none (iOS) shows intents only.
+const keyBindings = { "react-spectrum": "web" };
+
 const platforms = [
   {
     id: "react-spectrum",
@@ -65,6 +68,7 @@ for (const p of platforms)
       p.id,
       "--engine",
       join(engineDir, "pkg/web"),
+      ...(keyBindings[p.id] ? ["--key-platform", keyBindings[p.id]] : []),
       "--out",
       join(dist, p.path),
     ],
@@ -139,7 +143,6 @@ run(
 
 // Keyboard and ARIA map and coverage board: generated from the contracts, the platform key
 // bindings and the exemption registry. A platform with no bindings file (iOS) shows intents only.
-const keyBindings = { "react-spectrum": "web" };
 const sheetIndex = JSON.parse(
   readFileSync(join(data, "sheets/index.json"), "utf8"),
 ).components;

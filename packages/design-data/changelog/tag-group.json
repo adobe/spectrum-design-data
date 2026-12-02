@@ -164,6 +164,23 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.15.0",
+      "version": "2.0.2",
+      "bump": "patch",
+      "date": "2026-12-01",
+      "commit": "ad110465d9dbd2215e5133b49683840b28af674f",
+      "commits": [
+        {
+          "commit": "07a4a8cc692fa60bd1c05e37f2055997b1a67dcd",
+          "date": "2026-11-30",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2316,"title":"feat(design-data): behavior contracts for tag and tag group","url":"https://github.com/adobe/spectrum-design-data/pull/2316"},
+          "entries": [
+            {"id":"07a4a8cc-0","kind":"component","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"tag-group/accessibility","name":"accessibility","fields":[{"path":"accessibility.focusable","before":true,"after":false},{"path":"accessibility.intents","before":["select"],"after":["navigate"]},{"path":"accessibility.keyboardIntents","before":["navigate-items","activate"],"after":["navigate-items"]},{"path":"accessibility.role","after":"list"}]}
+          ]
+        }
+      ]
     }
   ]
 }
