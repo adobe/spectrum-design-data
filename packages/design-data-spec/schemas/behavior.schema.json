@@ -514,7 +514,7 @@
           "propertyNames": { "$ref": "#/$defs/name" },
           "additionalProperties": {
             "oneOf": [
-              { "type": ["boolean", "string", "number"] },
+              { "type": ["boolean", "string", "number", "null"] },
               {
                 "type": "object",
                 "required": ["not"],

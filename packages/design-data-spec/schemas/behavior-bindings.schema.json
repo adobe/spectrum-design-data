@@ -41,6 +41,8 @@
         "End",
         "PageUp",
         "PageDown",
+        "Backspace",
+        "Delete",
         "Shift+PageUp",
         "Shift+PageDown",
         "Control+Home",
