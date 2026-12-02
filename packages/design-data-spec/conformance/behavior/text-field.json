@@ -8,7 +8,9 @@
       "isError",
       "isRequired",
       "label",
-      "hideLabel"
+      "hideLabel",
+      "helpText",
+      "errorMessage"
     ],
     "wcag": [
       {
@@ -25,6 +27,21 @@
         "criterion": "2.1.1",
         "level": "A",
         "title": "Keyboard"
+      },
+      {
+        "criterion": "3.3.1",
+        "level": "A",
+        "title": "Error Identification"
+      },
+      {
+        "criterion": "3.3.2",
+        "level": "A",
+        "title": "Labels or Instructions"
+      },
+      {
+        "criterion": "3.3.3",
+        "level": "AA",
+        "title": "Error Suggestion"
       },
       {
         "criterion": "4.1.2",
@@ -1209,6 +1226,312 @@
           "facets": {
             "hovered": true
           }
+        }
+      ]
+    },
+    {
+      "name": "isError makes the field invalid",
+      "start": {
+        "isError": true
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "invalid": true
+          },
+          "aria": {
+            "aria-invalid": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "no isError leaves the field valid",
+      "start": {
+        "isError": false
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "invalid": false
+          },
+          "aria": {
+            "aria-invalid": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "an unset isError leaves the field valid",
+      "start": {},
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "invalid": false
+          },
+          "aria": {
+            "aria-invalid": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "help text and an error message are present",
+      "start": {
+        "helpText": "Hint",
+        "errorMessage": "Fix it"
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "hasHelpText": true,
+            "hasErrorMessage": true,
+            "invalid": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty help text and error message are absent",
+      "start": {
+        "helpText": "",
+        "errorMessage": null
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "hasHelpText": false,
+            "hasErrorMessage": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "a valid field with help text is described by it",
+      "start": {
+        "helpText": "Hint"
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "invalid": false,
+            "hasHelpText": true
+          },
+          "relations": [
+            {
+              "from": {
+                "part": "field"
+              },
+              "kind": "describedby",
+              "to": {
+                "part": "help-text"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a valid field without help text has no description",
+      "start": {
+        "errorMessage": "Fix it"
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "invalid": false,
+            "hasHelpText": false
+          },
+          "relations": [
+            {
+              "from": {
+                "part": "field"
+              },
+              "kind": "describedby",
+              "to": {
+                "part": "help-text"
+              },
+              "present": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an invalid field with an error message is described by the help text",
+      "start": {
+        "isError": true,
+        "helpText": "Hint",
+        "errorMessage": "Fix it"
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "invalid": true,
+            "hasErrorMessage": true
+          },
+          "aria": {
+            "aria-invalid": "true"
+          },
+          "relations": [
+            {
+              "from": {
+                "part": "field"
+              },
+              "kind": "describedby",
+              "to": {
+                "part": "help-text"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an invalid field without an error message has no description",
+      "start": {
+        "isError": true,
+        "helpText": "Hint"
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "invalid": true,
+            "hasErrorMessage": false
+          },
+          "relations": [
+            {
+              "from": {
+                "part": "field"
+              },
+              "kind": "describedby",
+              "to": {
+                "part": "help-text"
+              },
+              "present": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an invalid field with an error message and no help text is described",
+      "start": {
+        "isError": true,
+        "errorMessage": "Fix it"
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "invalid": true,
+            "hasErrorMessage": true,
+            "hasHelpText": false
+          },
+          "relations": [
+            {
+              "from": {
+                "part": "field"
+              },
+              "kind": "describedby",
+              "to": {
+                "part": "help-text"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an empty error message is absent, so an invalid field has no description",
+      "start": {
+        "isError": true,
+        "helpText": "Hint",
+        "errorMessage": ""
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "invalid": true,
+            "hasErrorMessage": false
+          },
+          "relations": [
+            {
+              "from": {
+                "part": "field"
+              },
+              "kind": "describedby",
+              "to": {
+                "part": "help-text"
+              },
+              "present": false
+            }
+          ]
         }
       ]
     }
