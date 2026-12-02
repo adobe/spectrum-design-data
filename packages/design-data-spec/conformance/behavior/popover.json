@@ -1,0 +1,164 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "popover",
+  "pins": {
+    "state": [
+      "isOpen"
+    ],
+    "wcag": [
+      {
+        "criterion": "2.4.3",
+        "level": "A",
+        "title": "Focus Order"
+      },
+      {
+        "criterion": "4.1.2",
+        "level": "A",
+        "title": "Name, Role, Value"
+      }
+    ],
+    "parts": {
+      "container": {
+        "role": "dialog",
+        "focus": "none",
+        "handles": [
+          "dismiss",
+          "press-outside"
+        ]
+      }
+    }
+  },
+  "vectors": [
+    {
+      "name": "an open popover reports open and holds the focus on its container",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "pointer-enter"
+        }
+      ],
+      "expect": [
+        {
+          "facets": {
+            "open": "true"
+          },
+          "focus": "container",
+          "emit": [],
+          "after": 1
+        }
+      ]
+    },
+    {
+      "name": "a popover is closed unless isOpen is set, and the focus stays on the trigger",
+      "start": {},
+      "steps": [
+        {
+          "intent": "pointer-enter"
+        }
+      ],
+      "expect": [
+        {
+          "facets": {
+            "open": "false"
+          },
+          "focus": "trigger",
+          "emit": [],
+          "after": 1
+        }
+      ]
+    },
+    {
+      "name": "dismiss closes the popover and restores the focus to the trigger",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "facets": {
+            "open": "false"
+          },
+          "focus": "trigger",
+          "emit": [
+            {
+              "change": {
+                "isOpen": false
+              }
+            }
+          ],
+          "after": 1
+        }
+      ]
+    },
+    {
+      "name": "a press outside closes the non-modal popover and restores the focus to the trigger",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "press-outside"
+        }
+      ],
+      "expect": [
+        {
+          "facets": {
+            "open": "false"
+          },
+          "focus": "trigger",
+          "emit": [
+            {
+              "change": {
+                "isOpen": false
+              }
+            }
+          ],
+          "after": 1
+        }
+      ]
+    },
+    {
+      "name": "a press outside a closed popover raises nothing",
+      "start": {},
+      "steps": [
+        {
+          "intent": "press-outside"
+        }
+      ],
+      "expect": [
+        {
+          "facets": {
+            "open": "false"
+          },
+          "focus": "trigger",
+          "emit": [],
+          "after": 1
+        }
+      ]
+    },
+    {
+      "name": "dismiss on a closed popover does nothing",
+      "start": {},
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "facets": {
+            "open": "false"
+          },
+          "emit": [],
+          "after": 1
+        }
+      ]
+    }
+  ]
+}

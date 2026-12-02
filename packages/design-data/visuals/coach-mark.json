@@ -6,7 +6,7 @@
   "sizeScale": {
     "m": 100
   },
-  "notVisual": ["actions", "showImage"],
+  "notVisual": ["actions", "isOpen", "showImage"],
   "parts": {
     "container": {
       "kind": "box",
