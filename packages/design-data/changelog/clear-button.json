@@ -158,6 +158,26 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.15.0",
+      "version": "1.0.3",
+      "bump": "patch",
+      "date": "2026-12-01",
+      "commit": "ad110465d9dbd2215e5133b49683840b28af674f",
+      "commits": [
+        {
+          "commit": "ad110465d9dbd2215e5133b49683840b28af674f",
+          "date": "2026-12-01",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2335,"title":"feat(design-data): pin states, disabled and static color in button family","url":"https://github.com/adobe/spectrum-design-data/pull/2335"},
+          "entries": [
+            {"id":"ad110465-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Cross icon"],"scope":{"property":"content-color","options":{"state":["hover"]}},"record":"d751175e-0cf0-5bd5-9149-ba21465271a8","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["hover"]}]},
+            {"id":"ad110465-1","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Cross icon"],"scope":{"property":"content-color","options":{"state":["down"]}},"record":"1b9f2af7-596a-5e40-a78a-70e6c69699d7","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["down"]}]},
+            {"id":"ad110465-2","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Cross icon"],"scope":{"property":"content-color","options":{"state":["keyboard-focus"]}},"record":"0efc4828-96b8-5077-b416-503fa11ad661","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["keyboard-focus"]}]},
+            {"id":"ad110465-3","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Cross icon"],"scope":{"property":"content-color","options":{"isDisabled":true}},"record":"4d045a56-084a-5462-97a0-a55419353136","name":"content-color[isDisabled=?]","fields":[{"path":"scope.options.isDisabled","after":true}]}
+          ]
+        }
+      ]
     }
   ]
 }
