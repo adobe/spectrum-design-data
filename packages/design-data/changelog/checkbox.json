@@ -679,6 +679,40 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.16.0",
+      "version": "3.2.0",
+      "bump": "minor",
+      "date": "2026-12-02",
+      "commit": "3181025d5745be38a1be6f6e7ba7aceeb64ea8e9",
+      "commits": [
+        {
+          "commit": "703a27f3545374fa83d9911ba83c2858b530c09d",
+          "date": "2026-12-01",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2341,"title":"feat(design-data): pin token states in checkbox, menu and segmented-control relationships","url":"https://github.com/adobe/spectrum-design-data/pull/2341"},
+          "entries": [
+            {"id":"703a27f3-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Component size (down)"],"scope":{"property":"component-size-difference","options":{"state":["down"]}},"record":"c0d26fcc-ed58-50f7-9526-d042ae02860c","name":"component-size-difference[state=?]","fields":[{"path":"scope.options.state","after":["down"]}]},
+            {"id":"703a27f3-1","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Component size (down)"],"scope":{"property":"component-size-width-ratio","options":{"state":["down"]}},"record":"dd0f5a9c-07e7-5b3f-9fda-ef09c481aa67","name":"component-size-width-ratio[state=?]","fields":[{"path":"scope.options.state","after":["down"]}]},
+            {"id":"703a27f3-2","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Component size (down)"],"scope":{"property":"component-size-minimum-perspective","options":{"state":["down"]}},"record":"b89f3b0c-35df-5158-90e1-5987e705e110","name":"component-size-minimum-perspective[state=?]","fields":[{"path":"scope.options.state","after":["down"]}]},
+            {"id":"703a27f3-3","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"content-color","options":{"state":["hover"]}},"record":"30e8d6c3-950b-5f5b-a9ba-9892ac460557","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["hover"]}]},
+            {"id":"703a27f3-4","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"content-color","options":{"state":["down"]}},"record":"f68509d6-1446-5ad7-a22e-a50eeb308441","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["down"]}]},
+            {"id":"703a27f3-5","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"content-color","options":{"state":["keyboard-focus"]}},"record":"5df6a0e8-d2e7-5b7e-b3c7-19e95e8c6db2","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["keyboard-focus"]}]},
+            {"id":"703a27f3-6","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Control"],"scope":{"property":"content-color","options":{"state":["hover"]}},"record":"22ab3c65-dfc7-514c-b545-21f9ea675c0a","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["hover"]}]},
+            {"id":"703a27f3-7","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Control"],"scope":{"property":"content-color","options":{"state":["down"]}},"record":"9ab62601-5bac-5c0f-b08d-4e2b796b2359","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["down"]}]},
+            {"id":"703a27f3-8","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Control"],"scope":{"property":"content-color","options":{"state":["keyboard-focus"]}},"record":"2afd3434-28dd-51b0-92cb-a04a94574382","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["keyboard-focus"]}]}
+          ]
+        },
+        {
+          "commit": "cccf95a9cc07d0deb2fbec881815a63891f1b455",
+          "date": "2026-12-02",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2355,"title":"feat(design-data): add validation rule options to input components","url":"https://github.com/adobe/spectrum-design-data/pull/2355"},
+          "entries": [
+            {"id":"cccf95a9-0","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"checkbox/options/isRequired","name":"isRequired","fields":[],"after":{"type":"boolean","default":false,"description":"Whether the checkbox must be selected."}},
+            {"id":"cccf95a9-1","kind":"visual","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"checkbox/visual/notVisual","name":"notVisual","fields":[{"path":"notVisual","before":["isReadOnly"],"after":["isReadOnly","isRequired"]}]}
+          ]
+        }
+      ]
     }
   ]
 }
