@@ -120,7 +120,7 @@ impl ValidationRule for Rule {
                     .flatten()
                     .collect();
                 let mut declared_by_any = vec![false; with.len()];
-                for name in accepts {
+                for name in &accepts {
                     let canonical = graph.canonical_component(name);
                     let Some(nested_comp) = graph.components.iter().find(|c| c.name == canonical)
                     else {
@@ -160,7 +160,8 @@ impl ValidationRule for Rule {
                         .flat_map(|s| s.keys())
                     {
                         match part
-                            .pointer(&format!("/sizeMap/{size}"))
+                            .pointer(&format!("/sizeMapByComponent/{name}/{size}"))
+                            .or_else(|| part.pointer(&format!("/sizeMap/{size}")))
                             .and_then(Value::as_str)
                         {
                             None => bad(
@@ -172,6 +173,23 @@ impl ValidationRule for Rule {
                                 format!("'{to}' is not a size of the '{name}' recipe"),
                             ),
                             _ => {}
+                        }
+                    }
+                }
+                let host_scale = v.raw.get("sizeScale").and_then(Value::as_object);
+                for (key, map) in part
+                    .get("sizeMapByComponent")
+                    .and_then(Value::as_object)
+                    .into_iter()
+                    .flatten()
+                {
+                    let p = format!("{path}/sizeMapByComponent/{key}");
+                    if !accepts.iter().any(|a| *a == key) {
+                        bad(&p, format!("'{key}' is not a component the slot accepts"));
+                    }
+                    for size in map.as_object().into_iter().flat_map(|m| m.keys()) {
+                        if !host_scale.is_some_and(|s| s.contains_key(size)) {
+                            bad(&p, format!("'{size}' is not a host size"));
                         }
                     }
                 }
@@ -326,6 +344,43 @@ mod tests {
             dir(),
         ));
         assert!(m[0].contains("'xl' is not a size"), "{m:?}");
+    }
+
+    #[test]
+    fn size_map_by_component_is_checked_and_can_satisfy_the_shared_map() {
+        let part = |by: Value| json!({ "kind": "slot", "sizeMap": {"s": "s", "m": "xl"}, "sizeMapByComponent": by });
+        // The shared map is wrong for chip (m -> xl); the override makes it valid.
+        let m = run(&graph(
+            good_slot(),
+            part(json!({"chip": {"m": "m"}})),
+            dir(),
+        ));
+        assert!(m.is_empty(), "{m:?}");
+        let m = run(&graph(
+            good_slot(),
+            part(json!({"chip": {"m": "xl"}})),
+            dir(),
+        ));
+        assert!(m[0].contains("'xl' is not a size"), "{m:?}");
+        let m = run(&graph(
+            good_slot(),
+            part(json!({"nope": {"m": "m"}})),
+            dir(),
+        ));
+        assert!(
+            m.iter()
+                .any(|x| x.contains("not a component the slot accepts")),
+            "{m:?}"
+        );
+        let m = run(&graph(
+            good_slot(),
+            part(json!({"chip": {"zz": "m"}})),
+            dir(),
+        ));
+        assert!(
+            m.iter().any(|x| x.contains("'zz' is not a host size")),
+            "{m:?}"
+        );
     }
 
     #[test]
