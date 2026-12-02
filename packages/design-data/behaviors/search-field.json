@@ -3,6 +3,7 @@
   "component": "search-field",
   "extends": ["text"],
   "state": ["isDisabled", "value", "label", "hideLabel"],
+  "value": "value",
   "parts": {
     "field": {
       "role": "searchbox",

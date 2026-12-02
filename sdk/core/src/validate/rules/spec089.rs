@@ -206,6 +206,13 @@ impl ValidationRule for Rule {
                         );
                     }
                 }
+                if part.get("sizeMapByComponent").is_some() {
+                    bad(
+                        &format!("{path}/sizeMapByComponent"),
+                        "`sizeMapByComponent` is for a slot part; a component part has one `sizeMap`"
+                            .into(),
+                    );
+                }
                 let Some(name) = part_component(graph, comp, id) else {
                     bad(
                         &path,
@@ -454,6 +461,14 @@ mod tests {
             vec![],
         ));
         assert!(m[0].contains("'xl' is not a size"), "{m:?}");
+    }
+
+    #[test]
+    fn size_map_by_component_is_not_allowed_on_a_component_part() {
+        let mut p = nested(json!({}), ok_map());
+        p["sizeMapByComponent"] = json!({"chip": {"m": "m"}});
+        let m = run(&graph(parts(p), vec![]));
+        assert!(m[0].contains("is for a slot part"), "{m:?}");
     }
 
     #[test]

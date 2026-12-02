@@ -10,6 +10,19 @@
       "handles": ["dismiss"]
     }
   },
+  "overlay": {
+    "modal": true,
+    "initialFocus": "container",
+    "restoreFocus": true
+  },
+  "semantics": {
+    "container": {
+      "modal": {
+        "ariaState": "aria-modal",
+        "value": "true"
+      }
+    }
+  },
   "relations": [
     {
       "from": {

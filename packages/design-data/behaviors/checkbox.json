@@ -3,6 +3,7 @@
   "component": "checkbox",
   "extends": ["toggle"],
   "state": ["isSelected", "isIndeterminate", "isDisabled", "isReadOnly"],
+  "value": "isSelected",
   "facets": {
     "checked": {
       "from": ["isSelected", "isIndeterminate"],
