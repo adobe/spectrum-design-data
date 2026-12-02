@@ -214,6 +214,30 @@
       "category": "event"
     },
     {
+      "id": "navigate-page-next",
+      "label": "Navigate page next",
+      "description": "A page move forward in a grid collection (PageDown). The runner does not move the focus: it raises `visible-range-change` with direction `next` and unit `page`, and the adapter moves the visible range.",
+      "category": "event"
+    },
+    {
+      "id": "navigate-page-previous",
+      "label": "Navigate page previous",
+      "description": "A page move back in a grid collection (PageUp). Raises `visible-range-change` with direction `previous` and unit `page`; the focus stays on the same index.",
+      "category": "event"
+    },
+    {
+      "id": "navigate-year-next",
+      "label": "Navigate year next",
+      "description": "A larger move forward in a grid collection (Shift+PageDown). Raises `visible-range-change` with direction `next` and unit `year`; the focus stays on the same index.",
+      "category": "event"
+    },
+    {
+      "id": "navigate-year-previous",
+      "label": "Navigate year previous",
+      "description": "A larger move back in a grid collection (Shift+PageUp). Raises `visible-range-change` with direction `previous` and unit `year`; the focus stays on the same index.",
+      "category": "event"
+    },
+    {
       "id": "press-outside",
       "label": "Press outside",
       "description": "A press that lands outside the component. Only a non-modal popup dismisses on it; a modal overlay has no transition for it.",

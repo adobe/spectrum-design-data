@@ -114,8 +114,8 @@
           "description": "Option holding the step (default 1 while unset); must be above 0."
         },
         "wrap": {
-          "type": "boolean",
-          "description": "A cycle (color-wheel hue 0 to 360): max is min again. A step or page step reduces into [min, max): a step up from the last lattice point below max lands on min, a step down from min on that point. `to: max` and a `move` to position 1 still reach max exactly. Needs `min` and `max` options and a span that is a multiple of the step."
+          "oneOf": [{ "type": "boolean" }, { "const": "inclusive" }],
+          "description": "`\"inclusive\"` makes a closed cycle over [min, max] (an hour segment 1 to 12: a step up from max gives min, a step down from min gives max; an empty value steps up to min and down to max). `true` is a cycle (color-wheel hue 0 to 360): max is min again. A step or page step reduces into [min, max): a step up from the last lattice point below max lands on min, a step down from min on that point. `to: max` and a `move` to position 1 still reach max exactly. Needs `min` and `max` options and a span that is a multiple of the step."
         },
         "page": {
           "oneOf": [
@@ -400,6 +400,16 @@
         "traversal": {
           "type": "object",
           "properties": {
+            "kind": {
+              "enum": ["list", "grid"],
+              "default": "list",
+              "description": "`list` (the default): the items are one line. `grid`: the items are laid out in `columns` columns, item i at row i / columns and column i % columns. `navigate-next` and `navigate-previous` move by one item (across `column`s, the default axis) or by a row (axis `row`); `navigate-first` and `navigate-last` with axis `column` go to the start and end of the row. Moving past either end of the list or column does nothing unless `wrap` is set. `skip` passes over an item in the direction of travel. The page and year intents (`navigate-page-*`, `navigate-year-*`) do not move the focus: they raise `visible-range-change`."
+            },
+            "columns": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "The number of columns of a grid (`kind: grid`). Required for a grid, and only valid with it."
+            },
             "wrap": {
               "type": "boolean",
               "default": false,
