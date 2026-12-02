@@ -317,6 +317,28 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.15.0",
+      "version": "2.0.3",
+      "bump": "patch",
+      "date": "2026-12-01",
+      "commit": "ad110465d9dbd2215e5133b49683840b28af674f",
+      "commits": [
+        {
+          "commit": "0bfc4c92d034b217233ca3d6466f32a9f93c62e4",
+          "date": "2026-11-30",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2318,"title":"feat(design-data): pin interaction state from tokens in relationship scope","url":"https://github.com/adobe/spectrum-design-data/pull/2318"},
+          "entries": [
+            {"id":"0bfc4c92-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"content-color","options":{"state":["hover"]}},"record":"23a4b93f-3011-55c0-9c6d-d2ccb65d6450","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["hover"]}]},
+            {"id":"0bfc4c92-1","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"content-color","options":{"state":["down"]}},"record":"f832683f-d75c-5c7d-891f-7fc18fbb550f","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["down"]}]},
+            {"id":"0bfc4c92-2","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"content-color","options":{"state":["keyboard-focus"]}},"record":"b49a4e0c-4a0b-55c4-b286-31f24703e5cd","name":"content-color[state=?]","fields":[{"path":"scope.options.state","after":["keyboard-focus"]}]},
+            {"id":"0bfc4c92-3","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"content-color","options":{"variant":"secondary","state":["hover"]}},"record":"08fbc0f3-b812-5e2e-9d00-2b86677917fb","name":"content-color[state=?,variant=secondary]","fields":[{"path":"scope.options.state","after":["hover"]}]},
+            {"id":"0bfc4c92-4","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"content-color","options":{"variant":"secondary","state":["down"]}},"record":"44523a87-0a64-5955-92fc-a54ce98f1952","name":"content-color[state=?,variant=secondary]","fields":[{"path":"scope.options.state","after":["down"]}]},
+            {"id":"0bfc4c92-5","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"content-color","options":{"variant":"secondary","state":["keyboard-focus"]}},"record":"6d62c862-f102-5157-acae-566ad3c44e13","name":"content-color[state=?,variant=secondary]","fields":[{"path":"scope.options.state","after":["keyboard-focus"]}]}
+          ]
+        }
+      ]
     }
   ]
 }
