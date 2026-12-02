@@ -3,6 +3,7 @@
   "component": "action-button",
   "extends": ["press"],
   "state": ["isDisabled", "isSelected", "isPending"],
+  "value": "isSelected",
   "facets": {
     "selected": {
       "from": "isSelected",

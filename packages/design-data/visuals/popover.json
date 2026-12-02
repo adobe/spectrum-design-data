@@ -6,7 +6,7 @@
   "sizeScale": {
     "m": 100
   },
-  "notVisual": ["offset", "crossOffset", "containerPadding"],
+  "notVisual": ["isOpen", "offset", "crossOffset", "containerPadding"],
   "parts": {
     "container": {
       "kind": "box",

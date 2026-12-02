@@ -79,6 +79,9 @@
           "sizeMap": {
             "m": "m"
           },
+          "sizeMapByComponent": {
+            "ghost": { "m": "m" }
+          },
           "with": {
             "nope": true
           }

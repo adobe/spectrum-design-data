@@ -27,6 +27,10 @@
       "uniqueItems": true,
       "description": "Option ids of the component this contract owns. The option stays the source; the contract does not redeclare it."
     },
+    "value": {
+      "$ref": "#/$defs/name",
+      "description": "The one `state` option the user changes through interaction and an app binds two-way (SPEC-127). Omitted when no option is user-changed, and for a contract with `range` or `ranges`, where the range's `value` marks it."
+    },
     "facets": {
       "type": "object",
       "propertyNames": { "$ref": "#/$defs/name" },
@@ -396,6 +400,16 @@
         "traversal": {
           "type": "object",
           "properties": {
+            "kind": {
+              "enum": ["list", "grid"],
+              "default": "list",
+              "description": "`list` (the default): the items are one line. `grid`: the items are laid out in `columns` columns, item i at row i / columns and column i % columns. `navigate-next` and `navigate-previous` move by one item (across `column`s, the default axis) or by a row (axis `row`); `navigate-first` and `navigate-last` with axis `column` go to the start and end of the row. Moving past either end of the list or column does nothing unless `wrap` is set. `skip` passes over an item in the direction of travel. The page and year intents (`navigate-page-*`, `navigate-year-*`) do not move the focus: they raise `visible-range-change`."
+            },
+            "columns": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "The number of columns of a grid (`kind: grid`). Required for a grid, and only valid with it."
+            },
             "wrap": {
               "type": "boolean",
               "default": false,

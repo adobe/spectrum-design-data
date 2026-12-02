@@ -95,6 +95,11 @@
     }
   ],
   "options": {
+    "isOpen": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the popover is showing. Pressing the action button toggles it; dismiss and a press outside close it. The recipe still reads the prop state `open`."
+    },
     "title": {
       "type": "string",
       "description": "Heading of the popover."
