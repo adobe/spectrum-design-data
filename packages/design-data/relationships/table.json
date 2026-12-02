@@ -926,9 +926,10 @@
     "scope": {
       "component": "table",
       "part": "row",
-      "property": "color"
+      "property": "color",
+      "attribute": "background"
     },
-    "context": "Background",
+    "context": "Row",
     "contextRole": ["background"],
     "$ref": "b7537f50-bd49-44b6-a171-19943d443d24",
     "uuid": "f4dd8ece-3499-51e6-9c43-bb1ffe668a67"
@@ -1025,9 +1026,10 @@
         "state": ["selected"],
         "emphasis": "non-emphasized",
         "object": "background"
-      }
+      },
+      "attribute": "background"
     },
-    "context": "Background",
+    "context": "Row",
     "contextRole": ["background"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "fd1c9f2b-8358-4bd3-a5cc-d211673428bc",
