@@ -1534,6 +1534,37 @@
           ]
         }
       ]
+    },
+    {
+      "name": "a null help text is absent",
+      "start": {
+        "helpText": null
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "hasHelpText": false
+          },
+          "relations": [
+            {
+              "from": {
+                "part": "field"
+              },
+              "kind": "describedby",
+              "to": {
+                "part": "help-text"
+              },
+              "present": false
+            }
+          ]
+        }
+      ]
     }
   ]
 }
