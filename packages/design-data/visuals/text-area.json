@@ -17,8 +17,7 @@
     "inputType",
     "width",
     "minLength",
-    "maxLength",
-    "pattern"
+    "maxLength"
   ],
   "parts": {
     "container": {

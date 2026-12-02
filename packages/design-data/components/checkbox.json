@@ -71,11 +71,6 @@
     }
   ],
   "options": {
-    "isRequired": {
-      "type": "boolean",
-      "default": false,
-      "description": "Whether the checkbox must be selected to be valid."
-    },
     "label": {
       "type": "string",
       "description": "When the label is not defined, the checkbox appears as a standalone checkbox."
@@ -102,6 +97,11 @@
       "type": "boolean",
       "default": false,
       "description": "Behavior only: the checkbox stays focusable and shows hover and press feedback but does not change value, and exposes aria-readonly. No distinct read-only visual is defined in react-spectrum S2."
+    },
+    "isRequired": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the checkbox must be selected."
     },
     "isError": { "type": "boolean", "default": false }
   },
