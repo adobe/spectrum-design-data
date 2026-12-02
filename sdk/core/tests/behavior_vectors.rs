@@ -4009,3 +4009,98 @@ fn a_flat_collection_ignores_the_grid_page_intents() {
     let s = tree_results(&contract, &bindings, &[v]).remove(0).status;
     assert_eq!(s, Status::Pass);
 }
+
+/// Run one grid vector over `n` items (those in `disabled` off) with the contract edited by `edit`.
+fn grid_run(
+    edit: impl FnOnce(&mut Value),
+    n: usize,
+    disabled: &[usize],
+    from: u64,
+    steps: Value,
+    focused: &[u64],
+) -> Status {
+    let (mut contract, bindings, _) = grid_fixture();
+    edit(&mut contract);
+    let items: Vec<Value> = (0..n)
+        .map(|i| {
+            if disabled.contains(&i) {
+                json!({ "isDisabled": true })
+            } else {
+                json!({})
+            }
+        })
+        .collect();
+    let expect: Vec<Value> = focused
+        .iter()
+        .enumerate()
+        .map(|(i, f)| json!({ "after": i + 1, "focused": f }))
+        .collect();
+    let mut start = json!({ "items": items });
+    if n > 0 {
+        start["focused"] = json!(from);
+    }
+    let v = json!({ "name": "x", "start": start, "steps": steps, "expect": expect });
+    tree_results(&contract, &bindings, &[v]).remove(0).status
+}
+
+#[test]
+fn grid_shapes_that_are_not_a_full_rectangle() {
+    let down = json!([{ "intent": "navigate-next", "axis": "row" }]);
+    let up = json!([{ "intent": "navigate-previous", "axis": "row" }]);
+    let keep = |_: &mut Value| {};
+    // A partial last row (30 items, 7 columns: the last row holds items 28 and 29).
+    assert_eq!(
+        grid_run(keep, 30, &[], 25, down.clone(), &[25]),
+        Status::Pass
+    );
+    assert_eq!(
+        grid_run(keep, 30, &[], 21, down.clone(), &[28]),
+        Status::Pass
+    );
+    assert_eq!(grid_run(keep, 30, &[], 29, up.clone(), &[22]), Status::Pass);
+    let end = json!([{ "intent": "navigate-last", "axis": "column" }]);
+    assert_eq!(grid_run(keep, 30, &[], 28, end, &[29]), Status::Pass);
+    // Columns larger than the item count: one row.
+    assert_eq!(grid_run(keep, 3, &[], 1, down.clone(), &[1]), Status::Pass);
+    let right = json!([{ "intent": "navigate-next" }, { "intent": "navigate-next" }]);
+    assert_eq!(grid_run(keep, 3, &[], 0, right, &[1, 2]), Status::Pass);
+    // One column.
+    let one = |c: &mut Value| c["collection"]["traversal"]["columns"] = json!(1);
+    assert_eq!(grid_run(one, 4, &[], 0, down.clone(), &[1]), Status::Pass);
+    let home = json!([{ "intent": "navigate-first", "axis": "column" }]);
+    assert_eq!(grid_run(one, 4, &[], 2, home, &[2]), Status::Pass);
+    // An empty grid: nothing moves and nothing fails.
+    let empty =
+        json!([{ "intent": "navigate-next" }, { "intent": "navigate-next", "axis": "row" }]);
+    assert_eq!(grid_run(keep, 0, &[], 0, empty, &[0, 0]), Status::Pass);
+}
+
+#[test]
+fn a_grid_travel_line_that_is_all_disabled_stays_put() {
+    let keep = |_: &mut Value| {};
+    let down = json!([{ "intent": "navigate-next", "axis": "row" }]);
+    assert_eq!(
+        grid_run(keep, 35, &[10, 17, 24, 31], 3, down, &[3]),
+        Status::Pass
+    );
+    let right = json!([{ "intent": "navigate-next" }]);
+    let rest: Vec<usize> = (4..35).collect();
+    assert_eq!(grid_run(keep, 35, &rest, 3, right, &[3]), Status::Pass);
+    let end = json!([{ "intent": "navigate-last", "axis": "column" }]);
+    assert_eq!(grid_run(keep, 35, &[4, 5, 6], 3, end, &[3]), Status::Pass);
+}
+
+#[test]
+fn a_grid_row_axis_wraps_inside_a_short_column() {
+    let wrap = |c: &mut Value| c["collection"]["traversal"]["wrap"] = json!(true);
+    // 30 items: column 5 holds 5, 12, 19, 26 (no 33); column 0 holds 0, 7, 14, 21, 28.
+    let down = json!([{ "intent": "navigate-next", "axis": "row" }]);
+    let up = json!([{ "intent": "navigate-previous", "axis": "row" }]);
+    assert_eq!(
+        grid_run(wrap, 30, &[], 26, down.clone(), &[5]),
+        Status::Pass
+    );
+    assert_eq!(grid_run(wrap, 30, &[], 5, up.clone(), &[26]), Status::Pass);
+    assert_eq!(grid_run(wrap, 30, &[], 28, down, &[0]), Status::Pass);
+    assert_eq!(grid_run(wrap, 30, &[], 0, up, &[28]), Status::Pass);
+}
