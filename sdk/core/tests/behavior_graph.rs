@@ -281,7 +281,7 @@ fn replay(
     let registry = RegistryData::embedded();
     let traced = run_vectors_traced(contract, &pats, vectors, registry, caps, bindings, &all);
     let model = Model::new(contract, &pats, &all).unwrap();
-    let name = contract["component"].as_str().unwrap();
+    let name = contract["component"].as_str().unwrap_or("fixture");
     let mut n = 0;
     for (v, r) in vectors.iter().zip(&traced) {
         let Some(t) = r.trace.as_ref().filter(|_| r.status == Status::Pass) else {
@@ -371,7 +371,25 @@ fn session_matches_every_traced_vector() {
             }
         }
     }
-    eprintln!("replayed {plain} plain, {with_input} component input, {keyed} web key vectors");
+    // The fixtures with their own contract and bindings (grid keys carry an `axis`).
+    let mut fixtures = 0;
+    for dir in [
+        "behavior-clock",
+        "behavior-grid",
+        "behavior-hierarchy",
+        "behavior-overlay",
+    ] {
+        let mut files = Vec::new();
+        suite_files(&root.join("..").join(dir), &mut files);
+        for path in files {
+            let f: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+            let vectors = f["vectors"].as_array().cloned().unwrap_or_default();
+            let bindings = f.get("bindings").filter(|b| b.is_object());
+            fixtures += replay(&f["contract"], &vectors, bindings, &every);
+        }
+    }
+    assert!(fixtures > 30, "replayed only {fixtures} fixture vectors");
+    eprintln!("replayed {fixtures} fixture vectors, {plain} plain, {with_input} component input, {keyed} web key vectors");
     assert!(plain > 50, "replayed only {plain} vectors");
     assert!(keyed > 50, "replayed only {keyed} web key vectors");
 }
