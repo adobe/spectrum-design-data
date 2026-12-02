@@ -1,0 +1,234 @@
+{
+  "description": "A group's disabled state disables every item when the traversal opts in with `skipAll`. Not a component; run by sdk/core/tests/behavior_vectors.rs.",
+  "contract": {
+    "component": "group-disabled-fixture",
+    "state": ["isDisabled"],
+    "facets": {
+      "disabled": {
+        "from": "isDisabled",
+        "values": {
+          "false": false,
+          "true": true
+        }
+      }
+    },
+    "parts": {
+      "container": {
+        "role": "group",
+        "focus": "none"
+      }
+    },
+    "collection": {
+      "slot": "default",
+      "choose": {
+        "mode": "none"
+      },
+      "item": {
+        "state": ["isDisabled"],
+        "facets": {
+          "disabled": {
+            "from": "isDisabled",
+            "values": {
+              "false": false,
+              "true": true
+            }
+          }
+        },
+        "parts": {
+          "segment": {
+            "role": "spinbutton",
+            "focus": "roving"
+          }
+        }
+      },
+      "traversal": {
+        "skip": {
+          "facet": "disabled",
+          "is": "true"
+        },
+        "skipAll": {
+          "facet": "disabled",
+          "is": "true"
+        },
+        "first": true,
+        "last": true
+      }
+    }
+  },
+  "bindings": {
+    "platform": "web",
+    "capabilities": ["keyboard"],
+    "roles": {
+      "group": {
+        "keyboard": [
+          {
+            "key": "ArrowRight",
+            "down": "navigate-next"
+          },
+          {
+            "key": "ArrowLeft",
+            "down": "navigate-previous"
+          },
+          {
+            "key": "Home",
+            "down": "navigate-first"
+          },
+          {
+            "key": "End",
+            "down": "navigate-last"
+          }
+        ]
+      }
+    }
+  },
+  "vectors": [
+    {
+      "name": "an enabled group moves to the next item",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [{}, {}, {}],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1
+        }
+      ]
+    },
+    {
+      "name": "a disabled group does not move on ArrowRight",
+      "needs": ["keyboard"],
+      "start": {
+        "isDisabled": true,
+        "items": [{}, {}, {}],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0
+        }
+      ]
+    },
+    {
+      "name": "a disabled group does not move on ArrowLeft",
+      "needs": ["keyboard"],
+      "start": {
+        "isDisabled": true,
+        "items": [{}, {}, {}],
+        "focused": 2
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowLeft",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 2
+        }
+      ]
+    },
+    {
+      "name": "a disabled group does not move to the last item",
+      "needs": ["keyboard"],
+      "start": {
+        "isDisabled": true,
+        "items": [{}, {}, {}],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "End",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0
+        }
+      ]
+    },
+    {
+      "name": "an enabled item inside a disabled group is still skipped",
+      "needs": ["keyboard"],
+      "start": {
+        "isDisabled": true,
+        "items": [
+          {},
+          {
+            "isDisabled": false
+          },
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0
+        }
+      ]
+    },
+    {
+      "name": "a disabled item in an enabled group is still skipped",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {},
+          {
+            "isDisabled": true
+          },
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 2
+        }
+      ]
+    }
+  ]
+}

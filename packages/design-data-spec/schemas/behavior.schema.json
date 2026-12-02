@@ -420,6 +420,10 @@
               "$ref": "#/$defs/guard",
               "description": "A guard over the item's facets: an item it holds for is passed over (for example `disabled` is `true`)."
             },
+            "skipAll": {
+              "$ref": "#/$defs/guard",
+              "description": "A guard over the group's facets: while it holds, every item is skipped, so a `navigate-*` intent moves no focus. Opt-in; a contract without it is unchanged, and `navigate-*` on a disabled group still moves focus."
+            },
             "first": {
               "type": "boolean",
               "default": false,

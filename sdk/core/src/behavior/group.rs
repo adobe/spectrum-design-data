@@ -44,6 +44,8 @@ pub(super) struct Group<'a> {
     parent: Vec<Option<usize>>,
     /// The item facet that says whether an item is expanded, from `traversal.hierarchy`.
     hierarchy: Option<String>,
+    /// Whether `traversal.skipAll` holds for the group's facets on the move in progress.
+    all_skipped: bool,
 }
 
 /// A literal or a `{ "facet": id }` reference, read as the string the facet value or literal
@@ -138,6 +140,7 @@ impl<'a> Group<'a> {
             focus,
             parent,
             hierarchy,
+            all_skipped: false,
         };
         if !group.items.is_empty() && !group.visible()?.contains(&focus) {
             return Err(format!(
@@ -292,6 +295,9 @@ impl<'a> Group<'a> {
     }
 
     fn skipped(&self, i: usize) -> Result<bool, String> {
+        if self.all_skipped {
+            return Ok(true);
+        }
         match self.col.pointer("/traversal/skip") {
             Some(g) => holds(g, &self.items[i].facets()),
             None => Ok(false),
@@ -319,6 +325,10 @@ impl<'a> Group<'a> {
         }) {
             return Ok(vec![]);
         }
+        self.all_skipped = match self.col.pointer("/traversal/skipAll") {
+            Some(g) => holds(g, group_facets)?,
+            None => false,
+        };
         let visible = self.visible()?;
         if visible.is_empty() {
             return Ok(vec![]);
