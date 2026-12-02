@@ -3,6 +3,7 @@
   "component": "switch",
   "extends": ["toggle"],
   "state": ["isSelected", "isDisabled", "isReadOnly"],
+  "value": "isSelected",
   "parts": {
     "track": {
       "role": "switch",
