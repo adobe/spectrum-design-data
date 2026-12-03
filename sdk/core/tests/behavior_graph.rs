@@ -297,11 +297,30 @@ fn replay(
         let start: Map<String, Value> = v["start"].as_object().cloned().unwrap_or_default();
         let mut s = Session::new(&model, registry, caps, bindings, &start).unwrap();
         assert_eq!(s.snapshot(), t.start, "{name} / {}: start", r.name);
+        let mut owned = Session::new_owned(
+            &model,
+            registry,
+            std::sync::Arc::new(caps.clone()),
+            bindings.map(|b| std::sync::Arc::new(b.clone())),
+            &start,
+        )
+        .unwrap();
+        assert_eq!(
+            owned.snapshot(),
+            t.start,
+            "{name} / {}: owned start",
+            r.name
+        );
         let expects = v["expect"].as_array().cloned().unwrap_or_default();
         for (i, step) in v["steps"].as_array().unwrap().iter().enumerate() {
             let at = format!("{name} / {} step {}", r.name, i + 1);
             let raised = s.step(step).unwrap_or_else(|e| panic!("{at}: {e}"));
             let snap = s.snapshot();
+            let owned_raised = owned
+                .step(step)
+                .unwrap_or_else(|e| panic!("{at}: owned: {e}"));
+            assert_eq!(owned_raised, raised, "{at}: owned raised");
+            assert_eq!(owned.snapshot(), snap, "{at}: owned snapshot");
             assert_eq!(snap.raised, raised, "{at}");
             assert_eq!(snap, t.steps[i], "{at}");
             // Judged against the vector's own recorded expectations, not a second implementation.
