@@ -938,11 +938,13 @@
       "component": "tag-field",
       "part": "field",
       "property": "color",
-      "attribute": "border"
+      "attribute": "border",
+      "options": {
+        "isError": true
+      }
     },
-    "context": "Border (error)",
+    "context": "Border",
     "contextRole": ["border"],
-    "contextQualifier": "error",
     "$ref": "6effed65-3d52-465f-9eb2-7994f1ee90fb",
     "uuid": "b9fe3c41-e447-54dd-acef-bf46da9906b8"
   },
@@ -951,11 +953,14 @@
       "component": "tag-field",
       "part": "field",
       "property": "color",
-      "attribute": "border"
+      "attribute": "border",
+      "options": {
+        "isError": true,
+        "state": ["hover"]
+      }
     },
-    "context": "Border (error)",
+    "context": "Border",
     "contextRole": ["border"],
-    "contextQualifier": "error",
     "$ref": "496571fc-18ce-44a3-a89e-40ff6397adcd",
     "uuid": "1a46e09d-b9ad-58a6-9861-0d3f88cbfa72"
   },
@@ -964,11 +969,14 @@
       "component": "tag-field",
       "part": "field",
       "property": "color",
-      "attribute": "border"
+      "attribute": "border",
+      "options": {
+        "isError": true,
+        "state": ["focus", "hover"]
+      }
     },
-    "context": "Border (error)",
+    "context": "Border",
     "contextRole": ["border"],
-    "contextQualifier": "error",
     "$ref": "63abd660-13c4-47b8-be9e-61e270b95212",
     "uuid": "2567072d-b975-510e-89cc-3436b420e66b"
   },
@@ -977,11 +985,14 @@
       "component": "tag-field",
       "part": "field",
       "property": "color",
-      "attribute": "border"
+      "attribute": "border",
+      "options": {
+        "isError": true,
+        "state": ["focus"]
+      }
     },
-    "context": "Border (error)",
+    "context": "Border",
     "contextRole": ["border"],
-    "contextQualifier": "error",
     "$ref": "aae2b3a5-1f68-4832-9539-62227179e69e",
     "uuid": "5c89dead-1dd1-5ac0-bf4b-37b23afcd05f"
   },
@@ -990,11 +1001,14 @@
       "component": "tag-field",
       "part": "field",
       "property": "color",
-      "attribute": "border"
+      "attribute": "border",
+      "options": {
+        "isError": true,
+        "state": ["keyboard-focus"]
+      }
     },
-    "context": "Border (error)",
+    "context": "Border",
     "contextRole": ["border"],
-    "contextQualifier": "error",
     "$ref": "393cb93a-3d0a-4118-a2ee-451fdc871b0f",
     "uuid": "c5ef1743-62aa-5d4e-b434-eed67ec7908b"
   },
