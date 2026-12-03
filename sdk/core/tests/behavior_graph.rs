@@ -284,6 +284,9 @@ fn replay(
     let name = contract["component"].as_str().unwrap_or("fixture");
     let mut n = 0;
     for (v, r) in vectors.iter().zip(&traced) {
+        if let Status::Fail(reasons) = &r.status {
+            panic!("{name} / {}: the vector fails: {reasons:?}", r.name);
+        }
         let Some(t) = r.trace.as_ref().filter(|_| r.status == Status::Pass) else {
             continue;
         };
@@ -305,6 +308,15 @@ fn replay(
                 }
                 if let Some(want) = e["focus"].as_str() {
                     assert_eq!(snap.focus.as_deref(), Some(want), "{at}: focus");
+                }
+                if let Some(want) = e["focused"].as_u64() {
+                    let got = snap.group.as_ref().map(|g| g.focused);
+                    assert_eq!(got, Some(want as usize), "{at}: focused");
+                }
+                if v["emitOptions"] != "listed" {
+                    if let Some(want) = e.get("emit") {
+                        assert_eq!(&Value::Array(raised.clone()), want, "{at}: emit");
+                    }
                 }
                 for (attr, want) in e["aria"].as_object().into_iter().flatten() {
                     let got = snap.aria.values().find_map(|a| a.get(attr)).cloned();
@@ -357,7 +369,6 @@ fn session_replays_every_vector_to_its_expectations() {
         let vectors = suite["vectors"].as_array().cloned().unwrap_or_default();
         if let Some(component) = suite["component"].as_str() {
             let c = all.iter().find(|c| c["component"] == component).unwrap();
-            plain += replay(c, &vectors, None, &every);
             let (inputs, rest): (Vec<Value>, Vec<Value>) = vectors.into_iter().partition(|v| {
                 v["steps"]
                     .as_array()
@@ -365,10 +376,31 @@ fn session_replays_every_vector_to_its_expectations() {
                     .iter()
                     .any(|s| s.get("input").is_some())
             });
-            drop(rest);
+            plain += replay(c, &rest, None, &every);
             with_input += replay(c, &inputs, Some(&web), &web_caps);
         } else if suite["platform"] == "web" {
+            let role = suite["role"].as_str().unwrap();
+            let on_items = suite["item"] == true;
             for c in &all {
+                // The runner runs a key suite on the contracts whose first role is the suite's
+                // (an `item` suite: the collection's item part).
+                let item = c["collection"]["item"].clone();
+                let owner = if !on_items {
+                    Some(c.clone())
+                } else if let Some(n) = item.as_str() {
+                    all.iter().find(|x| x["component"] == n).cloned()
+                } else {
+                    item.is_object().then_some(item)
+                };
+                let first_role = owner.as_ref().and_then(|o| {
+                    o["parts"]
+                        .as_object()?
+                        .values()
+                        .find_map(|p| p["role"].as_str().map(String::from))
+                });
+                if first_role.as_deref() != Some(role) {
+                    continue;
+                }
                 let scoped: Vec<Value> = vectors
                     .iter()
                     .filter(|v| {
