@@ -15,6 +15,8 @@ compatibility: >-
   0.3.x on PATH. Tier 3 (asciinema) requires asciinema 3.x and agg on PATH. Tier 3
   (Ghostty) requires macOS, Ghostty 1.3.0+, Screen Recording TCC permission, and
   GetWindowID on PATH.
+metadata:
+  internal: true
 ---
 
 # TUI verification (3-tier strategy)

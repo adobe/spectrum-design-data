@@ -6,6 +6,8 @@ description: >-
   suggests fixes, creates changesets with token-changeset-generator, updates PR title/body,
   and attributes the original Tokens Studio implementer. Use when fixing sync PRs, PRs from
   tokens-sync, enhance-sync-pr workflow gaps, or missing changesets on studio syncs.
+metadata:
+  internal: true
 ---
 
 # Enhance sync PR (Tokens Studio → spectrum-design-data)

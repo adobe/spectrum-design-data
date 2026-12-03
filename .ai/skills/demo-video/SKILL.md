@@ -11,6 +11,8 @@ description: >-
   Use when asked to make a demo video, screencast, narrated recording, or a live
   presentation/slide deck of a CLI/TUI, or to edit assets under tools/demo/videos/ or
   tools/demo/presentation/.
+metadata:
+  internal: true
 ---
 
 # Demo video pipeline (VHS + recorded voiceover)
