@@ -32,6 +32,7 @@ export const LIFECYCLE_KINDS: Record<NotificationKindId, LifecyclePolicy> = {
   dataVisScale: { planned: "Phase 2" },
   dimensionScale: { planned: "Phase 2" },
   opacityLevel: { planned: "Phase 2" },
+  transparentScale: { planned: "Phase 2" },
   lineHeight: { planned: "Phase 2" },
   font: { planned: "Phase 2" },
   modeSet: { planned: "Phase 2" },

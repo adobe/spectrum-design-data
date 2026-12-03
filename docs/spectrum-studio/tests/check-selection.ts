@@ -6,6 +6,7 @@ import {
   localCheckClass,
   localCheckLimits,
   selectChecks,
+  withApprovedTimeout,
   type CheckCommand,
 } from "../scripts/checkRunner";
 import {
@@ -55,6 +56,27 @@ assert.equal(localCheckLimits.runTimeoutMs, 30_000);
 assert.equal(heavyCheckLimits.maxRssBytes, 4 * 1024 ** 3);
 assert.equal(heavyCheckLimits.runTimeoutMs, 180_000);
 assert.equal(ciCheckLimits.runTimeoutMs, 3_600_000);
+assert.equal(
+  withApprovedTimeout(heavyCheckLimits, "heavy", undefined),
+  heavyCheckLimits,
+);
+const longer = withApprovedTimeout(heavyCheckLimits, "heavy", 6);
+assert.equal(longer.timeoutMs, 360_000);
+assert.equal(longer.runTimeoutMs, 360_000);
+assert.equal(longer.maxRssBytes, heavyCheckLimits.maxRssBytes);
+assert.equal(heavyCheckLimits.timeoutMs, 180_000, "Defaults stay unchanged.");
+assert.throws(
+  () => withApprovedTimeout(localCheckLimits, "small", 6),
+  /--heavy-approved/,
+);
+assert.throws(
+  () => withApprovedTimeout(heavyCheckLimits, "heavy", 11),
+  /1 to 10 minutes/,
+);
+assert.throws(
+  () => withApprovedTimeout(heavyCheckLimits, "heavy", Number.NaN),
+  /1 to 10 minutes/,
+);
 
 const files = fileCheckInventory([
   "scripts/checkRunner.ts",

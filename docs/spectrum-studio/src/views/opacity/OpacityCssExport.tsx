@@ -5,7 +5,9 @@ import { useState } from "react";
 import { useAtomValue } from "jotai";
 import { CodeBlock } from "../../components/CodeBlock";
 import { buildOpacityCss } from "../../features/opacity/output";
+import { buildTransparentScaleCss } from "../../features/opacity/transparentScales";
 import { opacitySourceAtom } from "../../features/opacity/state";
+import { taxonomyDocumentAtom } from "../../features/taxonomy/state";
 
 const containerStyles = style({
   display: "flex",
@@ -19,13 +21,16 @@ const copyStyles = style({ alignSelf: "start" });
 
 export function OpacityCssExport() {
   const source = useAtomValue(opacitySourceAtom);
+  const registry = useAtomValue(taxonomyDocumentAtom);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">(
     "idle",
   );
   let css = "";
   let error: string | undefined;
   try {
-    css = buildOpacityCss(source);
+    css = [buildOpacityCss(source), buildTransparentScaleCss(source, registry)]
+      .filter(Boolean)
+      .join("\n\n");
   } catch (failure) {
     error = failure instanceof Error ? failure.message : String(failure);
   }

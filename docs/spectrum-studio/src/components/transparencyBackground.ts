@@ -26,8 +26,28 @@ export function transparencyBackground(
 export function transparencyRampBackground(
   ink: "black" | "white",
 ): CSSProperties {
+  return overCheckerboard(
+    `linear-gradient(to bottom, ${inkColor(ink, 1)} 0%, transparent 100%)`,
+  );
+}
+
+/**
+ * Draws a color or gradient layer over Spectrum 2's own opacity checkerboard
+ * (the ColorSlider pattern). Unlike the themed checkerboard, it needs no
+ * preview surface, so it suits UI chrome such as scale cards.
+ */
+export function overSpectrumCheckerboard(layer: string): CSSProperties {
   return {
-    backgroundImage: `linear-gradient(to bottom, ${inkColor(ink, 1)} 0%, transparent 100%), ${checkerboard}`,
+    backgroundImage: `${layer}, repeating-conic-gradient(#E1E1E1 0% 25%, white 0% 50%)`,
+    backgroundSize: "100% 100%, 16px 16px",
+    backgroundPosition: "0 0, 50%",
+  };
+}
+
+/** Draws a color or gradient layer over the themed transparency checkerboard. */
+export function overCheckerboard(layer: string): CSSProperties {
+  return {
+    backgroundImage: `${layer}, ${checkerboard}`,
     backgroundSize: "100% 100%, 16px 16px",
     backgroundPosition: "0 0, 0 0",
   };

@@ -19,6 +19,9 @@ import {
 } from "../src/features/edit-session/state";
 import {
   buildStyleArtifacts,
+  styleColorFamily,
+  styleColorIndex,
+  styleColorSources,
   styleName,
 } from "../src/features/styles/generation";
 import { styleContexts } from "../src/features/styles/artifacts";
@@ -56,9 +59,10 @@ const defaults = createDefaultSnapshot();
 assertStoredSnapshot(defaults);
 const styles = defaults.styles!;
 const icons = styles.recipes.filter((recipe) => recipe.kind === "icon");
-assert.equal(icons.length, 2);
+// The combined icon Style, neutral icons (Subdued/Subtle) and UI icons.
+assert.equal(icons.length, 3);
 const workflow = icons.find(
-  (recipe) => recipe.name.termId === PREVIEW_TERM_IDS.workflowIcon,
+  (recipe) => recipe.id === "3c316c9d-6510-447d-b32f-fd8cb34c4ab3",
 )!;
 const ui = icons.find(
   (recipe) => recipe.name.termId === PREVIEW_TERM_IDS.uiIcon,
@@ -67,8 +71,16 @@ assert(workflow && ui);
 const color = workflow.appearance.color!;
 assert(color.kind === "families" && color.indexModes);
 assert.equal(color.scaleIndex, 800);
+// "Color type" chooses Roles (the default) or Primitives.
+const colorType = workflow.options[0];
+assert(colorType.kind === "variant" && colorType.name === "Color type");
+const [roles, primitives] = colorType.options;
+assert.equal(colorType.defaultOptionId, roles.id);
+assert.deepEqual(workflow.differences[roles.id].color, color);
+const primitiveColor = workflow.differences[primitives.id].color!;
+assert(primitiveColor.kind === "families" && primitiveColor.indexModes);
 assert.deepEqual(
-  color.familyIds,
+  primitiveColor.familyIds,
   defaults.colorSystem.scales.map((scale) => scale.id),
 );
 const scheme = defaults.modeSets.find(
@@ -76,6 +88,26 @@ const scheme = defaults.modeSets.find(
 )!;
 const dark = scheme.modes.find((mode) => mode.key === "dark")!;
 assert.deepEqual(color.indexModes.values, { [dark.id]: 900 });
+// Per-color exceptions: neutral stays at 800 and yellow uses 1100 in Dark mode.
+assert.deepEqual(color.indexModes.familyValues, {
+  "070bfaa1-51ca-455f-a67b-20699b41ca81": { [dark.id]: 800 },
+});
+assert.deepEqual(primitiveColor.indexModes.familyValues, {
+  "scale-22": { [dark.id]: 1100 },
+});
+const lightId = scheme.modes.find((mode) => mode.key === "light")!.id;
+assert.equal(
+  styleColorIndex(primitiveColor, { [scheme.id]: dark.id }, "scale-22"),
+  1100,
+);
+assert.equal(
+  styleColorIndex(primitiveColor, { [scheme.id]: dark.id }, "scale-1"),
+  900,
+);
+assert.equal(
+  styleColorIndex(primitiveColor, { [scheme.id]: lightId }, "scale-22"),
+  800,
+);
 assert(isStylesDocument(styles));
 for (const value of [NaN, 800.5, "900", null]) {
   const invalid = structuredClone(styles);
@@ -85,6 +117,68 @@ for (const value of [NaN, 800.5, "900", null]) {
   assert(invalidColor.kind === "families" && invalidColor.indexModes);
   Reflect.set(invalidColor.indexModes.values, dark.id, value);
   assert.equal(isStylesDocument(invalid), false);
+  const invalidException = structuredClone(styles);
+  const exceptionColor = invalidException.recipes.find(
+    (recipe) => recipe.id === workflow.id,
+  )!.appearance.color!;
+  assert(exceptionColor.kind === "families" && exceptionColor.indexModes);
+  Reflect.set(
+    exceptionColor.indexModes.familyValues![
+      "070bfaa1-51ca-455f-a67b-20699b41ca81"
+    ],
+    dark.id,
+    value,
+  );
+  assert.equal(isStylesDocument(invalidException), false);
+}
+// A per-mode color family is only valid for a Style with one color family.
+{
+  const withFamilies = structuredClone(styles);
+  const familyColor = withFamilies.recipes.find(
+    (recipe) => recipe.id === workflow.id,
+  )!.appearance.color!;
+  assert(familyColor.kind === "families" && familyColor.indexModes);
+  familyColor.indexModes.families = { [dark.id]: "scale-gray" };
+  assert.equal(isStylesDocument(withFamilies), false);
+  familyColor.familyIds = [familyColor.familyIds[0]];
+  delete familyColor.indexModes.familyValues;
+  assert.equal(isStylesDocument(withFamilies), true);
+  familyColor.indexModes.families = { [dark.id]: "" };
+  assert.equal(isStylesDocument(withFamilies), false);
+  const single = { ...familyColor, indexModes: { ...familyColor.indexModes } };
+  single.indexModes.families = { [dark.id]: "other" };
+  const light = scheme.modes.find((mode) => mode.key === "light")!;
+  assert.equal(
+    styleColorFamily(single, single.familyIds[0], {
+      [scheme.id]: dark.id,
+    }),
+    "other",
+  );
+  assert.equal(
+    styleColorFamily(single, single.familyIds[0], {
+      [scheme.id]: light.id,
+    }),
+    single.familyIds[0],
+  );
+}
+// Transparent color scales are color sources, labelled like their primitives.
+{
+  const sources = styleColorSources(
+    [],
+    { colorRoles: [] },
+    defaults.taxonomy!,
+    defaults.opacity!.transparentScales,
+  );
+  assert.deepEqual(
+    sources.map((source) => source.name),
+    ["Transparent static black", "Transparent static white"],
+  );
+  assert.deepEqual(
+    sources.map((source) => source.id),
+    defaults.opacity!.transparentScales!.map(
+      (scale) => `transparent-scale:${scale.id}`,
+    ),
+  );
 }
 const variants = ui.options[0];
 assert(variants.kind === "variant");
@@ -94,10 +188,20 @@ assert.deepEqual(
 );
 assert.equal(variants.defaultOptionId, variants.options[0].id);
 const rule = defaults.rules!.find(
-  (rule) => rule.id === workflow.applications[0].ruleId,
+  (rule) => rule.id === ui.applications[0].ruleId,
 )!;
 assert(isRule(rule) && rule.type === "conditional");
-assert.equal(ui.applications[0].ruleId, rule.id);
+assert.equal(
+  workflow.applications[0].ruleId,
+  "5b1e7c42-9d3a-4f86-b2e1-7c0a4d9e6f31",
+  "Family icons use the shared interaction-state rule.",
+);
+assert.equal(workflow.applications[0].outputIds.length, 4);
+assert.equal(
+  workflow.applications[1].ruleId,
+  "d7e2a5c1-4b8f-4e36-9a0d-6c3f1b2e8a94",
+  "Icons use the shared Disabled rule.",
+);
 assert.equal(rule.outputs?.length, 2);
 assert.equal(
   ruleConsumers({
@@ -106,8 +210,8 @@ assert.equal(
     spacing: defaults.spacing!,
     snapshot: defaults,
   }).filter((consumer) => consumer.ruleId === rule.id).length,
-  2,
-  "Both recipes are tracked consumers of the shared icon rule.",
+  1,
+  "The UI icon recipe is the tracked consumer of its icon rule.",
 );
 
 const contexts = styleContexts(defaults);
@@ -121,11 +225,17 @@ const generate = (document = styles) =>
   );
 const output = generate();
 assert.deepEqual(output.issues, []);
+// Base and three states per color, drag for neutral only, one colorless
+// disabled icon, and three UI icon variants with three states each.
 assert.equal(
-  output.rows.filter((row) =>
-    icons.some((recipe) => recipe.id === row.recipeId),
+  output.rows.filter(
+    (row) => row.recipeId === workflow.id || row.recipeId === ui.id,
   ).length,
-  contexts.length * (color.familyIds.length + 3) * 3,
+  contexts.length *
+    ((color.familyIds.length + primitiveColor.familyIds.length) * 4 +
+      1 +
+      1 +
+      3 * 3),
 );
 assert.equal(
   new Set(output.rows.map((row) => `${row.name}:${row.modeKey}`)).size,
@@ -150,10 +260,12 @@ assert.deepEqual(
 assert(shadowRows.every((row) => row.token.$ref && row.value));
 for (const context of contexts) {
   const isDark = context.selection[scheme.id] === dark.id;
-  for (const recipe of icons) {
+  for (const recipe of [workflow, ui]) {
     const rows = output.rows.filter(
       (row) =>
         row.recipeId === recipe.id &&
+        // Role colors are covered by the spreadsheet parity check.
+        (recipe.id !== workflow.id || row.optionIds.includes(primitives.id)) &&
         Object.entries(context.selection).every(([axis, id]) =>
           JSON.parse(row.modeKey).some(
             ([key, value]: [string, string]) => key === axis && value === id,
@@ -164,15 +276,18 @@ for (const context of contexts) {
       const base: number =
         recipe.id === workflow.id
           ? isDark
-            ? 900
+            ? row.familyId === "scale-22"
+              ? 1100
+              : 900
             : 800
           : [800, 500, 200][
               variants.options.findIndex((option) =>
                 row.optionIds.includes(option.id),
               )
             ];
-      const expectedIndex: number =
-        base + (row.outputId ? (isDark ? -100 : 100) : 0);
+      // Family icon states step darker in both modes; UI icons step toward contrast.
+      const step = recipe.id === workflow.id || !isDark ? 100 : -100;
+      const expectedIndex: number = base + (row.outputId ? step : 0);
       assert.equal(row.scaleIndex, expectedIndex);
       const reference = context.references.find(
         (entry) =>
@@ -193,7 +308,7 @@ const darkContext = contexts.find(
   (context) => context.selection[scheme.id] === dark.id,
 )!;
 const single = switchStyleColor(
-  color,
+  primitiveColor,
   "single",
   darkContext.references,
   darkContext.selection,
@@ -208,7 +323,7 @@ assert.equal(
 const unavailable = structuredClone(styles);
 const missingColor = unavailable.recipes.find(
   (recipe) => recipe.id === workflow.id,
-)!.appearance.color!;
+)!.differences[primitives.id].color!;
 assert(missingColor.kind === "families" && missingColor.indexModes);
 missingColor.indexModes.modeSetId = "missing-axis";
 assert(
@@ -217,8 +332,10 @@ assert(
   ),
 );
 assert.equal(
-  generate(unavailable).rows.filter((row) => row.recipeId === workflow.id)
-    .length,
+  generate(unavailable).rows.filter(
+    (row) =>
+      row.recipeId === workflow.id && row.optionIds.includes(primitives.id),
+  ).length,
   0,
 );
 
@@ -226,7 +343,7 @@ const working = structuredClone(defaults);
 const edited = working.styles!.recipes.find(
   (recipe) => recipe.id === workflow.id,
 )!;
-const editedColor = edited.appearance.color!;
+const editedColor = edited.differences[primitives.id].color!;
 assert(editedColor.kind === "families" && editedColor.indexModes);
 editedColor.indexModes.values[dark.id] = 800;
 const changed = generate(working.styles);
@@ -237,8 +354,12 @@ for (const before of output.rows) {
   )!;
   assert(after, "Editing mode values preserves concept and row identities.");
   assert.equal(after.conceptId, before.conceptId);
+  // Yellow keeps its own Dark step.
   const affected =
-    before.recipeId === workflow.id && before.context.colorScheme === "dark";
+    before.recipeId === workflow.id &&
+    before.context.colorScheme === "dark" &&
+    before.optionIds.includes(primitives.id) &&
+    before.familyId !== "scale-22";
   assert.equal(
     after.scaleIndex,
     affected ? before.scaleIndex! - 100 : before.scaleIndex,
@@ -446,7 +567,9 @@ store.set(cancelEditAtom);
 assert.deepEqual(
   store
     .get(stylesDocumentAtom)
-    .recipes.find((recipe) => recipe.id === workflow.id)!.appearance.color,
+    .recipes.find((recipe) => recipe.id === workflow.id)!.differences[
+    primitives.id
+  ].color,
   editedColor,
 );
 store.set(enterEditModeAtom);

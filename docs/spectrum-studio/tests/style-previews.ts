@@ -22,8 +22,13 @@ import {
 import { authoringSourceSnapshotAtom } from "../src/features/edit-session/state";
 import {
   PREVIEW_DEFAULTS,
+  PREVIEW_TERM_IDS,
+  sourceValuePreview,
   valuePreviewPresentation,
 } from "../src/features/tokens/valuePreview";
+import { ORDERED_CATEGORY_IDS } from "../src/features/taxonomy/orderedVocabulary";
+import { STRUCTURE_CATEGORY_IDS } from "../src/features/structures/vocabulary";
+import { overCheckerboard } from "../src/components/transparencyBackground";
 import type { StyleRow } from "../src/features/styles/generation";
 import type { ValuePreviewProps } from "../src/components/value-preview/ValuePreview";
 import type { StyleAppearanceFields } from "../src/panels/styles/StyleAppearanceFields";
@@ -183,11 +188,33 @@ const TextPreview = component<{
 }>("components/value-preview/TextValuePreview.tsx", "TextValuePreview", {
   PREVIEW_DEFAULTS,
 });
+const ColorShape = component<{ color: string }>(
+  "components/value-preview/ValuePreview.tsx",
+  "ColorShape",
+  {
+    overCheckerboard,
+    useCheckerboardColors: () => ({
+      colors: { "--checkerboard-theme-base": "#eee" },
+    }),
+  },
+);
 const ValuePreview = component<ValuePreviewProps>(
   "components/value-preview/ValuePreview.tsx",
   "ValuePreview",
-  { valuePreviewPresentation, TextValuePreview: TextPreview },
+  { valuePreviewPresentation, TextValuePreview: TextPreview, ColorShape },
 );
+const transparentSwatch = renderToStaticMarkup(
+  React.createElement(ValuePreview, {
+    label: "Transparent black 25",
+    preview: { kind: "color", value: "rgba(0, 0, 0, 0.25)" },
+  }),
+);
+assert.match(
+  transparentSwatch,
+  /linear-gradient\(rgba\(0, 0, 0, 0\.25\), rgba\(0, 0, 0, 0\.25\)\), repeating-conic-gradient/,
+  "Color previews draw the actual color over the opacity checkerboard.",
+);
+assert.match(transparentSwatch, /--checkerboard-theme-base:#eee/);
 const text = (sampleText?: string) =>
   renderToStaticMarkup(
     React.createElement(ValuePreview, {
@@ -241,6 +268,40 @@ const thumbnail = renderToStaticMarkup(
 );
 assert.match(thumbnail, />Custom sample</);
 assert.match(thumbnail, /valuePreviewCompact/);
+const background = document.recipes.find(
+  (recipe) => recipe.kind === "background",
+)!;
+const backgroundSample = (value: string) =>
+  renderToStaticMarkup(
+    React.createElement(Sample, {
+      recipe: background,
+      rows: [{ ...color, recipeId: background.id, value }],
+      label: "Background",
+      surface: "#ffffff",
+      gamut: "srgb",
+      sampleText: "",
+      large: true,
+    }),
+  );
+assert.match(
+  backgroundSample("#fafafa"),
+  /box-shadow:inset 0 0 0 1px/,
+  "A background too close to the canvas color is drawn with an edge.",
+);
+assert.doesNotMatch(backgroundSample("#123456"), /box-shadow/);
+assert.match(
+  source("views/styles/StyleDesignView.tsx").text,
+  /data-style-kind=\{recipe\.kind\}/,
+);
+const stylesCss = readFileSync(
+  new URL("../src/views/styles/Styles.css", import.meta.url),
+  "utf8",
+);
+assert.match(
+  stylesCss,
+  /\[data-style-kind="background"\], \[data-style-kind="border"\]\)\s*\.valuePreviewLarge\s*\{[^}]*width: 100px;[^}]*height: 100px;/,
+  "Background and border canvas samples are fixed 100 px squares.",
+);
 const view = source("views/styles/StyleDesignView.tsx").text;
 assert.match(view, /styleVariantLabel\(recipe, color\.optionIds\),/);
 assert.match(view, /\{label && <figcaption>\{label\}<\/figcaption>\}/);
@@ -680,6 +741,37 @@ assert.match(
 assert.match(
   source("panels/design/DesignProperties.tsx").text,
   /\{props\.previewControls\}/,
+);
+for (const element of [
+  PREVIEW_TERM_IDS.icon,
+  PREVIEW_TERM_IDS.workflowIcon,
+  PREVIEW_TERM_IDS.uiIcon,
+])
+  assert.equal(
+    sourceValuePreview({
+      value: "rgb(20, 115, 230)",
+      type: "colors",
+      groupId: "",
+      unit: "",
+      semantic: {
+        classification: {
+          [ORDERED_CATEGORY_IDS.element]: element,
+          [STRUCTURE_CATEGORY_IDS.property]: PREVIEW_TERM_IDS.color,
+        },
+        target: {},
+      },
+    }).kind,
+    "icon-color",
+  );
+assert.match(
+  readFileSync(
+    new URL(
+      "../src/components/value-preview/ValuePreview.css",
+      import.meta.url,
+    ),
+    "utf8",
+  ),
+  /\.valuePreviewIcon \{[^}]*--iconPrimary: currentColor;/,
 );
 console.log(
   "Shared previews, supported colors, Registry-only scale indices and single-set mode breakout passed.",

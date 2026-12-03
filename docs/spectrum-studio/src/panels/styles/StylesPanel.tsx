@@ -55,6 +55,7 @@ const STYLE_TAB_LABELS: Record<StyleKind, string> = {
   background: "Backgrounds",
   border: "Borders",
   shadow: "Shadows",
+  color: "Other colors",
 };
 const tabPanelStyles = style({
   display: "flex",

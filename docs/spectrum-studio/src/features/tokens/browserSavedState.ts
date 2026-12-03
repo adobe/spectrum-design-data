@@ -89,6 +89,7 @@ import type { OpacityDocument } from "../opacity/model";
 import { OPACITY_DEFAULTS } from "../opacity/defaults";
 import { opacityDocumentAtom } from "../opacity/state";
 import { browserOpacitySources } from "../opacity/output";
+import { browserTransparentScaleSources } from "../opacity/transparentScales";
 import { tokenOwningModeKey } from "./owningModes";
 import { componentSizingDocumentAtom } from "../foundations/componentSizingState";
 import { iconsDocumentAtom } from "../icons/documentState";
@@ -156,6 +157,16 @@ function savedSources(
   return canonicalBrowserSources(
     [
       ...browserOpacitySources(
+        {
+          opacity,
+          colorSystem: color,
+          modeSets: sets,
+          browserTokenEdits: edits,
+        },
+        modes,
+        registry,
+      ),
+      ...browserTransparentScaleSources(
         {
           opacity,
           colorSystem: color,

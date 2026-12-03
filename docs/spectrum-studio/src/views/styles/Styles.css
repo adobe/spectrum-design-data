@@ -80,6 +80,18 @@
 .stylesSampleButton:focus-visible {
   outline-color: var(--studio-selection, #4b75ff);
 }
+/* Backgrounds and Borders preview as a fixed-size square. */
+.stylesCanvas:is([data-style-kind="background"], [data-style-kind="border"])
+  .valuePreviewLarge {
+  width: 100px;
+  height: 100px;
+  padding: 0;
+}
+.stylesCanvas:is([data-style-kind="background"], [data-style-kind="border"])
+  .valuePreviewShape {
+  width: 100%;
+  height: 100%;
+}
 .stylePermutations {
   flex: 1;
   min-width: 0;

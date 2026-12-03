@@ -262,7 +262,7 @@ store.set(adaptiveClaimsAtom, storedClaims);
 const beforeInvalidWrite = structuredClone(store.get(authoringSnapshotAtom));
 assert.throws(
   () => store.set(modeSetsAtom, migrated),
-  { message: /^opacity-100: persisted mode-row identity is unavailable\./ },
+  { message: /^opacity-25: persisted mode-row identity is unavailable\./ },
   "Unnormalized historical data cannot be written as current authoring data.",
 );
 assert.deepEqual(store.get(authoringSnapshotAtom), beforeInvalidWrite);

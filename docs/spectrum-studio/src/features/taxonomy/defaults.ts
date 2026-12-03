@@ -3,7 +3,7 @@ import { studioDataset as dataset } from "../../data/studioData.generated";
 import { assertTaxonomy, type TaxonomyDocument } from "./model";
 
 export function createTaxonomyDefaults(): TaxonomyDocument {
-  const document = dataset.system.taxonomy;
+  const document: unknown = dataset.system.taxonomy;
   assertTaxonomy(document);
   const { categories, terms, order } = document;
   const property = categories.find((category) => category.key === "property");

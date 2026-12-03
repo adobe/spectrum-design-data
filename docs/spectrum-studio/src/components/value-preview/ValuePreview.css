@@ -125,6 +125,8 @@
   background: var(--spectrum-fuchsia-300);
 }
 .valuePreviewIcon {
+  /* Spectrum icons fill from --iconPrimary, not the inherited text color. */
+  --iconPrimary: currentColor;
   display: inline-flex;
   flex-shrink: 0;
 }

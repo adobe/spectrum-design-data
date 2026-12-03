@@ -50,11 +50,12 @@ assert.equal(
   registry.terms.filter((term) => term.id === OPACITY_PROPERTY_TERM_ID).length,
   1,
 );
-assert.equal(opacityTermContributions(OPACITY_DEFAULTS).length, 17);
+assert.equal(opacityTermContributions(OPACITY_DEFAULTS).length, 18);
 const extended = structuredClone(OPACITY_DEFAULTS);
 extended.levels.push({
   id: "e74376e4-acf8-45a3-b839-b8ab58e6ed82",
   value: 0.9,
+  scaleIndex: 1800,
   rows: {},
 });
 let allocations = 0;
@@ -99,30 +100,45 @@ assert.equal(
   "Unrelated mode axes never expand opacity inventory.",
 );
 const rows = opacityRows(source, registry);
-assert.equal(rows.length, 51);
-assert.equal(new Set(rows.map((row) => row.conceptId)).size, 17);
-assert.equal(new Set(rows.map((row) => row.uuid)).size, 51);
+assert.equal(rows.length, 54);
+assert.equal(new Set(rows.map((row) => row.conceptId)).size, 18);
+assert.equal(new Set(rows.map((row) => row.uuid)).size, 54);
 assert.ok(rows.every((row) => row.issues.length === 0));
 for (const context of contexts) {
   const sources = browserOpacitySources(source, context.modes, registry);
   assert.deepEqual(
     sources.map((token) => token.name),
-    Array.from({ length: 17 }, (_, i) => `opacity-${(i + 1) * 100}`),
+    [
+      25, 50, 75, 100, 125, 150, 200, 300, 350, 400, 500, 600, 700, 750, 800,
+      900, 950, 1000,
+    ].map((index) => `opacity-${index}`),
   );
-  assert.equal(sources[7].value, 0.2);
-  assert.equal(tokenValueText(sources[7]), "20%");
+  assert.equal(sources[8].value, 0.2);
+  assert.equal(tokenValueText(sources[8]), "20%");
 }
-assert.match(buildOpacityCss(source, registry), /--opacity-800: 0\.2;/);
+assert.match(buildOpacityCss(source, registry), /--opacity-350: 0\.2;/);
 const artifacts = buildOpacityArtifacts({ ...source, taxonomy: registry });
 assert.deepEqual(artifacts.issues, []);
 assert.equal(artifacts.contract, "studio-local-opacity-v1");
-assert.equal(artifacts.tokens.length, 51);
+assert.equal(artifacts.tokens.length, 54);
 assert.ok(
   artifacts.tokens.some((token) => !("colorScheme" in token.name)),
   "Default mode omitted from cascade name.",
 );
 assert.ok(artifacts.tokens.some((token) => token.name.colorScheme === "dark"));
 assert.deepEqual(opacityArtifactIssues(artifacts.tokens), []);
+assert.ok(
+  artifacts.tokens.some((token) => token.name.scaleIndex === 25),
+  "Design-data scale numbers below 100 are valid.",
+);
+assert.ok(
+  opacityArtifactIssues([
+    {
+      ...artifacts.tokens[0],
+      name: { ...artifacts.tokens[0].name, scaleIndex: 12.5 },
+    },
+  ]).length,
+);
 assert.ok(
   opacityArtifactIssues([{ ...artifacts.tokens[0], value: NaN }]).length,
 );
@@ -140,7 +156,7 @@ assert.ok(
 );
 
 const context = contexts[1];
-const token = browserOpacitySources(source, context.modes, registry)[7];
+const token = browserOpacitySources(source, context.modes, registry)[8];
 assert.ok(
   Math.abs(Number(parseBrowserTokenValue(token, "23.4567%")) - 0.234567) <
     1e-14,
@@ -178,7 +194,7 @@ assert.equal(
 );
 assert.ok(resolved.valueOverridden);
 assert.equal(
-  resolveOpacity(editedSource, context.modes).levels[7].value,
+  resolveOpacity(editedSource, context.modes).levels[8].value,
   resolved.value,
 );
 assert.equal(
@@ -186,9 +202,9 @@ assert.equal(
     ?.value,
   0.3,
 );
-assert.match(buildOpacityCss(editedSource, registry), /--opacity-800: 0\.3;/);
+assert.match(buildOpacityCss(editedSource, registry), /--opacity-350: 0\.3;/);
 const fractionalSource = structuredClone(source);
-fractionalSource.opacity!.levels[7].value = 0.19212345;
+fractionalSource.opacity!.levels[8].value = 0.19212345;
 fractionalSource.browserTokenEdits = {
   [token.id]: {
     values: { [context.key]: { value: 0.234567, baseline: 0.19212345 } },
@@ -200,7 +216,7 @@ for (const mode of contexts) {
     fractionalSource,
     mode.modes,
     registry,
-  )[7];
+  )[8];
   assert.equal(roundedToken.value, expected);
   assert.equal(tokenValueText(roundedToken), `${Math.round(expected * 100)}%`);
   assert.equal(
@@ -211,8 +227,8 @@ for (const mode of contexts) {
   );
 }
 const roundedCss = buildOpacityCss(fractionalSource, registry);
-assert.match(roundedCss, /--opacity-800: 0\.19;/);
-assert.match(roundedCss, /--opacity-800: 0\.23;/);
+assert.match(roundedCss, /--opacity-350: 0\.19;/);
+assert.match(roundedCss, /--opacity-350: 0\.23;/);
 assert.ok(
   buildOpacityArtifacts({
     ...fractionalSource,
@@ -221,9 +237,9 @@ assert.ok(
     2,
 );
 const changed = structuredClone(editedSource);
-changed.opacity!.levels[7].value = 0.21;
+changed.opacity!.levels[8].value = 0.21;
 assert.ok(
-  browserOpacitySources(changed, context.modes, registry)[7].resolvedValue
+  browserOpacitySources(changed, context.modes, registry)[8].resolvedValue
     ?.stale,
 );
 const reset = applyBrowserTokenEdits(edited, edits, [token.id], fullKey, {
@@ -257,8 +273,8 @@ assert.deepEqual(
 const fields = opacityFields(source.opacity);
 assert.equal(
   fields.size,
-  36,
-  "17 authored alpha inputs, 17 editable indices, compensation, and shared order.",
+  45,
+  "18 authored alpha inputs, 18 editable indices, compensation, shared order, and two transparent scales (order plus three fields each).",
 );
 assert.deepEqual(
   [...fields.keys()].filter((key) => key.endsWith("/scaleIndex")),

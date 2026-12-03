@@ -14,6 +14,8 @@ import {
   ToggleButton,
 } from "@react-spectrum/s2";
 import Add from "@react-spectrum/s2/icons/Add";
+import Delete from "@react-spectrum/s2/icons/Delete";
+import { Fragment } from "react";
 import { style } from "@react-spectrum/s2/style" with { type: "macro" };
 import { Picker } from "../../components/fields/Picker";
 import { CategoryIcon } from "../../components/CategoryIcon";
@@ -199,7 +201,12 @@ export function StyleAppearanceFields({
     name: String(term.value),
     displayValue: String(term.value),
   }));
-  const indexField = (index: number, label: string, modeId?: string) => (
+  const indexField = (
+    index: number,
+    label: string,
+    modeId?: string,
+    familyId?: string,
+  ) => (
     <TokenComboBox
       size="S"
       label={modeId ? undefined : label}
@@ -224,7 +231,23 @@ export function StyleAppearanceFields({
         if (!term) throw new Error("Choose a registered scale index.");
         if (color.kind !== "families")
           throw new Error("Scale indices require color families.");
-        if (modeId && color.indexModes)
+        if (modeId && familyId && color.indexModes)
+          onChange({
+            color: {
+              ...color,
+              indexModes: {
+                ...color.indexModes,
+                familyValues: {
+                  ...color.indexModes.familyValues,
+                  [familyId]: {
+                    ...color.indexModes.familyValues?.[familyId],
+                    [modeId]: term.value,
+                  },
+                },
+              },
+            },
+          });
+        else if (modeId && color.indexModes)
           onChange({
             color: {
               ...color,
@@ -272,15 +295,30 @@ export function StyleAppearanceFields({
                   onRemove={
                     isReadOnly
                       ? undefined
-                      : (keys) =>
+                      : (keys) => {
+                          const indexModes = color.indexModes && {
+                            ...color.indexModes,
+                          };
+                          if (indexModes?.familyValues) {
+                            const exceptions = Object.fromEntries(
+                              Object.entries(indexModes.familyValues).filter(
+                                ([id]) => !keys.has(id),
+                              ),
+                            );
+                            if (Object.keys(exceptions).length)
+                              indexModes.familyValues = exceptions;
+                            else delete indexModes.familyValues;
+                          }
                           onChange({
                             color: {
                               ...color,
                               familyIds: color.familyIds.filter(
                                 (id) => !keys.has(id),
                               ),
+                              ...(indexModes && { indexModes }),
                             },
-                          })
+                          });
+                        }
                   }
                 >
                   {color.familyIds.map((id) => (
@@ -309,13 +347,20 @@ export function StyleAppearanceFields({
                             typeof id === "string" &&
                             families.some((family) => family.id === id) &&
                             !color.familyIds.includes(id)
-                          )
+                          ) {
+                            // Per-mode families only apply to a single family.
+                            const indexModes = color.indexModes && {
+                              ...color.indexModes,
+                            };
+                            delete indexModes?.families;
                             onChange({
                               color: {
                                 ...color,
                                 familyIds: [...color.familyIds, id],
+                                ...(indexModes && { indexModes }),
                               },
                             });
+                          }
                         }}
                       >
                         {families
@@ -418,15 +463,159 @@ export function StyleAppearanceFields({
                       size="S"
                       labelWidth="auto"
                     >
-                      {() =>
-                        indexField(
-                          color.indexModes?.values[mode.id] ?? color.scaleIndex,
-                          mode.name,
-                          mode.id,
-                        )
-                      }
+                      {() => (
+                        <>
+                          {indexField(
+                            color.indexModes?.values[mode.id] ??
+                              color.scaleIndex,
+                            mode.name,
+                            mode.id,
+                          )}
+                          {color.familyIds.length === 1 && (
+                            <Picker
+                              size="S"
+                              aria-label={`${mode.name} color family`}
+                              isDisabled={isReadOnly}
+                              selectedKey={
+                                color.indexModes?.families?.[mode.id] ??
+                                color.familyIds[0]
+                              }
+                              onSelectionChange={(key) => {
+                                if (
+                                  typeof key !== "string" ||
+                                  !color.indexModes
+                                )
+                                  return;
+                                const overrides = {
+                                  ...color.indexModes.families,
+                                };
+                                if (key === color.familyIds[0])
+                                  delete overrides[mode.id];
+                                else overrides[mode.id] = key;
+                                const indexModes = { ...color.indexModes };
+                                if (Object.keys(overrides).length)
+                                  indexModes.families = overrides;
+                                else delete indexModes.families;
+                                onChange({ color: { ...color, indexModes } });
+                              }}
+                            >
+                              {families.map((family) => (
+                                <PickerItem key={family.id} id={family.id}>
+                                  {family.name}
+                                </PickerItem>
+                              ))}
+                            </Picker>
+                          )}
+                        </>
+                      )}
                     </SideLabelRow>
                   ))}
+              </div>
+            )}
+            {color.indexModes && color.familyIds.length > 1 && (
+              <div
+                className="dividableComboBox"
+                role="group"
+                aria-label="Color exceptions"
+              >
+                {Object.keys(color.indexModes.familyValues ?? {}).map(
+                  (familyId) => {
+                    const name =
+                      families.find((family) => family.id === familyId)?.name ??
+                      "Unavailable family";
+                    return (
+                      <SideLabelRow
+                        key={familyId}
+                        label={name}
+                        size="S"
+                        labelWidth="auto"
+                      >
+                        {() => (
+                          <>
+                            {modeSets
+                              .find(
+                                (axis) =>
+                                  axis.id === color.indexModes?.modeSetId,
+                              )
+                              ?.modes.map((mode) => (
+                                <Fragment key={mode.id}>
+                                  {indexField(
+                                    color.indexModes?.familyValues?.[
+                                      familyId
+                                    ]?.[mode.id] ??
+                                      color.indexModes?.values[mode.id] ??
+                                      color.scaleIndex,
+                                    `${name} ${mode.name}`,
+                                    mode.id,
+                                    familyId,
+                                  )}
+                                </Fragment>
+                              ))}
+                            <ActionButton
+                              isQuiet
+                              size="S"
+                              isDisabled={isReadOnly}
+                              aria-label={`Remove ${name} exception`}
+                              onPress={() => {
+                                if (!color.indexModes) return;
+                                const exceptions = {
+                                  ...color.indexModes.familyValues,
+                                };
+                                delete exceptions[familyId];
+                                const indexModes = { ...color.indexModes };
+                                if (Object.keys(exceptions).length)
+                                  indexModes.familyValues = exceptions;
+                                else delete indexModes.familyValues;
+                                onChange({ color: { ...color, indexModes } });
+                              }}
+                            >
+                              <Delete />
+                            </ActionButton>
+                          </>
+                        )}
+                      </SideLabelRow>
+                    );
+                  },
+                )}
+                {!isReadOnly &&
+                  color.familyIds.some(
+                    (id) => !color.indexModes?.familyValues?.[id],
+                  ) && (
+                    <MenuTrigger>
+                      <ActionButton size="S" isQuiet>
+                        <Add />
+                        <Text>Add color exception</Text>
+                      </ActionButton>
+                      <Menu
+                        aria-label="Colors with different steps"
+                        onAction={(id) => {
+                          if (typeof id !== "string" || !color.indexModes)
+                            return;
+                          onChange({
+                            color: {
+                              ...color,
+                              indexModes: {
+                                ...color.indexModes,
+                                familyValues: {
+                                  ...color.indexModes.familyValues,
+                                  [id]: { ...color.indexModes.values },
+                                },
+                              },
+                            },
+                          });
+                        }}
+                      >
+                        {color.familyIds
+                          .filter((id) => !color.indexModes?.familyValues?.[id])
+                          .map((id) => (
+                            <MenuItem key={id} id={id}>
+                              {families.find((family) => family.id === id)
+                                ?.name ?? "Unavailable family"}
+                            </MenuItem>
+                          ))}
+                      </Menu>
+                    </MenuTrigger>
+                  )}
               </div>
             )}
           </div>

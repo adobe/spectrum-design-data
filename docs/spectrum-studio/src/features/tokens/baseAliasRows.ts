@@ -64,6 +64,7 @@ import { finalUiSwatches } from "../color-system/data-vis/resolution";
 import { categoricalBrowserSources } from "../color-system/data-vis/output";
 import { categoricalMemberAxes } from "../color-system/data-vis/axes";
 import { browserOpacitySources } from "../opacity/output";
+import { browserTransparentScaleSources } from "../opacity/transparentScales";
 import { opacityAxes } from "../opacity/generation";
 import { opacityStopsEnabled } from "../color-system/colorScaleType";
 import type { OpacityDocument } from "../opacity/model";
@@ -302,6 +303,7 @@ export function canonicalBaseAliasRows(
     );
     const sources = [
       ...browserOpacitySources(source, modes, source.taxonomy),
+      ...browserTransparentScaleSources(source, modes, source.taxonomy),
       ...browserSourcesFromOutputs(
         generatedColors,
         includeUnpublished || isFoundationPublished(typography)

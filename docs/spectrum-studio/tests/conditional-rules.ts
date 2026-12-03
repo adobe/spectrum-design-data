@@ -15,8 +15,10 @@ import {
   createRuleGroup,
   INTERACTION_COLORS_RULE_ID,
   isRule,
+  type ConditionalOutcome,
   type ConditionalRule,
   type RuleCondition,
+  type TokenOffsetOutcome,
 } from "../src/features/logic/model";
 import { designSystemDefaults } from "../src/data/defaults";
 import { createDefaultSnapshot } from "../src/features/edit-session/state";
@@ -182,6 +184,15 @@ assert.equal(
   invertedResult.status === "ready" && invertedResult.matched,
   false,
 );
+// An unset category is not the excluded value, so "is not" matches it.
+const unsetClassification = { ...context.classification };
+delete unsetClassification[background.sourceId];
+const unsetResult = evaluateConditionalRule(
+  inverted,
+  { ...context, classification: unsetClassification },
+  sources,
+);
+assert.equal(unsetResult.status === "ready" && unsetResult.matched, true);
 const memberContext = {
   ...context,
   classification: {
@@ -323,8 +334,10 @@ const changed = working.rules.find(
   (rule): rule is ConditionalRule =>
     rule.id === example.id && rule.type === "conditional",
 )!;
-changed.otherwise.offset = 2;
-changed.branches[0].then.offset = -2;
+const offsetOutcome = (outcome: ConditionalOutcome) =>
+  outcome as TokenOffsetOutcome;
+offsetOutcome(changed.otherwise).offset = 2;
+offsetOutcome(changed.branches[0].then).offset = -2;
 const comparison = compareAuthoring(shipped, working);
 const fields = comparison.groups
   .flatMap((group) => group.items)
@@ -345,8 +358,8 @@ const resetRule = reset.rules.find(
   (rule): rule is ConditionalRule =>
     rule.id === example.id && rule.type === "conditional",
 )!;
-assert.equal(resetRule.otherwise.offset, 1);
-assert.equal(resetRule.branches[0].then.offset, -2);
+assert.equal(offsetOutcome(resetRule.otherwise).offset, 1);
+assert.equal(offsetOutcome(resetRule.branches[0].then).offset, -2);
 assert.equal(readPath(working, address.path), 2);
 assert.throws(
   () => restorePath({ ...working, rules: shipped.rules }, shipped, address),
@@ -442,6 +455,55 @@ assert.deepEqual(
   designSystemDefaults.system.rules.find((rule) => rule.id === example.id),
   example,
 );
+
+// Fixed-step results: the shipped Disabled rule picks one gray step per kind.
+const disabledRule = shipped.rules.find(
+  (rule): rule is ConditionalRule =>
+    rule.id === "d7e2a5c1-4b8f-4e36-9a0d-6c3f1b2e8a94" &&
+    rule.type === "conditional",
+)!;
+assert.ok(disabledRule && isRule(disabledRule));
+assert.deepEqual(conditionalIssues(disabledRule, sources), []);
+const ELEMENT = "1c9dc5cf-5df3-4d4b-a25a-cf24c7e53efa";
+const ATTRIBUTE = "ca732a26-decb-4746-9afc-3567ec0d445e";
+const disabledState = {
+  "8915faa1-1a27-48ce-b4fe-1ba29bf7505b":
+    "b22bd8a4-08c2-4186-ba99-cda3b29ad344",
+};
+for (const [classification, index] of [
+  [{ [ELEMENT]: "4f2c8e1a-7b3d-4a9e-9c51-2d6e8f0a3b47" }, 400],
+  [{ [ELEMENT]: "34e351e7-37c2-4df2-ac75-4f04e25272f3" }, 400],
+  [{ [ATTRIBUTE]: "d52e1d8b-48e0-4a02-9668-8c7cb5e25a62" }, 100],
+  [{ [ATTRIBUTE]: "157a59a8-44dd-4c1d-ac39-487201482d84" }, 300],
+] as const) {
+  const result = evaluateConditionalRule(
+    disabledRule,
+    { classification: { ...disabledState, ...classification }, modes: {} },
+    sources,
+  );
+  assert.equal(result.status, "ready");
+  if (result.status === "ready") {
+    assert.equal(result.matched, true);
+    assert.deepEqual(result.step, { index, familyId: "scale-gray" });
+  }
+}
+const notDisabled = evaluateConditionalRule(
+  disabledRule,
+  {
+    classification: { [ELEMENT]: "4f2c8e1a-7b3d-4a9e-9c51-2d6e8f0a3b47" },
+    modes: {},
+  },
+  sources,
+);
+assert.equal(notDisabled.status === "ready" && notDisabled.matched, false);
+for (const otherwise of [
+  { index: -100 },
+  { index: 1.5 },
+  { index: 400, familyId: " " },
+  { index: 400, offset: 1 },
+])
+  assert.equal(isRule({ ...disabledRule, otherwise }), false);
+
 console.log(
-  "Conditional rule truth table, references, tree updates, offsets, upgrades, Changes, resets, and library lifecycle passed.",
+  "Conditional rule truth table, references, tree updates, offsets, fixed steps, upgrades, Changes, resets, and library lifecycle passed.",
 );

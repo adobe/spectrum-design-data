@@ -1,5 +1,6 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { style } from "@react-spectrum/s2/style" with { type: "macro" };
+import { overSpectrumCheckerboard } from "../../components/transparencyBackground";
 
 const preview = style({
   display: "block",
@@ -22,6 +23,7 @@ export function ScaleColorPreview({
   size = "M",
   interpolation,
   fluid = false,
+  checkerboard = false,
 }: {
   colors: readonly string[];
   positions?: readonly number[];
@@ -31,6 +33,8 @@ export function ScaleColorPreview({
   size?: "S" | "M";
   interpolation?: "oklab" | "oklch";
   fluid?: boolean;
+  /** Draws the colors over Spectrum's opacity checkerboard, for colors with alpha. */
+  checkerboard?: boolean;
 }) {
   const stops = colors.flatMap((color, index) =>
     continuous
@@ -42,6 +46,9 @@ export function ScaleColorPreview({
           `${color} ${((index + 1) / colors.length) * 100}%`,
         ],
   );
+  const gradient = stops.length
+    ? `linear-gradient(to right${continuous && interpolation ? ` in ${interpolation}` : ""}, ${stops.join(", ")})`
+    : undefined;
   if (fluid && !continuous)
     return (
       <span
@@ -77,9 +84,10 @@ export function ScaleColorPreview({
       className={preview({ isSmall: size === "S" })}
       style={{
         ...(fluid && { width: "100%", height: 32, minWidth: 0 }),
-        ...(stops.length && {
-          background: `linear-gradient(to right${continuous && interpolation ? ` in ${interpolation}` : ""}, ${stops.join(", ")})`,
-        }),
+        ...(gradient &&
+          (checkerboard
+            ? overSpectrumCheckerboard(gradient)
+            : { background: gradient })),
         ...(background !== undefined && { backgroundColor: background }),
       }}
     />

@@ -63,6 +63,7 @@ import {
 } from "./colorOutput";
 import { opacityDocumentAtom, opacitySourceAtom } from "../opacity/state";
 import { browserOpacitySources } from "../opacity/output";
+import { browserTransparentScaleSources } from "../opacity/transparentScales";
 import { synchronizeOpacityRows } from "../opacity/generation";
 import { withValidatedAuthoringUpdates } from "../../state/authoringGuards";
 import {
@@ -128,6 +129,12 @@ export const browserTokenSourcesAtom = atom((get): BrowserTokenSource[] => {
     ),
     ...get(generatedCategoricalSourcesAtom),
     ...browserOpacitySources(
+      get(opacitySourceAtom),
+      get(activeModesAtom),
+      get(taxonomyDocumentAtom),
+      get(previewOverridesAtom),
+    ),
+    ...browserTransparentScaleSources(
       get(opacitySourceAtom),
       get(activeModesAtom),
       get(taxonomyDocumentAtom),

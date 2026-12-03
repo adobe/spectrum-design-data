@@ -48,10 +48,14 @@ export async function resolveColorOpacityValues(
       });
       let stdout = "",
         stderr = "";
-      const timer = setTimeout(() => {
-        child.kill();
-        reject(new Error("Token resolution timed out."));
-      }, 30000);
+      const timer = setTimeout(
+        () => {
+          child.kill();
+          reject(new Error("Token resolution timed out."));
+        },
+        // App batches cover every declared mode combination, so they grow far past the reference batch.
+        30000 + requests.queries.length / 10,
+      );
       child.on("error", reject);
       child.stdout.setEncoding("utf8").on("data", (chunk: string) => {
         stdout += chunk;

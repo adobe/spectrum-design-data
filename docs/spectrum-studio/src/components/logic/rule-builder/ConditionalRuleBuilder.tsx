@@ -27,9 +27,12 @@ import {
 } from "../../../features/logic/conditional";
 import {
   createRuleGroup,
+  isStepOutcome,
+  type ConditionalOutcome,
   type ConditionalRule,
   type RuleCondition,
   type RuleConditionGroup,
+  type TokenStepOutcome,
 } from "../../../features/logic/model";
 import "./rule-builder.css";
 
@@ -75,11 +78,19 @@ const orRail = style({ borderColor: "fuchsia-900" });
 
 type InlineEdit =
   | { kind: "condition"; value: RuleCondition; parentId?: string }
-  | { kind: "outcome"; id: string; offset: number };
+  | { kind: "outcome"; id: string; value: ConditionalOutcome };
+
+const SAME_COLOR = "same-color";
+const outcomeValid = (value: ConditionalOutcome) =>
+  isStepOutcome(value)
+    ? Number.isSafeInteger(value.index) && value.index >= 0
+    : Number.isSafeInteger(value.offset);
 
 export interface ConditionalRuleBuilderProps {
   rule: ConditionalRule;
   sources: readonly ConditionSource[];
+  /** Color families a fixed-step result can use instead of the Style's color. */
+  families?: readonly { id: string; label: string }[];
   onChange: (rule: ConditionalRule) => void;
   onEditingChange?: (editing: boolean) => void;
   isReadOnly?: boolean;
@@ -88,6 +99,7 @@ export interface ConditionalRuleBuilderProps {
 export function ConditionalRuleBuilder({
   rule,
   sources,
+  families = [],
   onChange,
   onEditingChange,
   isReadOnly = false,
@@ -213,13 +225,13 @@ export function ConditionalRuleBuilder({
         }));
       else changeCondition(editing.value);
     } else if (editing.id === "otherwise") {
-      onChange({ ...rule, otherwise: { offset: editing.offset } });
+      onChange({ ...rule, otherwise: editing.value });
     } else {
       onChange({
         ...rule,
         branches: rule.branches.map((branch) =>
           branch.id === editing.id
-            ? { ...branch, then: { offset: editing.offset } }
+            ? { ...branch, then: editing.value }
             : branch,
         ),
       });
@@ -234,7 +246,7 @@ export function ConditionalRuleBuilder({
         : undefined;
     const valid =
       editing.kind === "outcome"
-        ? Number.isSafeInteger(editing.offset)
+        ? outcomeValid(editing.value)
         : selected?.values.some((value) => value.id === editing.value.valueId);
     return (
       <div
@@ -315,13 +327,76 @@ export function ConditionalRuleBuilder({
             </Picker>
           </>
         ) : (
-          <NumberField
-            label="Token offset"
-            labelPosition="top"
-            value={editing.offset}
-            step={1}
-            onChange={(offset) => setEditing({ ...editing, offset })}
-          />
+          <>
+            <Picker
+              label="Result"
+              labelPosition="top"
+              selectedKey={isStepOutcome(editing.value) ? "step" : "offset"}
+              onSelectionChange={(key) => {
+                if (key === "step" && !isStepOutcome(editing.value))
+                  setEditing({ ...editing, value: { index: 0 } });
+                else if (key === "offset" && isStepOutcome(editing.value))
+                  setEditing({ ...editing, value: { offset: 0 } });
+              }}
+            >
+              <PickerItem id="offset">Offset</PickerItem>
+              <PickerItem id="step">Fixed step</PickerItem>
+            </Picker>
+            {isStepOutcome(editing.value) ? (
+              <>
+                <NumberField
+                  label="Step"
+                  labelPosition="top"
+                  value={editing.value.index}
+                  minValue={0}
+                  step={1}
+                  onChange={(index) =>
+                    setEditing({
+                      ...editing,
+                      value: { ...(editing.value as TokenStepOutcome), index },
+                    })
+                  }
+                />
+                <Picker
+                  label="Color"
+                  labelPosition="top"
+                  selectedKey={editing.value.familyId ?? SAME_COLOR}
+                  onSelectionChange={(key) => {
+                    const { index } = editing.value as TokenStepOutcome;
+                    setEditing({
+                      ...editing,
+                      value:
+                        key === SAME_COLOR || key === null
+                          ? { index }
+                          : { index, familyId: String(key) },
+                    });
+                  }}
+                >
+                  {[{ id: SAME_COLOR, label: "Same color" }, ...families].map(
+                    (family) => (
+                      <PickerItem
+                        key={family.id}
+                        id={family.id}
+                        textValue={family.label}
+                      >
+                        {family.label}
+                      </PickerItem>
+                    ),
+                  )}
+                </Picker>
+              </>
+            ) : (
+              <NumberField
+                label="Token offset"
+                labelPosition="top"
+                value={editing.value.offset}
+                step={1}
+                onChange={(offset) =>
+                  setEditing({ ...editing, value: { offset } })
+                }
+              />
+            )}
+          </>
         )}
         <Button size="S" variant="secondary" isDisabled={!valid} onPress={save}>
           Save
@@ -516,7 +591,15 @@ export function ConditionalRuleBuilder({
       </div>
     );
   }
-  function outcome(id: string, offset: number, prefix: string) {
+  function outcomeText(value: ConditionalOutcome) {
+    if (!isStepOutcome(value))
+      return `offset token by ${value.offset > 0 ? "+" : ""}${value.offset}`;
+    const family = families.find((item) => item.id === value.familyId);
+    return value.familyId
+      ? `use ${family?.label ?? "an unavailable color"} step ${value.index}`
+      : `use step ${value.index} of the same color`;
+  }
+  function outcome(id: string, value: ConditionalOutcome, prefix: string) {
     return (
       <div className={itemStyles} data-statement-id={id}>
         {editing?.kind === "outcome" && editing.id === id ? (
@@ -524,15 +607,14 @@ export function ConditionalRuleBuilder({
         ) : (
           <div className={row}>
             <span className={sentence}>
-              <strong>{prefix}</strong> offset token by {offset > 0 ? "+" : ""}
-              {offset}
+              <strong>{prefix}</strong> {outcomeText(value)}
             </span>
             {!isReadOnly && (
               <ActionButton
                 isQuiet
                 size="S"
-                aria-label={`Edit ${prefix.toLowerCase()} offset`}
-                onPress={() => begin({ kind: "outcome", id, offset })}
+                aria-label={`Edit ${prefix.toLowerCase()} result`}
+                onPress={() => begin({ kind: "outcome", id, value })}
               >
                 <Edit />
               </ActionButton>
@@ -576,7 +658,7 @@ export function ConditionalRuleBuilder({
               )}
             </div>
             {renderGroup(branch.when, `Branch ${index + 1} conditions`)}
-            {outcome(branch.id, branch.then.offset, "Then")}
+            {outcome(branch.id, branch.then, "Then")}
           </div>
         ))}
         {!isReadOnly && (
@@ -606,7 +688,7 @@ export function ConditionalRuleBuilder({
         )}
         {outcome(
           "otherwise",
-          rule.otherwise.offset,
+          rule.otherwise,
           rule.branches.length ? "Otherwise" : "Then",
         )}
       </div>

@@ -21,6 +21,7 @@ import {
 } from "../modes/combinations";
 import { opacityStopsEnabled } from "../color-system/colorScaleType";
 import { opacityOutputIssues } from "../opacity/output";
+import { isTransparentScaleGroup } from "../opacity/transparentScales";
 import { isFoundationPublished } from "../foundations/types";
 import { WORKFLOW_ICON_SCALE_ID } from "../icons/model";
 import { buildTshirtArtifacts } from "../design-data/tshirtArtifacts";
@@ -168,7 +169,11 @@ function projectPrimitiveRows(
         !isFoundationPublished(snapshot.typography)
       )
         continue;
-      if (token.validationError) throw new Error(token.validationError);
+      if (token.validationError) {
+        // The Opacity editor reports these; one invalid swatch must not hide every change.
+        if (isTransparentScaleGroup(token.groupId)) continue;
+        throw new Error(token.validationError);
+      }
       const scope = scopeKey(token, snapshot, key, other);
       const values = result.get(token.id) ?? new Map<string, ValueRow>();
       const previous = values.get(scope);
@@ -263,6 +268,17 @@ function dependencyPaths(
     const source = token.dataVis.source;
     if (!token.dataVis.static && source.kind === "ui-swatch")
       uiScale(source.scaleId, source.contrastId);
+  } else if (isTransparentScaleGroup(token.groupId)) {
+    const scaleId = token.groupId.slice("transparent-scale:".length);
+    paths.push(entity("opacity", "transparentScales", scaleId));
+    if (token.taxonomySource?.stepId)
+      paths.push(entity("opacity", "levels", token.taxonomySource.stepId));
+    paths.push(["opacity", "polarityCompensation"]);
+    const keyColor = snapshot.opacity?.transparentScales?.find(
+      (scale) => scale.id === scaleId,
+    )?.keyColor;
+    if (keyColor && "paletteColorId" in keyColor)
+      paths.push(entity("colorSystem", "palette", keyColor.paletteColorId));
   } else if (token.type === "colors") {
     uiScale(token.groupId, token.taxonomySource?.stepId);
   } else if (token.fontId) {

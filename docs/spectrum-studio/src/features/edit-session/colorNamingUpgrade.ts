@@ -21,13 +21,24 @@ export function upgradeColorNamingSnapshot(snapshot: unknown): unknown {
   const previous = taxonomy.terms.find(
     (term) => term.id === color.id && term.categoryId === color.categoryId,
   );
-  if (!previous || previous.includeInProjections !== undefined) return snapshot;
+  if (
+    !previous ||
+    previous.projectedTokenTiers !== undefined ||
+    previous.includeInProjections === true
+  )
+    return snapshot;
   return {
     ...snapshot,
     taxonomy: {
       ...taxonomy,
       terms: taxonomy.terms.map((term) =>
-        term.id === color.id ? { ...term, includeInProjections: false } : term,
+        term.id === color.id
+          ? {
+              ...term,
+              includeInProjections: color.includeInProjections,
+              projectedTokenTiers: color.projectedTokenTiers,
+            }
+          : term,
       ),
     },
   };

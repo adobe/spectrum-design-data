@@ -109,11 +109,15 @@ export function createScopedStyleCatalog() {
       );
       const owners = new Set(changed.map((recipe) => recipe.id));
       const output = buildStyleArtifacts(
-        { ...candidate.styles!, recipes: changed, colorRoles: [] },
+        { ...candidate.styles!, recipes: changed },
         input.taxonomy,
         input.rules,
         input.modeSets,
         prepared.contexts,
+        undefined,
+        false,
+        true,
+        false,
       );
       if (output.issues.length)
         return componentTokenCatalog(candidate, colorWitness);

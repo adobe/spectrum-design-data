@@ -5,6 +5,7 @@ import { createValuePreview, sourceValuePreview } from "../tokens/valuePreview";
 import type { BrowserTokenSource } from "../tokens/browserModel";
 import type { OpacityDocument } from "./model";
 import { swatchIndex } from "../scales/swatchIndices";
+import { isTransparentScaleGroup } from "./transparentScales";
 
 export function opacityFields(
   document?: OpacityDocument,
@@ -20,8 +21,26 @@ export function opacityFields(
     fields.set(`levels/${level.id}/value`, level.value);
     fields.set(`levels/${level.id}/scaleIndex`, swatchIndex(level, position));
   }
+  const scales = document.transparentScales ?? [];
+  if (scales.length) {
+    fields.set(
+      "transparentScaleOrder",
+      scales.map((scale) => scale.id),
+    );
+    for (const scale of scales) {
+      fields.set(`transparentScales/${scale.id}/nameRef`, scale.nameRef);
+      fields.set(`transparentScales/${scale.id}/static`, scale.static);
+      fields.set(`transparentScales/${scale.id}/keyColor`, scale.keyColor);
+    }
+  }
   return fields;
 }
+
+type Collection = "levels" | "transparentScales";
+const ORDER_KEYS: Record<string, Collection> = {
+  levelOrder: "levels",
+  transparentScaleOrder: "transparentScales",
+};
 
 export function opacityChanges(
   before?: OpacityDocument,
@@ -34,30 +53,34 @@ export function opacityChanges(
   ].flatMap((key) => {
     if (JSON.stringify(old.get(key)) === JSON.stringify(next.get(key)))
       return [];
-    const id = key.startsWith("levels/") ? key.split("/")[1] : undefined;
+    const [head, id, field] = key.split("/");
+    const collection: Collection | undefined =
+      ORDER_KEYS[key] ??
+      (head === "levels" || head === "transparentScales" ? head : undefined);
+    const items = (document?: OpacityDocument): { id: string }[] =>
+      (collection && document?.[collection]) || [];
     const membership =
-      id &&
-      (!before?.levels.some((level) => level.id === id) ||
-        !after?.levels.some((level) => level.id === id));
+      id !== undefined &&
+      (!items(before).some((item) => item.id === id) ||
+        !items(after).some((item) => item.id === id));
     const path: SourcePath =
-      key === "levelOrder"
-        ? ["opacity", "levels"]
-        : id
+      collection && ORDER_KEYS[key]
+        ? ["opacity", collection]
+        : collection && id
           ? [
               "opacity",
-              "levels",
+              collection,
               { key: "id", id },
-              ...(membership ? [] : [key.split("/")[2]]),
+              ...(membership ? [] : [field]),
             ]
           : ["opacity", key];
-    const expected =
-      key === "levelOrder"
-        ? after?.levels
-        : membership
-          ? after?.levels.find((level) => level.id === id)
-          : key.endsWith("/scaleIndex")
-            ? after?.levels.find((level) => level.id === id)?.scaleIndex
-            : next.get(key);
+    const expected = ORDER_KEYS[key]
+      ? collection && after?.[collection]
+      : membership
+        ? items(after).find((item) => item.id === id)
+        : key.endsWith("/scaleIndex")
+          ? after?.levels.find((level) => level.id === id)?.scaleIndex
+          : next.get(key);
     return [
       {
         key,
@@ -66,16 +89,18 @@ export function opacityChanges(
         address: {
           path,
           expected,
-          ...(key === "levelOrder" && { collectionOrder: true }),
+          ...(ORDER_KEYS[key] && { collectionOrder: true }),
         },
-        ...(key.endsWith("/value") &&
+        ...(head === "levels" &&
+          key.endsWith("/value") &&
           typeof old.get(key) === "number" && {
             beforePreview: createValuePreview(
               "opacity",
               old.get(key) as number,
             ),
           }),
-        ...(key.endsWith("/value") &&
+        ...(head === "levels" &&
+          key.endsWith("/value") &&
           typeof next.get(key) === "number" && {
             afterPreview: createValuePreview(
               "opacity",
@@ -111,16 +136,14 @@ export function opacityTokenChanges(
 ): ChangeItem[] {
   const items = new Map<string, ChangeItem>();
   const seen = new Set<string>();
+  const owned = (token: BrowserTokenSource) =>
+    token.type === "opacity" || isTransparentScaleGroup(token.groupId);
   for (const combination of combinations) {
     const before = new Map(
-      combination.baseline
-        .filter((token) => token.type === "opacity")
-        .map((token) => [token.id, token]),
+      combination.baseline.filter(owned).map((token) => [token.id, token]),
     );
     const after = new Map(
-      combination.sources
-        .filter((token) => token.type === "opacity")
-        .map((token) => [token.id, token]),
+      combination.sources.filter(owned).map((token) => [token.id, token]),
     );
     for (const id of new Set([...before.keys(), ...after.keys()])) {
       const old = before.get(id),
@@ -149,11 +172,20 @@ export function opacityTokenChanges(
           after: next?.name,
           generated: true,
         });
-      if (old?.value !== next?.value)
+      if (old?.value !== next?.value) {
+        const transparent = (next ?? old)!.type === "colors";
         item.fields.push({
-          key: `Opacity value ${scope}`,
-          before: old && `${Math.round(Number(old.value) * 100)}%`,
-          after: next && `${Math.round(Number(next.value) * 100)}%`,
+          key: `${transparent ? "Color" : "Opacity"} value ${scope}`,
+          before:
+            old &&
+            (transparent
+              ? String(old.value)
+              : `${Math.round(Number(old.value) * 100)}%`),
+          after:
+            next &&
+            (transparent
+              ? String(next.value)
+              : `${Math.round(Number(next.value) * 100)}%`),
           generated: !next?.resolvedValue?.overridden,
           tokenValue: {
             tokenId: id,
@@ -163,6 +195,7 @@ export function opacityTokenChanges(
           ...(old && { beforePreview: sourceValuePreview(old) }),
           ...(next && { afterPreview: sourceValuePreview(next) }),
         });
+      }
       items.set(id, item);
     }
   }

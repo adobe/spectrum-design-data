@@ -47,10 +47,24 @@ function serializedName(row: CanonicalAliasRow, axes: Set<string>) {
   return result;
 }
 
-/** Reconcile authored identities once; generation only reads the resulting publications. */
+/** Design-data IDs approved for a Studio source coordinate, keyed by mode context. */
+export type IdentityAdoptions = ReadonlyMap<
+  string,
+  { conceptId: string; rows: Record<string, string> }
+>;
+
+/**
+ * Reconcile authored identities once; generation only reads the resulting publications.
+ * Existing identities are kept unless `adoptions` explicitly replaces them; references
+ * to the replaced IDs are rewritten to the adopted ones.
+ */
 export function upgradeCanonicalTokenIdentities<
   T extends TshirtAuthoringSource & { components?: ComponentsDocument },
->(snapshot: T, allocations = new Map<string, string>()): T {
+>(
+  snapshot: T,
+  allocations = new Map<string, string>(),
+  adoptions: IdentityAdoptions = new Map(),
+): T {
   const source = completeAliasSource(snapshot);
   for (const edit of Object.values(source.browserTokenEdits)) {
     const identity = edit.authoring?.identity;
@@ -158,6 +172,7 @@ export function upgradeCanonicalTokenIdentities<
   }
   for (const [coordinate, group] of generated) {
     const existing = tokenIdentity(reconciledEdits, coordinate);
+    const adopted = adoptions.get(coordinate);
     const namedCandidates =
       names.get(canonicalJson(serializedName(group[0], axes))) ?? [];
     const concepts = new Set(namedCandidates.map((token) => token.conceptId));
@@ -168,6 +183,7 @@ export function upgradeCanonicalTokenIdentities<
       return !owner || owner === coordinate || generated.has(owner);
     });
     const conceptId =
+      adopted?.conceptId ??
       existing?.conceptId ??
       candidates[0]?.conceptId ??
       allocate(`concept:${coordinate}`);
@@ -182,7 +198,7 @@ export function upgradeCanonicalTokenIdentities<
       sourceId: coordinate,
       conceptId,
       name,
-      rows: { ...existing?.rows },
+      rows: { ...existing?.rows, ...adopted?.rows },
     };
     const property = serializedName(group[0], axes).property;
     if (!identity.name.property && typeof property === "string")
@@ -239,13 +255,19 @@ export function upgradeCanonicalTokenIdentities<
       throw new Error(
         `Token sources ${claimed.sourceId} and ${coordinate} claim the same canonical concept. Resolve the conflicting publications before saving.`,
       );
-    const old = edits[coordinate];
+    // An adopted identity moves the edit from the previously published concept key.
+    const previousKey =
+      existing && existing.conceptId !== conceptId
+        ? existing.conceptId
+        : coordinate;
+    const old = edits[previousKey];
     const current = edits[conceptId];
     if (old && current && canonicalJson(old) !== canonicalJson(current))
       throw new Error(
-        `Token edits for ${coordinate} and ${conceptId} conflict. Resolve them before adopting canonical identity.`,
+        `Token edits for ${previousKey} and ${conceptId} conflict. Resolve them before adopting canonical identity.`,
       );
     if (coordinate !== conceptId) delete edits[coordinate];
+    if (previousKey !== conceptId) delete edits[previousKey];
     const previous = current ?? old;
     edits[conceptId] = {
       ...(previous ?? { values: {} }),

@@ -8,7 +8,10 @@ import {
 } from "../../features/tokens/valuePreview";
 import { TextValuePreview } from "./TextValuePreview";
 import { IconValuePreview } from "./IconValuePreview";
-import { transparencyBackground } from "../transparencyBackground";
+import {
+  overCheckerboard,
+  transparencyBackground,
+} from "../transparencyBackground";
 import { elementsSurfaceStyleAtom } from "../../state/view/elementsSurface";
 import type { ElementsSurfaceStyle } from "../../features/color-system/previewSurface";
 import "./ValuePreview.css";
@@ -26,6 +29,23 @@ export interface ValuePreviewProps extends PreviewTextOptions {
   sampleText?: string;
 }
 
+/** Checkerboard colors from the authored elements surface, or a local override. */
+function useCheckerboardColors(localSurface?: ElementsSurfaceStyle) {
+  const authoredSurface = useAtomValue(elementsSurfaceStyleAtom);
+  const surface = localSurface ?? authoredSurface;
+  return {
+    surface,
+    colors: {
+      "--checkerboard-theme-base": surface["--checkerboard-base"],
+      "--checkerboard-theme-alternate": surface["--checkerboard-alternate"],
+      ...(localSurface && {
+        "--checkerboard-base": localSurface["--checkerboard-base"],
+        "--checkerboard-alternate": localSurface["--checkerboard-alternate"],
+      }),
+    },
+  };
+}
+
 function OpacityShape({
   value,
   surface: localSurface,
@@ -33,16 +53,7 @@ function OpacityShape({
   value: number;
   surface?: ElementsSurfaceStyle;
 }) {
-  const authoredSurface = useAtomValue(elementsSurfaceStyleAtom);
-  const surface = localSurface ?? authoredSurface;
-  const colors = {
-    "--checkerboard-theme-base": surface["--checkerboard-base"],
-    "--checkerboard-theme-alternate": surface["--checkerboard-alternate"],
-    ...(localSurface && {
-      "--checkerboard-base": localSurface["--checkerboard-base"],
-      "--checkerboard-alternate": localSurface["--checkerboard-alternate"],
-    }),
-  };
+  const { surface, colors } = useCheckerboardColors(localSurface);
   return (
     <span
       aria-hidden="true"
@@ -55,6 +66,30 @@ function OpacityShape({
             : `var(--elements-preview-foreground, ${surface["--elements-preview-foreground"]})`,
           value,
         ),
+      }}
+    />
+  );
+}
+
+/** A color drawn over the opacity checkerboard, so alpha values preview accurately. */
+function ColorShape({
+  color,
+  surface,
+  edge,
+}: {
+  color: string;
+  surface?: ElementsSurfaceStyle;
+  edge?: CSSProperties["boxShadow"];
+}) {
+  const { colors } = useCheckerboardColors(surface);
+  return (
+    <span
+      aria-hidden="true"
+      className="valuePreviewShape valuePreviewShape-color"
+      style={{
+        ...colors,
+        ...overCheckerboard(`linear-gradient(${color}, ${color})`),
+        boxShadow: edge,
       }}
     />
   );
@@ -130,6 +165,12 @@ export function ValuePreview({
         <IconValuePreview icon={icon} style={styles} />
       ) : preview.kind === "opacity" ? (
         <OpacityShape value={Number(preview.value)} surface={opacitySurface} />
+      ) : kind === "color" && typeof styles?.backgroundColor === "string" ? (
+        <ColorShape
+          color={styles.backgroundColor}
+          surface={opacitySurface}
+          edge={styles.boxShadow}
+        />
       ) : (
         <span
           aria-hidden="true"

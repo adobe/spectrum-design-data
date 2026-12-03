@@ -1,6 +1,7 @@
 // Copyright 2026 Adobe. All rights reserved.
 import assert from "node:assert/strict";
 import {
+  overSpectrumCheckerboard,
   transparencyBackground,
   transparencyRampBackground,
 } from "../src/components/transparencyBackground";
@@ -127,4 +128,14 @@ assert.match(
   String(transparencyRampBackground("black").backgroundImage),
   /to bottom, rgb\(0 0 0 \/ 1\) 0%, transparent 100%/,
 );
+// Scale cards sit outside preview surfaces, so their checkerboard must not
+// rely on surface variables (an unset variable drops the whole background).
+const cardBackground = String(
+  overSpectrumCheckerboard("linear-gradient(red, blue)").backgroundImage,
+);
+assert.match(
+  cardBackground,
+  /^linear-gradient\(red, blue\), repeating-conic-gradient/,
+);
+assert.doesNotMatch(cardBackground, /var\(/);
 console.log("Opacity UI presentation checks passed.");

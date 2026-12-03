@@ -863,7 +863,7 @@
           }
         },
         "otherwise": {
-          "$ref": "#/definitions/TokenOffsetOutcome"
+          "$ref": "#/definitions/ConditionalOutcome"
         },
         "id": {
           "type": "string"
@@ -1048,7 +1048,7 @@
           "$ref": "#/definitions/RuleConditionGroup"
         },
         "then": {
-          "$ref": "#/definitions/TokenOffsetOutcome"
+          "$ref": "#/definitions/ConditionalOutcome"
         }
       },
       "additionalProperties": false,
@@ -1056,6 +1056,16 @@
         "id",
         "then",
         "when"
+      ]
+    },
+    "ConditionalOutcome": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/TokenOffsetOutcome"
+        },
+        {
+          "$ref": "#/definitions/TokenStepOutcome"
+        }
       ]
     },
     "TokenOffsetOutcome": {
@@ -1068,6 +1078,22 @@
       "additionalProperties": false,
       "required": [
         "offset"
+      ]
+    },
+    "TokenStepOutcome": {
+      "description": "Uses one fixed step; a color family replaces the Style's color and name.",
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "number"
+        },
+        "familyId": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "index"
       ]
     },
     "StylesDocument": {
@@ -1135,6 +1161,9 @@
         "name": {
           "$ref": "#/definitions/TaxonomyNameReference"
         },
+        "description": {
+          "type": "string"
+        },
         "classification": {
           "$ref": "#/definitions/Classification"
         },
@@ -1176,6 +1205,7 @@
       "enum": [
         "background",
         "border",
+        "color",
         "icon",
         "shadow",
         "text"
@@ -1209,328 +1239,6 @@
       "properties": {
         "color": {
           "description": "Required for every kind except shadow.",
-          "$ref": "#/definitions/StyleColor"
-        },
-        "fontFamily": {
-          "anyOf": [
-            {
-              "type": "object",
-              "properties": {
-                "$ref": {
-                  "type": "string"
-                }
-              },
-              "additionalProperties": false,
-              "required": [
-                "$ref"
-              ]
-            },
-            {
-              "type": "object",
-              "properties": {
-                "value": {
-                  "type": [
-                    "string",
-                    "number"
-                  ]
-                }
-              },
-              "additionalProperties": false,
-              "required": [
-                "value"
-              ]
-            }
-          ]
-        },
-        "fontWeight": {
-          "anyOf": [
-            {
-              "type": "object",
-              "properties": {
-                "$ref": {
-                  "type": "string"
-                }
-              },
-              "additionalProperties": false,
-              "required": [
-                "$ref"
-              ]
-            },
-            {
-              "type": "object",
-              "properties": {
-                "value": {
-                  "type": [
-                    "string",
-                    "number"
-                  ]
-                }
-              },
-              "additionalProperties": false,
-              "required": [
-                "value"
-              ]
-            }
-          ]
-        },
-        "lineHeight": {
-          "type": "object",
-          "properties": {
-            "metricId": {
-              "type": "string"
-            }
-          },
-          "additionalProperties": false,
-          "required": [
-            "metricId"
-          ]
-        },
-        "borderWidth": {
-          "anyOf": [
-            {
-              "type": "object",
-              "properties": {
-                "$ref": {
-                  "type": "string"
-                }
-              },
-              "additionalProperties": false,
-              "required": [
-                "$ref"
-              ]
-            },
-            {
-              "type": "object",
-              "properties": {
-                "value": {
-                  "type": [
-                    "string",
-                    "number"
-                  ]
-                }
-              },
-              "additionalProperties": false,
-              "required": [
-                "value"
-              ]
-            }
-          ]
-        },
-        "shadow": {
-          "$ref": "#/definitions/StyleShadow"
-        }
-      },
-      "additionalProperties": false
-    },
-    "StyleColor": {
-      "anyOf": [
-        {
-          "type": "object",
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "single"
-            },
-            "binding": {
-              "$ref": "#/definitions/StyleBinding"
-            }
-          },
-          "additionalProperties": false,
-          "required": [
-            "binding",
-            "kind"
-          ]
-        },
-        {
-          "type": "object",
-          "properties": {
-            "kind": {
-              "type": "string",
-              "const": "families"
-            },
-            "familyIds": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            },
-            "scaleIndex": {
-              "type": "number"
-            },
-            "indexModes": {
-              "type": "object",
-              "properties": {
-                "modeSetId": {
-                  "type": "string"
-                },
-                "values": {
-                  "type": "object",
-                  "additionalProperties": {
-                    "type": "number"
-                  }
-                }
-              },
-              "additionalProperties": false,
-              "required": [
-                "modeSetId",
-                "values"
-              ]
-            }
-          },
-          "additionalProperties": false,
-          "required": [
-            "familyIds",
-            "kind",
-            "scaleIndex"
-          ]
-        }
-      ]
-    },
-    "StyleBinding": {
-      "anyOf": [
-        {
-          "type": "object",
-          "properties": {
-            "$ref": {
-              "type": "string"
-            }
-          },
-          "additionalProperties": false,
-          "required": [
-            "$ref"
-          ]
-        },
-        {
-          "type": "object",
-          "properties": {
-            "value": {
-              "type": [
-                "string",
-                "number"
-              ]
-            }
-          },
-          "additionalProperties": false,
-          "required": [
-            "value"
-          ]
-        }
-      ]
-    },
-    "StyleShadow": {
-      "type": "object",
-      "properties": {
-        "elevationId": {
-          "type": "string"
-        },
-        "scaleIndex": {
-          "type": "number"
-        }
-      },
-      "additionalProperties": false,
-      "required": [
-        "elevationId",
-        "scaleIndex"
-      ]
-    },
-    "OptionProperty": {
-      "anyOf": [
-        {
-          "$ref": "#/definitions/BooleanProperty"
-        },
-        {
-          "$ref": "#/definitions/VariantProperty"
-        }
-      ]
-    },
-    "BooleanProperty": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "kind": {
-          "type": "string",
-          "const": "boolean"
-        },
-        "name": {
-          "type": "string"
-        },
-        "defaultValue": {
-          "type": "boolean"
-        }
-      },
-      "additionalProperties": false,
-      "required": [
-        "defaultValue",
-        "id",
-        "kind",
-        "name"
-      ]
-    },
-    "VariantProperty": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "kind": {
-          "type": "string",
-          "const": "variant"
-        },
-        "name": {
-          "type": "string"
-        },
-        "categoryId": {
-          "type": "string"
-        },
-        "classification": {
-          "$ref": "#/definitions/Classification"
-        },
-        "defaultOptionId": {
-          "type": "string"
-        },
-        "options": {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/VariantOption"
-          }
-        }
-      },
-      "additionalProperties": false,
-      "required": [
-        "classification",
-        "defaultOptionId",
-        "id",
-        "kind",
-        "name",
-        "options"
-      ]
-    },
-    "VariantOption": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "name": {
-          "type": "string"
-        },
-        "classification": {
-          "$ref": "#/definitions/Classification"
-        }
-      },
-      "additionalProperties": false,
-      "required": [
-        "classification",
-        "id",
-        "name"
-      ]
-    },
-    "Partial<StyleAppearance>": {
-      "type": "object",
-      "properties": {
-        "color": {
           "anyOf": [
             {
               "type": "object",
@@ -1575,6 +1283,23 @@
                       "type": "object",
                       "additionalProperties": {
                         "type": "number"
+                      }
+                    },
+                    "families": {
+                      "description": "Per-mode color family; only valid with exactly one family.",
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "familyValues": {
+                      "description": "Per-family step exceptions that replace `values` for that family.",
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "number"
+                        }
                       }
                     }
                   },
@@ -1698,6 +1423,349 @@
               ]
             }
           ]
+        },
+        "shadow": {
+          "description": "References one Elevation level; shadow values are never copied.",
+          "$ref": "#/definitions/StyleShadow"
+        }
+      },
+      "additionalProperties": false
+    },
+    "StyleBinding": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "$ref": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "$ref"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "number"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "value"
+          ]
+        }
+      ]
+    },
+    "StyleShadow": {
+      "description": "References one Elevation level; shadow values are never copied.",
+      "type": "object",
+      "properties": {
+        "elevationId": {
+          "type": "string"
+        },
+        "scaleIndex": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "elevationId",
+        "scaleIndex"
+      ]
+    },
+    "OptionProperty": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/BooleanProperty"
+        },
+        {
+          "$ref": "#/definitions/VariantProperty"
+        }
+      ]
+    },
+    "BooleanProperty": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "const": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "defaultValue": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "defaultValue",
+        "id",
+        "kind",
+        "name"
+      ]
+    },
+    "VariantProperty": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "const": "variant"
+        },
+        "name": {
+          "type": "string"
+        },
+        "categoryId": {
+          "type": "string"
+        },
+        "classification": {
+          "$ref": "#/definitions/Classification"
+        },
+        "defaultOptionId": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/VariantOption"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "classification",
+        "defaultOptionId",
+        "id",
+        "kind",
+        "name",
+        "options"
+      ]
+    },
+    "VariantOption": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "classification": {
+          "$ref": "#/definitions/Classification"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "classification",
+        "id",
+        "name"
+      ]
+    },
+    "Partial<StyleAppearance>": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "description": "Required for every kind except shadow.",
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "single"
+                },
+                "binding": {
+                  "$ref": "#/definitions/StyleBinding"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "binding",
+                "kind"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "families"
+                },
+                "familyIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "scaleIndex": {
+                  "type": "number"
+                },
+                "indexModes": {
+                  "type": "object",
+                  "properties": {
+                    "modeSetId": {
+                      "type": "string"
+                    },
+                    "values": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "number"
+                      }
+                    },
+                    "families": {
+                      "description": "Per-mode color family; only valid with exactly one family.",
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "familyValues": {
+                      "description": "Per-family step exceptions that replace `values` for that family.",
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "modeSetId",
+                    "values"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "familyIds",
+                "kind",
+                "scaleIndex"
+              ]
+            }
+          ]
+        },
+        "fontFamily": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "$ref": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "$ref"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "value"
+              ]
+            }
+          ]
+        },
+        "fontWeight": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "$ref": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "$ref"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "value"
+              ]
+            }
+          ]
+        },
+        "lineHeight": {
+          "type": "object",
+          "properties": {
+            "metricId": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "metricId"
+          ]
+        },
+        "borderWidth": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "$ref": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "$ref"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": [
+                    "string",
+                    "number"
+                  ]
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "value"
+              ]
+            }
+          ]
+        },
+        "shadow": {
+          "description": "References one Elevation level; shadow values are never copied.",
+          "$ref": "#/definitions/StyleShadow"
         }
       },
       "additionalProperties": false
@@ -3235,6 +3303,18 @@
           "description": "Omit this term without removing its classification. The category still controls inclusion.",
           "type": "boolean"
         },
+        "projectedTokenTiers": {
+          "description": "When set, the term appears in names only for these token tiers. Projections without a tier omit it.",
+          "type": "array",
+          "items": {
+            "enum": [
+              "component",
+              "primitive",
+              "semantic"
+            ],
+            "type": "string"
+          }
+        },
         "lifecycle": {
           "description": "Set when the term is deprecated; `replacedBy` names a term in the same category.",
           "$ref": "#/definitions/ItemLifecycle"
@@ -4245,6 +4325,12 @@
           "items": {
             "$ref": "#/definitions/OpacityLevel"
           }
+        },
+        "transparentScales": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TransparentScale"
+          }
         }
       },
       "additionalProperties": false,
@@ -4278,6 +4364,63 @@
         "id",
         "rows",
         "value"
+      ]
+    },
+    "TransparentScale": {
+      "description": "One key color shown at every opacity level; swatches are derived, never stored.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "type": "string"
+        },
+        "nameRef": {
+          "$ref": "#/definitions/TaxonomyNameReference",
+          "description": "Registered Color family term used in generated names."
+        },
+        "static": {
+          "description": "Uses each level's base value in every mode, and adds the `static` term.",
+          "type": "boolean"
+        },
+        "keyColor": {
+          "$ref": "#/definitions/TransparentKeyColor"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "keyColor",
+        "nameRef",
+        "static"
+      ]
+    },
+    "TransparentKeyColor": {
+      "description": "Links a Palette color, or holds a custom CSS color. Its alpha is ignored.",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "paletteColorId": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "paletteColorId"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "value"
+          ]
+        }
       ]
     },
     "CanonicalColorDocument": {

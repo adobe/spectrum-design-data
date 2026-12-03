@@ -113,3 +113,43 @@ export const Narrow: Story = {
   name: "Narrow panel",
   parameters: { viewport: { defaultViewport: "narrow" } },
 };
+
+export const TransparentScaleCards: Story = {
+  name: "Transparent color scale cards and editor",
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole("tab", { name: "Transparent color scales" }),
+    );
+    const card = canvas.getByRole("button", {
+      name: "Transparent static black",
+    });
+    await expect(card).toHaveTextContent("Black");
+    await expect(card).toHaveTextContent("Static");
+    await userEvent.click(card);
+    const body = within(canvasElement.ownerDocument.body);
+    const dialog = within(
+      await body.findByRole("dialog", {
+        name: "Edit Transparent static black scale",
+      }),
+    );
+    await expect(
+      dialog.getByRole("combobox", { name: "Color family" }),
+    ).toBeVisible();
+    await expect(
+      dialog.getByText(
+        "Scales created from a single key color via transparencies",
+      ),
+    ).toBeVisible();
+    await expect(dialog.getByRole("switch", { name: "Static" })).toBeChecked();
+    await userEvent.keyboard("{Escape}");
+    await expect(canvas.getByText("Choosing transparent colors")).toBeVisible();
+    await userEvent.click(
+      canvas.getByRole("link", { name: "contrast can vary" }),
+    );
+    await expect(
+      await body.findByRole("dialog", { name: "Why contrast varies" }),
+    ).toBeVisible();
+    canvasElement.dataset.playComplete = "true";
+  },
+};

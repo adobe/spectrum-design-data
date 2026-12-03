@@ -168,6 +168,21 @@ export function authoringOutputMetadata(
       pointer: "/system/foundations/opacity/polarityCompensation",
     }));
     metadata.recipes.push(opacity);
+    const transparent = system.foundations.opacity.transparentScales ?? [];
+    if (transparent.length)
+      metadata.recipes.push(
+        recipe(
+          "transparent-scale",
+          "/system/foundations/opacity/transparentScales",
+          "resolveTransparentScale",
+          transparent.flatMap((scale) => [
+            scale.nameRef.termId,
+            ...("paletteColorId" in scale.keyColor
+              ? [scale.keyColor.paletteColorId]
+              : []),
+          ]),
+        ),
+      );
     metadata.limitations.push(
       "Opacity uses the Studio-local opacity contract, not an upstream modern value-type schema (LTAX-002, LTAX-003, LTAX-005, LTAX-007, LTAX-016).",
     );

@@ -83,7 +83,17 @@
         "design-data field and term registries do not yet use the Studio Registry vocabulary",
         "RFC has not been submitted or accepted"
       ],
-      "history": []
+      "history": [
+        {
+          "date": "2026-12-02",
+          "event": "Added Opacity transparent color scales. Studio names their swatches with separate Registry terms (renderingBehavior transparent, optional modeBehavior static, then a colorFamily term such as black), for example transparent-static-black-25. Design-data instead uses one compound colorFamily value such as transparent-static-black. The existing crosswalk rules that drop renderingBehavior and modeBehavior in comparison apply unchanged; no new rule kind is added, and comparison differences remain diagnostics. Direction, owner, RFC state and blockers are unchanged.",
+          "evidence": [
+            "src/data/taxonomy-crosswalk.json",
+            "src/features/opacity/transparentScales.ts",
+            "tests/transparent-scales.ts"
+          ]
+        }
+      ]
     },
     {
       "id": "LTAX-022",

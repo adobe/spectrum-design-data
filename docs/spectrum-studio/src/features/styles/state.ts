@@ -172,6 +172,7 @@ function scopedStyleArtifacts(
       source.taxonomy,
       source.rules,
       source.modeSets,
+      document.colorRoles,
     ];
     const entry = cache.get(recipe.id) ?? {};
     const previous = entry[kind];
@@ -182,7 +183,6 @@ function scopedStyleArtifacts(
         ...document,
         recipes: [recipe],
         publications: rows ?? [],
-        colorRoles: [],
       },
       source.taxonomy,
       source.rules,
@@ -190,6 +190,7 @@ function scopedStyleArtifacts(
       contexts,
       undefined,
       kind === "preview",
+      false,
       false,
     );
     entry[kind] = { inputs, artifacts };

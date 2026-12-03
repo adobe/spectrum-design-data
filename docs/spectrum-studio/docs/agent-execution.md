@@ -69,6 +69,9 @@ sessions/worktrees: their combined reservation cannot exceed 1 GiB.
 
 Approved heavy invocations run alone, reserving 4 GiB, at most 48 owned processes
 and a 180-second selection deadline. They cannot overlap small invocations.
+After a heavy check times out and the user approves a longer retry, add
+`--timeout-approved <minutes>` (1 to 10, heavy only) to raise both deadlines for
+that one invocation; the default stays 180 seconds.
 Both local classes limit each check's log to 2 MiB. Accounting includes the
 runner itself and its owned workload descendants, not just the child command.
 
