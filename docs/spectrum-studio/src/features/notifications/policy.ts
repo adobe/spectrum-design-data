@@ -66,6 +66,7 @@ export const NOTIFICATION_KINDS = {
   dataVisColorStop: { noun: "Data vis color stop", tier: "part" },
   dimensionScale: { noun: "Scale", tier: "item" },
   opacityLevel: { noun: "Opacity level", tier: "item" },
+  transparentScale: { noun: "Transparent color scale", tier: "item" },
   lineHeight: { noun: "Line height", tier: "item" },
   font: { noun: "Font", tier: "item" },
   shadowLayer: { noun: "Shadow layer", tier: "part" },

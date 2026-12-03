@@ -1,7 +1,7 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { dataAttribute } from "../color-system/cssLibrary";
 import { modeCombinationCount } from "../modes/combinations";
-import type { Mode } from "../modes/model";
+import type { Mode, ModeSet } from "../modes/model";
 import type { PreviewOverrides } from "../modes/previewState";
 import {
   blockingProjectionIssues,
@@ -149,20 +149,25 @@ export function buildOpacityCss(
       )?.validationError;
       if (issue) throw new Error(issue);
       if (!tokens.length) return "";
-      const attributes = modes.map(
-        (mode, index) =>
-          `[${dataAttribute(axes[index].key)}=${JSON.stringify(mode.key)}]`,
-      );
-      const selected = attributes.filter(
-        (_, index) => modes[index].id !== axes[index].defaultModeId,
-      );
-      const selector = [
-        ...new Set([selected.join("") || ":root", attributes.join("")]),
-      ]
-        .filter(Boolean)
-        .join(", ");
-      return `${selector} {\n${tokens.map((token) => `  --${token.name}: ${token.value};`).join("\n")}\n}`;
+      return `${modeContextSelector(axes, modes)} {\n${tokens.map((token) => `  --${token.name}: ${token.value};`).join("\n")}\n}`;
     })
     .filter(Boolean)
     .join("\n\n");
+}
+
+/** CSS selector for one mode context; default modes also match `:root`. */
+export function modeContextSelector(
+  axes: readonly ModeSet[],
+  modes: readonly Mode[],
+): string {
+  const attributes = modes.map(
+    (mode, index) =>
+      `[${dataAttribute(axes[index].key)}=${JSON.stringify(mode.key)}]`,
+  );
+  const selected = attributes.filter(
+    (_, index) => modes[index].id !== axes[index].defaultModeId,
+  );
+  return [...new Set([selected.join("") || ":root", attributes.join("")])]
+    .filter(Boolean)
+    .join(", ");
 }

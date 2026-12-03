@@ -58,7 +58,7 @@ shipped.taxonomy = registerOpacityVocabulary(
   shipped.taxonomy!,
   shipped.opacity,
 );
-const target = shipped.opacity.levels[7];
+const target = shipped.opacity.levels[8];
 const row = opacityRows(shipped, shipped.taxonomy).find(
   (row) => row.conceptId === target.id,
 )!;
@@ -97,7 +97,7 @@ shipped.components = {
   components: [component],
 };
 const working = structuredClone(shipped);
-working.opacity!.levels[7].value = 0.25;
+working.opacity!.levels[8].value = 0.25;
 const authored = compareAuthoring(shipped, working);
 assert.deepEqual(
   authored.slots
@@ -108,7 +108,8 @@ assert.deepEqual(
 );
 assert.equal(
   authored.slots.filter((slot) => slot.foundation === "opacity").length,
-  36,
+  39,
+  "Opacity slots include the transparent color scales entry.",
 );
 const sourceItem = authored.groups
   .flatMap((group) => group.items)
@@ -118,8 +119,8 @@ const tokens = comparePrimitiveTokens(shipped, working, authored);
 const opacity = tokens.records.filter(
   (record) => record.category === "opacity",
 );
-assert.equal(opacity.length, 17);
-assert.equal(opacity.flatMap((record) => record.modeValues).length, 51);
+assert.equal(opacity.length, 18);
+assert.equal(opacity.flatMap((record) => record.modeValues).length, 54);
 assert.equal(
   opacity
     .flatMap((record) => record.modeValues)
@@ -153,7 +154,7 @@ assert.equal(
 const aliases = canonicalAliasRows(completeAliasSource(working)).filter(
   (row) => row.token.type === "opacity",
 );
-assert.equal(aliases.length, 51);
+assert.equal(aliases.length, 54);
 assert.equal(
   aliases.find((item) => item.rowId === publishedRowId)?.id,
   identity.conceptId,
@@ -168,7 +169,7 @@ store.set(opacityDocumentAtom, working.opacity!);
 const foundation = store.get(opacityFoundationSource.recordsAtom);
 assert.deepEqual(
   [foundation.filter((record) => record.edited).length, foundation.length],
-  [1, 36],
+  [1, 45],
 );
 const reset = prepareChangeReset(
   {
@@ -183,7 +184,7 @@ const reset = prepareChangeReset(
     ),
   ),
 );
-assert.equal(reset.opacity!.levels[7].value, 0.2);
+assert.equal(reset.opacity!.levels[8].value, 0.2);
 assert.deepEqual(reset.components, createDefaultSnapshot().components);
 
 const modes = modeCombinations(working.modeSets)[0];

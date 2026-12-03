@@ -18,6 +18,7 @@ import {
   localCheckClass,
   runChecks,
   selectChecks,
+  withApprovedTimeout,
   type CheckCommand,
 } from "./checkRunner";
 import { protectReportOutputs, referenceRoot } from "./design-data-loader";
@@ -29,6 +30,7 @@ let all = false;
 let appApproved = false;
 let heavyApproved = false;
 let scopeApproved = false;
+let timeoutMinutes: number | undefined;
 let files: string[] | undefined;
 let grep: string | undefined;
 const graphFocus: string[] = [];
@@ -43,6 +45,8 @@ for (let index = 0; index < args.length; index++) {
   else if (argument === "--app-approved") appApproved = true;
   else if (argument === "--heavy-approved") heavyApproved = true;
   else if (argument === "--scope-approved") scopeApproved = true;
+  else if (argument === "--timeout-approved" && args[index + 1])
+    timeoutMinutes = Number(args[++index]);
   else if (argument === "--files" && args[index + 1])
     files = args[++index].split(",");
   else if (argument === "--grep" && args[index + 1]) grep = args[++index];
@@ -241,9 +245,11 @@ else {
       });
   const limits = ci
     ? ciCheckLimits
-    : resourceClass === "small"
-      ? localCheckLimits
-      : heavyCheckLimits;
+    : withApprovedTimeout(
+        resourceClass === "small" ? localCheckLimits : heavyCheckLimits,
+        resourceClass,
+        timeoutMinutes,
+      );
   console.log(
     JSON.stringify({
       resourceClass,

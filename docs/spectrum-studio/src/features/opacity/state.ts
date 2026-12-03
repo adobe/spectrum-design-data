@@ -15,8 +15,10 @@ import {
   isOpacityDocument,
   type OpacityDocument,
   type OpacityLevel,
+  type TransparentScale,
 } from "./model";
 import { resolveOpacity, synchronizeOpacityRows } from "./generation";
+import { browserTransparentScaleSources } from "./transparentScales";
 import { compensatedOpacity } from "./polarity";
 import { registerOpacityVocabulary } from "../taxonomy/opacityGovernance";
 import { taxonomyDocumentAtom } from "../taxonomy/state";
@@ -106,6 +108,15 @@ export const opacityResultAtom = atom((get) =>
   ),
 );
 export const opacityLevelsAtom = atom((get) => get(opacityResultAtom).levels);
+/** Swatches for every transparent color scale in the active modes. */
+export const transparentScaleSourcesAtom = atom((get) =>
+  browserTransparentScaleSources(
+    get(opacitySourceAtom),
+    get(activeModesAtom),
+    get(taxonomyDocumentAtom),
+    get(previewOverridesAtom),
+  ),
+);
 function assertEditing(editing: boolean, preview: object) {
   if (!editing) throw new Error("Enter edit mode to change opacity.");
   if (Object.keys(preview).length)
@@ -281,5 +292,89 @@ export const restoreOpacityLevelAtom = atom(
         [removed.edit.authoring?.identity?.conceptId ?? removed.level.id]:
           removed.edit,
       });
+  },
+);
+
+function writeTransparentScales(
+  get: Getter,
+  set: Setter,
+  scales: TransparentScale[],
+) {
+  assertEditing(get(editModeAtom), get(previewOverridesAtom));
+  const document = { ...get(opacityDocumentAtom), transparentScales: scales };
+  if (!isOpacityDocument(document))
+    throw new Error("This transparent color scale is not valid.");
+  set(opacityDocumentAtom, document);
+}
+
+/** Adds a static scale named with the first Color family term no other scale uses. */
+export const addTransparentScaleAtom = atom(null, (get, set) => {
+  const registry = get(taxonomyDocumentAtom);
+  const family = registry.categories.find(
+    (category) => category.key === "colorFamily",
+  );
+  if (!family) throw new Error("The Registry has no Color family category.");
+  const scales = get(opacityDocumentAtom).transparentScales ?? [];
+  const used = new Set(
+    scales.filter((scale) => scale.static).map((scale) => scale.nameRef.termId),
+  );
+  const term =
+    registry.terms.find(
+      (item) => item.categoryId === family.id && !used.has(item.id),
+    ) ?? registry.terms.find((item) => item.categoryId === family.id);
+  if (!term) throw new Error("The Color family category has no terms.");
+  const scale: TransparentScale = {
+    id: crypto.randomUUID(),
+    nameRef: { categoryId: family.id, termId: term.id },
+    static: true,
+    keyColor: { value: "rgb(0, 0, 0)" },
+  };
+  writeTransparentScales(get, set, [...scales, scale]);
+  return scale.id;
+});
+export const updateTransparentScaleAtom = atom(
+  null,
+  (
+    get,
+    set,
+    input: { id: string } & Partial<
+      Pick<TransparentScale, "nameRef" | "static" | "keyColor">
+    >,
+  ) => {
+    const scales = get(opacityDocumentAtom).transparentScales ?? [];
+    if (!scales.some((scale) => scale.id === input.id))
+      throw new Error("This transparent color scale is no longer available.");
+    const { id, ...changes } = input;
+    writeTransparentScales(
+      get,
+      set,
+      scales.map((scale) =>
+        scale.id === id ? { ...scale, ...changes } : scale,
+      ),
+    );
+  },
+);
+export const removeTransparentScaleAtom = atom(null, (get, set, id: string) => {
+  const scales = get(opacityDocumentAtom).transparentScales ?? [];
+  const index = scales.findIndex((scale) => scale.id === id);
+  if (index < 0)
+    throw new Error("This transparent color scale is no longer available.");
+  writeTransparentScales(
+    get,
+    set,
+    scales.filter((scale) => scale.id !== id),
+  );
+  return { scale: scales[index], index };
+});
+export const restoreTransparentScaleAtom = atom(
+  null,
+  (get, set, removed: { scale: TransparentScale; index: number }) => {
+    const scales = [...(get(opacityDocumentAtom).transparentScales ?? [])];
+    if (scales.some((scale) => scale.id === removed.scale.id))
+      throw new Error(
+        "This transparent color scale has already been restored.",
+      );
+    scales.splice(Math.min(removed.index, scales.length), 0, removed.scale);
+    writeTransparentScales(get, set, scales);
   },
 );

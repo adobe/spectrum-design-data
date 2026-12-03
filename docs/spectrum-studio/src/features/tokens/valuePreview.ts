@@ -57,6 +57,7 @@ export const PREVIEW_TERM_IDS = {
   text: "34e351e7-37c2-4df2-ac75-4f04e25272f3",
   workflowIcon: "b8b5a40d-a9c1-49bd-8df7-ed52571b4206",
   uiIcon: "c8bb5451-b245-4de7-806a-ea006a15a1ae",
+  icon: "4f2c8e1a-7b3d-4a9e-9c51-2d6e8f0a3b47",
   border: "157a59a8-44dd-4c1d-ac39-487201482d84",
   background: "d52e1d8b-48e0-4a02-9668-8c7cb5e25a62",
   shadow: "1c482aeb-cb4d-4a0b-a36b-109017829881",
@@ -90,7 +91,8 @@ export function classificationPreviewKind(
   const property = classification[STRUCTURE_CATEGORY_IDS.property];
   const icon =
     element === PREVIEW_TERM_IDS.workflowIcon ||
-    element === PREVIEW_TERM_IDS.uiIcon;
+    element === PREVIEW_TERM_IDS.uiIcon ||
+    element === PREVIEW_TERM_IDS.icon;
   if (
     property === PREVIEW_TERM_IDS.lineHeight ||
     property === PREVIEW_TERM_IDS.unitlessLineHeight

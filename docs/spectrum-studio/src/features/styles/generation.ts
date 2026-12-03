@@ -15,7 +15,7 @@ import {
   offsetAvailableToken,
 } from "../logic/conditional";
 import { ruleAppliesTo } from "../logic/applicability";
-import type { Rule } from "../logic/model";
+import { isStepOutcome, type Rule } from "../logic/model";
 import type { ModeSet } from "../modes/model";
 import { canonicalTokenModeKey } from "../tokens/browserModel";
 import { tokenUuid } from "../tokens/model";
@@ -24,6 +24,8 @@ import { ORDERED_CATEGORY_IDS } from "../taxonomy/orderedVocabulary";
 import { concreteColor } from "../color-system/data-vis/colors";
 import { serializeOutputColor } from "../color-system/outputSerialization";
 import type { ColorOutputSettings } from "../color-system/outputSettings";
+import type { TransparentScale } from "../opacity/model";
+import { transparentScaleGroupId } from "../opacity/transparentScales";
 import {
   STYLE_PROPERTIES,
   type StyleAppearance,
@@ -127,12 +129,43 @@ export function styleRuleValueType(property: StyleProperty) {
 export function styleColorIndex(
   color: Extract<StyleColor, { kind: "families" }>,
   selection: Record<string, string>,
+  familyId?: string,
 ) {
   const modes = color.indexModes;
   const modeId = modes && selection[modes.modeSetId];
+  const exception = familyId ? modes?.familyValues?.[familyId] : undefined;
+  if (modeId && exception && Object.hasOwn(exception, modeId))
+    return exception[modeId];
   return modes && modeId && Object.hasOwn(modes.values, modeId)
     ? modes.values[modeId]
     : color.scaleIndex;
+}
+/** Rules that can replace a Style's color with one fixed color step. */
+function replacesColor(rule: Rule | undefined, every = false) {
+  if (rule?.type !== "conditional") return false;
+  const outcomes = [
+    rule.otherwise,
+    ...rule.branches.map((branch) => branch.then),
+  ];
+  const fixed = (outcome: (typeof outcomes)[number]) =>
+    isStepOutcome(outcome) && !!outcome.familyId;
+  return every ? outcomes.every(fixed) : outcomes.some(fixed);
+}
+/** Once a rule replaces the color, color-only variant options no longer matter. */
+function colorlessOptionIds(recipe: StyleRecipe, optionIds: readonly string[]) {
+  return optionIds.filter((id) => !recipe.differences[id]?.color);
+}
+/** The color family a Style reads in the selected modes; the publication keeps the authored family. */
+export function styleColorFamily(
+  color: Extract<StyleColor, { kind: "families" }>,
+  familyId: string,
+  selection: Record<string, string>,
+) {
+  const modes = color.indexModes;
+  const modeId = modes && selection[modes.modeSetId];
+  return modes?.families && modeId && Object.hasOwn(modes.families, modeId)
+    ? modes.families[modeId]
+    : familyId;
 }
 function literalValue(
   property: StyleProperty,
@@ -192,6 +225,7 @@ export function styleVariants(recipe: StyleRecipe) {
                 property.classification,
                 option.classification,
               );
+              const optionColor = recipe.differences[option.id]?.color;
               return {
                 optionIds: [...row.optionIds, option.id],
                 appearance: {
@@ -199,10 +233,13 @@ export function styleVariants(recipe: StyleRecipe) {
                   ...recipe.differences[option.id],
                 },
                 classification: merged.classification,
+                // An option that chooses several colors is named by them.
                 publish:
                   row.publish &&
                   (option.id === property.defaultOptionId ||
-                    hasVariantTokenNaming(property, option)),
+                    hasVariantTokenNaming(property, option) ||
+                    (optionColor?.kind === "families" &&
+                      optionColor.familyIds.length > 1)),
                 issues: [...row.issues, ...merged.issues],
               };
             }),
@@ -290,6 +327,8 @@ export function buildStyleArtifacts(
   publications = document.publications,
   includeLocalVariants = false,
   checkNames = true,
+  // Scoped builds still resolve role colors but leave role tokens to the full build.
+  emitColorRoles = true,
 ): StyleArtifacts {
   const rows: StyleRow[] = [],
     issues: StyleIssue[] = [];
@@ -302,6 +341,8 @@ export function buildStyleArtifacts(
     )
       issues.push({ recipeId, message });
   };
+  const roleContexts = withColorRoleReferences(document, taxonomy, contexts);
+  const emittedColorless = new Set<string>();
   return withTaxonomyProjection(taxonomy, () => {
     for (const recipe of document.recipes) {
       if (recipe.options.some((property) => property.kind === "boolean")) {
@@ -312,7 +353,7 @@ export function buildStyleArtifacts(
         continue;
       }
       const variants = styleVariants(recipe);
-      for (const context of contexts)
+      for (const context of roleContexts)
         for (const variant of variants) {
           if (!variant.publish && !includeLocalVariants) continue;
           const type = typeClassification(recipe, taxonomy);
@@ -362,9 +403,9 @@ export function buildStyleArtifacts(
           for (const property of STYLE_PROPERTIES[recipe.kind]) {
             const appearance = variant.appearance;
             const color = appearance.color;
-            const colorIndex =
+            const colorIndex = (familyId?: string) =>
               color?.kind === "families"
-                ? styleColorIndex(color, context.selection)
+                ? styleColorIndex(color, context.selection, familyId)
                 : undefined;
             if (property === "color" && !color) {
               report(recipe.id, "color: choose a color.");
@@ -379,15 +420,18 @@ export function buildStyleArtifacts(
               color?.kind === "families" &&
               color.indexModes
             ) {
-              const { modeSetId, values } = color.indexModes;
+              const { modeSetId, values, families, familyValues } =
+                color.indexModes;
               const axis = modeSets.find((axis) => axis.id === modeSetId);
               const selectedMode = context.selection[modeSetId];
               if (
                 !axis ||
                 !axis.modes.some((mode) => mode.id === selectedMode) ||
-                Object.keys(values).some(
-                  (id) => !axis.modes.some((mode) => mode.id === id),
-                )
+                [
+                  ...Object.keys(values),
+                  ...Object.keys(families ?? {}),
+                  ...Object.values(familyValues ?? {}).flatMap(Object.keys),
+                ].some((id) => !axis.modes.some((mode) => mode.id === id))
               ) {
                 report(
                   recipe.id,
@@ -428,12 +472,17 @@ export function buildStyleArtifacts(
                               appearance.lineHeight!.metricId,
                         )
                       : []
-                    : familyId
+                    : familyId && color?.kind === "families"
                       ? context.references.filter(
                           (reference) =>
                             reference.property === "color" &&
-                            reference.familyId === familyId &&
-                            reference.index === colorIndex,
+                            reference.familyId ===
+                              styleColorFamily(
+                                color,
+                                familyId,
+                                context.selection,
+                              ) &&
+                            reference.index === colorIndex(familyId),
                         )
                       : binding && "$ref" in binding
                         ? context.references.filter(
@@ -511,14 +560,28 @@ export function buildStyleArtifacts(
                   }
                   if (propertyCategory && propertyTerm)
                     derived[propertyCategory.id] = propertyTerm.id;
+                  const source: Classification = {};
                   if (familyId && reference?.classification) {
-                    const category = taxonomy.categories.find(
+                    // A Role (from the Style or a color role source) names
+                    // the color, so the scale's color family is not repeated.
+                    const role = taxonomy.categories.find(
+                      (category) => category.key === "colorRole",
+                    );
+                    const family = taxonomy.categories.find(
                       (category) => category.key === "colorFamily",
                     );
-                    if (category && reference.classification[category.id])
-                      derived[category.id] =
-                        reference.classification[category.id];
+                    const roleTerm = role && reference.classification[role.id];
+                    if (role && roleTerm) source[role.id] = roleTerm;
+                    else if (
+                      family &&
+                      reference.classification[family.id] &&
+                      !(role && outputClass.classification[role.id])
+                    )
+                      source[family.id] = reference.classification[family.id];
                   }
+                  // Rules always see the color source. Only Styles with
+                  // several sources need it in their names to stay distinct.
+                  if (families.length > 1) Object.assign(derived, source);
                   if (
                     property === "lineHeight" &&
                     reference?.index !== undefined
@@ -551,12 +614,16 @@ export function buildStyleArtifacts(
                     );
                     continue;
                   }
-                  const classification = combined.classification;
+                  let classification = combined.classification;
+                  let colorless = false;
                   if (output.rule) {
                     const evaluation = evaluateConditionalRule(
                       output.rule,
                       {
-                        classification,
+                        classification: {
+                          ...source,
+                          ...classification,
+                        },
                         modes: context.selection,
                       },
                       conditionSources(taxonomy, modeSets),
@@ -568,6 +635,38 @@ export function buildStyleArtifacts(
                       continue;
                     }
                     if (!evaluation.matched) continue;
+                    if (evaluation.step) {
+                      const step = evaluation.step;
+                      const stepFamily =
+                        step.familyId ??
+                        (familyId && color?.kind === "families"
+                          ? styleColorFamily(color, familyId, context.selection)
+                          : reference?.familyId);
+                      const fixed = context.references.find(
+                        (entry) =>
+                          entry.property === property &&
+                          entry.familyId === stepFamily &&
+                          entry.index === step.index,
+                      );
+                      if (!fixed) {
+                        report(
+                          recipe.id,
+                          `${property}: rule step ${step.index} is unavailable for the chosen color.`,
+                        );
+                        continue;
+                      }
+                      reference = fixed;
+                      if (step.familyId) {
+                        // A fixed color replaces every chosen color, so the
+                        // token is named without them and published once.
+                        colorless = true;
+                        classification = Object.fromEntries(
+                          Object.entries(classification).filter(
+                            ([categoryId]) => !(categoryId in source),
+                          ),
+                        );
+                      }
+                    }
                     if (evaluation.offset && !reference) {
                       report(
                         recipe.id,
@@ -623,15 +722,26 @@ export function buildStyleArtifacts(
                   }
                   const key = stylePublicationKey({
                     property,
-                    optionIds: variant.optionIds,
-                    familyId,
+                    optionIds: colorless
+                      ? colorlessOptionIds(recipe, variant.optionIds)
+                      : variant.optionIds,
+                    familyId: colorless ? undefined : familyId,
                     outputId: output.id,
                     index: reference?.index,
                   });
+                  const modeKey = canonicalTokenModeKey(context.selection);
+                  if (colorless) {
+                    const emittedKey = JSON.stringify([
+                      recipe.id,
+                      key,
+                      modeKey,
+                    ]);
+                    if (emittedColorless.has(emittedKey)) continue;
+                    emittedColorless.add(emittedKey);
+                  }
                   const publication = indexedPublications
                     .get(recipe.id)
                     ?.get(key);
-                  const modeKey = canonicalTokenModeKey(context.selection);
                   const uuid = publication?.rows[modeKey];
                   if (!publication || !uuid) {
                     report(
@@ -708,11 +818,89 @@ export function buildStyleArtifacts(
           }
         }
     }
-    rows.push(...colorRoleRows(document, taxonomy, contexts, report));
+    if (emitColorRoles)
+      rows.push(...colorRoleRows(document, taxonomy, contexts, report));
     return mergeStyleArtifacts(
       [{ rows, issues }],
       checkNames && !includeLocalVariants,
     );
+  });
+}
+
+// Color sources a Style can choose: every color scale, every color role, then every transparent color scale.
+export function styleColorSources(
+  scales: readonly { id: string; name: string }[],
+  document: Pick<StylesDocument, "colorRoles">,
+  taxonomy: TaxonomyDocument,
+  transparentScales: readonly TransparentScale[] = [],
+): { id: string; name: string }[] {
+  return [
+    ...scales.map((scale) => ({ id: scale.id, name: scale.name })),
+    ...document.colorRoles.map((role) => ({
+      id: role.id,
+      name: `${String(
+        taxonomy.terms.find((term) => term.id === role.roleTermId)?.value ??
+          "Unavailable",
+      )} (color role)`,
+    })),
+    ...transparentScales.map((scale) => {
+      const family = taxonomy.terms.find(
+        (term) => term.id === scale.nameRef.termId,
+      )?.value;
+      return {
+        id: transparentScaleGroupId(scale.id),
+        name: `Transparent ${scale.static ? "static " : ""}${
+          typeof family === "string" ? family : "color"
+        }`,
+      };
+    }),
+  ];
+}
+
+// Styles may use a color role as a color source. Each role step becomes a
+// reference that aliases the role's own generated token for that step.
+export function withColorRoleReferences(
+  document: StylesDocument,
+  taxonomy: TaxonomyDocument,
+  contexts: readonly StyleContext[],
+): StyleContext[] {
+  if (!document.colorRoles.length) return [...contexts];
+  return contexts.map((context) => {
+    const modeKey = canonicalTokenModeKey(context.selection);
+    const roleReferences = document.colorRoles.flatMap((role) => {
+      const roleTerm = taxonomy.terms.find(
+        (term) => term.id === role.roleTermId,
+      );
+      if (!roleTerm) return [];
+      return context.references.flatMap((reference): StyleReference[] =>
+        reference.property === "color" &&
+        reference.familyId === role.scaleId &&
+        reference.index !== undefined
+          ? [
+              {
+                id: `color-role:${role.id}:${reference.index}`,
+                // Styles alias the emitted role row, so export resolves its concept.
+                browserId: tokenUuid(
+                  `color-role:v1:${role.id}:${reference.index}`,
+                ),
+                uuid: tokenUuid(
+                  `color-role-row:v1:${role.id}:${reference.index}:${modeKey}`,
+                ),
+                familyId: role.id,
+                index: reference.index,
+                property: "color",
+                name: `${roleTerm.value}-color-${reference.index}`,
+                value: reference.value,
+                unit: reference.unit,
+                classification: { [roleTerm.categoryId]: roleTerm.id },
+              },
+            ]
+          : [],
+      );
+    });
+    return roleReferences.length
+      ? { ...context, references: [...context.references, ...roleReferences] }
+      : context;
   });
 }
 
@@ -872,13 +1060,19 @@ export function synchronizeStylePublications(
   for (const recipe of document.recipes)
     for (const variant of styleVariants(recipe)) {
       const outputs = [
-        undefined,
+        {
+          id: undefined as string | undefined,
+          rule: undefined as Rule | undefined,
+        },
         ...recipe.applications.flatMap((application) =>
           rules.flatMap((rule) =>
             rule.id === application.ruleId && rule.type === "conditional"
               ? (rule.outputs ?? [])
                   .filter((output) => application.outputIds.includes(output.id))
-                  .map((output) => output.id)
+                  .map((output) => ({
+                    id: output.id as string | undefined,
+                    rule,
+                  }))
               : [],
           ),
         ),
@@ -899,29 +1093,53 @@ export function synchronizeStylePublications(
         for (const family of families)
           for (const output of outputs)
             for (const index of indices) {
-              const key = stylePublicationKey({
-                property,
-                optionIds: variant.optionIds,
-                familyId: family,
-                outputId: output,
-                index,
-              });
-              let publication = indexedPublications.get(recipe.id)?.get(key);
-              if (!publication) {
-                publication = {
-                  id: crypto.randomUUID(),
-                  recipeId: recipe.id,
-                  key,
-                  rows: {},
-                };
-                replace(publication);
-              }
-              const missing = modeKeys.filter((key) => !publication.rows[key]);
-              if (missing.length) {
-                const rows = { ...publication.rows };
-                for (const modeKey of missing)
-                  rows[modeKey] = crypto.randomUUID();
-                replace({ ...publication, rows }, positions.get(publication));
+              const fixed = property === "color" && replacesColor(output.rule);
+              const keys = [
+                ...(fixed && replacesColor(output.rule, true)
+                  ? []
+                  : [
+                      stylePublicationKey({
+                        property,
+                        optionIds: variant.optionIds,
+                        familyId: family,
+                        outputId: output.id,
+                        index,
+                      }),
+                    ]),
+                ...(fixed
+                  ? [
+                      stylePublicationKey({
+                        property,
+                        optionIds: colorlessOptionIds(
+                          recipe,
+                          variant.optionIds,
+                        ),
+                        familyId: undefined,
+                        outputId: output.id,
+                        index,
+                      }),
+                    ]
+                  : []),
+              ];
+              for (const key of keys) {
+                let publication = indexedPublications.get(recipe.id)?.get(key);
+                if (!publication) {
+                  publication = {
+                    id: crypto.randomUUID(),
+                    recipeId: recipe.id,
+                    key,
+                    rows: {},
+                  };
+                  replace(publication);
+                }
+                const current = publication;
+                const missing = modeKeys.filter((key) => !current.rows[key]);
+                if (missing.length) {
+                  const rows = { ...current.rows };
+                  for (const modeKey of missing)
+                    rows[modeKey] = crypto.randomUUID();
+                  replace({ ...current, rows }, positions.get(current));
+                }
               }
             }
       }

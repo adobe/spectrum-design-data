@@ -126,6 +126,30 @@ End each chunk with exact, acceptable, outside-tolerance and unable-to-assess
 results. Keep missing records and approved exceptions visible. A reviewed chunk
 may retain unresolved work, but must not be described as fully aligned.
 
+## Link default tokens to design-data IDs
+
+`scripts/adopt-token-identities.ts` reuses the color and opacity comparison to
+give shipped default tokens design-data's concept ID and per-mode row IDs.
+It sorts every compared Studio token into one of three groups:
+
+- **Already linked**: Studio already uses design-data's concept ID. Extra
+  Studio-only modes (for example high contrast or mobile) do not count as a
+  mismatch, but name, value and row-ID differences are listed for review.
+- **Adopt**: not linked yet, the name matches exactly, and every mode's value
+  passes one-to-one, with no other Studio token claiming the same target.
+  Colors pass when close (Delta E 2000 below 2, matching alpha) and are marked
+  "close color"; every other type must match exactly.
+- **Review**: everything else, grouped by reason.
+
+```sh
+pnpm --dir docs/spectrum-studio check:focused --only token-identity-adoption --heavy-approved --scope-approved
+```
+
+This is a dry run. The `token-identity-adoption-write` check applies the
+adoptions to the shipped defaults through `upgradeCanonicalTokenIdentities`.
+That rewrites references to the old IDs and never allocates new ones. Review the
+dry run first and run the write only with approval.
+
 ## Color starting evidence
 
 The attached working report and a read-only shipped-default comparison at

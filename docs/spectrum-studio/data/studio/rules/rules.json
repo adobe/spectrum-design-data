@@ -850,5 +850,694 @@
     "otherwise": {
       "offset": 1
     }
+  },
+  {
+    "id": "5b1e7c42-9d3a-4f86-b2e1-7c0a4d9e6f31",
+    "name": "Style interaction colors",
+    "description": "Offsets color for hover, focus and down one step: lighter backgrounds and neutral borders in Dark mode, otherwise darker. Subtle and gray Styles always step darker, and drag (neutral only) keeps the base color. Subdued and subtle icons are not interactive.",
+    "type": "conditional",
+    "applicability": {
+      "kind": "specific",
+      "types": [
+        "color"
+      ]
+    },
+    "outputs": [
+      {
+        "id": "a53c08b4-b8e7-40cc-8314-4417cf5136d2",
+        "classification": {
+          "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b": "47dccbe1-70ac-4879-a770-93f292b48907"
+        }
+      },
+      {
+        "id": "df002d64-e1b9-46de-a790-8f93a702a5ae",
+        "classification": {
+          "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b": "83361a0d-207e-43fc-83c9-259346571c22"
+        }
+      },
+      {
+        "id": "e0fd381d-3b96-404a-b1d7-47304ff4cbe9",
+        "classification": {
+          "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b": "1ef67476-ec27-4587-99b3-85512a392fa7"
+        }
+      },
+      {
+        "id": "883bad3a-cfe6-4e7e-a473-066d73cb8e02",
+        "classification": {
+          "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b": "e5660667-58fe-4c1c-b914-dfdef87116e0"
+        }
+      }
+    ],
+    "when": {
+      "id": "7b314bb1-6e26-4778-8649-0ae70c7a1e45",
+      "kind": "group",
+      "operator": "and",
+      "children": [
+        {
+          "id": "e6a4808e-cc21-4dcc-9396-b67d9dc1fa88",
+          "kind": "group",
+          "operator": "or",
+          "children": [
+            {
+              "id": "d15f4e58-8f19-4b2a-b182-98830e34c62d",
+              "kind": "condition",
+              "source": "taxonomy",
+              "sourceId": "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b",
+              "matcher": "is",
+              "valueId": "47dccbe1-70ac-4879-a770-93f292b48907"
+            },
+            {
+              "id": "b1fdcc36-729a-4170-bbda-d1ab66f46b4d",
+              "kind": "condition",
+              "source": "taxonomy",
+              "sourceId": "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b",
+              "matcher": "is",
+              "valueId": "83361a0d-207e-43fc-83c9-259346571c22"
+            },
+            {
+              "id": "64014d53-f8aa-484d-a647-8fb7f5663afc",
+              "kind": "condition",
+              "source": "taxonomy",
+              "sourceId": "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b",
+              "matcher": "is",
+              "valueId": "1ef67476-ec27-4587-99b3-85512a392fa7"
+            },
+            {
+              "id": "930a6365-0e60-405f-a9d8-d3a05e813dca",
+              "kind": "condition",
+              "source": "taxonomy",
+              "sourceId": "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b",
+              "matcher": "is",
+              "valueId": "e5660667-58fe-4c1c-b914-dfdef87116e0"
+            }
+          ]
+        },
+        {
+          "id": "6273f53f-0737-4f2f-bead-821c0111e1dd",
+          "kind": "group",
+          "operator": "or",
+          "children": [
+            {
+              "id": "6732cd1b-82a9-4676-be13-52205e1813b9",
+              "kind": "condition",
+              "source": "taxonomy",
+              "sourceId": "1c9dc5cf-5df3-4d4b-a25a-cf24c7e53efa",
+              "matcher": "is-not",
+              "valueId": "4f2c8e1a-7b3d-4a9e-9c51-2d6e8f0a3b47"
+            },
+            {
+              "id": "15bb2af8-d91b-4bc8-bebc-0b0b683b50e4",
+              "kind": "group",
+              "operator": "and",
+              "children": [
+                {
+                  "id": "14dc6eb0-f8dc-4645-97ef-05bf200311a7",
+                  "kind": "condition",
+                  "source": "taxonomy",
+                  "sourceId": "eef4f38f-f4e9-42b9-97d4-0f4d561b4a53",
+                  "matcher": "is-not",
+                  "valueId": "c87612a6-a139-4ebd-a444-6a0937d3ba69"
+                },
+                {
+                  "id": "28f543cd-31ca-4fcb-9e50-8f78c73698f3",
+                  "kind": "condition",
+                  "source": "taxonomy",
+                  "sourceId": "eef4f38f-f4e9-42b9-97d4-0f4d561b4a53",
+                  "matcher": "is-not",
+                  "valueId": "66bee4d1-0ec4-49c7-bb9d-652a18c28554"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "3f9d1b6e-7a2c-4e85-b4d0-1c6a8e3f5b27",
+          "kind": "group",
+          "operator": "or",
+          "children": [
+            {
+              "id": "8c2e5a7d-1f4b-4d69-a3e8-6b0d2f9c4a15",
+              "kind": "condition",
+              "source": "taxonomy",
+              "sourceId": "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b",
+              "matcher": "is-not",
+              "valueId": "e5660667-58fe-4c1c-b914-dfdef87116e0"
+            },
+            {
+              "id": "1b7f4c9a-5e3d-4a28-9d6b-8e2a1c5f7d03",
+              "kind": "condition",
+              "source": "taxonomy",
+              "sourceId": "11c250f8-e57b-436e-95b8-6296c2b89165",
+              "matcher": "is",
+              "valueId": "bb9dd37e-a07f-4602-97df-faec059917c7"
+            }
+          ]
+        }
+      ]
+    },
+    "branches": [
+      {
+        "id": "2cc00f0b-6a10-4da1-b100-531c8f0a4a82",
+        "when": {
+          "id": "52321fc5-a519-453e-803b-811be922f884",
+          "kind": "group",
+          "operator": "and",
+          "children": [
+            {
+              "id": "8d019a2a-0130-490d-b8ac-ece84a460970",
+              "kind": "condition",
+              "source": "taxonomy",
+              "sourceId": "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b",
+              "matcher": "is",
+              "valueId": "e5660667-58fe-4c1c-b914-dfdef87116e0"
+            }
+          ]
+        },
+        "then": {
+          "offset": 0
+        }
+      },
+      {
+        "id": "ea00ec54-e775-45fe-ace8-998c90e283b1",
+        "when": {
+          "id": "20e53593-3625-4edb-b44f-2c9c3a7d759c",
+          "kind": "group",
+          "operator": "and",
+          "children": [
+            {
+              "id": "5640287e-44d0-4bcd-a50b-f8de38594732",
+              "kind": "condition",
+              "source": "taxonomy",
+              "sourceId": "eef4f38f-f4e9-42b9-97d4-0f4d561b4a53",
+              "matcher": "is",
+              "valueId": "66bee4d1-0ec4-49c7-bb9d-652a18c28554"
+            }
+          ]
+        },
+        "then": {
+          "offset": 1
+        }
+      },
+      {
+        "id": "acadf569-c035-4274-a9dc-ad16a6203406",
+        "when": {
+          "id": "de3c28ac-40b6-44fd-a526-3aca6c3e914c",
+          "kind": "group",
+          "operator": "and",
+          "children": [
+            {
+              "id": "c1f0add6-5302-4665-a1a7-e4ba1e20eb07",
+              "kind": "condition",
+              "source": "taxonomy",
+              "sourceId": "11c250f8-e57b-436e-95b8-6296c2b89165",
+              "matcher": "is",
+              "valueId": "bb9dd37e-a07f-4602-97df-faec059917c7"
+            },
+            {
+              "id": "4c1a57c0-cc7f-4502-a8ed-1005efd14d14",
+              "kind": "condition",
+              "source": "taxonomy",
+              "sourceId": "ca732a26-decb-4746-9afc-3567ec0d445e",
+              "matcher": "is",
+              "valueId": "157a59a8-44dd-4c1d-ac39-487201482d84"
+            },
+            {
+              "id": "4f1be27b-3840-4b8e-a949-60befa1c3bd6",
+              "kind": "condition",
+              "source": "mode",
+              "sourceId": "mode-set-color-scheme",
+              "matcher": "is",
+              "valueId": "mode-dark"
+            }
+          ]
+        },
+        "then": {
+          "offset": -1
+        }
+      },
+      {
+        "id": "45dc25dd-da04-46fe-ae4c-70134336fffa",
+        "when": {
+          "id": "e3be3813-8747-42fc-beae-970be195a4b7",
+          "kind": "group",
+          "operator": "and",
+          "children": [
+            {
+              "id": "2a1914bb-ffa2-48db-8572-6c4da2e1b4fd",
+              "kind": "condition",
+              "source": "taxonomy",
+              "sourceId": "11c250f8-e57b-436e-95b8-6296c2b89165",
+              "matcher": "is",
+              "valueId": "bb9dd37e-a07f-4602-97df-faec059917c7"
+            }
+          ]
+        },
+        "then": {
+          "offset": 1
+        }
+      },
+      {
+        "id": "88c9637c-d9aa-4ab6-8238-e6e7d475a432",
+        "when": {
+          "id": "0da596cc-32b0-406d-8153-3fcd8ac77296",
+          "kind": "group",
+          "operator": "and",
+          "children": [
+            {
+              "id": "a4f78128-558f-409e-83a7-9746967b4d6b",
+              "kind": "condition",
+              "source": "taxonomy",
+              "sourceId": "b8fbee94-999d-4776-bf18-1b807b3f60b0",
+              "matcher": "is",
+              "valueId": "7a6d2983-1b83-42a7-a208-6f2011658e69"
+            }
+          ]
+        },
+        "then": {
+          "offset": 1
+        }
+      },
+      {
+        "id": "e7625313-e4d0-4d77-8d80-cf9468fc9480",
+        "when": {
+          "id": "5d2032a0-24c6-4e48-9091-fabefd219510",
+          "kind": "group",
+          "operator": "and",
+          "children": [
+            {
+              "id": "5128b81e-a518-40c3-87b3-8bb842236369",
+              "kind": "condition",
+              "source": "taxonomy",
+              "sourceId": "ca732a26-decb-4746-9afc-3567ec0d445e",
+              "matcher": "is",
+              "valueId": "d52e1d8b-48e0-4a02-9668-8c7cb5e25a62"
+            },
+            {
+              "id": "c4fc21c0-16bd-4129-add2-f786b7928d95",
+              "kind": "condition",
+              "source": "mode",
+              "sourceId": "mode-set-color-scheme",
+              "matcher": "is",
+              "valueId": "mode-dark"
+            }
+          ]
+        },
+        "then": {
+          "offset": -1
+        }
+      }
+    ],
+    "otherwise": {
+      "offset": 1
+    }
+  },
+  {
+    "id": "8c4f2a19-6e7b-4d35-a0c8-3f9b1e5d7a62",
+    "name": "Style selection colors",
+    "description": "Selected accent and neutral colors step one darker; accent backgrounds step lighter in Dark mode. Interactive selected neutral backgrounds step two darker. Subtle Styles are never selected, and subdued Styles only as selected text.",
+    "type": "conditional",
+    "applicability": {
+      "kind": "specific",
+      "types": [
+        "color"
+      ]
+    },
+    "outputs": [
+      {
+        "id": "a4a0417d-268a-448f-a757-a7b0977af2b3",
+        "classification": {
+          "8915faa1-1a27-48ce-b4fe-1ba29bf7505b": "50becbf0-9cf5-4df6-a656-dd9cb1d66a60"
+        }
+      },
+      {
+        "id": "72d492a1-bead-48fa-b9ce-0e6eef5dd162",
+        "classification": {
+          "8915faa1-1a27-48ce-b4fe-1ba29bf7505b": "50becbf0-9cf5-4df6-a656-dd9cb1d66a60",
+          "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b": "47dccbe1-70ac-4879-a770-93f292b48907"
+        }
+      },
+      {
+        "id": "0f06a440-e337-4cee-95f7-3e1e23319c2b",
+        "classification": {
+          "8915faa1-1a27-48ce-b4fe-1ba29bf7505b": "50becbf0-9cf5-4df6-a656-dd9cb1d66a60",
+          "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b": "83361a0d-207e-43fc-83c9-259346571c22"
+        }
+      },
+      {
+        "id": "90246355-6e4f-4942-b48a-4eae5c25aee4",
+        "classification": {
+          "8915faa1-1a27-48ce-b4fe-1ba29bf7505b": "50becbf0-9cf5-4df6-a656-dd9cb1d66a60",
+          "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b": "1ef67476-ec27-4587-99b3-85512a392fa7"
+        }
+      }
+    ],
+    "when": {
+      "id": "75089119-d934-4c12-b855-2391c5c46c39",
+      "kind": "group",
+      "operator": "and",
+      "children": [
+        {
+          "id": "a070a747-d5d1-4fe4-a72e-352aefbc4ece",
+          "kind": "condition",
+          "source": "taxonomy",
+          "sourceId": "8915faa1-1a27-48ce-b4fe-1ba29bf7505b",
+          "matcher": "is",
+          "valueId": "50becbf0-9cf5-4df6-a656-dd9cb1d66a60"
+        },
+        {
+          "id": "516c0d2b-9522-4109-8d87-7b09e7d1073d",
+          "kind": "condition",
+          "source": "taxonomy",
+          "sourceId": "eef4f38f-f4e9-42b9-97d4-0f4d561b4a53",
+          "matcher": "is-not",
+          "valueId": "66bee4d1-0ec4-49c7-bb9d-652a18c28554"
+        },
+        {
+          "id": "cd3cd906-ddb3-4987-8152-6f09e363893f",
+          "kind": "group",
+          "operator": "or",
+          "children": [
+            {
+              "id": "39d598ca-a809-4d02-b185-3e6daffa3ce3",
+              "kind": "group",
+              "operator": "and",
+              "children": [
+                {
+                  "id": "ae865020-b80b-4f93-8bde-9bb3d7ae13d4",
+                  "kind": "condition",
+                  "source": "taxonomy",
+                  "sourceId": "11c250f8-e57b-436e-95b8-6296c2b89165",
+                  "matcher": "is",
+                  "valueId": "bb9dd37e-a07f-4602-97df-faec059917c7"
+                },
+                {
+                  "id": "0a6f2178-9e90-4dff-856e-5b5e3cbcea88",
+                  "kind": "condition",
+                  "source": "taxonomy",
+                  "sourceId": "eef4f38f-f4e9-42b9-97d4-0f4d561b4a53",
+                  "matcher": "is-not",
+                  "valueId": "c87612a6-a139-4ebd-a444-6a0937d3ba69"
+                }
+              ]
+            },
+            {
+              "id": "98301294-cfde-4955-a130-fe9187d63450",
+              "kind": "group",
+              "operator": "and",
+              "children": [
+                {
+                  "id": "7652e82b-436f-4205-b683-9c8040f8d982",
+                  "kind": "group",
+                  "operator": "or",
+                  "children": [
+                    {
+                      "id": "c7a9464b-694e-4221-8aa7-a1ad2696d7d7",
+                      "kind": "condition",
+                      "source": "taxonomy",
+                      "sourceId": "11c250f8-e57b-436e-95b8-6296c2b89165",
+                      "matcher": "is",
+                      "valueId": "6e32af80-32c2-4c5a-afb3-e8ed734543d3"
+                    },
+                    {
+                      "id": "f83f3f94-65db-4823-af57-21d3d55479b5",
+                      "kind": "condition",
+                      "source": "taxonomy",
+                      "sourceId": "11c250f8-e57b-436e-95b8-6296c2b89165",
+                      "matcher": "is",
+                      "valueId": "bb9dd37e-a07f-4602-97df-faec059917c7"
+                    }
+                  ]
+                },
+                {
+                  "id": "4d5c2769-793a-4014-a955-21cf200d9d35",
+                  "kind": "condition",
+                  "source": "taxonomy",
+                  "sourceId": "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b",
+                  "matcher": "is-not",
+                  "valueId": "47dccbe1-70ac-4879-a770-93f292b48907"
+                },
+                {
+                  "id": "3d8d9891-2930-472f-9f26-c5ed505407f3",
+                  "kind": "condition",
+                  "source": "taxonomy",
+                  "sourceId": "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b",
+                  "matcher": "is-not",
+                  "valueId": "83361a0d-207e-43fc-83c9-259346571c22"
+                },
+                {
+                  "id": "2accb12c-04bb-461e-949d-ffbd824ff567",
+                  "kind": "condition",
+                  "source": "taxonomy",
+                  "sourceId": "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b",
+                  "matcher": "is-not",
+                  "valueId": "1ef67476-ec27-4587-99b3-85512a392fa7"
+                },
+                {
+                  "id": "6c7eaec1-c6a1-4fc5-8531-9dfc3696609b",
+                  "kind": "group",
+                  "operator": "or",
+                  "children": [
+                    {
+                      "id": "145af05f-2891-45ea-bc3c-634eaccd40df",
+                      "kind": "condition",
+                      "source": "taxonomy",
+                      "sourceId": "eef4f38f-f4e9-42b9-97d4-0f4d561b4a53",
+                      "matcher": "is-not",
+                      "valueId": "c87612a6-a139-4ebd-a444-6a0937d3ba69"
+                    },
+                    {
+                      "id": "7e244bbb-9269-46f0-ad85-04f90f290d89",
+                      "kind": "condition",
+                      "source": "taxonomy",
+                      "sourceId": "1c9dc5cf-5df3-4d4b-a25a-cf24c7e53efa",
+                      "matcher": "is",
+                      "valueId": "34e351e7-37c2-4df2-ac75-4f04e25272f3"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "branches": [
+      {
+        "id": "8bac75f3-7702-475d-9dbf-e39e1c289dc5",
+        "when": {
+          "id": "56c61d83-ce43-458c-b1c1-43863ef9b9ed",
+          "kind": "group",
+          "operator": "and",
+          "children": [
+            {
+              "id": "30f05aef-9762-4327-bd9c-e196a91155c3",
+              "kind": "condition",
+              "source": "taxonomy",
+              "sourceId": "ca732a26-decb-4746-9afc-3567ec0d445e",
+              "matcher": "is",
+              "valueId": "d52e1d8b-48e0-4a02-9668-8c7cb5e25a62"
+            },
+            {
+              "id": "215579f2-e31a-4b80-81f9-63d521cbf084",
+              "kind": "group",
+              "operator": "or",
+              "children": [
+                {
+                  "id": "ca33b3ad-8737-4a38-88e3-bf87216e2fdd",
+                  "kind": "condition",
+                  "source": "taxonomy",
+                  "sourceId": "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b",
+                  "matcher": "is",
+                  "valueId": "47dccbe1-70ac-4879-a770-93f292b48907"
+                },
+                {
+                  "id": "fb0faa4e-9a49-4a0c-90f3-e4b62ea6e0c3",
+                  "kind": "condition",
+                  "source": "taxonomy",
+                  "sourceId": "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b",
+                  "matcher": "is",
+                  "valueId": "83361a0d-207e-43fc-83c9-259346571c22"
+                },
+                {
+                  "id": "6186565e-d251-4b6c-ad41-d1ad9716665c",
+                  "kind": "condition",
+                  "source": "taxonomy",
+                  "sourceId": "73de6ad1-a9b2-47db-8d3a-92ef7ef9ab3b",
+                  "matcher": "is",
+                  "valueId": "1ef67476-ec27-4587-99b3-85512a392fa7"
+                }
+              ]
+            }
+          ]
+        },
+        "then": {
+          "offset": 2
+        }
+      },
+      {
+        "id": "3791cdbf-ecf6-4c17-bb53-fb8f50779fda",
+        "when": {
+          "id": "072ccebf-b5fc-488c-8e38-189cdc473a80",
+          "kind": "group",
+          "operator": "and",
+          "children": [
+            {
+              "id": "363d3140-0fad-4d97-848f-52e461530b59",
+              "kind": "condition",
+              "source": "taxonomy",
+              "sourceId": "ca732a26-decb-4746-9afc-3567ec0d445e",
+              "matcher": "is",
+              "valueId": "d52e1d8b-48e0-4a02-9668-8c7cb5e25a62"
+            },
+            {
+              "id": "990aca5f-a753-4cc5-a0fa-ac414e5c675b",
+              "kind": "condition",
+              "source": "taxonomy",
+              "sourceId": "11c250f8-e57b-436e-95b8-6296c2b89165",
+              "matcher": "is",
+              "valueId": "6e32af80-32c2-4c5a-afb3-e8ed734543d3"
+            },
+            {
+              "id": "12e1e1be-f958-47e2-8a4d-3e2f4240b23b",
+              "kind": "condition",
+              "source": "mode",
+              "sourceId": "mode-set-color-scheme",
+              "matcher": "is",
+              "valueId": "mode-dark"
+            }
+          ]
+        },
+        "then": {
+          "offset": -1
+        }
+      }
+    ],
+    "otherwise": {
+      "offset": 1
+    }
+  },
+  {
+    "id": "d7e2a5c1-4b8f-4e36-9a0d-6c3f1b2e8a94",
+    "name": "Disabled colors",
+    "description": "Disabled icons, text, backgrounds and borders use one fixed gray step, whatever their color: icons and text step 400, backgrounds 100 and borders 300.",
+    "type": "conditional",
+    "applicability": {
+      "kind": "specific",
+      "types": [
+        "color"
+      ]
+    },
+    "outputs": [
+      {
+        "id": "f3a91c6e-28d4-4b7a-8e15-0d9c4a6b2f73",
+        "classification": {
+          "8915faa1-1a27-48ce-b4fe-1ba29bf7505b": "b22bd8a4-08c2-4186-ba99-cda3b29ad344"
+        }
+      }
+    ],
+    "when": {
+      "id": "0a6c4e2f-9b1d-4f73-8c5e-2d7a1b3f6e98",
+      "kind": "group",
+      "operator": "and",
+      "children": [
+        {
+          "id": "5e8b2d4a-1c7f-4a96-b3e0-9f2d6c1a4b75",
+          "kind": "condition",
+          "source": "taxonomy",
+          "sourceId": "8915faa1-1a27-48ce-b4fe-1ba29bf7505b",
+          "matcher": "is",
+          "valueId": "b22bd8a4-08c2-4186-ba99-cda3b29ad344"
+        },
+        {
+          "id": "c2f7a9e1-6d3b-4e58-a0c4-8b1e5f2d7a36",
+          "kind": "group",
+          "operator": "or",
+          "children": [
+            {
+              "id": "7a1d5f3c-8e2b-4c69-9f04-3b6e2a8d1c57",
+              "kind": "condition",
+              "source": "taxonomy",
+              "sourceId": "1c9dc5cf-5df3-4d4b-a25a-cf24c7e53efa",
+              "matcher": "is",
+              "valueId": "4f2c8e1a-7b3d-4a9e-9c51-2d6e8f0a3b47"
+            },
+            {
+              "id": "9b4e7c2a-3f1d-4a85-b6e9-1c8d5a2f4e63",
+              "kind": "condition",
+              "source": "taxonomy",
+              "sourceId": "1c9dc5cf-5df3-4d4b-a25a-cf24c7e53efa",
+              "matcher": "is",
+              "valueId": "34e351e7-37c2-4df2-ac75-4f04e25272f3"
+            },
+            {
+              "id": "e6c3a1f8-5d2b-4e97-8a4c-7f1b3d9e2a50",
+              "kind": "condition",
+              "source": "taxonomy",
+              "sourceId": "ca732a26-decb-4746-9afc-3567ec0d445e",
+              "matcher": "is",
+              "valueId": "d52e1d8b-48e0-4a02-9668-8c7cb5e25a62"
+            },
+            {
+              "id": "2d8f6b1e-4a3c-4f75-9e2d-5b7a1c8f3e46",
+              "kind": "condition",
+              "source": "taxonomy",
+              "sourceId": "ca732a26-decb-4746-9afc-3567ec0d445e",
+              "matcher": "is",
+              "valueId": "157a59a8-44dd-4c1d-ac39-487201482d84"
+            }
+          ]
+        }
+      ]
+    },
+    "branches": [
+      {
+        "id": "4c9a2e7f-1b5d-4e83-a6f0-8d3c2b9e1a74",
+        "when": {
+          "id": "b1e5d8a3-7c2f-4b96-8e4a-0f6d3c1b5a82",
+          "kind": "group",
+          "operator": "and",
+          "children": [
+            {
+              "id": "8f3b6d1a-2e9c-4a57-b0d4-6c1e8a5f2b39",
+              "kind": "condition",
+              "source": "taxonomy",
+              "sourceId": "ca732a26-decb-4746-9afc-3567ec0d445e",
+              "matcher": "is",
+              "valueId": "d52e1d8b-48e0-4a02-9668-8c7cb5e25a62"
+            }
+          ]
+        },
+        "then": {
+          "index": 100,
+          "familyId": "scale-gray"
+        }
+      },
+      {
+        "id": "6a2d9f4c-8b1e-4c73-9a5f-2e7d4b1c8a60",
+        "when": {
+          "id": "d3c8a1f6-9e4b-4d25-8b7a-1f5c2e9d6b43",
+          "kind": "group",
+          "operator": "and",
+          "children": [
+            {
+              "id": "a5f1c7e3-6b2d-4e98-9c0a-4d8b3f1e7a25",
+              "kind": "condition",
+              "source": "taxonomy",
+              "sourceId": "ca732a26-decb-4746-9afc-3567ec0d445e",
+              "matcher": "is",
+              "valueId": "157a59a8-44dd-4c1d-ac39-487201482d84"
+            }
+          ]
+        },
+        "then": {
+          "index": 300,
+          "familyId": "scale-gray"
+        }
+      }
+    ],
+    "otherwise": {
+      "index": 400,
+      "familyId": "scale-gray"
+    }
   }
 ]

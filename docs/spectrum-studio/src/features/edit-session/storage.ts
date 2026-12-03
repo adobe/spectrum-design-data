@@ -35,7 +35,7 @@ export const AUTHORING_STORAGE_KEY = "leonardo:authoring:v1";
 export const PREFERENCES_STORAGE_KEY = "leonardo:preferences:v1";
 /** Fingerprint of the shipped defaults that stored edits were last loaded against. */
 export const SHIPPED_DEFAULTS_STORAGE_KEY = "leonardo:authoring-defaults:v1";
-export const AUTHORING_RECORD_VERSION = 33;
+export const AUTHORING_RECORD_VERSION = 34;
 
 export interface AuthoringRecord<T> {
   version:
@@ -71,7 +71,8 @@ export interface AuthoringRecord<T> {
     | 30
     | 31
     | 32
-    | 33;
+    | 33
+    | 34;
   working: T;
   saved: T;
   isEditing: boolean;
@@ -130,7 +131,8 @@ export function readAuthoringRecord<T>(
       | 29
       | 30
       | 31
-      | 32,
+      | 32
+      | 33,
   ) => unknown,
   reportIssue?: (message: string) => void,
   reconcile?: (value: T, identities: Map<string, string>) => T,
@@ -173,6 +175,7 @@ export function readAuthoringRecord<T>(
       value.version !== 30 &&
       value.version !== 31 &&
       value.version !== 32 &&
+      value.version !== 33 &&
       value.version !== AUTHORING_RECORD_VERSION) ||
     typeof value.isEditing !== "boolean" ||
     !isFoundationModeAttachments(value.attachments) ||
@@ -262,11 +265,11 @@ export function readAuthoringRecord<T>(
       ? upgradeFoundationSettingsSnapshot(keyedSaved)
       : keyedSaved;
   const namedWorking =
-    value.version < 29 && upgrade
+    value.version < 34 && upgrade
       ? upgradeColorNamingSnapshot(upgradedWorking)
       : upgradedWorking;
   const namedSaved =
-    value.version < 29 && upgrade
+    value.version < 34 && upgrade
       ? upgradeColorNamingSnapshot(upgradedSaved)
       : upgradedSaved;
   const stylesWorking = upgrade

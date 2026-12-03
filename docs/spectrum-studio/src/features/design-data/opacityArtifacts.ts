@@ -36,11 +36,10 @@ export function opacityArtifactIssues(
     if (
       token.name.property !== "opacity" ||
       !Number.isInteger(token.name.scaleIndex) ||
-      token.name.scaleIndex < 100 ||
-      token.name.scaleIndex % 100 !== 0
+      token.name.scaleIndex <= 0
     )
       issues.push(
-        `Opacity ${token.uuid} must have a Property and positive hundred-based Scale index.`,
+        `Opacity ${token.uuid} must have a Property and a positive whole-number Scale index.`,
       );
   }
   return issues;

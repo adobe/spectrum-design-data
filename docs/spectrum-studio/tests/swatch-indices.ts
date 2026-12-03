@@ -172,7 +172,8 @@ const cascade = buildCascadeTokenExport({
 });
 assert.ok(
   cascade.tokens.some(
-    (row) => row.name.property === "color" && row.name.scaleIndex === 550,
+    (row) =>
+      row.name.property !== "contrast-ratio" && row.name.scaleIndex === 550,
   ),
 );
 assert.ok(
@@ -373,7 +374,7 @@ assert.ok(
     opacityStore.get(taxonomyDocumentAtom),
   ).includes("--opacity-550:"),
 );
-assert.equal(indexedOpacity.levels[5].id, opacityId);
+assert.equal(indexedOpacity.levels[11].id, opacityId);
 for (const level of indexedOpacity.levels) {
   const original = initialOpacity.levels.find((item) => item.id === level.id)!;
   assert.equal(level.value, original.value);
@@ -424,7 +425,7 @@ assert.equal(
   550,
 );
 const linkedScale = linked.scales.find((item) => !item.customContrasts)!;
-assert.equal(contrastStepIndex(5, linkedScale, rules, linked.contrasts), 550);
+assert.equal(contrastStepIndex(11, linkedScale, rules, linked.contrasts), 550);
 const added = opacityStore.set(addOpacityLevelAtom);
 assertSwatchIndices(
   opacityStore.get(opacityDocumentAtom).levels.map(swatchIndex),
@@ -454,6 +455,10 @@ assert.equal(
 );
 
 const shipped = createDefaultSnapshot();
+opacityStore.set(updateOpacityIndexAtom, {
+  id: added,
+  scaleIndex: swatchIndex(initialOpacity.levels.at(-1)!, 0),
+});
 const collisionSnapshot = opacityStore.get(authoringSnapshotAtom);
 const collisionField = compareAuthoring(shipped, collisionSnapshot)
   .groups.flatMap((group) => group.items)
@@ -506,12 +511,12 @@ const reset = prepareChangeReset(
   { ...snapshot, attachments: {} },
   sourceResetPlan("Restore index", [field.address]),
 );
-const originalPosition = shipped.opacity!.levels.findIndex(
+const originalLevel = shipped.opacity!.levels.find(
   (level) => level.id === opacityId,
-);
+)!;
 assert.equal(
   reset.opacity!.levels.find((level) => level.id === opacityId)!.scaleIndex,
-  (originalPosition + 1) * 100,
+  originalLevel.scaleIndex,
 );
 assert.equal(
   reset.opacity!.levels.find((level) => level.id === opacityId)!.value,

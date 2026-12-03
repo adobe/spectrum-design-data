@@ -34,6 +34,7 @@ import {
   opacityStopsEnabled,
 } from "./colorScaleType";
 import { browserOpacitySources, buildOpacityCss } from "../opacity/output";
+import { buildTransparentScaleCss } from "../opacity/transparentScales";
 import type { OpacitySource } from "../opacity/generation";
 import { assertColorScaleOutput } from "./colorScaleResolution";
 
@@ -689,6 +690,9 @@ export function buildColorLibrary(
     rootBlock,
     ...(opacityStopsEnabled(document.settings) && opacitySource
       ? [buildOpacityCss(opacitySource, taxonomy)]
+      : []),
+    ...(opacitySource?.opacity?.transparentScales?.length
+      ? [buildTransparentScaleCss(opacitySource, taxonomy)].filter(Boolean)
       : []),
     ...modeBlocks,
     ...contrastBlocks,

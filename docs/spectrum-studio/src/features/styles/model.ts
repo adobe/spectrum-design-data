@@ -9,6 +9,8 @@ export const STYLE_KINDS = [
   "background",
   "border",
   "shadow",
+  // A plain color whose name adds no element or attribute, such as bar-color.
+  "color",
 ] as const;
 export type StyleKind = (typeof STYLE_KINDS)[number];
 export type StyleProperty =
@@ -41,6 +43,10 @@ export type StyleColor =
       indexModes?: {
         modeSetId: string;
         values: { [modeId: string]: number };
+        /** Per-mode color family; only valid with exactly one family. */
+        families?: { [modeId: string]: string };
+        /** Per-family step exceptions that replace `values` for that family. */
+        familyValues?: { [familyId: string]: { [modeId: string]: number } };
       };
     };
 /** References one Elevation level; shadow values are never copied. */
@@ -104,6 +110,7 @@ export const STYLE_LABELS: Record<StyleKind, string> = {
   background: "Background styles",
   border: "Border styles",
   shadow: "Shadow styles",
+  color: "Other color styles",
 };
 export const STYLE_PROPERTIES: Record<StyleKind, readonly StyleProperty[]> = {
   text: ["color", "fontFamily", "fontWeight", "lineHeight"],
@@ -111,6 +118,7 @@ export const STYLE_PROPERTIES: Record<StyleKind, readonly StyleProperty[]> = {
   background: ["color"],
   border: ["color", "borderWidth"],
   shadow: ["shadow"],
+  color: ["color"],
 };
 
 const record = (value: unknown): value is Record<string, unknown> =>
@@ -181,7 +189,23 @@ export function isStyleAppearance(
             !record(color.indexModes.values) ||
             !Object.values(color.indexModes.values).every((index) =>
               Number.isSafeInteger(index),
-            )))
+            ) ||
+            (color.indexModes.families !== undefined &&
+              (color.familyIds.length !== 1 ||
+                !record(color.indexModes.families) ||
+                !Object.values(color.indexModes.families).every(
+                  (id) => typeof id === "string" && id.length > 0,
+                ))) ||
+            (color.indexModes.familyValues !== undefined &&
+              (!record(color.indexModes.familyValues) ||
+                !Object.entries(color.indexModes.familyValues).every(
+                  ([familyId, values]) =>
+                    (color.familyIds as string[]).includes(familyId) &&
+                    record(values) &&
+                    Object.values(values).every((index) =>
+                      Number.isSafeInteger(index),
+                    ),
+                )))))
       )
         return false;
     } else return false;

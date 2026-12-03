@@ -59,24 +59,6 @@ export function structureTextStyleIssues(
   );
 }
 
-/** Names of Structures that use the text Style `recipeId`. */
-export function structuresUsingTextStyle(
-  structures: readonly Structure[],
-  recipeId: string,
-): string[] {
-  return [
-    ...new Set(
-      structures
-        .filter((structure) =>
-          structureTextStyleReferences(structure).some(
-            (reference) => reference.recipeId === recipeId,
-          ),
-        )
-        .map((structure) => structure.name),
-    ),
-  ].sort((a, b) => a.localeCompare(b));
-}
-
 export function resolveTextStyleAppearance(
   reference: TextStyleReference,
   source: TextStyleSource,

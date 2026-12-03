@@ -82,6 +82,8 @@ export interface TaxonomyTerm {
   description: string;
   /** Omit this term without removing its classification. The category still controls inclusion. */
   includeInProjections?: boolean;
+  /** When set, the term appears in names only for these token tiers. Projections without a tier omit it. */
+  projectedTokenTiers?: TokenTier[];
   /** Set when the term is deprecated; `replacedBy` names a term in the same category. */
   lifecycle?: ItemLifecycle;
 }
@@ -277,6 +279,7 @@ export function taxonomyIssues(value: unknown): string[] {
         "value",
         "description",
         "includeInProjections",
+        "projectedTokenTiers",
         "lifecycle",
       ]) ||
       typeof term.id !== "string" ||
@@ -286,6 +289,12 @@ export function taxonomyIssues(value: unknown): string[] {
       typeof term.description !== "string" ||
       (term.includeInProjections !== undefined &&
         typeof term.includeInProjections !== "boolean") ||
+      (term.projectedTokenTiers !== undefined &&
+        (!Array.isArray(term.projectedTokenTiers) ||
+          !term.projectedTokenTiers.length ||
+          term.projectedTokenTiers.some((tier) => !isTokenTier(tier)) ||
+          new Set(term.projectedTokenTiers).size !==
+            term.projectedTokenTiers.length)) ||
       !["string", "number"].includes(typeof term.value) ||
       (typeof term.value === "number" && !Number.isFinite(term.value)) ||
       !String(term.value).trim()
@@ -533,15 +542,18 @@ export function projectClassification(
     flat[category.key] = category.cardinality === "one" ? values[0] : values;
     if (
       category.includeInProjections &&
-      termIds.every(
-        (termId) =>
-          (context
-            ? context.terms.get(id)?.get(termId)
-            : document.terms.find(
-                (term) => term.id === termId && term.categoryId === id,
-              )
-          )?.includeInProjections !== false,
-      )
+      termIds.every((termId) => {
+        const term = context
+          ? context.terms.get(id)?.get(termId)
+          : document.terms.find(
+              (item) => item.id === termId && item.categoryId === id,
+            );
+        return (
+          term?.includeInProjections !== false &&
+          (term?.projectedTokenTiers === undefined ||
+            (tier !== undefined && term.projectedTokenTiers.includes(tier)))
+        );
+      })
     )
       segments.push({
         categoryId: id,

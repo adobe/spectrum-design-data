@@ -10,7 +10,13 @@ import {
   conditionText,
   type ConditionSource,
 } from "../logic/conditional";
-import type { ConditionalRule, Rule, RuleConditionNode } from "../logic/model";
+import {
+  isStepOutcome,
+  type ConditionalOutcome,
+  type ConditionalRule,
+  type Rule,
+  type RuleConditionNode,
+} from "../logic/model";
 import type { Mode, ModeSet } from "../modes/model";
 import { FOUNDATION_PARAMETERS } from "../modes/parameters";
 import { kebabCaseNameFormatter } from "../taxonomy/formatting";
@@ -201,7 +207,12 @@ function nodeText(
   return nested && node.children.length > 1 ? `(${text})` : text;
 }
 
-function offsetText(offset: number) {
+function offsetText(outcome: ConditionalOutcome) {
+  if (isStepOutcome(outcome))
+    return outcome.familyId
+      ? `uses step ${outcome.index} of the ${outcome.familyId} color`
+      : `uses step ${outcome.index} of the same color`;
+  const { offset } = outcome;
   if (offset === 0) return "uses the resting token";
   const steps = Math.abs(offset) === 1 ? "1 step" : `${Math.abs(offset)} steps`;
   return `moves ${steps} ${offset > 0 ? "higher" : "lower"} than the resting token, on the same scale`;
@@ -390,9 +401,9 @@ export function buildColorSkillSource(system: SkillSystem): SkillSource {
       `Creates state tokens for: ${states.map((state) => termLabel(state.value)).join(", ")}.`,
       ...rule.branches.map(
         (branch) =>
-          `When ${nodeText(branch.when, sources)}, the state token ${offsetText(branch.then.offset)}.`,
+          `When ${nodeText(branch.when, sources)}, the state token ${offsetText(branch.then)}.`,
       ),
-      `${rule.branches.length ? "Otherwise" : "In every mode"}, the state token ${offsetText(rule.otherwise.offset)}.`,
+      `${rule.branches.length ? "Otherwise" : "In every mode"}, the state token ${offsetText(rule.otherwise)}.`,
     ];
     stateSections.push(
       [

@@ -106,10 +106,19 @@ export type RuleConditionNode = RuleCondition | RuleConditionGroup;
 export interface TokenOffsetOutcome {
   offset: number;
 }
+/** Uses one fixed step; a color family replaces the Style's color and name. */
+export interface TokenStepOutcome {
+  index: number;
+  familyId?: string;
+}
+export type ConditionalOutcome = TokenOffsetOutcome | TokenStepOutcome;
+export const isStepOutcome = (
+  outcome: ConditionalOutcome,
+): outcome is TokenStepOutcome => "index" in outcome;
 export interface ConditionalBranch {
   id: string;
   when: RuleConditionGroup;
-  then: TokenOffsetOutcome;
+  then: ConditionalOutcome;
 }
 export interface ConditionalRule extends RuleBase {
   type: "conditional";
@@ -119,7 +128,7 @@ export interface ConditionalRule extends RuleBase {
   }[];
   when: RuleConditionGroup;
   branches: ConditionalBranch[];
-  otherwise: TokenOffsetOutcome;
+  otherwise: ConditionalOutcome;
 }
 export type Rule =
   | RoundingRule
@@ -395,12 +404,16 @@ function isConditionalBody(rule: Partial<ConditionalRule>): boolean {
   return true;
 }
 
-function isOffset(value: unknown): value is TokenOffsetOutcome {
+function isOffset(value: unknown): value is ConditionalOutcome {
+  if (!value || typeof value !== "object") return false;
+  if ("offset" in value)
+    return !("index" in value) && Number.isSafeInteger(value.offset);
   return (
-    !!value &&
-    typeof value === "object" &&
-    "offset" in value &&
-    Number.isSafeInteger(value.offset)
+    "index" in value &&
+    Number.isSafeInteger(value.index) &&
+    (value.index as number) >= 0 &&
+    (!("familyId" in value) ||
+      (typeof value.familyId === "string" && !!value.familyId.trim()))
   );
 }
 

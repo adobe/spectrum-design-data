@@ -26,4 +26,10 @@ export const Customized: Story = {
     icon: <Checkmark />,
     style: { width: 24, height: 24, color: "#c40000" },
   },
+  play: async ({ canvasElement }) => {
+    const svg = canvasElement.querySelector("svg");
+    await expect(svg).toBeVisible();
+    await expect(getComputedStyle(svg!).fill).toBe("rgb(196, 0, 0)");
+    canvasElement.dataset.playComplete = "true";
+  },
 };

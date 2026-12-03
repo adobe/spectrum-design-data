@@ -19,6 +19,7 @@ import {
   isOpacityColorStop,
   opacityStopsEnabled,
 } from "../color-system/colorScaleType";
+import { isTransparentScaleGroup } from "../opacity/transparentScales";
 
 export function opacityLinkedScaleIds(document: ColorSystemDocument) {
   return new Set(
@@ -52,9 +53,11 @@ export function normalizeBrowserColorOutputs(
   opacityScaleIds: ReadonlySet<string> = new Set(),
   document?: ColorSystemDocument,
 ): BrowserToken[] {
+  const preserved = (groupId: string) =>
+    opacityScaleIds.has(groupId) || isTransparentScaleGroup(groupId);
   const opacityTokenIds = new Set(
     tokens
-      .filter((token) => opacityScaleIds.has(token.groupId))
+      .filter((token) => preserved(token.groupId))
       .flatMap((token) => (token.rowId ? [token.id, token.rowId] : [token.id])),
   );
   return tokens.map((token) => {
@@ -69,7 +72,7 @@ export function normalizeBrowserColorOutputs(
       serializeColor(
         new Color(String(token.value)),
         settings,
-        opacityScaleIds.has(token.groupId) ||
+        preserved(token.groupId) ||
           (!!token.referenceId && opacityTokenIds.has(token.referenceId)),
       );
     return {

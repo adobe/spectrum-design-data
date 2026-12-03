@@ -10,6 +10,11 @@ export const studioRoot = resolve(
   "..",
 );
 export const testHelpers = ["typography-fixtures.ts"];
+/** Link approvals pasted from the token link audit page (gitignored). */
+export const tokenLinkApprovals = join(
+  studioRoot,
+  "reports/token-link-approvals.json",
+);
 export type CheckProfile = "focused" | "performance" | "browser" | "ci";
 
 export function fileCheckInventory(
@@ -204,9 +209,16 @@ export function checkInventory(
       "check-design-data-gaps",
       "studio-data",
       "design-data-snapshot",
+      "style-publications",
     ].map((script) => tsx(script, [`scripts/${script}.ts`, "--check"])),
     // Generators that write Studio-owned files, so agents can run them through admission.
-    ...["studio-data", "defaults-schema", "design-data-snapshot"].map(
+    ...[
+      "studio-data",
+      "defaults-schema",
+      "design-data-snapshot",
+      "style-publications",
+      "token-identities",
+    ].map(
       (script): CheckCommand => ({
         ...tsx(`${script}-write`, [`scripts/${script}.ts`, "--write"]),
         scope: "element",
@@ -292,10 +304,26 @@ export function checkInventory(
     })),
     tsx("analysis-report", [
       "scripts/analyze-design-data.ts",
+      "--identities",
       "--json",
       join(outputDirectory, "analysis.json"),
       "--markdown",
       join(outputDirectory, "analysis.md"),
+    ]),
+    // Dry run of ID adoption for the shipped defaults, with the user's reviewed
+    // approvals and a review page for unlinked tokens; the write variant saves it.
+    tsx("token-identity-adoption", [
+      "scripts/adopt-token-identities.ts",
+      "--audit",
+      join(outputDirectory, "token-link-audit.html"),
+      "--approved",
+      tokenLinkApprovals,
+    ]),
+    tsx("token-identity-adoption-write", [
+      "scripts/adopt-token-identities.ts",
+      "--approved",
+      tokenLinkApprovals,
+      "--write",
     ]),
     {
       ...pnpm("production-build", [

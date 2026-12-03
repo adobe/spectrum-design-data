@@ -629,9 +629,11 @@ const included = projectAuthoringDataset(
       ...designSystemDefaults.system,
       taxonomy: {
         ...taxonomy,
-        terms: taxonomy.terms.map((term) =>
-          term.id === color.id ? { ...term, includeInProjections: true } : term,
-        ),
+        terms: taxonomy.terms.map((term) => {
+          if (term.id !== color.id) return term;
+          const { projectedTokenTiers: _tiers, ...rest } = term;
+          return { ...rest, includeInProjections: true };
+        }),
       },
     },
   },

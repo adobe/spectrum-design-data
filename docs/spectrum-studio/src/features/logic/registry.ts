@@ -1,6 +1,7 @@
 // Copyright 2026 Adobe. All rights reserved.
 import {
   COMPARATORS,
+  isStepOutcome,
   type Rule,
   type RuleType,
   type RoundingRule,
@@ -63,7 +64,7 @@ export function summarizeRoundingRule(rule: RoundingRule) {
 
 export function summarizeRule(rule: Rule) {
   if (rule.type === "conditional")
-    return `${rule.branches.length} conditional branches · Otherwise offset ${rule.otherwise.offset}`;
+    return `${rule.branches.length} conditional branches · Otherwise ${isStepOutcome(rule.otherwise) ? `step ${rule.otherwise.index}` : `offset ${rule.otherwise.offset}`}`;
   if (rule.type === "rounding") return summarizeRoundingRule(rule);
   if (rule.type === "scale-naming")
     return `Base ${rule.baseLabel} · Above +${rule.aboveIncrement} · Below ${rule.below.kind === "automatic" ? "automatic" : `+${rule.below.increment}`}`;

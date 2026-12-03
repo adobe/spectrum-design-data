@@ -85,8 +85,6 @@ import { encodeStructureSource } from "../src/features/edit-session/structureSou
 import { registerTerm } from "../src/features/taxonomy/model";
 import { registerVariantProperty } from "../src/features/option-groups/naming";
 import { leafElements } from "../src/features/structures/children";
-import type { Structure } from "../src/features/structures/model";
-import { structuresUsingTextStyle } from "../src/features/styles/textAppearance";
 
 class MemoryStorage implements Storage {
   data = new Map<string, string>();
@@ -1030,42 +1028,6 @@ assert.equal(
     optionIds: ["a", "b"],
   }),
   "Publication keys ignore option order and non-line-height indexes.",
-);
-
-// "Used in" lists Structures whose text elements or overrides use the Style.
-const usingStyle = (
-  name: string,
-  elements: unknown[],
-  overrides: Record<string, unknown> = {},
-) =>
-  ({
-    conceptId: name.toLowerCase(),
-    name,
-    elements,
-    editor: { overrides },
-  }) as unknown as Structure;
-assert.deepEqual(
-  structuresUsingTextStyle(
-    [
-      usingStyle("Label", [
-        { id: "t", kind: "text", textStyle: { recipeId: "body", options: {} } },
-      ]),
-      usingStyle("Badge", [{ id: "t", kind: "text" }], {
-        large: {
-          elements: { t: { textStyle: { recipeId: "body", options: {} } } },
-        },
-      }),
-      usingStyle("Card", [
-        {
-          id: "t",
-          kind: "text",
-          textStyle: { recipeId: "title", options: {} },
-        },
-      ]),
-    ],
-    "body",
-  ),
-  ["Badge", "Label"],
 );
 
 // Apply writes the chosen rule states, and the result matches the dialog preview.

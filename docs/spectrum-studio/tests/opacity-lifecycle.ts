@@ -36,7 +36,7 @@ assert.deepEqual(store.get(opacityDocumentAtom), initial);
 assert.equal(store.get(opacityResultAtom).levels[0].value, 0.44);
 assert.equal(store.get(opacityResultAtom).levels[0].overridden, true);
 store.set(resetOpacityOverrideAtom, id);
-assert.equal(store.get(opacityResultAtom).levels[0].value, 0.02);
+assert.equal(store.get(opacityResultAtom).levels[0].value, 0);
 assert.equal(store.get(opacityResultAtom).levels[0].overridden, false);
 store.set(modeSelectionAtom, { colorScheme: "mode-light" });
 store.set(updateOpacityLevelAtom, { id, value: 0.44 });

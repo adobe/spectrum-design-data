@@ -42,8 +42,11 @@ const color = taxonomy.terms.find(
   (term) => term.categoryId === property.id && term.value === "color",
 )!;
 assert.ok(color);
-assert.equal(color.includeInProjections, false);
+assert.equal(color.includeInProjections, true);
+assert.deepEqual(color.projectedTokenTiers, ["semantic", "component"]);
+const shippedTaxonomy = structuredClone(taxonomy);
 delete color.includeInProjections;
+delete color.projectedTokenTiers;
 const omitColor = (document: TaxonomyDocument): TaxonomyDocument => ({
   ...document,
   terms: document.terms.map((term) =>
@@ -117,6 +120,35 @@ assert.ok(
   ),
 );
 const classification = after.taxonomy!.projections[blue[0].uuid].classification;
+const blueName = after.taxonomy!.projections[blue[0].uuid].name;
+assert.equal(
+  projectClassification(shippedTaxonomy, classification, "colors").name,
+  blueName,
+  "Untiered palette names omit Color.",
+);
+assert.equal(
+  projectClassification(shippedTaxonomy, classification, "colors", "primitive")
+    .name,
+  blueName,
+  "Primitive names omit Color.",
+);
+assert.equal(
+  projectClassification(shippedTaxonomy, classification, "colors", "semantic")
+    .name,
+  blueName.replace(/^blue-/, "blue-color-"),
+  "Non-primitive names keep Color.",
+);
+assert.ok(
+  !isTaxonomyDocument({
+    ...shippedTaxonomy,
+    terms: shippedTaxonomy.terms.map((term) =>
+      term.id === color.id
+        ? { ...term, projectedTokenTiers: ["primary"] }
+        : term,
+    ),
+  }),
+  "Unknown token tiers must not be accepted as stored data.",
+);
 assert.deepEqual(
   withTaxonomyProjection(omitted, () =>
     projectClassification(omitted, classification, "colors"),
@@ -230,16 +262,23 @@ assert.ok(fields[0].address);
 assert.equal(taxonomyChangeFields(taxonomy, working.taxonomy!).length, 1);
 const withUnrelatedEdit = structuredClone(snapshot);
 withUnrelatedEdit.platforms[0].name = "Keep unrelated work";
-const resetField = compareAuthoring(createDefaultSnapshot(), withUnrelatedEdit)
+const resetFields = compareAuthoring(createDefaultSnapshot(), withUnrelatedEdit)
   .groups.flatMap((group) => group.items)
   .flatMap((item) => item.fields)
-  .find((field) => field.address?.path.at(-1) === "includeInProjections")!;
-assert.ok(resetField.address);
+  .filter((field) =>
+    ["includeInProjections", "projectedTokenTiers"].includes(
+      String(field.address?.path.at(-1)),
+    ),
+  );
+assert.equal(resetFields.length, 2);
 const reset = prepareChangeReset(
   { ...withUnrelatedEdit, attachments: {} },
-  sourceResetPlan("Restore default name omission", [resetField.address]),
+  sourceResetPlan(
+    "Restore default name omission",
+    resetFields.map((field) => field.address!),
+  ),
 );
-assert.deepEqual(reset.taxonomy, omitted);
+assert.deepEqual(reset.taxonomy, shippedTaxonomy);
 assert.equal(reset.platforms[0].name, "Keep unrelated work");
 
 const comparison = (working: typeof snapshot) =>

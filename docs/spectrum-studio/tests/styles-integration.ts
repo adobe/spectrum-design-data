@@ -253,9 +253,13 @@ invalidOverride.browserTokenEdits![target.conceptId] = {
     },
   },
 };
-assert.throws(
-  () => componentTokenCatalog(invalidOverride),
-  /color|invalid|value/i,
+// An invalid Style token is left out of the component catalog; the Styles
+// editor reports its issue instead.
+assert.equal(
+  componentTokenCatalog(invalidOverride).some(
+    (token) => token.id === target.token.uuid,
+  ),
+  false,
 );
 const lineReference = contexts[0].references.find(
   (entry) => entry.property === "lineHeight",

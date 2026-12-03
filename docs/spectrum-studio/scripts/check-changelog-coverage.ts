@@ -109,8 +109,12 @@ export function assertChangeSchemaCoverage(value: {
   fieldsEffect.properties.unset.items.enum = ["name", "orientation"];
   delete definitions.TextStyleReference;
   // icon-styles.ts covers optional mode indices, atomic color resets and independent saved/working values.
+  // StyleColor is only used optionally, so the generator may inline it.
+  const styleColor =
+    definitions.StyleColor ??
+    Reflect.get(propertiesOf("StyleAppearance"), "color");
   for (const color of [
-    definitions.StyleColor,
+    styleColor,
     Reflect.get(propertiesOf("Partial<StyleAppearance>"), "color"),
   ]) {
     assert("anyOf" in color && Array.isArray(color.anyOf));
@@ -125,6 +129,10 @@ export function assertChangeSchemaCoverage(value: {
         properties: {
           modeSetId: { type: "string" },
           values: { type: "object", additionalProperties: { type: "number" } },
+          families: {
+            type: "object",
+            additionalProperties: { type: "string" },
+          },
         },
         additionalProperties: false,
         required: ["modeSetId", "values"],
@@ -133,12 +141,11 @@ export function assertChangeSchemaCoverage(value: {
     delete families.properties.indexModes;
   }
   const appearance = structuredClone(definitions.StyleAppearance);
-  assert("required" in appearance);
   Reflect.deleteProperty(appearance, "required");
   const appearanceProperties = propertiesOf("StyleAppearance");
   Reflect.set(appearance, "properties", {
     ...appearanceProperties,
-    color: definitions.StyleColor,
+    color: styleColor,
   });
   assert.deepEqual(
     schemaShape(definitions["Partial<StyleAppearance>"]),

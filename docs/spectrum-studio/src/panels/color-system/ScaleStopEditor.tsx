@@ -71,6 +71,13 @@ import { useNarrowScaleEditorViewport } from "../../components/useNarrowScaleEdi
 import { ScaleColorPreview } from "../../views/color-system/ScaleColorPreview";
 import { popoverDialogStyles } from "../../components/popoverLayout";
 import { NestedPanelAccordion } from "../../components/NestedPanelAccordion";
+import {
+  scaleCardListStyles,
+  scaleCardNameStyles,
+  scaleCardRowStyles,
+  scaleCardTriggerStyles,
+  scalePopoverEditorStyles,
+} from "../../components/scaleCardStyles";
 
 const editorStyles = style({
   display: "flex",
@@ -78,19 +85,6 @@ const editorStyles = style({
   gap: 8,
 });
 const scaleActionsStyles = style({ display: "flex", flexWrap: "wrap", gap: 8 });
-const scaleRowStyles = style({
-  display: "flex",
-  alignItems: "center",
-  gap: 4,
-  width: "full",
-});
-const popoverEditorStyles = style({
-  display: "flex",
-  flexDirection: "column",
-  gap: 16,
-  padding: 16,
-  color: "neutral",
-});
 const fieldRowStyles = style({
   display: "flex",
   flexWrap: "wrap",
@@ -104,30 +98,12 @@ const scaleSettingsStyles = style({
   justifyContent: "space-between",
   gap: 8,
 });
-const scaleTriggerStyles = style({
-  display: "flex",
-  alignItems: "start",
-  justifyContent: "start",
-  columnGap: 8,
-  width: "full",
-  minHeight: 44,
-  padding: 4,
-  cursor: "default",
-  textAlign: "start",
-});
-const scaleNameStyles = style({ truncate: true, color: "neutral" });
 const rampEditorStyles = style({
   display: "flex",
   flexDirection: "column",
   gap: 4,
 });
 const rampHintStyles = style({ font: "detail", color: "detail" });
-const keyColorsStyles = style({
-  display: "flex",
-  flexDirection: "column",
-  gap: 12,
-  minWidth: 0,
-});
 
 export function ScaleStopEditor() {
   const notify = useNotify();
@@ -153,7 +129,7 @@ export function ScaleStopEditor() {
   const addStop = useSetAtom(addColorStopAtom);
   const removeStop = useSetAtom(removeColorStopAtom);
   return (
-    <div className={keyColorsStyles}>
+    <div className={scaleCardListStyles}>
       <EditOnly>
         <div className={scaleActionsStyles}>
           <ActionButton
@@ -178,7 +154,7 @@ export function ScaleStopEditor() {
         ).ramp.map((color) => color.css);
         return (
           <div key={scale.id} className={editorStyles}>
-            <div className={scaleRowStyles}>
+            <div className={scaleCardRowStyles}>
               <DialogTrigger
                 isOpen={openId === scale.id}
                 onOpenChange={(open) => {
@@ -191,7 +167,7 @@ export function ScaleStopEditor() {
                 <Button
                   ref={openingId === scale.id ? newScaleTrigger : undefined}
                   aria-label={termLabel(scale.name)}
-                  UNSAFE_className={`${foundationCardStyles} ${scaleTriggerStyles}`}
+                  UNSAFE_className={`${foundationCardStyles} ${scaleCardTriggerStyles}`}
                   onPress={() => {
                     setSelectedScaleId(scale.id);
                     setSelectedStopId(scale.stops[0]?.id ?? null);
@@ -201,7 +177,7 @@ export function ScaleStopEditor() {
                     colors={rampColors}
                     label={`${termLabel(scale.name)} colors`}
                   />
-                  <Text UNSAFE_className={String(scaleNameStyles)}>
+                  <Text UNSAFE_className={String(scaleCardNameStyles)}>
                     {termLabel(scale.name)}
                   </Text>
                   <DeprecatedBadge lifecycle={scale.lifecycle} />
@@ -350,7 +326,7 @@ function ScaleControls({
     scale.stops.find((stop) => stop.id === selectedStopId) ?? scale.stops[0];
 
   return (
-    <div className={popoverEditorStyles}>
+    <div className={scalePopoverEditorStyles}>
       <SourceNameEditor
         sourceId={taxonomyColorSourceId(scale.id)}
         label="Color scale name"

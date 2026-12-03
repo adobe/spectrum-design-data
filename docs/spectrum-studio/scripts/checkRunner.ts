@@ -53,6 +53,35 @@ export const ciCheckLimits: CheckLimits = {
   maxRssBytes: Math.min(2 * 1024 ** 3, Math.floor(totalmem() * 0.15)),
 };
 
+export const maxApprovedTimeoutMinutes = 10;
+
+/** Raises heavy limits for one run after the user approves a longer timeout. */
+export function withApprovedTimeout(
+  limits: CheckLimits,
+  resourceClass: CheckResourceClass,
+  minutes: number | undefined,
+): CheckLimits {
+  if (minutes === undefined) return limits;
+  if (resourceClass !== "heavy")
+    throw new Error(
+      "--timeout-approved applies only to heavy local checks; add --heavy-approved.",
+    );
+  if (
+    !Number.isFinite(minutes) ||
+    minutes <= 0 ||
+    minutes > maxApprovedTimeoutMinutes
+  )
+    throw new Error(
+      `--timeout-approved takes 1 to ${maxApprovedTimeoutMinutes} minutes.`,
+    );
+  const ms = Math.max(limits.timeoutMs, Math.round(minutes * 60_000));
+  return {
+    ...limits,
+    timeoutMs: ms,
+    runTimeoutMs: Math.max(ms, limits.runTimeoutMs),
+  };
+}
+
 export interface CheckCommand {
   id: string;
   command: string;

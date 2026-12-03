@@ -46,6 +46,7 @@ import {
   restoreStyleApplicationAtom,
 } from "../../features/styles/state";
 import {
+  styleColorSources,
   styleName,
   styleVariants,
   type StyleRow,
@@ -74,8 +75,6 @@ import {
   StyleRuleDialog,
   type StyleRuleDraft,
 } from "../../panels/styles/StyleRuleDialog";
-import { resolvedStructuresAtom } from "../../features/structures/state";
-import { structuresUsingTextStyle } from "../../features/styles/textAppearance";
 import { termLabel } from "../../features/taxonomy/termPresentation";
 import {
   stylePropertiesEditor,
@@ -215,6 +214,12 @@ const StyleDesignContent = memo(function StyleDesignContent({
     ),
   );
   const references = context?.references ?? [];
+  const colorSources = styleColorSources(
+    source.colorSystem.scales,
+    { colorRoles: source.styles?.colorRoles ?? [] },
+    taxonomy,
+    source.opacity?.transparentScales,
+  );
   const rows = artifacts.rows.filter(
     (row) => row.recipeId === recipe.id && row.modeKey === mode.key,
   );
@@ -244,25 +249,23 @@ const StyleDesignContent = memo(function StyleDesignContent({
       (row) => row.property !== "lineHeight" || row.scaleIndex === index,
     );
   };
-  const structures = useAtomValue(resolvedStructuresAtom);
   const usedIn = useMemo(() => {
     const publications = new Set(
       (source.styles?.publications ?? [])
         .filter((row) => row.recipeId === recipe.id)
         .flatMap((row) => Object.values(row.rows)),
     );
-    return [
-      ...(source.components?.components
+    return (
+      source.components?.components
         .filter((component) =>
           component.assignments.some(
             (assignment) =>
               assignment.$ref && publications.has(assignment.$ref),
           ),
         )
-        .map((component) => component.declaration.displayName) ?? []),
-      ...structuresUsingTextStyle(structures, recipe.id),
-    ];
-  }, [source.styles?.publications, source.components, structures, recipe.id]);
+        .map((component) => component.declaration.displayName) ?? []
+    );
+  }, [source.styles?.publications, source.components, recipe.id]);
   const rules = useMemo(
     () =>
       source.rules?.filter(
@@ -394,7 +397,7 @@ const StyleDesignContent = memo(function StyleDesignContent({
               description,
             }),
         }}
-        usedIn={usedIn.join(", ") || "Not used in Components or Structures"}
+        usedIn={usedIn.join(", ") || "Not used in Components"}
         isReadOnly={!editing}
         report={notify.error}
         generation={
@@ -478,6 +481,7 @@ const StyleDesignContent = memo(function StyleDesignContent({
         >
           <div
             className="stylesCanvas"
+            data-style-kind={recipe.kind}
             style={surface}
             aria-label={`${name} preview canvas`}
             {...canvas.stageProps}
@@ -505,8 +509,8 @@ const StyleDesignContent = memo(function StyleDesignContent({
               >
                 {appearance.color.familyIds.map((id) => (
                   <PickerItem key={id} id={id}>
-                    {source.colorSystem.scales.find((scale) => scale.id === id)
-                      ?.name ?? "Unavailable family"}
+                    {colorSources.find((family) => family.id === id)?.name ??
+                      "Unavailable family"}
                   </PickerItem>
                 ))}
               </Picker>
@@ -697,10 +701,7 @@ const StyleDesignContent = memo(function StyleDesignContent({
                   kind={recipe.kind}
                   value={appearance}
                   references={references}
-                  families={source.colorSystem.scales.map((scale) => ({
-                    id: scale.id,
-                    name: scale.name,
-                  }))}
+                  families={colorSources}
                   display={preview.display}
                   isReadOnly={!editing}
                   modeSets={source.modeSets}

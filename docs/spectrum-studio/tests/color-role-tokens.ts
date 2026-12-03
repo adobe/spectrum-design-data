@@ -10,6 +10,7 @@ import {
   completeAliasSource,
 } from "../src/features/tokens/aliasTargets";
 import { ORDERED_CATEGORY_IDS } from "../src/features/taxonomy/orderedVocabulary";
+import { canonicalTaxonomyValue } from "../src/features/taxonomy/export";
 import { modeSelections } from "../src/features/modes/combinations";
 
 const snapshot = createDefaultSnapshot();
@@ -58,8 +59,8 @@ const firstMode = before;
 for (const step of blueSteps) {
   const row = firstMode.find((row) => row.scaleIndex === step.index)!;
   assert(row, `Accent aliases step ${step.index}.`);
-  // The Registry hides the color Property term, matching primitives like blue-100.
-  assert.equal(row.name, `accent-${step.index}`);
+  // Role tokens are not primitives, so they keep the color Property term.
+  assert.equal(row.name, `accent-color-${step.index}`);
   assert.equal(row.token.$ref, step.uuid);
   assert.equal(row.value, step.value);
 }
@@ -88,9 +89,40 @@ for (const row of after)
     otherSteps.find((step) => step.index === row.scaleIndex)!.uuid,
   );
 
-// Other style outputs are unaffected by the role change.
+// Styles that use the Accent role keep their aliases and follow its new
+// values; every other style output is unaffected by the role change.
+const roleTokens = new Set(before.map((row) => row.token.uuid));
+const usesAccent = (output: ReturnType<typeof build>) =>
+  output.rows.filter((row) => roleTokens.has(row.token.$ref ?? ""));
+assert(usesAccent(original).length, "Role Styles reference the Accent role.");
+// Taxonomy export resolves a Style's reference to exactly one emitted role row.
+const exported = canonicalAliasRows(
+  completeAliasSource(snapshot),
+  undefined,
+  "preserve-for-review",
+  { selections },
+);
+for (const row of usesAccent(original)) {
+  const style = exported.find((entry) => entry.rowId === row.token.uuid)!;
+  assert(style, `${row.name} reaches the token catalog.`);
+  assert.deepEqual(canonicalTaxonomyValue(style, exported), {
+    $ref: row.token.$ref,
+  });
+}
+assert.deepEqual(
+  usesAccent(swappedOutput).map((row) => [row.token.uuid, row.token.$ref]),
+  usesAccent(original).map((row) => [row.token.uuid, row.token.$ref]),
+);
+for (const row of usesAccent(swappedOutput))
+  assert.equal(
+    row.value,
+    after.find((role) => role.token.uuid === row.token.$ref)!.value,
+  );
 const unrelated = (output: ReturnType<typeof build>) =>
-  output.rows.filter((row) => row.recipeId !== accent.id);
+  output.rows.filter(
+    (row) =>
+      row.recipeId !== accent.id && !roleTokens.has(row.token.$ref ?? ""),
+  );
 assert.deepEqual(unrelated(swappedOutput), unrelated(original));
 
 // Role tokens reach the token catalog and keep per-token overrides when their

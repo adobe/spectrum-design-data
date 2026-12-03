@@ -1,5 +1,23 @@
 [
   {
+    "id": "fb15d747-2240-499f-8718-6a9869249f4b",
+    "categoryId": "7e2801c3-7e45-41fb-81ab-053d8b925fc0",
+    "value": "button",
+    "description": "A control people press to take an action."
+  },
+  {
+    "id": "bb997e61-95f6-49cb-9456-f54a38f21ac4",
+    "categoryId": "7e2801c3-7e45-41fb-81ab-053d8b925fc0",
+    "value": "popover",
+    "description": "A container that shows content above other UI, anchored to a trigger."
+  },
+  {
+    "id": "672f32c0-1ca6-47ee-8287-33f2ed5d8e1d",
+    "categoryId": "9afbfe70-e4da-44e2-8566-de553056b4fe",
+    "value": "layer",
+    "description": "A numbered surface layer, stacked from the app background up."
+  },
+  {
     "id": "b07988e3-0510-4bf5-a531-86ea718b1500",
     "categoryId": "b07988e3-0510-4bf5-a531-86ea718b1004",
     "value": "extra small",
@@ -166,7 +184,11 @@
     "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
     "value": "color",
     "description": "",
-    "includeInProjections": false
+    "includeInProjections": true,
+    "projectedTokenTiers": [
+      "semantic",
+      "component"
+    ]
   },
   {
     "id": "273990a0-e71e-4249-9628-7e8fa689747b",
@@ -383,6 +405,30 @@
     "categoryId": "b8fbee94-999d-4776-bf18-1b807b3f60b0",
     "value": "silver",
     "description": ""
+  },
+  {
+    "id": "2fb6e980-f93a-4c46-ae68-7a366a85a23c",
+    "categoryId": "b8fbee94-999d-4776-bf18-1b807b3f60b0",
+    "value": "black",
+    "description": ""
+  },
+  {
+    "id": "48a517a6-55f8-4bb9-99ae-b23ab21450d8",
+    "categoryId": "b8fbee94-999d-4776-bf18-1b807b3f60b0",
+    "value": "white",
+    "description": ""
+  },
+  {
+    "id": "f9edcdcb-7701-45df-84a4-3183c9493b0c",
+    "categoryId": "521c31da-b22d-4529-a543-aec2f4a4bb04",
+    "value": "transparent",
+    "description": "Rendered with partial alpha over whatever sits beneath it."
+  },
+  {
+    "id": "9e6d07d4-146e-40a1-a752-7bf7e8a0aaa2",
+    "categoryId": "5d3a4c7f-38d4-4566-88f4-8a0cfad2aad8",
+    "value": "static",
+    "description": "Keeps the same value in every mode."
   },
   {
     "id": "9bd61eba-b96a-4f99-8dc4-cc5e9c996127",
@@ -661,6 +707,36 @@
     "description": ""
   },
   {
+    "id": "6f4a20ec-0e46-4bb2-8645-d1172b3570cb",
+    "categoryId": "fe55c281-7565-40c8-b9d1-3b5f1cfff917",
+    "value": 125,
+    "description": ""
+  },
+  {
+    "id": "de8b533b-67d4-4bc2-855b-3f4976e872ff",
+    "categoryId": "fe55c281-7565-40c8-b9d1-3b5f1cfff917",
+    "value": 150,
+    "description": ""
+  },
+  {
+    "id": "673351ee-a0b5-4711-b611-6013674440a4",
+    "categoryId": "fe55c281-7565-40c8-b9d1-3b5f1cfff917",
+    "value": 350,
+    "description": ""
+  },
+  {
+    "id": "2541dd14-801c-470b-aba1-51d90f9e963e",
+    "categoryId": "fe55c281-7565-40c8-b9d1-3b5f1cfff917",
+    "value": 750,
+    "description": ""
+  },
+  {
+    "id": "a5cb30ad-2dea-4808-a952-b70c1701a82e",
+    "categoryId": "fe55c281-7565-40c8-b9d1-3b5f1cfff917",
+    "value": 950,
+    "description": ""
+  },
+  {
     "id": "014d018b-da56-4a93-9190-753ad548a4c2",
     "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
     "value": "spacing",
@@ -715,6 +791,12 @@
     "description": ""
   },
   {
+    "id": "56399f9e-02f1-46b9-a052-bbf07ba4d3ea",
+    "categoryId": "4357df60-b3b1-4206-bd27-5dea6e7a4474",
+    "value": "focus-indicator",
+    "description": "The visible mark that shows which element has keyboard focus."
+  },
+  {
     "id": "fd85e5ef-e972-4338-8926-408aa70d317f",
     "categoryId": "4357df60-b3b1-4206-bd27-5dea6e7a4474",
     "value": "selection-indicator",
@@ -751,10 +833,22 @@
     "description": ""
   },
   {
+    "id": "4f2c8e1a-7b3d-4a9e-9c51-2d6e8f0a3b47",
+    "categoryId": "1c9dc5cf-5df3-4d4b-a25a-cf24c7e53efa",
+    "value": "icon",
+    "description": "Any icon, without distinguishing workflow or UI icons."
+  },
+  {
     "id": "03556ff4-f6e6-48bd-89a8-91d9c78ce730",
     "categoryId": "1c9dc5cf-5df3-4d4b-a25a-cf24c7e53efa",
     "value": "bar",
     "description": ""
+  },
+  {
+    "id": "80519f65-3ea6-4999-8fc2-8cd8df767bc6",
+    "categoryId": "1c9dc5cf-5df3-4d4b-a25a-cf24c7e53efa",
+    "value": "indicator",
+    "description": "A mark that shows a value or position, such as a slider handle."
   },
   {
     "id": "cdd2a370-4d10-43ee-b902-7129bedb243e",

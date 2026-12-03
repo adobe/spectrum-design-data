@@ -52,7 +52,8 @@
     "valueType": "string",
     "cardinality": "one",
     "scopes": [
-      "colors"
+      "colors",
+      "styles"
     ],
     "required": false,
     "includeInProjections": true,
@@ -69,7 +70,8 @@
     "valueType": "string",
     "cardinality": "one",
     "scopes": [
-      "colors"
+      "colors",
+      "styles"
     ],
     "required": false,
     "includeInProjections": true,
@@ -505,5 +507,38 @@
     ],
     "required": false,
     "includeInProjections": true
+  },
+  {
+    "id": "7e2801c3-7e45-41fb-81ab-053d8b925fc0",
+    "key": "component",
+    "name": "Component",
+    "description": "The component a Style or token belongs to, such as a button.",
+    "valueType": "string",
+    "cardinality": "one",
+    "scopes": [
+      "styles"
+    ],
+    "required": false,
+    "includeInProjections": true,
+    "allowedTokenTiers": [
+      "semantic",
+      "component"
+    ]
+  },
+  {
+    "id": "9afbfe70-e4da-44e2-8566-de553056b4fe",
+    "key": "depth",
+    "name": "Depth",
+    "description": "Where a surface sits in the stacking order, such as a numbered layer.",
+    "valueType": "string",
+    "cardinality": "one",
+    "scopes": [
+      "styles"
+    ],
+    "required": false,
+    "includeInProjections": true,
+    "allowedTokenTiers": [
+      "semantic"
+    ]
   }
 ]

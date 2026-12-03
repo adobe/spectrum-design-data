@@ -4,11 +4,13 @@ import { modeSetGroupIconId } from "../modes/controlPresentation";
 import type { ModeIconId } from "../modes/iconIds";
 import type { Classification, TaxonomyDocument } from "../taxonomy/model";
 import { termLabel } from "../taxonomy/termPresentation";
-import type {
-  ConditionalRule,
-  RuleCondition,
-  RuleConditionGroup,
-  RuleConditionNode,
+import {
+  isStepOutcome,
+  type ConditionalRule,
+  type RuleCondition,
+  type RuleConditionGroup,
+  type RuleConditionNode,
+  type TokenStepOutcome,
 } from "./model";
 
 export interface ConditionSource {
@@ -121,10 +123,13 @@ export function conditionalIssues(
   }
   if (
     ![rule.otherwise, ...rule.branches.map((branch) => branch.then)].every(
-      (outcome) => Number.isSafeInteger(outcome.offset),
+      (outcome) =>
+        isStepOutcome(outcome)
+          ? Number.isSafeInteger(outcome.index) && outcome.index >= 0
+          : Number.isSafeInteger(outcome.offset),
     )
   )
-    issues.push("Enter an integer token offset for every result.");
+    issues.push("Enter an integer token offset or a step for every result.");
   return [...new Set(issues)];
 }
 
@@ -135,6 +140,8 @@ export type ConditionalEvaluation =
       matched: boolean;
       branchId: string | null;
       offset: number;
+      /** A fixed step replaces the offset when the result uses one. */
+      step?: TokenStepOutcome;
     };
 
 export function evaluateConditionalRule(
@@ -167,7 +174,8 @@ export function evaluateConditionalRule(
       );
       return false;
     }
-    if (actual === undefined) return false;
+    // An unset category cannot equal the value, so only "is-not" matches it.
+    if (actual === undefined) return node.matcher !== "is";
     const values = Array.isArray(actual) ? actual : [actual];
     if (values.some((id) => !source?.values.some((value) => value.id === id))) {
       issues.push(
@@ -188,12 +196,21 @@ export function evaluateConditionalRule(
   if (!applicable)
     return { status: "ready", matched: false, branchId: null, offset: 0 };
   const branch = branches.find((candidate) => candidate.matches)?.branch;
-  return {
-    status: "ready",
-    matched: true,
-    branchId: branch?.id ?? null,
-    offset: branch?.then.offset ?? rule.otherwise.offset,
-  };
+  const outcome = branch?.then ?? rule.otherwise;
+  return isStepOutcome(outcome)
+    ? {
+        status: "ready",
+        matched: true,
+        branchId: branch?.id ?? null,
+        offset: 0,
+        step: outcome,
+      }
+    : {
+        status: "ready",
+        matched: true,
+        branchId: branch?.id ?? null,
+        offset: outcome.offset,
+      };
 }
 
 export function updateConditionTree(

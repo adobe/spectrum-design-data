@@ -59,10 +59,14 @@ const snapshot = createDefaultSnapshot();
 const color = snapshot.taxonomy!.terms.find(
   (term) => term.id === "73d1c87a-7ca9-4f40-9404-8ae65dc26833",
 )!;
-assert.equal(color.includeInProjections, false);
+assert.equal(color.includeInProjections, true);
+assert.deepEqual(color.projectedTokenTiers, ["semantic", "component"]);
 const legacy = structuredClone(snapshot);
-delete legacy.taxonomy!.terms.find((term) => term.id === color.id)!
-  .includeInProjections;
+const legacyColor = legacy.taxonomy!.terms.find(
+  (term) => term.id === color.id,
+)!;
+legacyColor.includeInProjections = false;
+delete legacyColor.projectedTokenTiers;
 const untouched = structuredClone(legacy);
 const upgraded = upgradeColorNamingSnapshot(legacy);
 assert.deepEqual(
@@ -76,11 +80,13 @@ assert.deepEqual(
   "Only the implicit Color naming choice changes.",
 );
 assert.equal(upgradeColorNamingSnapshot(upgraded), upgraded);
-for (const includeInProjections of [true, false]) {
+delete legacyColor.includeInProjections;
+assert.deepEqual(upgradeColorNamingSnapshot(legacy), snapshot);
+{
   const explicit = structuredClone(legacy);
   explicit.taxonomy!.terms.find(
     (term) => term.id === color.id,
-  )!.includeInProjections = includeInProjections;
+  )!.includeInProjections = true;
   assert.equal(
     upgradeColorNamingSnapshot(explicit),
     explicit,

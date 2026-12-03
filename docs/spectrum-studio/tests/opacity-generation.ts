@@ -40,13 +40,13 @@ for (const result of values) {
   );
   assert.deepEqual(
     result.levels.map((level) => level.scaleIndex),
-    Array.from({ length: 17 }, (_, i) => (i + 1) * 100),
+    OPACITY_DEFAULTS.levels.map((level) => level.scaleIndex),
   );
 }
 assert.equal(
   new Set(values.flatMap((result) => result.levels.map((level) => level.uuid)))
     .size,
-  51,
+  54,
 );
 assert.deepEqual(resolveOpacity(source, [...dark.modes].reverse()), values[1]);
 assert.equal(resolveOpacity(source, []).modeKey, light.key);
@@ -69,7 +69,7 @@ assert.deepEqual(
   base.levels.map((level) => level.value),
   OPACITY_DEFAULTS.levels.map((level) => level.value),
 );
-assert.ok(boosted.levels[7].value > 0.2);
+assert.ok(boosted.levels[8].value > 0.2);
 const fractional = structuredClone(source);
 fractional.opacity!.polarityCompensation = 0;
 const roundedInputs = [

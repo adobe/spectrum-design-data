@@ -62,6 +62,10 @@ import {
 import { dataVisMemberId } from "../color-system/data-vis/identity";
 import { componentRelationships } from "../components/projection";
 import { opacityRows, opacityOutputIssues } from "../opacity/output";
+import {
+  transparentScaleOutputIssues,
+  transparentScaleRows,
+} from "../opacity/transparentScales";
 import { canonicalTokenRecord } from "../taxonomy/export";
 import { fontFamilyOutputIssue } from "../typography/fontTokens";
 import {
@@ -488,6 +492,34 @@ export function projectAuthoringDataset(
           ? [browserAssignmentId(row.conceptId, row.modeKey)]
           : [],
       );
+    }
+    const transparentIssues = transparentScaleOutputIssues(opacitySource);
+    outputIssues.push(...transparentIssues.map((message) => ({ message })));
+    for (const row of transparentScaleRows(opacitySource, system.taxonomy)) {
+      if (row.issues.length) {
+        outputIssues.push(...row.issues.map((message) => ({ message })));
+        continue;
+      }
+      add(
+        "tokens",
+        row.uuid,
+        row.name,
+        row.value,
+        "/system/foundations/opacity",
+        {
+          identity: row.uuid,
+          browserTokenId: row.conceptId,
+          tokenType: "colors",
+          conceptId: row.conceptId,
+          context: row.context,
+          structuredName: toDesignDataName(
+            { ...row.flat, ...row.context },
+            { tokenType: "colors" },
+          ),
+          classification: "generated",
+        },
+      );
+      observe(row.uuid, "transparent-scale", row.context, "serialized-context");
     }
     for (const modes of combinations) {
       const context = contextForModes(axes, modes);

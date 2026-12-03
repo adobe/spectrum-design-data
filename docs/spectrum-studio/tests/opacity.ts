@@ -35,8 +35,15 @@ assert.ok(isOpacityDocument(OPACITY_DEFAULTS));
 assert.deepEqual(
   OPACITY_DEFAULTS.levels.map((level) => level.value),
   [
-    0.02, 0.03, 0.04, 0.06, 0.08, 0.12, 0.16, 0.2, 0.24, 0.32, 0.4, 0.48, 0.56,
-    0.64, 0.8, 0.96, 1,
+    0, 0.02, 0.03, 0.04, 0.06, 0.08, 0.12, 0.16, 0.2, 0.24, 0.32, 0.4, 0.48,
+    0.56, 0.64, 0.8, 0.96, 1,
+  ],
+);
+assert.deepEqual(
+  OPACITY_DEFAULTS.levels.map((level) => level.scaleIndex),
+  [
+    25, 50, 75, 100, 125, 150, 200, 300, 350, 400, 500, 600, 700, 750, 800, 900,
+    950, 1000,
   ],
 );
 assert.equal(OPACITY_DEFAULTS.polarityCompensation, 0);
@@ -44,8 +51,8 @@ const ids = OPACITY_DEFAULTS.levels.flatMap((level) => [
   level.id,
   ...Object.values(level.rows),
 ]);
-assert.equal(new Set(ids).size, 68);
-assert.equal(OPACITY_DEFAULTS.levels[7].value, 0.2);
+assert.equal(new Set(ids).size, 72);
+assert.equal(OPACITY_DEFAULTS.levels[8].value, 0.2);
 for (const strength of [0, 0.01, 0.5, 1]) {
   let previous = -1;
   for (let index = 0; index <= 1000; index++) {

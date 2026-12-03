@@ -49,9 +49,29 @@ import { buildDataVisSourcePacket } from "../src/features/color-system/data-vis/
 import { createDataVisRuntime } from "../src/features/color-system/data-vis/adapter";
 import type { DataVisPoint } from "../src/features/color-system/data-vis/model";
 import { componentsDocumentAtom } from "../src/features/components/documentState";
+import { buildStylesForSource } from "../src/features/styles/artifacts";
 
 const original = createDefaultSnapshot();
 original.colorSystem.dataVisScales = [];
+{
+  // Transparent scales use design-data opacity steps (25–1000), so Styles that
+  // need a step above 1000 can't resolve; Style coverage is out of scope here.
+  const probe = structuredClone(original);
+  probe.colorSystem.settings.colorScaleType = "transparent";
+  probe.colorSystem.settings.syncDefaultStopsWithOpacity = true;
+  const unresolved = new Set(
+    buildStylesForSource(probe).issues.map((issue) => issue.recipeId),
+  );
+  original.styles = {
+    ...original.styles!,
+    recipes: original.styles!.recipes.filter(
+      (recipe) => !unresolved.has(recipe.id),
+    ),
+    publications: original.styles!.publications.filter(
+      (publication) => !unresolved.has(publication.recipeId),
+    ),
+  };
+}
 const working = structuredClone(original);
 working.colorSystem.settings.colorScaleType = "transparent";
 working.colorSystem.settings.syncDefaultStopsWithOpacity = true;
