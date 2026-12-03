@@ -175,7 +175,14 @@ test("bindings: whole view, one state, and a component with no binding file", (t
   const hover = ok(t, "bindings", "button", "hover");
   t.is(hover.state, "hover");
   t.true(hover.rows.length > 0);
-  for (const row of hover.rows) t.truthy(row.hover);
+  for (const row of hover.rows) {
+    t.truthy(row.hover);
+    t.truthy(row.context);
+    t.truthy(row.part);
+  }
+  const icon = hover.rows.find((r) => r.context === "Icon");
+  t.is(icon.part, "icon");
+  t.is(icon.property, "content-color");
   const none = ok(t, "bindings", "button", "no-such-state");
   t.is(none.total, 0);
   t.regex(none.note, /States with bindings/);
@@ -185,15 +192,53 @@ test("bindings: whole view, one state, and a component with no binding file", (t
   t.is(ok(t, "bindings", "button", "--limit", "1").rows.length, 1);
 });
 
-test("guideline list and guideline <slug> return links only", (t) => {
+test("guideline list and guideline <slug>: public links kept, non-public ones withheld", (t) => {
+  const index = JSON.parse(
+    readFileSync(join(refs, "guidelines", "index.json"), "utf-8"),
+  );
+  const isPublic = (g) => new URL(g.url).hostname === "spectrum.adobe.com";
+  t.true(index.some((g) => !isPublic(g)));
   const list = ok(t, "guideline", "list");
-  t.true(list.total > 0);
-  t.deepEqual(Object.keys(list.guidelines[0]), ["slug", "title", "url"]);
+  t.is(list.total, index.length);
+  t.regex(list.note, /public: false/);
+  for (const g of index) {
+    const out = list.guidelines.find((x) => x.slug === g.slug);
+    t.is(out.title, g.title);
+    if (isPublic(g)) t.deepEqual(Object.keys(out), ["slug", "title", "url"]);
+    else t.deepEqual(out, { slug: g.slug, title: g.title, public: false });
+  }
+  t.false(JSON.stringify(list).includes("corp.adobe.com"));
+  t.false(JSON.stringify(list).includes("aem.live"));
+
   const colors = ok(t, "guideline", "colors");
   t.is(colors.slug, "colors");
   t.regex(colors.url, /^https:\/\/spectrum\.adobe\.com\//);
+  t.is(colors.public, undefined);
   t.false("documentBlocks" in colors);
+
+  for (const g of index.filter((x) => !isPublic(x))) {
+    const hidden = ok(t, "guideline", g.slug);
+    t.is(hidden.public, false);
+    t.false("url" in hidden);
+    t.regex(hidden.note, /No public link/);
+    t.is(hidden.title, g.title);
+  }
   t.is(run("guideline", "no-such-page").status, 1);
+});
+
+test("an echoed argument in an error is capped", (t) => {
+  const long = "x".repeat(500);
+  for (const args of [
+    ["component", long],
+    ["guideline", long],
+    ["frobnicate-" + long],
+    ["token", `${long}=1`],
+  ]) {
+    const r = run(...args);
+    t.is(r.status, 1);
+    t.true(r.stderr.length < 400);
+    t.true(r.stderr.includes("…"));
+  }
 });
 
 test("unknown commands fail with usage on stderr", (t) => {
@@ -395,7 +440,7 @@ parity(
 );
 
 parity(
-  "parity: guideline list equals design-data-guideline-list",
+  "parity: guideline list equals design-data-guideline-list, with non-public urls withheld",
   async (t) => {
     const { call } = await load();
     const expected = await call("design-data-guideline-list");
@@ -404,7 +449,13 @@ parity(
     t.deepEqual(
       actual.guidelines.map((g) => [g.slug, g.title, g.url]),
       expected.guidelines
-        .map((g) => [g.slug, g.title, g.sourceUrl])
+        .map((g) => [
+          g.slug,
+          g.title,
+          new URL(g.sourceUrl).hostname === "spectrum.adobe.com"
+            ? g.sourceUrl
+            : undefined,
+        ])
         .sort((a, b) => (a[0] < b[0] ? -1 : 1)),
     );
   },

@@ -26,6 +26,12 @@ const MAX_LIMIT = 200;
 
 class UsageError extends Error {}
 
+/** An argument echoed in an error message, capped so a long input stays readable. */
+const clip = (value, max = 80) => {
+  const text = String(value);
+  return text.length > max ? `${text.slice(0, max)}…` : text;
+};
+
 const readText = (rel) => readFileSync(join(refs, rel), "utf-8");
 const readJson = (rel) => JSON.parse(readText(rel));
 const asString = (v) => (typeof v === "string" ? v : "");
@@ -62,7 +68,7 @@ function parseArgs(argv) {
       if (value === undefined) {
         const next = argv[i + 1];
         if (next === undefined || next.startsWith("--")) {
-          throw new UsageError(`--${key} needs a value`);
+          throw new UsageError(`--${clip(key)} needs a value`);
         }
         value = next;
         i++;
@@ -168,7 +174,7 @@ function tokenCommand(positional, flags) {
     const set = MODE_SETS.find((s) => p.modeSets[s].includes(flags.mode));
     if (!set) {
       throw new UsageError(
-        `--mode ${flags.mode} is not a known mode (${MODE_SETS.flatMap(
+        `--mode ${clip(flags.mode)} is not a known mode (${MODE_SETS.flatMap(
           (s) => p.modeSets[s],
         ).join(", ")})`,
       );
@@ -182,7 +188,7 @@ function tokenCommand(positional, flags) {
     for (const part of query.split(",")) {
       const eq = part.indexOf("=");
       if (eq === -1)
-        throw new UsageError(`bad filter "${part}": use key=value`);
+        throw new UsageError(`bad filter "${clip(part)}": use key=value`);
       const key = part.slice(0, eq).trim();
       const value = part.slice(eq + 1).trim();
       if (key === "name") nameQuery = value;
@@ -191,7 +197,7 @@ function tokenCommand(positional, flags) {
         filters.push([key, value]);
       else {
         throw new UsageError(
-          `filter key "${key}" is not available offline (name, colorScheme, scale, contrast, state, property); use the bindings command for a component, or the MCP design-data-query tool`,
+          `filter key "${clip(key)}" is not available offline (name, colorScheme, scale, contrast, state, property); use the bindings command for a component, or the MCP design-data-query tool`,
         );
       }
     }
@@ -260,7 +266,7 @@ const componentIds = () => readJson("components/index.json").map((r) => r[0]);
 
 function assertId(id, what) {
   if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) {
-    throw new UsageError(`Invalid ${what} id: "${id}"`);
+    throw new UsageError(`Invalid ${what} id: "${clip(id)}"`);
   }
 }
 
@@ -278,7 +284,7 @@ function loadComponent(id) {
   }
   const near = componentIds().filter((c) => c.includes(id) || id.includes(c));
   throw new UsageError(
-    `Not found: "${id}" in components. Use \`component search <query>\` or \`primer\` for component ids.` +
+    `Not found: "${clip(id)}" in components. Use \`component search <query>\` or \`primer\` for component ids.` +
       (near.length ? ` Similar: ${near.slice(0, 8).join(", ")}.` : ""),
   );
 }
@@ -456,13 +462,40 @@ function bindingsCommand(positional, flags) {
 
 // ── guidelines ────────────────────────────────────────────────────────────
 
+/** Only spectrum.adobe.com links are public; the index also holds intranet and staging hosts. */
+const isPublicUrl = (url) => {
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && u.hostname === "spectrum.adobe.com";
+  } catch {
+    return false;
+  }
+};
+
+const NO_PUBLIC_LINK =
+  "No public link is available for this guideline (the source is not on spectrum.adobe.com). Give the title only, or use the MCP design-data-guideline tool.";
+
+function publicEntry({ slug, title, url }) {
+  return isPublicUrl(url)
+    ? { slug, title, url }
+    : { slug, title, public: false };
+}
+
 function guidelineCommand(positional) {
   const index = readJson("guidelines/index.json");
   const [first] = positional;
   if (first === undefined)
     throw new UsageError("guideline needs `list` or a slug");
   if (first === "list" && positional.length === 1) {
-    return { guidelines: index, total: index.length };
+    const guidelines = index.map(publicEntry);
+    const hidden = guidelines.filter((g) => g.public === false).length;
+    return {
+      guidelines,
+      total: guidelines.length,
+      ...(hidden && {
+        note: `${hidden} entries have public: false and no url: no public link is available for them.`,
+      }),
+    };
   }
   assertId(first, "guideline");
   const hit = index.find((g) => g.slug === first);
@@ -472,13 +505,17 @@ function guidelineCommand(positional) {
       .map((g) => g.slug)
       .slice(0, 8);
     throw new UsageError(
-      `Not found: "${first}" in guidelines. Run \`guideline list\`.` +
+      `Not found: "${clip(first)}" in guidelines. Run \`guideline list\`.` +
         (near.length ? ` Similar: ${near.join(", ")}.` : ""),
     );
   }
+  const entry = publicEntry(hit);
   return {
-    ...hit,
-    note: "The snapshot has no guideline page content. Open the url, or use the MCP design-data-guideline tool.",
+    ...entry,
+    note:
+      entry.public === false
+        ? NO_PUBLIC_LINK
+        : "The snapshot has no guideline page content. Open the url, or use the MCP design-data-guideline tool.",
   };
 }
 
@@ -502,7 +539,7 @@ function run(argv) {
     case "guideline":
       return guidelineCommand(positional);
     default:
-      throw new UsageError(`Unknown command "${command}". Run \`help\`.`);
+      throw new UsageError(`Unknown command "${clip(command)}". Run \`help\`.`);
   }
 }
 
