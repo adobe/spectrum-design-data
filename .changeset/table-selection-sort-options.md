@@ -1,5 +1,6 @@
 ---
 "@adobe/spectrum-design-data": minor
+"@adobe/design-data-wasm": patch
 ---
 
 Add the `selectionMode` (`none`, `single`, `multiple`) and `sortDirection`
