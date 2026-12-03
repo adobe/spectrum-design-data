@@ -161,3 +161,22 @@ test("the state diagram links to the explorer's Behavior tab when given a link",
   assert.match(html, /href="\.\.\/rsp\/\?c=switch&amp;tab=behavior"/);
   assert.doesNotMatch(renderSections(sections), /Drive this/);
 });
+
+test("the diagram notes link to the shared interaction diagram", () => {
+  const html = renderSections([
+    {
+      key: "states",
+      title: "States",
+      blocks: [
+        {
+          kind: "prose",
+          id: "states--diagram-notes",
+          section: "states",
+          title: "About the diagram",
+          bullets: ["Interaction flags are a separate layer."],
+        },
+      ],
+    },
+  ]);
+  assert.match(html, /<a href="interaction\.html">/);
+});
