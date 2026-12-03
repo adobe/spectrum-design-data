@@ -15,6 +15,7 @@ import { upgradeCanonicalTokenIdentities } from "../src/features/edit-session/ca
 import {
   displayValue,
   parseLinkApprovals,
+  readableName,
   renderTokenLinkAudit,
 } from "../scripts/tokenLinkAudit";
 
@@ -243,6 +244,11 @@ assert.deepEqual(
 );
 assert.deepEqual(displayValue({ value: 8, unit: "px" }), { text: "8px" });
 assert.equal(displayValue("#ff0000").css, "#ff0000");
+assert.equal(
+  readableName('{"property":"opacity","scaleIndex":100}'),
+  "property: opacity · scaleIndex: 100",
+);
+assert.equal(readableName("size-50"), "size-50");
 
 // Adopting IDs into the shipped defaults moves the identity, rewrites
 // references to the old IDs and stays stable on the next reconciliation.

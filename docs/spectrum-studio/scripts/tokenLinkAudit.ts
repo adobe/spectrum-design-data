@@ -60,9 +60,23 @@ const cell = (value: unknown) => {
 const rowHtml = (row: ReviewRow) =>
   `<tr class="${escape(row.verdict)}"><td>${escape(mode(row.context))}</td>${cell(row.studioValue)}${cell(row.designDataValue)}<td>${escape(row.verdict)}${row.deltaE2000 === undefined ? "" : ` (ΔE ${row.deltaE2000.toFixed(2)})`}</td></tr>`;
 
+/** Structured design-data names read as `field: value · field: value`. */
+export function readableName(name: string): string {
+  try {
+    const parsed = JSON.parse(name) as unknown;
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed))
+      return Object.entries(parsed)
+        .map(([field, value]) => `${field}: ${String(value)}`)
+        .join(" · ");
+  } catch {
+    // Plain names are already readable.
+  }
+  return name;
+}
+
 const names = (item: SkippedAdoption) => ({
   studio: item.rows?.find((row) => row.studioName)?.studioName ?? item.label,
-  designData: item.rows?.[0]?.designDataName ?? "(no match)",
+  designData: readableName(item.rows?.[0]?.designDataName ?? "(no match)"),
 });
 
 function card(item: SkippedAdoption): string {
@@ -97,12 +111,16 @@ export function renderTokenLinkAudit(skipped: readonly SkippedAdoption[]) {
       ...(groups.get(groupTitle(item)) ?? []),
       item,
     ]);
-  const body = [...groups]
-    .map(
-      ([title, items]) =>
-        `<h2>${escape(title)} (${items.length})</h2>${items.map(card).join("\n")}`,
-    )
-    .join("\n");
+  const body =
+    (skipped.some((item) => item.approvable && item.candidate)
+      ? ""
+      : "<p><strong>No token can be linked right now.</strong> Each one below has a structural mismatch (mode split, several matches, or a missing mode), so the cards are for review only.</p>") +
+    [...groups]
+      .map(
+        ([title, items]) =>
+          `<h2>${escape(title)} (${items.length})</h2>${items.map(card).join("\n")}`,
+      )
+      .join("\n");
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Token link audit</title>
 <style>
