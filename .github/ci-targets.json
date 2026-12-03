@@ -77,6 +77,8 @@
     "s2-visualizer:typescript",
     "design-data:version",
     "design-data-agent-mcp:version",
+    "design-data-skill:snapshot",
+    "design-data-skill:snapshot-check",
     "design-data-skill:version",
     "design-data-skill:sync-pin",
     "s2-docs-mcp:version",
