@@ -11,8 +11,9 @@
 //! A public stepping API over the reference runner: one contract, one live run, one step at a
 //! time. It is the runner's own `Run`, `Group` and key-binding code driven step by step (what
 //! `run_vector` does for a vector), so a session and a vector cannot disagree on what a step does.
-//! The `session_matches_every_traced_vector` test replays every conformance vector through a
-//! [`Session`] and compares each snapshot with the traced run.
+//! `run_vector` itself drives a [`Session`], so there is one copy of the step logic; the
+//! `session_replays_every_vector_to_its_expectations` test checks a stepped session against each
+//! vector's recorded `expect` blocks.
 //!
 //! ```ignore
 //! let model = Model::new(&contract, &patterns, &contracts)?;
@@ -64,11 +65,12 @@ impl Model {
 
 /// One live run of a contract. `step` applies a vector step, `snapshot` reads the state.
 pub struct Session<'a> {
-    model: &'a Model,
+    pub(super) m: &'a Machine,
+    contract: &'a Value,
     bindings: Option<&'a Value>,
-    run: Run<'a>,
-    group: Option<Group<'a>>,
-    focus: Option<String>,
+    pub(super) run: Run<'a>,
+    pub(super) group: Option<Group<'a>>,
+    pub(super) focus: Option<String>,
     last: (Value, Vec<Value>),
 }
 
@@ -89,14 +91,32 @@ impl<'a> Session<'a> {
         bindings: Option<&'a Value>,
         start: &Map<String, Value>,
     ) -> Result<Self, String> {
-        let m = &model.machine;
+        Self::from_parts(
+            &model.machine,
+            model.item.as_ref(),
+            &model.contract,
+            registry,
+            capabilities,
+            bindings,
+            start,
+        )
+    }
+
+    /// [`Session::new`] over the pieces of a [`Model`], so the vector runner can borrow them.
+    pub(super) fn from_parts(
+        m: &'a Machine,
+        item: Option<&'a Result<Machine, String>>,
+        contract: &'a Value,
+        registry: &'a RegistryData,
+        capabilities: &'a HashSet<String>,
+        bindings: Option<&'a Value>,
+        start: &Map<String, Value>,
+    ) -> Result<Self, String> {
         let mut start = start.clone();
-        let group = match (start.get("items"), model.contract.get("collection")) {
+        let group = match (start.get("items"), contract.get("collection")) {
             (None, _) => None,
             (Some(_), Some(col)) => {
-                let item_m = model
-                    .item
-                    .as_ref()
+                let item_m = item
                     .ok_or("the contract has a `collection`, but no item contract")?
                     .as_ref()
                     .map_err(Clone::clone)?;
@@ -122,7 +142,7 @@ impl<'a> Session<'a> {
             clock: 0,
         };
         let mut focus = None;
-        if let Some(o) = model.contract.get("overlay") {
+        if let Some(o) = contract.get("overlay") {
             if !m.facets.contains_key("open") {
                 return Err("the contract has an `overlay`, but declares no facet `open`".into());
             }
@@ -133,7 +153,8 @@ impl<'a> Session<'a> {
             });
         }
         Ok(Session {
-            model,
+            m,
+            contract,
             bindings,
             run,
             group,
@@ -161,13 +182,27 @@ impl<'a> Session<'a> {
     /// transition guard that reads a facet with no value. A failed step may leave the run
     /// part-way through it: start a new session instead of continuing.
     pub fn step(&mut self, s: &Value) -> Result<Vec<Value>, String> {
-        let m = &self.model.machine;
-        let overlay = self.model.contract.get("overlay");
+        self.step_at(s, None)
+    }
+
+    /// The one place a step is applied. `n` is the 1-based step number when a vector runs it: the
+    /// messages then say "step n" and name the vector, as the runner reports them.
+    pub(super) fn step_at(&mut self, s: &Value, n: Option<usize>) -> Result<Vec<Value>, String> {
+        let m = self.m;
+        let overlay = self.contract.get("overlay");
         let (run, group) = (&mut self.run, &mut self.group);
+        let at_step = |e: String| match n {
+            Some(n) => format!("step {n}: {e}"),
+            None => e,
+        };
+        let pick = |session: &str, vector: &str| match n {
+            Some(n) => format!("step {n}{vector}"),
+            None => session.to_string(),
+        };
         run.position = s.get("position").and_then(Value::as_f64);
         run.axis = s.get("axis").and_then(Value::as_str).map(String::from);
         let was_open = overlay.is_some() && run.is_open();
-        let raised = if let Some(set) = s.get("set") {
+        let raised = if let (None, Some(set)) = (n, s.get("set")) {
             let set = set
                 .as_object()
                 .ok_or("`set` must be an object of options")?;
@@ -184,41 +219,58 @@ impl<'a> Session<'a> {
                 .and_then(Value::as_u64)
                 .filter(|ms| *ms >= 1)
                 .ok_or_else(|| {
-                    format!(
-                        "`tick.ms` must be a whole number of at least 1, got {}",
-                        tick.get("ms").unwrap_or(&Value::Null)
+                    let got = tick.get("ms").unwrap_or(&Value::Null);
+                    pick(
+                        &format!("`tick.ms` must be a whole number of at least 1, got {got}"),
+                        &format!(": `tick.ms` must be a whole number of at least 1, got {got}"),
                     )
                 })?;
             run.clock = run.clock.saturating_add(ms);
             if run.clock > MAX_CLOCK_MS {
-                return Err(format!(
-                    "the clock is at {} ms, past the {MAX_CLOCK_MS} ms a run may last",
-                    run.clock
+                return Err(pick(
+                    &format!(
+                        "the clock is at {} ms, past the {MAX_CLOCK_MS} ms a run may last",
+                        run.clock
+                    ),
+                    &format!(
+                        ": the clock is at {} ms, past the {MAX_CLOCK_MS} ms a vector may run",
+                        run.clock
+                    ),
                 ));
             }
-            dispatch(run, group, "timeout", None)?
+            dispatch(run, group, "timeout", None).map_err(at_step)?
         } else if let Some(input) = s.get("input") {
             let field = |f: &str| input.get(f).and_then(Value::as_str).unwrap_or_default();
-            let bindings = self
-                .bindings
-                .ok_or("an `input` step needs key bindings, and the session has none")?;
+            let bindings = self.bindings.ok_or_else(|| {
+                pick(
+                    "an `input` step needs key bindings, and the session has none",
+                    " is an `input` step, but the run has no key bindings",
+                )
+            })?;
             let at = input
                 .get("item")
                 .and_then(Value::as_u64)
                 .map(|a| a as usize);
             let role = match (at, &*group) {
                 (Some(_), None) => {
-                    return Err(
-                        "an `input` step addresses an item, but the run has no `items`".into(),
-                    )
+                    return Err(pick(
+                        "an `input` step addresses an item, but the run has no `items`",
+                        " addresses an item, but the vector has no `items`",
+                    ))
                 }
                 (Some(_), Some(g)) => part_role(&g.item_machine().parts),
                 (None, _) => part_role(&m.parts),
             }
-            .ok_or("an `input` step, but no part has a role")?;
+            .ok_or_else(|| {
+                pick(
+                    "an `input` step, but no part has a role",
+                    " is an `input` step, but no part has a role",
+                )
+            })?;
             if bindings.get("roles").and_then(|r| r.get(role)).is_none() {
-                return Err(format!(
-                    "an `input` step, but the key bindings have no entry for role '{role}'"
+                return Err(pick(
+                    &format!("an `input` step, but the key bindings have no entry for role '{role}'"),
+                    &format!(" is an `input` step, but the key bindings have no entry for role '{role}' (a mistyped role, or a role with no binding)"),
                 ));
             }
             let mut key = field("key");
@@ -226,7 +278,8 @@ impl<'a> Session<'a> {
                 (Some(g), _) => g.mirrors(&run.facets()),
                 (None, Some(guard)) => holds(guard, &run.facets()),
                 _ => Ok(false),
-            }?;
+            }
+            .map_err(at_step)?;
             key = match (swap, key) {
                 (true, "ArrowLeft") => "ArrowRight",
                 (true, "ArrowRight") => "ArrowLeft",
@@ -247,37 +300,43 @@ impl<'a> Session<'a> {
                 run.axis = bound_axis;
             }
             for i in intents {
-                raised.extend(match (at, group.as_mut()) {
+                let out = match (at, group.as_mut()) {
                     (Some(at), Some(g)) if !at_group => {
-                        g.item_step(&run.facets(), at, &i, Some("keyboard"))?
+                        g.item_step(&run.facets(), at, &i, Some("keyboard"))
                     }
-                    _ => dispatch(run, group, &i, Some("keyboard"))?,
-                });
+                    _ => dispatch(run, group, &i, Some("keyboard")),
+                };
+                raised.extend(out.map_err(at_step)?);
             }
             raised
         } else if let Some(at) = s.get("item").and_then(Value::as_u64) {
-            let g = group
-                .as_mut()
-                .ok_or("the step addresses an item, but the run has no `items`")?;
+            let g = group.as_mut().ok_or_else(|| {
+                pick(
+                    "the step addresses an item, but the run has no `items`",
+                    " addresses an item, but the vector has no `items`",
+                )
+            })?;
             let intent = s
                 .get("intent")
                 .and_then(Value::as_str)
-                .ok_or("the step has no intent")?;
+                .ok_or_else(|| pick("the step has no intent", " has no intent"))?;
             g.item_step(
                 &run.facets(),
                 at as usize,
                 intent,
                 s.get("via").and_then(Value::as_str),
-            )?
+            )
+            .map_err(at_step)?
         } else {
             let intent = s
                 .get("intent")
                 .and_then(Value::as_str)
-                .ok_or("the step has no intent")?;
-            dispatch(run, group, intent, s.get("via").and_then(Value::as_str))?
+                .ok_or_else(|| pick("the step has no intent", " has no intent"))?;
+            dispatch(run, group, intent, s.get("via").and_then(Value::as_str)).map_err(at_step)?
         };
         if let Some(o) = overlay {
-            run.track_focus(&mut self.focus, o, was_open)?;
+            run.track_focus(&mut self.focus, o, was_open)
+                .map_err(at_step)?;
         }
         self.last = (s.clone(), raised.clone());
         Ok(raised)
@@ -288,7 +347,7 @@ impl<'a> Session<'a> {
     /// raised (`null` and none before the first step). The same type `behavior test --trace` writes.
     pub fn snapshot(&self) -> TraceStep {
         use super::{aria_by_part, aria_state, axes_of};
-        let m = &self.model.machine;
+        let m = self.m;
         let run = &self.run;
         let facets = run.facets();
         TraceStep {

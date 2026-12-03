@@ -1031,82 +1031,21 @@ fn run_vector(
     v: &Value,
     mut trace: Option<&mut VectorTrace>,
 ) -> Result<Vec<String>, String> {
-    let (collection, overlay) = (contract.get("collection"), contract.get("overlay"));
+    let overlay = contract.get("overlay");
     let steps = v
         .get("steps")
         .and_then(Value::as_array)
         .ok_or("has no steps")?;
     let listed = v.get("emitOptions").and_then(Value::as_str) == Some("listed");
-    let mut start = v
+    let start = v
         .get("start")
         .and_then(Value::as_object)
         .cloned()
         .unwrap_or_default();
-    let mut group = match (start.get("items"), collection) {
-        (None, _) => None,
-        (Some(_), Some(col)) => {
-            let item_m = item
-                .ok_or("the contract has a `collection`, but no item contract")?
-                .as_ref()
-                .map_err(Clone::clone)?;
-            Some(Group::new(col, item_m, registry, caps, &start)?)
-        }
-        (Some(_), None) => {
-            return Err("start lists `items`, but the contract has no `collection`".into())
-        }
-    };
-    start.remove("items");
-    start.remove("focused");
-    let options = init_options(registry, start)?;
-    let mut run = Run {
-        m,
-        registry,
-        caps,
-        options,
-        interaction: m.published.iter().map(|p| (p.clone(), false)).collect(),
-        depth: 0,
-        in_group: false,
-        pending: Vec::new(),
-        position: None,
-        axis: None,
-        clock: 0,
-    };
-    // An `overlay` contract's logical focus target; `None` once it is left unset.
-    let mut focus: Option<String> = None;
-    if let Some(o) = overlay {
-        if !m.facets.contains_key("open") {
-            return Err("the contract has an `overlay`, but declares no facet `open`".into());
-        }
-        focus = if run.is_open() {
-            Some(initial_focus(o, &m.parts)?)
-        } else {
-            Some("trigger".into())
-        };
-    }
+    let mut session = Session::from_parts(m, item, contract, registry, caps, bindings, &start)?;
     let mut failures = Vec::new();
-    let snapshot = |run: &Run,
-                    group: &Option<Group>,
-                    focus: &Option<String>,
-                    step: &Value,
-                    raised: &[Value]| {
-        let facets = run.facets();
-        TraceStep {
-            step: step.clone(),
-            aria: aria_by_part(m, &run.options, &facets, None),
-            axis_aria: axes_of(m)
-                .into_iter()
-                .map(|a| (a.to_string(), aria_state(m, &run.options, &facets, Some(a))))
-                .collect(),
-            options: run.options.clone(),
-            interaction: run.interaction.clone(),
-            facets,
-            raised: raised.to_vec(),
-            focus: focus.clone(),
-            group: group.as_ref().map(Group::trace),
-        }
-    };
     if let Some(t) = trace.as_deref_mut() {
-        t.start = snapshot(&run, &group, &focus, &Value::Null, &[]);
+        t.start = session.snapshot();
     }
     let expects = v.get("expect").and_then(Value::as_array);
     if overlay.is_none() {
@@ -1118,7 +1057,7 @@ fn run_vector(
             }
         }
     }
-    if group.is_none() {
+    if session.group.is_none() {
         for e in expects.into_iter().flatten() {
             if let Some(k) = ["items", "focused", "itemAria"]
                 .into_iter()
@@ -1132,123 +1071,11 @@ fn run_vector(
     }
     for (i, s) in steps.iter().enumerate() {
         let n = i + 1;
-        run.position = s.get("position").and_then(Value::as_f64);
-        run.axis = s.get("axis").and_then(Value::as_str).map(String::from);
-        let was_open = overlay.is_some() && run.is_open();
-        let raised = if let Some(tick) = s.get("tick") {
-            let ms = tick
-                .get("ms")
-                .and_then(Value::as_u64)
-                .filter(|ms| *ms >= 1)
-                .ok_or_else(|| {
-                    format!(
-                        "step {n}: `tick.ms` must be a whole number of at least 1, got {}",
-                        tick.get("ms").unwrap_or(&Value::Null)
-                    )
-                })?;
-            run.clock = run.clock.saturating_add(ms);
-            if run.clock > MAX_CLOCK_MS {
-                return Err(format!(
-                    "step {n}: the clock is at {} ms, past the {MAX_CLOCK_MS} ms a vector may run",
-                    run.clock
-                ));
-            }
-            dispatch(&mut run, &mut group, "timeout", None).map_err(|e| format!("step {n}: {e}"))?
-        } else if let Some(input) = s.get("input") {
-            let field = |f: &str| input.get(f).and_then(Value::as_str).unwrap_or_default();
-            let bindings = bindings.ok_or_else(|| {
-                format!("step {n} is an `input` step, but the run has no key bindings")
-            })?;
-            let at = input
-                .get("item")
-                .and_then(Value::as_u64)
-                .map(|a| a as usize);
-            let role = match (at, &group) {
-                (Some(_), None) => {
-                    return Err(format!(
-                        "step {n} addresses an item, but the vector has no `items`"
-                    ))
-                }
-                (Some(_), Some(g)) => part_role(&g.item_machine().parts),
-                (None, _) => part_role(&m.parts),
-            }
-            .ok_or_else(|| format!("step {n} is an `input` step, but no part has a role"))?;
-            if bindings.get("roles").and_then(|r| r.get(role)).is_none() {
-                return Err(format!(
-                    "step {n} is an `input` step, but the key bindings have no entry for role '{role}' (a mistyped role, or a role with no binding)"
-                ));
-            }
-            let mut key = field("key");
-            let swap = match (&group, m.range.as_ref().and_then(|r| r.get("mirror"))) {
-                (Some(g), _) => g.mirrors(&run.facets()),
-                (None, Some(guard)) => holds(guard, &run.facets()),
-                _ => Ok(false),
-            }
-            .map_err(|e| format!("step {n}: {e}"))?;
-            key = match (swap, key) {
-                (true, "ArrowLeft") => "ArrowRight",
-                (true, "ArrowRight") => "ArrowLeft",
-                (_, k) => k,
-            };
-            let mut raised = Vec::new();
-            let mut intents = binding_intents(bindings, role, key, field("phase"));
-            let mut bound_axis = binding_axis(bindings, role, key);
-            let mut at_group = false;
-            if at.is_some() && !binds_key(bindings, role, key) {
-                if let Some(c) = part_role(&m.parts) {
-                    intents = binding_intents(bindings, c, key, field("phase"));
-                    bound_axis = binding_axis(bindings, c, key);
-                    at_group = true;
-                }
-            }
-            if bound_axis.is_some() {
-                run.axis = bound_axis;
-            }
-            for i in intents {
-                let out = match (at, group.as_mut()) {
-                    (Some(at), Some(g)) if !at_group => {
-                        g.item_step(&run.facets(), at, &i, Some("keyboard"))
-                    }
-                    _ => dispatch(&mut run, &mut group, &i, Some("keyboard")),
-                };
-                raised.extend(out.map_err(|e| format!("step {n}: {e}"))?);
-            }
-            raised
-        } else if let Some(at) = s.get("item").and_then(Value::as_u64) {
-            let g = group.as_mut().ok_or_else(|| {
-                format!("step {n} addresses an item, but the vector has no `items`")
-            })?;
-            let intent = s
-                .get("intent")
-                .and_then(Value::as_str)
-                .ok_or_else(|| format!("step {n} has no intent"))?;
-            g.item_step(
-                &run.facets(),
-                at as usize,
-                intent,
-                s.get("via").and_then(Value::as_str),
-            )
-            .map_err(|e| format!("step {n}: {e}"))?
-        } else {
-            let intent = s
-                .get("intent")
-                .and_then(Value::as_str)
-                .ok_or_else(|| format!("step {n} has no intent"))?;
-            dispatch(
-                &mut run,
-                &mut group,
-                intent,
-                s.get("via").and_then(Value::as_str),
-            )
-            .map_err(|e| format!("step {n}: {e}"))?
-        };
-        if let Some(o) = overlay {
-            run.track_focus(&mut focus, o, was_open)
-                .map_err(|e| format!("step {n}: {e}"))?;
-        }
+        let raised = session.step_at(s, Some(n))?;
         if let Some(t) = trace.as_deref_mut() {
-            t.steps.push(snapshot(&run, &group, &focus, s, &raised));
+            t.steps.push(session.snapshot());
         }
+        let (run, group, focus) = (&session.run, &session.group, &session.focus);
         let facets = run.facets();
         for e in expects
             .into_iter()
@@ -1360,7 +1187,7 @@ fn run_vector(
                     }
                 }
             }
-            if let Some(g) = &group {
+            if let Some(g) = group {
                 g.check(n, e, &mut failures);
             }
             if let Some(want) = e.get("emit") {
