@@ -290,7 +290,7 @@ export const collectionPlan = (contract, def, itemDef) => {
       via: "items",
       option: slot.collection,
       fields: fieldsOf(def.options?.[slot.collection]?.items?.properties),
-      base: title(def.name ?? contract.component).replace(/s$/, ""),
+      base: title(slot.part),
     };
   if (slot.part && typeof col.item === "string" && itemDef)
     return {
@@ -310,7 +310,7 @@ const itemLabel = (plan, i) => `${plan.base} ${i + 1}`;
 // drawing takes.
 export const collectionRequest = (plan, snap) => {
   if (!snap.group?.items?.length) return {};
-  const items = (snap.group?.items ?? []).map((it, i) => ({
+  const items = snap.group.items.map((it, i) => ({
     label: itemLabel(plan, i),
     ...Object.fromEntries(
       Object.entries(it.options ?? {}).filter(([k]) => plan.fields.includes(k)),
@@ -345,19 +345,26 @@ const onValues = (contract, items) => {
   return out;
 };
 
-// The drawn group's text alternative: `tabs: Tab 1, selected, focused; Tab 2; Tab 3, disabled`.
-// The focused item is the runner's roving item (`group.focused`), which the drawing does not
-// show.
-export const collectionAlt = (name, plan, file, snap) => {
+// Whether the run has focus on the component: its last focus or blur step says so.
+export const hasFocus = (steps) =>
+  steps.reduce(
+    (on, s) => (s.intent === "focus" ? true : s.intent === "blur" ? false : on),
+    false,
+  );
+
+// The drawn group's text alternative: `tabs: Tab item 1, selected, focused; Tab item 2; ...`.
+// The runner's roving item (`group.focused`) is the tab stop; it reads "focused" once `focused`
+// is true (a focus step has happened). The drawing does not show either.
+export const collectionAlt = (name, plan, file, snap, focused = false) => {
   if (!snap.group?.items?.length) return altText(name, file, snap);
   const on = onValues(file.runner.contract, file.runner.items ?? []);
-  const items = (snap.group?.items ?? []).map((it, i) =>
+  const items = snap.group.items.map((it, i) =>
     [
       itemLabel(plan, i),
       ...Object.entries(on)
         .filter(([f, v]) => it.facets?.[f] === v)
         .map(([f, v]) => (v === "true" ? words(f) : v)),
-      ...(snap.group.focused === i ? ["focused"] : []),
+      ...(snap.group.focused === i ? [focused ? "focused" : "tab stop"] : []),
     ].join(", "),
   );
   return `${name.replace(/-/g, " ")}: ${items.join("; ")}`;

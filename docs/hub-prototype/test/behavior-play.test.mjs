@@ -13,6 +13,7 @@ import {
   collectionAlt,
   collectionPlan,
   collectionRequest,
+  hasFocus,
   blurSteps,
   keyDown,
   keyUp,
@@ -362,7 +363,7 @@ test("a radio group's snapshot becomes slot fills of its item component", () => 
   );
   assert.equal(
     collectionAlt("radio-group", plan, run.file, run.snap()),
-    "radio group: Radio button 1; Radio button 2, checked, focused; Radio button 3, disabled",
+    "radio group: Radio button 1; Radio button 2, checked, tab stop; Radio button 3, disabled",
   );
 });
 
@@ -376,20 +377,57 @@ test("a tabs snapshot becomes the items option, with no interaction state", () =
   const req = collectionRequest(plan, run.snap());
   assert.deepEqual(req, {
     "opt.items": [
-      { label: "Tab 1", isSelected: true },
-      { label: "Tab 2" },
-      { label: "Tab 3", isDisabled: true },
+      { label: "Tab item 1", isSelected: true },
+      { label: "Tab item 2" },
+      { label: "Tab item 3", isDisabled: true },
     ],
   });
   assert.equal(
     collectionAlt("tabs", plan, run.file, run.snap()),
-    "tabs: Tab 1, selected, focused; Tab 2; Tab 3, disabled",
+    "tabs: Tab item 1, selected, tab stop; Tab item 2; Tab item 3, disabled",
   );
   run.step({ intent: "navigate-next" });
   assert.equal(
     collectionAlt("tabs", plan, run.file, run.snap()),
-    "tabs: Tab 1; Tab 2, selected, focused; Tab 3, disabled",
+    "tabs: Tab item 1; Tab item 2, selected, tab stop; Tab item 3, disabled",
   );
+});
+
+test("the roving item reads tab stop until a focus step, then focused", () => {
+  const run = sessionOf("tabs", {
+    items: [{ isSelected: true }, {}, {}],
+    focused: 0,
+  });
+  const plan = collectionPlan(run.file.runner.contract, component("tabs"));
+  const alt = (focused) =>
+    collectionAlt("tabs", plan, run.file, run.snap(), focused);
+  assert.equal(hasFocus([]), false);
+  assert.equal(hasFocus([{ intent: "focus", via: "keyboard" }]), true);
+  assert.equal(
+    hasFocus([{ intent: "focus" }, { input: { key: "ArrowRight" } }]),
+    true,
+  );
+  assert.equal(hasFocus([{ intent: "focus" }, { intent: "blur" }]), false);
+  assert.equal(
+    alt(hasFocus([])),
+    "tabs: Tab item 1, selected, tab stop; Tab item 2; Tab item 3",
+  );
+  assert.equal(
+    alt(hasFocus([{ intent: "focus" }])),
+    "tabs: Tab item 1, selected, focused; Tab item 2; Tab item 3",
+  );
+});
+
+test("item labels name the item, not the parent component", () => {
+  const base = (name, item) =>
+    collectionPlan(contractOf(name), component(name), item && component(item))
+      .base;
+  assert.equal(base("calendar"), "Day");
+  assert.equal(base("breadcrumbs"), "Breadcrumb item");
+  assert.equal(base("action-group", "action-button"), "Action button");
+  assert.equal(base("radio-group", "radio-button"), "Radio button");
+  assert.equal(base("accordion"), "Accordion item");
+  assert.equal(base("side-navigation"), "Item");
 });
 
 test("a vector that starts with no items falls back to the plain drawing and text", () => {

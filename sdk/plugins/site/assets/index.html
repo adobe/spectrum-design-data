@@ -937,7 +937,7 @@
         <section class="panel card hidden" id="behavior" data-panel="behavior" aria-labelledby="bhv-h">
           <h2 id="bhv-h">Behavior</h2>
           <p class="note" id="bhv-intro"></p>
-          <p class="note" id="play-collection-note" hidden>Each item is drawn with its own state (selected, expanded, disabled). The drawing does not show the focus ring on the focused item yet: the text alternative and the Accessibility list say which item is focused.</p>
+          <p class="note" id="play-collection-note" hidden>Each item is drawn with its own state (selected, expanded, disabled). The drawing does not show the focus ring on the focused item yet: the text alternative and the Accessibility list say which item is the tab stop, and which is focused once the run has focus.</p>
           <p id="play-status" role="status"></p>
           <div id="play" hidden>
             <h3 id="play-label" tabindex="-1">Drive the component</h3>
@@ -1052,6 +1052,7 @@
         collectionAlt,
         collectionPlan,
         collectionRequest,
+        hasFocus,
         keyDown,
         keyUp,
         logLine,
@@ -2479,8 +2480,11 @@
       // How the shown component's collection is drawn (collectionPlan); null for the rest.
       let colPlan = null;
       // A step or snapshot's text alternative: the whole group when its items are drawn.
-      const altOf = (name, file, snap) =>
-        colPlan ? collectionAlt(name, colPlan, file, snap) : altText(name, file, snap);
+      const altOf = (name, file, snap, steps = []) =>
+        colPlan
+          ? collectionAlt(name, colPlan, file, snap, hasFocus(steps))
+          : altText(name, file, snap);
+      const stepsTo = (vector, at) => vector.steps.slice(0, at).map((s) => s.step);
       // The render request keys that draw a step or snapshot.
       const drawQuery = (file, snap) => ({
         name: C.name,
@@ -2550,7 +2554,7 @@
         if (!step || vector.status === "not-applicable") {
           $("bhv-fig").replaceChildren();
         } else {
-          const alt = altOf(C.name, file, step);
+          const alt = altOf(C.name, file, step, stepsTo(vector, at));
           try {
             const scene = await backend.scene(drawQuery(file, step));
             if (seq !== bhvSeq || bhv.at !== at || bhv.vector !== vector) return;
@@ -2562,7 +2566,7 @@
         }
         // Cleared first so an identical step on a repeated click is announced again.
         const live = $("bhv-live");
-        const said = announcement(C.name, file, vector, at, altOf);
+        const said = announcement(C.name, file, vector, at, (n, f, st) => altOf(n, f, st, stepsTo(vector, at)));
         live.textContent = "";
         requestAnimationFrame(() => {
           if (seq === bhvSeq && bhv.at === at && bhv.vector === vector)
@@ -2786,7 +2790,7 @@
         play.edge = edgeOf(play.graph, before, play.node, sent, raised);
         addLog(
           logLine(sent, raised, play.rows, play.platform),
-          spoken(sent, raised, play.rows, altOf(C.name, play.file, play.snap), play.platform),
+          spoken(sent, raised, play.rows, altOf(C.name, play.file, play.snap, play.steps), play.platform),
         );
         paintPlay();
       }
@@ -2834,7 +2838,7 @@
       async function drawFigure() {
         const { snap, file } = play;
         const seq = ++figSeq;
-        const alt = altOf(C.name, file, snap);
+        const alt = altOf(C.name, file, snap, play.steps);
         $("play-fig").setAttribute("aria-label", alt);
         $("play-alt").textContent = `Now: ${alt}`;
         try {

@@ -118,7 +118,7 @@ test("navigate-next on a radio group moves the selected item in the drawing", ()
   assert.deepEqual(after.scene.diagnostics ?? [], []);
   assert.match(
     collectionAlt("radio-group", after.plan, run.file, run.snap()),
-    /Radio button 2, checked, focused/,
+    /Radio button 2, checked, tab stop/,
   );
 });
 
