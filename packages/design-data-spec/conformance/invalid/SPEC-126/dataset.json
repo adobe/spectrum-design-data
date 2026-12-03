@@ -52,7 +52,7 @@
           "from": {
             "role": "trigger"
           },
-          "kind": "controls",
+          "kind": "owns",
           "to": {
             "part": "container"
           }
@@ -139,6 +139,24 @@
           "kind": "describedby",
           "to": {
             "part": "label"
+          }
+        },
+        {
+          "from": {
+            "part": "container"
+          },
+          "kind": "activedescendant",
+          "to": {
+            "part": "label"
+          }
+        },
+        {
+          "from": {
+            "part": "container"
+          },
+          "kind": "describedby",
+          "to": {
+            "role": "item"
           }
         }
       ]

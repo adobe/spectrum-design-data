@@ -128,6 +128,48 @@
         { "key": "Enter", "down": "submit" }
       ]
     },
+    "menu": {
+      "keyboard": [
+        { "key": "ArrowDown", "down": "navigate-next" },
+        { "key": "ArrowUp", "down": "navigate-previous" },
+        { "key": "Home", "down": "navigate-first" },
+        { "key": "End", "down": "navigate-last" },
+        { "key": "Escape", "down": "dismiss" }
+      ]
+    },
+    "menuitem": {
+      "keyboard": [
+        { "key": "Enter", "down": ["press-start", "press-end"] },
+        { "key": "Space", "down": "press-start", "up": "press-end" }
+      ]
+    },
+    "menuitemcheckbox": {
+      "keyboard": [
+        { "key": "Enter", "down": ["press-start", "press-end"] },
+        { "key": "Space", "down": "press-start", "up": "press-end" }
+      ]
+    },
+    "menuitemradio": {
+      "keyboard": [
+        { "key": "Enter", "down": ["press-start", "press-end"] },
+        { "key": "Space", "down": "press-start", "up": "press-end" }
+      ]
+    },
+    "listbox": {
+      "keyboard": [
+        { "key": "ArrowDown", "down": "navigate-next" },
+        { "key": "ArrowUp", "down": "navigate-previous" },
+        { "key": "Home", "down": "navigate-first" },
+        { "key": "End", "down": "navigate-last" },
+        { "key": "Escape", "down": "dismiss" }
+      ]
+    },
+    "option": {
+      "keyboard": [
+        { "key": "Enter", "down": ["press-start", "press-end"] },
+        { "key": "Space", "down": "press-start", "up": "press-end" }
+      ]
+    },
     "tab": { "keyboard": [] },
     "textbox": { "keyboard": [] }
   }

@@ -4,7 +4,7 @@
     {
       "rule_id": "SPEC-126",
       "severity": "warning",
-      "message_pattern": ".*kind 'controls'.*"
+      "message_pattern": ".*kind 'owns'.*"
     },
     {
       "rule_id": "SPEC-126",
@@ -50,6 +50,21 @@
       "rule_id": "SPEC-126",
       "severity": "warning",
       "message_pattern": ".*relation 9 has a `from` that is not one of `part` or `role`.*"
+    },
+    {
+      "rule_id": "SPEC-126",
+      "severity": "warning",
+      "message_pattern": ".*whose `to` must be the role 'item'.*"
+    },
+    {
+      "rule_id": "SPEC-126",
+      "severity": "warning",
+      "message_pattern": ".*has no `collection` whose focused item.*"
+    },
+    {
+      "rule_id": "SPEC-126",
+      "severity": "warning",
+      "message_pattern": ".*names role 'item', which only `activedescendant` may refer to.*"
     }
   ]
 }

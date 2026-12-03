@@ -1,0 +1,225 @@
+// Copyright 2026 Adobe. All rights reserved.
+// This file is licensed to you under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License. You may obtain a copy
+// of the License at http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software distributed under
+// the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+// OF ANY KIND, either express or implied. See the License for the specific language
+// governing permissions and limitations under the License.
+
+//! A collection inside a popup (`conformance/behavior-popup`): the menu-like and listbox-like
+//! fixtures run against the real web key bindings, and each guard is broken in turn.
+
+use std::path::PathBuf;
+
+use design_data_core::behavior::{all_capabilities, check_contract, run_vectors_with, Status};
+use design_data_core::graph::{BehaviorPatternRecord, TokenGraph};
+use design_data_core::registry::RegistryData;
+use serde_json::{json, Value};
+
+fn packages() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../packages")
+}
+
+fn fixture(name: &str) -> (Value, Vec<Value>) {
+    let path = packages().join(format!(
+        "design-data-spec/conformance/behavior-popup/{name}.json"
+    ));
+    let f: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    (
+        f["contract"].clone(),
+        f["vectors"].as_array().unwrap().clone(),
+    )
+}
+
+fn patterns() -> Vec<BehaviorPatternRecord> {
+    TokenGraph::load_spec_behavior_patterns(&packages().join("design-data/behaviors/patterns"))
+        .unwrap()
+}
+
+fn web() -> Value {
+    let path = packages().join("design-data/behaviors/bindings/web.json");
+    serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+}
+
+fn failures(contract: &Value, vectors: &[Value], bindings: &Value) -> usize {
+    run_vectors_with(
+        contract,
+        &patterns(),
+        vectors,
+        RegistryData::embedded(),
+        &all_capabilities(),
+        Some(bindings),
+        &[],
+    )
+    .iter()
+    .inspect(|r| {
+        if let Status::Fail(f) = &r.status {
+            eprintln!("{}: {f:?}", r.name);
+        }
+    })
+    .filter(|r| matches!(r.status, Status::Fail(_)))
+    .count()
+}
+
+#[test]
+fn the_popup_fixtures_pass_against_the_web_bindings() {
+    for name in ["menu", "listbox"] {
+        let (c, v) = fixture(name);
+        assert!(v.len() >= 5, "{name}");
+        assert_eq!(failures(&c, &v, &web()), 0, "{name}");
+        let issues: Vec<String> = check_contract(&c, &patterns(), None)
+            .into_iter()
+            .filter(|i| !i.contains("no `pins`"))
+            .collect();
+        assert!(issues.is_empty(), "{name}: {issues:?}");
+    }
+}
+
+fn set(root: &mut Value, pointer: &str, v: Value) {
+    *root
+        .pointer_mut(pointer)
+        .unwrap_or_else(|| panic!("{pointer}")) = v;
+}
+
+/// Every edit of a popup contract or of the web bindings must fail a vector.
+#[test]
+fn a_broken_popup_fails_a_vector() {
+    let (menu, mv) = fixture("menu");
+    let (list, lv) = fixture("listbox");
+    let contract_cases = [
+        ("/overlay/initialFocus", json!("container")),
+        ("/overlay/restoreFocus", json!(false)),
+        ("/collection/selectAndClose/option", json!("selectionMode")),
+        ("/collection/selectAndClose/emit", json!("press")),
+        ("/collection/choose/mode", json!("multiple")),
+        (
+            "/collection/traversal/skip",
+            json!({ "facet": "disabled", "is": "false" }),
+        ),
+        ("/collection/traversal/first", json!(false)),
+        ("/collection/itemRole/values/single", json!("menuitem")),
+        (
+            "/collection/itemRole/values/multiple",
+            json!("menuitemradio"),
+        ),
+        ("/transitions/1/do/set/isOpen", json!(false)),
+        ("/transitions/2/on", json!("navigate-first")),
+        ("/transitions/3/do/set/isOpen", json!(true)),
+        ("/relations/0/kind", json!("describedby")),
+        (
+            "/relations/0/when",
+            json!({ "facet": "open", "is": "false" }),
+        ),
+    ];
+    for (at, v) in contract_cases {
+        let mut c = menu.clone();
+        set(&mut c, at, v.clone());
+        assert!(failures(&c, &mv, &web()) > 0, "menu {at} = {v} survived");
+    }
+    let list_cases = [
+        ("/relations/1/kind", json!("controls")),
+        (
+            "/relations/1/when",
+            json!({ "facet": "open", "is": "false" }),
+        ),
+        ("/overlay/initialFocus", json!("first")),
+    ];
+    for (at, v) in list_cases {
+        let mut c = list.clone();
+        set(&mut c, at, v.clone());
+        assert!(failures(&c, &lv, &web()) > 0, "listbox {at} = {v} survived");
+    }
+    let mut c = menu.clone();
+    c["collection"]
+        .as_object_mut()
+        .unwrap()
+        .remove("selectAndClose");
+    assert!(failures(&c, &mv, &web()) > 0, "no selectAndClose");
+    let mut c = menu.clone();
+    c["collection"].as_object_mut().unwrap().remove("itemRole");
+    assert!(failures(&c, &mv, &web()) > 0, "no itemRole");
+    for (role, key, to) in [
+        ("menu", 0, "navigate-previous"),
+        ("menu", 1, "navigate-next"),
+        ("menu", 2, "navigate-last"),
+        ("menu", 3, "navigate-first"),
+        ("menu", 4, "press-start"),
+        ("menuitemradio", 0, "press-start"),
+        ("menuitemcheckbox", 1, "press-end"),
+        ("listbox", 0, "navigate-previous"),
+        ("option", 0, "press-start"),
+    ] {
+        let mut b = web();
+        let at = format!("/roles/{role}/keyboard/{key}/down");
+        let mut changed = b.clone();
+        let cur = b.pointer(&at).unwrap().clone();
+        if cur.is_array() {
+            set(&mut changed, &format!("{at}/1"), json!(to));
+        } else {
+            set(&mut changed, &at, json!(to));
+        }
+        b = changed;
+        let (c, v, other) = if role == "listbox" || role == "option" {
+            (&list, &lv, "listbox")
+        } else {
+            (&menu, &mv, "menu")
+        };
+        assert!(failures(c, v, &b) > 0, "{other}: {at} -> {to} survived");
+    }
+}
+
+/// A plain menu item (no selection) acts: Enter on key down, Space on key up, as a button does.
+fn action_menu() -> (Value, Vec<Value>) {
+    let (mut c, _) = fixture("menu");
+    c["collection"]["item"]["transitions"] = json!([{
+        "on": "activate", "guard": { "facet": "disabled", "is": "false" },
+        "do": { "set": {} }, "emit": "press"
+    }]);
+    let key = |k: &str, ph: &str| json!({ "input": { "key": k, "phase": ph, "item": 0 } });
+    let v = json!({
+        "name": "a plain menu item acts on Enter down and Space up",
+        "needs": ["keyboard"],
+        "start": { "selectionMode": "none", "items": [{}] },
+        "steps": [key("Enter", "down"), key("Space", "down"), key("Space", "up")],
+        "expect": [
+            { "after": 1, "emit": [{ "press": {} }] },
+            { "after": 2, "emit": [] },
+            { "after": 3, "emit": [{ "press": {} }] }
+        ]
+    });
+    (c, vec![v])
+}
+
+#[test]
+fn a_plain_menu_item_binds_enter_and_space() {
+    let (c, v) = action_menu();
+    assert_eq!(failures(&c, &v, &web()), 0);
+    for (at, to) in [
+        ("0/down", "press-start"),
+        ("1/down", "press-end"),
+        ("1/up", "press-start"),
+    ] {
+        let mut b = web();
+        set(&mut b, &format!("/roles/menuitem/keyboard/{at}"), json!(to));
+        assert!(failures(&c, &v, &b) > 0, "{at} survived");
+    }
+}
+
+#[test]
+fn a_popup_collection_is_checked() {
+    let (menu, _) = fixture("menu");
+    let mut c = menu.clone();
+    c["collection"].as_object_mut().unwrap().remove("item");
+    c["collection"]["item"] = json!({ "extends": ["interactive"] });
+    c["collection"]["selectAndClose"]["option"] = json!("nope");
+    c["collection"]["itemRole"]["facet"] = json!("nope");
+    let issues = check_contract(&c, &patterns(), None).join("\n");
+    assert!(issues.contains("closes 'nope'"), "{issues}");
+    assert!(issues.contains("itemRole` reads facet 'nope'"), "{issues}");
+    let mut c = menu.clone();
+    c.as_object_mut().unwrap().remove("collection");
+    let issues = check_contract(&c, &patterns(), None).join("\n");
+    assert!(issues.contains("has no `collection`"), "{issues}");
+}

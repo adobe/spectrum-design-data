@@ -11,9 +11,10 @@
 //!
 //! Warning. A behavior contract's `relations` name elements the dataset can resolve: an end is an
 //! anatomy part of the component or a registered external role (`relation-roles.json`) and at
-//! least one end is an anatomy part; `kind` is `labelledby` or `describedby`; no element relates
-//! to itself, and the relations of one kind form no cycle; a `when` reads a facet the contract
-//! declares. Anatomy checks are skipped for a component that is not loaded.
+//! least one end is an anatomy part; `kind` is `labelledby`, `describedby`, `controls` or
+//! `activedescendant`; no element relates to itself, and the relations of one kind form no cycle;
+//! a `when` reads a facet the contract declares. `activedescendant` points at the role `item` (the
+//! focused item of the contract's `collection`), which no other kind may name. Anatomy checks are skipped for a component that is not loaded.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -25,7 +26,7 @@ use crate::validate::rules::behavior_util::{facet_values, part_names, warning};
 
 pub struct Rule;
 
-const KINDS: [&str; 2] = ["labelledby", "describedby"];
+const KINDS: [&str; 4] = ["labelledby", "describedby", "controls", "activedescendant"];
 
 /// `part:x` or `role:y` for a well-formed end.
 fn node(end: &Value) -> Option<String> {
@@ -112,6 +113,22 @@ impl ValidationRule for Rule {
                     keys[e] = key;
                 }
                 if keys.iter().all(|k| !k.is_empty()) {
+                    let to_item = keys[1] == "role:item";
+                    if to_item && kind != "activedescendant" {
+                        problem(i, format!("names role 'item', which only `activedescendant` may refer to, with kind '{kind}'"));
+                    }
+                    if kind == "activedescendant" {
+                        if !to_item {
+                            problem(
+                                i,
+                                "has kind 'activedescendant', whose `to` must be the role 'item'"
+                                    .into(),
+                            );
+                        }
+                        if b.raw.get("collection").is_none() {
+                            problem(i, "has kind 'activedescendant', but the contract has no `collection` whose focused item it could name".into());
+                        }
+                    }
                     if !ends[0] && !ends[1] {
                         problem(
                             i,

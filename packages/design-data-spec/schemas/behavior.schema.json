@@ -75,7 +75,7 @@
         },
         "initialFocus": {
           "oneOf": [
-            { "enum": ["container", "first"] },
+            { "enum": ["container", "first", "item"] },
             {
               "type": "object",
               "required": ["part"],
@@ -83,7 +83,7 @@
               "additionalProperties": false
             }
           ],
-          "description": "Where the logical focus goes when the facet `open` turns `true`: the part named `container`, the first focusable element inside (`first`), or an anatomy part."
+          "description": "Where the logical focus goes when the facet `open` turns `true`: the part named `container`, the first focusable element inside (`first`), an anatomy part, or (`item`, a contract with a `collection`) the collection's selected item, else its first (the last, when the contract opened on `navigate-previous`)."
         },
         "restoreFocus": {
           "type": "boolean",
@@ -398,6 +398,40 @@
           "additionalProperties": false,
           "description": "What the `choose` action (`do.choose`) does in this group. The group's value is derived from its items, never stored."
         },
+        "selectAndClose": {
+          "type": "object",
+          "required": ["option", "emit"],
+          "properties": {
+            "option": {
+              "$ref": "#/$defs/name",
+              "description": "The host option that shows the popup (`isOpen`): a choose on an item sets it to `false` while the group's `choose` mode is `single`, even when the choice did not change (pressing the selected item of a picker still closes it)."
+            },
+            "emit": {
+              "$ref": "#/$defs/name",
+              "description": "The event raised with the new option value, after the item's own event."
+            }
+          },
+          "additionalProperties": false,
+          "description": "A popup collection (menu, picker, list box) closes when an item is chosen in `single` mode. The host owns the option, so the contract sets it and emits `change`, as `dismiss` does."
+        },
+        "itemRole": {
+          "type": "object",
+          "required": ["facet", "values"],
+          "properties": {
+            "facet": {
+              "$ref": "#/$defs/name",
+              "description": "A facet of the group contract."
+            },
+            "values": {
+              "type": "object",
+              "propertyNames": { "$ref": "#/$defs/name" },
+              "additionalProperties": { "type": "string", "minLength": 1 },
+              "description": "Facet value to the role the items have while it holds."
+            }
+          },
+          "additionalProperties": false,
+          "description": "The role of the items follows a facet of the group (a menu: selection `single` is `menuitemradio`, `multiple` is `menuitemcheckbox`, `none` is `menuitem`). An `input` step addressed to an item looks its key up under this role, falling back to the item part's own `role`."
+        },
         "traversal": {
           "type": "object",
           "properties": {
@@ -574,8 +608,8 @@
           "description": "The element that carries the attribute."
         },
         "kind": {
-          "enum": ["labelledby", "describedby"],
-          "description": "The attribute: `aria-labelledby` or `aria-describedby`."
+          "enum": ["labelledby", "describedby", "controls", "activedescendant"],
+          "description": "The attribute: `aria-labelledby`, `aria-describedby`, `aria-controls` or `aria-activedescendant`. `activedescendant` names the focused item of the contract's `collection` (`to: { role: item }`)."
         },
         "to": {
           "$ref": "#/$defs/relationEnd",
@@ -767,6 +801,11 @@
                 "minimum": 0,
                 "description": "A group contract: the index the logical focus is on after the step."
               },
+              "itemRole": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A group contract with an `itemRole`: the role the items have after the step."
+              },
               "focus": {
                 "type": ["string", "null"],
                 "minLength": 1,
@@ -799,7 +838,14 @@
                   "required": ["from", "kind", "to"],
                   "properties": {
                     "from": { "$ref": "#/$defs/relationEnd" },
-                    "kind": { "enum": ["labelledby", "describedby"] },
+                    "kind": {
+                      "enum": [
+                        "labelledby",
+                        "describedby",
+                        "controls",
+                        "activedescendant"
+                      ]
+                    },
                     "to": { "$ref": "#/$defs/relationEnd" },
                     "present": { "type": "boolean", "default": true }
                   },

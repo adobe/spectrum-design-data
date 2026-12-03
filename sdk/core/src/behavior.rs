@@ -51,6 +51,11 @@
 //!   when `open` turns `true`, and goes back to `trigger` when it turns `false` and
 //!   `restoreFocus` is set (else it is unset). The runner models no Tab cycling: `modal` only
 //!   declares the trap, and the contract exposes `aria-modal` as a constant semantic.
+//! * A contract with both an `overlay` and a `collection` is a popup collection (spec/behavior-contract.md,
+//!   "Popup collections"): `initialFocus: "item"` focuses the selected item (else the first, or the
+//!   last after `navigate-previous`) when `open` turns `true`; while it is closed `navigate-*` reaches
+//!   the host's transitions; `collection.selectAndClose` sets the host option `false` when an item
+//!   chooses in `single` mode; `collection.itemRole` picks the role an item's keys are looked up under.
 //! * `emit` lists the events a step raised (`{ name: { option: new value } }`), not a running
 //!   total. An expected event matches exactly (same options and values). A vector may set
 //!   `emitOptions: "listed"` to check only the options it lists: for a role key vector that runs on
@@ -975,9 +980,10 @@ fn initial_focus(overlay: &Value, parts: &Map<String, Value>) -> Result<String, 
     match overlay.get("initialFocus") {
         Some(Value::String(s)) if s == "container" => part("container"),
         Some(Value::String(s)) if s == "first" => Ok("first".into()),
+        Some(Value::String(s)) if s == "item" => Ok("item".into()),
         Some(Value::Object(o)) => part(o.get("part").and_then(Value::as_str).unwrap_or_default()),
         other => Err(format!(
-            "the overlay's `initialFocus` must be `container`, `first` or {{ part }}, got {}",
+            "the overlay's `initialFocus` must be `container`, `first`, `item` or {{ part }}, got {}",
             other.unwrap_or(&Value::Null)
         )),
     }
@@ -1014,8 +1020,14 @@ fn dispatch(
     intent: &str,
     via: Option<&str>,
 ) -> Result<Vec<Value>, String> {
+    if let Some(g) = group.as_mut() {
+        g.edge_last = intent == "navigate-previous";
+    }
+    // A closed popup has no items to move over: `navigate-*` reaches the host's own transitions
+    // (ArrowDown on a closed picker opens it).
+    let closed_popup = group.as_ref().is_some_and(|g| g.popup()) && !run.is_open();
     match group {
-        Some(g) if NAVIGATION.contains(&intent) => {
+        Some(g) if NAVIGATION.contains(&intent) && !closed_popup => {
             g.navigate(&run.facets(), run.registry, intent, run.axis.as_deref())
         }
         _ => run.step(intent, via),
@@ -1198,7 +1210,7 @@ fn run_vector(
                 }
             }
             if let Some(g) = group {
-                g.check(n, e, &mut failures);
+                g.check(n, e, &facets, &mut failures);
             }
             if let Some(want) = e.get("emit") {
                 if !emits_match(want, &raised, listed) {
@@ -1479,6 +1491,34 @@ pub fn check_contract(
     }
     if let Some(o) = contract.get("overlay") {
         check_overlay(o, &m, &mut out);
+        if o.get("initialFocus") == Some(&json!("item")) && contract.get("collection").is_none() {
+            out.push(
+                "the overlay's `initialFocus` is `item`, but the contract has no `collection`"
+                    .into(),
+            );
+        }
+    }
+    if let Some(c) = contract.get("collection") {
+        if let Some(sc) = c.get("selectAndClose") {
+            let option = sc.get("option").and_then(Value::as_str).unwrap_or_default();
+            if !state.contains(&option) {
+                out.push(format!(
+                    "`collection.selectAndClose` closes '{option}', which `state` does not list"
+                ));
+            }
+            if contract.get("overlay").is_none() {
+                out.push(
+                    "`collection.selectAndClose` needs an `overlay` (the host's `open` facet)"
+                        .into(),
+                );
+            }
+        }
+        if let Some(r) = c.get("itemRole") {
+            let facet = r.get("facet").and_then(Value::as_str).unwrap_or_default();
+            if !m.facets.contains_key(facet) {
+                out.push(format!("`collection.itemRole` reads facet '{facet}', which the contract does not declare"));
+            }
+        }
     }
     let blocks = m.range.iter().map(|r| ("range".to_string(), r)).chain(
         m.ranges

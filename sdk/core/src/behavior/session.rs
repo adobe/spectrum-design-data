@@ -25,7 +25,7 @@
 use std::collections::{BTreeMap, HashSet};
 use std::sync::Arc;
 
-use serde_json::{Map, Value};
+use serde_json::{json, Map, Value};
 
 use super::group::Group;
 use super::{
@@ -264,7 +264,7 @@ impl<'a> Session<'a> {
         run.position = s.get("position").and_then(Value::as_f64);
         run.axis = s.get("axis").and_then(Value::as_str).map(String::from);
         let was_open = overlay.is_some() && run.is_open();
-        let raised = if let (None, Some(set)) = (n, s.get("set")) {
+        let mut raised = if let (None, Some(set)) = (n, s.get("set")) {
             let set = set
                 .as_object()
                 .ok_or("`set` must be an object of options")?;
@@ -320,8 +320,10 @@ impl<'a> Session<'a> {
                         " addresses an item, but the vector has no `items`",
                     ))
                 }
-                (Some(_), Some(g)) => part_role(&g.item_machine().parts),
-                (None, _) => part_role(&m.parts),
+                (Some(_), Some(g)) => g
+                    .item_role(&run.facets())
+                    .or_else(|| part_role(&g.item_machine().parts).map(String::from)),
+                (None, _) => part_role(&m.parts).map(String::from),
             }
             .ok_or_else(|| {
                 pick(
@@ -329,6 +331,7 @@ impl<'a> Session<'a> {
                     " is an `input` step, but no part has a role",
                 )
             })?;
+            let role = role.as_str();
             if bindings.get("roles").and_then(|r| r.get(role)).is_none() {
                 return Err(pick(
                     &format!("an `input` step, but the key bindings have no entry for role '{role}'"),
@@ -396,9 +399,20 @@ impl<'a> Session<'a> {
                 .ok_or_else(|| pick("the step has no intent", " has no intent"))?;
             dispatch(run, group, intent, s.get("via").and_then(Value::as_str)).map_err(at_step)?
         };
+        if let Some((option, event)) = group.as_mut().and_then(Group::take_close) {
+            if run.is_open() {
+                run.options.insert(option.clone(), Value::Bool(false));
+                raised.push(json!({ event: { option: false } }));
+            }
+        }
         if let Some(o) = overlay {
             run.track_focus(&mut self.focus, o, was_open)
                 .map_err(at_step)?;
+            if !was_open && run.is_open() && self.focus.as_deref() == Some("item") {
+                if let Some(g) = group.as_mut() {
+                    g.focus_on_open().map_err(at_step)?;
+                }
+            }
         }
         self.last = (s.clone(), raised.clone());
         Ok(raised)
