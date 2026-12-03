@@ -36,8 +36,11 @@ fn files(key_platform: Option<&str>, names: &[&str]) -> Vec<(String, Value)> {
 #[test]
 fn checkbox_vectors_carry_the_trace_and_the_registry_state_names() {
     let out = files(Some("web"), &["checkbox", "no-such-component"]);
-    assert_eq!(out.len(), 1, "a component with no contract gets no file");
     let (name, doc) = &out[0];
+    assert!(
+        out.iter().all(|(n, _)| !n.contains("no-such-component")),
+        "a component with no contract gets no file"
+    );
     assert_eq!(name, "behavior/checkbox.json");
     assert_eq!(doc["stateNames"]["focusVisible"], "keyboard-focus");
     assert_eq!(doc["stateNames"]["hovered"], "hover");
@@ -78,4 +81,37 @@ fn needs_is_written_only_when_the_vector_has_it() {
         );
     }
     assert!(doc["vectors"][0].get("needs").is_none());
+}
+
+#[test]
+fn the_runner_inputs_are_written_once_and_per_component() {
+    let out = files(
+        Some("web"),
+        &["checkbox", "radio-group", "tabs", "accordion"],
+    );
+    let by = |n: &str| &out.iter().find(|(f, _)| f == n).unwrap().1;
+    let checkbox = by("behavior/checkbox.json");
+    assert_eq!(checkbox["keyPlatform"], "web");
+    assert_eq!(checkbox["runner"]["contract"]["component"], "checkbox");
+    assert!(checkbox["runner"]["start"].is_object());
+    // Flags a pattern publishes are named even when no vector's trace shows them (an
+    // accordion's vectors only record its items).
+    assert_eq!(
+        by("behavior/accordion.json")["stateNames"]["hovered"],
+        "hover"
+    );
+    let group = by("behavior/radio-group.json");
+    assert_eq!(group["runner"]["items"][0]["component"], "radio-button");
+    assert!(by("behavior/patterns.json")
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|p| p["pattern"] == "toggle"));
+    // A collection starts with items: an inline `item` needs no contract file.
+    assert!(group["runner"]["start"]["items"].is_array());
+    assert!(by("behavior/tabs.json")["runner"]["start"]["items"].is_array());
+    assert_eq!(by("behavior/bindings.json")["platform"], "web");
+    let none = files(None, &["checkbox"]);
+    assert!(none.iter().all(|(f, _)| f != "behavior/bindings.json"));
+    assert!(none[0].1.get("keyPlatform").is_none());
 }

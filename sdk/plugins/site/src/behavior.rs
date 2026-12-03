@@ -9,7 +9,10 @@
 // governing permissions and limitations under the License.
 
 //! `behavior/<component>.json`: a component's conformance vectors with the trace core's
-//! traced runner records for each, so the explorer replays them without a runner of its own.
+//! traced runner records for each, so the explorer replays them without a runner of its own,
+//! and (`runner`) the contract and start state the browser runner (sdk/wasm-behavior) is built
+//! from. `behavior/patterns.json` (every pattern file) and `behavior/bindings.json` (the key
+//! platform's bindings, when there is one) are shared by all components.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -51,6 +54,20 @@ pub fn behavior_files(
         }
     }
     let registry = RegistryData::embedded();
+    let patterns: Vec<Value> =
+        TokenGraph::load_spec_behavior_patterns(&src.behaviors.join("patterns"))
+            .map_err(|e| e.to_string())?
+            .into_iter()
+            .map(|p| p.raw)
+            .collect();
+    // The interaction flags a pattern publishes get their state name even when no vector shows
+    // them, so the live playground draws hover, down and keyboard focus.
+    let published_names: BTreeMap<String, String> = patterns
+        .iter()
+        .flat_map(|p| p["publishes"].as_array().into_iter().flatten())
+        .filter_map(Value::as_str)
+        .filter_map(|k| Some((k.to_string(), registry.facet(k)?.state_name.clone()?)))
+        .collect();
     let mut out = Vec::new();
     for (file, contract_name) in wanted {
         // Under a platform alias the contract may be the alias's or its target's.
@@ -61,7 +78,7 @@ pub fn behavior_files(
             continue;
         };
         let contract_name = &contract.component;
-        let mut state_names = BTreeMap::new();
+        let mut state_names = published_names.clone();
         let mut vectors = Vec::new();
         for r in results.iter().filter(|r| &r.component == contract_name) {
             let traced: &[_] = r.trace.as_ref().map_or(&[], |t| &t.steps);
@@ -114,6 +131,7 @@ pub fn behavior_files(
                 })
                 .collect();
             let mut doc = json!({
+                "_start": v.get("start").filter(|s| s.is_object()).cloned().unwrap_or_else(|| json!({})),
                 "name": r.name, "status": status, "reasons": reasons, "steps": steps,
                 "start": r.trace.as_ref().and_then(|t| serde_json::to_value(&t.start).ok()).map(|mut s| { strip(&mut s); s }),
             });
@@ -130,20 +148,62 @@ pub fn behavior_files(
         if vectors.is_empty() {
             continue;
         }
+        // A collection needs items to start with: take the first vector that lists some.
+        let start = vectors
+            .iter()
+            .find(|v| {
+                contract.raw.get("collection").is_none() || v["_start"].get("items").is_some()
+            })
+            .unwrap_or(&vectors[0])["_start"]
+            .clone();
+        for v in &mut vectors {
+            if let Some(m) = v.as_object_mut() {
+                m.remove("_start");
+            }
+        }
+        let items: Vec<&Value> = match contract.raw["collection"]["item"].as_str() {
+            Some(n) => contracts
+                .iter()
+                .filter(|c| c.component == n)
+                .map(|c| &c.raw)
+                .collect(),
+            None => Vec::new(),
+        };
         let parts: Map<String, Value> = contract.raw["parts"]
             .as_object()
             .into_iter()
             .flatten()
             .map(|(k, p)| (k.clone(), p.get("role").cloned().unwrap_or(Value::Null)))
             .collect();
-        let doc = json!({
+        let mut doc = json!({
             "component": file, "contract": contract_name, "parts": parts,
             "stateNames": state_names, "vectors": vectors,
+            "runner": { "contract": contract.raw, "items": items, "start": start },
         });
+        if src.key_platform.is_some() {
+            doc["keyPlatform"] = json!(src.key_platform);
+        }
         out.push((
             format!("behavior/{file}.json"),
             serde_json::to_string(&doc).map_err(|e| e.to_string())?,
         ));
+    }
+    if !out.is_empty() {
+        out.push((
+            "behavior/patterns.json".into(),
+            serde_json::to_string(&patterns).map_err(|e| e.to_string())?,
+        ));
+        if let Some(p) = src.key_platform {
+            let path = src.behaviors.join("bindings").join(format!("{p}.json"));
+            let text =
+                std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+            let v: Value =
+                serde_json::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?;
+            out.push((
+                "behavior/bindings.json".into(),
+                serde_json::to_string(&v).map_err(|e| e.to_string())?,
+            ));
+        }
     }
     Ok(out)
 }
