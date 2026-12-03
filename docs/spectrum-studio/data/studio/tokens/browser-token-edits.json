@@ -14941,5 +14941,74 @@
         }
       }
     }
+  },
+  "a62754aa-df82-47dc-89d8-5bc1fb7d02da": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "a7f0937b-fd36-4617-ab35-15367059bd20",
+        "conceptId": "a62754aa-df82-47dc-89d8-5bc1fb7d02da",
+        "name": {
+          "property": "opacity",
+          "scaleIndex": 25
+        },
+        "rows": {
+          "[[\"mode-set-color-scheme\",\"mode-light\"]]": "2a40f4fe-2172-4426-a78b-845b158012c8",
+          "[[\"mode-set-color-scheme\",\"mode-dark\"]]": "ff02df18-1a01-48f8-a89d-c0622682ed9d",
+          "[[\"mode-set-color-scheme\",\"mode-wireframe\"]]": "2fc93290-37f7-4a2b-b1c6-dc45c4caff1e"
+        }
+      }
+    }
+  },
+  "ef435f43-76f8-4ed5-8fe7-deef6ba55fe6": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "3612d4ce-589c-8f48-a408-13cfb01733d6",
+        "conceptId": "ef435f43-76f8-4ed5-8fe7-deef6ba55fe6",
+        "name": {
+          "property": "color",
+          "renderingBehavior": "transparent",
+          "modeBehavior": "static",
+          "colorFamily": "black",
+          "scaleIndex": 25
+        },
+        "rows": {
+          "[[\"mode-set-color-scheme\",\"mode-light\"],[\"mode-set-contrast\",\"mode-contrast-regular\"]]": "8f57f9dc-d4c9-4ca2-9c9a-858a822d04df",
+          "[[\"mode-set-color-scheme\",\"mode-light\"],[\"mode-set-contrast\",\"mode-contrast-high\"]]": "2f676eea-99ef-47e1-8e9e-c5941ea7c145",
+          "[[\"mode-set-color-scheme\",\"mode-dark\"],[\"mode-set-contrast\",\"mode-contrast-regular\"]]": "5ee32bb9-3b59-4635-b669-086cc509d514",
+          "[[\"mode-set-color-scheme\",\"mode-dark\"],[\"mode-set-contrast\",\"mode-contrast-high\"]]": "1d32f4c6-38e5-4c08-9a57-8a9cadaccb0b",
+          "[[\"mode-set-color-scheme\",\"mode-wireframe\"],[\"mode-set-contrast\",\"mode-contrast-regular\"]]": "774f755e-cfca-46c6-8159-9e49b4d1db2b",
+          "[[\"mode-set-color-scheme\",\"mode-wireframe\"],[\"mode-set-contrast\",\"mode-contrast-high\"]]": "baa0087f-067b-4fa6-a66a-0f3082328dbb"
+        }
+      }
+    }
+  },
+  "0941f856-b24b-4549-b88c-e32db80050f9": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "e9db9363-ab12-86cd-bfc4-98ae45b5f830",
+        "conceptId": "0941f856-b24b-4549-b88c-e32db80050f9",
+        "name": {
+          "property": "color",
+          "renderingBehavior": "transparent",
+          "modeBehavior": "static",
+          "colorFamily": "white",
+          "scaleIndex": 25
+        },
+        "rows": {
+          "[[\"mode-set-color-scheme\",\"mode-light\"],[\"mode-set-contrast\",\"mode-contrast-regular\"]]": "c1c8996e-9137-4333-a8fb-cbae7af03a17",
+          "[[\"mode-set-color-scheme\",\"mode-light\"],[\"mode-set-contrast\",\"mode-contrast-high\"]]": "10cfa06d-18ed-4514-b940-740cc027be98",
+          "[[\"mode-set-color-scheme\",\"mode-dark\"],[\"mode-set-contrast\",\"mode-contrast-regular\"]]": "86384980-21bc-46b2-aa56-4aa45f859008",
+          "[[\"mode-set-color-scheme\",\"mode-dark\"],[\"mode-set-contrast\",\"mode-contrast-high\"]]": "09adc9f7-764a-462f-be91-7b839f513fce",
+          "[[\"mode-set-color-scheme\",\"mode-wireframe\"],[\"mode-set-contrast\",\"mode-contrast-regular\"]]": "2e633e83-29e2-40e3-9fca-7a162ee55acd",
+          "[[\"mode-set-color-scheme\",\"mode-wireframe\"],[\"mode-set-contrast\",\"mode-contrast-high\"]]": "bda81dc1-b59b-4668-9639-cfdb120ceb62"
+        }
+      }
+    }
   }
 }
