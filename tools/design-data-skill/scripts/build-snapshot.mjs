@@ -76,6 +76,17 @@ if (primer.provenance?.designDataVersion !== dataVersion) {
     `embedded dataset ${primer.provenance?.designDataVersion} != @adobe/spectrum-design-data ${dataVersion}: rebuild sdk-wasm`,
   );
 }
+// The wasm returns these in hash order, which can differ between builds.
+const sortedStrings = (list) => [...(list ?? [])].sort(byText);
+primer.components = sortedStrings(primer.components);
+primer.properties = sortedStrings(primer.properties);
+primer.taxonomyFields = {
+  indexed: sortedStrings(primer.taxonomyFields.indexed),
+  advisory: sortedStrings(primer.taxonomyFields.advisory),
+};
+primer.fieldTiers = Object.fromEntries(
+  Object.entries(primer.fieldTiers).sort(([a], [b]) => byText(a, b)),
+);
 write("primer.json", json(primer));
 
 // tokens: active tokens, resolved value (or per-mode values)
