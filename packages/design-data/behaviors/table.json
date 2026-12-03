@@ -1,0 +1,153 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "table",
+  "state": ["selectionMode", "sortDirection"],
+  "facets": {
+    "selection": {
+      "from": "selectionMode",
+      "values": {
+        "none": "none",
+        "multiple": "multiple",
+        "single": {}
+      },
+      "order": "first match wins"
+    },
+    "sortDirection": {
+      "from": "sortDirection",
+      "values": {
+        "none": "none",
+        "ascending": "ascending",
+        "descending": "descending"
+      },
+      "order": "first match wins"
+    }
+  },
+  "parts": {
+    "container": {
+      "role": "grid",
+      "focus": "none"
+    },
+    "column-header": {
+      "focus": "none",
+      "press": "activate"
+    }
+  },
+  "transitions": [
+    {
+      "on": "activate",
+      "do": {},
+      "emit": "sort"
+    }
+  ],
+  "semantics": {
+    "column-header": {
+      "sortDirection": {
+        "ariaState": "aria-sort",
+        "map": {
+          "none": "none",
+          "ascending": "ascending",
+          "descending": "descending"
+        }
+      }
+    }
+  },
+  "collection": {
+    "slot": "default",
+    "item": {
+      "extends": ["interactive"],
+      "state": ["isSelected", "isDisabled"],
+      "facets": {
+        "selected": {
+          "from": "isSelected",
+          "values": {
+            "unselected": false,
+            "selected": true
+          }
+        },
+        "disabled": {
+          "from": "isDisabled",
+          "values": {
+            "false": false,
+            "true": true
+          }
+        }
+      },
+      "parts": {
+        "row": {
+          "role": "row",
+          "focus": "roving",
+          "press": "activate"
+        },
+        "cell": {
+          "role": "gridcell",
+          "focus": "none"
+        }
+      },
+      "semantics": {
+        "row": {
+          "selected": {
+            "ariaState": "aria-selected",
+            "map": {
+              "unselected": "false",
+              "selected": "true"
+            }
+          },
+          "disabled": {
+            "ariaState": "aria-disabled",
+            "map": {
+              "false": "false",
+              "true": "true"
+            }
+          }
+        }
+      },
+      "transitions": [
+        {
+          "on": "activate",
+          "guard": {
+            "facet": "disabled",
+            "is": "false"
+          },
+          "do": {
+            "choose": "isSelected"
+          },
+          "emit": "change"
+        }
+      ]
+    },
+    "choose": {
+      "mode": {
+        "facet": "selection"
+      },
+      "allowsEmpty": true
+    },
+    "traversal": {
+      "skip": {
+        "facet": "disabled",
+        "is": "true"
+      },
+      "wrap": false,
+      "first": true,
+      "last": true,
+      "selectOnMove": false,
+      "focus": "roving"
+    }
+  },
+  "wcag": [
+    {
+      "criterion": "1.3.1",
+      "level": "A",
+      "title": "Info and Relationships"
+    },
+    {
+      "criterion": "2.1.1",
+      "level": "A",
+      "title": "Keyboard"
+    },
+    {
+      "criterion": "4.1.2",
+      "level": "A",
+      "title": "Name, Role, Value"
+    }
+  ]
+}
