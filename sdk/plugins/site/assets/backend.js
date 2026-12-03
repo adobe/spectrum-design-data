@@ -112,7 +112,8 @@ export const backend = {
   behaviorShared: (name) => json(`./behavior/${name}.json`),
 
   // `q` holds `name`, `size`, `scheme`, `scale`, `label`, `width`, `state` (or `states`, a list:
-  // a replay step can hover and focus at once) and `opt.<option>` keys.
+  // a replay step can hover and focus at once), `opt.<option>` keys and `slots` (fills that
+  // replace the demo fills of the same slot).
   scene: async (q) => {
     const [, metrics] = await Promise.all([loadData(), loadMetrics()]);
     const options = { ...demoOptions(data.byName[q.name]) };
@@ -140,7 +141,7 @@ export const backend = {
       label: q.label ?? "Label",
       width: q.width ? Number(q.width) : undefined,
       icon: iconRequest(q.icon),
-      slots: demoSlots(data.byName[q.name], data.byName),
+      slots: { ...demoSlots(data.byName[q.name], data.byName), ...q.slots },
     });
     const full = `${request.slice(0, -1)},"textMetrics":${metrics}}`;
     const scene = JSON.parse(engine.scene(full));

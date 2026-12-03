@@ -10,6 +10,9 @@ import {
   a11yLines,
   blurStep,
   boundKeys,
+  collectionAlt,
+  collectionPlan,
+  collectionRequest,
   blurSteps,
   keyDown,
   keyUp,
@@ -303,4 +306,109 @@ test("the live region says plain words", () => {
   );
   assert.equal(line, "Space up, press-end, change, checkbox, checked");
   assert.doesNotMatch(line, /->|[{}]/);
+});
+
+// ---- collections drawn per item ---------------------------------------------------------
+const component = (name) =>
+  readJson(join(root, "packages/design-data/components", `${name}.json`));
+const sessionOf = (name, start) => {
+  const c = contractOf(name);
+  const items = contracts.filter((x) => x.component === c.collection.item);
+  const b = new Behavior(
+    JSON.stringify(c),
+    JSON.stringify(patterns),
+    JSON.stringify(items),
+  );
+  const player = b.session(JSON.stringify(start), JSON.stringify(bindings));
+  return {
+    snap: () => JSON.parse(player.snapshot()),
+    step: (s) => player.step(JSON.stringify(s)),
+    file: { runner: { contract: c, items } },
+  };
+};
+const itemsStart = {
+  items: [{ isSelected: true }, {}, { isDisabled: true }],
+  focused: 0,
+};
+
+test("a radio group's snapshot becomes slot fills of its item component", () => {
+  const run = sessionOf("radio-group", itemsStart);
+  const plan = collectionPlan(
+    run.file.runner.contract,
+    component("radio-group"),
+    component("radio-button"),
+  );
+  assert.equal(plan.via, "slots");
+  assert.deepEqual(collectionRequest(plan, run.snap()), {
+    slots: {
+      default: [
+        {
+          component: "radio-button",
+          options: { label: "Radio button 1", isSelected: true },
+        },
+        { component: "radio-button", options: { label: "Radio button 2" } },
+        {
+          component: "radio-button",
+          options: { label: "Radio button 3", isDisabled: true },
+        },
+      ],
+    },
+  });
+  run.step({ intent: "navigate-next" });
+  const fills = collectionRequest(plan, run.snap()).slots.default;
+  assert.deepEqual(
+    fills.map((f) => f.options.isSelected),
+    [false, true, false],
+  );
+  assert.equal(
+    collectionAlt("radio-group", plan, run.file, run.snap()),
+    "radio group: Radio button 1; Radio button 2, checked, focused; Radio button 3, disabled",
+  );
+});
+
+test("a tabs snapshot becomes the items option, with no interaction state", () => {
+  const run = sessionOf("tabs", {
+    items: [{ isSelected: true }, {}, { isDisabled: true }],
+    focused: 0,
+  });
+  const plan = collectionPlan(run.file.runner.contract, component("tabs"));
+  assert.equal(plan.via, "items");
+  const req = collectionRequest(plan, run.snap());
+  assert.deepEqual(req, {
+    "opt.items": [
+      { label: "Tab 1", isSelected: true },
+      { label: "Tab 2" },
+      { label: "Tab 3", isDisabled: true },
+    ],
+  });
+  assert.equal(
+    collectionAlt("tabs", plan, run.file, run.snap()),
+    "tabs: Tab 1, selected, focused; Tab 2; Tab 3, disabled",
+  );
+  run.step({ intent: "navigate-next" });
+  assert.equal(
+    collectionAlt("tabs", plan, run.file, run.snap()),
+    "tabs: Tab 1; Tab 2, selected, focused; Tab 3, disabled",
+  );
+});
+
+test("a vector that starts with no items falls back to the plain drawing and text", () => {
+  const run = sessionOf("tabs", {});
+  const plan = collectionPlan(run.file.runner.contract, component("tabs"));
+  assert.deepEqual(collectionRequest(plan, run.snap()), {});
+  assert.equal(
+    collectionAlt("tabs", plan, run.file, run.snap()),
+    figureAlt("tabs", run.file, run.snap()),
+  );
+});
+
+test("the drawing mechanism is read from the component's slots", () => {
+  const how = (name, item) =>
+    collectionPlan(contractOf(name), component(name), item && component(item))
+      ?.via;
+  assert.equal(how("accordion"), "items");
+  assert.equal(how("side-navigation"), "items");
+  assert.equal(how("segmented-control"), "items");
+  assert.equal(how("radio-group", "radio-button"), "slots");
+  assert.equal(how("radio-group"), undefined);
 });

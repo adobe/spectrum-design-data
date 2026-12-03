@@ -937,6 +937,7 @@
         <section class="panel card hidden" id="behavior" data-panel="behavior" aria-labelledby="bhv-h">
           <h2 id="bhv-h">Behavior</h2>
           <p class="note" id="bhv-intro"></p>
+          <p class="note" id="play-collection-note" hidden>Each item is drawn with its own state (selected, expanded, disabled). The drawing does not show the focus ring on the focused item yet: the text alternative and the Accessibility list say which item is focused.</p>
           <p id="play-status" role="status"></p>
           <div id="play" hidden>
             <h3 id="play-label" tabindex="-1">Drive the component</h3>
@@ -1043,13 +1044,14 @@
         boundKeys,
         edgeOf,
         facetRows,
-        figureAlt,
-        figureStates,
         focusStep,
         intentButtons,
         intentsOf,
         keyRows,
         blurSteps,
+        collectionAlt,
+        collectionPlan,
+        collectionRequest,
         keyDown,
         keyUp,
         logLine,
@@ -2474,18 +2476,35 @@
       // step. Nothing here judges a vector: expected comes from the suite, actual from the trace.
       let bhv; // { file, vector, at } for the shown component; at 0 is the start snapshot
       let bhvSeq = 0;
+      // How the shown component's collection is drawn (collectionPlan); null for the rest.
+      let colPlan = null;
+      // A step or snapshot's text alternative: the whole group when its items are drawn.
+      const altOf = (name, file, snap) =>
+        colPlan ? collectionAlt(name, colPlan, file, snap) : altText(name, file, snap);
+      // The render request keys that draw a step or snapshot.
+      const drawQuery = (file, snap) => ({
+        name: C.name,
+        size: C.options?.size?.default,
+        states: stepStates(file, snap),
+        ...stepOptions(snap, C),
+        ...(colPlan && collectionRequest(colPlan, snap)),
+      });
       const bhvStep = () =>
         bhv.at === 0 ? bhv.vector.start : bhv.vector.steps[bhv.at - 1];
 
       async function loadBehavior(name) {
         const seq = ++bhvSeq;
         bhv = undefined;
+        colPlan = null;
         stopPlay();
         const has = components.find((c) => c.name === name)?.hasBehavior;
         $("tab-behavior").hidden = !has;
         if (!has) return;
         const file = await backend.behavior(name);
+        const col = file.runner?.contract?.collection;
+        const itemDef = typeof col?.item === "string" ? await backend.component(col.item).catch(() => null) : null;
         if (seq !== bhvSeq) return;
+        colPlan = collectionPlan(file.runner?.contract, C, itemDef);
         const platform = backend.platform();
         $("bhv-intro").textContent =
           `${file.vectors.length} conformance vectors from the behavior contract` +
@@ -2527,17 +2546,13 @@
               .join("")
           : "";
         $("bhv-fig").setAttribute("aria-label", "");
+        $("play-collection-note").hidden = !colPlan;
         if (!step || vector.status === "not-applicable") {
           $("bhv-fig").replaceChildren();
         } else {
-          const alt = altText(C.name, file, step);
+          const alt = altOf(C.name, file, step);
           try {
-            const scene = await backend.scene({
-              name: C.name,
-              size: C.options?.size?.default,
-              states: stepStates(file, step),
-              ...stepOptions(step, C),
-            });
+            const scene = await backend.scene(drawQuery(file, step));
             if (seq !== bhvSeq || bhv.at !== at || bhv.vector !== vector) return;
             $("bhv-fig").innerHTML = scene.svg;
             $("bhv-fig").setAttribute("aria-label", alt);
@@ -2547,7 +2562,7 @@
         }
         // Cleared first so an identical step on a repeated click is announced again.
         const live = $("bhv-live");
-        const said = announcement(C.name, file, vector, at);
+        const said = announcement(C.name, file, vector, at, altOf);
         live.textContent = "";
         requestAnimationFrame(() => {
           if (seq === bhvSeq && bhv.at === at && bhv.vector === vector)
@@ -2771,7 +2786,7 @@
         play.edge = edgeOf(play.graph, before, play.node, sent, raised);
         addLog(
           logLine(sent, raised, play.rows, play.platform),
-          spoken(sent, raised, play.rows, figureAlt(C.name, play.file, play.snap), play.platform),
+          spoken(sent, raised, play.rows, altOf(C.name, play.file, play.snap), play.platform),
         );
         paintPlay();
       }
@@ -2819,16 +2834,11 @@
       async function drawFigure() {
         const { snap, file } = play;
         const seq = ++figSeq;
-        const alt = figureAlt(C.name, file, snap);
+        const alt = altOf(C.name, file, snap);
         $("play-fig").setAttribute("aria-label", alt);
         $("play-alt").textContent = `Now: ${alt}`;
         try {
-          const scene = await backend.scene({
-            name: C.name,
-            size: C.options?.size?.default,
-            states: figureStates(file, snap),
-            ...stepOptions(snap, C),
-          });
+          const scene = await backend.scene(drawQuery(file, snap));
           if (seq !== figSeq) return;
           $("play-fig").innerHTML = scene.svg;
         } catch {

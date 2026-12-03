@@ -13,7 +13,7 @@
 // (`design_data_core::behavior`). No transition, guard or key binding is evaluated in this
 // file: every state shown comes from a snapshot the runner returned.
 
-import { altText, stepStates, stepText } from "./behavior-replay.js";
+import { altText, stepStates, stepText, words } from "./behavior-replay.js";
 
 // `" "` is `Space` in the key bindings; modifiers prefix the key (`Control+Home`).
 export const keyName = (e) => {
@@ -265,6 +265,103 @@ export const facetRows = (snap) => [
 // The drawn component's text alternative from a snapshot: `checkbox, checked, keyboard focus`.
 export const figureAlt = (name, file, snap) => altText(name, file, snap);
 export const figureStates = (file, snap) => stepStates(file, snap);
+
+// ---- collections: every item drawn ---------------------------------------------------------
+// A collection component's recipe takes its items one of two ways, read from the component's
+// `slots` data, not from a list of names: a slot with a part and no `collection` takes fills
+// (`slots: {<slot>: [{component, options}]}`), a slot with a `collection` takes the array option
+// it names (`opt.items`). Only item options are sent: the drawing ignores per-item interaction
+// state, so the focused item is named in the text alternative instead.
+
+const title = (s) => s.charAt(0).toUpperCase() + s.slice(1).replace(/-/g, " ");
+
+// How `def` (the component's data) draws the contract's collection, or null when it does not:
+// `{ via: "items", option, fields, base }` or `{ via: "slots", slot, component, fields, base }`.
+// `itemDef` is the item component's data (fills only); `fields` are the item options the
+// drawing takes.
+export const collectionPlan = (contract, def, itemDef) => {
+  const col = contract?.collection;
+  const slot = def?.slots?.find((s) => s.name === col?.slot);
+  if (!slot) return null;
+  const fieldsOf = (options) =>
+    Object.keys(options ?? {}).filter((k) => k !== "state" && k !== "label");
+  if (slot.collection)
+    return {
+      via: "items",
+      option: slot.collection,
+      fields: fieldsOf(def.options?.[slot.collection]?.items?.properties),
+      base: title(def.name ?? contract.component).replace(/s$/, ""),
+    };
+  if (slot.part && typeof col.item === "string" && itemDef)
+    return {
+      via: "slots",
+      slot: slot.name,
+      component: col.item,
+      fields: fieldsOf(itemDef.options),
+      base: title(col.item),
+    };
+  return null;
+};
+
+const itemLabel = (plan, i) => `${plan.base} ${i + 1}`;
+
+// The render request keys that draw a snapshot's items: `opt.<option>` for an items option,
+// `slots` for fills (none for a snapshot with no items). Labels are numbered; options are the item's own, limited to those the
+// drawing takes.
+export const collectionRequest = (plan, snap) => {
+  if (!snap.group?.items?.length) return {};
+  const items = (snap.group?.items ?? []).map((it, i) => ({
+    label: itemLabel(plan, i),
+    ...Object.fromEntries(
+      Object.entries(it.options ?? {}).filter(([k]) => plan.fields.includes(k)),
+    ),
+  }));
+  return plan.via === "items"
+    ? { [`opt.${plan.option}`]: items }
+    : {
+        slots: {
+          [plan.slot]: items.map(({ label, ...options }) => ({
+            component: plan.component,
+            options: { label, ...options },
+          })),
+        },
+      };
+};
+
+// The item facets that name a boolean state ({"unselected": false, "selected": true} or
+// {"false": false, "true": true}) in the item contracts: facet name -> the value meaning it is on.
+const onValues = (contract, items) => {
+  const inline = contract.collection?.item;
+  const defs = [
+    ...items,
+    ...(inline && typeof inline === "object" ? [inline] : []),
+  ];
+  const out = {};
+  for (const d of defs)
+    for (const [name, f] of Object.entries(d.facets ?? {})) {
+      const on = Object.entries(f.values ?? {}).find(([, v]) => v === true);
+      if (typeof f.from === "string" && on) out[name] = on[0];
+    }
+  return out;
+};
+
+// The drawn group's text alternative: `tabs: Tab 1, selected, focused; Tab 2; Tab 3, disabled`.
+// The focused item is the runner's roving item (`group.focused`), which the drawing does not
+// show.
+export const collectionAlt = (name, plan, file, snap) => {
+  if (!snap.group?.items?.length) return altText(name, file, snap);
+  const on = onValues(file.runner.contract, file.runner.items ?? []);
+  const items = (snap.group?.items ?? []).map((it, i) =>
+    [
+      itemLabel(plan, i),
+      ...Object.entries(on)
+        .filter(([f, v]) => it.facets?.[f] === v)
+        .map(([f, v]) => (v === "true" ? words(f) : v)),
+      ...(snap.group.focused === i ? ["focused"] : []),
+    ].join(", "),
+  );
+  return `${name.replace(/-/g, " ")}: ${items.join("; ")}`;
+};
 
 // ---- the live diagram: highlight classes only ---------------------------------------------
 // `graphSvg` marks every node (`data-node="<id>"`) and every edge (`data-edge="<index in
