@@ -340,6 +340,36 @@
       ]
     },
     {
+      "name": "a disabled row does not collapse",
+      "start": {
+        "items": [
+          {
+            "isDisabled": true,
+            "isExpanded": true,
+            "children": [{}]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "item": 0,
+          "intent": "collapse"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [],
+          "items": [
+            {
+              "expanded": "expanded"
+            },
+            null
+          ]
+        }
+      ]
+    },
+    {
       "name": "each row exposes aria-level, aria-setsize and aria-posinset, and aria-expanded only with children",
       "start": {
         "items": [
