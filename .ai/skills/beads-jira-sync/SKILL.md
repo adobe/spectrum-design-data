@@ -5,6 +5,8 @@ description: >-
   beads-jira-import repo. Covers dry-run, state-file backup, live sync, initiative labels on
   epics, and bead/Jira key lookup. Use for the weekly beads to Jira sync, linking an epic to a
   DNA initiative, or finding the Jira key for a bead id.
+metadata:
+  internal: true
 ---
 
 <!-- Copyright 2026 Adobe. All rights reserved. -->
