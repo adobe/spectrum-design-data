@@ -29,6 +29,16 @@
         { "key": "ArrowLeft", "down": "navigate-previous" }
       ]
     },
+    "tablist": {
+      "keyboard": [
+        { "key": "ArrowRight", "down": "navigate-next" },
+        { "key": "ArrowDown", "down": "navigate-next" },
+        { "key": "ArrowLeft", "down": "navigate-previous" },
+        { "key": "ArrowUp", "down": "navigate-previous" },
+        { "key": "Home", "down": "navigate-first" },
+        { "key": "End", "down": "navigate-last" }
+      ]
+    },
     "group": {
       "keyboard": [
         { "key": "ArrowRight", "down": "navigate-next" },

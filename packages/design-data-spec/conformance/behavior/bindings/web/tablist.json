@@ -1,0 +1,589 @@
+{
+  "platform": "web",
+  "role": "tablist",
+  "vectors": [
+    {
+      "name": "horizontal ltr: ArrowRight moves focus to the next tab and selects it",
+      "component": "tabs",
+      "needs": ["keyboard"],
+      "start": {
+        "orientation": "horizontal",
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ],
+        "focused": 0,
+        "direction": "ltr"
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "focused": 1,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "horizontal ltr: ArrowLeft moves focus to the previous tab and selects it",
+      "component": "tabs",
+      "needs": ["keyboard"],
+      "start": {
+        "orientation": "horizontal",
+        "items": [
+          {},
+          {
+            "isSelected": true
+          },
+          {}
+        ],
+        "focused": 1,
+        "direction": "ltr"
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowLeft",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "focused": 0,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [0]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "horizontal rtl: ArrowLeft moves to the next tab",
+      "component": "tabs",
+      "needs": ["keyboard"],
+      "start": {
+        "orientation": "horizontal",
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ],
+        "focused": 0,
+        "direction": "rtl"
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowLeft",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "focused": 1,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "horizontal rtl: ArrowRight moves to the previous tab",
+      "component": "tabs",
+      "needs": ["keyboard"],
+      "start": {
+        "orientation": "horizontal",
+        "items": [
+          {},
+          {
+            "isSelected": true
+          },
+          {}
+        ],
+        "focused": 1,
+        "direction": "rtl"
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "focused": 0,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [0]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "vertical: ArrowDown moves to the next tab",
+      "component": "tabs",
+      "needs": ["keyboard"],
+      "start": {
+        "orientation": "vertical",
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "focused": 1,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "vertical: ArrowUp moves to the previous tab",
+      "component": "tabs",
+      "needs": ["keyboard"],
+      "start": {
+        "orientation": "vertical",
+        "items": [
+          {},
+          {
+            "isSelected": true
+          },
+          {}
+        ],
+        "focused": 1
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "focused": 0,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [0]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "vertical rtl keeps ArrowDown and ArrowUp unmirrored",
+      "component": "tabs",
+      "needs": ["keyboard"],
+      "start": {
+        "orientation": "vertical",
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ],
+        "focused": 0,
+        "direction": "rtl"
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "focused": 1,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Home moves to the first tab",
+      "component": "tabs",
+      "needs": ["keyboard"],
+      "start": {
+        "orientation": "horizontal",
+        "items": [
+          {},
+          {},
+          {
+            "isSelected": true
+          }
+        ],
+        "focused": 2
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Home",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "focused": 0,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [0]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "End moves to the last tab",
+      "component": "tabs",
+      "needs": ["keyboard"],
+      "start": {
+        "orientation": "horizontal",
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "End",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "selected"
+            }
+          ],
+          "focused": 2,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [2]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a disabled tab is skipped",
+      "component": "tabs",
+      "needs": ["keyboard"],
+      "start": {
+        "orientation": "horizontal",
+        "items": [
+          {
+            "isSelected": true
+          },
+          {
+            "isDisabled": true
+          },
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "selected"
+            }
+          ],
+          "focused": 2,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [2]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ArrowRight on the last tab wraps to the first",
+      "component": "tabs",
+      "needs": ["keyboard"],
+      "start": {
+        "orientation": "horizontal",
+        "items": [
+          {},
+          {},
+          {
+            "isSelected": true
+          }
+        ],
+        "focused": 2
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "focused": 0,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [0]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ArrowLeft on the first tab wraps to the last",
+      "component": "tabs",
+      "needs": ["keyboard"],
+      "start": {
+        "orientation": "horizontal",
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowLeft",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "selected"
+            }
+          ],
+          "focused": 2,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [2]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
