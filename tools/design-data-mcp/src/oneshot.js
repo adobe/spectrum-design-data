@@ -14,6 +14,19 @@ import { join } from "path";
 
 import { createDesignDataTools } from "./tools/design-data.js";
 
+function writeUnique(dir, name, data) {
+  const base = `${name}-${Date.now()}-${process.pid}`;
+  for (let i = 0; ; i++) {
+    const path = join(dir, `${base}${i ? `-${i}` : ""}.png`);
+    try {
+      writeFileSync(path, data, { flag: "wx" });
+      return path;
+    } catch (err) {
+      if (err.code !== "EEXIST") throw err;
+    }
+  }
+}
+
 /**
  * One-shot CLI: `list` prints tool names, `call <tool> [json-args]` prints the
  * tool result as JSON. Returns the process exit code; writes to the given streams.
@@ -42,7 +55,7 @@ export async function runOneShot(
   }
 
   let args = {};
-  if (rawArgs !== undefined) {
+  if (rawArgs !== undefined && rawArgs !== "") {
     try {
       args = JSON.parse(rawArgs);
     } catch (err) {
@@ -60,11 +73,11 @@ export async function runOneShot(
     if (result && Array.isArray(result.content)) {
       const out = result.content.map((part) => {
         if (part.type !== "image") return part;
-        const path = join(
+        const path = writeUnique(
           outDir,
-          `design-data-${name}-${Date.now()}-${process.pid}.png`,
+          name,
+          Buffer.from(part.data, "base64"),
         );
-        writeFileSync(path, Buffer.from(part.data, "base64"));
         return { type: "image", mimeType: part.mimeType, path };
       });
       stdout.write(JSON.stringify({ content: out }, null, 2) + "\n");

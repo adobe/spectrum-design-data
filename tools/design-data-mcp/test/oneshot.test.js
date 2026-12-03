@@ -9,8 +9,8 @@
 // governing permissions and limitations under the License.
 
 import test from "ava";
-import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -49,6 +49,7 @@ test("invalid JSON arguments exit 2", (t) => {
   const r = run("call", "design-data-primer", "{bad");
   t.is(r.status, 2);
   t.regex(r.stderr, /Invalid JSON/);
+  t.is(r.stdout, "");
 });
 
 test("image results are written to a PNG file and the path is printed", async (t) => {
@@ -69,4 +70,62 @@ test("image results are written to a PNG file and the path is printed", async (t
   t.true(existsSync(image.path));
   t.is(readFileSync(image.path).subarray(1, 4).toString(), "PNG");
   t.is(image.data, undefined);
+});
+
+test("non-object arguments exit 2 with empty stdout", (t) => {
+  for (const arg of ["[]", "null", '"x"']) {
+    const r = run("call", "design-data-primer", arg);
+    t.is(r.status, 2, arg);
+    t.is(r.stdout, "", arg);
+    t.regex(r.stderr, /JSON object/, arg);
+  }
+});
+
+test("a tool handler error exits 1 with empty stdout", (t) => {
+  const r = run("call", "design-data-component", '{"id":"zzz"}');
+  t.is(r.status, 1);
+  t.is(r.stdout, "");
+  t.true(r.stderr.length > 0);
+});
+
+test("empty-string arguments mean an empty object", (t) => {
+  const r = run("call", "design-data-primer", "");
+  t.is(r.status, 0);
+  t.truthy(JSON.parse(r.stdout));
+});
+
+test("no command starts the stdio server", (t) => {
+  const r = spawnSync("node", [cli], {
+    encoding: "utf8",
+    input: "",
+    timeout: 60000,
+  });
+  t.is(r.status, 0);
+  t.notRegex(r.stdout, /Usage/);
+});
+
+test("PNG files never overwrite an existing file and have no doubled prefix", async (t) => {
+  const { runOneShot } = await import("../src/oneshot.js");
+  const dir = mkdtempSync(join(tmpdir(), "oneshot-"));
+  const realNow = Date.now;
+  Date.now = () => 123;
+  const taken = join(dir, `design-data-render-123-${process.pid}.png`);
+  writeFileSync(taken, "keep");
+  let out = "";
+  try {
+    await runOneShot(
+      ["call", "design-data-render", '{"component":"button","format":"png"}'],
+      {
+        stdout: { write: (s) => (out += s) },
+        stderr: { write() {} },
+        outDir: dir,
+      },
+    );
+  } finally {
+    Date.now = realNow;
+  }
+  const { path } = JSON.parse(out).content.find((p) => p.type === "image");
+  t.not(path, taken);
+  t.is(readFileSync(taken, "utf8"), "keep");
+  t.notRegex(path, /design-data-design-data-/);
 });
