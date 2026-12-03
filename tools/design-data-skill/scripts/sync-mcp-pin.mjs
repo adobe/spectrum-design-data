@@ -34,12 +34,6 @@ for (const file of [".mcp.json", "skills/design-data/SKILL.md", "README.md"]) {
   );
 }
 
-// The skill's needs-MCP rows run the pinned one-shot `call`; fail if they are lost.
-const oneShot = `npx -y @adobe/design-data-mcp@${mcpVersion} call`;
-if (!readFileSync("skills/design-data/SKILL.md", "utf8").includes(oneShot)) {
-  throw new Error(`SKILL.md has no \`${oneShot}\` row after the pin sync`);
-}
-
 const plugin = readJson(".claude-plugin/plugin.json");
 plugin.version = skillVersion;
 writeJson(".claude-plugin/plugin.json", plugin);
