@@ -62,6 +62,27 @@ export const focusStep = (keyboard) =>
   keyboard ? { intent: "focus", via: "keyboard" } : { intent: "focus" };
 export const blurStep = () => ({ intent: "blur" });
 
+// Leaving the drive area mid-press: the runner's `blur` does not end a press, and the key
+// release or pointer release will not reach the area, so cancel the press first.
+export const blurSteps = (held, pointerDown) => [
+  ...(held.size || pointerDown ? [pointerStep("cancel")] : []),
+  blurStep(),
+];
+
+// Held keys are tracked by physical key (`e.code`) with the name their keydown sent, so a
+// modifier released first still releases the key that was pressed.
+export const keyDown = (held, e, keys) => {
+  const step = keyStep(e, "down", keys);
+  if (step) held.set(e.code, step.input.key);
+  return step;
+};
+export const keyUp = (held, e) => {
+  const key = held.get(e.code);
+  if (key === undefined) return null;
+  held.delete(e.code);
+  return { input: { key, phase: "up" } };
+};
+
 // The intents a contract answers: its transitions and those of the patterns it extends (and of a
 // collection's item contracts).
 export const intentsOf = (contract, patterns = [], items = []) => {
@@ -81,6 +102,27 @@ export const intentsOf = (contract, patterns = [], items = []) => {
     ...(inline && typeof inline === "object" ? [inline] : []),
   ].forEach(walk);
   return [...out];
+};
+
+// Intents a button cannot send alone: a transition that adjusts "to position" reads the step's
+// `position`, and a contract with `ranges` reads the step's `axis` for every adjust. Derived
+// from the contract data, not from intent names.
+export const paramIntents = (contract, patterns = [], items = []) => {
+  const byName = new Map(patterns.map((p) => [p.pattern, p]));
+  const seen = new Set();
+  const out = new Set();
+  const walk = (c, ranged) => {
+    if (!c || seen.has(c)) return;
+    seen.add(c);
+    const needsAxis = ranged || c.ranges != null;
+    for (const t of c.transitions ?? []) {
+      const a = t.do?.adjust;
+      if (t.on && a && (a.to === "position" || needsAxis)) out.add(t.on);
+    }
+    for (const n of c.extends ?? []) walk(byName.get(n), needsAxis);
+  };
+  [contract, ...items].forEach((c) => walk(c, false));
+  return out;
 };
 
 // The buttons for the intents: `focus` has a keyboard and a pointer form.
@@ -135,6 +177,17 @@ export const keyIntents = (rows, step) => {
   return rows
     .filter((r) => r.key === i.key)
     .flatMap((r) => (i.phase === "up" ? r.up : r.down));
+};
+
+// The same step as text a screen reader can say: no arrows, no braces.
+export const spoken = (step, raised, rows, alt, platform) => {
+  const label = step.input
+    ? `${step.input.key} ${step.input.phase}`
+    : stepText({ step }, undefined);
+  const events = (raised ?? []).map((ev) =>
+    typeof ev === "string" ? ev : Object.keys(ev)[0],
+  );
+  return [label, ...keyIntents(rows, step), ...events, alt].join(", ");
 };
 
 const brief = (v) =>
@@ -214,34 +267,8 @@ export const figureAlt = (name, file, snap) => altText(name, file, snap);
 export const figureStates = (file, snap) => stepStates(file, snap);
 
 // ---- the live diagram: highlight classes only ---------------------------------------------
-// `graphSvg` draws nodes and edges in the order `graph()` lists them but gives them no ids.
-// `diagramIndex` pairs them by that order, from the tag names of the svg's drawn children
-// (`path`, `rect`, `text`, `circle` in document order, without `title` and `defs`): edge paths
-// come first, then a `rect`, its `text` (and for a start node a `circle` and a `path`) per node,
-// then edge labels (one `text`, two when the edge has a guard) and notes.
-export const diagramIndex = (graph, tags) => {
-  const edges = graph.edges.map(() => ({ path: -1, labels: [] }));
-  const nodes = [];
-  let at = 0;
-  for (let i = 0; i < graph.edges.length; i++) edges[i].path = at++;
-  const nodeTexts = [];
-  for (const n of graph.nodes) {
-    nodes.push(at); // the rect
-    nodeTexts.push(at + 1);
-    at += 2;
-    if (n.start) at += 2; // circle, arrow path
-  }
-  graph.edges.forEach((e, i) => {
-    const n = e.guard && e.kind !== "host" ? 2 : 1;
-    for (let k = 0; k < n; k++) edges[i].labels.push(at++);
-  });
-  const ok =
-    tags.slice(0, graph.edges.length).every((t) => t === "path") &&
-    nodes.every((i) => tags[i] === "rect" && tags[i + 1] === "text") &&
-    at <= tags.length &&
-    edges.every((e) => e.labels.every((i) => tags[i] === "text"));
-  return ok ? { nodes, edges } : null;
-};
+// `graphSvg` marks every node (`data-node="<id>"`) and every edge (`data-edge="<index in
+// graph().edges>"`, on the path and its label text); the page finds them by those attributes.
 
 // The node a snapshot is in: the first whose facet values (and per-item facets) all match.
 export const nodeOf = (graph, snap) => {

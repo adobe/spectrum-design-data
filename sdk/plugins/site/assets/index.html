@@ -342,6 +342,12 @@
         opacity: 0.4;
         cursor: default;
       }
+      .tabs:has(#tab-behavior[hidden]) {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .tabs:has(#tab-behavior[hidden]) .thumb {
+        width: calc((100% - 8px) / 3);
+      }
       .tabs .thumb {
         position: absolute;
         top: 4px;
@@ -1034,9 +1040,7 @@
       } from "./behavior-replay.js";
       import {
         a11yLines,
-        blurStep,
         boundKeys,
-        diagramIndex,
         edgeOf,
         facetRows,
         figureAlt,
@@ -1045,8 +1049,12 @@
         intentButtons,
         intentsOf,
         keyRows,
-        keyStep,
+        blurSteps,
+        keyDown,
+        keyUp,
         logLine,
+        paramIntents,
+        spoken,
         nodeOf,
         pointerStep,
       } from "./behavior-play.js";
@@ -2601,6 +2609,10 @@
       function stopPlay() {
         play = undefined;
         playStarting = undefined;
+        livePending = [];
+        clearTimeout(liveTimer);
+        liveTimer = undefined;
+        $("play-live").textContent = "";
         $("play").hidden = true;
         setPlayStatus("");
       }
@@ -2635,22 +2647,25 @@
           rows: keyRows(f, bindings),
           platform: bindings?.platform,
           handled: new Set(intentsOf(f.runner.contract, patterns, f.runner.items)),
+          // Intents that need a position or axis cannot be sent by a button.
+          params: paramIntents(f.runner.contract, patterns, f.runner.items),
           graph,
           steps: [],
           log: [],
-          held: new Set(),
+          held: new Map(),
           pointerDown: false,
         };
         $("play-diagram").innerHTML = behavior.graphSvg(200, 12);
         const svg = $("play-diagram").querySelector("svg");
-        const drawn = [...svg.children].filter(
-          (el) => !["title", "defs"].includes(el.tagName.toLowerCase()),
-        );
-        play.elements = drawn;
-        play.index = diagramIndex(
-          graph,
-          drawn.map((el) => el.tagName.toLowerCase()),
-        );
+        // graphSvg marks nodes by id and edges by index in graph().edges.
+        const by = (attr) => {
+          const m = new Map();
+          for (const el of svg.querySelectorAll(`[${attr}]`))
+            m.set(el.getAttribute(attr), [...(m.get(el.getAttribute(attr)) ?? []), el]);
+          return m;
+        };
+        play.nodeEls = by("data-node");
+        play.edgeEls = by("data-edge");
         buildPlayChrome();
         newSession();
         $("play").hidden = false;
@@ -2664,10 +2679,10 @@
           "aria-label",
           `Drive area for ${name}: press keys here, Escape leaves`,
         );
-        $("play-intents").innerHTML = intentButtons([...play.handled])
+        $("play-intents").innerHTML = intentButtons([...play.handled].filter((i) => !play.params.has(i)))
           .map((b, i) => `<button type="button" data-i="${i}">${esc(b.label)}</button>`)
           .join("");
-        play.buttons = intentButtons([...play.handled]);
+        play.buttons = intentButtons([...play.handled].filter((i) => !play.params.has(i)));
         $("play-hint").textContent = play.bindings
           ? `Tab into the box, then use the keys in the map below (${play.platform} key bindings); hover and click the drawing; or press an intent button. Escape leaves the box.`
           : "This platform has no key bindings file: keys are adapter-owned here, so the playground shows intent buttons only. Hover and click the drawing, or press an intent button.";
@@ -2721,7 +2736,7 @@
         }, 500);
       }
 
-      function addLog(line) {
+      function addLog(line, said = line) {
         play.log.push(line);
         const ol = $("play-log");
         const li = document.createElement("li");
@@ -2729,7 +2744,7 @@
         ol.append(li);
         while (ol.children.length > LOG_KEEP) ol.firstChild.remove();
         ol.scrollTop = ol.scrollHeight;
-        say(line);
+        say(said);
       }
 
       function applyStep(step) {
@@ -2742,7 +2757,10 @@
           raised = JSON.parse(play.player.step(JSON.stringify(sent)));
         } catch (e) {
           resync();
-          addLog(`${logLine(sent, [], play.rows, play.platform)} -> error: ${e?.message ?? e}`);
+          addLog(
+            `${logLine(sent, [], play.rows, play.platform)} -> error: ${e?.message ?? e}`,
+            `${spoken(sent, [], play.rows, "error", play.platform)}: ${e?.message ?? e}`,
+          );
           paintPlay();
           return;
         }
@@ -2751,7 +2769,10 @@
         play.snap = JSON.parse(play.player.snapshot());
         play.node = nodeOf(play.graph, play.snap);
         play.edge = edgeOf(play.graph, before, play.node, sent, raised);
-        addLog(logLine(sent, raised, play.rows, play.platform));
+        addLog(
+          logLine(sent, raised, play.rows, play.platform),
+          spoken(sent, raised, play.rows, figureAlt(C.name, play.file, play.snap), play.platform),
+        );
         paintPlay();
       }
 
@@ -2777,14 +2798,12 @@
       }
 
       function paintDiagram() {
-        const ix = play.index;
-        for (const el of play.elements) el.classList.remove("play-now", "play-edge");
-        if (!ix) return;
-        if (play.node >= 0) play.elements[ix.nodes[play.node]].classList.add("play-now");
-        if (play.edge >= 0) {
-          const e = ix.edges[play.edge];
-          for (const i of [e.path, ...e.labels]) play.elements[i].classList.add("play-edge");
-        }
+        for (const el of $("play-diagram").querySelectorAll(".play-now, .play-edge"))
+          el.classList.remove("play-now", "play-edge");
+        for (const el of play.nodeEls.get(play.graph.nodes[play.node]?.id) ?? [])
+          el.classList.add("play-now");
+        for (const el of play.edgeEls.get(String(play.edge)) ?? [])
+          el.classList.add("play-edge");
       }
 
       function paintKeys() {
@@ -2823,9 +2842,13 @@
       });
       drive.addEventListener("blur", () => {
         if (!play) return;
+        // A key or pointer still held cannot release inside the area any more: cancel the press.
+        // (The pointer, if over the drawing, is still hovering, so no pointer-leave.)
+        const steps = blurSteps(play.held, play.pointerDown);
         play.held.clear();
+        play.pointerDown = false;
         play.lit = undefined;
-        applyStep(blurStep());
+        steps.forEach(applyStep);
       });
       // Keys in the drive area go to the Session and nowhere else; Escape (and Tab) leave it.
       drive.addEventListener("keydown", (e) => {
@@ -2837,18 +2860,20 @@
           $("play-label").focus();
           return;
         }
-        const step = keyStep(e, "down", play.keys);
+        if (e.repeat) {
+          if (play.held.has(e.code)) e.preventDefault();
+          return;
+        }
+        const step = keyDown(play.held, e, play.keys);
         if (!step) return;
         e.preventDefault();
-        if (e.repeat) return;
-        play.held.add(step.input.key);
         play.lit = step.input.key;
         applyStep(step);
       });
       drive.addEventListener("keyup", (e) => {
         if (!play || e.target !== drive) return;
-        const step = keyStep(e, "up", play.keys);
-        if (!step || !play.held.delete(step.input.key)) return;
+        const step = keyUp(play.held, e);
+        if (!step) return;
         e.stopPropagation();
         e.preventDefault();
         if (play.lit === step.input.key) play.lit = undefined;

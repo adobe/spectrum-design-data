@@ -10,7 +10,11 @@ import {
   a11yLines,
   blurStep,
   boundKeys,
-  diagramIndex,
+  blurSteps,
+  keyDown,
+  keyUp,
+  paramIntents,
+  spoken,
   edgeOf,
   figureAlt,
   focusStep,
@@ -164,62 +168,6 @@ test("an unbound key reaches no step and an unhandled intent is an error the pag
   );
 });
 
-// Rewrites the svg's drawn children (no title, no defs) as the page sees them.
-const tagsOf = (svg) =>
-  [
-    ...svg
-      .replace(/<title>.*?<\/title>/, "")
-      .replace(/<defs>.*<\/defs>/, "")
-      .matchAll(/<(path|rect|text|circle)\b/g),
-  ].map((m) => m[1]);
-
-// The drawn children with the text of each `text`, to check labels against their edges.
-const textsOf = (svg) =>
-  [
-    ...svg
-      .replace(/<title>.*?<\/title>/, "")
-      .replace(/<defs>.*<\/defs>/, "")
-      .matchAll(/<(path|rect|text|circle)\b[^>]*?(?:\/>|>([^<]*)<\/text>)/g),
-  ].map((m) => m[2] ?? "");
-
-test("every contract's graphSvg pairs node by node and edge by edge with graph()", () => {
-  let checked = 0;
-  for (const c of contracts) {
-    const items = contracts.filter((x) => x.component === c.collection?.item);
-    let b;
-    try {
-      b = new Behavior(
-        JSON.stringify(c),
-        JSON.stringify(patterns),
-        JSON.stringify(items),
-      );
-    } catch {
-      continue;
-    }
-    const graph = JSON.parse(b.graph(200, 12));
-    const index = diagramIndex(graph, tagsOf(b.graphSvg(200, 12)));
-    assert.ok(index, `${c.component}: the svg does not follow the graph order`);
-    assert.equal(index.nodes.length, graph.nodes.length);
-    const texts = textsOf(b.graphSvg(200, 12)).map((t) =>
-      t.replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&amp;/g, "&"),
-    );
-    graph.nodes.forEach((n, i) =>
-      assert.equal(
-        texts[index.nodes[i] + 1],
-        n.label,
-        `${c.component} node ${i}`,
-      ),
-    );
-    graph.edges.forEach((e, i) => {
-      const [first, second] = index.edges[i].labels.map((l) => texts[l]);
-      assert.ok(first.includes(e.intent), `${c.component} edge ${i}: ${first}`);
-      if (second !== undefined) assert.equal(second, `[${e.guard}]`);
-    });
-    checked++;
-  }
-  assert.ok(checked > 20, `only ${checked} contracts checked`);
-});
-
 test("the current node and the last edge follow the snapshot", () => {
   const c = contractOf("checkbox");
   const b = new Behavior(JSON.stringify(c), JSON.stringify(patterns), "[]");
@@ -292,4 +240,63 @@ test("a collection's node follows its per-item facets", () => {
   const second = at();
   assert.ok(second >= 0 && second !== first);
   assert.notDeepEqual(graph.nodes[first].items, graph.nodes[second].items);
+});
+
+test("leaving the drive area mid-press cancels the press instead of leaving it down", () => {
+  const file = fileOf("checkbox");
+  const b = new Behavior(
+    JSON.stringify(file.runner.contract),
+    JSON.stringify(patterns),
+    "[]",
+  );
+  const player = b.session("{}", JSON.stringify(bindings));
+  const held = new Map();
+  const send = (s) => player.step(JSON.stringify(s));
+  const snap = () => JSON.parse(player.snapshot());
+  send(focusStep(true));
+  send(keyDown(held, { key: " ", code: "Space" }, keys));
+  assert.equal(snap().facets.pressed, "true");
+  const steps = blurSteps(held, false);
+  assert.deepEqual(steps, [{ intent: "press-cancel" }, { intent: "blur" }]);
+  steps.forEach(send);
+  held.clear();
+  assert.equal(snap().facets.pressed, "false");
+  assert.equal(snap().options.isSelected ?? false, false);
+  // Nothing held: only the blur.
+  assert.deepEqual(blurSteps(new Map(), false), [{ intent: "blur" }]);
+  assert.deepEqual(blurSteps(new Map(), true)[0], { intent: "press-cancel" });
+});
+
+test("a held key is released by its physical key, whatever the modifiers do", () => {
+  const held = new Map();
+  const down = keyDown(
+    held,
+    { key: "Home", code: "Home", ctrlKey: true },
+    keys,
+  );
+  assert.deepEqual(down, { input: { key: "Control+Home", phase: "down" } });
+  // The modifier was released first: the keyup names plain Home.
+  assert.deepEqual(keyUp(held, { key: "Home", code: "Home" }), {
+    input: { key: "Control+Home", phase: "up" },
+  });
+  assert.equal(keyUp(held, { key: "Home", code: "Home" }), null);
+  assert.equal(keyDown(held, { key: "q", code: "KeyQ" }, keys), null);
+});
+
+test("intents that need a position or axis are found from the data", () => {
+  assert.deepEqual([...paramIntents(contractOf("slider"), patterns)], ["move"]);
+  assert.equal(paramIntents(contractOf("checkbox"), patterns).size, 0);
+});
+
+test("the live region says plain words", () => {
+  const rows = keyRows(fileOf("checkbox"), bindings);
+  const line = spoken(
+    { input: { key: "Space", phase: "up" } },
+    [{ change: { isSelected: true } }],
+    rows,
+    "checkbox, checked",
+    "web",
+  );
+  assert.equal(line, "Space up, press-end, change, checkbox, checked");
+  assert.doesNotMatch(line, /->|[{}]/);
 });
