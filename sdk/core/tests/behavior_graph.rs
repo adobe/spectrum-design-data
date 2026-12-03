@@ -205,6 +205,7 @@ fn a_limit_sets_truncated_and_says_so() {
         Limits {
             max_states: 2,
             max_depth: 12,
+            ..Limits::default()
         },
     );
     assert!(g.truncated);
@@ -216,6 +217,7 @@ fn a_limit_sets_truncated_and_says_so() {
         Limits {
             max_states: 200,
             max_depth: 0,
+            ..Limits::default()
         },
     );
     assert!(g.truncated);
@@ -227,6 +229,7 @@ fn a_limit_sets_truncated_and_says_so() {
         Limits {
             max_states: 2,
             max_depth: 12,
+            ..Limits::default()
         },
     );
     assert!(g.truncated);
@@ -244,6 +247,7 @@ fn a_range_is_bucketed_not_enumerated() {
     let small = Limits {
         max_states: 20,
         max_depth: 12,
+        ..Limits::default()
     };
     assert!(!graph_with(&contract("slider"), small).truncated);
 }
@@ -284,22 +288,45 @@ fn replay(
     let name = contract["component"].as_str().unwrap_or("fixture");
     let mut n = 0;
     for (v, r) in vectors.iter().zip(&traced) {
+        if let Status::Fail(reasons) = &r.status {
+            panic!("{name} / {}: the vector fails: {reasons:?}", r.name);
+        }
         let Some(t) = r.trace.as_ref().filter(|_| r.status == Status::Pass) else {
             continue;
         };
         let start: Map<String, Value> = v["start"].as_object().cloned().unwrap_or_default();
         let mut s = Session::new(&model, registry, caps, bindings, &start).unwrap();
         assert_eq!(s.snapshot(), t.start, "{name} / {}: start", r.name);
+        let expects = v["expect"].as_array().cloned().unwrap_or_default();
         for (i, step) in v["steps"].as_array().unwrap().iter().enumerate() {
-            s.step(step)
-                .unwrap_or_else(|e| panic!("{name} / {} step {}: {e}", r.name, i + 1));
-            assert_eq!(
-                s.snapshot(),
-                t.steps[i],
-                "{name} / {} step {}",
-                r.name,
-                i + 1
-            );
+            let at = format!("{name} / {} step {}", r.name, i + 1);
+            let raised = s.step(step).unwrap_or_else(|e| panic!("{at}: {e}"));
+            let snap = s.snapshot();
+            assert_eq!(snap.raised, raised, "{at}");
+            assert_eq!(snap, t.steps[i], "{at}");
+            // Judged against the vector's own recorded expectations, not a second implementation.
+            for e in expects.iter().filter(|e| e["after"] == i as u64 + 1) {
+                for (f, want) in e["facets"].as_object().into_iter().flatten() {
+                    let want = want.as_str().map_or_else(|| want.to_string(), String::from);
+                    assert_eq!(snap.facets[f], want, "{at}: {f}");
+                }
+                if let Some(want) = e["focus"].as_str() {
+                    assert_eq!(snap.focus.as_deref(), Some(want), "{at}: focus");
+                }
+                if let Some(want) = e["focused"].as_u64() {
+                    let got = snap.group.as_ref().map(|g| g.focused);
+                    assert_eq!(got, Some(want as usize), "{at}: focused");
+                }
+                if v["emitOptions"] != "listed" {
+                    if let Some(want) = e.get("emit") {
+                        assert_eq!(&Value::Array(raised.clone()), want, "{at}: emit");
+                    }
+                }
+                for (attr, want) in e["aria"].as_object().into_iter().flatten() {
+                    let got = snap.aria.values().find_map(|a| a.get(attr)).cloned();
+                    assert_eq!(got.flatten().as_deref(), want.as_str(), "{at}: {attr}");
+                }
+            }
         }
         n += 1;
     }
@@ -318,11 +345,11 @@ fn suite_files(dir: &std::path::Path, out: &mut Vec<PathBuf>) {
     out.sort();
 }
 
-/// One semantics: a `Session` stepped through a vector gives, step by step, the snapshot the
-/// traced runner records. Component suites and the web key suites (`bindings/web`, whose `input`
+/// A `Session` stepped through a vector meets the vector's recorded expectations step by step
+/// (the runner drives the same `Session`, so its traced snapshots agree too). Component suites and the web key suites (`bindings/web`, whose `input`
 /// steps resolve through the real web key bindings, `axis` included) are all replayed.
 #[test]
-fn session_matches_every_traced_vector() {
+fn session_replays_every_vector_to_its_expectations() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../packages/design-data-spec/conformance/behavior");
     let all = contracts();
@@ -346,7 +373,6 @@ fn session_matches_every_traced_vector() {
         let vectors = suite["vectors"].as_array().cloned().unwrap_or_default();
         if let Some(component) = suite["component"].as_str() {
             let c = all.iter().find(|c| c["component"] == component).unwrap();
-            plain += replay(c, &vectors, None, &every);
             let (inputs, rest): (Vec<Value>, Vec<Value>) = vectors.into_iter().partition(|v| {
                 v["steps"]
                     .as_array()
@@ -354,10 +380,31 @@ fn session_matches_every_traced_vector() {
                     .iter()
                     .any(|s| s.get("input").is_some())
             });
-            drop(rest);
+            plain += replay(c, &rest, None, &every);
             with_input += replay(c, &inputs, Some(&web), &web_caps);
         } else if suite["platform"] == "web" {
+            let role = suite["role"].as_str().unwrap();
+            let on_items = suite["item"] == true;
             for c in &all {
+                // The runner runs a key suite on the contracts whose first role is the suite's
+                // (an `item` suite: the collection's item part).
+                let item = c["collection"]["item"].clone();
+                let owner = if !on_items {
+                    Some(c.clone())
+                } else if let Some(n) = item.as_str() {
+                    all.iter().find(|x| x["component"] == n).cloned()
+                } else {
+                    item.is_object().then_some(item)
+                };
+                let first_role = owner.as_ref().and_then(|o| {
+                    o["parts"]
+                        .as_object()?
+                        .values()
+                        .find_map(|p| p["role"].as_str().map(String::from))
+                });
+                if first_role.as_deref() != Some(role) {
+                    continue;
+                }
                 let scoped: Vec<Value> = vectors
                     .iter()
                     .filter(|v| {
@@ -490,4 +537,119 @@ fn every_node_and_edge_has_its_id_in_the_svg() {
         checked += 1;
     }
     assert!(checked > 20, "only {checked} contracts drawn");
+}
+
+fn interaction() -> Graph {
+    graph_with(
+        &contract("button"),
+        Limits {
+            interaction: true,
+            ..Limits::default()
+        },
+    )
+}
+
+fn has_edge(g: &Graph, from: &str, to: &str, intent: &str) -> bool {
+    g.edges
+        .iter()
+        .any(|e| e.from == from && e.to == to && e.intent == intent)
+}
+
+#[test]
+fn the_interaction_layer_is_found_by_stepping_the_runner() {
+    let g = interaction();
+    let ids: Vec<&str> = g.nodes.iter().map(|n| n.id.as_str()).collect();
+    assert_eq!(g.start_ids(), ["rest"]);
+    assert_eq!(ids.len(), 8, "{ids:?}");
+    assert!(!g.truncated);
+    assert!(has_edge(&g, "rest", "focusVisible", "focus via keyboard"));
+    assert!(has_edge(&g, "rest", "pressed", "press-start"));
+    assert!(has_edge(&g, "rest", "hovered", "pointer-enter"));
+    // Pointer focus draws no ring: from rest it changes nothing, from a ring it clears it.
+    assert!(!g
+        .edges
+        .iter()
+        .any(|e| e.from == "rest" && e.intent == "focus via pointer"));
+    assert!(has_edge(&g, "focusVisible", "rest", "focus via pointer"));
+    // press-end raises `press` only after press-start; without one nothing is drawn.
+    let ends: Vec<_> = g.edges.iter().filter(|e| e.intent == "press-end").collect();
+    assert!(!ends.is_empty());
+    assert!(ends
+        .iter()
+        .all(|e| e.emit == ["press"] && e.from.contains("pressed")));
+    assert!(!g
+        .edges
+        .iter()
+        .any(|e| e.from == "rest" && e.intent == "press-end"));
+}
+
+#[test]
+fn the_interaction_graph_is_deterministic_and_drawn_with_ids() {
+    let (a, b) = (interaction(), interaction());
+    assert_eq!(a, b);
+    let svg = a.to_svg();
+    assert_eq!(svg, b.to_svg());
+    assert!(svg.contains("data-node=\"rest\""));
+    assert!(svg.contains("data-edge="));
+    assert_eq!(
+        graph_with(&contract("button"), Limits::default()).component,
+        "button"
+    );
+}
+
+#[test]
+fn a_via_qualified_transition_labels_its_own_guard() {
+    let mut pats = patterns();
+    let interactive = pats
+        .iter_mut()
+        .find(|p| p.pattern == "interactive")
+        .unwrap();
+    let t = interactive.raw["transitions"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|t| t["on"] == "focus" && t["via"] == "keyboard")
+        .unwrap();
+    t["guard"] = json!({ "facet": "hovered", "is": "true" });
+    let model = Model::new(&contract("button"), &pats, &contracts()).unwrap();
+    let g = explore(
+        &model,
+        RegistryData::embedded(),
+        &all_capabilities(),
+        Limits {
+            interaction: true,
+            ..Limits::default()
+        },
+    )
+    .unwrap();
+    let e = edge(
+        &g,
+        "hovered",
+        "focusVisible + hovered",
+        "focus via keyboard",
+    )
+    .unwrap();
+    assert_eq!(e.guard.as_deref(), Some("hovered=true"));
+    assert!(edge(&g, "rest", "focusVisible", "focus via keyboard").is_none());
+}
+
+#[test]
+fn without_pointer_hover_nothing_is_hovered() {
+    let mut caps = all_capabilities();
+    caps.remove("pointer-hover");
+    let model = Model::new(&contract("button"), &patterns(), &contracts()).unwrap();
+    let g = explore(
+        &model,
+        RegistryData::embedded(),
+        &caps,
+        Limits {
+            interaction: true,
+            ..Limits::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(g.nodes.len(), 4, "{:?}", ids(&g));
+    assert!(!g.nodes.iter().any(|n| n.id.contains("hovered")));
+    assert!(!g.edges.iter().any(|e| e.intent == "pointer-enter"));
+    assert!(g.notes.iter().any(|n| n.contains("pointer-hover")));
 }

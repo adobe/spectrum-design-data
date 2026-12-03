@@ -1,0 +1,128 @@
+{
+  "platform": "web",
+  "role": "tree",
+  "vectors": [
+    {
+      "component": "tree-view",
+      "name": "ArrowRight expands a collapsed row, then moves to the child; ArrowLeft returns to the parent and collapses it",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {
+            "children": [{}]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowRight",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowLeft",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowLeft",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0,
+          "emit": [
+            {
+              "change": {
+                "isExpanded": true
+              }
+            }
+          ]
+        },
+        {
+          "after": 2,
+          "focused": 1
+        },
+        {
+          "after": 3,
+          "focused": 0
+        },
+        {
+          "after": 4,
+          "focused": 0,
+          "emit": [
+            {
+              "change": {
+                "isExpanded": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "component": "tree-view",
+      "name": "ArrowDown and ArrowUp move between visible rows; Home and End go to the ends",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [{}, {}, {}]
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "End",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "Home",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1
+        },
+        {
+          "after": 2,
+          "focused": 0
+        },
+        {
+          "after": 3,
+          "focused": 2
+        },
+        {
+          "after": 4,
+          "focused": 0
+        }
+      ]
+    }
+  ]
+}

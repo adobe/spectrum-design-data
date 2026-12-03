@@ -84,6 +84,7 @@ Platform adapters use `intents` to determine which ARIA properties, traits, or a
 | `input`    | Accepts user-typed text                    |
 | `choose`   | Picks a value from a range or discrete set |
 | `dismiss`  | Closes or removes an element               |
+| `sort`     | Requests a sort by a column header         |
 
 ### `focusable`
 

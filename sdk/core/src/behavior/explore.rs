@@ -55,6 +55,10 @@ const INTERACTION_ONLY: &[&str] = &[
 pub struct Limits {
     pub max_states: usize,
     pub max_depth: usize,
+    /// Explore the shared interaction layer (`hovered`, `pressed`, `focusVisible`) instead of the
+    /// contract's own facets.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub interaction: bool,
 }
 
 impl Default for Limits {
@@ -62,6 +66,7 @@ impl Default for Limits {
         Limits {
             max_states: 200,
             max_depth: 12,
+            interaction: false,
         }
     }
 }
@@ -276,17 +281,18 @@ fn guard_text(g: &Value) -> String {
 }
 
 /// The transition that fires for `intent`, chosen as the runner chooses it (`Run::step_once`):
-/// the first with a matching `on`, no `via`, capabilities the run has and a holding guard. Only
+/// the first with a matching `on`, the same `via` as the step (none for most), capabilities the run has and a holding guard. Only
 /// used to label an edge; what the step did comes from the run.
 fn picked<'t>(
     m: &'t super::Machine,
     intent: &str,
+    via: Option<&str>,
     caps: &HashSet<String>,
     facets: &BTreeMap<String, String>,
 ) -> Option<&'t Value> {
     m.transitions.iter().find(|t| {
         t.get("on").and_then(Value::as_str) == Some(intent)
-            && t.get("via").is_none()
+            && t.get("via").and_then(Value::as_str) == via
             && t.get("needs")
                 .and_then(Value::as_array)
                 .into_iter()
@@ -698,6 +704,9 @@ pub fn explore(
     capabilities: &HashSet<String>,
     limits: Limits,
 ) -> Result<Graph, String> {
+    if limits.interaction {
+        return explore_interaction(model, registry, capabilities, limits);
+    }
     let sh = shape(model)?;
     let component = model
         .contract
@@ -816,7 +825,7 @@ pub fn explore(
                     Some(Ok(im)) => {
                         let facets = before.group.as_ref().and_then(|g| g.items.get(i));
                         let facets = facets.map(|f| f.facets.clone()).unwrap_or_default();
-                        let t = picked(im, &c.intent, capabilities, &facets);
+                        let t = picked(im, &c.intent, None, capabilities, &facets);
                         if t.is_none() {
                             if let Some(g) = first_guard(im, &c.intent) {
                                 blocked.insert((c.intent.clone(), g));
@@ -831,7 +840,7 @@ pub fn explore(
             {
                 (None, true)
             } else {
-                let t = picked(flat, &c.intent, capabilities, &before.facets);
+                let t = picked(flat, &c.intent, None, capabilities, &before.facets);
                 if t.is_none() {
                     if let Some(g) = first_guard(flat, &c.intent) {
                         blocked.insert((c.intent.clone(), g));
@@ -947,6 +956,162 @@ pub fn explore(
             .into_iter()
             .map(|(intent, unless)| Blocked { intent, unless })
             .collect(),
+        notes,
+        truncated,
+        limits,
+    })
+}
+
+/// The intents of the interaction layer, each with the way it arrives (`focus` is tried by
+/// keyboard and by pointer: only the keyboard shows a focus ring).
+const INTERACTION_STEPS: &[(&str, Option<&str>)] = &[
+    ("focus", Some("keyboard")),
+    ("focus", None),
+    ("blur", None),
+    ("press-start", None),
+    ("press-end", None),
+    ("press-cancel", None),
+    ("pointer-enter", None),
+    ("pointer-leave", None),
+];
+
+fn flags_label(flags: &BTreeMap<String, bool>) -> String {
+    let on: Vec<&str> = flags
+        .iter()
+        .filter(|(_, v)| **v)
+        .map(|(k, _)| k.as_str())
+        .collect();
+    if on.is_empty() {
+        "rest".into()
+    } else {
+        on.join(" + ")
+    }
+}
+
+fn flags_node(flags: &BTreeMap<String, bool>) -> Node {
+    let label = flags_label(flags);
+    Node {
+        id: label.clone(),
+        label,
+        start: false,
+        facets: flags
+            .iter()
+            .map(|(k, v)| (k.clone(), v.to_string()))
+            .collect(),
+        items: vec![],
+    }
+}
+
+/// The graph of the interaction layer: the nodes are the combinations of the interaction flags
+/// the run reaches from rest, the edges the events that move them. Found by stepping `model`'s
+/// own run (a contract that extends `interactive`, such as `button`), not by reading the pattern.
+fn explore_interaction(
+    model: &Model,
+    registry: &RegistryData,
+    capabilities: &HashSet<String>,
+    limits: Limits,
+) -> Result<Graph, String> {
+    let start = Map::new();
+    let session = |path: &[Value]| -> Result<Session<'_>, String> {
+        let mut s = Session::new(model, registry, capabilities, None, &start)?;
+        for p in path {
+            s.step(p)?;
+        }
+        Ok(s)
+    };
+    let rest = session(&[])?.snapshot().interaction;
+    if rest.is_empty() {
+        return Err("the contract publishes no interaction flags".into());
+    }
+    let mut nodes = vec![flags_node(&rest)];
+    nodes[0].start = true;
+    let mut seen: HashMap<String, usize> = HashMap::from([(nodes[0].id.clone(), 0)]);
+    let mut paths: Vec<Vec<Value>> = vec![vec![]];
+    let mut edges: Vec<Edge> = Vec::new();
+    let mut truncated = false;
+    let mut next = 0;
+    while next < paths.len() {
+        let path = paths[next].clone();
+        let before = session(&path)?.snapshot();
+        let from = flags_label(&before.interaction);
+        next += 1;
+        for (intent, via) in INTERACTION_STEPS {
+            let mut step = json!({ "intent": intent });
+            if let Some(v) = via {
+                step["via"] = json!(v);
+            }
+            let mut s = session(&path)?;
+            s.step(&step)?;
+            let after = s.snapshot();
+            let emit: Vec<String> = after
+                .raised
+                .iter()
+                .filter_map(|e| e.as_object().and_then(|o| o.keys().next().cloned()))
+                .collect();
+            if after.interaction == before.interaction && emit.is_empty() {
+                continue;
+            }
+            let to = flags_label(&after.interaction);
+            if !seen.contains_key(&to) {
+                if path.len() + 1 > limits.max_depth || nodes.len() >= limits.max_states {
+                    truncated = true;
+                    continue;
+                }
+                seen.insert(to.clone(), nodes.len());
+                nodes.push(flags_node(&after.interaction));
+                let mut p = path.clone();
+                p.push(step.clone());
+                paths.push(p);
+            }
+            let intent_text = match via {
+                Some(v) => format!("{intent} via {v}"),
+                None if *intent == "focus" => "focus via pointer".to_string(),
+                None => intent.to_string(),
+            };
+            let guard = picked(&model.machine, intent, *via, capabilities, &before.facets)
+                .and_then(|t| t.get("guard"))
+                .map(guard_text);
+            let mut edge = Edge {
+                from: from.clone(),
+                to,
+                kind: "intent".into(),
+                label: String::new(),
+                intent: intent_text,
+                item: None,
+                axis: None,
+                guard,
+                when: None,
+                emit,
+            };
+            edge.label = edge_label(&edge);
+            if !edges
+                .iter()
+                .any(|e| e.from == edge.from && e.label == edge.label && e.to == edge.to)
+            {
+                edges.push(edge);
+            }
+        }
+    }
+    let mut notes = vec![format!(
+        "The interaction layer every pointer or keyboard control shares ({}), explored on a {} run. A control's own state diagram does not draw it.",
+        rest.keys().cloned().collect::<Vec<_>>().join(", "),
+        model.contract.get("component").and_then(Value::as_str).unwrap_or("contract"),
+    )];
+    if !capabilities.contains("pointer-hover") {
+        notes.push("This host has no pointer-hover capability, so hover is not drawn.".into());
+    }
+    notes.push("An event that changes no flag and raises nothing is not drawn (blur at rest, press-end without a press).".into());
+    if truncated {
+        notes.push(format!(
+            "Truncated: the search stopped at {} states or {} steps deep, so some states are missing.",
+            limits.max_states, limits.max_depth
+        ));
+    }
+    Ok(Graph {
+        component: "interaction".into(),
+        nodes,
+        edges,
+        blocked: vec![],
         notes,
         truncated,
         limits,
