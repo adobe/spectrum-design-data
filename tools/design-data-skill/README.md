@@ -93,6 +93,19 @@ This installs only the skill. Add the MCP server to `.cursor/mcp.json` yourself:
 }
 ```
 
+### Skills CLI (skill only)
+
+```sh
+npx skills add adobe/spectrum-design-data
+```
+
+This offers only the `design-data` skill; the repo's other skills are marked `metadata.internal`
+and hidden. It installs only the skill. Its tools need the MCP server: see the Setup section of
+the skill's `SKILL.md`, or use the `.cursor/mcp.json` entry below.
+
+The `skills` CLI itself needs Node 22.20 or newer. On Node 20 it crashes with
+`fs/promises does not provide an export named 'glob'`, so run it with a newer Node.
+
 ## Updating
 
 Plugins do not update themselves. After a new release, update by hand and start a new session

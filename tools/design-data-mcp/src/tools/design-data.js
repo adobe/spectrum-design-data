@@ -40,7 +40,7 @@ let _dataset;
  * Dataset.embedded() clones the in-memory graph on every call; caching here
  * avoids that per-request cost.
  */
-async function getDataset() {
+export async function getDataset() {
   if (!_dataset) {
     const wasm = await getWasm();
     _dataset = wasm.Dataset.embedded();
@@ -149,7 +149,8 @@ function uuidIndex(ds) {
   return _uuidIndex;
 }
 
-const isDeprecated = (token) => Boolean(token.raw?.lifecycle?.deprecatedIn);
+export const isDeprecated = (token) =>
+  Boolean(token.raw?.lifecycle?.deprecatedIn);
 
 let _modeSets;
 /** The dataset's mode-sets as [{ name, modes }], read once. */
@@ -547,7 +548,7 @@ function bySpecificity(a, b) {
 }
 
 /** Name, final value, layer and modes: what an agent needs, without `raw` or file paths. */
-function compactToken(ds, token) {
+export function compactToken(ds, token) {
   const { legacyKey, ...fields } = token.raw.name ?? {};
   const out = {
     name:

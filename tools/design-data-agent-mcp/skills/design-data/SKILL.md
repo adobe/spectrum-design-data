@@ -5,6 +5,7 @@ description: >
   design-data MCP tools against a local dataset. Use when the user asks about design tokens, a design
   system, token lookup, spec-conformance, drift detection, or token authoring on custom data.
 metadata:
+  internal: true
   author: adobe
   version: "1.17.3"
 when_to_use: >
