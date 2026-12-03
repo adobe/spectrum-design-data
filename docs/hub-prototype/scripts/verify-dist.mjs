@@ -41,7 +41,7 @@ export const MARKERS = [
   ],
   [
     "rsp/behavior-play.js",
-    "export const diagramIndex",
+    "export const blurSteps",
     "live behavior playground",
   ],
 ];
