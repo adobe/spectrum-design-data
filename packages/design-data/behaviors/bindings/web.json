@@ -51,6 +51,12 @@
         { "key": "Shift+PageDown", "down": "navigate-year-next" }
       ]
     },
+    "gridcell": {
+      "keyboard": [
+        { "key": "Enter", "down": ["press-start", "press-end"] },
+        { "key": "Space", "down": "press-start", "up": "press-end" }
+      ]
+    },
     "slider": {
       "keyboard": [
         { "key": "ArrowRight", "down": "increment" },

@@ -75,7 +75,7 @@ function columnWidths(b) {
 // Longer tables show this many rows; the rest sit in a <details>.
 const VISIBLE_ROWS = 20;
 
-function sectionBlock(b) {
+function sectionBlock(b, liveHref) {
   const title =
     b.title && b.kind !== "placeholder" ? `<h3>${esc(b.title)}</h3>` : "";
   let body = "";
@@ -98,7 +98,10 @@ function sectionBlock(b) {
   } else if (b.kind === "diagram") {
     body =
       (b.caption ? `<p>${esc(b.caption)}</p>` : "") +
-      `<div class="diagram" style="overflow-x:auto">${b.svg}</div>`;
+      `<div class="diagram" style="overflow-x:auto">${b.svg}</div>` +
+      (liveHref && b.id === "states--diagram"
+        ? `<p><a href="${esc(liveHref)}">Drive this state diagram live in the explorer</a></p>`
+        : "");
   } else if (b.kind === "placeholder") {
     body = `<div class="placeholder"><span class="badge manual">Manual</span><p>${esc(b.hint)}</p></div>`;
   } else {
@@ -118,11 +121,12 @@ export function sectionNav(sections = []) {
     .join("");
 }
 
-export function renderSections(sections = []) {
+// `liveHref`: the explorer page whose Behavior tab runs the contract; the state diagram links to it.
+export function renderSections(sections = [], liveHref) {
   return sections
     .map(
       (s) =>
-        `<section class="spec-section" id="section-${esc(s.key)}" aria-labeledby="section-${esc(s.key)}-h"><h2 id="section-${esc(s.key)}-h">${esc(s.title)}</h2>${s.blocks.map(sectionBlock).join("")}</section>`,
+        `<section class="spec-section" id="section-${esc(s.key)}" aria-labeledby="section-${esc(s.key)}-h"><h2 id="section-${esc(s.key)}-h">${esc(s.title)}</h2>${s.blocks.map((b) => sectionBlock(b, liveHref)).join("")}</section>`,
     )
     .join("");
 }

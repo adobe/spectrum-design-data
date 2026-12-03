@@ -29,6 +29,7 @@ const BACKEND: &str = include_str!("../assets/backend.js");
 const CONTENT: &str = include_str!("../assets/content-controls.js");
 const CONSTRAINTS: &str = include_str!("../assets/constraints.js");
 const REPLAY: &str = include_str!("../assets/behavior-replay.js");
+const PLAY: &str = include_str!("../assets/behavior-play.js");
 const SWITCHER: &str = include_str!("../assets/platform-switcher.js");
 const CONTROLS: &str = include_str!("../assets/spectrum-controls.js");
 const NOTICES: &str = include_str!("../assets/THIRD-PARTY-NOTICES.txt");
@@ -199,6 +200,7 @@ pub fn write_site(
         CONSTRAINTS,
         SWITCHER,
         REPLAY,
+        PLAY,
         CONTROLS,
         table,
         &data_json,
@@ -219,6 +221,7 @@ pub fn write_site(
     write("content-controls.js", CONTENT)?;
     write("platform-switcher.js", SWITCHER)?;
     write("behavior-replay.js", REPLAY)?;
+    write("behavior-play.js", PLAY)?;
     // The caller validated an override; with none, ship the default table and its license.
     write("text-metrics.json", table)?;
     if text_metrics.is_none() {

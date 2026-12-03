@@ -23,6 +23,9 @@ tasks:
       - "/packages/design-data/changelog/**/*"
       - "/sdk/**/*.rs"
       - "/sdk/wasm-visual/scripts/build.mjs"
+      - "/sdk/wasm-behavior/src/**/*"
+      - "/sdk/wasm-behavior/scripts/build.mjs"
+      - "/sdk/wasm-behavior/Cargo.toml"
       - "/sdk/plugins/site/assets/**/*"
       - "/packages/design-data/**/*"
       - "/packages/design-data-spec/conformance/behavior/**/*"
@@ -43,7 +46,10 @@ tasks:
       - "specs/**/*"
       - "behavior-map.mjs"
       - "/sdk/plugins/site/assets/behavior-replay.js"
+      - "/sdk/plugins/site/assets/behavior-play.js"
       - "/packages/design-data/behaviors/**/*"
       - "test/**/*"
+    deps:
+      - sdk-wasm-behavior:build
     options:
       runInCI: false

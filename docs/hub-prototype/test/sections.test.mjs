@@ -144,3 +144,20 @@ test("a diagram block draws its caption and its svg", () => {
   assert.match(html, /From the &lt;contract&gt;\./);
   assert.match(html, /<div class="diagram"[^>]*><svg viewBox="0 0 10 10">/);
 });
+
+test("the state diagram links to the explorer's Behavior tab when given a link", () => {
+  const sections = [
+    {
+      key: "states",
+      title: "States",
+      blocks: [
+        { kind: "diagram", id: "states--diagram", title: "State diagram", svg: "<svg></svg>" },
+        { kind: "diagram", id: "other", title: "Other", svg: "<svg></svg>" },
+      ],
+    },
+  ];
+  const html = renderSections(sections, "../rsp/?c=switch&tab=behavior");
+  assert.equal(html.match(/Drive this state diagram live/g).length, 1);
+  assert.match(html, /href="\.\.\/rsp\/\?c=switch&amp;tab=behavior"/);
+  assert.doesNotMatch(renderSections(sections), /Drive this/);
+});

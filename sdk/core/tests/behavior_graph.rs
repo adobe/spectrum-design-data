@@ -456,3 +456,49 @@ fn a_session_resolves_an_input_step_through_the_bindings() {
         .unwrap();
     assert!(none.is_empty(), "a key with no binding raises nothing");
 }
+
+#[test]
+fn every_node_and_edge_has_its_id_in_the_svg() {
+    // The hub highlights the current state and the last edge by these attributes.
+    let mut checked = 0;
+    for c in contracts() {
+        let Ok(model) = Model::new(&c, &patterns(), &contracts()) else {
+            continue;
+        };
+        let Ok(g) = explore(
+            &model,
+            RegistryData::embedded(),
+            &all_capabilities(),
+            Limits::default(),
+        ) else {
+            continue;
+        };
+        let svg = g.to_svg();
+        for n in &g.nodes {
+            let tag = format!("<rect data-node=\"{}\"", n.id);
+            assert_eq!(
+                svg.matches(&tag).count(),
+                1,
+                "{}: node {}",
+                g.component,
+                n.id
+            );
+            assert!(svg.contains(&format!("<text data-node=\"{}\"", n.id)));
+        }
+        for i in 0..g.edges.len() {
+            assert_eq!(
+                svg.matches(&format!("<path data-edge=\"{i}\" ")).count(),
+                1,
+                "{}: edge {i} path",
+                g.component
+            );
+            assert!(
+                svg.contains(&format!("<text data-edge=\"{i}\" ")),
+                "{}: edge {i} label",
+                g.component
+            );
+        }
+        checked += 1;
+    }
+    assert!(checked > 20, "only {checked} contracts drawn");
+}
