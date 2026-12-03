@@ -9,6 +9,8 @@ description: >-
   an article for a diagram that hasn't been made yet.
 trigger: /spectrum-diagrams
 license: Apache-2.0
+metadata:
+  internal: true
 ---
 
 # Spectrum diagrams for docs articles

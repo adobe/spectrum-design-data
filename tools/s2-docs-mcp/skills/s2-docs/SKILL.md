@@ -8,6 +8,7 @@ description: >
   TextField, ActionButton, etc.). Helps prevent drift from documented S2 design
   decisions during prototyping.
 metadata:
+  internal: true
   author: adobe
   version: "1.3.1"
 when_to_use: >

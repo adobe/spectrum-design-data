@@ -16,6 +16,8 @@ compatibility: >-
   release binary built: cargo build -p design-data-cli --release (or moon run :build).
   The tuiwright MCP tools (mcp__tuiwright__tui_*) must be available — they are active
   when this repo is open in Claude Code. GIF capture also requires agg on PATH.
+metadata:
+  internal: true
 ---
 
 # TUI UX review & design partnership

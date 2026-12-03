@@ -8,6 +8,8 @@ description: >-
   instead of) the `humanizer` skill — humanizer strips AI-writing tells; this checks
   Spectrum voice fit on top of clean prose.
 license: Apache-2.0
+metadata:
+  internal: true
 ---
 
 # Docs voice & tone (Spectrum-adapted)
