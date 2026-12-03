@@ -926,10 +926,11 @@
     "scope": {
       "component": "table",
       "part": "row",
-      "property": "color"
+      "property": "color",
+      "attribute": "background"
     },
-    "context": "Background",
-    "contextRole": ["background"],
+    "context": "Row",
+    "contextRole": ["layout"],
     "$ref": "b7537f50-bd49-44b6-a171-19943d443d24",
     "uuid": "f4dd8ece-3499-51e6-9c43-bb1ffe668a67"
   },
@@ -977,13 +978,15 @@
       "property": "color",
       "options": {
         "state": ["hover"]
-      }
+      },
+      "attribute": "background"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "e0eaa59c-81ad-4632-a61d-ab0bee53af4a",
     "uuid": "44aedb76-5483-4ac3-a6f5-8cf71c2bd376",
     "legacyKey": "table-row-hover-color",
-    "context": "Background"
+    "context": "Row",
+    "contextRole": ["layout"]
   },
   {
     "scope": {
@@ -1008,13 +1011,15 @@
       "options": {
         "state": ["selected"],
         "object": "background"
-      }
+      },
+      "attribute": "background"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "6b40c677-e046-4a49-b421-8a4451844512",
     "uuid": "b7537f50-bd49-44b6-a171-19943d443d24",
     "legacyKey": "table-selected-row-background-color",
-    "context": "Background"
+    "context": "Row",
+    "contextRole": ["layout"]
   },
   {
     "scope": {
@@ -1025,10 +1030,11 @@
         "state": ["selected"],
         "emphasis": "non-emphasized",
         "object": "background"
-      }
+      },
+      "attribute": "background"
     },
-    "context": "Background",
-    "contextRole": ["background"],
+    "context": "Row",
+    "contextRole": ["layout"],
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "fd1c9f2b-8358-4bd3-a5cc-d211673428bc",
     "uuid": "8578067a-6ce0-4059-84ad-4688c71df156",
