@@ -67,6 +67,28 @@
         { "key": "Space", "down": "press-start", "up": "press-end" }
       ]
     },
+    "row": {
+      "keyboard": [
+        { "key": "Enter", "down": ["press-start", "press-end"] },
+        { "key": "Space", "down": "press-start", "up": "press-end" }
+      ]
+    },
+    "tree": {
+      "keyboard": [
+        { "key": "ArrowDown", "down": "navigate-next" },
+        { "key": "ArrowUp", "down": "navigate-previous" },
+        { "key": "ArrowRight", "down": "navigate-in" },
+        { "key": "ArrowLeft", "down": "navigate-out" },
+        { "key": "Home", "down": "navigate-first" },
+        { "key": "End", "down": "navigate-last" }
+      ]
+    },
+    "treeitem": {
+      "keyboard": [
+        { "key": "Enter", "down": ["press-start", "press-end"] },
+        { "key": "Space", "down": "press-start", "up": "press-end" }
+      ]
+    },
     "slider": {
       "keyboard": [
         { "key": "ArrowRight", "down": "increment" },
