@@ -6,4 +6,4 @@ Ship an embedded Spectrum snapshot in the design-data skill so `npx skills add` 
 
 - **references/**: generated primer, tokens TSV, components, bindings and guideline index.
 - **scripts/build-snapshot.mjs**: builds it through the MCP tool handlers, deterministically.
-- **moon.yml**: `snapshot` runs before `version`; `snapshot-check` fails `test` when stale.
+- **moon.yml**: `snapshot` runs before `version`, so the Version Packages PR regenerates it.

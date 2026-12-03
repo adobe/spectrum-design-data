@@ -110,11 +110,20 @@ jobs:
             echo "present=false" >> "$GITHUB_OUTPUT"
           fi
 
+      # `design-data-skill:version` regenerates the skill snapshot, which builds the wasm
+      # package (wasm32 target, wasm-pack from .prototools).
       - name: Set up Rust toolchain
         if: steps.pending.outputs.present == 'true'
         uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: "1.88.0"
+          targets: wasm32-unknown-unknown
+
+      - name: Set up moonrepo
+        if: steps.pending.outputs.present == 'true'
+        uses: moonrepo/setup-toolchain@v0
+        with:
+          auto-install: true
 
       - name: Install lld
         if: steps.pending.outputs.present == 'true'
@@ -209,6 +218,11 @@ jobs:
 
       - name: Verify MCP content before publishing
         run: moon run spectrum-hub-fetcher:test design-data-mcp:test design-data-agent-mcp:test design-data-mcp-eval:test
+
+      # The Version Packages PR regenerates the skill snapshot; fail before publishing if
+      # the committed one differs from a fresh build.
+      - name: Verify skill snapshot is fresh
+        run: moon run design-data-skill:snapshot-check
 
       - name: Upload wasm package build
         uses: actions/upload-artifact@v6

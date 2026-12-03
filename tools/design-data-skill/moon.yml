@@ -12,8 +12,6 @@ layer: tool
 tasks:
   test:
     command: [pnpm, ava]
-    deps:
-      - "~:snapshot-check"
     inputs:
       - "skills/**/*"
       - "README.md"
@@ -68,7 +66,8 @@ tasks:
       - "skills/design-data/references"
 
   snapshot-check:
-    # Fail when the committed snapshot differs from a fresh build.
+    # Fail when the committed snapshot differs from a fresh build. Not part of `test`:
+    # the snapshot is regenerated at release time (release.yml runs this before publish).
     command: bash
     args:
       - -c
