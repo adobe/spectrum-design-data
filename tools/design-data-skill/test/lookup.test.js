@@ -100,6 +100,7 @@ test("token: a value that differs by an unpinned mode is returned per mode, or c
 test("token: prefix, glob, filter expression and --limit", (t) => {
   const prefix = ok(t, "token", "accent-background-color-", "--limit", "3");
   t.is(prefix.matchedBy, "prefix");
+  t.regex(prefix.note, /No token is named exactly/);
   t.is(prefix.shown, 3);
   t.true(prefix.total > 3);
   t.truthy(prefix.hint);

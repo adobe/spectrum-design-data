@@ -123,7 +123,7 @@ const globToRegExp = (pattern) =>
       .split("*")
       .map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&"))
       .join(".*")}$`,
-    "i"
+    "i",
   );
 
 const isModeValues = (value) =>
@@ -132,7 +132,7 @@ const isModeValues = (value) =>
   !Array.isArray(value) &&
   Object.keys(value).length > 0 &&
   Object.entries(value).every(
-    ([k, v]) => MODE_SETS.includes(k) && v && typeof v === "object"
+    ([k, v]) => MODE_SETS.includes(k) && v && typeof v === "object",
   );
 
 /** The shape design-data-query returns for a token: name, value or values, pinned modes. */
@@ -145,7 +145,7 @@ function shapeToken(row, modeFlags) {
     const collapsed = sets.map(([set, byMode]) =>
       modeFlags[set] !== undefined && byMode[modeFlags[set]] !== undefined
         ? [set, byMode[modeFlags[set]], true]
-        : [set, byMode, false]
+        : [set, byMode, false],
     );
     if (collapsed.length === 1 && collapsed[0][2]) out.value = collapsed[0][1];
     else out.values = Object.fromEntries(collapsed.map(([s, v]) => [s, v]));
@@ -169,8 +169,8 @@ function tokenCommand(positional, flags) {
     if (!set) {
       throw new UsageError(
         `--mode ${flags.mode} is not a known mode (${MODE_SETS.flatMap(
-          (s) => p.modeSets[s]
-        ).join(", ")})`
+          (s) => p.modeSets[s],
+        ).join(", ")})`,
       );
     }
     modeFlags[set] = flags.mode;
@@ -191,7 +191,7 @@ function tokenCommand(positional, flags) {
         filters.push([key, value]);
       else {
         throw new UsageError(
-          `filter key "${key}" is not available offline (name, colorScheme, scale, contrast, state, property); use the bindings command for a component, or the MCP design-data-query tool`
+          `filter key "${key}" is not available offline (name, colorScheme, scale, contrast, state, property); use the bindings command for a component, or the MCP design-data-query tool`,
         );
       }
     }
@@ -201,15 +201,15 @@ function tokenCommand(positional, flags) {
 
   let rows = loadTokens().filter((row) =>
     Object.entries(modeFlags).every(
-      ([set, want]) => row.modes[set] === undefined || row.modes[set] === want
-    )
+      ([set, want]) => row.modes[set] === undefined || row.modes[set] === want,
+    ),
   );
   for (const [key, value] of filters) {
     const re = globToRegExp(value.includes("*") ? value : `*${value}*`);
     if (key === "state") {
       const seg = new RegExp(
         `(^|-)${value.replace(/[.+?^${}()|[\]\\*]/g, "\\$&")}(-|$)`,
-        "i"
+        "i",
       );
       rows = rows.filter((r) => seg.test(r.name));
     } else {
@@ -245,7 +245,10 @@ function tokenCommand(positional, flags) {
   if (rows.length === 0) {
     out.note =
       "Not in the active snapshot. The snapshot omits deprecated tokens, so this name may be deprecated or renamed; it may also be a typo (try a shorter prefix, or `token '*part*'`). The MCP design-data-query tool lists deprecated tokens.";
-  } else if (rows.length > shown.length) {
+  } else if (matchedBy === "prefix" || matchedBy === "substring") {
+    out.note = `No token is named exactly "${nameQuery}" in the active snapshot; these are ${matchedBy} matches. If you meant that exact name it may be deprecated (the snapshot omits deprecated tokens).`;
+  }
+  if (rows.length > shown.length) {
     out.hint = `Showing ${shown.length} of ${rows.length}. Narrow the query (colorScheme=, scale=, a longer prefix) instead of raising --limit.`;
   }
   return out;
@@ -276,21 +279,21 @@ function loadComponent(id) {
   const near = componentIds().filter((c) => c.includes(id) || id.includes(c));
   throw new UsageError(
     `Not found: "${id}" in components. Use \`component search <query>\` or \`primer\` for component ids.` +
-      (near.length ? ` Similar: ${near.slice(0, 8).join(", ")}.` : "")
+      (near.length ? ` Similar: ${near.slice(0, 8).join(", ")}.` : ""),
   );
 }
 
 const STOPWORDS = new Set(
   "the and for from with that this are was has have can any into your you not but all use".split(
-    " "
-  )
+    " ",
+  ),
 );
 const queryWords = (q) => [
   ...new Set(
     q
       .toLowerCase()
       .split(/[^a-z0-9]+/)
-      .filter((w) => w.length >= 3 && !STOPWORDS.has(w))
+      .filter((w) => w.length >= 3 && !STOPWORDS.has(w)),
   ),
 ];
 const wordIndex = (text, word) =>
@@ -326,7 +329,7 @@ function searchComponents(query, { category, limit = 10 }) {
     const description = asString(doc.description);
     const descriptionLower = description.toLowerCase();
     const hits = words.filter((w) =>
-      [name, descriptionLower].some((f) => wordIndex(f, w) >= 0)
+      [name, descriptionLower].some((f) => wordIndex(f, w) >= 0),
     );
     if (!hits.length) continue;
     const inDescription = hits
@@ -334,14 +337,14 @@ function searchComponents(query, { category, limit = 10 }) {
       .filter((i) => i >= 0);
     const snippet = snippetAround(
       description,
-      inDescription.length ? Math.min(...inDescription) : 0
+      inDescription.length ? Math.min(...inDescription) : 0,
     );
     const tier =
       name === phrase || words.includes(name)
         ? 0
         : hits.some((w) => wordIndex(name, w) >= 0)
-        ? 1
-        : 2;
+          ? 1
+          : 2;
     scored.push({
       all: hits.length === words.length,
       tier,
@@ -375,7 +378,7 @@ function componentCommand(positional, flags) {
   }
   if (positional.length !== 1) {
     throw new UsageError(
-      "component needs one id, or `component search <query>`"
+      "component needs one id, or `component search <query>`",
     );
   }
   return loadComponent(positional[0]);
@@ -402,7 +405,7 @@ function bindingsCommand(positional, flags) {
       };
     }
     throw new UsageError(
-      `No bindings for "${id}". Use \`component search <query>\` or \`primer\` for component ids.`
+      `No bindings for "${id}". Use \`component search <query>\` or \`primer\` for component ids.`,
     );
   }
   const view = readJson(file);
@@ -413,9 +416,9 @@ function bindingsCommand(positional, flags) {
       rows.flatMap((r) =>
         Object.keys(r).filter(
           (k) =>
-            !["context", "part", "property", "default", "disabled"].includes(k)
-        )
-      )
+            !["context", "part", "property", "default", "disabled"].includes(k),
+        ),
+      ),
     ),
   ];
   out.states = stateColumns;
@@ -470,7 +473,7 @@ function guidelineCommand(positional) {
       .slice(0, 8);
     throw new UsageError(
       `Not found: "${first}" in guidelines. Run \`guideline list\`.` +
-        (near.length ? ` Similar: ${near.join(", ")}.` : "")
+        (near.length ? ` Similar: ${near.join(", ")}.` : ""),
     );
   }
   return {
@@ -506,7 +509,7 @@ function run(argv) {
 try {
   const result = run(process.argv.slice(2));
   process.stdout.write(
-    typeof result === "string" ? `${result}\n` : `${JSON.stringify(result)}\n`
+    typeof result === "string" ? `${result}\n` : `${JSON.stringify(result)}\n`,
   );
 } catch (err) {
   process.stderr.write(`lookup: ${err.message}\n`);
