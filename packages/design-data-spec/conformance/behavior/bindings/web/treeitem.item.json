@@ -1,0 +1,78 @@
+{
+  "platform": "web",
+  "role": "treeitem",
+  "item": true,
+  "vectors": [
+    {
+      "component": "tree-view",
+      "name": "Enter selects a row on key down",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [{}, {}],
+        "focused": 1
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Enter",
+            "phase": "down",
+            "item": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "component": "tree-view",
+      "name": "Space selects a row on key up, not on key down",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [{}, {}],
+        "focused": 1
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Space",
+            "phase": "down",
+            "item": 1
+          }
+        },
+        {
+          "input": {
+            "key": "Space",
+            "phase": "up",
+            "item": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        },
+        {
+          "after": 2,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
