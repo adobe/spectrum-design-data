@@ -2,25 +2,23 @@
   "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component-visual.schema.json",
   "specVersion": "1.0.0-draft",
   "component": "accordion",
-  "root": "item",
+  "root": "container",
   "sizeScale": { "s": 100, "m": 200, "l": 300, "xl": 400 },
-  "notVisual": ["isMultiple", "down"],
-  "repeat": {
-    "option": "items",
-    "label": "label",
-    "with": {
-      "isOpen": "isExpanded",
-      "hasSwitch": "hasSwitch",
-      "hasActionButton": "hasActionButton"
-    }
-  },
+  "notVisual": ["isMultiple", "down", "headingLevel"],
   "parts": {
-    "item": {
+    "container": {
       "kind": "box",
-      "children": ["header", "content", "divider"],
+      "children": ["container-divider", "accordion-item"],
+      "repeat": {
+        "slot": "default",
+        "label": "label",
+        "with": {
+          "content": "content",
+          "isOpen": "isExpanded"
+        }
+      },
       "props": {
         "direction": { "value": "column" },
-        "align": { "value": "start" },
         "width": [
           {
             "when": {
@@ -50,10 +48,23 @@
             "when": { "options": { "size": ["l", "xl"] } },
             "relationship": {
               "property": "width",
-              "context": "Width (default)"
+              "part": "container"
             }
           }
-        ],
+        ]
+      }
+    },
+    "container-divider": {
+      "kind": "component",
+      "sizeMap": { "s": "s", "m": "s", "l": "s", "xl": "s" },
+      "inherit": ["width"]
+    },
+    "accordion-item": {
+      "kind": "box",
+      "children": ["header", "content", "divider"],
+      "props": {
+        "direction": { "value": "column" },
+        "align": { "value": "start" },
         "fill": [
           {
             "when": { "states": ["hover"] },
@@ -68,69 +79,60 @@
     },
     "header": {
       "kind": "box",
-      "children": ["disclosure-icon", "title", "direct-actions"],
+      "children": ["disclosure-icon", "title", "actions"],
       "props": {
         "direction": { "value": "row" },
         "align": { "value": "center" },
         "paddingInlineStart": {
           "relationship": {
             "property": "padding-horizontal",
-            "context": "Content (horizontal)"
+            "part": "header"
           }
         },
         "paddingInlineEnd": {
           "relationship": {
             "property": "padding-horizontal",
-            "context": "Content (horizontal)"
+            "part": "header"
           }
         },
         "paddingBlockStart": {
           "when": { "options": { "density": ["regular", "spacious"] } },
           "relationship": {
             "property": "padding-vertical",
-            "context": "Header (vertical)"
+            "part": "header"
           }
         },
         "paddingBlockEnd": {
           "when": { "options": { "density": ["regular", "spacious"] } },
           "relationship": {
             "property": "padding-vertical",
-            "context": "Header (vertical)"
+            "part": "header"
           }
         }
       }
     },
-    "direct-actions": {
-      "kind": "box",
-      "children": ["action-button", "switch"],
+    "actions": {
+      "kind": "slot",
+      "sizeMap": { "s": "s", "m": "m", "l": "l", "xl": "xl" },
+      "sizeMapByComponent": { "switch": { "s": "m" } },
+      "with": {
+        "hideLabel": true,
+        "hasHoldIcon": true,
+        "isDisabled": { "option": "isDisabled" }
+      },
       "props": {
         "direction": { "value": "row" },
         "align": { "value": "center" },
         "gap": {
           "relationship": {
             "property": "spacing",
-            "context": "Spacing (section title to action area)"
+            "between": {
+              "from": "title",
+              "to": "actions"
+            }
           }
         }
       }
-    },
-    "action-button": {
-      "kind": "component",
-      "component": "action-button",
-      "sizeMap": { "s": "s", "m": "m", "l": "l", "xl": "xl" },
-      "visibleWhen": { "options": { "hasActionButton": true } },
-      "with": {
-        "hideLabel": true,
-        "hasHoldIcon": true,
-        "isDisabled": { "option": "isDisabled" }
-      }
-    },
-    "switch": {
-      "kind": "component",
-      "component": "switch",
-      "sizeMap": { "s": "s", "m": "m", "l": "l", "xl": "xl" },
-      "visibleWhen": { "options": { "hasSwitch": true } },
-      "with": { "hideLabel": true, "isDisabled": { "option": "isDisabled" } }
     },
     "disclosure-icon": {
       "kind": "icon",
@@ -202,15 +204,15 @@
         "color": [
           {
             "relationship": {
-              "property": "content-color",
-              "context": "Section title and chevron"
+              "property": "color",
+              "part": "title"
             }
           },
           {
             "when": { "options": { "isDisabled": true } },
             "relationship": {
-              "property": "content-color",
-              "context": "Disabled"
+              "property": "color",
+              "part": "accordion-item"
             },
             "priority": 10
           }
@@ -224,38 +226,38 @@
         "paddingInlineStart": {
           "relationship": {
             "property": "padding-horizontal",
-            "context": "Title (horizontal)"
+            "part": "title"
           }
         },
         "paddingInlineEnd": {
           "relationship": {
             "property": "padding-horizontal",
-            "context": "Title (horizontal)"
+            "part": "title"
           }
         },
         "paddingBlockStart": {
           "relationship": {
             "property": "padding-vertical",
-            "context": "Title (vertical)"
+            "part": "title"
           }
         },
         "paddingBlockEnd": {
           "relationship": {
             "property": "padding-vertical",
-            "context": "Title (vertical)"
+            "part": "title"
           }
         },
         "fontFamily": {
-          "relationship": { "property": "font-family", "context": "Value" }
+          "relationship": { "property": "font-family", "part": "title" }
         },
         "fontSize": {
           "relationship": {
-            "property": "font-size-{sizeIndex}",
-            "context": "Value"
+            "property": "font-size",
+            "part": "title"
           }
         },
         "fontWeight": {
-          "relationship": { "property": "font-weight", "context": "Value" }
+          "relationship": { "property": "font-weight", "part": "title" }
         },
         "lineHeight": {
           "token": {
@@ -266,15 +268,15 @@
         "color": [
           {
             "relationship": {
-              "property": "content-color",
-              "context": "Section title and chevron"
+              "property": "color",
+              "part": "title"
             }
           },
           {
             "when": { "options": { "isDisabled": true } },
             "relationship": {
-              "property": "content-color",
-              "context": "Disabled"
+              "property": "color",
+              "part": "accordion-item"
             },
             "priority": 10
           }
@@ -282,36 +284,59 @@
       }
     },
     "content": {
-      "kind": "box",
-      "visibleWhen": { "options": { "isOpen": true } },
+      "kind": "text",
+      "text": { "option": "content" },
       "props": {
-        "paddingBlockStart": {
+        "paddingInlineStart": {
           "relationship": {
-            "property": "padding-top",
-            "context": "Content (top)"
+            "property": "padding-horizontal",
+            "part": "content"
           }
         },
-        "paddingBlockEnd": {
+        "paddingInlineEnd": {
           "relationship": {
-            "property": "padding-bottom",
-            "context": "Content (bottom)"
+            "property": "padding-horizontal",
+            "part": "content"
           }
-        }
+        },
+        "paddingBlockStart": {
+          "relationship": { "property": "padding-top", "part": "content" }
+        },
+        "paddingBlockEnd": {
+          "relationship": { "property": "padding-bottom", "part": "content" }
+        },
+        "fontFamily": {
+          "relationship": { "property": "font-family", "part": "title" }
+        },
+        "fontSize": {
+          "relationship": {
+            "property": "font-size",
+            "part": "title"
+          }
+        },
+        "fontWeight": {
+          "relationship": { "property": "font-weight", "part": "title" }
+        },
+        "lineHeight": {
+          "token": {
+            "property": "line-height",
+            "referenceScaleIndex": "{sizeIndex}"
+          }
+        },
+        "color": [
+          { "relationship": { "property": "color", "part": "title" } },
+          {
+            "when": { "options": { "isDisabled": true } },
+            "relationship": { "property": "color", "part": "accordion-item" },
+            "priority": 10
+          }
+        ]
       }
     },
     "divider": {
-      "kind": "box",
-      "visibleWhen": { "options": { "isQuiet": false } },
-      "props": {
-        "height": { "value": 1 },
-        "fill": {
-          "token": {
-            "property": "color",
-            "colorFamily": "gray",
-            "scaleIndex": 200
-          }
-        }
-      }
+      "kind": "component",
+      "sizeMap": { "s": "s", "m": "s", "l": "s", "xl": "s" },
+      "inherit": ["width"]
     }
   }
 }

@@ -5,7 +5,8 @@
       "property": "color",
       "options": {
         "structure": "drop-shadow"
-      }
+      },
+      "attribute": "shadow"
     },
     "context": "Drop shadow",
     "contextRole": ["shadow"],

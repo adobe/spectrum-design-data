@@ -105,7 +105,20 @@
       "type": "string",
       "description": "If undefined, this button does not appear."
     },
-    "isAutoDismissible": { "type": "boolean", "default": false }
+    "isAutoDismissible": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the toast closes itself on timeout. An adapter does not auto-dismiss a toast that has an actionLabel (React Spectrum S2, WCAG 2.2.1)."
+    },
+    "isOpen": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the toast is showing (as Tooltip; S2 has no controlled prop, its queue holds the entries). Dismiss, or a timeout while isAutoDismissible, closes it."
+    },
+    "timeout": {
+      "type": "number",
+      "description": "units: milliseconds. No default: unset means the toast does not auto-dismiss. React Spectrum S2 addToast raises a set value to at least 5000 and drops it when the toast has an actionLabel (WCAG 2.2.1). The adapter runs the timer and raises timeout; the contract does not compare it."
+    }
   },
   "anatomy": [
     {
@@ -116,7 +129,8 @@
     },
     {
       "name": "icon",
-      "description": "Status icon chosen by variant; optional (neutral has none)."
+      "description": "Status icon chosen by variant; optional (neutral has none).",
+      "presentWhen": { "options": { "variant": "negative" } }
     },
     {
       "name": "text",
@@ -125,20 +139,24 @@
     },
     {
       "name": "button",
+      "component": "button",
       "description": "Optional action button, shown with actionLabel."
     },
     {
       "name": "close-button",
+      "component": "close-button",
       "description": "Button that dismisses the toast; always drawn.",
       "required": true
     }
   ],
   "anatomyReview": {
-    "status": "draft",
+    "status": "reviewed",
     "reviewedIn": "1.0.0-draft",
-    "notes": "RSP Toast.tsx:622 (close button always drawn), Toast.tsx:331-333 (neutral has no icon), Toast.tsx:605-618 (optional action button). Figma S2 Web toast frames."
+    "notes": "Owner decisions (A137, 2026-11-20): explicit root part container; icon (registry alias alert-icon, Figma workflow icon); text part named text; the toast stack is a future Pattern (no part). RSP Toast.tsx:622 (close button always drawn), Toast.tsx:331-333 (neutral has no icon), Toast.tsx:605-618 (optional action button). The Background color records are pinned to a variant by the bold-fill token they alias in in-line-alert."
   },
-  "lifecycle": { "introduced": "1.0.0-draft" },
+  "lifecycle": {
+    "introduced": "1.0.0-draft"
+  },
   "accessibility": {
     "intents": ["dismiss"],
     "focusable": true,

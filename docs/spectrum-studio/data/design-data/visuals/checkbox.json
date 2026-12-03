@@ -9,6 +9,8 @@
     "l": 200,
     "xl": 300
   },
+  "notVisual": ["isReadOnly", "isRequired"],
+  "impliesState": { "isIndeterminate": "selected" },
   "derived": [
     {
       "context": "Spacing (top edge to control)",
@@ -18,13 +20,13 @@
     },
     {
       "context": "Spacing (top/bottom edge to label)",
-      "property": "component-top-to-text-{sizeIndex}",
+      "property": "space-between",
       "part": "label",
       "from": "(height - label.lineHeight) / 2"
     },
     {
       "context": "Spacing (top/bottom edge to label)",
-      "property": "component-bottom-to-text-{sizeIndex}",
+      "property": "space-between",
       "part": "label",
       "edge": "bottom",
       "from": "(height - label.lineHeight) / 2"
@@ -44,43 +46,43 @@
         "justify": {
           "value": "start"
         },
-        "minHeight": {
-          "relationship": {
-            "property": "component-height-{sizeIndex}",
-            "context": "Minimum height"
-          }
-        },
         "gap": {
           "relationship": {
             "property": "space-between",
-            "context": "Spacing (control to label)"
+            "between": { "from": "control", "to": "label" }
           }
         },
         "pressDifference": {
           "when": {
-            "states": ["down"]
+            "facets": {
+              "pressed": "true"
+            }
           },
           "relationship": {
             "property": "component-size-difference",
-            "context": "Component size (down)"
+            "part": "container"
           }
         },
         "pressWidthRatio": {
           "when": {
-            "states": ["down"]
+            "facets": {
+              "pressed": "true"
+            }
           },
           "relationship": {
             "property": "component-size-width-ratio",
-            "context": "Component size (down)"
+            "part": "container"
           }
         },
         "pressMinPerspective": {
           "when": {
-            "states": ["down"]
+            "facets": {
+              "pressed": "true"
+            }
           },
           "relationship": {
             "property": "component-size-minimum-perspective",
-            "context": "Component size (down)"
+            "part": "container"
           }
         }
       },
@@ -91,29 +93,17 @@
       "children": ["checkmark", "dash"],
       "props": {
         "width": {
-          "relationship": {
-            "property": "size",
-            "context": "Control (size)"
-          }
+          "relationship": { "property": "size", "part": "box" }
         },
         "height": {
-          "relationship": {
-            "property": "size",
-            "context": "Control (size)"
-          }
+          "relationship": { "property": "size", "part": "box" }
         },
         "cornerRadius": {
-          "relationship": {
-            "property": "corner-radius",
-            "context": "Control (rounding)"
-          }
+          "relationship": { "property": "corner-radius", "part": "box" }
         },
         "strokeWidth": [
           {
-            "relationship": {
-              "property": "border-width",
-              "context": "Control (border)"
-            }
+            "relationship": { "property": "border-width", "part": "box" }
           },
           {
             "when": {
@@ -126,8 +116,8 @@
           },
           {
             "when": {
-              "options": {
-                "isIndeterminate": true
+              "facets": {
+                "checked": "indeterminate"
               }
             },
             "value": 0,
@@ -136,10 +126,7 @@
         ],
         "fill": [
           {
-            "relationship": {
-              "property": "color",
-              "context": "Control"
-            }
+            "relationship": { "property": "color", "part": "box" }
           },
           {
             "when": {
@@ -147,39 +134,27 @@
                 "isSelected": true
               }
             },
-            "relationship": {
-              "property": "background-color",
-              "context": "Control"
-            }
+            "relationship": { "property": "background-color", "part": "box" }
           },
           {
             "when": {
-              "options": {
-                "isIndeterminate": true
+              "facets": {
+                "checked": "indeterminate"
               }
             },
-            "relationship": {
-              "property": "background-color",
-              "context": "Control"
-            }
+            "relationship": { "property": "background-color", "part": "box" }
           }
         ],
         "stroke": {
-          "relationship": {
-            "property": "content-color",
-            "context": "Control"
-          }
+          "relationship": { "property": "content-color", "part": "box" }
         }
       }
     },
     "checkmark": {
       "kind": "icon",
-      "icon": { "set": "ui", "name": "checkmark" },
-      "visibleWhen": {
-        "options": {
-          "isSelected": true,
-          "isIndeterminate": false
-        }
+      "icon": {
+        "set": "ui",
+        "name": "checkmark"
       },
       "props": {
         "width": [
@@ -251,20 +226,15 @@
           }
         ],
         "color": {
-          "relationship": {
-            "property": "color",
-            "context": "Control"
-          }
+          "relationship": { "property": "color", "part": "box" }
         }
       }
     },
     "dash": {
       "kind": "icon",
-      "icon": { "set": "ui", "name": "dash" },
-      "visibleWhen": {
-        "options": {
-          "isIndeterminate": true
-        }
+      "icon": {
+        "set": "ui",
+        "name": "dash"
       },
       "props": {
         "width": [
@@ -336,74 +306,48 @@
           }
         ],
         "color": {
-          "relationship": {
-            "property": "color",
-            "context": "Control"
-          }
+          "relationship": { "property": "color", "part": "box" }
         }
       }
     },
     "label": {
       "kind": "text",
-      "visibleWhen": {
-        "options": {
-          "label": true
-        }
-      },
       "props": {
         "overflow": {
           "value": "wrap"
         },
         "fontSize": {
           "relationship": {
-            "property": "font-size-{sizeIndex}",
-            "context": "Label"
+            "property": "font-size",
+            "part": "label"
           }
         },
         "lineHeight": {
           "relationship": {
-            "property": "line-height-font-size-{sizeIndex}",
-            "context": "Label"
+            "property": "line-height",
+            "part": "label"
           }
         },
         "fontWeight": {
-          "relationship": {
-            "property": "font-weight",
-            "context": "Label"
-          }
+          "relationship": { "property": "font-weight", "part": "label" }
         },
         "color": {
-          "relationship": {
-            "property": "content-color",
-            "context": "Label"
-          }
+          "relationship": { "property": "content-color", "part": "label" }
         }
       }
     },
     "focus-indicator": {
       "kind": "ring",
       "around": "box",
-      "visibleWhen": {
-        "states": ["keyboard-focus"]
-      },
       "props": {
         "stroke": {
-          "relationship": {
-            "property": "color",
-            "context": "Focus ring"
-          }
+          "relationship": { "property": "color", "part": "focus-indicator" }
         },
         "strokeWidth": {
-          "relationship": {
-            "property": "thickness",
-            "context": "Focus ring"
-          }
+          "relationship": { "property": "thickness", "part": "focus-indicator" }
         },
         "gapToParent": {
-          "relationship": {
-            "property": "gap",
-            "context": "Focus ring"
-          }
+          "relationship": { "property": "gap", "part": "focus-indicator" }
         }
       }
     }

@@ -2,27 +2,39 @@
   {
     "scope": {
       "component": "status-light",
-      "property": "size"
+      "part": "dot",
+      "property": "size",
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Dot size",
     "contextRole": ["size"],
-    "$ref": "0d252df3-59fc-422e-8f47-d4c894660eb9",
+    "$ref": "8c4f32d5-746f-4dce-aca3-5e657a03afda",
     "uuid": "4de101d7-6a1d-5385-a436-b072a8df2006"
   },
   {
     "scope": {
       "component": "status-light",
-      "property": "size"
+      "part": "dot",
+      "property": "size",
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Dot size",
     "contextRole": ["size"],
-    "$ref": "5945e9fe-311a-4d2c-8052-ca4eae4c7c63",
+    "$ref": "d9e04bc9-d510-4bfb-8193-3269f0ed4e7c",
     "uuid": "cdb5bb11-5867-5a51-98d8-634d1fb1fa80"
   },
   {
     "scope": {
       "component": "status-light",
-      "property": "size"
+      "part": "dot",
+      "property": "size",
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Dot size",
     "contextRole": ["size"],
@@ -32,17 +44,25 @@
   {
     "scope": {
       "component": "status-light",
-      "property": "size"
+      "part": "dot",
+      "property": "size",
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Dot size",
     "contextRole": ["size"],
-    "$ref": "a7fc9ca1-ad6d-47cb-8798-4a18ba4acc79",
+    "$ref": "17cec018-ae0f-4aaf-ad6d-08b758f94c8c",
     "uuid": "24bbd4dc-0a12-538e-b63b-915acb3f006a"
   },
   {
     "scope": {
       "component": "status-light",
-      "property": "size"
+      "part": "dot",
+      "property": "size",
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Dot size",
     "contextRole": ["size"],
@@ -52,37 +72,57 @@
   {
     "scope": {
       "component": "status-light",
-      "property": "size"
+      "part": "dot",
+      "property": "size",
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Dot size",
     "contextRole": ["size"],
-    "$ref": "6554dae9-18b6-4c90-b2f4-8aeaab0724ad",
+    "$ref": "9516737f-6855-416e-adc0-f03e08f63259",
     "uuid": "b382d33d-7809-5e2c-ab8a-3946ef0a0d15"
   },
   {
     "scope": {
       "component": "status-light",
-      "property": "size"
+      "part": "dot",
+      "property": "size",
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Dot size",
     "contextRole": ["size"],
-    "$ref": "b0281fdc-b044-45e6-af04-e56913432575",
+    "$ref": "2cc848e3-7990-4235-8cb6-6d246e1bf1df",
     "uuid": "233e2ac3-3d39-5d98-bb51-8e097f783702"
   },
   {
     "scope": {
       "component": "status-light",
-      "property": "size"
+      "part": "dot",
+      "property": "size",
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Dot size",
     "contextRole": ["size"],
-    "$ref": "38b8d9c8-d340-4123-88bc-f739cfde91e9",
+    "$ref": "d6ab89f2-4d40-413c-ade4-95fb8a010665",
     "uuid": "d4217b9c-28b3-5063-aaa8-bb0d0ea8bda3"
   },
   {
     "scope": {
       "component": "status-light",
-      "property": "space-between"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "dot",
+        "to": "label"
+      },
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (dot to label)",
     "contextRole": ["spacing"],
@@ -93,7 +133,15 @@
   {
     "scope": {
       "component": "status-light",
-      "property": "space-between"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "dot",
+        "to": "label"
+      },
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (dot to label)",
     "contextRole": ["spacing"],
@@ -104,7 +152,15 @@
   {
     "scope": {
       "component": "status-light",
-      "property": "space-between"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "dot",
+        "to": "label"
+      },
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (dot to label)",
     "contextRole": ["spacing"],
@@ -115,7 +171,15 @@
   {
     "scope": {
       "component": "status-light",
-      "property": "space-between"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "dot",
+        "to": "label"
+      },
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (dot to label)",
     "contextRole": ["spacing"],
@@ -126,142 +190,170 @@
   {
     "scope": {
       "component": "status-light",
-      "property": "font-family"
+      "part": "label",
+      "property": "line-height",
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
-    "$ref": "45d43d4e-a4e4-4c5f-94ec-644a81300eb0",
-    "uuid": "f72b9538-7849-5afb-a125-f604364c55a9"
+    "$ref": "8e85a017-2c5d-4a52-92df-c0426e00c3c3",
+    "uuid": "c64376c4-852f-5b87-82bb-1bb4e57b9ad2"
   },
   {
     "scope": {
       "component": "status-light",
-      "property": "font-weight"
+      "part": "label",
+      "property": "line-height",
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
-    "$ref": "02a94ddf-1007-4c86-8863-905874e40f95",
-    "uuid": "be512e8a-d186-5c98-a044-c62c35dabcfc"
+    "$ref": "25be5bf4-e450-4a58-89e2-a04e02b7b78b",
+    "uuid": "3587786c-d005-5fd9-bceb-d216325d0a0b"
   },
   {
     "scope": {
       "component": "status-light",
-      "property": "font-style"
+      "part": "label",
+      "property": "line-height",
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
-    "$ref": "25668698-bf78-46f4-bc6c-8fea068ddb34",
-    "uuid": "8c534c39-6d67-5722-bada-d2f5e780aef7"
+    "$ref": "0c323ed8-47c4-4fbb-bb66-a393a1e992cd",
+    "uuid": "6df6a1c4-bd2e-54a2-931f-102f6f527bec"
   },
   {
     "scope": {
       "component": "status-light",
-      "property": "font-size-75"
+      "part": "label",
+      "property": "line-height",
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
-    "$ref": "55d90327-8cc9-4d4f-891f-9d42751d989a",
-    "uuid": "4a5875e8-07d1-5125-a1e5-c4f4b9471742"
+    "$ref": "898fde6d-f477-46a6-8323-698dee558580",
+    "uuid": "665f2b4c-b0f1-551c-ac00-7461c1c0f7f7"
   },
   {
     "scope": {
       "component": "status-light",
-      "property": "font-size-75"
+      "part": "label",
+      "property": "line-height",
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
-    "$ref": "07e1c2a8-3925-4d71-8fae-3486483ff44c",
-    "uuid": "09f6c836-317e-561b-a6f3-bf347a266221"
+    "$ref": "efb450f9-976a-47cb-a7cc-667b9fe967a9",
+    "uuid": "b7ae9a9c-a223-5878-928c-f8922e493dbf"
   },
   {
     "scope": {
       "component": "status-light",
-      "property": "font-size-100"
+      "part": "label",
+      "property": "line-height",
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
-    "$ref": "938e2d24-1e90-48f0-a596-595a69103707",
-    "uuid": "4153c286-8d61-5ee4-b96e-96ca5466d655"
+    "$ref": "790dde8d-c117-4759-be93-2498297c6fa3",
+    "uuid": "5bb22197-7f80-59c4-99e4-21a340613afb"
   },
   {
     "scope": {
       "component": "status-light",
-      "property": "font-size-100"
+      "part": "label",
+      "property": "line-height",
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
-    "$ref": "2f9ee3cf-ccb1-4f0b-aed6-96e472fb7411",
-    "uuid": "18625de4-164b-59b3-9b41-076518ddb29d"
+    "$ref": "52e64384-f918-4415-8d02-da3af639890f",
+    "uuid": "2bafc6a4-5f4d-5b7f-97ff-ba620d0a944f"
   },
   {
     "scope": {
       "component": "status-light",
-      "property": "font-size-200"
+      "part": "label",
+      "property": "line-height",
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
-    "$ref": "b36caaa3-7047-4dfb-8a84-f990a8ac3a91",
-    "uuid": "25dbf66c-6860-5eca-83e5-bdbd49706f33"
+    "$ref": "80beb678-586c-4277-9db0-1ab373ec8f80",
+    "uuid": "95ad409a-07c5-5b2e-82ae-4044e36c8430"
   },
   {
     "scope": {
       "component": "status-light",
-      "property": "font-size-200"
+      "part": "label",
+      "property": "type-style"
     },
     "context": "Label",
     "contextRole": ["label"],
-    "$ref": "7e51ff4e-2749-49d1-b9ed-75de92a73991",
-    "uuid": "a8bfd31e-fc59-549e-aebc-f63df1c8ce51"
+    "$ref": "cde5212c-520d-4657-8184-f07739ffed07",
+    "uuid": "e6b65b4d-1d22-5b65-8543-0cb83223fd08"
   },
   {
     "scope": {
       "component": "status-light",
-      "property": "font-size-300"
+      "part": "label",
+      "property": "type-style"
     },
     "context": "Label",
     "contextRole": ["label"],
-    "$ref": "3dc9b6a4-77e3-484b-be8c-fbc2f50e6175",
-    "uuid": "78dbf526-0b5f-55b3-b221-5a24cf2a6559"
+    "$ref": "567a8eff-028f-4de1-b58a-a0473775219f",
+    "uuid": "8f01f964-09ce-575a-9190-b05bcba05c02"
   },
   {
     "scope": {
       "component": "status-light",
-      "property": "font-size-300"
+      "part": "label",
+      "property": "type-style"
     },
     "context": "Label",
     "contextRole": ["label"],
-    "$ref": "9b9a7175-dcca-43aa-98ce-f1c3e4eefda7",
-    "uuid": "e9037fab-226a-5e0c-8d70-5e7702868aa7"
+    "$ref": "5a58a097-2235-4302-a6ed-6c1fa854c523",
+    "uuid": "9f353d4b-e874-5842-80fe-1810655ce74c"
   },
   {
     "scope": {
       "component": "status-light",
-      "property": "line-height-100"
+      "part": "label",
+      "property": "type-style"
     },
     "context": "Label",
     "contextRole": ["label"],
-    "$ref": "dd125d1d-cf4d-45c8-ab21-52331a9a264b",
-    "uuid": "6288e3c0-de76-531f-b5ca-6e653ff82473"
+    "$ref": "5096f188-f728-4db4-8cd9-cc23b08956e1",
+    "uuid": "eba27e64-818d-57db-8a6c-c34970a82fe0"
   },
   {
     "scope": {
       "component": "status-light",
-      "property": "line-height-100"
-    },
-    "context": "Label",
-    "contextRole": ["label"],
-    "$ref": "8b4ab68d-9060-4e11-9ecc-3b9d3db27fe4",
-    "uuid": "fa00d6d7-0fcb-57bd-bd94-32d6fa9220e6"
-  },
-  {
-    "scope": {
-      "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "informative"
       }
     },
-    "context": "Semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "cd900a8d-1852-4592-9031-9edab2f9721f",
@@ -270,12 +362,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "informative"
       }
     },
-    "context": "Semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "fd64c9ca-6ad7-415c-b0b8-2579399e33a5",
@@ -284,12 +378,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "informative"
       }
     },
-    "context": "Semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "556d02fd-fecb-4772-92cb-921ac509bcae",
@@ -298,12 +394,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "neutral"
       }
     },
-    "context": "Semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "0dc6ed4d-17d5-4878-8ac3-bd99549b4f42",
@@ -312,12 +410,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "neutral"
       }
     },
-    "context": "Semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "35ef6675-7e66-4ef5-8c8d-e8e70939b224",
@@ -326,12 +426,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "neutral"
       }
     },
-    "context": "Semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "57233b29-bbc6-4f9e-83c1-9325fd6f964c",
@@ -340,12 +442,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "positive"
       }
     },
-    "context": "Semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "455acfc0-1997-4fee-b1dc-3c91bbd9fca2",
@@ -354,12 +458,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "positive"
       }
     },
-    "context": "Semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "25e8289f-6c82-4485-8920-a187f790cd47",
@@ -368,12 +474,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "positive"
       }
     },
-    "context": "Semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "96075e1a-6739-41c8-985b-af30b09be6c3",
@@ -382,12 +490,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "notice"
       }
     },
-    "context": "Semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "b8b38df6-aac5-49fc-99bb-d64a543c5bf8",
@@ -396,12 +506,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "notice"
       }
     },
-    "context": "Semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "2759c912-6385-40e4-9ed9-ff2e11815b4d",
@@ -410,12 +522,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "notice"
       }
     },
-    "context": "Semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "e6e779ea-6015-467f-8df7-9027280bdea2",
@@ -424,12 +538,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "negative"
       }
     },
-    "context": "Semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "d1beeda3-a00d-4f8c-8553-0a0f84093b1f",
@@ -438,12 +554,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "negative"
       }
     },
-    "context": "Semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "70cb0316-5b7a-416c-bf93-7d8885c4fce6",
@@ -452,12 +570,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "negative"
       }
     },
-    "context": "Semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "9211e320-de05-4097-8350-fef2293be6a0",
@@ -466,12 +586,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "accent"
       }
     },
-    "context": "Semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "dbcb4372-f250-42bd-a5bc-b9d48cfb9322",
@@ -480,12 +602,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "accent"
       }
     },
-    "context": "Semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "8ccd197f-fc8e-4d31-866c-2b96049eea89",
@@ -494,12 +618,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "accent"
       }
     },
-    "context": "Semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "6e12afb7-c76e-4a83-acc2-f891953d5190",
@@ -508,12 +634,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "celery"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "8f6f9f6e-1762-4ac3-a9b9-6cacd135dfac",
@@ -522,12 +650,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "celery"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "37c1311b-29ed-44ab-b656-a7538726ad77",
@@ -536,12 +666,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "celery"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "d8adaaf1-b6a3-400a-853b-6ba5a5c873e7",
@@ -550,12 +682,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "chartreuse"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "18735078-a942-442b-bc04-1b72bac77c98",
@@ -564,12 +698,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "chartreuse"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "a46d8e05-4f56-4b46-a279-0164abfa42e8",
@@ -578,12 +714,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "chartreuse"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "a2cc3b6e-014f-4522-8d05-9e9d06464504",
@@ -592,12 +730,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "cyan"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "c3c126c9-2133-416a-ac0e-4ae00546941b",
@@ -606,12 +746,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "cyan"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "091a2073-baa0-4cc6-b943-9dddc285ad62",
@@ -620,12 +762,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "cyan"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "ad004c2f-8cab-45d5-8e22-921d3f0332ea",
@@ -634,12 +778,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "fuchsia"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "36b69bb1-d443-4ec6-807b-ea449a886825",
@@ -648,12 +794,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "fuchsia"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "38e60263-cb08-4090-a653-5acbd1664ae0",
@@ -662,12 +810,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "fuchsia"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "656af4f3-a545-4445-9d2b-2c4a17ab46db",
@@ -676,12 +826,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "purple"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "681fc141-b235-4cde-9c3a-f0033943d772",
@@ -690,12 +842,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "purple"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "0ee2957b-c401-4106-8ff3-9de9fa544a03",
@@ -704,12 +858,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "purple"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "ef836f5b-c6b9-4e6b-a671-e979dc53c407",
@@ -718,12 +874,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "magenta"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "8bc581a9-558c-424d-a72b-f24b48207b82",
@@ -732,12 +890,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "magenta"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "178e4bc6-6986-4e77-aab0-78dbe66f8e6f",
@@ -746,12 +906,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "magenta"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "9bf3d052-42d1-454b-8ae6-ee0b40d9a9c8",
@@ -760,12 +922,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "indigo"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "cb59d4d5-c17e-428d-a22a-e9a3fc02ac9c",
@@ -774,12 +938,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "indigo"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "584ccbd4-3243-4041-b665-e2342d2b26e8",
@@ -788,12 +954,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "indigo"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "056968e0-d29e-4b1c-a9b1-50853f6d159b",
@@ -802,12 +970,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "seafoam"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "2b0a6584-db41-43b9-ba39-39171548c01a",
@@ -816,12 +986,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "seafoam"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "736e4768-7944-40ec-a412-4cd36299e03d",
@@ -830,12 +1002,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "seafoam"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "15de4533-1a59-4a9f-899f-004a429471c7",
@@ -844,12 +1018,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "yellow"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "73e40884-6d55-4a56-a376-bd788e615754",
@@ -858,12 +1034,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "yellow"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "4a2ebbb5-b8b7-43a0-9d64-4974bb382a8b",
@@ -872,12 +1050,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "yellow"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "c14eedf9-0f34-4a38-9b89-7c9b5f3e0af6",
@@ -886,12 +1066,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "pink"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "4be32a08-c731-4c59-b376-ba0ef134e14e",
@@ -900,12 +1082,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "pink"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "496cef67-3a25-4d99-8545-e8aa9a7f0adc",
@@ -914,12 +1098,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "pink"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "fcbf8451-ad82-4247-a867-a5d0034667b5",
@@ -928,12 +1114,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "turquoise"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "2c31e5bc-cf23-42d6-85e8-9947e305d1ff",
@@ -942,12 +1130,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "turquoise"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "04c6819d-5049-4e18-bb83-95239fa3d8c2",
@@ -956,12 +1146,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "turquoise"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "bc700351-a33c-4164-9ba7-3f86733ebe54",
@@ -970,12 +1162,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "cinnamon"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "86aa8b9c-b124-45ba-a359-a58295d28509",
@@ -984,12 +1178,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "cinnamon"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "24026c61-470e-41b9-a247-58605b54706d",
@@ -998,12 +1194,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "cinnamon"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "9022dc27-f9d9-4697-b808-ebe36d216f8b",
@@ -1012,12 +1210,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "brown"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "12fd4bac-b0ef-4285-a0e4-5947526a91a9",
@@ -1026,12 +1226,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "brown"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "a25ac05c-c108-4caf-a77e-79b4fd36ee91",
@@ -1040,12 +1242,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "brown"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "349dc3c5-fd57-403c-bc42-2a60b8325bd3",
@@ -1054,12 +1258,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "silver"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "35f96ec6-0eae-4c55-aa54-134f03feda7d",
@@ -1068,12 +1274,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "silver"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "f7d55707-b9db-4711-b93f-dcc03932516c",
@@ -1082,12 +1290,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "silver"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "7e749788-d92d-4ad5-b4d2-446e77c5a041",
@@ -1096,12 +1306,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "gray"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "744537db-023b-4833-8262-9c349b0915ee",
@@ -1110,12 +1322,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "gray"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "0f7a39c2-3ee7-4ff0-873f-334c81054b77",
@@ -1124,12 +1338,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "gray"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "e8113995-d2ec-4089-a050-9b393eb9e403",
@@ -1138,12 +1354,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "red"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "7fe7c804-7e6b-48ac-b1fa-b88874e0a330",
@@ -1152,12 +1370,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "red"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "870f90ab-7f3e-41b6-9c11-59e9c4ff82c6",
@@ -1166,12 +1386,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "red"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "834d0a71-9060-4ce0-8e25-8b062ef89b19",
@@ -1180,12 +1402,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "orange"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "8fdaf9e0-bd3e-4188-84bd-7abf72e50b58",
@@ -1194,12 +1418,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "orange"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "e7bf9977-2edf-48bc-8099-ad95e57b55b1",
@@ -1208,12 +1434,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "orange"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "f76b6279-2d64-47fe-a531-1737a834b21a",
@@ -1222,12 +1450,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "green"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "83f76815-8660-425e-80e6-825a5be0628f",
@@ -1236,12 +1466,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "green"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "1219770d-543d-4216-9e87-c158f8a74df6",
@@ -1250,12 +1482,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "green"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "4aba2da7-3eed-4a11-830c-58cc4f6bb6cb",
@@ -1264,12 +1498,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "blue"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "b7cca44c-7c7d-4904-8f2c-d5bde4ea42a2",
@@ -1278,12 +1514,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "blue"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "63fe16ed-70fa-4eaf-918c-f642ff69ce05",
@@ -1292,12 +1530,14 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "dot",
       "property": "color",
+      "attribute": "background",
       "options": {
         "variant": "blue"
       }
     },
-    "context": "Non-semantic (Dot)",
+    "context": "Background (Dot)",
     "contextRole": ["background"],
     "contextPart": "Dot",
     "$ref": "0f058412-085d-4670-8cd5-964ed903a20a",
@@ -1306,6 +1546,7 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "label",
       "property": "color"
     },
     "context": "Label",
@@ -1316,6 +1557,7 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "label",
       "property": "color"
     },
     "context": "Label",
@@ -1326,6 +1568,7 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "label",
       "property": "color"
     },
     "context": "Label",
@@ -1336,6 +1579,7 @@
   {
     "scope": {
       "component": "status-light",
+      "part": "label",
       "property": "content-color"
     },
     "context": "Label",
@@ -1500,7 +1744,7 @@
     "lifecycle": {
       "deprecatedIn": "15.8.0",
       "deprecatedComment": "Status light dot’s will be updated to match the UI icon size. These status dots are not provided via the UI Icon library, but their size & usage are aligned.",
-      "replacedBy": "0d252df3-59fc-422e-8f47-d4c894660eb9"
+      "replacedBy": "8c4f32d5-746f-4dce-aca3-5e657a03afda"
     },
     "rationale": "Deprecated via refine-from-sheets from row 282 of the mapping sheet."
   },
@@ -1523,7 +1767,7 @@
     "lifecycle": {
       "deprecatedIn": "15.8.0",
       "deprecatedComment": "Status light dot’s will be updated to match the UI icon size. These status dots are not provided via the UI Icon library, but their size & usage are aligned.",
-      "replacedBy": "0d252df3-59fc-422e-8f47-d4c894660eb9"
+      "replacedBy": "8c4f32d5-746f-4dce-aca3-5e657a03afda"
     },
     "rationale": "Deprecated via refine-from-sheets from row 282 of the mapping sheet."
   },

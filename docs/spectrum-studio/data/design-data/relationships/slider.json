@@ -2,95 +2,123 @@
   {
     "scope": {
       "component": "slider",
-      "property": "width"
+      "part": "container",
+      "property": "width",
+      "options": {
+        "size": ["s", "small"]
+      }
     },
-    "context": "Width (default)",
+    "context": "Width",
     "contextRole": ["width"],
-    "contextQualifier": "default",
     "$ref": "188453d2-7e27-414d-b5a2-680653844526",
     "uuid": "bac11c8a-34c5-568a-8c03-d3d28d9171a2"
   },
   {
     "scope": {
       "component": "slider",
-      "property": "width"
+      "part": "container",
+      "property": "width",
+      "options": {
+        "size": ["s", "small"]
+      }
     },
-    "context": "Width (default)",
+    "context": "Width",
     "contextRole": ["width"],
-    "contextQualifier": "default",
     "$ref": "1e14bd31-91d6-5968-9a56-2c543145dc45",
     "uuid": "57ad31a4-567c-5298-9cad-d19b7dac5864"
   },
   {
     "scope": {
       "component": "slider",
-      "property": "width"
+      "part": "container",
+      "property": "width",
+      "options": {
+        "size": ["m", "medium"]
+      }
     },
-    "context": "Width (default)",
+    "context": "Width",
     "contextRole": ["width"],
-    "contextQualifier": "default",
     "$ref": "7f0d2bf8-2dda-4413-893e-1b1003e9c77d",
     "uuid": "6cba1098-05be-5dcb-828a-ece20f9cc639"
   },
   {
     "scope": {
       "component": "slider",
-      "property": "width"
+      "part": "container",
+      "property": "width",
+      "options": {
+        "size": ["m", "medium"]
+      }
     },
-    "context": "Width (default)",
+    "context": "Width",
     "contextRole": ["width"],
-    "contextQualifier": "default",
     "$ref": "96d49f3b-62aa-5948-ad46-4c069630ad48",
     "uuid": "88b0cf8d-1162-5b11-aabb-01d93e443bc4"
   },
   {
     "scope": {
       "component": "slider",
-      "property": "width"
+      "part": "container",
+      "property": "width",
+      "options": {
+        "size": ["l", "large"]
+      }
     },
-    "context": "Width (default)",
+    "context": "Width",
     "contextRole": ["width"],
-    "contextQualifier": "default",
     "$ref": "0fb38ac8-dbfb-442a-b142-3435102fe879",
     "uuid": "999ee532-b177-5685-a5fa-4630904746b6"
   },
   {
     "scope": {
       "component": "slider",
-      "property": "width"
+      "part": "container",
+      "property": "width",
+      "options": {
+        "size": ["l", "large"]
+      }
     },
-    "context": "Width (default)",
+    "context": "Width",
     "contextRole": ["width"],
-    "contextQualifier": "default",
     "$ref": "2422391b-9ccc-521a-a4b8-0ce1aa01bb7b",
     "uuid": "68a3e909-1c7c-547e-bf0b-575c77352a6e"
   },
   {
     "scope": {
       "component": "slider",
-      "property": "width"
+      "part": "container",
+      "property": "width",
+      "options": {
+        "size": ["xl", "extra-large"]
+      }
     },
-    "context": "Width (default)",
+    "context": "Width",
     "contextRole": ["width"],
-    "contextQualifier": "default",
     "$ref": "4c09da43-93d3-46ed-8302-dc685d099097",
     "uuid": "e5313e70-a06e-5067-971c-a95c61f0acaa"
   },
   {
     "scope": {
       "component": "slider",
-      "property": "width"
+      "part": "container",
+      "property": "width",
+      "options": {
+        "size": ["xl", "extra-large"]
+      }
     },
-    "context": "Width (default)",
+    "context": "Width",
     "contextRole": ["width"],
-    "contextQualifier": "default",
     "$ref": "14c5152e-77ae-5f05-b80c-286323b648b4",
     "uuid": "8b599c58-23fa-5ac3-b579-096c8b3eb9c7"
   },
   {
     "scope": {
       "component": "slider",
-      "property": "component-size-difference"
+      "part": "handle",
+      "property": "component-size-difference",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Component size (down)",
     "contextRole": ["size"],
@@ -101,7 +129,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "component-size-width-ratio"
+      "part": "handle",
+      "property": "component-size-width-ratio",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Component size (down)",
     "contextRole": ["size"],
@@ -112,7 +144,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "component-size-minimum-perspective"
+      "part": "handle",
+      "property": "component-size-minimum-perspective",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Component size (down)",
     "contextRole": ["size"],
@@ -123,29 +159,39 @@
   {
     "scope": {
       "component": "slider",
-      "property": "height"
+      "part": "track",
+      "property": "thickness",
+      "options": {
+        "trackStyle": "thin"
+      }
     },
-    "context": "Track (height)",
+    "context": "Track",
     "contextRole": ["track"],
-    "contextQualifier": "height",
     "$ref": "c2eb2949-9471-4dc5-b02b-384627dbdea2",
     "uuid": "76d1aa72-e085-54c3-b08e-bc02e57324ed"
   },
   {
     "scope": {
       "component": "slider",
-      "property": "height"
+      "part": "track",
+      "property": "thickness",
+      "options": {
+        "trackStyle": "thick"
+      }
     },
-    "context": "Track (height)",
+    "context": "Track",
     "contextRole": ["track"],
-    "contextQualifier": "height",
     "$ref": "211a95ca-f83e-4711-83ed-a723258d8336",
     "uuid": "47304b8e-2d8f-5e9d-a23f-879aa49f22b7"
   },
   {
     "scope": {
       "component": "slider",
-      "property": "component-height-75"
+      "part": "control",
+      "property": "height",
+      "options": {
+        "size": ["s", "small"]
+      }
     },
     "context": "Height (slider control)",
     "contextRole": ["height"],
@@ -156,7 +202,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "component-height-75"
+      "part": "control",
+      "property": "height",
+      "options": {
+        "size": ["s", "small"]
+      }
     },
     "context": "Height (slider control)",
     "contextRole": ["height"],
@@ -167,7 +217,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "component-height-100"
+      "part": "control",
+      "property": "height",
+      "options": {
+        "size": ["m", "medium"]
+      }
     },
     "context": "Height (slider control)",
     "contextRole": ["height"],
@@ -178,7 +232,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "component-height-100"
+      "part": "control",
+      "property": "height",
+      "options": {
+        "size": ["m", "medium"]
+      }
     },
     "context": "Height (slider control)",
     "contextRole": ["height"],
@@ -189,7 +247,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "component-height-200"
+      "part": "control",
+      "property": "height",
+      "options": {
+        "size": ["l", "large"]
+      }
     },
     "context": "Height (slider control)",
     "contextRole": ["height"],
@@ -200,7 +262,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "component-height-200"
+      "part": "control",
+      "property": "height",
+      "options": {
+        "size": ["l", "large"]
+      }
     },
     "context": "Height (slider control)",
     "contextRole": ["height"],
@@ -211,7 +277,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "component-height-300"
+      "part": "control",
+      "property": "height",
+      "options": {
+        "size": ["xl", "extra-large"]
+      }
     },
     "context": "Height (slider control)",
     "contextRole": ["height"],
@@ -222,7 +292,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "component-height-300"
+      "part": "control",
+      "property": "height",
+      "options": {
+        "size": ["xl", "extra-large"]
+      }
     },
     "context": "Height (slider control)",
     "contextRole": ["height"],
@@ -233,7 +307,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "size"
+      "part": "handle",
+      "property": "size",
+      "options": {
+        "size": ["s", "small"]
+      }
     },
     "context": "Handle (size)",
     "contextRole": ["control"],
@@ -244,7 +322,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "size"
+      "part": "handle",
+      "property": "size",
+      "options": {
+        "size": ["s", "small"]
+      }
     },
     "context": "Handle (size)",
     "contextRole": ["control"],
@@ -255,7 +337,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "size"
+      "part": "handle",
+      "property": "size",
+      "options": {
+        "size": ["m", "medium"]
+      }
     },
     "context": "Handle (size)",
     "contextRole": ["control"],
@@ -266,7 +352,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "size"
+      "part": "handle",
+      "property": "size",
+      "options": {
+        "size": ["m", "medium"]
+      }
     },
     "context": "Handle (size)",
     "contextRole": ["control"],
@@ -277,7 +367,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "size"
+      "part": "handle",
+      "property": "size",
+      "options": {
+        "size": ["l", "large"]
+      }
     },
     "context": "Handle (size)",
     "contextRole": ["control"],
@@ -288,7 +382,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "size"
+      "part": "handle",
+      "property": "size",
+      "options": {
+        "size": ["l", "large"]
+      }
     },
     "context": "Handle (size)",
     "contextRole": ["control"],
@@ -299,7 +397,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "size"
+      "part": "handle",
+      "property": "size",
+      "options": {
+        "size": ["xl", "extra-large"]
+      }
     },
     "context": "Handle (size)",
     "contextRole": ["control"],
@@ -310,7 +412,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "size"
+      "part": "handle",
+      "property": "size",
+      "options": {
+        "size": ["xl", "extra-large"]
+      }
     },
     "context": "Handle (size)",
     "contextRole": ["control"],
@@ -321,7 +427,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "height"
+      "part": "handle",
+      "property": "height",
+      "options": {
+        "size": ["s", "small"]
+      }
     },
     "context": "Handle (size)",
     "contextRole": ["control"],
@@ -332,7 +442,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "height"
+      "part": "handle",
+      "property": "height",
+      "options": {
+        "size": ["s", "small"]
+      }
     },
     "context": "Handle (size)",
     "contextRole": ["control"],
@@ -343,7 +457,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "height"
+      "part": "handle",
+      "property": "height",
+      "options": {
+        "size": ["m", "medium"]
+      }
     },
     "context": "Handle (size)",
     "contextRole": ["control"],
@@ -354,7 +472,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "height"
+      "part": "handle",
+      "property": "height",
+      "options": {
+        "size": ["m", "medium"]
+      }
     },
     "context": "Handle (size)",
     "contextRole": ["control"],
@@ -365,7 +487,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "height"
+      "part": "handle",
+      "property": "height",
+      "options": {
+        "size": ["l", "large"]
+      }
     },
     "context": "Handle (size)",
     "contextRole": ["control"],
@@ -376,7 +502,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "height"
+      "part": "handle",
+      "property": "height",
+      "options": {
+        "size": ["l", "large"]
+      }
     },
     "context": "Handle (size)",
     "contextRole": ["control"],
@@ -387,7 +517,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "height"
+      "part": "handle",
+      "property": "height",
+      "options": {
+        "size": ["xl", "extra-large"]
+      }
     },
     "context": "Handle (size)",
     "contextRole": ["control"],
@@ -398,7 +532,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "height"
+      "part": "handle",
+      "property": "height",
+      "options": {
+        "size": ["xl", "extra-large"]
+      }
     },
     "context": "Handle (size)",
     "contextRole": ["control"],
@@ -409,6 +547,7 @@
   {
     "scope": {
       "component": "slider",
+      "part": "handle",
       "property": "width"
     },
     "context": "Handle (size)",
@@ -420,6 +559,7 @@
   {
     "scope": {
       "component": "slider",
+      "part": "handle",
       "property": "border-width"
     },
     "context": "Handle (border)",
@@ -431,6 +571,7 @@
   {
     "scope": {
       "component": "slider",
+      "part": "focus-indicator",
       "property": "thickness"
     },
     "context": "Focus ring",
@@ -441,6 +582,7 @@
   {
     "scope": {
       "component": "slider",
+      "part": "focus-indicator",
       "property": "gap"
     },
     "context": "Focus ring",
@@ -451,7 +593,15 @@
   {
     "scope": {
       "component": "slider",
-      "property": "component-top-to-text-75"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "field-label"
+      },
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (top/bottom edge to label)",
     "contextRole": ["spacing"],
@@ -462,7 +612,15 @@
   {
     "scope": {
       "component": "slider",
-      "property": "component-top-to-text-100"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "field-label"
+      },
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (top/bottom edge to label)",
     "contextRole": ["spacing"],
@@ -473,7 +631,15 @@
   {
     "scope": {
       "component": "slider",
-      "property": "component-top-to-text-200"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "field-label"
+      },
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (top/bottom edge to label)",
     "contextRole": ["spacing"],
@@ -484,7 +650,15 @@
   {
     "scope": {
       "component": "slider",
-      "property": "component-top-to-text-300"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "field-label"
+      },
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (top/bottom edge to label)",
     "contextRole": ["spacing"],
@@ -495,7 +669,15 @@
   {
     "scope": {
       "component": "slider",
-      "property": "component-bottom-to-text-75"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "bottom-edge"
+      },
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (top/bottom edge to label)",
     "contextRole": ["spacing"],
@@ -506,7 +688,15 @@
   {
     "scope": {
       "component": "slider",
-      "property": "component-bottom-to-text-100"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "bottom-edge"
+      },
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (top/bottom edge to label)",
     "contextRole": ["spacing"],
@@ -517,7 +707,15 @@
   {
     "scope": {
       "component": "slider",
-      "property": "component-bottom-to-text-200"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "bottom-edge"
+      },
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (top/bottom edge to label)",
     "contextRole": ["spacing"],
@@ -528,7 +726,15 @@
   {
     "scope": {
       "component": "slider",
-      "property": "component-bottom-to-text-300"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "bottom-edge"
+      },
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (top/bottom edge to label)",
     "contextRole": ["spacing"],
@@ -539,7 +745,15 @@
   {
     "scope": {
       "component": "slider",
-      "property": "space-between"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "control"
+      },
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (field label to slider control)",
     "contextRole": ["spacing"],
@@ -550,7 +764,15 @@
   {
     "scope": {
       "component": "slider",
-      "property": "space-between"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "control"
+      },
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (field label to slider control)",
     "contextRole": ["spacing"],
@@ -561,7 +783,15 @@
   {
     "scope": {
       "component": "slider",
-      "property": "space-between"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "control"
+      },
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (field label to slider control)",
     "contextRole": ["spacing"],
@@ -572,7 +802,15 @@
   {
     "scope": {
       "component": "slider",
-      "property": "space-between"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "control"
+      },
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (field label to slider control)",
     "contextRole": ["spacing"],
@@ -583,7 +821,15 @@
   {
     "scope": {
       "component": "slider",
-      "property": "space-between"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "control"
+      },
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (field label to slider control)",
     "contextRole": ["spacing"],
@@ -594,7 +840,15 @@
   {
     "scope": {
       "component": "slider",
-      "property": "space-between"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "control"
+      },
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (field label to slider control)",
     "contextRole": ["spacing"],
@@ -605,7 +859,15 @@
   {
     "scope": {
       "component": "slider",
-      "property": "space-between"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "control"
+      },
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (field label to slider control)",
     "contextRole": ["spacing"],
@@ -616,7 +878,15 @@
   {
     "scope": {
       "component": "slider",
-      "property": "space-between"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "control"
+      },
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (field label to slider control)",
     "contextRole": ["spacing"],
@@ -627,7 +897,17 @@
   {
     "scope": {
       "component": "slider",
-      "property": "control-to-field-label-editable-small"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "control"
+      },
+      "options": {
+        "size": "s",
+        "isEditable": true,
+        "labelPosition": "top"
+      }
     },
     "context": "Spacing (field label to slider control)",
     "contextRole": ["spacing"],
@@ -638,7 +918,17 @@
   {
     "scope": {
       "component": "slider",
-      "property": "control-to-field-label-editable-small"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "control"
+      },
+      "options": {
+        "size": "s",
+        "isEditable": true,
+        "labelPosition": "top"
+      }
     },
     "context": "Spacing (field label to slider control)",
     "contextRole": ["spacing"],
@@ -649,7 +939,17 @@
   {
     "scope": {
       "component": "slider",
-      "property": "control-to-field-label-editable-medium"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "control"
+      },
+      "options": {
+        "size": "m",
+        "isEditable": true,
+        "labelPosition": "top"
+      }
     },
     "context": "Spacing (field label to slider control)",
     "contextRole": ["spacing"],
@@ -660,7 +960,17 @@
   {
     "scope": {
       "component": "slider",
-      "property": "control-to-field-label-editable-medium"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "control"
+      },
+      "options": {
+        "size": "m",
+        "isEditable": true,
+        "labelPosition": "top"
+      }
     },
     "context": "Spacing (field label to slider control)",
     "contextRole": ["spacing"],
@@ -671,7 +981,17 @@
   {
     "scope": {
       "component": "slider",
-      "property": "control-to-field-label-editable-large"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "control"
+      },
+      "options": {
+        "size": "l",
+        "isEditable": true,
+        "labelPosition": "top"
+      }
     },
     "context": "Spacing (field label to slider control)",
     "contextRole": ["spacing"],
@@ -682,7 +1002,17 @@
   {
     "scope": {
       "component": "slider",
-      "property": "control-to-field-label-editable-large"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "control"
+      },
+      "options": {
+        "size": "l",
+        "isEditable": true,
+        "labelPosition": "top"
+      }
     },
     "context": "Spacing (field label to slider control)",
     "contextRole": ["spacing"],
@@ -693,7 +1023,17 @@
   {
     "scope": {
       "component": "slider",
-      "property": "control-to-field-label-editable-extra-large"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "control"
+      },
+      "options": {
+        "size": "xl",
+        "isEditable": true,
+        "labelPosition": "top"
+      }
     },
     "context": "Spacing (field label to slider control)",
     "contextRole": ["spacing"],
@@ -704,7 +1044,17 @@
   {
     "scope": {
       "component": "slider",
-      "property": "control-to-field-label-editable-extra-large"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "control"
+      },
+      "options": {
+        "size": "xl",
+        "isEditable": true,
+        "labelPosition": "top"
+      }
     },
     "context": "Spacing (field label to slider control)",
     "contextRole": ["spacing"],
@@ -715,7 +1065,16 @@
   {
     "scope": {
       "component": "slider",
-      "property": "control-to-field-label-side-small"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "control"
+      },
+      "options": {
+        "size": "s",
+        "labelPosition": "side"
+      }
     },
     "context": "Spacing (field label to slider control)",
     "contextRole": ["spacing"],
@@ -726,7 +1085,16 @@
   {
     "scope": {
       "component": "slider",
-      "property": "control-to-field-label-side-medium"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "control"
+      },
+      "options": {
+        "size": "m",
+        "labelPosition": "side"
+      }
     },
     "context": "Spacing (field label to slider control)",
     "contextRole": ["spacing"],
@@ -737,7 +1105,16 @@
   {
     "scope": {
       "component": "slider",
-      "property": "control-to-field-label-side-large"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "control"
+      },
+      "options": {
+        "size": "l",
+        "labelPosition": "side"
+      }
     },
     "context": "Spacing (field label to slider control)",
     "contextRole": ["spacing"],
@@ -748,7 +1125,16 @@
   {
     "scope": {
       "component": "slider",
-      "property": "control-to-field-label-side-extra-large"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "control"
+      },
+      "options": {
+        "size": "xl",
+        "labelPosition": "side"
+      }
     },
     "context": "Spacing (field label to slider control)",
     "contextRole": ["spacing"],
@@ -759,7 +1145,16 @@
   {
     "scope": {
       "component": "slider",
-      "property": "space-between"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "control",
+        "to": "number-field"
+      },
+      "options": {
+        "size": "s",
+        "isEditable": true
+      }
     },
     "context": "Spacing (slider to field)",
     "contextRole": ["spacing"],
@@ -770,7 +1165,16 @@
   {
     "scope": {
       "component": "slider",
-      "property": "space-between"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "control",
+        "to": "number-field"
+      },
+      "options": {
+        "size": "m",
+        "isEditable": true
+      }
     },
     "context": "Spacing (slider to field)",
     "contextRole": ["spacing"],
@@ -781,7 +1185,16 @@
   {
     "scope": {
       "component": "slider",
-      "property": "space-between"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "control",
+        "to": "number-field"
+      },
+      "options": {
+        "size": "l",
+        "isEditable": true
+      }
     },
     "context": "Spacing (slider to field)",
     "contextRole": ["spacing"],
@@ -792,7 +1205,16 @@
   {
     "scope": {
       "component": "slider",
-      "property": "space-between"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "control",
+        "to": "number-field"
+      },
+      "options": {
+        "size": "xl",
+        "isEditable": true
+      }
     },
     "context": "Spacing (slider to field)",
     "contextRole": ["spacing"],
@@ -803,6 +1225,7 @@
   {
     "scope": {
       "component": "slider",
+      "part": "value",
       "property": "content-color"
     },
     "context": "Value",
@@ -813,7 +1236,12 @@
   {
     "scope": {
       "component": "slider",
-      "property": "color"
+      "part": "track",
+      "property": "color",
+      "options": {
+        "colorScheme": "light"
+      },
+      "attribute": "background"
     },
     "context": "Track",
     "contextRole": ["track"],
@@ -823,7 +1251,12 @@
   {
     "scope": {
       "component": "slider",
-      "property": "color"
+      "part": "track",
+      "property": "color",
+      "options": {
+        "colorScheme": "dark"
+      },
+      "attribute": "background"
     },
     "context": "Track",
     "contextRole": ["track"],
@@ -833,7 +1266,12 @@
   {
     "scope": {
       "component": "slider",
-      "property": "color"
+      "part": "track",
+      "property": "color",
+      "options": {
+        "colorScheme": "wireframe"
+      },
+      "attribute": "background"
     },
     "context": "Track",
     "contextRole": ["track"],
@@ -843,6 +1281,7 @@
   {
     "scope": {
       "component": "slider",
+      "part": "fill",
       "property": "content-color"
     },
     "context": "Track",
@@ -853,7 +1292,12 @@
   {
     "scope": {
       "component": "slider",
-      "property": "color"
+      "part": "handle",
+      "property": "color",
+      "options": {
+        "colorScheme": "light"
+      },
+      "attribute": "border"
     },
     "context": "Handle",
     "contextRole": ["control"],
@@ -863,7 +1307,12 @@
   {
     "scope": {
       "component": "slider",
-      "property": "color"
+      "part": "handle",
+      "property": "color",
+      "options": {
+        "colorScheme": "dark"
+      },
+      "attribute": "border"
     },
     "context": "Handle",
     "contextRole": ["control"],
@@ -873,7 +1322,12 @@
   {
     "scope": {
       "component": "slider",
-      "property": "color"
+      "part": "handle",
+      "property": "color",
+      "options": {
+        "colorScheme": "wireframe"
+      },
+      "attribute": "border"
     },
     "context": "Handle",
     "contextRole": ["control"],
@@ -883,7 +1337,17 @@
   {
     "scope": {
       "component": "slider",
-      "property": "color"
+      "part": "handle",
+      "property": "color",
+      "options": {
+        "colorScheme": "light",
+        "state": [
+          {
+            "anyOf": ["hover", "down", "keyboard-focus"]
+          }
+        ]
+      },
+      "attribute": "border"
     },
     "context": "Handle",
     "contextRole": ["control"],
@@ -893,7 +1357,17 @@
   {
     "scope": {
       "component": "slider",
-      "property": "color"
+      "part": "handle",
+      "property": "color",
+      "options": {
+        "colorScheme": "dark",
+        "state": [
+          {
+            "anyOf": ["hover", "down", "keyboard-focus"]
+          }
+        ]
+      },
+      "attribute": "border"
     },
     "context": "Handle",
     "contextRole": ["control"],
@@ -903,7 +1377,17 @@
   {
     "scope": {
       "component": "slider",
-      "property": "color"
+      "part": "handle",
+      "property": "color",
+      "options": {
+        "colorScheme": "wireframe",
+        "state": [
+          {
+            "anyOf": ["hover", "down", "keyboard-focus"]
+          }
+        ]
+      },
+      "attribute": "border"
     },
     "context": "Handle",
     "contextRole": ["control"],
@@ -913,7 +1397,12 @@
   {
     "scope": {
       "component": "slider",
-      "property": "color"
+      "part": "handle",
+      "property": "color",
+      "options": {
+        "colorScheme": "light"
+      },
+      "attribute": "background"
     },
     "context": "Handle",
     "contextRole": ["control"],
@@ -923,7 +1412,12 @@
   {
     "scope": {
       "component": "slider",
-      "property": "color"
+      "part": "handle",
+      "property": "color",
+      "options": {
+        "colorScheme": "dark"
+      },
+      "attribute": "background"
     },
     "context": "Handle",
     "contextRole": ["control"],
@@ -933,7 +1427,12 @@
   {
     "scope": {
       "component": "slider",
-      "property": "color"
+      "part": "handle",
+      "property": "color",
+      "options": {
+        "colorScheme": "wireframe"
+      },
+      "attribute": "background"
     },
     "context": "Handle",
     "contextRole": ["control"],
@@ -943,6 +1442,7 @@
   {
     "scope": {
       "component": "slider",
+      "part": "focus-indicator",
       "property": "color"
     },
     "context": "Focus ring",
@@ -953,36 +1453,51 @@
   {
     "scope": {
       "component": "slider",
-      "property": "content-color"
+      "part": "value",
+      "property": "content-color",
+      "options": {
+        "isDisabled": true
+      }
     },
-    "context": "Disabled",
-    "contextRole": ["state"],
+    "context": "Value",
+    "contextRole": ["value"],
     "$ref": "8bf69fd3-1462-49b9-a78a-cc2f03380823",
     "uuid": "d196e5c8-c764-5c34-b3e8-1cf6e3d0437d"
   },
   {
     "scope": {
       "component": "slider",
-      "property": "color"
+      "part": "track",
+      "property": "color",
+      "options": {
+        "isDisabled": true
+      },
+      "attribute": "background"
     },
-    "context": "Disabled",
-    "contextRole": ["state"],
+    "context": "Track",
+    "contextRole": ["track"],
     "$ref": "a46de9d2-5c68-4a1e-97cd-7cbaf4038303",
     "uuid": "f1d383dd-898c-5759-af78-ae63ade97ea2"
   },
   {
     "scope": {
       "component": "slider",
-      "property": "color"
+      "part": "handle",
+      "property": "color",
+      "options": {
+        "isDisabled": true
+      },
+      "attribute": "border"
     },
-    "context": "Disabled",
-    "contextRole": ["state"],
+    "context": "Handle",
+    "contextRole": ["control"],
     "$ref": "474ae56c-709a-4f5a-a56b-62d01093f412",
     "uuid": "f99260d0-5b8f-5164-91f1-bfd1a5715c99"
   },
   {
     "scope": {
       "component": "slider",
+      "part": "value",
       "property": "font-family"
     },
     "context": "Label",
@@ -993,6 +1508,7 @@
   {
     "scope": {
       "component": "slider",
+      "part": "value",
       "property": "font-weight"
     },
     "context": "Label",
@@ -1003,6 +1519,7 @@
   {
     "scope": {
       "component": "slider",
+      "part": "value",
       "property": "font-style"
     },
     "context": "Label",
@@ -1013,7 +1530,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "font-size-75"
+      "part": "value",
+      "property": "font-size",
+      "options": {
+        "size": ["s", "small"]
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1023,7 +1544,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "font-size-75"
+      "part": "value",
+      "property": "font-size",
+      "options": {
+        "size": ["s", "small"]
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1033,7 +1558,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "font-size-100"
+      "part": "value",
+      "property": "font-size",
+      "options": {
+        "size": ["m", "medium"]
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1043,7 +1572,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "font-size-100"
+      "part": "value",
+      "property": "font-size",
+      "options": {
+        "size": ["m", "medium"]
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1053,7 +1586,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "font-size-200"
+      "part": "value",
+      "property": "font-size",
+      "options": {
+        "size": ["l", "large"]
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1063,7 +1600,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "font-size-200"
+      "part": "value",
+      "property": "font-size",
+      "options": {
+        "size": ["l", "large"]
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1073,7 +1614,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "font-size-300"
+      "part": "value",
+      "property": "font-size",
+      "options": {
+        "size": ["xl", "extra-large"]
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1083,7 +1628,11 @@
   {
     "scope": {
       "component": "slider",
-      "property": "font-size-300"
+      "part": "value",
+      "property": "font-size",
+      "options": {
+        "size": ["xl", "extra-large"]
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1093,7 +1642,8 @@
   {
     "scope": {
       "component": "slider",
-      "property": "line-height-100"
+      "part": "value",
+      "property": "line-height"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1103,7 +1653,8 @@
   {
     "scope": {
       "component": "slider",
-      "property": "line-height-100"
+      "part": "value",
+      "property": "line-height"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -2828,31 +3379,35 @@
     "scope": {
       "component": "slider",
       "part": "track",
-      "property": "height",
+      "property": "thickness",
       "options": {
-        "size": "l"
+        "trackStyle": "thick"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "value": "16px",
     "uuid": "211a95ca-f83e-4711-83ed-a723258d8336",
     "legacyKey": "slider-track-height-large",
-    "rationale": "Deprecated via refine-from-sheets from row 269 of the mapping sheet."
+    "rationale": "Deprecated via refine-from-sheets from row 269 of the mapping sheet.",
+    "context": "Track",
+    "contextRole": ["track"]
   },
   {
     "scope": {
       "component": "slider",
       "part": "track",
-      "property": "height",
+      "property": "thickness",
       "options": {
-        "size": "m"
+        "trackStyle": "thin"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "value": "4px",
     "uuid": "c2eb2949-9471-4dc5-b02b-384627dbdea2",
     "legacyKey": "slider-track-height-medium",
-    "rationale": "Deprecated via refine-from-sheets from row 270 of the mapping sheet."
+    "rationale": "Deprecated via refine-from-sheets from row 270 of the mapping sheet.",
+    "context": "Track",
+    "contextRole": ["track"]
   },
   {
     "scope": {

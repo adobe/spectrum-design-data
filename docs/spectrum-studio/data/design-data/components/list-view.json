@@ -56,15 +56,40 @@
       "default": "single",
       "description": "Defines how many items can be selected at once.",
       "values": [
-        { "value": "none" },
-        { "value": "single" },
-        { "value": "multiple" }
+        {
+          "value": "none"
+        },
+        {
+          "value": "single"
+        },
+        {
+          "value": "multiple"
+        }
       ]
     },
     "isQuiet": {
       "type": "boolean",
       "default": false,
       "description": "If true, the list view uses a quiet visual style."
+    },
+    "isSelected": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the row is selected. Draws the selected background and label color. Per row it is items[].isSelected."
+    },
+    "isDisabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the row is disabled. Per row it is items[].isDisabled."
+    },
+    "isFocusVisible": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the row shows the keyboard focus ring. Only one row holds keyboard focus at a time. Per row it is items[].isFocusVisible."
+    },
+    "description": {
+      "type": "string",
+      "description": "Secondary text under the label. Per row it is items[].description."
     },
     "items": {
       "type": "array",
@@ -105,19 +130,21 @@
             "default": false,
             "description": "If true, the item is selected."
           },
+          "isFocusVisible": {
+            "type": "boolean",
+            "default": false,
+            "description": "If true, the item shows the keyboard focus ring."
+          },
           "overflowMode": {
             "type": "string",
             "enum": ["wrap", "truncate"],
             "default": "truncate",
             "description": "Defines how text should behave when it overflows the available space."
           },
-          "itemRounding": {
-            "type": "string",
-            "enum": ["none", "top", "bottom"],
-            "default": "none",
-            "description": "Defines the border radius of the list view item."
+          "isEmphasized": {
+            "type": "boolean",
+            "default": false
           },
-          "isEmphasized": { "type": "boolean", "default": false },
           "state": {
             "type": "string",
             "enum": ["default", "hover", "dragged"],
@@ -129,28 +156,72 @@
       }
     }
   },
+  "slots": [
+    {
+      "name": "default",
+      "part": "list-item",
+      "collection": "items",
+      "description": "The rows. Each entry of the items option is drawn as one copy of the list-item part."
+    },
+    {
+      "name": "actions",
+      "part": "actions",
+      "accepts": ["action-button"],
+      "max": 3,
+      "description": "Actions at the end of an item."
+    }
+  ],
   "anatomy": [
     {
+      "name": "container",
+      "description": "The list view: border, background, corner radius and minimum width. It is the root.",
+      "required": true,
+      "contains": ["section-header", "list-item"]
+    },
+    {
+      "name": "section-header",
+      "description": "Heading above a group of rows."
+    },
+    {
       "name": "list-item",
-      "description": "A single row within the list view.",
+      "description": "A single row within the list view; repeated once per entry of items. Its position in the list (first, middle, last, only) is derived from the entry order.",
+      "required": true,
       "contains": [
-        "checkbox",
-        "icon",
+        "drag-handle",
         "thumbnail",
-        "label",
+        "row",
         "description",
         "actions",
-        "trailing-icon"
+        "focus-indicator"
       ]
     },
     {
-      "name": "checkbox",
-      "description": "Checkbox control for a list view item in checkbox selection style."
+      "name": "drag-handle",
+      "description": "Grip for reordering the item."
     },
-    { "name": "icon", "description": "Leading icon of a list view item." },
+    {
+      "name": "checkbox",
+      "component": "checkbox",
+      "description": "Checkbox control for a list view item in checkbox selection style.",
+      "presentWhen": {
+        "options": {
+          "selectionMode": "multiple"
+        }
+      }
+    },
+    {
+      "name": "icon",
+      "description": "Leading icon of a list view item."
+    },
     {
       "name": "thumbnail",
+      "component": "thumbnail",
       "description": "Thumbnail image of a list view item."
+    },
+    {
+      "name": "row",
+      "description": "The row of the selection checkbox, the leading icon, the label and the navigation chevron; the description sits below it.",
+      "contains": ["checkbox", "icon", "label", "drill-in-chevron"]
     },
     {
       "name": "label",
@@ -158,25 +229,76 @@
     },
     {
       "name": "description",
-      "description": "Secondary descriptive text of a list view item."
+      "description": "Secondary descriptive text of a list view item.",
+      "presentWhen": {
+        "options": {
+          "description": true
+        }
+      }
     },
     {
       "name": "actions",
-      "description": "Action buttons or action menu available for a list view item."
+      "description": "Row of action buttons at the end of an item; hosts the actions slot."
     },
     {
-      "name": "trailing-icon",
-      "description": "Icon indicating a list view item navigates to a new context."
+      "name": "drill-in-chevron",
+      "description": "Non-interactive chevron that shows an item navigates to another level (Figma Navigation indicator). The whole item is the target."
+    },
+    {
+      "name": "focus-indicator",
+      "description": "Outline drawn around the focused item.",
+      "presentWhen": {
+        "options": {
+          "isFocusVisible": true
+        }
+      }
     }
   ],
-  "lifecycle": { "introduced": "1.0.0-draft" },
+  "anatomyReview": {
+    "status": "reviewed",
+    "reviewedIn": "1.0.0-draft",
+    "notes": "Figma S2 Web list view page and React Spectrum S2 ListView. container added as the root (border, background, radius, minimum width). Decision A65 D2a: an item's position in the list is derived from entry order, so the authored itemRounding entry option is deleted; the component data has no field for a derived position (see the report). Decision A71 D8 a2: trailing-icon renamed drill-in-chevron, non-interactive. drag-handle, section-header and focus-indicator (keyboard-focus state added) added. Decision A68 D5a: list-view keeps its own records; stack-item holds the shared row chrome. actions is a slot host (accepts action-button, up to 3)."
+  },
+  "states": [
+    {
+      "name": "hover",
+      "trigger": "interaction"
+    },
+    {
+      "name": "down",
+      "trigger": "interaction"
+    },
+    {
+      "name": "keyboard-focus",
+      "trigger": "interaction"
+    },
+    {
+      "name": "default",
+      "trigger": "prop"
+    },
+    {
+      "name": "selected",
+      "trigger": "prop"
+    }
+  ],
+  "lifecycle": {
+    "introduced": "1.0.0-draft"
+  },
   "accessibility": {
     "intents": ["select", "navigate"],
     "focusable": true,
     "keyboardIntents": ["navigate-items", "activate", "select-all"],
     "wcag": [
-      { "criterion": "2.1.1", "level": "A", "title": "Keyboard" },
-      { "criterion": "4.1.2", "level": "A", "title": "Name, Role, Value" }
+      {
+        "criterion": "2.1.1",
+        "level": "A",
+        "title": "Keyboard"
+      },
+      {
+        "criterion": "4.1.2",
+        "level": "A",
+        "title": "Name, Role, Value"
+      }
     ]
   }
 }

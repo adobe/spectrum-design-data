@@ -1,0 +1,234 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/registry-value.json",
+  "type": "facet",
+  "description": "Facets: named, finite-valued views of a component's state that the appearance layer may read (spec/behavior-contract.md). `source: state-group` facets derive from state options a component declares, through the `from` and `values` mapping in its behavior contract; `source: interaction` facets come from the shared `interactive` base. `values` lists the allowed value ids. `stateName` maps an interaction facet to the interaction state name (states.json) a recipe resolves against. `blocksInteraction` lists the event intents that do nothing while the facet is `true` (a disabled control takes no focus, press or hover). A transition still guards `activate` itself.",
+  "values": [
+    {
+      "id": "checked",
+      "label": "Checked",
+      "description": "Whether a control is checked. Derived from `isSelected`, and for a tri-state control also `isIndeterminate` (first matching value wins; Checkbox is the worked example).",
+      "source": "state-group",
+      "values": ["unchecked", "checked", "indeterminate"],
+      "from": ["isSelected", "isIndeterminate"]
+    },
+    {
+      "id": "disabled",
+      "label": "Disabled",
+      "description": "Whether the control ignores all interaction and focus.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["isDisabled"],
+      "blocksInteraction": ["focus", "press-start", "pointer-enter"]
+    },
+    {
+      "id": "removable",
+      "label": "Removable",
+      "description": "Whether the item shows a control that removes it. Derived from `isRemovable`.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["isRemovable"]
+    },
+    {
+      "id": "hasValue",
+      "label": "Has value",
+      "description": "Whether a text input holds a value: `false` while `value` is unset, null or an empty string, else `true`. A contract writes it as an any-of list plus `otherwise` (spec/behavior-contract.md, Text inputs), which a recipe cannot select.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["value"]
+    },
+    {
+      "id": "invalid",
+      "label": "Invalid",
+      "description": "Whether a text input shows an invalid state. Derived from `isError` (a later change adds validation rules to the derivation); `true` always wins. Drives `aria-invalid` and which message the help text shows.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["isError"]
+    },
+    {
+      "id": "hasHelpText",
+      "label": "Has help text",
+      "description": "Whether `helpText` holds text: `false` while it is unset, null or empty, else `true`. A contract writes it as an any-of list plus `otherwise`, which a recipe cannot select.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["helpText"]
+    },
+    {
+      "id": "hasErrorMessage",
+      "label": "Has error message",
+      "description": "Whether `errorMessage` holds text: `false` while it is unset, null or empty, else `true`. A contract writes it as an any-of list plus `otherwise`, which a recipe cannot select.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["errorMessage"]
+    },
+    {
+      "id": "hasSelection",
+      "label": "Has selection",
+      "description": "Whether the collection a control acts on has selected items: `false` while the selected item count is unset, null, false or 0, else `true`. A contract writes it as an any-of list plus `otherwise`, which a recipe cannot select.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["selectedItemCount"]
+    },
+    {
+      "id": "readOnly",
+      "label": "Read only",
+      "description": "Whether the control keeps focus and announces its state but ignores activation.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["isReadOnly"]
+    },
+    {
+      "id": "orientation",
+      "label": "Orientation",
+      "description": "Whether a group lays its items out horizontally or vertically. Derived from `orientation`.",
+      "source": "state-group",
+      "values": ["horizontal", "vertical"],
+      "from": ["orientation"]
+    },
+    {
+      "id": "arrowOrder",
+      "label": "Arrow order",
+      "description": "Whether a group's Left and Right arrows swap: `mirrored` only when the group is horizontal and `direction` is `rtl`, else `natural`. Up and Down never swap.",
+      "source": "state-group",
+      "values": ["natural", "mirrored"],
+      "from": ["orientation", "direction"]
+    },
+    {
+      "id": "selected",
+      "label": "Selected",
+      "description": "Whether a pressable control or an item of a group is selected (aria-pressed on a toggle button, aria-selected on a tab). Derived from `isSelected`.",
+      "source": "state-group",
+      "values": ["unselected", "selected"],
+      "from": ["isSelected"]
+    },
+    {
+      "id": "selection",
+      "label": "Selection",
+      "description": "How a group of items is chosen: `none` (selection is off), `single` or `multiple`. Derived from `enableSelection` and `selectionMode` (first matching value wins).",
+      "source": "state-group",
+      "values": ["none", "single", "multiple"],
+      "from": ["enableSelection", "selectionMode"]
+    },
+    {
+      "id": "allowsEmpty",
+      "label": "Allows empty",
+      "description": "Whether a group may have no item chosen. Derived from `allowsEmptySelection`.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["allowsEmptySelection"]
+    },
+    {
+      "id": "followsFocus",
+      "label": "Follows focus",
+      "description": "Whether moving focus with the arrow keys also selects the item. Derived from `keyboardActivation`: `true` for `automatic`, `false` for `manual`.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["keyboardActivation"]
+    },
+    {
+      "id": "pending",
+      "label": "Pending",
+      "description": "Whether the control is waiting on work and ignores presses. Derived from `isPending`.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["isPending"]
+    },
+    {
+      "id": "current",
+      "label": "Current",
+      "description": "Whether a collection item is the current one (aria-current): the current location in side navigation, the current page in breadcrumbs. Derived from `isSelected` or `isCurrent`, whichever the component declares.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["isSelected", "isCurrent"]
+    },
+    {
+      "id": "expanded",
+      "label": "Expanded",
+      "description": "Whether a disclosure item shows its content (aria-expanded). Derived from `isExpanded`.",
+      "source": "state-group",
+      "values": ["collapsed", "expanded"],
+      "from": ["isExpanded"]
+    },
+    {
+      "id": "expansion",
+      "label": "Expansion",
+      "description": "Whether a group of disclosure items lets one item or several be expanded at once. Derived from `isMultiple`.",
+      "source": "state-group",
+      "values": ["single", "multiple"],
+      "from": ["isMultiple"]
+    },
+    {
+      "id": "stepState",
+      "label": "Step state",
+      "description": "Where a step stands in a step list: `completed` (completed default or hover), `current` or `incomplete`. Derived from `stepState`.",
+      "source": "state-group",
+      "values": ["completed", "current", "incomplete"],
+      "from": ["stepState"]
+    },
+    {
+      "id": "open",
+      "label": "Open",
+      "description": "Whether the tooltip is showing. Derived from `isOpen`. The trigger carries `aria-describedby` pointing at the tooltip exactly while this is `true`.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["isOpen"]
+    },
+    {
+      "id": "hovered",
+      "label": "Hovered",
+      "description": "Whether a pointer is over the control.",
+      "source": "interaction",
+      "values": ["false", "true"],
+      "needs": ["pointer-hover"],
+      "stateName": "hover"
+    },
+    {
+      "id": "pressed",
+      "label": "Pressed",
+      "description": "Whether a press is in progress on the control.",
+      "source": "interaction",
+      "values": ["false", "true"],
+      "stateName": "down"
+    },
+    {
+      "id": "focusVisible",
+      "label": "Focus visible",
+      "description": "Whether focus is shown, which is when it arrived by keyboard.",
+      "source": "interaction",
+      "values": ["false", "true"],
+      "needs": ["keyboard"],
+      "stateName": "keyboard-focus"
+    },
+    {
+      "id": "dismissible",
+      "label": "Dismissible",
+      "description": "Whether the user can dismiss the component. Derived from `isDismissible`.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["isDismissible"]
+    },
+    {
+      "id": "autoDismissible",
+      "label": "Auto-dismissible",
+      "description": "Whether the component closes itself when its timer ends (the `timeout` intent). Derived from `isAutoDismissible`.",
+      "source": "state-group",
+      "values": ["false", "true"],
+      "from": ["isAutoDismissible"]
+    },
+    {
+      "id": "politeness",
+      "label": "Live-region politeness",
+      "description": "How assistive technology announces a feedback message: `assertive` for the `negative` variant, `polite` for every other variant. Derived from `variant`; a contract writes it with `otherwise`, which a recipe cannot select.",
+      "source": "state-group",
+      "values": ["polite", "assertive"],
+      "from": ["variant"]
+    },
+    {
+      "id": "liveRole",
+      "label": "Live-region role",
+      "description": "The ARIA role of a feedback message: `alert` for the `negative` variant, `status` for every other variant. Derived from `variant`; a contract writes it with `otherwise`, which a recipe cannot select. It moves with `politeness`; both exist because `semantics` exposes one attribute per facet.",
+      "source": "state-group",
+      "values": ["status", "alert"],
+      "from": ["variant"]
+    }
+  ]
+}

@@ -154,7 +154,27 @@
     "isDisabled": { "type": "boolean", "default": false },
     "isReadOnly": { "type": "boolean", "default": false },
     "description": { "type": "string" },
-    "errorMessage": { "type": "string" }
+    "errorMessage": { "type": "string" },
+    "items": {
+      "type": "array",
+      "description": "The options listed in the menu, as a flat list.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": { "type": "string" },
+          "icon": {
+            "$ref": "https://opensource.adobe.com/spectrum-design-data/schemas/types/workflow-icon.json",
+            "description": "Icon must be present if the label is not defined."
+          },
+          "description": { "type": "string" },
+          "value": { "type": "string" },
+          "isSelected": { "type": "boolean", "default": false },
+          "hasIcon": { "type": "boolean", "default": false },
+          "isDisabled": { "type": "boolean", "default": false },
+          "isUnavailable": { "type": "boolean", "default": false }
+        }
+      }
+    }
   },
   "states": [
     {
@@ -181,21 +201,29 @@
   ],
   "anatomy": [
     {
+      "name": "container",
+      "description": "Root of the component: sets the width and the spacing between the label, the field and the help text.",
+      "required": true,
+      "contains": ["field-label", "field", "help-text"]
+    },
+    {
       "name": "field-label",
+      "presentWhen": { "options": { "label": true } },
+      "component": "field-label",
       "description": "Text label that names the field, placed above or beside it."
     },
     {
-      "name": "container",
+      "name": "field",
       "description": "Bordered box that frames the text entry and the field button.",
       "required": true,
       "contains": [
         "leading-icon",
         "prefix",
         "value",
-        "placeholder",
         "error-icon",
         "in-field-progress-circle",
-        "in-field-button"
+        "in-field-button",
+        "focus-indicator"
       ]
     },
     {
@@ -204,43 +232,49 @@
     },
     {
       "name": "prefix",
-      "description": "Short fixed text shown before the value or placeholder."
+      "description": "Short fixed text shown before the value."
     },
     {
       "name": "value",
-      "description": "Text the user entered or the selected item."
-    },
-    {
-      "name": "placeholder",
-      "description": "Hint text shown while the field is empty."
+      "description": "Text the user entered or the selected item.",
+      "presentWhen": { "options": { "value": true } }
     },
     {
       "name": "error-icon",
-      "description": "Alert icon shown when the field is invalid."
+      "description": "Alert icon shown when the field is invalid.",
+      "presentWhen": { "options": { "isError": true } }
     },
     {
       "name": "in-field-progress-circle",
+      "component": "in-field-progress-circle",
       "description": "Progress circle shown in the field while options load."
     },
     {
       "name": "in-field-button",
+      "component": "in-field-button",
       "description": "Square chevron button with its own background at the end of the field that opens the menu.",
       "required": true
     },
     {
       "name": "help-text",
+      "presentWhen": { "options": { "description": true } },
+      "component": "help-text",
       "description": "Description or error message shown below the field."
+    },
+    {
+      "name": "menu-container",
+      "description": "Floating popover that opens from the field and holds the list of options, offset from the field by the popover gap."
     },
     {
       "name": "focus-indicator",
       "description": "Outline drawn around the field for keyboard focus.",
-      "presentIn": ["keyboard-focus"]
+      "presentWhen": { "states": ["keyboard-focus"] }
     }
   ],
   "anatomyReview": {
-    "status": "draft",
+    "status": "reviewed",
     "reviewedIn": "1.0.0-draft",
-    "notes": "RSP ComboBox.tsx:171-219,731-743 (separate square in-field button with own background), gen2 infield-button; asterisk inside field-label (Field.tsx:118-166); border is styling on container (Field.tsx:201-241). Popup menu left out as its own component."
+    "notes": "Owner decision D2 (2026-11-19): the root part container holds field-label, field and help-text; the bordered box is the field part (Figma Field, RSP FieldGroup). RSP ComboBox.tsx:171-219,731-743 (separate square in-field button with own background), gen2 infield-button; asterisk inside field-label (Field.tsx:118-166); border is styling on container (Field.tsx:201-241). Owner decision A117 (2026-11-19): the menu-container part is the floating popover holding the options; it sits outside the root container (RSP Popover with offset 6/6/7/8 from the field, ComboBox.tsx:582-590,752, Picker.tsx:337-345,447) and has no open state to key presentIn on. The menu contents stay their own component."
   },
   "lifecycle": { "introduced": "1.0.0-draft" },
   "accessibility": {

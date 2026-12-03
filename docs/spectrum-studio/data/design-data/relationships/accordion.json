@@ -2,6 +2,7 @@
   {
     "scope": {
       "component": "accordion",
+      "part": "container",
       "property": "minimum-width"
     },
     "context": "Width (default)",
@@ -13,6 +14,7 @@
   {
     "scope": {
       "component": "accordion",
+      "part": "container",
       "property": "minimum-width"
     },
     "context": "Width (default)",
@@ -24,6 +26,7 @@
   {
     "scope": {
       "component": "accordion",
+      "part": "container",
       "property": "width"
     },
     "context": "Width (default)",
@@ -35,6 +38,7 @@
   {
     "scope": {
       "component": "accordion",
+      "part": "container",
       "property": "width"
     },
     "context": "Width (default)",
@@ -46,6 +50,7 @@
   {
     "scope": {
       "component": "accordion",
+      "part": "container",
       "property": "width"
     },
     "context": "Width (default)",
@@ -57,6 +62,7 @@
   {
     "scope": {
       "component": "accordion",
+      "part": "container",
       "property": "width"
     },
     "context": "Width (default)",
@@ -68,6 +74,7 @@
   {
     "scope": {
       "component": "accordion",
+      "part": "container",
       "property": "width"
     },
     "context": "Width (default)",
@@ -79,6 +86,7 @@
   {
     "scope": {
       "component": "accordion",
+      "part": "container",
       "property": "width"
     },
     "context": "Width (default)",
@@ -90,7 +98,8 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "header",
+      "property": "padding"
     },
     "context": "Paddings",
     "contextRole": ["spacing"],
@@ -100,7 +109,8 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "header",
+      "property": "padding"
     },
     "context": "Paddings",
     "contextRole": ["spacing"],
@@ -110,7 +120,8 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "header",
+      "property": "padding"
     },
     "context": "Paddings",
     "contextRole": ["spacing"],
@@ -120,18 +131,24 @@
   {
     "scope": {
       "component": "accordion",
+      "part": "divider",
       "property": "space-between"
     },
     "context": "Spacing (between accordion item and divider)",
     "contextRole": ["spacing"],
     "contextQualifier": "between accordion item and divider",
-    "$ref": "9a2c9dee-7acf-4083-9c66-685454444f8c",
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
     "uuid": "aadc6c13-cf59-50e5-acb3-dad14d526ab5"
   },
   {
     "scope": {
       "component": "accordion",
-      "property": "component-height-75"
+      "part": "header",
+      "property": "height",
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (top/bottom edge to label)",
     "contextRole": ["spacing"],
@@ -142,7 +159,11 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "component-height-75"
+      "part": "header",
+      "property": "height",
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (top/bottom edge to label)",
     "contextRole": ["spacing"],
@@ -153,7 +174,11 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "component-height-100"
+      "part": "header",
+      "property": "height",
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (top/bottom edge to label)",
     "contextRole": ["spacing"],
@@ -164,7 +189,11 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "component-height-100"
+      "part": "header",
+      "property": "height",
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (top/bottom edge to label)",
     "contextRole": ["spacing"],
@@ -175,7 +204,11 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "component-height-200"
+      "part": "header",
+      "property": "height",
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (top/bottom edge to label)",
     "contextRole": ["spacing"],
@@ -186,7 +219,11 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "component-height-200"
+      "part": "header",
+      "property": "height",
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (top/bottom edge to label)",
     "contextRole": ["spacing"],
@@ -197,7 +234,11 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "component-height-300"
+      "part": "header",
+      "property": "height",
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (top/bottom edge to label)",
     "contextRole": ["spacing"],
@@ -208,7 +249,11 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "component-height-300"
+      "part": "header",
+      "property": "height",
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (top/bottom edge to label)",
     "contextRole": ["spacing"],
@@ -219,18 +264,29 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "content",
+      "property": "space-between",
+      "between": {
+        "from": "end-edge",
+        "to": "content"
+      }
     },
     "context": "Spacing (end edges to content)",
     "contextRole": ["spacing"],
     "contextQualifier": "end edges to content",
-    "$ref": "a9641e89-2c2e-49c3-9662-f530ad23a688",
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
     "uuid": "5b2b86fd-c78d-5a14-ac4f-4377635ec030"
   },
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "header",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "text"
+      }
     },
     "context": "Spacing (top edge to text)",
     "contextRole": ["spacing"],
@@ -241,7 +297,12 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "header",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "text"
+      }
     },
     "context": "Spacing (top edge to text)",
     "contextRole": ["spacing"],
@@ -252,7 +313,12 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "header",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "text"
+      }
     },
     "context": "Spacing (top edge to text)",
     "contextRole": ["spacing"],
@@ -263,7 +329,12 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "header",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "text"
+      }
     },
     "context": "Spacing (top edge to text)",
     "contextRole": ["spacing"],
@@ -274,7 +345,12 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "header",
+      "property": "space-between",
+      "between": {
+        "from": "bottom-edge",
+        "to": "text"
+      }
     },
     "context": "Spacing (bottom edge to text)",
     "contextRole": ["spacing"],
@@ -285,7 +361,12 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "header",
+      "property": "space-between",
+      "between": {
+        "from": "bottom-edge",
+        "to": "text"
+      }
     },
     "context": "Spacing (bottom edge to text)",
     "contextRole": ["spacing"],
@@ -296,7 +377,12 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "header",
+      "property": "space-between",
+      "between": {
+        "from": "bottom-edge",
+        "to": "text"
+      }
     },
     "context": "Spacing (bottom edge to text)",
     "contextRole": ["spacing"],
@@ -307,7 +393,12 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "header",
+      "property": "space-between",
+      "between": {
+        "from": "bottom-edge",
+        "to": "text"
+      }
     },
     "context": "Spacing (bottom edge to text)",
     "contextRole": ["spacing"],
@@ -318,7 +409,8 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "accordion-focus-indicator-gap"
+      "part": "focus-indicator",
+      "property": "gap"
     },
     "context": "Focus indicator",
     "contextRole": ["focus"],
@@ -328,6 +420,7 @@
   {
     "scope": {
       "component": "accordion",
+      "part": "focus-indicator",
       "property": "thickness"
     },
     "context": "Focus indicator",
@@ -338,6 +431,7 @@
   {
     "scope": {
       "component": "accordion",
+      "part": "accordion-item",
       "property": "corner-radius"
     },
     "context": "Rounding",
@@ -348,6 +442,7 @@
   {
     "scope": {
       "component": "accordion",
+      "part": "accordion-item",
       "property": "corner-radius"
     },
     "context": "Rounding",
@@ -358,6 +453,7 @@
   {
     "scope": {
       "component": "accordion",
+      "part": "accordion-item",
       "property": "corner-radius"
     },
     "context": "Rounding",
@@ -368,6 +464,7 @@
   {
     "scope": {
       "component": "accordion",
+      "part": "accordion-item",
       "property": "corner-radius"
     },
     "context": "Rounding",
@@ -378,7 +475,15 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "header",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "disclosure-icon"
+      },
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (top/bottom to disclosure icon)",
     "contextRole": ["spacing"],
@@ -389,7 +494,15 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "header",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "disclosure-icon"
+      },
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (top/bottom to disclosure icon)",
     "contextRole": ["spacing"],
@@ -400,7 +513,15 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "header",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "disclosure-icon"
+      },
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (top/bottom to disclosure icon)",
     "contextRole": ["spacing"],
@@ -411,7 +532,15 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "header",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "disclosure-icon"
+      },
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (top/bottom to disclosure icon)",
     "contextRole": ["spacing"],
@@ -422,7 +551,12 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "header",
+      "property": "space-between",
+      "between": {
+        "from": "end-edge",
+        "to": "disclosure-icon"
+      }
     },
     "context": "Spacing (end edge to disclosure icon)",
     "contextRole": ["spacing"],
@@ -433,7 +567,12 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "header",
+      "property": "space-between",
+      "between": {
+        "from": "end-edge",
+        "to": "disclosure-icon"
+      }
     },
     "context": "Spacing (end edge to disclosure icon)",
     "contextRole": ["spacing"],
@@ -444,7 +583,12 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "header",
+      "property": "space-between",
+      "between": {
+        "from": "end-edge",
+        "to": "disclosure-icon"
+      }
     },
     "context": "Spacing (end edge to disclosure icon)",
     "contextRole": ["spacing"],
@@ -455,7 +599,12 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "header",
+      "property": "space-between",
+      "between": {
+        "from": "end-edge",
+        "to": "disclosure-icon"
+      }
     },
     "context": "Spacing (end edge to disclosure icon)",
     "contextRole": ["spacing"],
@@ -466,7 +615,12 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "header",
+      "property": "space-between",
+      "between": {
+        "from": "end-edge",
+        "to": "disclosure-icon"
+      }
     },
     "context": "Spacing (end edge to disclosure icon)",
     "contextRole": ["spacing"],
@@ -477,7 +631,12 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "header",
+      "property": "space-between",
+      "between": {
+        "from": "end-edge",
+        "to": "disclosure-icon"
+      }
     },
     "context": "Spacing (end edge to disclosure icon)",
     "contextRole": ["spacing"],
@@ -488,7 +647,12 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "header",
+      "property": "space-between",
+      "between": {
+        "from": "end-edge",
+        "to": "disclosure-icon"
+      }
     },
     "context": "Spacing (end edge to disclosure icon)",
     "contextRole": ["spacing"],
@@ -499,7 +663,12 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "header",
+      "property": "space-between",
+      "between": {
+        "from": "end-edge",
+        "to": "disclosure-icon"
+      }
     },
     "context": "Spacing (end edge to disclosure icon)",
     "contextRole": ["spacing"],
@@ -510,7 +679,12 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "header",
+      "property": "space-between",
+      "between": {
+        "from": "disclosure-icon",
+        "to": "text"
+      }
     },
     "context": "Spacing (disclosure icon to text)",
     "contextRole": ["spacing"],
@@ -521,7 +695,12 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "header",
+      "property": "space-between",
+      "between": {
+        "from": "disclosure-icon",
+        "to": "text"
+      }
     },
     "context": "Spacing (disclosure icon to text)",
     "contextRole": ["spacing"],
@@ -532,7 +711,12 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "header",
+      "property": "space-between",
+      "between": {
+        "from": "disclosure-icon",
+        "to": "text"
+      }
     },
     "context": "Spacing (disclosure icon to text)",
     "contextRole": ["spacing"],
@@ -543,7 +727,12 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "header",
+      "property": "space-between",
+      "between": {
+        "from": "disclosure-icon",
+        "to": "text"
+      }
     },
     "context": "Spacing (disclosure icon to text)",
     "contextRole": ["spacing"],
@@ -554,7 +743,11 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "spacing"
+      "property": "spacing",
+      "between": {
+        "from": "title",
+        "to": "actions"
+      }
     },
     "context": "Spacing (section title to action area)",
     "contextRole": ["spacing"],
@@ -565,29 +758,28 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "content",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "text"
+      }
     },
     "context": "Expanded (content area top/bottom to text)",
     "contextRole": ["state"],
     "contextQualifier": "content area top/bottom to text",
-    "$ref": "709082c2-71b9-423a-9c93-3b53a9e18da3",
+    "$ref": "9fcd2823-9a13-44c0-a613-7dbe272b99a9",
     "uuid": "fe87cb9d-2e0b-5ea6-b4b7-10f968e18f09"
   },
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
-    },
-    "context": "Expanded (content area top/bottom to text)",
-    "contextRole": ["state"],
-    "contextQualifier": "content area top/bottom to text",
-    "$ref": "9c651dee-7d77-414d-930b-7c6b78cfed1b",
-    "uuid": "a2a342e3-9a56-5c1a-be99-393f52e1dba6"
-  },
-  {
-    "scope": {
-      "component": "accordion",
-      "property": "space-between"
+      "part": "content",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "text"
+      }
     },
     "context": "Expanded (content area top/bottom to text)",
     "contextRole": ["state"],
@@ -598,7 +790,12 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "content",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "content"
+      }
     },
     "context": "Expanded (content area start/end edges)",
     "contextRole": ["state"],
@@ -609,7 +806,12 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "content",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "content"
+      }
     },
     "context": "Expanded (content area start/end edges)",
     "contextRole": ["state"],
@@ -620,7 +822,12 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "space-between"
+      "part": "content",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "content"
+      }
     },
     "context": "Expanded (content area start/end edges)",
     "contextRole": ["state"],
@@ -631,6 +838,7 @@
   {
     "scope": {
       "component": "accordion",
+      "part": "accordion-item",
       "property": "opacity"
     },
     "context": "Background",
@@ -641,6 +849,7 @@
   {
     "scope": {
       "component": "accordion",
+      "part": "accordion-item",
       "property": "opacity"
     },
     "context": "Background",
@@ -651,6 +860,7 @@
   {
     "scope": {
       "component": "accordion",
+      "part": "accordion-item",
       "property": "opacity"
     },
     "context": "Background",
@@ -661,6 +871,7 @@
   {
     "scope": {
       "component": "accordion",
+      "part": "accordion-item",
       "property": "opacity"
     },
     "context": "Background",
@@ -671,7 +882,8 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "content-color"
+      "part": "title",
+      "property": "color"
     },
     "context": "Section title and chevron",
     "contextRole": ["navigation"],
@@ -681,7 +893,8 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "content-color"
+      "part": "title",
+      "property": "color"
     },
     "context": "Section title and chevron",
     "contextRole": ["navigation"],
@@ -691,7 +904,8 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "content-color"
+      "part": "title",
+      "property": "color"
     },
     "context": "Section title and chevron",
     "contextRole": ["navigation"],
@@ -701,7 +915,8 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "content-color"
+      "part": "accordion-item",
+      "property": "color"
     },
     "context": "Disabled",
     "contextRole": ["state"],
@@ -711,6 +926,7 @@
   {
     "scope": {
       "component": "accordion",
+      "part": "focus-indicator",
       "property": "color"
     },
     "context": "Focus ring",
@@ -721,6 +937,7 @@
   {
     "scope": {
       "component": "accordion",
+      "part": "title",
       "property": "font-family"
     },
     "context": "Value",
@@ -731,6 +948,7 @@
   {
     "scope": {
       "component": "accordion",
+      "part": "title",
       "property": "font-weight"
     },
     "context": "Value",
@@ -741,6 +959,7 @@
   {
     "scope": {
       "component": "accordion",
+      "part": "title",
       "property": "font-style"
     },
     "context": "Value",
@@ -751,7 +970,11 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "font-size-100"
+      "part": "title",
+      "property": "font-size",
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -761,7 +984,11 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "font-size-100"
+      "part": "title",
+      "property": "font-size",
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -771,7 +998,11 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "font-size-200"
+      "part": "title",
+      "property": "font-size",
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -781,7 +1012,11 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "font-size-200"
+      "part": "title",
+      "property": "font-size",
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -791,7 +1026,11 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "font-size-300"
+      "part": "title",
+      "property": "font-size",
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -801,7 +1040,11 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "font-size-300"
+      "part": "title",
+      "property": "font-size",
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -811,7 +1054,11 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "font-size-400"
+      "part": "title",
+      "property": "font-size",
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -821,7 +1068,11 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "font-size-400"
+      "part": "title",
+      "property": "font-size",
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -831,7 +1082,8 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "line-height-100"
+      "part": "title",
+      "property": "line-height"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -841,12 +1093,141 @@
   {
     "scope": {
       "component": "accordion",
-      "property": "line-height-100"
+      "part": "title",
+      "property": "line-height"
     },
     "context": "Value",
     "contextRole": ["value"],
     "$ref": "8b4ab68d-9060-4e11-9ecc-3b9d3db27fe4",
     "uuid": "d203de0c-4659-592f-bf4f-a368edc1f182"
+  },
+  {
+    "scope": {
+      "component": "accordion",
+      "part": "header",
+      "property": "padding-horizontal",
+      "options": {
+        "size": "s",
+        "scale": "desktop"
+      }
+    },
+    "context": "Header (horizontal)",
+    "contextRole": ["layout"],
+    "contextQualifier": "horizontal",
+    "$ref": "ba072414-2cdd-4773-86a5-11ca47c08e23",
+    "uuid": "7484095a-43a2-5b46-a95c-8674c806a196"
+  },
+  {
+    "scope": {
+      "component": "accordion",
+      "part": "header",
+      "property": "padding-horizontal",
+      "options": {
+        "size": "s",
+        "scale": "mobile"
+      }
+    },
+    "context": "Header (horizontal)",
+    "contextRole": ["layout"],
+    "contextQualifier": "horizontal",
+    "$ref": "6b43633d-8f29-4c24-b26e-687d6f161bce",
+    "uuid": "854fdb64-8f6e-5940-8d45-d45419863730"
+  },
+  {
+    "scope": {
+      "component": "accordion",
+      "part": "header",
+      "property": "padding-horizontal",
+      "options": {
+        "size": "m",
+        "scale": "desktop"
+      }
+    },
+    "context": "Header (horizontal)",
+    "contextRole": ["layout"],
+    "contextQualifier": "horizontal",
+    "$ref": "52a75511-eb1b-4de2-a1bb-959365d8dc1a",
+    "uuid": "469d8cc2-7128-5e0e-b559-0533eb436e65"
+  },
+  {
+    "scope": {
+      "component": "accordion",
+      "part": "header",
+      "property": "padding-horizontal",
+      "options": {
+        "size": "m",
+        "scale": "mobile"
+      }
+    },
+    "context": "Header (horizontal)",
+    "contextRole": ["layout"],
+    "contextQualifier": "horizontal",
+    "$ref": "71731484-e759-4a5f-89ed-9fe04ac19aed",
+    "uuid": "0165d1e9-05dc-58b7-b673-691c2dd35221"
+  },
+  {
+    "scope": {
+      "component": "accordion",
+      "part": "header",
+      "property": "padding-horizontal",
+      "options": {
+        "size": "l",
+        "scale": "desktop"
+      }
+    },
+    "context": "Header (horizontal)",
+    "contextRole": ["layout"],
+    "contextQualifier": "horizontal",
+    "$ref": "ece70425-e509-45cc-8336-76fc8afdb921",
+    "uuid": "409d14a8-03f2-5fcb-9f56-fc5800c8323e"
+  },
+  {
+    "scope": {
+      "component": "accordion",
+      "part": "header",
+      "property": "padding-horizontal",
+      "options": {
+        "size": "l",
+        "scale": "mobile"
+      }
+    },
+    "context": "Header (horizontal)",
+    "contextRole": ["layout"],
+    "contextQualifier": "horizontal",
+    "$ref": "38e5af78-cb3e-4ff4-9849-28f9d4c56a38",
+    "uuid": "dd79ec57-bfcd-5b91-a62a-0d35a3ab6d9d"
+  },
+  {
+    "scope": {
+      "component": "accordion",
+      "part": "header",
+      "property": "padding-horizontal",
+      "options": {
+        "size": "xl",
+        "scale": "desktop"
+      }
+    },
+    "context": "Header (horizontal)",
+    "contextRole": ["layout"],
+    "contextQualifier": "horizontal",
+    "$ref": "b32fb20b-31a7-43da-ba38-b9a177d0cffa",
+    "uuid": "95bc058e-e1d7-5593-8b92-2eb51f0caf20"
+  },
+  {
+    "scope": {
+      "component": "accordion",
+      "part": "header",
+      "property": "padding-horizontal",
+      "options": {
+        "size": "xl",
+        "scale": "mobile"
+      }
+    },
+    "context": "Header (horizontal)",
+    "contextRole": ["layout"],
+    "contextQualifier": "horizontal",
+    "$ref": "698fa3d4-32dc-4cd2-bb79-d320effd8674",
+    "uuid": "c013ef91-9020-5772-a888-3d5006130c13"
   },
   {
     "scope": {

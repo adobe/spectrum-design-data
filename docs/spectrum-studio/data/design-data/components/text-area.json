@@ -111,6 +111,7 @@
     "isRequired": { "type": "boolean", "default": false },
     "hasCharacterCount": { "type": "boolean", "default": false },
     "showValidIcon": { "type": "boolean", "default": false },
+    "placeholder": { "type": "string" },
     "isError": { "type": "boolean", "default": false },
     "isDisabled": { "type": "boolean", "default": false },
     "hideDragIcon": { "type": "boolean", "default": false },
@@ -120,6 +121,14 @@
     },
     "helpText": { "type": "string" },
     "errorMessage": { "type": "string" },
+    "minLength": {
+      "type": "integer",
+      "description": "Minimum number of characters the value must have."
+    },
+    "maxLength": {
+      "type": "integer",
+      "description": "Maximum number of characters the value may have."
+    },
     "inputType": {
       "type": "string",
       "default": "text",
@@ -134,17 +143,24 @@
   },
   "states": [
     { "name": "hover", "trigger": "interaction" },
-    { "name": "focus-+-hover", "trigger": "prop" },
-    { "name": "focus-+-not-hover", "trigger": "prop" },
+    { "name": "focus", "trigger": "interaction" },
     { "name": "keyboard-focus", "trigger": "interaction" }
   ],
   "anatomy": [
     {
+      "name": "container",
+      "description": "Root of the component: sets the width and the spacing between the label, the field and the help text.",
+      "required": true,
+      "contains": ["field-label", "field", "help-text", "character-count"]
+    },
+    {
       "name": "field-label",
+      "presentWhen": { "options": { "hideLabel": false, "label": true } },
+      "component": "field-label",
       "description": "Text label that names the field, placed above or beside it."
     },
     {
-      "name": "container",
+      "name": "field",
       "description": "Bordered box that frames the value and its in-field icons.",
       "required": true,
       "contains": [
@@ -154,7 +170,8 @@
         "placeholder",
         "drag-handle",
         "error-icon",
-        "validation-marker"
+        "validation-marker",
+        "focus-indicator"
       ]
     },
     {
@@ -167,11 +184,13 @@
     },
     {
       "name": "value",
-      "description": "Text the user entered."
+      "description": "Text the user entered.",
+      "presentWhen": { "options": { "value": true } }
     },
     {
       "name": "placeholder",
-      "description": "Hint text shown while the field is empty."
+      "description": "Hint text shown while the field is empty.",
+      "presentWhen": { "options": { "value": false, "placeholder": true } }
     },
     {
       "name": "drag-handle",
@@ -179,11 +198,13 @@
     },
     {
       "name": "error-icon",
-      "description": "Alert icon shown at the end of the field when it is invalid."
+      "description": "Alert icon shown at the end of the field when it is invalid.",
+      "presentWhen": { "options": { "isError": true } }
     },
     {
       "name": "validation-marker",
-      "description": "Checkmark shown at the end of the field when the value is valid."
+      "description": "Checkmark shown at the end of the field when the value is valid.",
+      "presentWhen": { "options": { "showValidIcon": true, "isError": false } }
     },
     {
       "name": "character-count",
@@ -191,18 +212,20 @@
     },
     {
       "name": "help-text",
+      "presentWhen": { "options": { "helpText": true } },
+      "component": "help-text",
       "description": "Description or error message shown below the field."
     },
     {
       "name": "focus-indicator",
       "description": "Outline drawn around the field for keyboard focus.",
-      "presentIn": ["keyboard-focus"]
+      "presentWhen": { "states": ["keyboard-focus"] }
     }
   ],
   "anatomyReview": {
-    "status": "draft",
+    "status": "reviewed",
     "reviewedIn": "1.0.0-draft",
-    "notes": "Figma S2 Web Text area page, relationship contexts; RSP Field.tsx:118-166 (asterisk inside field-label), Field.tsx:201-241 (FieldGroup border is styling on container). drag-handle, validation-marker and character-count are tracked by a separate bead (Spectrum-1-only check)."
+    "notes": "Owner decision D2 (2026-11-19): the root part container holds field-label, field and help-text; the bordered box is the field part (Figma Field, RSP FieldGroup). Figma S2 Web Text area page, relationship contexts; RSP Field.tsx:118-166 (asterisk inside field-label), Field.tsx:201-241 (FieldGroup border is styling on container). drag-handle, validation-marker and character-count are tracked by a separate bead (Spectrum-1-only check)."
   },
   "lifecycle": { "introduced": "1.0.0-draft" },
   "accessibility": {

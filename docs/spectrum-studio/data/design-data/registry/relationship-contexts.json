@@ -119,6 +119,7 @@
       "description": "Height, including minimum height",
       "aliases": [
         "minimum height",
+        "popover minimum height",
         "component height",
         "row height",
         "minimum title area height",
@@ -126,6 +127,11 @@
         "section header row height",
         "height small"
       ]
+    },
+    {
+      "id": "square",
+      "label": "Square",
+      "description": "The colors of the two alternating tiles of an opacity checkerboard"
     },
     {
       "id": "size",

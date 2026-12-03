@@ -8,7 +8,7 @@
     "path": "packages/@react-spectrum/s2/s2wf-icons",
     "license": "Apache-2.0",
     "copyright": "Copyright 2024 Adobe. All rights reserved.",
-    "notice": "Path data from React Spectrum S2, licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Colour fills were removed; the geometry is unchanged."
+    "notice": "Path data from React Spectrum S2, licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Color fills were removed; the geometry is unchanged."
   },
   "icons": {
     "add": {
@@ -58,6 +58,19 @@
         }
       ],
       "source": "S2_Icon_Delete_20_N.svg"
+    },
+    "calendar": {
+      "viewBox": "0 0 20 20",
+      "paths": [
+        {
+          "d": "M4.5 3h11A2.5 2.5 0 0 1 18 5.5v10a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 2 15.5v-10A2.5 2.5 0 0 1 4.5 3ZM3.5 8v7.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V8Z",
+          "fillRule": "evenodd"
+        },
+        {
+          "d": "M5.5 1h1.5v3.5H5.5ZM13 1h1.5v3.5H13Z"
+        }
+      ],
+      "source": "drawn"
     },
     "edit": {
       "viewBox": "0 0 20 20",

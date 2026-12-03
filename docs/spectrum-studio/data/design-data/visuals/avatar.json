@@ -25,10 +25,10 @@
   "parts": {
     "container": {
       "kind": "box",
-      "children": ["initials", "guest-icon"],
+      "children": ["image", "initials", "guest-icon"],
       "props": {
         "direction": {
-          "value": "row"
+          "value": "stack"
         },
         "align": {
           "value": "center"
@@ -39,13 +39,13 @@
         "width": {
           "relationship": {
             "property": "size",
-            "context": "Size"
+            "part": "container"
           }
         },
         "height": {
           "relationship": {
             "property": "size",
-            "context": "Size"
+            "part": "container"
           }
         },
         "cornerRadius": {
@@ -73,13 +73,16 @@
                   "color": {
                     "relationship": {
                       "property": "color",
-                      "context": "Background (gradient stop 1)"
+                      "attribute": "background",
+                      "part": "container",
+                      "ordinal": 1
                     }
                   },
                   "offset": {
                     "relationship": {
-                      "property": "gradient-stop-1",
-                      "context": "0%"
+                      "property": "gradient-stop",
+                      "part": "container",
+                      "ordinal": 1
                     }
                   }
                 },
@@ -87,13 +90,16 @@
                   "color": {
                     "relationship": {
                       "property": "color",
-                      "context": "Background (gradient stop 2)"
+                      "attribute": "background",
+                      "part": "container",
+                      "ordinal": 2
                     }
                   },
                   "offset": {
                     "relationship": {
-                      "property": "gradient-stop-2",
-                      "context": "66%"
+                      "property": "gradient-stop",
+                      "part": "container",
+                      "ordinal": 2
                     }
                   }
                 },
@@ -101,13 +107,16 @@
                   "color": {
                     "relationship": {
                       "property": "color",
-                      "context": "Background (gradient stop 3)"
+                      "attribute": "background",
+                      "part": "container",
+                      "ordinal": 3
                     }
                   },
                   "offset": {
                     "relationship": {
-                      "property": "gradient-stop-3",
-                      "context": "100%"
+                      "property": "gradient-stop",
+                      "part": "container",
+                      "ordinal": 3
                     }
                   }
                 }
@@ -150,13 +159,29 @@
         }
       }
     },
+    "image": {
+      "kind": "box",
+      "image": {
+        "source": {
+          "option": "src"
+        },
+        "fit": "cover"
+      },
+      "props": {
+        "height": {
+          "relationship": {
+            "property": "size",
+            "part": "container"
+          }
+        },
+        "cornerRadius": {
+          "value": 0.5,
+          "relativeTo": "height"
+        }
+      }
+    },
     "initials": {
       "kind": "text",
-      "visibleWhen": {
-        "options": {
-          "image": "initials"
-        }
-      },
       "props": {
         "fontFamily": {
           "relationship": {
@@ -166,7 +191,7 @@
         },
         "fontSize": {
           "relationship": {
-            "property": "font-size-100",
+            "property": "font-size",
             "context": "Text"
           }
         },
@@ -178,13 +203,13 @@
         },
         "lineHeight": {
           "relationship": {
-            "property": "line-height-100",
+            "property": "line-height",
             "context": "Text"
           }
         },
         "color": {
           "relationship": {
-            "property": "color",
+            "property": "content-color",
             "context": "Label"
           }
         }
@@ -196,15 +221,10 @@
         "set": "workflow",
         "name": "user"
       },
-      "visibleWhen": {
-        "options": {
-          "image": "guest"
-        }
-      },
       "props": {
         "color": {
           "relationship": {
-            "property": "color",
+            "property": "content-color",
             "context": "Icon"
           }
         }

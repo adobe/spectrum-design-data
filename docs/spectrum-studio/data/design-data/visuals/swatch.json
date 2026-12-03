@@ -9,19 +9,19 @@
     "m": 100,
     "l": 200
   },
-  "notVisual": ["hover", "down"],
+  "notVisual": ["hover", "down", "value"],
   "parts": {
     "container": {
       "kind": "box",
-      "children": ["fill"],
+      "children": ["opacity-checkerboard", "fill"],
       "props": {
         "direction": {
-          "value": "column"
+          "value": "stack"
         },
         "width": {
           "relationship": {
             "property": "size",
-            "context": "Size"
+            "part": "container"
           }
         },
         "minWidth": [
@@ -33,7 +33,7 @@
             },
             "relationship": {
               "property": "width-multiplier",
-              "context": "Width"
+              "part": "container"
             },
             "relativeTo": "height"
           }
@@ -41,19 +41,131 @@
         "height": {
           "relationship": {
             "property": "size",
-            "context": "Size"
+            "part": "container"
+          }
+        },
+        "cornerRadius": [
+          {
+            "when": {
+              "options": {
+                "cornerRounding": "none"
+              }
+            },
+            "value": 0
+          },
+          {
+            "when": {
+              "options": {
+                "cornerRounding": "partial"
+              }
+            },
+            "relationship": {
+              "property": "corner-radius",
+              "part": "container"
+            }
+          },
+          {
+            "when": {
+              "options": {
+                "cornerRounding": "full"
+              }
+            },
+            "value": 0.5,
+            "relativeTo": "height"
+          }
+        ],
+        "stroke": {
+          "relationship": {
+            "property": "color",
+            "attribute": "border",
+            "part": "container"
+          }
+        },
+        "strokeOpacity": [
+          {
+            "relationship": {
+              "property": "opacity",
+              "part": "container"
+            }
+          },
+          {
+            "when": {
+              "facets": {
+                "selected": "selected"
+              }
+            },
+            "value": 1
+          }
+        ],
+        "strokeWidth": [
+          {
+            "relationship": {
+              "property": "border-width",
+              "attribute": "border",
+              "part": "container"
+            }
+          },
+          {
+            "when": {
+              "facets": {
+                "selected": "selected"
+              }
+            },
+            "relationship": {
+              "property": "border-width",
+              "attribute": "border",
+              "part": "container"
+            }
+          }
+        ],
+        "strokeOver": {
+          "value": true
+        },
+        "innerStroke": {
+          "when": {
+            "facets": {
+              "selected": "selected"
+            }
+          },
+          "relationship": {
+            "property": "color",
+            "attribute": "border",
+            "part": "container",
+            "position": "inner"
+          }
+        },
+        "innerStrokeWidth": {
+          "when": {
+            "facets": {
+              "selected": "selected"
+            }
+          },
+          "relationship": {
+            "property": "border-width",
+            "attribute": "border",
+            "part": "container"
           }
         }
       }
     },
+    "opacity-checkerboard": {
+      "kind": "component",
+      "sizeMap": {
+        "xs": "m",
+        "s": "m",
+        "m": "m",
+        "l": "m"
+      },
+      "inherit": ["width", "height", "cornerRadius"]
+    },
     "fill": {
       "kind": "box",
-      "children": ["border", "slash", "icon"],
+      "children": ["slash", "icon"],
       "props": {
         "height": {
           "relationship": {
             "property": "size",
-            "context": "Size"
+            "part": "container"
           }
         },
         "cornerRadius": [
@@ -65,7 +177,7 @@
             },
             "relationship": {
               "property": "corner-radius",
-              "context": "Rounding"
+              "part": "container"
             }
           },
           {
@@ -83,81 +195,8 @@
         }
       }
     },
-    "border": {
-      "kind": "box",
-      "props": {
-        "cornerRadius": [
-          {
-            "when": {
-              "options": {
-                "cornerRounding": "partial"
-              }
-            },
-            "relationship": {
-              "property": "corner-radius",
-              "context": "Rounding"
-            }
-          },
-          {
-            "when": {
-              "options": {
-                "cornerRounding": "full"
-              }
-            },
-            "value": 0.5,
-            "relativeTo": "height"
-          }
-        ],
-        "stroke": {
-          "relationship": {
-            "property": "color",
-            "context": "Border"
-          }
-        },
-        "strokeOpacity": [
-          {
-            "relationship": {
-              "property": "opacity",
-              "context": "Border"
-            }
-          },
-          {
-            "when": {
-              "options": {
-                "isSelected": true
-              }
-            },
-            "value": 1
-          }
-        ],
-        "strokeWidth": [
-          {
-            "relationship": {
-              "property": "border-width",
-              "context": "Border"
-            }
-          },
-          {
-            "when": {
-              "options": {
-                "isSelected": true
-              }
-            },
-            "relationship": {
-              "property": "border-width",
-              "context": "Border and inner border"
-            }
-          }
-        ]
-      }
-    },
     "slash": {
       "kind": "icon",
-      "visibleWhen": {
-        "options": {
-          "preview": false
-        }
-      },
       "icon": {
         "set": "workflow",
         "name": "slash"
@@ -166,30 +205,25 @@
         "color": {
           "relationship": {
             "property": "color",
-            "context": "Slash"
+            "part": "slash"
           }
         },
         "width": {
           "relationship": {
             "property": "size",
-            "context": "Size"
+            "part": "container"
           }
         },
         "height": {
           "relationship": {
             "property": "size",
-            "context": "Size"
+            "part": "container"
           }
         }
       }
     },
     "icon": {
       "kind": "icon",
-      "visibleWhen": {
-        "options": {
-          "isDisabled": true
-        }
-      },
       "icon": {
         "set": "workflow",
         "name": "cancel"
@@ -203,73 +237,40 @@
         },
         "width": {
           "relationship": {
-            "property": "workflow-icon-size-{sizeIndex}",
-            "context": "Disabled icon asset"
+            "property": "size",
+            "part": "icon"
           }
         },
         "height": {
           "relationship": {
-            "property": "workflow-icon-size-{sizeIndex}",
-            "context": "Disabled icon asset"
+            "property": "size",
+            "part": "icon"
           }
         }
       }
     },
     "focus-indicator": {
       "kind": "ring",
-      "visibleWhen": {
-        "states": ["keyboard-focus"]
-      },
       "props": {
         "stroke": {
           "relationship": {
             "property": "color",
-            "context": "Focus ring"
+            "part": "focus-indicator"
           }
         },
         "strokeWidth": {
           "relationship": {
             "property": "thickness",
-            "context": "Focus ring"
+            "part": "focus-indicator"
           }
         },
         "gapToParent": {
           "relationship": {
             "property": "gap",
-            "context": "Focus ring"
+            "part": "focus-indicator"
           }
         }
       }
-    },
-    "inner-border": {
-      "kind": "ring",
-      "around": "fill",
-      "visibleWhen": {
-        "options": {
-          "isSelected": true
-        }
-      },
-      "props": {
-        "stroke": {
-          "relationship": {
-            "property": "color",
-            "context": "Inner border"
-          }
-        },
-        "strokeWidth": {
-          "relationship": {
-            "property": "border-width",
-            "context": "Border and inner border"
-          }
-        },
-        "gapToParent": {
-          "relationship": {
-            "property": "border-width",
-            "context": "Border and inner border"
-          }
-        }
-      },
-      "inside": true
     }
   }
 }

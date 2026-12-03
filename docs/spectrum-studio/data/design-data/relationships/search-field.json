@@ -2,6 +2,7 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "container",
       "property": "minimum-width-multiplier"
     },
     "context": "Width (minimum)",
@@ -13,6 +14,7 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "container",
       "property": "width"
     },
     "context": "Width (default)",
@@ -24,6 +26,7 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "container",
       "property": "width"
     },
     "context": "Width (default)",
@@ -35,7 +38,11 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-height-75"
+      "part": "field",
+      "property": "height",
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -45,7 +52,11 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-height-75"
+      "part": "field",
+      "property": "height",
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -55,7 +66,11 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-height-100"
+      "part": "field",
+      "property": "height",
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -65,7 +80,11 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-height-100"
+      "part": "field",
+      "property": "height",
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -75,7 +94,11 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-height-200"
+      "part": "field",
+      "property": "height",
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -85,7 +108,11 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-height-200"
+      "part": "field",
+      "property": "height",
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -95,7 +122,11 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-height-300"
+      "part": "field",
+      "property": "height",
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -105,7 +136,11 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-height-300"
+      "part": "field",
+      "property": "height",
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -115,7 +150,12 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "to-component"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field",
+        "to": "help-text"
+      }
     },
     "context": "Spacing (search field to help text)",
     "contextRole": ["spacing"],
@@ -126,6 +166,7 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "field",
       "property": "corner-radius"
     },
     "context": "Rounding",
@@ -136,6 +177,7 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "field",
       "property": "border-width"
     },
     "context": "Border",
@@ -146,7 +188,11 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "workflow-icon-size-75"
+      "part": "leading-icon",
+      "property": "size",
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -156,7 +202,11 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "workflow-icon-size-75"
+      "part": "leading-icon",
+      "property": "size",
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -166,7 +216,11 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "workflow-icon-size-100"
+      "part": "leading-icon",
+      "property": "size",
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -176,7 +230,11 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "workflow-icon-size-100"
+      "part": "leading-icon",
+      "property": "size",
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -186,7 +244,11 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "workflow-icon-size-200"
+      "part": "leading-icon",
+      "property": "size",
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -196,7 +258,11 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "workflow-icon-size-200"
+      "part": "leading-icon",
+      "property": "size",
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -206,7 +272,11 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "workflow-icon-size-300"
+      "part": "leading-icon",
+      "property": "size",
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -216,7 +286,11 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "workflow-icon-size-300"
+      "part": "leading-icon",
+      "property": "size",
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -226,7 +300,15 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-pill-edge-to-text-75"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "value"
+      },
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -237,7 +319,34 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-pill-edge-to-text-75"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "value",
+        "to": "end-edge"
+      },
+      "options": {
+        "size": "s"
+      }
+    },
+    "context": "Spacing (start/end edge to text)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "start/end edge to text",
+    "$ref": "ba072414-2cdd-4773-86a5-11ca47c08e23",
+    "uuid": "ca98f2b9-258b-5306-af36-04b68049941d"
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "value"
+      },
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -248,7 +357,34 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-pill-edge-to-text-100"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "value",
+        "to": "end-edge"
+      },
+      "options": {
+        "size": "s"
+      }
+    },
+    "context": "Spacing (start/end edge to text)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "start/end edge to text",
+    "$ref": "6b43633d-8f29-4c24-b26e-687d6f161bce",
+    "uuid": "c756d202-ac2d-5bce-8e3b-1e20882145c7"
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "value"
+      },
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -259,7 +395,34 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-pill-edge-to-text-100"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "value",
+        "to": "end-edge"
+      },
+      "options": {
+        "size": "m"
+      }
+    },
+    "context": "Spacing (start/end edge to text)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "start/end edge to text",
+    "$ref": "52a75511-eb1b-4de2-a1bb-959365d8dc1a",
+    "uuid": "f81dcd94-3dbd-5b34-9d22-12a69b881049"
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "value"
+      },
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -270,7 +433,34 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-pill-edge-to-text-200"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "value",
+        "to": "end-edge"
+      },
+      "options": {
+        "size": "m"
+      }
+    },
+    "context": "Spacing (start/end edge to text)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "start/end edge to text",
+    "$ref": "71731484-e759-4a5f-89ed-9fe04ac19aed",
+    "uuid": "4ccd3ac9-1fdf-5e8f-bd61-946f42d0ee93"
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "value"
+      },
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -281,7 +471,34 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-pill-edge-to-text-200"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "value",
+        "to": "end-edge"
+      },
+      "options": {
+        "size": "l"
+      }
+    },
+    "context": "Spacing (start/end edge to text)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "start/end edge to text",
+    "$ref": "ece70425-e509-45cc-8336-76fc8afdb921",
+    "uuid": "d43f1cf8-f13b-5483-a264-a5ded58b2f16"
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "value"
+      },
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -292,7 +509,34 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-pill-edge-to-text-300"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "value",
+        "to": "end-edge"
+      },
+      "options": {
+        "size": "l"
+      }
+    },
+    "context": "Spacing (start/end edge to text)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "start/end edge to text",
+    "$ref": "38e5af78-cb3e-4ff4-9849-28f9d4c56a38",
+    "uuid": "1e4a5374-84e2-5b41-93de-2b38e4b98939"
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "value"
+      },
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -303,7 +547,34 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-pill-edge-to-text-300"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "value",
+        "to": "end-edge"
+      },
+      "options": {
+        "size": "xl"
+      }
+    },
+    "context": "Spacing (start/end edge to text)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "start/end edge to text",
+    "$ref": "b32fb20b-31a7-43da-ba38-b9a177d0cffa",
+    "uuid": "74bc47f4-bd26-50b4-95c3-4fc22eaabfbf"
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "value"
+      },
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -314,7 +585,34 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-pill-edge-to-visual-75"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "value",
+        "to": "end-edge"
+      },
+      "options": {
+        "size": "xl"
+      }
+    },
+    "context": "Spacing (start/end edge to text)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "start/end edge to text",
+    "$ref": "698fa3d4-32dc-4cd2-bb79-d320effd8674",
+    "uuid": "5a273850-8e27-5ff5-bdd6-141d17ee9143"
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "leading-icon"
+      },
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -325,7 +623,34 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-pill-edge-to-visual-75"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "end-edge"
+      },
+      "options": {
+        "size": "s"
+      }
+    },
+    "context": "Spacing (start/end edge to text)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "start/end edge to text",
+    "$ref": "ba072414-2cdd-4773-86a5-11ca47c08e23",
+    "uuid": "e8b53d2a-ce78-5a8c-823b-67a946977427"
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "leading-icon"
+      },
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -336,7 +661,34 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-pill-edge-to-visual-100"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "end-edge"
+      },
+      "options": {
+        "size": "s"
+      }
+    },
+    "context": "Spacing (start/end edge to text)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "start/end edge to text",
+    "$ref": "6b43633d-8f29-4c24-b26e-687d6f161bce",
+    "uuid": "e0aac69e-e76c-5e6b-8575-02a673d73792"
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "leading-icon"
+      },
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -347,7 +699,34 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-pill-edge-to-visual-100"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "end-edge"
+      },
+      "options": {
+        "size": "m"
+      }
+    },
+    "context": "Spacing (start/end edge to text)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "start/end edge to text",
+    "$ref": "52a75511-eb1b-4de2-a1bb-959365d8dc1a",
+    "uuid": "f9827ea6-99f2-5260-866a-a0d2e14d118b"
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "leading-icon"
+      },
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -358,7 +737,34 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-pill-edge-to-visual-200"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "end-edge"
+      },
+      "options": {
+        "size": "m"
+      }
+    },
+    "context": "Spacing (start/end edge to text)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "start/end edge to text",
+    "$ref": "71731484-e759-4a5f-89ed-9fe04ac19aed",
+    "uuid": "280aeee5-5c05-503f-94fd-c42d2fb202a8"
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "leading-icon"
+      },
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -369,7 +775,34 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-pill-edge-to-visual-200"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "end-edge"
+      },
+      "options": {
+        "size": "l"
+      }
+    },
+    "context": "Spacing (start/end edge to text)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "start/end edge to text",
+    "$ref": "ece70425-e509-45cc-8336-76fc8afdb921",
+    "uuid": "33b9d924-c251-5a1a-a26e-e6349f40515e"
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "leading-icon"
+      },
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -380,7 +813,34 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-pill-edge-to-visual-300"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "end-edge"
+      },
+      "options": {
+        "size": "l"
+      }
+    },
+    "context": "Spacing (start/end edge to text)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "start/end edge to text",
+    "$ref": "38e5af78-cb3e-4ff4-9849-28f9d4c56a38",
+    "uuid": "dce6ffd7-3974-5103-82b3-a174ddef949b"
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "leading-icon"
+      },
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -391,7 +851,34 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-pill-edge-to-visual-300"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "end-edge"
+      },
+      "options": {
+        "size": "xl"
+      }
+    },
+    "context": "Spacing (start/end edge to text)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "start/end edge to text",
+    "$ref": "b32fb20b-31a7-43da-ba38-b9a177d0cffa",
+    "uuid": "20494dfe-ded7-5fd0-9dca-a32881ddc9e5"
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "leading-icon"
+      },
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -402,7 +889,34 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "end-edge"
+      },
+      "options": {
+        "size": "xl"
+      }
+    },
+    "context": "Spacing (start/end edge to text)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "start/end edge to text",
+    "$ref": "698fa3d4-32dc-4cd2-bb79-d320effd8674",
+    "uuid": "4562dc7f-06a0-559d-8dac-557f5181ddd7"
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "value"
+      },
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (icon to text)",
     "contextRole": ["spacing"],
@@ -413,7 +927,15 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "value"
+      },
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (icon to text)",
     "contextRole": ["spacing"],
@@ -424,7 +946,15 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "value"
+      },
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (icon to text)",
     "contextRole": ["spacing"],
@@ -435,7 +965,15 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "value"
+      },
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (icon to text)",
     "contextRole": ["spacing"],
@@ -446,7 +984,15 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-top-to-workflow-icon-75"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "leading-icon"
+      },
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (top edge to icon)",
     "contextRole": ["spacing"],
@@ -457,7 +1003,34 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-top-to-workflow-icon-100"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "bottom-edge"
+      },
+      "options": {
+        "size": "s"
+      }
+    },
+    "context": "Spacing (top edge to icon)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "top edge to icon",
+    "$ref": "80b4ea6a-2f97-4d23-9256-61e30ed07f4d",
+    "uuid": "5cb35dc1-6c4f-5e2b-a1a3-646919db4a8d"
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "leading-icon"
+      },
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (top edge to icon)",
     "contextRole": ["spacing"],
@@ -468,7 +1041,34 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-top-to-workflow-icon-200"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "bottom-edge"
+      },
+      "options": {
+        "size": "m"
+      }
+    },
+    "context": "Spacing (top edge to icon)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "top edge to icon",
+    "$ref": "5741f832-f012-45bc-9e87-6e07ab2cb87f",
+    "uuid": "729c8c1a-a43f-530c-a751-6d658a733b7b"
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "leading-icon"
+      },
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (top edge to icon)",
     "contextRole": ["spacing"],
@@ -479,7 +1079,34 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "component-top-to-workflow-icon-300"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "bottom-edge"
+      },
+      "options": {
+        "size": "l"
+      }
+    },
+    "context": "Spacing (top edge to icon)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "top edge to icon",
+    "$ref": "cc707192-e70f-4965-8582-55fa97d02184",
+    "uuid": "63f20ce9-2630-5d0f-8809-325093dfbe04"
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "leading-icon"
+      },
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (top edge to icon)",
     "contextRole": ["spacing"],
@@ -490,6 +1117,26 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "bottom-edge"
+      },
+      "options": {
+        "size": "xl"
+      }
+    },
+    "context": "Spacing (top edge to icon)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "top edge to icon",
+    "$ref": "62ea5f0e-3cb5-4535-8cd1-a7f30ba932fc",
+    "uuid": "27b2fcfa-1a13-5366-b70d-bcb4f28da4fe"
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "focus-indicator",
       "property": "thickness"
     },
     "context": "Focus indicator",
@@ -500,6 +1147,7 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "focus-indicator",
       "property": "gap"
     },
     "context": "Focus indicator",
@@ -510,6 +1158,7 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "value",
       "property": "font-family"
     },
     "context": "Label",
@@ -520,6 +1169,7 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "value",
       "property": "font-weight"
     },
     "context": "Label",
@@ -530,6 +1180,7 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "value",
       "property": "font-style"
     },
     "context": "Label",
@@ -540,7 +1191,8 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "typography"
+      "part": "value",
+      "property": "type-style"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -550,7 +1202,8 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "typography"
+      "part": "value",
+      "property": "type-style"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -560,7 +1213,8 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "typography"
+      "part": "value",
+      "property": "type-style"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -570,7 +1224,8 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "typography"
+      "part": "value",
+      "property": "type-style"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -580,6 +1235,7 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "value",
       "property": "line-height"
     },
     "context": "Label",
@@ -590,6 +1246,7 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "value",
       "property": "line-height"
     },
     "context": "Label",
@@ -600,6 +1257,7 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "value",
       "property": "line-height"
     },
     "context": "Label",
@@ -610,6 +1268,7 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "value",
       "property": "line-height"
     },
     "context": "Label",
@@ -620,6 +1279,7 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "value",
       "property": "line-height"
     },
     "context": "Label",
@@ -630,6 +1290,7 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "value",
       "property": "line-height"
     },
     "context": "Label",
@@ -640,6 +1301,7 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "value",
       "property": "line-height"
     },
     "context": "Label",
@@ -650,6 +1312,7 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "value",
       "property": "line-height"
     },
     "context": "Label",
@@ -660,7 +1323,8 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "line-height-100"
+      "part": "value",
+      "property": "line-height"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -670,7 +1334,9 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "color"
+      "part": "field",
+      "property": "color",
+      "attribute": "background"
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -680,7 +1346,9 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "color"
+      "part": "field",
+      "property": "color",
+      "attribute": "background"
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -690,7 +1358,9 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "color"
+      "part": "field",
+      "property": "color",
+      "attribute": "background"
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -700,7 +1370,9 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "color"
+      "part": "field",
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Border",
     "contextRole": ["border"],
@@ -710,7 +1382,9 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "color"
+      "part": "field",
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Border",
     "contextRole": ["border"],
@@ -720,7 +1394,9 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "color"
+      "part": "field",
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Border",
     "contextRole": ["border"],
@@ -730,7 +1406,9 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "field",
       "property": "color",
+      "attribute": "border",
       "options": {
         "state": ["hover"]
       }
@@ -743,7 +1421,9 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "field",
       "property": "color",
+      "attribute": "border",
       "options": {
         "state": ["hover"]
       }
@@ -756,7 +1436,9 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "field",
       "property": "color",
+      "attribute": "border",
       "options": {
         "state": ["hover"]
       }
@@ -769,9 +1451,11 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "field",
       "property": "color",
+      "attribute": "border",
       "options": {
-        "state": ["focus-+-hover"]
+        "state": ["focus", "hover"]
       }
     },
     "context": "Border",
@@ -782,9 +1466,11 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "field",
       "property": "color",
+      "attribute": "border",
       "options": {
-        "state": ["focus-+-hover"]
+        "state": ["focus", "hover"]
       }
     },
     "context": "Border",
@@ -795,9 +1481,11 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "field",
       "property": "color",
+      "attribute": "border",
       "options": {
-        "state": ["focus-+-hover"]
+        "state": ["focus", "hover"]
       }
     },
     "context": "Border",
@@ -808,9 +1496,11 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "field",
       "property": "color",
+      "attribute": "border",
       "options": {
-        "state": ["focus-+-not-hover"]
+        "state": ["focus"]
       }
     },
     "context": "Border",
@@ -821,9 +1511,11 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "field",
       "property": "color",
+      "attribute": "border",
       "options": {
-        "state": ["focus-+-not-hover"]
+        "state": ["focus"]
       }
     },
     "context": "Border",
@@ -834,9 +1526,11 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "field",
       "property": "color",
+      "attribute": "border",
       "options": {
-        "state": ["focus-+-not-hover"]
+        "state": ["focus"]
       }
     },
     "context": "Border",
@@ -847,6 +1541,7 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "value",
       "property": "content-color"
     },
     "context": "Value, label and icon",
@@ -857,6 +1552,7 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "value",
       "property": "content-color"
     },
     "context": "Value, label and icon",
@@ -867,7 +1563,9 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "content-color"
+      "part": "value",
+      "property": "content-color",
+      "options": { "state": ["focus", "hover"] }
     },
     "context": "Value, label and icon",
     "contextRole": ["value", "label", "icon"],
@@ -877,7 +1575,9 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "content-color"
+      "part": "value",
+      "property": "content-color",
+      "options": { "state": ["focus"] }
     },
     "context": "Value, label and icon",
     "contextRole": ["value", "label", "icon"],
@@ -887,16 +1587,7 @@
   {
     "scope": {
       "component": "search-field",
-      "property": "content-color"
-    },
-    "context": "Value, label and icon",
-    "contextRole": ["value", "label", "icon"],
-    "$ref": "c2c538e0-6f8d-4586-953a-b98ef40c9eca",
-    "uuid": "16df6d1f-fa49-5f7e-859c-f585f5d65fa2"
-  },
-  {
-    "scope": {
-      "component": "search-field",
+      "part": "value",
       "property": "color"
     },
     "context": "Value, label and icon",
@@ -907,6 +1598,7 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "value",
       "property": "color"
     },
     "context": "Value, label and icon",
@@ -917,6 +1609,7 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "value",
       "property": "color"
     },
     "context": "Value, label and icon",
@@ -927,6 +1620,7 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "field",
       "property": "content-color",
       "options": {
         "isDisabled": true
@@ -940,7 +1634,9 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "field",
       "property": "color",
+      "attribute": "border",
       "options": {
         "isDisabled": true
       }
@@ -953,6 +1649,7 @@
   {
     "scope": {
       "component": "search-field",
+      "part": "focus-indicator",
       "property": "color"
     },
     "context": "Focus ring",
@@ -974,5 +1671,109 @@
       "deprecatedComment": "Replaced by the shared aspect-ratio scale.",
       "replacedBy": "abe2fb5d-998a-4694-a67a-9363bb7db322"
     }
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "container",
+      "property": "width",
+      "options": { "size": "s" }
+    },
+    "context": "Width (default)",
+    "contextRole": ["width"],
+    "contextQualifier": "default",
+    "$ref": "053da3a7-a0f8-4bf5-aa28-16ee7e8c4d68",
+    "uuid": "75f6cc78-45f1-514b-b2c0-05d3ecf5f2fe"
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "container",
+      "property": "width",
+      "options": { "size": "s" }
+    },
+    "context": "Width (default)",
+    "contextRole": ["width"],
+    "contextQualifier": "default",
+    "$ref": "6d7d1e9c-e136-426f-be98-0402b96dacbd",
+    "uuid": "019b82f4-f7e6-5740-a83a-34529b851832"
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "container",
+      "property": "width",
+      "options": { "size": "m" }
+    },
+    "context": "Width (default)",
+    "contextRole": ["width"],
+    "contextQualifier": "default",
+    "$ref": "3b62cbb9-c136-4cdb-958e-64648a19e633",
+    "uuid": "7dd7665f-17f3-56b9-9c01-d8302d75a6f9"
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "container",
+      "property": "width",
+      "options": { "size": "m" }
+    },
+    "context": "Width (default)",
+    "contextRole": ["width"],
+    "contextQualifier": "default",
+    "$ref": "b8e998e4-6a5b-4a92-a8ba-49e345d5f785",
+    "uuid": "f9194eef-17fb-5aba-bff2-b732b9cc5652"
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "container",
+      "property": "width",
+      "options": { "size": "l" }
+    },
+    "context": "Width (default)",
+    "contextRole": ["width"],
+    "contextQualifier": "default",
+    "$ref": "4dd5493f-36d5-4d92-9fc8-875b3e738366",
+    "uuid": "8a82e7dc-5237-5c0b-a3ea-ba96ab0edfa0"
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "container",
+      "property": "width",
+      "options": { "size": "l" }
+    },
+    "context": "Width (default)",
+    "contextRole": ["width"],
+    "contextQualifier": "default",
+    "$ref": "0155ecd7-1542-4e6b-a6aa-539355afa76c",
+    "uuid": "114b155d-6c76-5d9f-ad6a-3fb95a5f342c"
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "container",
+      "property": "width",
+      "options": { "size": "xl" }
+    },
+    "context": "Width (default)",
+    "contextRole": ["width"],
+    "contextQualifier": "default",
+    "$ref": "61ba4dc9-8eb5-424e-86b3-a1cea51eda84",
+    "uuid": "58f4ff7b-6cf3-51e3-a99b-7365645f8b37"
+  },
+  {
+    "scope": {
+      "component": "search-field",
+      "part": "container",
+      "property": "width",
+      "options": { "size": "xl" }
+    },
+    "context": "Width (default)",
+    "contextRole": ["width"],
+    "contextQualifier": "default",
+    "$ref": "77312824-8aab-46de-97c9-6a003b0e3baf",
+    "uuid": "3ea9d326-ee81-5b73-9d3a-df37e533f683"
   }
 ]

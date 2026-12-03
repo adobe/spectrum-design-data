@@ -1,8 +1,7 @@
 [
   {
     "name": {
-      "property": "gradient-stop-1-genai",
-      "legacyKey": "gradient-stop-1-genai"
+      "property": "gradient-stop-1-genai"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/gradient-stop.json",
     "value": 0,
@@ -11,8 +10,7 @@
   },
   {
     "name": {
-      "property": "gradient-stop-1-premium",
-      "legacyKey": "gradient-stop-1-premium"
+      "property": "gradient-stop-1-premium"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/gradient-stop.json",
     "value": 0,
@@ -21,8 +19,7 @@
   },
   {
     "name": {
-      "property": "gradient-stop-2-genai",
-      "legacyKey": "gradient-stop-2-genai"
+      "property": "gradient-stop-2-genai"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/gradient-stop.json",
     "value": 0.3333,
@@ -31,8 +28,7 @@
   },
   {
     "name": {
-      "property": "gradient-stop-2-premium",
-      "legacyKey": "gradient-stop-2-premium"
+      "property": "gradient-stop-2-premium"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/gradient-stop.json",
     "value": 0.6666,
@@ -41,8 +37,7 @@
   },
   {
     "name": {
-      "property": "gradient-stop-3-genai",
-      "legacyKey": "gradient-stop-3-genai"
+      "property": "gradient-stop-3-genai"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/gradient-stop.json",
     "value": 1,
@@ -51,8 +46,7 @@
   },
   {
     "name": {
-      "property": "gradient-stop-3-premium",
-      "legacyKey": "gradient-stop-3-premium"
+      "property": "gradient-stop-3-premium"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/gradient-stop.json",
     "value": 1,
