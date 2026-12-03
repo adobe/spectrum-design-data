@@ -840,7 +840,7 @@ pub fn explore(
             {
                 (None, true)
             } else {
-                let t = picked(flat, &c.intent, *via, capabilities, &before.facets);
+                let t = picked(flat, &c.intent, None, capabilities, &before.facets);
                 if t.is_none() {
                     if let Some(g) = first_guard(flat, &c.intent) {
                         blocked.insert((c.intent.clone(), g));
