@@ -42,9 +42,47 @@ tasks:
       - "skills/design-data/SKILL.md"
       - "README.md"
 
+  snapshot:
+    # Regenerate the embedded Spectrum snapshot in skills/design-data/references/.
+    command: node
+    args:
+      - "scripts/build-snapshot.mjs"
+    deps:
+      # build-snapshot.mjs loads the MCP tool handlers, which import the wasm
+      # package; its main entry exists only after sdk-wasm:build.
+      - sdk-wasm:build
+    inputs:
+      - "scripts/build-snapshot.mjs"
+      - "package.json"
+      - "/tools/design-data-mcp/src/**/*"
+      - "/tools/design-data-mcp/package.json"
+      - "/packages/design-data/components/**/*.json"
+      - "/packages/design-data/guidelines/**/*.json"
+      - "/packages/design-data/package.json"
+      - "/sdk/wasm/package.json"
+      - "/sdk/wasm/pkg/node/**/*"
+      - "/pnpm-lock.yaml"
+    outputs:
+      - "skills/design-data/references"
+
+  snapshot-check:
+    # Fail when the committed snapshot differs from a fresh build. Not part of `test`:
+    # the snapshot is regenerated at release time (release.yml runs this before publish).
+    command: bash
+    args:
+      - -c
+      - >-
+        git diff --exit-code -- skills/design-data/references &&
+        test -z "$(git status --porcelain -- skills/design-data/references)"
+    deps:
+      - "~:snapshot"
+    options:
+      cache: false
+
   version:
     deps:
       - sync-pin
+      - snapshot
     command: node
     args:
       - "$workspaceRoot/scripts/sync-skill-version.mjs"
