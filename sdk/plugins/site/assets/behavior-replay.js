@@ -39,7 +39,7 @@ export const stepOptions = (step, def) =>
       .map(([k, v]) => [`opt.${k}`, v]),
   );
 
-const words = (s) =>
+export const words = (s) =>
   String(s)
     .replace(/([A-Z])/g, " $1")
     .toLowerCase()
@@ -66,13 +66,13 @@ export const altText = (name, file, step) => {
 
 // The live region's text for the step now shown: what it did, the resulting state as the
 // figure's text alternative, and the vector's status the page shows.
-export const announcement = (name, file, vector, at) => {
+export const announcement = (name, file, vector, at, alt = altText) => {
   if (at === 0) return `Start: ${vector.status}`;
   const step = vector.steps[at - 1];
   const parts = [
     `Step ${at} of ${vector.steps.length}: ${stepText(step, vector.platform)}`,
   ];
-  if (vector.status !== "not-applicable") parts.push(altText(name, file, step));
+  if (vector.status !== "not-applicable") parts.push(alt(name, file, step));
   parts.push(vector.status);
   return `${parts.join(". ")}.`;
 };

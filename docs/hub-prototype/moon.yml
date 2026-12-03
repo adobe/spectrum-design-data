@@ -51,5 +51,6 @@ tasks:
       - "test/**/*"
     deps:
       - sdk-wasm-behavior:build
+      - sdk-wasm-visual:build
     options:
       runInCI: false
