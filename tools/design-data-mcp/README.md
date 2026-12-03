@@ -65,6 +65,17 @@ check `provenance.designDataVersion` to see which dataset version is embedded.
 any network failure (offline/air-gapped use is unaffected); set
 `DESIGN_DATA_SKIP_VERSION_CHECK=1` to disable the check entirely.
 
+## One-shot from a shell
+
+Without an MCP client, run one tool and read its result on stdout:
+
+```bash
+npx -y @adobe/design-data-mcp@latest list
+npx -y @adobe/design-data-mcp@latest call design-data-component '{"id":"button"}'
+```
+
+`list` prints the tool names, one per line. `call <tool> [json-args]` prints the result as JSON. An image result (a PNG render) is written to a file in the temp directory and its `path` is printed instead of the bytes. PNG files stay in the temp directory; delete them when done. Empty arguments (`''`) mean `{}`; `-` and reading arguments from stdin are not supported. An unknown tool or bad arguments exit non-zero with a message on stderr.
+
 ## Tools
 
 | Tool                           | Description                                                                                                                                                                                       |

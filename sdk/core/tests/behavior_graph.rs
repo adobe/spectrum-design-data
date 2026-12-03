@@ -205,6 +205,7 @@ fn a_limit_sets_truncated_and_says_so() {
         Limits {
             max_states: 2,
             max_depth: 12,
+            ..Limits::default()
         },
     );
     assert!(g.truncated);
@@ -216,6 +217,7 @@ fn a_limit_sets_truncated_and_says_so() {
         Limits {
             max_states: 200,
             max_depth: 0,
+            ..Limits::default()
         },
     );
     assert!(g.truncated);
@@ -227,6 +229,7 @@ fn a_limit_sets_truncated_and_says_so() {
         Limits {
             max_states: 2,
             max_depth: 12,
+            ..Limits::default()
         },
     );
     assert!(g.truncated);
@@ -244,6 +247,7 @@ fn a_range_is_bucketed_not_enumerated() {
     let small = Limits {
         max_states: 20,
         max_depth: 12,
+        ..Limits::default()
     };
     assert!(!graph_with(&contract("slider"), small).truncated);
 }
@@ -552,4 +556,119 @@ fn every_node_and_edge_has_its_id_in_the_svg() {
         checked += 1;
     }
     assert!(checked > 20, "only {checked} contracts drawn");
+}
+
+fn interaction() -> Graph {
+    graph_with(
+        &contract("button"),
+        Limits {
+            interaction: true,
+            ..Limits::default()
+        },
+    )
+}
+
+fn has_edge(g: &Graph, from: &str, to: &str, intent: &str) -> bool {
+    g.edges
+        .iter()
+        .any(|e| e.from == from && e.to == to && e.intent == intent)
+}
+
+#[test]
+fn the_interaction_layer_is_found_by_stepping_the_runner() {
+    let g = interaction();
+    let ids: Vec<&str> = g.nodes.iter().map(|n| n.id.as_str()).collect();
+    assert_eq!(g.start_ids(), ["rest"]);
+    assert_eq!(ids.len(), 8, "{ids:?}");
+    assert!(!g.truncated);
+    assert!(has_edge(&g, "rest", "focusVisible", "focus via keyboard"));
+    assert!(has_edge(&g, "rest", "pressed", "press-start"));
+    assert!(has_edge(&g, "rest", "hovered", "pointer-enter"));
+    // Pointer focus draws no ring: from rest it changes nothing, from a ring it clears it.
+    assert!(!g
+        .edges
+        .iter()
+        .any(|e| e.from == "rest" && e.intent == "focus via pointer"));
+    assert!(has_edge(&g, "focusVisible", "rest", "focus via pointer"));
+    // press-end raises `press` only after press-start; without one nothing is drawn.
+    let ends: Vec<_> = g.edges.iter().filter(|e| e.intent == "press-end").collect();
+    assert!(!ends.is_empty());
+    assert!(ends
+        .iter()
+        .all(|e| e.emit == ["press"] && e.from.contains("pressed")));
+    assert!(!g
+        .edges
+        .iter()
+        .any(|e| e.from == "rest" && e.intent == "press-end"));
+}
+
+#[test]
+fn the_interaction_graph_is_deterministic_and_drawn_with_ids() {
+    let (a, b) = (interaction(), interaction());
+    assert_eq!(a, b);
+    let svg = a.to_svg();
+    assert_eq!(svg, b.to_svg());
+    assert!(svg.contains("data-node=\"rest\""));
+    assert!(svg.contains("data-edge="));
+    assert_eq!(
+        graph_with(&contract("button"), Limits::default()).component,
+        "button"
+    );
+}
+
+#[test]
+fn a_via_qualified_transition_labels_its_own_guard() {
+    let mut pats = patterns();
+    let interactive = pats
+        .iter_mut()
+        .find(|p| p.pattern == "interactive")
+        .unwrap();
+    let t = interactive.raw["transitions"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|t| t["on"] == "focus" && t["via"] == "keyboard")
+        .unwrap();
+    t["guard"] = json!({ "facet": "hovered", "is": "true" });
+    let model = Model::new(&contract("button"), &pats, &contracts()).unwrap();
+    let g = explore(
+        &model,
+        RegistryData::embedded(),
+        &all_capabilities(),
+        Limits {
+            interaction: true,
+            ..Limits::default()
+        },
+    )
+    .unwrap();
+    let e = edge(
+        &g,
+        "hovered",
+        "focusVisible + hovered",
+        "focus via keyboard",
+    )
+    .unwrap();
+    assert_eq!(e.guard.as_deref(), Some("hovered=true"));
+    assert!(edge(&g, "rest", "focusVisible", "focus via keyboard").is_none());
+}
+
+#[test]
+fn without_pointer_hover_nothing_is_hovered() {
+    let mut caps = all_capabilities();
+    caps.remove("pointer-hover");
+    let model = Model::new(&contract("button"), &patterns(), &contracts()).unwrap();
+    let g = explore(
+        &model,
+        RegistryData::embedded(),
+        &caps,
+        Limits {
+            interaction: true,
+            ..Limits::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(g.nodes.len(), 4, "{:?}", ids(&g));
+    assert!(!g.nodes.iter().any(|n| n.id.contains("hovered")));
+    assert!(!g.edges.iter().any(|e| e.intent == "pointer-enter"));
+    assert!(g.notes.iter().any(|n| n.contains("pointer-hover")));
 }

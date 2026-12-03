@@ -180,6 +180,17 @@ writeFileSync(
     ),
   ) + "\n",
 );
+// The interaction flag diagram every pointer or keyboard control shares, found by running the
+// runner (`behavior graph --layer interaction`); each contract sheet's diagram notes link to it.
+const interactionArgs = ["behavior", "graph", "button", "--layer", "interaction"];
+const cliOut = (...a) => execFileSync(cli, a, { cwd: root, encoding: "utf8" });
+writeFileSync(
+  join(data, "interaction-graph.json"),
+  JSON.stringify({
+    graph: JSON.parse(cliOut(...interactionArgs)),
+    svg: cliOut(...interactionArgs, "--format", "svg"),
+  }) + "\n",
+);
 cpSync(join(here, "specs"), join(dist, "specs"), { recursive: true });
 cpSync(data, join(dist, "specs/data"), { recursive: true });
 cpSync(changelogs, join(dist, "specs/data/changelog"), { recursive: true });
@@ -231,6 +242,7 @@ const specModules = [
   "behavior-view.js",
   "behavior.js",
   "coverage.js",
+  "interaction.js",
 ];
 const importMap = JSON.stringify({
   imports: Object.fromEntries(
@@ -242,6 +254,7 @@ for (const page of [
   "sheet.html",
   "behavior.html",
   "coverage.html",
+  "interaction.html",
 ]) {
   const p = join(dist, "specs", page);
   const html = readFileSync(p, "utf8")

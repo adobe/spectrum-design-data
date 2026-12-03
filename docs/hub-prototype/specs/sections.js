@@ -112,6 +112,11 @@ function sectionBlock(b, liveHref) {
         ? `<div class="do-dont">${list("do", "Do", b.do)}${list("dont", "Don\u2019t", b.dont)}</div>`
         : "");
   }
+  if (
+    b.id === "states--diagram-notes" &&
+    b.bullets?.some((n) => /separate layer/.test(n))
+  )
+    body += `<p><a href="interaction.html">Interaction flag diagram (hovered, pressed, focusVisible)</a></p>`;
   return `<div class="section-block" id="${esc(b.id)}">${title}${body}</div>`;
 }
 

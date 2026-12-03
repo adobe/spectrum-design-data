@@ -141,6 +141,14 @@
       "from": ["isSelected", "isCurrent"]
     },
     {
+      "id": "sortDirection",
+      "label": "Sort direction",
+      "description": "How a sortable column is ordered (aria-sort): `ascending`, `descending` or `none` (the default). Derived from `sortDirection`.",
+      "source": "state-group",
+      "values": ["ascending", "descending", "none"],
+      "from": ["sortDirection"]
+    },
+    {
       "id": "expanded",
       "label": "Expanded",
       "description": "Whether a disclosure item shows its content (aria-expanded). Derived from `isExpanded`.",

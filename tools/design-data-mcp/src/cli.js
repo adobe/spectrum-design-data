@@ -11,7 +11,14 @@
 
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { createMCPServer } from "./index.js";
+import { runOneShot } from "./oneshot.js";
 
-const server = createMCPServer();
-const transport = new StdioServerTransport();
-await server.connect(transport);
+const [command, ...rest] = process.argv.slice(2);
+
+if (command === "call" || command === "list") {
+  process.exitCode = await runOneShot([command, ...rest]);
+} else {
+  const server = createMCPServer();
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
+}
