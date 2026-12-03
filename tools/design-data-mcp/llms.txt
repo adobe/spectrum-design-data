@@ -16,6 +16,7 @@ access, no CLI binary, and no configuration required.
 - [Install in Claude Desktop (Extension)](https://github.com/adobe/spectrum-design-data/blob/main/tools/design-data-mcp/README.md#install-in-claude-desktop-extension)
 - [Setup via npx (Cursor / Claude Desktop manual config)](https://github.com/adobe/spectrum-design-data/blob/main/tools/design-data-mcp/README.md#setup-via-npx-cursor--claude-desktop-manual-config)
 - [Staying current](https://github.com/adobe/spectrum-design-data/blob/main/tools/design-data-mcp/README.md#staying-current)
+- [One-shot from a shell](https://github.com/adobe/spectrum-design-data/blob/main/tools/design-data-mcp/README.md#one-shot-from-a-shell)
 - [Tools](https://github.com/adobe/spectrum-design-data/blob/main/tools/design-data-mcp/README.md#tools)
 - [Fonts for PNG renders](https://github.com/adobe/spectrum-design-data/blob/main/tools/design-data-mcp/README.md#fonts-for-png-renders)
 - [Testing guideline content](https://github.com/adobe/spectrum-design-data/blob/main/tools/design-data-mcp/README.md#testing-guideline-content)
