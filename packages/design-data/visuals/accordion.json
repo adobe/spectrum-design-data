@@ -6,6 +6,20 @@
   "sizeScale": { "s": 100, "m": 200, "l": 300, "xl": 400 },
   "notVisual": ["isMultiple", "down", "headingLevel"],
   "parts": {
+    "focus-indicator": {
+      "kind": "ring",
+      "props": {
+        "stroke": {
+          "relationship": { "property": "color", "part": "focus-indicator" }
+        },
+        "strokeWidth": {
+          "relationship": { "property": "thickness", "part": "focus-indicator" }
+        },
+        "gapToParent": {
+          "relationship": { "property": "gap", "part": "focus-indicator" }
+        }
+      }
+    },
     "container": {
       "kind": "box",
       "children": ["container-divider", "accordion-item"],
@@ -61,7 +75,7 @@
     },
     "accordion-item": {
       "kind": "box",
-      "children": ["header", "content", "divider"],
+      "children": ["header", "content", "divider", "focus-indicator"],
       "props": {
         "direction": { "value": "column" },
         "align": { "value": "start" },
