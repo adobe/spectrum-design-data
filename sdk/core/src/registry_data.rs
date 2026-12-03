@@ -4066,6 +4066,14 @@ const FACETS_JSON: &str = r##"{
       "from": ["isSelected", "isCurrent"]
     },
     {
+      "id": "sortDirection",
+      "label": "Sort direction",
+      "description": "How a sortable column is ordered (aria-sort): `ascending`, `descending` or `none` (the default). Derived from `sortDirection`.",
+      "source": "state-group",
+      "values": ["ascending", "descending", "none"],
+      "from": ["sortDirection"]
+    },
+    {
       "id": "expanded",
       "label": "Expanded",
       "description": "Whether a disclosure item shows its content (aria-expanded). Derived from `isExpanded`.",
@@ -4252,6 +4260,12 @@ const INTENTS_JSON: &str = r##"{
       "label": "Decrement page",
       "description": "Decreases a ranged value by a page",
       "usedAs": ["keyboardIntents"]
+    },
+    {
+      "id": "sort",
+      "label": "Sort",
+      "description": "Activating a sortable column header requests a sort by that column. The behavior runner sorts nothing; the adapter sorts the data.",
+      "usedAs": ["intents"]
     },
     {
       "id": "set-min",
