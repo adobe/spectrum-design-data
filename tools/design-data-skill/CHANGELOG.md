@@ -1,5 +1,31 @@
 # @adobe/design-data-skill
 
+## 2.3.0
+
+### Minor Changes
+
+- [#2369](https://github.com/adobe/spectrum-design-data/pull/2369) [`86625cb`](https://github.com/adobe/spectrum-design-data/commit/86625cbb6160a70ce76a14b858db3dd51700629a) Thanks [@GarthDB](https://github.com/GarthDB)! - Ship an embedded Spectrum snapshot in the design-data skill so `npx skills add` installs data.
+  - **references/**: generated primer, tokens TSV, components, bindings and guideline index.
+  - **scripts/build-snapshot.mjs**: builds it through the MCP tool handlers, deterministically.
+  - **moon.yml**: `snapshot` runs before `version`, so the Version Packages PR regenerates it.
+
+- [#2371](https://github.com/adobe/spectrum-design-data/pull/2371) [`f5f7804`](https://github.com/adobe/spectrum-design-data/commit/f5f78042cebc5253893cf3aad09eae4054ecc890) Thanks [@GarthDB](https://github.com/GarthDB)! - The `design-data` skill answers offline from its bundled Spectrum snapshot, no MCP setup needed.
+  - **skills/design-data/scripts/lookup.mjs**: new script (Node builtins only, no network, Node
+    20.12 or newer): `primer`, `token`, `component`, `component search`, `bindings`, `guideline`.
+    It mirrors the `design-data-*` MCP tools as far as the snapshot allows.
+  - **skills/design-data/SKILL.md**: Setup points at the bundled data and `lookup.mjs`; new Offline
+    lookup section; a table of what still needs the MCP server (render, suggest, refinements,
+    token usage, full bindings, guideline pages).
+  - **README.md**: the offline route after `npx skills add adobe/spectrum-design-data`, and the
+    Node requirements (`skills` CLI 22.20 or newer, `lookup.mjs` 20.12 or newer).
+  - **test/lookup.test.js**: shape tests for every command and parity tests against the MCP
+    handlers.
+
+### Patch Changes
+
+- Updated dependencies [[`172cc0f`](https://github.com/adobe/spectrum-design-data/commit/172cc0f35fb9c6d7d94e5375146653db3832fbb6)]:
+  - @adobe/design-data-mcp@1.20.0
+
 ## 2.2.44
 
 ### Patch Changes
