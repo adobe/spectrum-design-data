@@ -25,14 +25,14 @@
         },
         "width": {
           "relationship": {
-            "property": "component-height-{sizeIndex}",
-            "context": "Button size"
+            "property": "height",
+            "part": "container"
           }
         },
         "height": {
           "relationship": {
-            "property": "component-height-{sizeIndex}",
-            "context": "Button size"
+            "property": "height",
+            "part": "container"
           }
         },
         "cornerRadius": {
@@ -57,7 +57,7 @@
             },
             "relationship": {
               "property": "size",
-              "context": "Cross icon size"
+              "part": "icon"
             }
           },
           {
@@ -68,7 +68,7 @@
             },
             "relationship": {
               "property": "size",
-              "context": "Cross icon size"
+              "part": "icon"
             }
           },
           {
@@ -79,7 +79,7 @@
             },
             "relationship": {
               "property": "size",
-              "context": "Cross icon size"
+              "part": "icon"
             }
           },
           {
@@ -90,7 +90,7 @@
             },
             "relationship": {
               "property": "size",
-              "context": "Cross icon size"
+              "part": "icon"
             }
           }
         ],
@@ -103,7 +103,7 @@
             },
             "relationship": {
               "property": "size",
-              "context": "Cross icon size"
+              "part": "icon"
             }
           },
           {
@@ -114,7 +114,7 @@
             },
             "relationship": {
               "property": "size",
-              "context": "Cross icon size"
+              "part": "icon"
             }
           },
           {
@@ -125,7 +125,7 @@
             },
             "relationship": {
               "property": "size",
-              "context": "Cross icon size"
+              "part": "icon"
             }
           },
           {
@@ -136,7 +136,7 @@
             },
             "relationship": {
               "property": "size",
-              "context": "Cross icon size"
+              "part": "icon"
             }
           }
         ],
@@ -144,7 +144,7 @@
           {
             "relationship": {
               "property": "content-color",
-              "context": "Cross icon"
+              "part": "icon"
             }
           },
           {
@@ -155,19 +155,21 @@
             },
             "relationship": {
               "property": "color",
-              "context": "Cross icon"
+              "part": "icon"
             }
           },
           {
             "when": {
               "options": {
-                "staticColor": "white",
-                "isDisabled": true
+                "staticColor": "white"
+              },
+              "facets": {
+                "disabled": "true"
               }
             },
             "relationship": {
               "property": "content-color",
-              "context": "Cross icon"
+              "part": "icon"
             }
           }
         ]
@@ -175,26 +177,23 @@
     },
     "focus-indicator": {
       "kind": "ring",
-      "visibleWhen": {
-        "states": ["keyboard-focus"]
-      },
       "props": {
         "stroke": {
           "relationship": {
             "property": "color",
-            "context": "Focus ring"
+            "part": "focus-indicator"
           }
         },
         "strokeWidth": {
           "relationship": {
             "property": "thickness",
-            "context": "Focus ring"
+            "part": "focus-indicator"
           }
         },
         "gapToParent": {
           "relationship": {
             "property": "gap",
-            "context": "Focus ring"
+            "part": "focus-indicator"
           }
         }
       }

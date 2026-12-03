@@ -1,8 +1,7 @@
 [
   {
     "name": {
-      "property": "android-elevation",
-      "legacyKey": "android-elevation"
+      "property": "android-elevation"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "value": "2dp",
@@ -2691,8 +2690,7 @@
   },
   {
     "name": {
-      "property": "vertical-align-items",
-      "legacyKey": "vertical-align-items"
+      "property": "vertical-align-items"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alignment.json",
     "value": "center",
@@ -2703,7 +2701,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-25",
       "scaleIndex": 25
     },
     "value": "1px",
@@ -2717,7 +2714,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-50",
       "scaleIndex": 50
     },
     "value": "2px",
@@ -2731,7 +2727,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-75",
       "scaleIndex": 75
     },
     "value": "4px",
@@ -2745,7 +2740,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-85",
       "scaleIndex": 85
     },
     "value": "6px",
@@ -2759,7 +2753,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-100",
       "scaleIndex": 100
     },
     "value": "8px",
@@ -2773,7 +2766,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-200",
       "scaleIndex": 200
     },
     "value": "12px",
@@ -2787,7 +2779,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-300",
       "scaleIndex": 300
     },
     "value": "16px",
@@ -2801,7 +2792,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-350",
       "scaleIndex": 350
     },
     "value": "20px",
@@ -2815,7 +2805,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-400",
       "scaleIndex": 400
     },
     "value": "24px",
@@ -2829,7 +2818,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-450",
       "scaleIndex": 450
     },
     "value": "28px",
@@ -2843,7 +2831,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-500",
       "scaleIndex": 500
     },
     "value": "32px",
@@ -2857,7 +2844,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-550",
       "scaleIndex": 550
     },
     "value": "36px",
@@ -2871,7 +2857,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-600",
       "scaleIndex": 600
     },
     "value": "40px",
@@ -2885,7 +2870,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-700",
       "scaleIndex": 700
     },
     "value": "48px",
@@ -2899,7 +2883,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-750",
       "scaleIndex": 750
     },
     "value": "56px",
@@ -2913,7 +2896,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-800",
       "scaleIndex": 800
     },
     "value": "64px",
@@ -2927,7 +2909,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-900",
       "scaleIndex": 900
     },
     "value": "80px",
@@ -2941,7 +2922,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-1000",
       "scaleIndex": 1000
     },
     "value": "96px",
@@ -2955,7 +2935,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-1100",
       "scaleIndex": 1100
     },
     "value": "120px",
@@ -2969,7 +2948,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-1200",
       "scaleIndex": 1200
     },
     "value": "144px",
@@ -2983,7 +2961,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-1300",
       "scaleIndex": 1300
     },
     "value": "192px",
@@ -2997,7 +2974,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-1400",
       "scaleIndex": 1400
     },
     "value": "240px",
@@ -3011,7 +2987,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-1500",
       "scaleIndex": 1500
     },
     "value": "288px",
@@ -3025,7 +3000,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-1600",
       "scaleIndex": 1600
     },
     "value": "352px",
@@ -3039,7 +3013,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-1700",
       "scaleIndex": 1700
     },
     "value": "416px",
@@ -3053,7 +3026,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-1800",
       "scaleIndex": 1800
     },
     "value": "512px",
@@ -3067,7 +3039,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-1900",
       "scaleIndex": 1900
     },
     "value": "608px",
@@ -3081,7 +3052,6 @@
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "name": {
       "property": "size",
-      "legacyKey": "size-2000",
       "scaleIndex": 2000
     },
     "value": "736px",

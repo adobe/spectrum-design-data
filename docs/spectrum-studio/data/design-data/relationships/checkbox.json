@@ -2,6 +2,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "size"
     },
     "context": "Control (size)",
@@ -13,6 +14,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "size"
     },
     "context": "Control (size)",
@@ -24,6 +26,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "size"
     },
     "context": "Control (size)",
@@ -35,6 +38,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "size"
     },
     "context": "Control (size)",
@@ -46,6 +50,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "size"
     },
     "context": "Control (size)",
@@ -57,6 +62,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "size"
     },
     "context": "Control (size)",
@@ -68,6 +74,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "size"
     },
     "context": "Control (size)",
@@ -79,6 +86,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "size"
     },
     "context": "Control (size)",
@@ -90,7 +98,14 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "space-between"
+      "property": "space-between",
+      "between": {
+        "from": "top",
+        "to": "control"
+      },
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (top edge to control)",
     "contextRole": ["spacing"],
@@ -101,7 +116,14 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "space-between"
+      "property": "space-between",
+      "between": {
+        "from": "top",
+        "to": "control"
+      },
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (top edge to control)",
     "contextRole": ["spacing"],
@@ -112,7 +134,14 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "space-between"
+      "property": "space-between",
+      "between": {
+        "from": "top",
+        "to": "control"
+      },
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (top edge to control)",
     "contextRole": ["spacing"],
@@ -123,7 +152,14 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "space-between"
+      "property": "space-between",
+      "between": {
+        "from": "top",
+        "to": "control"
+      },
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (top edge to control)",
     "contextRole": ["spacing"],
@@ -134,6 +170,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "background-color",
       "options": {
         "anyOf": [
@@ -154,6 +191,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "background-color",
       "options": {
         "anyOf": [
@@ -174,6 +212,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "background-color",
       "options": {
         "anyOf": [
@@ -194,6 +233,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "background-color",
       "options": {
         "anyOf": [
@@ -214,7 +254,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "component-height-75"
+      "part": "container",
+      "property": "minimum-height",
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Minimum height",
     "contextRole": ["height"],
@@ -224,7 +268,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "component-height-75"
+      "part": "container",
+      "property": "minimum-height",
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Minimum height",
     "contextRole": ["height"],
@@ -234,7 +282,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "component-height-100"
+      "part": "container",
+      "property": "minimum-height",
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Minimum height",
     "contextRole": ["height"],
@@ -244,7 +296,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "component-height-100"
+      "part": "container",
+      "property": "minimum-height",
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Minimum height",
     "contextRole": ["height"],
@@ -254,7 +310,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "component-height-200"
+      "part": "container",
+      "property": "minimum-height",
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Minimum height",
     "contextRole": ["height"],
@@ -264,7 +324,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "component-height-200"
+      "part": "container",
+      "property": "minimum-height",
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Minimum height",
     "contextRole": ["height"],
@@ -274,7 +338,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "component-height-300"
+      "part": "container",
+      "property": "minimum-height",
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Minimum height",
     "contextRole": ["height"],
@@ -284,7 +352,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "component-height-300"
+      "part": "container",
+      "property": "minimum-height",
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Minimum height",
     "contextRole": ["height"],
@@ -294,7 +366,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "component-size-difference"
+      "part": "container",
+      "property": "component-size-difference",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Component size (down)",
     "contextRole": ["size"],
@@ -305,7 +381,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "component-size-width-ratio"
+      "part": "container",
+      "property": "component-size-width-ratio",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Component size (down)",
     "contextRole": ["size"],
@@ -316,7 +396,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "component-size-minimum-perspective"
+      "part": "container",
+      "property": "component-size-minimum-perspective",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Component size (down)",
     "contextRole": ["size"],
@@ -327,6 +411,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "border-width"
     },
     "context": "Control (border)",
@@ -338,6 +423,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "corner-radius"
     },
     "context": "Control (rounding)",
@@ -349,6 +435,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "corner-radius"
     },
     "context": "Control (rounding)",
@@ -360,6 +447,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "corner-radius"
     },
     "context": "Control (rounding)",
@@ -371,6 +459,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "corner-radius"
     },
     "context": "Control (rounding)",
@@ -382,7 +471,14 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "space-between"
+      "property": "space-between",
+      "between": {
+        "from": "control",
+        "to": "label"
+      },
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (control to label)",
     "contextRole": ["spacing"],
@@ -393,7 +489,14 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "space-between"
+      "property": "space-between",
+      "between": {
+        "from": "control",
+        "to": "label"
+      },
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (control to label)",
     "contextRole": ["spacing"],
@@ -404,7 +507,14 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "space-between"
+      "property": "space-between",
+      "between": {
+        "from": "control",
+        "to": "label"
+      },
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (control to label)",
     "contextRole": ["spacing"],
@@ -415,7 +525,14 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "space-between"
+      "property": "space-between",
+      "between": {
+        "from": "control",
+        "to": "label"
+      },
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (control to label)",
     "contextRole": ["spacing"],
@@ -426,7 +543,14 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "component-top-to-text-75"
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "label"
+      },
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (top/bottom edge to label)",
     "contextRole": ["spacing"],
@@ -437,7 +561,14 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "component-top-to-text-100"
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "label"
+      },
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (top/bottom edge to label)",
     "contextRole": ["spacing"],
@@ -448,7 +579,14 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "component-top-to-text-200"
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "label"
+      },
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (top/bottom edge to label)",
     "contextRole": ["spacing"],
@@ -459,7 +597,14 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "component-top-to-text-300"
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "label"
+      },
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (top/bottom edge to label)",
     "contextRole": ["spacing"],
@@ -470,7 +615,14 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "component-bottom-to-text-75"
+      "property": "space-between",
+      "between": {
+        "from": "bottom-edge",
+        "to": "label"
+      },
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (top/bottom edge to label)",
     "contextRole": ["spacing"],
@@ -481,7 +633,14 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "component-bottom-to-text-100"
+      "property": "space-between",
+      "between": {
+        "from": "bottom-edge",
+        "to": "label"
+      },
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (top/bottom edge to label)",
     "contextRole": ["spacing"],
@@ -492,7 +651,14 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "component-bottom-to-text-200"
+      "property": "space-between",
+      "between": {
+        "from": "bottom-edge",
+        "to": "label"
+      },
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (top/bottom edge to label)",
     "contextRole": ["spacing"],
@@ -503,7 +669,14 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "component-bottom-to-text-300"
+      "property": "space-between",
+      "between": {
+        "from": "bottom-edge",
+        "to": "label"
+      },
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (top/bottom edge to label)",
     "contextRole": ["spacing"],
@@ -514,6 +687,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "focus-indicator",
       "property": "thickness"
     },
     "context": "Focus ring",
@@ -524,6 +698,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "focus-indicator",
       "property": "gap"
     },
     "context": "Focus ring",
@@ -534,6 +709,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "container",
       "property": "spacing"
     },
     "context": "Checkbox group spacing (horizontal)",
@@ -545,6 +721,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "label",
       "property": "content-color"
     },
     "context": "Label",
@@ -555,7 +732,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "content-color"
+      "part": "label",
+      "property": "content-color",
+      "options": {
+        "state": ["hover"]
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -565,7 +746,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "content-color"
+      "part": "label",
+      "property": "content-color",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -575,7 +760,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "content-color"
+      "part": "label",
+      "property": "content-color",
+      "options": {
+        "state": ["keyboard-focus"]
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -585,6 +774,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "color"
     },
     "context": "Control",
@@ -595,6 +785,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "color"
     },
     "context": "Control",
@@ -605,6 +796,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "color"
     },
     "context": "Control",
@@ -615,6 +807,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "content-color"
     },
     "context": "Control",
@@ -625,7 +818,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "content-color"
+      "part": "box",
+      "property": "content-color",
+      "options": {
+        "state": ["hover"]
+      }
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -635,7 +832,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "content-color"
+      "part": "box",
+      "property": "content-color",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -645,7 +846,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "content-color"
+      "part": "box",
+      "property": "content-color",
+      "options": {
+        "state": ["keyboard-focus"]
+      }
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -655,6 +860,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "content-color",
       "options": {
         "isDisabled": true
@@ -668,6 +874,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "background-color",
       "options": {
         "anyOf": [
@@ -689,6 +896,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "background-color",
       "options": {
         "anyOf": [
@@ -712,6 +920,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "background-color",
       "options": {
         "anyOf": [
@@ -735,6 +944,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "background-color",
       "options": {
         "anyOf": [
@@ -758,6 +968,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "background-color",
       "options": {
         "anyOf": [
@@ -781,6 +992,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "label",
       "property": "content-color",
       "options": {
         "isDisabled": true
@@ -794,6 +1006,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "focus-indicator",
       "property": "color"
     },
     "context": "Focus ring",
@@ -804,6 +1017,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "content-color",
       "options": {
         "isError": true,
@@ -818,6 +1032,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "content-color",
       "options": {
         "isError": true,
@@ -832,6 +1047,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "content-color",
       "options": {
         "isError": true,
@@ -846,6 +1062,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "content-color",
       "options": {
         "isError": true,
@@ -860,6 +1077,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "background-color",
       "options": {
         "anyOf": [
@@ -882,6 +1100,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "background-color",
       "options": {
         "anyOf": [
@@ -904,6 +1123,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "background-color",
       "options": {
         "anyOf": [
@@ -926,6 +1146,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "box",
       "property": "background-color",
       "options": {
         "anyOf": [
@@ -948,6 +1169,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "label",
       "property": "font-family"
     },
     "context": "Label",
@@ -958,6 +1180,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "label",
       "property": "font-weight"
     },
     "context": "Label",
@@ -968,6 +1191,7 @@
   {
     "scope": {
       "component": "checkbox",
+      "part": "label",
       "property": "font-style"
     },
     "context": "Label",
@@ -978,7 +1202,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "font-size-75"
+      "part": "label",
+      "property": "font-size",
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -988,7 +1216,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "font-size-75"
+      "part": "label",
+      "property": "font-size",
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -998,7 +1230,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "font-size-100"
+      "part": "label",
+      "property": "font-size",
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1008,7 +1244,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "font-size-100"
+      "part": "label",
+      "property": "font-size",
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1018,7 +1258,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "font-size-200"
+      "part": "label",
+      "property": "font-size",
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1028,7 +1272,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "font-size-200"
+      "part": "label",
+      "property": "font-size",
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1038,7 +1286,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "font-size-300"
+      "part": "label",
+      "property": "font-size",
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1048,7 +1300,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "font-size-300"
+      "part": "label",
+      "property": "font-size",
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1058,7 +1314,8 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "line-height-100"
+      "part": "label",
+      "property": "line-height"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1068,7 +1325,8 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "line-height-100"
+      "part": "label",
+      "property": "line-height"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1446,7 +1704,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "line-height-font-size-75"
+      "part": "label",
+      "property": "line-height",
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1456,7 +1718,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "line-height-font-size-75"
+      "part": "label",
+      "property": "line-height",
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1466,7 +1732,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "line-height-font-size-100"
+      "part": "label",
+      "property": "line-height",
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1476,7 +1746,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "line-height-font-size-100"
+      "part": "label",
+      "property": "line-height",
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1486,7 +1760,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "line-height-font-size-200"
+      "part": "label",
+      "property": "line-height",
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1496,7 +1774,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "line-height-font-size-200"
+      "part": "label",
+      "property": "line-height",
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1506,7 +1788,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "line-height-font-size-300"
+      "part": "label",
+      "property": "line-height",
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1516,7 +1802,11 @@
   {
     "scope": {
       "component": "checkbox",
-      "property": "line-height-font-size-300"
+      "part": "label",
+      "property": "line-height",
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Label",
     "contextRole": ["label"],

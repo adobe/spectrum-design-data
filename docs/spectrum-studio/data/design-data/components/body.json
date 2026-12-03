@@ -13,9 +13,6 @@
     "script": {
       "$ref": "https://opensource.adobe.com/spectrum-design-data/schemas/types/typography-script.json"
     },
-    "classification": {
-      "$ref": "https://opensource.adobe.com/spectrum-design-data/schemas/types/typography-classification.json"
-    },
     "size": {
       "type": "string",
       "pattern": "^(x{0,2}s|m|x{0,3}l)$",
@@ -46,9 +43,41 @@
           "value": "xxxl"
         }
       ]
+    },
+    "emphasis": {
+      "type": "array",
+      "uniqueItems": true,
+      "values": [
+        {
+          "value": "emphasized"
+        },
+        {
+          "value": "strong"
+        }
+      ],
+      "description": "Emphasis modifiers layered on the style, as a set (for example [\"strong\", \"emphasized\"]). Not the CSS font-weight axis."
+    },
+    "family": {
+      "type": "string",
+      "default": "sans-serif",
+      "description": "Typeface family of the text run.",
+      "values": [
+        {
+          "value": "sans-serif"
+        },
+        {
+          "value": "serif"
+        }
+      ]
     }
   },
   "anatomy": [
+    {
+      "name": "container",
+      "description": "Root of the component: the block that holds the text run.",
+      "required": true,
+      "contains": ["text"]
+    },
     {
       "name": "text",
       "description": "Text run styled by the typography token set.",
@@ -56,9 +85,9 @@
     }
   ],
   "anatomyReview": {
-    "status": "draft",
+    "status": "reviewed",
     "reviewedIn": "1.0.0-draft",
-    "notes": "No Figma component; text style only (React Spectrum / relationship label contexts). One minimal text part. 'Margins' spacing contexts are layout, not a part."
+    "notes": "No Figma component; the style exists only as text styles (Figma), a font macro value (React Spectrum) and one Typography stylesheet (SWC). Keep five components, one family. The text part holds the type style; margins are properties of it. The container part is a recipe-drawing root: the engine needs a box root and a root text part draws nothing, so the part owns only recipe alignment values; a spec change to allow a recipe-only root is tracked separately."
   },
   "lifecycle": {
     "introduced": "1.0.0-draft"

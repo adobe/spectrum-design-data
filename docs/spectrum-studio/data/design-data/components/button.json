@@ -148,6 +148,11 @@
     "isDisabled": { "type": "boolean", "default": false },
     "isPending": { "type": "boolean", "default": false },
     "isLabelHidden": { "type": "boolean", "default": false },
+    "isLabelWrapped": {
+      "type": "boolean",
+      "default": false,
+      "description": "The label wraps onto more than one line."
+    },
     "icon": {
       "$ref": "https://opensource.adobe.com/spectrum-design-data/schemas/types/workflow-icon.json",
       "description": "Icon placed at the start of the button. Required when isLabelHidden is true."
@@ -183,10 +188,14 @@
   "slots": [
     {
       "name": "default",
-      "description": "Text label of the button.",
-      "required": false
+      "part": "label",
+      "description": "Text label of the button."
     },
-    { "name": "icon", "description": "Icon placed at the start of the button." }
+    {
+      "name": "icon",
+      "part": "icon",
+      "description": "Icon placed at the start of the button."
+    }
   ],
   "anatomy": [
     {
@@ -195,19 +204,27 @@
       "required": true,
       "contains": ["icon", "progress", "label"]
     },
-    { "name": "icon", "description": "Leading icon." },
+    {
+      "name": "icon",
+      "description": "Leading icon.",
+      "presentWhen": { "options": { "isPending": false } }
+    },
     {
       "name": "progress",
-      "description": "Progress indicator shown in place of the icon and label while an action is pending."
+      "description": "Progress indicator shown in place of the icon and label while an action is pending.",
+      "presentWhen": { "options": { "isPending": true } }
     },
     {
       "name": "label",
-      "description": "Button text. Hidden when the label is hidden or the button is pending."
+      "description": "Button text. Hidden when the label is hidden or the button is pending.",
+      "presentWhen": {
+        "options": { "isLabelHidden": false, "isPending": false }
+      }
     },
     {
       "name": "focus-indicator",
       "description": "Outline drawn outside the container for keyboard focus.",
-      "presentIn": ["keyboard-focus"]
+      "presentWhen": { "states": ["keyboard-focus"] }
     }
   ],
   "anatomyReview": {

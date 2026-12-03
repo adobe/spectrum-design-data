@@ -58,8 +58,7 @@
     "name": {
       "anatomy": "overlay",
       "property": "opacity",
-      "colorScheme": "light",
-      "legacyKey": "overlay-opacity"
+      "colorScheme": "light"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/opacity.json",
     "value": "0.4",
@@ -71,8 +70,7 @@
     "name": {
       "anatomy": "overlay",
       "property": "opacity",
-      "colorScheme": "dark",
-      "legacyKey": "overlay-opacity"
+      "colorScheme": "dark"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/opacity.json",
     "value": "0.6",
@@ -84,8 +82,7 @@
     "name": {
       "anatomy": "overlay",
       "property": "opacity",
-      "colorScheme": "wireframe",
-      "legacyKey": "overlay-opacity"
+      "colorScheme": "wireframe"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/opacity.json",
     "value": "0.4",

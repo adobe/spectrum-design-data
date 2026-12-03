@@ -25,14 +25,14 @@
         },
         "width": {
           "relationship": {
-            "property": "component-height-{sizeIndex}",
-            "context": "Button size"
+            "property": "height",
+            "part": "container"
           }
         },
         "height": {
           "relationship": {
-            "property": "component-height-{sizeIndex}",
-            "context": "Button size"
+            "property": "height",
+            "part": "container"
           }
         },
         "cornerRadius": {
@@ -42,144 +42,162 @@
         "fill": [
           {
             "when": {
-              "states": ["hover"],
-              "options": {
-                "isDisabled": false
+              "facets": {
+                "disabled": "false",
+                "hovered": "true"
               }
             },
             "relationship": {
               "property": "color",
-              "context": "Background"
+              "part": "container"
             }
           },
           {
             "when": {
-              "states": ["hover"],
               "options": {
-                "isDisabled": false,
                 "staticColor": "white"
+              },
+              "facets": {
+                "disabled": "false",
+                "hovered": "true"
               }
             },
             "relationship": {
               "property": "color",
-              "context": "Background (static white)"
+              "part": "container"
             }
           },
           {
             "when": {
-              "states": ["hover"],
               "options": {
-                "isDisabled": false,
                 "staticColor": "black"
+              },
+              "facets": {
+                "disabled": "false",
+                "hovered": "true"
               }
             },
             "relationship": {
               "property": "color",
-              "context": "Background (static black)"
+              "part": "container"
             }
           },
           {
             "when": {
-              "states": ["down"],
-              "options": {
-                "isDisabled": false
+              "facets": {
+                "disabled": "false",
+                "pressed": "true"
               }
             },
             "relationship": {
               "property": "color",
-              "context": "Background"
+              "part": "container"
             }
           },
           {
             "when": {
-              "states": ["down"],
               "options": {
-                "isDisabled": false,
                 "staticColor": "white"
+              },
+              "facets": {
+                "disabled": "false",
+                "pressed": "true"
               }
             },
             "relationship": {
               "property": "color",
-              "context": "Background (static white)"
+              "part": "container"
             }
           },
           {
             "when": {
-              "states": ["down"],
               "options": {
-                "isDisabled": false,
                 "staticColor": "black"
+              },
+              "facets": {
+                "disabled": "false",
+                "pressed": "true"
               }
             },
             "relationship": {
               "property": "color",
-              "context": "Background (static black)"
+              "part": "container"
             }
           },
           {
             "when": {
-              "states": ["keyboard-focus"],
-              "options": {
-                "isDisabled": false
+              "facets": {
+                "disabled": "false",
+                "focusVisible": "true"
               }
             },
             "relationship": {
               "property": "color",
-              "context": "Background"
+              "part": "container"
             }
           },
           {
             "when": {
-              "states": ["keyboard-focus"],
               "options": {
-                "isDisabled": false,
                 "staticColor": "white"
+              },
+              "facets": {
+                "disabled": "false",
+                "focusVisible": "true"
               }
             },
             "relationship": {
               "property": "color",
-              "context": "Background (static white)"
+              "part": "container"
             }
           },
           {
             "when": {
-              "states": ["keyboard-focus"],
               "options": {
-                "isDisabled": false,
                 "staticColor": "black"
+              },
+              "facets": {
+                "disabled": "false",
+                "focusVisible": "true"
               }
             },
             "relationship": {
               "property": "color",
-              "context": "Background (static black)"
+              "part": "container"
             }
           }
         ],
         "pressDifference": {
           "when": {
-            "states": ["down"]
+            "facets": {
+              "pressed": "true"
+            }
           },
           "relationship": {
             "property": "component-size-difference",
-            "context": "Button size (down)"
+            "part": "container"
           }
         },
         "pressWidthRatio": {
           "when": {
-            "states": ["down"]
+            "facets": {
+              "pressed": "true"
+            }
           },
           "relationship": {
             "property": "component-size-width-ratio",
-            "context": "Button size (down)"
+            "part": "container"
           }
         },
         "pressMinPerspective": {
           "when": {
-            "states": ["down"]
+            "facets": {
+              "pressed": "true"
+            }
           },
           "relationship": {
             "property": "component-size-minimum-perspective",
-            "context": "Button size (down)"
+            "part": "container"
           }
         }
       }
@@ -200,7 +218,7 @@
             },
             "relationship": {
               "property": "size",
-              "context": "Cross icon size"
+              "part": "icon"
             }
           },
           {
@@ -211,7 +229,7 @@
             },
             "relationship": {
               "property": "size",
-              "context": "Cross icon size"
+              "part": "icon"
             }
           },
           {
@@ -222,7 +240,7 @@
             },
             "relationship": {
               "property": "size",
-              "context": "Cross icon size"
+              "part": "icon"
             }
           },
           {
@@ -233,7 +251,7 @@
             },
             "relationship": {
               "property": "size",
-              "context": "Cross icon size"
+              "part": "icon"
             }
           }
         ],
@@ -246,7 +264,7 @@
             },
             "relationship": {
               "property": "size",
-              "context": "Cross icon size"
+              "part": "icon"
             }
           },
           {
@@ -257,7 +275,7 @@
             },
             "relationship": {
               "property": "size",
-              "context": "Cross icon size"
+              "part": "icon"
             }
           },
           {
@@ -268,7 +286,7 @@
             },
             "relationship": {
               "property": "size",
-              "context": "Cross icon size"
+              "part": "icon"
             }
           },
           {
@@ -279,7 +297,7 @@
             },
             "relationship": {
               "property": "size",
-              "context": "Cross icon size"
+              "part": "icon"
             }
           }
         ],
@@ -287,7 +305,7 @@
           {
             "relationship": {
               "property": "content-color",
-              "context": "Cross icon"
+              "part": "icon"
             }
           },
           {
@@ -298,7 +316,7 @@
             },
             "relationship": {
               "property": "color",
-              "context": "Cross icon (static white)"
+              "part": "icon"
             }
           },
           {
@@ -309,7 +327,7 @@
             },
             "relationship": {
               "property": "color",
-              "context": "Cross icon (static black)"
+              "part": "icon"
             }
           }
         ]
@@ -317,15 +335,12 @@
     },
     "focus-indicator": {
       "kind": "ring",
-      "visibleWhen": {
-        "states": ["keyboard-focus"]
-      },
       "props": {
         "stroke": [
           {
             "relationship": {
               "property": "color",
-              "context": "Focus ring"
+              "part": "focus-indicator"
             }
           },
           {
@@ -336,7 +351,7 @@
             },
             "relationship": {
               "property": "color",
-              "context": "Focus ring (static white)"
+              "part": "focus-indicator"
             }
           },
           {
@@ -347,20 +362,20 @@
             },
             "relationship": {
               "property": "color",
-              "context": "Focus ring (static black)"
+              "part": "focus-indicator"
             }
           }
         ],
         "strokeWidth": {
           "relationship": {
             "property": "thickness",
-            "context": "Focus ring"
+            "part": "focus-indicator"
           }
         },
         "gapToParent": {
           "relationship": {
             "property": "gap",
-            "context": "Focus ring"
+            "part": "focus-indicator"
           }
         }
       }

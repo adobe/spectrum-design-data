@@ -20,7 +20,7 @@
           },
           "relationship": {
             "property": "thickness",
-            "context": "Thickness"
+            "part": "line"
           }
         },
         "width": {
@@ -31,7 +31,7 @@
           },
           "relationship": {
             "property": "thickness",
-            "context": "Thickness"
+            "part": "line"
           }
         },
         "minWidth": {
@@ -41,8 +41,8 @@
             }
           },
           "relationship": {
-            "property": "horizontal-minimum-width",
-            "context": "Horizontal"
+            "property": "minimum-width",
+            "part": "line"
           }
         },
         "minHeight": {
@@ -52,8 +52,8 @@
             }
           },
           "relationship": {
-            "property": "vertical-minimum-height",
-            "context": "Vertical"
+            "property": "minimum-height",
+            "part": "line"
           }
         },
         "cornerRadius": {
@@ -63,7 +63,7 @@
         "fill": {
           "relationship": {
             "property": "color",
-            "context": "Fill"
+            "part": "line"
           }
         }
       }

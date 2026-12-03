@@ -2,6 +2,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "container",
       "property": "width"
     },
     "context": "Width (default)",
@@ -13,6 +14,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "container",
       "property": "width"
     },
     "context": "Width (default)",
@@ -24,6 +26,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "container",
       "property": "width"
     },
     "context": "Width (default)",
@@ -35,6 +38,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "container",
       "property": "width"
     },
     "context": "Width (default)",
@@ -46,6 +50,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "container",
       "property": "width"
     },
     "context": "Width (default)",
@@ -57,6 +62,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "container",
       "property": "width"
     },
     "context": "Width (default)",
@@ -68,6 +74,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "container",
       "property": "width"
     },
     "context": "Width (default)",
@@ -79,6 +86,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "container",
       "property": "width"
     },
     "context": "Width (default)",
@@ -90,6 +98,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "container",
       "property": "minimum-width-multiplier"
     },
     "context": "Width (minimum)",
@@ -101,7 +110,11 @@
   {
     "scope": {
       "component": "picker",
-      "property": "component-height-75"
+      "part": "field",
+      "property": "height",
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -111,7 +124,11 @@
   {
     "scope": {
       "component": "picker",
-      "property": "component-height-75"
+      "part": "field",
+      "property": "height",
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -121,7 +138,11 @@
   {
     "scope": {
       "component": "picker",
-      "property": "component-height-100"
+      "part": "field",
+      "property": "height",
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -131,7 +152,11 @@
   {
     "scope": {
       "component": "picker",
-      "property": "component-height-100"
+      "part": "field",
+      "property": "height",
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -141,7 +166,11 @@
   {
     "scope": {
       "component": "picker",
-      "property": "component-height-200"
+      "part": "field",
+      "property": "height",
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -151,7 +180,11 @@
   {
     "scope": {
       "component": "picker",
-      "property": "component-height-200"
+      "part": "field",
+      "property": "height",
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -161,7 +194,11 @@
   {
     "scope": {
       "component": "picker",
-      "property": "component-height-300"
+      "part": "field",
+      "property": "height",
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -171,7 +208,11 @@
   {
     "scope": {
       "component": "picker",
-      "property": "component-height-300"
+      "part": "field",
+      "property": "height",
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -181,6 +222,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "field",
       "property": "corner-radius"
     },
     "context": "Rounding",
@@ -191,6 +233,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "field",
       "property": "corner-radius"
     },
     "context": "Rounding",
@@ -201,6 +244,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "field",
       "property": "corner-radius"
     },
     "context": "Rounding",
@@ -211,6 +255,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "field",
       "property": "corner-radius"
     },
     "context": "Rounding",
@@ -221,7 +266,15 @@
   {
     "scope": {
       "component": "picker",
-      "property": "component-edge-to-text-75"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "value"
+      },
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (start/end edge to value)",
     "contextRole": ["spacing"],
@@ -232,7 +285,34 @@
   {
     "scope": {
       "component": "picker",
-      "property": "component-edge-to-text-75"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "value",
+        "to": "end-edge"
+      },
+      "options": {
+        "size": "s"
+      }
+    },
+    "context": "Spacing (start/end edge to value)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "start/end edge to value",
+    "$ref": "ba072414-2cdd-4773-86a5-11ca47c08e23",
+    "uuid": "71bf3553-513f-5652-b815-131592b1387a"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "value"
+      },
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (start/end edge to value)",
     "contextRole": ["spacing"],
@@ -243,7 +323,34 @@
   {
     "scope": {
       "component": "picker",
-      "property": "component-edge-to-text-100"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "value",
+        "to": "end-edge"
+      },
+      "options": {
+        "size": "s"
+      }
+    },
+    "context": "Spacing (start/end edge to value)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "start/end edge to value",
+    "$ref": "6b43633d-8f29-4c24-b26e-687d6f161bce",
+    "uuid": "a5fcc519-0913-5bf7-a8ac-d34e832156b4"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "value"
+      },
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (start/end edge to value)",
     "contextRole": ["spacing"],
@@ -254,7 +361,34 @@
   {
     "scope": {
       "component": "picker",
-      "property": "component-edge-to-text-100"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "value",
+        "to": "end-edge"
+      },
+      "options": {
+        "size": "m"
+      }
+    },
+    "context": "Spacing (start/end edge to value)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "start/end edge to value",
+    "$ref": "52a75511-eb1b-4de2-a1bb-959365d8dc1a",
+    "uuid": "7b6ab668-7bb7-520e-873d-eef3da3d95ff"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "value"
+      },
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (start/end edge to value)",
     "contextRole": ["spacing"],
@@ -265,7 +399,34 @@
   {
     "scope": {
       "component": "picker",
-      "property": "component-edge-to-text-200"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "value",
+        "to": "end-edge"
+      },
+      "options": {
+        "size": "m"
+      }
+    },
+    "context": "Spacing (start/end edge to value)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "start/end edge to value",
+    "$ref": "71731484-e759-4a5f-89ed-9fe04ac19aed",
+    "uuid": "b35226d4-cbb0-5cce-9634-2c438c6cfcb4"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "value"
+      },
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (start/end edge to value)",
     "contextRole": ["spacing"],
@@ -276,7 +437,34 @@
   {
     "scope": {
       "component": "picker",
-      "property": "component-edge-to-text-200"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "value",
+        "to": "end-edge"
+      },
+      "options": {
+        "size": "l"
+      }
+    },
+    "context": "Spacing (start/end edge to value)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "start/end edge to value",
+    "$ref": "ece70425-e509-45cc-8336-76fc8afdb921",
+    "uuid": "cad3ad59-2b1b-5e2a-a399-371ffff88c01"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "value"
+      },
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (start/end edge to value)",
     "contextRole": ["spacing"],
@@ -287,7 +475,34 @@
   {
     "scope": {
       "component": "picker",
-      "property": "component-edge-to-text-300"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "value",
+        "to": "end-edge"
+      },
+      "options": {
+        "size": "l"
+      }
+    },
+    "context": "Spacing (start/end edge to value)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "start/end edge to value",
+    "$ref": "38e5af78-cb3e-4ff4-9849-28f9d4c56a38",
+    "uuid": "844f69ab-071b-5284-a43e-cce3f1ef7b5a"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "value"
+      },
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (start/end edge to value)",
     "contextRole": ["spacing"],
@@ -298,7 +513,34 @@
   {
     "scope": {
       "component": "picker",
-      "property": "component-edge-to-text-300"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "value",
+        "to": "end-edge"
+      },
+      "options": {
+        "size": "xl"
+      }
+    },
+    "context": "Spacing (start/end edge to value)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "start/end edge to value",
+    "$ref": "b32fb20b-31a7-43da-ba38-b9a177d0cffa",
+    "uuid": "543ac9f8-50f8-5fce-a077-2f68b0f19d3b"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "value"
+      },
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (start/end edge to value)",
     "contextRole": ["spacing"],
@@ -309,7 +551,31 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "value",
+        "to": "end-edge"
+      },
+      "options": {
+        "size": "xl"
+      }
+    },
+    "context": "Spacing (start/end edge to value)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "start/end edge to value",
+    "$ref": "698fa3d4-32dc-4cd2-bb79-d320effd8674",
+    "uuid": "533f00bd-228b-5311-b26f-6dec451cc44e"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "start-edge",
+        "to": "value"
+      }
     },
     "context": "Spacing (start/end edge to value)",
     "contextRole": ["spacing"],
@@ -320,6 +586,23 @@
   {
     "scope": {
       "component": "picker",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "value",
+        "to": "end-edge"
+      }
+    },
+    "context": "Spacing (start/end edge to value)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "start/end edge to value",
+    "$ref": "3f7cee20-c187-4066-be4b-f5a1335736f5",
+    "uuid": "b10d3a44-a717-596a-9f0b-c44fe91fd267"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "focus-indicator",
       "property": "thickness"
     },
     "context": "Focus indicator",
@@ -330,6 +613,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "focus-indicator",
       "property": "gap"
     },
     "context": "Focus indicator",
@@ -340,6 +624,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "field",
       "property": "component-size-difference"
     },
     "context": "Component size (down)",
@@ -351,6 +636,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "field",
       "property": "component-size-width-ratio"
     },
     "context": "Component size (down)",
@@ -362,6 +648,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "field",
       "property": "component-size-minimum-perspective"
     },
     "context": "Component size (down)",
@@ -373,7 +660,11 @@
   {
     "scope": {
       "component": "picker",
-      "property": "workflow-icon-size-75"
+      "part": "prefix",
+      "property": "minimum-width",
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Prefix min-width",
     "contextRole": ["width"],
@@ -383,7 +674,11 @@
   {
     "scope": {
       "component": "picker",
-      "property": "workflow-icon-size-75"
+      "part": "prefix",
+      "property": "minimum-width",
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Prefix min-width",
     "contextRole": ["width"],
@@ -393,7 +688,11 @@
   {
     "scope": {
       "component": "picker",
-      "property": "workflow-icon-size-100"
+      "part": "prefix",
+      "property": "minimum-width",
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Prefix min-width",
     "contextRole": ["width"],
@@ -403,7 +702,11 @@
   {
     "scope": {
       "component": "picker",
-      "property": "workflow-icon-size-100"
+      "part": "prefix",
+      "property": "minimum-width",
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Prefix min-width",
     "contextRole": ["width"],
@@ -413,7 +716,11 @@
   {
     "scope": {
       "component": "picker",
-      "property": "workflow-icon-size-200"
+      "part": "prefix",
+      "property": "minimum-width",
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Prefix min-width",
     "contextRole": ["width"],
@@ -423,7 +730,11 @@
   {
     "scope": {
       "component": "picker",
-      "property": "workflow-icon-size-200"
+      "part": "prefix",
+      "property": "minimum-width",
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Prefix min-width",
     "contextRole": ["width"],
@@ -433,7 +744,11 @@
   {
     "scope": {
       "component": "picker",
-      "property": "workflow-icon-size-300"
+      "part": "prefix",
+      "property": "minimum-width",
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Prefix min-width",
     "contextRole": ["width"],
@@ -443,7 +758,11 @@
   {
     "scope": {
       "component": "picker",
-      "property": "workflow-icon-size-300"
+      "part": "prefix",
+      "property": "minimum-width",
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Prefix min-width",
     "contextRole": ["width"],
@@ -453,18 +772,34 @@
   {
     "scope": {
       "component": "picker",
-      "property": "end-edge-to-disclosure-icon-quiet"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "end-edge",
+        "to": "disclosure-icon"
+      },
+      "options": {
+        "isQuiet": true
+      }
     },
-    "context": "Spacing (start/end edge to prefix)",
+    "context": "Spacing (end edge to disclosure icon)",
     "contextRole": ["spacing"],
-    "contextQualifier": "start/end edge to prefix",
+    "contextQualifier": "end edge to disclosure icon",
     "$ref": "03da68d8-cd87-4e29-9aaf-ab467594ec2b",
     "uuid": "0e889eb4-3572-568c-937c-79905933d5c0"
   },
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "prefix",
+        "to": "value"
+      },
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (prefix to value/placeholder)",
     "contextRole": ["spacing"],
@@ -475,7 +810,15 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "prefix",
+        "to": "value"
+      },
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (prefix to value/placeholder)",
     "contextRole": ["spacing"],
@@ -486,7 +829,15 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "prefix",
+        "to": "value"
+      },
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (prefix to value/placeholder)",
     "contextRole": ["spacing"],
@@ -497,7 +848,15 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "prefix",
+        "to": "value"
+      },
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (prefix to value/placeholder)",
     "contextRole": ["spacing"],
@@ -508,6 +867,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "disclosure-icon",
       "property": "size"
     },
     "context": "Chevron/disclosure icon",
@@ -518,6 +878,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "disclosure-icon",
       "property": "size"
     },
     "context": "Chevron/disclosure icon",
@@ -528,6 +889,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "disclosure-icon",
       "property": "size"
     },
     "context": "Chevron/disclosure icon",
@@ -538,6 +900,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "disclosure-icon",
       "property": "size"
     },
     "context": "Chevron/disclosure icon",
@@ -548,6 +911,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "disclosure-icon",
       "property": "size"
     },
     "context": "Chevron/disclosure icon",
@@ -558,6 +922,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "disclosure-icon",
       "property": "size"
     },
     "context": "Chevron/disclosure icon",
@@ -568,6 +933,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "disclosure-icon",
       "property": "size"
     },
     "context": "Chevron/disclosure icon",
@@ -578,6 +944,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "disclosure-icon",
       "property": "size"
     },
     "context": "Chevron/disclosure icon",
@@ -588,7 +955,15 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "disclosure-icon"
+      },
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (top/bottom to disclosure icon)",
     "contextRole": ["spacing"],
@@ -599,7 +974,34 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "disclosure-icon",
+        "to": "bottom-edge"
+      },
+      "options": {
+        "size": "s"
+      }
+    },
+    "context": "Spacing (top/bottom to disclosure icon)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "top/bottom to disclosure icon",
+    "$ref": "80b4ea6a-2f97-4d23-9256-61e30ed07f4d",
+    "uuid": "34f4c5a8-db04-5d56-91d3-2d32f1cf9ab5"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "disclosure-icon"
+      },
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (top/bottom to disclosure icon)",
     "contextRole": ["spacing"],
@@ -610,7 +1012,34 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "disclosure-icon",
+        "to": "bottom-edge"
+      },
+      "options": {
+        "size": "m"
+      }
+    },
+    "context": "Spacing (top/bottom to disclosure icon)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "top/bottom to disclosure icon",
+    "$ref": "5741f832-f012-45bc-9e87-6e07ab2cb87f",
+    "uuid": "4ac97b7c-1e8d-50d6-916c-c3e7b0810cc7"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "disclosure-icon"
+      },
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (top/bottom to disclosure icon)",
     "contextRole": ["spacing"],
@@ -621,7 +1050,34 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "disclosure-icon",
+        "to": "bottom-edge"
+      },
+      "options": {
+        "size": "l"
+      }
+    },
+    "context": "Spacing (top/bottom to disclosure icon)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "top/bottom to disclosure icon",
+    "$ref": "cc707192-e70f-4965-8582-55fa97d02184",
+    "uuid": "f34a85e2-e0e6-50f4-96e4-07d83667e1e3"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "disclosure-icon"
+      },
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (top/bottom to disclosure icon)",
     "contextRole": ["spacing"],
@@ -632,7 +1088,31 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "disclosure-icon",
+        "to": "bottom-edge"
+      },
+      "options": {
+        "size": "xl"
+      }
+    },
+    "context": "Spacing (top/bottom to disclosure icon)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "top/bottom to disclosure icon",
+    "$ref": "62ea5f0e-3cb5-4535-8cd1-a7f30ba932fc",
+    "uuid": "d7a45bbd-f388-5eb6-aba8-3af6b354c1d9"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "end-edge",
+        "to": "disclosure-icon"
+      }
     },
     "context": "Spacing (end edge to disclosure icon)",
     "contextRole": ["spacing"],
@@ -643,7 +1123,12 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "end-edge",
+        "to": "disclosure-icon"
+      }
     },
     "context": "Spacing (end edge to disclosure icon)",
     "contextRole": ["spacing"],
@@ -654,7 +1139,12 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "end-edge",
+        "to": "disclosure-icon"
+      }
     },
     "context": "Spacing (end edge to disclosure icon)",
     "contextRole": ["spacing"],
@@ -665,7 +1155,12 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "end-edge",
+        "to": "disclosure-icon"
+      }
     },
     "context": "Spacing (end edge to disclosure icon)",
     "contextRole": ["spacing"],
@@ -676,7 +1171,12 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "end-edge",
+        "to": "disclosure-icon"
+      }
     },
     "context": "Spacing (end edge to disclosure icon)",
     "contextRole": ["spacing"],
@@ -687,7 +1187,12 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "end-edge",
+        "to": "disclosure-icon"
+      }
     },
     "context": "Spacing (end edge to disclosure icon)",
     "contextRole": ["spacing"],
@@ -698,7 +1203,12 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "end-edge",
+        "to": "disclosure-icon"
+      }
     },
     "context": "Spacing (end edge to disclosure icon)",
     "contextRole": ["spacing"],
@@ -709,7 +1219,12 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "end-edge",
+        "to": "disclosure-icon"
+      }
     },
     "context": "Spacing (end edge to disclosure icon)",
     "contextRole": ["spacing"],
@@ -720,7 +1235,12 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "end-edge"
+      }
     },
     "context": "Leading icon (leading icon to end edge)",
     "contextRole": ["icon"],
@@ -731,7 +1251,12 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "end-edge"
+      }
     },
     "context": "Leading icon (leading icon to end edge)",
     "contextRole": ["icon"],
@@ -742,7 +1267,12 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "end-edge"
+      }
     },
     "context": "Leading icon (leading icon to end edge)",
     "contextRole": ["icon"],
@@ -753,7 +1283,12 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "end-edge"
+      }
     },
     "context": "Leading icon (leading icon to end edge)",
     "contextRole": ["icon"],
@@ -764,7 +1299,12 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "end-edge"
+      }
     },
     "context": "Leading icon (leading icon to end edge)",
     "contextRole": ["icon"],
@@ -775,7 +1315,12 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "end-edge"
+      }
     },
     "context": "Leading icon (leading icon to end edge)",
     "contextRole": ["icon"],
@@ -786,7 +1331,12 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "end-edge"
+      }
     },
     "context": "Leading icon (leading icon to end edge)",
     "contextRole": ["icon"],
@@ -797,7 +1347,12 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "end-edge"
+      }
     },
     "context": "Leading icon (leading icon to end edge)",
     "contextRole": ["icon"],
@@ -808,7 +1363,15 @@
   {
     "scope": {
       "component": "picker",
-      "property": "component-top-to-workflow-icon-75"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "leading-icon"
+      },
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (top/bottom edge to icon)",
     "contextRole": ["spacing"],
@@ -819,7 +1382,34 @@
   {
     "scope": {
       "component": "picker",
-      "property": "component-top-to-workflow-icon-100"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "bottom-edge"
+      },
+      "options": {
+        "size": "s"
+      }
+    },
+    "context": "Spacing (top/bottom edge to icon)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "top/bottom edge to icon",
+    "$ref": "80b4ea6a-2f97-4d23-9256-61e30ed07f4d",
+    "uuid": "37d2095c-f0e4-56aa-8958-a5ff444fbe91"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "leading-icon"
+      },
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (top/bottom edge to icon)",
     "contextRole": ["spacing"],
@@ -830,7 +1420,34 @@
   {
     "scope": {
       "component": "picker",
-      "property": "component-top-to-workflow-icon-200"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "bottom-edge"
+      },
+      "options": {
+        "size": "m"
+      }
+    },
+    "context": "Spacing (top/bottom edge to icon)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "top/bottom edge to icon",
+    "$ref": "5741f832-f012-45bc-9e87-6e07ab2cb87f",
+    "uuid": "04da8731-4eee-5da3-af1a-c50062866f83"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "leading-icon"
+      },
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (top/bottom edge to icon)",
     "contextRole": ["spacing"],
@@ -841,7 +1458,34 @@
   {
     "scope": {
       "component": "picker",
-      "property": "component-top-to-workflow-icon-300"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "bottom-edge"
+      },
+      "options": {
+        "size": "l"
+      }
+    },
+    "context": "Spacing (top/bottom edge to icon)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "top/bottom edge to icon",
+    "$ref": "cc707192-e70f-4965-8582-55fa97d02184",
+    "uuid": "8f8e883f-47dc-50e4-a22b-82fe23f1215e"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "leading-icon"
+      },
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (top/bottom edge to icon)",
     "contextRole": ["spacing"],
@@ -852,7 +1496,34 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "leading-icon",
+        "to": "bottom-edge"
+      },
+      "options": {
+        "size": "xl"
+      }
+    },
+    "context": "Spacing (top/bottom edge to icon)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "top/bottom edge to icon",
+    "$ref": "62ea5f0e-3cb5-4535-8cd1-a7f30ba932fc",
+    "uuid": "09891c55-9807-5fc2-b95a-24428725cb75"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "error-icon",
+        "to": "disclosure-icon"
+      },
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (alert icon to disclosure icon)",
     "contextRole": ["spacing"],
@@ -863,7 +1534,15 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "error-icon",
+        "to": "disclosure-icon"
+      },
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (alert icon to disclosure icon)",
     "contextRole": ["spacing"],
@@ -874,7 +1553,15 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "error-icon",
+        "to": "disclosure-icon"
+      },
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (alert icon to disclosure icon)",
     "contextRole": ["spacing"],
@@ -885,7 +1572,15 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "error-icon",
+        "to": "disclosure-icon"
+      },
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (alert icon to disclosure icon)",
     "contextRole": ["spacing"],
@@ -896,7 +1591,12 @@
   {
     "scope": {
       "component": "picker",
-      "property": "to-component"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "field"
+      }
     },
     "context": "Spacing (field label to picker)",
     "contextRole": ["spacing"],
@@ -907,7 +1607,16 @@
   {
     "scope": {
       "component": "picker",
-      "property": "to-component-quiet-small"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "field"
+      },
+      "options": {
+        "size": "s",
+        "isQuiet": true
+      }
     },
     "context": "Spacing (field label to picker)",
     "contextRole": ["spacing"],
@@ -918,7 +1627,16 @@
   {
     "scope": {
       "component": "picker",
-      "property": "to-component-quiet-small"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "field"
+      },
+      "options": {
+        "size": "s",
+        "isQuiet": true
+      }
     },
     "context": "Spacing (field label to picker)",
     "contextRole": ["spacing"],
@@ -929,7 +1647,16 @@
   {
     "scope": {
       "component": "picker",
-      "property": "to-component-quiet-medium"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "field"
+      },
+      "options": {
+        "size": "m",
+        "isQuiet": true
+      }
     },
     "context": "Spacing (field label to picker)",
     "contextRole": ["spacing"],
@@ -940,7 +1667,16 @@
   {
     "scope": {
       "component": "picker",
-      "property": "to-component-quiet-medium"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "field"
+      },
+      "options": {
+        "size": "m",
+        "isQuiet": true
+      }
     },
     "context": "Spacing (field label to picker)",
     "contextRole": ["spacing"],
@@ -951,7 +1687,16 @@
   {
     "scope": {
       "component": "picker",
-      "property": "to-component-quiet-large"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "field"
+      },
+      "options": {
+        "size": "l",
+        "isQuiet": true
+      }
     },
     "context": "Spacing (field label to picker)",
     "contextRole": ["spacing"],
@@ -962,7 +1707,16 @@
   {
     "scope": {
       "component": "picker",
-      "property": "to-component-quiet-large"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "field"
+      },
+      "options": {
+        "size": "l",
+        "isQuiet": true
+      }
     },
     "context": "Spacing (field label to picker)",
     "contextRole": ["spacing"],
@@ -973,7 +1727,16 @@
   {
     "scope": {
       "component": "picker",
-      "property": "to-component-quiet-extra-large"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "field"
+      },
+      "options": {
+        "size": "xl",
+        "isQuiet": true
+      }
     },
     "context": "Spacing (field label to picker)",
     "contextRole": ["spacing"],
@@ -984,7 +1747,16 @@
   {
     "scope": {
       "component": "picker",
-      "property": "to-component-quiet-extra-large"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field-label",
+        "to": "field"
+      },
+      "options": {
+        "size": "xl",
+        "isQuiet": true
+      }
     },
     "context": "Spacing (field label to picker)",
     "contextRole": ["spacing"],
@@ -995,7 +1767,15 @@
   {
     "scope": {
       "component": "picker",
-      "property": "component-to-menu-small"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "container",
+        "to": "menu-container"
+      },
+      "options": {
+        "size": ["s", "m", "l", "xl"]
+      }
     },
     "context": "Spacing (component to menu)",
     "contextRole": ["spacing"],
@@ -1006,51 +1786,31 @@
   {
     "scope": {
       "component": "picker",
-      "property": "component-to-menu-medium"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "field",
+        "to": "help-text"
+      }
     },
-    "context": "Spacing (component to menu)",
+    "context": "Spacing (picker to help text)",
     "contextRole": ["spacing"],
-    "contextQualifier": "component to menu",
-    "$ref": "6bae40ba-3b57-4e4b-a8a7-4044cd729068",
-    "uuid": "30d80c24-428b-59e4-8a60-38cd0fd3437c"
-  },
-  {
-    "scope": {
-      "component": "picker",
-      "property": "component-to-menu-large"
-    },
-    "context": "Spacing (component to menu)",
-    "contextRole": ["spacing"],
-    "contextQualifier": "component to menu",
-    "$ref": "6bae40ba-3b57-4e4b-a8a7-4044cd729068",
-    "uuid": "4080312a-eda7-5c48-84bf-4053cb776369"
-  },
-  {
-    "scope": {
-      "component": "picker",
-      "property": "component-to-menu-extra-large"
-    },
-    "context": "Spacing (component to menu)",
-    "contextRole": ["spacing"],
-    "contextQualifier": "component to menu",
-    "$ref": "6bae40ba-3b57-4e4b-a8a7-4044cd729068",
-    "uuid": "1bcbc4e3-09aa-5161-8671-14cd60f3906e"
-  },
-  {
-    "scope": {
-      "component": "picker",
-      "property": "to-component"
-    },
-    "context": "Spacing (text area to help text)",
-    "contextRole": ["spacing"],
-    "contextQualifier": "text area to help text",
+    "contextQualifier": "picker to help text",
     "$ref": "f99eb317-ebe5-43e7-8066-982fe7a9a8aa",
     "uuid": "4326b825-215e-5e46-9030-828626de8182"
   },
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "in-field-progress-circle"
+      },
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (top/bottom edge to progress circle icon)",
     "contextRole": ["spacing"],
@@ -1061,7 +1821,34 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "in-field-progress-circle",
+        "to": "bottom-edge"
+      },
+      "options": {
+        "size": "s"
+      }
+    },
+    "context": "Spacing (top/bottom edge to progress circle icon)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "top/bottom edge to progress circle icon",
+    "$ref": "80b4ea6a-2f97-4d23-9256-61e30ed07f4d",
+    "uuid": "98404c58-c0e3-590e-b7c6-26a49f4d2d86"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "in-field-progress-circle"
+      },
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (top/bottom edge to progress circle icon)",
     "contextRole": ["spacing"],
@@ -1072,7 +1859,34 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "in-field-progress-circle",
+        "to": "bottom-edge"
+      },
+      "options": {
+        "size": "m"
+      }
+    },
+    "context": "Spacing (top/bottom edge to progress circle icon)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "top/bottom edge to progress circle icon",
+    "$ref": "5741f832-f012-45bc-9e87-6e07ab2cb87f",
+    "uuid": "d9fceebb-8b52-58ea-bc17-2ce8747520ca"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "in-field-progress-circle"
+      },
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (top/bottom edge to progress circle icon)",
     "contextRole": ["spacing"],
@@ -1083,7 +1897,34 @@
   {
     "scope": {
       "component": "picker",
-      "property": "space-between"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "in-field-progress-circle",
+        "to": "bottom-edge"
+      },
+      "options": {
+        "size": "l"
+      }
+    },
+    "context": "Spacing (top/bottom edge to progress circle icon)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "top/bottom edge to progress circle icon",
+    "$ref": "cc707192-e70f-4965-8582-55fa97d02184",
+    "uuid": "7edf3d39-b474-57f1-8e3a-ccb8423155d2"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "top-edge",
+        "to": "in-field-progress-circle"
+      },
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (top/bottom edge to progress circle icon)",
     "contextRole": ["spacing"],
@@ -1094,7 +1935,28 @@
   {
     "scope": {
       "component": "picker",
-      "property": "color"
+      "part": "field",
+      "property": "space-between",
+      "between": {
+        "from": "in-field-progress-circle",
+        "to": "bottom-edge"
+      },
+      "options": {
+        "size": "xl"
+      }
+    },
+    "context": "Spacing (top/bottom edge to progress circle icon)",
+    "contextRole": ["spacing"],
+    "contextQualifier": "top/bottom edge to progress circle icon",
+    "$ref": "62ea5f0e-3cb5-4535-8cd1-a7f30ba932fc",
+    "uuid": "c84705fb-12a7-5163-9c67-c087223760e0"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "field",
+      "property": "color",
+      "attribute": "background"
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -1104,7 +1966,9 @@
   {
     "scope": {
       "component": "picker",
-      "property": "color"
+      "part": "field",
+      "property": "color",
+      "attribute": "background"
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -1114,7 +1978,9 @@
   {
     "scope": {
       "component": "picker",
-      "property": "color"
+      "part": "field",
+      "property": "color",
+      "attribute": "background"
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -1124,7 +1990,10 @@
   {
     "scope": {
       "component": "picker",
-      "property": "color"
+      "part": "field",
+      "property": "color",
+      "attribute": "background",
+      "options": { "state": ["hover"] }
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -1134,7 +2003,10 @@
   {
     "scope": {
       "component": "picker",
-      "property": "color"
+      "part": "field",
+      "property": "color",
+      "attribute": "background",
+      "options": { "state": ["hover"] }
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -1144,7 +2016,10 @@
   {
     "scope": {
       "component": "picker",
-      "property": "color"
+      "part": "field",
+      "property": "color",
+      "attribute": "background",
+      "options": { "state": ["hover"] }
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -1154,7 +2029,9 @@
   {
     "scope": {
       "component": "picker",
+      "part": "field",
       "property": "color",
+      "attribute": "border",
       "options": {
         "isError": true
       }
@@ -1167,7 +2044,9 @@
   {
     "scope": {
       "component": "picker",
+      "part": "field",
       "property": "color",
+      "attribute": "border",
       "options": {
         "isError": true,
         "state": ["hover"]
@@ -1181,7 +2060,9 @@
   {
     "scope": {
       "component": "picker",
+      "part": "field",
       "property": "color",
+      "attribute": "border",
       "options": {
         "isError": true
       }
@@ -1194,10 +2075,12 @@
   {
     "scope": {
       "component": "picker",
+      "part": "field",
       "property": "color",
+      "attribute": "border",
       "options": {
         "isError": true,
-        "state": ["focus-+-hover"]
+        "state": ["focus", "hover"]
       }
     },
     "context": "Border",
@@ -1208,10 +2091,12 @@
   {
     "scope": {
       "component": "picker",
+      "part": "field",
       "property": "color",
+      "attribute": "border",
       "options": {
         "isError": true,
-        "state": ["focus-+-not-hover"]
+        "state": ["focus"]
       }
     },
     "context": "Border",
@@ -1222,20 +2107,7 @@
   {
     "scope": {
       "component": "picker",
-      "property": "color",
-      "options": {
-        "isError": true,
-        "state": ["keyboard-focus"]
-      }
-    },
-    "context": "Border",
-    "contextRole": ["border"],
-    "$ref": "393cb93a-3d0a-4118-a2ee-451fdc871b0f",
-    "uuid": "1f7ad1dd-62ee-5fe7-a0d1-3b73c0d1716e"
-  },
-  {
-    "scope": {
-      "component": "picker",
+      "part": "value",
       "property": "content-color"
     },
     "context": "Value",
@@ -1246,6 +2118,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "value",
       "property": "content-color"
     },
     "context": "Value",
@@ -1256,6 +2129,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "value",
       "property": "content-color"
     },
     "context": "Value",
@@ -1266,7 +2140,9 @@
   {
     "scope": {
       "component": "picker",
-      "property": "content-color"
+      "part": "value",
+      "property": "content-color",
+      "options": { "state": ["focus", "hover"] }
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1276,7 +2152,9 @@
   {
     "scope": {
       "component": "picker",
-      "property": "content-color"
+      "part": "value",
+      "property": "content-color",
+      "options": { "state": ["focus"] }
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1286,16 +2164,7 @@
   {
     "scope": {
       "component": "picker",
-      "property": "content-color"
-    },
-    "context": "Value",
-    "contextRole": ["value"],
-    "$ref": "c2c538e0-6f8d-4586-953a-b98ef40c9eca",
-    "uuid": "1656c94a-c9e6-5971-96f7-607b326f7ac7"
-  },
-  {
-    "scope": {
-      "component": "picker",
+      "part": "placeholder",
       "property": "content-color"
     },
     "context": "Label",
@@ -1306,6 +2175,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "error-icon",
       "property": "color"
     },
     "context": "Alert icon",
@@ -1316,6 +2186,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "error-icon",
       "property": "color"
     },
     "context": "Alert icon",
@@ -1326,6 +2197,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "error-icon",
       "property": "color"
     },
     "context": "Alert icon",
@@ -1336,6 +2208,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "field",
       "property": "color"
     },
     "context": "Disabled",
@@ -1346,6 +2219,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "field",
       "property": "content-color"
     },
     "context": "Disabled",
@@ -1356,6 +2230,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "focus-indicator",
       "property": "color"
     },
     "context": "Focus ring",
@@ -1366,6 +2241,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "prefix",
       "property": "color"
     },
     "context": "Prefix",
@@ -1376,6 +2252,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "prefix",
       "property": "color"
     },
     "context": "Prefix",
@@ -1386,6 +2263,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "prefix",
       "property": "color"
     },
     "context": "Prefix",
@@ -1396,6 +2274,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "value",
       "property": "font-family"
     },
     "context": "Value",
@@ -1406,6 +2285,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "value",
       "property": "font-weight"
     },
     "context": "Value",
@@ -1416,6 +2296,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "value",
       "property": "font-style"
     },
     "context": "Value",
@@ -1426,7 +2307,8 @@
   {
     "scope": {
       "component": "picker",
-      "property": "typography"
+      "part": "value",
+      "property": "type-style"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1436,7 +2318,8 @@
   {
     "scope": {
       "component": "picker",
-      "property": "typography"
+      "part": "value",
+      "property": "type-style"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1446,7 +2329,8 @@
   {
     "scope": {
       "component": "picker",
-      "property": "typography"
+      "part": "value",
+      "property": "type-style"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1456,7 +2340,8 @@
   {
     "scope": {
       "component": "picker",
-      "property": "typography"
+      "part": "value",
+      "property": "type-style"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1466,6 +2351,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "value",
       "property": "line-height"
     },
     "context": "Value",
@@ -1476,6 +2362,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "value",
       "property": "line-height"
     },
     "context": "Value",
@@ -1486,6 +2373,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "value",
       "property": "line-height"
     },
     "context": "Value",
@@ -1496,6 +2384,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "value",
       "property": "line-height"
     },
     "context": "Value",
@@ -1506,6 +2395,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "value",
       "property": "line-height"
     },
     "context": "Value",
@@ -1516,6 +2406,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "value",
       "property": "line-height"
     },
     "context": "Value",
@@ -1526,6 +2417,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "value",
       "property": "line-height"
     },
     "context": "Value",
@@ -1536,6 +2428,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "value",
       "property": "line-height"
     },
     "context": "Value",
@@ -1546,7 +2439,8 @@
   {
     "scope": {
       "component": "picker",
-      "property": "line-height-100"
+      "part": "value",
+      "property": "line-height"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1556,6 +2450,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "prefix",
       "property": "font-weight"
     },
     "context": "Prefix",
@@ -1566,7 +2461,8 @@
   {
     "scope": {
       "component": "picker",
-      "property": "typography"
+      "part": "prefix",
+      "property": "type-style"
     },
     "context": "Prefix",
     "contextRole": ["prefix"],
@@ -1576,7 +2472,8 @@
   {
     "scope": {
       "component": "picker",
-      "property": "typography"
+      "part": "prefix",
+      "property": "type-style"
     },
     "context": "Prefix",
     "contextRole": ["prefix"],
@@ -1586,7 +2483,8 @@
   {
     "scope": {
       "component": "picker",
-      "property": "typography"
+      "part": "prefix",
+      "property": "type-style"
     },
     "context": "Prefix",
     "contextRole": ["prefix"],
@@ -1596,7 +2494,8 @@
   {
     "scope": {
       "component": "picker",
-      "property": "typography"
+      "part": "prefix",
+      "property": "type-style"
     },
     "context": "Prefix",
     "contextRole": ["prefix"],
@@ -1606,6 +2505,7 @@
   {
     "scope": {
       "component": "picker",
+      "part": "field",
       "property": "border-width"
     },
     "context": "Border",
@@ -1842,5 +2742,117 @@
       "deprecatedComment": "Use semantic token base-gap-small instead.",
       "replacedBy": "1247c1ab-9e31-482a-832c-d32911a1e698"
     }
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "s"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "f7d9ca4c-6d3f-4053-962a-152a19531389",
+    "uuid": "0337223a-cf5b-5a31-888f-8344e1026ae9"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "s"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "a659c66d-1e77-4818-95ea-501e65162841",
+    "uuid": "ecf696c3-b534-5422-b0e4-5f909e483e88"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "m"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "54a8eb69-a730-4871-b1eb-2958a2d9a8c5",
+    "uuid": "adbb0010-d32b-5741-ae66-3ef96a34ffd4"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "m"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "f272e08b-f6e6-4681-8dc0-abe071b8977a",
+    "uuid": "58825e27-49f2-51dc-ac38-98508c488c51"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "l"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "dc8b54c5-d70c-46ff-838f-9e64e1877cc0",
+    "uuid": "40bc24a9-e7de-552e-b057-c53c91b5d26a"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "l"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "94f62adc-c5fb-48f8-ba05-7c639b936643",
+    "uuid": "f58f3bb9-92bf-50fb-ac5f-ff34b2144642"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "xl"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "e12d9f17-3ddf-4fbc-ba06-79a92208c6b4",
+    "uuid": "38cdb8e5-d344-56b5-beaa-e502c9f1ef5a"
+  },
+  {
+    "scope": {
+      "component": "picker",
+      "part": "error-icon",
+      "property": "size",
+      "options": {
+        "size": "xl"
+      }
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "65f791f8-a88f-4765-a57e-3e023a436642",
+    "uuid": "548b3a16-8e75-50a4-aa87-36446602664e"
   }
 ]

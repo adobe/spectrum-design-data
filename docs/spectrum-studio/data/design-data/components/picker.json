@@ -36,7 +36,7 @@
     },
     {
       "type": "guideline",
-      "content": "Review label-less designs.\n\nIn rare cases where context is sufficient and a label could be absent, make sure to have the design reviewed and approved by an accessibility expert. These should still include an aria-label in HTML (depending on the context, \"aria-label\" or \"aria-labelledby\")."
+      "content": "Review label-less designs.\n\nIn rare cases where context is sufficient and a label could be absent, make sure to have the design reviewed and approved by an accessibility expert. These should still include an aria-label in HTML (depending on the context, \"aria-label\" or \"aria-labeledby\")."
     },
     {
       "type": "guideline",
@@ -132,22 +132,50 @@
     "isDisabled": { "type": "boolean", "default": false },
     "isError": { "type": "boolean", "default": false },
     "description": { "type": "string", "default": null },
-    "errorMessage": { "type": "string", "default": null }
+    "errorMessage": { "type": "string", "default": null },
+    "items": {
+      "type": "array",
+      "description": "The options listed in the menu, as a flat list.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": { "type": "string" },
+          "icon": {
+            "$ref": "https://opensource.adobe.com/spectrum-design-data/schemas/types/workflow-icon.json",
+            "description": "Icon must be present if the label is not defined."
+          },
+          "description": { "type": "string" },
+          "value": { "type": "string" },
+          "isSelected": { "type": "boolean", "default": false },
+          "hasIcon": { "type": "boolean", "default": false },
+          "isDisabled": { "type": "boolean", "default": false },
+          "isUnavailable": { "type": "boolean", "default": false }
+        }
+      }
+    }
   },
   "states": [
     { "name": "hover", "trigger": "interaction" },
-    { "name": "focus-+-hover", "trigger": "prop" },
-    { "name": "focus-+-not-hover", "trigger": "prop" },
+    { "name": "down", "trigger": "interaction" },
+    { "name": "focus", "trigger": "interaction" },
     { "name": "keyboard-focus", "trigger": "interaction" }
   ],
   "anatomy": [
     {
+      "name": "container",
+      "description": "Root of the component: sets the width and the spacing between the label, the field and the help text.",
+      "required": true,
+      "contains": ["field-label", "field", "help-text"]
+    },
+    {
       "name": "field-label",
+      "presentWhen": { "options": { "label": true } },
+      "component": "field-label",
       "description": "Text label that names the field, placed above or beside it."
     },
     {
-      "name": "container",
-      "description": "Bordered box that frames the value and the disclosure icon.",
+      "name": "field",
+      "description": "Box that frames the value and the disclosure icon. Filled, with a border only when invalid.",
       "required": true,
       "contains": [
         "leading-icon",
@@ -156,7 +184,8 @@
         "placeholder",
         "error-icon",
         "in-field-progress-circle",
-        "disclosure-icon"
+        "disclosure-icon",
+        "focus-indicator"
       ]
     },
     {
@@ -169,18 +198,22 @@
     },
     {
       "name": "value",
-      "description": "Currently selected item."
+      "description": "Currently selected item.",
+      "presentWhen": { "options": { "value": true } }
     },
     {
       "name": "placeholder",
-      "description": "Hint text shown when nothing is selected."
+      "description": "Hint text shown when nothing is selected.",
+      "presentWhen": { "options": { "value": false, "placeholder": true } }
     },
     {
       "name": "error-icon",
-      "description": "Alert icon shown when the field is invalid."
+      "description": "Alert icon shown when the field is invalid.",
+      "presentWhen": { "options": { "isError": true } }
     },
     {
       "name": "in-field-progress-circle",
+      "component": "in-field-progress-circle",
       "description": "Progress circle shown before the chevron while options load."
     },
     {
@@ -190,18 +223,24 @@
     },
     {
       "name": "help-text",
+      "presentWhen": { "options": { "description": true } },
+      "component": "help-text",
       "description": "Description or error message shown below the field."
+    },
+    {
+      "name": "menu-container",
+      "description": "Floating popover that opens from the field and holds the list of options, offset from the field by the popover gap."
     },
     {
       "name": "focus-indicator",
       "description": "Outline drawn around the field for keyboard focus.",
-      "presentIn": ["keyboard-focus"]
+      "presentWhen": { "states": ["keyboard-focus"] }
     }
   ],
   "anatomyReview": {
-    "status": "draft",
+    "status": "reviewed",
     "reviewedIn": "1.0.0-draft",
-    "notes": "RSP Picker.tsx:287,736-739 (loading progress circle before the chevron; chevron is a plain disclosure icon); asterisk inside field-label (Field.tsx:118-166); border is styling on container (Field.tsx:201-241). Popup menu left out as its own component."
+    "notes": "Owner decision D2 (2026-11-19): the root part container holds field-label, field and help-text; the bordered box is the field part (Figma Field, RSP FieldGroup). RSP Picker.tsx:287,736-739 (loading progress circle before the chevron; chevron is a plain disclosure icon); asterisk inside field-label (Field.tsx:118-166); border is styling on container (Field.tsx:201-241). Owner decision A117 (2026-11-19): the menu-container part is the floating popover holding the options; it sits outside the root container (RSP Popover with offset 6/6/7/8 from the field, ComboBox.tsx:582-590,752, Picker.tsx:337-345,447) and has no open state to key presentIn on. The menu contents stay their own component."
   },
   "lifecycle": { "introduced": "1.0.0-draft" },
   "accessibility": {
