@@ -107,6 +107,9 @@ export const backend = {
   // The conformance vectors of a component (`hasBehavior` in the component list), each with the
   // trace core's runner recorded at build time.
   behavior: (name) => json(`./behavior/${name}.json`),
+  // Shared runner inputs: `patterns` (every behavior pattern) and `bindings` (the key
+  // platform's key bindings, only when a file's `keyPlatform` names one).
+  behaviorShared: (name) => json(`./behavior/${name}.json`),
 
   // `q` holds `name`, `size`, `scheme`, `scale`, `label`, `width`, `state` (or `states`, a list:
   // a replay step can hover and focus at once) and `opt.<option>` keys.

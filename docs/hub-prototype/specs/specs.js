@@ -245,6 +245,7 @@ renderChangelog();
 if (sheet.sections?.length) {
   document.getElementById("sections").innerHTML = renderSections(
     sheet.sections,
+    `../rsp/?c=${encodeURIComponent(component)}&tab=behavior`,
   );
   const nav = document.getElementById("section-nav");
   nav.innerHTML = sectionNav(sheet.sections);

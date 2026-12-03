@@ -207,7 +207,7 @@ impl Graph {
         let mut loops: HashMap<usize, usize> = HashMap::new();
         let mut paths = String::new();
         let mut labels = String::new();
-        let mut label = |bounds: &mut Bounds, x: f64, y: f64, e: &Edge| {
+        let mut label = |bounds: &mut Bounds, x: f64, y: f64, e: &Edge, ei: usize| {
             let (a, b) = lines(e);
             let color = if e.kind == "host" { "#2f7d4f" } else { "#222" };
             let n = 1 + usize::from(b.is_some());
@@ -220,19 +220,19 @@ impl Graph {
             let top = y - LINE_H * (n as f64 - 1.0);
             let _ = write!(
                 labels,
-                "<text x=\"{x:.1}\" y=\"{top:.1}\" text-anchor=\"middle\" fill=\"{color}\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\">{}</text>",
+                "<text data-edge=\"{ei}\" x=\"{x:.1}\" y=\"{top:.1}\" text-anchor=\"middle\" fill=\"{color}\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\">{}</text>",
                 esc(&a)
             );
             if let Some(b) = b {
                 let _ = write!(
                     labels,
-                    "<text x=\"{x:.1}\" y=\"{:.1}\" text-anchor=\"middle\" font-size=\"10\" fill=\"#666\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\">{}</text>",
+                    "<text data-edge=\"{ei}\" x=\"{x:.1}\" y=\"{:.1}\" text-anchor=\"middle\" font-size=\"10\" fill=\"#666\" stroke=\"#fff\" stroke-width=\"4\" paint-order=\"stroke\">{}</text>",
                     top + LINE_H,
                     esc(&b)
                 );
             }
         };
-        for e in &self.edges {
+        for (ei, e) in self.edges.iter().enumerate() {
             let (Some(&a), Some(&b)) = (index.get(e.from.as_str()), index.get(e.to.as_str()))
             else {
                 continue;
@@ -250,10 +250,10 @@ impl Graph {
                 let top = cy - NODE_H / 2.0;
                 let _ = write!(
                     paths,
-                    "<path d=\"M{:.1} {:.1}C{:.1} {:.1} {:.1} {:.1} {:.1} {:.1}\" fill=\"none\"{dash} marker-end=\"url(#arrow)\"/>",
+                    "<path data-edge=\"{ei}\" d=\"M{:.1} {:.1}C{:.1} {:.1} {:.1} {:.1} {:.1} {:.1}\" fill=\"none\"{dash} marker-end=\"url(#arrow)\"/>",
                     cx - 12.0, top, cx - 22.0, top - lift, cx + 22.0, top - lift, cx + 12.0, top
                 );
-                label(&mut bounds, cx, top - lift - 6.0, e);
+                label(&mut bounds, cx, top - lift - 6.0, e, ei);
                 continue;
             }
             let pair = key(a, b);
@@ -273,7 +273,7 @@ impl Graph {
             let p2 = rect_edge(b, mid_c);
             let _ = write!(
                 paths,
-                "<path d=\"M{:.1} {:.1}Q{:.1} {:.1} {:.1} {:.1}\" fill=\"none\"{dash} marker-end=\"url(#arrow)\"/>",
+                "<path data-edge=\"{ei}\" d=\"M{:.1} {:.1}Q{:.1} {:.1} {:.1} {:.1}\" fill=\"none\"{dash} marker-end=\"url(#arrow)\"/>",
                 p0.0, p0.1, mid_c.0, mid_c.1, p2.0, p2.1
             );
             let mid = (
@@ -282,9 +282,9 @@ impl Graph {
             );
             if dy.abs() > dx.abs() {
                 let stagger = (*k as f64 - 1.0 - (n as f64 - 1.0) / 2.0) * STAGGER;
-                label(&mut bounds, mid.0, (lo.1 + hi.1) / 2.0 + stagger, e);
+                label(&mut bounds, mid.0, (lo.1 + hi.1) / 2.0 + stagger, e, ei);
             } else {
-                label(&mut bounds, mid.0, mid.1 - 2.0, e);
+                label(&mut bounds, mid.0, mid.1 - 2.0, e, ei);
             }
         }
 
@@ -315,9 +315,10 @@ impl Graph {
         for (i, n) in self.nodes.iter().enumerate() {
             let (cx, cy) = center[i];
             let left = cx - widths[i] / 2.0;
+            let id = esc(&n.id);
             let _ = write!(
                 o,
-                "<rect x=\"{left:.1}\" y=\"{:.1}\" width=\"{:.1}\" height=\"{NODE_H}\" rx=\"8\" fill=\"{}\" stroke=\"#222\" stroke-width=\"{}\"/><text x=\"{cx:.1}\" y=\"{:.1}\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"#111\">{}</text>",
+                "<rect data-node=\"{id}\" x=\"{left:.1}\" y=\"{:.1}\" width=\"{:.1}\" height=\"{NODE_H}\" rx=\"8\" fill=\"{}\" stroke=\"#222\" stroke-width=\"{}\"/><text data-node=\"{id}\" x=\"{cx:.1}\" y=\"{:.1}\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"#111\">{}</text>",
                 cy - NODE_H / 2.0,
                 widths[i],
                 if n.start { "#e8f0fe" } else { "#fff" },

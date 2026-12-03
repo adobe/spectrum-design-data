@@ -5,6 +5,8 @@ description: >-
   the Figma MCP (use_figma). Covers planning stale files, creating missing files in the test
   folder, sending payloads in order, verifying and recording the result. Use when asked to
   generate, regenerate or update Figma spec files or spec sheets.
+metadata:
+  internal: true
 ---
 
 <!-- Copyright 2026 Adobe. All rights reserved. -->
