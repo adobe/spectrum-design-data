@@ -74,7 +74,9 @@ test("README designDataVersion equals the @adobe/spectrum-design-data version", 
   ).version;
   t.regex(
     readme,
-    new RegExp(`@adobe/design-data-mcp: ${mcp.replace(/\./g, "\\.")}\\n`),
+    new RegExp(
+      `MCP server .@adobe/design-data-mcp.: ${mcp.replace(/\./g, "\\.")}\\n`,
+    ),
   );
 });
 
