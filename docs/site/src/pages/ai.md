@@ -9,10 +9,10 @@ permalink: /ai/
 **Spectrum Design Data** puts the official Spectrum dataset (design tokens, component
 schemas, and Spectrum documentation and usage guidelines) directly in your AI assistant, so
 it answers from real data instead of guessing. It ships three ways: a skill you add with
-`npx skills add`, an MCP server, and a plugin that bundles the server with the skill. All carry an embedded snapshot of Spectrum, docs
-included, so there's no dataset to point at. They need Node.js 20.12 or later. The MCP server and
-plugin download the package with `npx` on first run; after that, lookups use the embedded
-snapshot.
+`npx skills add`, an MCP server, and a plugin that bundles the server with the skill. All
+carry an embedded snapshot of Spectrum, docs included, so there's no dataset to point at.
+They need Node.js 20.12 or later. The MCP server and plugin download the package with
+`npx` on first run; after that, lookups use the embedded snapshot.
 
 It's for anyone building with Spectrum: engineers, designers, PMs prototyping a screen,
 reviewing a PR, or wiring up a component who want to know "which token is this" or "what
@@ -86,18 +86,25 @@ The simplest skill-only install. [`skills`](https://www.npmjs.com/package/skills
 this repository, finds the one skill it offers (`design-data`) and copies it into your
 project. It needs Node.js 20.12 or later.
 
-```
-npx skills add adobe/spectrum-design-data --skill design-data -a opencode -y
+```sh
+npx skills add adobe/spectrum-design-data
 ```
 
-`-a` names your agent and the installer picks that agent's skills folder (for opencode, the
-project copy is `.agents/skills/design-data`). Leave out `--skill`, `-a` and `-y` to choose
-interactively. The folder is about 1 MB: `SKILL.md`, `scripts/lookup.mjs` and `references/`.
+It lists the one skill and asks which agent to install it for. To skip the prompts, name
+the skill and your agent:
+
+```sh
+npx skills add adobe/spectrum-design-data --skill design-data -a <agent> -y
+```
+
+The installer picks the skills folder for that agent. For example, `-a opencode` installs
+into `.agents/skills/design-data` (the one agent tested here). The folder is about 1 MB:
+`SKILL.md`, `scripts/lookup.mjs` and `references/`.
 
 The skill answers offline from an embedded Spectrum snapshot, with no MCP server and no
 network. From the installed folder, the assistant (or you) runs:
 
-```
+```sh
 node scripts/lookup.mjs primer
 node scripts/lookup.mjs token <name>
 node scripts/lookup.mjs component <id>
@@ -116,8 +123,10 @@ The skill alone can't do these; use the MCP server or the plugin for them:
 - Rank tokens by intent (suggest), or show specificity and neighbors
 - Show which components use a token
 - Check contrast by token name
-- Full bindings for any option, size, color scheme, or scale (the skill covers light and desktop, default options)
-- Deprecated tokens, and guideline page content (the skill gives the title and a link)
+- Full bindings for any option, size, color scheme, or scale (the skill covers light and
+  desktop, default options)
+- Deprecated tokens,
+  and guideline page content (the skill gives the title and a link)
 
 ## Install the MCP server
 
