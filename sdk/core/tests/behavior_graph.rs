@@ -288,22 +288,45 @@ fn replay(
     let name = contract["component"].as_str().unwrap_or("fixture");
     let mut n = 0;
     for (v, r) in vectors.iter().zip(&traced) {
+        if let Status::Fail(reasons) = &r.status {
+            panic!("{name} / {}: the vector fails: {reasons:?}", r.name);
+        }
         let Some(t) = r.trace.as_ref().filter(|_| r.status == Status::Pass) else {
             continue;
         };
         let start: Map<String, Value> = v["start"].as_object().cloned().unwrap_or_default();
         let mut s = Session::new(&model, registry, caps, bindings, &start).unwrap();
         assert_eq!(s.snapshot(), t.start, "{name} / {}: start", r.name);
+        let expects = v["expect"].as_array().cloned().unwrap_or_default();
         for (i, step) in v["steps"].as_array().unwrap().iter().enumerate() {
-            s.step(step)
-                .unwrap_or_else(|e| panic!("{name} / {} step {}: {e}", r.name, i + 1));
-            assert_eq!(
-                s.snapshot(),
-                t.steps[i],
-                "{name} / {} step {}",
-                r.name,
-                i + 1
-            );
+            let at = format!("{name} / {} step {}", r.name, i + 1);
+            let raised = s.step(step).unwrap_or_else(|e| panic!("{at}: {e}"));
+            let snap = s.snapshot();
+            assert_eq!(snap.raised, raised, "{at}");
+            assert_eq!(snap, t.steps[i], "{at}");
+            // Judged against the vector's own recorded expectations, not a second implementation.
+            for e in expects.iter().filter(|e| e["after"] == i as u64 + 1) {
+                for (f, want) in e["facets"].as_object().into_iter().flatten() {
+                    let want = want.as_str().map_or_else(|| want.to_string(), String::from);
+                    assert_eq!(snap.facets[f], want, "{at}: {f}");
+                }
+                if let Some(want) = e["focus"].as_str() {
+                    assert_eq!(snap.focus.as_deref(), Some(want), "{at}: focus");
+                }
+                if let Some(want) = e["focused"].as_u64() {
+                    let got = snap.group.as_ref().map(|g| g.focused);
+                    assert_eq!(got, Some(want as usize), "{at}: focused");
+                }
+                if v["emitOptions"] != "listed" {
+                    if let Some(want) = e.get("emit") {
+                        assert_eq!(&Value::Array(raised.clone()), want, "{at}: emit");
+                    }
+                }
+                for (attr, want) in e["aria"].as_object().into_iter().flatten() {
+                    let got = snap.aria.values().find_map(|a| a.get(attr)).cloned();
+                    assert_eq!(got.flatten().as_deref(), want.as_str(), "{at}: {attr}");
+                }
+            }
         }
         n += 1;
     }
@@ -322,11 +345,11 @@ fn suite_files(dir: &std::path::Path, out: &mut Vec<PathBuf>) {
     out.sort();
 }
 
-/// One semantics: a `Session` stepped through a vector gives, step by step, the snapshot the
-/// traced runner records. Component suites and the web key suites (`bindings/web`, whose `input`
+/// A `Session` stepped through a vector meets the vector's recorded expectations step by step
+/// (the runner drives the same `Session`, so its traced snapshots agree too). Component suites and the web key suites (`bindings/web`, whose `input`
 /// steps resolve through the real web key bindings, `axis` included) are all replayed.
 #[test]
-fn session_matches_every_traced_vector() {
+fn session_replays_every_vector_to_its_expectations() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../packages/design-data-spec/conformance/behavior");
     let all = contracts();
@@ -350,7 +373,6 @@ fn session_matches_every_traced_vector() {
         let vectors = suite["vectors"].as_array().cloned().unwrap_or_default();
         if let Some(component) = suite["component"].as_str() {
             let c = all.iter().find(|c| c["component"] == component).unwrap();
-            plain += replay(c, &vectors, None, &every);
             let (inputs, rest): (Vec<Value>, Vec<Value>) = vectors.into_iter().partition(|v| {
                 v["steps"]
                     .as_array()
@@ -358,10 +380,31 @@ fn session_matches_every_traced_vector() {
                     .iter()
                     .any(|s| s.get("input").is_some())
             });
-            drop(rest);
+            plain += replay(c, &rest, None, &every);
             with_input += replay(c, &inputs, Some(&web), &web_caps);
         } else if suite["platform"] == "web" {
+            let role = suite["role"].as_str().unwrap();
+            let on_items = suite["item"] == true;
             for c in &all {
+                // The runner runs a key suite on the contracts whose first role is the suite's
+                // (an `item` suite: the collection's item part).
+                let item = c["collection"]["item"].clone();
+                let owner = if !on_items {
+                    Some(c.clone())
+                } else if let Some(n) = item.as_str() {
+                    all.iter().find(|x| x["component"] == n).cloned()
+                } else {
+                    item.is_object().then_some(item)
+                };
+                let first_role = owner.as_ref().and_then(|o| {
+                    o["parts"]
+                        .as_object()?
+                        .values()
+                        .find_map(|p| p["role"].as_str().map(String::from))
+                });
+                if first_role.as_deref() != Some(role) {
+                    continue;
+                }
                 let scoped: Vec<Value> = vectors
                     .iter()
                     .filter(|v| {
