@@ -286,6 +286,10 @@ test("a held key is released by its physical key, whatever the modifiers do", ()
 test("intents that need a position or axis are found from the data", () => {
   assert.deepEqual([...paramIntents(contractOf("slider"), patterns)], ["move"]);
   assert.equal(paramIntents(contractOf("checkbox"), patterns).size, 0);
+  // A contract with `ranges` (two axes) reads the step's axis for every adjust.
+  const area = paramIntents(contractOf("color-area"), patterns);
+  for (const i of ["increment", "decrement", "set-min", "set-max", "move"])
+    assert.ok(area.has(i), i);
 });
 
 test("the live region says plain words", () => {
