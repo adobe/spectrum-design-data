@@ -58,6 +58,10 @@ run("cargo", ["build", "-p", "design-data-cli"], join(root, "sdk"));
 // The slim WASM engine (proposal 015) every site loads; never committed.
 const engineDir = join(root, "sdk/wasm-visual");
 run("node", ["scripts/build.mjs", "web"], engineDir);
+// The behavior runner the Behavior tab loads when it opens (private package; never imported by
+// the explorer's first paint).
+const behaviorDir = join(root, "sdk/wasm-behavior");
+run("node", ["scripts/build.mjs", "web"], behaviorDir);
 rmSync(dist, { recursive: true, force: true });
 for (const p of platforms)
   run(
@@ -75,6 +79,26 @@ for (const p of platforms)
     root,
   );
 mkdirSync(dist, { recursive: true });
+// One copy of the runner for every platform page (they load it from ../behavior-engine/). Its
+// URLs carry a content hash, stamped into each page here, so a new runner is never served stale.
+const engineOut = join(dist, "behavior-engine");
+mkdirSync(engineOut, { recursive: true });
+const engineHash = createHash("sha256");
+for (const f of [
+  "design_data_wasm_behavior.js",
+  "design_data_wasm_behavior_bg.wasm",
+]) {
+  copyFileSync(join(behaviorDir, "pkg/web", f), join(engineOut, f));
+  engineHash.update(readFileSync(join(engineOut, f)));
+}
+const engineId = engineHash.digest("hex").slice(0, 16);
+for (const p of platforms) {
+  const page = join(dist, p.path, "index.html");
+  const html = readFileSync(page, "utf8");
+  if (!html.includes("__BEHAVIOR_ENGINE_ID__"))
+    throw new Error(`${p.path}index.html has no behavior engine id to stamp`);
+  writeFileSync(page, html.replaceAll("__BEHAVIOR_ENGINE_ID__", engineId));
+}
 writeFileSync(
   join(dist, "platforms.json"),
   JSON.stringify(platforms, null, 2) + "\n",

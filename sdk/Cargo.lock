@@ -644,7 +644,7 @@ dependencies = [
 
 [[package]]
 name = "design-data-cli"
-version = "0.63.16"
+version = "0.63.17"
 dependencies = [
  "assert_cmd",
  "chrono",
