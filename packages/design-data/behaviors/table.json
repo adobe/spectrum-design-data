@@ -52,7 +52,7 @@
     }
   },
   "collection": {
-    "slot": "default",
+    "slot": "row",
     "item": {
       "extends": ["interactive"],
       "state": ["isSelected", "isDisabled"],
