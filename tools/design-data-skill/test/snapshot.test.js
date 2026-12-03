@@ -102,7 +102,13 @@ test("every snapshot file is under 1 MB", (t) => {
     t.true(statSync(file).size < 1024 * 1024, file);
 });
 
-test("snapshot generation is deterministic", (t) => {
+// Regeneration needs the built wasm package, which `test` does not depend on; the release
+// path (snapshot-check) always has it.
+const wasmBuilt = existsSync(
+  join(root, "..", "..", "sdk", "wasm", "pkg", "node", "design_data_wasm.js"),
+);
+
+(wasmBuilt ? test : test.skip)("snapshot generation is deterministic", (t) => {
   const digest = () =>
     createHash("sha256")
       .update(
