@@ -17,7 +17,7 @@ import { gzipSync } from "node:zlib";
 // Measured 2026-12-02: 421,404 B raw / 146,534 B gzip (the registry trimmed to facets,
 // environment and capabilities; 591,080 / 182,568 with the whole embedded registry). The caps
 // leave about 1% headroom. Raise them only with the commit that grows the runner, and say what grew.
-// Raised 2026-12-03 to 435,000 / 151,000 (432,849 / 149,341 measured): the interaction-layer
+// Raised 2026-12-03 to 435,000 / 151,000 (434,629 / 150,523 measured): the interaction-layer
 // graph (`explore` with `Limits::interaction`), which the runner shares with the CLI.
 const MAX_RAW = 435_000;
 const MAX_GZIP = 151_000;

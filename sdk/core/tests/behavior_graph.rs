@@ -596,3 +596,60 @@ fn the_interaction_graph_is_deterministic_and_drawn_with_ids() {
         "button"
     );
 }
+
+#[test]
+fn a_via_qualified_transition_labels_its_own_guard() {
+    let mut pats = patterns();
+    let interactive = pats
+        .iter_mut()
+        .find(|p| p.pattern == "interactive")
+        .unwrap();
+    let t = interactive.raw["transitions"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|t| t["on"] == "focus" && t["via"] == "keyboard")
+        .unwrap();
+    t["guard"] = json!({ "facet": "hovered", "is": "true" });
+    let model = Model::new(&contract("button"), &pats, &contracts()).unwrap();
+    let g = explore(
+        &model,
+        RegistryData::embedded(),
+        &all_capabilities(),
+        Limits {
+            interaction: true,
+            ..Limits::default()
+        },
+    )
+    .unwrap();
+    let e = edge(
+        &g,
+        "hovered",
+        "focusVisible + hovered",
+        "focus via keyboard",
+    )
+    .unwrap();
+    assert_eq!(e.guard.as_deref(), Some("hovered=true"));
+    assert!(edge(&g, "rest", "focusVisible", "focus via keyboard").is_none());
+}
+
+#[test]
+fn without_pointer_hover_nothing_is_hovered() {
+    let mut caps = all_capabilities();
+    caps.remove("pointer-hover");
+    let model = Model::new(&contract("button"), &patterns(), &contracts()).unwrap();
+    let g = explore(
+        &model,
+        RegistryData::embedded(),
+        &caps,
+        Limits {
+            interaction: true,
+            ..Limits::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(g.nodes.len(), 4, "{:?}", ids(&g));
+    assert!(!g.nodes.iter().any(|n| n.id.contains("hovered")));
+    assert!(!g.edges.iter().any(|e| e.intent == "pointer-enter"));
+    assert!(g.notes.iter().any(|n| n.contains("pointer-hover")));
+}

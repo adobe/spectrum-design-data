@@ -41,7 +41,10 @@ const blocks = [
     id: "interaction--notes",
     section: "interaction",
     title: "About the diagram",
-    bullets: graph.notes,
+    bullets: [
+      ...graph.notes,
+      "Hover appears only on hosts with the pointer-hover capability; a touch-only host never reaches a hovered state.",
+    ],
   },
 ];
 document.getElementById("sections").innerHTML = renderSections([

@@ -281,17 +281,18 @@ fn guard_text(g: &Value) -> String {
 }
 
 /// The transition that fires for `intent`, chosen as the runner chooses it (`Run::step_once`):
-/// the first with a matching `on`, no `via`, capabilities the run has and a holding guard. Only
+/// the first with a matching `on`, the same `via` as the step (none for most), capabilities the run has and a holding guard. Only
 /// used to label an edge; what the step did comes from the run.
 fn picked<'t>(
     m: &'t super::Machine,
     intent: &str,
+    via: Option<&str>,
     caps: &HashSet<String>,
     facets: &BTreeMap<String, String>,
 ) -> Option<&'t Value> {
     m.transitions.iter().find(|t| {
         t.get("on").and_then(Value::as_str) == Some(intent)
-            && t.get("via").is_none()
+            && t.get("via").and_then(Value::as_str) == via
             && t.get("needs")
                 .and_then(Value::as_array)
                 .into_iter()
@@ -824,7 +825,7 @@ pub fn explore(
                     Some(Ok(im)) => {
                         let facets = before.group.as_ref().and_then(|g| g.items.get(i));
                         let facets = facets.map(|f| f.facets.clone()).unwrap_or_default();
-                        let t = picked(im, &c.intent, capabilities, &facets);
+                        let t = picked(im, &c.intent, None, capabilities, &facets);
                         if t.is_none() {
                             if let Some(g) = first_guard(im, &c.intent) {
                                 blocked.insert((c.intent.clone(), g));
@@ -839,7 +840,7 @@ pub fn explore(
             {
                 (None, true)
             } else {
-                let t = picked(flat, &c.intent, capabilities, &before.facets);
+                let t = picked(flat, &c.intent, *via, capabilities, &before.facets);
                 if t.is_none() {
                     if let Some(g) = first_guard(flat, &c.intent) {
                         blocked.insert((c.intent.clone(), g));
@@ -1067,7 +1068,7 @@ fn explore_interaction(
                 None if *intent == "focus" => "focus via pointer".to_string(),
                 None => intent.to_string(),
             };
-            let guard = picked(&model.machine, intent, capabilities, &before.facets)
+            let guard = picked(&model.machine, intent, *via, capabilities, &before.facets)
                 .and_then(|t| t.get("guard"))
                 .map(guard_text);
             let mut edge = Edge {
@@ -1096,6 +1097,9 @@ fn explore_interaction(
         rest.keys().cloned().collect::<Vec<_>>().join(", "),
         model.contract.get("component").and_then(Value::as_str).unwrap_or("contract"),
     )];
+    if !capabilities.contains("pointer-hover") {
+        notes.push("This host has no pointer-hover capability, so hover is not drawn.".into());
+    }
     notes.push("An event that changes no flag and raises nothing is not drawn (blur at rest, press-end without a press).".into());
     if truncated {
         notes.push(format!(
