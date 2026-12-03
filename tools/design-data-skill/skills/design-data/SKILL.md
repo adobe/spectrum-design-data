@@ -21,22 +21,74 @@ allowed-tools: mcp__plugin_spectrum-design-data_design-data__design-data-primer,
 # Spectrum Design Data
 
 Read-only lookup of Spectrum design tokens, component schemas, and design
-guidelines through the `@adobe/design-data-mcp` MCP server. The server runs
-in-process against a Spectrum snapshot embedded in the package.
+guidelines. The Spectrum data is **bundled with this skill** under `references/`, so
+it answers offline after `npx skills add adobe/spectrum-design-data`, with no MCP
+setup. When the `@adobe/design-data-mcp` server is also available (the plugin
+registers it), the `design-data-*` tools give the same data and more.
 
 This skill complements React Spectrum and Spectrum Web Components guidance. It
 answers from data; it does not generate components or integrate with a framework.
 
 ## Setup
 
-Installing the `spectrum-design-data` **plugin** (Claude Code or GitHub Copilot) registers
-the MCP server for you: no manual MCP configuration. Requires Node.js `>=20.12.0`.
-The first run downloads the pinned package with `npx`; after that, lookups use the
-embedded snapshot.
+Nothing to configure. Query the bundled data with `scripts/lookup.mjs`, from the
+skill folder (the folder that holds this file; the path below is relative to it):
 
-If you installed only this skill folder (for example as a Cursor rule), the tools
-are not available until you add the server yourself, pinned to the version this
-skill was written for:
+```sh
+node scripts/lookup.mjs help
+```
+
+It needs Node.js `>=20.12.0` and makes no network calls. If you are not in the skill
+folder, give the full path to `scripts/lookup.mjs`.
+
+**Never read `references/tokens.tsv` whole** (about 30K tokens). Use
+`node scripts/lookup.mjs token <name|prefix|filter>`, or grep the file for a name.
+
+The snapshot was built from one version of the Spectrum data. Read
+`designDataVersion` in `references/README.md` when the version matters, and quote
+it; do not assume it is the latest. The snapshot is regenerated at release time, so
+it can lag unreleased data by up to one release.
+
+## Offline lookup
+
+Output is JSON; errors go to stderr with a non-zero exit. Results are capped (`--limit`).
+
+| Command                              | Mirrors (MCP tool)                                    | Notes                                                                                                                                                                                                                                                                                                                      |
+| ------------------------------------ | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `primer`                             | `design-data-primer`                                  | Same keys (arrays sorted); no `datasetStatus`.                                                                                                                                                                                                                                                                             |
+| `token <name\|prefix\|filter>`       | `design-data-query`, `design-data-resolve`            | Active tokens only. Name (exact, then prefix, then substring), a `*` glob, or `name=…,colorScheme=dark,scale=…,contrast=…,state=…,property=…`. `--colorScheme/--scale/--contrast/--mode` pick a mode. Returns `{ total, shown, matchedBy, tokens }` with `name`, `value` or `values` by mode, and the modes the name pins. |
+| `component <id>`                     | `design-data-component`                               | Declaration without `documentBlocks`. `date-range-picker` and `toolbar` are in the primer but have no declaration: the answer says so.                                                                                                                                                                                     |
+| `component search <query>`           | `design-data-component-search`                        | Matches name and description only (no doc text), so it can return fewer hits. `--category`, `--limit`.                                                                                                                                                                                                                     |
+| `bindings <component> [state]`       | `design-data-component-tokens`, `view: "states"`      | The light/desktop, default-options view: one row per context and part, with the token and value per state; all sizes listed. With a state, only rows that have it. No `options`, `context`, `property`, `colorScheme` or `scale` inputs.                                                                                   |
+| `guideline list`, `guideline <slug>` | `design-data-guideline-list`, `design-data-guideline` | `list` has `slug`, `title`, `url` (no category or status). `<slug>` returns the title and the spectrum.adobe.com `url`; there is no page content. Give the user the link only when `url` is present (non-public sources have `public: false` and no link).                                                                 |
+
+Token answers:
+
+* A token pinned by mode appears once per mode (`colorScheme` is a field). A token
+  whose value differs by a mode its name does not pin has `values` keyed by mode-set
+  then mode: use the one for the user's mode, never the first. `--mode dark` collapses it.
+* `total: 0` with a "not in the active snapshot" note means no active token has that
+  name. The snapshot omits deprecated tokens, so the name may be deprecated or
+  renamed: say so, do not invent a value, and use the MCP route to look it up.
+* The snapshot has no `layer`, `tier`, `uuid`, purpose fields or alias chains
+  (values are already resolved).
+
+## What still needs the MCP server or `npx`
+
+| Need                                                         | Offline answer                                        | What to do                                                                                   |
+| ------------------------------------------------------------ | ----------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Render a component to SVG or PNG (`design-data-render`)      | None                                                  | Use the MCP tool if present, else tell the user to install the plugin or the server (below). |
+| Rank tokens by intent (`design-data-suggest`)                | Search names with `token '*word*'`                    | MCP tool if present.                                                                         |
+| Specificity and neighbors (`design-data-refinements`)        | None (no purpose fields)                              | MCP tool.                                                                                    |
+| Which components use a token (`design-data-token-usage`)     | None                                                  | MCP tool; or read `bindings <component>` for the components you suspect.                     |
+| Contrast by token name (`design-data-contrast`)              | Look up both colors with `token`, then compute WCAG 2 | MCP tool for exact flattening of semi-transparent colors.                                    |
+| Full bindings: any options, sizes, schemes, scales, contexts | `bindings` (light/desktop, default options only)      | MCP `design-data-component-tokens` with `options`, `colorScheme`, `scale`.                   |
+| Deprecated tokens, `layer`/`tier`/`uuid`, `visual-recipe`    | None                                                  | MCP tool.                                                                                    |
+| Guideline page content (`design-data-guideline`)             | Title and link only                                   | Open the link, or use the MCP tool.                                                          |
+
+To get the MCP tools, install the **plugin** (it registers the server; see the
+package README), or add the server yourself, pinned to the version this skill was
+written for:
 
 ```json
 {
@@ -49,9 +101,12 @@ skill was written for:
 }
 ```
 
+If a `design-data-*` tool is listed, prefer it for anything above; it reads the
+same Spectrum data, at the version of the server.
+
 ## Tool names
 
-Tools are listed below by their server names. Clients prefix them: Claude Code
+The MCP tools below need the server or the plugin. Tools are listed below by their server names. Clients prefix them: Claude Code
 exposes the plugin's tools as `mcp__plugin_spectrum-design-data_design-data__<tool>`, and a
 manually configured server as `mcp__design-data__<tool>`. Use whichever the client
 lists.
@@ -265,6 +320,8 @@ When the user builds something Spectrum has no component for, or changes an exis
 
 ## Workflow
 
+With the MCP tools; offline, use the matching `lookup.mjs` command from the table above.
+
 1. `design-data-primer` to see what data exists.
 2. `design-data-query` when you know the property, component, or state.
 3. `design-data-suggest` when the user describes an intent.
@@ -282,6 +339,9 @@ When the user builds something Spectrum has no component for, or changes an exis
   `provenance.designDataVersion` when the version matters. The primer makes a
   best-effort registry check and adds `provenance.datasetStatus` when a newer data
   package exists (set `DESIGN_DATA_SKIP_VERSION_CHECK=1` to disable it).
+* Offline (`lookup.mjs`) answers come from the bundled snapshot: no deprecated
+  tokens, no guideline page content, light/desktop bindings only. See the table
+  above for what needs the MCP server.
 * Guidelines are an imported copy of public Spectrum site content and may lag it.
 * Custom datasets, validation, diffing, and authoring are out of scope; use the
   `design-data-agent` skill from the

@@ -18,6 +18,8 @@ tools/design-data-skill/
   .claude-plugin/plugin.json    Plugin manifest
   .mcp.json                     MCP server, pinned to an exact @adobe/design-data-mcp version
   skills/design-data/SKILL.md   Skill instructions
+  skills/design-data/scripts/   lookup.mjs, the offline lookup (Node builtins only)
+  skills/design-data/references/  Embedded Spectrum snapshot (generated, see its README)
   package.json                  npm package (@adobe/design-data-skill)
   README.md                     This file
 ```
@@ -93,18 +95,30 @@ This installs only the skill. Add the MCP server to `.cursor/mcp.json` yourself:
 }
 ```
 
-### Skills CLI (skill only)
+### Skills CLI (skill with embedded data)
 
 ```sh
 npx skills add adobe/spectrum-design-data
 ```
 
 This offers only the `design-data` skill; the repo's other skills are marked `metadata.internal`
-and hidden. It installs only the skill. Its tools need the MCP server: see the Setup section of
-the skill's `SKILL.md`, or use the `.cursor/mcp.json` entry below.
+and hidden. The skill folder carries a snapshot of the Spectrum data under `references/` and a
+lookup script, so it works right after install with no MCP setup.
 
-The `skills` CLI itself needs Node 22.20 or newer. On Node 20 it crashes with
-`fs/promises does not provide an export named 'glob'`, so run it with a newer Node.
+* **Offline (no server, no network):** `node scripts/lookup.mjs <command>` from the skill folder:
+  `primer`, `token`, `component`, `component search`, `bindings`, `guideline`. Active tokens
+  with values per mode, component declarations, token bindings by state (light, desktop), and
+  guideline links. The commands and what each mirrors are in the skill's `SKILL.md`.
+* **With the MCP server (the plugin, or the `.cursor/mcp.json` entry above):** everything
+  offline, plus render (SVG, PNG), token suggestions, refinements, token usage, contrast by
+  token, full bindings with options, deprecated tokens, and guideline pages.
+
+The snapshot is regenerated at release time, so it can lag unreleased data by up to one release;
+its data version is in `skills/design-data/references/README.md`.
+
+Node: the `skills` CLI itself needs Node 22.20 or newer. On Node 20 it crashes with
+`fs/promises does not provide an export named 'glob'`, so run it with a newer Node. The lookup
+script runs on Node 20.12 or newer.
 
 ## Updating
 
