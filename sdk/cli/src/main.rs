@@ -803,6 +803,7 @@ enum BehaviorSub {
     /// The state graph of a behavior contract, found by running it with the reference runner
     /// (nodes: the facet values the contract's transitions move; edges: intents with guard and
     /// emitted events; dashed host edges: prop changes by the app). Interaction flags are not drawn
+    /// unless --layer interaction asks for them
     Graph {
         /// Component whose contract to explore
         #[arg(value_name = "COMPONENT")]
@@ -813,6 +814,11 @@ enum BehaviorSub {
         /// Output format
         #[arg(long, value_enum, default_value_t = GraphFormat::Json)]
         format: GraphFormat,
+        /// Layer to draw: `contract` (the contract's own states, default) or `interaction` (the
+        /// hovered, pressed and focusVisible flags every pointer or keyboard control shares;
+        /// COMPONENT only supplies the run, `button` is the reference)
+        #[arg(long, value_name = "LAYER", value_parser = ["contract", "interaction"], default_value = "contract")]
+        layer: String,
         /// Stop after this many states (default 200); the graph then says `truncated`
         #[arg(long, value_name = "N")]
         max_states: Option<usize>,
@@ -2335,6 +2341,7 @@ fn run_behavior_graph(
     component: &str,
     behaviors_path: Option<PathBuf>,
     format: GraphFormat,
+    interaction: bool,
     max_states: Option<usize>,
     max_depth: Option<usize>,
 ) -> miette::Result<ExitCode> {
@@ -2364,6 +2371,7 @@ fn run_behavior_graph(
     let mut limits = Limits::default();
     limits.max_states = max_states.unwrap_or(limits.max_states);
     limits.max_depth = max_depth.unwrap_or(limits.max_depth);
+    limits.interaction = interaction;
     let graph = explore(
         &model,
         design_data_core::registry::RegistryData::embedded(),
@@ -5773,9 +5781,17 @@ fn main() -> ExitCode {
                 component,
                 behaviors_path,
                 format,
+                layer,
                 max_states,
                 max_depth,
-            } => run_behavior_graph(&component, behaviors_path, format, max_states, max_depth),
+            } => run_behavior_graph(
+                &component,
+                behaviors_path,
+                format,
+                layer == "interaction",
+                max_states,
+                max_depth,
+            ),
             BehaviorSub::Test {
                 component,
                 all: _,

@@ -156,6 +156,7 @@ impl Behavior {
             Limits {
                 max_states,
                 max_depth,
+                ..Limits::default()
             },
         )
         .map_err(js)
