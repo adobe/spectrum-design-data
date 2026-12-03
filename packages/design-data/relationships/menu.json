@@ -2577,7 +2577,6 @@
       "part": "menu-item",
       "property": "color",
       "options": {
-        "state": ["default"],
         "colorScheme": "light",
         "object": "background"
       }
@@ -2595,7 +2594,6 @@
       "part": "menu-item",
       "property": "color",
       "options": {
-        "state": ["default"],
         "colorScheme": "dark",
         "object": "background"
       }
@@ -2613,7 +2611,6 @@
       "part": "menu-item",
       "property": "color",
       "options": {
-        "state": ["default"],
         "colorScheme": "wireframe",
         "object": "background"
       }
