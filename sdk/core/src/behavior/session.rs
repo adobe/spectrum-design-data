@@ -23,6 +23,7 @@
 //! ```
 
 use std::collections::{BTreeMap, HashSet};
+use std::sync::Arc;
 
 use serde_json::{Map, Value};
 
@@ -37,9 +38,35 @@ use crate::registry::RegistryData;
 /// A contract flattened with the patterns it extends, plus its collection item contract: what a
 /// [`Session`] runs against. Build it once, start as many sessions as needed.
 pub struct Model {
-    pub(super) machine: Machine,
-    pub(super) item: Option<Result<Machine, String>>,
-    pub(super) contract: Value,
+    pub(super) machine: Arc<Machine>,
+    pub(super) item: Option<Result<Arc<Machine>, String>>,
+    pub(super) contract: Arc<Value>,
+}
+
+/// A value a run reads: borrowed for a run that lives within a scope, or shared (`Arc`) for one
+/// that owns its inputs.
+pub(super) enum Held<'a, T> {
+    Ref(&'a T),
+    Own(Arc<T>),
+}
+
+impl<T> Clone for Held<'_, T> {
+    fn clone(&self) -> Self {
+        match self {
+            Held::Ref(r) => Held::Ref(r),
+            Held::Own(a) => Held::Own(a.clone()),
+        }
+    }
+}
+
+impl<T> std::ops::Deref for Held<'_, T> {
+    type Target = T;
+    fn deref(&self) -> &T {
+        match self {
+            Held::Ref(r) => r,
+            Held::Own(a) => a,
+        }
+    }
 }
 
 impl Model {
@@ -51,9 +78,9 @@ impl Model {
         contracts: &[Value],
     ) -> Result<Self, String> {
         Ok(Model {
-            machine: flatten(contract, patterns)?,
-            item: item_of(contract, patterns, contracts),
-            contract: contract.clone(),
+            machine: Arc::new(flatten(contract, patterns)?),
+            item: item_of(contract, patterns, contracts).map(|r| r.map(Arc::new)),
+            contract: Arc::new(contract.clone()),
         })
     }
 
@@ -65,9 +92,9 @@ impl Model {
 
 /// One live run of a contract. `step` applies a vector step, `snapshot` reads the state.
 pub struct Session<'a> {
-    pub(super) m: &'a Machine,
-    contract: &'a Value,
-    bindings: Option<&'a Value>,
+    pub(super) m: Held<'a, Machine>,
+    contract: Held<'a, Value>,
+    bindings: Option<Held<'a, Value>>,
     pub(super) run: Run<'a>,
     pub(super) group: Option<Group<'a>>,
     pub(super) focus: Option<String>,
@@ -92,35 +119,70 @@ impl<'a> Session<'a> {
         start: &Map<String, Value>,
     ) -> Result<Self, String> {
         Self::from_parts(
-            &model.machine,
-            model.item.as_ref(),
-            &model.contract,
+            Held::Ref(&model.machine),
+            Self::item_of(model),
+            Held::Ref(&model.contract),
             registry,
-            capabilities,
-            bindings,
+            Held::Ref(capabilities),
+            bindings.map(Held::Ref),
             start,
         )
     }
 
+    /// Starts a run that owns its inputs, so the session has no borrow to outlive: a host that
+    /// keeps a session in a struct (a wasm player) needs no `unsafe`. It behaves exactly like
+    /// [`Session::new`]: the model is shared (`Arc`), not copied. Chosen over making `Session`
+    /// generic over `Borrow`, which would add a type parameter to `Run` and `Group` and to every
+    /// caller; here `Session::new` and its signature are unchanged.
+    pub fn new_owned(
+        model: &Model,
+        registry: &'static RegistryData,
+        capabilities: Arc<HashSet<String>>,
+        bindings: Option<Arc<Value>>,
+        start: &Map<String, Value>,
+    ) -> Result<Session<'static>, String> {
+        Session::from_parts(
+            Held::Own(model.machine.clone()),
+            Session::item_of(model),
+            Held::Own(model.contract.clone()),
+            registry,
+            Held::Own(capabilities),
+            bindings.map(Held::Own),
+            start,
+        )
+    }
+
+    fn item_of<'b>(model: &Model) -> Option<Result<Held<'b, Machine>, String>> {
+        model.item.as_ref().map(|r| {
+            r.as_ref()
+                .map(|a| Held::Own(a.clone()))
+                .map_err(Clone::clone)
+        })
+    }
+
     /// [`Session::new`] over the pieces of a [`Model`], so the vector runner can borrow them.
     pub(super) fn from_parts(
-        m: &'a Machine,
-        item: Option<&'a Result<Machine, String>>,
-        contract: &'a Value,
+        m: Held<'a, Machine>,
+        item: Option<Result<Held<'a, Machine>, String>>,
+        contract: Held<'a, Value>,
         registry: &'a RegistryData,
-        capabilities: &'a HashSet<String>,
-        bindings: Option<&'a Value>,
+        capabilities: Held<'a, HashSet<String>>,
+        bindings: Option<Held<'a, Value>>,
         start: &Map<String, Value>,
     ) -> Result<Self, String> {
         let mut start = start.clone();
         let group = match (start.get("items"), contract.get("collection")) {
             (None, _) => None,
-            (Some(_), Some(col)) => {
-                let item_m = item
-                    .ok_or("the contract has a `collection`, but no item contract")?
-                    .as_ref()
-                    .map_err(Clone::clone)?;
-                Some(Group::new(col, item_m, registry, capabilities, &start)?)
+            (Some(_), Some(_)) => {
+                let item_m =
+                    item.ok_or("the contract has a `collection`, but no item contract")??;
+                Some(Group::new(
+                    contract.clone(),
+                    item_m,
+                    registry,
+                    capabilities.clone(),
+                    &start,
+                )?)
             }
             (Some(_), None) => {
                 return Err("start lists `items`, but the contract has no `collection`".into())
@@ -129,7 +191,7 @@ impl<'a> Session<'a> {
         start.remove("items");
         start.remove("focused");
         let run = Run {
-            m,
+            m: m.clone(),
             registry,
             caps: capabilities,
             options: init_options(registry, start)?,
@@ -188,7 +250,7 @@ impl<'a> Session<'a> {
     /// The one place a step is applied. `n` is the 1-based step number when a vector runs it: the
     /// messages then say "step n" and name the vector, as the runner reports them.
     pub(super) fn step_at(&mut self, s: &Value, n: Option<usize>) -> Result<Vec<Value>, String> {
-        let m = self.m;
+        let m = &*self.m;
         let overlay = self.contract.get("overlay");
         let (run, group) = (&mut self.run, &mut self.group);
         let at_step = |e: String| match n {
@@ -241,7 +303,7 @@ impl<'a> Session<'a> {
             dispatch(run, group, "timeout", None).map_err(at_step)?
         } else if let Some(input) = s.get("input") {
             let field = |f: &str| input.get(f).and_then(Value::as_str).unwrap_or_default();
-            let bindings = self.bindings.ok_or_else(|| {
+            let bindings = self.bindings.as_deref().ok_or_else(|| {
                 pick(
                     "an `input` step needs key bindings, and the session has none",
                     " is an `input` step, but the run has no key bindings",
@@ -347,7 +409,7 @@ impl<'a> Session<'a> {
     /// raised (`null` and none before the first step). The same type `behavior test --trace` writes.
     pub fn snapshot(&self) -> TraceStep {
         use super::{aria_by_part, aria_state, axes_of};
-        let m = self.m;
+        let m = &*self.m;
         let run = &self.run;
         let facets = run.facets();
         TraceStep {
