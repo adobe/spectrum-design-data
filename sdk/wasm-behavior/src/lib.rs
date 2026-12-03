@@ -47,7 +47,7 @@ fn caps_of(bindings: Option<&Value>) -> HashSet<String> {
 
 /// One component contract, flattened with the patterns it extends.
 #[wasm_bindgen]
-pub struct Behavior(Arc<Model>);
+pub struct Behavior(Model);
 
 #[wasm_bindgen]
 impl Behavior {
@@ -81,7 +81,7 @@ impl Behavior {
             return Err(js("contract must be a non-empty behavior contract object"));
         }
         let model = Model::new(&contract, &patterns, &contracts).map_err(js)?;
-        Ok(Behavior(Arc::new(model)))
+        Ok(Behavior(model))
     }
 
     /// The contract's own `state` list (the options a session may start with) as JSON.

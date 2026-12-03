@@ -250,7 +250,7 @@ impl<'a> Session<'a> {
     /// The one place a step is applied. `n` is the 1-based step number when a vector runs it: the
     /// messages then say "step n" and name the vector, as the runner reports them.
     pub(super) fn step_at(&mut self, s: &Value, n: Option<usize>) -> Result<Vec<Value>, String> {
-        let m = self.m.clone();
+        let m = &*self.m;
         let overlay = self.contract.get("overlay");
         let (run, group) = (&mut self.run, &mut self.group);
         let at_step = |e: String| match n {
@@ -409,20 +409,15 @@ impl<'a> Session<'a> {
     /// raised (`null` and none before the first step). The same type `behavior test --trace` writes.
     pub fn snapshot(&self) -> TraceStep {
         use super::{aria_by_part, aria_state, axes_of};
-        let m = self.m.clone();
+        let m = &*self.m;
         let run = &self.run;
         let facets = run.facets();
         TraceStep {
             step: self.last.0.clone(),
-            aria: aria_by_part(&m, &run.options, &facets, None),
-            axis_aria: axes_of(&m)
+            aria: aria_by_part(m, &run.options, &facets, None),
+            axis_aria: axes_of(m)
                 .into_iter()
-                .map(|a| {
-                    (
-                        a.to_string(),
-                        aria_state(&m, &run.options, &facets, Some(a)),
-                    )
-                })
+                .map(|a| (a.to_string(), aria_state(m, &run.options, &facets, Some(a))))
                 .collect::<BTreeMap<_, _>>(),
             options: run.options.clone(),
             interaction: run.interaction.clone(),
