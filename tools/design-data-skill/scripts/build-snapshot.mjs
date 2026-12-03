@@ -60,13 +60,13 @@ const call = (name, args = {}) => tools[name].handler(args);
 
 const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const json = (value) => `${JSON.stringify(value)}\n`;
+const written = new Set();
 const write = (rel, text) => {
+  written.add(rel);
   const file = join(out, rel);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, text);
 };
-
-rmSync(out, { recursive: true, force: true });
 
 // primer: the design-data-primer result, minus the network freshness status
 const primer = await call("design-data-primer");
@@ -193,6 +193,15 @@ ${tableText}
 Regenerated at release time: the Version Packages PR runs \`design-data-skill:snapshot\` and commits the result, and the release workflow runs \`design-data-skill:snapshot-check\` before publishing. By hand: \`moon run design-data-skill:snapshot\`. Between releases the main branch can lag unreleased data by up to one release; designDataVersion above is the data version this snapshot was built from.
 `,
 );
+// Drop stale files after writing, so readers never see the directory empty.
+const walk = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)],
+  );
+for (const file of walk(out)) {
+  const rel = file.slice(out.length + 1);
+  if (!written.has(rel)) rmSync(file);
+}
 console.log(
   `snapshot written: ${ids.length} components, ${rows.length} tokens`,
 );
