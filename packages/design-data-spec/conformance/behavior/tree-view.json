@@ -1,0 +1,487 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "tree-view",
+  "pins": {
+    "state": ["selectionMode"],
+    "wcag": [
+      {
+        "criterion": "1.3.1",
+        "level": "A",
+        "title": "Info and Relationships"
+      },
+      {
+        "criterion": "2.1.1",
+        "level": "A",
+        "title": "Keyboard"
+      },
+      {
+        "criterion": "4.1.2",
+        "level": "A",
+        "title": "Name, Role, Value"
+      }
+    ],
+    "parts": {
+      "container": {
+        "role": "tree",
+        "focus": "none"
+      }
+    }
+  },
+  "vectors": [
+    {
+      "name": "navigate-in expands a collapsed row and keeps the focus",
+      "start": {
+        "items": [
+          {
+            "children": [
+              {},
+              {
+                "children": [{}]
+              }
+            ]
+          },
+          {
+            "isDisabled": true
+          },
+          {
+            "isExpanded": true,
+            "children": [
+              {
+                "isDisabled": true
+              },
+              {}
+            ]
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "navigate-in"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0,
+          "emit": [
+            {
+              "change": {
+                "isExpanded": true
+              }
+            }
+          ],
+          "items": [
+            {
+              "expanded": "expanded"
+            },
+            {
+              "expanded": "collapsed"
+            },
+            {
+              "expanded": "collapsed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "navigate-in on an expanded row moves to its first child",
+      "start": {
+        "items": [
+          {
+            "isExpanded": true,
+            "children": [{}, {}]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "navigate-in"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "navigate-in on a leaf does nothing",
+      "start": {
+        "items": [{}]
+      },
+      "steps": [
+        {
+          "intent": "navigate-in"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "navigate-out collapses an expanded row and keeps the focus",
+      "start": {
+        "items": [
+          {
+            "isExpanded": true,
+            "children": [{}]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "navigate-out"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0,
+          "emit": [
+            {
+              "change": {
+                "isExpanded": false
+              }
+            }
+          ],
+          "items": [
+            {
+              "expanded": "collapsed"
+            },
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "name": "navigate-out on a child moves to its parent",
+      "start": {
+        "items": [
+          {
+            "isExpanded": true,
+            "children": [{}]
+          }
+        ],
+        "focused": 1
+      },
+      "steps": [
+        {
+          "intent": "navigate-out"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "navigate-out on a top-level collapsed row does nothing",
+      "start": {
+        "items": [{}, {}]
+      },
+      "steps": [
+        {
+          "intent": "navigate-out"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "next and previous pass over the children of a collapsed row and over a disabled row",
+      "start": {
+        "items": [
+          {
+            "children": [
+              {},
+              {
+                "children": [{}]
+              }
+            ]
+          },
+          {
+            "isDisabled": true
+          },
+          {
+            "isExpanded": true,
+            "children": [
+              {
+                "isDisabled": true
+              },
+              {}
+            ]
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "intent": "navigate-previous"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 5
+        },
+        {
+          "after": 2,
+          "focused": 7
+        },
+        {
+          "after": 3,
+          "focused": 8
+        },
+        {
+          "after": 4,
+          "focused": 7
+        }
+      ]
+    },
+    {
+      "name": "first and last go to the visible ends",
+      "start": {
+        "items": [
+          {
+            "children": [
+              {},
+              {
+                "children": [{}]
+              }
+            ]
+          },
+          {
+            "isDisabled": true
+          },
+          {
+            "isExpanded": true,
+            "children": [
+              {
+                "isDisabled": true
+              },
+              {}
+            ]
+          },
+          {}
+        ],
+        "focused": 5
+      },
+      "steps": [
+        {
+          "intent": "navigate-last"
+        },
+        {
+          "intent": "navigate-first"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 8
+        },
+        {
+          "after": 2,
+          "focused": 0
+        }
+      ]
+    },
+    {
+      "name": "a disabled row does not expand",
+      "start": {
+        "items": [
+          {
+            "isDisabled": true,
+            "children": [{}]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "item": 0,
+          "intent": "expand"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [],
+          "items": [
+            {
+              "expanded": "collapsed"
+            },
+            null
+          ]
+        }
+      ]
+    },
+    {
+      "name": "each row exposes aria-level, aria-setsize and aria-posinset, and aria-expanded only with children",
+      "start": {
+        "items": [
+          {
+            "isExpanded": true,
+            "children": [{}, {}]
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "itemAria": [
+            {
+              "aria-level": "1",
+              "aria-setsize": "2",
+              "aria-posinset": "1",
+              "aria-expanded": "true",
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-level": "2",
+              "aria-setsize": "2",
+              "aria-posinset": "1",
+              "aria-expanded": null,
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-level": "2",
+              "aria-setsize": "2",
+              "aria-posinset": "2",
+              "aria-expanded": null,
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-level": "1",
+              "aria-setsize": "2",
+              "aria-posinset": "2",
+              "aria-expanded": null,
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "multiple: activating rows adds them to the selection",
+      "start": {
+        "selectionMode": "multiple",
+        "items": [
+          {
+            "isSelected": true
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "selection": "multiple"
+          },
+          "emit": [
+            {
+              "change": {
+                "isSelected": [0, 1]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "single: activating a row clears the other",
+      "start": {
+        "selectionMode": "single",
+        "items": [
+          {
+            "isSelected": true
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "selection": "single"
+          },
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a disabled row is not selected",
+      "start": {
+        "items": [
+          {
+            "isDisabled": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "item": 0,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ]
+    }
+  ]
+}

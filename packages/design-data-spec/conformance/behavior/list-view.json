@@ -1,0 +1,342 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "list-view",
+  "pins": {
+    "state": ["selectionMode"],
+    "wcag": [
+      {
+        "criterion": "1.3.1",
+        "level": "A",
+        "title": "Info and Relationships"
+      },
+      {
+        "criterion": "2.1.1",
+        "level": "A",
+        "title": "Keyboard"
+      },
+      {
+        "criterion": "4.1.2",
+        "level": "A",
+        "title": "Name, Role, Value"
+      }
+    ],
+    "parts": {
+      "container": {
+        "role": "grid",
+        "focus": "none"
+      }
+    }
+  },
+  "vectors": [
+    {
+      "name": "next and previous skip a disabled row",
+      "start": {
+        "items": [
+          {},
+          {
+            "isDisabled": true
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "intent": "navigate-previous"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 2,
+          "emit": []
+        },
+        {
+          "after": 2,
+          "focused": 0,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "first and last go to the ends, passing a disabled end row",
+      "start": {
+        "items": [
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          }
+        ],
+        "focused": 1
+      },
+      "steps": [
+        {
+          "intent": "navigate-last"
+        },
+        {
+          "intent": "navigate-first"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 2
+        },
+        {
+          "after": 2,
+          "focused": 1
+        }
+      ]
+    },
+    {
+      "name": "the end of the list stays put without wrap",
+      "start": {
+        "items": [{}, {}],
+        "focused": 1
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "single: activating a row selects it and clears the other",
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "item": 2,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "selection": "single"
+          },
+          "items": [
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "selected"
+            }
+          ],
+          "emit": [
+            {
+              "change": {
+                "isSelected": [2]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "single: activating the selected row clears it",
+      "start": {
+        "items": [
+          {},
+          {
+            "isSelected": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "emit": [
+            {
+              "change": {
+                "isSelected": []
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "multiple: activating a row adds it to the selection",
+      "start": {
+        "selectionMode": "multiple",
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "item": 2,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "selection": "multiple"
+          },
+          "items": [
+            {
+              "selected": "selected"
+            },
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "selected"
+            }
+          ],
+          "emit": [
+            {
+              "change": {
+                "isSelected": [0, 2]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "none: activating a row selects nothing",
+      "start": {
+        "selectionMode": "none",
+        "items": [{}, {}]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "selection": "none"
+          },
+          "items": [
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "a disabled row is not selected",
+      "start": {
+        "items": [
+          {},
+          {
+            "isDisabled": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": "unselected"
+            },
+            {
+              "selected": "unselected"
+            }
+          ],
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "each row exposes aria-selected and aria-disabled from its state",
+      "start": {
+        "items": [
+          {},
+          {
+            "isSelected": true
+          },
+          {
+            "isDisabled": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "itemAria": [
+            {
+              "aria-selected": "false",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "true",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "true"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
