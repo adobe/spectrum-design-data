@@ -212,7 +212,14 @@ test("color gets an attribute; background and border is reported; held names are
     plan(color("Border", { attribute: "border" }), ctx).status,
     "ok",
   );
-  assert.equal(plan(rec({ property: "border-color" }), ctx).status, "held");
+  const bc = plan(rec({ property: "border-color" }), ctx);
+  assert.equal(bc.status, "mechanical");
+  assert.equal(bc.next[0].scope.property, "color");
+  assert.equal(bc.next[0].scope.attribute, "border");
+  assert.equal(
+    plan(rec({ property: "background-color" }, { legacyKey: "k" }), ctx).status,
+    "skipped",
+  );
 });
 
 test("deprecated, legacyKey and own-value records are skipped", () => {
