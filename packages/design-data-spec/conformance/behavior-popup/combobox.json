@@ -2,11 +2,7 @@
   "description": "A combo box popup: the focus stays on the input while the list's items are only virtually focused (aria-activedescendant). Runs against the real web bindings.",
   "contract": {
     "component": "combobox-popup-fixture",
-    "state": [
-      "isOpen",
-      "selectionMode",
-      "menuTrigger"
-    ],
+    "state": ["isOpen", "selectionMode", "menuTrigger"],
     "facets": {
       "open": {
         "from": "isOpen",
@@ -46,9 +42,7 @@
       "input": {
         "role": "combobox",
         "focus": "tab-stop",
-        "handles": [
-          "dismiss"
-        ]
+        "handles": ["dismiss"]
       },
       "list": {
         "role": "listbox",
@@ -195,13 +189,8 @@
     "collection": {
       "slot": "default",
       "item": {
-        "extends": [
-          "interactive"
-        ],
-        "state": [
-          "isSelected",
-          "isDisabled"
-        ],
+        "extends": ["interactive"],
+        "state": ["isSelected", "isDisabled"],
         "facets": {
           "selected": {
             "from": "isSelected",
@@ -264,11 +253,7 @@
       "name": "typing opens the list with no item focused",
       "start": {
         "selectionMode": "single",
-        "items": [
-          {},
-          {},
-          {}
-        ]
+        "items": [{}, {}, {}]
       },
       "steps": [
         {
@@ -312,11 +297,7 @@
       "name": "a closed combo box has the focus on the input and no active item",
       "start": {
         "selectionMode": "single",
-        "items": [
-          {},
-          {},
-          {}
-        ]
+        "items": [{}, {}, {}]
       },
       "steps": [
         {
@@ -369,9 +350,7 @@
     },
     {
       "name": "ArrowDown and ArrowUp move the virtual focus and leave the focus on the input",
-      "needs": [
-        "keyboard"
-      ],
+      "needs": ["keyboard"],
       "start": {
         "selectionMode": "single",
         "isOpen": true,
@@ -504,17 +483,11 @@
     },
     {
       "name": "ArrowUp with no item focused focuses the last item",
-      "needs": [
-        "keyboard"
-      ],
+      "needs": ["keyboard"],
       "start": {
         "selectionMode": "single",
         "isOpen": true,
-        "items": [
-          {},
-          {},
-          {}
-        ]
+        "items": [{}, {}, {}]
       },
       "steps": [
         {
@@ -538,9 +511,7 @@
     },
     {
       "name": "ArrowDown with no item focused focuses the selected item",
-      "needs": [
-        "keyboard"
-      ],
+      "needs": ["keyboard"],
       "start": {
         "selectionMode": "single",
         "isOpen": true,
@@ -574,9 +545,7 @@
     },
     {
       "name": "ArrowDown on a closed combo box opens it on the selected item",
-      "needs": [
-        "keyboard"
-      ],
+      "needs": ["keyboard"],
       "start": {
         "selectionMode": "single",
         "menuTrigger": "manual",
@@ -631,17 +600,11 @@
     },
     {
       "name": "ArrowUp on a closed combo box opens it on the last item",
-      "needs": [
-        "keyboard"
-      ],
+      "needs": ["keyboard"],
       "start": {
         "selectionMode": "single",
         "menuTrigger": "manual",
-        "items": [
-          {},
-          {},
-          {}
-        ]
+        "items": [{}, {}, {}]
       },
       "steps": [
         {
@@ -665,17 +628,11 @@
     },
     {
       "name": "typing clears the virtual focus",
-      "needs": [
-        "keyboard"
-      ],
+      "needs": ["keyboard"],
       "start": {
         "selectionMode": "single",
         "isOpen": true,
-        "items": [
-          {},
-          {},
-          {}
-        ]
+        "items": [{}, {}, {}]
       },
       "steps": [
         {
@@ -721,16 +678,10 @@
     },
     {
       "name": "Enter chooses the virtually focused item and closes the list",
-      "needs": [
-        "keyboard"
-      ],
+      "needs": ["keyboard"],
       "start": {
         "selectionMode": "single",
-        "items": [
-          {},
-          {},
-          {}
-        ]
+        "items": [{}, {}, {}]
       },
       "steps": [
         {
@@ -826,17 +777,11 @@
     },
     {
       "name": "Enter with no item focused chooses nothing",
-      "needs": [
-        "keyboard"
-      ],
+      "needs": ["keyboard"],
       "start": {
         "selectionMode": "single",
         "isOpen": true,
-        "items": [
-          {},
-          {},
-          {}
-        ]
+        "items": [{}, {}, {}]
       },
       "steps": [
         {
@@ -870,9 +815,7 @@
     },
     {
       "name": "Enter on a disabled-skipping list never chooses a disabled item",
-      "needs": [
-        "keyboard"
-      ],
+      "needs": ["keyboard"],
       "start": {
         "selectionMode": "single",
         "isOpen": true,
@@ -931,16 +874,10 @@
     },
     {
       "name": "Escape closes the list and the focus stays on the input",
-      "needs": [
-        "keyboard"
-      ],
+      "needs": ["keyboard"],
       "start": {
         "selectionMode": "single",
-        "items": [
-          {},
-          {},
-          {}
-        ]
+        "items": [{}, {}, {}]
       },
       "steps": [
         {
@@ -1024,11 +961,7 @@
       "start": {
         "selectionMode": "single",
         "menuTrigger": "input",
-        "items": [
-          {},
-          {},
-          {}
-        ]
+        "items": [{}, {}, {}]
       },
       "steps": [
         {
@@ -1062,11 +995,7 @@
       "start": {
         "selectionMode": "single",
         "menuTrigger": "focus",
-        "items": [
-          {},
-          {},
-          {}
-        ]
+        "items": [{}, {}, {}]
       },
       "steps": [
         {
@@ -1090,11 +1019,7 @@
       "start": {
         "selectionMode": "single",
         "menuTrigger": "manual",
-        "items": [
-          {},
-          {},
-          {}
-        ]
+        "items": [{}, {}, {}]
       },
       "steps": [
         {
@@ -1139,11 +1064,7 @@
       "start": {
         "selectionMode": "single",
         "menuTrigger": "focus",
-        "items": [
-          {},
-          {},
-          {}
-        ]
+        "items": [{}, {}, {}]
       },
       "steps": [
         {
@@ -1166,11 +1087,7 @@
       "start": {
         "selectionMode": "single",
         "isOpen": true,
-        "items": [
-          {},
-          {},
-          {}
-        ],
+        "items": [{}, {}, {}],
         "focused": 0
       },
       "steps": [
@@ -1210,6 +1127,47 @@
             "open": true
           },
           "focused": 2
+        }
+      ]
+    },
+    {
+      "name": "Home and End focus no item when every item is skipped",
+      "start": {
+        "selectionMode": "single",
+        "isOpen": true,
+        "items": [
+          {
+            "isDisabled": true
+          },
+          {
+            "isDisabled": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "navigate-first"
+        },
+        {
+          "intent": "navigate-last"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "input",
+          "activeDescendant": null,
+          "facets": {
+            "open": true
+          }
+        },
+        {
+          "after": 2,
+          "focus": "input",
+          "activeDescendant": null,
+          "facets": {
+            "open": true
+          }
         }
       ]
     }

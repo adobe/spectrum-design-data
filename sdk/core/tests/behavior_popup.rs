@@ -465,3 +465,28 @@ fn a_host_set_open_focuses_no_item_virtually() {
     s.step(&json!({ "set": { "isOpen": true } })).unwrap();
     assert_eq!(active(&s), Some(None));
 }
+
+/// `expect.activeDescendant` needs a group to read: without `start.items` it is an error.
+#[test]
+fn an_active_descendant_expectation_without_items_is_an_error() {
+    let (c, _) = fixture("combobox");
+    let v = json!({
+        "name": "x", "start": { "selectionMode": "single" },
+        "steps": [{ "intent": "input" }],
+        "expect": [{ "after": 1, "activeDescendant": null }]
+    });
+    let r = run_vectors_with(
+        &c,
+        &patterns(),
+        &[v],
+        RegistryData::embedded(),
+        &all_capabilities(),
+        Some(&web()),
+        &[],
+    );
+    assert!(
+        matches!(&r[0].status, Status::Fail(f) if f[0].contains("activeDescendant")),
+        "{:?}",
+        r[0].status
+    );
+}
