@@ -131,9 +131,7 @@
       "component": "color-handle",
       "part": "fill",
       "property": "opacity",
-      "options": {
-        "position": "inner"
-      }
+      "position": "inner"
     },
     "context": "Border",
     "contextRole": ["border"],
@@ -160,9 +158,7 @@
       "component": "color-handle",
       "part": "container",
       "property": "opacity",
-      "options": {
-        "position": "outer"
-      }
+      "position": "outer"
     },
     "context": "Border",
     "contextRole": ["border"],
@@ -240,10 +236,8 @@
       "component": "color-handle",
       "part": "fill",
       "property": "opacity",
-      "options": {
-        "position": "inner",
-        "object": "border"
-      }
+      "object": "border",
+      "position": "inner"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/opacity.json",
     "value": "0.42",
@@ -275,10 +269,8 @@
       "component": "color-handle",
       "part": "container",
       "property": "opacity",
-      "options": {
-        "position": "outer",
-        "object": "border"
-      }
+      "object": "border",
+      "position": "outer"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "72b473c6-ec9b-4830-a0f8-48b80070e7b8",
@@ -306,9 +298,7 @@
       "component": "color-handle",
       "part": "container",
       "property": "blur",
-      "options": {
-        "structure": "drop-shadow"
-      }
+      "structure": "drop-shadow"
     },
     "context": "Drop shadow",
     "contextRole": ["shadow"],
@@ -322,9 +312,7 @@
       "component": "color-handle",
       "part": "container",
       "property": "x",
-      "options": {
-        "structure": "drop-shadow"
-      }
+      "structure": "drop-shadow"
     },
     "context": "Drop shadow",
     "contextRole": ["shadow"],
@@ -338,9 +326,7 @@
       "component": "color-handle",
       "part": "container",
       "property": "y",
-      "options": {
-        "structure": "drop-shadow"
-      }
+      "structure": "drop-shadow"
     },
     "context": "Drop shadow",
     "contextRole": ["shadow"],
