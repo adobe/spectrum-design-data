@@ -344,6 +344,9 @@ pub struct RenderRequest {
 pub struct SlotFill {
     pub component: String,
     pub options: HashMap<String, Value>,
+    /// Interaction state this fill is drawn in (`hover`, `down` or `keyboard-focus`). Absent: the
+    /// fill is drawn in its default state.
+    pub state: Option<String>,
 }
 
 /// A request's `icon`: `{ "set", "name" }` or `"none"` (spec: component-visuals.md, Content icons).
@@ -6690,6 +6693,7 @@ fn solve_component(cx: &mut Ctx, id: &str, part: &Value, host: &Host<'_>) -> Opt
     let mut options = HashMap::new();
     let mut label = String::new();
     let mut icon = None;
+    let mut states: Vec<String> = Vec::new();
     for (name, v) in part
         .get("with")
         .and_then(Value::as_object)
@@ -6720,7 +6724,9 @@ fn solve_component(cx: &mut Ctx, id: &str, part: &Value, host: &Host<'_>) -> Opt
             }
             None => v.clone(),
         };
-        if name == "label" {
+        if name == "state" {
+            states = v.as_str().map(String::from).into_iter().collect();
+        } else if name == "label" {
             if let Some(s) = v.as_str() {
                 label = s.to_string();
             } else if v == Value::Bool(true) {
@@ -6740,6 +6746,7 @@ fn solve_component(cx: &mut Ctx, id: &str, part: &Value, host: &Host<'_>) -> Opt
         component: part.get("component")?.as_str()?.to_string(),
         size: part.get("nestedSize")?.as_str()?.to_string(),
         options,
+        states,
         label,
         mode: cx.req.mode.clone(),
         text_metrics: cx.req.text_metrics.clone(),
@@ -6919,6 +6926,9 @@ fn solve_slot(cx: &mut Ctx, id: &str, part: &Value) -> Vec<Nested> {
         // shortcut: a fill option whose value is an object with an `option` key is read as a
         // host binding by `solve_component`; no component option has such a value.
         with.extend(fill.options.iter().map(|(k, v)| (k.clone(), v.clone())));
+        if let Some(state) = &fill.state {
+            with.insert("state".into(), state.as_str().into());
+        }
         let synth = serde_json::json!({
             "kind": "component",
             "component": fill.component,
@@ -6998,6 +7008,11 @@ fn solve_copies(
     let copy_req = |item: &Value, width: Option<f64>, place: (usize, usize)| {
         let mut r = base.clone();
         r.width = width;
+        if let Some(s) = item.get("state").and_then(Value::as_str) {
+            r.states = vec![s.into()];
+            r.options
+                .insert("isFocusVisible".into(), (s == "keyboard-focus").into());
+        }
         if let Some(cols) = grid_cols {
             let (n, of) = place;
             let first = n % cols == 0;
@@ -11572,6 +11587,7 @@ mod tests {
                         .unwrap_or_default()
                         .into_iter()
                         .collect(),
+                    state: None,
                 })
                 .collect(),
         )])

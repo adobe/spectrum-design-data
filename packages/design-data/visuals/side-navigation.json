@@ -8,6 +8,20 @@
   },
   "notVisual": ["selectionMode"],
   "parts": {
+    "focus-indicator": {
+      "kind": "ring",
+      "props": {
+        "stroke": {
+          "relationship": { "property": "color", "part": "focus-indicator" }
+        },
+        "strokeWidth": {
+          "relationship": { "property": "thickness", "part": "focus-indicator" }
+        },
+        "gapToParent": {
+          "relationship": { "property": "gap", "part": "focus-indicator" }
+        }
+      }
+    },
     "container": {
       "kind": "box",
       "children": ["section-header", "item"],
@@ -84,7 +98,7 @@
     },
     "item": {
       "kind": "box",
-      "children": ["row", "selection-indicator"],
+      "children": ["row", "selection-indicator", "focus-indicator"],
       "props": {
         "direction": {
           "value": "stack"
