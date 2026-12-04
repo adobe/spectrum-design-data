@@ -270,8 +270,8 @@ export const figureStates = (file, snap) => stepStates(file, snap);
 // A collection component's recipe takes its items one of two ways, read from the component's
 // `slots` data, not from a list of names: a slot with a part and no `collection` takes fills
 // (`slots: {<slot>: [{component, options}]}`), a slot with a `collection` takes the array option
-// it names (`opt.items`). Only item options are sent: the drawing ignores per-item interaction
-// state, so the focused item is named in the text alternative instead.
+// it names (`opt.items`). An item's own `state` (one string) draws its hover fill, press or focus ring;
+// an item's hover, press and keyboard focus come from its own facets.
 
 const title = (s) => s.charAt(0).toUpperCase() + s.slice(1).replace(/-/g, " ");
 
@@ -291,6 +291,8 @@ export const collectionPlan = (contract, def, itemDef) => {
       option: slot.collection,
       fields: fieldsOf(def.options?.[slot.collection]?.items?.properties),
       base: title(slot.part),
+      states:
+        def.options?.[slot.collection]?.items?.properties?.state?.enum ?? [],
     };
   if (slot.part && typeof col.item === "string" && itemDef)
     return {
@@ -299,19 +301,37 @@ export const collectionPlan = (contract, def, itemDef) => {
       component: col.item,
       fields: fieldsOf(itemDef.options),
       base: title(col.item),
+      states: ["hover", "down", "keyboard-focus"],
     };
   return null;
 };
 
 const itemLabel = (plan, i) => `${plan.base} ${i + 1}`;
 
+// The state one item draws from its own facets (the runner sets them on an item-targeted step):
+// pressed, else keyboard focus, else hover, limited to the values the component allows (an
+// unknown one makes the engine drop every state).
+const itemState = (plan, it) => {
+  const f = it.facets ?? {};
+  const want =
+    f.pressed === "true"
+      ? "down"
+      : f.focusVisible === "true"
+        ? "keyboard-focus"
+        : f.hovered === "true"
+          ? "hover"
+          : null;
+  return plan.states?.includes(want) ? want : null;
+};
+
 // The render request keys that draw a snapshot's items: `opt.<option>` for an items option,
-// `slots` for fills (none for a snapshot with no items). Labels are numbered; options are the item's own, limited to those the
-// drawing takes.
+// `slots` for fills (none for a snapshot with no items). Labels are numbered; options are the
+// item's own, limited to those the drawing takes; `state` is the item's own interaction state.
 export const collectionRequest = (plan, snap) => {
   if (!snap.group?.items?.length) return {};
   const items = snap.group.items.map((it, i) => ({
     label: itemLabel(plan, i),
+    ...(itemState(plan, it) && { state: itemState(plan, it) }),
     ...Object.fromEntries(
       Object.entries(it.options ?? {}).filter(([k]) => plan.fields.includes(k)),
     ),
@@ -320,9 +340,10 @@ export const collectionRequest = (plan, snap) => {
     ? { [`opt.${plan.option}`]: items }
     : {
         slots: {
-          [plan.slot]: items.map(({ label, ...options }) => ({
+          [plan.slot]: items.map(({ label, state, ...options }) => ({
             component: plan.component,
             options: { label, ...options },
+            ...(state && { state }),
           })),
         },
       };
@@ -354,7 +375,7 @@ export const hasFocus = (steps) =>
 
 // The drawn group's text alternative: `tabs: Tab item 1, selected, focused; Tab item 2; ...`.
 // The runner's roving item (`group.focused`) is the tab stop; it reads "focused" once `focused`
-// is true (a focus step has happened). The drawing does not show either.
+// is true (a focus step has happened). The drawing shows it as a ring on that item.
 export const collectionAlt = (name, plan, file, snap, focused = false) => {
   if (!snap.group?.items?.length) return altText(name, file, snap);
   const on = onValues(file.runner.contract, file.runner.items ?? []);
