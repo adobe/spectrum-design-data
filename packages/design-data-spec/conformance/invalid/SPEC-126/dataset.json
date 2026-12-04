@@ -68,7 +68,7 @@
           "from": {
             "role": "trigger"
           },
-          "kind": "controls",
+          "kind": "owns",
           "to": {
             "part": "container"
           }
@@ -182,6 +182,33 @@
           "kind": "labelledby",
           "to": {
             "part": "lost.grid"
+          }
+        },
+        {
+          "from": {
+            "part": "container"
+          },
+          "kind": "activedescendant",
+          "to": {
+            "part": "label"
+          }
+        },
+        {
+          "from": {
+            "part": "container"
+          },
+          "kind": "describedby",
+          "to": {
+            "role": "item"
+          }
+        },
+        {
+          "from": {
+            "role": "item"
+          },
+          "kind": "controls",
+          "to": {
+            "part": "container"
           }
         }
       ],

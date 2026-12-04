@@ -4,7 +4,7 @@
     {
       "rule_id": "SPEC-126",
       "severity": "warning",
-      "message_pattern": ".*kind 'controls'.*"
+      "message_pattern": ".*kind 'owns'.*"
     },
     {
       "rule_id": "SPEC-126",
@@ -54,12 +54,32 @@
     {
       "rule_id": "SPEC-126",
       "severity": "warning",
+      "message_pattern": ".*whose `to` must be the role 'item'.*"
+    },
+    {
+      "rule_id": "SPEC-126",
+      "severity": "warning",
       "message_pattern": ".*part 'cal.nope'.*not an anatomy part of 'calendar'.*"
     },
     {
       "rule_id": "SPEC-126",
       "severity": "warning",
+      "message_pattern": ".*has no `collection` whose focused item.*"
+    },
+    {
+      "rule_id": "SPEC-126",
+      "severity": "warning",
+      "message_pattern": ".*names role 'item', which only `activedescendant` may refer to.*"
+    },
+    {
+      "rule_id": "SPEC-126",
+      "severity": "warning",
       "message_pattern": ".*part 'lost.grid'.*`composes` does not declare.*"
+    },
+    {
+      "rule_id": "SPEC-126",
+      "severity": "warning",
+      "message_pattern": ".*`from` that is the role 'item'.*"
     }
   ]
 }
