@@ -444,10 +444,10 @@ impl RegistryData {
             context_words: HashMap::new(),
             registries: HashMap::from([(
                 "capabilities".to_string(),
-                parse_registry(CAPABILITIES_JSON),
+                parse_registry(CAPABILITIES_RUNTIME_JSON),
             )]),
-            facets: parse_facets(FACETS_JSON),
-            environment: parse_environment(ENVIRONMENT_JSON),
+            facets: parse_facets(FACETS_RUNTIME_JSON),
+            environment: parse_environment(ENVIRONMENT_RUNTIME_JSON),
             behavior_exemptions: HashMap::new(),
             token_names: HashMap::new(),
             anatomy_standalone_scope: HashSet::new(),
@@ -629,9 +629,26 @@ mod tests {
         assert!(!slim.facets.is_empty());
         for (id, f) in &full.facets {
             let s = slim.facet(id).expect("facet");
-            assert_eq!((&s.values, s.interaction), (&f.values, f.interaction));
+            assert_eq!(
+                (
+                    &s.values,
+                    s.interaction,
+                    &s.state_name,
+                    &s.blocks_interaction
+                ),
+                (
+                    &f.values,
+                    f.interaction,
+                    &f.state_name,
+                    &f.blocks_interaction
+                )
+            );
         }
         assert_eq!(slim.environment.len(), full.environment.len());
+        for (id, e) in &full.environment {
+            let s = &slim.environment[id];
+            assert_eq!((&s.values, &s.initial), (&e.values, &e.initial));
+        }
     }
 
     #[test]
