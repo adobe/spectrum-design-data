@@ -315,7 +315,7 @@ impl ValidationRule for Rule {
                         "composes contracts but declares no facet `open`, which sets the composed sessions' lifetime".into(),
                     );
                 }
-                // Remove with the runner change (hd0g.36 PR 2): until then the runner ignores `composes`.
+                // Remove with the runner change (composition PR 2): until then the runner ignores `composes`.
                 problem(
                     "/composes",
                     "uses `composes`, which the runner does not execute yet (composition not yet executable): its `in` steps and `composed` expectations do not run".into(),

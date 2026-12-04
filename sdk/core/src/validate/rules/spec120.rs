@@ -154,6 +154,7 @@ impl ValidationRule for Rule {
                         .and_then(Value::as_array)
                         .into_iter()
                         .flatten()
+                        .filter(|s| s.get("in").is_none() && s.pointer("/input/in").is_none())
                         .filter_map(|s| s.get("item")?.as_u64())
                         .filter(|at| *at as usize >= items)
                     {
@@ -220,7 +221,7 @@ impl ValidationRule for Rule {
                     .and_then(Value::as_array)
                     .into_iter()
                     .flatten()
-                    .filter_map(|s| s.get("in")?.as_str())
+                    .filter_map(|s| s.get("in").or_else(|| s.pointer("/input/in"))?.as_str())
                     .filter(|a| !declared(a))
                 {
                     problem(
@@ -539,5 +540,31 @@ mod tests {
             let m = compose(edit);
             assert!(m.iter().any(|m| m.contains(why)), "{why}: {m:?}");
         }
+    }
+
+    #[test]
+    fn a_ghost_alias_on_an_input_step_warns() {
+        let mut c = good();
+        composing(&mut c);
+        c["vectors"][0]["steps"][0] =
+            json!({ "input": { "key": "Enter", "phase": "down", "in": "ghost" } });
+        let m = run(&Rule, &with_calendar(vec![c]));
+        assert!(m.iter().any(|m| m.contains("step in 'ghost'")), "{m:?}");
+    }
+
+    #[test]
+    fn a_step_in_a_composed_session_is_not_bounded_by_the_host_items() {
+        let build = |step: serde_json::Value| {
+            let mut c = good();
+            composing(&mut c);
+            c["collection"] = json!({ "slot": "default", "item": "switch" });
+            c["vectors"][0]["start"] = json!({ "items": [{}, {}, {}] });
+            c["vectors"][0]["steps"][0] = step;
+            run(&Rule, &with_calendar(vec![c]))
+        };
+        let m = build(json!({ "intent": "activate", "in": "calendar", "item": 5 }));
+        assert!(!m.iter().any(|m| m.contains("step on item")), "{m:?}");
+        let m = build(json!({ "intent": "activate", "item": 5 }));
+        assert!(m.iter().any(|m| m.contains("step on item 5")), "{m:?}");
     }
 }
