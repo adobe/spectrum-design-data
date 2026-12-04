@@ -1,0 +1,846 @@
+{
+  "description": "A menu-like popup: a host that owns isOpen and a collection of items. Runs against the real web bindings.",
+  "contract": {
+    "component": "menu-popup-fixture",
+    "state": ["isOpen", "selectionMode"],
+    "facets": {
+      "open": {
+        "from": "isOpen",
+        "values": {
+          "false": false,
+          "true": true
+        }
+      },
+      "selection": {
+        "from": "selectionMode",
+        "values": {
+          "none": "none",
+          "multiple": "multiple",
+          "single": {}
+        },
+        "order": "first match wins"
+      }
+    },
+    "overlay": {
+      "modal": false,
+      "initialFocus": "item",
+      "restoreFocus": true
+    },
+    "parts": {
+      "container": {
+        "role": "menu",
+        "focus": "none",
+        "handles": ["dismiss"]
+      }
+    },
+    "relations": [
+      {
+        "from": {
+          "role": "trigger"
+        },
+        "kind": "controls",
+        "to": {
+          "part": "container"
+        },
+        "when": {
+          "facet": "open",
+          "is": "true"
+        }
+      }
+    ],
+    "transitions": [
+      {
+        "on": "activate",
+        "guard": {
+          "facet": "open",
+          "is": "false"
+        },
+        "do": {
+          "set": {
+            "isOpen": true
+          }
+        },
+        "emit": "change"
+      },
+      {
+        "on": "navigate-next",
+        "guard": {
+          "facet": "open",
+          "is": "false"
+        },
+        "do": {
+          "set": {
+            "isOpen": true
+          }
+        },
+        "emit": "change"
+      },
+      {
+        "on": "navigate-previous",
+        "guard": {
+          "facet": "open",
+          "is": "false"
+        },
+        "do": {
+          "set": {
+            "isOpen": true
+          }
+        },
+        "emit": "change"
+      },
+      {
+        "on": "dismiss",
+        "guard": {
+          "facet": "open",
+          "is": "true"
+        },
+        "do": {
+          "set": {
+            "isOpen": false
+          }
+        },
+        "emit": "change"
+      }
+    ],
+    "collection": {
+      "slot": "default",
+      "item": {
+        "extends": ["interactive"],
+        "state": ["isSelected", "isDisabled"],
+        "facets": {
+          "selected": {
+            "from": "isSelected",
+            "values": {
+              "false": false,
+              "true": true
+            }
+          },
+          "disabled": {
+            "from": "isDisabled",
+            "values": {
+              "false": false,
+              "true": true
+            }
+          }
+        },
+        "parts": {
+          "row": {
+            "role": "menuitem",
+            "focus": "roving",
+            "press": "activate"
+          }
+        },
+        "transitions": [
+          {
+            "on": "activate",
+            "guard": {
+              "facet": "disabled",
+              "is": "false"
+            },
+            "do": {
+              "choose": "isSelected"
+            },
+            "emit": "change"
+          }
+        ]
+      },
+      "choose": {
+        "mode": {
+          "facet": "selection"
+        },
+        "allowsEmpty": false
+      },
+      "traversal": {
+        "first": true,
+        "last": true,
+        "skip": {
+          "facet": "disabled",
+          "is": "true"
+        }
+      },
+      "selectAndClose": {
+        "option": "isOpen",
+        "emit": "change"
+      },
+      "itemRole": {
+        "facet": "selection",
+        "values": {
+          "single": "menuitemradio",
+          "multiple": "menuitemcheckbox",
+          "none": "menuitem"
+        }
+      }
+    }
+  },
+  "vectors": [
+    {
+      "name": "opening focuses the selected item",
+      "start": {
+        "selectionMode": "single",
+        "items": [
+          {},
+          {
+            "isSelected": true
+          },
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "item",
+          "focused": 1,
+          "facets": {
+            "open": true
+          },
+          "emit": [
+            {
+              "change": {
+                "isOpen": true
+              }
+            }
+          ],
+          "relations": [
+            {
+              "from": {
+                "role": "trigger"
+              },
+              "kind": "controls",
+              "to": {
+                "part": "container"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "opening with nothing selected focuses the first item",
+      "start": {
+        "selectionMode": "single",
+        "items": [{}, {}, {}],
+        "focused": 2
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "item",
+          "focused": 0
+        }
+      ]
+    },
+    {
+      "name": "ArrowDown on the closed trigger opens at the first item, ArrowUp at the last",
+      "start": {
+        "selectionMode": "single",
+        "items": [{}, {}, {}]
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "intent": "dismiss"
+        },
+        {
+          "intent": "navigate-previous"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "item",
+          "focused": 0,
+          "facets": {
+            "open": true
+          },
+          "emit": [
+            {
+              "change": {
+                "isOpen": true
+              }
+            }
+          ]
+        },
+        {
+          "after": 2,
+          "focus": "trigger",
+          "facets": {
+            "open": false
+          }
+        },
+        {
+          "after": 3,
+          "focus": "item",
+          "focused": 2,
+          "facets": {
+            "open": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "a selected item wins over ArrowUp",
+      "start": {
+        "selectionMode": "single",
+        "items": [
+          {},
+          {
+            "isSelected": true
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "navigate-previous"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "item",
+          "focused": 1
+        }
+      ]
+    },
+    {
+      "name": "a disabled first item is skipped when opening",
+      "start": {
+        "selectionMode": "single",
+        "items": [
+          {
+            "isDisabled": true
+          },
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1
+        }
+      ]
+    },
+    {
+      "name": "Arrow keys, Home and End rove the focus and stop at the ends",
+      "needs": ["keyboard"],
+      "start": {
+        "selectionMode": "single",
+        "items": [
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        },
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "Home",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "End",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "focused": 2
+        },
+        {
+          "after": 3,
+          "focused": 3
+        },
+        {
+          "after": 4,
+          "focused": 3
+        },
+        {
+          "after": 5,
+          "focused": 3
+        },
+        {
+          "after": 6,
+          "focused": 0
+        },
+        {
+          "after": 7,
+          "focused": 0
+        },
+        {
+          "after": 8,
+          "focused": 3
+        }
+      ]
+    },
+    {
+      "name": "Escape closes the popup and returns the focus to the trigger",
+      "needs": ["keyboard"],
+      "start": {
+        "selectionMode": "single",
+        "items": [{}, {}]
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        },
+        {
+          "input": {
+            "key": "Escape",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "focus": "trigger",
+          "facets": {
+            "open": false
+          },
+          "emit": [
+            {
+              "change": {
+                "isOpen": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Escape on a closed popup does nothing",
+      "needs": ["keyboard"],
+      "start": {
+        "selectionMode": "single",
+        "items": [{}]
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Escape",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "trigger",
+          "facets": {
+            "open": false
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "choosing an item in single mode selects it and closes the popup",
+      "needs": ["keyboard"],
+      "start": {
+        "selectionMode": "single",
+        "items": [{}, {}, {}]
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        },
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "Enter",
+            "phase": "down",
+            "item": 1
+          }
+        },
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 3,
+          "focus": "trigger",
+          "facets": {
+            "open": false
+          },
+          "focused": 1,
+          "items": [
+            {
+              "selected": false
+            },
+            {
+              "selected": true
+            },
+            {
+              "selected": false
+            }
+          ],
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            },
+            {
+              "change": {
+                "isOpen": false
+              }
+            }
+          ]
+        },
+        {
+          "after": 4,
+          "focus": "item",
+          "focused": 1
+        }
+      ]
+    },
+    {
+      "name": "choosing the selected item in single mode closes without a selection change",
+      "needs": ["keyboard"],
+      "start": {
+        "selectionMode": "single",
+        "items": [
+          {},
+          {
+            "isSelected": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        },
+        {
+          "input": {
+            "key": "Enter",
+            "phase": "down",
+            "item": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "focus": "trigger",
+          "facets": {
+            "open": false
+          },
+          "emit": [
+            {
+              "change": {
+                "isOpen": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "choosing a disabled item does nothing",
+      "needs": ["keyboard"],
+      "start": {
+        "selectionMode": "single",
+        "items": [
+          {
+            "isDisabled": true
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        },
+        {
+          "input": {
+            "key": "Enter",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "focus": "item",
+          "facets": {
+            "open": true
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "choosing an item in multiple mode keeps the popup open",
+      "needs": ["keyboard"],
+      "start": {
+        "selectionMode": "multiple",
+        "items": [{}, {}]
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        },
+        {
+          "input": {
+            "key": "Space",
+            "phase": "down",
+            "item": 1
+          }
+        },
+        {
+          "input": {
+            "key": "Space",
+            "phase": "up",
+            "item": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "facets": {
+            "open": true
+          },
+          "emit": []
+        },
+        {
+          "after": 3,
+          "focus": "item",
+          "facets": {
+            "open": true
+          },
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "choosing an item with no selection keeps the popup open",
+      "needs": ["keyboard"],
+      "start": {
+        "selectionMode": "none",
+        "items": [{}, {}]
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        },
+        {
+          "input": {
+            "key": "Enter",
+            "phase": "down",
+            "item": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "facets": {
+            "open": true
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "the controls relation holds only while the popup is open",
+      "start": {
+        "selectionMode": "single",
+        "items": [{}]
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        },
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "relations": [
+            {
+              "from": {
+                "role": "trigger"
+              },
+              "kind": "controls",
+              "to": {
+                "part": "container"
+              }
+            }
+          ]
+        },
+        {
+          "after": 2,
+          "relations": [
+            {
+              "from": {
+                "role": "trigger"
+              },
+              "kind": "controls",
+              "to": {
+                "part": "container"
+              },
+              "present": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "items are menuitemradio while selection is single",
+      "start": {
+        "selectionMode": "single",
+        "items": [{}]
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "itemRole": "menuitemradio"
+        }
+      ]
+    },
+    {
+      "name": "items are menuitemcheckbox while selection is multiple",
+      "start": {
+        "selectionMode": "multiple",
+        "items": [{}]
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "itemRole": "menuitemcheckbox"
+        }
+      ]
+    },
+    {
+      "name": "items are menuitem while selection is none",
+      "start": {
+        "selectionMode": "none",
+        "items": [{}]
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "itemRole": "menuitem"
+        }
+      ]
+    },
+    {
+      "name": "an item chosen while the popup is closed does not raise a close",
+      "start": {
+        "selectionMode": "single",
+        "items": [{}, {}]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": false
+          },
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

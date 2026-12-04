@@ -888,6 +888,15 @@ mod validation_conformance {
                     failures.push(format!("{case}: unexpected {}", d.message));
                 }
             }
+            // The relations example is valid for every kind: SPEC-126 must not warn on it.
+            if case == "SPEC-126" {
+                for d in diagnostics
+                    .iter()
+                    .filter(|d| d.rule_id.as_deref() == Some("SPEC-126"))
+                {
+                    failures.push(format!("{case}: unexpected {}", d.message));
+                }
+            }
             if !errors.is_empty() {
                 failures.push(format!(
                     "{case}: expected no errors but got: {}",

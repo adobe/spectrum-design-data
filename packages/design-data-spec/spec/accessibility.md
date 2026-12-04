@@ -48,6 +48,9 @@ The `role` field names the semantic role of the component. It maps conceptually 
 | `listbox`     | Selectable list of options                                                                       |
 | `menu`        | List of commands or options                                                                      |
 | `menuitem`    | Individual item within a menu                                                                    |
+| `menuitemcheckbox` | Menu item that is checked or unchecked (a menu whose selection is `multiple`)               |
+| `menuitemradio`    | Menu item chosen from a group (a menu whose selection is `single`)                          |
+| `option`      | Individual item within a listbox                                                                 |
 | `radio`       | Single-select option within a group                                                              |
 | `slider`      | Range input with a continuous value                                                              |
 | `spinbutton`  | Numeric input with increment and decrement controls                                              |
