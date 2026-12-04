@@ -935,7 +935,7 @@ fn anatomy_tables_are_whole_when_under_the_cap() {
 }
 
 #[test]
-fn accordion_accessibility_labels_the_annotation_and_informative_keys() {
+fn accordion_accessibility_labels_the_annotation_and_item_role_keys() {
     let sheet = sheet_of("accordion");
     assert_eq!(schema_errors(&sheet), Vec::<String>::new());
     let blocks = section(&sheet, "accessibility")["blocks"]
@@ -955,8 +955,10 @@ fn accordion_accessibility_labels_the_annotation_and_informative_keys() {
     assert_eq!(rows[0][1], "Not declared");
     assert_eq!(rows[1][1], "button");
     assert!(rows[1][2].as_str().unwrap().starts_with("Annotation"));
-    assert_eq!(blocks[1]["rows"][1][1], "Space, Enter, ArrowDown");
-    assert_eq!(blocks[1]["rows"][1][2], "Informative default keys");
+    assert_eq!(
+        blocks[1]["rows"],
+        serde_json::json!([["activate", "Enter, Space", "Web key bindings (button)"]])
+    );
     assert_eq!(
         blocks[2]["rows"][0],
         serde_json::json!(["2.1.1", "A", "Keyboard"])
