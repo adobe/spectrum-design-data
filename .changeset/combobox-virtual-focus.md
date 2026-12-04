@@ -11,5 +11,5 @@ Behavior contracts can describe a combo box's virtual focus.
 - Arrow keys on a closed popup open it on the selected item (else the first or last); Enter
   chooses the virtually focused item; typing, a close and an open by anything else leave none.
 - `menuTrigger` (`input`, `focus`, `manual`) is contract data guarding the host's open
-  transitions. The web bindings gain a `combobox` role, and `conformance/behavior-popup/combobox.json`
-  holds the vectors.
+  transitions. The web bindings gain a `combobox` role, and
+  `conformance/behavior-popup/combobox.json` holds the vectors.
