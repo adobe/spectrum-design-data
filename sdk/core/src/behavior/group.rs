@@ -52,6 +52,15 @@ pub(super) struct Group<'a> {
     pub(super) edge_last: bool,
     /// An item chose while the collection's `selectAndClose` holds: the host closes the popup.
     close_pending: bool,
+    /// `overlay.virtualFocus`: the item the group is on is only virtually focused, and
+    /// `aria-activedescendant` names it once `active`.
+    virtual_focus: bool,
+    /// A virtually focused item exists (an arrow key or an open on one chose it): typing, a close
+    /// and an open by anything else leave none.
+    pub(super) active: bool,
+    /// The intent that is running is a `navigate-*`: a popup that opens on it focuses an item
+    /// virtually.
+    pub(super) navigated: bool,
 }
 
 /// A literal or a `{ "facet": id }` reference, read as the string the facet value or literal
@@ -156,6 +165,12 @@ impl<'a> Group<'a> {
             all_skipped: false,
             edge_last: false,
             close_pending: false,
+            virtual_focus: contract
+                .pointer("/overlay/virtualFocus")
+                .and_then(Value::as_bool)
+                .unwrap_or(false),
+            active: false,
+            navigated: false,
         };
         if !group.items.is_empty() && !group.visible()?.contains(&focus) {
             return Err(format!(
@@ -262,7 +277,7 @@ impl<'a> Group<'a> {
 
     /// A popup opened: the logical focus goes to the selected item, else the first (the last
     /// when it opened on `navigate-previous`), over the items traversal does not skip.
-    pub(super) fn focus_on_open(&mut self) -> Result<(), String> {
+    pub(super) fn focus_on_open(&mut self) -> Result<bool, String> {
         self.all_skipped = false;
         let visible = self.visible()?;
         let chosen = self
@@ -290,7 +305,44 @@ impl<'a> Group<'a> {
         if let Some(at) = target {
             self.focus = at;
         }
-        Ok(())
+        Ok(target.is_some())
+    }
+
+    pub(super) fn virtual_focus(&self) -> bool {
+        self.virtual_focus
+    }
+
+    /// The press intent of the item part, the one a choose runs.
+    fn item_press(&self) -> Option<String> {
+        self.item_m
+            .parts
+            .values()
+            .find_map(|p| p.get("press").and_then(Value::as_str))
+            .map(String::from)
+    }
+
+    /// Enter on a virtually focused item: the host's `activate` chooses it instead of running
+    /// the host's own transition. `None` when no item is virtually focused.
+    pub(super) fn choose_virtual(
+        &mut self,
+        group_facets: &BTreeMap<String, String>,
+    ) -> Result<Option<Vec<Value>>, String> {
+        if !self.virtual_focus || !self.active {
+            return Ok(None);
+        }
+        let press = self.item_press().ok_or(
+            "`virtualFocus` chooses the focused item, but no part of the item declares `press`",
+        )?;
+        let at = self.focus;
+        self.item_step(group_facets, at, &press, Some("keyboard"))
+            .map(Some)
+    }
+
+    /// An arrow key on a popup with no virtually focused item: it focuses the selected item, else
+    /// the first (the last on `navigate-previous`), as an open on that key does.
+    pub(super) fn focus_virtually(&mut self) -> Result<bool, String> {
+        self.active = self.focus_on_open()?;
+        Ok(self.active)
     }
 
     /// The host is an overlay (its `open` facet shows the items).
@@ -526,6 +578,7 @@ impl<'a> Group<'a> {
             }
             _ => {}
         }
+        self.active |= self.virtual_focus && target.is_some();
         let Some(at) = target.filter(|t| *t != self.focus) else {
             return Ok(vec![]);
         };
@@ -534,11 +587,7 @@ impl<'a> Group<'a> {
             == Some("true")
         {
             let press = self
-                .item_m
-                .parts
-                .values()
-                .find_map(|p| p.get("press").and_then(Value::as_str))
-                .map(String::from)
+                .item_press()
                 .ok_or("`selectOnMove` but no part of the item declares `press`")?;
             return self.item_step(group_facets, at, &press, Some("keyboard"));
         }
@@ -549,6 +598,9 @@ impl<'a> Group<'a> {
     pub(super) fn trace(&self) -> super::GroupTrace {
         super::GroupTrace {
             focused: self.focus,
+            active_descendant: self
+                .virtual_focus
+                .then(|| self.active.then_some(self.focus)),
             items: self
                 .items
                 .iter()
@@ -579,6 +631,21 @@ impl<'a> Group<'a> {
                     "after step {n}: item role want {want} got {}",
                     got.as_deref().unwrap_or("none")
                 ));
+            }
+        }
+        if let Some(want) = e.get("activeDescendant") {
+            if !self.virtual_focus {
+                failures.push(format!(
+                    "after step {n}: expects `activeDescendant`, but the overlay declares no `virtualFocus`"
+                ));
+            } else {
+                let got = self.active.then_some(self.focus);
+                if want.as_u64().map(|w| w as usize) != got {
+                    failures.push(format!(
+                        "after step {n}: activedescendant want {want} got {}",
+                        got.map_or("none".to_string(), |g| g.to_string())
+                    ));
+                }
             }
         }
         if let Some(want) = e.get("focused").and_then(Value::as_u64) {

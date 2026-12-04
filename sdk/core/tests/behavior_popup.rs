@@ -65,7 +65,7 @@ fn failures(contract: &Value, vectors: &[Value], bindings: &Value) -> usize {
 
 #[test]
 fn the_popup_fixtures_pass_against_the_web_bindings() {
-    for name in ["menu", "listbox"] {
+    for name in ["menu", "listbox", "combobox"] {
         let (c, v) = fixture(name);
         assert!(v.len() >= 5, "{name}");
         assert_eq!(failures(&c, &v, &web()), 0, "{name}");
@@ -98,7 +98,6 @@ fn a_broken_popup_fails_a_vector() {
             "/collection/traversal/skip",
             json!({ "facet": "disabled", "is": "false" }),
         ),
-        ("/collection/traversal/first", json!(false)),
         ("/collection/itemRole/values/single", json!("menuitem")),
         (
             "/collection/itemRole/values/multiple",
@@ -293,4 +292,176 @@ fn an_item_role_expectation_without_items_is_an_error() {
         "{:?}",
         r[0].status
     );
+}
+
+/// Every edit of the combo box contract or of its bindings must fail a vector.
+#[test]
+fn a_broken_combobox_fails_a_vector() {
+    let (cb, cv) = fixture("combobox");
+    let contract_cases = [
+        ("/overlay/virtualFocus", json!(false)),
+        ("/overlay/initialFocus", json!({ "part": "list" })),
+        ("/collection/selectAndClose/option", json!("selectionMode")),
+        (
+            "/collection/traversal/skip",
+            json!({ "facet": "disabled", "is": "false" }),
+        ),
+        ("/transitions/0/on", json!("navigate-first")),
+        (
+            "/transitions/0/guard",
+            json!({ "facet": "open", "is": "false" }),
+        ),
+        (
+            "/transitions/1/guard",
+            json!({ "facet": "open", "is": "false" }),
+        ),
+        ("/transitions/2/do/set/isOpen", json!(false)),
+        ("/transitions/4/do/set/isOpen", json!(false)),
+        ("/transitions/5/do/set/isOpen", json!(true)),
+        ("/relations/1/kind", json!("controls")),
+        (
+            "/relations/1/when",
+            json!({ "facet": "open", "is": "false" }),
+        ),
+    ];
+    for (at, v) in contract_cases {
+        let mut c = cb.clone();
+        set(&mut c, at, v.clone());
+        assert!(
+            failures(&c, &cv, &web()) > 0,
+            "combobox {at} = {v} survived"
+        );
+    }
+    for (key, to) in [
+        (0, "navigate-previous"),
+        (1, "navigate-next"),
+        (2, "dismiss"),
+        (3, "activate"),
+    ] {
+        let mut b = web();
+        set(
+            &mut b,
+            &format!("/roles/combobox/keyboard/{key}/down"),
+            json!(to),
+        );
+        assert!(
+            failures(&cb, &cv, &b) > 0,
+            "combobox key {key} -> {to} survived"
+        );
+    }
+    let mut c = cb.clone();
+    c["collection"]
+        .as_object_mut()
+        .unwrap()
+        .remove("selectAndClose");
+    assert!(failures(&c, &cv, &web()) > 0, "no selectAndClose");
+}
+
+/// `virtualFocus` is checked: it needs a part to keep the focus on, `restoreFocus` false and a
+/// `collection`; `expect.activeDescendant` needs it too.
+#[test]
+fn virtual_focus_is_checked() {
+    let (cb, _) = fixture("combobox");
+    let mut c = cb.clone();
+    c["overlay"]["initialFocus"] = json!("item");
+    c["overlay"]["restoreFocus"] = json!(true);
+    let issues = check_contract(&c, &patterns(), None).join("\n");
+    assert!(
+        issues.contains("`initialFocus` must be `{ part }`"),
+        "{issues}"
+    );
+    assert!(
+        issues.contains("`restoreFocus` must be `false`"),
+        "{issues}"
+    );
+    let mut c = cb.clone();
+    c.as_object_mut().unwrap().remove("collection");
+    let issues = check_contract(&c, &patterns(), None).join("\n");
+    assert!(issues.contains("`virtualFocus` is set, but"), "{issues}");
+
+    let (menu, _) = fixture("menu");
+    let v = json!({
+        "name": "x", "start": { "selectionMode": "single", "items": [{}] },
+        "steps": [{ "intent": "activate" }],
+        "expect": [{ "after": 1, "activeDescendant": 0 }]
+    });
+    let r = run_vectors_with(
+        &menu,
+        &patterns(),
+        &[v],
+        RegistryData::embedded(),
+        &all_capabilities(),
+        Some(&web()),
+        &[],
+    );
+    assert!(
+        matches!(&r[0].status, Status::Fail(f) if f[0].contains("virtualFocus")),
+        "{:?}",
+        r[0].status
+    );
+}
+
+/// The session exposes the virtual focus: the host focus is the input before and after the popup
+/// opens, and the trace names the active descendant only for a virtual-focus group.
+#[test]
+fn a_session_traces_the_active_descendant() {
+    use design_data_core::behavior::{Model, Session};
+    let (c, _) = fixture("combobox");
+    let pats = patterns();
+    let model = Model::new(&c, &pats, &[]).unwrap();
+    let caps = all_capabilities();
+    let start = json!({ "selectionMode": "single", "items": [{}, {}] });
+    let mut s = Session::new(
+        &model,
+        RegistryData::embedded(),
+        &caps,
+        None,
+        start.as_object().unwrap(),
+    )
+    .unwrap();
+    let at = |s: &Session| {
+        let t = s.snapshot();
+        (t.focus, t.group.unwrap().active_descendant)
+    };
+    assert_eq!(at(&s), (Some("input".into()), Some(None)));
+    s.step(&json!({ "intent": "navigate-next" })).unwrap();
+    assert_eq!(at(&s), (Some("input".into()), Some(Some(0))));
+    let (m, _) = fixture("menu");
+    let model = Model::new(&m, &pats, &[]).unwrap();
+    let s = Session::new(
+        &model,
+        RegistryData::embedded(),
+        &caps,
+        None,
+        start.as_object().unwrap(),
+    )
+    .unwrap();
+    assert_eq!(s.snapshot().group.unwrap().active_descendant, None);
+}
+
+/// A host that sets `isOpen` (not a `navigate-*`) opens the combo box with no item focused, even
+/// when an earlier step was an arrow key.
+#[test]
+fn a_host_set_open_focuses_no_item_virtually() {
+    use design_data_core::behavior::{Model, Session};
+    let (c, _) = fixture("combobox");
+    let pats = patterns();
+    let model = Model::new(&c, &pats, &[]).unwrap();
+    let caps = all_capabilities();
+    let start = json!({ "selectionMode": "single", "items": [{}, {}] });
+    let mut s = Session::new(
+        &model,
+        RegistryData::embedded(),
+        &caps,
+        None,
+        start.as_object().unwrap(),
+    )
+    .unwrap();
+    let active = |s: &Session| s.snapshot().group.unwrap().active_descendant;
+    s.step(&json!({ "intent": "navigate-next" })).unwrap();
+    assert_eq!(active(&s), Some(Some(0)));
+    s.step(&json!({ "set": { "isOpen": false } })).unwrap();
+    assert_eq!(active(&s), Some(None));
+    s.step(&json!({ "set": { "isOpen": true } })).unwrap();
+    assert_eq!(active(&s), Some(None));
 }

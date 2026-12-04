@@ -103,6 +103,10 @@
           ],
           "description": "Where the logical focus goes when the facet `open` turns `true`: the part named `container`, the first focusable element inside (`first`), an anatomy part, an `alias.part` of a composed contract, or (`item`, a contract with a `collection`) the collection's selected item, else its first (the last, when the contract opened on `navigate-previous`)."
         },
+        "virtualFocus": {
+          "type": "boolean",
+          "description": "A popup collection whose items are only virtually focused (a combo box): the logical focus stays on the part `initialFocus` names (an `{ part }`, the input) when `open` changes, `restoreFocus` is `false`, and the group's focused item is named by `aria-activedescendant` (`expect.activeDescendant`), only after an arrow key focused one. Needs a `collection`."
+        },
         "restoreFocus": {
           "type": "boolean",
           "description": "When `true`, the logical focus goes back to the external role `trigger` when `open` turns `false`; when `false` the focus target is unset."
@@ -651,6 +655,11 @@
           "type": "integer",
           "minimum": 0,
           "description": "A group contract: the index the logical focus is on after the step."
+        },
+        "activeDescendant": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "A group contract whose overlay has `virtualFocus`: the index of the item `aria-activedescendant` names after the step, or `null` when it names none (typing, a closed popup)."
         },
         "itemRole": {
           "type": "string",

@@ -1,0 +1,1217 @@
+{
+  "description": "A combo box popup: the focus stays on the input while the list's items are only virtually focused (aria-activedescendant). Runs against the real web bindings.",
+  "contract": {
+    "component": "combobox-popup-fixture",
+    "state": [
+      "isOpen",
+      "selectionMode",
+      "menuTrigger"
+    ],
+    "facets": {
+      "open": {
+        "from": "isOpen",
+        "values": {
+          "false": false,
+          "true": true
+        }
+      },
+      "selection": {
+        "from": "selectionMode",
+        "values": {
+          "none": "none",
+          "multiple": "multiple",
+          "single": {}
+        },
+        "order": "first match wins"
+      },
+      "menuTrigger": {
+        "from": "menuTrigger",
+        "values": {
+          "manual": "manual",
+          "focus": "focus",
+          "input": {}
+        },
+        "order": "first match wins"
+      }
+    },
+    "overlay": {
+      "modal": false,
+      "initialFocus": {
+        "part": "input"
+      },
+      "restoreFocus": false,
+      "virtualFocus": true
+    },
+    "parts": {
+      "input": {
+        "role": "combobox",
+        "focus": "tab-stop",
+        "handles": [
+          "dismiss"
+        ]
+      },
+      "list": {
+        "role": "listbox",
+        "focus": "none"
+      }
+    },
+    "semantics": {
+      "input": {
+        "open": {
+          "ariaState": "aria-expanded",
+          "map": {
+            "false": "false",
+            "true": "true"
+          }
+        }
+      }
+    },
+    "relations": [
+      {
+        "from": {
+          "part": "input"
+        },
+        "kind": "controls",
+        "to": {
+          "part": "list"
+        },
+        "when": {
+          "facet": "open",
+          "is": "true"
+        }
+      },
+      {
+        "from": {
+          "part": "input"
+        },
+        "kind": "activedescendant",
+        "to": {
+          "role": "item"
+        },
+        "when": {
+          "facet": "open",
+          "is": "true"
+        }
+      }
+    ],
+    "transitions": [
+      {
+        "on": "input",
+        "guard": {
+          "all": [
+            {
+              "facet": "open",
+              "is": "false"
+            },
+            {
+              "not": {
+                "facet": "menuTrigger",
+                "is": "manual"
+              }
+            }
+          ]
+        },
+        "do": {
+          "set": {
+            "isOpen": true
+          }
+        },
+        "emit": "change"
+      },
+      {
+        "on": "focus",
+        "guard": {
+          "all": [
+            {
+              "facet": "open",
+              "is": "false"
+            },
+            {
+              "facet": "menuTrigger",
+              "is": "focus"
+            }
+          ]
+        },
+        "do": {
+          "set": {
+            "isOpen": true
+          }
+        },
+        "emit": "change"
+      },
+      {
+        "on": "navigate-next",
+        "guard": {
+          "facet": "open",
+          "is": "false"
+        },
+        "do": {
+          "set": {
+            "isOpen": true
+          }
+        },
+        "emit": "change"
+      },
+      {
+        "on": "navigate-previous",
+        "guard": {
+          "facet": "open",
+          "is": "false"
+        },
+        "do": {
+          "set": {
+            "isOpen": true
+          }
+        },
+        "emit": "change"
+      },
+      {
+        "on": "activate",
+        "guard": {
+          "facet": "open",
+          "is": "false"
+        },
+        "do": {
+          "set": {
+            "isOpen": true
+          }
+        },
+        "emit": "change"
+      },
+      {
+        "on": "dismiss",
+        "guard": {
+          "facet": "open",
+          "is": "true"
+        },
+        "do": {
+          "set": {
+            "isOpen": false
+          }
+        },
+        "emit": "change"
+      }
+    ],
+    "collection": {
+      "slot": "default",
+      "item": {
+        "extends": [
+          "interactive"
+        ],
+        "state": [
+          "isSelected",
+          "isDisabled"
+        ],
+        "facets": {
+          "selected": {
+            "from": "isSelected",
+            "values": {
+              "false": false,
+              "true": true
+            }
+          },
+          "disabled": {
+            "from": "isDisabled",
+            "values": {
+              "false": false,
+              "true": true
+            }
+          }
+        },
+        "parts": {
+          "row": {
+            "role": "option",
+            "focus": "roving",
+            "press": "activate"
+          }
+        },
+        "transitions": [
+          {
+            "on": "activate",
+            "guard": {
+              "facet": "disabled",
+              "is": "false"
+            },
+            "do": {
+              "choose": "isSelected"
+            },
+            "emit": "change"
+          }
+        ]
+      },
+      "choose": {
+        "mode": {
+          "facet": "selection"
+        },
+        "allowsEmpty": false
+      },
+      "traversal": {
+        "first": true,
+        "last": true,
+        "skip": {
+          "facet": "disabled",
+          "is": "true"
+        }
+      },
+      "selectAndClose": {
+        "option": "isOpen",
+        "emit": "change"
+      }
+    }
+  },
+  "vectors": [
+    {
+      "name": "typing opens the list with no item focused",
+      "start": {
+        "selectionMode": "single",
+        "items": [
+          {},
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "input"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "input",
+          "activeDescendant": null,
+          "facets": {
+            "open": true
+          },
+          "focused": 0,
+          "relations": [
+            {
+              "from": {
+                "part": "input"
+              },
+              "kind": "controls",
+              "to": {
+                "part": "list"
+              }
+            },
+            {
+              "from": {
+                "part": "input"
+              },
+              "kind": "activedescendant",
+              "to": {
+                "role": "item"
+              },
+              "present": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a closed combo box has the focus on the input and no active item",
+      "start": {
+        "selectionMode": "single",
+        "items": [
+          {},
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "input"
+        },
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "input",
+          "activeDescendant": null,
+          "facets": {
+            "open": true
+          }
+        },
+        {
+          "after": 2,
+          "focus": "input",
+          "activeDescendant": null,
+          "facets": {
+            "open": false
+          },
+          "relations": [
+            {
+              "from": {
+                "part": "input"
+              },
+              "kind": "controls",
+              "to": {
+                "part": "list"
+              },
+              "present": false
+            },
+            {
+              "from": {
+                "part": "input"
+              },
+              "kind": "activedescendant",
+              "to": {
+                "role": "item"
+              },
+              "present": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ArrowDown and ArrowUp move the virtual focus and leave the focus on the input",
+      "needs": [
+        "keyboard"
+      ],
+      "start": {
+        "selectionMode": "single",
+        "isOpen": true,
+        "items": [
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "input",
+          "activeDescendant": 0,
+          "facets": {
+            "open": true
+          },
+          "focused": 0,
+          "relations": [
+            {
+              "from": {
+                "part": "input"
+              },
+              "kind": "activedescendant",
+              "to": {
+                "role": "item"
+              }
+            }
+          ]
+        },
+        {
+          "after": 2,
+          "focus": "input",
+          "activeDescendant": 2,
+          "facets": {
+            "open": true
+          },
+          "focused": 2
+        },
+        {
+          "after": 3,
+          "focus": "input",
+          "activeDescendant": 3,
+          "facets": {
+            "open": true
+          },
+          "focused": 3
+        },
+        {
+          "after": 4,
+          "focus": "input",
+          "activeDescendant": 3,
+          "facets": {
+            "open": true
+          },
+          "focused": 3
+        },
+        {
+          "after": 5,
+          "focus": "input",
+          "activeDescendant": 2,
+          "facets": {
+            "open": true
+          }
+        },
+        {
+          "after": 6,
+          "focus": "input",
+          "activeDescendant": 0,
+          "facets": {
+            "open": true
+          }
+        },
+        {
+          "after": 7,
+          "focus": "input",
+          "activeDescendant": 0,
+          "facets": {
+            "open": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "ArrowUp with no item focused focuses the last item",
+      "needs": [
+        "keyboard"
+      ],
+      "start": {
+        "selectionMode": "single",
+        "isOpen": true,
+        "items": [
+          {},
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "input",
+          "activeDescendant": 2,
+          "facets": {
+            "open": true
+          },
+          "focused": 2
+        }
+      ]
+    },
+    {
+      "name": "ArrowDown with no item focused focuses the selected item",
+      "needs": [
+        "keyboard"
+      ],
+      "start": {
+        "selectionMode": "single",
+        "isOpen": true,
+        "items": [
+          {},
+          {
+            "isSelected": true
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "input",
+          "activeDescendant": 1,
+          "facets": {
+            "open": true
+          },
+          "focused": 1
+        }
+      ]
+    },
+    {
+      "name": "ArrowDown on a closed combo box opens it on the selected item",
+      "needs": [
+        "keyboard"
+      ],
+      "start": {
+        "selectionMode": "single",
+        "menuTrigger": "manual",
+        "items": [
+          {},
+          {
+            "isSelected": true
+          },
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "input",
+          "activeDescendant": 1,
+          "facets": {
+            "open": true
+          },
+          "focused": 1,
+          "relations": [
+            {
+              "from": {
+                "part": "input"
+              },
+              "kind": "controls",
+              "to": {
+                "part": "list"
+              }
+            },
+            {
+              "from": {
+                "part": "input"
+              },
+              "kind": "activedescendant",
+              "to": {
+                "role": "item"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ArrowUp on a closed combo box opens it on the last item",
+      "needs": [
+        "keyboard"
+      ],
+      "start": {
+        "selectionMode": "single",
+        "menuTrigger": "manual",
+        "items": [
+          {},
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "input",
+          "activeDescendant": 2,
+          "facets": {
+            "open": true
+          },
+          "focused": 2
+        }
+      ]
+    },
+    {
+      "name": "typing clears the virtual focus",
+      "needs": [
+        "keyboard"
+      ],
+      "start": {
+        "selectionMode": "single",
+        "isOpen": true,
+        "items": [
+          {},
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        },
+        {
+          "intent": "input"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "input",
+          "activeDescendant": 0,
+          "facets": {
+            "open": true
+          }
+        },
+        {
+          "after": 2,
+          "focus": "input",
+          "activeDescendant": null,
+          "facets": {
+            "open": true
+          },
+          "relations": [
+            {
+              "from": {
+                "part": "input"
+              },
+              "kind": "activedescendant",
+              "to": {
+                "role": "item"
+              },
+              "present": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Enter chooses the virtually focused item and closes the list",
+      "needs": [
+        "keyboard"
+      ],
+      "start": {
+        "selectionMode": "single",
+        "items": [
+          {},
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "input"
+        },
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "Enter",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "input",
+          "activeDescendant": null,
+          "facets": {
+            "open": true
+          }
+        },
+        {
+          "after": 2,
+          "focus": "input",
+          "activeDescendant": 0,
+          "facets": {
+            "open": true
+          }
+        },
+        {
+          "after": 3,
+          "focus": "input",
+          "activeDescendant": 1,
+          "facets": {
+            "open": true
+          }
+        },
+        {
+          "after": 4,
+          "focus": "input",
+          "activeDescendant": null,
+          "facets": {
+            "open": false
+          },
+          "focused": 1,
+          "items": [
+            {
+              "selected": false
+            },
+            {
+              "selected": true
+            },
+            {
+              "selected": false
+            }
+          ],
+          "relations": [
+            {
+              "from": {
+                "part": "input"
+              },
+              "kind": "controls",
+              "to": {
+                "part": "list"
+              },
+              "present": false
+            },
+            {
+              "from": {
+                "part": "input"
+              },
+              "kind": "activedescendant",
+              "to": {
+                "role": "item"
+              },
+              "present": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Enter with no item focused chooses nothing",
+      "needs": [
+        "keyboard"
+      ],
+      "start": {
+        "selectionMode": "single",
+        "isOpen": true,
+        "items": [
+          {},
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Enter",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "input",
+          "activeDescendant": null,
+          "facets": {
+            "open": true
+          },
+          "items": [
+            {
+              "selected": false
+            },
+            {
+              "selected": false
+            },
+            {
+              "selected": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Enter on a disabled-skipping list never chooses a disabled item",
+      "needs": [
+        "keyboard"
+      ],
+      "start": {
+        "selectionMode": "single",
+        "isOpen": true,
+        "items": [
+          {
+            "isDisabled": true
+          },
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "Enter",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "input",
+          "activeDescendant": 1,
+          "facets": {
+            "open": true
+          },
+          "focused": 1
+        },
+        {
+          "after": 2,
+          "focus": "input",
+          "activeDescendant": null,
+          "facets": {
+            "open": false
+          },
+          "items": [
+            {
+              "selected": false
+            },
+            {
+              "selected": true
+            },
+            {
+              "selected": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Escape closes the list and the focus stays on the input",
+      "needs": [
+        "keyboard"
+      ],
+      "start": {
+        "selectionMode": "single",
+        "items": [
+          {},
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "input"
+        },
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "Escape",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "input",
+          "activeDescendant": null,
+          "facets": {
+            "open": true
+          }
+        },
+        {
+          "after": 2,
+          "focus": "input",
+          "activeDescendant": 0,
+          "facets": {
+            "open": true
+          }
+        },
+        {
+          "after": 3,
+          "focus": "input",
+          "activeDescendant": null,
+          "facets": {
+            "open": false
+          },
+          "relations": [
+            {
+              "from": {
+                "part": "input"
+              },
+              "kind": "controls",
+              "to": {
+                "part": "list"
+              },
+              "present": false
+            },
+            {
+              "from": {
+                "part": "input"
+              },
+              "kind": "activedescendant",
+              "to": {
+                "role": "item"
+              },
+              "present": false
+            }
+          ],
+          "items": [
+            {
+              "selected": false
+            },
+            {
+              "selected": false
+            },
+            {
+              "selected": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "menuTrigger input: typing opens, focus does not",
+      "start": {
+        "selectionMode": "single",
+        "menuTrigger": "input",
+        "items": [
+          {},
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "focus"
+        },
+        {
+          "intent": "input"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "input",
+          "activeDescendant": null,
+          "facets": {
+            "open": false
+          }
+        },
+        {
+          "after": 2,
+          "focus": "input",
+          "activeDescendant": null,
+          "facets": {
+            "open": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "menuTrigger focus: focus opens the list with no item focused",
+      "start": {
+        "selectionMode": "single",
+        "menuTrigger": "focus",
+        "items": [
+          {},
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "focus"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "input",
+          "activeDescendant": null,
+          "facets": {
+            "open": true
+          },
+          "focused": 0
+        }
+      ]
+    },
+    {
+      "name": "menuTrigger manual: typing and focus open nothing, an explicit open does",
+      "start": {
+        "selectionMode": "single",
+        "menuTrigger": "manual",
+        "items": [
+          {},
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "input"
+        },
+        {
+          "intent": "focus"
+        },
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "input",
+          "activeDescendant": null,
+          "facets": {
+            "open": false
+          }
+        },
+        {
+          "after": 2,
+          "focus": "input",
+          "activeDescendant": null,
+          "facets": {
+            "open": false
+          }
+        },
+        {
+          "after": 3,
+          "focus": "input",
+          "activeDescendant": null,
+          "facets": {
+            "open": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "menuTrigger focus: typing also opens",
+      "start": {
+        "selectionMode": "single",
+        "menuTrigger": "focus",
+        "items": [
+          {},
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "input"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "input",
+          "activeDescendant": null,
+          "facets": {
+            "open": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Home and End focus the first and last item virtually",
+      "start": {
+        "selectionMode": "single",
+        "isOpen": true,
+        "items": [
+          {},
+          {},
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-first"
+        },
+        {
+          "intent": "input"
+        },
+        {
+          "intent": "navigate-last"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "input",
+          "activeDescendant": 0,
+          "facets": {
+            "open": true
+          },
+          "focused": 0
+        },
+        {
+          "after": 2,
+          "focus": "input",
+          "activeDescendant": null,
+          "facets": {
+            "open": true
+          }
+        },
+        {
+          "after": 3,
+          "focus": "input",
+          "activeDescendant": 2,
+          "facets": {
+            "open": true
+          },
+          "focused": 2
+        }
+      ]
+    }
+  ]
+}
