@@ -9,6 +9,11 @@
       "description": "Border or outline of an element"
     },
     {
+      "id": "content",
+      "label": "Content",
+      "description": "Foreground paint of an element's content: the color of its text or icon"
+    },
+    {
       "id": "background",
       "label": "Background",
       "description": "Background surface or fill"
