@@ -110,12 +110,12 @@ fn a_collection_item_draws_its_own_state_and_focus_ring() {
 
 #[test]
 fn a_radio_group_fill_draws_its_state_and_focus_ring() {
-    let fill = |state: Option<Value>| SlotFill {
+    let fill = |state: Option<&str>| SlotFill {
         component: "radio-button".into(),
         options: [("label".to_string(), json!("Option"))].into(),
-        state,
+        state: state.map(String::from),
     };
-    let group = |second: Option<Value>| {
+    let group = |second: Option<&str>| {
         draw(
             "radio-group",
             None,
@@ -124,10 +124,10 @@ fn a_radio_group_fill_draws_its_state_and_focus_ring() {
     };
     let plain = group(None);
     assert!(rings(&plain).is_empty());
-    let focus = group(Some(json!("keyboard-focus")));
+    let focus = group(Some("keyboard-focus"));
     assert_eq!(rings(&focus), vec!["options-2.focus-indicator"]);
     assert!(same_except(&plain, &focus, "options-2"));
-    let hover = group(Some(json!(["hover"])));
+    let hover = group(Some("hover"));
     assert!(rings(&hover).is_empty());
     assert_ne!(
         plain.nodes.iter().map(|n| &n.stroke).collect::<Vec<_>>(),

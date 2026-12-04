@@ -344,23 +344,9 @@ pub struct RenderRequest {
 pub struct SlotFill {
     pub component: String,
     pub options: HashMap<String, Value>,
-    /// Interaction state this fill is drawn in (`"hover"`, `"keyboard-focus"`, or an array of
-    /// state names). Absent: the fill is drawn in its default state.
-    pub state: Option<Value>,
-}
-
-/// An interaction state given as a name or an array of names; anything else is ignored.
-fn item_states(v: &Value) -> Option<Vec<String>> {
-    match v {
-        Value::String(s) => Some(vec![s.clone()]),
-        Value::Array(a) => Some(
-            a.iter()
-                .filter_map(Value::as_str)
-                .map(String::from)
-                .collect(),
-        ),
-        _ => None,
-    }
+    /// Interaction state this fill is drawn in (`hover`, `down` or `keyboard-focus`). Absent: the
+    /// fill is drawn in its default state.
+    pub state: Option<String>,
 }
 
 /// A request's `icon`: `{ "set", "name" }` or `"none"` (spec: component-visuals.md, Content icons).
@@ -6739,7 +6725,7 @@ fn solve_component(cx: &mut Ctx, id: &str, part: &Value, host: &Host<'_>) -> Opt
             None => v.clone(),
         };
         if name == "state" {
-            states = item_states(&v).unwrap_or_default();
+            states = v.as_str().map(String::from).into_iter().collect();
         } else if name == "label" {
             if let Some(s) = v.as_str() {
                 label = s.to_string();
@@ -6941,7 +6927,7 @@ fn solve_slot(cx: &mut Ctx, id: &str, part: &Value) -> Vec<Nested> {
         // host binding by `solve_component`; no component option has such a value.
         with.extend(fill.options.iter().map(|(k, v)| (k.clone(), v.clone())));
         if let Some(state) = &fill.state {
-            with.insert("state".into(), state.clone());
+            with.insert("state".into(), state.as_str().into());
         }
         let synth = serde_json::json!({
             "kind": "component",
@@ -7022,8 +7008,8 @@ fn solve_copies(
     let copy_req = |item: &Value, width: Option<f64>, place: (usize, usize)| {
         let mut r = base.clone();
         r.width = width;
-        if let Some(states) = item.get("state").and_then(item_states) {
-            r.states = states;
+        if let Some(s) = item.get("state").and_then(Value::as_str) {
+            r.states = vec![s.into()];
         }
         if let Some(cols) = grid_cols {
             let (n, of) = place;

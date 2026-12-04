@@ -4,7 +4,7 @@
 
 Draw interaction state on one item of a collection or slot.
 
-- A slot fill takes `state`: a state name or an array of names (`hover`, `down`,
+- A slot fill takes `state`: one state name (`hover`, `down` or
   `keyboard-focus`). `{ "component": "radio-button", "state": "keyboard-focus" }` draws that radio
   button focused and leaves the others in the default state.
 - An entry of a collection's `items` option takes the same `state` field, so one tab, side
