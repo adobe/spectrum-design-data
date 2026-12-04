@@ -34,6 +34,29 @@
           "metadata": {"count":1,"fields":["meta.documentationUrl"]}
         }
       ]
+    },
+    {
+      "release": "4.17.0",
+      "version": "2.0.0",
+      "bump": "major",
+      "date": "2026-12-03",
+      "commit": "16df5f0a9bd7371cbba6c2f77001eb93ec21294d",
+      "commits": [
+        {
+          "commit": "e1003763db31b4e715e15ea1531b8b792c3717e3",
+          "date": "2026-12-03",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2385,"title":"feat(design-data): rename select-box-group part items to options","url":"https://github.com/adobe/spectrum-design-data/pull/2385"},
+          "entries": [
+            {"id":"e1003763-0","kind":"anatomy-part","change":"removed","class":"api","bump":"major","indirect":false,"contexts":[],"record":"select-box-group/anatomy/items","name":"items","fields":[],"before":{"name":"items","description":"Grid of select boxes. It draws nothing itself: it sets the gap between select boxes and wraps rows. It hosts the default slot.","required":true}},
+            {"id":"e1003763-1","kind":"anatomy-part","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"select-box-group/anatomy/options","name":"options","fields":[],"after":{"name":"options","description":"Grid of select boxes. It draws nothing itself: it sets the gap between select boxes and wraps rows. It hosts the default slot; each select box is one fill.","required":true}},
+            {"id":"e1003763-2","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"select-box-group/anatomy/container","name":"container","fields":[{"path":"contains","before":["items"],"after":["options"]}]},
+            {"id":"e1003763-3","kind":"anatomy-part","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"select-box-group/anatomy/container","name":"container","fields":[{"path":"description","before":"Root of the group. It draws nothing itself: it holds the `items` part, which hosts the default slot.","after":"Root of the group. It draws nothing itself: it holds the `options` part, which hosts the default slot."}]},
+            {"id":"e1003763-4","kind":"slot","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"select-box-group/slots/default","name":"default","fields":[{"path":"part","before":"items","after":"options"}]},
+            {"id":"e1003763-5","kind":"component","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"select-box-group/anatomyReview","name":"anatomyReview","fields":[{"path":"anatomyReview.notes","before":"Proposed, not yet confirmed by Design. Built from React Spectrum S2 SelectBoxGroup (orientation, selectionMode, isDisabled; children are SelectBox) and the swatch-group and checkbox-group precedent: a container root and one host part `items` for the default slot that accepts select-box. The Figma Web POC was not available, so the part names and the single-slot shape are unconfirmed. The select-box option multiple is left in place; selectionMode here is the group-level equivalent.","after":"Design confirmation is pending: reviewed from the proposal, not yet confirmed by Design. Built from React Spectrum S2 SelectBoxGroup (orientation, selectionMode, isDisabled; children are SelectBox) and the swatch-group and checkbox-group precedent: a container root and one host part `options` (a per-component plural, as in checkbox-group and radio-group) for the default slot that accepts select-box. The Figma Web POC was not available, so the part names and the single-slot shape are unconfirmed and Design still confirms them. The select-box option multiple is left in place; selectionMode here is the group-level equivalent."}]}
+          ],
+          "metadata": {"count":1,"fields":["anatomyReview.status"]}
+        }
+      ]
     }
   ]
 }
