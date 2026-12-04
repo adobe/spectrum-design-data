@@ -24,6 +24,19 @@ use serde_json::Value;
 use crate::graph::{name_ctx_score, TokenGraph};
 use crate::text_metrics::TextMetrics;
 
+/// A stable insertion sort. The lists sorted here are short, and one `std` sort per element
+/// type costs about 2 KB of wasm each. shortcut: quadratic, upgrade if a list can grow past
+/// a few hundred entries.
+pub(crate) fn isort<T>(v: &mut [T], mut cmp: impl FnMut(&T, &T) -> std::cmp::Ordering) {
+    for i in 1..v.len() {
+        let mut j = i;
+        while j > 0 && cmp(&v[j - 1], &v[j]).is_gt() {
+            v.swap(j - 1, j);
+            j -= 1;
+        }
+    }
+}
+
 const RING_MARGIN: f64 = 8.0;
 
 /// The largest floating-part size or offset the engine draws, in px; a larger one is skipped
@@ -1488,7 +1501,7 @@ impl<'a> CompileCx<'a> {
                 })
             })
             .collect();
-        fit.sort_by(|(a, _), (b, _)| {
+        isort(&mut fit, |(a, _), (b, _)| {
             let (sa, ea) = rank_key(&a.raw, &mctx);
             let (sb, eb) = rank_key(&b.raw, &mctx);
             sb.cmp(&sa).then(ea.cmp(&eb)).then(a.name.cmp(&b.name))
@@ -1894,7 +1907,7 @@ impl<'a> CompileCx<'a> {
                 Some(declared.map_or(default.unwrap_or(0), |p| p as u32))
             })
             .collect();
-        out.sort_unstable_by(|a, b| b.cmp(a));
+        isort(&mut out, |a, b| b.cmp(a));
         out
     }
 
@@ -3166,7 +3179,7 @@ impl Ctx<'_> {
                 .filter(|o| applies(o) && tied(o))
                 .filter_map(|o| o.get("token").and_then(Value::as_str))
                 .collect();
-            tokens.sort_unstable();
+            isort(&mut tokens, Ord::cmp);
             tokens.dedup();
             if tokens.len() > 1 {
                 let what = entry
@@ -3472,7 +3485,7 @@ fn parse_css_linear_gradient(s: &str, w: f64, h: f64) -> Option<Gradient> {
     // The direction as a unit vector `(dx, dy)` with y down, 0deg pointing up.
     let dir = if let Some(side) = first.strip_prefix("to ") {
         let mut sides: Vec<&str> = side.split_whitespace().collect();
-        sides.sort_unstable();
+        isort(&mut sides, Ord::cmp);
         let (dx, dy) = match sides.as_slice() {
             ["top"] => (0.0, -1.0),
             ["right"] => (1.0, 0.0),
@@ -3982,7 +3995,7 @@ impl SceneCache {
     ) -> Result<std::rc::Rc<CompiledVariant>, String> {
         use std::hash::{Hash, Hasher};
         let mut modes: Vec<_> = req.mode.iter().collect();
-        modes.sort();
+        isort(&mut modes, Ord::cmp);
         let mut hasher = std::collections::hash_map::DefaultHasher::new();
         recipe.to_string().hash(&mut hasher);
         let key = format!(
@@ -4070,13 +4083,13 @@ fn unmatched_slot_keys(variant: &CompiledVariant, req: &RenderRequest) -> Vec<St
         .filter(|(_, p)| p.get("kind").and_then(Value::as_str) == Some("slot"))
         .filter_map(|(id, p)| Some((p.get("slot")?.as_str()?, id.as_str())))
         .collect();
-    slots.sort_unstable();
+    isort(&mut slots, Ord::cmp);
     let mut keys: Vec<&String> = req
         .slots
         .keys()
         .filter(|k| !slots.iter().any(|(n, _)| n == k))
         .collect();
-    keys.sort_unstable();
+    isort(&mut keys, Ord::cmp);
     let list = if slots.is_empty() {
         "none".to_string()
     } else {
@@ -5785,7 +5798,7 @@ fn solve_root(
                     .is_some_and(|r| r.get("floating").is_none())
         })
         .collect();
-    floating.sort_by(|a, b| a.0.cmp(b.0));
+    isort(&mut floating, |a, b| a.0.cmp(b.0));
     let mut floating_ids: Vec<String> = Vec::new();
     for (id, part) in floating {
         if !cx.visible(part) {
@@ -8049,6 +8062,13 @@ pub fn layout_revision_warning(root: &std::path::Path) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn isort_is_stable_and_orders() {
+        let mut v = vec![(2, 'a'), (1, 'b'), (2, 'c'), (0, 'd'), (1, 'e')];
+        isort(&mut v, |a, b| a.0.cmp(&b.0));
+        assert_eq!(v, [(0, 'd'), (1, 'b'), (1, 'e'), (2, 'a'), (2, 'c')]);
+    }
+
     use super::*;
 
     fn named(name: Value) -> crate::graph::TokenRecord {
