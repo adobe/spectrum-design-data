@@ -1598,8 +1598,12 @@ impl<'a> CompileCx<'a> {
         };
         let position = crate::scope::selector_position(rel);
         let scale = self.req.mode.get("scale").cloned().unwrap_or_default();
+        let attribute = rel
+            .get("attribute")
+            .map(Value::to_string)
+            .unwrap_or_default();
         let key = format!(
-            "{}\u{1f}{property}\u{1f}{context}\u{1f}{position}\u{1f}{scale}",
+            "{}\u{1f}{property}\u{1f}{context}\u{1f}{position}\u{1f}{scale}\u{1f}{attribute}",
             self.req.component
         );
         let cached = self.lookup.relationships.borrow().get(&key).cloned();
@@ -1666,6 +1670,19 @@ impl<'a> CompileCx<'a> {
             // record with the same other pins; a record pinned to the other position is not
             // a candidate.
             matched.retain(|&i| crate::scope::position_fits(rel, &self.graph.relationships[i].raw));
+            // A context shared by records of several attributes: the selector's `attribute`
+            // (`null` for none) picks one.
+            if by_context.is_some() {
+                if let Some(a) = rel.get("attribute") {
+                    matched.retain(|&i| {
+                        let rec = self.graph.relationships[i].raw.pointer("/scope/attribute");
+                        match a {
+                            Value::Null => rec.is_none_or(Value::is_null),
+                            _ => rec == Some(a),
+                        }
+                    });
+                }
+            }
             // A record pinned to the other scale is not a candidate at this one.
             // shortcut: only a plain string scale is a pin; an array or anyOf scale still applies
             // at every scale, upgrade when a recipe needs it.
@@ -3763,12 +3780,16 @@ pub fn with_context_selectors(recipe: &Value, graph: &TokenGraph, component: &st
                         if let Some(c) = ctx {
                             let property = sel.get("property").cloned().unwrap_or_default();
                             let position = sel.get("position").cloned();
+                            let attribute = sel.get("attribute").cloned();
                             *sel = serde_json::Map::from_iter([
                                 ("property".to_string(), property),
                                 ("context".to_string(), Value::String(c.trim().to_string())),
                             ]);
                             if let Some(p) = position {
                                 sel.insert("position".into(), p);
+                            }
+                            if let Some(a) = attribute {
+                                sel.insert("attribute".into(), a);
                             }
                         }
                     }
@@ -10885,6 +10906,97 @@ mod tests {
         let scene = build_scene(g, &recipe, &r).unwrap();
         assert!(scene.diagnostics.is_empty(), "{:?}", scene.diagnostics);
         scene.nodes[0].fill.clone().unwrap()
+    }
+
+    #[test]
+    fn a_lowered_selector_keeps_its_attribute_and_picks_that_record() {
+        let mut g = any_of_graph(serde_json::json!({}), serde_json::json!({}));
+        g.relationships.clear();
+        for (i, (key, attr)) in [
+            ("plain", None),
+            ("checked", Some("background")),
+            ("bord", Some("border")),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let mut scope = serde_json::json!({"component": "gadget", "property": "color"});
+            if let Some(a) = attr {
+                scope["attribute"] = a.into();
+            }
+            g.relationships.push(crate::graph::RelationshipRecord {
+                file: PathBuf::from("relationships/gadget.json"),
+                index: i,
+                uuid: Some(format!("rel-{i}")),
+                raw: serde_json::json!({"$ref": key, "context": "Control", "scope": scope}),
+            });
+        }
+        g.tokens.insert(
+            "bord".into(),
+            crate::graph::TokenRecord {
+                name: "bord".into(),
+                file: PathBuf::from("tokens.json"),
+                index: 0,
+                schema_url: None,
+                uuid: Some("bord".into()),
+                alias_target: None,
+                raw: serde_json::json!({"value": "#00ff00",
+                    "name": {"property": "color", "variant": "bord"}}),
+                layer: Default::default(),
+            },
+        );
+        let sel = |a: Option<Value>| {
+            let mut s = serde_json::json!({"property": "color"});
+            if let Some(a) = a {
+                s["attribute"] = a;
+            }
+            s
+        };
+        let part = |children: Value, sel: Value| {
+            serde_json::json!({"kind": "box", "children": children,
+                "props": {"fill": {"relationship": sel}}})
+        };
+        let recipe = serde_json::json!({
+            "component": "gadget", "root": "a", "sizeScale": {"m": 100},
+            "parts": {
+                "a": part(serde_json::json!(["b", "c", "d"]), sel(Some("background".into()))),
+                "b": part(serde_json::json!([]), sel(Some("border".into()))),
+                "c": part(serde_json::json!([]), sel(Some(Value::Null))),
+                "d": part(serde_json::json!([]), sel(None)),
+            }
+        });
+        let lowered = with_context_selectors(&recipe, &g, "gadget");
+        let attr = |p: &str| {
+            lowered
+                .pointer(&format!("/parts/{p}/props/fill/relationship/attribute"))
+                .cloned()
+        };
+        assert_eq!(attr("a"), Some("background".into()));
+        assert_eq!(attr("b"), Some("border".into()));
+        assert_eq!(attr("c"), Some(Value::Null));
+        assert_eq!(attr("d"), None, "no attribute stays absent");
+        let r = RenderRequest {
+            component: "gadget".into(),
+            size: "m".into(),
+            ..Default::default()
+        };
+        // One scene: the three attributes share a context, so a lookup cache that ignores
+        // the attribute would hand the first record to all of them.
+        let scene = build_scene(&g, &lowered, &r).unwrap();
+        let fills: Vec<_> = ["a", "b", "c"]
+            .iter()
+            .map(|p| {
+                scene
+                    .nodes
+                    .iter()
+                    .find(|n| n.part == *p)
+                    .unwrap()
+                    .fill
+                    .clone()
+                    .unwrap()
+            })
+            .collect();
+        assert_eq!(fills, ["#0000ff", "#00ff00", "#111111"]);
     }
 
     #[test]
