@@ -1208,7 +1208,7 @@
       "property": "color",
       "attribute": "background",
       "options": {
-        "state": ["selected"],
+        "state": ["selected", "default"],
         "object": "background"
       }
     },
