@@ -1,4 +1,5 @@
----"@adobe/spectrum-design-data": patch
+---
+"@adobe/spectrum-design-data": patch
 "@adobe/design-data-wasm": patch
 ---
 
