@@ -292,6 +292,29 @@ fn recipe_bindings(recipe: &Value) -> Vec<(String, String, String, String)> {
     out
 }
 
+/// The keys that can become row conditions: `scope.options`, the endpoints from `scope.between`
+/// and `object`, `qualifier`, `structure` and `position` from the flat scope fields, so a record
+/// reads the same in either place. Key order follows the record, flat fields first.
+fn row_conditions(scope: &Map<String, Value>) -> Map<String, Value> {
+    let mut out = Map::new();
+    for key in ["object", "qualifier", "structure", "position"] {
+        if let Some(v) = scope.get(key) {
+            out.insert(key.to_string(), v.clone());
+        }
+    }
+    if let Some(options) = scope.get("options").and_then(Value::as_object) {
+        for (k, v) in options {
+            out.insert(k.clone(), v.clone());
+        }
+    }
+    for end in ["from", "to"] {
+        if let Some(v) = scope.get("between").and_then(|b| b.get(end)) {
+            out.insert(end.to_string(), v.clone());
+        }
+    }
+    out
+}
+
 /// Scalar component options the recipe's first binding for `context` requires (`when.options`),
 /// such as `hideLabel: true` for the icon-only spacing. The block renders with them, so the
 /// scene resolves the relationship the block documents.
@@ -1117,17 +1140,7 @@ impl Ctx<'_> {
             for r in recs {
                 let mut cond = Map::new();
                 let scope = r.get("scope").and_then(Value::as_object);
-                let mut opts = scope
-                    .and_then(|c| c.get("options"))
-                    .and_then(Value::as_object)
-                    .cloned()
-                    .unwrap_or_default();
-                // The endpoints may live in `scope.between` instead of `options.from`/`to`.
-                for end in ["from", "to"] {
-                    if let Some(v) = scope.and_then(|c| c.get("between")?.get(end)) {
-                        opts.insert(end.to_string(), v.clone());
-                    }
-                }
+                let opts = scope.map(row_conditions).unwrap_or_default();
                 for (k, v) in &opts {
                     // A generated group's scale is a value column, not a condition.
                     let skipped = v.is_array()
@@ -1735,5 +1748,18 @@ mod tests {
             variant_title("Control (border)", &q),
             "Control (border, disabled or selected, emphasized)"
         );
+    }
+
+    #[test]
+    fn row_conditions_are_the_same_in_scope_options_and_the_flat_fields() {
+        let old = obj(json!({"options": {"object": "border", "qualifier": "q",
+            "structure": "body", "position": "top", "size": "m"}}));
+        let new = obj(
+            json!({"object": "border", "qualifier": "q", "structure": "body",
+            "position": "top", "options": {"size": "m"}}),
+        );
+        let sorted = |m: Map<String, Value>| m.into_iter().collect::<BTreeMap<_, _>>();
+        assert_eq!(sorted(row_conditions(&old)), sorted(row_conditions(&new)));
+        assert_eq!(row_conditions(&new).len(), 5);
     }
 }
