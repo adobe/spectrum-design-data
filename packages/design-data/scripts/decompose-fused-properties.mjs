@@ -59,7 +59,10 @@ const SIZE = {
   large: "l",
   "extra-large": "xl",
 };
-const HELD = new Set(["background-color", "border-color"]);
+const COLOR_ATTRIBUTE = {
+  "background-color": "background",
+  "border-color": "border",
+};
 const MODIFIERS = [
   { re: /(^|-)pill(-|$)/, option: "shape", value: "pill" },
   { re: /(^|-)quiet(-|$)/, option: "isQuiet", value: true },
@@ -151,7 +154,26 @@ export function plan(record, ctx) {
   });
   const judgement = (rule, ...notes) => out("judgement", rule, notes);
 
-  if (HELD.has(property)) return out("held", "held for 1454");
+  const colorAttribute = COLOR_ATTRIBUTE[property];
+  if (colorAttribute) {
+    if (record.legacyKey && !ctx.legacyKey) return out("skipped", "legacyKey");
+    if (!ctx.attributes.has(colorAttribute))
+      return judgement(
+        "color attribute",
+        `${colorAttribute} is not an attribute`,
+      );
+    return out(
+      "mechanical",
+      "color attribute",
+      [`${property} -> color + attribute ${colorAttribute}`],
+      [
+        {
+          ...record,
+          scope: { ...scope, property: "color", attribute: colorAttribute },
+        },
+      ],
+    );
+  }
 
   if (
     isTypographyComposite(ctx.tokens.get(record.$ref)) &&
