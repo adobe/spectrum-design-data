@@ -642,6 +642,8 @@ struct Item {
     name: String,
     uuid: Option<String>,
     property: String,
+    /// `scope.attribute`: records that differ only in it stay separate items.
+    attribute: Option<String>,
     values: Map<String, Value>,
 }
 
@@ -977,6 +979,7 @@ impl Ctx<'_> {
         for r in recs {
             let scope = r.get("scope").unwrap_or(&Value::Null);
             let prop = s(scope, "property").unwrap_or("");
+            let attribute = s(scope, "attribute");
             for (i, tok) in record_tokens(self.graph, r).into_iter().enumerate() {
                 // A group expands to several members but is one record.
                 let counted = usize::from(i == 0);
@@ -1021,6 +1024,7 @@ impl Ctx<'_> {
                         && i.name == name
                         && i.concept == concept
                         && i.property == prop
+                        && i.attribute.as_deref() == attribute
                 }) {
                     it.values.extend(entries);
                     it.records += counted;
@@ -1048,6 +1052,7 @@ impl Ctx<'_> {
                     name,
                     uuid: s(r, "$ref").map(String::from),
                     property: prop.to_string(),
+                    attribute: attribute.map(String::from),
                     values: Map::from_iter(entries),
                 });
             }
@@ -1784,5 +1789,49 @@ mod tests {
         let moved = row_conditions(&obj(json!({"object": "border", "options": {"size": "m"}})));
         let unmoved = row_conditions(&obj(json!({"options": {"size": "m", "object": "border"}})));
         assert_eq!(row_key(&moved), row_key(&unmoved));
+    }
+
+    fn sheet_of(scopes: &[Value]) -> Value {
+        let mut graph = TokenGraph::default();
+        for (index, scope) in scopes.iter().enumerate() {
+            graph
+                .relationships
+                .push(design_data_core::graph::RelationshipRecord {
+                    file: "x.json".into(),
+                    index,
+                    uuid: None,
+                    raw: json!({"scope": scope, "context": "Track", "value": "#fff"}),
+                });
+        }
+        build_sheet(&graph, Path::new("none"), "widget", "m", None, None, false).unwrap()
+    }
+
+    fn rows_of(sheet: &Value) -> Vec<&Value> {
+        sheet["pages"][0]["blocks"][0]["rows"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .collect()
+    }
+
+    #[test]
+    fn records_that_differ_only_in_attribute_stay_two_items_in_one_row() {
+        let sheet = sheet_of(&[
+            json!({"component": "widget", "property": "color", "attribute": "background"}),
+            json!({"component": "widget", "property": "color", "attribute": "border"}),
+        ]);
+        let rows = rows_of(&sheet);
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0]["items"].as_array().unwrap().len(), 2);
+        assert!(rows[0]["conditions"].as_object().unwrap().is_empty());
+    }
+
+    #[test]
+    fn records_with_the_same_attribute_still_merge() {
+        let sheet = sheet_of(&[
+            json!({"component": "widget", "property": "color", "attribute": "border"}),
+            json!({"component": "widget", "property": "color", "attribute": "border"}),
+        ]);
+        assert_eq!(rows_of(&sheet)[0]["items"].as_array().unwrap().len(), 1);
     }
 }
