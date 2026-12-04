@@ -1988,7 +1988,8 @@
       "part": "container",
       "property": "minimum-height",
       "options": {
-        "size": "xs"
+        "size": "xs",
+        "qualifier": "default"
       }
     },
     "context": "Height (minimum), default variant",
@@ -2001,7 +2002,8 @@
       "part": "container",
       "property": "minimum-height",
       "options": {
-        "size": "s"
+        "size": "s",
+        "qualifier": "default"
       }
     },
     "context": "Height (minimum), default variant",
@@ -2014,7 +2016,8 @@
       "part": "container",
       "property": "minimum-height",
       "options": {
-        "size": "m"
+        "size": "m",
+        "qualifier": "default"
       }
     },
     "context": "Height (minimum), default variant",
@@ -2027,7 +2030,8 @@
       "part": "container",
       "property": "minimum-height",
       "options": {
-        "size": "l"
+        "size": "l",
+        "qualifier": "default"
       }
     },
     "context": "Height (minimum), default variant",
@@ -2040,7 +2044,8 @@
       "part": "container",
       "property": "minimum-height",
       "options": {
-        "size": "xl"
+        "size": "xl",
+        "qualifier": "default"
       }
     },
     "context": "Height (minimum), default variant",
@@ -2053,7 +2058,8 @@
       "part": "container",
       "property": "minimum-height",
       "options": {
-        "size": "xs"
+        "size": "xs",
+        "qualifier": "hero-image"
       }
     },
     "context": "Height (minimum), hero image variant",
@@ -2066,7 +2072,8 @@
       "part": "container",
       "property": "minimum-height",
       "options": {
-        "size": "s"
+        "size": "s",
+        "qualifier": "hero-image"
       }
     },
     "context": "Height (minimum), hero image variant",
@@ -2079,7 +2086,8 @@
       "part": "container",
       "property": "minimum-height",
       "options": {
-        "size": "m"
+        "size": "m",
+        "qualifier": "hero-image"
       }
     },
     "context": "Height (minimum), hero image variant",
@@ -2092,7 +2100,8 @@
       "part": "container",
       "property": "minimum-height",
       "options": {
-        "size": "l"
+        "size": "l",
+        "qualifier": "hero-image"
       }
     },
     "context": "Height (minimum), hero image variant",
@@ -2105,7 +2114,8 @@
       "part": "container",
       "property": "minimum-height",
       "options": {
-        "size": "xl"
+        "size": "xl",
+        "qualifier": "hero-image"
       }
     },
     "context": "Height (minimum), hero image variant",
