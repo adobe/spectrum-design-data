@@ -336,10 +336,6 @@
       "trigger": "interaction"
     },
     {
-      "name": "default",
-      "trigger": "prop"
-    },
-    {
       "name": "disabled",
       "trigger": "prop"
     }
