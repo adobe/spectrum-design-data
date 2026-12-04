@@ -119,6 +119,86 @@ fn a_collection_item_draws_its_own_state_and_focus_ring() {
     }
 }
 
+fn look(s: &Scene, prefix: &str) -> Vec<(String, Option<String>, Option<String>, Option<String>)> {
+    s.nodes
+        .iter()
+        .filter(|n| n.part.starts_with(prefix))
+        .map(|n| {
+            (
+                n.part.clone(),
+                n.fill.clone(),
+                n.stroke.clone(),
+                n.color.clone(),
+            )
+        })
+        .collect()
+}
+
+fn three(c: &str, state: Option<&str>, at: usize) -> Value {
+    let mut v: Vec<Value> = ["One", "Two", "Three"]
+        .iter()
+        .map(|l| json!({ "label": l, "content": "Body" }))
+        .collect();
+    if let Some(s) = state {
+        v[at]["state"] = json!(s);
+    }
+    let _ = c;
+    json!(v)
+}
+
+#[test]
+fn a_hover_entry_differs_from_the_plain_render_and_replaces_the_request_states() {
+    // segmented-control has no hover state, so it is left out.
+    for (c, item2) in [
+        ("tabs", "tab-item-2."),
+        ("side-navigation", "item-2."),
+        ("accordion", "accordion-item-2."),
+    ] {
+        let p = item2.trim_end_matches('.');
+        let plain = draw(c, Some(three(c, None, 1)), vec![]);
+        let hover = draw(c, Some(three(c, Some("hover"), 1)), vec![]);
+        assert_ne!(look(&plain, p), look(&hover, p), "{c}: hover entry");
+        assert_eq!(look(&plain, "x"), look(&hover, "x"));
+        let others = |s: &Scene| -> Vec<_> {
+            look(s, "")
+                .into_iter()
+                .filter(|n| !n.0.starts_with(p))
+                .collect()
+        };
+        assert_eq!(others(&plain), others(&hover), "{c}: siblings changed");
+        // The request hovers every item; an entry `default` replaces that for its own copy.
+        let all = draw_in(c, Some(three(c, None, 1)), vec![], &["hover"]);
+        let one_default = draw_in(c, Some(three(c, Some("default"), 1)), vec![], &["hover"]);
+        assert_ne!(look(&all, p), look(&plain, p), "{c}: request hover");
+        assert_eq!(
+            look(&one_default, p),
+            look(&plain, p),
+            "{c}: entry default keeps the request hover"
+        );
+    }
+}
+
+#[test]
+fn the_accordion_ring_outlines_the_header_of_an_expanded_item() {
+    let mut v = three("accordion", Some("keyboard-focus"), 1);
+    v[1]["isExpanded"] = json!(true);
+    let s = draw("accordion", Some(v), vec![]);
+    let get = |p: &str| s.nodes.iter().find(|n| n.part == p).unwrap();
+    let (ring, header, item) = (
+        get("accordion-item-2.focus-indicator"),
+        get("accordion-item-2.header"),
+        get("accordion-item-2"),
+    );
+    assert!(item.h > header.h, "the item is expanded");
+    assert_eq!(ring.h - header.h, ring.w - header.w, "ring grows evenly");
+    assert!(
+        ring.h < item.h,
+        "ring {} is not the item's {}",
+        ring.h,
+        item.h
+    );
+}
+
 #[test]
 fn a_radio_group_fill_draws_its_state_and_focus_ring() {
     let fill = |state: Option<&str>| SlotFill {
