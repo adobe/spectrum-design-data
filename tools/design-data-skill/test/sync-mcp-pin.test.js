@@ -64,3 +64,21 @@ test("sync-pin rewrites stable and prerelease pins idempotently", (t) => {
     }
   }
 });
+
+test("sync-pin fails when the needs-MCP call rows are rewritten", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "sync-pin-"));
+  const dir = join(root, "design-data-skill");
+  mkdirSync(join(root, "design-data-mcp"));
+  for (const f of files) {
+    mkdirSync(join(dir, f, ".."), { recursive: true });
+    cpSync(join(pkgRoot, f), join(dir, f));
+  }
+  const skill = join(dir, "skills/design-data/SKILL.md");
+  const text = readFileSync(skill, "utf8");
+  t.notThrows(() => sync(dir, "1.20.0"));
+  writeFileSync(
+    skill,
+    text.replaceAll(" call design-data-", " run design-data-"),
+  );
+  t.throws(() => sync(dir, "1.20.0"), { message: /rows/ });
+});
