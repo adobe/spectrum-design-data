@@ -2576,9 +2576,9 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
-        "colorScheme": "light",
-        "object": "background"
+        "colorScheme": "light"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2593,9 +2593,9 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
-        "colorScheme": "dark",
-        "object": "background"
+        "colorScheme": "dark"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2610,9 +2610,9 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
-        "colorScheme": "wireframe",
-        "object": "background"
+        "colorScheme": "wireframe"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2627,10 +2627,10 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
         "state": ["disabled"],
-        "colorScheme": "light",
-        "object": "background"
+        "colorScheme": "light"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2645,10 +2645,10 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
         "state": ["disabled"],
-        "colorScheme": "dark",
-        "object": "background"
+        "colorScheme": "dark"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2663,10 +2663,10 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
         "state": ["disabled"],
-        "colorScheme": "wireframe",
-        "object": "background"
+        "colorScheme": "wireframe"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2681,10 +2681,10 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
         "state": ["down"],
-        "colorScheme": "light",
-        "object": "background"
+        "colorScheme": "light"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2699,10 +2699,10 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
         "state": ["down"],
-        "colorScheme": "dark",
-        "object": "background"
+        "colorScheme": "dark"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2717,10 +2717,10 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
         "state": ["down"],
-        "colorScheme": "wireframe",
-        "object": "background"
+        "colorScheme": "wireframe"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2735,10 +2735,10 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
         "state": ["hover"],
-        "colorScheme": "light",
-        "object": "background"
+        "colorScheme": "light"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2753,10 +2753,10 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
         "state": ["hover"],
-        "colorScheme": "dark",
-        "object": "background"
+        "colorScheme": "dark"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2771,10 +2771,10 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
         "state": ["hover"],
-        "colorScheme": "wireframe",
-        "object": "background"
+        "colorScheme": "wireframe"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2789,10 +2789,10 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
         "state": ["keyboard-focus"],
-        "colorScheme": "light",
-        "object": "background"
+        "colorScheme": "light"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2807,10 +2807,10 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
         "state": ["keyboard-focus"],
-        "colorScheme": "dark",
-        "object": "background"
+        "colorScheme": "dark"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2825,10 +2825,10 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
         "state": ["keyboard-focus"],
-        "colorScheme": "wireframe",
-        "object": "background"
+        "colorScheme": "wireframe"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2843,9 +2843,7 @@
       "component": "menu",
       "part": "menu-item",
       "property": "opacity",
-      "options": {
-        "object": "background"
-      }
+      "object": "background"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/opacity.json",
     "value": "0",
