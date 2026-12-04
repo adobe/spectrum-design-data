@@ -264,6 +264,10 @@ impl<'a> Session<'a> {
         run.position = s.get("position").and_then(Value::as_f64);
         run.axis = s.get("axis").and_then(Value::as_str).map(String::from);
         let was_open = overlay.is_some() && run.is_open();
+        // An open that no `navigate-*` caused (a `set`, an item step) starts at the first item.
+        if let Some(g) = group.as_mut() {
+            g.edge_last = false;
+        }
         let mut raised = if let (None, Some(set)) = (n, s.get("set")) {
             let set = set
                 .as_object()

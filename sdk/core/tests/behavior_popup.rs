@@ -223,3 +223,49 @@ fn a_popup_collection_is_checked() {
     let issues = check_contract(&c, &patterns(), None).join("\n");
     assert!(issues.contains("has no `collection`"), "{issues}");
 }
+
+/// A popup opened by ArrowUp, closed, then opened by the host setting `isOpen` opens at the first
+/// item, not the last: a `set` is not a `navigate-previous`.
+#[test]
+fn a_host_set_open_does_not_reuse_the_last_edge() {
+    use design_data_core::behavior::{Model, Session};
+    let (c, _) = fixture("menu");
+    let pats = patterns();
+    let model = Model::new(&c, &pats, &[]).unwrap();
+    let caps = all_capabilities();
+    let start = json!({ "selectionMode": "single", "items": [{}, {}, {}] });
+    let mut s = Session::new(
+        &model,
+        RegistryData::embedded(),
+        &caps,
+        None,
+        start.as_object().unwrap(),
+    )
+    .unwrap();
+    let focused = |s: &Session| s.snapshot().group.unwrap().focused;
+    s.step(&json!({ "intent": "navigate-previous" })).unwrap();
+    assert_eq!(focused(&s), 2);
+    s.step(&json!({ "set": { "isOpen": false } })).unwrap();
+    s.step(&json!({ "set": { "isOpen": true } })).unwrap();
+    assert_eq!(s.snapshot().focus.as_deref(), Some("item"));
+    assert_eq!(focused(&s), 0);
+}
+
+/// `selectAndClose` is meaningless without an `overlay`, and `initialFocus: item` without a
+/// `collection`: each is reported.
+#[test]
+fn check_contract_reports_a_popup_collection_without_its_overlay() {
+    let (menu, _) = fixture("menu");
+    let mut c = menu.clone();
+    c.as_object_mut().unwrap().remove("overlay");
+    let issues = check_contract(&c, &patterns(), None).join("\n");
+    assert!(
+        issues.contains("selectAndClose` needs an `overlay`"),
+        "{issues}"
+    );
+    let mut c = menu;
+    c["overlay"]["initialFocus"] = json!("item");
+    c.as_object_mut().unwrap().remove("collection");
+    let issues = check_contract(&c, &patterns(), None).join("\n");
+    assert!(issues.contains("initialFocus` is `item`"), "{issues}");
+}

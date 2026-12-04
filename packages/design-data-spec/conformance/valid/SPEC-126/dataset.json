@@ -78,8 +78,48 @@
           "to": {
             "role": "description"
           }
+        },
+        {
+          "from": {
+            "role": "trigger"
+          },
+          "kind": "controls",
+          "to": {
+            "part": "container"
+          },
+          "when": {
+            "facet": "open",
+            "is": "true"
+          }
+        },
+        {
+          "from": {
+            "part": "container"
+          },
+          "kind": "activedescendant",
+          "to": {
+            "role": "item"
+          },
+          "when": {
+            "facet": "open",
+            "is": "true"
+          }
         }
-      ]
+      ],
+      "collection": {
+        "slot": "default",
+        "item": {
+          "extends": ["interactive"],
+          "state": ["isSelected"],
+          "parts": {
+            "row": {
+              "role": "option",
+              "focus": "roving",
+              "press": "activate"
+            }
+          }
+        }
+      }
     }
   ],
   "behaviorPatterns": []
