@@ -1,5 +1,6 @@
 ---
 "@adobe/spectrum-design-data": minor
+"@adobe/design-data-wasm": minor
 ---
 
 Draw interaction state on one item of a collection or slot.
