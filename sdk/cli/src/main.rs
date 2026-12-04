@@ -2060,7 +2060,7 @@ fn run_render(
     }
     let slots = match slots {
         Some(j) => serde_json::from_str(&j).into_diagnostic().wrap_err(
-            "--slots expects JSON: {\"<slot>\": [{\"component\": \"<name>\", \"options\": {}}]}",
+            "--slots expects JSON: {\"<slot>\": [{\"component\": \"<name>\", \"options\": {}, \"state\": \"keyboard-focus\"}]} (state is optional)",
         )?,
         None => HashMap::new(),
     };
