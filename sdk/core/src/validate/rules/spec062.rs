@@ -376,4 +376,39 @@ mod tests {
         assert_eq!(d.len(), 1, "{d:?}");
         assert_eq!(d[0].severity, Severity::Warning);
     }
+
+    #[test]
+    fn an_attribute_null_selector_names_only_the_record_without_an_attribute() {
+        let with = |attr: Option<&str>| {
+            let mut r = bound("color", Some("box"));
+            if let Some(a) = attr {
+                r.raw["scope"]["attribute"] = json!(a);
+            }
+            r
+        };
+        let rels = || vec![with(None), with(Some("background")), with(Some("border"))];
+        // The record with no attribute and the attributed ones are distinct identities.
+        assert_ne!(
+            crate::scope::relationship_identity(&with(None).raw),
+            crate::scope::relationship_identity(&with(Some("background")).raw)
+        );
+        // Without the marker the selector is ambiguous; with it, one identity.
+        let amb = run_with(
+            structured(json!({"property": "color", "part": "box"})),
+            rels(),
+        );
+        assert_eq!(amb.len(), 1, "{amb:?}");
+        assert!(amb[0].message.contains("color / - / box / -"));
+        let ok = run_with(
+            structured(json!({"property": "color", "attribute": null, "part": "box"})),
+            rels(),
+        );
+        assert!(ok.is_empty(), "{ok:?}");
+        // A component whose records all carry an attribute has nothing for the marker to name.
+        let none = run_with(
+            structured(json!({"property": "color", "attribute": null, "part": "box"})),
+            vec![with(Some("background")), with(Some("border"))],
+        );
+        assert_eq!(none.len(), 1, "{none:?}");
+    }
 }

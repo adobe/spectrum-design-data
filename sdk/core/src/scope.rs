@@ -478,7 +478,9 @@ pub fn relationship_identity(rec: &Value) -> String {
 
 /// Whether a recipe relationship selector names `rec` apart from its `property`: the same
 /// `context` when the selector has one, else the `part` and `between` the selector gives equal
-/// the record's. A field the selector leaves out is not compared; SPEC-062 rejects a selector
+/// the record's. A field the selector leaves out is not compared; `attribute: null` matches
+/// only a record without an attribute (`color / - / box / -`, not `color / background / box / -`).
+/// A `null` on any other field matches nothing; the schema rejects it too. SPEC-062 rejects a selector
 /// that then names more than one identity.
 pub fn selector_identity_matches(sel: &Value, rec: &Value) -> bool {
     if !position_fits(sel, rec) {
@@ -487,9 +489,12 @@ pub fn selector_identity_matches(sel: &Value, rec: &Value) -> bool {
     if let Some(c) = sel.get("context").and_then(Value::as_str) {
         return rec.get("context").and_then(Value::as_str).map(str::trim) == Some(c.trim());
     }
-    IDENTITY_FIELDS
-        .iter()
-        .all(|(k, p)| sel.get(k).is_none_or(|v| Some(v) == rec.pointer(p)))
+    IDENTITY_FIELDS.iter().all(|(k, p)| match sel.get(k) {
+        None => true,
+        Some(Value::Null) if *k == "attribute" => rec.pointer(p).is_none_or(Value::is_null),
+        Some(Value::Null) => false,
+        Some(v) => Some(v) == rec.pointer(p),
+    })
 }
 
 /// The stroke position a `border` record pins with `scope.options.position`: `inner` or `outer`.
@@ -682,6 +687,46 @@ mod tests {
             &json!({"property": "color", "part": "p"}),
             &rec
         ));
+    }
+
+    #[test]
+    fn an_attribute_null_selector_matches_only_a_record_without_an_attribute() {
+        let rec = |attr: Option<Value>| {
+            let mut r = json!({"scope": {"component": "x", "property": "color", "part": "box"},
+                "$ref": "t"});
+            if let Some(a) = attr {
+                r["scope"]["attribute"] = a;
+            }
+            r
+        };
+        let none = json!({"property": "color", "attribute": null, "part": "box"});
+        assert!(selector_matches(&none, &rec(None)));
+        assert!(selector_matches(&none, &rec(Some(Value::Null))));
+        assert!(!selector_matches(&none, &rec(Some(json!("background")))));
+        assert!(!selector_matches(&none, &rec(Some(json!("border")))));
+        // Without the marker the attribute is not compared; a named one still picks its own.
+        let open = json!({"property": "color", "part": "box"});
+        assert!(selector_matches(&open, &rec(None)));
+        assert!(selector_matches(&open, &rec(Some(json!("background")))));
+        let named = json!({"property": "color", "attribute": "background", "part": "box"});
+        assert!(!selector_matches(&named, &rec(None)));
+        assert!(selector_matches(&named, &rec(Some(json!("background")))));
+        // Another field still has to match, and the identity lines stay distinct.
+        assert!(!selector_matches(
+            &json!({"property": "color", "attribute": null, "part": "track"}),
+            &rec(None)
+        ));
+        // `null` is for `attribute` only: on another field it matches nothing, even a record lacking it.
+        for k in ["part", "between", "ordinal"] {
+            let mut sel = json!({"property": "color", "part": "box"});
+            sel[k] = Value::Null;
+            assert!(!selector_matches(&sel, &rec(None)), "{k}: null");
+        }
+        assert_eq!(relationship_identity(&rec(None)), "color / - / box / -");
+        assert_eq!(
+            relationship_identity(&rec(Some(json!("background")))),
+            "color / background / box / -"
+        );
     }
 
     #[test]
