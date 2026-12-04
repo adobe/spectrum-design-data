@@ -50,11 +50,6 @@
     }
   ],
   "options": {
-    "isFocusVisible": {
-      "type": "boolean",
-      "default": false,
-      "description": "Whether the item shows the keyboard focus ring. Per item it is items[].state set to keyboard-focus."
-    },
     "size": {
       "type": "string",
       "default": "m",
@@ -130,6 +125,11 @@
       "type": "boolean",
       "default": false,
       "description": "If true, multiple accordion items can be expanded at the same time."
+    },
+    "isFocusVisible": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the item shows the keyboard focus ring. Per item it is items[].state set to keyboard-focus."
     }
   },
   "slots": [
