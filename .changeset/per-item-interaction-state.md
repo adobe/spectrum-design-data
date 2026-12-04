@@ -17,6 +17,7 @@ Draw interaction state on one item of a collection or slot.
   ring outlines the header, not an expanded item's content. `accordion` items accept `state` in
   their schema.
 - A slot fill's own `state` is the only way a nested component takes a state; the request's
-  `states` still apply to the host only. The spec text for slot fills, the cascade and the request
-  shape says so.
+  `states` still apply to the host only. The spec text says so.
+- `items[].state` is now honored by every collection that declares it, including the `calendar`
+  days and the `list-view` items, which ignored it before.
 - Renders that set no item state are unchanged.
