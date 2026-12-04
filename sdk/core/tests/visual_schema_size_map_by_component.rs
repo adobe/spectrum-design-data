@@ -37,3 +37,30 @@ fn a_slot_part_may_carry_size_map_by_component() {
     let e = errors("slot", json!({ "chip": { "m": "m" } }));
     assert!(e.is_empty(), "{e:?}");
 }
+
+fn selector_errors(sel: Value) -> Vec<String> {
+    let recipe = json!({
+        "component": "x", "root": "r", "sizeScale": { "m": 1 },
+        "parts": { "r": { "kind": "box", "props": { "fill": { "relationship": sel } } } }
+    });
+    let schema = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../packages/design-data-spec/schemas/component-visual.schema.json");
+    SchemaRegistry::validate_value_against_schema_file(&recipe, &schema).expect("schema loads")
+}
+
+#[test]
+fn a_selector_attribute_may_be_null_and_no_other_key_may() {
+    let ok = selector_errors(json!({ "property": "color", "attribute": null, "part": "box" }));
+    assert!(ok.is_empty(), "{ok:?}");
+    let named =
+        selector_errors(json!({ "property": "color", "attribute": "border", "part": "box" }));
+    assert!(named.is_empty(), "{named:?}");
+    for bad in [
+        json!({ "property": "color", "part": null }),
+        json!({ "property": "color", "attribute": null }),
+        json!({ "property": "color", "attribute": null, "context": "Fill" }),
+        json!({ "property": "color", "attribute": "", "part": "box" }),
+    ] {
+        assert!(!selector_errors(bad.clone()).is_empty(), "{bad}");
+    }
+}
