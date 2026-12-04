@@ -212,9 +212,9 @@
       "part": "container",
       "property": "color",
       "attribute": "border",
+      "object": "border",
       "options": {
-        "colorScheme": "light",
-        "object": "border"
+        "colorScheme": "light"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -232,9 +232,9 @@
       "part": "container",
       "property": "color",
       "attribute": "border",
+      "object": "border",
       "options": {
-        "colorScheme": "dark",
-        "object": "border"
+        "colorScheme": "dark"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -252,9 +252,9 @@
       "part": "container",
       "property": "color",
       "attribute": "border",
+      "object": "border",
       "options": {
-        "colorScheme": "wireframe",
-        "object": "border"
+        "colorScheme": "wireframe"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -272,9 +272,9 @@
       "part": "container",
       "property": "opacity",
       "attribute": "border",
+      "object": "border",
       "options": {
-        "colorScheme": "light",
-        "object": "border"
+        "colorScheme": "light"
       }
     },
     "context": "Border",
@@ -292,9 +292,9 @@
       "part": "container",
       "property": "opacity",
       "attribute": "border",
+      "object": "border",
       "options": {
-        "colorScheme": "dark",
-        "object": "border"
+        "colorScheme": "dark"
       }
     },
     "context": "Border",
@@ -312,9 +312,9 @@
       "part": "container",
       "property": "opacity",
       "attribute": "border",
+      "object": "border",
       "options": {
-        "colorScheme": "wireframe",
-        "object": "border"
+        "colorScheme": "wireframe"
       }
     },
     "context": "Border",
