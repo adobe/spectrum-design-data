@@ -1,5 +1,71 @@
 # @adobe/spectrum-design-data
 
+## 4.17.0
+
+### Minor Changes
+
+- [#2362](https://github.com/adobe/spectrum-design-data/pull/2362) [`9b6fdd6`](https://github.com/adobe/spectrum-design-data/commit/9b6fdd68dcda01b407144481ab0819ce094da609) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the behavior contract for `calendar` (one month, single selection).
+  - The day grid has the `grid` role and each day the `gridcell` role, with `aria-selected` and
+    `aria-disabled` (disabled and unavailable days). A disabled calendar sets `aria-disabled` on the
+    day grid and moves no focus.
+  - Keys follow the date grid pattern, the contract's choice: arrows move by day and week, Home and
+    End to the week start and end, Control+Home and Control+End to the first and last day. PageUp
+    and PageDown ask for the previous or next month, Shift+PageUp and Shift+PageDown for the year.
+  - Disabled days are skipped by focus. Unavailable days take focus but cannot be selected.
+  - The web bindings gain a `gridcell` role: Enter and Space activate a day.
+  - The previous and next buttons stay with the calendar component data.
+
+- [#2375](https://github.com/adobe/spectrum-design-data/pull/2375) [`76b78a8`](https://github.com/adobe/spectrum-design-data/commit/76b78a81388277e0827a5e132d30de15034f204b) Thanks [@GarthDB](https://github.com/GarthDB)! - Add behavior contracts for `list-view` and `tree-view`.
+  - List view has the `grid` role, each row the `row` role and its content the `gridcell` role.
+    Rows expose `aria-selected` and `aria-disabled`; selection follows `selectionMode` (none,
+    single, multiple). Arrow keys, Home and End move focus and skip disabled rows.
+  - Tree view has the `tree` role and each item the `treeitem` role. Items nest through
+    `children`: ArrowRight expands a collapsed item or moves to its first child, ArrowLeft
+    collapses an expanded item or moves to its parent. Items expose `aria-expanded` (parents
+    only), `aria-level`, `aria-setsize` and `aria-posinset`.
+  - The web bindings gain `row`, `tree` and `treeitem` roles.
+  - No typeahead, drag or editing.
+
+- [#2376](https://github.com/adobe/spectrum-design-data/pull/2376) [`cc07933`](https://github.com/adobe/spectrum-design-data/commit/cc079332fa26e86020b10b47add2523d06816100) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the `sort` intent and the `sortDirection` facet to the registry.
+
+  `sort` is raised when a sortable column header is activated. The runner does no
+  sorting; the adapter sorts the data. `sortDirection` (`ascending`, `descending`,
+  `none`) maps to `aria-sort`. No behavior contract or component changes.
+
+- [#2385](https://github.com/adobe/spectrum-design-data/pull/2385) [`e100376`](https://github.com/adobe/spectrum-design-data/commit/e1003763db31b4e715e15ea1531b8b792c3717e3) Thanks [@GarthDB](https://github.com/GarthDB)! - Rename the `select-box-group` host part `items` to `options`, matching `checkbox-group` and
+  `radio-group`, and mark its anatomy reviewed. Design confirmation is still pending.
+
+- [#2382](https://github.com/adobe/spectrum-design-data/pull/2382) [`99913d6`](https://github.com/adobe/spectrum-design-data/commit/99913d6050817b52481fb755547786052451b68f) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the behavior contract for the table component. The container is a grid
+  with `row` rows and `gridcell` cells, selection follows `selectionMode`, and
+  activating a column header raises `sort` (the runner sorts nothing). The
+  column header exposes `aria-sort` from `sortDirection`. Column headers have no
+  role: the vocabulary has no column header role yet.
+
+- [#2378](https://github.com/adobe/spectrum-design-data/pull/2378) [`5aaee4b`](https://github.com/adobe/spectrum-design-data/commit/5aaee4b0c38655e817a8db7833e92c02637d255a) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the `selectionMode` (`none`, `single`, `multiple`) and `sortDirection`
+  (`ascending`, `descending`, `none`) options to the table component. Both
+  default to `none`. No contract, recipe or render changes.
+
+- [#2383](https://github.com/adobe/spectrum-design-data/pull/2383) [`193d411`](https://github.com/adobe/spectrum-design-data/commit/193d411e53539511d2c29e5f096bc806f7f01b4b) Thanks [@GarthDB](https://github.com/GarthDB)! - Tag-field border color relationship records now name `color` with the `border` attribute
+  (13 records), matching the error border records and the text-field and table results. The
+  background and border color split stays held for the taxonomy work.
+
+- [#2377](https://github.com/adobe/spectrum-design-data/pull/2377) [`bca96af`](https://github.com/adobe/spectrum-design-data/commit/bca96af610d10ca9fe6c6ec34802a04949fc9983) Thanks [@GarthDB](https://github.com/GarthDB)! - Move the five `tag-field` "Border (error)" relationship records to `scope.options.isError` (with the
+  state in `scope.options.state`), the same shape `text-field` uses. The records now read
+  "Border" with `isError: true`, so they no longer share an identity with the non-error "Border"
+  records. No token or rendered value changes.
+
+- [#2372](https://github.com/adobe/spectrum-design-data/pull/2372) [`d3bd04c`](https://github.com/adobe/spectrum-design-data/commit/d3bd04c888933e6850e643ef17adb23aa2710611) Thanks [@GarthDB](https://github.com/GarthDB)! - Bind arrow, Home and End keys for the web tablist role.
+  - **behaviors/bindings/web.json**: new `tablist` role. ArrowRight and ArrowDown navigate
+    next, ArrowLeft and ArrowUp navigate previous, Home and End navigate first and last.
+    Right-to-left mirroring and automatic activation stay in the tabs contract.
+
+### Patch Changes
+
+- [#2364](https://github.com/adobe/spectrum-design-data/pull/2364) [`d13a409`](https://github.com/adobe/spectrum-design-data/commit/d13a40912c5786af46e2cfbea8d0adb64a7b09a7) Thanks [@GarthDB](https://github.com/GarthDB)! - Decompose four table row background records (hover row, selected row
+  background and its non-emphasized variant) from the fused `color` property to `color` with
+  `attribute: background`, and relabel their `context` and `contextRole` to `Row` and `layout` to
+  match the other row records. UUIDs, legacy token output and renders are unchanged.
+
 ## 4.16.0
 
 ### Minor Changes

@@ -7,7 +7,7 @@ description: >
 metadata:
   internal: true
   author: adobe
-  version: "1.17.3"
+  version: "1.17.4"
 when_to_use: >
   Trigger on: design system, design tokens, spec-conformant, drift, validate tokens, token
   authoring, custom dataset, DESIGN_DATA_PATH, design-data validate, design-data diff,
