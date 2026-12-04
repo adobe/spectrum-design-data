@@ -56,6 +56,22 @@
           "required": true
         }
       ]
+    },
+    {
+      "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/calendar.json",
+      "name": "calendar",
+      "displayName": "Calendar",
+      "meta": {
+        "category": "inputs",
+        "documentationUrl": "https://spectrum.adobe.com/page/calendar/"
+      },
+      "anatomy": [
+        {
+          "name": "grid",
+          "description": "Days.",
+          "required": true
+        }
+      ]
     }
   ],
   "behaviors": [
@@ -213,6 +229,24 @@
             }
           }
         }
+      },
+      "composes": {
+        "cal": {
+          "component": "calendar"
+        },
+        "lost": {
+          "component": "nowhere"
+        },
+        "me": {
+          "component": "checkbox"
+        }
+      },
+      "overlay": {
+        "modal": false,
+        "initialFocus": {
+          "part": "cal.nope"
+        },
+        "restoreFocus": true
       }
     },
     {
@@ -268,6 +302,9 @@
           }
         }
       }
+    },
+    {
+      "component": "calendar"
     }
   ],
   "behaviorPatterns": [

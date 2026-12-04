@@ -26,6 +26,22 @@
           "description": "Text."
         }
       ]
+    },
+    {
+      "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/calendar.json",
+      "name": "calendar",
+      "displayName": "Calendar",
+      "meta": {
+        "category": "inputs",
+        "documentationUrl": "https://spectrum.adobe.com/page/calendar/"
+      },
+      "anatomy": [
+        {
+          "name": "grid",
+          "description": "Days.",
+          "required": true
+        }
+      ]
     }
   ],
   "behaviors": [
@@ -145,6 +161,33 @@
           "from": {
             "part": "container"
           },
+          "kind": "describedby",
+          "to": {
+            "part": "cal.grid"
+          }
+        },
+        {
+          "from": {
+            "part": "container"
+          },
+          "kind": "labelledby",
+          "to": {
+            "part": "cal.nope"
+          }
+        },
+        {
+          "from": {
+            "part": "container"
+          },
+          "kind": "labelledby",
+          "to": {
+            "part": "lost.grid"
+          }
+        },
+        {
+          "from": {
+            "part": "container"
+          },
           "kind": "activedescendant",
           "to": {
             "part": "label"
@@ -159,7 +202,15 @@
             "role": "item"
           }
         }
-      ]
+      ],
+      "composes": {
+        "cal": {
+          "component": "calendar"
+        }
+      }
+    },
+    {
+      "component": "calendar"
     }
   ],
   "behaviorPatterns": []

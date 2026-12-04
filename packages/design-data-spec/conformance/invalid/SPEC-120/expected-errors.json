@@ -5,6 +5,21 @@
       "rule_id": "SPEC-120",
       "severity": "warning",
       "message_pattern": ".*activate on an indeterminate.*'tap'.*not in the intents registry.*"
+    },
+    {
+      "rule_id": "SPEC-120",
+      "severity": "warning",
+      "message_pattern": ".*a composed vector names aliases.*step in 'lost', which `composes` does not declare.*"
+    },
+    {
+      "rule_id": "SPEC-120",
+      "severity": "warning",
+      "message_pattern": ".*a composed vector names aliases.*expects composed 'gone', which `composes` does not declare.*"
+    },
+    {
+      "rule_id": "SPEC-120",
+      "severity": "warning",
+      "message_pattern": ".*a composed vector names aliases.*focus 'cal.nope', which is not an anatomy part of 'calendar'.*"
     }
   ]
 }
