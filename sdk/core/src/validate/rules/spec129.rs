@@ -92,6 +92,34 @@ mod tests {
     }
 
     #[test]
+    fn every_painting_prop_has_its_own_attribute() {
+        for (kind, prop, role) in [
+            ("box", "innerStroke", "border"),
+            ("box", "patternFill", "background"),
+            ("box", "trackColor", "background"),
+            ("progress", "color", "content"),
+            ("text", "fill", "content"),
+            ("icon", "fill", "content"),
+        ] {
+            assert_eq!(
+                n(Some(role), kind, prop),
+                0,
+                "{kind} {prop} agrees with {role}"
+            );
+            let other = if role == "border" {
+                "background"
+            } else {
+                "border"
+            };
+            assert_eq!(
+                n(Some(other), kind, prop),
+                1,
+                "{kind} {prop} warns on {other}"
+            );
+        }
+    }
+
+    #[test]
     fn a_record_without_an_attribute_is_left_to_spec_128() {
         assert_eq!(n(None, "text", "color"), 0);
     }
