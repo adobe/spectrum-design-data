@@ -1,5 +1,13 @@
 # @adobe/s2-docs-mcp
 
+## 1.3.2
+
+### Patch Changes
+
+- [#2368](https://github.com/adobe/spectrum-design-data/pull/2368) [`3f12383`](https://github.com/adobe/spectrum-design-data/commit/3f12383163004aef40772d9c407823a6874c26ea) Thanks [@GarthDB](https://github.com/GarthDB)! - Hide the `design-data-agent` and `s2-docs` skills from `npx skills add adobe/spectrum-design-data`.
+  - **tools/design-data-agent-mcp/skills/design-data/SKILL.md**: add `metadata.internal: true`.
+  - **tools/s2-docs-mcp/skills/s2-docs/SKILL.md**: add `metadata.internal: true`.
+
 ## 1.3.1
 
 ### Patch Changes
