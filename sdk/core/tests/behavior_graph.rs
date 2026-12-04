@@ -444,13 +444,14 @@ fn session_replays_every_vector_to_its_expectations() {
         "behavior-grid",
         "behavior-hierarchy",
         "behavior-overlay",
+        "behavior-popup",
     ] {
         let mut files = Vec::new();
         suite_files(&root.join("..").join(dir), &mut files);
         for path in files {
             let f: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
             let vectors = f["vectors"].as_array().cloned().unwrap_or_default();
-            let bindings = f.get("bindings").filter(|b| b.is_object());
+            let bindings = f.get("bindings").filter(|b| b.is_object()).or(Some(&web));
             fixtures += replay(&f["contract"], &vectors, bindings, &every);
         }
     }

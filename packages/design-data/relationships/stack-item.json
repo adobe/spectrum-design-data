@@ -5,9 +5,9 @@
       "part": "container",
       "property": "color",
       "attribute": "background",
+      "object": "background",
       "options": {
-        "state": ["down"],
-        "object": "background"
+        "state": ["down"]
       }
     },
     "context": "Background",
@@ -23,9 +23,9 @@
       "part": "container",
       "property": "color",
       "attribute": "background",
+      "object": "background",
       "options": {
-        "state": ["hover"],
-        "object": "background"
+        "state": ["hover"]
       }
     },
     "context": "Background",
@@ -41,9 +41,9 @@
       "part": "container",
       "property": "color",
       "attribute": "background",
+      "object": "background",
       "options": {
-        "state": ["keyboard-focus"],
-        "object": "background"
+        "state": ["keyboard-focus"]
       }
     },
     "context": "Background",
@@ -59,9 +59,9 @@
       "part": "container",
       "property": "color",
       "attribute": "background",
+      "object": "background",
       "options": {
-        "state": ["selected", "default"],
-        "object": "background"
+        "state": ["selected", "default"]
       }
     },
     "context": "Background",
@@ -77,9 +77,9 @@
       "part": "container",
       "property": "color",
       "attribute": "background",
+      "object": "background",
       "options": {
-        "state": ["selected", "down"],
-        "object": "background"
+        "state": ["selected", "down"]
       }
     },
     "context": "Background",
@@ -95,10 +95,10 @@
       "part": "container",
       "property": "color",
       "attribute": "background",
+      "object": "background",
       "options": {
         "state": ["selected"],
-        "emphasis": "emphasized",
-        "object": "background"
+        "emphasis": "emphasized"
       }
     },
     "context": "Background",
@@ -114,9 +114,9 @@
       "part": "container",
       "property": "color",
       "attribute": "background",
+      "object": "background",
       "options": {
-        "state": ["selected", "hover"],
-        "object": "background"
+        "state": ["selected", "hover"]
       }
     },
     "context": "Background",
@@ -132,9 +132,9 @@
       "part": "container",
       "property": "color",
       "attribute": "background",
+      "object": "background",
       "options": {
-        "state": ["selected", "keyboard-focus"],
-        "object": "background"
+        "state": ["selected", "keyboard-focus"]
       }
     },
     "context": "Background",
@@ -421,9 +421,9 @@
       "component": "stack-item",
       "part": "container",
       "property": "opacity",
+      "object": "background",
       "options": {
         "state": ["selected"],
-        "object": "background",
         "emphasis": "emphasized"
       }
     },
@@ -439,9 +439,9 @@
       "component": "stack-item",
       "part": "container",
       "property": "opacity",
+      "object": "background",
       "options": {
         "state": ["selected", "down"],
-        "object": "background",
         "emphasis": "emphasized"
       }
     },
@@ -457,9 +457,9 @@
       "component": "stack-item",
       "part": "container",
       "property": "opacity",
+      "object": "background",
       "options": {
         "state": ["selected", "hover"],
-        "object": "background",
         "emphasis": "emphasized"
       }
     },
@@ -475,9 +475,9 @@
       "component": "stack-item",
       "part": "container",
       "property": "opacity",
+      "object": "background",
       "options": {
         "state": ["selected", "keyboard-focus"],
-        "object": "background",
         "emphasis": "emphasized"
       }
     },
@@ -493,10 +493,10 @@
       "component": "stack-item",
       "part": "container",
       "property": "opacity",
+      "object": "background",
+      "qualifier": "highlight",
       "options": {
-        "state": ["selected"],
-        "object": "background",
-        "qualifier": "highlight"
+        "state": ["selected"]
       }
     },
     "context": "Background",
@@ -511,10 +511,10 @@
       "component": "stack-item",
       "part": "container",
       "property": "opacity",
+      "object": "background",
+      "qualifier": "highlight",
       "options": {
-        "state": ["selected", "hover"],
-        "object": "background",
-        "qualifier": "highlight"
+        "state": ["selected", "hover"]
       }
     },
     "context": "Background",
