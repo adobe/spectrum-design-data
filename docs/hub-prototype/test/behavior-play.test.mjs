@@ -393,6 +393,33 @@ test("a tabs snapshot becomes the items option, with no interaction state", () =
   );
 });
 
+test("an item's own facets draw its state, limited to the allowed values", () => {
+  const tabs = sessionOf("tabs", { items: [{}, {}, {}], focused: 0 });
+  const plan = collectionPlan(tabs.file.runner.contract, component("tabs"));
+  const states = () =>
+    collectionRequest(plan, tabs.snap())["opt.items"].map((i) => i.state);
+  assert.deepEqual(states(), [undefined, undefined, undefined]);
+  tabs.step({ intent: "pointer-enter", item: 1 });
+  assert.deepEqual(states(), [undefined, "hover", undefined]);
+  tabs.step({ intent: "focus", via: "keyboard", item: 2 });
+  assert.deepEqual(states(), [undefined, "hover", "keyboard-focus"]);
+  // tabs has no `down`: the request must not carry a value the engine would reject
+  tabs.step({ intent: "press-start", item: 1 });
+  assert.equal(states()[1], undefined);
+  const radio = sessionOf("radio-group", { items: [{}, {}], focused: 0 });
+  const rplan = collectionPlan(
+    radio.file.runner.contract,
+    component("radio-group"),
+    component("radio-button"),
+  );
+  radio.step({ intent: "press-start", item: 1 });
+  const fills = collectionRequest(rplan, radio.snap()).slots.default;
+  assert.deepEqual(
+    fills.map((f) => f.state),
+    [undefined, "down"],
+  );
+});
+
 test("the roving item reads tab stop until a focus step, then focused", () => {
   const run = sessionOf("tabs", {
     items: [{ isSelected: true }, {}, {}],
