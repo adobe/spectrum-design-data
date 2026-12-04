@@ -3,7 +3,6 @@
 "@adobe/design-data-wasm": patch
 ---
 
-Drop the `default` state from tree-view's selected-row background and label color pins.
-They now select on `selected` alone. Three corner-radius lookups still select on
-`default` (the only records with the right values), so the component keeps its
-`default` state. No rendered change.
+Drop the `default` state from two of tree-view's selected-row background pins and from
+its label color pin. They select without it. Five pins keep `default` because dropping
+it changes a render or the radius selection. No rendered change.
