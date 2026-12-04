@@ -505,33 +505,33 @@ mod tests {
 
     #[test]
     fn composed_aliases_and_parts_must_resolve() {
-        let compose = |edit: fn(&mut serde_json::Value)| {
+        let compose = |edit: Box<dyn FnOnce(&mut serde_json::Value)>| {
             let mut c = good();
             composing(&mut c);
             edit(&mut c);
             run(&Rule, &with_calendar(vec![c]))
         };
-        let ok = compose(|c| {
+        let ok = compose(Box::new(|c| {
             c["vectors"][0]["steps"][0]["in"] = json!("calendar");
             c["vectors"][0]["expect"][0]["composed"] = json!({ "calendar": { "facets": {} } });
             c["vectors"][0]["expect"][0]["focus"] = json!("calendar.grid");
-        });
+        }));
         assert!(ok.is_empty(), "{ok:?}");
-        let cases: Vec<(fn(&mut serde_json::Value), &str)> = vec![
+        let cases: Vec<Case> = vec![
             (
-                |c| c["vectors"][0]["steps"][0]["in"] = json!("ghost"),
+                Box::new(|c| c["vectors"][0]["steps"][0]["in"] = json!("ghost")),
                 "step in 'ghost', which `composes` does not declare",
             ),
             (
-                |c| c["vectors"][0]["expect"][0]["composed"] = json!({ "ghost": {} }),
+                Box::new(|c| c["vectors"][0]["expect"][0]["composed"] = json!({ "ghost": {} })),
                 "expects composed 'ghost', which `composes` does not declare",
             ),
             (
-                |c| c["vectors"][0]["expect"][0]["focus"] = json!("calendar.ghost"),
+                Box::new(|c| c["vectors"][0]["expect"][0]["focus"] = json!("calendar.ghost")),
                 "not an anatomy part of 'calendar'",
             ),
             (
-                |c| c["vectors"][0]["expect"][0]["focus"] = json!("ghost.grid"),
+                Box::new(|c| c["vectors"][0]["expect"][0]["focus"] = json!("ghost.grid")),
                 "`composes` does not declare",
             ),
         ];
