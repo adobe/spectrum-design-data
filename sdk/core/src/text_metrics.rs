@@ -135,7 +135,7 @@ impl TextMetrics {
                 })?;
             weights.push((w, parse_weight(key, val)?));
         }
-        weights.sort_by_key(|(w, _)| *w);
+        crate::visual::isort(&mut weights, |a, b| a.0.cmp(&b.0));
         for need in REQUIRED_WEIGHTS {
             if !weights.iter().any(|(w, _)| w == need) {
                 return Err(format!("missing weight {need}"));
@@ -157,7 +157,7 @@ impl TextMetrics {
             None => format!("{k}={v}"),
         };
         let mut parts: Vec<_> = m.iter().filter(|(k, _)| *k != "kit").map(part).collect();
-        parts.sort();
+        crate::visual::isort(&mut parts, Ord::cmp);
         (!parts.is_empty()).then(|| crate::visual::join_parts(&parts, ", "))
     }
 
