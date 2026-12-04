@@ -1,6 +1,5 @@
 ---
 "@adobe/design-data-spec": minor
-"@adobe/design-data-wasm": patch
 ---
 
 A structured recipe selector can name the records that have no `scope.attribute`
