@@ -251,7 +251,9 @@ impl Huff {
         let mut syms: Vec<u16> = (0..lens.len() as u16)
             .filter(|&s| lens[usize::from(s)] > 0)
             .collect();
-        syms.sort_by_key(|&s| lens[usize::from(s)]);
+        crate::visual::isort(&mut syms, |&a, &b| {
+            lens[usize::from(a)].cmp(&lens[usize::from(b)])
+        });
         Huff(count, syms)
     }
 
