@@ -201,6 +201,15 @@
           "to": {
             "role": "item"
           }
+        },
+        {
+          "from": {
+            "role": "item"
+          },
+          "kind": "controls",
+          "to": {
+            "part": "container"
+          }
         }
       ],
       "composes": {

@@ -75,6 +75,11 @@
       "rule_id": "SPEC-126",
       "severity": "warning",
       "message_pattern": ".*part 'lost.grid'.*`composes` does not declare.*"
+    },
+    {
+      "rule_id": "SPEC-126",
+      "severity": "warning",
+      "message_pattern": ".*`from` that is the role 'item'.*"
     }
   ]
 }

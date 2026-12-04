@@ -616,7 +616,7 @@
         },
         "role": {
           "$ref": "#/$defs/name",
-          "description": "An external role from `registry/relation-roles.json` (`trigger`, `owner`, `label`, `description`)."
+          "description": "An external role from `registry/relation-roles.json` (`trigger`, `owner`, `label`, `item`, `description`)."
         }
       },
       "additionalProperties": false,

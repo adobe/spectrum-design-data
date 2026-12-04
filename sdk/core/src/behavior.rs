@@ -1081,7 +1081,7 @@ fn run_vector(
     }
     if session.group.is_none() {
         for e in expects.into_iter().flatten() {
-            if let Some(k) = ["items", "focused", "itemAria"]
+            if let Some(k) = ["items", "focused", "itemAria", "itemRole"]
                 .into_iter()
                 .find(|k| e.get(k).is_some())
             {

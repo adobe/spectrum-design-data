@@ -269,3 +269,28 @@ fn check_contract_reports_a_popup_collection_without_its_overlay() {
     let issues = check_contract(&c, &patterns(), None).join("\n");
     assert!(issues.contains("initialFocus` is `item`"), "{issues}");
 }
+
+/// `expect.itemRole` needs a group to read: without `start.items` it is an error, not a pass.
+#[test]
+fn an_item_role_expectation_without_items_is_an_error() {
+    let (c, _) = fixture("menu");
+    let v = json!({
+        "name": "x", "start": { "selectionMode": "single" },
+        "steps": [{ "intent": "activate" }],
+        "expect": [{ "after": 1, "itemRole": "COMPLETELY_WRONG_ROLE" }]
+    });
+    let r = run_vectors_with(
+        &c,
+        &patterns(),
+        &[v],
+        RegistryData::embedded(),
+        &all_capabilities(),
+        Some(&web()),
+        &[],
+    );
+    assert!(
+        matches!(&r[0].status, Status::Fail(f) if f[0].contains("itemRole")),
+        "{:?}",
+        r[0].status
+    );
+}

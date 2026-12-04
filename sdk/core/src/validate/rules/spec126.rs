@@ -125,6 +125,9 @@ impl ValidationRule for Rule {
                     if to_item && kind != "activedescendant" {
                         problem(i, format!("names role 'item', which only `activedescendant` may refer to, with kind '{kind}'"));
                     }
+                    if keys[0] == "role:item" {
+                        problem(i, "has a `from` that is the role 'item', which only the `to` end of an `activedescendant` may name".into());
+                    }
                     if kind == "activedescendant" {
                         if !to_item {
                             problem(
