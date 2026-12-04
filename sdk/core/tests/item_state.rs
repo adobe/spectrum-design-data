@@ -119,7 +119,9 @@ fn a_collection_item_draws_its_own_state_and_focus_ring() {
     }
 }
 
-fn look(s: &Scene, prefix: &str) -> Vec<(String, Option<String>, Option<String>, Option<String>)> {
+type Look = (String, Option<String>, Option<String>, Option<String>);
+
+fn look(s: &Scene, prefix: &str) -> Vec<Look> {
     s.nodes
         .iter()
         .filter(|n| n.part.starts_with(prefix))
