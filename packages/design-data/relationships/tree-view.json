@@ -519,7 +519,7 @@
       "property": "color",
       "attribute": "background",
       "options": {
-        "state": ["selected", "default"]
+        "state": ["selected"]
       }
     },
     "context": "Background",
@@ -549,7 +549,7 @@
       "property": "color",
       "attribute": "background",
       "options": {
-        "state": ["selected", "default"]
+        "state": ["selected"]
       }
     },
     "context": "Background",
@@ -684,10 +684,7 @@
     "scope": {
       "component": "tree-view",
       "part": "label",
-      "property": "content-color",
-      "options": {
-        "state": ["default"]
-      }
+      "property": "content-color"
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -1211,7 +1208,7 @@
       "property": "color",
       "attribute": "background",
       "options": {
-        "state": ["selected", "default"],
+        "state": ["selected"],
         "object": "background"
       }
     },
