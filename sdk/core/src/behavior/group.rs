@@ -47,6 +47,11 @@ pub(super) struct Group<'a> {
     hierarchy: Option<String>,
     /// Whether `traversal.skipAll` holds for the group's facets on the move in progress.
     all_skipped: bool,
+    /// The intent that is running was `navigate-previous`: a popup that opens on it opens at the
+    /// last item (when nothing is selected).
+    pub(super) edge_last: bool,
+    /// An item chose while the collection's `selectAndClose` holds: the host closes the popup.
+    close_pending: bool,
 }
 
 /// A literal or a `{ "facet": id }` reference, read as the string the facet value or literal
@@ -149,6 +154,8 @@ impl<'a> Group<'a> {
             parent,
             hierarchy,
             all_skipped: false,
+            edge_last: false,
+            close_pending: false,
         };
         if !group.items.is_empty() && !group.visible()?.contains(&focus) {
             return Err(format!(
@@ -233,6 +240,64 @@ impl<'a> Group<'a> {
         }
     }
 
+    /// `selectAndClose` as `(option, event)` when an item chose since the last call: the host
+    /// sets the option to `false` and raises the event.
+    pub(super) fn take_close(&mut self) -> Option<(String, String)> {
+        if !std::mem::take(&mut self.close_pending) {
+            return None;
+        }
+        let c = self.col().get("selectAndClose")?;
+        Some((
+            c.get("option")?.as_str()?.to_string(),
+            c.get("emit")?.as_str()?.to_string(),
+        ))
+    }
+
+    /// The role of the items now, from `itemRole` and the group's facets.
+    pub(super) fn item_role(&self, group_facets: &BTreeMap<String, String>) -> Option<String> {
+        let r = self.col().get("itemRole")?;
+        let v = group_facets.get(r.get("facet")?.as_str()?)?;
+        Some(r.get("values")?.get(v)?.as_str()?.to_string())
+    }
+
+    /// A popup opened: the logical focus goes to the selected item, else the first (the last
+    /// when it opened on `navigate-previous`), over the items traversal does not skip.
+    pub(super) fn focus_on_open(&mut self) -> Result<(), String> {
+        self.all_skipped = false;
+        let visible = self.visible()?;
+        let chosen = self
+            .item_m
+            .transitions
+            .iter()
+            .find_map(|t| t.pointer("/do/choose").and_then(Value::as_str))
+            .map(|o| self.on_set(o))
+            .unwrap_or_default();
+        let mut order = visible.clone();
+        if self.edge_last {
+            order.reverse();
+        }
+        let mut target = None;
+        for at in chosen
+            .into_iter()
+            .filter(|i| visible.contains(i))
+            .chain(order)
+        {
+            if !self.skipped(at)? {
+                target = Some(at);
+                break;
+            }
+        }
+        if let Some(at) = target {
+            self.focus = at;
+        }
+        Ok(())
+    }
+
+    /// The host is an overlay (its `open` facet shows the items).
+    pub(super) fn popup(&self) -> bool {
+        self.contract.get("overlay").is_some()
+    }
+
     pub(super) fn item_machine(&self) -> &Machine {
         &self.item_m
     }
@@ -258,7 +323,15 @@ impl<'a> Group<'a> {
             ));
         }
         let mut raised = self.items[i].step(intent, via)?;
-        for (opt, emit) in std::mem::take(&mut self.items[i].pending) {
+        let pending = std::mem::take(&mut self.items[i].pending);
+        if !pending.is_empty()
+            && self.col().get("selectAndClose").is_some()
+            && resolve(self.col().pointer("/choose/mode"), group_facets).as_deref()
+                == Some("single")
+        {
+            self.close_pending = true;
+        }
+        for (opt, emit) in pending {
             let before = self.on_set(&opt);
             self.choose(group_facets, i, &opt);
             let after = self.on_set(&opt);
@@ -492,7 +565,22 @@ impl<'a> Group<'a> {
     }
 
     /// Check `expect.items` and `expect.focused` of one expectation.
-    pub(super) fn check(&self, n: usize, e: &Value, failures: &mut Vec<String>) {
+    pub(super) fn check(
+        &self,
+        n: usize,
+        e: &Value,
+        group_facets: &BTreeMap<String, String>,
+        failures: &mut Vec<String>,
+    ) {
+        if let Some(want) = e.get("itemRole").and_then(Value::as_str) {
+            let got = self.item_role(group_facets);
+            if got.as_deref() != Some(want) {
+                failures.push(format!(
+                    "after step {n}: item role want {want} got {}",
+                    got.as_deref().unwrap_or("none")
+                ));
+            }
+        }
         if let Some(want) = e.get("focused").and_then(Value::as_u64) {
             if want as usize != self.focus {
                 failures.push(format!(

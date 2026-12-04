@@ -4485,6 +4485,11 @@ const RELATION_ROLES_JSON: &str = r##"{
       "description": "An element outside the component's anatomy that names it."
     },
     {
+      "id": "item",
+      "label": "Item",
+      "description": "The focused item of the contract's `collection`, which a host that keeps DOM focus elsewhere (a combo box input) names as its `activedescendant`. Only the `to` end of an `activedescendant` relation may name it."
+    },
+    {
       "id": "description",
       "label": "Description",
       "description": "An element outside the component's anatomy that describes it."
