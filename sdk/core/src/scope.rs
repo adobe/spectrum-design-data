@@ -478,8 +478,9 @@ pub fn relationship_identity(rec: &Value) -> String {
 
 /// Whether a recipe relationship selector names `rec` apart from its `property`: the same
 /// `context` when the selector has one, else the `part` and `between` the selector gives equal
-/// the record's. A field the selector leaves out is not compared; a field set to `null` matches
-/// only a record without that field (`color / - / box`, not `color / background / box`); SPEC-062 rejects a selector
+/// the record's. A field the selector leaves out is not compared; `attribute: null` matches
+/// only a record without an attribute (`color / - / box / -`, not `color / background / box / -`).
+/// A `null` on any other field matches nothing; the schema rejects it too. SPEC-062 rejects a selector
 /// that then names more than one identity.
 pub fn selector_identity_matches(sel: &Value, rec: &Value) -> bool {
     if !position_fits(sel, rec) {
@@ -490,7 +491,8 @@ pub fn selector_identity_matches(sel: &Value, rec: &Value) -> bool {
     }
     IDENTITY_FIELDS.iter().all(|(k, p)| match sel.get(k) {
         None => true,
-        Some(Value::Null) => rec.pointer(p).is_none_or(Value::is_null),
+        Some(Value::Null) if *k == "attribute" => rec.pointer(p).is_none_or(Value::is_null),
+        Some(Value::Null) => false,
         Some(v) => Some(v) == rec.pointer(p),
     })
 }
@@ -714,6 +716,12 @@ mod tests {
             &json!({"property": "color", "attribute": null, "part": "track"}),
             &rec(None)
         ));
+        // `null` is for `attribute` only: on another field it matches nothing, even a record lacking it.
+        for k in ["part", "between", "ordinal"] {
+            let mut sel = json!({"property": "color", "part": "box"});
+            sel[k] = Value::Null;
+            assert!(!selector_matches(&sel, &rec(None)), "{k}: null");
+        }
         assert_eq!(relationship_identity(&rec(None)), "color / - / box / -");
         assert_eq!(
             relationship_identity(&rec(Some(json!("background")))),
