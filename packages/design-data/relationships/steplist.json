@@ -1519,9 +1519,9 @@
       "component": "steplist",
       "part": "visual",
       "property": "size",
+      "object": "visual",
       "options": {
-        "size": "xl",
-        "object": "visual"
+        "size": "xl"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
@@ -1536,8 +1536,8 @@
       "component": "steplist",
       "part": "visual",
       "property": "size",
+      "object": "visual",
       "options": {
-        "object": "visual",
         "size": "l"
       }
     },
@@ -1553,8 +1553,8 @@
       "component": "steplist",
       "part": "visual",
       "property": "size",
+      "object": "visual",
       "options": {
-        "object": "visual",
         "size": "m"
       }
     },
@@ -1570,8 +1570,8 @@
       "component": "steplist",
       "part": "visual",
       "property": "size",
+      "object": "visual",
       "options": {
-        "object": "visual",
         "size": "s"
       }
     },
