@@ -1,5 +1,35 @@
 # @adobe/design-data-wasm
 
+## 0.44.0
+
+### Minor Changes
+
+- [#2376](https://github.com/adobe/spectrum-design-data/pull/2376) [`cc07933`](https://github.com/adobe/spectrum-design-data/commit/cc079332fa26e86020b10b47add2523d06816100) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the `sort` intent and the `sortDirection` facet to the registry.
+
+  `sort` is raised when a sortable column header is activated. The runner does no
+  sorting; the adapter sorts the data. `sortDirection` (`ascending`, `descending`,
+  `none`) maps to `aria-sort`. No behavior contract or component changes.
+
+### Patch Changes
+
+- [#2385](https://github.com/adobe/spectrum-design-data/pull/2385) [`e100376`](https://github.com/adobe/spectrum-design-data/commit/e1003763db31b4e715e15ea1531b8b792c3717e3) Thanks [@GarthDB](https://github.com/GarthDB)! - Rename the `select-box-group` host part `items` to `options`, matching `checkbox-group` and
+  `radio-group`, and mark its anatomy reviewed. Design confirmation is still pending.
+
+- [#2382](https://github.com/adobe/spectrum-design-data/pull/2382) [`99913d6`](https://github.com/adobe/spectrum-design-data/commit/99913d6050817b52481fb755547786052451b68f) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the behavior contract for the table component. The container is a grid
+  with `row` rows and `gridcell` cells, selection follows `selectionMode`, and
+  activating a column header raises `sort` (the runner sorts nothing). The
+  column header exposes `aria-sort` from `sortDirection`. Column headers have no
+  role: the vocabulary has no column header role yet.
+
+- [#2364](https://github.com/adobe/spectrum-design-data/pull/2364) [`d13a409`](https://github.com/adobe/spectrum-design-data/commit/d13a40912c5786af46e2cfbea8d0adb64a7b09a7) Thanks [@GarthDB](https://github.com/GarthDB)! - Decompose four table row background records (hover row, selected row
+  background and its non-emphasized variant) from the fused `color` property to `color` with
+  `attribute: background`, and relabel their `context` and `contextRole` to `Row` and `layout` to
+  match the other row records. UUIDs, legacy token output and renders are unchanged.
+
+- [#2378](https://github.com/adobe/spectrum-design-data/pull/2378) [`5aaee4b`](https://github.com/adobe/spectrum-design-data/commit/5aaee4b0c38655e817a8db7833e92c02637d255a) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the `selectionMode` (`none`, `single`, `multiple`) and `sortDirection`
+  (`ascending`, `descending`, `none`) options to the table component. Both
+  default to `none`. No contract, recipe or render changes.
+
 ## 0.43.0
 
 ### Minor Changes

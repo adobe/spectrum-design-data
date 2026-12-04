@@ -519,6 +519,53 @@
           "metadata": {"count":16,"fields":["contextRole"]}
         }
       ]
+    },
+    {
+      "release": "4.17.0",
+      "version": "3.1.1",
+      "bump": "patch",
+      "date": "2026-12-03",
+      "commit": "16df5f0a9bd7371cbba6c2f77001eb93ec21294d",
+      "commits": [
+        {
+          "commit": "bca96af610d10ca9fe6c6ec34802a04949fc9983",
+          "date": "2026-12-03",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2377,"title":"feat(design-data): tag-field error border records carry isError option","url":"https://github.com/adobe/spectrum-design-data/pull/2377"},
+          "entries": [
+            {"id":"bca96af6-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"isError":true}},"record":"b9fe3c41-e447-54dd-acef-bf46da9906b8","name":"color[isError=?]","fields":[{"path":"scope.options.isError","after":true}]},
+            {"id":"bca96af6-1","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"isError":true}},"record":"b9fe3c41-e447-54dd-acef-bf46da9906b8","name":"color[isError=?]","fields":[{"path":"context","before":"Border (error)","after":"Border"}]},
+            {"id":"bca96af6-2","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"isError":true,"state":["hover"]}},"record":"1a46e09d-b9ad-58a6-9861-0d3f88cbfa72","name":"color[isError=?,state=?]","fields":[{"path":"scope.options.isError","after":true},{"path":"scope.options.state","after":["hover"]}]},
+            {"id":"bca96af6-3","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"isError":true,"state":["hover"]}},"record":"1a46e09d-b9ad-58a6-9861-0d3f88cbfa72","name":"color[isError=?,state=?]","fields":[{"path":"context","before":"Border (error)","after":"Border"}]},
+            {"id":"bca96af6-4","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"isError":true,"state":["focus","hover"]}},"record":"2567072d-b975-510e-89cc-3436b420e66b","name":"color[isError=?,state=?]","fields":[{"path":"scope.options.isError","after":true},{"path":"scope.options.state","after":["focus","hover"]}]},
+            {"id":"bca96af6-5","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"isError":true,"state":["focus","hover"]}},"record":"2567072d-b975-510e-89cc-3436b420e66b","name":"color[isError=?,state=?]","fields":[{"path":"context","before":"Border (error)","after":"Border"}]},
+            {"id":"bca96af6-6","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"isError":true,"state":["focus"]}},"record":"5c89dead-1dd1-5ac0-bf4b-37b23afcd05f","name":"color[isError=?,state=?]","fields":[{"path":"scope.options.isError","after":true},{"path":"scope.options.state","after":["focus"]}]},
+            {"id":"bca96af6-7","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"isError":true,"state":["focus"]}},"record":"5c89dead-1dd1-5ac0-bf4b-37b23afcd05f","name":"color[isError=?,state=?]","fields":[{"path":"context","before":"Border (error)","after":"Border"}]},
+            {"id":"bca96af6-8","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"isError":true,"state":["keyboard-focus"]}},"record":"c5ef1743-62aa-5d4e-b434-eed67ec7908b","name":"color[isError=?,state=?]","fields":[{"path":"scope.options.isError","after":true},{"path":"scope.options.state","after":["keyboard-focus"]}]},
+            {"id":"bca96af6-9","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"isError":true,"state":["keyboard-focus"]}},"record":"c5ef1743-62aa-5d4e-b434-eed67ec7908b","name":"color[isError=?,state=?]","fields":[{"path":"context","before":"Border (error)","after":"Border"}]}
+          ],
+          "metadata": {"count":5,"fields":["contextQualifier"]}
+        },
+        {
+          "commit": "193d411e53539511d2c29e5f096bc806f7f01b4b",
+          "date": "2026-12-03",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2383,"title":"feat(design-data): decompose tag-field border color records","url":"https://github.com/adobe/spectrum-design-data/pull/2383"},
+          "entries": [
+            {"id":"193d411e-0","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":null},"record":"a484738b-4586-57d4-93d4-09f90002426b","name":"color","fields":[{"path":"scope.attribute","after":"border"}]},
+            {"id":"193d411e-1","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":null},"record":"0bf7524e-4816-53db-973b-2af4ac507007","name":"color","fields":[{"path":"scope.attribute","after":"border"}]},
+            {"id":"193d411e-2","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":null},"record":"2bebf3ad-4b60-5707-9a67-9a11b9f7c2fa","name":"color","fields":[{"path":"scope.attribute","after":"border"}]},
+            {"id":"193d411e-3","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"state":["hover"]}},"record":"a0fca59b-d50e-5e19-a6ec-bc811e38a56b","name":"color[state=?]","fields":[{"path":"scope.attribute","after":"border"}]},
+            {"id":"193d411e-4","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"state":["hover"]}},"record":"faba1392-93f8-56a5-a1ca-1a641ec204ab","name":"color[state=?]","fields":[{"path":"scope.attribute","after":"border"}]},
+            {"id":"193d411e-5","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"state":["hover"]}},"record":"18d81028-5345-5d98-9ecb-cfe375c17aa2","name":"color[state=?]","fields":[{"path":"scope.attribute","after":"border"}]},
+            {"id":"193d411e-6","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"state":["focus","hover"]}},"record":"8cbfcdc8-d771-590a-9030-1030e1962571","name":"color[state=?]","fields":[{"path":"scope.attribute","after":"border"}]},
+            {"id":"193d411e-7","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"state":["focus","hover"]}},"record":"91d23f0b-40d6-5985-8b07-60ee9757d090","name":"color[state=?]","fields":[{"path":"scope.attribute","after":"border"}]},
+            {"id":"193d411e-8","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"state":["focus","hover"]}},"record":"1142d294-023c-563f-ad40-f1fe2435d519","name":"color[state=?]","fields":[{"path":"scope.attribute","after":"border"}]},
+            {"id":"193d411e-9","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"state":["focus"]}},"record":"f31cc5da-e7dc-57d3-8037-9db7b9289689","name":"color[state=?]","fields":[{"path":"scope.attribute","after":"border"}]},
+            {"id":"193d411e-10","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"state":["focus"]}},"record":"a69d8468-04c2-59d6-9425-1eeee3473030","name":"color[state=?]","fields":[{"path":"scope.attribute","after":"border"}]},
+            {"id":"193d411e-11","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"state":["focus"]}},"record":"29f8ed8a-875b-529b-b19d-a862fa977d5f","name":"color[state=?]","fields":[{"path":"scope.attribute","after":"border"}]},
+            {"id":"193d411e-12","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"isDisabled":true}},"record":"5bd4964e-ea47-5b58-8885-e3b52f8ed75c","name":"color[isDisabled=?]","fields":[{"path":"scope.attribute","after":"border"}]}
+          ]
+        }
+      ]
     }
   ]
 }
