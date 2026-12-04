@@ -26,7 +26,8 @@
         { "key": "ArrowDown", "down": "navigate-next" },
         { "key": "ArrowRight", "down": "navigate-next" },
         { "key": "ArrowUp", "down": "navigate-previous" },
-        { "key": "ArrowLeft", "down": "navigate-previous" }
+        { "key": "ArrowLeft", "down": "navigate-previous" },
+        { "key": "Space", "down": "press-start", "up": "press-end" }
       ]
     },
     "tablist": {
