@@ -15,17 +15,45 @@
 //! facet whose values are registry values, and each `parts` and `semantics` key is an anatomy
 //! part. The same holds for the `parts` and `semantics` of an inline collection item (its parts
 //! are anatomy parts; a semantic exposes a facet the item declares, a copied option it lists in
-//! its `state`). Skipped for a component that is not loaded.
+//! its `state`). A `composes` entry names a component that has a contract and closes no cycle, and
+//! an `initialFocus` part is an anatomy part of the contract or an `alias.part` of a composed
+//! contract. Skipped for a component that is not loaded.
 
 use serde_json::Value;
 
 use crate::report::Diagnostic;
 use crate::validate::rule::{ValidationContext, ValidationRule};
 use crate::validate::rules::behavior_util::{
-    extends_of, facet_values, facet_values_of, option_names, part_names, state_ids, warning,
+    composed_part_problem, extends_of, facet_values, facet_values_of, option_names, part_names,
+    state_ids, warning,
 };
 
 pub struct Rule;
+
+/// Whether the contract of `component`, or one it composes in turn, composes `target`.
+fn composes_back(graph: &crate::graph::TokenGraph, component: &str, target: &str) -> bool {
+    let mut seen = std::collections::HashSet::new();
+    let mut todo = vec![component];
+    while let Some(c) = todo.pop() {
+        if c == target {
+            return true;
+        }
+        if !seen.insert(c) {
+            continue;
+        }
+        for b in graph.behaviors.iter().filter(|b| b.component == c) {
+            todo.extend(
+                b.raw
+                    .get("composes")
+                    .and_then(Value::as_object)
+                    .into_iter()
+                    .flat_map(|o| o.values())
+                    .filter_map(|v| v.get("component")?.as_str()),
+            );
+        }
+    }
+    false
+}
 
 /// The slot of the component a `collection` names, then its item and the facets its `choose` and
 /// `selectOnMove` read.
@@ -244,18 +272,54 @@ impl ValidationRule for Rule {
                     }
                 }
             }
-            if let (Some(parts), Some(part)) = (
-                part_names(ctx.graph, b),
-                b.raw
-                    .pointer("/overlay/initialFocus/part")
-                    .and_then(Value::as_str),
-            ) {
-                if !parts.contains(part) {
+            if let Some(part) = b
+                .raw
+                .pointer("/overlay/initialFocus/part")
+                .and_then(Value::as_str)
+            {
+                let why = match part.split_once('.') {
+                    Some((alias, p)) => composed_part_problem(ctx.graph, b, alias, p),
+                    None => part_names(ctx.graph, b)
+                        .filter(|parts| !parts.contains(part))
+                        .map(|_| "is not an anatomy part".to_string()),
+                };
+                if let Some(why) = why {
                     problem(
                         "/overlay/initialFocus/part",
-                        format!("names part '{part}' in the overlay `initialFocus`, which is not an anatomy part"),
+                        format!("names part '{part}' in the overlay `initialFocus`, which {why}"),
                     );
                 }
+            }
+            if let Some(composes) = b.raw.get("composes").and_then(Value::as_object) {
+                for (alias, spec) in composes {
+                    let component = spec
+                        .get("component")
+                        .and_then(Value::as_str)
+                        .unwrap_or_default();
+                    let path = format!("/composes/{alias}/component");
+                    if !ctx.graph.behaviors.iter().any(|c| c.component == component) {
+                        problem(
+                            &path,
+                            format!("composes '{component}' as '{alias}', which has no behavior contract"),
+                        );
+                    } else if composes_back(ctx.graph, component, &b.component) {
+                        problem(
+                            &path,
+                            format!("composes '{component}' as '{alias}', which composes '{}' back (a cycle)", b.component),
+                        );
+                    }
+                }
+                if facet_values(ctx.graph, b, ctx.registry, "open").is_none() {
+                    problem(
+                        "/composes",
+                        "composes contracts but declares no facet `open`, which sets the composed sessions' lifetime".into(),
+                    );
+                }
+                // Remove with the runner change (composition PR 2): until then the runner ignores `composes`.
+                problem(
+                    "/composes",
+                    "uses `composes`, which the runner does not execute yet (composition not yet executable): its `in` steps and `composed` expectations do not run".into(),
+                );
             }
             let axes: Vec<&str> = b
                 .raw
@@ -465,7 +529,9 @@ mod tests {
     use serde_json::json;
 
     use super::Rule;
-    use crate::validate::rules::behavior_util::test_util::{good, graph, run, Case};
+    use crate::validate::rules::behavior_util::test_util::{
+        composing, good, graph, run, with_calendar, Case,
+    };
 
     fn check(edit: impl FnOnce(&mut serde_json::Value)) -> Vec<String> {
         let mut c = good();
@@ -744,5 +810,71 @@ mod tests {
             m.iter().any(|m| m.contains("constant `value` semantic")),
             "{m:?}"
         );
+    }
+
+    fn compose(edit: impl FnOnce(&mut serde_json::Value)) -> Vec<String> {
+        let mut c = good();
+        composing(&mut c);
+        edit(&mut c);
+        run(&Rule, &with_calendar(vec![c]))
+    }
+
+    #[test]
+    fn a_composing_contract_resolves_and_only_warns_it_is_not_executable() {
+        let m = compose(|_| {});
+        assert_eq!(m.len(), 1, "{m:?}");
+        assert!(m[0].contains("composition not yet executable"), "{m:?}");
+    }
+
+    #[test]
+    fn flags_each_unresolved_composition() {
+        let cases: Vec<Case> = vec![
+            (
+                Box::new(|c| c["composes"]["calendar"]["component"] = json!("ghost")),
+                "'ghost' as 'calendar', which has no behavior contract",
+            ),
+            (
+                Box::new(|c| c["composes"]["calendar"]["component"] = json!("switch")),
+                "composes 'switch' back (a cycle)",
+            ),
+            (
+                Box::new(|c| c["overlay"]["initialFocus"]["part"] = json!("calendar.ghost")),
+                "not an anatomy part of 'calendar'",
+            ),
+            (
+                Box::new(|c| c["overlay"]["initialFocus"]["part"] = json!("picker.grid")),
+                "`composes` does not declare",
+            ),
+            (
+                Box::new(|c| c["overlay"]["initialFocus"]["part"] = json!("ghost")),
+                "not an anatomy part",
+            ),
+            (
+                Box::new(|c| {
+                    c["facets"].as_object_mut().unwrap().remove("open");
+                    c["overlay"] = json!(null);
+                }),
+                "no facet `open`",
+            ),
+        ];
+        for (edit, why) in cases {
+            let m = compose(edit);
+            assert!(m.iter().any(|m| m.contains(why)), "{why}: {m:?}");
+        }
+    }
+
+    #[test]
+    fn flags_a_composition_cycle_through_another_contract() {
+        let mut g = with_calendar(vec![]);
+        let mut c = good();
+        composing(&mut c);
+        g.behaviors.push(crate::graph::BehaviorRecord {
+            component: "switch".into(),
+            file: "behaviors/switch.json".into(),
+            raw: c,
+        });
+        g.behaviors[0].raw["composes"] = json!({ "back": { "component": "switch" } });
+        let m = run(&Rule, &g);
+        assert!(m.iter().any(|m| m.contains("(a cycle)")), "{m:?}");
     }
 }

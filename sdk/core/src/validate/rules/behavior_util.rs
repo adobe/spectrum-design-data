@@ -50,7 +50,11 @@ pub(crate) fn option_names(graph: &TokenGraph, b: &BehaviorRecord) -> Option<Has
 
 /// Anatomy part names the component declares, or `None` when it declares no anatomy.
 pub(crate) fn part_names(graph: &TokenGraph, b: &BehaviorRecord) -> Option<HashSet<String>> {
-    let c = graph.components.iter().find(|c| c.name == b.component)?;
+    anatomy_of(graph, &b.component)
+}
+
+fn anatomy_of(graph: &TokenGraph, component: &str) -> Option<HashSet<String>> {
+    let c = graph.components.iter().find(|c| c.name == component)?;
     let parts = c.raw.get("anatomy")?.as_array()?;
     Some(
         parts
@@ -58,6 +62,33 @@ pub(crate) fn part_names(graph: &TokenGraph, b: &BehaviorRecord) -> Option<HashS
             .filter_map(|p| p.get("name")?.as_str().map(String::from))
             .collect(),
     )
+}
+
+/// The component an alias of the contract's `composes` names.
+pub(crate) fn composed_component<'a>(b: &'a BehaviorRecord, alias: &str) -> Option<&'a str> {
+    b.raw
+        .pointer("/composes")?
+        .get(alias)?
+        .get("component")?
+        .as_str()
+}
+
+/// Why an `alias.part` reference does not resolve, or `None` when it does or cannot be judged (the
+/// composed component is not loaded, or declares no anatomy; SPEC-118 flags a missing contract).
+pub(crate) fn composed_part_problem(
+    graph: &TokenGraph,
+    b: &BehaviorRecord,
+    alias: &str,
+    part: &str,
+) -> Option<String> {
+    let Some(component) = composed_component(b, alias) else {
+        return Some(format!(
+            "names alias '{alias}', which `composes` does not declare"
+        ));
+    };
+    anatomy_of(graph, component)
+        .filter(|p| !p.contains(part))
+        .map(|_| format!("is not an anatomy part of '{component}' (alias '{alias}')"))
 }
 
 /// The item contract of a group's `collection`: its flattened body and the option ids an item may
@@ -257,6 +288,31 @@ pub(crate) mod test_util {
                 "expect": [{ "after": 1, "facets": { "checked": "checked" } }]
             }]
         })
+    }
+
+    /// `graph` with a `calendar` component (parts `grid`, `cell`) and a bare contract for it.
+    pub fn with_calendar(contracts: Vec<Value>) -> TokenGraph {
+        let mut g = graph(contracts);
+        g.components.push(ComponentRecord {
+            name: "calendar".into(),
+            file: PathBuf::from("dataset.json"),
+            raw: json!({ "name": "calendar", "anatomy": [{ "name": "grid" }, { "name": "cell" }] }),
+            layer: Layer::Foundation,
+        });
+        g.behaviors.push(BehaviorRecord {
+            component: "calendar".into(),
+            file: PathBuf::from("behaviors/calendar.json"),
+            raw: json!({ "component": "calendar" }),
+        });
+        g
+    }
+
+    /// Makes the contract an overlay host that composes `calendar` as `calendar`.
+    pub fn composing(c: &mut Value) {
+        c["facets"]["open"] =
+            json!({ "from": "isSelected", "values": { "false": false, "true": true } });
+        c["overlay"] = json!({ "modal": false, "initialFocus": { "part": "calendar.grid" }, "restoreFocus": true });
+        c["composes"] = json!({ "calendar": { "component": "calendar" } });
     }
 
     pub fn run(rule: &dyn crate::validate::rule::ValidationRule, g: &TokenGraph) -> Vec<String> {
