@@ -607,9 +607,9 @@
     "scope": {
       "component": "action-bar",
       "property": "color",
+      "object": "border",
       "options": {
-        "colorScheme": "light",
-        "object": "border"
+        "colorScheme": "light"
       },
       "part": "container"
     },
@@ -624,9 +624,9 @@
     "scope": {
       "component": "action-bar",
       "property": "color",
+      "object": "border",
       "options": {
-        "colorScheme": "dark",
-        "object": "border"
+        "colorScheme": "dark"
       },
       "part": "container"
     },
@@ -641,9 +641,9 @@
     "scope": {
       "component": "action-bar",
       "property": "color",
+      "object": "border",
       "options": {
-        "colorScheme": "wireframe",
-        "object": "border"
+        "colorScheme": "wireframe"
       },
       "part": "container"
     },

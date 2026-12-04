@@ -3,9 +3,7 @@
     "scope": {
       "component": "floating-action-button",
       "property": "color",
-      "options": {
-        "structure": "drop-shadow"
-      },
+      "structure": "drop-shadow",
       "attribute": "shadow"
     },
     "context": "Drop shadow",
@@ -34,9 +32,7 @@
     "scope": {
       "component": "floating-action-button",
       "property": "blur",
-      "options": {
-        "structure": "drop-shadow"
-      }
+      "structure": "drop-shadow"
     },
     "context": "Drop shadow",
     "contextRole": ["shadow"],
@@ -49,9 +45,7 @@
     "scope": {
       "component": "floating-action-button",
       "property": "y",
-      "options": {
-        "structure": "drop-shadow"
-      }
+      "structure": "drop-shadow"
     },
     "context": "Drop shadow",
     "contextRole": ["shadow"],

@@ -708,8 +708,8 @@
       "component": "coach-mark",
       "part": "pagination",
       "property": "font-size",
+      "structure": "body",
       "options": {
-        "structure": "body",
         "scale": "desktop"
       }
     },
@@ -727,8 +727,8 @@
       "component": "coach-mark",
       "part": "pagination",
       "property": "font-size",
+      "structure": "body",
       "options": {
-        "structure": "body",
         "scale": "mobile"
       }
     },
