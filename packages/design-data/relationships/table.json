@@ -1008,9 +1008,9 @@
       "component": "table",
       "part": "row",
       "property": "color",
+      "object": "background",
       "options": {
-        "state": ["selected"],
-        "object": "background"
+        "state": ["selected"]
       },
       "attribute": "background"
     },
@@ -1026,10 +1026,10 @@
       "component": "table",
       "part": "row",
       "property": "color",
+      "object": "background",
       "options": {
         "state": ["selected"],
-        "emphasis": "non-emphasized",
-        "object": "background"
+        "emphasis": "non-emphasized"
       },
       "attribute": "background"
     },
@@ -1045,9 +1045,9 @@
       "component": "table",
       "part": "row",
       "property": "opacity",
+      "object": "background",
       "options": {
-        "state": ["selected"],
-        "object": "background"
+        "state": ["selected"]
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/opacity.json",
@@ -1061,9 +1061,9 @@
       "component": "table",
       "part": "row",
       "property": "opacity",
+      "object": "background",
       "options": {
-        "state": ["selected", "hover"],
-        "object": "background"
+        "state": ["selected", "hover"]
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/opacity.json",
@@ -1077,9 +1077,9 @@
       "component": "table",
       "part": "row",
       "property": "opacity",
+      "object": "background",
       "options": {
         "state": ["selected"],
-        "object": "background",
         "emphasis": "non-emphasized"
       }
     },
@@ -1095,9 +1095,9 @@
       "component": "table",
       "part": "row",
       "property": "opacity",
+      "object": "background",
       "options": {
         "state": ["selected", "hover"],
-        "object": "background",
         "emphasis": "non-emphasized"
       }
     },
@@ -1113,9 +1113,7 @@
       "component": "table",
       "part": "container",
       "property": "width",
-      "options": {
-        "object": "border"
-      }
+      "object": "border"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "value": "1px",
