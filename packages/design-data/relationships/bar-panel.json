@@ -17,9 +17,7 @@
       "component": "bar-panel",
       "part": "drag-handle",
       "property": "color",
-      "options": {
-        "qualifier": "drag"
-      }
+      "qualifier": "drag"
     },
     "context": "Gripper",
     "contextRole": ["gripper"],
