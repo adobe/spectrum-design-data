@@ -8062,6 +8062,13 @@ pub fn layout_revision_warning(root: &std::path::Path) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn isort_is_stable_and_orders() {
+        let mut v = vec![(2, 'a'), (1, 'b'), (2, 'c'), (0, 'd'), (1, 'e')];
+        isort(&mut v, |a, b| a.0.cmp(&b.0));
+        assert_eq!(v, [(0, 'd'), (1, 'b'), (1, 'e'), (2, 'a'), (2, 'c')]);
+    }
+
     use super::*;
 
     fn named(name: Value) -> crate::graph::TokenRecord {
