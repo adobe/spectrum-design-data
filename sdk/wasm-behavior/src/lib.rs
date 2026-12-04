@@ -13,7 +13,7 @@
 //! bindings). No runner logic lives here: this crate parses JSON in and serializes JSON out.
 
 use std::collections::HashSet;
-use std::rc::Rc;
+use std::sync::Arc;
 
 use design_data_core::behavior::{explore, Limits, Model, Session};
 use design_data_core::graph::BehaviorPatternRecord;
@@ -47,7 +47,7 @@ fn caps_of(bindings: Option<&Value>) -> HashSet<String> {
 
 /// One component contract, flattened with the patterns it extends.
 #[wasm_bindgen]
-pub struct Behavior(Rc<Model>);
+pub struct Behavior(Model);
 
 #[wasm_bindgen]
 impl Behavior {
@@ -81,7 +81,7 @@ impl Behavior {
             return Err(js("contract must be a non-empty behavior contract object"));
         }
         let model = Model::new(&contract, &patterns, &contracts).map_err(js)?;
-        Ok(Behavior(Rc::new(model)))
+        Ok(Behavior(model))
     }
 
     /// The contract's own `state` list (the options a session may start with) as JSON.
@@ -115,31 +115,17 @@ impl Behavior {
             .as_deref()
             .map(|b| parse("bindings", b))
             .transpose()?
-            .map(Rc::new);
-        let caps = Rc::new(caps_of(bindings.as_deref()));
-        // SAFETY: the session borrows the model, the bindings and the capabilities, each kept
-        // alive by an `Rc` stored in the returned `Player` (the borrows come from `Rc::as_ptr`,
-        // so moving the `Rc` into `Player` does not invalidate them). The `'static` lifetime is
-        // a lie that holds only while two things stay true: `Player` declares `session` first, so
-        // it drops before everything it borrows (the field order is load-bearing, do not
-        // reorder), and the `Session` never escapes `Player` (no method returns or exposes it).
-        // A follow-up (an owning Session constructor) removes this unsafe.
-        let session = unsafe {
-            Session::new(
-                &*Rc::as_ptr(&self.0),
-                RegistryData::for_behavior(),
-                &*Rc::as_ptr(&caps),
-                bindings.as_ref().map(|b| &*Rc::as_ptr(b)),
-                &start,
-            )
-        }
+            .map(Arc::new);
+        let caps = Arc::new(caps_of(bindings.as_deref()));
+        let session = Session::new_owned(
+            &self.0,
+            RegistryData::for_behavior(),
+            caps,
+            bindings,
+            &start,
+        )
         .map_err(js)?;
-        Ok(Player {
-            session,
-            _model: self.0.clone(),
-            _bindings: bindings,
-            _caps: caps,
-        })
+        Ok(Player { session })
     }
 }
 
@@ -168,9 +154,6 @@ impl Behavior {
 #[wasm_bindgen]
 pub struct Player {
     session: Session<'static>,
-    _model: Rc<Model>,
-    _bindings: Option<Rc<Value>>,
-    _caps: Rc<HashSet<String>>,
 }
 
 #[wasm_bindgen]

@@ -72,6 +72,7 @@ mod session;
 use group::{Group, NAVIGATION};
 
 pub use explore::{explore, Blocked, Edge, Graph, Limits, Node, ITEMS};
+use session::Held;
 pub use session::{Model, Session};
 
 const MAX_RAISE_DEPTH: usize = 8;
@@ -516,9 +517,9 @@ fn holds(guard: &Value, facets: &BTreeMap<String, String>) -> Result<bool, Strin
 }
 
 struct Run<'a> {
-    m: &'a Machine,
+    m: Held<'a, Machine>,
     registry: &'a RegistryData,
-    caps: &'a HashSet<String>,
+    caps: Held<'a, HashSet<String>>,
     options: Map<String, Value>,
     interaction: BTreeMap<String, bool>,
     depth: usize,
@@ -728,7 +729,7 @@ impl Run<'_> {
 
 impl Run<'_> {
     fn facets(&self) -> BTreeMap<String, String> {
-        derive(self.m, &self.options, &self.interaction)
+        derive(&self.m, &self.options, &self.interaction)
     }
 
     /// Apply one intent; returns the events it raised. `raise` nests a step, so depth is bounded.
@@ -758,7 +759,8 @@ impl Run<'_> {
         }
         let mut raised = Vec::new();
         let mut handled = INTERACTION_EVENTS.contains(&intent);
-        for t in &self.m.transitions {
+        let machine = self.m.clone();
+        for t in &machine.transitions {
             if t.get("on").and_then(Value::as_str) != Some(intent) {
                 continue;
             }
@@ -1042,7 +1044,15 @@ fn run_vector(
         .and_then(Value::as_object)
         .cloned()
         .unwrap_or_default();
-    let mut session = Session::from_parts(m, item, contract, registry, caps, bindings, &start)?;
+    let mut session = Session::from_parts(
+        Held::Ref(m),
+        item.map(|r| r.as_ref().map(Held::Ref).map_err(Clone::clone)),
+        Held::Ref(contract),
+        registry,
+        Held::Ref(caps),
+        bindings.map(Held::Ref),
+        &start,
+    )?;
     let mut failures = Vec::new();
     if let Some(t) = trace.as_deref_mut() {
         t.start = session.snapshot();

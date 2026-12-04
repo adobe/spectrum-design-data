@@ -1,5 +1,8 @@
 name: CI
-on: pull_request
+on:
+  pull_request:
+  merge_group:
+    types: [checks_requested]
 
 permissions:
   contents: read
@@ -8,7 +11,7 @@ permissions:
 # Cancel superseded runs on the same branch — avoids running stale CI when
 # commits are pushed in quick succession.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.merge_group.head_sha || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -50,6 +53,13 @@ jobs:
         uses: ./.github/actions/cache-pnpm-store
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      # moon ci finds its affected base from the PR event; a merge group has no
+      # PR, so point it at the queue's base and head explicitly.
+      - name: Set moon base and head for merge queue
+        if: github.event_name == 'merge_group'
+        run: |
+          echo "MOON_BASE=${{ github.event.merge_group.base_sha }}" >> "$GITHUB_ENV"
+          echo "MOON_HEAD=${{ github.event.merge_group.head_sha }}" >> "$GITHUB_ENV"
       - name: Run Node CI tasks
         run: moon ci $(jq -r '.node[]' .github/ci-targets.json | tr '\n' ' ')
       - uses: moonrepo/run-report-action@v1
@@ -110,6 +120,13 @@ jobs:
         uses: ./.github/actions/cache-pnpm-store
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      # moon ci finds its affected base from the PR event; a merge group has no
+      # PR, so point it at the queue's base and head explicitly.
+      - name: Set moon base and head for merge queue
+        if: github.event_name == 'merge_group'
+        run: |
+          echo "MOON_BASE=${{ github.event.merge_group.base_sha }}" >> "$GITHUB_ENV"
+          echo "MOON_HEAD=${{ github.event.merge_group.head_sha }}" >> "$GITHUB_ENV"
       # PRs only test the wasm output, so skip wasm-opt (about 2 minutes). Releases still run it.
       - name: Run Rust CI tasks
         env:

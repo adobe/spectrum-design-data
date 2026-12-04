@@ -18,6 +18,7 @@ use std::collections::BTreeMap;
 
 use serde_json::{json, Map, Value};
 
+use super::session::Held;
 use super::{aria_state, holds, init_options, option, show, tree_items, Machine, Run};
 use crate::registry::RegistryData;
 
@@ -36,8 +37,8 @@ pub(super) const NAVIGATION: &[&str] = &[
 ];
 
 pub(super) struct Group<'a> {
-    col: &'a Value,
-    item_m: &'a Machine,
+    contract: Held<'a, Value>,
+    item_m: Held<'a, Machine>,
     items: Vec<Run<'a>>,
     focus: usize,
     /// Index of each item's parent (`None` for a top-level item); all `None` without `children`.
@@ -60,13 +61,20 @@ fn resolve(spec: Option<&Value>, facets: &BTreeMap<String, String>) -> Option<St
 }
 
 impl<'a> Group<'a> {
+    fn col(&self) -> &Value {
+        &self.contract["collection"]
+    }
+
     pub(super) fn new(
-        col: &'a Value,
-        item_m: &'a Machine,
+        contract: Held<'a, Value>,
+        item_m: Held<'a, Machine>,
         registry: &'a RegistryData,
-        caps: &'a std::collections::HashSet<String>,
+        caps: Held<'a, std::collections::HashSet<String>>,
         start: &Map<String, Value>,
     ) -> Result<Self, String> {
+        let col = contract
+            .get("collection")
+            .ok_or("the contract has no `collection`")?;
         let hierarchy = match col.pointer("/traversal/hierarchy") {
             None => None,
             Some(h) => Some(
@@ -109,9 +117,9 @@ impl<'a> Group<'a> {
             }
             parent.push(up);
             items.push(Run {
-                m: item_m,
+                m: item_m.clone(),
                 registry,
-                caps,
+                caps: caps.clone(),
                 options: init_options(registry, options)?,
                 interaction: item_m
                     .published
@@ -134,7 +142,7 @@ impl<'a> Group<'a> {
             ));
         }
         let group = Group {
-            col,
+            contract: contract.clone(),
             item_m,
             items,
             focus,
@@ -219,14 +227,14 @@ impl<'a> Group<'a> {
     /// Whether the traversal `mirror` guard holds: the runner then swaps ArrowLeft and ArrowRight
     /// before it looks the key up in the bindings.
     pub(super) fn mirrors(&self, group_facets: &BTreeMap<String, String>) -> Result<bool, String> {
-        match self.col.pointer("/traversal/mirror") {
+        match self.col().pointer("/traversal/mirror") {
             Some(g) => holds(g, group_facets),
             None => Ok(false),
         }
     }
 
     pub(super) fn item_machine(&self) -> &Machine {
-        self.item_m
+        &self.item_m
     }
 
     fn on_set(&self, opt: &str) -> Vec<usize> {
@@ -267,8 +275,8 @@ impl<'a> Group<'a> {
 
     /// `do.choose` for item `i` and option `opt`, by the group's `choose` mode.
     fn choose(&mut self, group_facets: &BTreeMap<String, String>, i: usize, opt: &str) {
-        let mode = resolve(self.col.pointer("/choose/mode"), group_facets);
-        let allows_empty = resolve(self.col.pointer("/choose/allowsEmpty"), group_facets)
+        let mode = resolve(self.col().pointer("/choose/mode"), group_facets);
+        let allows_empty = resolve(self.col().pointer("/choose/allowsEmpty"), group_facets)
             .as_deref()
             == Some("true");
         let on = option(&self.items[i].options, opt) == Value::Bool(true);
@@ -298,7 +306,7 @@ impl<'a> Group<'a> {
         if self.all_skipped {
             return Ok(true);
         }
-        match self.col.pointer("/traversal/skip") {
+        match self.col().pointer("/traversal/skip") {
             Some(g) => holds(g, &self.items[i].facets()),
             None => Ok(false),
         }
@@ -314,7 +322,7 @@ impl<'a> Group<'a> {
         axis: Option<&str>,
     ) -> Result<Vec<Value>, String> {
         // A collection with no `traversal` declares no navigation: `navigate-*` does nothing.
-        if self.col.get("traversal").is_none() {
+        if self.col().get("traversal").is_none() {
             return Ok(vec![]);
         }
         if group_facets.iter().any(|(name, value)| {
@@ -325,7 +333,7 @@ impl<'a> Group<'a> {
         }) {
             return Ok(vec![]);
         }
-        self.all_skipped = match self.col.pointer("/traversal/skipAll") {
+        self.all_skipped = match self.col().pointer("/traversal/skipAll") {
             Some(g) => holds(g, group_facets)?,
             None => false,
         };
@@ -337,16 +345,16 @@ impl<'a> Group<'a> {
             .iter()
             .position(|v| *v == self.focus)
             .ok_or("the focus is on an item inside a collapsed item")? as i64;
-        let wrap = self.col.pointer("/traversal/wrap") == Some(&Value::Bool(true));
+        let wrap = self.col().pointer("/traversal/wrap") == Some(&Value::Bool(true));
         let flag =
-            |k: &str| self.col.pointer(&format!("/traversal/{k}")) == Some(&Value::Bool(true));
+            |k: &str| self.col().pointer(&format!("/traversal/{k}")) == Some(&Value::Bool(true));
         let mut target = None;
         // A grid: the line the move runs along (the whole list, a row, or a column).
         let columns = self
-            .col
+            .col()
             .pointer("/traversal/columns")
             .and_then(Value::as_u64)
-            .filter(|_| self.col.pointer("/traversal/kind") == Some(&json!("grid")))
+            .filter(|_| self.col().pointer("/traversal/kind") == Some(&json!("grid")))
             .map(|c| c as usize);
         if columns.is_some() {
             let range = |unit: &str, dir: &str| {
@@ -449,7 +457,7 @@ impl<'a> Group<'a> {
             return Ok(vec![]);
         };
         self.focus = at;
-        if resolve(self.col.pointer("/traversal/selectOnMove"), group_facets).as_deref()
+        if resolve(self.col().pointer("/traversal/selectOnMove"), group_facets).as_deref()
             == Some("true")
         {
             let press = self
@@ -474,7 +482,7 @@ impl<'a> Group<'a> {
                 .map(|r| {
                     let facets = r.facets();
                     super::ItemTrace {
-                        aria: aria_state(self.item_m, &r.options, &facets, None),
+                        aria: aria_state(&self.item_m, &r.options, &facets, None),
                         options: r.options.clone(),
                         facets,
                     }
@@ -539,7 +547,7 @@ impl<'a> Group<'a> {
                 ));
                 continue;
             };
-            let mut aria = aria_state(self.item_m, &item.options, &item.facets(), None);
+            let mut aria = aria_state(&self.item_m, &item.options, &item.facets(), None);
             if let Some(facet) = &self.hierarchy {
                 // An item with no children is not expandable: it exposes no `aria-expanded`.
                 if self.children(i).is_empty() {
