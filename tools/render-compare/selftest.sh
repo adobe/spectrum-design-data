@@ -69,6 +69,24 @@ expect 1 "an exit-code-only difference fails" sc --no-spec-sheet
 }
 [ "${ONLY:-}" = sections ] && { w="$w" sections_cases; echo "render-compare selftest (sections only): OK"; exit 0; }
 
+# hash-first compare: byte-identical files skip the normalizers, byte-different ones still go through them.
+# The PR CLI is a shim that edits one case's output after a render.
+hashfirst_cases() {
+hshim() { # hshim <shell run in the out dir after render --batch>
+  printf '#!/usr/bin/env bash\n"%s" "$@"; rc=$?; [ $rc = 0 ] || exit $rc\nif [ "$1" = render ] && [ "$2" = --batch ]; then while [ $# -gt 0 ]; do [ "$1" = --out ] && o="$2"; shift; done\n  cd "$o" && { %s; }; fi\n' "$CLI" "$1" >"$w/hshim.sh"; chmod +x "$w/hshim.sh"; }
+hc() { node "$HERE/render-compare.mjs" --base-root "$w/a" --pr-root "$w/a" --base-cli "$CLI" --pr-cli "$w/hshim.sh" --components badge --sample 4 --png-sample 0 --no-spec-sheet "$@"; }
+hshim ':'
+expect 0 "hash-first: identical outputs pass" hc
+hshim 'f="$(ls *.scene.json | head -1)"; printf "%s" "$(jq -c ".probe = 1" "$f")" >"$f"'
+expect 1 "hash-first: one differing scene fails" hc
+grep -q "scene" "$w/out.txt" || { cat "$w/out.txt" >&2; echo "FAIL: scene diff not reported" >&2; exit 1; }
+hshim 'f="$(ls *.svg | head -1)"; printf "%s\n<!-- probe -->" "$(cat "$f")" >"$f"'
+expect 1 "hash-first: one differing svg fails" hc
+hshim 'f="$(ls *.svg | head -1)"; sed -E "s/gradient-([0-9a-f]{15})([0-9a-f])/gradient-\\1x/" "$f" >"$f.t" && mv "$f.t" "$f"; :'
+expect 0 "hash-first: a byte difference that normalizes away still passes" hc
+}
+[ "${ONLY:-}" = hashfirst ] && { w="$w" hashfirst_cases; echo "render-compare selftest (hash-first only): OK"; exit 0; }
+
 # the matrix must keep option values (a dedupe bug once dropped every option case) and cover all pairs
 data="$w/a/packages/design-data"
 node --input-type=module -e "
@@ -199,4 +217,5 @@ grep -q "not a repo-root layout" "$w/out.txt" || { echo "FAIL: wrong-directory m
 rm -rf "$w/b/packages/design-data/relationships"
 expect 2 "missing relationships fail loudly" rc
 sections_cases
+hashfirst_cases
 echo "render-compare selftest: OK"

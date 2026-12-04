@@ -229,7 +229,7 @@ const prRoot = resolve(
     execFileSync("git", ["rev-parse", "--show-toplevel"]).toString().trim(),
 );
 const DATA = opt.data;
-const PROFILE = process.env.RC_PROFILE || "dev";
+const PROFILE = process.env.RC_PROFILE || "render-compare";
 const prCli = resolve(
   opt["pr-cli"] ??
     join(
@@ -766,7 +766,21 @@ for (const p of plans) {
     }
     both.push(cs);
   }
-  const ids = both.map((cs) => cs.id);
+  // Hash-first: byte-identical files normalize identically, so jq and the normalizers
+  // run only on the pairs whose bytes differ.
+  const sceneSame = new Set();
+  for (const cs of both) {
+    const f = `${cs.id}.scene.json`;
+    const fb = join(b.dir, f);
+    const fr = join(r.dir, f);
+    if (
+      existsSync(fb) &&
+      existsSync(fr) &&
+      readFileSync(fb).equals(readFileSync(fr))
+    )
+      sceneSame.add(cs.id);
+  }
+  const ids = both.map((cs) => cs.id).filter((id) => !sceneSame.has(id));
   const [bs, rs] = await Promise.all([
     sceneHashes(b.dir, ids),
     sceneHashes(r.dir, ids),
@@ -775,9 +789,9 @@ for (const p of plans) {
     const sb = readFileSync(join(b.dir, `${cs.id}.svg`), "utf8");
     const sr = readFileSync(join(r.dir, `${cs.id}.svg`), "utf8");
     const nb = normSvg(sb);
-    const nr = normSvg(sr);
+    const nr = sb === sr ? nb : normSvg(sr);
     distinct.base.add(sha(nb));
-    distinct.pr.add(sha(nr));
+    distinct.pr.add(sb === sr ? sha(nb) : sha(nr));
     let kind = null;
     if (nb !== nr) {
       c.svgDiff++;
@@ -791,7 +805,7 @@ for (const p of plans) {
         `first difference at char ${i}: BASE …${nb.slice(Math.max(0, i - 40), i + 60)}… | PR …${nr.slice(Math.max(0, i - 40), i + 60)}…`,
       );
     } else if (sb !== sr) c.labelOnly++;
-    if (bs.get(cs.id) !== rs.get(cs.id)) {
+    if (!sceneSame.has(cs.id) && bs.get(cs.id) !== rs.get(cs.id)) {
       c.sceneDiff++;
       kind ??= "scene";
       example(
