@@ -74,6 +74,11 @@
     }
   ],
   "options": {
+    "isFocusVisible": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the item shows the keyboard focus ring. Per item it is items[].state set to keyboard-focus."
+    },
     "items": {
       "type": "array",
       "description": "The list of navigation items.",
@@ -215,9 +220,7 @@
     {
       "name": "focus-indicator",
       "description": "Outline drawn around the focused item.",
-      "presentWhen": {
-        "states": ["keyboard-focus"]
-      }
+      "presentWhen": { "options": { "isFocusVisible": true } }
     },
     {
       "name": "indicator",

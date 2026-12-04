@@ -44,7 +44,8 @@ struct BatchState {
     width: Option<f64>,
     /// `{ "set", "name" }` or `"none"`: replaces or hides the content icon.
     icon: Option<visual::IconOverride>,
-    /// Slot fills by slot name (the request `slots`).
+    /// Slot fills by slot name (the request `slots`); a fill is `component`, `options` and an
+    /// optional `state`.
     #[serde(default)]
     slots: HashMap<String, Vec<visual::SlotFill>>,
     /// A `[platforms.<id>]` entry; the global `--platform` when absent.

@@ -23,6 +23,10 @@ fn data_dir() -> PathBuf {
 }
 
 fn draw(component: &str, items: Option<Value>, fills: Vec<SlotFill>) -> Scene {
+    draw_in(component, items, fills, &[])
+}
+
+fn draw_in(component: &str, items: Option<Value>, fills: Vec<SlotFill>, states: &[&str]) -> Scene {
     let d = data_dir();
     let graph = TokenGraph::from_json_dir_with_catalogs(
         &d.join("tokens"),
@@ -45,6 +49,7 @@ fn draw(component: &str, items: Option<Value>, fills: Vec<SlotFill>) -> Scene {
         component: component.into(),
         size: "m".into(),
         label: "Label".into(),
+        states: states.iter().map(|s| s.to_string()).collect(),
         ..Default::default()
     };
     if let Some(items) = items {
@@ -102,6 +107,12 @@ fn a_collection_item_draws_its_own_state_and_focus_ring() {
             "{c}"
         );
         assert!(same_except(&plain, &focus, item2), "{c}: siblings changed");
+        // The request's own keyboard-focus draws no item ring.
+        let all = draw_in(c, Some(items(None)), vec![], &["keyboard-focus"]);
+        assert!(
+            rings(&all).is_empty(),
+            "{c}: request-level focus drew a ring"
+        );
         // A default entry state is the default render.
         let dflt = draw(c, Some(items(Some("default"))), vec![]);
         assert!(rings(&dflt).is_empty(), "{c}");

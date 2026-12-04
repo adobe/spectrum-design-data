@@ -50,6 +50,11 @@
     }
   ],
   "options": {
+    "isFocusVisible": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the item shows the keyboard focus ring. Per item it is items[].state set to keyboard-focus."
+    },
     "size": {
       "type": "string",
       "default": "m",
@@ -204,7 +209,7 @@
     {
       "name": "focus-indicator",
       "description": "Outline for keyboard focus on the header.",
-      "presentWhen": { "states": ["keyboard-focus"] }
+      "presentWhen": { "options": { "isFocusVisible": true } }
     }
   ],
   "anatomyReview": {

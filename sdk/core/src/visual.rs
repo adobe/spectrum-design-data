@@ -7010,6 +7010,8 @@ fn solve_copies(
         r.width = width;
         if let Some(s) = item.get("state").and_then(Value::as_str) {
             r.states = vec![s.into()];
+            r.options
+                .insert("isFocusVisible".into(), (s == "keyboard-focus").into());
         }
         if let Some(cols) = grid_cols {
             let (n, of) = place;
