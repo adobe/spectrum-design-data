@@ -11,7 +11,8 @@
 //!
 //! Warning. A behavior contract's `relations` name elements the dataset can resolve: an end is an
 //! anatomy part of the component or a registered external role (`relation-roles.json`) and at
-//! least one end is an anatomy part; `kind` is `labelledby` or `describedby`; no element relates
+//! least one end is an anatomy part (an `alias.part` end is an anatomy part of the composed contract's
+//! component); `kind` is `labelledby` or `describedby`; no element relates
 //! to itself, and the relations of one kind form no cycle; a `when` reads a facet the contract
 //! declares. Anatomy checks are skipped for a component that is not loaded.
 
@@ -21,7 +22,9 @@ use serde_json::Value;
 
 use crate::report::Diagnostic;
 use crate::validate::rule::{ValidationContext, ValidationRule};
-use crate::validate::rules::behavior_util::{facet_values, part_names, warning};
+use crate::validate::rules::behavior_util::{
+    composed_part_problem, facet_values, part_names, warning,
+};
 
 pub struct Rule;
 
@@ -95,7 +98,11 @@ impl ValidationRule for Rule {
                     let (k, name) = key.split_once(':').unwrap_or_default();
                     if k == "part" {
                         ends[e] = true;
-                        if parts.as_ref().is_some_and(|p| !p.contains(name)) {
+                        if let Some((alias, p)) = name.split_once('.') {
+                            if let Some(why) = composed_part_problem(ctx.graph, b, alias, p) {
+                                problem(i, format!("`{side}` names part '{name}', which {why}"));
+                            }
+                        } else if parts.as_ref().is_some_and(|p| !p.contains(name)) {
                             problem(
                                 i,
                                 format!("`{side}` names part '{name}', which the component does not declare"),

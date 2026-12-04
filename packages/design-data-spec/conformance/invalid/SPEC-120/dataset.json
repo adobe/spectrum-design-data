@@ -30,6 +30,22 @@
           "required": true
         }
       ]
+    },
+    {
+      "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/calendar.json",
+      "name": "calendar",
+      "displayName": "Calendar",
+      "meta": {
+        "category": "inputs",
+        "documentationUrl": "https://spectrum.adobe.com/page/calendar/"
+      },
+      "anatomy": [
+        {
+          "name": "grid",
+          "description": "Days.",
+          "required": true
+        }
+      ]
     }
   ],
   "behaviors": [
@@ -57,6 +73,13 @@
         },
         "disabled": {
           "from": "isDisabled",
+          "values": {
+            "false": false,
+            "true": true
+          }
+        },
+        "open": {
+          "from": "isSelected",
           "values": {
             "false": false,
             "true": true
@@ -159,8 +182,42 @@
               "emit": []
             }
           ]
+        },
+        {
+          "name": "a composed vector names aliases it does not declare",
+          "start": {},
+          "steps": [
+            {
+              "intent": "activate",
+              "in": "lost"
+            }
+          ],
+          "expect": [
+            {
+              "after": 1,
+              "focus": "cal.nope",
+              "composed": {
+                "gone": {
+                  "facets": {}
+                }
+              }
+            }
+          ]
         }
-      ]
+      ],
+      "composes": {
+        "cal": {
+          "component": "calendar"
+        }
+      },
+      "overlay": {
+        "modal": false,
+        "initialFocus": "first",
+        "restoreFocus": true
+      }
+    },
+    {
+      "component": "calendar"
     }
   ],
   "behaviorPatterns": [

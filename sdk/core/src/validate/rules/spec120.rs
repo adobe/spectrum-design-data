@@ -12,7 +12,8 @@
 //!
 //! Warning. A conformance vector names its own component, registered capabilities and
 //! registered intents in its steps, starts from declared options, and expects only facets the
-//! contract can read, with values those facets have, after a step that exists.
+//! contract can read, with values those facets have, after a step that exists. A step `in` and an
+//! expectation `composed` name an alias the contract's `composes` declares.
 
 use serde_json::Value;
 
@@ -20,7 +21,8 @@ use crate::behavior::tree_items;
 use crate::report::Diagnostic;
 use crate::validate::rule::{ValidationContext, ValidationRule};
 use crate::validate::rules::behavior_util::{
-    collection_item, facet_values, facet_values_of, option_names, part_names, warning,
+    collection_item, composed_part_problem, facet_values, facet_values_of, option_names,
+    part_names, warning,
 };
 
 pub struct Rule;
@@ -208,12 +210,44 @@ impl ValidationRule for Rule {
                         problem("/steps", format!("has a step with intent '{i}', which is not in the intents registry"));
                     }
                 }
+                let declared = |alias: &str| {
+                    b.raw
+                        .get("composes")
+                        .is_some_and(|c| c.get(alias).is_some())
+                };
+                for alias in v
+                    .get("steps")
+                    .and_then(Value::as_array)
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|s| s.get("in")?.as_str())
+                    .filter(|a| !declared(a))
+                {
+                    problem(
+                        "/steps",
+                        format!("has a step in '{alias}', which `composes` does not declare"),
+                    );
+                }
                 for e in v
                     .get("expect")
                     .and_then(Value::as_array)
                     .into_iter()
                     .flatten()
                 {
+                    for alias in e
+                        .get("composed")
+                        .and_then(Value::as_object)
+                        .into_iter()
+                        .flat_map(|o| o.keys())
+                        .filter(|a| !declared(a))
+                    {
+                        problem(
+                            "/expect",
+                            format!(
+                                "expects composed '{alias}', which `composes` does not declare"
+                            ),
+                        );
+                    }
                     if let Some(after) = e
                         .get("after")
                         .and_then(Value::as_u64)
@@ -230,6 +264,10 @@ impl ValidationRule for Rule {
                                 "/expect",
                                 format!("expects focus '{f}', but the contract has no `overlay`"),
                             );
+                        } else if let Some((alias, p)) = f.split_once('.') {
+                            if let Some(why) = composed_part_problem(ctx.graph, b, alias, p) {
+                                problem("/expect", format!("expects focus '{f}', which {why}"));
+                            }
                         } else if !matches!(f, "trigger" | "first")
                             && part_names(ctx.graph, b).is_some_and(|p| !p.contains(f))
                         {
@@ -272,7 +310,9 @@ mod tests {
     use serde_json::json;
 
     use super::Rule;
-    use crate::validate::rules::behavior_util::test_util::{good, graph, run, Case};
+    use crate::validate::rules::behavior_util::test_util::{
+        composing, good, graph, run, with_calendar, Case,
+    };
 
     fn check(edit: impl FnOnce(&mut serde_json::Value)) -> Vec<String> {
         let mut c = good();
@@ -461,5 +501,43 @@ mod tests {
         assert!(m.iter().any(|m| m.contains("neither 'trigger'")), "{m:?}");
         let m = check(|c| c["vectors"][0]["expect"][0]["focus"] = json!("trigger"));
         assert!(m.iter().any(|m| m.contains("has no `overlay`")), "{m:?}");
+    }
+
+    #[test]
+    fn composed_aliases_and_parts_must_resolve() {
+        let compose = |edit: fn(&mut serde_json::Value)| {
+            let mut c = good();
+            composing(&mut c);
+            edit(&mut c);
+            run(&Rule, &with_calendar(vec![c]))
+        };
+        let ok = compose(|c| {
+            c["vectors"][0]["steps"][0]["in"] = json!("calendar");
+            c["vectors"][0]["expect"][0]["composed"] = json!({ "calendar": { "facets": {} } });
+            c["vectors"][0]["expect"][0]["focus"] = json!("calendar.grid");
+        });
+        assert!(ok.is_empty(), "{ok:?}");
+        let cases: Vec<(fn(&mut serde_json::Value), &str)> = vec![
+            (
+                |c| c["vectors"][0]["steps"][0]["in"] = json!("ghost"),
+                "step in 'ghost', which `composes` does not declare",
+            ),
+            (
+                |c| c["vectors"][0]["expect"][0]["composed"] = json!({ "ghost": {} }),
+                "expects composed 'ghost', which `composes` does not declare",
+            ),
+            (
+                |c| c["vectors"][0]["expect"][0]["focus"] = json!("calendar.ghost"),
+                "not an anatomy part of 'calendar'",
+            ),
+            (
+                |c| c["vectors"][0]["expect"][0]["focus"] = json!("ghost.grid"),
+                "`composes` does not declare",
+            ),
+        ];
+        for (edit, why) in cases {
+            let m = compose(edit);
+            assert!(m.iter().any(|m| m.contains(why)), "{why}: {m:?}");
+        }
     }
 }
