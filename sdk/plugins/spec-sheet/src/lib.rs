@@ -292,6 +292,39 @@ fn recipe_bindings(recipe: &Value) -> Vec<(String, String, String, String)> {
     out
 }
 
+/// The keys that can become row conditions: `scope.options`, the endpoints from `scope.between`
+/// and `object`, `qualifier`, `structure` and `position` from the flat scope fields, so a record
+/// reads the same in either place. Key order follows the record, flat fields first.
+fn row_conditions(scope: &Map<String, Value>) -> Map<String, Value> {
+    const FLAT: [&str; 4] = ["object", "qualifier", "structure", "position"];
+    let mut out = Map::new();
+    for key in FLAT {
+        if let Some(v) = scope.get(key) {
+            out.insert(key.to_string(), v.clone());
+        }
+    }
+    if let Some(options) = scope.get("options").and_then(Value::as_object) {
+        // A flat field wins over the same key in `options`, as in `core::scope::descriptive`.
+        for (k, v) in options {
+            if !FLAT.contains(&k.as_str()) || !scope.contains_key(k) {
+                out.insert(k.clone(), v.clone());
+            }
+        }
+    }
+    for end in ["from", "to"] {
+        if let Some(v) = scope.get("between").and_then(|b| b.get(end)) {
+            out.insert(end.to_string(), v.clone());
+        }
+    }
+    out
+}
+
+/// The row grouping key: sorted, so a moved key and an unmoved one group into the same row.
+fn row_key(cond: &Map<String, Value>) -> String {
+    let sorted: BTreeMap<&String, &Value> = cond.iter().collect();
+    serde_json::to_string(&sorted).unwrap_or_default()
+}
+
 /// Scalar component options the recipe's first binding for `context` requires (`when.options`),
 /// such as `hideLabel: true` for the icon-only spacing. The block renders with them, so the
 /// scene resolves the relationship the block documents.
@@ -1117,17 +1150,7 @@ impl Ctx<'_> {
             for r in recs {
                 let mut cond = Map::new();
                 let scope = r.get("scope").and_then(Value::as_object);
-                let mut opts = scope
-                    .and_then(|c| c.get("options"))
-                    .and_then(Value::as_object)
-                    .cloned()
-                    .unwrap_or_default();
-                // The endpoints may live in `scope.between` instead of `options.from`/`to`.
-                for end in ["from", "to"] {
-                    if let Some(v) = scope.and_then(|c| c.get("between")?.get(end)) {
-                        opts.insert(end.to_string(), v.clone());
-                    }
-                }
+                let opts = scope.map(row_conditions).unwrap_or_default();
                 for (k, v) in &opts {
                     // A generated group's scale is a value column, not a condition.
                     let skipped = v.is_array()
@@ -1138,7 +1161,7 @@ impl Ctx<'_> {
                         cond.insert(k.clone(), v.clone());
                     }
                 }
-                let key = serde_json::to_string(&cond).unwrap_or_default();
+                let key = row_key(&cond);
                 if !rows.contains_key(&key) {
                     row_order.push(key.clone());
                 }
@@ -1735,5 +1758,31 @@ mod tests {
             variant_title("Control (border)", &q),
             "Control (border, disabled or selected, emphasized)"
         );
+    }
+
+    #[test]
+    fn row_conditions_are_the_same_in_scope_options_and_the_flat_fields() {
+        let old = obj(json!({"options": {"object": "border", "qualifier": "q",
+            "structure": "body", "position": "top", "size": "m"}}));
+        let new = obj(
+            json!({"object": "border", "qualifier": "q", "structure": "body",
+            "position": "top", "options": {"size": "m"}}),
+        );
+        let sorted = |m: Map<String, Value>| m.into_iter().collect::<BTreeMap<_, _>>();
+        assert_eq!(sorted(row_conditions(&old)), sorted(row_conditions(&new)));
+        assert_eq!(row_conditions(&new).len(), 5);
+    }
+
+    #[test]
+    fn flat_field_wins_over_the_same_key_in_options() {
+        let both = obj(json!({"object": "border", "options": {"object": "fill"}}));
+        assert_eq!(row_conditions(&both)["object"], "border");
+    }
+
+    #[test]
+    fn a_moved_and_an_unmoved_record_share_a_row_key() {
+        let moved = row_conditions(&obj(json!({"object": "border", "options": {"size": "m"}})));
+        let unmoved = row_conditions(&obj(json!({"options": {"size": "m", "object": "border"}})));
+        assert_eq!(row_key(&moved), row_key(&unmoved));
     }
 }
