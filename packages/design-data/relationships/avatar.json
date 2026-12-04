@@ -665,9 +665,7 @@
       "part": "container",
       "property": "color",
       "attribute": "border",
-      "options": {
-        "object": "border"
-      }
+      "object": "border"
     },
     "context": "Border",
     "contextRole": ["border"],

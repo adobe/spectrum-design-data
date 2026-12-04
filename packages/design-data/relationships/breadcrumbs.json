@@ -990,9 +990,9 @@
       "component": "breadcrumbs",
       "part": "container",
       "property": "height",
+      "qualifier": "multiline",
       "options": {
-        "scale": "desktop",
-        "qualifier": "multiline"
+        "scale": "desktop"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
@@ -1009,9 +1009,9 @@
       "component": "breadcrumbs",
       "part": "container",
       "property": "height",
+      "qualifier": "multiline",
       "options": {
-        "scale": "mobile",
-        "qualifier": "multiline"
+        "scale": "mobile"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
