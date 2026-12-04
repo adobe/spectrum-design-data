@@ -276,40 +276,61 @@ fn bound_keys(entry: &Value, intent: &str) -> Vec<String> {
 }
 
 /// The Keyboard table rows. A role the web key bindings list (even with no keys: `textbox`) is
-/// authoritative: an intent is a row only when a binding gives it a key for that role, with those
-/// keys. A component whose contract names no such role (no contract, no part role, or a role
-/// with no binding) keeps the informative default keys, and an intent with no default is not a
-/// row (an empty Keys cell says nothing).
-fn keyboard_rows(
-    intents: &[&str],
-    role: Option<&str>,
-    bindings: Option<&Value>,
-) -> Vec<Vec<String>> {
-    let entry = role.zip(bindings).and_then(|(r, b)| {
-        b.get("roles")
-            .and_then(|roles| roles.get(r))
-            .map(|e| (r, e))
-    });
+/// authoritative: an intent is a row only when a binding gives it a key for one of the contract's
+/// roles (the root part's and the collection item parts'), with those keys merged in default order without
+/// repeats; the note names the roles that gave them. A component whose contract names no such
+/// role (no contract, no part role, or no role with a binding) keeps the informative default
+/// keys, and an intent with no default is not a row (an empty Keys cell says nothing).
+fn keyboard_rows(intents: &[&str], roles: &[String], bindings: Option<&Value>) -> Vec<Vec<String>> {
+    let entries: Vec<(&str, &Value)> = bindings
+        .map(|b| {
+            roles
+                .iter()
+                .filter_map(|r| {
+                    b.get("roles")
+                        .and_then(|rs| rs.get(r.as_str()))
+                        .map(|e| (r.as_str(), e))
+                })
+                .collect()
+        })
+        .unwrap_or_default();
     intents
         .iter()
-        .filter_map(|i| match entry {
-            Some((r, e)) => {
-                let keys = bound_keys(e, i);
-                (!keys.is_empty()).then(|| {
+        .filter_map(|i| {
+            if entries.is_empty() {
+                return DEFAULT_KEYS.iter().find(|d| d.0 == *i).map(|d| {
                     vec![
                         i.to_string(),
-                        keys.join(", "),
-                        format!("Web key bindings ({r})"),
+                        d.1.to_string(),
+                        "Informative default keys".to_string(),
                     ]
-                })
+                });
             }
-            None => DEFAULT_KEYS.iter().find(|d| d.0 == *i).map(|d| {
+            let mut keys: Vec<String> = Vec::new();
+            let mut from: Vec<&str> = Vec::new();
+            for (r, e) in &entries {
+                let own = bound_keys(e, i);
+                if !own.is_empty() {
+                    from.push(r);
+                }
+                for k in own {
+                    if !keys.contains(&k) {
+                        keys.push(k);
+                    }
+                }
+            }
+            let default: Vec<&str> = DEFAULT_KEYS
+                .iter()
+                .find(|d| d.0 == *i)
+                .map_or(Vec::new(), |d| d.1.split(", ").collect());
+            keys.sort_by_key(|k| default.iter().position(|d| d == k).unwrap_or(usize::MAX));
+            (!keys.is_empty()).then(|| {
                 vec![
                     i.to_string(),
-                    d.1.to_string(),
-                    "Informative default keys".to_string(),
+                    keys.join(", "),
+                    format!("Web key bindings ({})", from.join(", ")),
                 ]
-            }),
+            })
         })
         .collect()
 }
@@ -325,11 +346,22 @@ const PART_ROLES: [(&str, &str, &str); 1] = [("accordion", "header", "button")];
 fn accessibility(graph: &TokenGraph, component: &Value, name: &str) -> Option<Vec<Value>> {
     let a = component.get("accessibility").and_then(Value::as_object)?;
     let mut a = Value::Object(a.clone());
-    let mut contract_role: Option<String> = None;
+    let mut contract_roles: Vec<String> = Vec::new();
     if let Some(c) = graph.behaviors.iter().find(|b| b.component == name) {
         let v = design_data_core::behavior::accessibility_view(&c.raw, &graph.behavior_patterns);
         let obj = a.as_object_mut()?;
-        contract_role = v.role.clone();
+        contract_roles.extend(v.role.clone());
+        let item_parts = c.raw.pointer("/collection/item/parts");
+        for r in item_parts
+            .and_then(Value::as_object)
+            .into_iter()
+            .flat_map(|m| m.values())
+            .filter_map(|p| p.get("role").and_then(Value::as_str))
+        {
+            if !contract_roles.iter().any(|x| x == r) {
+                contract_roles.push(r.to_string());
+            }
+        }
         if let Some(role) = v.role {
             obj.insert("role".into(), json!(role));
         }
@@ -387,7 +419,7 @@ fn accessibility(graph: &TokenGraph, component: &Value, name: &str) -> Option<Ve
         .iter()
         .find(|b| b.platform == KEY_PLATFORM)
         .map(|b| &b.raw);
-    let keys = keyboard_rows(&list("keyboardIntents"), contract_role.as_deref(), bindings);
+    let keys = keyboard_rows(&list("keyboardIntents"), &contract_roles, bindings);
     if !keys.is_empty() {
         out.push(table(
             "accessibility",
@@ -797,6 +829,10 @@ mod tests {
         g
     }
 
+    fn r(role: Option<&str>) -> Vec<String> {
+        role.map(String::from).into_iter().collect()
+    }
+
     /// The Keyboard table of `name` as `intent=keys` strings (empty when the sheet has none).
     fn keyboard(g: &TokenGraph, name: &str) -> Vec<String> {
         let raw = component_raw(g, name).unwrap();
@@ -882,15 +918,46 @@ mod tests {
             .unwrap()
             .raw;
         let intents = ["clear", "submit"];
-        assert!(keyboard_rows(&intents, Some("textbox"), Some(web)).is_empty());
-        let rows = keyboard_rows(&intents, Some("searchbox"), Some(web));
+        assert!(keyboard_rows(&intents, &r(Some("textbox")), Some(web)).is_empty());
+        let rows = keyboard_rows(&intents, &r(Some("searchbox")), Some(web));
         let got: Vec<(&str, &str)> = rows
             .iter()
             .map(|r| (r[0].as_str(), r[1].as_str()))
             .collect();
         assert_eq!(got, [("clear", "Escape"), ("submit", "Enter")]);
         // With no role the registry has no default for either, so no row says nothing.
-        assert!(keyboard_rows(&intents, None, Some(web)).is_empty());
+        assert!(keyboard_rows(&intents, &r(None), Some(web)).is_empty());
+    }
+
+    /// Item roles are read too: the calendar's gridcell gives `activate`, its grid root none,
+    /// and a key shared by root and item role is listed once.
+    #[test]
+    fn keyboard_block_reads_item_role_bindings() {
+        let g = bound_graph();
+        assert_eq!(
+            keyboard(&g, "calendar"),
+            [
+                "navigate-items=ArrowLeft, ArrowRight, ArrowDown, ArrowUp",
+                "activate=Enter, Space"
+            ]
+        );
+        let web = json!({ "roles": {
+            "grid": { "keyboard": [{ "key": "Enter", "down": "press-start" }] },
+            "gridcell": { "keyboard": [
+                { "key": "Enter", "down": "press-start" },
+                { "key": "Space", "down": "press-start" }
+            ] }
+        } });
+        let roles = ["grid".to_string(), "gridcell".to_string()];
+        let rows = keyboard_rows(&["activate"], &roles, Some(&web));
+        assert_eq!(
+            rows,
+            [[
+                "activate",
+                "Enter, Space",
+                "Web key bindings (grid, gridcell)"
+            ]]
+        );
     }
 
     /// Mutation guard: a binding change moves the row, and an unbound key drops it.
@@ -924,7 +991,7 @@ mod tests {
         ] } } });
         let rows = keyboard_rows(
             &["activate", "navigate-items", "dismiss"],
-            Some("r"),
+            &r(Some("r")),
             Some(&web),
         );
         let got: Vec<(&str, &str)> = rows
@@ -952,7 +1019,7 @@ mod tests {
             { "key": "ArrowRight", "up": "increment" },
             { "key": "Home", "down": "set-max" }
         ] } } });
-        let rows = keyboard_rows(&["increment", "set-max"], Some("r"), Some(&web));
+        let rows = keyboard_rows(&["increment", "set-max"], &r(Some("r")), Some(&web));
         assert_eq!(
             rows,
             [
