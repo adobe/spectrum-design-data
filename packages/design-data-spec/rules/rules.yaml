@@ -1679,7 +1679,12 @@ rules:
       MUST be an anatomy part of the component, and each `semantics` entry MUST name a facet the
       contract can read and map only values of that facet. Each `extends` name MUST be a pattern
       in `behaviors/patterns/`, and a pattern MUST extend only patterns and publish only
-      registered interaction facets.
+      registered interaction facets. Each `composes` entry MUST name a component that has a
+      behavior contract and MUST NOT close a composition cycle, and a contract that composes MUST
+      declare the facet `open`. An `initialFocus` part MUST be an anatomy part of the component,
+      or an `alias.part` whose alias `composes` declares and whose part is an anatomy part of the
+      composed component. A contract that uses `composes` is also reported as not yet executable
+      (the runner ignores it) until the runner executes composition.
     message: "Behavior contract of '{component}' {problem}"
     spec_ref: spec/behavior-contract.md#validation
     introduced_in: "1.0.0-draft"
@@ -1718,7 +1723,9 @@ rules:
       A vector's `component`, when present, MUST be the contract's. Its `needs` MUST be
       registered capabilities, each step intent a registered intent, each `start` key an option of
       the component, and each `expect` a step that exists, facets the contract can read and
-      values those facets have.
+      values those facets have. A step `in` and an `expect` `composed` key MUST name an alias the
+      contract's `composes` declares, and an `expect` `focus` of the form `alias.part` MUST resolve
+      in the composed component's anatomy.
     message: "Vector '{vector}' of '{component}' {problem}"
     spec_ref: spec/behavior-contract.md#validation
     introduced_in: "1.0.0-draft"
@@ -1822,7 +1829,8 @@ rules:
     category: component
     assert: >
       A behavior contract's `relations` MUST name elements the dataset can resolve: an end is an
-      anatomy part of the component or a registered external role, and at least one end is an
+      anatomy part of the component (or an `alias.part` of a composed contract that resolves) or
+      a registered external role, and at least one end is an
       anatomy part; `kind` is `labelledby` or `describedby`; no element relates to itself, and the
       relations of one kind form no cycle; a `when` reads a facet the contract declares.
     message: "Behavior contract of '{component}' relation {index} {problem}"

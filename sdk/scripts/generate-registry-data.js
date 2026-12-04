@@ -122,6 +122,22 @@ for (const [constName, stem] of behaviorRegistries) {
   generated += `const ${constName}: &str = r##"${readFileSync(p, "utf-8")}"##;\n`;
 }
 
+// Stripped, minified copies for RegistryData::for_behavior() (wasm-behavior). Each list is the keys
+// the behavior runner's parsers read; everything else (descriptions, labels, usedIn) is dropped.
+const runtimeKeys = {
+  FACETS_JSON: ["id", "values", "source", "stateName", "blocksInteraction"],
+  ENVIRONMENT_JSON: ["id", "values", "initial"],
+  CAPABILITIES_JSON: ["id", "aliases"],
+};
+for (const [constName, keys] of Object.entries(runtimeKeys)) {
+  const stem = behaviorRegistries.find(([c]) => c === constName)[1];
+  const p = join(repoRoot, `packages/design-data/registry/${stem}.json`);
+  const values = JSON.parse(readFileSync(p, "utf-8")).values.map((e) =>
+    Object.fromEntries(keys.filter((k) => k in e).map((k) => [k, e[k]])),
+  );
+  generated += `const ${constName.replace("_JSON", "_RUNTIME_JSON")}: &str = r##"${JSON.stringify({ values })}"##;\n`;
+}
+
 // Generate FIELD_ADVISORY_FIELDS — the list of semantic fields that SPEC-009 checks
 const advisoryFieldNames = advisoryFields.map((d) => `"${d.name}"`).join(", ");
 generated += `\npub(crate) const FIELD_ADVISORY_FIELDS: &[&str] = &[${advisoryFieldNames}];\n`;
