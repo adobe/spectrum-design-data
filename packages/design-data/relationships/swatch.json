@@ -739,9 +739,7 @@
       "part": "container",
       "property": "color",
       "attribute": "border",
-      "options": {
-        "object": "border"
-      }
+      "object": "border"
     },
     "$ref": "dbe6ded6-404a-4011-9a64-d2375eca73d3",
     "uuid": "7da5157d-7f25-405b-8de0-f3669565fb48",
@@ -755,9 +753,7 @@
       "component": "swatch",
       "part": "container",
       "property": "opacity",
-      "options": {
-        "object": "border"
-      }
+      "object": "border"
     },
     "uuid": "0e397a80-cf33-44ed-8b7d-1abaf4426bf5",
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/opacity.json",
@@ -772,9 +768,9 @@
       "part": "icon",
       "property": "color",
       "attribute": "border",
+      "object": "border",
       "options": {
-        "state": ["disabled"],
-        "object": "border"
+        "state": ["disabled"]
       }
     },
     "$ref": "28dea8b0-4e9a-46f9-babb-c8910e6ae783",
@@ -790,9 +786,9 @@
       "component": "swatch",
       "part": "icon",
       "property": "opacity",
+      "object": "border",
       "options": {
-        "state": ["disabled"],
-        "object": "border"
+        "state": ["disabled"]
       }
     },
     "uuid": "cdbba3b6-cb51-4fec-88f0-273d4bb59a18",
