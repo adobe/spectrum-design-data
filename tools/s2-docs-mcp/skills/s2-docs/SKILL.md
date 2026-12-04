@@ -10,7 +10,7 @@ description: >
 metadata:
   internal: true
   author: adobe
-  version: "1.3.1"
+  version: "1.3.2"
 when_to_use: >
   Trigger on: "which Spectrum component", "React Spectrum", "Spectrum Web
   Components", "@adobe/react-spectrum", "@spectrum-web-components", component

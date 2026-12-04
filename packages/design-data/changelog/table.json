@@ -548,6 +548,34 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.17.0",
+      "version": "2.1.0",
+      "bump": "minor",
+      "date": "2026-12-03",
+      "commit": "16df5f0a9bd7371cbba6c2f77001eb93ec21294d",
+      "commits": [
+        {
+          "commit": "d13a40912c5786af46e2cfbea8d0adb64a7b09a7",
+          "date": "2026-12-02",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2364,"title":"feat(design-data): decompose table row background records","url":"https://github.com/adobe/spectrum-design-data/pull/2364"},
+          "entries": [
+            {"id":"d13a4091-0","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Row"],"scope":{"property":"color","options":null},"record":"f4dd8ece-3499-51e6-9c43-bb1ffe668a67","name":"color","fields":[{"path":"scope.attribute","after":"background"}]},
+            {"id":"d13a4091-1","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Row"],"scope":{"property":"color","options":null},"record":"f4dd8ece-3499-51e6-9c43-bb1ffe668a67","name":"color","fields":[{"path":"context","before":"Background","after":"Row"}]}
+          ],
+          "metadata": {"count":4,"fields":["context","contextRole","scope.attribute"]}
+        },
+        {
+          "commit": "5aaee4b0c38655e817a8db7833e92c02637d255a",
+          "date": "2026-12-03",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2378,"title":"feat(design-data): table selectionMode and sortDirection options","url":"https://github.com/adobe/spectrum-design-data/pull/2378"},
+          "entries": [
+            {"id":"5aaee4b0-0","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"table/options/sortDirection","name":"sortDirection","fields":[],"after":{"type":"string","default":"none","description":"The direction a sorted column is sorted in. Maps to aria-sort.","values":[{"value":"ascending"},{"value":"descending"},{"value":"none"}]}},
+            {"id":"5aaee4b0-1","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"table/options/selectionMode","name":"selectionMode","fields":[],"after":{"type":"string","default":"none","description":"Defines how many items can be selected at once.","values":[{"value":"none"},{"value":"single"},{"value":"multiple"}]}}
+          ]
+        }
+      ]
     }
   ]
 }
