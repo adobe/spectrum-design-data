@@ -208,7 +208,8 @@ impl<'a> Session<'a> {
             if !m.facets.contains_key("open") {
                 return Err("the contract has an `overlay`, but declares no facet `open`".into());
             }
-            focus = Some(if run.is_open() {
+            let virtual_focus = o.get("virtualFocus") == Some(&Value::Bool(true));
+            focus = Some(if run.is_open() || virtual_focus {
                 initial_focus(o, &m.parts)?
             } else {
                 "trigger".into()
@@ -267,6 +268,7 @@ impl<'a> Session<'a> {
         // An open that no `navigate-*` caused (a `set`, an item step) starts at the first item.
         if let Some(g) = group.as_mut() {
             g.edge_last = false;
+            g.navigated = false;
         }
         let mut raised = if let (None, Some(set)) = (n, s.get("set")) {
             let set = set
@@ -409,13 +411,22 @@ impl<'a> Session<'a> {
                 raised.push(json!({ event: { option: false } }));
             }
         }
-        if let Some(o) = overlay {
+        if let Some(o) = overlay.filter(|o| o.get("virtualFocus") != Some(&Value::Bool(true))) {
             run.track_focus(&mut self.focus, o, was_open)
                 .map_err(at_step)?;
             if !was_open && run.is_open() && self.focus.as_deref() == Some("item") {
                 if let Some(g) = group.as_mut() {
                     g.focus_on_open().map_err(at_step)?;
                 }
+            }
+        }
+        if let Some(g) = group.as_mut().filter(|g| g.virtual_focus()) {
+            // The host keeps the focus on its part; the popup's item is only virtually focused,
+            // and only after an arrow key opened the popup. A closed popup has none.
+            if !run.is_open() {
+                g.active = false;
+            } else if !was_open && g.navigated {
+                g.focus_virtually().map_err(at_step)?;
             }
         }
         self.last = (s.clone(), raised.clone());
