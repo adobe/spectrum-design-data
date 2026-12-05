@@ -1,0 +1,10 @@
+{
+  "layer": 2,
+  "errors": [
+    {
+      "rule_id": "SPEC-129",
+      "severity": "warning",
+      "message_pattern": ".*Color relationship record 0 has scope\\.attribute 'border', but the recipe props that bind it expect.*"
+    }
+  ]
+}

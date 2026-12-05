@@ -2102,17 +2102,25 @@ const PROPERTY_TERMS_JSON: &str = r##"{
     {
       "id": "color",
       "label": "Color",
-      "description": "Text or foreground color"
+      "description": "Color of a paint. A relationship with this property names where the paint goes in `scope.attribute`: background, border, content, shadow or overlay"
     },
     {
       "id": "background-color",
       "label": "Background Color",
-      "description": "Background fill color"
+      "description": "Background fill color. Superseded by `color` with `scope.attribute: background`; the `deprecated` flag follows once the live records are migrated.",
+      "governance": {
+        "status": "deprecated",
+        "replacedBy": "color"
+      }
     },
     {
       "id": "border-color",
       "label": "Border Color",
-      "description": "Border or outline color"
+      "description": "Border or outline color. Superseded by `color` with `scope.attribute: border`; the `deprecated` flag follows once the live records are migrated.",
+      "governance": {
+        "status": "deprecated",
+        "replacedBy": "color"
+      }
     },
     {
       "id": "fill-color",
@@ -3889,6 +3897,11 @@ const ATTRIBUTES_JSON: &str = r##"{
       "id": "border",
       "label": "Border",
       "description": "Border or outline of an element"
+    },
+    {
+      "id": "content",
+      "label": "Content",
+      "description": "Foreground paint of an element's content: the color of its text or icon"
     },
     {
       "id": "background",

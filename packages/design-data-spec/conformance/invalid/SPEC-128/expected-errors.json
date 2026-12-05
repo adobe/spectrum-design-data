@@ -1,0 +1,10 @@
+{
+  "layer": 2,
+  "errors": [
+    {
+      "rule_id": "SPEC-128",
+      "severity": "warning",
+      "message_pattern": ".*Color relationship record 0 has no scope\\.attribute.*"
+    }
+  ]
+}
