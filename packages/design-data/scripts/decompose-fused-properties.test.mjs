@@ -659,3 +659,72 @@ test("an override applies by uuid only when no other signal settles the record",
   assert.equal(bound.notes[0], "from recipe");
   assert.equal(plan(colorAt("field"), ctx).rule, "color no signal");
 });
+
+test("content-color becomes color + content when the recipe agrees or says nothing", () => {
+  const r = renamed("content-color", "label");
+  assert.equal(r.status, "mechanical");
+  assert.deepEqual(
+    r.next.map((n) => [n.scope.property, n.scope.attribute]),
+    [["color", "content"]],
+  );
+  assert.equal(
+    renamed("content-color", "nowhere").next[0].scope.attribute,
+    "content",
+  );
+  const [done] = r.next;
+  assert.equal(plan(done, withRecipe).status, "ok");
+});
+
+test("content-color bound by a fill or stroke prop is reported, never written", () => {
+  assert.equal(renamed("content-color", "box").rule, "color role");
+  assert.equal(renamed("content-color", "ring").rule, "color role");
+});
+
+test("content-color bound by several roles is reported, not split", () => {
+  const recipes = new Map([
+    [
+      "field",
+      [
+        { selector: { property: "color", part: "m" }, attribute: "background" },
+        { selector: { property: "color", part: "m" }, attribute: "content" },
+      ],
+    ],
+  ]);
+  const r = plan(rec({ property: "content-color", part: "m" }), {
+    ...ctx,
+    recipes,
+  });
+  assert.equal(r.status, "judgement");
+  assert.equal(r.rule, "color role");
+});
+
+test("content-color with another attribute already set is reported", () => {
+  const r = renamed("content-color", "nowhere", {});
+  const bad = plan(
+    {
+      ...rec({
+        property: "content-color",
+        part: "nowhere",
+        attribute: "border",
+      }),
+    },
+    withRecipe,
+  );
+  assert.equal(r.status, "mechanical");
+  assert.equal(bad.rule, "color role");
+  const same = plan(
+    rec({ property: "content-color", part: "nowhere", attribute: "content" }),
+    withRecipe,
+  );
+  assert.equal(same.next[0].scope.attribute, "content");
+});
+
+test("content-color legacyKey records are skipped", () => {
+  assert.equal(
+    plan(
+      rec({ property: "content-color", part: "label" }, { legacyKey: "k" }),
+      withRecipe,
+    ).rule,
+    "legacyKey",
+  );
+});
