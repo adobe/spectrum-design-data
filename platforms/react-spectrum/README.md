@@ -6,20 +6,90 @@ contract.
 
 ## What this is
 
-React Spectrum (specifically Spectrum 2 / S2) consumes the foundation token
-dataset directly: its `style()` build macro (`@react-spectrum/s2/style`)
-resolves token values by the same names the foundation already publishes
-(kebab-case, e.g. `red-400`, `size-100` — see
-`https://react-spectrum.adobe.com/styling`). There is currently no known
-React-Spectrum-specific naming transform, filter, or override to encode here —
-so this manifest is intentionally minimal: an identity + foundation pin, with
-no `include`/`exclude`, no `overrides`, and no `formatting` block.
+React Spectrum (specifically Spectrum 2 / S2) reads the legacy `@adobe/spectrum-tokens@14.15.0` JSON
+(`dist/json/variables.json`) by name inside its `style()` build macro and inlines the values at build time
+(`packages/@react-spectrum/s2/style/tokens.ts`). There are no CSS variables and no renamed tokens, so the
+manifest changes no names (no `formatting` block): it records which foundation tokens S2 ships. It pins
+foundation `@adobe/spectrum-design-data@4.17.0`.
 
-Do not add speculative overrides to this file. If/when React Spectrum needs a
-real platform-specific extension (a component that doesn't exist in the
-foundation catalog, a naming exception, a mode-set restriction), add it here
-with a description of the real need it addresses, backed by an actual
-React Spectrum source reference.
+## Shipped token set
+
+The shipped set is the token names S2's source references, closed over aliases: **587 names**. The package S2
+imports holds 2,469 names; only the ones the macro can emit are encoded.
+
+How the set is derived, at `adobe/react-spectrum@944367b88`:
+
+* Literal names: the first string argument of `getToken`, `colorToken`, `weirdColorToken`, `fontSizeToken`,
+  `shadowToken` and `rawColorToken` in `packages/@react-spectrum/s2/style/*.ts` (173 names).
+* Scales: `colorScale('<prefix>')` and `simpleColorScale('<prefix>')` in `style/spectrum-theme.ts` (26 prefixes:
+  19 color families, `accent-color`, `informative-color`, `negative-color`, `notice-color`, `positive-color`,
+  `transparent-white`, `transparent-black`) take every `<prefix>-<number>` token (567 names with the literals).
+* Alias closure: every `{name}` a referenced token points at, repeated until nothing new appears (587 names).
+  The `indexes` table in `tokens.ts` is a lookup of font sizes by name, not a token reference, so it adds none.
+* Not counted: `@react-spectrum/ai` and the docs site, which are separate packages.
+
+Each name maps to the foundation by its `legacyKey`: 539 match token records, 47 match live relationship records
+(body, code, detail, title and heading typography) and 1 matches only a deprecated relationship record.
+
+* `exclude` lists 156 name-key queries and 93 `uuid` queries for the 1,442 foundation token records S2 does not
+  ship. 1,319 records remain.
+* `extensions/relationships/rsp-unshipped.json` removes the 511 live relationship records S2 has no name for.
+  Remove ops target a record by `uuid`, so this is a uuid list.
+* No `overrides` are needed: the alias closure keeps every alias target, and no shipped token resolves to
+  nothing. There are no platform-only tokens, so there is no `extensions/tokens`.
+* Value check: every shipped token record was resolved with `query --platform react-spectrum --format dtcg`
+  (light and dark, desktop and mobile) and compared with `variables.json`: 477 light-dark, 42 literal, 12
+  scale-dependent and 8 alias names, 4 combinations each (2,156 comparisons). None resolves to an empty value and
+  none differs in value. The only difference is representation: S2 stores the 3 composite `drop-shadow-*` values as
+  strings with color sets, DTCG gives structured dimensions. Relationship-only names are not in DTCG output, so
+  they are not value-checked.
+
+### Recipe-gap baseline
+
+Foundation recipes that bind a token or relationship this platform does not ship cannot resolve here, so the
+recipe guard (`.github/scripts/validate-platform-recipes.mjs`) lists those 931 gaps in 71 recipes in
+`.github/scripts/platform-recipe-gaps-baseline.json`. S2 sets component dimensions in code, not through tokens.
+The baseline only shrinks: a new gap fails the guard, and so does a listed gap that no longer reports
+(`--print-baseline` regenerates the list).
+
+### Known limits
+
+* The 1,319-record count is exact in the test, so a foundation PR that adds or removes a token record also updates
+  `.github/scripts/react-spectrum-manifest-tokens.test.mjs`.
+* `validate-manifest` does not warn when a `uuid=` exclude matches nothing, so a stale uuid exclude is silent.
+* Broad excludes remove every foundation token with that name key, including tokens added later. The ones that match
+  7 or more records today (127 more match 1 to 6 each):
+  * `property=size`: 211 records
+  * `icon=icon`: 191 records
+  * `property=space-between`: 133 records
+  * `property=gap`: 57 records
+  * `colorFamily=transparent-neutral`: 54 records
+  * `colorFamily=transparent-neutral-inverse`: 54 records
+  * `structure=container`: 54 records
+  * `structure=base`: 52 records
+  * `property=line-height`: 36 records
+  * `anatomy=field`: 32 records
+  * `property=typography`: 30 records
+  * `property=opacity`: 26 records
+  * `anatomy=bar`: 23 records
+  * `property=padding`: 21 records
+  * `anatomy=list-item`: 20 records
+  * `structure=banner`: 19 records
+  * `colorFamily=transparent-static-black`: 18 records
+  * `colorFamily=transparent-static-white`: 18 records
+  * `property=thickness`: 16 records
+  * `weight=regular`: 16 records
+  * `property=spacing`: 15 records
+  * `variant=static`: 14 records
+  * `structure=list`: 13 records
+  * `property=aspect-ratio`, `property=blur`, `property=x`, `property=y`, `colorFamily=black`, `colorFamily=white`: 8 records each
+
+Check it with `node --test .github/scripts/react-spectrum-manifest-tokens.test.mjs` (needs `moon run sdk:build`).
+
+### Legacy aliases the platform still references
+
+S2 still references `heading-size-xxs`, which matches only a deprecated relationship record. It has no extension
+record here; it is listed so the platform can retire it.
 
 ## `extensions/`
 
