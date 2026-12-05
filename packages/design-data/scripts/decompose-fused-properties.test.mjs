@@ -10,7 +10,15 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { hasStructure, plan, planFile } from "./decompose-fused-properties.mjs";
+import {
+  expectedAttribute,
+  hasStructure,
+  plan,
+  planFile,
+  ATTRIBUTE_OVERRIDES,
+  recipeBindings,
+  recipeRoles,
+} from "./decompose-fused-properties.mjs";
 
 const component = {
   name: "field",
@@ -39,7 +47,7 @@ const ctx = {
   component,
   tokens,
   terms,
-  attributes: new Set(["background", "border", "shadow"]),
+  attributes: new Set(["background", "border", "content", "shadow", "overlay"]),
   file: "field.json",
   used: new Set(),
 };
@@ -207,12 +215,25 @@ test("color gets an attribute; background and border is reported; held names are
   assert.equal(split.next[0].uuid, "u1");
   assert.notEqual(split.next[1].uuid, "u1");
   assert.equal(split.next[1].$ref, split.next[0].$ref);
-  assert.equal(plan(color("Alert icon"), ctx).status, "ok");
+  assert.equal(
+    plan(color("Alert icon"), ctx).next[0].scope.attribute,
+    "content",
+  );
+  assert.equal(plan(color("Overlay"), ctx).next[0].scope.attribute, "overlay");
+  assert.equal(plan(color("Value"), ctx).rule, "color no signal");
+  assert.equal(plan(color("Border and shadow"), ctx).rule, "color ambiguous");
   assert.equal(
     plan(color("Border", { attribute: "border" }), ctx).status,
     "ok",
   );
-  assert.equal(plan(rec({ property: "border-color" }), ctx).status, "held");
+  const bc = plan(rec({ property: "border-color" }), ctx);
+  assert.equal(bc.status, "mechanical");
+  assert.equal(bc.next[0].scope.property, "color");
+  assert.equal(bc.next[0].scope.attribute, "border");
+  assert.equal(
+    plan(rec({ property: "background-color" }, { legacyKey: "k" }), ctx).status,
+    "skipped",
+  );
 });
 
 test("deprecated, legacyKey and own-value records are skipped", () => {
@@ -375,4 +396,266 @@ test("a $ref to a typography composite makes the property type-style", () => {
   );
   // A token that is not a composite keeps the old rules.
   assert.equal(plan(rec({ property: "height" }), c).status, "ok");
+});
+
+const visual = {
+  parts: {
+    box: {
+      kind: "box",
+      props: {
+        fill: [{ relationship: { property: "color", part: "box" } }],
+        stroke: { relationship: { property: "color", part: "ring" } },
+      },
+    },
+    label: {
+      kind: "text",
+      props: { color: { relationship: { property: "color", part: "label" } } },
+    },
+    both: {
+      kind: "box",
+      props: {
+        fill: { relationship: { property: "color", part: "both" } },
+        stroke: { relationship: { property: "color", part: "both" } },
+        shadow: { relationship: { property: "color", part: "shade" } },
+      },
+    },
+  },
+};
+const withRecipe = {
+  ...ctx,
+  recipes: new Map([["field", recipeBindings(visual)]]),
+};
+const colorAt = (part, context = "Value", scope = {}) =>
+  rec(
+    { property: "color", part, ...scope },
+    { context, contextRole: undefined },
+  );
+
+test("expectedAttribute mirrors color_util.rs", () => {
+  assert.equal(expectedAttribute("box", "fill"), "background");
+  assert.equal(expectedAttribute("box", "trackColor"), "background");
+  assert.equal(expectedAttribute("ring", "stroke"), "border");
+  assert.equal(expectedAttribute("text", "color"), "content");
+  assert.equal(expectedAttribute("progress", "fill"), "content");
+  assert.equal(expectedAttribute("box", "shadow"), "shadow");
+  assert.equal(expectedAttribute("box", "gap"), null);
+});
+
+test("the recipe prop binding a record gives the attribute, ahead of the context", () => {
+  const r = plan(colorAt("box", "Border"), withRecipe);
+  assert.equal(r.next[0].scope.attribute, "background");
+  assert.equal(
+    plan(colorAt("ring"), withRecipe).next[0].scope.attribute,
+    "border",
+  );
+  assert.equal(
+    plan(colorAt("label"), withRecipe).next[0].scope.attribute,
+    "content",
+  );
+  assert.equal(
+    plan(colorAt("shade"), withRecipe).next[0].scope.attribute,
+    "shadow",
+  );
+});
+
+test("a record bound by fill and stroke splits into two sharing the $ref", () => {
+  const r = plan(colorAt("both"), withRecipe);
+  assert.equal(r.rule, "color split");
+  assert.deepEqual(
+    r.next.map((n) => n.scope.attribute),
+    ["background", "border"],
+  );
+  assert.equal(r.next[0].uuid, "u1");
+  assert.notEqual(r.next[1].uuid, "u1");
+  assert.equal(r.next[1].$ref, r.next[0].$ref);
+});
+
+test("a selector that names another attribute or part does not bind the record", () => {
+  const recipes = new Map([
+    [
+      "field",
+      [
+        {
+          selector: { property: "color", attribute: "border", part: "x" },
+          attribute: "border",
+        },
+      ],
+    ],
+  ]);
+  assert.equal(plan(colorAt("x"), { ...ctx, recipes }).rule, "color no signal");
+});
+
+test("a text part with no recipe binding or context is content", () => {
+  const partKinds = new Map([["field", { value: "text" }]]);
+  assert.equal(
+    plan(colorAt("value"), { ...ctx, partKinds }).next[0].scope.attribute,
+    "content",
+  );
+});
+
+test("an attributed record that disagrees with its recipe is reported, and the codemod is idempotent", () => {
+  const bad = plan(colorAt("box", "Fill", { attribute: "border" }), withRecipe);
+  assert.equal(bad.rule, "color role");
+  const [done] = plan(colorAt("box"), withRecipe).next;
+  assert.equal(plan(done, withRecipe).status, "ok");
+});
+
+const renamed = (property, part, over = {}) =>
+  plan(
+    rec(
+      { property, part },
+      { context: "Fill", contextRole: undefined, ...over },
+    ),
+    withRecipe,
+  );
+
+test("background-color and border-color follow the recipe roles instead of writing the name's attribute", () => {
+  assert.equal(renamed("background-color", "label").rule, "color role");
+  assert.equal(renamed("border-color", "box").rule, "color role");
+  assert.equal(
+    renamed("background-color", "box").next[0].scope.attribute,
+    "background",
+  );
+  assert.equal(
+    renamed("border-color", "ring").next[0].scope.attribute,
+    "border",
+  );
+  assert.equal(
+    renamed("border-color", "nowhere").next[0].scope.attribute,
+    "border",
+  );
+});
+
+test("a background-color record bound by fill and content splits", () => {
+  const recipes = new Map([
+    [
+      "field",
+      [
+        { selector: { property: "color", part: "m" }, attribute: "background" },
+        { selector: { property: "color", part: "m" }, attribute: "content" },
+      ],
+    ],
+  ]);
+  const r = plan(rec({ property: "background-color", part: "m" }), {
+    ...ctx,
+    recipes,
+  });
+  assert.deepEqual(
+    r.next.map((n) => n.scope.attribute),
+    ["background", "content"],
+  );
+  assert.notEqual(r.next[1].uuid, r.next[0].uuid);
+  const held = plan(rec({ property: "background-color", part: "m" }), {
+    ...ctx,
+    recipes,
+    holdColorSplit: true,
+  });
+  assert.equal(held.status, "judgement");
+});
+
+test("roles come out in the fixed order, whatever the recipe order", () => {
+  const recipes = new Map([
+    [
+      "field",
+      [
+        { selector: { property: "color", part: "m" }, attribute: "shadow" },
+        { selector: { property: "color", part: "m" }, attribute: "content" },
+        { selector: { property: "color", part: "m" }, attribute: "border" },
+        { selector: { property: "color", part: "m" }, attribute: "background" },
+      ],
+    ],
+  ]);
+  assert.deepEqual(
+    plan(colorAt("m"), { ...ctx, recipes }).next.map((n) => n.scope.attribute),
+    ["background", "border", "content", "shadow"],
+  );
+});
+
+test("a held split on a recipe-bound record is reported, not written", () => {
+  const r = plan(colorAt("both"), { ...withRecipe, holdColorSplit: true });
+  assert.equal(r.status, "judgement");
+  assert.equal(r.rule, "color split");
+});
+
+test("an inner or outer border position decides which stroke selector binds the record", () => {
+  const recipes = new Map([
+    [
+      "field",
+      [
+        {
+          selector: {
+            property: "color",
+            attribute: "border",
+            part: "x",
+            position: "inner",
+          },
+          attribute: "border",
+        },
+      ],
+    ],
+  ]);
+  const at = (position) =>
+    plan(colorAt("x", "Fill", { attribute: "border", options: { position } }), {
+      ...ctx,
+      recipes,
+    });
+  assert.equal(at("inner").status, "ok");
+  assert.equal(at("outer").status, "ok");
+  const roles = (position) =>
+    recipeRoles(
+      colorAt("x", "Fill", { attribute: "border", options: { position } }),
+      { recipes },
+    );
+  assert.deepEqual(roles("inner"), ["border"]);
+  assert.deepEqual(roles("outer"), []);
+});
+
+test("context that disagrees with the part kind is ambiguous", () => {
+  const partKinds = new Map([["field", { value: "text" }]]);
+  const r = plan(colorAt("value", "Border"), { ...ctx, partKinds });
+  assert.equal(r.rule, "color ambiguous");
+});
+
+test("the token object is the last signal, and only an attribute term counts", () => {
+  const withTokens = (object) => ({
+    ...ctx,
+    tokens: new Map([["t-o", { name: { object } }]]),
+  });
+  const at = (object, over = {}) =>
+    plan(
+      rec(
+        { property: "color", part: "field" },
+        { context: "Disabled", contextRole: undefined, $ref: "t-o", ...over },
+      ),
+      withTokens(object),
+    );
+  assert.equal(at("border").next[0].scope.attribute, "border");
+  assert.equal(at("background").next[0].scope.attribute, "background");
+  assert.equal(at("focus-indicator").rule, "color no signal");
+  assert.equal(
+    at("background", { context: "Border" }).next[0].scope.attribute,
+    "border",
+  );
+});
+
+test("an override applies by uuid only when no other signal settles the record", () => {
+  const [uuid, attribute] = Object.entries(ATTRIBUTE_OVERRIDES)[0];
+  const r = plan(
+    rec(
+      { property: "color", part: "field" },
+      { uuid, context: "Value", contextRole: undefined },
+    ),
+    ctx,
+  );
+  assert.equal(r.next[0].scope.attribute, attribute);
+  assert.equal(r.notes[0], "from override");
+  const bound = plan(
+    rec(
+      { property: "color", part: "box" },
+      { uuid, context: "Value", contextRole: undefined },
+    ),
+    withRecipe,
+  );
+  assert.equal(bound.notes[0], "from recipe");
+  assert.equal(plan(colorAt("field"), ctx).rule, "color no signal");
 });
