@@ -13,6 +13,32 @@
     }
   ],
   "$defs": {
+    "tokenTypeSchema": {
+      "type": "string",
+      "enum": [
+        "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+        "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alignment.json",
+        "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/angle.json",
+        "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+        "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color-set.json",
+        "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+        "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/drop-shadow.json",
+        "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-family.json",
+        "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-size.json",
+        "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-style.json",
+        "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-weight.json",
+        "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/gradient-stop.json",
+        "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/multiplier.json",
+        "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/opacity.json",
+        "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/scale-set.json",
+        "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/set.json",
+        "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/system-set.json",
+        "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/text-transform.json",
+        "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/token.json",
+        "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/typography.json"
+      ],
+      "description": "Token-type discriminator: the URL of the schema under schemas/token-types/ that describes this token's value. Identical to the `$schema` a foundation token carries. A DTCG export derives `$type` from it."
+    },
     "tokenTier": {
       "type": "string",
       "enum": ["primitive", "semantic", "component"],
@@ -163,6 +189,9 @@
         "specVersion": {
           "const": "1.0.0-draft"
         },
+        "$schema": {
+          "$ref": "#/$defs/tokenTypeSchema"
+        },
         "name": {
           "oneOf": [
             { "$ref": "#/$defs/nameObject" },
@@ -249,6 +278,9 @@
       "properties": {
         "specVersion": {
           "const": "1.0.0-draft"
+        },
+        "$schema": {
+          "$ref": "#/$defs/tokenTypeSchema"
         },
         "name": {
           "oneOf": [

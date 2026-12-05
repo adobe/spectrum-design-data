@@ -176,3 +176,84 @@ fn manifest_006_alias_target_that_is_missing_or_deprecated() {
     );
     fails(dir.path(), "deprecated");
 }
+
+const TOKEN_TYPES: &str = "https://opensource.adobe.com/spectrum-design-data/schemas/token-types";
+const EXT_TOKEN_UUID: &str = "22222222-2222-4222-8222-222222222222";
+
+fn extension_token(schema: Option<&str>) -> Value {
+    let mut token = json!({"name": {"property": "fixture-extension-opacity"},
+        "value": "0.4", "uuid": EXT_TOKEN_UUID});
+    if let Some(s) = schema {
+        token["$schema"] = json!(s);
+    }
+    json!([token])
+}
+
+#[test]
+fn an_extension_token_may_carry_a_token_type_schema() {
+    let dir = project(
+        json!({}),
+        &[(
+            "extensions/tokens/t.tokens.json",
+            extension_token(Some(&format!("{TOKEN_TYPES}/opacity.json"))),
+        )],
+    );
+    run(dir.path(), &["validate-manifest"])
+        .success()
+        .stdout(contains("is valid"));
+}
+
+#[test]
+fn an_extension_token_with_an_unknown_schema_fails() {
+    for bad in [
+        format!("{TOKEN_TYPES}/no-such-type.json"),
+        "https://example.com/schemas/token-types/opacity.json".to_string(),
+    ] {
+        let dir = project(
+            json!({}),
+            &[(
+                "extensions/tokens/t.tokens.json",
+                extension_token(Some(&bad)),
+            )],
+        );
+        run(dir.path(), &["validate-manifest"])
+            .failure()
+            .stderr(contains("failed schema validation"));
+    }
+}
+
+#[test]
+fn an_extension_token_schema_flows_to_the_dtcg_type() {
+    let dtcg = |schema: Option<&str>| -> Value {
+        let dir = project(
+            json!({}),
+            &[("extensions/tokens/t.tokens.json", extension_token(schema))],
+        );
+        let out = run(
+            dir.path(),
+            &[
+                "query",
+                "--filter",
+                "property=fixture-extension-opacity",
+                "--format",
+                "dtcg",
+            ],
+        )
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+        serde_json::from_slice(&out).expect("dtcg output is JSON")
+    };
+    let typed = dtcg(Some(&format!("{TOKEN_TYPES}/opacity.json")));
+    let leaf = typed.to_string();
+    assert!(
+        leaf.contains("\"$type\":\"number\""),
+        "typed extension token emits $type number: {leaf}"
+    );
+    let untyped = dtcg(None).to_string();
+    assert!(
+        untyped.contains("fixture-extension-opacity") && !untyped.contains("\"$type\""),
+        "untyped extension token emits no $type: {untyped}"
+    );
+}
