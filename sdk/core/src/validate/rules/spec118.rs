@@ -315,11 +315,6 @@ impl ValidationRule for Rule {
                         "composes contracts but declares no facet `open`, which sets the composed sessions' lifetime".into(),
                     );
                 }
-                // Remove with the runner change (composition PR 2): until then the runner ignores `composes`.
-                problem(
-                    "/composes",
-                    "uses `composes`, which the runner does not execute yet (composition not yet executable): its `in` steps and `composed` expectations do not run".into(),
-                );
             }
             let axes: Vec<&str> = b
                 .raw
@@ -820,10 +815,9 @@ mod tests {
     }
 
     #[test]
-    fn a_composing_contract_resolves_and_only_warns_it_is_not_executable() {
+    fn a_composing_contract_that_resolves_is_clean_now_the_runner_executes_it() {
         let m = compose(|_| {});
-        assert_eq!(m.len(), 1, "{m:?}");
-        assert!(m[0].contains("composition not yet executable"), "{m:?}");
+        assert!(m.is_empty(), "{m:?}");
     }
 
     #[test]

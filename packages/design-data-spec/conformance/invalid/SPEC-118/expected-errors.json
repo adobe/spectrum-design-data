@@ -70,11 +70,6 @@
       "rule_id": "SPEC-118",
       "severity": "warning",
       "message_pattern": ".*composes contracts but declares no facet `open`.*"
-    },
-    {
-      "rule_id": "SPEC-118",
-      "severity": "warning",
-      "message_pattern": ".*composition not yet executable.*"
     }
   ]
 }
