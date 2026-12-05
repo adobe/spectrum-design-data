@@ -79,7 +79,7 @@ Each override object **MUST** include enough information to identify a target to
 
 **NORMATIVE:** An implementation **MUST** apply a manifest in this order: `include`, then `exclude`, then `overrides`, then `extensions` tokens. Overrides therefore see only tokens that survived `include` and `exclude`, and a token removed by `exclude` is not restored by an override that targets it.
 
-**NORMATIVE:** An `overrides` entry whose target matches no token at that point has no effect. A validator **SHOULD** report it as a warning (SPEC-128 `manifest-override-matches-a-token`), most often a target that `exclude` removed.
+**NORMATIVE:** An `overrides` entry whose target matches no token at that point has no effect. A validator **SHOULD** report it as a warning (SPEC-132 `manifest-override-matches-a-token`), most often a target that `exclude` removed.
 
 An override **replaces** the foundation record for that platform's graph: the replacement keeps the target's key and `uuid`, sits at the **platform** layer, and keeps every other field of the original record (`$schema`, `$valueType`, `lifecycle`, `description`, `conceptId`, and so on). Only `value` or `$ref` changes; an override that supplies `$ref` removes `value`, and one that supplies `value` removes `$ref`. The foundation package on disk is untouched. [Query](query.md) returns one record per token, and [`resolve` / `resolve_property`](cascade.md) still apply `Foundation < Platform < Product` precedence, so a platform override beats the foundation value and a product override beats both.
 

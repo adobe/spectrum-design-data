@@ -8,7 +8,7 @@
 // OF ANY KIND, either express or implied. See the License for the specific language
 // governing permissions and limitations under the License.
 
-//! SPEC-128: manifest-override-matches-a-token
+//! SPEC-132: manifest-override-matches-a-token
 //!
 //! Warning. A manifest `overrides[]` entry applies after `include` and `exclude`. One whose
 //! target matches no token at that point does nothing, most often because `exclude` removed
@@ -21,7 +21,7 @@ pub struct Rule;
 
 impl ValidationRule for Rule {
     fn id(&self) -> &'static str {
-        "SPEC-128"
+        "SPEC-132"
     }
 
     fn name(&self) -> &'static str {
@@ -72,7 +72,7 @@ mod tests {
         );
         run_rules(&g, &HashSet::new(), Some(manifest))
             .into_iter()
-            .filter(|d| d.rule_id.as_deref() == Some("SPEC-128"))
+            .filter(|d| d.rule_id.as_deref() == Some("SPEC-132"))
             .map(|d| d.message)
             .collect()
     }
@@ -89,6 +89,6 @@ mod tests {
     fn the_rule_is_registered() {
         assert!(crate::validate::rules::default_rules()
             .iter()
-            .any(|r| r.id() == "SPEC-128"));
+            .any(|r| r.id() == "SPEC-132"));
     }
 }

@@ -1849,7 +1849,7 @@ rules:
     spec_ref: spec/behavior-contract.md#bound-value
     introduced_in: "1.0.0-draft"
 
-  - id: SPEC-128
+  - id: SPEC-132
     name: manifest-override-matches-a-token
     severity: warning
     layer: 2
