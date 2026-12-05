@@ -144,9 +144,10 @@ or empty subdirectory contributes nothing and is not an error.
   **deep-merged** into one tokens object, in sorted path order. Entries **MAY** carry a `$ref`
   to alias an existing token instead of a literal value.
   **NORMATIVE:** An entry **MAY** carry `$schema`, exactly as a foundation token does, and when
-  it does the value **MUST** be one of the `schemas/token-types/*.json` URLs (the same set
-  `token-file.json` accepts); any other value is a schema error. A DTCG export derives the
-  token's `$type` from it, so an entry without `$schema` is emitted without a `$type`.
+  it does the value **MUST** be the URL of one of the 20 schemas in `schemas/token-types/`; any
+  other value is a schema error. A DTCG export derives the token's `$type` from it. A literal entry
+  without `$schema` is emitted without a `$type`; an alias (`$ref`) entry takes its `$type` from the
+  token it resolves to.
 * **`components/`, `fields/`, `guidelines/`, `mode-sets/`, `platform-extensions/`** — one artifact per file.
   Entries across all files in the subdirectory are concatenated, in sorted path order, and
   injected into the corresponding catalog **add-or-replace by name** (for
