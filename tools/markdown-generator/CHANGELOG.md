@@ -1,5 +1,13 @@
 # markdown-generator
 
+## 0.1.143
+
+### Patch Changes
+
+- Updated dependencies [[`a58680f`](https://github.com/adobe/spectrum-design-data/commit/a58680f880f522ea313b12688ebf8677e3bf20c2), [`bb5ba19`](https://github.com/adobe/spectrum-design-data/commit/bb5ba193ef81fa19827a86f7903dea584002f36b), [`af63454`](https://github.com/adobe/spectrum-design-data/commit/af63454217d57847add768b993d51bed8b710b0c)]:
+  - @adobe/spectrum-design-data@4.19.0
+  - @adobe/spectrum-component-api-schemas@7.1.18
+
 ## 0.1.142
 
 ### Patch Changes

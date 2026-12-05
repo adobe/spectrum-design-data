@@ -1,5 +1,30 @@
 # @adobe/design-data-spec
 
+## 7.17.0
+
+### Minor Changes
+
+- [#2411](https://github.com/adobe/spectrum-design-data/pull/2411) [`bb5ba19`](https://github.com/adobe/spectrum-design-data/commit/bb5ba193ef81fa19827a86f7903dea584002f36b) Thanks [@GarthDB](https://github.com/GarthDB)! - Define the color relationship model: `scope.property` `color` with a required `scope.attribute`
+  (`background`, `border`, `content`, `shadow` or `overlay`) that says where the paint goes. This is
+  the color slice of the taxonomy RFC (#1453), after the `color` plus `attribute` proposal in #1454.
+
+  The registry gains the attribute `content` (the paint of text and icons). `background-color` and
+  `border-color` are marked superseded by `color` (`governance.status`, `replacedBy`); the
+  `deprecated` flag follows once the live records that use them have migrated.
+
+  Four warnings, each held at a per-component baseline until every component has migrated:
+  SPEC-128 (a `color` record has an attribute), SPEC-129 (the attribute agrees with the recipe prop
+  that binds it), SPEC-130 (one role per record) and SPEC-131 (a relationship's `scope.property` is
+  not a deprecated property term). No data changes.
+
+- [#2415](https://github.com/adobe/spectrum-design-data/pull/2415) [`97b777d`](https://github.com/adobe/spectrum-design-data/commit/97b777d328dfefe3e92ea1aef4074d4d8903ac24) Thanks [@GarthDB](https://github.com/GarthDB)! - Platform manifest `include`, `exclude` and override-target queries now accept any field of the
+  token name object (`colorFamily`, `scaleIndex`, and so on), matched exactly like the listed
+  keys. A key no token carries is still an error naming the key.
+
+  The manifest spec now states the application order (include, exclude, overrides, extension
+  tokens), and a new warning, SPEC-132, reports an override whose target matches no token after
+  include and exclude. Before, such an override was dropped without a trace.
+
 ## 7.16.0
 
 ### Minor Changes
