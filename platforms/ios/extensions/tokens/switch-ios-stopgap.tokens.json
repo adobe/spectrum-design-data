@@ -220,5 +220,16 @@
     "value": "0.6",
     "description": "Stopgap for p6ga.8.7, delete this file in the same change as the real import (m2xm.5). Figma .Switch Disabled=True variants 11368:7092 and 11368:7096: opacity 0.6 on the whole component, no variable.",
     "uuid": "e8847629-5a64-43a7-b199-b3b9b6c47bbd"
+  },
+  {
+    "name": {
+      "component": "switch-ios",
+      "property": "height",
+      "legacyKey": "switch-row-height"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "45px",
+    "description": "Stopgap for p6ga.8.7, delete this file in the same change as the real import (m2xm.5). Figma Switch (list) row height 45: Title padding list-row/v-padding 11 (VariableID:2832:6960) + 23.04 title line + 11; the track is centered. The renderer pads only the root, so the row height is bound directly.",
+    "uuid": "7181df39-6b1c-4b6f-a765-4823b1bbca4a"
   }
 ]

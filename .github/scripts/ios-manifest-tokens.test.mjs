@@ -29,9 +29,9 @@ const run = (...args) =>
   });
 
 // 2,761 foundation records, minus 1,154 the platform does not ship (496 wireframe records and 658
-// others), plus 255 iOS-only records, 63 button and switch stopgap records and 1,058 imported
+// others), plus 255 iOS-only records, 64 button and switch stopgap records and 1,058 imported
 // light, dark and increased-contrast records.
-const SHIPPED_RECORDS = 2761 - 1154 + 255 + 63 + 1058;
+const SHIPPED_RECORDS = 2761 - 1154 + 255 + 64 + 1058;
 const SHIPPED = [
   "accent-background-color-default",
   "blue-500",

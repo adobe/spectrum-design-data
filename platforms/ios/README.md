@@ -95,9 +95,8 @@ The baseline only shrinks: a new gap fails the guard, and so does a listed gap t
   `ios-only.tokens.json` now generates were removed as duplicates. Three imported increased-contrast values
   (`seafoam-700` dark, `background-editing-layer-2-color` light, `neutral-extra-subdued-content-color-default`
   dark) differ from today's Swift.
-- **Stopgap records.** 38 `button-ios` and `switch-ios` stopgap names are not shipped by iOS (`button-primary-*`,
-  `button-lg-font-*`, `switch-*`) but the two recipes bind them, so they stay. `switch-row-height`, which no recipe
-  binds, was removed.
+- **Stopgap records.** 39 `button-ios` and `switch-ios` stopgap names are not shipped by iOS (`button-primary-*`,
+  `button-lg-font-*`, `switch-*`), but the two recipes and the switch render golden bind them, so they stay.
 - **Colors the engine cannot override.** iOS ships transparent disabled colors (`disabled-{background,border,content}-color`),
   `drop-shadow-color` (dark), `drop-shadow-elevated-key-color`, `neutral-subdued-content-color-default` and
   `overlay-color` with different light and dark values from the foundation. An override changes one record, and
@@ -111,7 +110,7 @@ The baseline only shrinks: a new gap fails the guard, and so does a listed gap t
   record matches it and it has no extension record.
 - Deprecated iOS names with no foundation record (28, for example `charteuse-*`) get no new extension record;
   the imported data already covers the `charteuse-*` colors.
-- The tests assert an exact record count (2,983), so a foundation PR that adds or removes a token record also
+- The tests assert an exact record count (2,984), so a foundation PR that adds or removes a token record also
   updates this platform's test.
 - Broad excludes remove every foundation token with that name key, including tokens added later. The ones that
   match 7 or more records today (40 more match fewer):
