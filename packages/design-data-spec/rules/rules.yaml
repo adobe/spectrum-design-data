@@ -385,9 +385,10 @@ rules:
     category: manifest
     rfc: "#715"
     assert: >
-      Each entry in 'manifest.include' and 'manifest.exclude' MUST parse as a valid query
-      expression per spec/query.md and MUST use only the supported query keys.
-      Entries that fail to parse, or that reference unsupported keys, are Layer 2 errors.
+      Each entry in 'manifest.include' and 'manifest.exclude', and each 'manifest.overrides[].target'
+      written as a query (it contains '='), MUST parse as a valid query expression per
+      spec/query.md and MUST use only the supported query keys or a field of the token name
+      object. Entries that fail to parse, or that reference an unknown key, are Layer 2 errors.
       This rule lifts the deferred 'treat as opaque' clause from earlier 1.0.0-draft revisions.
     message: "Manifest {array}[{idx}] failed to parse as a query: {error}"
     spec_ref: spec/manifest.md#include--exclude
@@ -1907,4 +1908,20 @@ rules:
       `deprecated: true`.
     message: "Relationship record {index} has scope.property '{property}', which the registry marks deprecated"
     spec_ref: spec/relationship-format.md#color
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-132
+    name: manifest-override-matches-a-token
+    severity: warning
+    layer: 2
+    category: reference-integrity
+    note: >
+      Runs only when a platform manifest is in scope. Overrides apply after include and exclude,
+      so an override whose target was excluded matches nothing and would otherwise be dropped
+      without a trace.
+    assert: >
+      A platform manifest `overrides[]` target SHOULD match at least one token once `include` and
+      `exclude` have been applied.
+    message: "Manifest overrides[{index}] target {target} matches no token after include and exclude"
+    spec_ref: spec/manifest.md#application-order
     introduced_in: "1.0.0-draft"

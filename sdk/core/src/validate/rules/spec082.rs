@@ -35,7 +35,7 @@ impl ValidationRule for Rule {
         let Some(manifest) = ctx.manifest else {
             return vec![];
         };
-        if has_unparseable_query(manifest) {
+        if has_unparseable_query(manifest, ctx.graph) {
             return vec![]; // SPEC-039 explains it
         }
         let Err(error) = ctx.graph.clone().apply_platform_manifest(manifest) else {
@@ -59,13 +59,26 @@ impl ValidationRule for Rule {
     }
 }
 
-fn has_unparseable_query(manifest: &Value) -> bool {
-    ["include", "exclude"]
+fn has_unparseable_query(manifest: &Value, graph: &crate::graph::TokenGraph) -> bool {
+    let known = crate::query::manifest_query_keys(graph);
+    let bad = |q: &str| {
+        crate::query::parse_manifest_query(q)
+            .and_then(|f| crate::query::check_manifest_keys(&known, &f))
+            .is_err()
+    };
+    let filters = ["include", "exclude"]
         .iter()
         .filter_map(|k| manifest.get(k).and_then(Value::as_array))
         .flatten()
-        .filter_map(Value::as_str)
-        .any(|q| crate::query::parse(q).is_err())
+        .filter_map(Value::as_str);
+    let targets = manifest
+        .get("overrides")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|o| o.get("target").and_then(Value::as_str))
+        .filter(|t| t.contains('='));
+    filters.chain(targets).any(bad)
 }
 
 #[cfg(test)]
