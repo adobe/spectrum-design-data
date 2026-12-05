@@ -1611,9 +1611,20 @@ impl<'a> CompileCx<'a> {
         };
         let position = crate::scope::selector_position(rel);
         let scale = self.req.mode.get("scale").cloned().unwrap_or_default();
+        let mut identity_fields = rel.as_object()?.clone();
+        identity_fields.remove("context");
+        let cache_identity = if by_context.is_some() {
+            let mut key_fields = identity_fields.clone();
+            key_fields.remove("property");
+            key_fields.remove("position");
+            Value::Object(key_fields).to_string()
+        } else {
+            String::new()
+        };
+        let identity = Value::Object(identity_fields);
         let key = format!(
-            "{}\u{1f}{property}\u{1f}{context}\u{1f}{position}\u{1f}{scale}",
-            self.req.component
+            "{}\u{1f}{property}\u{1f}{context}\u{1f}{position}\u{1f}{scale}\u{1f}{cache_identity}",
+            self.req.component,
         );
         let cached = self.lookup.relationships.borrow().get(&key).cloned();
         let refs = cached.unwrap_or_else(|| {
@@ -1662,7 +1673,18 @@ impl<'a> CompileCx<'a> {
                 context.clone(),
             );
             let mut matched: Vec<usize> = if by_context.is_some() {
-                by_scope.get(&scope_key).cloned().unwrap_or_default()
+                by_scope
+                    .get(&scope_key)
+                    .into_iter()
+                    .flatten()
+                    .copied()
+                    .filter(|&i| {
+                        crate::scope::selector_identity_matches(
+                            &identity,
+                            &self.graph.relationships[i].raw,
+                        )
+                    })
+                    .collect()
             } else {
                 let mut sel = rel.clone();
                 sel["property"] = Value::String(property.clone());
@@ -3753,9 +3775,9 @@ fn property_fits(template: &str, prop: &str) -> bool {
         .map_or(template == prop, |i| prop.starts_with(&template[..i]))
 }
 
-/// A copy of `recipe` with each structured relationship selector (no `context`) rewritten to
-/// the `context` of the first record it names, so a tool that groups bindings by context
-/// label reads both forms. A selector that names no record is left as it is.
+/// A copy of `recipe` with each structured relationship selector (no `context`) augmented with
+/// the `context` of the first record it names, so a tool that groups bindings by context label
+/// reads both forms. A selector that names no record is left as it is.
 pub fn with_context_selectors(recipe: &Value, graph: &TokenGraph, component: &str) -> Value {
     fn walk(v: &mut Value, graph: &TokenGraph, component: &str) {
         match v {
@@ -3774,15 +3796,7 @@ pub fn with_context_selectors(recipe: &Value, graph: &TokenGraph, component: &st
                             ok.then(|| r.raw.get("context").and_then(Value::as_str))?
                         });
                         if let Some(c) = ctx {
-                            let property = sel.get("property").cloned().unwrap_or_default();
-                            let position = sel.get("position").cloned();
-                            *sel = serde_json::Map::from_iter([
-                                ("property".to_string(), property),
-                                ("context".to_string(), Value::String(c.trim().to_string())),
-                            ]);
-                            if let Some(p) = position {
-                                sel.insert("position".into(), p);
-                            }
+                            sel.insert("context".to_string(), Value::String(c.trim().to_string()));
                         }
                     }
                 }
@@ -9728,6 +9742,37 @@ mod tests {
             serde_json::to_string(&a).unwrap(),
             serde_json::to_string(&b).unwrap()
         );
+    }
+
+    #[test]
+    fn context_lowering_preserves_structured_relationship_identity() {
+        let mut g = any_of_graph(serde_json::json!({}), serde_json::json!({}));
+        g.relationships[0].raw["scope"]["part"] = serde_json::json!("track");
+        g.relationships[0].raw["scope"]["attribute"] = serde_json::json!("background");
+        g.relationships[1].raw["scope"]["part"] = serde_json::json!("handle");
+        g.relationships[1].raw["scope"]["attribute"] = serde_json::json!("border");
+        let recipe = serde_json::json!({
+            "component": "gadget", "root": "box", "sizeScale": {"m": 100},
+            "parts": {"box": {"kind": "box", "props": {
+                "fill": {"relationship": {
+                    "property": "color", "part": "track", "attribute": "background"
+                }},
+                "stroke": {"relationship": {
+                    "property": "color", "part": "handle", "attribute": "border"
+                }}
+            }}}
+        });
+
+        let lowered = with_context_selectors(&recipe, &g, "gadget");
+        let compiled = compile_recipe(&g, &lowered, "gadget", &[HashMap::new()]).unwrap();
+        let props = &compiled["variants"]["m||"]["box"]["props"];
+
+        let fill = props["fill"]["candidates"].as_array().unwrap();
+        assert_eq!(fill.len(), 1);
+        assert_eq!(fill[0]["boundBy"]["uuid"], "rel-0");
+        let stroke = props["stroke"]["candidates"].as_array().unwrap();
+        assert_eq!(stroke.len(), 1);
+        assert_eq!(stroke[0]["boundBy"]["uuid"], "rel-1");
     }
 
     #[test]
