@@ -1578,7 +1578,7 @@ mod tests {
             ]
         );
 
-        let mut graph = make_graph().with_components(real_components());
+        let mut graph = real_tokens_graph();
         let resolved = resolved_with_manifest(
             root.join("react-spectrum/manifest.json"),
             repo_schemas_root(),
@@ -1610,7 +1610,13 @@ mod tests {
         let components =
             TokenGraph::load_spec_components(&root.join("packages/design-data/components"))
                 .unwrap();
-        let mut graph = make_graph().with_components(components);
+        let data = root.join("packages/design-data");
+        let mut graph = TokenGraph::from_json_dir(&data.join("tokens"))
+            .unwrap()
+            .with_components(components)
+            .with_relationships(
+                TokenGraph::load_spec_relationships(&data.join("relationships")).unwrap(),
+            );
         let resolved = resolved_with_manifest(
             manifest_path,
             root.join("packages/design-data-spec/schemas"),
