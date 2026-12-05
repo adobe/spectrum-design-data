@@ -258,16 +258,35 @@ export function plan(record, ctx) {
         "color attribute",
         `${colorAttribute} is not an attribute`,
       );
+    const renamed = { ...record, scope: { ...scope, property: "color" } };
+    const roles = recipeRoles(renamed, ctx);
+    if (roles.length && !roles.includes(colorAttribute))
+      return judgement(
+        "color role",
+        `${property} implies ${colorAttribute}, the recipe props that bind it need ${roles.join(" and ")}`,
+      );
+    if (roles.length > 1 && ctx.holdColorSplit)
+      return judgement(
+        "color split",
+        "held (--hold-color-split): splitting an ambiguous group raises the same-pin-set baseline",
+      );
+    const next = (roles.length ? roles : [colorAttribute]).map(
+      (attribute, i) => {
+        const copy = {
+          ...structuredClone(record),
+          scope: { ...scope, property: "color", attribute },
+        };
+        if (i) copy.uuid = newUuid(copy, ctx);
+        return copy;
+      },
+    );
     return out(
       "mechanical",
-      "color attribute",
-      [`${property} -> color + attribute ${colorAttribute}`],
+      next.length > 1 ? "color split" : "color attribute",
       [
-        {
-          ...record,
-          scope: { ...scope, property: "color", attribute: colorAttribute },
-        },
+        `${property} -> color + attribute ${next.map((n) => n.scope.attribute).join(" + ")}`,
       ],
+      next,
     );
   }
 
@@ -805,6 +824,13 @@ function main() {
   for (const [k, v] of Object.entries(totals(all)).sort())
     console.log(`  ${k}: ${v}`);
   if (!check) printColorReport(all);
+  else {
+    const bad = all.filter((r) => r.rule === "color role");
+    if (bad.length)
+      console.error(
+        `${bad.length} color records disagree with their recipe:\n${bad.map((r) => `  ${r.name} ${r.record.uuid?.slice(0, 8)} ${r.notes.join("; ")}`).join("\n")}`,
+      );
+  }
   console.log(
     write ? `wrote ${pending} records` : `${pending} records to change`,
   );

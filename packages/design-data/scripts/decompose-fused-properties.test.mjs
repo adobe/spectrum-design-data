@@ -16,6 +16,7 @@ import {
   plan,
   planFile,
   recipeBindings,
+  recipeRoles,
 } from "./decompose-fused-properties.mjs";
 
 const component = {
@@ -496,4 +497,120 @@ test("an attributed record that disagrees with its recipe is reported, and the c
   assert.equal(bad.rule, "color role");
   const [done] = plan(colorAt("box"), withRecipe).next;
   assert.equal(plan(done, withRecipe).status, "ok");
+});
+
+const renamed = (property, part, over = {}) =>
+  plan(
+    rec(
+      { property, part },
+      { context: "Fill", contextRole: undefined, ...over },
+    ),
+    withRecipe,
+  );
+
+test("background-color and border-color follow the recipe roles instead of writing the name's attribute", () => {
+  assert.equal(renamed("background-color", "label").rule, "color role");
+  assert.equal(renamed("border-color", "box").rule, "color role");
+  assert.equal(
+    renamed("background-color", "box").next[0].scope.attribute,
+    "background",
+  );
+  assert.equal(
+    renamed("border-color", "ring").next[0].scope.attribute,
+    "border",
+  );
+  assert.equal(
+    renamed("border-color", "nowhere").next[0].scope.attribute,
+    "border",
+  );
+});
+
+test("a background-color record bound by fill and content splits", () => {
+  const recipes = new Map([
+    [
+      "field",
+      [
+        { selector: { property: "color", part: "m" }, attribute: "background" },
+        { selector: { property: "color", part: "m" }, attribute: "content" },
+      ],
+    ],
+  ]);
+  const r = plan(rec({ property: "background-color", part: "m" }), {
+    ...ctx,
+    recipes,
+  });
+  assert.deepEqual(
+    r.next.map((n) => n.scope.attribute),
+    ["background", "content"],
+  );
+  assert.notEqual(r.next[1].uuid, r.next[0].uuid);
+  const held = plan(rec({ property: "background-color", part: "m" }), {
+    ...ctx,
+    recipes,
+    holdColorSplit: true,
+  });
+  assert.equal(held.status, "judgement");
+});
+
+test("roles come out in the fixed order, whatever the recipe order", () => {
+  const recipes = new Map([
+    [
+      "field",
+      [
+        { selector: { property: "color", part: "m" }, attribute: "shadow" },
+        { selector: { property: "color", part: "m" }, attribute: "content" },
+        { selector: { property: "color", part: "m" }, attribute: "border" },
+        { selector: { property: "color", part: "m" }, attribute: "background" },
+      ],
+    ],
+  ]);
+  assert.deepEqual(
+    plan(colorAt("m"), { ...ctx, recipes }).next.map((n) => n.scope.attribute),
+    ["background", "border", "content", "shadow"],
+  );
+});
+
+test("a held split on a recipe-bound record is reported, not written", () => {
+  const r = plan(colorAt("both"), { ...withRecipe, holdColorSplit: true });
+  assert.equal(r.status, "judgement");
+  assert.equal(r.rule, "color split");
+});
+
+test("an inner or outer border position decides which stroke selector binds the record", () => {
+  const recipes = new Map([
+    [
+      "field",
+      [
+        {
+          selector: {
+            property: "color",
+            attribute: "border",
+            part: "x",
+            position: "inner",
+          },
+          attribute: "border",
+        },
+      ],
+    ],
+  ]);
+  const at = (position) =>
+    plan(colorAt("x", "Fill", { attribute: "border", options: { position } }), {
+      ...ctx,
+      recipes,
+    });
+  assert.equal(at("inner").status, "ok");
+  assert.equal(at("outer").status, "ok");
+  const roles = (position) =>
+    recipeRoles(
+      colorAt("x", "Fill", { attribute: "border", options: { position } }),
+      { recipes },
+    );
+  assert.deepEqual(roles("inner"), ["border"]);
+  assert.deepEqual(roles("outer"), []);
+});
+
+test("context that disagrees with the part kind is ambiguous", () => {
+  const partKinds = new Map([["field", { value: "text" }]]);
+  const r = plan(colorAt("value", "Border"), { ...ctx, partKinds });
+  assert.equal(r.rule, "color ambiguous");
 });
