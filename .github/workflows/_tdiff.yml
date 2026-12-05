@@ -26,7 +26,7 @@ jobs:
       - name: SETUP NODE
         uses: actions/setup-node@v5
         with:
-          node-version: "20.17.0"
+          node-version: "22.22.0"
       - name: NPM INSTALL
         working-directory: ./tools/diff-generator
         run: |
