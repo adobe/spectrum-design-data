@@ -1380,7 +1380,7 @@ mod tests {
     fn swc_web_components_states_extension_is_loaded_via_cascade() {
         let manifest_path = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../platforms/web-components/manifest.json");
-        let mut graph = make_graph().with_components(real_components());
+        let mut graph = real_tokens_graph();
         let resolved = resolved_with_manifest(manifest_path, repo_schemas_root());
         apply_configured(&mut graph, &resolved).unwrap();
 
@@ -1522,6 +1522,18 @@ mod tests {
         .unwrap()
     }
 
+    /// The real foundation tokens, components and relationships. The web-components manifest
+    /// filters by real token name keys and removes real relationship records.
+    fn real_tokens_graph() -> TokenGraph {
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/design-data");
+        TokenGraph::from_json_dir(&data.join("tokens"))
+            .unwrap()
+            .with_components(real_components())
+            .with_relationships(
+                TokenGraph::load_spec_relationships(&data.join("relationships")).unwrap(),
+            )
+    }
+
     fn button_rows(graph: &TokenGraph) -> Vec<Value> {
         graph
             .components
@@ -1541,16 +1553,7 @@ mod tests {
     fn incubating_platforms_refine_their_own_implementation_rows() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../platforms");
 
-        // The web-components manifest filters by real token name keys, so it needs the real tokens.
-        let mut graph = TokenGraph::from_json_dir(&root.join("../packages/design-data/tokens"))
-            .unwrap()
-            .with_components(real_components())
-            .with_relationships(
-                TokenGraph::load_spec_relationships(
-                    &root.join("../packages/design-data/relationships"),
-                )
-                .unwrap(),
-            );
+        let mut graph = real_tokens_graph();
         let resolved = resolved_with_manifest(
             root.join("web-components/manifest.json"),
             repo_schemas_root(),
