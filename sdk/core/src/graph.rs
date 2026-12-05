@@ -900,6 +900,8 @@ impl TokenGraph {
         &mut self,
         manifest: &Value,
     ) -> Result<PlatformManifest, CoreError> {
+        // Name keys a query may use, taken before include and exclude prune the graph.
+        let known_keys = query::manifest_query_keys(self);
         // 1. include / exclude filtering.
         if let Some(entries) = manifest.get("include").and_then(|v| v.as_array()) {
             if !entries.is_empty() {
@@ -907,7 +909,7 @@ impl TokenGraph {
                 for entry in entries {
                     let Some(s) = entry.as_str() else { continue };
                     let filter = query::parse_manifest_query(s)?;
-                    query::check_manifest_keys(self, &filter)?;
+                    query::check_manifest_keys(&known_keys, &filter)?;
                     for rec in query::filter(self, &filter) {
                         keep.insert(rec.name.clone());
                     }
@@ -920,7 +922,7 @@ impl TokenGraph {
             for entry in entries {
                 let Some(s) = entry.as_str() else { continue };
                 let filter = query::parse_manifest_query(s)?;
-                query::check_manifest_keys(self, &filter)?;
+                query::check_manifest_keys(&known_keys, &filter)?;
                 for rec in query::filter(self, &filter) {
                     drop.insert(rec.name.clone());
                 }
@@ -941,7 +943,7 @@ impl TokenGraph {
                 let Some(target) = entry.get("target").and_then(|v| v.as_str()) else {
                     continue;
                 };
-                let matches = self.resolve_override_targets(target)?;
+                let matches = self.resolve_override_targets(target, &known_keys)?;
                 if matches.is_empty() {
                     unmatched_overrides.push(UnmatchedOverride {
                         index: idx,
@@ -1711,12 +1713,13 @@ impl TokenGraph {
     fn resolve_override_targets(
         &self,
         target: &str,
+        known_keys: &HashSet<String>,
     ) -> Result<Vec<OverrideTargetMatch>, CoreError> {
         // Query expression heuristic: UUIDs (hex+hyphens) and slugs (word chars+hyphens)
         // never contain '=', so presence of '=' unambiguously signals a query expression.
         if target.contains('=') {
             let filter = query::parse_manifest_query(target)?;
-            query::check_manifest_keys(self, &filter)?;
+            query::check_manifest_keys(known_keys, &filter)?;
             return Ok(query::filter(self, &filter)
                 .into_iter()
                 .filter_map(|rec| {

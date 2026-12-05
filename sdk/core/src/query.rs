@@ -140,21 +140,32 @@ pub fn parse_manifest_query(input: &str) -> Result<TokenFilter, CoreError> {
     parse_with(input, validate_manifest_key)
 }
 
-/// Reject a manifest query key that no token's name object (and no listed key) carries,
-/// so a typo is an error rather than a query that silently matches nothing.
-pub fn check_manifest_keys(graph: &TokenGraph, filter: &TokenFilter) -> Result<(), CoreError> {
+/// Name-object field names a manifest query may use: every field some token's name object
+/// carries, plus the fields catalog. Take it from the unfiltered foundation graph, before
+/// include and exclude prune it.
+pub fn manifest_query_keys(graph: &TokenGraph) -> std::collections::HashSet<String> {
+    let mut keys: std::collections::HashSet<String> =
+        graph.fields.iter().map(|f| f.name.clone()).collect();
+    for t in graph.tokens.values() {
+        if let Some(name) = t.raw.get("name").and_then(|n| n.as_object()) {
+            keys.extend(name.keys().cloned());
+        }
+    }
+    keys
+}
+
+/// Reject a manifest query key that is neither a listed key nor in `known` (see
+/// [`manifest_query_keys`]), so a typo is an error rather than a query that matches nothing.
+pub fn check_manifest_keys(
+    known: &std::collections::HashSet<String>,
+    filter: &TokenFilter,
+) -> Result<(), CoreError> {
     let FilterExpr::Or(alts) = &filter.expr else {
         return Ok(());
     };
     for cond in alts.iter().flatten() {
         let key = cond.key.as_str();
-        if ALLOWED_KEYS.contains(&key)
-            || graph.fields.iter().any(|f| f.name == key)
-            || graph
-                .tokens
-                .values()
-                .any(|t| t.raw.get("name").and_then(|n| n.get(key)).is_some())
-        {
+        if ALLOWED_KEYS.contains(&key) || known.contains(key) {
             continue;
         }
         return Err(CoreError::QueryParse(format!(
@@ -653,6 +664,15 @@ pub fn subsequence_score(haystack: &str, needle: &str) -> Option<i32> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_numeric_name_field_resolves_as_decimal_text() {
+        let raw = serde_json::json!({"name": {"scaleIndex": 500}});
+        assert_eq!(
+            super::resolve_key(&raw, "scaleIndex"),
+            vec!["500".to_string()]
+        );
+    }
+
     use super::*;
     use crate::graph::TokenGraph;
     use serde_json::json;

@@ -63,7 +63,7 @@ A manifest **MUST** conform to [`manifest.schema.json`](../schemas/manifest.sche
 
 **NORMATIVE:** Each entry **MUST** be a non-empty string that parses as a valid query expression per [Query](query.md). A manifest query is more permissive than the general query language in one way: a key **MAY** be any field of the token name object (`colorFamily`, `scaleIndex`, `object`, and so on), not only the [supported query keys](query.md#supported-keys). A name field matches exactly like the listed keys: the same operators, the same glob, the same case-sensitive comparison, and a numeric value compares as its decimal text. The same holds for an [`overrides`](#overrides) `target` written as a query.
 
-**NORMATIVE:** A key that is neither a supported query key nor a field carried by the name object of some token in the foundation dataset (or declared in the fields catalog) is a Layer 2 conformance error (SPEC-039 `manifest-query-parseable`), and an implementation applying the manifest **MUST** fail with an error naming the key rather than treat it as matching nothing. An entry that fails to parse is the same error.
+**NORMATIVE:** A key that is neither a supported query key nor a field carried by the name object of some token in the foundation dataset, taken before `include` and `exclude` apply (or declared in the fields catalog) is a Layer 2 conformance error (SPEC-039 `manifest-query-parseable`), and an implementation applying the manifest **MUST** fail with an error naming the key rather than treat it as matching nothing. An entry that fails to parse is the same error.
 
 See [Query — Formal grammar](query.md#formal-grammar) for the EBNF and [Query — Supported keys](query.md#supported-keys) for the general key list.
 

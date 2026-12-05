@@ -591,3 +591,26 @@ fn a_numeric_name_field_matches_as_its_decimal_text() {
         .unwrap();
     assert_eq!(g.tokens.keys().collect::<Vec<_>>(), vec!["n-200"]);
 }
+
+#[test]
+fn a_key_only_carried_by_filtered_out_tokens_is_still_known() {
+    // include prunes every color token before exclude runs; colorFamily is still a name key.
+    let mut g = foundation();
+    g.apply_platform_manifest(
+        &json!({"include": ["property=size"], "exclude": ["colorFamily=red"]}),
+    )
+    .unwrap();
+    assert!(g.tokens.contains_key("u-size"));
+}
+
+#[test]
+fn an_override_on_a_key_of_excluded_tokens_is_unmatched_not_an_error() {
+    let mut g = foundation();
+    let applied = g
+        .apply_platform_manifest(&json!({
+            "exclude": ["property=color"],
+            "overrides": [{"target": "colorFamily=blue", "value": "rgb(7, 7, 7)"}]
+        }))
+        .unwrap();
+    assert_eq!(applied.unmatched_overrides.len(), 1);
+}

@@ -60,16 +60,25 @@ impl ValidationRule for Rule {
 }
 
 fn has_unparseable_query(manifest: &Value, graph: &crate::graph::TokenGraph) -> bool {
-    ["include", "exclude"]
+    let known = crate::query::manifest_query_keys(graph);
+    let bad = |q: &str| {
+        crate::query::parse_manifest_query(q)
+            .and_then(|f| crate::query::check_manifest_keys(&known, &f))
+            .is_err()
+    };
+    let filters = ["include", "exclude"]
         .iter()
         .filter_map(|k| manifest.get(k).and_then(Value::as_array))
         .flatten()
-        .filter_map(Value::as_str)
-        .any(|q| {
-            crate::query::parse_manifest_query(q)
-                .and_then(|f| crate::query::check_manifest_keys(graph, &f))
-                .is_err()
-        })
+        .filter_map(Value::as_str);
+    let targets = manifest
+        .get("overrides")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|o| o.get("target").and_then(Value::as_str))
+        .filter(|t| t.contains('='));
+    filters.chain(targets).any(bad)
 }
 
 #[cfg(test)]
