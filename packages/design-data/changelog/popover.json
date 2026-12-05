@@ -235,6 +235,22 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.18.0",
+      "version": "1.4.1",
+      "bump": "patch",
+      "date": "2026-12-04",
+      "commit": "d66362a118ce9b370d841f228b73ee2e0b35bb8a",
+      "commits": [
+        {
+          "commit": "82da6cb6cd974529cbf9e3ecf04f37971a90529c",
+          "date": "2026-12-04",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2401,"title":"refactor(design-data): flat scope part words, slice 3","url":"https://github.com/adobe/spectrum-design-data/pull/2401"},
+          "entries": [],
+          "metadata": {"count":6,"fields":["scope.object","scope.options.object"]}
+        }
+      ]
     }
   ]
 }

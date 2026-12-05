@@ -1,5 +1,14 @@
 # @adobe/design-data-skill
 
+## 2.3.1
+
+### Patch Changes
+
+- [#2391](https://github.com/adobe/spectrum-design-data/pull/2391) [`9565019`](https://github.com/adobe/spectrum-design-data/commit/9565019b40627cebab0b228b2c2aef2c507f9744) Thanks [@GarthDB](https://github.com/GarthDB)! - Point the needs-MCP rows of the design-data skill at the pinned one-shot
+  `npx -y @adobe/design-data-mcp@<pin> call`, and make the pin sync fail if those rows lose the pin.
+- Updated dependencies []:
+  - @adobe/design-data-mcp@1.20.1
+
 ## 2.3.0
 
 ### Minor Changes
