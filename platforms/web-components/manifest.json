@@ -145,6 +145,72 @@
     "uuid=e9940242-95ec-460f-a701-b734ae55f877",
     "uuid=bcc60e9b-aa1f-4989-b17f-0aed21a30db7"
   ],
+  "overrides": [
+    {
+      "target": "af66daa6-9e52-4e68-a605-86d1de4ee971",
+      "$ref": "86a162cc-9e91-494c-9fee-207721eb4e88"
+    },
+    {
+      "target": "c6b8275b-f44e-43b4-b763-82dda94d963c",
+      "$ref": "86a162cc-9e91-494c-9fee-207721eb4e88"
+    },
+    {
+      "target": "9b7919b5-764c-4f93-b4c7-39d8bf7f2b51",
+      "$ref": "86a162cc-9e91-494c-9fee-207721eb4e88"
+    },
+    {
+      "target": "c6d40ce0-bcee-4b56-9e63-a51ee1579ef0",
+      "$ref": "f1e65a2b-16bb-4981-bd89-29b77c55aad0"
+    },
+    {
+      "target": "0599d3b0-4d9e-4a12-ae0e-8f60e3533ab9",
+      "$ref": "0e7dfba0-a81a-427f-9fa5-b0e381e8b295"
+    },
+    {
+      "target": "1dd6dc5b-47a2-41eb-80fc-f06293ae8e13",
+      "$ref": "2b2717e1-3479-4dab-9609-0d694993a1af"
+    },
+    {
+      "target": "13ee65f0-4bb9-4213-905d-92c1b788a702",
+      "$ref": "2b2717e1-3479-4dab-9609-0d694993a1af"
+    },
+    {
+      "target": "23791534-8963-4ff8-bfb4-15108da47103",
+      "$ref": "c459ce5a-1d40-490f-bde6-c409bd334487"
+    },
+    {
+      "target": "a1cbc282-1376-48d1-b8bb-92f10aef7c6f",
+      "$ref": "d6186e0c-3507-4699-8b83-e8e3f3aa56f0"
+    },
+    {
+      "target": "579e401c-de49-41af-a8c7-a0a070c31979",
+      "$ref": "f543f337-6215-4130-9a0d-61aef76e95c6"
+    },
+    {
+      "target": "2df7303f-3c34-47d1-9ec9-b901dfbcf947",
+      "$ref": "f1e65a2b-16bb-4981-bd89-29b77c55aad0"
+    },
+    {
+      "target": "e75dbb08-80eb-4de5-afd4-55a532c69c97",
+      "$ref": "c04d7702-36e8-40a7-8ad2-1fc1d618b7e8"
+    },
+    {
+      "target": "fbd40c55-bb12-43ff-9fa6-c93884befc89",
+      "$ref": "f9f61b7c-3db8-458d-a601-8e876c7c07e9"
+    },
+    {
+      "target": "c0dfeb64-983e-4f4c-a13e-24b5fbd2b791",
+      "$ref": "c459ce5a-1d40-490f-bde6-c409bd334487"
+    },
+    {
+      "target": "fe319bca-0413-4ad8-a783-c64563e05816",
+      "$ref": "2428ec3e-fcb2-41e3-acdf-c4b9f4d9fa9d"
+    },
+    {
+      "target": "4ee7342c-f2ef-4554-af0f-011052ff6177",
+      "value": 0.33
+    }
+  ],
   "formatting": {
     "prefix": "--swc-"
   }

@@ -82,6 +82,10 @@ const BASELINE_FILE = fileURLToPath(
 function baselineFor(id) {
   const index = process.argv.indexOf("--baseline");
   const file = index === -1 ? BASELINE_FILE : process.argv[index + 1];
+  if (!file) {
+    console.error("--baseline needs a file.");
+    process.exit(2);
+  }
   return JSON.parse(readFileSync(file, "utf8"))[id]?.gaps ?? [];
 }
 
@@ -96,9 +100,18 @@ function printStale(label, stale) {
 function printGaps(label, gaps) {
   console.error(`${label}: ${gaps.length} recipe binding gap(s)`);
   for (const gap of gaps) {
-    console.error(`  ${gap.file} ${gap.message}`);
+    console.error(`  ${gapKey(gap)}`);
   }
+  console.error(
+    "A gap that is expected (the platform does not ship what the recipe binds) goes in\n" +
+      "  .github/scripts/platform-recipe-gaps-baseline.json, one line per gap exactly as printed above;\n" +
+      "  `node .github/scripts/validate-platform-recipes.mjs --print-baseline` prints every current SPEC-076 line.",
+  );
 }
+
+const passLine = (label, baselined) =>
+  `${label}: every recipe binding resolves` +
+  (baselined ? ` (${baselined} baselined gaps)` : "");
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   main();
@@ -109,13 +122,13 @@ function main() {
   if (reportIndex !== -1) {
     const platformArg = process.argv.indexOf("--platform");
     const label = platformArg === -1 ? "report" : process.argv[platformArg + 1];
-    const { unexpected: gaps, stale } = applyBaseline(
-      findGaps(JSON.parse(readFileSync(process.argv[reportIndex + 1], "utf8"))),
-      baselineFor(label),
+    const all = findGaps(
+      JSON.parse(readFileSync(process.argv[reportIndex + 1], "utf8")),
     );
+    const { unexpected: gaps, stale } = applyBaseline(all, baselineFor(label));
     printStale(label, stale);
     if (gaps.length === 0) {
-      console.log(`${label}: every recipe binding resolves`);
+      console.log(passLine(label, all.length - gaps.length));
       process.exit(0);
     }
     printGaps(label, gaps);
@@ -201,16 +214,20 @@ function main() {
       }
     }
     const report = JSON.parse(output);
-    const { unexpected: gaps, stale } = applyBaseline(
-      findGaps(report),
-      baselineFor(id),
-    );
+    const all = findGaps(report);
+    const { unexpected: gaps, stale } = applyBaseline(all, baselineFor(id));
     printStale(id, stale);
     if (process.argv.includes("--print-baseline")) {
-      console.log(JSON.stringify(findGaps(report).map(gapKey), null, 2));
+      console.log(
+        JSON.stringify(
+          all.filter((gap) => gap.rule_id === "SPEC-076").map(gapKey),
+          null,
+          2,
+        ),
+      );
     }
     if (gaps.length === 0) {
-      console.log(`${id}: every recipe binding resolves`);
+      console.log(passLine(id, all.length - gaps.length));
       continue;
     }
     failed = true;

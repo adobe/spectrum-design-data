@@ -92,3 +92,94 @@ test("applying the manifest raises no override or relationship warning", () => {
   );
   assert.doesNotMatch(stdout + stderr, /SPEC-132|MANIFEST-00/);
 });
+
+const dtcg = (colorScheme) =>
+  JSON.parse(
+    run(
+      "query",
+      "--platform",
+      "web-components",
+      "--filter",
+      "property=*",
+      "--format",
+      "dtcg",
+      "--color-scheme",
+      colorScheme,
+      "--scale",
+      "desktop",
+    ),
+  );
+
+test("every shipped token resolves to a value in both color schemes", () => {
+  for (const scheme of ["light", "dark"]) {
+    const document = dtcg(scheme);
+    const empty = Object.entries(document)
+      .filter(([, token]) => {
+        const value = token.$value;
+        return (
+          value === undefined ||
+          value === "" ||
+          (typeof value === "object" && Object.keys(value).length === 0)
+        );
+      })
+      .map(([name]) => name);
+    assert.deepEqual(empty, [], `${scheme}: tokens without a value`);
+  }
+});
+
+test("tokens that alias excluded foundation tokens are re-pointed at SWC's own", () => {
+  const light = dtcg("light");
+  assert.equal(light["overlay-color"].$value, "#000000");
+  assert.equal(light["static-white-track-color"].$value, "#ffffff29");
+  assert.equal(light["component-size-width-ratio-down"].$value, 0.33);
+});
+
+test("platform-only checkerboard tokens follow the color scheme", () => {
+  assert.equal(
+    dtcg("light")["opacity-checkerboard-square-dark-dark"].$value,
+    "#292929",
+  );
+  assert.equal(
+    dtcg("dark")["opacity-checkerboard-square-dark-dark"].$value,
+    "#dbdbdb",
+  );
+});
+
+test("the relationships the platform does not ship are removed", () => {
+  // The foundation opacity-checkerboard relationships are the ones removed; the recipes that
+  // bind them report SPEC-076 under this platform only if the removal took effect.
+  const { stdout } = spawnSync(
+    cli,
+    [
+      "validate",
+      "./tokens",
+      "--platform",
+      "web-components",
+      "--components-path",
+      "./components",
+      "--relationships-path",
+      "./relationships",
+      "--visuals-path",
+      "./visuals",
+      "--icons-path",
+      "./icons",
+      "--mode-sets-path",
+      "./mode-sets",
+      "--exceptions-path",
+      "./naming-exceptions.json",
+      "--format",
+      "json",
+    ],
+    {
+      cwd: join(repo, "packages/design-data"),
+      encoding: "utf8",
+      maxBuffer: 1 << 28,
+    },
+  );
+  const gaps = JSON.parse(stdout).warnings.filter(
+    (d) =>
+      d.rule_id === "SPEC-076" &&
+      /opacity-checkerboard: patternFill/.test(d.message),
+  );
+  assert.ok(gaps.length >= 6, `${gaps.length} checkerboard gaps`);
+});

@@ -40,9 +40,55 @@ match neither.
 * `extensions/relationships/swc-unshipped.json` removes the live relationship
   records SWC has no name for. Remove ops target a record by `uuid`, so this is a
   uuid list.
-* No `overrides`: among the 237 shipped tokens with a single literal value in both
-  places, none differ in value (only syntax, such as `rgb(0 0 0)` against
-  `rgb(0, 0, 0)`). Aliased, light/dark and scale-dependent values are not compared.
+* `overrides` (16): 15 shipped tokens that alias a foundation token the manifest excludes
+  (`overlay-color`, `static-{black,white}-{focus-indicator,text,track,track-indicator}-color`,
+  `disabled-static-{black,white}-{background,border,content}-color`) are re-pointed with `$ref` at the
+  `transparent-static-*` tokens SWC aliases them to. Without this they resolved to nothing. One more
+  (`component-size-width-ratio-down`) takes SWC's literal `0.33` for the foundation's `0.3333`.
+* Value check: every shipped token was resolved with `query --platform web-components --format dtcg`
+  (light and dark, desktop and mobile) and compared with `tokens.css`: 333 literal, 22 alias, 654
+  light-dark and 63 scale-dependent names, 4 combinations each. None resolves to an empty value. The
+  remaining differences are representation only: 4 composite `drop-shadow-*` values (SWC writes colors as
+  variables, not compared field by field), `50%` against `0.5` for the two full corner radii, percent
+  against fraction for the genai and premium gradient stops (`33%` and `67%` against `0.3333` and `0.6666`),
+  and font weights as words against numbers.
+
+### Known limits
+
+* Aliases and relationships that point at a token the platform excluded are not re-pointed by the engine:
+  they resolve to nothing. This manifest fixes the 15 cases above by hand. A future foundation token that
+  aliases an excluded token needs the same treatment; the test fails on any shipped token with no value.
+* The 44 records in `extensions/tokens/swc-only.tokens.json` carry no token type, so DTCG output has no
+  `$type` for the 42 literal ones: the extension schema rejects `$schema`, which is where DTCG types come
+  from. The two checkerboard records alias a gray concept, so they follow the color scheme and are typed.
+* `validate-manifest` does not warn when a `uuid=` exclude matches nothing, so a stale uuid exclude (a
+  record that was removed or re-minted upstream) is silent.
+* The tests assert an exact record count (2,125), so a foundation PR that adds or removes a token record
+  also updates this platform's test.
+* Broad excludes remove every foundation token with that name key, including tokens added later. The
+  ones that match 7 or more records today (78 more match 1 to 6 each):
+  * `property=space-between`: 133 records
+  * `property=width`: 40 records
+  * `anatomy=visual`: 34 records
+  * `property=typography`: 30 records
+  * `property=height`: 28 records
+  * `property=minimum-width`: 27 records
+  * `anatomy=bar`: 23 records
+  * `property=minimum-height`: 21 records
+  * `icon=checkmark`: 16 records
+  * `icon=chevron`: 16 records
+  * `icon=dash`: 16 records
+  * `icon=arrow`: 14 records
+  * `icon=cross`: 14 records
+  * `colorFamily=transparent-black`: 13 records
+  * `colorFamily=transparent-white`: 13 records
+  * `property=maximum-width`: 13 records
+  * `icon=add`: 10 records
+  * `icon=link-out`: 10 records
+  * `anatomy=control`: 9 records
+  * `icon=drag-handle`: 8 records
+  * `property=aspect-ratio`: 8 records
+  * `icon=asterisk`: 7 records
 
 Check it with `node --test .github/scripts/swc-manifest-tokens.test.mjs`
 (needs `moon run sdk:build`).

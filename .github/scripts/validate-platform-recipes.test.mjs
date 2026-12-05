@@ -105,3 +105,39 @@ test("the baseline covers SPEC-076 only", () => {
   );
   assert.equal(result.status, 1);
 });
+
+test("a failing gap prints its rule so it can be copied into the baseline", () => {
+  const result = withBaseline(
+    "platform-recipes-spec076.json",
+    "platform-recipes-baseline-partial.json",
+  );
+  assert.match(result.stderr, /SPEC-076 \.\/visuals\/b\.json gap two/);
+  assert.match(result.stderr, /platform-recipe-gaps-baseline\.json/);
+  assert.match(result.stderr, /--print-baseline/);
+});
+
+test("the pass line counts baselined gaps", () => {
+  const result = withBaseline(
+    "platform-recipes-spec076.json",
+    "platform-recipes-baseline-full.json",
+  );
+  assert.match(
+    result.stdout,
+    /p: every recipe binding resolves \(2 baselined gaps\)/,
+  );
+});
+
+test("--baseline without a file is a usage error", () => {
+  const result = spawnSync(
+    "node",
+    [
+      script,
+      "--report",
+      fixture("platform-recipes-spec076.json"),
+      "--baseline",
+    ],
+    { encoding: "utf8" },
+  );
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /--baseline needs a file/);
+});
