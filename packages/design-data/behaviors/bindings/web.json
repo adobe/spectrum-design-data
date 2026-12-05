@@ -165,6 +165,14 @@
         { "key": "Escape", "down": "dismiss" }
       ]
     },
+    "combobox": {
+      "keyboard": [
+        { "key": "ArrowDown", "down": "navigate-next" },
+        { "key": "ArrowUp", "down": "navigate-previous" },
+        { "key": "Enter", "down": "activate" },
+        { "key": "Escape", "down": "dismiss" }
+      ]
+    },
     "option": {
       "keyboard": [
         { "key": "Enter", "down": ["press-start", "press-end"] },
