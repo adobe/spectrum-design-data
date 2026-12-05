@@ -31,7 +31,7 @@
 //           its uuid, the others get a v5 uuid); (2) the context words (background, border,
 //           shadow, overlay; else text/label/icon/title is content; "background and border"
 //           splits); (3) a text or icon recipe part is content. No signal and conflicting
-//           context are reported, never guessed. `background-color` and `border-color` records
+//           context are reported, never guessed. `background-color`, `border-color` and `content-color` records
 //           become `color` plus that attribute. An attributed record that disagrees with its
 //           recipe is reported (color role), not written.
 //   tie     records that would share one identity and differ only by $ref get `options.size`
@@ -68,6 +68,7 @@ const SIZE = {
 const COLOR_ATTRIBUTE = {
   "background-color": "background",
   "border-color": "border",
+  "content-color": "content",
 };
 const MODIFIERS = [
   { re: /(^|-)pill(-|$)/, option: "shape", value: "pill" },
@@ -278,9 +279,18 @@ export function plan(record, ctx) {
         "color attribute",
         `${colorAttribute} is not an attribute`,
       );
+    if (scope.attribute && scope.attribute !== colorAttribute)
+      return judgement(
+        "color role",
+        `${property} implies ${colorAttribute}, the record says attribute ${scope.attribute}`,
+      );
     const renamed = { ...record, scope: { ...scope, property: "color" } };
     const roles = recipeRoles(renamed, ctx);
-    if (roles.length && !roles.includes(colorAttribute))
+    if (
+      roles.length &&
+      (!roles.includes(colorAttribute) ||
+        (property === "content-color" && roles.length > 1))
+    )
       return judgement(
         "color role",
         `${property} implies ${colorAttribute}, the recipe props that bind it need ${roles.join(" and ")}`,
