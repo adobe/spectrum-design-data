@@ -1,5 +1,12 @@
 # s2-tokens-viewer
 
+## 0.3.63
+
+### Patch Changes
+
+- Updated dependencies [[`a58680f`](https://github.com/adobe/spectrum-design-data/commit/a58680f880f522ea313b12688ebf8677e3bf20c2), [`bb5ba19`](https://github.com/adobe/spectrum-design-data/commit/bb5ba193ef81fa19827a86f7903dea584002f36b), [`af63454`](https://github.com/adobe/spectrum-design-data/commit/af63454217d57847add768b993d51bed8b710b0c), [`286bb34`](https://github.com/adobe/spectrum-design-data/commit/286bb341c1dab689600b50c507050f63e0d56cab), [`97b777d`](https://github.com/adobe/spectrum-design-data/commit/97b777d328dfefe3e92ea1aef4074d4d8903ac24)]:
+  - @adobe/design-data-wasm@0.46.0
+
 ## 0.3.62
 
 ### Patch Changes
