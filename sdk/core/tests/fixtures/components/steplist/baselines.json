@@ -1,4 +1,7 @@
 {
+  "lint": {
+    "SPEC-128": 4
+  },
   "samePinSet": 1,
   "status": 3
 }

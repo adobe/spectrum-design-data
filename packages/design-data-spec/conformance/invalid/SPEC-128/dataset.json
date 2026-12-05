@@ -1,0 +1,36 @@
+{
+  "tokens": [],
+  "components": [
+    {
+      "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/accordion.json",
+      "name": "accordion",
+      "displayName": "Accordion",
+      "meta": {
+        "category": "navigation"
+      },
+      "anatomy": [
+        {
+          "name": "container",
+          "description": "Root.",
+          "required": true
+        },
+        {
+          "name": "label",
+          "description": "Text."
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "scope": {
+        "component": "accordion",
+        "property": "color",
+        "part": "container"
+      },
+      "context": "Fill",
+      "$ref": "aaaaaaaa-0128-4000-8000-000000000001",
+      "uuid": "aaaaaaaa-0128-4000-8000-000000000011"
+    }
+  ]
+}

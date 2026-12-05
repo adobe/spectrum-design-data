@@ -385,9 +385,10 @@ rules:
     category: manifest
     rfc: "#715"
     assert: >
-      Each entry in 'manifest.include' and 'manifest.exclude' MUST parse as a valid query
-      expression per spec/query.md and MUST use only the supported query keys.
-      Entries that fail to parse, or that reference unsupported keys, are Layer 2 errors.
+      Each entry in 'manifest.include' and 'manifest.exclude', and each 'manifest.overrides[].target'
+      written as a query (it contains '='), MUST parse as a valid query expression per
+      spec/query.md and MUST use only the supported query keys or a field of the token name
+      object. Entries that fail to parse, or that reference an unknown key, are Layer 2 errors.
       This rule lifts the deferred 'treat as opaque' clause from earlier 1.0.0-draft revisions.
     message: "Manifest {array}[{idx}] failed to parse as a query: {error}"
     spec_ref: spec/manifest.md#include--exclude
@@ -1847,4 +1848,80 @@ rules:
       contract with a `range` or `ranges` block MUST NOT declare `value`.
     message: "Behavior contract of '{component}' {problem}"
     spec_ref: spec/behavior-contract.md#bound-value
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-128
+    name: color-requires-attribute
+    severity: warning
+    layer: 2
+    category: relationship
+    note: >
+      A color relationship says where the paint goes (`scope.attribute`); the token's name says what
+      it means. Held at a baseline until every component has migrated. A deprecated record
+      (`lifecycle.deprecatedIn`) is skipped.
+    assert: >
+      A relationship with `scope.property` `color` MUST have `scope.attribute`, one of `background`,
+      `border`, `content`, `shadow` or `overlay`.
+    message: "Color relationship record {index} {problem}"
+    spec_ref: spec/relationship-format.md#color
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-129
+    name: color-attribute-agrees-with-recipe
+    severity: warning
+    layer: 2
+    category: relationship
+    note: >
+      A record no recipe prop binds is skipped. A record bound by props of different roles is
+      SPEC-130's.
+    assert: >
+      The `scope.attribute` of a `color` relationship MUST agree with the recipe props that bind it:
+      `fill`, `patternFill` and `trackColor` bind `background`, `stroke` and `innerStroke` (a
+      ring's too) `border`, the `color` (or `fill`) of a text, icon or progress part `content`,
+      `shadow` `shadow`.
+    message: "Color relationship record {index} has scope.attribute '{attribute}', but the recipe props that bind it expect {expected}"
+    spec_ref: spec/relationship-format.md#color
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-130
+    name: color-record-has-one-role
+    severity: warning
+    layer: 2
+    category: relationship
+    assert: >
+      A `color` relationship MUST NOT be bound by recipe props that need different attributes.
+    message: "Color relationship record {index} is bound by recipe props that need {count} different attributes: {expected}"
+    spec_ref: spec/relationship-format.md#color
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-131
+    name: relationship-property-not-deprecated
+    severity: warning
+    layer: 2
+    category: relationship
+    note: >
+      Tokens keep a deprecated property term in `name.property` while a legacy name needs it; only a
+      relationship's `scope.property` is checked. A deprecated record (`lifecycle.deprecatedIn`) is
+      skipped.
+    assert: >
+      A relationship's `scope.property` MUST NOT be a property term the registry flags
+      `deprecated: true`.
+    message: "Relationship record {index} has scope.property '{property}', which the registry marks deprecated"
+    spec_ref: spec/relationship-format.md#color
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-132
+    name: manifest-override-matches-a-token
+    severity: warning
+    layer: 2
+    category: reference-integrity
+    note: >
+      Runs only when a platform manifest is in scope. Overrides apply after include and exclude,
+      so an override whose target was excluded matches nothing and would otherwise be dropped
+      without a trace.
+    assert: >
+      A platform manifest `overrides[]` target SHOULD match at least one token once `include` and
+      `exclude` have been applied.
+    message: "Manifest overrides[{index}] target {target} matches no token after include and exclude"
+    spec_ref: spec/manifest.md#application-order
     introduced_in: "1.0.0-draft"

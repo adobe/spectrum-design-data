@@ -1597,6 +1597,20 @@ impl<'a> CompileCx<'a> {
     /// Tokens bound to this component by a relationship, each with the component options its
     /// relationship pins, plus the templated property and trimmed context.
     fn relationship_cands(&self, rel: &Value) -> Option<(Vec<Candidate<'a>>, String, String)> {
+        // A `context` next to identity fields (`part`, `attribute`, ...) only labels the record
+        // for a tool that groups bindings by context; the identity picks the records, so a
+        // default and its state pins filed under different contexts are all candidates.
+        if let Some(obj) = rel.as_object() {
+            let named = obj.contains_key("context");
+            let identity = obj
+                .keys()
+                .any(|k| !matches!(k.as_str(), "property" | "context" | "position"));
+            if named && identity {
+                let mut structured = obj.clone();
+                structured.remove("context");
+                return self.relationship_cands(&Value::Object(structured));
+            }
+        }
         let property = self.template(rel.get("property")?.as_str()?);
         // A selector with no `context` names a record by its structured identity; `context`
         // then holds that identity for the cache key and the miss message.
@@ -1611,20 +1625,9 @@ impl<'a> CompileCx<'a> {
         };
         let position = crate::scope::selector_position(rel);
         let scale = self.req.mode.get("scale").cloned().unwrap_or_default();
-        let mut identity_fields = rel.as_object()?.clone();
-        identity_fields.remove("context");
-        let cache_identity = if by_context.is_some() {
-            let mut key_fields = identity_fields.clone();
-            key_fields.remove("property");
-            key_fields.remove("position");
-            Value::Object(key_fields).to_string()
-        } else {
-            String::new()
-        };
-        let identity = Value::Object(identity_fields);
         let key = format!(
-            "{}\u{1f}{property}\u{1f}{context}\u{1f}{position}\u{1f}{scale}\u{1f}{cache_identity}",
-            self.req.component,
+            "{}\u{1f}{property}\u{1f}{context}\u{1f}{position}\u{1f}{scale}",
+            self.req.component
         );
         let cached = self.lookup.relationships.borrow().get(&key).cloned();
         let refs = cached.unwrap_or_else(|| {
@@ -1673,18 +1676,7 @@ impl<'a> CompileCx<'a> {
                 context.clone(),
             );
             let mut matched: Vec<usize> = if by_context.is_some() {
-                by_scope
-                    .get(&scope_key)
-                    .into_iter()
-                    .flatten()
-                    .copied()
-                    .filter(|&i| {
-                        crate::scope::selector_identity_matches(
-                            &identity,
-                            &self.graph.relationships[i].raw,
-                        )
-                    })
-                    .collect()
+                by_scope.get(&scope_key).cloned().unwrap_or_default()
             } else {
                 let mut sel = rel.clone();
                 sel["property"] = Value::String(property.clone());
@@ -3775,9 +3767,10 @@ fn property_fits(template: &str, prop: &str) -> bool {
         .map_or(template == prop, |i| prop.starts_with(&template[..i]))
 }
 
-/// A copy of `recipe` with each structured relationship selector (no `context`) augmented with
-/// the `context` of the first record it names, so a tool that groups bindings by context label
-/// reads both forms. A selector that names no record is left as it is.
+/// A copy of `recipe` with each structured relationship selector (no `context`) given the
+/// `context` of the first record it names, so a tool that groups bindings by context label
+/// reads both forms. The identity fields stay, and `relationship_cands` resolves by them. A
+/// selector that names no record is left as it is.
 pub fn with_context_selectors(recipe: &Value, graph: &TokenGraph, component: &str) -> Value {
     fn walk(v: &mut Value, graph: &TokenGraph, component: &str) {
         match v {
@@ -9716,6 +9709,52 @@ mod tests {
             "small gap {s} must not resolve to the xl token {xl}"
         );
         assert!(s <= m && m <= xl, "gap grows with size: {s} {m} {xl}");
+    }
+
+    #[test]
+    fn context_lowering_keeps_state_pins_filed_under_another_context() {
+        let mut g = any_of_graph(
+            serde_json::json!({}),
+            serde_json::json!({"state": ["focus"]}),
+        );
+        for (i, ctx) in [(0, "Background and border"), (1, "Border")] {
+            g.relationships[i].raw["context"] = serde_json::json!(ctx);
+            g.relationships[i].raw["scope"]["part"] = serde_json::json!("field");
+            g.relationships[i].raw["scope"]["attribute"] = serde_json::json!("border");
+        }
+        let mut background = g.relationships[0].clone();
+        background.uuid = Some("rel-2".into());
+        background.raw["scope"]["attribute"] = serde_json::json!("background");
+        g.relationships.push(background);
+        let recipe = serde_json::json!({
+            "component": "gadget", "root": "box", "sizeScale": {"m": 100},
+            "parts": {"box": {"kind": "box", "props": {
+                "stroke": {"relationship": {
+                    "property": "color", "part": "field", "attribute": "border"
+                }}
+            }}}
+        });
+        let lowered = with_context_selectors(&recipe, &g, "gadget");
+        assert_eq!(
+            lowered["parts"]["box"]["props"]["stroke"]["relationship"]["context"],
+            "Background and border"
+        );
+        let stroke = |recipe: &Value, states: &[&str]| {
+            let r = RenderRequest {
+                component: "gadget".into(),
+                size: "m".into(),
+                states: states.iter().map(|s| s.to_string()).collect(),
+                ..Default::default()
+            };
+            let scene = build_scene(&g, recipe, &r).unwrap();
+            assert!(scene.diagnostics.is_empty(), "{:?}", scene.diagnostics);
+            scene.nodes[0].stroke.clone().unwrap()
+        };
+        for states in [&[][..], &["focus"][..]] {
+            assert_eq!(stroke(&lowered, states), stroke(&recipe, states));
+        }
+        assert_eq!(stroke(&lowered, &[]), "#111111");
+        assert_eq!(stroke(&lowered, &["focus"]), "#0000ff");
     }
 
     #[test]

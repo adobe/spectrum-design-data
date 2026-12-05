@@ -507,11 +507,18 @@ enum Commands {
     /// `naming::extract_legacy_key` (the same forward function that builds
     /// `TokenGraph::legacy_name_index`) for external importers that need to
     /// match an exact colorScheme/contrast member, which the deduped index
-    /// can't do (sdk/core/src/graph.rs:967-978).
+    /// can't do (sdk/core/src/graph.rs:967-978). Also includes the `legacyKey` of
+    /// component/token relationship records (`source: "relationship"`), which
+    /// carry component-scoped names no token has; each entry reports `source`
+    /// (`token` | `relationship`) and `deprecated`. Output is sorted.
     DumpLegacyKeys {
         /// Directory containing cascade-format .tokens.json files
         #[arg(value_name = "PATH")]
         path: Option<PathBuf>,
+        /// Only emit keys computed from tokens (skip the `legacyKey` of
+        /// relationship records in the sibling `relationships/` directory)
+        #[arg(long)]
+        tokens_only: bool,
     },
     /// Compare two token datasets and report changes
     Diff {
@@ -1455,13 +1462,17 @@ fn run_decompose_legacy_name(slug: &str, component_hint: Option<&str>) -> miette
     Ok(ExitCode::SUCCESS)
 }
 
-/// `design-data dump-legacy-keys [PATH]` — prints a JSON array of
-/// `{legacyKey, uuid, colorScheme?, contrast?, scale?}`, one entry per token
-/// (not deduped by legacyKey, unlike `TokenGraph::legacy_name_index`).
-/// `scale` disambiguates scale-set members (e.g. `font-size-100` has both a
-/// `mobile` and `desktop` uuid under the same legacy key) — see
-/// spectrum-design-data-h890.15.
-fn run_dump_legacy_keys(explicit_path: Option<&Path>) -> miette::Result<ExitCode> {
+/// `design-data dump-legacy-keys [PATH] [--tokens-only]` — prints a JSON array of
+/// `{legacyKey, uuid, colorScheme?, contrast?, scale?, source, deprecated}`, one entry per
+/// token and per relationship record carrying a `legacyKey` (not deduped by legacyKey,
+/// unlike `TokenGraph::legacy_name_index`). `source` is `token` or `relationship`;
+/// `deprecated` mirrors `lifecycle.deprecatedIn`. `scale` disambiguates scale-set members
+/// (e.g. `font-size-100` has both a `mobile` and `desktop` uuid under the same legacy key) —
+/// see spectrum-design-data-h890.15. Entries are sorted so output is deterministic.
+fn run_dump_legacy_keys(
+    explicit_path: Option<&Path>,
+    tokens_only: bool,
+) -> miette::Result<ExitCode> {
     let resolved = resolve_data_source(CliPathOverrides {
         tokens_root: explicit_path.map(Path::to_path_buf),
         ..Default::default()
@@ -1471,6 +1482,11 @@ fn run_dump_legacy_keys(explicit_path: Option<&Path>) -> miette::Result<ExitCode
     let graph = TokenGraph::open_cached(path)
         .into_diagnostic()
         .wrap_err_with(|| format!("failed to load tokens from {}", path.display()))?;
+
+    let is_deprecated = |rec: &serde_json::Value| {
+        rec.pointer("/lifecycle/deprecatedIn")
+            .is_some_and(|d| !matches!(d, serde_json::Value::Bool(false) | serde_json::Value::Null))
+    };
 
     let mut out = Vec::new();
     for rec in graph.tokens.values() {
@@ -1492,8 +1508,65 @@ fn run_dump_legacy_keys(explicit_path: Option<&Path>) -> miette::Result<ExitCode
             "colorScheme": color_scheme,
             "contrast": contrast,
             "scale": scale,
+            "source": "token",
+            "deprecated": is_deprecated(&rec.raw),
         }));
     }
+
+    if !tokens_only {
+        // Mirror `legacy::convert_dir`: `relationships/` is a sibling of the tokens root.
+        // An explicit PATH never borrows another dataset's relationships.
+        let sibling = path
+            .parent()
+            .map(|p| p.join("relationships"))
+            .filter(|p| p.is_dir());
+        let rel_dir = if explicit_path.is_some() {
+            sibling
+        } else {
+            resolved.relationships.clone().or(sibling)
+        };
+        if let Some(dir) = rel_dir {
+            let rels = TokenGraph::load_spec_relationships(&dir)
+                .into_diagnostic()
+                .wrap_err_with(|| format!("failed to load relationships from {}", dir.display()))?;
+            for rel in &rels {
+                let Some(legacy_key) = rel
+                    .raw
+                    .get("legacyKey")
+                    .and_then(|v| v.as_str())
+                    .filter(|k| !k.is_empty())
+                else {
+                    continue;
+                };
+                let Some(uuid) = rel.uuid.clone() else {
+                    continue;
+                };
+                let opts = rel.raw.pointer("/scope/options");
+                let opt = |k: &str| opts.and_then(|o| o.get(k)).and_then(|v| v.as_str());
+                out.push(serde_json::json!({
+                    "legacyKey": legacy_key,
+                    "uuid": uuid,
+                    "colorScheme": opt("colorScheme"),
+                    "contrast": opt("contrast"),
+                    "scale": opt("scale"),
+                    "source": "relationship",
+                    "deprecated": is_deprecated(&rel.raw),
+                }));
+            }
+        }
+    }
+
+    out.sort_by_cached_key(|e| {
+        let f = |k: &str| e[k].as_str().unwrap_or("").to_string();
+        (
+            f("legacyKey"),
+            f("colorScheme"),
+            f("contrast"),
+            f("scale"),
+            f("source"),
+            f("uuid"),
+        )
+    });
     println!("{}", serde_json::to_string_pretty(&out).into_diagnostic()?);
     Ok(ExitCode::SUCCESS)
 }
@@ -6034,7 +6107,9 @@ fn main() -> ExitCode {
             slug,
             component_hint,
         } => run_decompose_legacy_name(&slug, component_hint.as_deref()),
-        Commands::DumpLegacyKeys { path } => run_dump_legacy_keys(path.as_deref()),
+        Commands::DumpLegacyKeys { path, tokens_only } => {
+            run_dump_legacy_keys(path.as_deref(), tokens_only)
+        }
         Commands::Diff {
             old,
             new,

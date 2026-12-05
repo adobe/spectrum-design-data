@@ -39,10 +39,14 @@ export function loadLegacyKeyIndex(tokensDir = TOKENS_DIR, binPath = CLI_BIN) {
       `design-data CLI binary not found at ${binPath} — run \`moon run sdk:build\` first.`,
     );
   }
-  const out = execFileSync(binPath, ["dump-legacy-keys", tokensDir], {
-    encoding: "utf8",
-    maxBuffer: 64 * 1024 * 1024,
-  });
+  const out = execFileSync(
+    binPath,
+    ["dump-legacy-keys", tokensDir, "--tokens-only"],
+    {
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+    },
+  );
   const index = new Map();
   for (const e of JSON.parse(out)) {
     index.set(

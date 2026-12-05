@@ -24,10 +24,16 @@
 //           that option; otherwise the record is refused (judgement).
 //   constraint the context keyword picks minimum-/maximum-width/height; else the name base,
 //           else the referenced token's property, when it is a registered term.
-//   color   `color` without `attribute` gets background / border / shadow from its role.
-//           "Background and border" becomes two records (background, border) sharing the
-//           $ref; the first keeps its uuid, the second gets a v5 uuid (decision A114).
-//           `background-color` and `border-color` records are held for PR 1454 and never touched.
+//   color   `color` without `attribute` gets one, in this order: (1) the recipe props that bind
+//           the record (fill/patternFill/trackColor background, stroke/innerStroke border, text
+//           or icon color content, shadow; the table of color_util.rs, SPEC-129/130); a record
+//           bound by two roles splits, one record per attribute sharing the $ref (the first keeps
+//           its uuid, the others get a v5 uuid); (2) the context words (background, border,
+//           shadow, overlay; else text/label/icon/title is content; "background and border"
+//           splits); (3) a text or icon recipe part is content. No signal and conflicting
+//           context are reported, never guessed. `background-color`, `border-color` and `content-color` records
+//           become `color` plus that attribute. An attributed record that disagrees with its
+//           recipe is reported (color role), not written.
 //   tie     records that would share one identity and differ only by $ref get `options.size`
 //           from the referenced token's size word, when the component declares that size and
 //           every record of the group has a different token size (never for script tokens, type
@@ -41,7 +47,7 @@
 // --report (default) prints the old -> new table and totals; --write applies the mechanical
 // changes; --check exits 1 if any mechanical change is pending. Run prettier on written files.
 
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { uuidV5 } from "./backfill-relationship-uuid.mjs";
@@ -59,7 +65,11 @@ const SIZE = {
   large: "l",
   "extra-large": "xl",
 };
-const HELD = new Set(["background-color", "border-color"]);
+const COLOR_ATTRIBUTE = {
+  "background-color": "background",
+  "border-color": "border",
+  "content-color": "content",
+};
 const MODIFIERS = [
   { re: /(^|-)pill(-|$)/, option: "shape", value: "pill" },
   { re: /(^|-)quiet(-|$)/, option: "isQuiet", value: true },
@@ -85,6 +95,116 @@ function edgeAxis(label, token) {
   return null;
 }
 const SPACING = /(^|-)(to|padding|spacing|gap|space|between)(-|$)/;
+
+/**
+ * The attribute a recipe prop of a part of `kind` paints. Same table as `expected_attribute` in
+ * sdk/core/src/validate/rules/color_util.rs (SPEC-129/130): the codemod and the rules must agree.
+ */
+export function expectedAttribute(kind, prop) {
+  if (prop === "shadow") return "shadow";
+  if (prop === "stroke" || prop === "innerStroke") return "border";
+  if (
+    ["text", "icon", "progress"].includes(kind) &&
+    ["color", "fill"].includes(prop)
+  )
+    return "content";
+  if (["fill", "patternFill", "trackColor"].includes(prop)) return "background";
+  return null;
+}
+
+const walkObjects = (v, f) => {
+  if (Array.isArray(v)) v.forEach((x) => walkObjects(x, f));
+  else if (v && typeof v === "object") {
+    f(v);
+    Object.values(v).forEach((x) => walkObjects(x, f));
+  }
+};
+
+/** Every recipe `color` binding of a visual: { selector, attribute } (color_util.rs `recipe_roles`). */
+export function recipeBindings(visual) {
+  const out = [];
+  for (const part of Object.values(visual?.parts ?? {}))
+    for (const [prop, value] of Object.entries(part.props ?? {})) {
+      const attribute = expectedAttribute(part.kind ?? "", prop);
+      if (!attribute) continue;
+      walkObjects(value, (node) => {
+        const sel = node.relationship;
+        if (sel && typeof sel === "object" && sel.property === "color")
+          out.push({ selector: sel, attribute });
+      });
+    }
+  return out;
+}
+
+/** `selector_identity_matches` (scope.rs) for a `color` record, templated selectors skipped. */
+function selectorMatches(sel, rec) {
+  if (Object.values(sel).some((v) => typeof v === "string" && v.includes("{")))
+    return false;
+  const stroke =
+    rec.scope.attribute === "border" &&
+    ["inner", "outer"].includes(rec.scope.options?.position)
+      ? rec.scope.options.position
+      : null;
+  if (stroke && stroke !== (sel.position ?? "outer")) return false;
+  if (typeof sel.context === "string")
+    return (rec.context ?? "").trim() === sel.context.trim();
+  return ["attribute", "part", "between", "ordinal"].every((k) => {
+    if (!(k in sel)) return true;
+    const have = rec.scope[k];
+    if (sel[k] === null) return k === "attribute" && have == null;
+    return canon(sel[k]) === canon(have);
+  });
+}
+
+/**
+ * By-record decisions for color records no signal settles (Garth, A28): uuid -> attribute.
+ * Applied only when the recipe, the context, the part kind and the token object all give nothing.
+ */
+export const ATTRIBUTE_OVERRIDES = {
+  // focus indicator and focus ring paint a border
+  "e38c1061-5aa3-5e0c-91e8-df66a3c093ea": "border", // breadcrumbs
+  "2ed4b6e8-8e22-525f-bbff-ea80ad54c2e3": "border", // card
+  "e44c5221-5e22-5781-8e9e-bb3d5543b968": "border", // menu
+  "960a9f76-8161-5546-bdab-3fbe9e3f0216": "border", // slider
+  "2b1970e8-0892-5824-8069-ea370a89c242": "border", // tag-field
+  "219de6a0-491a-548e-857d-7d9207ba1a8c": "border", // table cell
+  // text values and the picker prefix are content
+  "779d8e79-3b0c-5d16-aa8d-066addeb9628": "content", // card title
+  "c7c628e0-2a3a-5ae5-9f12-954e80fbb04e": "content", // card description
+  "f61d1e21-e874-57f5-859b-2f5235a29bb4": "content", // picker prefix
+  "2b5cdd83-a147-5552-bd8c-fdc03f110f0a": "content", // picker prefix
+  "90acf7f5-0651-57fa-bf36-c14610a34946": "content", // picker prefix
+};
+
+const ATTRIBUTE_ORDER = [
+  "background",
+  "border",
+  "content",
+  "shadow",
+  "overlay",
+];
+
+/** The attributes the recipe props that bind `record` need, in a fixed order. */
+export function recipeRoles(record, ctx) {
+  const roles = new Set(
+    (ctx.recipes?.get(record.scope?.component) ?? [])
+      .filter((b) => selectorMatches(b.selector, record))
+      .map((b) => b.attribute),
+  );
+  return ATTRIBUTE_ORDER.filter((a) => roles.has(a));
+}
+
+/** The attribute the record's context words name; "background and border" is both. */
+function contextAttributes(label) {
+  if (/background (and|&|\/) border/.test(label))
+    return ["background", "border"];
+  const found = ["background", "border", "shadow", "overlay"].filter((a) =>
+    new RegExp(`\\b${a}\\b`).test(label),
+  );
+  if (!found.length && /\b(text|label|icon|title)\b/.test(label))
+    found.push("content");
+  return found;
+}
 
 /** The property of a record whose `$ref` is a typography composite (SPEC-105). */
 const TYPE_STYLE = "type-style";
@@ -151,7 +271,67 @@ export function plan(record, ctx) {
   });
   const judgement = (rule, ...notes) => out("judgement", rule, notes);
 
-  if (HELD.has(property)) return out("held", "held for 1454");
+  const colorAttribute = COLOR_ATTRIBUTE[property];
+  if (colorAttribute) {
+    if (record.legacyKey && !ctx.legacyKey) return out("skipped", "legacyKey");
+    if (!ctx.attributes.has(colorAttribute))
+      return judgement(
+        "color attribute",
+        `${colorAttribute} is not an attribute`,
+      );
+    if (scope.attribute && scope.attribute !== colorAttribute)
+      return judgement(
+        "color role",
+        `${property} implies ${colorAttribute}, the record says attribute ${scope.attribute}`,
+      );
+    const renamed = { ...record, scope: { ...scope, property: "color" } };
+    const roles = recipeRoles(renamed, ctx);
+    if (
+      roles.length &&
+      (!roles.includes(colorAttribute) ||
+        (property === "content-color" && roles.length > 1))
+    )
+      return judgement(
+        "color role",
+        `${property} implies ${colorAttribute}, the recipe props that bind it need ${roles.join(" and ")}`,
+      );
+    if (roles.length > 1 && ctx.holdColorSplit)
+      return judgement(
+        "color split",
+        "held (--hold-color-split): splitting an ambiguous group raises the same-pin-set baseline",
+      );
+    const next = (roles.length ? roles : [colorAttribute]).map(
+      (attribute, i) => {
+        const copy = {
+          ...structuredClone(record),
+          scope: { ...scope, property: "color", attribute },
+        };
+        if (i) copy.uuid = newUuid(copy, ctx);
+        return copy;
+      },
+    );
+    return out(
+      "mechanical",
+      next.length > 1 ? "color split" : "color attribute",
+      [
+        `${property} -> color + attribute ${next.map((n) => n.scope.attribute).join(" + ")}`,
+      ],
+      next,
+    );
+  }
+
+  if (
+    property === "color" &&
+    scope.attribute &&
+    !(record.legacyKey && !ctx.legacyKey)
+  ) {
+    const roles = recipeRoles(record, ctx);
+    if (roles.length && !(roles.length === 1 && roles[0] === scope.attribute))
+      return judgement(
+        "color role",
+        `attribute ${scope.attribute}, the recipe props that bind it need ${roles.join(" and ")}`,
+      );
+  }
 
   if (
     isTypographyComposite(ctx.tokens.get(record.$ref)) &&
@@ -184,41 +364,76 @@ export function plan(record, ctx) {
     `${record.context ?? ""} ${(record.contextRole ?? []).join(" ")}`.toLowerCase();
 
   if (color) {
-    if (/background (and|&|\/) border/.test(label)) {
-      if (!ctx.attributes.has("background") || !ctx.attributes.has("border"))
-        return judgement("color split", "background/border are not attributes");
-      if (ctx.holdColorSplit)
-        return judgement(
-          "color split",
-          "held (--hold-color-split): splitting an ambiguous group raises the same-pin-set baseline",
-        );
-      const border = {
-        ...structuredClone(record),
-        scope: { ...scope, attribute: "border" },
-      };
-      border.uuid = newUuid(border, ctx);
-      return out(
-        "mechanical",
-        "color split",
-        [],
-        [{ ...record, scope: { ...scope, attribute: "background" } }, border],
+    const fromRecipe = recipeRoles(record, ctx);
+    const fromContext = contextAttributes(label);
+    const kind = ctx.partKinds?.get(scope.component)?.[scope.part];
+    const fromPart = ["text", "icon"].includes(kind) ? ["content"] : [];
+    const object = ctx.tokens.get(record.$ref)?.name?.object;
+    const fromOverride = ATTRIBUTE_OVERRIDES[record.uuid]
+      ? [ATTRIBUTE_OVERRIDES[record.uuid]]
+      : [];
+    const fromObject = ATTRIBUTE_ORDER.includes(object) ? [object] : [];
+    const [source, attributes] = fromRecipe.length
+      ? ["recipe", fromRecipe]
+      : fromContext.length
+        ? ["context", fromContext]
+        : fromPart.length
+          ? ["part", fromPart]
+          : fromOverride.length
+            ? ["override", fromOverride]
+            : fromObject.length
+              ? ["token object", fromObject]
+              : [null, []];
+    if (!source)
+      return judgement(
+        "color no signal",
+        "no recipe binding, no background/border/shadow in the context, the part is not text or icon, and the token object is not an attribute" +
+          (object ? ` (object ${object})` : ""),
       );
-    }
-    const attribute = /\bbackground\b/.test(label)
-      ? "background"
-      : /\bborder\b/.test(label)
-        ? "border"
-        : /\bshadow\b/.test(label)
-          ? "shadow"
-          : null;
-    if (!attribute || !ctx.attributes.has(attribute)) {
-      return out("ok", "", ["color without box role: no attribute needed"]);
+    if (
+      source !== "recipe" &&
+      fromRecipe.length === 0 &&
+      attributes.length > 1 &&
+      !/background (and|&|\/) border/.test(label)
+    )
+      return judgement(
+        "color ambiguous",
+        `context names ${attributes.join(" and ")}`,
+      );
+    if (
+      source === "context" &&
+      fromPart.length &&
+      !attributes.includes(fromPart[0])
+    )
+      return judgement(
+        "color ambiguous",
+        `context says ${attributes.join("/")}, the part is ${kind}`,
+      );
+    if (attributes.some((a) => !ctx.attributes.has(a)))
+      return judgement(
+        "color split",
+        `${attributes.join("/")} is not an attribute`,
+      );
+    if (attributes.length > 1 && ctx.holdColorSplit)
+      return judgement(
+        "color split",
+        "held (--hold-color-split): splitting an ambiguous group raises the same-pin-set baseline",
+      );
+    const [first, ...more] = attributes;
+    const next = [{ ...record, scope: { ...scope, attribute: first } }];
+    for (const attribute of more) {
+      const copy = {
+        ...structuredClone(record),
+        scope: { ...scope, attribute },
+      };
+      copy.uuid = newUuid(copy, ctx);
+      next.push(copy);
     }
     return out(
       "mechanical",
-      "color attribute",
-      [],
-      [{ ...record, scope: { ...scope, attribute } }],
+      more.length ? "color split" : "color attribute",
+      [`from ${source}`],
+      next,
     );
   }
 
@@ -393,8 +608,22 @@ export function loadContext(dir) {
     for (const t of readJson(join(dir, "tokens", f))) tokens.set(t.uuid, t);
   const ids = (f) =>
     new Set(readJson(join(dir, "registry", f)).values.map((v) => v.id));
+  const recipes = new Map();
+  const partKinds = new Map();
+  for (const f of existsSync(join(dir, "visuals")) ? list("visuals") : []) {
+    const v = readJson(join(dir, "visuals", f));
+    recipes.set(v.component, recipeBindings(v));
+    partKinds.set(
+      v.component,
+      Object.fromEntries(
+        Object.entries(v.parts ?? {}).map(([n, p]) => [n, p.kind]),
+      ),
+    );
+  }
   return {
     components,
+    recipes,
+    partKinds,
     tokens,
     terms: ids("property-terms.json"),
     attributes: ids("attributes.json"),
@@ -528,6 +757,43 @@ export function totals(rows) {
   return t;
 }
 
+/** Per family: how many color records get which attribute; then the split, ambiguous and no-signal lists. */
+function printColorReport(rows) {
+  const color = rows.filter((r) => r.rule.startsWith("color"));
+  if (!color.length) return;
+  const byFamily = new Map();
+  for (const r of color.filter((r) => r.status === "mechanical"))
+    for (const n of r.next) {
+      const c = byFamily.get(r.name) ?? {};
+      c[n.scope.attribute] = (c[n.scope.attribute] ?? 0) + 1;
+      byFamily.set(r.name, c);
+    }
+  console.log("\nColor attribute by family:");
+  for (const [name, c] of [...byFamily].sort())
+    console.log(
+      `  ${name}: ${Object.entries(c)
+        .map(([a, n]) => `${a} ${n}`)
+        .join(", ")}`,
+    );
+  const list = (title, rule) => {
+    const rs = color.filter((r) => r.rule === rule);
+    console.log(`\n${title}: ${rs.length}`);
+    for (const r of rs)
+      console.log(
+        `  ${r.name} ${r.record.uuid?.slice(0, 8)} part ${r.record.scope.part ?? "-"} "${r.record.context ?? ""}"${r.notes.length ? ` (${r.notes.join("; ")})` : ""}`,
+      );
+  };
+  const splits = color.filter((r) => r.rule === "color split" && r.next);
+  console.log(`\nMulti-role records to split: ${splits.length}`);
+  for (const r of splits)
+    console.log(
+      `  ${r.name} ${r.record.uuid?.slice(0, 8)} part ${r.record.scope.part ?? "-"} -> ${r.next.map((n) => n.scope.attribute).join(" + ")} (${r.notes.join("; ")})`,
+    );
+  list("Ambiguous", "color ambiguous");
+  list("No signal", "color no signal");
+  list("Attribute disagrees with the recipe (not written)", "color role");
+}
+
 function main() {
   const args = process.argv.slice(2);
   const flag = (f) => args.includes(f);
@@ -597,6 +863,14 @@ function main() {
   );
   for (const [k, v] of Object.entries(totals(all)).sort())
     console.log(`  ${k}: ${v}`);
+  if (!check) printColorReport(all);
+  else {
+    const bad = all.filter((r) => r.rule === "color role");
+    if (bad.length)
+      console.error(
+        `${bad.length} color records disagree with their recipe:\n${bad.map((r) => `  ${r.name} ${r.record.uuid?.slice(0, 8)} ${r.notes.join("; ")}`).join("\n")}`,
+      );
+  }
   console.log(
     write ? `wrote ${pending} records` : `${pending} records to change`,
   );

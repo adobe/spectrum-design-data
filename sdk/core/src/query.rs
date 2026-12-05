@@ -63,20 +63,6 @@ pub fn indexed_fields() -> &'static [&'static str] {
     ]
 }
 
-/// Keys resolved from `raw["name"][key]` (name-object fields).
-const NAME_OBJECT_KEYS: &[&str] = &[
-    "property",
-    "component",
-    "variant",
-    "state",
-    "colorRole",
-    "object",
-    "anatomy",
-    "colorScheme",
-    "scale",
-    "contrast",
-];
-
 // ── AST types ───────────────────────────────────────────────────────────────
 
 /// A parsed filter expression.
@@ -142,6 +128,74 @@ struct Condition {
 ///
 /// Returns `CoreError` for syntax errors or unknown keys.
 pub fn parse(input: &str) -> Result<TokenFilter, CoreError> {
+    parse_with(input, validate_key)
+}
+
+/// Parse a platform-manifest query (`include`, `exclude`, `overrides[].target`).
+///
+/// Syntax is the same as [`parse`], but a key may be any field of the token name object
+/// (`colorFamily`, `scaleIndex`, ...), matched exactly like the listed keys. Whether such a
+/// key exists in the dataset is checked against a graph by [`check_manifest_keys`].
+pub fn parse_manifest_query(input: &str) -> Result<TokenFilter, CoreError> {
+    parse_with(input, validate_manifest_key)
+}
+
+/// Name-object field names a manifest query may use: every field some token's name object
+/// carries, plus the fields catalog. Take it from the unfiltered foundation graph, before
+/// include and exclude prune it.
+pub fn manifest_query_keys(graph: &TokenGraph) -> std::collections::HashSet<String> {
+    let mut keys: std::collections::HashSet<String> =
+        graph.fields.iter().map(|f| f.name.clone()).collect();
+    for t in graph.tokens.values() {
+        if let Some(name) = t.raw.get("name").and_then(|n| n.as_object()) {
+            keys.extend(name.keys().cloned());
+        }
+    }
+    keys
+}
+
+/// Reject a manifest query key that is neither a listed key nor in `known` (see
+/// [`manifest_query_keys`]), so a typo is an error rather than a query that matches nothing.
+pub fn check_manifest_keys(
+    known: &std::collections::HashSet<String>,
+    filter: &TokenFilter,
+) -> Result<(), CoreError> {
+    let FilterExpr::Or(alts) = &filter.expr else {
+        return Ok(());
+    };
+    for cond in alts.iter().flatten() {
+        let key = cond.key.as_str();
+        if ALLOWED_KEYS.contains(&key) || known.contains(key) {
+            continue;
+        }
+        return Err(CoreError::QueryParse(format!(
+            "unknown key {key:?}: no token name object has this field; allowed keys are the \
+             fields of the token name object and: {}",
+            ALLOWED_KEYS.join(", ")
+        )));
+    }
+    Ok(())
+}
+
+fn validate_manifest_key(key: &str) -> Result<(), CoreError> {
+    if key.is_empty() {
+        return Err(CoreError::QueryParse("empty key".to_string()));
+    }
+    let ident = key
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '$');
+    if ident {
+        return Ok(());
+    }
+    Err(CoreError::QueryParse(format!(
+        "invalid key {key:?}: a key is a token name field such as colorFamily"
+    )))
+}
+
+fn parse_with(
+    input: &str,
+    validate: fn(&str) -> Result<(), CoreError>,
+) -> Result<TokenFilter, CoreError> {
     let trimmed = input.trim();
     if trimmed.is_empty() {
         return Ok(TokenFilter {
@@ -157,7 +211,7 @@ pub fn parse(input: &str) -> Result<TokenFilter, CoreError> {
         let and_parts: Vec<&str> = split_top_level(or_part.trim(), ',');
         let mut conditions = Vec::new();
         for part in and_parts {
-            conditions.push(parse_condition(part.trim())?);
+            conditions.push(parse_condition(part.trim(), validate)?);
         }
         alternatives.push(conditions);
     }
@@ -173,7 +227,10 @@ fn split_top_level(s: &str, delim: char) -> Vec<&str> {
 }
 
 /// Parse a single `key=value` or `key!=value` condition.
-fn parse_condition(s: &str) -> Result<Condition, CoreError> {
+fn parse_condition(
+    s: &str,
+    validate_key: fn(&str) -> Result<(), CoreError>,
+) -> Result<Condition, CoreError> {
     // Try `!=` first (longer operator).
     if let Some(pos) = s.find("!=") {
         let key = s[..pos].trim().to_string();
@@ -331,17 +388,18 @@ pub(crate) fn resolve_key(raw: &serde_json::Value, key: &str) -> Vec<String> {
     if key == "tier" {
         return vec![crate::token_tier::effective_raw(raw).to_string()];
     }
-    let field = if NAME_OBJECT_KEYS.contains(&key) {
-        raw.get("name").and_then(|n| n.get(key))
-    } else if key == "uuid" {
+    let field = if key == "uuid" {
         raw.get("uuid")
     } else if key == "$schema" {
         raw.get("$schema")
     } else {
-        None
+        // Every other key reads the name object: the listed ones, and any other
+        // name field a manifest query names (`colorFamily`, `scaleIndex`, ...).
+        raw.get("name").and_then(|n| n.get(key))
     };
 
     match field {
+        Some(v) if v.is_number() => vec![v.to_string()],
         Some(v) if v.is_string() => v.as_str().map(String::from).into_iter().collect(),
         Some(v) if v.is_array() => v
             .as_array()
@@ -606,6 +664,15 @@ pub fn subsequence_score(haystack: &str, needle: &str) -> Option<i32> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_numeric_name_field_resolves_as_decimal_text() {
+        let raw = serde_json::json!({"name": {"scaleIndex": 500}});
+        assert_eq!(
+            super::resolve_key(&raw, "scaleIndex"),
+            vec!["500".to_string()]
+        );
+    }
+
     use super::*;
     use crate::graph::TokenGraph;
     use serde_json::json;

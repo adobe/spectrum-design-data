@@ -38,26 +38,44 @@ impl ValidationRule for Rule {
 
         let mut out = Vec::new();
 
+        let known = query::manifest_query_keys(ctx.graph);
+        let mut check = |array_name: &str, idx: usize, entry_str: &str, path: String| {
+            if let Err(err) = query::parse_manifest_query(entry_str)
+                .and_then(|f| query::check_manifest_keys(&known, &f))
+            {
+                out.push(Diagnostic {
+                    file: std::path::PathBuf::from("manifest.json"),
+                    token: None,
+                    rule_id: Some(self.id().to_string()),
+                    severity: Severity::Error,
+                    message: format!(
+                        "Manifest {array_name}[{idx}] {entry_str:?} failed to parse as a query: {err}"
+                    ),
+                    instance_path: Some(path),
+                    schema_path: None,
+                });
+            }
+        };
+
         for array_name in &["include", "exclude"] {
             let Some(entries) = manifest.get(array_name).and_then(|v| v.as_array()) else {
                 continue;
             };
             for (idx, entry) in entries.iter().enumerate() {
-                let Some(entry_str) = entry.as_str() else {
-                    continue;
-                };
-                if let Err(err) = query::parse(entry_str) {
-                    out.push(Diagnostic {
-                        file: std::path::PathBuf::from("manifest.json"),
-                        token: None,
-                        rule_id: Some(self.id().to_string()),
-                        severity: Severity::Error,
-                        message: format!(
-                            "Manifest {array_name}[{idx}] {entry_str:?} failed to parse as a query: {err}"
-                        ),
-                        instance_path: Some(format!("/{array_name}/{idx}")),
-                        schema_path: None,
-                    });
+                if let Some(entry_str) = entry.as_str() {
+                    check(array_name, idx, entry_str, format!("/{array_name}/{idx}"));
+                }
+            }
+        }
+        // An override target containing '=' is a query (a uuid or slug never contains one).
+        if let Some(entries) = manifest.get("overrides").and_then(|v| v.as_array()) {
+            for (idx, entry) in entries.iter().enumerate() {
+                if let Some(t) = entry
+                    .get("target")
+                    .and_then(|v| v.as_str())
+                    .filter(|t| t.contains('='))
+                {
+                    check("overrides", idx, t, format!("/overrides/{idx}/target"));
                 }
             }
         }
@@ -87,6 +105,15 @@ mod tests {
             manifest: manifest.as_ref(),
         };
         Rule.validate(&ctx)
+    }
+
+    #[test]
+    fn an_unknown_key_in_an_override_target_errors() {
+        let d = run(Some(
+            json!({"overrides": [{"target": "bogus=1", "value": "x"}]}),
+        ));
+        assert_eq!(d.len(), 1, "{d:?}");
+        assert_eq!(d[0].instance_path.as_deref(), Some("/overrides/0/target"));
     }
 
     #[test]
