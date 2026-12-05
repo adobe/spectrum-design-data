@@ -98,6 +98,7 @@ fn a_broken_popup_fails_a_vector() {
             "/collection/traversal/skip",
             json!({ "facet": "disabled", "is": "false" }),
         ),
+        ("/collection/traversal/first", json!(false)),
         ("/collection/itemRole/values/single", json!("menuitem")),
         (
             "/collection/itemRole/values/multiple",

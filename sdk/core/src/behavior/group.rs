@@ -640,7 +640,7 @@ impl<'a> Group<'a> {
                 ));
             } else {
                 let got = self.active.then_some(self.focus);
-                if want.as_u64().map(|w| w as usize) != got {
+                if want != &got.map_or(Value::Null, |g| json!(g)) {
                     failures.push(format!(
                         "after step {n}: activedescendant want {want} got {}",
                         got.map_or("none".to_string(), |g| g.to_string())
