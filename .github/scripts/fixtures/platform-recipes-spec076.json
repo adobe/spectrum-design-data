@@ -1,0 +1,15 @@
+{
+  "errors": [],
+  "warnings": [
+    {
+      "rule_id": "SPEC-076",
+      "file": "./visuals/a.json",
+      "message": "gap one"
+    },
+    {
+      "rule_id": "SPEC-076",
+      "file": "./visuals/b.json",
+      "message": "gap two"
+    }
+  ]
+}

@@ -44,3 +44,64 @@ test("--repo-root without a directory is a usage error", () => {
   assert.equal(result.status, 2);
   assert.match(result.stderr, /--repo-root needs a directory/);
 });
+
+const withBaseline = (report, baseline, platform = "p") =>
+  spawnSync(
+    "node",
+    [
+      script,
+      "--report",
+      fixture(report),
+      "--baseline",
+      fixture(baseline),
+      "--platform",
+      platform,
+    ],
+    { encoding: "utf8" },
+  );
+
+test("a new SPEC-076 gap outside the baseline fails", () => {
+  const result = withBaseline(
+    "platform-recipes-spec076.json",
+    "platform-recipes-baseline-partial.json",
+  );
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /1 recipe binding gap/);
+  assert.match(result.stderr, /gap two/);
+});
+
+test("gaps listed in the baseline pass", () => {
+  const result = withBaseline(
+    "platform-recipes-spec076.json",
+    "platform-recipes-baseline-full.json",
+  );
+  assert.equal(result.status, 0);
+});
+
+test("a baseline entry that no longer reports is named but does not fail", () => {
+  const result = withBaseline(
+    "platform-recipes-spec076.json",
+    "platform-recipes-baseline-stale.json",
+  );
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /1 baseline gap\(s\) no longer report/);
+  assert.match(result.stdout, /c\.json gone/);
+});
+
+test("another platform's gaps are not covered by the baseline", () => {
+  const result = withBaseline(
+    "platform-recipes-spec076.json",
+    "platform-recipes-baseline-full.json",
+    "other",
+  );
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /2 recipe binding gap/);
+});
+
+test("the baseline covers SPEC-076 only", () => {
+  const result = withBaseline(
+    "platform-recipes-spec079.json",
+    "platform-recipes-baseline-wrongrule.json",
+  );
+  assert.equal(result.status, 1);
+});

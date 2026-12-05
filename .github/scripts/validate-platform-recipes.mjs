@@ -31,6 +31,7 @@
  * `--report` checks one saved `validate --format json` report instead of running the CLI.
  * `--repo-root` reads `platforms/`, `packages/design-data` and `.design-data.toml` from another
  * tree (the end-to-end test uses a copy with a recipe added); the CLI is always this repo's.
+ * `--baseline <file>` reads known gaps from another file (default `platform-recipe-gaps-baseline.json`).
  * `--platform` checks one platform instead of every `platforms/<id>`.
  */
 
@@ -54,6 +55,44 @@ export function findGaps(report) {
   );
 }
 
+export const gapKey = (gap) => `${gap.rule_id} ${gap.file} ${gap.message}`;
+
+// Only SPEC-076 gaps can be baselined, each as many times as the baseline lists it. A listed
+// gap that no longer reports is `stale`: not a failure, but the baseline can shrink.
+export function applyBaseline(gaps, baselined = []) {
+  const left = new Map();
+  for (const key of baselined) left.set(key, (left.get(key) ?? 0) + 1);
+  const unexpected = [];
+  for (const gap of gaps) {
+    const key = gapKey(gap);
+    if (gap.rule_id === "SPEC-076" && left.get(key) > 0) {
+      left.set(key, left.get(key) - 1);
+    } else {
+      unexpected.push(gap);
+    }
+  }
+  const stale = [...left].flatMap(([key, n]) => Array(n).fill(key));
+  return { unexpected, stale };
+}
+
+const BASELINE_FILE = fileURLToPath(
+  new URL("./platform-recipe-gaps-baseline.json", import.meta.url),
+);
+
+function baselineFor(id) {
+  const index = process.argv.indexOf("--baseline");
+  const file = index === -1 ? BASELINE_FILE : process.argv[index + 1];
+  return JSON.parse(readFileSync(file, "utf8"))[id]?.gaps ?? [];
+}
+
+function printStale(label, stale) {
+  if (stale.length === 0) return;
+  console.log(
+    `${label}: ${stale.length} baseline gap(s) no longer report; remove them from the baseline:`,
+  );
+  for (const key of stale) console.log(`  ${key}`);
+}
+
 function printGaps(label, gaps) {
   console.error(`${label}: ${gaps.length} recipe binding gap(s)`);
   for (const gap of gaps) {
@@ -68,14 +107,18 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 function main() {
   const reportIndex = process.argv.indexOf("--report");
   if (reportIndex !== -1) {
-    const gaps = findGaps(
-      JSON.parse(readFileSync(process.argv[reportIndex + 1], "utf8")),
+    const platformArg = process.argv.indexOf("--platform");
+    const label = platformArg === -1 ? "report" : process.argv[platformArg + 1];
+    const { unexpected: gaps, stale } = applyBaseline(
+      findGaps(JSON.parse(readFileSync(process.argv[reportIndex + 1], "utf8"))),
+      baselineFor(label),
     );
+    printStale(label, stale);
     if (gaps.length === 0) {
-      console.log("report: every recipe binding resolves");
+      console.log(`${label}: every recipe binding resolves`);
       process.exit(0);
     }
-    printGaps("report", gaps);
+    printGaps(label, gaps);
     process.exit(1);
   }
 
@@ -158,7 +201,14 @@ function main() {
       }
     }
     const report = JSON.parse(output);
-    const gaps = findGaps(report);
+    const { unexpected: gaps, stale } = applyBaseline(
+      findGaps(report),
+      baselineFor(id),
+    );
+    printStale(id, stale);
+    if (process.argv.includes("--print-baseline")) {
+      console.log(JSON.stringify(findGaps(report).map(gapKey), null, 2));
+    }
     if (gaps.length === 0) {
       console.log(`${id}: every recipe binding resolves`);
       continue;
