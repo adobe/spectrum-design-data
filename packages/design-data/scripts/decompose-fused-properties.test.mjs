@@ -15,6 +15,7 @@ import {
   hasStructure,
   plan,
   planFile,
+  ATTRIBUTE_OVERRIDES,
   recipeBindings,
   recipeRoles,
 } from "./decompose-fused-properties.mjs";
@@ -613,4 +614,48 @@ test("context that disagrees with the part kind is ambiguous", () => {
   const partKinds = new Map([["field", { value: "text" }]]);
   const r = plan(colorAt("value", "Border"), { ...ctx, partKinds });
   assert.equal(r.rule, "color ambiguous");
+});
+
+test("the token object is the last signal, and only an attribute term counts", () => {
+  const withTokens = (object) => ({
+    ...ctx,
+    tokens: new Map([["t-o", { name: { object } }]]),
+  });
+  const at = (object, over = {}) =>
+    plan(
+      rec(
+        { property: "color", part: "field" },
+        { context: "Disabled", contextRole: undefined, $ref: "t-o", ...over },
+      ),
+      withTokens(object),
+    );
+  assert.equal(at("border").next[0].scope.attribute, "border");
+  assert.equal(at("background").next[0].scope.attribute, "background");
+  assert.equal(at("focus-indicator").rule, "color no signal");
+  assert.equal(
+    at("background", { context: "Border" }).next[0].scope.attribute,
+    "border",
+  );
+});
+
+test("an override applies by uuid only when no other signal settles the record", () => {
+  const [uuid, attribute] = Object.entries(ATTRIBUTE_OVERRIDES)[0];
+  const r = plan(
+    rec(
+      { property: "color", part: "field" },
+      { uuid, context: "Value", contextRole: undefined },
+    ),
+    ctx,
+  );
+  assert.equal(r.next[0].scope.attribute, attribute);
+  assert.equal(r.notes[0], "from override");
+  const bound = plan(
+    rec(
+      { property: "color", part: "box" },
+      { uuid, context: "Value", contextRole: undefined },
+    ),
+    withRecipe,
+  );
+  assert.equal(bound.notes[0], "from recipe");
+  assert.equal(plan(colorAt("field"), ctx).rule, "color no signal");
 });

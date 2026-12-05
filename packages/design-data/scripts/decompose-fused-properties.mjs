@@ -155,6 +155,26 @@ function selectorMatches(sel, rec) {
   });
 }
 
+/**
+ * By-record decisions for color records no signal settles (Garth, A28): uuid -> attribute.
+ * Applied only when the recipe, the context, the part kind and the token object all give nothing.
+ */
+export const ATTRIBUTE_OVERRIDES = {
+  // focus indicator and focus ring paint a border
+  "e38c1061-5aa3-5e0c-91e8-df66a3c093ea": "border", // breadcrumbs
+  "2ed4b6e8-8e22-525f-bbff-ea80ad54c2e3": "border", // card
+  "e44c5221-5e22-5781-8e9e-bb3d5543b968": "border", // menu
+  "960a9f76-8161-5546-bdab-3fbe9e3f0216": "border", // slider
+  "2b1970e8-0892-5824-8069-ea370a89c242": "border", // tag-field
+  "219de6a0-491a-548e-857d-7d9207ba1a8c": "border", // table cell
+  // text values and the picker prefix are content
+  "779d8e79-3b0c-5d16-aa8d-066addeb9628": "content", // card title
+  "c7c628e0-2a3a-5ae5-9f12-954e80fbb04e": "content", // card description
+  "f61d1e21-e874-57f5-859b-2f5235a29bb4": "content", // picker prefix
+  "2b5cdd83-a147-5552-bd8c-fdc03f110f0a": "content", // picker prefix
+  "90acf7f5-0651-57fa-bf36-c14610a34946": "content", // picker prefix
+};
+
 const ATTRIBUTE_ORDER = [
   "background",
   "border",
@@ -338,17 +358,27 @@ export function plan(record, ctx) {
     const fromContext = contextAttributes(label);
     const kind = ctx.partKinds?.get(scope.component)?.[scope.part];
     const fromPart = ["text", "icon"].includes(kind) ? ["content"] : [];
+    const object = ctx.tokens.get(record.$ref)?.name?.object;
+    const fromOverride = ATTRIBUTE_OVERRIDES[record.uuid]
+      ? [ATTRIBUTE_OVERRIDES[record.uuid]]
+      : [];
+    const fromObject = ATTRIBUTE_ORDER.includes(object) ? [object] : [];
     const [source, attributes] = fromRecipe.length
       ? ["recipe", fromRecipe]
       : fromContext.length
         ? ["context", fromContext]
         : fromPart.length
           ? ["part", fromPart]
-          : [null, []];
+          : fromOverride.length
+            ? ["override", fromOverride]
+            : fromObject.length
+              ? ["token object", fromObject]
+              : [null, []];
     if (!source)
       return judgement(
         "color no signal",
-        "no recipe binding, no background/border/shadow in the context, and the part is not text or icon",
+        "no recipe binding, no background/border/shadow in the context, the part is not text or icon, and the token object is not an attribute" +
+          (object ? ` (object ${object})` : ""),
       );
     if (
       source !== "recipe" &&
