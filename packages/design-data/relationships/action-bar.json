@@ -511,6 +511,9 @@
     "scope": {
       "component": "action-bar",
       "property": "content-color",
+      "options": {
+        "isSelected": true
+      },
       "part": "close-button"
     },
     "context": "Control (selected)",
@@ -523,6 +526,9 @@
     "scope": {
       "component": "action-bar",
       "property": "content-color",
+      "options": {
+        "isSelected": true
+      },
       "part": "close-button"
     },
     "context": "Control (selected)",
@@ -535,6 +541,9 @@
     "scope": {
       "component": "action-bar",
       "property": "content-color",
+      "options": {
+        "isSelected": true
+      },
       "part": "close-button"
     },
     "context": "Control (selected)",
@@ -548,7 +557,8 @@
       "component": "action-bar",
       "property": "content-color",
       "options": {
-        "isEmphasized": true
+        "isEmphasized": true,
+        "isSelected": true
       },
       "part": "close-button"
     },
@@ -563,7 +573,8 @@
       "component": "action-bar",
       "property": "content-color",
       "options": {
-        "isEmphasized": true
+        "isEmphasized": true,
+        "isSelected": true
       },
       "part": "close-button"
     },
@@ -578,7 +589,8 @@
       "component": "action-bar",
       "property": "content-color",
       "options": {
-        "isEmphasized": true
+        "isEmphasized": true,
+        "isSelected": true
       },
       "part": "close-button"
     },
@@ -593,7 +605,8 @@
       "component": "action-bar",
       "property": "content-color",
       "options": {
-        "isEmphasized": true
+        "isEmphasized": true,
+        "isSelected": true
       },
       "part": "close-button"
     },
