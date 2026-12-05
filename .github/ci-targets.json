@@ -52,6 +52,7 @@
     "root:validate-platform-recipes",
     "root:test-platform-recipes-e2e",
     "root:test-swc-manifest-tokens",
+    "root:test-ios-manifest-tokens",
     "figma-spec-plugin:test",
     "sdk-wasm-visual:test",
     "sdk-wasm-behavior:test"

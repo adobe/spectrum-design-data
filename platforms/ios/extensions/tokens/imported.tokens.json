@@ -6819,26 +6819,10 @@
   {
     "name": {
       "property": "accent-background-color-pressed",
-      "colorScheme": "dark"
-    },
-    "value": "rgba(52, 91, 248, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "accent-background-color-pressed",
       "colorScheme": "light",
       "contrast": "high"
     },
     "value": "rgba(29, 62, 207, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "accent-background-color-pressed",
-      "colorScheme": "light"
-    },
-    "value": "rgba(39, 77, 234, 1)",
     "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
   },
   {
@@ -7235,35 +7219,11 @@
   },
   {
     "name": {
-      "property": "background-browsing-base-color",
-      "colorScheme": "dark"
-    },
-    "value": "rgba(0, 0, 0, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "background-browsing-base-color",
-      "colorScheme": "light"
-    },
-    "value": "rgba(255, 255, 255, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
       "property": "background-browsing-layer-1-color",
       "colorScheme": "dark",
       "contrast": "high"
     },
     "value": "rgba(34, 34, 34, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "background-browsing-layer-1-color",
-      "colorScheme": "dark"
-    },
-    "value": "rgba(27, 27, 27, 1)",
     "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
   },
   {
@@ -7277,14 +7237,6 @@
   },
   {
     "name": {
-      "property": "background-browsing-layer-1-color",
-      "colorScheme": "light"
-    },
-    "value": "rgba(243, 243, 243, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
       "property": "background-browsing-layer-2-color",
       "colorScheme": "dark",
       "contrast": "high"
@@ -7294,43 +7246,11 @@
   },
   {
     "name": {
-      "property": "background-browsing-layer-2-color",
-      "colorScheme": "dark"
-    },
-    "value": "rgba(44, 44, 44, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "background-browsing-layer-2-color",
-      "colorScheme": "light"
-    },
-    "value": "rgba(255, 255, 255, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
       "property": "background-editing-layer-1-color",
       "colorScheme": "dark",
       "contrast": "high"
     },
     "value": "rgba(34, 34, 34, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "background-editing-layer-1-color",
-      "colorScheme": "dark"
-    },
-    "value": "rgba(27, 27, 27, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "background-editing-layer-1-color",
-      "colorScheme": "light"
-    },
-    "value": "rgba(255, 255, 255, 1)",
     "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
   },
   {
@@ -7345,34 +7265,10 @@
   {
     "name": {
       "property": "background-editing-layer-2-color",
-      "colorScheme": "dark"
-    },
-    "value": "rgba(44, 44, 44, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "background-editing-layer-2-color",
       "colorScheme": "light",
       "contrast": "high"
     },
     "value": "rgba(233, 233, 233, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "background-editing-layer-2-color",
-      "colorScheme": "light"
-    },
-    "value": "rgba(243, 243, 243, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "background-editing-pasteboard-color",
-      "colorScheme": "dark"
-    },
-    "value": "rgba(0, 0, 0, 1)",
     "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
   },
   {
@@ -7386,22 +7282,6 @@
   },
   {
     "name": {
-      "property": "background-editing-pasteboard-color",
-      "colorScheme": "light"
-    },
-    "value": "rgba(225, 225, 225, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "background-grouped-base-color",
-      "colorScheme": "dark"
-    },
-    "value": "rgba(0, 0, 0, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
       "property": "background-grouped-base-color",
       "colorScheme": "light",
       "contrast": "high"
@@ -7411,35 +7291,11 @@
   },
   {
     "name": {
-      "property": "background-grouped-base-color",
-      "colorScheme": "light"
-    },
-    "value": "rgba(243, 243, 243, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
       "property": "background-grouped-layer-1-color",
       "colorScheme": "dark",
       "contrast": "high"
     },
     "value": "rgba(34, 34, 34, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "background-grouped-layer-1-color",
-      "colorScheme": "dark"
-    },
-    "value": "rgba(27, 27, 27, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "background-grouped-layer-1-color",
-      "colorScheme": "light"
-    },
-    "value": "rgba(255, 255, 255, 1)",
     "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
   },
   {
@@ -7454,26 +7310,10 @@
   {
     "name": {
       "property": "background-grouped-layer-2-color",
-      "colorScheme": "dark"
-    },
-    "value": "rgba(44, 44, 44, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "background-grouped-layer-2-color",
       "colorScheme": "light",
       "contrast": "high"
     },
     "value": "rgba(233, 233, 233, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "background-grouped-layer-2-color",
-      "colorScheme": "light"
-    },
-    "value": "rgba(243, 243, 243, 1)",
     "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
   },
   {
@@ -9808,28 +9648,10 @@
     "name": {
       "property": "neutral-extra-subdued-content-color",
       "state": ["default"],
-      "colorScheme": "dark"
-    },
-    "value": "rgba(255, 255, 255, 0.28)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "neutral-extra-subdued-content-color",
-      "state": ["default"],
       "colorScheme": "light",
       "contrast": "high"
     },
     "value": "rgba(0, 0, 0, 0.5)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "neutral-extra-subdued-content-color",
-      "state": ["default"],
-      "colorScheme": "light"
-    },
-    "value": "rgba(0, 0, 0, 0.22)",
     "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
   },
   {
@@ -10198,28 +10020,10 @@
     "name": {
       "property": "notice-content-color",
       "state": ["default"],
-      "colorScheme": "dark"
-    },
-    "value": "rgba(224, 100, 0, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "notice-content-color",
-      "state": ["default"],
       "colorScheme": "light",
       "contrast": "high"
     },
     "value": "rgba(144, 51, 0, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "notice-content-color",
-      "state": ["default"],
-      "colorScheme": "light"
-    },
-    "value": "rgba(194, 78, 0, 1)",
     "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
   },
   {
@@ -10513,15 +10317,6 @@
     "name": {
       "property": "positive-content-color",
       "state": ["default"],
-      "colorScheme": "dark"
-    },
-    "value": "rgba(9, 157, 89, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "positive-content-color",
-      "state": ["default"],
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -10530,15 +10325,6 @@
   },
   {
     "name": {
-      "property": "positive-content-color",
-      "state": ["default"],
-      "colorScheme": "light"
-    },
-    "value": "rgba(5, 131, 78, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
       "property": "quiet-background-color-pressed",
       "colorScheme": "dark",
       "contrast": "high"
@@ -10549,44 +10335,10 @@
   {
     "name": {
       "property": "quiet-background-color-pressed",
-      "colorScheme": "dark"
-    },
-    "value": "rgba(255, 255, 255, 0.11)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "quiet-background-color-pressed",
       "colorScheme": "light",
       "contrast": "high"
     },
     "value": "rgba(0, 0, 0, 0.09)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "quiet-background-color-pressed",
-      "colorScheme": "light"
-    },
-    "value": "rgba(0, 0, 0, 0.05)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "quiet-background-color",
-      "state": ["default"],
-      "colorScheme": "dark"
-    },
-    "value": "rgba(255, 255, 255, 0.0)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "quiet-background-color",
-      "state": ["default"],
-      "colorScheme": "light"
-    },
-    "value": "rgba(0, 0, 0, 0.0)",
     "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
   },
   {
@@ -10603,44 +10355,10 @@
     "name": {
       "property": "quiet-background-color",
       "state": ["hover"],
-      "colorScheme": "dark"
-    },
-    "value": "rgba(255, 255, 255, 0.11)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "quiet-background-color",
-      "state": ["hover"],
       "colorScheme": "light",
       "contrast": "high"
     },
     "value": "rgba(0, 0, 0, 0.09)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "quiet-background-color",
-      "state": ["hover"],
-      "colorScheme": "light"
-    },
-    "value": "rgba(0, 0, 0, 0.05)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "selected",
-      "colorScheme": "dark"
-    },
-    "value": "rgba(255, 255, 255, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "selected",
-      "colorScheme": "light"
-    },
-    "value": "rgba(0, 0, 0, 1)",
     "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
   },
   {
@@ -10683,22 +10401,6 @@
   },
   {
     "name": {
-      "property": "separator-color",
-      "colorScheme": "dark"
-    },
-    "value": "rgba(255, 255, 255, 0.11)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "separator-color",
-      "colorScheme": "light"
-    },
-    "value": "rgba(0, 0, 0, 0.09)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
       "property": "separator-non-opaque",
       "colorScheme": "dark"
     },
@@ -10727,28 +10429,10 @@
     "name": {
       "property": "slider-handle-border-color",
       "state": ["default"],
-      "colorScheme": "dark"
-    },
-    "value": "rgba(175, 175, 175, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "slider-handle-border-color",
-      "state": ["default"],
       "colorScheme": "light",
       "contrast": "high"
     },
     "value": "rgba(41, 41, 41, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "slider-handle-border-color",
-      "state": ["default"],
-      "colorScheme": "light"
-    },
-    "value": "rgba(80, 80, 80, 1)",
     "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
   },
   {
@@ -10765,15 +10449,6 @@
     "name": {
       "property": "slider-handle-border-color",
       "state": ["disabled"],
-      "colorScheme": "dark"
-    },
-    "value": "rgba(255, 255, 255, 0.17)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "slider-handle-border-color",
-      "state": ["disabled"],
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -10783,15 +10458,6 @@
   {
     "name": {
       "property": "slider-handle-border-color",
-      "state": ["disabled"],
-      "colorScheme": "light"
-    },
-    "value": "rgba(0, 0, 0, 0.15)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "slider-handle-border-color",
       "state": ["down"],
       "colorScheme": "dark",
       "contrast": "high"
@@ -10803,28 +10469,10 @@
     "name": {
       "property": "slider-handle-border-color",
       "state": ["down"],
-      "colorScheme": "dark"
-    },
-    "value": "rgba(219, 219, 219, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "slider-handle-border-color",
-      "state": ["down"],
       "colorScheme": "light",
       "contrast": "high"
     },
     "value": "rgba(19, 19, 19, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "slider-handle-border-color",
-      "state": ["down"],
-      "colorScheme": "light"
-    },
-    "value": "rgba(41, 41, 41, 1)",
     "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
   },
   {
@@ -10841,28 +10489,10 @@
     "name": {
       "property": "slider-handle-border-color",
       "state": ["focus"],
-      "colorScheme": "dark"
-    },
-    "value": "rgba(219, 219, 219, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "slider-handle-border-color",
-      "state": ["focus"],
       "colorScheme": "light",
       "contrast": "high"
     },
     "value": "rgba(19, 19, 19, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "slider-handle-border-color",
-      "state": ["focus"],
-      "colorScheme": "light"
-    },
-    "value": "rgba(41, 41, 41, 1)",
     "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
   },
   {
@@ -10879,44 +10509,10 @@
     "name": {
       "property": "slider-handle-border-color",
       "state": ["hover"],
-      "colorScheme": "dark"
-    },
-    "value": "rgba(219, 219, 219, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "slider-handle-border-color",
-      "state": ["hover"],
       "colorScheme": "light",
       "contrast": "high"
     },
     "value": "rgba(19, 19, 19, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "slider-handle-border-color",
-      "state": ["hover"],
-      "colorScheme": "light"
-    },
-    "value": "rgba(41, 41, 41, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "slider-text-content-color",
-      "colorScheme": "dark"
-    },
-    "value": "rgba(255, 255, 255, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "slider-text-content-color",
-      "colorScheme": "light"
-    },
-    "value": "rgba(0, 0, 0, 1)",
     "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
   },
   {
@@ -10931,26 +10527,10 @@
   {
     "name": {
       "property": "slider-track-background-color",
-      "colorScheme": "dark"
-    },
-    "value": "rgba(57, 57, 57, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "slider-track-background-color",
       "colorScheme": "light",
       "contrast": "high"
     },
     "value": "rgba(198, 198, 198, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "slider-track-background-color",
-      "colorScheme": "light"
-    },
-    "value": "rgba(218, 218, 218, 1)",
     "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
   },
   {
@@ -10965,26 +10545,10 @@
   {
     "name": {
       "property": "slider-track-background-fill-color",
-      "colorScheme": "dark"
-    },
-    "value": "rgba(175, 175, 175, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "slider-track-background-fill-color",
       "colorScheme": "light",
       "contrast": "high"
     },
     "value": "rgba(41, 41, 41, 1)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "slider-track-background-fill-color",
-      "colorScheme": "light"
-    },
-    "value": "rgba(80, 80, 80, 1)",
     "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
   },
   {
@@ -11035,26 +10599,10 @@
   {
     "name": {
       "property": "subtle-background-color-pressed",
-      "colorScheme": "dark"
-    },
-    "value": "rgba(255, 255, 255, 0.14)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "subtle-background-color-pressed",
       "colorScheme": "light",
       "contrast": "high"
     },
     "value": "rgba(0, 0, 0, 0.12)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "subtle-background-color-pressed",
-      "colorScheme": "light"
-    },
-    "value": "rgba(0, 0, 0, 0.09)",
     "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
   },
   {
@@ -11071,28 +10619,10 @@
     "name": {
       "property": "subtle-background-color",
       "state": ["default"],
-      "colorScheme": "dark"
-    },
-    "value": "rgba(255, 255, 255, 0.11)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "subtle-background-color",
-      "state": ["default"],
       "colorScheme": "light",
       "contrast": "high"
     },
     "value": "rgba(0, 0, 0, 0.09)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "subtle-background-color",
-      "state": ["default"],
-      "colorScheme": "light"
-    },
-    "value": "rgba(0, 0, 0, 0.05)",
     "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
   },
   {
@@ -11109,28 +10639,10 @@
     "name": {
       "property": "subtle-background-color",
       "state": ["hover"],
-      "colorScheme": "dark"
-    },
-    "value": "rgba(255, 255, 255, 0.14)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "subtle-background-color",
-      "state": ["hover"],
       "colorScheme": "light",
       "contrast": "high"
     },
     "value": "rgba(0, 0, 0, 0.12)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "subtle-background-color",
-      "state": ["hover"],
-      "colorScheme": "light"
-    },
-    "value": "rgba(0, 0, 0, 0.09)",
     "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
   },
   {
@@ -11147,28 +10659,10 @@
     "name": {
       "property": "subtle-border-color",
       "state": ["default"],
-      "colorScheme": "dark"
-    },
-    "value": "rgba(255, 255, 255, 0.17)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "subtle-border-color",
-      "state": ["default"],
       "colorScheme": "light",
       "contrast": "high"
     },
     "value": "rgba(0, 0, 0, 0.22)",
-    "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
-  },
-  {
-    "name": {
-      "property": "subtle-border-color",
-      "state": ["default"],
-      "colorScheme": "light"
-    },
-    "value": "rgba(0, 0, 0, 0.15)",
     "$valueType": "https://opensource.adobe.com/spectrum-design-data/schemas/value-types/color.schema.json"
   },
   {

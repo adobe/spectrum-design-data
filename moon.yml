@@ -97,6 +97,20 @@ tasks:
       - "/packages/design-data/tokens/**/*"
       - "/packages/design-data/relationships/**/*"
       - ".github/scripts/swc-manifest-tokens.test.mjs"
+  # Applies platforms/ios with the real CLI and checks the Spectrum iOS shipped token set.
+  test-ios-manifest-tokens:
+    command:
+      - node
+      - --test
+      - .github/scripts/ios-manifest-tokens.test.mjs
+    deps:
+      - sdk:build
+    inputs:
+      - "/platforms/ios/**/*"
+      - "/.design-data.toml"
+      - "/packages/design-data/tokens/**/*"
+      - "/packages/design-data/relationships/**/*"
+      - ".github/scripts/ios-manifest-tokens.test.mjs"
   # Hub component sync: formatting-only rewrites (#1561) are not content changes (hzje.1).
   test-component-content-changes:
     command:
