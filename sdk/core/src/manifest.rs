@@ -1541,7 +1541,16 @@ mod tests {
     fn incubating_platforms_refine_their_own_implementation_rows() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../platforms");
 
-        let mut graph = make_graph().with_components(real_components());
+        // The web-components manifest filters by real token name keys, so it needs the real tokens.
+        let mut graph = TokenGraph::from_json_dir(&root.join("../packages/design-data/tokens"))
+            .unwrap()
+            .with_components(real_components())
+            .with_relationships(
+                TokenGraph::load_spec_relationships(
+                    &root.join("../packages/design-data/relationships"),
+                )
+                .unwrap(),
+            );
         let resolved = resolved_with_manifest(
             root.join("web-components/manifest.json"),
             repo_schemas_root(),
