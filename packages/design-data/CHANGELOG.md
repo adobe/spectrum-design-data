@@ -1,5 +1,105 @@
 # @adobe/spectrum-design-data
 
+## 4.18.0
+
+### Minor Changes
+
+- [#2387](https://github.com/adobe/spectrum-design-data/pull/2387) [`30f2514`](https://github.com/adobe/spectrum-design-data/commit/30f251455b6a883bb4237093d3cc8df71120f042) Thanks [@GarthDB](https://github.com/GarthDB)! - Remove the `default` state from `menu`: it is the implicit idle state, not an interaction state.
+  - The three menu item background records no longer pin `state: ["default"]`.
+  - `default` is gone from the `states` list of `menu`. The registry term stays as the implicit
+    idle state.
+  - Renders are unchanged. The menu spec sheet shows the idle rows with no state, not `default`.
+
+- [#2393](https://github.com/adobe/spectrum-design-data/pull/2393) [`276c54a`](https://github.com/adobe/spectrum-design-data/commit/276c54a501806744cd8ce6a476e17564f0e6503b) Thanks [@GarthDB](https://github.com/GarthDB)! - Draw interaction state on one item of a collection or slot.
+  - A slot fill takes `state`: one state name (`hover`, `down` or
+    `keyboard-focus`). `{ "component": "radio-button", "state": "keyboard-focus" }` draws that radio
+    button focused and leaves the others in the default state.
+  - An entry of a collection's `items` option takes the same `state` field, so one tab, side
+    navigation item, segmented control item or accordion item can show hover or keyboard focus.
+  - `tabs`, `side-navigation`, `segmented-control` and `accordion` draw a focus ring on an entry whose
+    `state` is `keyboard-focus`, and only on that entry. The ring is present when the new
+    `isFocusVisible` option is set; an entry with `state: keyboard-focus` sets it for its own copy.
+    A request with `keyboard-focus` on the whole component draws no ring, as before. The accordion
+    ring outlines the header, not an expanded item's content. `accordion` items accept `state` in
+    their schema.
+  - A slot fill's own `state` is the only way a nested component takes a state; the request's
+    `states` still apply to the host only. The spec text says so.
+  - `items[].state` is now honored by every collection that declares it, including the `calendar`
+    days and the `list-view` items, which ignored it before.
+  - Renders that set no item state are unchanged.
+
+- [#2397](https://github.com/adobe/spectrum-design-data/pull/2397) [`155e81e`](https://github.com/adobe/spectrum-design-data/commit/155e81e4079d6ff6c9f4d6b4eaba6c2f1d7ab280) Thanks [@GarthDB](https://github.com/GarthDB)! - Behavior contracts can describe a collection inside a popup (menu, picker, list box).
+  - `overlay.initialFocus: "item"` moves the logical focus to the selected item when the popup opens,
+    else the first (the last when opened by ArrowUp). A closed popup passes `navigate-*` to the host.
+  - `collection.selectAndClose` closes the popup when an item chooses in `single` mode and emits
+    `change` with the host option. `collection.itemRole` gives the items a role from a group facet
+    (menu: `menuitemradio`, `menuitemcheckbox`, `menuitem`); vectors read it with `itemRole`.
+  - Relation kinds `controls` and `activedescendant` (to the new `item` relation role). SPEC-126
+    checks them.
+  - Web key bindings for the roles `menu`, `menuitem`, `menuitemcheckbox`, `menuitemradio`,
+    `listbox` and `option`; the accessibility role vocabulary gains `menuitemcheckbox`,
+    `menuitemradio` and `option`.
+  - Virtual focus for a combo box and typeahead are not part of this change.
+
+- [#2384](https://github.com/adobe/spectrum-design-data/pull/2384) [`7dd3d35`](https://github.com/adobe/spectrum-design-data/commit/7dd3d3507e2efa1825b4292caae5643fc0006826) Thanks [@GarthDB](https://github.com/GarthDB)! - Bind `Space` to `activate` for the `radiogroup` web key bindings, so the segmented-control
+  Keyboard block lists the activate row again. `Enter` stays unbound: it does not select a radio,
+  and the segmented-control vector pins that.
+
+- [#2398](https://github.com/adobe/spectrum-design-data/pull/2398) [`0c5e6bf`](https://github.com/adobe/spectrum-design-data/commit/0c5e6bfb980c87ca9e4a25fb4f5c83be72d6121e) Thanks [@GarthDB](https://github.com/GarthDB)! - The spec-sheet Keyboard block also reads the web key bindings of a contract's collection item
+  roles (gridcell, row, treeitem, link, radio, button), not only the root part's role. The
+  calendar, list-view, tree-view and table sheets gain an `activate` row, and a key shared by two
+  roles is listed once. A sheet whose item role has a binding now lists that binding instead of
+  the informative default keys (accordion, breadcrumbs, side-navigation, steplist).
+
+### Patch Changes
+
+- [#2394](https://github.com/adobe/spectrum-design-data/pull/2394) [`6c4cd40`](https://github.com/adobe/spectrum-design-data/commit/6c4cd40135cc1a780faa7cca86d6a850653d42e9) Thanks [@GarthDB](https://github.com/GarthDB)! - Pin card's two rounding records by size (8px at xs and s, 10px at m, l and xl) and
+  its tertiary border colors by state (gray-100 at rest, gray-200 on hover and
+  disabled), as drawn in the Figma Web POC cards. Update the card anatomy review
+  notes. No token value or name changes.
+
+  Also scope card's default and hero-image minimum-height sets with a qualifier,
+  so only the first set applies to the asset-style card.
+
+- [#2392](https://github.com/adobe/spectrum-design-data/pull/2392) [`eb01078`](https://github.com/adobe/spectrum-design-data/commit/eb0107820e97b8260eba499808644f7648213151) Thanks [@GarthDB](https://github.com/GarthDB)! - Mark `form-item` deprecated (archive-only). It is a future Pattern, and its draft
+  anatomy duplicates the field component's container. Its 4 records stay live with
+  their legacy keys.
+
+- [#2401](https://github.com/adobe/spectrum-design-data/pull/2401) [`82da6cb`](https://github.com/adobe/spectrum-design-data/commit/82da6cb6cd974529cbf9e3ecf04f37971a90529c) Thanks [@GarthDB](https://github.com/GarthDB)! - Part-word keys on six more components move from `scope.options` to the flat scope fields.
+  - `object`, `qualifier`, `structure` and `position` (on records that are not a border stroke)
+    now sit beside `part` and `property` on the live records of color-handle, in-field-button,
+    popover, swatch, swatch-group and table.
+  - Records that pin a border stroke position stay as they are.
+  - Token resolution, rendered output, legacy output and spec sheet content are unchanged.
+  - Deprecated records are left as they are.
+
+- [#2402](https://github.com/adobe/spectrum-design-data/pull/2402) [`0f933f6`](https://github.com/adobe/spectrum-design-data/commit/0f933f6e01bf68a885c8b756dd299f37586c41b7) Thanks [@GarthDB](https://github.com/GarthDB)! - Part-word keys on menu and stack-item move from `scope.options` to the flat scope fields.
+  - `object` and `qualifier` now sit beside `part` and `property` on the live records of
+    both components.
+  - Card keeps its `qualifier` values in `scope.options` for now: its default and
+    hero-image qualifiers are not registry terms, so the flat field would add warnings.
+  - Token resolution, rendered output, legacy output and spec sheet content are unchanged.
+  - Deprecated records are left as they are.
+
+- [#2400](https://github.com/adobe/spectrum-design-data/pull/2400) [`7bdacf5`](https://github.com/adobe/spectrum-design-data/commit/7bdacf5549d1f6a3a49ca0711c52d39ccd47b349) Thanks [@GarthDB](https://github.com/GarthDB)! - Part-word keys on 12 components move from `scope.options` to the flat scope fields.
+  - `object`, `qualifier` and `structure` now sit beside `part` and `property` on the live records of
+    action-bar, avatar, bar-panel, breadcrumbs, coach-mark, color-area, color-slider, color-wheel,
+    drop-zone, floating-action-button, steplist and thumbnail.
+  - Token resolution, rendered output, legacy output and spec sheet content are unchanged.
+  - Deprecated records are left as they are.
+
+- [#2407](https://github.com/adobe/spectrum-design-data/pull/2407) [`def2931`](https://github.com/adobe/spectrum-design-data/commit/def293107eb81af5e68849c52aa1f2407692c556) Thanks [@GarthDB](https://github.com/GarthDB)! - Spec sheets keep records that differ only in `scope.attribute` as separate token
+  items instead of merging them into one. No current sheet changes.
+
+- [#2399](https://github.com/adobe/spectrum-design-data/pull/2399) [`68e78d1`](https://github.com/adobe/spectrum-design-data/commit/68e78d14ddfb5cd9741716fe1406798b9d652797) Thanks [@GarthDB](https://github.com/GarthDB)! - Spec sheets read `object`, `qualifier`, `structure` and `position` from the flat scope fields.
+  - A record that keeps these keys in `scope` instead of `scope.options` shows the same row
+    conditions, so moving them leaves every sheet unchanged.
+  - Key order inside a row's conditions follows the record, so it can differ for moved records.
+
+- [#2404](https://github.com/adobe/spectrum-design-data/pull/2404) [`59ef387`](https://github.com/adobe/spectrum-design-data/commit/59ef3877aae477e38bd57be36043932aa1dc3768) Thanks [@GarthDB](https://github.com/GarthDB)! - Drop the `default` state from two of tree-view's selected-row background pins and from
+  its label color pin. They select without it. Five pins keep `default` because dropping
+  it changes a render or the radius selection. No rendered change.
+
 ## 4.17.0
 
 ### Minor Changes

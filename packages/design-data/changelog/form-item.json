@@ -57,6 +57,25 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.18.0",
+      "version": "2.0.0",
+      "bump": "major",
+      "date": "2026-12-04",
+      "commit": "d66362a118ce9b370d841f228b73ee2e0b35bb8a",
+      "commits": [
+        {
+          "commit": "eb0107820e97b8260eba499808644f7648213151",
+          "date": "2026-12-03",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2392,"title":"chore(design-data): archive form-item as a Pattern candidate","url":"https://github.com/adobe/spectrum-design-data/pull/2392"},
+          "entries": [
+            {"id":"eb010782-0","kind":"component","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"form-item/anatomyReview","name":"anatomyReview","fields":[{"path":"anatomyReview.notes","before":"Figma S2 Web Field label page plus the label/field/help-text spacing relationship; RSP Field.tsx:118-166 (asterisk inside field-label). The field itself is another component, not a part.","after":"Archive-only: form-item is a Pattern candidate, not a component. Its two draft parts (field-label, help-text) duplicate the field component's container. Its 4 records stay live with their legacy keys. Sources: Figma S2 Web Field label page plus the label/field/help-text spacing relationship; RSP Field.tsx:118-166 (asterisk inside field-label)."}]},
+            {"id":"eb010782-1","kind":"lifecycle","change":"updated","class":"api","bump":"major","indirect":false,"contexts":[],"record":"form-item/lifecycle","name":"lifecycle","fields":[{"path":"lifecycle.deprecatedIn","after":"1.0.0-draft"}]},
+            {"id":"eb010782-2","kind":"lifecycle","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"form-item/lifecycle","name":"lifecycle","fields":[{"path":"lifecycle.deprecatedComment","after":"Archive-only: form-item is a Pattern candidate, not a component; its anatomy duplicates the field component's container. Its records stay frozen and keep their legacy keys."}]}
+          ]
+        }
+      ]
     }
   ]
 }

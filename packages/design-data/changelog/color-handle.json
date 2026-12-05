@@ -278,6 +278,25 @@
           "metadata": {"count":1,"fields":["scope.between.from","scope.between.to","scope.options.from","scope.options.to"]}
         }
       ]
+    },
+    {
+      "release": "4.18.0",
+      "version": "3.0.2",
+      "bump": "patch",
+      "date": "2026-12-04",
+      "commit": "d66362a118ce9b370d841f228b73ee2e0b35bb8a",
+      "commits": [
+        {
+          "commit": "82da6cb6cd974529cbf9e3ecf04f37971a90529c",
+          "date": "2026-12-04",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2401,"title":"refactor(design-data): flat scope part words, slice 3","url":"https://github.com/adobe/spectrum-design-data/pull/2401"},
+          "entries": [
+            {"id":"82da6cb6-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"opacity","options":null},"record":"3c2d7d35-243f-5556-9a2d-2b2bc05ef6a3","name":"opacity","fields":[{"path":"scope.options.position","before":"inner"}]},
+            {"id":"82da6cb6-1","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"opacity","options":null},"record":"f9edf98b-f2ef-5547-8977-2529b7c3e000","name":"opacity","fields":[{"path":"scope.options.position","before":"outer"}]}
+          ],
+          "metadata": {"count":7,"fields":["scope.object","scope.options.object","scope.options.position","scope.options.structure","scope.position","scope.structure"]}
+        }
+      ]
     }
   ]
 }

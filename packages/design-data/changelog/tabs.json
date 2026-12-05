@@ -584,6 +584,26 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.18.0",
+      "version": "3.3.0",
+      "bump": "minor",
+      "date": "2026-12-04",
+      "commit": "d66362a118ce9b370d841f228b73ee2e0b35bb8a",
+      "commits": [
+        {
+          "commit": "276c54a501806744cd8ce6a476e17564f0e6503b",
+          "date": "2026-12-04",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2393,"title":"feat(design-data): draw interaction state on one item of a collection or slot","url":"https://github.com/adobe/spectrum-design-data/pull/2393"},
+          "entries": [
+            {"id":"276c54a5-0","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"tabs/options/isFocusVisible","name":"isFocusVisible","fields":[],"after":{"type":"boolean","default":false,"description":"Whether the item shows the keyboard focus ring. Per item it is items[].state set to keyboard-focus."}},
+            {"id":"276c54a5-1","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"tabs/anatomy/focus-indicator","name":"focus-indicator","fields":[{"path":"presentWhen.options.isFocusVisible","after":true},{"path":"presentWhen.states","before":["keyboard-focus"]}]},
+            {"id":"276c54a5-2","kind":"visual-part","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":[],"record":"tabs/visual/parts/focus-indicator","name":"focus-indicator","fields":[]},
+            {"id":"276c54a5-3","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"tabs/visual/parts/tab-item","name":"tab-item","fields":[{"path":"children","before":["row","selection-indicator"],"after":["row","selection-indicator","focus-indicator"]}]}
+          ]
+        }
+      ]
     }
   ]
 }
