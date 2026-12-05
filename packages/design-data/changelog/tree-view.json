@@ -796,6 +796,39 @@
           "metadata": {"count":1,"fields":["scope.between.from","scope.between.to","scope.options.from","scope.options.to"]}
         }
       ]
+    },
+    {
+      "release": "4.18.0",
+      "version": "2.1.2",
+      "bump": "patch",
+      "date": "2026-12-04",
+      "commit": "d66362a118ce9b370d841f228b73ee2e0b35bb8a",
+      "commits": [
+        {
+          "commit": "7bdacf5549d1f6a3a49ca0711c52d39ccd47b349",
+          "date": "2026-12-04",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2400,"title":"feat(design-data): move part-word keys to flat scope on 12 components","url":"https://github.com/adobe/spectrum-design-data/pull/2400"},
+          "entries": [],
+          "metadata": {"count":2,"fields":["scope.object","scope.options.object"]}
+        },
+        {
+          "commit": "0f933f6e01bf68a885c8b756dd299f37586c41b7",
+          "date": "2026-12-04",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2402,"title":"refactor(design-data): flat scope part words, slice 4","url":"https://github.com/adobe/spectrum-design-data/pull/2402"},
+          "entries": [],
+          "metadata": {"count":8,"fields":["scope.object","scope.options.object","scope.options.qualifier","scope.qualifier"]}
+        },
+        {
+          "commit": "59ef3877aae477e38bd57be36043932aa1dc3768",
+          "date": "2026-12-04",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2404,"title":"feat(design-data): drop default from tree-view selected and label pins","url":"https://github.com/adobe/spectrum-design-data/pull/2404"},
+          "entries": [
+            {"id":"59ef3877-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Background"],"scope":{"property":"color","options":{"state":["selected"]}},"record":"fba9e9ed-088d-5c95-8fdf-b704059ead08","name":"color[state=?]","fields":[{"path":"scope.options.state","before":["selected","default"],"after":["selected"]}]},
+            {"id":"59ef3877-1","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Background"],"scope":{"property":"color","options":{"state":["selected"]}},"record":"48bd927e-838c-56df-9ac2-6b25fb09fbee","name":"color[state=?]","fields":[{"path":"scope.options.state","before":["selected","default"],"after":["selected"]}]},
+            {"id":"59ef3877-2","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label and icon"],"scope":{"property":"content-color","options":null},"record":"cdd6e60e-31b1-5e5b-a2e2-af94467cc09c","name":"content-color","fields":[{"path":"scope.options.state","before":["default"]}]}
+          ]
+        }
+      ]
     }
   ]
 }

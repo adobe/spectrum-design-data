@@ -620,6 +620,22 @@
           "metadata": {"count":1,"fields":["scope.between.from","scope.between.to","scope.options.from","scope.options.to"]}
         }
       ]
+    },
+    {
+      "release": "4.18.0",
+      "version": "2.2.2",
+      "bump": "patch",
+      "date": "2026-12-04",
+      "commit": "d66362a118ce9b370d841f228b73ee2e0b35bb8a",
+      "commits": [
+        {
+          "commit": "0f933f6e01bf68a885c8b756dd299f37586c41b7",
+          "date": "2026-12-04",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2402,"title":"refactor(design-data): flat scope part words, slice 4","url":"https://github.com/adobe/spectrum-design-data/pull/2402"},
+          "entries": [],
+          "metadata": {"count":1,"fields":["scope.object","scope.options.object","scope.options.qualifier","scope.qualifier"]}
+        }
+      ]
     }
   ]
 }
