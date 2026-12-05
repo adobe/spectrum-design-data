@@ -55,7 +55,9 @@
 //!   "Popup collections"): `initialFocus: "item"` focuses the selected item (else the first, or the
 //!   last after `navigate-previous`) when `open` turns `true`; while it is closed `navigate-*` reaches
 //!   the host's transitions; `collection.selectAndClose` sets the host option `false` when an item
-//!   chooses in `single` mode; `collection.itemRole` picks the role an item's keys are looked up under.
+//!   chooses in `single` mode; `collection.itemRole` picks the role an item's keys are looked up under;
+//!   `overlay.virtualFocus` keeps the logical focus on the `initialFocus` part (a combo box's input)
+//!   and exposes the focused item as `aria-activedescendant` (`expect.activeDescendant`).
 //! * `emit` lists the events a step raised (`{ name: { option: new value } }`), not a running
 //!   total. An expected event matches exactly (same options and values). A vector may set
 //!   `emitOptions: "listed"` to check only the options it lists: for a role key vector that runs on
@@ -163,6 +165,9 @@ pub struct TraceStep {
 #[serde(rename_all = "camelCase")]
 pub struct GroupTrace {
     pub focused: usize,
+    /// `overlay.virtualFocus` only: the item `aria-activedescendant` names (`null`: none).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub active_descendant: Option<Option<usize>>,
     pub items: Vec<ItemTrace>,
 }
 
@@ -423,6 +428,7 @@ fn check_relations(
     m: &Machine,
     want: &Value,
     facets: &BTreeMap<String, String>,
+    no_descendant: bool,
     n: usize,
     failures: &mut Vec<String>,
 ) {
@@ -450,7 +456,9 @@ fn check_relations(
                 && r.get("kind").and_then(Value::as_str) == Some(kind)
                 && r.get("to") == Some(to)
         });
+        // A virtually focused popup names no item until an arrow key focuses one.
         let exposed = match found.and_then(|r| r.get("when")) {
+            _ if no_descendant && kind == "activedescendant" => false,
             None => found.is_some(),
             Some(g) => match holds(g, facets) {
                 Ok(h) => h,
@@ -1022,10 +1030,27 @@ fn dispatch(
 ) -> Result<Vec<Value>, String> {
     if let Some(g) = group.as_mut() {
         g.edge_last = intent == "navigate-previous";
+        g.navigated = NAVIGATION.contains(&intent);
+        // Typing changes the list: no item stays virtually focused.
+        if intent == "input" {
+            g.active = false;
+        }
     }
     // A closed popup has no items to move over: `navigate-*` reaches the host's own transitions
     // (ArrowDown on a closed picker opens it).
     let closed_popup = group.as_ref().is_some_and(|g| g.popup()) && !run.is_open();
+    if let Some(g) = group.as_mut().filter(|_| run.is_open()) {
+        if intent == "activate" {
+            if let Some(raised) = g.choose_virtual(&run.facets())? {
+                return Ok(raised);
+            }
+        }
+        if g.virtual_focus() && !g.active && matches!(intent, "navigate-next" | "navigate-previous")
+        {
+            g.focus_virtually()?;
+            return Ok(vec![]);
+        }
+    }
     match group {
         Some(g) if NAVIGATION.contains(&intent) && !closed_popup => {
             g.navigate(&run.facets(), run.registry, intent, run.axis.as_deref())
@@ -1081,9 +1106,15 @@ fn run_vector(
     }
     if session.group.is_none() {
         for e in expects.into_iter().flatten() {
-            if let Some(k) = ["items", "focused", "itemAria", "itemRole"]
-                .into_iter()
-                .find(|k| e.get(k).is_some())
+            if let Some(k) = [
+                "items",
+                "focused",
+                "itemAria",
+                "itemRole",
+                "activeDescendant",
+            ]
+            .into_iter()
+            .find(|k| e.get(k).is_some())
             {
                 return Err(format!(
                     "expects `{k}`, but the vector starts no `items`, so there is no group to check"
@@ -1165,7 +1196,16 @@ fn run_vector(
                 }
             }
             if let Some(want) = e.get("relations") {
-                check_relations(m, want, &facets, n, &mut failures);
+                check_relations(
+                    m,
+                    want,
+                    &facets,
+                    group
+                        .as_ref()
+                        .is_some_and(|g| g.virtual_focus() && !g.active),
+                    n,
+                    &mut failures,
+                );
             }
             if let Some(v) = e.get("axisAria") {
                 match v.as_object() {
@@ -1407,6 +1447,14 @@ fn check_overlay(o: &Value, m: &Machine, out: &mut Vec<String>) {
     if let Err(e) = initial_focus(o, &m.parts) {
         out.push(e);
     }
+    if o.get("virtualFocus") == Some(&Value::Bool(true)) {
+        if !o.get("initialFocus").is_some_and(Value::is_object) {
+            out.push("the overlay's `virtualFocus` keeps the focus on the part `initialFocus` names, so `initialFocus` must be `{ part }`".into());
+        }
+        if o.get("restoreFocus") == Some(&Value::Bool(true)) {
+            out.push("the overlay's `virtualFocus` never moves the focus off its part, so `restoreFocus` must be `false`".into());
+        }
+    }
     let modal = o.get("modal") == Some(&Value::Bool(true));
     let exposes = m
         .semantics
@@ -1491,6 +1539,12 @@ pub fn check_contract(
     }
     if let Some(o) = contract.get("overlay") {
         check_overlay(o, &m, &mut out);
+        if o.get("virtualFocus") == Some(&Value::Bool(true)) && contract.get("collection").is_none()
+        {
+            out.push(
+                "the overlay's `virtualFocus` is set, but the contract has no `collection`".into(),
+            );
+        }
         if o.get("initialFocus") == Some(&json!("item")) && contract.get("collection").is_none() {
             out.push(
                 "the overlay's `initialFocus` is `item`, but the contract has no `collection`"
