@@ -642,6 +642,8 @@ struct Item {
     name: String,
     uuid: Option<String>,
     property: String,
+    /// `scope.part`: records that differ only in it stay separate items.
+    part: Option<String>,
     /// `scope.attribute`: records that differ only in it stay separate items.
     attribute: Option<String>,
     values: Map<String, Value>,
@@ -979,6 +981,9 @@ impl Ctx<'_> {
         for r in recs {
             let scope = r.get("scope").unwrap_or(&Value::Null);
             let prop = s(scope, "property").unwrap_or("");
+            // A color record's identity is its (part, attribute) pair; for other records the
+            // part stays out of the key, so one token on several parts is still one item.
+            let part = s(scope, "part").filter(|_| s(scope, "attribute").is_some());
             let attribute = s(scope, "attribute");
             for (i, tok) in record_tokens(self.graph, r).into_iter().enumerate() {
                 // A group expands to several members but is one record.
@@ -1024,6 +1029,7 @@ impl Ctx<'_> {
                         && i.name == name
                         && i.concept == concept
                         && i.property == prop
+                        && i.part.as_deref() == part
                         && i.attribute.as_deref() == attribute
                 }) {
                     it.values.extend(entries);
@@ -1052,6 +1058,7 @@ impl Ctx<'_> {
                     name,
                     uuid: s(r, "$ref").map(String::from),
                     property: prop.to_string(),
+                    part: part.map(String::from),
                     attribute: attribute.map(String::from),
                     values: Map::from_iter(entries),
                 });
@@ -1831,6 +1838,35 @@ mod tests {
         let sheet = sheet_of(&[
             json!({"component": "widget", "property": "color", "attribute": "border"}),
             json!({"component": "widget", "property": "color", "attribute": "border"}),
+        ]);
+        assert_eq!(rows_of(&sheet)[0]["items"].as_array().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn switch_border_track_and_background_handle_stay_separate_items() {
+        let sheet = sheet_of(&[
+            json!({"component": "widget", "property": "color", "part": "track", "attribute": "border"}),
+            json!({"component": "widget", "property": "color", "part": "handle", "attribute": "background"}),
+        ]);
+        let rows = rows_of(&sheet);
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0]["items"].as_array().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn color_records_on_two_parts_with_one_attribute_stay_separate_items() {
+        let sheet = sheet_of(&[
+            json!({"component": "widget", "property": "color", "part": "track", "attribute": "background"}),
+            json!({"component": "widget", "property": "color", "part": "handle", "attribute": "background"}),
+        ]);
+        assert_eq!(rows_of(&sheet)[0]["items"].as_array().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn records_without_an_attribute_on_two_parts_still_merge() {
+        let sheet = sheet_of(&[
+            json!({"component": "widget", "property": "width", "part": "track"}),
+            json!({"component": "widget", "property": "width", "part": "handle"}),
         ]);
         assert_eq!(rows_of(&sheet)[0]["items"].as_array().unwrap().len(), 1);
     }
