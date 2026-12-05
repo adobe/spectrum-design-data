@@ -1908,6 +1908,7 @@ rules:
       `deprecated: true`.
     message: "Relationship record {index} has scope.property '{property}', which the registry marks deprecated"
     spec_ref: spec/relationship-format.md#color
+    introduced_in: "1.0.0-draft"
 
   - id: SPEC-132
     name: manifest-override-matches-a-token
