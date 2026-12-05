@@ -824,6 +824,12 @@
               "type": "integer",
               "minimum": 0,
               "description": "A group contract: the index of the item the logical focus starts on (default 0)."
+            },
+            "composed": {
+              "type": "object",
+              "propertyNames": { "$ref": "#/$defs/name" },
+              "additionalProperties": { "type": "object" },
+              "description": "A composing contract: per alias (a key of `composes`), the start object of the composed session, with the same keys as this `start` (options, environment properties, and for a collection `items` and `focused`; a composed contract that composes in turn may carry its own `composed`). The session starts from it each time the host's `open` turns `true`. An alias with no entry starts from the composed contract's own defaults."
             }
           },
           "description": "Start values of options, plus environment properties such as `direction` (`ltr`, `rtl`)."
@@ -906,6 +912,10 @@
                     },
                     "additionalProperties": false,
                     "description": "Time passes. The runner adds `ms` to its clock and raises `timeout`; the contract says what `timeout` does."
+                  },
+                  "in": {
+                    "$ref": "#/$defs/name",
+                    "description": "A composing contract: advance the clock of the composed session of this alias (a key of `composes`) instead of the host's. A host tick does not advance a composed session's clock."
                   }
                 },
                 "additionalProperties": false

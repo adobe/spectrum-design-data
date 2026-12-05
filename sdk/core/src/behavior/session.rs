@@ -29,8 +29,9 @@ use serde_json::{json, Map, Value};
 
 use super::group::Group;
 use super::{
-    binding_axis, binding_intents, binds_key, dispatch, flatten, holds, init_options,
-    initial_focus, item_of, norm, part_role, Machine, Run, TraceStep, MAX_CLOCK_MS,
+    binding_axis, binding_intents, binds_key, child_of, composed_of, dispatch, flatten, holds,
+    init_options, initial_focus, item_of, norm, part_role, Children, ComposedTrace, Machine, Run,
+    TraceStep, MAX_CLOCK_MS,
 };
 use crate::graph::BehaviorPatternRecord;
 use crate::registry::RegistryData;
@@ -41,6 +42,8 @@ pub struct Model {
     pub(super) machine: Arc<Machine>,
     pub(super) item: Option<Result<Arc<Machine>, String>>,
     pub(super) contract: Arc<Value>,
+    /// The contracts it `composes`, by alias: each runs as its own session while `open` is true.
+    pub(super) children: Children,
 }
 
 /// A value a run reads: borrowed for a run that lives within a scope, or shared (`Arc`) for one
@@ -70,17 +73,28 @@ impl<T> std::ops::Deref for Held<'_, T> {
 }
 
 impl Model {
-    /// `contracts` are the contracts a `collection`'s named `item` is looked up in (an inline
-    /// `item` needs none). Fails when the contract extends a pattern that does not exist.
+    /// `contracts` are the contracts a `collection`'s named `item` and each `composes` component
+    /// are looked up in (an inline `item` needs none). Fails when the contract extends a pattern
+    /// that does not exist or composes a component with no contract.
     pub fn new(
         contract: &Value,
         patterns: &[BehaviorPatternRecord],
         contracts: &[Value],
     ) -> Result<Self, String> {
+        Self::build(contract, patterns, contracts, 0)
+    }
+
+    pub(super) fn build(
+        contract: &Value,
+        patterns: &[BehaviorPatternRecord],
+        contracts: &[Value],
+        depth: usize,
+    ) -> Result<Self, String> {
         Ok(Model {
             machine: Arc::new(flatten(contract, patterns)?),
             item: item_of(contract, patterns, contracts).map(|r| r.map(Arc::new)),
             contract: Arc::new(contract.clone()),
+            children: composed_of(contract, patterns, contracts, depth)?,
         })
     }
 
@@ -99,6 +113,9 @@ pub struct Session<'a> {
     pub(super) group: Option<Group<'a>>,
     pub(super) focus: Option<String>,
     last: (Value, Vec<Value>),
+    children: Children,
+    sessions: Vec<(String, Box<Session<'a>>)>,
+    composed_start: Map<String, Value>,
 }
 
 impl<'a> Session<'a> {
@@ -125,6 +142,7 @@ impl<'a> Session<'a> {
             registry,
             Held::Ref(capabilities),
             bindings.map(Held::Ref),
+            &model.children,
             start,
         )
     }
@@ -148,6 +166,7 @@ impl<'a> Session<'a> {
             registry,
             Held::Own(capabilities),
             bindings.map(Held::Own),
+            &model.children,
             start,
         )
     }
@@ -161,6 +180,7 @@ impl<'a> Session<'a> {
     }
 
     /// [`Session::new`] over the pieces of a [`Model`], so the vector runner can borrow them.
+    #[allow(clippy::too_many_arguments)]
     pub(super) fn from_parts(
         m: Held<'a, Machine>,
         item: Option<Result<Held<'a, Machine>, String>>,
@@ -168,6 +188,7 @@ impl<'a> Session<'a> {
         registry: &'a RegistryData,
         capabilities: Held<'a, HashSet<String>>,
         bindings: Option<Held<'a, Value>>,
+        children: &Children,
         start: &Map<String, Value>,
     ) -> Result<Self, String> {
         let mut start = start.clone();
@@ -188,6 +209,19 @@ impl<'a> Session<'a> {
                 return Err("start lists `items`, but the contract has no `collection`".into())
             }
         };
+        let composed_start = match start.remove("composed") {
+            Some(Value::Object(o)) => o,
+            None => Map::new(),
+            Some(_) => return Err("start `composed` must be an object by alias".into()),
+        };
+        if let Some(a) = composed_start
+            .keys()
+            .find(|a| child_of(children, a).is_none())
+        {
+            return Err(format!(
+                "start `composed` names '{a}', which the contract does not compose"
+            ));
+        }
         start.remove("items");
         start.remove("focused");
         let run = Run {
@@ -210,12 +244,15 @@ impl<'a> Session<'a> {
             }
             let virtual_focus = o.get("virtualFocus") == Some(&Value::Bool(true));
             focus = Some(if run.is_open() || virtual_focus {
-                initial_focus(o, &m.parts)?
+                initial_focus(o, &m.parts, Some(children))?
             } else {
                 "trigger".into()
             });
         }
-        Ok(Session {
+        if !children.is_empty() && !m.facets.contains_key("open") {
+            return Err("the contract `composes`, but declares no facet `open`".into());
+        }
+        let mut session = Session {
             m,
             contract,
             bindings,
@@ -223,7 +260,49 @@ impl<'a> Session<'a> {
             group,
             focus,
             last: (Value::Null, Vec::new()),
-        })
+            children: children.clone(),
+            sessions: Vec::new(),
+            composed_start,
+        };
+        if session.run.is_open() {
+            session.spawn_composed()?;
+        }
+        Ok(session)
+    }
+
+    /// Starts each composed session from its `start.composed` entry (empty when there is none).
+    fn spawn_composed(&mut self) -> Result<(), String> {
+        for (alias, model) in &self.children {
+            let child = Session::from_parts(
+                Held::Own(model.machine.clone()),
+                Session::item_of(model),
+                Held::Own(model.contract.clone()),
+                self.run.registry,
+                self.run.caps.clone(),
+                self.bindings.clone(),
+                &model.children,
+                self.composed_start
+                    .get(alias)
+                    .and_then(Value::as_object)
+                    .unwrap_or(&Map::new()),
+            )
+            .map_err(|e| format!("composed '{alias}': {e}"))?;
+            self.sessions.push((alias.clone(), Box::new(child)));
+        }
+        Ok(())
+    }
+
+    /// Whether the contract composes `alias`.
+    pub(super) fn composes(&self, alias: &str) -> bool {
+        child_of(&self.children, alias).is_some()
+    }
+
+    /// The live session of a composed contract, `None` while the host is closed.
+    pub(super) fn composed_session(&self, alias: &str) -> Option<&Session<'a>> {
+        self.sessions
+            .iter()
+            .find(|(a, _)| a == alias)
+            .map(|(_, b)| &**b)
     }
 
     /// Applies one step and returns the events it raised. A step is one of the vector step forms:
@@ -251,6 +330,19 @@ impl<'a> Session<'a> {
     /// The one place a step is applied. `n` is the 1-based step number when a vector runs it: the
     /// messages then say "step n" and name the vector, as the runner reports them.
     pub(super) fn step_at(&mut self, s: &Value, n: Option<usize>) -> Result<Vec<Value>, String> {
+        let target = s
+            .get("in")
+            .or_else(|| s.get("input").and_then(|i| i.get("in")))
+            .and_then(Value::as_str);
+        match target {
+            Some(alias) => self.step_in(alias, s, n),
+            None => self.apply(s, n),
+        }
+    }
+
+    /// A step in the host itself.
+    fn apply(&mut self, s: &Value, n: Option<usize>) -> Result<Vec<Value>, String> {
+        let open_before = !self.children.is_empty() && self.run.is_open();
         let m = &*self.m;
         let overlay = self.contract.get("overlay");
         let (run, group) = (&mut self.run, &mut self.group);
@@ -412,7 +504,7 @@ impl<'a> Session<'a> {
             }
         }
         if let Some(o) = overlay.filter(|o| o.get("virtualFocus") != Some(&Value::Bool(true))) {
-            run.track_focus(&mut self.focus, o, was_open)
+            run.track_focus(&mut self.focus, o, was_open, &self.children)
                 .map_err(at_step)?;
             if !was_open && run.is_open() && self.focus.as_deref() == Some("item") {
                 if let Some(g) = group.as_mut() {
@@ -427,6 +519,43 @@ impl<'a> Session<'a> {
                 g.active = false;
             } else if !was_open && g.navigated {
                 g.focus_virtually().map_err(at_step)?;
+            }
+        }
+        if !self.children.is_empty() {
+            match (open_before, self.run.is_open()) {
+                (false, true) => self.spawn_composed().map_err(at_step)?,
+                (true, false) => self.sessions.clear(),
+                _ => {}
+            }
+        }
+        self.last = (s.clone(), raised.clone());
+        Ok(raised)
+    }
+
+    /// A step `in` a composed session: the child applies it with its own transitions, bindings and
+    /// group, and the events it raises reach the host prefixed with the alias. The host's own
+    /// state and its one logical focus are untouched.
+    fn step_in(&mut self, alias: &str, s: &Value, n: Option<usize>) -> Result<Vec<Value>, String> {
+        let at_step = |e: String| match n {
+            Some(n) => format!("step {n}: {e}"),
+            None => e,
+        };
+        let child = self
+            .sessions
+            .iter_mut()
+            .find(|(a, _)| a == alias)
+            .map(|(_, c)| c)
+            .ok_or_else(|| {
+                at_step(format!(
+                    "the step is `in` '{alias}', which is not an open composed session (a composed session lives while `open` is true)"
+                ))
+            })?;
+        let mut raised = child.apply(s, n)?;
+        for ev in &mut raised {
+            if let Some(o) = ev.as_object_mut() {
+                for (k, v) in std::mem::take(o) {
+                    o.insert(format!("{alias}.{k}"), v);
+                }
             }
         }
         self.last = (s.clone(), raised.clone());
@@ -454,6 +583,14 @@ impl<'a> Session<'a> {
             raised: self.last.1.clone(),
             focus: self.focus.clone(),
             group: self.group.as_ref().map(Group::trace),
+            composed: (!self.children.is_empty()).then(|| {
+                ComposedTrace({
+                    self.sessions
+                        .iter()
+                        .map(|(a, c)| (a.clone(), c.snapshot()))
+                        .collect()
+                })
+            }),
         }
     }
 }

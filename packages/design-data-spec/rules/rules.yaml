@@ -1684,8 +1684,7 @@ rules:
       behavior contract and MUST NOT close a composition cycle, and a contract that composes MUST
       declare the facet `open`. An `initialFocus` part MUST be an anatomy part of the component,
       or an `alias.part` whose alias `composes` declares and whose part is an anatomy part of the
-      composed component. A contract that uses `composes` is also reported as not yet executable
-      (the runner ignores it) until the runner executes composition.
+      composed component.
     message: "Behavior contract of '{component}' {problem}"
     spec_ref: spec/behavior-contract.md#validation
     introduced_in: "1.0.0-draft"
