@@ -78,14 +78,25 @@ test("gaps listed in the baseline pass", () => {
   assert.equal(result.status, 0);
 });
 
-test("a baseline entry that no longer reports is named but does not fail", () => {
+test("a baseline entry that no longer reports fails and names the entry", () => {
   const result = withBaseline(
     "platform-recipes-spec076.json",
     "platform-recipes-baseline-stale.json",
   );
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /1 baseline gap\(s\) no longer report/);
+  assert.match(result.stderr, /SPEC-076 \.\/visuals\/c\.json gone/);
+  assert.match(result.stderr, /must be removed/);
+  assert.match(result.stderr, /--print-baseline/);
+  assert.doesNotMatch(result.stdout, /every recipe binding resolves/);
+});
+
+test("removing the fixed entry makes the guard pass again", () => {
+  const result = withBaseline(
+    "platform-recipes-spec076.json",
+    "platform-recipes-baseline-full.json",
+  );
   assert.equal(result.status, 0);
-  assert.match(result.stdout, /1 baseline gap\(s\) no longer report/);
-  assert.match(result.stdout, /c\.json gone/);
 });
 
 test("another platform's gaps are not covered by the baseline", () => {

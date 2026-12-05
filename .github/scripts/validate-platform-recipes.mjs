@@ -58,7 +58,7 @@ export function findGaps(report) {
 export const gapKey = (gap) => `${gap.rule_id} ${gap.file} ${gap.message}`;
 
 // Only SPEC-076 gaps can be baselined, each as many times as the baseline lists it. A listed
-// gap that no longer reports is `stale`: not a failure, but the baseline can shrink.
+// gap that no longer reports is `stale`: a failure, so the baseline only shrinks.
 export function applyBaseline(gaps, baselined = []) {
   const left = new Map();
   for (const key of baselined) left.set(key, (left.get(key) ?? 0) + 1);
@@ -91,10 +91,13 @@ function baselineFor(id) {
 
 function printStale(label, stale) {
   if (stale.length === 0) return;
-  console.log(
-    `${label}: ${stale.length} baseline gap(s) no longer report; remove them from the baseline:`,
+  console.error(
+    `${label}: ${stale.length} baseline gap(s) no longer report: they are fixed and must be removed from .github/scripts/platform-recipe-gaps-baseline.json (the baseline only shrinks):`,
   );
-  for (const key of stale) console.log(`  ${key}`);
+  for (const key of stale) console.error(`  ${key}`);
+  console.error(
+    "  `node .github/scripts/validate-platform-recipes.mjs --print-baseline` prints the current SPEC-076 lines to regenerate it.",
+  );
 }
 
 function printGaps(label, gaps) {
@@ -127,6 +130,10 @@ function main() {
     );
     const { unexpected: gaps, stale } = applyBaseline(all, baselineFor(label));
     printStale(label, stale);
+    if (stale.length > 0) {
+      if (gaps.length > 0) printGaps(label, gaps);
+      process.exit(1);
+    }
     if (gaps.length === 0) {
       console.log(passLine(label, all.length - gaps.length));
       process.exit(0);
@@ -217,6 +224,10 @@ function main() {
     const all = findGaps(report);
     const { unexpected: gaps, stale } = applyBaseline(all, baselineFor(id));
     printStale(id, stale);
+    if (stale.length > 0) {
+      failed = true;
+      if (gaps.length === 0) continue;
+    }
     if (process.argv.includes("--print-baseline")) {
       console.log(
         JSON.stringify(

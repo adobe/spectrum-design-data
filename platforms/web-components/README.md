@@ -53,6 +53,13 @@ match neither.
   against fraction for the genai and premium gradient stops (`33%` and `67%` against `0.3333` and `0.6666`),
   and font weights as words against numbers.
 
+### Recipe-gap baseline
+
+Foundation recipes that bind a token this platform does not ship cannot resolve here, so the recipe guard
+(`.github/scripts/validate-platform-recipes.mjs`) lists those gaps in
+`.github/scripts/platform-recipe-gaps-baseline.json`. The baseline only ever shrinks: a new gap fails the
+guard, and so does a listed gap that no longer reports (remove it; `--print-baseline` regenerates the list).
+
 ### Known limits
 
 * Aliases and relationships that point at a token the platform excluded are not re-pointed by the engine:
