@@ -1,0 +1,10 @@
+{
+  "layer": 2,
+  "errors": [
+    {
+      "rule_id": "SPEC-130",
+      "severity": "warning",
+      "message_pattern": ".*Color relationship record 0 is bound by recipe props that need 2 different attributes.*"
+    }
+  ]
+}

@@ -130,6 +130,8 @@ pub struct RegistryData {
     environment: HashMap<String, EnvironmentEntry>,
     /// Component name → exemption reason (`behavior-exemptions.json`).
     behavior_exemptions: HashMap<String, String>,
+    /// Property-term ids flagged `deprecated: true` in `property-terms.json` (SPEC-131).
+    deprecated_properties: HashSet<String>,
 }
 
 /// A property of the environment from `environment.json` (for example `direction`): the values it
@@ -226,6 +228,18 @@ fn parse_state_precedence(json_str: &str) -> HashMap<String, u32> {
         }
     }
     map
+}
+
+/// Ids of the entries flagged `deprecated: true` in a registry JSON file.
+fn parse_deprecated(json_str: &str) -> HashSet<String> {
+    let v: Value = serde_json::from_str(json_str).expect("embedded registry JSON must be valid");
+    v.get("values")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter(|e| e.get("deprecated").and_then(Value::as_bool) == Some(true))
+        .filter_map(|e| e.get("id").and_then(Value::as_str).map(String::from))
+        .collect()
 }
 
 /// Parse a registry JSON file into a set of value IDs (and their aliases).
@@ -427,6 +441,7 @@ impl RegistryData {
                 token_names: build_token_name_map(),
                 anatomy_standalone_scope: parse_standalone_scope_ids(ANATOMY_TERMS_JSON),
                 state_precedence: parse_state_precedence(STATES_JSON),
+                deprecated_properties: parse_deprecated(PROPERTY_TERMS_JSON),
             }
         })
     }
@@ -452,6 +467,7 @@ impl RegistryData {
             token_names: HashMap::new(),
             anatomy_standalone_scope: HashSet::new(),
             state_precedence: HashMap::new(),
+            deprecated_properties: HashSet::new(),
         })
     }
 
@@ -553,6 +569,19 @@ impl RegistryData {
     /// Example: `token_name("size", "xl")` → `Some("extra-large")`
     pub fn token_name(&self, field: &str, id: &str) -> Option<&str> {
         self.token_names.get(field)?.get(id).map(String::as_str)
+    }
+
+    /// Whether `id` is a property term flagged `deprecated: true` (SPEC-131).
+    pub fn is_deprecated_property(&self, id: &str) -> bool {
+        self.deprecated_properties.contains(id)
+    }
+
+    /// A copy that also treats `id` as a deprecated property term, for rule tests.
+    #[cfg(test)]
+    pub(crate) fn with_deprecated_property(&self, id: &str) -> Self {
+        let mut r = self.clone();
+        r.deprecated_properties.insert(id.to_string());
+        r
     }
 
     /// Look up the vocabulary set for a name-object field.
