@@ -1154,16 +1154,7 @@ fn run_vector(
     }
     if session.group.is_none() {
         for e in expects.into_iter().flatten() {
-            if let Some(k) = [
-                "items",
-                "focused",
-                "itemAria",
-                "itemRole",
-                "activeDescendant",
-            ]
-            .into_iter()
-            .find(|k| e.get(k).is_some())
-            {
+            if let Some(k) = GROUP_KEYS.into_iter().find(|k| e.get(k).is_some()) {
                 return Err(format!(
                     "expects `{k}`, but the vector starts no `items`, so there is no group to check"
                 ));
@@ -1353,6 +1344,15 @@ fn check_expect(
                     Some(json!({ k.strip_prefix(&prefix)?: v }))
                 })
                 .collect();
+            if let Some(k) = GROUP_KEYS
+                .into_iter()
+                .find(|k| want.get(k).is_some() && child.group.is_none())
+            {
+                failures.push(format!(
+                    "after step {n} in '{alias}': expects `{k}`, but the composed session has no group (give it `start.composed.{alias}.items`)"
+                ));
+                continue;
+            }
             let from = failures.len();
             check_expect(child, want, n, &inner, listed, failures);
             for f in &mut failures[from..] {
@@ -1387,6 +1387,14 @@ pub fn run_vectors(
         &[],
     )
 }
+
+const GROUP_KEYS: [&str; 5] = [
+    "items",
+    "focused",
+    "itemAria",
+    "itemRole",
+    "activeDescendant",
+];
 
 const MAX_COMPOSE_DEPTH: usize = 8;
 

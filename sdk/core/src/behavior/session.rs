@@ -115,6 +115,7 @@ pub struct Session<'a> {
     last: (Value, Vec<Value>),
     children: Children,
     sessions: Vec<(String, Box<Session<'a>>)>,
+    composed_start: Map<String, Value>,
 }
 
 impl<'a> Session<'a> {
@@ -208,6 +209,19 @@ impl<'a> Session<'a> {
                 return Err("start lists `items`, but the contract has no `collection`".into())
             }
         };
+        let composed_start = match start.remove("composed") {
+            Some(Value::Object(o)) => o,
+            None => Map::new(),
+            Some(_) => return Err("start `composed` must be an object by alias".into()),
+        };
+        if let Some(a) = composed_start
+            .keys()
+            .find(|a| child_of(children, a).is_none())
+        {
+            return Err(format!(
+                "start `composed` names '{a}', which the contract does not compose"
+            ));
+        }
         start.remove("items");
         start.remove("focused");
         let run = Run {
@@ -248,6 +262,7 @@ impl<'a> Session<'a> {
             last: (Value::Null, Vec::new()),
             children: children.clone(),
             sessions: Vec::new(),
+            composed_start,
         };
         if session.run.is_open() {
             session.spawn_composed()?;
@@ -255,7 +270,7 @@ impl<'a> Session<'a> {
         Ok(session)
     }
 
-    /// Starts each composed session from the composed contract's own start values.
+    /// Starts each composed session from its `start.composed` entry (empty when there is none).
     fn spawn_composed(&mut self) -> Result<(), String> {
         for (alias, model) in &self.children {
             let child = Session::from_parts(
@@ -266,7 +281,10 @@ impl<'a> Session<'a> {
                 self.run.caps.clone(),
                 self.bindings.clone(),
                 &model.children,
-                &Map::new(),
+                self.composed_start
+                    .get(alias)
+                    .and_then(Value::as_object)
+                    .unwrap_or(&Map::new()),
             )
             .map_err(|e| format!("composed '{alias}': {e}"))?;
             self.sessions.push((alias.clone(), Box::new(child)));

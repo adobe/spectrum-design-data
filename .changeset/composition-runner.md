@@ -11,6 +11,7 @@ session resets when `open` turns false.
 - `composed` expectations read its state.
 - Its events reach the host prefixed with the alias.
 - `overlay.initialFocus` accepts `alias.part`.
+- A vector's `start.composed.<alias>` gives the session its options and items.
 - The trace of a composing contract gains a `composed` object.
 
 SPEC-118 no longer reports a composing contract as not yet executable.

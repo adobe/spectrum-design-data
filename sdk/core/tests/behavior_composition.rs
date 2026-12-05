@@ -311,3 +311,65 @@ fn a_session_steps_a_composed_contract() {
     assert_eq!(raised, vec![json!({ "box.change": { "isChosen": true } })]);
     assert_eq!(s.snapshot().focus.as_deref(), Some("box.field"));
 }
+
+fn calendar() -> Value {
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../packages/design-data/behaviors/calendar.json");
+    serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+}
+
+fn grid_host() -> Value {
+    let mut h = host();
+    h["composes"] = json!({ "cal": { "component": "calendar" } });
+    h["overlay"]["initialFocus"] = json!({ "part": "cal.day-grid" });
+    h
+}
+
+fn grid_vector(start: Value) -> Value {
+    json!({
+        "name": "grid",
+        "start": start,
+        "steps": [
+            { "intent": "trigger" },
+            { "intent": "navigate-next", "axis": "column", "in": "cal" },
+            { "intent": "dismiss" },
+            { "intent": "trigger" }
+        ],
+        "expect": [
+            { "after": 1, "composed": { "cal": { "focused": 8 } } },
+            { "after": 2, "composed": { "cal": { "focused": 9 } } },
+            { "after": 4, "composed": { "cal": { "focused": 8 } } }
+        ]
+    })
+}
+
+#[test]
+fn start_composed_gives_a_composed_collection_its_items() {
+    let items: Vec<Value> = (0..35).map(|_| json!({})).collect();
+    let v = grid_vector(json!({ "composed": { "cal": { "items": items, "focused": 8 } } }));
+    let s = run(&grid_host(), &[calendar()], vec![v]);
+    assert!(matches!(s[0], Status::Pass), "{s:?}");
+    let v = grid_vector(json!({}));
+    let m = fails(&grid_host(), &[calendar()], v);
+    assert!(m.contains("composed session has no group"), "{m}");
+}
+
+#[test]
+fn start_composed_rejects_an_unknown_alias_and_a_non_object() {
+    let v = json!({ "name": "x", "start": { "composed": { "ghost": {} } }, "steps": [{ "intent": "trigger" }] });
+    let m = fails(&host(), &[child()], v);
+    assert!(m.contains("start `composed` names 'ghost'"), "{m}");
+    let v = json!({ "name": "x", "start": { "composed": [] }, "steps": [{ "intent": "trigger" }] });
+    let m = fails(&host(), &[child()], v);
+    assert!(m.contains("start `composed` must be an object"), "{m}");
+}
+
+#[test]
+fn start_composed_sets_a_composed_option() {
+    let v = json!({
+        "name": "opt", "start": { "isOpen": true, "composed": { "box": { "isChosen": true } } },
+        "steps": [{ "intent": "clear", "in": "box" }],
+        "expect": [{ "after": 1, "composed": { "box": { "facets": { "chosen": "false" } } } }]
+    });
+    passes(&host(), vec![v]);
+}
