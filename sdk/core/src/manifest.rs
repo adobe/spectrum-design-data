@@ -1413,6 +1413,9 @@ mod tests {
             Some(&data.join("components")),
         )
         .unwrap();
+        graph = graph.with_relationships(
+            TokenGraph::load_spec_relationships(&data.join("relationships")).unwrap(),
+        );
         let blue_uuid = "3451c170-3e78-449b-86f2-8b7dbea24c1c";
         let foundation_blue = graph.resolve_alias_key(blue_uuid).unwrap().raw.clone();
         let resolved = resolved_with_manifest(
@@ -1421,15 +1424,16 @@ mod tests {
         );
         apply_configured(&mut graph, &resolved).unwrap();
 
-        for uuid in [
-            "736e4768-7944-40ec-a412-4cd36299e03d",
-            "9a727140-328d-430f-9b10-8965eebe77d1",
-            "df8f47d4-5c3b-4ecb-b9fb-5d2dbd39d696",
-        ] {
-            let token = graph.resolve_alias_key(uuid).unwrap();
-            assert_eq!(token.raw["value"], "rgba(9, 144, 120, 1.0)");
-            assert_eq!(token.layer, crate::graph::Layer::Platform);
-        }
+        // iOS now ships the foundation seafoam value, so the manifest no longer overrides it.
+        let teal = graph
+            .resolve_alias_key("736e4768-7944-40ec-a412-4cd36299e03d")
+            .unwrap();
+        assert_eq!(teal.layer, crate::graph::Layer::Foundation);
+        let radius = graph
+            .resolve_alias_key("bf24d15e-ad86-4b6a-a9e0-e8fd49a5ae30")
+            .unwrap();
+        assert_eq!(radius.raw["value"], "8px");
+        assert_eq!(radius.layer, crate::graph::Layer::Platform);
         let blue = graph.resolve_alias_key(blue_uuid).unwrap();
         assert_eq!(blue.raw, foundation_blue);
         assert_eq!(blue.raw["name"]["colorFamily"], "blue");
@@ -1482,7 +1486,7 @@ mod tests {
                 .unwrap()
                 .resolve_leaf(&graph)
                 .raw["value"],
-            "rgba(9, 144, 120, 1.0)"
+            "rgb(8, 134, 112)"
         );
         for (extends, mappings) in [
             (
