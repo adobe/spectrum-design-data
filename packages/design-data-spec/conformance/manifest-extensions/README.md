@@ -60,6 +60,7 @@ with an error naming the option and component.
 | `valid/plain-add-uuid-collision-append`                      | Two plain adds sharing a `uuid` both append rather than one overwriting the other.                                              |
 | `valid/remove-relationship-by-uuid`                          | An `op: "remove"` entry deletes the matching relationship.                                                                      |
 | `valid/tokens-sorted-order`                                  | Multiple `tokens/*.tokens.json` files concatenate in sorted path order.                                                         |
+| `valid/token-type-schema`                                    | A `tokens/` entry may carry a `$schema` token-type URL, as a foundation token does.                                             |
 | `valid/later-file-wins`                                      | Two `components/` fragments declaring the same component name dedupe to one, later file wins.                                   |
 | `valid/custom-extensions-dir`                                | The manifest's `extensionsDir` field is honored in place of the default `extensions/` name.                                     |
 | `valid/override-entry-skips-schema-validation`               | An `op: "override"` relationship entry is not schema-validated against `relationship.schema.json` (only plain adds are).        |
@@ -80,6 +81,7 @@ with an error naming the option and component.
 | `invalid/component-option-extension-unknown-option`          | A `componentOptions[]` entry referencing an option that doesn't exist on an existing component fails loudly.                    |
 | `invalid/component-option-extension-unknown-canonical-value` | A `componentOptions[].values[]` entry must reference a value declared by the canonical component option.                        |
 | `invalid/token-invalid-uuid`                                 | A `tokens/*.tokens.json` fragment with a malformed `uuid` fails schema validation.                                              |
+| `invalid/token-unknown-type-schema`                          | A `tokens/` entry whose `$schema` is not a `token-types/*.json` URL fails schema validation.                                    |
 | `invalid/relationship-missing-scope`                         | A `relationships/` plain-add fragment missing `scope` fails schema validation.                                                  |
 | `invalid/extensions-dir-parent-traversal`                    | `extensionsDir` containing a `..` component is rejected.                                                                        |
 | `invalid/extensions-dir-absolute-path`                       | An absolute `extensionsDir` path is rejected.                                                                                   |

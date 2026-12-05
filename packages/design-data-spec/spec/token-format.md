@@ -19,6 +19,8 @@ A token **MUST** contain:
 
 A token **MUST NOT** include both `value` and `$ref`.
 
+A token **MAY** also carry **`$schema`**, the URL of the `schemas/token-types/*.json` schema that types its value (for example `…/token-types/opacity.json`). The value **MUST** be one of those URLs. It applies to every cascade token, including the tokens a platform manifest adds under `extensions/tokens/` ([Manifest](manifest.md)). A DTCG export derives `$type` from it.
+
 ### String-name escape hatch
 
 A token's `name` field **MAY** be a non-empty plain string instead of a name object when the token's identity cannot be expressed using the structured taxonomy fields.
