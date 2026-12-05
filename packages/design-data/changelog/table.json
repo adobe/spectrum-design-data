@@ -599,6 +599,28 @@
           "metadata": {"count":5,"fields":["scope.object","scope.options.object"]}
         }
       ]
+    },
+    {
+      "release": "4.19.0",
+      "version": "2.1.2",
+      "bump": "patch",
+      "date": "2026-12-05",
+      "commit": "d0b487f63806e7f1aa51cfd59fd2013ba04857a4",
+      "commits": [
+        {
+          "commit": "9768fb8278bade0906ec1ca6f6c732a18cec7d87",
+          "date": "2026-12-05",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2426,"title":"fix(design-data): deprecate table container note records","url":"https://github.com/adobe/spectrum-design-data/pull/2426"},
+          "entries": [
+            {"id":"9768fb82-0","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Note: change applies to both desktop and mobile."],"scope":{"property":"color","options":null},"record":"6bae62f5-1726-5910-9f32-98353daac84f","name":"color","fields":[{"path":"lifecycle.deprecatedIn","after":"15.9.1"}]},
+            {"id":"9768fb82-1","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Note: change applies to both desktop and mobile."],"scope":{"property":"color","options":null},"record":"6bae62f5-1726-5910-9f32-98353daac84f","name":"color","fields":[{"path":"lifecycle.deprecatedComment","after":"A designer note, not a color: it carries no paint."}]},
+            {"id":"9768fb82-2","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Note: change applies to both desktop and mobile."],"scope":{"property":"color","options":null},"record":"f85a2724-ffc6-52c9-8e91-969671abbb6e","name":"color","fields":[{"path":"lifecycle.deprecatedIn","after":"15.9.1"}]},
+            {"id":"9768fb82-3","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Note: change applies to both desktop and mobile."],"scope":{"property":"color","options":null},"record":"f85a2724-ffc6-52c9-8e91-969671abbb6e","name":"color","fields":[{"path":"lifecycle.deprecatedComment","after":"A designer note, not a color: it carries no paint."}]},
+            {"id":"9768fb82-4","kind":"relationship","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":["Note: change applies to both desktop and mobile."],"scope":{"property":"color","options":null},"record":"e3bf30e4-3076-55ea-9370-fadaa06c13d6","name":"color","fields":[{"path":"lifecycle.deprecatedIn","after":"15.9.1"}]},
+            {"id":"9768fb82-5","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Note: change applies to both desktop and mobile."],"scope":{"property":"color","options":null},"record":"e3bf30e4-3076-55ea-9370-fadaa06c13d6","name":"color","fields":[{"path":"lifecycle.deprecatedComment","after":"A designer note, not a color: it carries no paint."}]}
+          ]
+        }
+      ]
     }
   ]
 }
