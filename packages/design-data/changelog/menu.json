@@ -891,6 +891,31 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.18.0",
+      "version": "3.0.0",
+      "bump": "major",
+      "date": "2026-12-04",
+      "commit": "d66362a118ce9b370d841f228b73ee2e0b35bb8a",
+      "commits": [
+        {
+          "commit": "30f251455b6a883bb4237093d3cc8df71120f042",
+          "date": "2026-12-03",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2387,"title":"feat(design-data): remove the default state from menu","url":"https://github.com/adobe/spectrum-design-data/pull/2387"},
+          "entries": [
+            {"id":"30f25145-0","kind":"state","change":"removed","class":"api","bump":"major","indirect":false,"contexts":[],"record":"menu/states/default","name":"default","fields":[],"before":{"name":"default","trigger":"prop"}}
+          ],
+          "metadata": {"count":3,"fields":["scope.options.state"]}
+        },
+        {
+          "commit": "0f933f6e01bf68a885c8b756dd299f37586c41b7",
+          "date": "2026-12-04",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2402,"title":"refactor(design-data): flat scope part words, slice 4","url":"https://github.com/adobe/spectrum-design-data/pull/2402"},
+          "entries": [],
+          "metadata": {"count":16,"fields":["scope.object","scope.options.object"]}
+        }
+      ]
     }
   ]
 }

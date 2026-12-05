@@ -1,5 +1,25 @@
 # @adobe/design-data-spec
 
+## 7.16.0
+
+### Minor Changes
+
+- [#2395](https://github.com/adobe/spectrum-design-data/pull/2395) [`69204da`](https://github.com/adobe/spectrum-design-data/commit/69204da5cdf469b853bd842a37ce7a66741c9843) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `composes` to the behavior contract schema and spec. A contract names another component's
+  contract by alias, and a part of it is addressed `alias.part` (`calendar.grid`) in
+  `overlay.initialFocus.part`, relation ends and `expect.focus`. Steps gain `in: alias` and
+  expectations gain `composed: { alias: ... }`. A composed session lives only while the host's
+  `open` is `true`, and its events are prefixed with the alias.
+
+  SPEC-118 checks that each composed component has a contract, that no composition cycle exists and
+  that `alias.part` resolves. SPEC-120 checks that `in` and `composed` aliases are declared, and
+  SPEC-126 that relation ends resolve. The runner does not execute composition yet, so SPEC-118
+  warns on a contract that uses `composes`. No contract data changes.
+
+- [#2405](https://github.com/adobe/spectrum-design-data/pull/2405) [`c6bfac3`](https://github.com/adobe/spectrum-design-data/commit/c6bfac305e6c368623fb032f561e06c557b64a5f) Thanks [@GarthDB](https://github.com/GarthDB)! - A structured recipe selector can name the records that have no `scope.attribute`
+  with `"attribute": null`. It matches only a record without an attribute, so a
+  selector for an unattributed record stays one identity once attributed records of
+  the same part exist.
+
 ## 7.15.0
 
 ### Minor Changes

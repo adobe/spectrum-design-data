@@ -1,5 +1,75 @@
 # @adobe/design-data-wasm
 
+## 0.45.0
+
+### Minor Changes
+
+- [#2393](https://github.com/adobe/spectrum-design-data/pull/2393) [`276c54a`](https://github.com/adobe/spectrum-design-data/commit/276c54a501806744cd8ce6a476e17564f0e6503b) Thanks [@GarthDB](https://github.com/GarthDB)! - Draw interaction state on one item of a collection or slot.
+  - A slot fill takes `state`: one state name (`hover`, `down` or
+    `keyboard-focus`). `{ "component": "radio-button", "state": "keyboard-focus" }` draws that radio
+    button focused and leaves the others in the default state.
+  - An entry of a collection's `items` option takes the same `state` field, so one tab, side
+    navigation item, segmented control item or accordion item can show hover or keyboard focus.
+  - `tabs`, `side-navigation`, `segmented-control` and `accordion` draw a focus ring on an entry whose
+    `state` is `keyboard-focus`, and only on that entry. The ring is present when the new
+    `isFocusVisible` option is set; an entry with `state: keyboard-focus` sets it for its own copy.
+    A request with `keyboard-focus` on the whole component draws no ring, as before. The accordion
+    ring outlines the header, not an expanded item's content. `accordion` items accept `state` in
+    their schema.
+  - A slot fill's own `state` is the only way a nested component takes a state; the request's
+    `states` still apply to the host only. The spec text says so.
+  - `items[].state` is now honored by every collection that declares it, including the `calendar`
+    days and the `list-view` items, which ignored it before.
+  - Renders that set no item state are unchanged.
+
+- [#2397](https://github.com/adobe/spectrum-design-data/pull/2397) [`155e81e`](https://github.com/adobe/spectrum-design-data/commit/155e81e4079d6ff6c9f4d6b4eaba6c2f1d7ab280) Thanks [@GarthDB](https://github.com/GarthDB)! - Behavior contracts can describe a collection inside a popup (menu, picker, list box).
+  - `overlay.initialFocus: "item"` moves the logical focus to the selected item when the popup opens,
+    else the first (the last when opened by ArrowUp). A closed popup passes `navigate-*` to the host.
+  - `collection.selectAndClose` closes the popup when an item chooses in `single` mode and emits
+    `change` with the host option. `collection.itemRole` gives the items a role from a group facet
+    (menu: `menuitemradio`, `menuitemcheckbox`, `menuitem`); vectors read it with `itemRole`.
+  - Relation kinds `controls` and `activedescendant` (to the new `item` relation role). SPEC-126
+    checks them.
+  - Web key bindings for the roles `menu`, `menuitem`, `menuitemcheckbox`, `menuitemradio`,
+    `listbox` and `option`; the accessibility role vocabulary gains `menuitemcheckbox`,
+    `menuitemradio` and `option`.
+  - Virtual focus for a combo box and typeahead are not part of this change.
+
+### Patch Changes
+
+- [#2394](https://github.com/adobe/spectrum-design-data/pull/2394) [`6c4cd40`](https://github.com/adobe/spectrum-design-data/commit/6c4cd40135cc1a780faa7cca86d6a850653d42e9) Thanks [@GarthDB](https://github.com/GarthDB)! - Pin card's two rounding records by size (8px at xs and s, 10px at m, l and xl) and
+  its tertiary border colors by state (gray-100 at rest, gray-200 on hover and
+  disabled), as drawn in the Figma Web POC cards. Update the card anatomy review
+  notes. No token value or name changes.
+
+  Also scope card's default and hero-image minimum-height sets with a qualifier,
+  so only the first set applies to the asset-style card.
+
+- [#2395](https://github.com/adobe/spectrum-design-data/pull/2395) [`69204da`](https://github.com/adobe/spectrum-design-data/commit/69204da5cdf469b853bd842a37ce7a66741c9843) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `composes` to the behavior contract schema and spec. A contract names another component's
+  contract by alias, and a part of it is addressed `alias.part` (`calendar.grid`) in
+  `overlay.initialFocus.part`, relation ends and `expect.focus`. Steps gain `in: alias` and
+  expectations gain `composed: { alias: ... }`. A composed session lives only while the host's
+  `open` is `true`, and its events are prefixed with the alias.
+
+  SPEC-118 checks that each composed component has a contract, that no composition cycle exists and
+  that `alias.part` resolves. SPEC-120 checks that `in` and `composed` aliases are declared, and
+  SPEC-126 that relation ends resolve. The runner does not execute composition yet, so SPEC-118
+  warns on a contract that uses `composes`. No contract data changes.
+
+- [#2392](https://github.com/adobe/spectrum-design-data/pull/2392) [`eb01078`](https://github.com/adobe/spectrum-design-data/commit/eb0107820e97b8260eba499808644f7648213151) Thanks [@GarthDB](https://github.com/GarthDB)! - Mark `form-item` deprecated (archive-only). It is a future Pattern, and its draft
+  anatomy duplicates the field component's container. Its 4 records stay live with
+  their legacy keys.
+
+- [#2387](https://github.com/adobe/spectrum-design-data/pull/2387) [`30f2514`](https://github.com/adobe/spectrum-design-data/commit/30f251455b6a883bb4237093d3cc8df71120f042) Thanks [@GarthDB](https://github.com/GarthDB)! - Rebuild with the menu data change: the `default` state is removed from `menu`.
+
+- [#2404](https://github.com/adobe/spectrum-design-data/pull/2404) [`59ef387`](https://github.com/adobe/spectrum-design-data/commit/59ef3877aae477e38bd57be36043932aa1dc3768) Thanks [@GarthDB](https://github.com/GarthDB)! - Drop the `default` state from two of tree-view's selected-row background pins and from
+  its label color pin. They select without it. Five pins keep `default` because dropping
+  it changes a render or the radius selection. No rendered change.
+
+- [#2408](https://github.com/adobe/spectrum-design-data/pull/2408) [`4d8d89d`](https://github.com/adobe/spectrum-design-data/commit/4d8d89d0420f8f7941c1a7cb0a73d09ecaac463a) Thanks [@GarthDB](https://github.com/GarthDB)! - Sort the short lists in the visual solver and the text-metrics and image decoders with one
+  insertion sort instead of a standard-library sort per element type. The wasm-visual module is
+  25.9 KB raw and 8.7 KB gzip smaller. Output is unchanged.
+
 ## 0.44.0
 
 ### Minor Changes
