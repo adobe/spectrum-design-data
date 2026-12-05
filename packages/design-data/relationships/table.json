@@ -517,7 +517,11 @@
     },
     "context": "Note: change applies to both desktop and mobile.",
     "$ref": "a8c6363c-5297-41e3-ad76-1b6d0d3a3cc9",
-    "uuid": "6bae62f5-1726-5910-9f32-98353daac84f"
+    "uuid": "6bae62f5-1726-5910-9f32-98353daac84f",
+    "lifecycle": {
+      "deprecatedIn": "15.9.1",
+      "deprecatedComment": "A designer note, not a color: it carries no paint."
+    }
   },
   {
     "scope": {
@@ -527,7 +531,11 @@
     },
     "context": "Note: change applies to both desktop and mobile.",
     "$ref": "ac61b090-d356-4f7f-ac6d-b4f20617c9e3",
-    "uuid": "f85a2724-ffc6-52c9-8e91-969671abbb6e"
+    "uuid": "f85a2724-ffc6-52c9-8e91-969671abbb6e",
+    "lifecycle": {
+      "deprecatedIn": "15.9.1",
+      "deprecatedComment": "A designer note, not a color: it carries no paint."
+    }
   },
   {
     "scope": {
@@ -537,7 +545,11 @@
     },
     "context": "Note: change applies to both desktop and mobile.",
     "$ref": "0906f3b2-74a9-4012-9e26-4d8f68f0eba9",
-    "uuid": "e3bf30e4-3076-55ea-9370-fadaa06c13d6"
+    "uuid": "e3bf30e4-3076-55ea-9370-fadaa06c13d6",
+    "lifecycle": {
+      "deprecatedIn": "15.9.1",
+      "deprecatedComment": "A designer note, not a color: it carries no paint."
+    }
   },
   {
     "scope": {
