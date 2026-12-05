@@ -65,6 +65,7 @@
 
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
+use std::sync::Arc;
 
 use serde_json::{json, Map, Value};
 
@@ -140,6 +141,29 @@ pub struct VectorTrace {
     pub steps: Vec<TraceStep>,
 }
 
+/// The composed sessions' trace steps by alias, written as an object. A list, not a map: a
+/// composition has a handful of aliases, and a map type costs the wasm build more than it saves.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ComposedTrace(pub Vec<(String, TraceStep)>);
+
+impl serde::Serialize for ComposedTrace {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeMap;
+        let mut m = s.serialize_map(Some(self.0.len()))?;
+        for (k, v) in &self.0 {
+            m.serialize_entry(k, v)?;
+        }
+        m.end()
+    }
+}
+
+/// The models of the contracts a contract composes, by alias.
+pub(crate) type Children = Vec<(String, Arc<Model>)>;
+
+fn child_of<'c>(children: &'c Children, alias: &str) -> Option<&'c Arc<Model>> {
+    children.iter().find(|(a, _)| a == alias).map(|(_, m)| m)
+}
+
 #[derive(Debug, Clone, Default, PartialEq, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TraceStep {
@@ -159,6 +183,9 @@ pub struct TraceStep {
     pub focus: Option<String>,
     /// A `collection` contract's focused item and per-item state.
     pub group: Option<GroupTrace>,
+    /// A composing contract's live composed sessions by alias (absent for every other contract).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub composed: Option<ComposedTrace>,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
@@ -977,9 +1004,27 @@ fn init_options(
 
 /// Where an overlay's focus goes when it opens: a part name, or `first` (the first focusable
 /// element inside, which only the adapter can name).
-fn initial_focus(overlay: &Value, parts: &Map<String, Value>) -> Result<String, String> {
+/// An `alias.part` resolves against the composed contract's parts (`children`); with no `children`
+/// (a static check) a dotted name passes, since SPEC-118 resolves it.
+fn initial_focus(
+    overlay: &Value,
+    parts: &Map<String, Value>,
+    children: Option<&Children>,
+) -> Result<String, String> {
+    fn resolves(p: &str, parts: &Map<String, Value>, children: &Children) -> bool {
+        match p.split_once('.') {
+            None => parts.contains_key(p),
+            Some((alias, rest)) => child_of(children, alias)
+                .is_some_and(|c| resolves(rest, &c.machine.parts, &c.children)),
+        }
+    }
     let part = |p: &str| {
-        if parts.contains_key(p) {
+        let found = match (p.split_once('.'), children) {
+            (Some((a, r)), None) => !a.is_empty() && !r.is_empty(),
+            (_, Some(ch)) => resolves(p, parts, ch),
+            (None, None) => parts.contains_key(p),
+        };
+        if found {
             Ok(p.to_string())
         } else {
             Err(format!("the overlay's `initialFocus` names part '{p}', which the contract does not declare"))
@@ -1008,9 +1053,10 @@ impl Run<'_> {
         focus: &mut Option<String>,
         overlay: &Value,
         was_open: bool,
+        children: &Children,
     ) -> Result<(), String> {
         match (was_open, self.is_open()) {
-            (false, true) => *focus = Some(initial_focus(overlay, &self.m.parts)?),
+            (false, true) => *focus = Some(initial_focus(overlay, &self.m.parts, Some(children))?),
             (true, false) => {
                 *focus = (overlay.get("restoreFocus") == Some(&Value::Bool(true)))
                     .then(|| "trigger".to_string());
@@ -1067,6 +1113,7 @@ fn run_vector(
     bindings: Option<&Value>,
     contract: &Value,
     item: Option<&Result<Machine, String>>,
+    children: &Children,
     v: &Value,
     mut trace: Option<&mut VectorTrace>,
 ) -> Result<Vec<String>, String> {
@@ -1088,6 +1135,7 @@ fn run_vector(
         registry,
         Held::Ref(caps),
         bindings.map(Held::Ref),
+        children,
         &start,
     )?;
     let mut failures = Vec::new();
@@ -1128,138 +1176,12 @@ fn run_vector(
         if let Some(t) = trace.as_deref_mut() {
             t.steps.push(session.snapshot());
         }
-        let (run, group, focus) = (&session.run, &session.group, &session.focus);
-        let facets = run.facets();
         for e in expects
             .into_iter()
             .flatten()
             .filter(|e| e.get("after").and_then(Value::as_u64) == Some(n as u64))
         {
-            if let Some(want) = e.get("focus") {
-                if want.as_str() != focus.as_deref() {
-                    failures.push(format!(
-                        "after step {n}: focus want {} got {}",
-                        want.as_str().unwrap_or("none"),
-                        focus.as_deref().unwrap_or("none")
-                    ));
-                }
-            }
-            for (f, want) in e
-                .get("facets")
-                .and_then(Value::as_object)
-                .into_iter()
-                .flatten()
-            {
-                match facets.get(f) {
-                    None => failures.push(format!("after step {n}: facet '{f}' has no value")),
-                    Some(got) if *got != show(want) => failures.push(format!(
-                        "after step {n}: facet '{f}' want {} got {got}",
-                        show(want)
-                    )),
-                    _ => {}
-                }
-            }
-            for (part, entries) in &m.semantics {
-                for (key, sem) in entries.as_object().into_iter().flatten() {
-                    if sem
-                        .get("axis")
-                        .is_some_and(|a| a.as_str().is_none_or(str::is_empty))
-                    {
-                        failures.push(format!(
-                            "after step {n}: `semantics.{part}.{key}` has an `axis` that is not a name: {}",
-                            sem["axis"]
-                        ));
-                    }
-                }
-            }
-            let aria = aria_state(m, &run.options, &facets, None);
-            for (attr, want) in e
-                .get("aria")
-                .and_then(Value::as_object)
-                .into_iter()
-                .flatten()
-            {
-                let want = want.as_str();
-                match aria.get(attr) {
-                    None if per_axis(m, attr) => failures.push(format!(
-                        "after step {n}: the contract exposes '{attr}' per axis: read it in `axisAria`"
-                    )),
-                    None => failures.push(format!(
-                        "after step {n}: the contract's semantics expose no attribute '{attr}'"
-                    )),
-                    Some(got) if got.as_deref() != want => failures.push(format!(
-                        "after step {n}: '{attr}' want {} got {}",
-                        want.unwrap_or("absent"),
-                        got.as_deref().unwrap_or("absent")
-                    )),
-                    _ => {}
-                }
-            }
-            if let Some(want) = e.get("relations") {
-                check_relations(
-                    m,
-                    want,
-                    &facets,
-                    group
-                        .as_ref()
-                        .is_some_and(|g| g.virtual_focus() && !g.active),
-                    n,
-                    &mut failures,
-                );
-            }
-            if let Some(v) = e.get("axisAria") {
-                match v.as_object() {
-                    Some(o) if !o.is_empty() => {}
-                    _ => failures.push(format!(
-                        "after step {n}: `axisAria` must be an object naming at least one axis, got {v}"
-                    )),
-                }
-            }
-            for (axis, wants) in e
-                .get("axisAria")
-                .and_then(Value::as_object)
-                .into_iter()
-                .flatten()
-            {
-                if wants.as_object().is_none_or(|w| w.is_empty()) {
-                    failures.push(format!(
-                        "after step {n}: `axisAria` for axis '{axis}' must name at least one attribute, got {wants}"
-                    ));
-                    continue;
-                }
-                if !axes_of(m).contains(&axis.as_str()) {
-                    failures.push(format!(
-                        "after step {n}: `axisAria` names axis '{axis}', which the contract's `ranges` do not declare"
-                    ));
-                    continue;
-                }
-                let aria = aria_state(m, &run.options, &facets, Some(axis));
-                for (attr, want) in wants.as_object().into_iter().flatten() {
-                    let want = want.as_str();
-                    match aria.get(attr) {
-                        None => failures.push(format!(
-                            "after step {n}: the contract's semantics expose no attribute '{attr}' for axis '{axis}'"
-                        )),
-                        Some(got) if got.as_deref() != want => failures.push(format!(
-                            "after step {n}: axis '{axis}' '{attr}' want {} got {}",
-                            want.unwrap_or("absent"),
-                            got.as_deref().unwrap_or("absent")
-                        )),
-                        _ => {}
-                    }
-                }
-            }
-            if let Some(g) = group {
-                g.check(n, e, &facets, &mut failures);
-            }
-            if let Some(want) = e.get("emit") {
-                if !emits_match(want, &raised, listed) {
-                    failures.push(format!(
-                        "after step {n}: emit want {want} got {}",
-                        Value::Array(raised.clone())
-                    ));
-                }
-            }
+            check_expect(&session, e, n, &raised, listed, &mut failures);
         }
     }
     for e in expects.into_iter().flatten() {
@@ -1272,6 +1194,176 @@ fn run_vector(
         }
     }
     Ok(failures)
+}
+
+/// Checks one `expect` entry against a session after step `n`: the host's, or (through `composed`)
+/// a composed session's. `raised` are the events the step raised in that session.
+fn check_expect(
+    session: &Session,
+    e: &Value,
+    n: usize,
+    raised: &[Value],
+    listed: bool,
+    failures: &mut Vec<String>,
+) {
+    let m = &*session.m;
+    let (run, group, focus) = (&session.run, &session.group, &session.focus);
+    let facets = run.facets();
+
+    if let Some(want) = e.get("focus") {
+        if want.as_str() != focus.as_deref() {
+            failures.push(format!(
+                "after step {n}: focus want {} got {}",
+                want.as_str().unwrap_or("none"),
+                focus.as_deref().unwrap_or("none")
+            ));
+        }
+    }
+    for (f, want) in e
+        .get("facets")
+        .and_then(Value::as_object)
+        .into_iter()
+        .flatten()
+    {
+        match facets.get(f) {
+            None => failures.push(format!("after step {n}: facet '{f}' has no value")),
+            Some(got) if *got != show(want) => failures.push(format!(
+                "after step {n}: facet '{f}' want {} got {got}",
+                show(want)
+            )),
+            _ => {}
+        }
+    }
+    for (part, entries) in &m.semantics {
+        for (key, sem) in entries.as_object().into_iter().flatten() {
+            if sem
+                .get("axis")
+                .is_some_and(|a| a.as_str().is_none_or(str::is_empty))
+            {
+                failures.push(format!(
+                    "after step {n}: `semantics.{part}.{key}` has an `axis` that is not a name: {}",
+                    sem["axis"]
+                ));
+            }
+        }
+    }
+    let aria = aria_state(m, &run.options, &facets, None);
+    for (attr, want) in e
+        .get("aria")
+        .and_then(Value::as_object)
+        .into_iter()
+        .flatten()
+    {
+        let want = want.as_str();
+        match aria.get(attr) {
+            None if per_axis(m, attr) => failures.push(format!(
+                "after step {n}: the contract exposes '{attr}' per axis: read it in `axisAria`"
+            )),
+            None => failures.push(format!(
+                "after step {n}: the contract's semantics expose no attribute '{attr}'"
+            )),
+            Some(got) if got.as_deref() != want => failures.push(format!(
+                "after step {n}: '{attr}' want {} got {}",
+                want.unwrap_or("absent"),
+                got.as_deref().unwrap_or("absent")
+            )),
+            _ => {}
+        }
+    }
+    if let Some(want) = e.get("relations") {
+        check_relations(
+            m,
+            want,
+            &facets,
+            group
+                .as_ref()
+                .is_some_and(|g| g.virtual_focus() && !g.active),
+            n,
+            failures,
+        );
+    }
+    if let Some(v) = e.get("axisAria") {
+        match v.as_object() {
+            Some(o) if !o.is_empty() => {}
+            _ => failures.push(format!(
+                "after step {n}: `axisAria` must be an object naming at least one axis, got {v}"
+            )),
+        }
+    }
+    for (axis, wants) in e
+        .get("axisAria")
+        .and_then(Value::as_object)
+        .into_iter()
+        .flatten()
+    {
+        if wants.as_object().is_none_or(|w| w.is_empty()) {
+            failures.push(format!(
+                    "after step {n}: `axisAria` for axis '{axis}' must name at least one attribute, got {wants}"
+                ));
+            continue;
+        }
+        if !axes_of(m).contains(&axis.as_str()) {
+            failures.push(format!(
+                    "after step {n}: `axisAria` names axis '{axis}', which the contract's `ranges` do not declare"
+                ));
+            continue;
+        }
+        let aria = aria_state(m, &run.options, &facets, Some(axis));
+        for (attr, want) in wants.as_object().into_iter().flatten() {
+            let want = want.as_str();
+            match aria.get(attr) {
+                    None => failures.push(format!(
+                        "after step {n}: the contract's semantics expose no attribute '{attr}' for axis '{axis}'"
+                    )),
+                    Some(got) if got.as_deref() != want => failures.push(format!(
+                        "after step {n}: axis '{axis}' '{attr}' want {} got {}",
+                        want.unwrap_or("absent"),
+                        got.as_deref().unwrap_or("absent")
+                    )),
+                    _ => {}
+                }
+        }
+    }
+    if let Some(g) = group {
+        g.check(n, e, &facets, failures);
+    }
+    if let Some(want) = e.get("emit") {
+        if !emits_match(want, raised, listed) {
+            failures.push(format!(
+                "after step {n}: emit want {want} got {}",
+                Value::Array(raised.to_vec())
+            ));
+        }
+    }
+    if let Some(composed) = e.get("composed").and_then(Value::as_object) {
+        for (alias, want) in composed {
+            let Some(child) = session.composed_session(alias) else {
+                failures.push(if session.composes(alias) {
+                    format!("after step {n}: composed '{alias}' is not open, so it has no state to check")
+                } else {
+                    format!("after step {n}: `composed` names '{alias}', which the contract does not compose")
+                });
+                continue;
+            };
+            let prefix = format!("{alias}.");
+            let inner: Vec<Value> = raised
+                .iter()
+                .filter_map(|ev| {
+                    let (k, v) = ev.as_object()?.iter().next()?;
+                    Some(json!({ k.strip_prefix(&prefix)?: v }))
+                })
+                .collect();
+            let from = failures.len();
+            check_expect(child, want, n, &inner, listed, failures);
+            for f in &mut failures[from..] {
+                *f = f.replacen(
+                    &format!("after step {n}: "),
+                    &format!("after step {n} in '{alias}': "),
+                    1,
+                );
+            }
+        }
+    }
 }
 
 /// Run `vectors` against `contract`. `capabilities` are the ones the run has: a vector that needs
@@ -1294,6 +1386,44 @@ pub fn run_vectors(
         bindings,
         &[],
     )
+}
+
+const MAX_COMPOSE_DEPTH: usize = 8;
+
+/// The models of the contracts a contract `composes`, by alias, looked up in `contracts` by
+/// component. Fails for a component with no contract or a composition deeper than
+/// [`MAX_COMPOSE_DEPTH`] (a cycle, which SPEC-118 also reports).
+pub(crate) fn composed_of(
+    contract: &Value,
+    patterns: &[BehaviorPatternRecord],
+    contracts: &[Value],
+    depth: usize,
+) -> Result<Children, String> {
+    let Some(composes) = contract.get("composes").and_then(Value::as_object) else {
+        return Ok(Vec::new());
+    };
+    if depth >= MAX_COMPOSE_DEPTH {
+        return Err(format!(
+            "`composes` nests more than {MAX_COMPOSE_DEPTH} deep (a composition cycle?)"
+        ));
+    }
+    composes
+        .iter()
+        .map(|(alias, spec)| {
+            let component = spec
+                .get("component")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            let child = contracts
+                .iter()
+                .find(|c| c.get("component").and_then(Value::as_str) == Some(component))
+                .ok_or_else(|| {
+                    format!("composes '{component}' as '{alias}', which has no behavior contract")
+                })?;
+            Model::build(child, patterns, contracts, depth + 1)
+                .map(|m| (alias.clone(), Arc::new(m)))
+        })
+        .collect()
 }
 
 /// The item machine of a contract's `collection`, `None` without one.
@@ -1377,6 +1507,7 @@ fn run_vectors_impl(
         .to_string();
     let machine = flatten(contract, patterns);
     let item = item_of(contract, patterns, contracts);
+    let children = composed_of(contract, patterns, contracts, 0);
     vectors
         .iter()
         .map(|v| {
@@ -1400,6 +1531,9 @@ fn run_vectors_impl(
             } else {
                 match &machine {
                     Err(e) => Status::Fail(vec![e.clone()]),
+                    Ok(_) if children.is_err() => {
+                        Status::Fail(vec![children.as_ref().err().cloned().unwrap_or_default()])
+                    }
                     Ok(m) => {
                         match run_vector(
                             m,
@@ -1408,6 +1542,7 @@ fn run_vectors_impl(
                             bindings,
                             contract,
                             item.as_ref(),
+                            children.as_ref().unwrap_or(&Vec::new()),
                             v,
                             trace.as_mut(),
                         ) {
@@ -1444,7 +1579,7 @@ fn check_overlay(o: &Value, m: &Machine, out: &mut Vec<String>) {
             "the `overlay` reads facet `open`, which the contract must declare with the values 'false' and 'true'".into(),
         ),
     }
-    if let Err(e) = initial_focus(o, &m.parts) {
+    if let Err(e) = initial_focus(o, &m.parts, None) {
         out.push(e);
     }
     if o.get("virtualFocus") == Some(&Value::Bool(true)) {

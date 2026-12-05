@@ -1,0 +1,313 @@
+// Copyright 2026 Adobe. All rights reserved.
+// This file is licensed to you under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License. You may obtain a copy
+// of the License at http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software distributed under
+// the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+// OF ANY KIND, either express or implied. See the License for the specific language
+// governing permissions and limitations under the License.
+
+//! Composition: a host contract `composes` another contract, which runs as its own session while
+//! the host's `open` is true. The contracts here are scratch fixtures, not committed components.
+
+use std::path::PathBuf;
+
+use design_data_core::behavior::{
+    all_capabilities, run_vectors_traced, run_vectors_with, Model, Session, Status,
+};
+use design_data_core::graph::{BehaviorPatternRecord, TokenGraph};
+use design_data_core::registry::RegistryData;
+use serde_json::{json, Map, Value};
+
+fn patterns() -> Vec<BehaviorPatternRecord> {
+    TokenGraph::load_spec_behavior_patterns(
+        &PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../packages/design-data/behaviors/patterns"),
+    )
+    .unwrap()
+}
+
+fn child() -> Value {
+    json!({
+        "component": "box-fixture",
+        "state": ["isChosen"],
+        "facets": { "chosen": { "from": "isChosen", "values": { "false": false, "true": true } } },
+        "parts": { "field": { "role": "button", "focus": "tab-stop", "press": "activate" } },
+        "transitions": [
+            { "on": "activate", "do": { "set": { "isChosen": true } }, "emit": "change" },
+            { "on": "clear", "do": { "set": { "isChosen": false } }, "emit": "cleared" }
+        ]
+    })
+}
+
+fn host() -> Value {
+    json!({
+        "component": "picker-fixture",
+        "state": ["isOpen"],
+        "facets": { "open": { "from": "isOpen", "values": { "false": false, "true": true } } },
+        "composes": { "box": { "component": "box-fixture" } },
+        "overlay": { "modal": false, "initialFocus": { "part": "box.field" }, "restoreFocus": true },
+        "parts": {
+            "container": { "role": "dialog", "focus": "none" },
+            "opener": { "role": "button", "focus": "tab-stop", "press": "activate" }
+        },
+        "transitions": [
+            { "on": "trigger", "do": { "set": { "isOpen": true } }, "emit": "change" },
+            { "on": "dismiss", "do": { "set": { "isOpen": false } }, "emit": "change" }
+        ]
+    })
+}
+
+fn bindings() -> Value {
+    json!({ "roles": { "button": { "keyboard": [{ "key": "Enter", "down": "activate" }] } } })
+}
+
+fn run(contract: &Value, contracts: &[Value], vectors: Vec<Value>) -> Vec<Status> {
+    run_vectors_with(
+        contract,
+        &patterns(),
+        &vectors,
+        RegistryData::embedded(),
+        &all_capabilities(),
+        Some(&bindings()),
+        contracts,
+    )
+    .into_iter()
+    .map(|r| r.status)
+    .collect()
+}
+
+fn failure(s: &Status) -> String {
+    match s {
+        Status::Fail(f) => f.join("; "),
+        other => panic!("expected a failure, got {other:?}"),
+    }
+}
+
+fn passes(contract: &Value, vectors: Vec<Value>) {
+    let s = run(contract, &[child()], vectors);
+    assert!(s.iter().all(|s| matches!(s, Status::Pass)), "{s:?}");
+}
+
+fn fails(contract: &Value, contracts: &[Value], vector: Value) -> String {
+    failure(&run(contract, contracts, vec![vector])[0])
+}
+
+#[test]
+fn a_step_in_a_composed_session_runs_in_the_child_and_its_events_bubble_prefixed() {
+    passes(
+        &host(),
+        vec![json!({
+            "name": "choose in the box",
+            "steps": [
+                { "intent": "trigger" },
+                { "intent": "activate", "in": "box" },
+                { "input": { "key": "Enter", "phase": "down", "in": "box" } }
+            ],
+            "expect": [
+                { "after": 1, "focus": "box.field", "composed": { "box": { "facets": { "chosen": "false" } } } },
+                { "after": 2, "emit": [{ "box.change": { "isChosen": true } }],
+                  "facets": { "open": "true" },
+                  "composed": { "box": { "facets": { "chosen": "true" }, "emit": [{ "change": { "isChosen": true } }] } } },
+                { "after": 3, "emit": [{ "box.change": { "isChosen": true } }] }
+            ]
+        })],
+    );
+}
+
+#[test]
+fn a_wrong_composed_expectation_fails() {
+    let v = json!({
+        "name": "wrong",
+        "steps": [{ "intent": "trigger" }, { "intent": "activate", "in": "box" }],
+        "expect": [{ "after": 2, "composed": { "box": { "facets": { "chosen": "false" } } } }]
+    });
+    let m = fails(&host(), &[child()], v);
+    assert!(
+        m.contains("after step 2 in 'box': facet 'chosen' want false got true"),
+        "{m}"
+    );
+}
+
+#[test]
+fn the_composed_session_lives_while_open_and_resets_on_close() {
+    passes(
+        &host(),
+        vec![json!({
+            "name": "reopen starts fresh",
+            "steps": [
+                { "intent": "trigger" },
+                { "intent": "activate", "in": "box" },
+                { "intent": "dismiss" },
+                { "intent": "trigger" }
+            ],
+            "expect": [
+                { "after": 2, "composed": { "box": { "facets": { "chosen": "true" } } } },
+                { "after": 4, "composed": { "box": { "facets": { "chosen": "false" } } } }
+            ]
+        })],
+    );
+    let closed = json!({
+        "name": "closed",
+        "steps": [{ "intent": "trigger" }, { "intent": "dismiss" }],
+        "expect": [{ "after": 2, "composed": { "box": { "facets": { "chosen": "false" } } } }]
+    });
+    let m = fails(&host(), &[child()], closed);
+    assert!(m.contains("composed 'box' is not open"), "{m}");
+    let step = json!({ "name": "closed step", "steps": [{ "intent": "activate", "in": "box" }] });
+    let m = fails(&host(), &[child()], step);
+    assert!(
+        m.contains("step 1: the step is `in` 'box', which is not an open composed session"),
+        "{m}"
+    );
+}
+
+#[test]
+fn a_vector_that_starts_open_starts_the_composed_session() {
+    passes(
+        &host(),
+        vec![json!({
+            "name": "starts open",
+            "start": { "isOpen": true },
+            "steps": [{ "intent": "activate", "in": "box" }],
+            "expect": [{ "after": 1, "focus": "box.field", "composed": { "box": { "facets": { "chosen": "true" } } } }]
+        })],
+    );
+}
+
+#[test]
+fn initial_focus_resolves_alias_part_against_the_composed_parts() {
+    let mut h = host();
+    h["overlay"]["initialFocus"]["part"] = json!("box.ghost");
+    let m = fails(
+        &h,
+        &[child()],
+        json!({ "name": "x", "steps": [{ "intent": "trigger" }] }),
+    );
+    assert!(m.contains("'box.ghost'"), "{m}");
+    h["overlay"]["initialFocus"]["part"] = json!("nobox.field");
+    let m = fails(
+        &h,
+        &[child()],
+        json!({ "name": "x", "steps": [{ "intent": "trigger" }] }),
+    );
+    assert!(m.contains("'nobox.field'"), "{m}");
+}
+
+#[test]
+fn unknown_alias_missing_contract_and_missing_open_fail() {
+    let v = json!({ "name": "x", "steps": [{ "intent": "trigger" }, { "intent": "activate", "in": "ghost" }] });
+    let m = fails(&host(), &[child()], v);
+    assert!(
+        m.contains("`in` 'ghost', which is not an open composed session"),
+        "{m}"
+    );
+    let v = json!({ "name": "x", "steps": [{ "intent": "trigger" }],
+        "expect": [{ "after": 1, "composed": { "ghost": {} } }] });
+    let m = fails(&host(), &[child()], v);
+    assert!(m.contains("`composed` names 'ghost'"), "{m}");
+    let v = json!({ "name": "x", "steps": [{ "intent": "trigger" }] });
+    let m = fails(&host(), &[], v.clone());
+    assert!(
+        m.contains("composes 'box-fixture' as 'box', which has no behavior contract"),
+        "{m}"
+    );
+    let mut h = host();
+    h["facets"] = json!({});
+    h["overlay"] = Value::Null;
+    h.as_object_mut().unwrap().remove("overlay");
+    let m = fails(&h, &[child()], v);
+    assert!(m.contains("declares no facet `open`"), "{m}");
+}
+
+#[test]
+fn nested_composition_runs_two_levels_deep() {
+    let mut mid = host();
+    mid["component"] = json!("mid-fixture");
+    mid["overlay"]["initialFocus"]["part"] = json!("box.field");
+    let top = json!({
+        "component": "top-fixture",
+        "state": ["isOpen"],
+        "facets": { "open": { "from": "isOpen", "values": { "false": false, "true": true } } },
+        "composes": { "mid": { "component": "mid-fixture" } },
+        "overlay": { "modal": false, "initialFocus": { "part": "mid.box.field" }, "restoreFocus": true },
+        "parts": { "container": { "role": "dialog", "focus": "none" } },
+        "transitions": [{ "on": "trigger", "do": { "set": { "isOpen": true } } }]
+    });
+    let v = json!({
+        "name": "nested", "start": { "isOpen": true },
+        "steps": [{ "intent": "trigger", "in": "mid" }, { "intent": "activate", "in": "mid" }],
+        "expect": [{ "after": 1, "focus": "mid.box.field",
+            "composed": { "mid": { "facets": { "open": "true" }, "focus": "box.field" } } }]
+    });
+    let s = run(&top, &[mid.clone(), child()], vec![v]);
+    assert!(
+        failure(&s[0]).contains("the contract does not handle intent 'activate'"),
+        "{s:?}"
+    );
+    let v = json!({
+        "name": "nested", "start": { "isOpen": true },
+        "steps": [{ "intent": "trigger", "in": "mid" }],
+        "expect": [{ "after": 1, "focus": "mid.box.field",
+            "composed": { "mid": { "facets": { "open": "true" }, "focus": "box.field" } } }]
+    });
+    let s = run(&top, &[mid, child()], vec![v]);
+    assert!(matches!(s[0], Status::Pass), "{s:?}");
+}
+
+#[test]
+fn the_trace_shows_composed_sessions_only_for_a_composing_contract() {
+    let v = vec![json!({
+        "name": "t",
+        "steps": [{ "intent": "trigger" }, { "intent": "activate", "in": "box" }, { "intent": "dismiss" }]
+    })];
+    let r = run_vectors_traced(
+        &host(),
+        &patterns(),
+        &v,
+        RegistryData::embedded(),
+        &all_capabilities(),
+        None,
+        &[child()],
+    );
+    let t = serde_json::to_value(r[0].trace.as_ref().unwrap()).unwrap();
+    assert_eq!(t["start"]["composed"], json!({}));
+    assert_eq!(
+        t["steps"][0]["composed"]["box"]["facets"]["chosen"],
+        "false"
+    );
+    assert_eq!(t["steps"][1]["composed"]["box"]["facets"]["chosen"], "true");
+    assert_eq!(
+        t["steps"][1]["raised"],
+        json!([{ "box.change": { "isChosen": true } }])
+    );
+    assert_eq!(t["steps"][2]["composed"], json!({}));
+    let r = run_vectors_traced(
+        &child(),
+        &patterns(),
+        &[json!({ "name": "t", "steps": [{ "intent": "activate" }] })],
+        RegistryData::embedded(),
+        &all_capabilities(),
+        None,
+        &[],
+    );
+    let t = serde_json::to_string(r[0].trace.as_ref().unwrap()).unwrap();
+    assert!(!t.contains("composed"), "{t}");
+}
+
+#[test]
+fn a_session_steps_a_composed_contract() {
+    let model = Model::new(&host(), &patterns(), &[child()]).unwrap();
+    let caps = all_capabilities();
+    let mut s = Session::new(&model, RegistryData::embedded(), &caps, None, &Map::new()).unwrap();
+    assert!(s
+        .step(&json!({ "intent": "activate", "in": "box" }))
+        .is_err());
+    s.step(&json!({ "intent": "trigger" })).unwrap();
+    let raised = s
+        .step(&json!({ "intent": "activate", "in": "box" }))
+        .unwrap();
+    assert_eq!(raised, vec![json!({ "box.change": { "isChosen": true } })]);
+    assert_eq!(s.snapshot().focus.as_deref(), Some("box.field"));
+}
