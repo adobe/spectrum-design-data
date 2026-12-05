@@ -183,3 +183,11 @@ test("the relationships the platform does not ship are removed", () => {
   );
   assert.ok(gaps.length >= 6, `${gaps.length} checkerboard gaps`);
 });
+
+test("platform-only literal tokens carry a DTCG $type from their $schema", () => {
+  const light = dtcg("light");
+  assert.equal(light["overlay-opacity-light"].$type, "number");
+  assert.equal(light["popover-border-opacity-dark"].$type, "number");
+  assert.equal(light["font-family-korean"].$type, "fontFamily");
+  assert.equal(light["code-font"].$type, "fontFamily");
+});

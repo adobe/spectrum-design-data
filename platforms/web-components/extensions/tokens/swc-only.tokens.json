@@ -4,6 +4,7 @@
       "property": "overlay-opacity-light",
       "legacyKey": "overlay-opacity-light"
     },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/opacity.json",
     "value": "0.4",
     "uuid": "e15c0322-ac2c-5d1e-9b7a-04b4e5d1df71"
   },
@@ -12,6 +13,7 @@
       "property": "overlay-opacity-dark",
       "legacyKey": "overlay-opacity-dark"
     },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/opacity.json",
     "value": "0.6",
     "uuid": "c7fd0849-9820-508a-9341-68714ea1f5f2"
   },
@@ -20,6 +22,7 @@
       "property": "opacity-checkerboard-square-dark-light",
       "legacyKey": "opacity-checkerboard-square-dark-light"
     },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "8a182a6b-149b-41a6-b608-fc247bcc298f",
     "uuid": "3af4a225-9fc3-5fd3-84ea-d96fedf740d2"
   },
@@ -28,6 +31,7 @@
       "property": "opacity-checkerboard-square-dark-dark",
       "legacyKey": "opacity-checkerboard-square-dark-dark"
     },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "f417fb5b-c7cc-41c2-a870-f6cd9a280c22",
     "uuid": "5c406e69-f300-5951-bbee-970d14744f22"
   },
@@ -36,6 +40,7 @@
       "property": "popover-border-opacity-light",
       "legacyKey": "popover-border-opacity-light"
     },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/opacity.json",
     "value": "0",
     "uuid": "8f280d4b-3d1a-5a7b-a72a-1750d3a749bd"
   },
@@ -44,6 +49,7 @@
       "property": "popover-border-opacity-dark",
       "legacyKey": "popover-border-opacity-dark"
     },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/opacity.json",
     "value": "1",
     "uuid": "553c0ccb-3492-5aac-8d62-9b37e4ce14f4"
   },
@@ -204,6 +210,7 @@
       "property": "cjk-font",
       "legacyKey": "cjk-font"
     },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-family.json",
     "value": "adobe-clean-han-japanese, 'Adobe Clean Han', sans-serif",
     "uuid": "b8f5bb9f-1f33-5b93-be0c-dbc66d8f9e57"
   },
@@ -212,6 +219,7 @@
       "property": "cjk-font-family-stack",
       "legacyKey": "cjk-font-family-stack"
     },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-family.json",
     "value": "adobe-clean-han-japanese, 'Adobe Clean Han', sans-serif",
     "uuid": "4835db82-dac0-53d6-bd06-664f58287c6f"
   },
@@ -220,6 +228,7 @@
       "property": "code-font",
       "legacyKey": "code-font"
     },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-family.json",
     "value": "source-code-pro, 'Source Code Pro', Monaco, monospace",
     "uuid": "1b2a480a-a96c-5bec-9371-4f0ba1d54897"
   },
@@ -228,6 +237,7 @@
       "property": "code-font-family-stack",
       "legacyKey": "code-font-family-stack"
     },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-family.json",
     "value": "source-code-pro, 'Source Code Pro', Monaco, monospace",
     "uuid": "d9622159-41ff-55c7-8ee9-210eca57266b"
   },
@@ -236,6 +246,7 @@
       "property": "font-family",
       "legacyKey": "font-family"
     },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-family.json",
     "value": "adobe-clean-spectrum-vf, 'Adobe Clean Spectrum VF', 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Ubuntu, 'Trebuchet MS', 'Lucida Grande', sans-serif",
     "uuid": "4d9667a5-f6c7-5815-a2e4-294d4746c5ba"
   },
@@ -244,6 +255,7 @@
       "property": "font-family-arabic",
       "legacyKey": "font-family-arabic"
     },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-family.json",
     "value": "adobe-clean-arabic, 'Adobe Clean Arabic', myriad-arabic, 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Ubuntu, 'Trebuchet MS', 'Lucida Grande', sans-serif",
     "uuid": "10271003-826d-502e-9e83-e0148f88155b"
   },
@@ -252,6 +264,7 @@
       "property": "font-family-chinese-simplified",
       "legacyKey": "font-family-chinese-simplified"
     },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-family.json",
     "value": "adobe-clean-han-simplified-c, 'Adobe Clean Han Chinese (Simplified)', 'Source Han Simplified C', SimSun, 'Heiti SC Light', sans-serif",
     "uuid": "b3296ad0-97d4-580e-991d-cebe9d3989ed"
   },
@@ -260,6 +273,7 @@
       "property": "font-family-chinese-traditional",
       "legacyKey": "font-family-chinese-traditional"
     },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-family.json",
     "value": "adobe-clean-han-traditional, 'Adobe Clean Han Chinese (Traditional)', 'Source Han Traditional', 'MingLiu', 'Heiti TC Light', sans-serif",
     "uuid": "2a07b855-dff6-5e79-9e5a-466282f622b6"
   },
@@ -268,6 +282,7 @@
       "property": "font-family-hebrew",
       "legacyKey": "font-family-hebrew"
     },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-family.json",
     "value": "adobe-clean-hebrew, 'Adobe Clean Hebrew', myriad-hebrew, 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Ubuntu, 'Trebuchet MS', 'Lucida Grande', sans-serif",
     "uuid": "013e4a62-d396-5ddb-85fd-84de2e70324b"
   },
@@ -276,6 +291,7 @@
       "property": "font-family-hong-kong",
       "legacyKey": "font-family-hong-kong"
     },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-family.json",
     "value": "adobe-clean-han-hong-kong, 'Adobe Clean Han Hong Kong', 'Source Han Hong Kong', 'MingLiu', 'Microsoft JhengHei UI', 'Microsoft JhengHei', 'Heiti TC Light', sans-serif",
     "uuid": "0bc77a45-f4ed-582b-a951-2e9b8650a051"
   },
@@ -284,6 +300,7 @@
       "property": "font-family-japanese",
       "legacyKey": "font-family-japanese"
     },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-family.json",
     "value": "adobe-clean-han-japanese, 'Adobe Clean Han Japanese', 'Source Han Sans JP', 'Source Han Sans', 'ヒラギノ角ゴ ProN W3', '源ノ角ゴシック JP', '源ノ角ゴシック', Osaka, 'Noto Sans JP', 'Noto Sans CJK JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', YuGothic, 'Yu Gothic UI', 'メイリオ', 'ＭＳ Ｐゴシック', 'MS PGothic', '游ゴシック', '游ゴシック体', 'Kozuka Gothic Pr6N', '小塚ゴシック Pr6N', Meiryo, sans-serif",
     "uuid": "886a2306-f0d2-5d52-8878-d1b659826f5f"
   },
@@ -292,6 +309,7 @@
       "property": "font-family-korean",
       "legacyKey": "font-family-korean"
     },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-family.json",
     "value": "adobe-clean-han-korean, 'Adobe Clean Han Korean', 'Source Han Korean', 'Malgun Gothic', 'Apple Gothic', sans-serif",
     "uuid": "6ee20163-e6b9-5d99-acf0-3b00938474b6"
   },
@@ -300,6 +318,7 @@
       "property": "font-style",
       "legacyKey": "font-style"
     },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-style.json",
     "value": "normal",
     "uuid": "cad90914-22e2-5592-ab5f-a228c8dc63f7"
   },
@@ -308,6 +327,7 @@
       "property": "sans-font-family-stack",
       "legacyKey": "sans-font-family-stack"
     },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-family.json",
     "value": "adobe-clean-spectrum-vf, 'Adobe Clean Spectrum VF', 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Ubuntu, 'Trebuchet MS', 'Lucida Grande', sans-serif",
     "uuid": "cf572058-b2a3-5274-866c-5752ef7358c4"
   },
@@ -316,6 +336,7 @@
       "property": "sans-serif-font",
       "legacyKey": "sans-serif-font"
     },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-family.json",
     "value": "adobe-clean-spectrum-vf, 'Adobe Clean Spectrum VF', 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Ubuntu, 'Trebuchet MS', 'Lucida Grande', sans-serif",
     "uuid": "9613dfd2-3196-558d-b67f-e487840d503d"
   },
@@ -324,6 +345,7 @@
       "property": "serif-font",
       "legacyKey": "serif-font"
     },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-family.json",
     "value": "adobe-clean-spectrum-srf-vf, 'Adobe Clean Serif', 'Source Serif Pro', Georgia, serif",
     "uuid": "c8eb4cf6-9cdb-529b-9828-7537fa86d510"
   },
@@ -332,6 +354,7 @@
       "property": "serif-font-family-stack",
       "legacyKey": "serif-font-family-stack"
     },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-family.json",
     "value": "adobe-clean-spectrum-srf-vf, 'Adobe Clean Serif', 'Source Serif Pro', Georgia, serif",
     "uuid": "04f674b3-0ebf-5660-9dac-65cac17dbf93"
   },
@@ -341,6 +364,7 @@
       "scale": "desktop",
       "legacyKey": "font-size"
     },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-size.json",
     "value": "14px",
     "uuid": "75e8fd18-44cb-54fc-9ad4-b00751f69bb4"
   },
@@ -350,6 +374,7 @@
       "scale": "mobile",
       "legacyKey": "font-size"
     },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-size.json",
     "value": "17px",
     "uuid": "29f38987-44ca-5609-8a64-a82f1b5f61f4"
   }

@@ -65,9 +65,10 @@ guard, and so does a listed gap that no longer reports (remove it; `--print-base
 * Aliases and relationships that point at a token the platform excluded are not re-pointed by the engine:
   they resolve to nothing. This manifest fixes the 15 cases above by hand. A future foundation token that
   aliases an excluded token needs the same treatment; the test fails on any shipped token with no value.
-* The 44 records in `extensions/tokens/swc-only.tokens.json` carry no token type, so DTCG output has no
-  `$type` for the 42 literal ones: the extension schema rejects `$schema`, which is where DTCG types come
-  from. The two checkerboard records alias a gray concept, so they follow the color scheme and are typed.
+* 25 of the 44 records in `extensions/tokens/swc-only.tokens.json` carry a `$schema` token type (opacity,
+  font-family, font-style, font-size, alias), so DTCG output has a `$type` for them. The 19 animation
+  records (14 durations, 5 easings) carry none: `token-types/` has no duration or easing type, so DTCG
+  output has no `$type` for them until one is added. `font-style` has no DTCG type either.
 * `validate-manifest` does not warn when a `uuid=` exclude matches nothing, so a stale uuid exclude (a
   record that was removed or re-minted upstream) is silent.
 * The tests assert an exact record count (2,125), so a foundation PR that adds or removes a token record
