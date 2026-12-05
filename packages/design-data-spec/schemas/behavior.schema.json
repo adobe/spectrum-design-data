@@ -912,6 +912,10 @@
                     },
                     "additionalProperties": false,
                     "description": "Time passes. The runner adds `ms` to its clock and raises `timeout`; the contract says what `timeout` does."
+                  },
+                  "in": {
+                    "$ref": "#/$defs/name",
+                    "description": "A composing contract: advance the clock of the composed session of this alias (a key of `composes`) instead of the host's. A host tick does not advance a composed session's clock."
                   }
                 },
                 "additionalProperties": false

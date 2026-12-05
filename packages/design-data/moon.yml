@@ -96,10 +96,13 @@ tasks:
       - scripts/import-icons.test.mjs
       - scripts/decompose-fused-properties.test.mjs
       - scripts/implementations-contract.test.mjs
+      - scripts/behavior-composition-schema.test.mjs
     inputs:
       - "components/**/*.json"
       - "/platforms/*/extensions/implementations/*.json"
       - "scripts/implementations-contract.test.mjs"
+      - "scripts/behavior-composition-schema.test.mjs"
+      - "/packages/design-data-spec/schemas/behavior*.json"
       - "@globs(icons)"
       - "scripts/import-icons.mjs"
       - "scripts/import-icons.test.mjs"

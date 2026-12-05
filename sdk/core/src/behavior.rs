@@ -1355,12 +1355,13 @@ fn check_expect(
             }
             let from = failures.len();
             check_expect(child, want, n, &inner, listed, failures);
+            let (nested, plain) = (format!("after step {n} in '"), format!("after step {n}: "));
             for f in &mut failures[from..] {
-                *f = f.replacen(
-                    &format!("after step {n}: "),
-                    &format!("after step {n} in '{alias}': "),
-                    1,
-                );
+                *f = if let Some(rest) = f.strip_prefix(&nested) {
+                    format!("{nested}{alias}.{rest}")
+                } else {
+                    f.replacen(&plain, &format!("{nested}{alias}': "), 1)
+                };
             }
         }
     }

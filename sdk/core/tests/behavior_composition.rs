@@ -368,8 +368,39 @@ fn start_composed_rejects_an_unknown_alias_and_a_non_object() {
 fn start_composed_sets_a_composed_option() {
     let v = json!({
         "name": "opt", "start": { "isOpen": true, "composed": { "box": { "isChosen": true } } },
-        "steps": [{ "intent": "clear", "in": "box" }],
-        "expect": [{ "after": 1, "composed": { "box": { "facets": { "chosen": "false" } } } }]
+        "steps": [
+            { "input": { "key": "x", "phase": "down", "in": "box" } },
+            { "intent": "clear", "in": "box" }
+        ],
+        "expect": [
+            { "after": 1, "composed": { "box": { "facets": { "chosen": "true" } } } },
+            { "after": 2, "composed": { "box": { "facets": { "chosen": "false" } } } }
+        ]
     });
     passes(&host(), vec![v]);
+}
+
+#[test]
+fn a_nested_composed_failure_names_the_full_alias_path() {
+    let mut mid = host();
+    mid["component"] = json!("mid-fixture");
+    let top = json!({
+        "component": "top-fixture",
+        "state": ["isOpen"],
+        "facets": { "open": { "from": "isOpen", "values": { "false": false, "true": true } } },
+        "composes": { "m1": { "component": "mid-fixture" } },
+        "overlay": { "modal": false, "initialFocus": { "part": "m1.container" }, "restoreFocus": true },
+        "parts": { "container": { "role": "dialog", "focus": "none" } },
+        "transitions": [{ "on": "trigger", "do": { "set": { "isOpen": true } } }]
+    });
+    let v = json!({
+        "name": "deep", "start": { "isOpen": true, "composed": { "m1": { "isOpen": true } } },
+        "steps": [{ "intent": "trigger" }],
+        "expect": [{ "after": 1, "composed": { "m1": { "composed": { "box": { "facets": { "chosen": "true" } } } } } }]
+    });
+    let m = fails(&top, &[mid, child()], v);
+    assert!(
+        m.contains("after step 1 in 'm1.box': facet 'chosen' want true got false"),
+        "{m}"
+    );
 }
