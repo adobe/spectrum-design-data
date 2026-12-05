@@ -1874,8 +1874,9 @@ rules:
       SPEC-130's.
     assert: >
       The `scope.attribute` of a `color` relationship MUST agree with the recipe props that bind it:
-      `fill` binds `background`, `stroke` (a ring's too) `border`, the `color` of a text or icon
-      part `content`, `shadow` `shadow`.
+      `fill`, `patternFill` and `trackColor` bind `background`, `stroke` and `innerStroke` (a
+      ring's too) `border`, the `color` (or `fill`) of a text, icon or progress part `content`,
+      `shadow` `shadow`.
     message: "Color relationship record {index} has scope.attribute '{attribute}', but the recipe props that bind it expect {expected}"
     spec_ref: spec/relationship-format.md#color
     introduced_in: "1.0.0-draft"
