@@ -81,6 +81,20 @@ tasks:
       - ".github/scripts/validate-platform-recipes.mjs"
       - ".github/scripts/validate-platform-recipes.test.mjs"
       - ".github/scripts/fixtures/platform-recipes-*.json"
+  # Applies platforms/web-components with the real CLI and checks the SWC gen2 shipped token set.
+  test-swc-manifest-tokens:
+    command:
+      - node
+      - --test
+      - .github/scripts/swc-manifest-tokens.test.mjs
+    deps:
+      - sdk:build
+    inputs:
+      - "/platforms/web-components/**/*"
+      - "/.design-data.toml"
+      - "/packages/design-data/tokens/**/*"
+      - "/packages/design-data/relationships/**/*"
+      - ".github/scripts/swc-manifest-tokens.test.mjs"
   # Hub component sync: formatting-only rewrites (#1561) are not content changes (hzje.1).
   test-component-content-changes:
     command:

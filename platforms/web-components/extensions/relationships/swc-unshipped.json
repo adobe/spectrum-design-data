@@ -1,0 +1,26 @@
+[
+  {
+    "op": "remove",
+    "uuid": "f783b8cb-d31f-46c2-b550-990639752510"
+  },
+  {
+    "op": "remove",
+    "uuid": "84a7cd5e-bb2b-4bb5-bb5f-f5839ae3a761"
+  },
+  {
+    "op": "remove",
+    "uuid": "35fcf7b1-7140-4522-8410-48547aaf6fd6"
+  },
+  {
+    "op": "remove",
+    "uuid": "fa9feacc-0c82-41a7-badc-5803c45a703b"
+  },
+  {
+    "op": "remove",
+    "uuid": "05c58363-1d34-4991-a7f7-7be7da4df50a"
+  },
+  {
+    "op": "remove",
+    "uuid": "55ab7957-997f-41a7-b31d-0994a2f77859"
+  }
+]
