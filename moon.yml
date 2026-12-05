@@ -71,6 +71,7 @@ tasks:
       - "/packages/design-data/mode-sets/**/*"
       - "/packages/design-data/naming-exceptions.json"
       - ".github/scripts/validate-platform-recipes.mjs"
+      - ".github/scripts/platform-recipe-gaps-baseline.json"
   # Proves the guard above fails on SPEC-079 and passes without it (saved reports, no CLI).
   test-platform-recipes-guard:
     command:
@@ -80,7 +81,22 @@ tasks:
     inputs:
       - ".github/scripts/validate-platform-recipes.mjs"
       - ".github/scripts/validate-platform-recipes.test.mjs"
+      - ".github/scripts/platform-recipe-gaps-baseline.json"
       - ".github/scripts/fixtures/platform-recipes-*.json"
+  # Applies platforms/web-components with the real CLI and checks the SWC gen2 shipped token set.
+  test-swc-manifest-tokens:
+    command:
+      - node
+      - --test
+      - .github/scripts/swc-manifest-tokens.test.mjs
+    deps:
+      - sdk:build
+    inputs:
+      - "/platforms/web-components/**/*"
+      - "/.design-data.toml"
+      - "/packages/design-data/tokens/**/*"
+      - "/packages/design-data/relationships/**/*"
+      - ".github/scripts/swc-manifest-tokens.test.mjs"
   # Hub component sync: formatting-only rewrites (#1561) are not content changes (hzje.1).
   test-component-content-changes:
     command:
@@ -107,6 +123,7 @@ tasks:
       - "/packages/design-data-spec/schemas/**/*"
       - ".github/scripts/validate-platform-recipes.mjs"
       - ".github/scripts/validate-platform-recipes.e2e.test.mjs"
+      - ".github/scripts/platform-recipe-gaps-baseline.json"
   # Fails when tooling references the generated legacy token package outside
   # scripts/legacy-consumers.allowlist.json (xqln.12).
   check-legacy-consumers:

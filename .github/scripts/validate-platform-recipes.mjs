@@ -31,6 +31,7 @@
  * `--report` checks one saved `validate --format json` report instead of running the CLI.
  * `--repo-root` reads `platforms/`, `packages/design-data` and `.design-data.toml` from another
  * tree (the end-to-end test uses a copy with a recipe added); the CLI is always this repo's.
+ * `--baseline <file>` reads known gaps from another file (default `platform-recipe-gaps-baseline.json`).
  * `--platform` checks one platform instead of every `platforms/<id>`.
  */
 
@@ -54,12 +55,66 @@ export function findGaps(report) {
   );
 }
 
+export const gapKey = (gap) => `${gap.rule_id} ${gap.file} ${gap.message}`;
+
+// Only SPEC-076 gaps can be baselined, each as many times as the baseline lists it. A listed
+// gap that no longer reports is `stale`: a failure, so the baseline only shrinks.
+export function applyBaseline(gaps, baselined = []) {
+  const left = new Map();
+  for (const key of baselined) left.set(key, (left.get(key) ?? 0) + 1);
+  const unexpected = [];
+  for (const gap of gaps) {
+    const key = gapKey(gap);
+    if (gap.rule_id === "SPEC-076" && left.get(key) > 0) {
+      left.set(key, left.get(key) - 1);
+    } else {
+      unexpected.push(gap);
+    }
+  }
+  const stale = [...left].flatMap(([key, n]) => Array(n).fill(key));
+  return { unexpected, stale };
+}
+
+const BASELINE_FILE = fileURLToPath(
+  new URL("./platform-recipe-gaps-baseline.json", import.meta.url),
+);
+
+function baselineFor(id) {
+  const index = process.argv.indexOf("--baseline");
+  const file = index === -1 ? BASELINE_FILE : process.argv[index + 1];
+  if (!file) {
+    console.error("--baseline needs a file.");
+    process.exit(2);
+  }
+  return JSON.parse(readFileSync(file, "utf8"))[id]?.gaps ?? [];
+}
+
+function printStale(label, stale) {
+  if (stale.length === 0) return;
+  console.error(
+    `${label}: ${stale.length} baseline gap(s) no longer report: they are fixed and must be removed from .github/scripts/platform-recipe-gaps-baseline.json (the baseline only shrinks):`,
+  );
+  for (const key of stale) console.error(`  ${key}`);
+  console.error(
+    "  `node .github/scripts/validate-platform-recipes.mjs --print-baseline` prints the current SPEC-076 lines to regenerate it.",
+  );
+}
+
 function printGaps(label, gaps) {
   console.error(`${label}: ${gaps.length} recipe binding gap(s)`);
   for (const gap of gaps) {
-    console.error(`  ${gap.file} ${gap.message}`);
+    console.error(`  ${gapKey(gap)}`);
   }
+  console.error(
+    "A gap that is expected (the platform does not ship what the recipe binds) goes in\n" +
+      "  .github/scripts/platform-recipe-gaps-baseline.json, one line per gap exactly as printed above;\n" +
+      "  `node .github/scripts/validate-platform-recipes.mjs --print-baseline` prints every current SPEC-076 line.",
+  );
 }
+
+const passLine = (label, baselined) =>
+  `${label}: every recipe binding resolves` +
+  (baselined ? ` (${baselined} baselined gaps)` : "");
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   main();
@@ -68,14 +123,22 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 function main() {
   const reportIndex = process.argv.indexOf("--report");
   if (reportIndex !== -1) {
-    const gaps = findGaps(
+    const platformArg = process.argv.indexOf("--platform");
+    const label = platformArg === -1 ? "report" : process.argv[platformArg + 1];
+    const all = findGaps(
       JSON.parse(readFileSync(process.argv[reportIndex + 1], "utf8")),
     );
+    const { unexpected: gaps, stale } = applyBaseline(all, baselineFor(label));
+    printStale(label, stale);
+    if (stale.length > 0) {
+      if (gaps.length > 0) printGaps(label, gaps);
+      process.exit(1);
+    }
     if (gaps.length === 0) {
-      console.log("report: every recipe binding resolves");
+      console.log(passLine(label, all.length - gaps.length));
       process.exit(0);
     }
-    printGaps("report", gaps);
+    printGaps(label, gaps);
     process.exit(1);
   }
 
@@ -158,9 +221,24 @@ function main() {
       }
     }
     const report = JSON.parse(output);
-    const gaps = findGaps(report);
+    const all = findGaps(report);
+    const { unexpected: gaps, stale } = applyBaseline(all, baselineFor(id));
+    printStale(id, stale);
+    if (stale.length > 0) {
+      failed = true;
+      if (gaps.length === 0) continue;
+    }
+    if (process.argv.includes("--print-baseline")) {
+      console.log(
+        JSON.stringify(
+          all.filter((gap) => gap.rule_id === "SPEC-076").map(gapKey),
+          null,
+          2,
+        ),
+      );
+    }
     if (gaps.length === 0) {
-      console.log(`${id}: every recipe binding resolves`);
+      console.log(passLine(id, all.length - gaps.length));
       continue;
     }
     failed = true;

@@ -44,3 +44,111 @@ test("--repo-root without a directory is a usage error", () => {
   assert.equal(result.status, 2);
   assert.match(result.stderr, /--repo-root needs a directory/);
 });
+
+const withBaseline = (report, baseline, platform = "p") =>
+  spawnSync(
+    "node",
+    [
+      script,
+      "--report",
+      fixture(report),
+      "--baseline",
+      fixture(baseline),
+      "--platform",
+      platform,
+    ],
+    { encoding: "utf8" },
+  );
+
+test("a new SPEC-076 gap outside the baseline fails", () => {
+  const result = withBaseline(
+    "platform-recipes-spec076.json",
+    "platform-recipes-baseline-partial.json",
+  );
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /1 recipe binding gap/);
+  assert.match(result.stderr, /gap two/);
+});
+
+test("gaps listed in the baseline pass", () => {
+  const result = withBaseline(
+    "platform-recipes-spec076.json",
+    "platform-recipes-baseline-full.json",
+  );
+  assert.equal(result.status, 0);
+});
+
+test("a baseline entry that no longer reports fails and names the entry", () => {
+  const result = withBaseline(
+    "platform-recipes-spec076.json",
+    "platform-recipes-baseline-stale.json",
+  );
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /1 baseline gap\(s\) no longer report/);
+  assert.match(result.stderr, /SPEC-076 \.\/visuals\/c\.json gone/);
+  assert.match(result.stderr, /must be removed/);
+  assert.match(result.stderr, /--print-baseline/);
+  assert.doesNotMatch(result.stdout, /every recipe binding resolves/);
+});
+
+test("removing the fixed entry makes the guard pass again", () => {
+  const result = withBaseline(
+    "platform-recipes-spec076.json",
+    "platform-recipes-baseline-full.json",
+  );
+  assert.equal(result.status, 0);
+});
+
+test("another platform's gaps are not covered by the baseline", () => {
+  const result = withBaseline(
+    "platform-recipes-spec076.json",
+    "platform-recipes-baseline-full.json",
+    "other",
+  );
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /2 recipe binding gap/);
+});
+
+test("the baseline covers SPEC-076 only", () => {
+  const result = withBaseline(
+    "platform-recipes-spec079.json",
+    "platform-recipes-baseline-wrongrule.json",
+  );
+  assert.equal(result.status, 1);
+});
+
+test("a failing gap prints its rule so it can be copied into the baseline", () => {
+  const result = withBaseline(
+    "platform-recipes-spec076.json",
+    "platform-recipes-baseline-partial.json",
+  );
+  assert.match(result.stderr, /SPEC-076 \.\/visuals\/b\.json gap two/);
+  assert.match(result.stderr, /platform-recipe-gaps-baseline\.json/);
+  assert.match(result.stderr, /--print-baseline/);
+});
+
+test("the pass line counts baselined gaps", () => {
+  const result = withBaseline(
+    "platform-recipes-spec076.json",
+    "platform-recipes-baseline-full.json",
+  );
+  assert.match(
+    result.stdout,
+    /p: every recipe binding resolves \(2 baselined gaps\)/,
+  );
+});
+
+test("--baseline without a file is a usage error", () => {
+  const result = spawnSync(
+    "node",
+    [
+      script,
+      "--report",
+      fixture("platform-recipes-spec076.json"),
+      "--baseline",
+    ],
+    { encoding: "utf8" },
+  );
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /--baseline needs a file/);
+});
