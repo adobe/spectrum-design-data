@@ -180,7 +180,7 @@ A record has one role: the recipe props that bind it need the same attribute. A 
 
 Four rules hold this model; each is a warning held at a baseline until every component has migrated, and the last step promotes them to errors:
 
-* SPEC-128: a `color` record has `scope.attribute`, one of the five.
+* SPEC-128: a `color` record has `scope.attribute`, one of the five. SPEC-128 and SPEC-131 skip a deprecated record (`lifecycle.deprecatedIn`), a frozen archive.
 * SPEC-129: the attribute agrees with the recipe prop that binds the record. A record no recipe prop binds is skipped.
 * SPEC-130: no record is bound by props that need different attributes.
 * SPEC-131: `scope.property` is not a property term the registry flags `deprecated: true`.

@@ -1856,7 +1856,8 @@ rules:
     category: relationship
     note: >
       A color relationship says where the paint goes (`scope.attribute`); the token's name says what
-      it means. Held at a baseline until every component has migrated.
+      it means. Held at a baseline until every component has migrated. A deprecated record
+      (`lifecycle.deprecatedIn`) is skipped.
     assert: >
       A relationship with `scope.property` `color` MUST have `scope.attribute`, one of `background`,
       `border`, `content`, `shadow` or `overlay`.
@@ -1899,7 +1900,8 @@ rules:
     category: relationship
     note: >
       Tokens keep a deprecated property term in `name.property` while a legacy name needs it; only a
-      relationship's `scope.property` is checked.
+      relationship's `scope.property` is checked. A deprecated record (`lifecycle.deprecatedIn`) is
+      skipped.
     assert: >
       A relationship's `scope.property` MUST NOT be a property term the registry flags
       `deprecated: true`.

@@ -29,6 +29,13 @@ pub(crate) fn is_color(rel: &RelationshipRecord) -> bool {
     rel.raw.pointer("/scope/property").and_then(Value::as_str) == Some("color")
 }
 
+/// Whether the record is deprecated (`lifecycle.deprecatedIn`): a frozen archive, skipped by SPEC-128 and SPEC-131.
+pub(crate) fn is_deprecated(rel: &RelationshipRecord) -> bool {
+    rel.raw
+        .pointer("/lifecycle/deprecatedIn")
+        .is_some_and(|d| !d.is_null())
+}
+
 /// The record's `scope.attribute`, when it has one.
 pub(crate) fn attribute(rel: &RelationshipRecord) -> Option<&str> {
     rel.raw.pointer("/scope/attribute").and_then(Value::as_str)

@@ -13,13 +13,13 @@
 //! Warning. A relationship's `scope.property` MUST NOT be a property term the registry flags
 //! `deprecated: true` (`registry/property-terms.json`). Tokens keep a deprecated term in
 //! `name.property` while a legacy name needs it; a relationship is the new data and names the
-//! replacement. Held at a baseline by `tests/recipe_lint_baseline.rs`.
+//! replacement. A deprecated record (`lifecycle.deprecatedIn`) is a frozen archive and is skipped. Held at a baseline by `tests/recipe_lint_baseline.rs`.
 
 use serde_json::Value;
 
 use crate::report::Diagnostic;
 use crate::validate::rule::{ValidationContext, ValidationRule};
-use crate::validate::rules::color_util::warning;
+use crate::validate::rules::color_util::{is_deprecated, warning};
 
 pub struct Rule;
 
@@ -36,6 +36,7 @@ impl ValidationRule for Rule {
         ctx.graph
             .relationships
             .iter()
+            .filter(|r| !is_deprecated(r))
             .filter_map(|r| {
                 let p = r.raw.pointer("/scope/property").and_then(Value::as_str)?;
                 ctx.registry.is_deprecated_property(p).then(|| {
@@ -92,6 +93,27 @@ mod tests {
         let registry = RegistryData::embedded().with_deprecated_property("background-color");
         assert_eq!(count(&registry, "color"), 0);
         assert_eq!(count(&registry, "gap"), 0);
+    }
+
+    #[test]
+    fn a_deprecated_record_is_skipped() {
+        let registry = RegistryData::embedded().with_deprecated_property("background-color");
+        let g = graph(
+            json!({"name": "x"}),
+            vec![
+                json!({"scope": {"component": "x", "property": "background-color"}, "$ref": "t", "lifecycle": {"deprecatedIn": "3.0.0"}}),
+            ],
+            vec![],
+            vec![],
+        );
+        let exceptions = std::collections::HashSet::new();
+        let ctx = ValidationContext {
+            graph: &g,
+            naming_exceptions: &exceptions,
+            registry: &registry,
+            manifest: None,
+        };
+        assert!(Rule.validate(&ctx).is_empty());
     }
 
     #[test]

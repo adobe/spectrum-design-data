@@ -13,11 +13,13 @@
 //! Warning. A relationship whose `scope.property` is `color` MUST carry `scope.attribute`, one of
 //! `background`, `border`, `content`, `shadow` or `overlay`: the relationship says where the paint
 //! goes, the token's name what it means. Held at a baseline by `tests/recipe_lint_baseline.rs`
-//! while the data migrates.
+//! while the data migrates. A deprecated record (`lifecycle.deprecatedIn`) is a frozen archive and is skipped.
 
 use crate::report::Diagnostic;
 use crate::validate::rule::{ValidationContext, ValidationRule};
-use crate::validate::rules::color_util::{attribute, is_color, warning, COLOR_ATTRIBUTES};
+use crate::validate::rules::color_util::{
+    attribute, is_color, is_deprecated, warning, COLOR_ATTRIBUTES,
+};
 
 pub struct Rule;
 
@@ -34,7 +36,7 @@ impl ValidationRule for Rule {
         ctx.graph
             .relationships
             .iter()
-            .filter(|r| is_color(r))
+            .filter(|r| is_color(r) && !is_deprecated(r))
             .filter_map(|r| {
                 let problem = match attribute(r) {
                     None => "has no scope.attribute".to_string(),
@@ -92,6 +94,23 @@ mod tests {
             let n = messages(json!({"component": "x", "property": "color", "attribute": a}));
             assert!(n.is_empty(), "{a}: {n:?}");
         }
+    }
+
+    #[test]
+    fn a_deprecated_record_is_skipped() {
+        let scope = json!({"component": "x", "property": "color"});
+        let g = graph(
+            json!({"name": "x"}),
+            vec![
+                json!({"scope": scope, "$ref": "t", "lifecycle": {"deprecatedIn": "3.0.0"}}),
+                json!({"scope": scope, "$ref": "t", "lifecycle": {"deprecatedIn": null}}),
+            ],
+            vec![],
+            vec![],
+        );
+        let n = run(&Rule, &g);
+        assert_eq!(n.len(), 1, "{n:?}");
+        assert_eq!(n[0].instance_path.as_deref(), Some("/1/scope/attribute"));
     }
 
     #[test]
