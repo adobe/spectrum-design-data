@@ -35,7 +35,7 @@ impl ValidationRule for Rule {
         let Some(manifest) = ctx.manifest else {
             return vec![];
         };
-        if has_unparseable_query(manifest) {
+        if has_unparseable_query(manifest, ctx.graph) {
             return vec![]; // SPEC-039 explains it
         }
         let Err(error) = ctx.graph.clone().apply_platform_manifest(manifest) else {
@@ -59,13 +59,17 @@ impl ValidationRule for Rule {
     }
 }
 
-fn has_unparseable_query(manifest: &Value) -> bool {
+fn has_unparseable_query(manifest: &Value, graph: &crate::graph::TokenGraph) -> bool {
     ["include", "exclude"]
         .iter()
         .filter_map(|k| manifest.get(k).and_then(Value::as_array))
         .flatten()
         .filter_map(Value::as_str)
-        .any(|q| crate::query::parse(q).is_err())
+        .any(|q| {
+            crate::query::parse_manifest_query(q)
+                .and_then(|f| crate::query::check_manifest_keys(graph, &f))
+                .is_err()
+        })
 }
 
 #[cfg(test)]

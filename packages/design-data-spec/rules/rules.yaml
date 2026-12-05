@@ -1848,3 +1848,19 @@ rules:
     message: "Behavior contract of '{component}' {problem}"
     spec_ref: spec/behavior-contract.md#bound-value
     introduced_in: "1.0.0-draft"
+
+  - id: SPEC-128
+    name: manifest-override-matches-a-token
+    severity: warning
+    layer: 2
+    category: reference-integrity
+    note: >
+      Runs only when a platform manifest is in scope. Overrides apply after include and exclude,
+      so an override whose target was excluded matches nothing and would otherwise be dropped
+      without a trace.
+    assert: >
+      A platform manifest `overrides[]` target SHOULD match at least one token once `include` and
+      `exclude` have been applied.
+    message: "Manifest overrides[{index}] target {target} matches no token after include and exclude"
+    spec_ref: spec/manifest.md#application-order
+    introduced_in: "1.0.0-draft"

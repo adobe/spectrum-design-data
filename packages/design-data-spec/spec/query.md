@@ -38,6 +38,8 @@ A **filter expression** is a string that describes a set of conditions a token m
 
 **NORMATIVE:** Implementations **MUST** reject filter expressions containing keys not listed above with a parse error. Future spec versions MAY add keys.
 
+Platform manifest `include`, `exclude` and override targets are the one exception: they also accept any name-object field. See [Manifest — include / exclude](manifest.md#include--exclude).
+
 **RATIONALE:** Restricting keys to a known set ensures that typos are caught early and that all implementations agree on which fields are queryable. This also enables implementations to build indexes for supported keys.
 
 ## Formal grammar

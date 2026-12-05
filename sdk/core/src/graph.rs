@@ -906,7 +906,8 @@ impl TokenGraph {
                 let mut keep: HashSet<String> = HashSet::new();
                 for entry in entries {
                     let Some(s) = entry.as_str() else { continue };
-                    let filter = query::parse(s)?;
+                    let filter = query::parse_manifest_query(s)?;
+                    query::check_manifest_keys(self, &filter)?;
                     for rec in query::filter(self, &filter) {
                         keep.insert(rec.name.clone());
                     }
@@ -918,7 +919,8 @@ impl TokenGraph {
             let mut drop: HashSet<String> = HashSet::new();
             for entry in entries {
                 let Some(s) = entry.as_str() else { continue };
-                let filter = query::parse(s)?;
+                let filter = query::parse_manifest_query(s)?;
+                query::check_manifest_keys(self, &filter)?;
                 for rec in query::filter(self, &filter) {
                     drop.insert(rec.name.clone());
                 }
@@ -933,12 +935,19 @@ impl TokenGraph {
         self.rebuild_legacy_name_index();
 
         // 2. overrides — typed, Platform layer, type-preserving.
+        let mut unmatched_overrides: Vec<UnmatchedOverride> = Vec::new();
         if let Some(overrides) = manifest.get("overrides").and_then(|v| v.as_array()) {
             for (idx, entry) in overrides.iter().enumerate() {
                 let Some(target) = entry.get("target").and_then(|v| v.as_str()) else {
                     continue;
                 };
                 let matches = self.resolve_override_targets(target)?;
+                if matches.is_empty() {
+                    unmatched_overrides.push(UnmatchedOverride {
+                        index: idx,
+                        target: target.to_string(),
+                    });
+                }
                 for (shadowed_key, name_obj, orig_value, uuid) in matches {
                     // Start from the foundation record so $schema, $valueType, lifecycle,
                     // description and the rest survive the override (p6ga.8.9).
@@ -1689,6 +1698,7 @@ impl TokenGraph {
         self.reindex_relationship_tokens();
 
         Ok(PlatformManifest {
+            unmatched_overrides,
             mode_set_restrictions,
         })
     }
@@ -1705,7 +1715,8 @@ impl TokenGraph {
         // Query expression heuristic: UUIDs (hex+hyphens) and slugs (word chars+hyphens)
         // never contain '=', so presence of '=' unambiguously signals a query expression.
         if target.contains('=') {
-            let filter = query::parse(target)?;
+            let filter = query::parse_manifest_query(target)?;
+            query::check_manifest_keys(self, &filter)?;
             return Ok(query::filter(self, &filter)
                 .into_iter()
                 .filter_map(|rec| {
@@ -2447,8 +2458,17 @@ impl TokenGraph {
 /// [`crate::cascade::ResolutionContext`], not by mutating the graph.
 #[derive(Debug, Clone, Default)]
 pub struct PlatformManifest {
+    /// Overrides whose target matched no token once include and exclude were applied.
+    pub unmatched_overrides: Vec<UnmatchedOverride>,
     /// Mode set name → allowed mode values declared by `modeSetRestrictions`.
     pub mode_set_restrictions: HashMap<String, Vec<String>>,
+}
+
+/// An `overrides[]` entry that matched no token after include and exclude.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnmatchedOverride {
+    pub index: usize,
+    pub target: String,
 }
 
 /// One foundation token matched by a manifest `overrides[].target` string.

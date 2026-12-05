@@ -46,7 +46,9 @@ impl ValidationRule for Rule {
                 let Some(entry_str) = entry.as_str() else {
                     continue;
                 };
-                if let Err(err) = query::parse(entry_str) {
+                if let Err(err) = query::parse_manifest_query(entry_str)
+                    .and_then(|f| query::check_manifest_keys(ctx.graph, &f))
+                {
                     out.push(Diagnostic {
                         file: std::path::PathBuf::from("manifest.json"),
                         token: None,

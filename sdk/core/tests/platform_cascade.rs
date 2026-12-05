@@ -119,13 +119,32 @@ fn include_is_a_whitelist_and_exclude_removes_from_it() {
 }
 
 #[test]
-fn an_override_on_an_excluded_token_is_silently_dropped() {
-    // Precedence implemented: include -> exclude -> overrides -> extension tokens.
-    // The override of u-blue (included, then excluded) finds no target and is a
-    // silent no-op; the token does not come back. spec/manifest.md is silent on
-    // the order, so this is a spec gap rather than a mismatch.
-    let (g, _) = platform();
+fn an_override_on_an_excluded_token_is_reported_as_unmatched() {
+    // Order: include -> exclude -> overrides -> extension tokens. The override of u-blue
+    // (included, then excluded) finds no target: it is reported, and the token stays gone.
+    let mut g = foundation();
+    let manifest: Value = serde_json::from_str(
+        &std::fs::read_to_string(
+            Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("tests/fixtures/platform-cascade/manifest.json"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    let applied = g.apply_platform_manifest(&manifest).unwrap();
     assert!(!g.tokens.contains_key("u-blue"));
+    assert!(
+        applied
+            .unmatched_overrides
+            .iter()
+            .any(|o| o.target == "u-blue"),
+        "{:?}",
+        applied.unmatched_overrides
+    );
+    assert!(!applied
+        .unmatched_overrides
+        .iter()
+        .any(|o| o.target == "u-gray-light"));
 }
 
 #[test]
@@ -273,15 +292,36 @@ fn an_override_that_changes_the_value_type_is_an_error() {
 }
 
 #[test]
-fn include_and_exclude_queries_cannot_use_every_name_key() {
-    // spec/query.md limits keys to property, component, variant, state, colorScheme,
-    // scale, contrast, uuid, $schema: a platform cannot exclude by colorFamily or
-    // scaleIndex, which most real tokens differ on.
+fn include_and_exclude_queries_accept_every_name_key() {
     let mut g = foundation();
-    let err = g
-        .apply_platform_manifest(&json!({"exclude": ["colorFamily=red"]}))
-        .unwrap_err();
-    assert!(err.to_string().contains("unknown key"));
+    g.apply_platform_manifest(&json!({"exclude": ["colorFamily=red"]}))
+        .unwrap();
+    assert!(!g.tokens.contains_key("u-red"));
+    assert!(g.tokens.contains_key("u-blue"));
+
+    let mut g = foundation();
+    g.apply_platform_manifest(&json!({"include": ["scaleIndex=100"]}))
+        .unwrap();
+    assert_eq!(g.tokens.keys().collect::<Vec<_>>(), vec!["u-size"]);
+
+    let mut g = foundation();
+    g.apply_platform_manifest(&json!({
+        "overrides": [{"target": "colorFamily=blue,colorScheme=light", "value": "rgb(7, 7, 7)"}]
+    }))
+    .unwrap();
+    assert_eq!(value(&g, "u-blue").as_deref(), Some("rgb(7, 7, 7)"));
+}
+
+#[test]
+fn a_query_key_no_token_carries_is_rejected() {
+    for manifest in [
+        json!({"exclude": ["colorFamliy=red"]}),
+        json!({"include": ["nope=1"]}),
+        json!({"overrides": [{"target": "nope=1", "value": "x"}]}),
+    ] {
+        let err = foundation().apply_platform_manifest(&manifest).unwrap_err();
+        assert!(err.to_string().contains("unknown key"), "{err}");
+    }
 }
 
 fn fill_of(g: &TokenGraph, context: &str) -> (Option<String>, Vec<String>) {
@@ -531,4 +571,23 @@ fn visual_recipe_follows_the_alias_and_hides_nothing_without_one() {
         "button-ios"
     );
     assert!(g.visuals.iter().any(|v| v.component == "button"));
+}
+
+#[test]
+fn a_numeric_name_field_matches_as_its_decimal_text() {
+    let mut g = TokenGraph::from_pairs(vec![
+        (
+            "n-100".into(),
+            PathBuf::from("tokens.json"),
+            json!({"name": {"property": "size", "scaleIndex": 100}, "value": "4px", "uuid": "n-100"}),
+        ),
+        (
+            "n-200".into(),
+            PathBuf::from("tokens.json"),
+            json!({"name": {"property": "size", "scaleIndex": 200}, "value": "8px", "uuid": "n-200"}),
+        ),
+    ]);
+    g.apply_platform_manifest(&json!({"exclude": ["scaleIndex=100"]}))
+        .unwrap();
+    assert_eq!(g.tokens.keys().collect::<Vec<_>>(), vec!["n-200"]);
 }

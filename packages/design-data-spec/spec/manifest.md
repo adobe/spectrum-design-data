@@ -61,9 +61,11 @@ A manifest **MUST** conform to [`manifest.schema.json`](../schemas/manifest.sche
 
 ### `include` / `exclude`
 
-**NORMATIVE:** Each entry **MUST** be a non-empty string that parses as a valid query expression per [Query](query.md). An entry that fails to parse, or that references a key outside the [supported query key list](query.md#supported-keys), is a Layer 2 conformance error (SPEC-039 `manifest-query-parseable`).
+**NORMATIVE:** Each entry **MUST** be a non-empty string that parses as a valid query expression per [Query](query.md). A manifest query is more permissive than the general query language in one way: a key **MAY** be any field of the token name object (`colorFamily`, `scaleIndex`, `object`, and so on), not only the [supported query keys](query.md#supported-keys). A name field matches exactly like the listed keys: the same operators, the same glob, the same case-sensitive comparison, and a numeric value compares as its decimal text. The same holds for an [`overrides`](#overrides) `target` written as a query.
 
-See [Query — Formal grammar](query.md#formal-grammar) for the EBNF and [Query — Supported keys](query.md#supported-keys) for the normative list of allowed keys.
+**NORMATIVE:** A key that is neither a supported query key nor a field carried by the name object of some token in the foundation dataset (or declared in the fields catalog) is a Layer 2 conformance error (SPEC-039 `manifest-query-parseable`), and an implementation applying the manifest **MUST** fail with an error naming the key rather than treat it as matching nothing. An entry that fails to parse is the same error.
+
+See [Query — Formal grammar](query.md#formal-grammar) for the EBNF and [Query — Supported keys](query.md#supported-keys) for the general key list.
 
 > **Migration note (from earlier `1.0.0-draft` revisions):** Prior revisions instructed implementations to treat manifest query values as opaque identifiers. That clause is lifted as of this revision. Any manifest that uses non-query strings in `include`/`exclude` must be updated to use valid query notation; the SPEC-039 rule reports column-level parse errors to guide migration.
 
@@ -72,6 +74,12 @@ See [Query — Formal grammar](query.md#formal-grammar) for the EBNF and [Query 
 Each override object **MUST** include enough information to identify a target token and supply a replacement **value** or **$ref** compatible with the target’s type.
 
 **NORMATIVE:** Overrides **MUST NOT** change the resolved type of the token (aligns with [Cascade — type safety](cascade.md)).
+
+#### Application order
+
+**NORMATIVE:** An implementation **MUST** apply a manifest in this order: `include`, then `exclude`, then `overrides`, then `extensions` tokens. Overrides therefore see only tokens that survived `include` and `exclude`, and a token removed by `exclude` is not restored by an override that targets it.
+
+**NORMATIVE:** An `overrides` entry whose target matches no token at that point has no effect. A validator **SHOULD** report it as a warning (SPEC-128 `manifest-override-matches-a-token`), most often a target that `exclude` removed.
 
 An override **replaces** the foundation record for that platform's graph: the replacement keeps the target's key and `uuid`, sits at the **platform** layer, and keeps every other field of the original record (`$schema`, `$valueType`, `lifecycle`, `description`, `conceptId`, and so on). Only `value` or `$ref` changes; an override that supplies `$ref` removes `value`, and one that supplies `value` removes `$ref`. The foundation package on disk is untouched. [Query](query.md) returns one record per token, and [`resolve` / `resolve_property`](cascade.md) still apply `Foundation < Platform < Product` precedence, so a platform override beats the foundation value and a product override beats both.
 
