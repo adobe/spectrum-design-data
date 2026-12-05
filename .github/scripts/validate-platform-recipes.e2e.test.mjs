@@ -173,6 +173,7 @@ describe("platform recipe guard on ios", { concurrency: true }, () => {
         ["validate", "./tokens", "--platform", "ios", "--components-path", "./components", "--relationships-path", "./relationships", "--visuals-path", "./visuals", "--icons-path", "./icons", "--mode-sets-path", "./mode-sets", "--exceptions-path", "./naming-exceptions.json", "--format", "json"],
         { cwd: join(root, "packages/design-data") },
       );
+      console.error("DBG guard", result.status, JSON.stringify(result.stderr.split("\n").filter((l) => !l.startsWith("  SPEC-076")).join("\n")).slice(0, 3000), "OUT", result.stdout.slice(0, 500));
       console.error("DBG status", dbg.status, "stdout", dbg.stdout.length, "stderr", dbg.stderr.slice(0, 1500));
       try {
         const j = JSON.parse(dbg.stdout);
