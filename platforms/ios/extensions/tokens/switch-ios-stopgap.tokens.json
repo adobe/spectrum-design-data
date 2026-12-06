@@ -182,7 +182,6 @@
       "property": "font-weight",
       "legacyKey": "switch-font-weight"
     },
-    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-weight.json",
     "value": "400",
     "description": "Stopgap for p6ga.8.7, delete this file in the same change as the real import (m2xm.5). Figma Typography font/weight/regular, bound to the Title text of Switch (list).",
     "uuid": "92d78533-8d4f-4867-89ab-aeac6f0f74ba"

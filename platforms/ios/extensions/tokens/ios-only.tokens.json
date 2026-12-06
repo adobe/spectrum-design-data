@@ -65,7 +65,7 @@
       "legacyKey": "ai-button-background-bottom-highlight-stop-2-color-default"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
-    "value": "rgba(255, 255, 255, 0.0)",
+    "value": "rgba(255, 255, 255, 0)",
     "uuid": "6647cde9-f288-57f4-80ef-4f50d6d3aff2"
   },
   {
@@ -1888,7 +1888,6 @@
       "property": "semi-bold-font-weight",
       "legacyKey": "semi-bold-font-weight"
     },
-    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-weight.json",
     "value": "semiBold",
     "uuid": "9cbb8571-62cf-59c4-99d5-6a48891d3b7a"
   },
@@ -2103,8 +2102,8 @@
       "property": "slider-track-tick-background-color",
       "legacyKey": "slider-track-tick-background-color"
     },
-    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
-    "$ref": "bf93e277-803f-48ff-b37d-15068874fce3",
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 1)",
     "uuid": "0b01a41c-ec73-5c74-bc9d-11583793d2eb"
   },
   {
@@ -2113,7 +2112,7 @@
       "legacyKey": "sp-clear-color"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
-    "value": "rgba(0, 0, 0, 0.0)",
+    "value": "rgba(0, 0, 0, 0)",
     "uuid": "d307e222-857c-53a5-b49a-47a83fb4b91f"
   },
   {
@@ -2268,8 +2267,8 @@
       "property": "switch-thumb-tint-color",
       "legacyKey": "switch-thumb-tint-color"
     },
-    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
-    "$ref": "34d2c2ce-0b09-4df1-b7a5-e4f042dbcf53",
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 1)",
     "uuid": "743353c5-9838-5290-a301-394cb40e0e69"
   },
   {

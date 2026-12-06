@@ -130,16 +130,19 @@ function main() {
     );
     const { unexpected: gaps, stale } = applyBaseline(all, baselineFor(label));
     printStale(label, stale);
+    // exitCode, not process.exit(): a long report on a pipe is cut off on Linux otherwise.
     if (stale.length > 0) {
       if (gaps.length > 0) printGaps(label, gaps);
-      process.exit(1);
+      process.exitCode = 1;
+      return;
     }
     if (gaps.length === 0) {
       console.log(passLine(label, all.length - gaps.length));
-      process.exit(0);
+      return;
     }
     printGaps(label, gaps);
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
 
   const cliRoot = new URL("../..", import.meta.url).pathname;

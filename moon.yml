@@ -111,6 +111,7 @@ tasks:
       - "/packages/design-data/tokens/**/*"
       - "/packages/design-data/relationships/**/*"
       - ".github/scripts/ios-manifest-tokens.test.mjs"
+      - ".github/scripts/fixtures/ios-shipped-names.json"
   # Applies platforms/react-spectrum with the real CLI and checks the React Spectrum S2 shipped token set.
   test-react-spectrum-manifest-tokens:
     command:

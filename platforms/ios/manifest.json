@@ -178,10 +178,6 @@
       "$ref": "dbe6ded6-404a-4011-9a64-d2375eca73d3"
     },
     {
-      "target": "d143f2f2-e0d8-4eb3-b06c-86233321fb61",
-      "$ref": "dbe6ded6-404a-4011-9a64-d2375eca73d3"
-    },
-    {
       "target": "5946a4e5-8bed-4dd7-aa73-9ebe232f9790",
       "value": "10px"
     },

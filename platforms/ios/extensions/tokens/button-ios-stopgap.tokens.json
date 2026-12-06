@@ -326,7 +326,7 @@
       "colorScheme": "light",
       "legacyKey": "button-accent-background-color-default"
     },
-    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "d9d8488d-9b38-47e0-9660-dcad040f3ca8",
     "description": "Stopgap for p6ga.8.7, delete this file in the same change as the real import (m2xm.5). Alias of foundation accent-background-color-default, light mode; Figma values are equal.",
     "uuid": "df590144-50fa-4299-b69a-bd84c980e875"
@@ -340,7 +340,7 @@
       "colorScheme": "dark",
       "legacyKey": "button-accent-background-color-default"
     },
-    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "f24eb871-6419-4cef-88a2-cca8548ae31e",
     "description": "Stopgap for p6ga.8.7, delete this file in the same change as the real import (m2xm.5). Alias of foundation accent-background-color-default, dark mode; Figma values are equal.",
     "uuid": "3589db6e-a574-4737-9d80-b87696eb327d"
@@ -354,7 +354,7 @@
       "colorScheme": "light",
       "legacyKey": "button-accent-background-color-hover"
     },
-    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "9651d413-47dc-4b55-976f-91e5c6c91fb5",
     "description": "Stopgap for p6ga.8.7, delete this file in the same change as the real import (m2xm.5). Alias of foundation accent-background-color-hover, light mode; Figma values are equal.",
     "uuid": "f827f2fe-13cd-45c2-b8fe-9a8e307ce82c"
@@ -368,7 +368,7 @@
       "colorScheme": "dark",
       "legacyKey": "button-accent-background-color-hover"
     },
-    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "9e140a94-c11f-470b-b7af-49880e58d4ce",
     "description": "Stopgap for p6ga.8.7, delete this file in the same change as the real import (m2xm.5). Alias of foundation accent-background-color-hover, dark mode; Figma values are equal.",
     "uuid": "d93ccf47-0033-4eda-a293-ce815819db95"
@@ -382,7 +382,7 @@
       "colorScheme": "light",
       "legacyKey": "button-accent-background-color-down"
     },
-    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "026b1d5e-7cbc-4ee9-91e8-19766b9ac541",
     "description": "Stopgap for p6ga.8.7, delete this file in the same change as the real import (m2xm.5). Alias of foundation accent-background-color-down, light mode; Figma values are equal.",
     "uuid": "b632d1c0-dbd3-4669-a3ea-c06d997dc2bf"
@@ -396,7 +396,7 @@
       "colorScheme": "dark",
       "legacyKey": "button-accent-background-color-down"
     },
-    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "e2c0de7e-d271-4b2c-9393-d864a95732e6",
     "description": "Stopgap for p6ga.8.7, delete this file in the same change as the real import (m2xm.5). Alias of foundation accent-background-color-down, dark mode; Figma values are equal.",
     "uuid": "bf21c543-9b68-4edf-936c-8ace27281a78"
@@ -409,7 +409,7 @@
       "colorScheme": "light",
       "legacyKey": "button-accent-content-color"
     },
-    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "9b799da8-2130-417e-b7ee-5e1154a89837",
     "description": "Stopgap for p6ga.8.7, delete this file in the same change as the real import (m2xm.5). Alias of foundation white. Figma Palette/white, VariableID:2113:5481.",
     "uuid": "994e1c43-942c-437c-8b19-80e32a21b761"
@@ -422,7 +422,7 @@
       "colorScheme": "dark",
       "legacyKey": "button-accent-content-color"
     },
-    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "9b799da8-2130-417e-b7ee-5e1154a89837",
     "description": "Stopgap for p6ga.8.7, delete this file in the same change as the real import (m2xm.5). Alias of foundation white. Figma Palette/white, VariableID:2113:5481.",
     "uuid": "e3bd83ac-5e1e-4daa-92f6-9796e2877a06"
@@ -446,7 +446,6 @@
       "property": "font-weight",
       "legacyKey": "button-sm-font-weight"
     },
-    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-weight.json",
     "value": "600",
     "description": "Stopgap for p6ga.8.7, delete this file in the same change as the real import (m2xm.5). Figma Typography font/weight/semibold (FLOAT 600), VariableID:18011:192, bound to the Label text of Button Size=Small, node 3956:67280. The font-weight token type has no semibold, so this token carries no $valueType.",
     "uuid": "b23883d7-87fc-470c-ab69-c686c0303b34"
@@ -495,7 +494,6 @@
       "property": "font-weight",
       "legacyKey": "button-md-font-weight"
     },
-    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-weight.json",
     "value": "600",
     "description": "Stopgap for p6ga.8.7, delete this file in the same change as the real import (m2xm.5). Figma Typography font/weight/semibold (FLOAT 600), VariableID:18011:192, bound to the Label text of Button Size=Medium, node 3956:67384. The font-weight token type has no semibold, so this token carries no $valueType.",
     "uuid": "19e30364-607c-4385-8957-ec328038a353"
@@ -544,7 +542,6 @@
       "property": "font-weight",
       "legacyKey": "button-lg-font-weight"
     },
-    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-weight.json",
     "value": "600",
     "description": "Stopgap for p6ga.8.7, delete this file in the same change as the real import (m2xm.5). Figma Typography font/weight/semibold (FLOAT 600), VariableID:18011:192, bound to the Label text of Button Size=Large, node 3956:67488. The font-weight token type has no semibold, so this token carries no $valueType.",
     "uuid": "f60933a5-f240-4399-9e28-4ecc124fe5c1"
