@@ -30,6 +30,7 @@ import {
 import {
   checkRef,
   cloneBare,
+  cloneWarnings,
   commitDate,
   latestTag,
   listTags,
@@ -48,6 +49,10 @@ export const PLATFORMS = {
   [ANDROID.id]: ANDROID,
 };
 export const SCHEMA_VERSION = 1;
+
+// Without --only: a remote run covers the platforms that can be read remotely; local-only platforms (private repositories) are left out.
+export const defaultIds = (remote) =>
+  Object.keys(PLATFORMS).filter((id) => !(remote && PLATFORMS[id].local));
 
 export function outPath(platformsDir, p, kind) {
   return join(
@@ -285,8 +290,31 @@ export function extensionNames(platformsDir, id) {
   return sortedUnique(names);
 }
 
+// name -> sorted file names of platforms/<id>/extensions/tokens that define it (unique names, not records).
+export function extensionSources(platformsDir, id) {
+  const dir = join(platformsDir, id, "extensions/tokens");
+  const out = new Map();
+  if (!existsSync(dir)) return out;
+  for (const f of readdirSync(dir)
+    .filter((f) => f.endsWith(".json"))
+    .sort()) {
+    for (const rec of JSON.parse(readFileSync(join(dir, f), "utf8"))) {
+      const n = rec?.name?.legacyKey ?? rec?.name?.property;
+      if (n) out.set(n, [...new Set([...(out.get(n) ?? []), f])].sort());
+    }
+  }
+  return out;
+}
+
 // Report-only comparison; changes nothing. Returns lines and whether the committed file would change.
-export function diffReport(doc, prev, applied, extension, unshipped = false) {
+export function diffReport(
+  doc,
+  prev,
+  applied,
+  extension,
+  unshipped = false,
+  sources = new Map(),
+) {
   const lines = [];
   const cur = doc.names;
   let changed = false;
@@ -329,6 +357,13 @@ export function diffReport(doc, prev, applied, extension, unshipped = false) {
       lines.push(
         `platform-owned extension names the package does not ship: ${stop.length} of ${extension.length}`,
       );
+      const by = new Map();
+      for (const n of stop) {
+        const k = (sources.get(n) ?? ["?"]).join(" + ");
+        by.set(k, (by.get(k) ?? 0) + 1);
+      }
+      for (const [k, c] of [...by].sort())
+        lines.push(`  by source file: ${k}: ${c}`);
       for (const n of stop) lines.push(`  ! ${n}`);
     }
   }
@@ -350,14 +385,30 @@ export async function run({
   cli,
   tokensJson,
   outFile,
+  skipMissing = false,
+  now,
   log = console.log,
 }) {
   let changed = false;
+  let ran = 0;
   for (const id of ids) {
     const p = PLATFORMS[id];
     if (!p) throw new UsageError(1, `unknown platform: ${id}`);
     const where = { repo: repoFor(p), url: urlFor(p) };
+    if (skipMissing && p.local && !existsSync(join(where.repo, ".git"))) {
+      log(`${id}: skipped: no local clone at ${where.repo}`);
+      continue;
+    }
+    ran++;
     const src = resolveSource(p, { ...where, ref, kind });
+    if (p.local && !where.url)
+      for (const w of cloneWarnings(
+        where.repo,
+        src.sha,
+        commitDate(where.repo, src.sha),
+        now,
+      ))
+        log(`${id}: warning: ${w}`);
     const path = outFile ?? outPath(platformsDir, p, src.kind);
     const prev = readPrev(path);
     const stamp = `${src.ref} ${src.sha.slice(0, 9)} ${src.kind}`;
@@ -386,6 +437,7 @@ export async function run({
         applied,
         extensionNames(platformsDir, id),
         p.local,
+        extensionSources(platformsDir, id),
       );
       if (cli && p.hasManifest === false)
         r.lines.push(...foundationLines(doc, foundationNames(cli, root)));
@@ -401,5 +453,7 @@ export async function run({
       `${id}: written ${doc.names.length} names (${stamp})${prev && prev.structureHash !== doc.structureHash ? "; structure fingerprint changed: run the AI structure check" : ""}`,
     );
   }
+  if (ran === 0)
+    throw new UsageError(1, "no platform could run: no local clone found");
   return (check || diff) && changed ? 2 : 0;
 }

@@ -23,11 +23,18 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { UsageError } from "../lib/usage/common.mjs";
 import { ANDROID, extractAndroid } from "../lib/usage/android.mjs";
-import { materialize } from "../lib/usage/git.mjs";
+import {
+  STALE_FETCH_DAYS,
+  STALE_TAG_DAYS,
+  cloneWarnings,
+  materialize,
+} from "../lib/usage/git.mjs";
 import { IOS, extractIos } from "../lib/usage/ios.mjs";
 import {
   PLATFORMS,
+  defaultIds,
   diffReport,
+  extensionSources,
   foundationLines,
   run,
 } from "../lib/usage/run.mjs";
@@ -801,4 +808,320 @@ test("committed usage.json files match their extractor and tag", (t) => {
     t.regex(d.source.sha, /^[0-9a-f]{40}$/);
     t.deepEqual([...d.names].sort(), d.names);
   }
+});
+
+// ---- review round 2 ----------------------------------------------------------
+
+const fakeCli = (script) => {
+  const cli = join(tmp(), "fake-cli");
+  writeFileSync(cli, `#!/bin/sh\n${script}\n`, { mode: 0o755 });
+  return cli;
+};
+
+test("default platform set: a remote run leaves out the local-only platforms", (t) => {
+  t.deepEqual(defaultIds(true), ["web-components", "react-spectrum"]);
+  t.deepEqual(defaultIds(false), [
+    "web-components",
+    "react-spectrum",
+    "ios",
+    "android",
+  ]);
+});
+
+test("without --only a local-only platform with no clone is skipped, and the exit code follows the ones that ran", async (t) => {
+  const repo = mobileRepo("ios");
+  const out = tmp();
+  const lines = [];
+  const base = {
+    ids: ["ios", "android"],
+    platformsDir: out,
+    urlFor: () => null,
+    skipMissing: true,
+    log: (l) => lines.push(l),
+    repoFor: (p) => (p.id === "ios" ? repo : join(out, "no-clone")),
+  };
+  t.is(await run({ ...base, check: true }), 2);
+  t.true(lines.some((l) => /^android: skipped: no local clone/.test(l)));
+  t.true(lines.some((l) => /^ios: CHANGED/.test(l)));
+  await run(base);
+  t.is(
+    await run({ ...base, check: true }),
+    0,
+    "only ios ran and it is unchanged",
+  );
+  t.false(existsSync(join(out, "android")));
+  const none = await run({
+    ...base,
+    repoFor: () => join(out, "no-clone"),
+  }).catch((e) => e);
+  t.is(none.code, 1, "nothing ran");
+  const explicit = await run({ ...base, skipMissing: false }).catch((e) => e);
+  t.is(explicit.code, 1, "an explicit platform without a clone is an error");
+});
+
+test("a repository with no release tag exits 1 with a clear message", async (t) => {
+  const repo = tmp();
+  git(repo, "init", "-q", "-b", "main");
+  iosTree(repo);
+  git(repo, "add", "-A");
+  git(repo, "commit", "-qm", "x");
+  const err = await run(opts("ios", repo, tmp())).catch((e) => e);
+  t.is(err.code, 1);
+  t.regex(err.message, /no release tag/);
+});
+
+test("cloneWarnings: stale tag, no recent fetch, release commit off the default branch; never a network call", (t) => {
+  const repo = mobileRepo("ios");
+  const sha = git(repo, "rev-parse", "2.1.0^{commit}").trim();
+  const day = 86400000;
+  const now = Date.parse("2026-02-10");
+  const w0 = cloneWarnings(repo, sha, "2026-02-03", now);
+  t.deepEqual(w0, [
+    "the clone has no recorded fetch (no FETCH_HEAD): tags may be stale",
+  ]);
+  put(repo, ".git/FETCH_HEAD", "");
+  const { utimesSync } = require_fs();
+  utimesSync(join(repo, ".git/FETCH_HEAD"), new Date(now), new Date(now));
+  t.deepEqual(cloneWarnings(repo, sha, "2026-02-03", now), []);
+  t.regex(
+    cloneWarnings(
+      repo,
+      sha,
+      "2026-02-03",
+      now + (STALE_FETCH_DAYS + 1) * day,
+    )[0],
+    /last fetched 8 days ago/,
+  );
+  t.regex(
+    cloneWarnings(
+      repo,
+      sha,
+      "2026-02-03",
+      now + (STALE_TAG_DAYS - 6) * day,
+    ).join("\n"),
+    /newest release tag is 91 days old/,
+  );
+  t.is(
+    cloneWarnings(
+      repo,
+      sha,
+      "2026-02-03",
+      now + (STALE_TAG_DAYS - 7) * day,
+    ).filter((x) => /tag is/.test(x)).length,
+    0,
+    "exactly at the limit is not stale",
+  );
+  git(repo, "checkout", "-q", "-b", "release/9", "2.0.0");
+  put(repo, "side.txt", "x");
+  git(repo, "add", "-A");
+  git(repo, "commit", "-qm", "side");
+  git(repo, "tag", "2.9.0");
+  git(repo, "checkout", "-q", "main");
+  const side = git(repo, "rev-parse", "2.9.0^{commit}").trim();
+  t.deepEqual(cloneWarnings(repo, side, "2026-02-03", now), [
+    `the release commit ${side.slice(0, 9)} is not on the default branch`,
+  ]);
+  git(repo, "branch", "-m", "main", "trunk");
+  t.deepEqual(
+    cloneWarnings(repo, side, "2026-02-03", now),
+    [],
+    "no known default branch: nothing to compare with",
+  );
+});
+
+import { utimesSync } from "node:fs";
+const require_fs = () => ({ utimesSync });
+
+test("run prints clone warnings for a local mobile platform, none for a remote read", async (t) => {
+  const repo = mobileRepo("ios");
+  const out = tmp();
+  const lines = [];
+  await run(opts("ios", repo, out, { check: true, log: (l) => lines.push(l) }));
+  t.true(
+    lines.some((l) => /^ios: warning: the clone has no recorded fetch/.test(l)),
+  );
+  t.true(
+    lines.some((l) =>
+      /^ios: warning: newest release tag is \d+ days old/.test(l),
+    ),
+  );
+});
+
+test("--check means tags only for every extractor: a same-tag content difference is for --diff and --force to see", async (t) => {
+  const repo = mobileRepo("ios");
+  const out = tmp();
+  await run(opts("ios", repo, out));
+  const f = join(out, "ios/usage.json");
+  const doc = JSON.parse(readFileSync(f, "utf8"));
+  doc.names = doc.names.slice(1);
+  writeFileSync(f, JSON.stringify(doc));
+  t.is(await run(opts("ios", repo, out, { check: true })), 0);
+  t.is(await run(opts("ios", repo, out, { diff: true, forceJump: true })), 2);
+  await run(opts("ios", repo, out, { force: true, forceJump: true }));
+  t.is(await run(opts("ios", repo, out, { diff: true, forceJump: true })), 0);
+});
+
+test("android --diff compares with the foundation and never asks for a manifest; ios asks for the manifest", async (t) => {
+  const repo = mobileRepo("android");
+  const out = tmp();
+  const cli = fakeCli(
+    `if [ "$1" = platform ]; then echo "platform names called" >&2; exit 1; fi
+echo '[{"legacyKey":"accent-background-color-default","deprecated":false},{"legacyKey":"white","deprecated":true},{"legacyKey":"white","deprecated":true}]'`,
+  );
+  const lines = [];
+  await run(
+    opts("android", repo, out, { diff: true, cli, log: (l) => lines.push(l) }),
+  );
+  t.true(
+    lines.includes(
+      "vs foundation (1 live legacy names): 1 live, 1 only in deprecated records, 2 not foundation tokens",
+    ),
+  );
+  t.true(lines.includes("  ~ deprecated white"));
+  t.true(lines.includes("  ? not in foundation gray-100"));
+  t.false(lines.some((l) => /vs applied manifest/.test(l)));
+  const ios = mobileRepo("ios");
+  const l2 = [];
+  const err = await run(
+    opts("ios", ios, out, { diff: true, cli, log: (l) => l2.push(l) }),
+  ).catch((e) => e);
+  t.is(err.code, 1, "ios calls `platform names`");
+});
+
+test("extensionSources and the diff split unshipped extension names by source file (unique names)", (t) => {
+  const dir = tmp();
+  const rec = (k) => ({ name: { legacyKey: k } });
+  put(
+    dir,
+    "ios/extensions/tokens/a-stopgap.tokens.json",
+    JSON.stringify([rec("x"), rec("x"), rec("y"), rec("both")]),
+  );
+  put(
+    dir,
+    "ios/extensions/tokens/imported.tokens.json",
+    JSON.stringify([rec("z"), rec("both"), { name: { property: "prop" } }]),
+  );
+  const src = extensionSources(dir, "ios");
+  t.deepEqual(src.get("x"), ["a-stopgap.tokens.json"]);
+  t.deepEqual(src.get("both"), [
+    "a-stopgap.tokens.json",
+    "imported.tokens.json",
+  ]);
+  const doc = { names: ["shipped"], structureHash: "h", source: { ref: "r" } };
+  const { lines } = diffReport(
+    doc,
+    { ...doc },
+    { names: [], deprecatedOnly: [] },
+    [...src.keys()],
+    true,
+    src,
+  );
+  t.deepEqual(
+    lines.filter((l) => l.startsWith("  by source file")),
+    [
+      "  by source file: a-stopgap.tokens.json + imported.tokens.json: 1",
+      "  by source file: a-stopgap.tokens.json: 2",
+      "  by source file: imported.tokens.json: 2",
+    ],
+  );
+});
+
+test("structure fingerprints are pinned for the fixture trees", (t) => {
+  const [a, b] = [tmp(), tmp()];
+  iosTree(a);
+  androidTree(b);
+  t.is(
+    extractIos(a).structureHash,
+    "61c3583f4c7fae0f8983909206ac7bbf9501621a4279451a4167a33fb64cb1eb",
+  );
+  t.is(
+    extractAndroid(b).structureHash,
+    "e53dcf5c8f6a4ec530c0a5b8c939ebce6d10b4365b422e14dc2c2748e9155a6d",
+  );
+});
+
+test("ios: deprecated is sorted, whatever the source order", (t) => {
+  const root = tmp();
+  iosTree(root, {
+    color: [["z-dep", true], ["m-live"], ["b-dep", true], ["k-dep", true]],
+  });
+  t.deepEqual(extractIos(root).extra.deprecated, ["b-dep", "k-dep", "z-dep"]);
+});
+
+test("android: a KDoc indented differently from the generator's is not read and fails loudly", (t) => {
+  const root = tmp();
+  androidTree(root);
+  const f = join(root, KT, "SpectrumColorToken.generated.kt");
+  writeFileSync(
+    f,
+    readFileSync(f, "utf8").replace(
+      "     * Design token `white`.",
+      "      * Design token `white`.",
+    ),
+  );
+  t.is(
+    code(() => extractAndroid(root)),
+    4,
+  );
+});
+
+const names = (n) =>
+  Array.from({ length: n }, (_, i) => [`n-${String(i).padStart(3, "0")}`]);
+test("count jump: exactly 10% passes, one name more fails (ios and android)", (t) => {
+  const prev = { names: Array.from({ length: 100 }, (_, i) => `p${i}`) };
+  for (const [n, ok] of [
+    [110, true],
+    [111, false],
+    [90, true],
+    [89, false],
+  ]) {
+    const i = tmp();
+    iosTree(i, { color: names(n), opacity: [] });
+    put(
+      i,
+      `${SWIFT}/SPOpacityToken.generated.swift`,
+      swiftFile("Opacity", [["opacity-x"]]),
+    );
+    // opacity file adds one name, so build n-1 colors to total n
+    iosTree(i, { color: names(n - 1) });
+    t.is(code(() => extractIos(i, { prev })) === "no error", ok, `ios ${n}`);
+    const a = tmp();
+    androidTree(a, { color: names(n).map((x) => x[0]) });
+    t.is(
+      code(() => extractAndroid(a, { prev })) === "no error",
+      ok,
+      `android ${n}`,
+    );
+  }
+});
+
+test("cli: without --only, missing mobile clones are skipped; with --only they are an error", (t) => {
+  const home = tmp();
+  for (const [dir, tag] of [
+    ["spectrum-web-components", "gen2-1.0.0"],
+    ["react-spectrum", "@react-spectrum/s2@1.0.0"],
+  ]) {
+    const d = join(home, "Spectrum", dir);
+    mkdirSync(d, { recursive: true });
+    git(d, "init", "-q", "-b", "main");
+    git(d, "commit", "-q", "--allow-empty", "-m", "x");
+    git(d, "tag", tag);
+  }
+  const cli = fileURLToPath(new URL("../usage-extract.mjs", import.meta.url));
+  const go = (...args) =>
+    spawnSync(process.execPath, [cli, "--check", ...args], {
+      encoding: "utf8",
+      env: { ...process.env, HOME: home },
+    });
+  const all = go();
+  t.regex(all.stdout, /ios: skipped: no local clone/);
+  t.regex(all.stdout, /android: skipped: no local clone/);
+  t.is(
+    all.status,
+    2,
+    "the web platforms ran and differ from the committed files",
+  );
+  const only = go("--only", "ios");
+  t.is(only.status, 1);
+  t.notRegex(only.stdout, /skipped/);
 });
