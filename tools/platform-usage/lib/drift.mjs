@@ -8,7 +8,13 @@
 // OF ANY KIND, either express or implied. See the License for the specific language
 // governing permissions and limitations under the License.
 
-import { lstatSync, readFileSync } from "node:fs";
+import {
+  closeSync,
+  constants,
+  fstatSync,
+  openSync,
+  readFileSync,
+} from "node:fs";
 import { basename, join } from "node:path";
 import { UsageError } from "./usage/common.mjs";
 import {
@@ -34,26 +40,33 @@ export const isDate = (s) => {
 
 // The parsed JSON of a usage file, or null when it does not exist. Never follows a symlink; messages name platforms/<id>/<file>, not an absolute path.
 function readJson(path, label) {
-  let st;
+  let fd;
   try {
-    st = lstatSync(path);
+    fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW);
   } catch (e) {
     if (e.code === "ENOENT") return null;
-    throw new UsageError(4, `${label} cannot be read`);
-  }
-  if (!st.isFile()) throw new UsageError(4, `${label} is not a regular file`);
-  if (st.size > MAX_FILE_BYTES)
-    throw new UsageError(4, `${label} is larger than 10 MB`);
-  let text;
-  try {
-    text = readFileSync(path, "utf8");
-  } catch {
+    if (e.code === "ELOOP")
+      throw new UsageError(4, `${label} is not a regular file`);
     throw new UsageError(4, `${label} cannot be read`);
   }
   try {
-    return JSON.parse(text);
-  } catch {
-    throw new UsageError(4, `${label} is not valid JSON`);
+    const st = fstatSync(fd);
+    if (!st.isFile()) throw new UsageError(4, `${label} is not a regular file`);
+    if (st.size > MAX_FILE_BYTES)
+      throw new UsageError(4, `${label} is larger than 10 MB`);
+    let text;
+    try {
+      text = readFileSync(fd, "utf8");
+    } catch {
+      throw new UsageError(4, `${label} cannot be read`);
+    }
+    try {
+      return JSON.parse(text);
+    } catch {
+      throw new UsageError(4, `${label} is not valid JSON`);
+    }
+  } finally {
+    closeSync(fd);
   }
 }
 

@@ -9,7 +9,7 @@
 // governing permissions and limitations under the License.
 
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, statSync } from "node:fs";
+import { existsSync, realpathSync, statSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
 import { UsageError } from "./common.mjs";
 
@@ -106,8 +106,13 @@ function localTags(repo, label) {
 export function isClone(repo) {
   if (existsSync(join(repo, ".git"))) return true;
   try {
+    // A subdirectory of a bare repository reports a different git dir.
     return (
-      git(["-C", repo, "rev-parse", "--is-bare-repository"]).trim() === "true"
+      git(["-C", repo, "rev-parse", "--is-bare-repository"]).trim() ===
+        "true" &&
+      realpathSync(
+        git(["-C", repo, "rev-parse", "--absolute-git-dir"]).trim(),
+      ) === realpathSync(repo)
     );
   } catch {
     return false;

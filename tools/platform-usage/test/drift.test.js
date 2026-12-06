@@ -13,6 +13,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import {
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -739,5 +740,135 @@ test("CLI: skipped line in table mode, --require-all, sorted rows, no absolute p
   const e = cli(home, "--only", "ios", "--repo", broken);
   t.is(e.status, 1);
   t.false(e.stderr.includes(home));
+  clean(home);
+});
+
+// ---- final round ----
+
+test("size limit is exactly 10 MB (inclusive)", (t) => {
+  const s = setup(["2.7.0"]);
+  const f = join(s.platformsDir, "ios", "usage.json");
+  const base = JSON.stringify({
+    source: {
+      repo: PLATFORMS.ios.repo,
+      ref: "2.7.0",
+      sha: SHA,
+      kind: "release",
+      date: "2026-11-17",
+    },
+    pad: "",
+  });
+  const fill = (n) =>
+    base.replace('"pad":""', `"pad":"${"x".repeat(n - base.length + 0)}"`);
+  const exact = fill(10 * 1024 * 1024);
+  t.is(Buffer.byteLength(exact), 10 * 1024 * 1024);
+  writeFileSync(f, exact);
+  t.is(s.run()[0].status, "current");
+  writeFileSync(f, `${exact} `);
+  t.regex(t.throws(() => s.run()).message, /larger than 10 MB/);
+  clean(s.d);
+});
+
+test("a release stamp whose ref is not a version is malformed with a clear message", (t) => {
+  const s = setup(["2.7.0"], { ref: "latest" });
+  const e = t.throws(() => s.run());
+  t.is(e.code, 4);
+  t.regex(e.message, /ref is not a release version/);
+  t.regex(e.message, /platforms\/ios\/usage\.json/);
+  clean(s.d);
+});
+
+test("odd tags are reported deterministically (first by name)", (t) => {
+  const d = tmp();
+  const platformsDir = join(d, "platforms");
+  usage(platformsDir, "web-components", {
+    ref: "gen2-2.0.0-beta.7",
+    date: "2026-11-09",
+  });
+  const repo = clone(join(d, "w"), ["gen2-zzz", "gen2-aaa", "gen2-mmm"]);
+  const [r] = evaluate({
+    ids: ["web-components"],
+    platformsDir,
+    repoFor: () => repo,
+    urlFor: () => null,
+    now: NOW,
+  });
+  t.is(r.error, "tag is not a version: gen2-aaa");
+  clean(d);
+});
+
+test("exit precedence: error (4) beats a --require-all skip (2)", (t) => {
+  const rows = [
+    { status: "error" },
+    { status: "no-clone" },
+    { status: "newer-release" },
+  ];
+  t.is(exitCode(rows, { requireAll: true }), 4);
+  t.is(exitCode(rows), 4);
+});
+
+test("isClone rejects a subdirectory of a bare repository", (t) => {
+  const s = setup(["2.7.0"]);
+  const bare = join(s.d, "bare.git");
+  execFileSync("git", ["clone", "-q", "--bare", s.repo, bare]);
+  const sub = join(bare, "refs");
+  t.is(
+    t.throws(() => s.run({ repoFor: () => sub })).message,
+    "ios: no local clone (pass --repo or --remote)",
+  );
+  t.is(s.run({ repoFor: () => bare })[0].status, "current");
+  clean(s.d);
+});
+
+test("symlinked usage file is refused without following it", (t) => {
+  const s = setup(["2.7.0"]);
+  const f = join(s.platformsDir, "ios", "usage.json");
+  const real = join(s.d, "real.json");
+  writeFileSync(real, readFileSync(f));
+  rmSync(f);
+  symlinkSync(real, f);
+  t.regex(t.throws(() => s.run()).message, /not a regular file/);
+  clean(s.d);
+});
+
+test("CLI exit codes: --repo with several platforms, and the catch block for 4, 2 and 1", (t) => {
+  const home = tmp();
+  const repo = clone(join(home, "c"), ["2.7.0"]);
+  const r = cli(home, "--repo", repo, "--only", "ios,android");
+  t.is(r.status, 1);
+  t.regex(r.stderr, /--repo needs a single platform/);
+  // exit 2: newer release
+  const newer = clone(join(home, "n"), ["2.7.0", "99.0.0"]);
+  t.is(
+    cli(home, "--only", "ios", "--repo", newer, "--now", "2026-12-06").status,
+    2,
+  );
+  // exit 4: a tag that is not a version
+  const oddWeb = clone(join(home, "w"), ["gen2-foo"]);
+  const e4 = cli(
+    home,
+    "--only",
+    "web-components",
+    "--repo",
+    oddWeb,
+    "--now",
+    "2026-12-06",
+  );
+  t.is(e4.status, 4);
+  t.regex(e4.stdout, /tag is not a version: gen2-foo/);
+  // exit 4 from the catch block: a stamp dated after the clock
+  const late = cli(
+    home,
+    "--only",
+    "ios",
+    "--repo",
+    repo,
+    "--now",
+    "2020-01-01",
+  );
+  t.is(late.status, 4);
+  t.regex(late.stderr, /future/);
+  // exit 1: a usage error
+  t.is(cli(home, "--format", "xml").status, 1);
   clean(home);
 });
