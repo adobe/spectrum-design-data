@@ -153,6 +153,10 @@
       "type": "boolean",
       "default": false
     },
+    "description": {
+      "type": "string",
+      "description": "Help text or error message drawn below the first month. Drawn only when set; isError makes it a negative message."
+    },
     "minValue": {
       "type": "string",
       "description": "The minimum allowed date that a user may select (ISO format string)."
@@ -245,10 +249,12 @@
     },
     {
       "name": "previous-button",
+      "component": "action-button",
       "description": "Quiet action-button (component action-button with isQuiet true) that moves to the previous month. Drawn on the first visible month."
     },
     {
       "name": "next-button",
+      "component": "action-button",
       "description": "Quiet action-button (component action-button with isQuiet true) that moves to the next month. Drawn on the last visible month."
     },
     {
@@ -320,7 +326,10 @@
     {
       "name": "help-text",
       "component": "help-text",
-      "description": "Component part: the help-text component, shown with an error message below the calendar when isError is true."
+      "description": "Component part: the help-text component, shown with an error message below the calendar when isError is true.",
+      "presentWhen": {
+        "options": { "description": true }
+      }
     },
     {
       "name": "focus-indicator",
