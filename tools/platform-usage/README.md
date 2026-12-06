@@ -141,3 +141,7 @@ Web platforms run from a scheduled workflow with `--remote`. iOS and Android run
 ### Handover
 
 A platform team copies `lib/usage/<platform>.mjs` and `lib/usage/common.mjs` (or runs the CLI), runs it in its own release workflow, and commits `usage.json` next to the manifest. The schema above is the contract; the extractor name and version identify what produced a file.
+
+## History
+
+`node tools/platform-usage/report.mjs history [--history path] [--date YYYY-MM-DD] [--cli ...] [--swc-repo ...]` runs the report and writes its compact metrics as one sorted-key JSON line to `platforms/metrics/history.jsonl` (schema: `platforms/metrics/history.schema.json`). The snapshot key is `--date`, else the repo commit; re-running for the same key replaces that line. The file is validated before it is written. The docs-site page "Platform alignment" renders this file at build time. Both the line and the schema accept additional fields.

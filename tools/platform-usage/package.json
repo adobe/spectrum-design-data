@@ -15,6 +15,9 @@
     "usage": "node usage-extract.mjs",
     "figma": "node figma-extract.mjs"
   },
+  "dependencies": {
+    "ajv": "^8.17.1"
+  },
   "devDependencies": {
     "ava": "^6.1.1",
     "prettier": "^3.5.3"
