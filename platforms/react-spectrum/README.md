@@ -19,25 +19,30 @@ imports holds 2,469 names; only the ones the macro can emit are encoded.
 
 How the set is derived, at `adobe/react-spectrum@944367b88`:
 
-* Literal names: the first string argument of `getToken`, `colorToken`, `weirdColorToken`, `fontSizeToken`,
+- Literal names: the first string argument of `getToken`, `colorToken`, `weirdColorToken`, `fontSizeToken`,
   `shadowToken` and `rawColorToken` in `packages/@react-spectrum/s2/style/*.ts` (173 names).
-* Scales: `colorScale('<prefix>')` and `simpleColorScale('<prefix>')` in `style/spectrum-theme.ts` (26 prefixes:
+- Scales: `colorScale('<prefix>')` and `simpleColorScale('<prefix>')` in `style/spectrum-theme.ts` (26 prefixes:
   19 color families, `accent-color`, `informative-color`, `negative-color`, `notice-color`, `positive-color`,
   `transparent-white`, `transparent-black`) take every `<prefix>-<number>` token (567 names with the literals).
-* Alias closure: every `{name}` a referenced token points at, repeated until nothing new appears (587 names).
+- Alias closure: every `{name}` a referenced token points at, repeated until nothing new appears (587 names).
   The `indexes` table in `tokens.ts` is a lookup of font sizes by name, not a token reference, so it adds none.
-* Not counted: `@react-spectrum/ai` and the docs site, which are separate packages.
+- Not counted: `@react-spectrum/ai` and the docs site, which are separate packages.
 
 Each name maps to the foundation by its `legacyKey`: 539 match token records, 47 match live relationship records
 (body, code, detail, title and heading typography) and 1 matches only a deprecated relationship record.
 
-* `exclude` lists 156 name-key queries and 93 `uuid` queries for the 1,442 foundation token records S2 does not
-  ship. 1,319 records remain.
-* `extensions/relationships/rsp-unshipped.json` removes the 511 live relationship records S2 has no name for.
+- `includeNames` points at `include-names.json`: the 539 foundation token legacy keys S2 ships. The manifest
+  declares what S2 uses instead of excluding what it does not, so a token added to the foundation does not ship
+  to S2 until S2 uses it. The list is the names in `usage.json` (the independent record of the style macro
+  references at a release tag) that are foundation token legacy keys, sorted. The other usage names have no
+  foundation token record: the 47 relationship-only names (typography) and 1 deprecated one are not token
+  legacy keys. The manifest has no `exclude`: every former entry was a name-key or `uuid` query, none was a
+  mode-level query, so nothing is kept. 1,319 records remain, as before (a legacy key covers all of its variants).
+- `extensions/relationships/rsp-unshipped.json` removes the 511 live relationship records S2 has no name for.
   Remove ops target a record by `uuid`, so this is a uuid list.
-* No `overrides` are needed: the alias closure keeps every alias target, and no shipped token resolves to
+- No `overrides` are needed: the alias closure keeps every alias target, and no shipped token resolves to
   nothing. There are no platform-only tokens, so there is no `extensions/tokens`.
-* Value check: every shipped token record was resolved with `query --platform react-spectrum --format dtcg`
+- Value check: every shipped token record was resolved with `query --platform react-spectrum --format dtcg`
   (light and dark, desktop and mobile) and compared with `variables.json`: 477 light-dark, 42 literal, 12
   scale-dependent and 8 alias names, 4 combinations each (2,156 comparisons). None resolves to an empty value and
   none differs in value. The only difference is representation: S2 stores the 3 composite `drop-shadow-*` values as
@@ -54,37 +59,25 @@ The baseline only shrinks: a new gap fails the guard, and so does a listed gap t
 
 ### Known limits
 
-* The 1,319 records include the `colorScheme=wireframe` records (384), kept on purpose: they are part of the
+- The 1,319 records include the `colorScheme=wireframe` records (384), kept on purpose: they are part of the
   platform's web-level data and are to be excluded only in legacy-format outputs.
-* The 1,319-record count is exact in the test, so a foundation PR that adds or removes a token record also updates
-  `.github/scripts/react-spectrum-manifest-tokens.test.mjs`.
-* `validate-manifest` does not warn when a `uuid=` exclude matches nothing, so a stale uuid exclude is silent.
-* Broad excludes remove every foundation token with that name key, including tokens added later. The ones that match
-  7 or more records today (127 more match 1 to 6 each):
-  * `property=size`: 211 records
-  * `icon=icon`: 191 records
-  * `property=space-between`: 133 records
-  * `property=gap`: 57 records
-  * `colorFamily=transparent-neutral`: 54 records
-  * `colorFamily=transparent-neutral-inverse`: 54 records
-  * `structure=container`: 54 records
-  * `structure=base`: 52 records
-  * `property=line-height`: 36 records
-  * `anatomy=field`: 32 records
-  * `property=typography`: 30 records
-  * `property=opacity`: 26 records
-  * `anatomy=bar`: 23 records
-  * `property=padding`: 21 records
-  * `anatomy=list-item`: 20 records
-  * `structure=banner`: 19 records
-  * `colorFamily=transparent-static-black`: 18 records
-  * `colorFamily=transparent-static-white`: 18 records
-  * `property=thickness`: 16 records
-  * `weight=regular`: 16 records
-  * `property=spacing`: 15 records
-  * `variant=static`: 14 records
-  * `structure=list`: 13 records
-  * `property=aspect-ratio`, `property=blur`, `property=x`, `property=y`, `colorFamily=black`, `colorFamily=white`: 8 records each
+- A name S2 uses that the foundation renames or removes fails SPEC-133 until `include-names.json` is
+  regenerated. A new S2 release is picked up by refreshing `usage.json` and then the names file.
+- Relationships are not declared by name here: the 511 removals stay in `extensions/relationships/rsp-unshipped.json`.
+
+A CLI released before `includeNames` (design-data-cli 0.63.20 and older) ignores the field without an error and ships
+every record. Use a CLI that supports `includeNames` (0.63.21 or later once released); the manifest has no
+minimum-CLI field.
+
+### Refreshing the names
+
+`include-names.json` is derived from `usage.json`, never from the applied manifest:
+
+```sh
+node tools/platform-usage/usage-extract.mjs --only react-spectrum   # refresh usage.json (optional)
+node tools/platform-usage/include-names.mjs --platform react-spectrum --cli path/to/design-data   # rewrite include-names.json
+node tools/platform-usage/include-names.mjs --platform react-spectrum --check --cli path/to/design-data   # exit 2 when stale
+```
 
 Check it with `node --test .github/scripts/react-spectrum-manifest-tokens.test.mjs` (needs `moon run sdk:build`).
 
