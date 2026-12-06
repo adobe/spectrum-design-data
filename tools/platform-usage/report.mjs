@@ -28,6 +28,7 @@ import {
 } from "./lib/readme.mjs";
 import { compactReport, parseHistory } from "./lib/history.mjs";
 import { buildReport, renderMarkdown } from "./lib/report.mjs";
+import { loadFigma } from "./lib/figma-report.mjs";
 import { classifyPlatform, loadUsage } from "./lib/shipped.mjs";
 import { appendHistory, HISTORY_PATH } from "./lib/validate-history.mjs";
 
@@ -213,8 +214,17 @@ const historyLines = (() => {
   }
 })();
 
+let figma;
+try {
+  figma = loadFigma({ root: ROOT, exec, check });
+} catch (e) {
+  console.error(e.message);
+  process.exit(1);
+}
+
 const report = buildReport({
   history: historyLines,
+  figma,
   foundation: query(null),
   foundationDtcg: dtcg(null),
   legacyEntries: run("dump-legacy-keys", `${DATA}/tokens`),

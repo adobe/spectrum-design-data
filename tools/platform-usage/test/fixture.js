@@ -8,6 +8,8 @@
 // OF ANY KIND, either express or implied. See the License for the specific language
 // governing permissions and limitations under the License.
 
+import { summarize } from "../lib/figma-report.mjs";
+
 const rec = (uuid, extra = {}) => ({
   uuid,
   name: { legacyKey: `n-${uuid}` },
@@ -139,7 +141,41 @@ export const legacyEntries = [
 ];
 export const byUuid = new Map(legacyRecords.map((r) => [r.uuid, r]));
 
+const figmaFile = (name, key, version) => ({
+  fileName: name,
+  fileKey: key,
+  version,
+  lastModified: "2026-12-03T16:03:50.522Z",
+});
+
+/** The Figma section for the web and iOS files (Android has no snapshot in this fixture). */
+export const figma = {
+  ios: summarize(
+    figmaFile("S2 / iOS", "iosKey", "111"),
+    {
+      matched: 90,
+      valueMismatch: 0,
+      multiModeMismatch: 10,
+      figmaOnly: 7,
+      designDataOnly: 0,
+    },
+    null,
+  ),
+  web: summarize(
+    figmaFile("S2 / Web", "webKey", "222"),
+    {
+      matched: 80,
+      valueMismatch: 15,
+      multiModeMismatch: 5,
+      figmaOnly: 3,
+      designDataOnly: 4,
+    },
+    2,
+  ),
+};
+
 export const input = {
+  figma,
   foundation,
   foundationDtcg,
   legacyEntries,

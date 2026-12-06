@@ -307,6 +307,7 @@ export function buildReport(input) {
     asOf: { ...input.asOf, liveNonWireframeFoundationRecords: live.size },
     skippedPlatforms: input.skipped,
     notes,
+    ...(input.figma ? { figma: input.figma } : {}),
     stalePlatforms: Object.keys(stale),
     platforms,
     pairwise: {
@@ -334,6 +335,71 @@ const src = (s) =>
     ? `usage.json ${s.ref} (${s.sha.slice(0, 9)}${s.date ? `, ${s.date}` : ""})`
     : "manifest-applied records (no usage.json)";
 const STALE = "STALE MANIFEST: figures not comparable";
+
+const FIGMA_ROWS = [
+  [
+    "Matched",
+    "matched",
+    "the design-data value equals the Figma value in every mode the file maps",
+  ],
+  [
+    "Value mismatch",
+    "valueMismatch",
+    "a single-mode token whose Figma value differs from design data",
+  ],
+  [
+    "Multi-mode mismatch",
+    "multiModeMismatch",
+    "a token that differs from design data in at least one of its modes",
+  ],
+  [
+    "Figma only",
+    "figmaOnly",
+    "a Figma variable with no design-data token of that name",
+  ],
+  [
+    "Design data only",
+    "designDataOnly",
+    "a design-data token with no Figma variable of that name",
+  ],
+];
+
+function figmaMarkdown(figma) {
+  const fids = Object.keys(figma).sort();
+  const L = ["## Figma alignment (report only)", ""];
+  L.push(
+    "Design intent in Figma against design data, read from the committed `platforms/figma/<id>.snapshot.json` files. It says what the Figma files hold, not what a platform ships, and nothing gates on it.",
+    "",
+  );
+  L.push(
+    `| Metric | ${fids.join(" | ")} |`,
+    `| --- | ${fids.map(() => "---").join(" | ")} |`,
+  );
+  const row = (label, fn) =>
+    L.push(`| ${label} | ${fids.map((id) => fn(figma[id])).join(" | ")} |`);
+  row("Figma file", (x) => `${x.fileName} (${x.fileKey})`);
+  row("File version", (x) => x.version);
+  row("Last modified", (x) => x.lastModified);
+  for (const [label, key] of FIGMA_ROWS) row(label, (x) => f(x.counts[key]));
+  row("Compared (matched + both mismatch kinds)", (x) => f(x.compared));
+  row(
+    "**Share matched of compared**",
+    (x) =>
+      `**${x.matchedShare}%** (${f(x.counts.matched)} of ${f(x.compared)})`,
+  );
+  if (fids.some((id) => figma[id].unstableNames)) {
+    row("Names unstable, left out", (x) => f(x.unstableNames));
+  }
+  L.push("");
+  for (const [label, , text] of FIGMA_ROWS) L.push(`- ${label}: ${text}.`);
+  if (fids.some((id) => figma[id].unstableNames)) {
+    L.push(
+      "- Names unstable: entries that differed between two CLI runs are left out of the counts above.",
+    );
+  }
+  L.push("");
+  return L;
+}
 
 export function renderMarkdown(r) {
   const ids = Object.keys(r.platforms);
@@ -529,6 +595,7 @@ export function renderMarkdown(r) {
     }
     L.push("");
   }
+  if (r.figma) L.push(...figmaMarkdown(r.figma));
   L.push("## Pairwise overlap (live, non-wireframe records)", "");
   L.push(
     "| A | B | Both | Union | Jaccard | Note |",

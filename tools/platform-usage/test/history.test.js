@@ -82,7 +82,7 @@ test("upsert appends a new snapshot and replaces the same one, never duplicating
 });
 
 test("validation accepts a good file and additive fields", (t) => {
-  const e = { ...entry(), figma: { specs: 3 } };
+  const e = { ...entry(), futureSection: { specs: 3 } };
   e.platforms.ios.futureField = 1;
   t.deepEqual(validateHistoryText(upsertHistory("", e)), []);
 });
@@ -262,6 +262,18 @@ const REQUIRED = [
     "used",
     k,
   ]),
+  ...[
+    "fileName",
+    "version",
+    "lastModified",
+    "matched",
+    "valueMismatch",
+    "multiModeMismatch",
+    "figmaOnly",
+    "designDataOnly",
+    "compared",
+    "share",
+  ].map((k) => ["figma", "web", k]),
   ["platforms", "web-components", "shippedSource", "kind"],
   ...[
     "defined",
@@ -296,4 +308,72 @@ test("a line missing any required key is rejected", (t) => {
     delete o[path.at(-1)];
     t.true(validateHistoryText(`${toLine(e)}\n`).length > 0, path.join("."));
   }
+});
+
+test("the compact entry records the Figma counts per file, additively", (t) => {
+  const e = entry();
+  t.deepEqual(Object.keys(e.figma), ["ios", "web"]);
+  t.deepEqual(e.figma.web, {
+    fileName: "S2 / Web",
+    version: "222",
+    lastModified: "2026-12-03T16:03:50.522Z",
+    matched: 80,
+    valueMismatch: 15,
+    multiModeMismatch: 5,
+    figmaOnly: 3,
+    designDataOnly: 4,
+    compared: 100,
+    share: 80,
+  });
+  t.is(e.figma.ios.compared, 100);
+  t.is(e.figma.ios.share, 90);
+  t.false("unstableNames" in e.figma.web);
+  t.deepEqual(validateHistoryText(upsertHistory("", e)), []);
+  const without = compactReport(buildReport({ ...input, figma: null }));
+  t.false("figma" in without);
+  t.deepEqual(validateHistoryText(upsertHistory("", without)), []);
+});
+
+test("the Figma schema rejects each out-of-bound field", (t) => {
+  const bad = (mutate) => {
+    const e = JSON.parse(JSON.stringify(entry()));
+    mutate(e.figma.web);
+    return validateHistoryText(`${toLine(e)}\n`);
+  };
+  for (const k of [
+    "matched",
+    "valueMismatch",
+    "multiModeMismatch",
+    "figmaOnly",
+    "designDataOnly",
+    "compared",
+  ]) {
+    t.true(bad((x) => (x[k] = -1)).length > 0, `${k} below 0`);
+    t.true(bad((x) => (x[k] = 1000001)).length > 0, `${k} above the bound`);
+    t.true(bad((x) => (x[k] = 1.5)).length > 0, `${k} not an integer`);
+    t.true(bad((x) => (x[k] = "5")).length > 0, `${k} a string`);
+  }
+  t.true(bad((x) => (x.share = 100.1)).length > 0);
+  t.true(bad((x) => (x.share = -0.1)).length > 0);
+  t.true(bad((x) => (x.fileName = "")).length > 0);
+  t.true(bad((x) => (x.fileName = "x".repeat(201))).length > 0);
+  t.true(bad((x) => (x.version = "9".repeat(65))).length > 0);
+  t.true(bad((x) => (x.lastModified = null)).length > 0);
+  t.true(bad((x) => (x.lastModified = "t".repeat(65))).length > 0);
+  const e = JSON.parse(JSON.stringify(entry()));
+  e.figma["Bad Id"] = e.figma.web;
+  t.true(validateHistoryText(`${toLine(e)}\n`).length > 0);
+  const f = JSON.parse(JSON.stringify(entry()));
+  f.figma = [];
+  t.true(validateHistoryText(`${toLine(f)}\n`).length > 0);
+});
+
+test("a Figma line whose compared differs from its parts is rejected", (t) => {
+  const e = JSON.parse(JSON.stringify(entry()));
+  e.figma.web.compared = 99;
+  t.true(
+    validateHistoryText(`${toLine(e)}\n`).some((m) =>
+      m.includes("/figma/web/compared"),
+    ),
+  );
 });

@@ -304,6 +304,66 @@ function heatmap(s) {
 <p>Shipped by every platform: <strong>${num(s.pairwise.sharedByAll)}</strong> records. Shipped by none: <strong>${num(s.pairwise.sharedByNone)}</strong> records.${stale.length ? ` Includes a stale platform (${esc(stale.join(", "))}); its figures are not comparable.` : ""}</p>`;
 }
 
+const FIGMA_NAMES = { web: "Web", ios: "iOS", android: "Android" };
+const figmaName = (id) => FIGMA_NAMES[id] ?? id;
+const figmaIds = (s) =>
+  s.figma && typeof s.figma === "object" && !Array.isArray(s.figma)
+    ? Object.keys(s.figma).sort()
+    : [];
+const figmaOf = (s, id) => {
+  const x = s.figma?.[id];
+  return x && typeof x === "object" ? x : null;
+};
+const text = (v) => (typeof v === "string" && v ? esc(v) : "n/a");
+const share = (n) => (typeof n === "number" ? `${n}%` : "n/a");
+const shareCell = (x) =>
+  x
+    ? `${esc(share(x.share))} <span class="pa-sub">(${num(x.matched)} of ${num(x.compared)})</span>`
+    : "n/a";
+
+/** Report-only Figma figures; older snapshots without them read n/a. */
+function figmaSection(history) {
+  const head = `<h2>Figma alignment</h2>
+<p class="pa-def">Report only, not a gate. Compares the design intent in each official Figma file (“S2 / Web”, “S2 / iOS”, “S2 / Android”) with the foundation's token values. It describes what the Figma files hold, not what a platform ships.</p>`;
+  const withFigma = history.filter((s) => figmaIds(s).length);
+  if (!withFigma.length) {
+    return `${head}
+<p class="pa-note">n/a: no snapshot records Figma figures yet.</p>`;
+  }
+  const latest = latestSnapshot(withFigma);
+  const newest = latestSnapshot(history);
+  const old =
+    latest === newest
+      ? ""
+      : `<p class="pa-note">The newest snapshot (${esc(stamp(newest))}) has no Figma figures (n/a); the figures below are from ${esc(stamp(latest))}.</p>`;
+  const rows = figmaIds(latest)
+    .map((id) => {
+      const x = figmaOf(latest, id);
+      return `<tr><th scope="row">${esc(figmaName(id))}</th><td>${text(x?.fileName)}</td><td>${text(x?.version)}</td><td>${text(x?.lastModified)}</td><td>${num(x?.matched)}</td><td>${num(x?.valueMismatch)}</td><td>${num(x?.multiModeMismatch)}</td><td>${num(x?.figmaOnly)}</td><td>${num(x?.designDataOnly)}</td><td>${shareCell(x)}</td></tr>`;
+    })
+    .join("");
+  const labels = snapshotLabels(history);
+  const all = [...new Set(history.flatMap(figmaIds))].sort();
+  const over = all
+    .map(
+      (id) =>
+        `<tr><th scope="row">${esc(figmaName(id))}</th>${history.map((s) => `<td>${shareCell(figmaOf(s, id))}</td>`).join("")}</tr>`,
+    )
+    .join("");
+  return `${head}
+${old}
+${wrap(`<table class="pa-table"><caption>Figma files against design data, as of ${esc(stamp(latest))}</caption><thead><tr><th scope="col">Platform</th><th scope="col">Figma file</th><th scope="col">File version</th><th scope="col">Last modified</th><th scope="col">Matched</th><th scope="col">Value mismatch</th><th scope="col">Multi-mode mismatch</th><th scope="col">Figma only</th><th scope="col">Design data only</th><th scope="col">Share matched</th></tr></thead><tbody>${rows}</tbody></table>`, "Figma alignment")}
+<ul class="pa-def">
+<li><strong>Matched:</strong> the design-data value equals the Figma value in every mode the file maps.</li>
+<li><strong>Value mismatch:</strong> a single-mode token whose Figma value differs from design data.</li>
+<li><strong>Multi-mode mismatch:</strong> a token that differs from design data in at least one of its modes.</li>
+<li><strong>Figma only:</strong> a Figma variable with no design-data token of that name.</li>
+<li><strong>Design data only:</strong> a design-data token with no Figma variable of that name.</li>
+<li><strong>Share matched:</strong> matched tokens as a share of those compared (matched plus both kinds of mismatch).</li>
+</ul>
+${wrap(`<table class="pa-table"><caption>Share matched, per snapshot (n/a: the snapshot has no Figma figures)</caption><thead><tr><th scope="col">Platform</th>${labels.map((l) => `<th scope="col">${esc(l)}</th>`).join("")}</tr></thead><tbody>${over}</tbody></table>`, "Figma alignment over time")}`;
+}
+
 function freshness(s) {
   const rows = ids(s)
     .map((id) => {
@@ -490,6 +550,8 @@ ${splitTable(s)}
 <h2>Overlap between platforms</h2>
 <p class="pa-def">For each pair, the share of records either one ships that both ship (overlap score: shared records divided by combined records), with the record counts underneath.</p>
 ${wrap(heatmap(s), "Overlap between platforms")}
+
+${figmaSection(history)}
 
 <h2>How fresh the data is</h2>
 <p class="pa-def">The source each platform's figures were taken from, and how old that source was on the snapshot date. Foundation version: the version of the Spectrum foundation the platform's data was built from.</p>

@@ -58,6 +58,16 @@ export function validateHistoryText(text) {
         errors.push(`line ${n}: field ${at} ${e.message}`);
       }
     }
+    for (const [fid, x] of Object.entries(entry.figma ?? {})) {
+      if (
+        Number.isInteger(x?.compared) &&
+        x.compared !== x.matched + x.valueMismatch + x.multiModeMismatch
+      ) {
+        errors.push(
+          `line ${n}: field /figma/${fid}/compared is not matched + valueMismatch + multiModeMismatch`,
+        );
+      }
+    }
     if (seen.has(entry.snapshot)) {
       errors.push(`line ${n}: duplicate snapshot ${entry.snapshot}`);
     }

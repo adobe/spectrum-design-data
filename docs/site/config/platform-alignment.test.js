@@ -596,3 +596,103 @@ test("a platform with no counts does not set the scale of the other bars", () =>
   assert.equal(widths.length, 8);
   assert.ok(Math.abs(widths.reduce((a, b) => a + b, 0) - 2 * 580) < 0.5);
 });
+
+const figmaFile = (over = {}) => ({
+  fileName: "S2 / Web",
+  version: "222",
+  lastModified: "2026-12-03T16:03:50.522Z",
+  matched: 3097,
+  valueMismatch: 22,
+  multiModeMismatch: 60,
+  figmaOnly: 76,
+  designDataOnly: 998,
+  compared: 3179,
+  share: 97.4,
+  ...over,
+});
+
+test("the Figma section shows each file's counts and says n/a for lines without it", () => {
+  const old = snap("2026-01-10", 5);
+  const cur = {
+    ...snap("2026-02-10", 5),
+    figma: { web: figmaFile(), ios: figmaFile({ fileName: "S2 / iOS" }) },
+  };
+  const html = renderPage([old, cur]);
+  assert.match(html, /<h2>Figma alignment<\/h2>/);
+  assert.match(html, /Report only, not a gate/);
+  assert.match(
+    html,
+    /<th scope="row">Web<\/th><td>S2 \/ Web<\/td><td>222<\/td>/,
+  );
+  assert.match(html, /3,097/);
+  assert.match(html, /97.4% <span class="pa-sub">\(3,097 of 3,179\)/);
+  assert.match(html, /<th scope="row">iOS<\/th>/);
+  // The older line has no Figma figures: its column reads n/a, never a number.
+  assert.match(html, /<td>n\/a<\/td><td>97.4%/);
+  assert.match(html, /role="region" aria-label="Figma alignment"/);
+  assert.match(
+    html,
+    /<caption>Figma files against design data, as of 2026-02-10/,
+  );
+});
+
+test("with no Figma figures anywhere the section says n/a and invents nothing", () => {
+  const html = renderPage([snap("2026-01-10", 5)]);
+  assert.match(html, /<h2>Figma alignment<\/h2>/);
+  assert.match(html, /n\/a: no snapshot records Figma figures yet/);
+  assert.doesNotMatch(html, /Share matched/);
+});
+
+test("when the newest line lacks Figma figures the page says whose figures it shows", () => {
+  const old = { ...snap("2026-01-10", 5), figma: { web: figmaFile() } };
+  const html = renderPage([old, snap("2026-02-10", 5)]);
+  assert.match(
+    html,
+    /The newest snapshot \(2026-02-10\) has no Figma figures \(n\/a\); the figures below are from 2026-01-10/,
+  );
+  assert.match(html, /as of 2026-01-10/);
+});
+
+test("hostile Figma data is escaped and null or wrong types read n/a", () => {
+  const evil = '<img src=x onerror="a">';
+  const a = {
+    ...snap("2026-02-10", 5),
+    figma: {
+      [evil]: figmaFile({ fileName: evil, version: evil, lastModified: evil }),
+      web: figmaFile({
+        matched: null,
+        valueMismatch: "5",
+        multiModeMismatch: undefined,
+        share: "high",
+        fileName: null,
+        version: 7,
+      }),
+      ios: null,
+      android: "nope",
+    },
+  };
+  const b = { ...snap("2026-01-10", 5), figma: { [evil]: figmaFile() } };
+  const html = renderPage([a, b]);
+  assert.doesNotMatch(html, /<img/);
+  assert.doesNotMatch(html, /onerror="/);
+  assert.match(html, /&lt;img src=x onerror=&quot;a&quot;&gt;/);
+  assert.doesNotMatch(html, /undefined|NaN|null/);
+  assert.match(html, /<th scope="row">Web<\/th><td>n\/a<\/td><td>n\/a<\/td>/);
+  assert.doesNotMatch(html, /\[object/);
+});
+
+test("the Figma tables scroll inside a region and the page narrows at 390 px", () => {
+  const html = renderPage([
+    { ...snap("2026-02-10", 5), figma: { web: figmaFile() } },
+  ]);
+  const regions = html.match(
+    /<div class="pa-scroll" role="region" aria-label="Figma alignment[^"]*" tabindex="0">/g,
+  );
+  assert.equal(regions.length, 2);
+  assert.match(html, /\.pa-scroll\{overflow-x:auto\}/);
+  assert.match(html, /@media \(max-width:640px\)/);
+  assert.equal(
+    (html.match(/<table/g) ?? []).length,
+    (html.match(/<\/table>/g) ?? []).length,
+  );
+});

@@ -103,6 +103,17 @@
         }
       }
     },
+    "figma": {
+      "type": "object",
+      "description": "Report-only Figma alignment per Figma file id (web, ios, android): design-data tokens compared with the committed Figma variables. Absent in lines written before the section existed.",
+      "additionalProperties": {
+        "$ref": "#/definitions/figmaFile"
+      },
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]*$"
+      }
+    },
     "platformLevel": {
       "type": "object",
       "additionalProperties": {
@@ -162,6 +173,46 @@
     }
   },
   "definitions": {
+    "figmaCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000
+    },
+    "figmaFile": {
+      "type": "object",
+      "required": [
+        "fileName",
+        "version",
+        "lastModified",
+        "matched",
+        "valueMismatch",
+        "multiModeMismatch",
+        "figmaOnly",
+        "designDataOnly",
+        "compared",
+        "share"
+      ],
+      "properties": {
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "version": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "lastModified": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "matched": { "$ref": "#/definitions/figmaCount" },
+        "valueMismatch": { "$ref": "#/definitions/figmaCount" },
+        "multiModeMismatch": { "$ref": "#/definitions/figmaCount" },
+        "figmaOnly": { "$ref": "#/definitions/figmaCount" },
+        "designDataOnly": { "$ref": "#/definitions/figmaCount" },
+        "compared": {
+          "$ref": "#/definitions/figmaCount",
+          "description": "matched + valueMismatch + multiModeMismatch"
+        },
+        "share": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Percent (0 to 100) of the compared tokens that matched."
+        }
+      }
+    },
     "source": {
       "type": "object",
       "required": ["kind"],
