@@ -103,7 +103,7 @@ fn component_levels_match_the_baseline() {
 
 /// Live records with `background-color` or `border-color` are held for PR 1454, which replaces
 /// them with `color` plus `attribute`. The count may only fall; lower it when it does.
-const HELD_COLOR_PROPERTY_RECORDS: usize = 20;
+const HELD_COLOR_PROPERTY_RECORDS: usize = 0;
 
 #[test]
 fn background_and_border_color_records_do_not_grow() {
