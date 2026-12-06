@@ -120,23 +120,28 @@ export function compactReport(report) {
 
 export const toLine = (entry) => JSON.stringify(sortKeys(entry));
 
-export function parseHistory(text) {
+/** Each non-blank line with its 1-based line number in the file. */
+export function parseHistoryLines(text) {
   const out = [];
-  text.split("\n").forEach((l, i) => {
-    if (!l.trim()) return;
-    let v;
+  text.split("\n").forEach((raw, i) => {
+    if (!raw.trim()) return;
+    const line = i + 1;
+    let entry;
     try {
-      v = JSON.parse(l);
+      entry = JSON.parse(raw);
     } catch (e) {
-      throw new Error(`history line ${i + 1} is not valid JSON (${e.name})`);
+      throw new Error(`history line ${line} is not valid JSON (${e.name})`);
     }
-    if (v === null || typeof v !== "object" || Array.isArray(v)) {
-      throw new Error(`history line ${i + 1} is not a JSON object`);
+    if (entry === null || typeof entry !== "object" || Array.isArray(entry)) {
+      throw new Error(`history line ${line} is not a JSON object`);
     }
-    out.push(v);
+    out.push({ entry, line, raw });
   });
   return out;
 }
+
+export const parseHistory = (text) =>
+  parseHistoryLines(text).map((l) => l.entry);
 
 const sortKey = (e) => e.asOf?.date ?? "\uffff";
 

@@ -14,7 +14,9 @@
     "platformLevel"
   ],
   "properties": {
-    "schemaVersion": { "const": 1 },
+    "schemaVersion": {
+      "const": 1
+    },
     "snapshot": {
       "type": "string",
       "minLength": 1,
@@ -24,17 +26,38 @@
       "type": "object",
       "required": ["repoSha", "cliVersion"],
       "properties": {
-        "repoSha": { "type": "string" },
-        "datasetVersion": { "type": ["string", "null"] },
-        "cliVersion": { "type": "string" },
-        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
-        "liveNonWireframeFoundationRecords": { "type": "integer", "minimum": 0 }
+        "repoSha": {
+          "type": "string"
+        },
+        "datasetVersion": {
+          "type": ["string", "null"]
+        },
+        "cliVersion": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "liveNonWireframeFoundationRecords": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
-    "liveFoundationRecords": { "type": "integer", "minimum": 0 },
+    "liveFoundationRecords": {
+      "type": "integer",
+      "minimum": 0
+    },
     "platforms": {
       "type": "object",
-      "additionalProperties": { "$ref": "#/definitions/platform" }
+      "additionalProperties": {
+        "$ref": "#/definitions/platform"
+      },
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]*$"
+      }
     },
     "pairwise": {
       "type": "object",
@@ -46,16 +69,38 @@
             "type": "object",
             "required": ["a", "b", "both", "union", "jaccard"],
             "properties": {
-              "a": { "type": "string" },
-              "b": { "type": "string" },
-              "both": { "type": "integer", "minimum": 0 },
-              "union": { "type": "integer", "minimum": 0 },
-              "jaccard": { "type": "number", "minimum": 0, "maximum": 1 }
+              "a": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$"
+              },
+              "b": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$"
+              },
+              "both": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "union": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "jaccard": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
             }
           }
         },
-        "sharedByAll": { "type": "integer", "minimum": 0 },
-        "sharedByNone": { "type": "integer", "minimum": 0 }
+        "sharedByAll": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sharedByNone": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
     "platformLevel": {
@@ -64,15 +109,55 @@
         "type": "object",
         "required": ["computed", "members"],
         "properties": {
-          "computed": { "type": "boolean" },
-          "members": { "type": "array", "items": { "type": "string" } },
-          "missing": { "type": "array", "items": { "type": "string" } },
-          "staleMembers": { "type": "array", "items": { "type": "string" } },
-          "union": { "type": "integer", "minimum": 0 },
-          "unionShare": { "type": "number" },
-          "intersection": { "type": "integer", "minimum": 0 },
-          "intersectionShare": { "type": "number" }
+          "computed": {
+            "type": "boolean"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$"
+            }
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$"
+            }
+          },
+          "staleMembers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$"
+            }
+          },
+          "union": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unionShare": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Percent (0 to 100) of the live foundation records."
+          },
+          "intersection": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "intersectionShare": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Percent (0 to 100) of the live foundation records."
+          }
         }
+      },
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]*$"
       }
     }
   },
@@ -93,13 +178,23 @@
           "type": "object",
           "required": ["foundationPin", "sourceRef"],
           "properties": {
-            "foundationPin": { "type": "string" },
-            "sourceRef": { "type": "string" },
-            "sourceRefDetail": { "type": ["string", "null"] }
+            "foundationPin": {
+              "type": "string"
+            },
+            "sourceRef": {
+              "type": "string"
+            },
+            "sourceRefDetail": {
+              "type": ["string", "null"]
+            }
           }
         },
-        "stale": { "type": "boolean" },
-        "recordsUnstable": { "type": ["boolean", "null"] },
+        "stale": {
+          "type": "boolean"
+        },
+        "recordsUnstable": {
+          "type": ["boolean", "null"]
+        },
         "shipped": {
           "type": "object",
           "required": [
@@ -111,24 +206,55 @@
             "platformOnly"
           ],
           "properties": {
-            "live": { "type": "integer", "minimum": 0 },
-            "share": { "type": "number", "minimum": 0, "maximum": 100 },
-            "unchanged": { "type": "integer", "minimum": 0 },
-            "overridden": { "type": "integer", "minimum": 0 },
-            "notShipped": { "type": "integer", "minimum": 0 },
-            "platformOnly": { "type": "integer", "minimum": 0 }
+            "live": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "share": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "unchanged": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "overridden": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "notShipped": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "platformOnly": {
+              "type": "integer",
+              "minimum": 0
+            }
           }
         },
-        "wireframeApplied": { "type": "integer", "minimum": 0 },
+        "wireframeApplied": {
+          "type": "integer",
+          "minimum": 0
+        },
         "used": {
           "oneOf": [
-            { "const": "not measured" },
+            {
+              "const": "not measured"
+            },
             {
               "type": "object",
               "required": ["liveRecords", "share"],
               "properties": {
-                "liveRecords": { "type": "integer", "minimum": 0 },
-                "share": { "type": "number", "minimum": 0, "maximum": 100 }
+                "liveRecords": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "share": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                }
               }
             }
           ]
@@ -136,21 +262,35 @@
         "valueDifferences": {
           "type": "object",
           "properties": {
-            "names": { "type": ["integer", "null"] },
-            "unstableNames": { "type": ["integer", "null"] }
+            "names": {
+              "type": ["integer", "null"],
+              "minimum": 0
+            },
+            "unstableNames": {
+              "type": ["integer", "null"],
+              "minimum": 0
+            }
           }
         },
         "deprecatedReliance": {
-          "description": "Counts of deprecated-only legacy names the platform still lists, split as the report splits them. Keys are whatever numeric fields the report carries.",
+          "description": "Counts of deprecated-only legacy names the platform still lists, split as the report splits them. Keys are whatever integer count fields the report carries.",
           "oneOf": [
-            { "const": "not computed" },
+            {
+              "const": "not computed"
+            },
             {
               "type": "object",
-              "additionalProperties": { "type": "number" }
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
             }
           ]
         },
-        "recipeGaps": { "type": ["integer", "null"], "minimum": 0 }
+        "recipeGaps": {
+          "type": ["integer", "null"],
+          "minimum": 0
+        }
       }
     }
   }
