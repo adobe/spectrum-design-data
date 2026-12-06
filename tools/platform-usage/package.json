@@ -11,7 +11,8 @@
   },
   "scripts": {
     "test": "ava",
-    "report": "node report.mjs"
+    "report": "node report.mjs",
+    "usage": "node usage-extract.mjs"
   },
   "devDependencies": {
     "ava": "^6.1.1"

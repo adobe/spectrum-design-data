@@ -1,0 +1,76 @@
+#!/usr/bin/env node
+// Copyright 2026 Adobe. All rights reserved.
+// This file is licensed to you under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License. You may obtain a copy
+// of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+// Unless required by applicable law or agreed to in writing, software distributed under
+// the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+// OF ANY KIND, either express or implied. See the License for the specific language
+// governing permissions and limitations under the License.
+
+import { homedir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+import { UsageError } from "./lib/usage/common.mjs";
+import { PLATFORMS, run } from "./lib/usage/run.mjs";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+
+// Exit codes: 0 unchanged/written, 2 changed (--check, --diff), 1 usage/config, 3 network, 4 unrecognized or malformed structure.
+try {
+  const { values: o } = parseArgs({
+    options: {
+      only: { type: "string" },
+      repo: { type: "string" },
+      ref: { type: "string" },
+      kind: { type: "string" },
+      remote: { type: "boolean" },
+      "remote-url": { type: "string" },
+      check: { type: "boolean" },
+      diff: { type: "boolean" },
+      force: { type: "boolean" },
+      "force-jump": { type: "boolean" },
+      cli: { type: "string" },
+      "tokens-json": { type: "string" },
+      out: { type: "string" },
+    },
+  });
+  const ids = o.only ? o.only.split(",") : Object.keys(PLATFORMS);
+  if ((o.repo || o.out || o["remote-url"]) && ids.length !== 1)
+    throw new UsageError(
+      1,
+      "--repo, --out and --remote-url need a single platform: pass --only <id>",
+    );
+  if (o.check && o.diff)
+    throw new UsageError(1, "--check and --diff are exclusive");
+  if (o.remote && o.repo)
+    throw new UsageError(1, "--remote and --repo are exclusive");
+  process.exit(
+    await run({
+      ids,
+      platformsDir: join(ROOT, "platforms"),
+      check: o.check,
+      diff: o.diff,
+      force: o.force,
+      forceJump: o["force-jump"],
+      repoFor: (p) =>
+        resolve(o.repo ?? join(homedir(), "Spectrum", p.localDir)),
+      urlFor: (p) =>
+        o.remote || o["remote-url"] ? (o["remote-url"] ?? p.url) : null,
+      ref: o.ref,
+      kind: o.kind,
+      cli: o.cli && resolve(o.cli),
+      tokensJson: o["tokens-json"] && resolve(o["tokens-json"]),
+      outFile: o.out && resolve(o.out),
+    }),
+  );
+} catch (e) {
+  console.error(
+    e instanceof UsageError
+      ? e.message
+      : `error: ${e?.code ?? e?.message ?? "failed"}`,
+  );
+  process.exit(e instanceof UsageError ? e.code : 1);
+}
