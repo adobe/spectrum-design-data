@@ -18,9 +18,10 @@ use std::collections::{BTreeSet, HashMap};
 use serde::Serialize;
 use serde_json::Value;
 
-use super::naming::{invert_name, resolve_alias_target};
+use super::mode_map::ModeMap;
+use super::naming::{invert_name, resolve_alias_target, NameRule};
 use super::resolve::{
-    collapse_modes, default_source_context, diff_against_source, multimode_name_field,
+    collapse_modes, default_source_context, diff_against_source, mode_ctx, multimode_name_field,
     record_concept_id, record_is_font_name, record_is_opacity, resolve_figma_value,
     resolve_ref_chain_in_context, resolve_set_member_in_context, scale_aligned_source_value,
 };
@@ -107,6 +108,53 @@ pub struct DiffReport {
     /// Sorted by name for stable, script-friendly output.
     pub entries: Vec<DiffEntry>,
     pub counts: DiffCounts,
+    /// Figma modes (of collections with more than one) that neither the mode map
+    /// nor the dataset covers. Set by the caller; empty without a mode map.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub unmapped_modes: Vec<String>,
+}
+
+/// `record` is whichever member of its set the key lookup found first. When the caller
+/// pinned axes (`--contrast`), switch to the member of the same set that carries them,
+/// but only when that member really does: a set with no such member keeps `record`.
+fn pin_pinned_axes<'g>(
+    graph: &'g TokenGraph,
+    record: &'g design_data_core::graph::TokenRecord,
+    pinned: &HashMap<String, String>,
+) -> &'g design_data_core::graph::TokenRecord {
+    let Some(concept_id) = record_concept_id(&record.raw).filter(|_| !pinned.is_empty()) else {
+        return record;
+    };
+    let name_of = |r: &design_data_core::graph::TokenRecord| r.raw.get("name").cloned();
+    let record_name = name_of(record);
+    graph
+        .resolve_concept_in_context(concept_id, pinned)
+        .filter(|candidate| {
+            let candidate_name = name_of(candidate);
+            pinned.iter().all(|(axis, mode)| {
+                let has_axis = |n: &Option<Value>| n.as_ref().and_then(|n| n.get(axis)).is_some();
+                !has_axis(&record_name)
+                    || candidate_name
+                        .as_ref()
+                        .and_then(|n| n.get(axis))
+                        .and_then(Value::as_str)
+                        == Some(mode.as_str())
+            })
+        })
+        .unwrap_or(record)
+}
+
+/// How a diff reads a Figma file beyond the web defaults.
+#[derive(Debug, Clone, Default)]
+pub struct DiffConfig {
+    /// Compare bare token names (`figma export --no-folder-prefix`).
+    pub no_folder_prefix: bool,
+    /// How a Figma variable name maps to a legacy key.
+    pub name_rule: NameRule,
+    /// Figma mode names to design-data mode names; `None` keeps the names as-is.
+    pub mode_map: Option<ModeMap>,
+    /// Axes pinned for every mode, for example `contrast` = `regular`.
+    pub context: HashMap<String, String>,
 }
 
 /// Compare a genuinely multi-mode Figma variable (more than one populated
@@ -130,6 +178,7 @@ fn diff_multimode(
     legacy_key: &str,
     record: &design_data_core::graph::TokenRecord,
     leaf: &design_data_core::graph::TokenRecord,
+    cfg: &DiffConfig,
 ) -> DiffClass {
     let collection = meta
         .variable_collections
@@ -146,7 +195,13 @@ fn diff_multimode(
         let mode_name = collection
             .and_then(|c| c.modes.iter().find(|m| &m.mode_id == mode_id))
             .map_or_else(|| mode_id.clone(), |m| m.name.clone());
-        let mode_key = mode_name.to_lowercase();
+        let mode_key = match &cfg.mode_map {
+            Some(map) => match map.resolve(&mode_name) {
+                Some(key) => key,
+                None => continue,
+            },
+            None => mode_name.to_lowercase(),
+        };
 
         let figma_value = variable
             .values_by_mode
@@ -163,7 +218,7 @@ fn diff_multimode(
         // `SkippedUncovered` below instead of being compared against an
         // unrelated mode's value.
         let dd_resolution = multimode_name_field(graph, &mode_key).map(|field| {
-            let ctx = HashMap::from([(field.to_string(), mode_key.clone())]);
+            let ctx = mode_ctx(&cfg.context, field, &mode_key);
             graph
                 .resolve_relationship_ref_in_context(legacy_key, &ctx)
                 .and_then(|rec| {
@@ -184,7 +239,13 @@ fn diff_multimode(
                     (!graph.has_relationship_record(legacy_key))
                         .then(|| {
                             concept_id.and_then(|concept_id| {
-                                resolve_set_member_in_context(graph, concept_id, field, &mode_key)
+                                resolve_set_member_in_context(
+                                    graph,
+                                    concept_id,
+                                    field,
+                                    &mode_key,
+                                    &cfg.context,
+                                )
                             })
                         })
                         .flatten()
@@ -199,7 +260,9 @@ fn diff_multimode(
                     // arbitrary sibling, so the mode stays uncovered.
                     (!graph.has_relationship_record(legacy_key)
                         && record.raw.get("name").and_then(|n| n.get(field)).is_none())
-                    .then(|| resolve_ref_chain_in_context(graph, record, field, &mode_key))
+                    .then(|| {
+                        resolve_ref_chain_in_context(graph, record, field, &mode_key, &cfg.context)
+                    })
                     .flatten()
                 })
         });
@@ -241,7 +304,11 @@ fn diff_multimode(
         });
     }
 
-    if modes.iter().all(|m| matches!(m.class, DiffClass::Match)) {
+    if modes.is_empty() {
+        DiffClass::SkippedUncovered {
+            reason: "no-mapped-mode".to_string(),
+        }
+    } else if modes.iter().all(|m| matches!(m.class, DiffClass::Match)) {
         DiffClass::Match
     } else if modes
         .iter()
@@ -289,7 +356,7 @@ pub fn diff_values(
     graph: &TokenGraph,
     mapping: Option<&HashMap<String, String>>,
 ) -> Result<DiffReport, FigmaError> {
-    diff_values_with_options(meta, graph, mapping, false)
+    diff_values_with_config(meta, graph, mapping, &DiffConfig::default())
 }
 
 /// [`diff_values`] for a file whose generated variables use bare token names
@@ -301,6 +368,21 @@ pub fn diff_values_with_options(
     mapping: Option<&HashMap<String, String>>,
     no_folder_prefix: bool,
 ) -> Result<DiffReport, FigmaError> {
+    let cfg = DiffConfig {
+        no_folder_prefix,
+        ..DiffConfig::default()
+    };
+    diff_values_with_config(meta, graph, mapping, &cfg)
+}
+
+/// [`diff_values`] with a name rule, a mode map and pinned axes (see [`DiffConfig`]).
+pub fn diff_values_with_config(
+    meta: &VariablesMeta,
+    graph: &TokenGraph,
+    mapping: Option<&HashMap<String, String>>,
+    cfg: &DiffConfig,
+) -> Result<DiffReport, FigmaError> {
+    let no_folder_prefix = cfg.no_folder_prefix;
     let reversed: Option<HashMap<String, String>> =
         mapping.map(|m| m.iter().map(|(k, v)| (v.clone(), k.clone())).collect());
 
@@ -308,8 +390,11 @@ pub fn diff_values_with_options(
     let mut counts = DiffCounts::default();
     let mut seen: BTreeSet<String> = BTreeSet::new();
 
-    let mut variables: Vec<&FigmaVariable> =
-        meta.variables.values().filter(|v| !v.remote).collect();
+    let mut variables: Vec<&FigmaVariable> = meta
+        .variables
+        .values()
+        .filter(|v| !v.remote && !cfg.name_rule.skips(v))
+        .collect();
     variables.sort_by(|a, b| a.name.cmp(&b.name));
 
     for variable in variables {
@@ -328,9 +413,12 @@ pub fn diff_values_with_options(
         // reach the alias-target fallback below unless that fallback runs
         // even when inversion itself fails outright (not just when it
         // inverts to something the graph can't resolve).
-        let inverted = invert_name(&variable.name, reversed.as_ref()).or_else(|| {
-            (no_folder_prefix && !variable.name.contains('/')).then(|| variable.name.clone())
-        });
+        let inverted = cfg
+            .name_rule
+            .invert(variable, reversed.as_ref())
+            .or_else(|| {
+                (no_folder_prefix && !variable.name.contains('/')).then(|| variable.name.clone())
+            });
         let resolved = inverted
             .as_ref()
             .and_then(|legacy_key| {
@@ -349,7 +437,22 @@ pub fn diff_values_with_options(
                     // token instead (e.g. `drop-shadow-dragged-color`).
                     .filter(|(_, record)| !record.raw.get("value").is_some_and(Value::is_array))
             })
-            .or_else(|| resolve_alias_target(variable, meta, graph, reversed.as_ref()));
+            // A mobile file's names are authoritative: an alias chain would pair a
+            // hand-named variable with its palette target and compare every mode
+            // against that target's modes.
+            .or_else(|| {
+                (cfg.name_rule == NameRule::Web)
+                    .then(|| {
+                        resolve_alias_target(
+                            variable,
+                            meta,
+                            graph,
+                            reversed.as_ref(),
+                            cfg.name_rule,
+                        )
+                    })
+                    .flatten()
+            });
         let Some((legacy_key, record)) = resolved else {
             counts.figma_only += 1;
             entries.push(DiffEntry {
@@ -374,7 +477,7 @@ pub fn diff_values_with_options(
             && (record_concept_id(&record.raw).is_some()
                 || graph.has_relationship_record(&legacy_key))
         {
-            let class = diff_multimode(variable, meta, graph, &legacy_key, record, leaf);
+            let class = diff_multimode(variable, meta, graph, &legacy_key, record, leaf, cfg);
             match &class {
                 DiffClass::Match => counts.matched += 1,
                 DiffClass::SkippedUncovered { .. } | DiffClass::PartiallyUncovered { .. } => {
@@ -428,11 +531,12 @@ pub fn diff_values_with_options(
         // scale/scheme the top-level record was picked for. Pin the chain to
         // that same axis, matching how a mode-less Figma variable's own alias
         // chain stays on one collection mode (its default) throughout.
+        let record = pin_pinned_axes(graph, record, &cfg.context);
         let leaf = default_source_context(graph, record)
             .map(|ctx| record.resolve_leaf_in_context(graph, &ctx))
             .unwrap_or(leaf);
 
-        let source_value = scale_aligned_source_value(variable, meta, graph, leaf);
+        let source_value = scale_aligned_source_value(variable, meta, graph, leaf, cfg);
         let is_opacity = record_is_opacity(leaf);
         let is_font_name = record_is_font_name(leaf);
         let class = match diff_against_source(
@@ -473,6 +577,16 @@ pub fn diff_values_with_options(
     // A file missing the `.Color theme`/`.Platform scale` collections can't
     // produce an export payload at all; that's a reason to skip this one
     // pass, not to discard the Figma-driven diff already computed above.
+    // The generator's names are web names and its collections need the web mode
+    // sets, so the pass means nothing (and can fail) for a file named by another rule.
+    if cfg.name_rule != NameRule::Web {
+        entries.sort_by(|a, b| a.name.cmp(&b.name));
+        return Ok(DiffReport {
+            entries,
+            counts,
+            unmapped_modes: Vec::new(),
+        });
+    }
     let export_tokens = crate::mapping::export_tokens(graph)?;
     let specs = crate::mapping::collection_specs(&graph.mode_sets)?;
     let specs = if no_folder_prefix {
@@ -515,5 +629,9 @@ pub fn diff_values_with_options(
     }
 
     entries.sort_by(|a, b| a.name.cmp(&b.name));
-    Ok(DiffReport { entries, counts })
+    Ok(DiffReport {
+        entries,
+        counts,
+        unmapped_modes: Vec::new(),
+    })
 }

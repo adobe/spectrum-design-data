@@ -48,6 +48,53 @@ pub(super) fn invert_name(
         })
 }
 
+/// How a Figma variable name maps to a legacy token key.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum NameRule {
+    /// Strip the first path segment (the exporter's `{prefix}/{legacyKey}`
+    /// convention) plus the Typography rules. Used by the web file.
+    #[default]
+    Web,
+    /// Mobile files: `codeSyntax.WEB` when present, else the first segment is
+    /// dropped (a name with no `/` is kept whole), the rest lowercased and `/` turned into `-`. Variables hidden
+    /// from publishing are not part of the platform and are skipped.
+    CodesyntaxWeb,
+}
+
+impl NameRule {
+    /// Whether the diff leaves this variable out entirely.
+    pub(super) fn skips(self, variable: &crate::types::FigmaVariable) -> bool {
+        self == Self::CodesyntaxWeb && variable.hidden_from_publishing
+    }
+
+    /// The legacy key for `variable`; a rename-map entry always wins.
+    pub(super) fn invert(
+        self,
+        variable: &crate::types::FigmaVariable,
+        renames: Option<&HashMap<String, String>>,
+    ) -> Option<String> {
+        match self {
+            Self::Web => invert_name(&variable.name, renames),
+            Self::CodesyntaxWeb => renames
+                .and_then(|m| m.get(&variable.name))
+                .cloned()
+                .or_else(|| {
+                    variable
+                        .code_syntax
+                        .get("WEB")
+                        .filter(|w| !w.is_empty())
+                        .cloned()
+                })
+                .or_else(|| {
+                    // A name without a `/` is kept whole, like the extractor does.
+                    let name = &variable.name;
+                    let key = name.split_once('/').map_or(name.as_str(), |(_, key)| key);
+                    Some(key.to_lowercase().replace('/', "-"))
+                }),
+        }
+    }
+}
+
 /// Resolve a Figma variable that is itself a `VARIABLE_ALIAS` through to the
 /// design-data record its *alias chain* eventually maps to. Some collections
 /// (Layout, for one) model every variable as a semantic alias into
@@ -76,6 +123,7 @@ pub(super) fn resolve_alias_target<'a>(
     meta: &VariablesMeta,
     graph: &'a TokenGraph,
     renames: Option<&HashMap<String, String>>,
+    rule: NameRule,
 ) -> Option<(String, &'a design_data_core::graph::TokenRecord)> {
     let collection = meta
         .variable_collections
@@ -87,7 +135,7 @@ pub(super) fn resolve_alias_target<'a>(
     for _ in 0..MAX_ALIAS_DEPTH {
         let target_id = value.get("id").and_then(Value::as_str)?;
         let target = meta.variables.get(target_id)?;
-        if let Some(key) = invert_name(&target.name, renames) {
+        if let Some(key) = rule.invert(target, renames) {
             if let Some(record) = graph
                 .resolve_alias_key(&key)
                 .or_else(|| graph.resolve_relationship_ref(&key))

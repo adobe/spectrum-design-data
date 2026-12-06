@@ -17,6 +17,7 @@ use std::collections::HashMap;
 
 use serde_json::Value;
 
+use super::diff::DiffConfig;
 use crate::color::{format_color, parse_color};
 use crate::mapping::figma_opacity_to_fraction;
 use crate::mapping::{FONT_STYLE, FONT_WEIGHT, OPACITY};
@@ -74,7 +75,11 @@ pub(super) fn record_concept_id(raw: &Value) -> Option<&str> {
 /// scale entry. Only applied when the variable has exactly one populated
 /// mode — with more than one, which scale to align to is ambiguous
 /// (ponytail: no case in the corpus needs that; add it if one shows up).
-fn figma_mode_scale(variable: &FigmaVariable, meta: &VariablesMeta) -> Option<String> {
+fn figma_mode_scale(
+    variable: &FigmaVariable,
+    meta: &VariablesMeta,
+    cfg: &DiffConfig,
+) -> Option<String> {
     if variable.values_by_mode.len() != 1 {
         return None;
     }
@@ -86,7 +91,12 @@ fn figma_mode_scale(variable: &FigmaVariable, meta: &VariablesMeta) -> Option<St
         .modes
         .iter()
         .find(|m| &m.mode_id == mode_id)
-        .map(|m| m.name.to_lowercase())
+        .map(|m| match &cfg.mode_map {
+            Some(map) => map
+                .resolve(&m.name)
+                .unwrap_or_else(|| m.name.to_lowercase()),
+            None => m.name.to_lowercase(),
+        })
 }
 
 /// The design-data value to compare a Figma variable against: aligned to the
@@ -100,13 +110,14 @@ pub(super) fn scale_aligned_source_value(
     meta: &VariablesMeta,
     graph: &TokenGraph,
     leaf: &design_data_core::graph::TokenRecord,
+    cfg: &DiffConfig,
 ) -> Option<Value> {
-    let scale_source_value = figma_mode_scale(variable, meta).and_then(|scale| {
+    let scale_source_value = figma_mode_scale(variable, meta, cfg).and_then(|scale| {
         if let Some(values) = leaf.raw.get("ctrScaleValues").and_then(Value::as_object) {
             return values.get(&scale).cloned();
         }
         let concept_id = record_concept_id(&leaf.raw)?;
-        resolve_set_member_in_context(graph, concept_id, "scale", &scale)
+        resolve_set_member_in_context(graph, concept_id, "scale", &scale, &cfg.context)
     });
     scale_source_value.or_else(|| leaf.raw.get("value").cloned())
 }
@@ -132,6 +143,18 @@ pub(super) fn default_source_context(
     })
 }
 
+/// The resolution context for one mode: the fixed axes the caller pinned
+/// (for example `contrast=regular`) plus this mode's own axis.
+pub(super) fn mode_ctx(
+    base: &HashMap<String, String>,
+    field: &str,
+    mode_key: &str,
+) -> HashMap<String, String> {
+    let mut ctx = base.clone();
+    ctx.insert(field.to_string(), mode_key.to_string());
+    ctx
+}
+
 /// Resolve `conceptId`'s member whose `name.<field>` matches `mode_key`,
 /// re-verifying the winner rather than trusting it blindly:
 /// `resolve_concept_in_context` degrades to an arbitrary tie-broken member when
@@ -145,8 +168,9 @@ pub(super) fn resolve_set_member_in_context(
     concept_id: &str,
     field: &str,
     mode_key: &str,
+    base: &HashMap<String, String>,
 ) -> Option<Value> {
-    let ctx = HashMap::from([(field.to_string(), mode_key.to_string())]);
+    let ctx = mode_ctx(base, field, mode_key);
     let candidate = graph.resolve_concept_in_context(concept_id, &ctx)?;
     let candidate_val = candidate.raw.get("name")?.get(field)?.as_str()?;
     (candidate_val == mode_key).then(|| {
@@ -169,8 +193,9 @@ pub(super) fn resolve_ref_chain_in_context(
     record: &TokenRecord,
     field: &str,
     mode_key: &str,
+    base: &HashMap<String, String>,
 ) -> Option<Value> {
-    let ctx = HashMap::from([(field.to_string(), mode_key.to_string())]);
+    let ctx = mode_ctx(base, field, mode_key);
     let mut current = record;
     let mut seen: Vec<&str> = vec![&record.name];
     while let Some(target) = current.alias_target.as_deref() {
@@ -293,9 +318,9 @@ fn color_with_opacity(value: &Value) -> Option<(&Value, &Value)> {
     Some((value.get("color")?, value.get("opacity")?))
 }
 
-/// Fold the opacity into the color's alpha. The opacity must be an alias to an
-/// opacity variable (a FLOAT on Figma's 0 to 100 scale); a literal opacity has
-/// no known scale here, so it stays unconvertible instead of guessing.
+/// Fold the opacity into the color's alpha. The opacity is an alias to an
+/// opacity variable or a literal number; either way a FLOAT on Figma's 0 to
+/// 100 scale (the same reading as the `platform-usage` Figma extractor).
 fn resolve_color_with_opacity(
     meta: &VariablesMeta,
     color: &Value,
@@ -303,10 +328,14 @@ fn resolve_color_with_opacity(
     depth: usize,
     mode_name: Option<&str>,
 ) -> Option<Value> {
-    if depth >= MAX_ALIAS_DEPTH || !is_alias(opacity) {
+    if depth >= MAX_ALIAS_DEPTH {
         return None;
     }
-    let scale = resolve_figma_value(meta, opacity, depth + 1, mode_name)?.as_f64()?;
+    let scale = if is_alias(opacity) {
+        resolve_figma_value(meta, opacity, depth + 1, mode_name)?.as_f64()?
+    } else {
+        opacity.as_f64()?
+    };
     let mut base = color_from(&resolve_figma_value(meta, color, depth + 1, mode_name)?)?;
     base.a *= figma_opacity_to_fraction(scale);
     serde_json::to_value(base).ok()
