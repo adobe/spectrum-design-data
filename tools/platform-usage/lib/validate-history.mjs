@@ -15,16 +15,19 @@ import {
   openSync,
   readFileSync,
   renameSync,
+  rmdirSync,
   statSync,
   unlinkSync,
   writeFileSync,
   writeSync,
 } from "node:fs";
+import { randomBytes } from "node:crypto";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv from "ajv";
 import {
   parseHistory,
+  parseHistoryLines,
   sortSnapshots,
   toLine,
   upsertHistory,
@@ -46,9 +49,7 @@ export function validateHistoryText(text) {
   const validate = validator();
   const errors = [];
   const seen = new Set();
-  const rawLines = text.split("\n").filter((l) => l.trim());
-  parseHistory(text).forEach((entry, i) => {
-    const n = i + 1;
+  parseHistoryLines(text).forEach(({ entry, line: n, raw }) => {
     if (!validate(entry)) {
       for (const e of validate.errors) {
         const at = e.params?.missingProperty
@@ -61,7 +62,7 @@ export function validateHistoryText(text) {
       errors.push(`line ${n}: duplicate snapshot ${entry.snapshot}`);
     }
     seen.add(entry.snapshot);
-    if (toLine(entry) !== rawLines[i]) {
+    if (toLine(entry) !== raw) {
       errors.push(`line ${n}: not in canonical sorted-key form`);
     }
   });
@@ -105,6 +106,9 @@ export const readHistory = (file = HISTORY_PATH) =>
   parseHistory(readHistoryText(file));
 
 const FS = {
+  readFileSync,
+  mkdirSync,
+  rmdirSync,
   writeFileSync,
   renameSync,
   unlinkSync,
@@ -136,34 +140,87 @@ export function writeHistory(file, text, io = {}) {
   }
 }
 
-/** Exclusive lock file next to the history; a lock older than the stale age is replaced. */
+const sleep = (ms) =>
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+const gone = (e) => e.code === "ENOENT";
+
+/**
+ * Exclusive lock file next to the history. It holds a random token; only the
+ * owner removes it. A lock older than the stale age is taken over inside a
+ * second mutex (an exclusively created directory), which re-checks the age
+ * before removing anything, so two contenders can never both take it and a
+ * fresh lock is never deleted.
+ */
 export function acquireLock(file, io = {}) {
   const fs = { ...FS, ...io };
   const lock = `${file}.lock`;
-  for (let attempt = 0; attempt < 2; attempt++) {
+  const mutex = `${file}.lock.takeover`;
+  const token = `${process.pid}:${randomBytes(8).toString("hex")}`;
+  const staleMs = io.staleMs ?? LOCK_STALE_MS;
+  const now = io.now ?? Date.now;
+  const stale = () => {
     try {
-      const fd = fs.openSync(lock, "wx");
-      fs.writeSync(fd, `${process.pid}\n`);
-      fs.closeSync(fd);
-      return () => {
-        try {
-          fs.unlinkSync(lock);
-        } catch {
-          // already gone
-        }
-      };
+      return now() - fs.statSync(lock).mtimeMs > staleMs;
+    } catch (e) {
+      if (gone(e)) return false;
+      throw e;
+    }
+  };
+  const create = () => {
+    let fd;
+    try {
+      fd = fs.openSync(lock, "wx");
+    } catch (e) {
+      if (e.code === "EEXIST") return false;
+      throw e;
+    }
+    fs.writeSync(fd, `${token}\n`);
+    fs.closeSync(fd);
+    return true;
+  };
+  const release = () => {
+    try {
+      if (fs.readFileSync(lock, "utf8").trim() === token) fs.unlinkSync(lock);
+    } catch (e) {
+      if (!gone(e)) throw e;
+    }
+  };
+  const busy = () =>
+    new Error(
+      `${file}: another history write is in progress (lock file ${lock}). If no other run is active, delete the lock file.`,
+    );
+
+  for (let attempt = 0; attempt < 5; attempt++) {
+    if (create()) return release;
+    if (!stale()) {
+      if (!existsSync(lock)) continue;
+      throw busy();
+    }
+    try {
+      fs.mkdirSync(mutex);
     } catch (e) {
       if (e.code !== "EEXIST") throw e;
-      const age = (io.now ?? Date.now)() - fs.statSync(lock).mtimeMs;
-      if (attempt === 0 && age > (io.staleMs ?? LOCK_STALE_MS)) {
-        fs.unlinkSync(lock);
-        continue;
+      sleep(50);
+      continue;
+    }
+    try {
+      if (stale()) {
+        try {
+          fs.unlinkSync(lock);
+        } catch (e) {
+          if (!gone(e)) throw e;
+        }
       }
-      throw new Error(
-        `${file}: another history write is in progress (lock file ${lock}). If no other run is active, delete the lock file.`,
-      );
+      if (create()) return release;
+    } finally {
+      try {
+        fs.rmdirSync(mutex);
+      } catch (e) {
+        if (!gone(e)) throw e;
+      }
     }
   }
+  throw busy();
 }
 
 /**
