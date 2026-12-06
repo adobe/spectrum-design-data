@@ -1,5 +1,56 @@
 # @adobe/spectrum-design-data
 
+## 4.19.0
+
+### Minor Changes
+
+- [#2410](https://github.com/adobe/spectrum-design-data/pull/2410) [`af63454`](https://github.com/adobe/spectrum-design-data/commit/af63454217d57847add768b993d51bed8b710b0c) Thanks [@GarthDB](https://github.com/GarthDB)! - Behavior contracts can describe a combo box's virtual focus.
+  - `overlay.virtualFocus` keeps the logical focus on the input part while the popup's items are
+    only virtually focused. Vectors read `expect.activeDescendant` (an item index, or `null`) beside
+    `expect.focus`; a trace's group carries `activeDescendant`.
+  - Arrow keys on a closed popup open it on the selected item (else the first or last); Enter
+    chooses the virtually focused item; typing, a close and an open by anything else leave none.
+  - `menuTrigger` (`input`, `focus`, `manual`) is contract data guarding the host's open
+    transitions. The web bindings gain a `combobox` role, and
+    `conformance/behavior-popup/combobox.json` holds the vectors.
+
+### Patch Changes
+
+- [#2409](https://github.com/adobe/spectrum-design-data/pull/2409) [`a58680f`](https://github.com/adobe/spectrum-design-data/commit/a58680f880f522ea313b12688ebf8677e3bf20c2) Thanks [@GarthDB](https://github.com/GarthDB)! - Pin the selected state on action-bar's seven close-button "Control (selected)"
+  content-color relationships, so they are distinguishable from
+  unselected close-button records. No token value or name changes.
+
+- [#2411](https://github.com/adobe/spectrum-design-data/pull/2411) [`bb5ba19`](https://github.com/adobe/spectrum-design-data/commit/bb5ba193ef81fa19827a86f7903dea584002f36b) Thanks [@GarthDB](https://github.com/GarthDB)! - Define the color relationship model: `scope.property` `color` with a required `scope.attribute`
+  (`background`, `border`, `content`, `shadow` or `overlay`) that says where the paint goes. This is
+  the color slice of the taxonomy RFC (#1453), after the `color` plus `attribute` proposal in #1454.
+
+  The registry gains the attribute `content` (the paint of text and icons). `background-color` and
+  `border-color` are marked superseded by `color` (`governance.status`, `replacedBy`); the
+  `deprecated` flag follows once the live records that use them have migrated.
+
+  Four warnings, each held at a per-component baseline until every component has migrated:
+  SPEC-128 (a `color` record has an attribute), SPEC-129 (the attribute agrees with the recipe prop
+  that binds it), SPEC-130 (one role per record) and SPEC-131 (a relationship's `scope.property` is
+  not a deprecated property term). No data changes.
+
+- [#2422](https://github.com/adobe/spectrum-design-data/pull/2422) [`a6a59f6`](https://github.com/adobe/spectrum-design-data/commit/a6a59f6a85c49880056529ed9e9130561d903b8e) Thanks [@GarthDB](https://github.com/GarthDB)! - Fix the spec sheet drawing the wrong field stroke for the date-picker. When a selector's
+  records are filed under more than one context (the default stroke in one, its focus and
+  error pins in another), the sheet now resolves them by the selector's part and attribute,
+  as a batch render does, so all 36 date-picker blocks draw the same field stroke as the
+  batch render (the focus blocks gray-800, the error blocks the negative border red, the
+  rest gray-300; they drew white). Render output is unchanged; only date-picker sheet scenes
+  change.
+
+- [#2417](https://github.com/adobe/spectrum-design-data/pull/2417) [`b3483a4`](https://github.com/adobe/spectrum-design-data/commit/b3483a49517df1e059c631f9b7d6f8e8821d2122) Thanks [@GarthDB](https://github.com/GarthDB)! - Keep a relationship selector's `part` and `attribute` when the spec sheet rewrites it to a
+  context selector, and re-check them in the context lookup, so a sheet block binds the same
+  record as a batch render. Spec-sheet values change for breadcrumbs, calendar, coach-mark,
+  color-handle, contextual-help, drop-zone, in-line-alert, menu,
+  opacity-checkerboard and slider; render output and resolved values are unchanged.
+
+- [#2426](https://github.com/adobe/spectrum-design-data/pull/2426) [`9768fb8`](https://github.com/adobe/spectrum-design-data/commit/9768fb8278bade0906ec1ca6f6c732a18cec7d87) Thanks [@GarthDB](https://github.com/GarthDB)! - Deprecate three table container `color` records that held a designer note, not a color.
+  - **relationships/table.json**: the three "Note: change applies to both desktop
+    and mobile." records gain `lifecycle.deprecatedIn`.
+
 ## 4.18.0
 
 ### Minor Changes
