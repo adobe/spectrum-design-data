@@ -160,6 +160,19 @@
         }
       },
       "emit": "change"
+    },
+    {
+      "on": "activate",
+      "guard": {
+        "facet": "open",
+        "is": "true"
+      },
+      "do": {
+        "set": {
+          "isOpen": false
+        }
+      },
+      "emit": "change"
     }
   ],
   "collection": {
@@ -240,6 +253,13 @@
     "selectAndClose": {
       "option": "isOpen",
       "emit": "change"
+    },
+    "itemRole": {
+      "facet": "open",
+      "values": {
+        "false": "option",
+        "true": "option"
+      }
     }
   },
   "wcag": [

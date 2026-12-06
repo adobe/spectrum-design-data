@@ -185,6 +185,13 @@
     "selectAndClose": {
       "option": "isOpen",
       "emit": "change"
+    },
+    "itemRole": {
+      "facet": "open",
+      "values": {
+        "false": "option",
+        "true": "option"
+      }
     }
   },
   "wcag": [

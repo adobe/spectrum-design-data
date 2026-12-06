@@ -15,5 +15,8 @@ Add the behavior contracts for `picker` and `combo-box`.
   option. `menuTrigger` decides what opens the list: `input` (typing), `focus`, or `manual`.
 - The spec sheet's Keyboard rows for a combo box list only the keys that reach the input (Enter
   chooses; Space types), and the registry gains the `menuTrigger` facet.
+- Enter on a combo box with no focused option closes the list; on a closed combo box it does
+  nothing. The dataset now requires CLI 0.63.19, the first release with the popup and virtual
+  focus runner features.
 - Left out: typeahead, text filtering, Tab, Space and Home/End on a closed picker,
   Alt+ArrowDown, and clearing the text on a second Escape.

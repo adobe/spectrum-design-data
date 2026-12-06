@@ -135,6 +135,26 @@
       ]
     },
     {
+      "name": "dismiss on a closed picker does nothing",
+      "start": {
+        "items": [{}, {}]
+      },
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": false
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
       "name": "ArrowDown on a closed picker opens it on the selected item",
       "start": {
         "items": [
@@ -185,7 +205,14 @@
           "focused": 2,
           "facets": {
             "open": true
-          }
+          },
+          "emit": [
+            {
+              "change": {
+                "isOpen": true
+              }
+            }
+          ]
         }
       ]
     },
@@ -310,6 +337,7 @@
           "aria": {
             "aria-expanded": "true"
           },
+          "itemRole": "option",
           "itemAria": [
             {
               "aria-selected": "true",
@@ -330,7 +358,7 @@
       ]
     },
     {
-      "name": "known limit: Tab is not modeled, so the open popup stays open until the host closes it",
+      "name": "known limit (pinned, not APG): Tab is not modeled, so the open popup stays open until the host closes it",
       "start": {
         "items": [{}, {}]
       },

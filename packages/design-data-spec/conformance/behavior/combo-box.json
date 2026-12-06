@@ -339,6 +339,28 @@
       ]
     },
     {
+      "name": "focus on an open list with menuTrigger focus does nothing",
+      "start": {
+        "isOpen": true,
+        "menuTrigger": "focus",
+        "items": [{}, {}]
+      },
+      "steps": [
+        {
+          "intent": "focus"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": true
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
       "name": "activating a disabled option chooses nothing and the list stays open",
       "start": {
         "isOpen": true,
@@ -421,6 +443,7 @@
       "expect": [
         {
           "after": 1,
+          "itemRole": "option",
           "itemAria": [
             {
               "aria-selected": "true",

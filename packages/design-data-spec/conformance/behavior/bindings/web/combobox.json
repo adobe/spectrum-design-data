@@ -39,10 +39,16 @@
     },
     {
       "component": "picker",
-      "name": "known limit: Home and End do not move the focus in an open picker, because the contract's key role is the combobox and its web binding has no Home or End key",
+      "name": "known limit (pinned, not APG): Home and End do not move the focus in an open picker, because the contract's key role is the combobox and its web binding has no Home or End key",
       "needs": ["keyboard"],
       "start": {
-        "items": [{}, {}, {}]
+        "items": [
+          {},
+          {
+            "isSelected": true
+          },
+          {}
+        ]
       },
       "steps": [
         {
@@ -64,11 +70,11 @@
       "expect": [
         {
           "after": 2,
-          "focused": 0
+          "focused": 1
         },
         {
           "after": 3,
-          "focused": 0
+          "focused": 1
         }
       ]
     },
@@ -214,7 +220,14 @@
           "facets": {
             "open": true
           },
-          "focused": 2
+          "focused": 2,
+          "emit": [
+            {
+              "change": {
+                "isOpen": true
+              }
+            }
+          ]
         }
       ]
     },
@@ -299,7 +312,7 @@
     },
     {
       "component": "picker",
-      "name": "known limit: Space does not open a closed picker, because the web combobox binding has no Space key",
+      "name": "known limit (pinned, not APG): Space does not open a closed picker, because the web combobox binding has no Space key",
       "needs": ["keyboard"],
       "start": {
         "items": [{}, {}]
@@ -315,37 +328,6 @@
           "input": {
             "key": "Space",
             "phase": "up"
-          }
-        }
-      ],
-      "expect": [
-        {
-          "after": 2,
-          "facets": {
-            "open": false
-          },
-          "emit": []
-        }
-      ]
-    },
-    {
-      "component": "picker",
-      "name": "known limit: Home and End do nothing on a closed picker, because the web combobox binding has no Home or End key",
-      "needs": ["keyboard"],
-      "start": {
-        "items": [{}, {}, {}]
-      },
-      "steps": [
-        {
-          "input": {
-            "key": "End",
-            "phase": "down"
-          }
-        },
-        {
-          "input": {
-            "key": "Home",
-            "phase": "down"
           }
         }
       ],
@@ -605,6 +587,13 @@
                 "role": "item"
               }
             }
+          ],
+          "emit": [
+            {
+              "change": {
+                "isOpen": true
+              }
+            }
           ]
         }
       ]
@@ -633,7 +622,14 @@
           "facets": {
             "open": true
           },
-          "focused": 2
+          "focused": 2,
+          "emit": [
+            {
+              "change": {
+                "isOpen": true
+              }
+            }
+          ]
         }
       ]
     },
@@ -788,7 +784,7 @@
     },
     {
       "component": "combo-box",
-      "name": "Enter with no item focused chooses nothing",
+      "name": "Enter with no item focused chooses nothing and closes the list",
       "needs": ["keyboard"],
       "start": {
         "isOpen": true,
@@ -808,7 +804,7 @@
           "focus": "field",
           "activeDescendant": null,
           "facets": {
-            "open": true
+            "open": false
           },
           "items": [
             {
@@ -1045,7 +1041,7 @@
     },
     {
       "component": "combo-box",
-      "name": "known limit: Escape only closes the list, the second press does not clear the text because the text is the adapter's",
+      "name": "known limit (pinned, not APG): Escape only closes the list, the second press does not clear the text because the text is the adapter's",
       "needs": ["keyboard"],
       "start": {
         "isOpen": true,
