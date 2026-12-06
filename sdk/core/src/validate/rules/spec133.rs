@@ -35,18 +35,16 @@ impl ValidationRule for Rule {
             .unmatched_include_names(manifest)
             .into_iter()
             .map(|(kind, index, name)| Diagnostic {
-                file: std::path::PathBuf::from("manifest.json"),
+                file: std::path::PathBuf::from(
+                    manifest
+                        .get("includeNamesFile")
+                        .and_then(serde_json::Value::as_str)
+                        .unwrap_or("manifest.json"),
+                ),
                 token: None,
                 rule_id: Some(self.id().to_string()),
                 severity: Severity::Error,
-                message: format!(
-                    "Manifest includeNames.{kind}[{index}] {name:?} matches no foundation {}",
-                    if kind == "tokens" {
-                        "token legacy key"
-                    } else {
-                        "relationship uuid"
-                    }
-                ),
+                message: crate::graph::include_name_message(kind, index, &name),
                 instance_path: Some(format!("/includeNames/{kind}/{index}")),
                 schema_path: None,
             })

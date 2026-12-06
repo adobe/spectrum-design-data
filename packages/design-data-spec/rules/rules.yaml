@@ -1937,6 +1937,6 @@ rules:
     assert: >
       Every `includeNames.tokens` entry MUST be the legacy key of at least one foundation token, and
       every `includeNames.relationships` entry MUST be the `uuid` of a foundation relationship.
-    message: "Manifest includeNames.{kind}[{index}] {name} matches no foundation {kind_singular}"
+    message: 'Manifest includeNames.{kind}[{index}] "{name}" matches no foundation {kind_singular}'
     spec_ref: spec/manifest.md#includenames
     introduced_in: "1.0.0-draft"

@@ -864,38 +864,6 @@ impl TokenGraph {
         Ok(())
     }
 
-    /// Apply a Layer 2 **platform manifest** to this (foundation) graph in place.
-    ///
-    /// Implements the Foundation → Platform cascade from `spec/manifest.md` and
-    /// `spec/cascade.md`. The manifest is the platform-layer analog of the
-    /// product-context overlay handled by [`Self::load_product_context`].
-    ///
-    /// Steps (applied in order):
-    /// 1. `include` / `exclude` — filter the foundation token set using the
-    ///    query grammar (`spec/query.md`). When `include` is present and
-    ///    non-empty, only tokens matching at least one include query are kept;
-    ///    `exclude` then removes tokens matching any exclude query. Each entry
-    ///    MUST be a parseable query (SPEC-039); a parse error is surfaced as
-    ///    [`CoreError::QueryParse`].
-    /// 2. `overrides` — typed overrides inserted at [`Layer::Platform`]. Each
-    ///    `overrides[].target` string is resolved in order: (a) when it contains
-    ///    `=` or `!=`, as a query expression (may match multiple tokens); (b)
-    ///    otherwise as a token UUID via the graph's UUID index; (c) otherwise as
-    ///    a graph key (legacy slug or cascade `"file:index"` key). Each override
-    ///    MUST preserve the target token's value JSON type
-    ///    (`spec/cascade.md` type safety / SPEC-006); a type change is a
-    ///    [`CoreError::ParseError`]. The replaced record keeps every original field
-    ///    and gains `overriddenBy` (`{platform}` or `{manifest}`) and `overriddenFrom`
-    ///    (the first, foundation `value` or `$ref`).
-    /// 3. `extensions.tokens` — net-new platform tokens inserted at
-    ///    [`Layer::Platform`].
-    /// 4. `modeSetRestrictions` — returned so the caller can seed a
-    ///    [`crate::cascade::ResolutionContext`]; restrictions are enforced at
-    ///    resolution time, not by mutating the graph.
-    ///
-    /// The caller is responsible for Layer 1 schema validation of the manifest
-    /// (see [`crate::schema::validate_manifest`]); this method assumes a
-    /// structurally valid document and ignores fields it does not recognize.
     /// Entries of an inline `includeNames` that match nothing in this graph, as
     /// (`"tokens"` or `"relationships"`, index, name). Call it on the foundation graph.
     pub fn unmatched_include_names(&self, manifest: &Value) -> Vec<(&'static str, usize, String)> {
@@ -933,6 +901,38 @@ impl TokenGraph {
         out
     }
 
+    /// Apply a Layer 2 **platform manifest** to this (foundation) graph in place.
+    ///
+    /// Implements the Foundation → Platform cascade from `spec/manifest.md` and
+    /// `spec/cascade.md`. The manifest is the platform-layer analog of the
+    /// product-context overlay handled by [`Self::load_product_context`].
+    ///
+    /// Steps (applied in order):
+    /// 1. `include` / `exclude` — filter the foundation token set using the
+    ///    query grammar (`spec/query.md`). When `include` is present and
+    ///    non-empty, only tokens matching at least one include query are kept;
+    ///    `exclude` then removes tokens matching any exclude query. Each entry
+    ///    MUST be a parseable query (SPEC-039); a parse error is surfaced as
+    ///    [`CoreError::QueryParse`].
+    /// 2. `overrides` — typed overrides inserted at [`Layer::Platform`]. Each
+    ///    `overrides[].target` string is resolved in order: (a) when it contains
+    ///    `=` or `!=`, as a query expression (may match multiple tokens); (b)
+    ///    otherwise as a token UUID via the graph's UUID index; (c) otherwise as
+    ///    a graph key (legacy slug or cascade `"file:index"` key). Each override
+    ///    MUST preserve the target token's value JSON type
+    ///    (`spec/cascade.md` type safety / SPEC-006); a type change is a
+    ///    [`CoreError::ParseError`]. The replaced record keeps every original field
+    ///    and gains `overriddenBy` (`{platform}` or `{manifest}`) and `overriddenFrom`
+    ///    (the first, foundation `value` or `$ref`).
+    /// 3. `extensions.tokens` — net-new platform tokens inserted at
+    ///    [`Layer::Platform`].
+    /// 4. `modeSetRestrictions` — returned so the caller can seed a
+    ///    [`crate::cascade::ResolutionContext`]; restrictions are enforced at
+    ///    resolution time, not by mutating the graph.
+    ///
+    /// The caller is responsible for Layer 1 schema validation of the manifest
+    /// (see [`crate::schema::validate_manifest`]); this method assumes a
+    /// structurally valid document and ignores fields it does not recognize.
     pub fn apply_platform_manifest(
         &mut self,
         manifest: &Value,
@@ -941,14 +941,13 @@ impl TokenGraph {
         let known_keys = query::manifest_query_keys(self);
         // includeNames are checked against the foundation set, before any filter.
         if let Some((kind, index, name)) = self.unmatched_include_names(manifest).first() {
+            let file = manifest
+                .get("includeNamesFile")
+                .and_then(Value::as_str)
+                .map_or_else(String::new, |f| format!(" (names file {f})"));
             return Err(CoreError::ParseError(format!(
-                "SPEC-133: manifest includeNames.{kind}[{index}] {name:?} matches no \
-                 foundation {}",
-                if *kind == "tokens" {
-                    "token"
-                } else {
-                    "relationship"
-                }
+                "SPEC-133: {}{file}",
+                include_name_message(kind, *index, name)
             )));
         }
         // 1. include / exclude filtering.
@@ -2549,6 +2548,18 @@ pub struct UnmatchedOverride {
 /// One foundation token matched by a manifest `overrides[].target` string.
 /// (shadowed source key, name object, original value, uuid).
 type OverrideTargetMatch = (String, Value, Option<Value>, Option<String>);
+
+/// The SPEC-133 message, shared by the engine error and the rule.
+pub fn include_name_message(kind: &str, index: usize, name: &str) -> String {
+    format!(
+        "Manifest includeNames.{kind}[{index}] \"{name}\" matches no foundation {}",
+        if kind == "tokens" {
+            "token"
+        } else {
+            "relationship"
+        }
+    )
+}
 
 fn string_set(v: Option<&Value>) -> Option<HashSet<String>> {
     Some(

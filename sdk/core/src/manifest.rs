@@ -244,6 +244,12 @@ pub fn load_configured_manifest(resolved: &ResolvedData) -> Result<Option<Value>
             resolved.schemas_root.display()
         ))
     })?;
+    if let Some(inline) = manifest.get("includeNames").filter(|v| v.is_object()) {
+        check_include_names(
+            inline,
+            &format!("platform manifest {}", manifest_path.display()),
+        )?;
+    }
     let errors = SchemaRegistry::validate_manifest(&manifest, &schema_path)?;
     if !errors.is_empty() {
         return Err(CoreError::ParseError(format!(
@@ -265,7 +271,18 @@ pub fn load_configured_manifest(resolved: &ResolvedData) -> Result<Option<Value>
                  platform directory (no absolute paths or \"..\" components)"
             )));
         }
-        let path = manifest_path.parent().unwrap_or(Path::new(".")).join(rel);
+        let dir = manifest_path.parent().unwrap_or(Path::new("."));
+        let path = dir.join(rel);
+        // A symlink inside the platform directory must not lead outside it.
+        let escapes = match (path.canonicalize(), dir.canonicalize()) {
+            (Ok(p), Ok(d)) => !p.starts_with(d),
+            _ => false,
+        };
+        if escapes {
+            return Err(CoreError::ParseError(format!(
+                "manifest includeNames \"{file}\" resolves outside the platform directory"
+            )));
+        }
         let names: Value = serde_json::from_str(&std::fs::read_to_string(&path).map_err(|e| {
             CoreError::ParseError(format!(
                 "failed to read includeNames file {}: {e}",
@@ -278,22 +295,8 @@ pub fn load_configured_manifest(resolved: &ResolvedData) -> Result<Option<Value>
                 path.display()
             ))
         })?;
-        let shape = serde_json::json!({ "includeNames": names });
-        let errors = SchemaRegistry::validate_manifest(
-            &serde_json::json!({
-                "specVersion": manifest["specVersion"],
-                "foundationVersion": manifest["foundationVersion"],
-                "includeNames": shape["includeNames"],
-            }),
-            &schema_path,
-        )?;
-        if !errors.is_empty() || !names.is_object() {
-            return Err(CoreError::ParseError(format!(
-                "includeNames file {} must be an object with optional \"tokens\" and \
-                 \"relationships\" string arrays",
-                path.display()
-            )));
-        }
+        check_include_names(&names, &format!("includeNames file {}", path.display()))?;
+        manifest["includeNamesFile"] = Value::String(path.display().to_string());
         manifest["includeNames"] = names;
     }
 
@@ -317,24 +320,66 @@ pub fn load_configured_manifest(resolved: &ResolvedData) -> Result<Option<Value>
     Ok(Some(manifest))
 }
 
-/// The names a platform ships once its manifest is applied: sorted, distinct token legacy
-/// keys and relationship uuids, in the shape of `includeNames`.
-pub fn applied_names(graph: &TokenGraph) -> (Vec<String>, Vec<String>) {
-    let mut tokens: Vec<String> = graph
+/// Check the shape of an `includeNames` object: only `tokens` and `relationships`, each an
+/// array of distinct non-empty strings. `what` names where it came from.
+fn check_include_names(names: &Value, what: &str) -> Result<(), CoreError> {
+    let bad = |why: String| Err(CoreError::ParseError(format!("{what}: includeNames {why}")));
+    let Some(obj) = names.as_object() else {
+        return bad(
+            "must be an object with optional \"tokens\" and \"relationships\" arrays".into(),
+        );
+    };
+    for (key, value) in obj {
+        if key != "tokens" && key != "relationships" {
+            return bad(format!("has unknown key \"{key}\""));
+        }
+        let Some(list) = value.as_array() else {
+            return bad(format!("{key} must be an array of strings"));
+        };
+        let mut seen = std::collections::HashSet::new();
+        for item in list {
+            match item.as_str().filter(|s| !s.is_empty()) {
+                None => return bad(format!("{key} must hold only non-empty strings")),
+                Some(n) if !seen.insert(n) => {
+                    return bad(format!("{key} lists \"{n}\" more than once"));
+                }
+                Some(_) => {}
+            }
+        }
+    }
+    Ok(())
+}
+
+/// The names the platform selects from the foundation once its manifest is applied: sorted,
+/// distinct token legacy keys and relationship uuids, in the shape of `includeNames`. Tokens and
+/// relationships the platform adds in `extensions/` are not names to include (they are never
+/// narrowed), so only names the `foundation` graph also has are listed.
+pub fn applied_names(applied: &TokenGraph, foundation: &TokenGraph) -> (Vec<String>, Vec<String>) {
+    let key = |r: &crate::graph::TokenRecord| {
+        r.raw
+            .get("name")
+            .and_then(crate::naming::extract_legacy_key)
+    };
+    let known: std::collections::HashSet<String> =
+        foundation.tokens.values().filter_map(key).collect();
+    let mut tokens: Vec<String> = applied
         .tokens
         .values()
-        .filter_map(|r| {
-            r.raw
-                .get("name")
-                .and_then(crate::naming::extract_legacy_key)
-        })
+        .filter_map(key)
+        .filter(|k| known.contains(k))
         .collect();
     tokens.sort_unstable();
     tokens.dedup();
-    let mut rels: Vec<String> = graph
+    let known: std::collections::HashSet<&str> = foundation
+        .relationships
+        .iter()
+        .filter_map(|r| r.uuid.as_deref())
+        .collect();
+    let mut rels: Vec<String> = applied
         .relationships
         .iter()
         .filter_map(|r| r.uuid.clone())
+        .filter(|u| known.contains(u.as_str()))
         .collect();
     rels.sort_unstable();
     rels.dedup();

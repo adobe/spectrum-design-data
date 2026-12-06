@@ -1623,6 +1623,24 @@ fn platform_names_converts_an_exclude_manifest_with_the_same_applied_names() {
             .clone();
         String::from_utf8(out).expect("utf8")
     };
+    // The platform adds its own token and relationship: neither is a name to include.
+    let ext = project.path().join("extensions");
+    fs::create_dir_all(ext.join("tokens")).expect("tokens dir");
+    fs::create_dir_all(ext.join("relationships")).expect("relationships dir");
+    fs::write(
+        ext.join("tokens/own.tokens.json"),
+        json!([{ "name": { "property": "elevation", "component": "zz-fixture" },
+                 "value": "4px", "uuid": "9c858f9c-1d90-4f1a-8c1a-1f1a1f1a1f11" }])
+        .to_string(),
+    )
+    .expect("write extension token");
+    fs::write(
+        ext.join("relationships/own.json"),
+        json!({ "scope": { "component": "zz-fixture", "property": "elevation" },
+                "value": "4px", "uuid": "9c858f9c-1d90-4f1a-8c1a-1f1a1f1a1f12" })
+        .to_string(),
+    )
+    .expect("write extension relationship");
     let base = json!({
         "specVersion": "1.0.0-draft", "foundationVersion": "1.0.0", "platform": "react-spectrum",
         "exclude": ["component=button"],
@@ -1631,6 +1649,7 @@ fn platform_names_converts_an_exclude_manifest_with_the_same_applied_names() {
     let before = names(&mut Command::cargo_bin("design-data").expect("binary"));
     assert!(before.contains("\"tokens\""));
     assert!(!before.contains("\"button-"));
+    assert!(!before.contains("zz-fixture") && !before.contains("1f1a1f12"));
 
     fs::write(project.path().join("names.json"), &before).expect("write names");
     let converted = json!({
@@ -1652,4 +1671,123 @@ fn platform_names_converts_an_exclude_manifest_with_the_same_applied_names() {
         .args(["platform", "names", "rsp"])
         .assert()
         .failure();
+}
+
+/// Copy `platforms/<id>` into `dst`, and write a names-form twin of its manifest next to it:
+/// the `exclude` entries that name tokens and the relationship `remove` ops are replaced by the
+/// `platform names` output; mode-level excludes (`colorScheme=`, `scale=`, `contrast=`) stay.
+fn real_platform_parity(id: &str) {
+    fn copy_all(from: &std::path::Path, to: &std::path::Path) {
+        fs::create_dir_all(to).expect("mkdir");
+        for e in fs::read_dir(from).expect("read dir").flatten() {
+            let (p, t) = (e.path(), to.join(e.file_name()));
+            if p.is_dir() {
+                copy_all(&p, &t);
+            } else {
+                fs::copy(&p, &t).expect("copy");
+            }
+        }
+    }
+    let project = tempfile::tempdir().expect("temp project");
+    let (orig, conv) = (project.path().join("orig"), project.path().join("conv"));
+    copy_all(&repo_root().join("platforms").join(id), &orig);
+    copy_all(&orig, &conv);
+    fs::write(
+        project.path().join(".design-data.toml"),
+        format!(
+            "[platforms]\norig = \"orig/manifest.json\"\nconv = \"conv/manifest.json\"\n[source]\ntype = \"path\"\nroot = \"{}\"\n",
+            repo_root().display()
+        ),
+    )
+    .expect("write config");
+    let run = |args: &[&str]| -> String {
+        let out = Command::cargo_bin("design-data")
+            .expect("binary")
+            .current_dir(project.path())
+            .args(args)
+            .assert()
+            .success()
+            .get_output()
+            .stdout
+            .clone();
+        String::from_utf8(out).expect("utf8")
+    };
+    let names = run(&["platform", "names", "orig"]);
+    fs::write(conv.join("names.json"), &names).expect("write names");
+
+    let mut manifest: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(conv.join("manifest.json")).expect("read"))
+            .expect("parse");
+    let kept: Vec<serde_json::Value> = manifest["exclude"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|q| {
+            let q = q.as_str().unwrap_or("");
+            ["colorScheme=", "scale=", "contrast="]
+                .iter()
+                .any(|p| q.starts_with(p))
+        })
+        .collect();
+    let obj = manifest.as_object_mut().expect("object");
+    obj.remove("exclude");
+    if !kept.is_empty() {
+        obj.insert("exclude".into(), kept.into());
+    }
+    obj.insert("includeNames".into(), json!("names.json"));
+    fs::write(conv.join("manifest.json"), manifest.to_string()).expect("write manifest");
+    let rel_dir = conv.join("extensions/relationships");
+    if rel_dir.is_dir() {
+        for e in fs::read_dir(&rel_dir).expect("read").flatten() {
+            let mut v: serde_json::Value =
+                serde_json::from_str(&fs::read_to_string(e.path()).expect("read")).expect("json");
+            if let Some(a) = v.as_array_mut() {
+                a.retain(|r| r.get("op").and_then(|o| o.as_str()) != Some("remove"));
+                fs::write(e.path(), v.to_string()).expect("write");
+            }
+        }
+    }
+
+    assert_eq!(
+        names,
+        run(&["platform", "names", "conv"]),
+        "{id}: applied names differ"
+    );
+    let uuids = |platform: &str| -> Vec<String> {
+        let out = run(&[
+            "query",
+            "--platform",
+            platform,
+            "--filter",
+            "property!=zz-no-such-property",
+            "--format",
+            "json",
+        ]);
+        let mut u: Vec<String> = serde_json::from_str::<Vec<serde_json::Value>>(&out)
+            .expect("records")
+            .iter()
+            .filter_map(|r| r["uuid"].as_str().map(str::to_string))
+            .collect();
+        u.sort();
+        u
+    };
+    let (a, b) = (uuids("orig"), uuids("conv"));
+    assert!(!a.is_empty());
+    assert_eq!(a, b, "{id}: query --platform records differ");
+}
+
+#[test]
+fn ios_names_form_is_identical_to_its_exclude_form() {
+    real_platform_parity("ios");
+}
+
+#[test]
+fn web_components_names_form_is_identical_to_its_exclude_form() {
+    real_platform_parity("web-components");
+}
+
+#[test]
+fn react_spectrum_names_form_is_identical_to_its_exclude_form() {
+    real_platform_parity("react-spectrum");
 }

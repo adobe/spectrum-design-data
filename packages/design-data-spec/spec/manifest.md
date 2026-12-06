@@ -96,7 +96,9 @@ A platform that ships a small part of the foundation can list what it ships inst
 
 **NORMATIVE:** Names are checked against the foundation set as it is before `include`, `exclude` or any override. A name that matches nothing is a Layer 2 conformance error (SPEC-133 `manifest-include-name-matches`), and an implementation applying the manifest **MUST** fail with an error naming it, so a typo or a renamed record is caught. A name that matches a record `include` or `exclude` then removes is not an error.
 
-**Converting from `exclude`.** `design-data platform names [id]` prints the names of the applied set as JSON in the `includeNames` shape. A platform converts by writing that output to a file, replacing its `exclude` entries and `remove` ops with `"includeNames": "<file>"`, and running the command again: the two outputs **MUST** be identical.
+**NORMATIVE:** Each array **MUST** hold distinct, non-empty strings, and the object **MUST NOT** have keys other than `tokens` and `relationships`. An implementation **MUST** fail with an error that names the duplicate (or the names file, for the file form). For the file form, the path **MUST** be relative, **MUST NOT** contain `..`, and **MUST** resolve (after following symbolic links) to a location inside the platform directory.
+
+**Converting from `exclude`.** `design-data platform names [id]` prints the applied names as JSON in the `includeNames` shape. It lists foundation names only: tokens and relationships the platform adds in `extensions/` are never narrowed and are not names to include (SPEC-133 would reject them). A platform converts by writing that output to a file, replacing its name-level `exclude` entries and relationship `remove` ops with `"includeNames": "<file>"`, and running the command again: the two outputs **MUST** be identical. Mode-level excludes such as `colorScheme=wireframe` stay in `exclude`, because one name keeps all of a token's variants.
 
 ### `overrides`
 

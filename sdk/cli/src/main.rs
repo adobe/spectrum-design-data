@@ -881,8 +881,8 @@ enum PlatformSub {
         #[arg(long, value_enum, default_value_t = OutputFormat::Pretty)]
         format: OutputFormat,
     },
-    /// Print the names the platform ships once its manifest is applied (token legacy keys and
-    /// relationship uuids) as JSON in the `includeNames` shape. Run it before and after
+    /// Print the foundation names the platform ships once its manifest is applied (token
+    /// legacy keys and relationship uuids; records the platform adds itself are not listed) as JSON in the `includeNames` shape. Run it before and after
     /// converting an `exclude` manifest to `includeNames`: the two outputs must be identical
     Names {
         /// Platform id (default: the configured `default_platform`)
@@ -1386,11 +1386,12 @@ fn run_platform_names(id: Option<String>) -> miette::Result<ExitCode> {
             resolved.tokens_root.display()
         )
     })?;
-    let mut graph = with_relationships_for_theme(graph, &resolved)?;
+    let foundation = with_relationships_for_theme(graph, &resolved)?;
+    let mut graph = foundation.clone();
     manifest::apply_configured(&mut graph, &resolved)
         .into_diagnostic()
         .wrap_err("failed to apply platform manifest cascade")?;
-    let (tokens, relationships) = manifest::applied_names(&graph);
+    let (tokens, relationships) = manifest::applied_names(&graph, &foundation);
     println!(
         "{}",
         serde_json::to_string_pretty(&serde_json::json!({
