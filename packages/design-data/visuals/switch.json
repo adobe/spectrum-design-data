@@ -83,11 +83,19 @@
         },
         "fill": [
           {
-            "relationship": { "property": "color", "part": "track" }
+            "relationship": {
+              "property": "color",
+              "attribute": "background",
+              "part": "track"
+            }
           },
           {
             "when": { "facets": { "checked": "checked" } },
-            "relationship": { "property": "background-color", "part": "track" }
+            "relationship": {
+              "property": "color",
+              "attribute": "background",
+              "part": "track"
+            }
           },
           {
             "when": {
@@ -98,17 +106,29 @@
           },
           {
             "when": { "facets": { "checked": "checked", "disabled": "true" } },
-            "relationship": { "property": "background-color", "part": "track" },
+            "relationship": {
+              "property": "color",
+              "attribute": "background",
+              "part": "track"
+            },
             "priority": 10
           }
         ],
         "stroke": [
           {
-            "relationship": { "property": "border-color", "part": "track" }
+            "relationship": {
+              "property": "color",
+              "attribute": "border",
+              "part": "track"
+            }
           },
           {
             "when": { "facets": { "checked": "checked" } },
-            "relationship": { "property": "background-color", "part": "track" }
+            "relationship": {
+              "property": "color",
+              "attribute": "background",
+              "part": "track"
+            }
           },
           {
             "when": {
@@ -119,7 +139,11 @@
           },
           {
             "when": { "facets": { "checked": "checked", "disabled": "true" } },
-            "relationship": { "property": "background-color", "part": "track" },
+            "relationship": {
+              "property": "color",
+              "attribute": "background",
+              "part": "track"
+            },
             "priority": 11
           }
         ]
@@ -148,15 +172,27 @@
         ],
         "fill": [
           {
-            "relationship": { "property": "background-color", "part": "handle" }
+            "relationship": {
+              "property": "color",
+              "attribute": "background",
+              "part": "handle"
+            }
           },
           {
             "when": { "facets": { "checked": "checked" } },
-            "relationship": { "property": "color", "part": "track" }
+            "relationship": {
+              "property": "color",
+              "attribute": "background",
+              "part": "handle"
+            }
           },
           {
             "when": { "facets": { "checked": "checked", "disabled": "true" } },
-            "relationship": { "property": "color", "part": "track" },
+            "relationship": {
+              "property": "color",
+              "attribute": "background",
+              "part": "handle"
+            },
             "priority": 11
           }
         ]
