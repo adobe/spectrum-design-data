@@ -1,5 +1,46 @@
 # @adobe/design-data-wasm
 
+## 0.46.1
+
+### Patch Changes
+
+- [#2438](https://github.com/adobe/spectrum-design-data/pull/2438) [`efbd71d`](https://github.com/adobe/spectrum-design-data/commit/efbd71d22426fd744e33ff6e07a10f5a3c9f41b4) Thanks [@GarthDB](https://github.com/GarthDB)! - Draw the cover image in the standard dialog and the coach mark.
+
+  When `showImage` is true, each recipe draws a full-width placeholder image
+  at the top of the card. It uses the card's top corner radii and sits flush
+  with the top edge (no top padding).
+
+  The coach mark's `showImage` defaults to true, so its default render now
+  includes the image. Renders with `showImage` false are unchanged.
+
+- [#2434](https://github.com/adobe/spectrum-design-data/pull/2434) [`daaab61`](https://github.com/adobe/spectrum-design-data/commit/daaab615fc539ad950732f435dc4afa3e033b1c5) Thanks [@GarthDB](https://github.com/GarthDB)! - A platform manifest can now list what it ships with `includeNames`, instead of excluding what it
+  does not. It takes token legacy keys (one name keeps a token's desktop, mobile and color-scheme
+  variants together) and relationship uuids, inline or as a JSON file next to the manifest. It
+  applies after `include` and before `exclude`, `overrides` and extensions. A record the foundation
+  adds later then stays out of the platform until the platform names it.
+
+  A name that matches no foundation token or relationship is an error (new rule SPEC-133), so a typo
+  or a renamed record is caught.
+
+  `design-data platform names [id]` prints the foundation names a platform ships (not the records it
+  adds in `extensions/`) in the same shape, so a platform can convert an `exclude` manifest and check
+  that the applied set did not change. Duplicate names, and a names file that is not inside the
+  platform directory, are errors.
+
+- [#2449](https://github.com/adobe/spectrum-design-data/pull/2449) [`2c00fbb`](https://github.com/adobe/spectrum-design-data/commit/2c00fbbcc87fbcb83c4df65bbed945aabfea776c) Thanks [@GarthDB](https://github.com/GarthDB)! - A nested component part's `with.icon` can now name an icon, such as `"chevron-left"`, instead of
+  only `true`. The name is looked up in the `workflow` set, then the `ui` set, and replaces the nested
+  component's content icons the way a request icon does (upright; size and color unchanged). `true`
+  behaves as before. A name in neither set is a SPEC-085 error when the icon catalog is loaded; a
+  renderer draws the placeholder with a diagnostic. SPEC-089 accepts a kebab-case name.
+
+- [#2442](https://github.com/adobe/spectrum-design-data/pull/2442) [`5f88d47`](https://github.com/adobe/spectrum-design-data/commit/5f88d475c185b17eb558c6f9ba7c48cecaacd813) Thanks [@GarthDB](https://github.com/GarthDB)! - Switch relationships now describe their fill and stroke colors as `color` plus an
+  `attribute` (`background` or `border`) instead of the fused `background-color` and
+  `border-color` properties, and the switch recipe selects by that attribute.
+  The gray-25 mark drawn on the selected track is its own `handle` record, and the
+  selected-track gray-25 records are labeled `Track`.
+  The checked switch track no longer draws an inner stroke; the only visible change is
+  antialiasing at the track edge.
+
 ## 0.46.0
 
 ### Minor Changes
