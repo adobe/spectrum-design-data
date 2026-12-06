@@ -1,0 +1,176 @@
+{
+  "platform": "web",
+  "role": "menuitem",
+  "item": true,
+  "vectors": [
+    {
+      "component": "menu",
+      "name": "Enter chooses an item on key down; Space chooses it on key up, not on key down",
+      "needs": ["keyboard"],
+      "start": {
+        "selectionMode": "single",
+        "items": [{}, {}, {}]
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Space",
+            "phase": "down",
+            "item": 1
+          }
+        },
+        {
+          "input": {
+            "key": "Space",
+            "phase": "up",
+            "item": 1
+          }
+        },
+        {
+          "input": {
+            "key": "Enter",
+            "phase": "down",
+            "item": 2
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        },
+        {
+          "after": 2,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            }
+          ]
+        },
+        {
+          "after": 3,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [2]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "component": "menu",
+      "name": "multiple: Enter toggles a checkbox item on key down; Space toggles it on key up, not on key down",
+      "needs": ["keyboard"],
+      "start": {
+        "selectionMode": "multiple",
+        "items": [{}, {}]
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Space",
+            "phase": "down",
+            "item": 1
+          }
+        },
+        {
+          "input": {
+            "key": "Space",
+            "phase": "up",
+            "item": 1
+          }
+        },
+        {
+          "input": {
+            "key": "Enter",
+            "phase": "down",
+            "item": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        },
+        {
+          "after": 2,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            }
+          ]
+        },
+        {
+          "after": 3,
+          "items": [
+            {
+              "selected": false
+            },
+            {
+              "selected": false
+            }
+          ],
+          "emit": [
+            {
+              "change": {
+                "isSelected": []
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "component": "menu",
+      "name": "a disabled item is not chosen, by intent or by key",
+      "needs": ["keyboard"],
+      "start": {
+        "selectionMode": "multiple",
+        "items": [
+          {
+            "isDisabled": true
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "item": 0,
+          "intent": "activate"
+        },
+        {
+          "input": {
+            "key": "Enter",
+            "phase": "down",
+            "item": 0
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": false
+            },
+            {
+              "selected": false
+            }
+          ],
+          "emit": []
+        },
+        {
+          "after": 2,
+          "emit": []
+        }
+      ]
+    }
+  ]
+}
