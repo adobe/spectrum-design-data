@@ -46,7 +46,7 @@
     },
     "month": {
       "kind": "box",
-      "children": ["title", "weekday-grid", "day-grid"],
+      "children": ["month-header", "weekday-grid", "day-grid", "help-text"],
       "props": {
         "direction": {
           "value": "column"
@@ -66,6 +66,52 @@
         }
       }
     },
+    "month-header": {
+      "kind": "box",
+      "children": ["previous-button", "title", "next-button"],
+      "props": {
+        "direction": {
+          "value": "row"
+        },
+        "align": {
+          "value": "center"
+        },
+        "height": {
+          "relationship": {
+            "property": "height",
+            "part": "month-header"
+          }
+        }
+      }
+    },
+    "previous-button": {
+      "kind": "component",
+      "visibleWhen": {
+        "position": ["first", "only"]
+      },
+      "sizeMap": {
+        "m": "m"
+      },
+      "with": {
+        "isDisabled": {
+          "option": "isDisabled"
+        }
+      }
+    },
+    "next-button": {
+      "kind": "component",
+      "visibleWhen": {
+        "position": ["last", "only"]
+      },
+      "sizeMap": {
+        "m": "m"
+      },
+      "with": {
+        "isDisabled": {
+          "option": "isDisabled"
+        }
+      }
+    },
     "title": {
       "kind": "text",
       "props": {
@@ -80,6 +126,9 @@
             "property": "content-color",
             "part": "title"
           }
+        },
+        "grow": {
+          "value": true
         }
       }
     },
@@ -536,6 +585,30 @@
           "relationship": {
             "property": "content-color",
             "part": "weekday-label"
+          }
+        }
+      }
+    },
+    "help-text": {
+      "kind": "component",
+      "visibleWhen": {
+        "position": ["first", "only"]
+      },
+      "sizeMap": {
+        "m": "m"
+      },
+      "with": {
+        "text": {
+          "option": "description"
+        },
+        "isDisabled": {
+          "option": "isDisabled"
+        },
+        "variant": {
+          "option": "isError",
+          "map": {
+            "true": "negative",
+            "false": "neutral"
           }
         }
       }
