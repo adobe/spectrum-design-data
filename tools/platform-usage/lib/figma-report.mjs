@@ -11,46 +11,60 @@
 // The Figma alignment section: the committed platforms/figma/<id>.snapshot.json
 // run through `design-data figma diff`. Offline: no token, no network.
 
+import { execFileSync } from "node:child_process";
 import { lstatSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { FILES } from "./figma.mjs";
+import { WEB_RULE } from "./figma-basis.mjs";
 import { pct } from "./metrics.mjs";
 
 export const MAX_FIGMA_BYTES = 20 * 1024 * 1024;
+export const FIGMA_TIMEOUT_MS = 120_000;
+export const FIGMA_MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
+
+// Maps, not plain objects: an id or class such as "constructor" or "toString"
+// must never match a prototype member.
 
 /** `figma diff` flags per Figma file, beyond the snapshot, name rule and format. */
-export const DIFF_FLAGS = {
-  web: [],
-  ios: [
-    "--manifest",
-    "platforms/ios/manifest.json",
-    "--mode-map",
+export const DIFF_FLAGS = new Map([
+  ["web", []],
+  [
     "ios",
-    "--contrast",
-    "regular",
+    [
+      "--manifest",
+      "platforms/ios/manifest.json",
+      "--mode-map",
+      "ios",
+      "--contrast",
+      "regular",
+    ],
   ],
-  android: ["--mode-map", "android", "--contrast", "regular"],
-};
+  ["android", ["--mode-map", "android", "--contrast", "regular"]],
+]);
 
-const NAME_RULE_FLAGS = {
-  "strip-first-segment": [],
-  "codesyntax-web": ["--name-rule", "codesyntax-web"],
-};
+const NAME_RULE_FLAGS = new Map([
+  [WEB_RULE, []],
+  ["codesyntax-web", ["--name-rule", "codesyntax-web"]],
+]);
 
-const CLASSES = {
-  match: "matched",
-  "value-mismatch": "valueMismatch",
-  "multi-mode-mismatch": "multiModeMismatch",
-  "figma-only": "figmaOnly",
-  "design-data-only": "designDataOnly",
-};
-const COUNT_KEYS = {
-  matched: "matched",
-  value_mismatch: "valueMismatch",
-  multi_mode_mismatch: "multiModeMismatch",
-  figma_only: "figmaOnly",
-  design_data_only: "designDataOnly",
-};
+// The CLI's seven classes; the two uncovered ones share the `skipped` count.
+const CLASS_KEY = new Map([
+  ["match", "matched"],
+  ["value-mismatch", "valueMismatch"],
+  ["multi-mode-mismatch", "multiModeMismatch"],
+  ["figma-only", "figmaOnly"],
+  ["design-data-only", "designDataOnly"],
+  ["skipped-uncovered", "skipped"],
+  ["partially-uncovered", "skipped"],
+]);
+const COUNT_KEY = new Map([
+  ["matched", "matched"],
+  ["value_mismatch", "valueMismatch"],
+  ["multi_mode_mismatch", "multiModeMismatch"],
+  ["figma_only", "figmaOnly"],
+  ["design_data_only", "designDataOnly"],
+  ["skipped_uncovered", "skipped"],
+]);
 
 const isStr = (v) => typeof v === "string" && v.length > 0;
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -100,7 +114,7 @@ function checkFile(id, json) {
   for (const k of ["fileName", "fileKey", "version", "lastModified"]) {
     if (!isStr(json[k])) bad(`${k} is missing or not a non-empty string`);
   }
-  if (!(json.rule in NAME_RULE_FLAGS)) {
+  if (!NAME_RULE_FLAGS.has(json.rule)) {
     bad(`rule ${JSON.stringify(json.rule)} is not a known name rule`);
   }
   return json;
@@ -108,20 +122,36 @@ function checkFile(id, json) {
 
 /** The CLI arguments for one Figma file; `rule` is the file's name rule. */
 export function diffArgs(id, rule) {
-  if (!(id in DIFF_FLAGS)) throw new Error(`no figma diff flags for ${id}`);
+  if (!DIFF_FLAGS.has(id)) throw new Error(`no figma diff flags for ${id}`);
+  if (!NAME_RULE_FLAGS.has(rule)) throw new Error(`unknown name rule ${rule}`);
   return [
     "figma",
     "diff",
     "--snapshot",
     snapRel(id),
-    ...NAME_RULE_FLAGS[rule],
-    ...DIFF_FLAGS[id],
+    ...NAME_RULE_FLAGS.get(rule),
+    ...DIFF_FLAGS.get(id),
     "--format",
     "json",
   ];
 }
 
-function parseDiff(id, text) {
+const clip = (v) => String(v).slice(0, 60);
+const zero = () => ({
+  matched: 0,
+  valueMismatch: 0,
+  multiModeMismatch: 0,
+  figmaOnly: 0,
+  designDataOnly: 0,
+  skipped: 0,
+});
+
+/**
+ * One `figma diff --format json` output: every entry needs a string name and a
+ * known class, every `counts` figure must be an integer equal to the tally of
+ * the entries. Returns the entries and the tallied counts.
+ */
+export function parseDiff(id, text) {
   const bad = (why) => {
     throw new Error(`${snapRel(id)}: figma diff output ${why}`);
   };
@@ -134,37 +164,34 @@ function parseDiff(id, text) {
   if (!isObj(json) || !Array.isArray(json.entries) || !isObj(json.counts)) {
     bad("has no entries and counts");
   }
+  const counts = zero();
   for (const e of json.entries) {
-    if (!isObj(e) || !(e.class in CLASSES)) {
-      bad(`has an entry of unknown class ${JSON.stringify(e?.class)}`);
+    if (!isObj(e) || typeof e.name !== "string") {
+      bad("has an entry without a string name");
+    }
+    if (typeof e.class !== "string" || !CLASS_KEY.has(e.class)) {
+      bad(`has an entry of unknown class ${JSON.stringify(clip(e.class))}`);
+    }
+    counts[CLASS_KEY.get(e.class)]++;
+  }
+  for (const [k, key] of COUNT_KEY) {
+    const v = json.counts[k];
+    if (!Number.isInteger(v) || v < 0) bad(`counts.${k} is not an integer`);
+    if (v !== counts[key]) {
+      bad(`counts.${k} is ${v} but its entries have ${counts[key]}`);
     }
   }
-  return json;
+  return { entries: json.entries, counts };
 }
 
 const keyOf = (e) => `${e.name}\u0000${e.legacy_key ?? ""}`;
 
 /**
- * Counts of one diff output. With a second run, entries that differ between
- * the two runs are left out and counted as unstable names.
+ * Counts of a first run; with a second run, entries that differ between the
+ * two runs are left out and counted as unstable names.
  */
-export function tally(id, first, second = null) {
-  const out = {
-    matched: 0,
-    valueMismatch: 0,
-    multiModeMismatch: 0,
-    figmaOnly: 0,
-    designDataOnly: 0,
-  };
-  for (const e of first.entries) out[CLASSES[e.class]]++;
-  for (const [k, v] of Object.entries(first.counts)) {
-    if (k in COUNT_KEYS && out[COUNT_KEYS[k]] !== v) {
-      throw new Error(
-        `${snapRel(id)}: figma diff counts.${k} is ${v} but its entries have ${out[COUNT_KEYS[k]]}`,
-      );
-    }
-  }
-  if (!second) return { counts: out, unstableNames: null };
+export function stableCounts(first, second = null) {
+  if (!second) return { counts: { ...first.counts }, unstableNames: null };
   const sig = (e) => `${keyOf(e)}\u0001${e.class}`;
   const a = new Set(first.entries.map(sig));
   const b = new Set(second.entries.map(sig));
@@ -172,14 +199,18 @@ export function tally(id, first, second = null) {
     ...first.entries.filter((e) => !b.has(sig(e))).map(keyOf),
     ...second.entries.filter((e) => !a.has(sig(e))).map(keyOf),
   ]);
-  const kept = { ...out };
+  const kept = { ...first.counts };
   for (const e of first.entries) {
-    if (unstable.has(keyOf(e))) kept[CLASSES[e.class]]--;
+    if (unstable.has(keyOf(e))) kept[CLASS_KEY.get(e.class)]--;
   }
   return { counts: kept, unstableNames: unstable.size };
 }
 
-/** Counts plus the share matched of the compared (matched + both mismatch kinds). */
+/**
+ * Counts plus the share matched of the compared (matched + both mismatch
+ * kinds; skipped entries are not compared). Design data only is null for a file
+ * named by a rule other than the web one: the CLI skips that pass for it.
+ */
 export function summarize(file, counts, unstableNames = null) {
   const compared =
     counts.matched + counts.valueMismatch + counts.multiModeMismatch;
@@ -188,10 +219,57 @@ export function summarize(file, counts, unstableNames = null) {
     fileKey: file.fileKey,
     version: file.version,
     lastModified: file.lastModified,
-    counts,
+    counts: {
+      ...counts,
+      designDataOnly: file.rule === WEB_RULE ? counts.designDataOnly : null,
+    },
     compared,
     matchedShare: pct(counts.matched, compared),
     unstableNames,
+  };
+}
+
+const TOO_OLD =
+  /unrecognized subcommand|unexpected argument|unrecognized option|unknown (option|argument|flag)/i;
+
+/**
+ * Runs the design-data CLI from `root` with a timeout and an output cap.
+ * Failures say what happened (timed out, too much output, cannot run, stderr).
+ */
+export function makeExec(
+  cli,
+  root,
+  { timeoutMs = FIGMA_TIMEOUT_MS, maxBytes = FIGMA_MAX_OUTPUT_BYTES } = {},
+) {
+  return (args) => {
+    try {
+      return execFileSync(cli, args, {
+        cwd: root,
+        timeout: timeoutMs,
+        killSignal: "SIGKILL",
+        maxBuffer: maxBytes,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+    } catch (e) {
+      if (e.code === "ETIMEDOUT") {
+        throw new Error(
+          `design-data figma diff timed out after ${timeoutMs} ms`,
+        );
+      }
+      if (
+        e.code === "ENOBUFS" ||
+        e.code === "ERR_CHILD_PROCESS_STDIO_MAXBUFFER"
+      ) {
+        throw new Error(
+          `design-data figma diff wrote more than ${maxBytes} bytes`,
+        );
+      }
+      if (e.code === "ENOENT") throw new Error(`cannot run ${cli} (ENOENT)`);
+      throw new Error(
+        `design-data figma diff failed: ${e.stderr?.toString().trim() || e.message}`,
+      );
+    }
   };
 }
 
@@ -199,7 +277,8 @@ export function summarize(file, counts, unstableNames = null) {
  * The Figma section for every platform that has a committed snapshot, keyed by
  * Figma file id; null when none has. `exec(args)` runs the design-data CLI from
  * the repo root and returns its stdout. A snapshot with no `<id>.figma.json`, a
- * malformed file or a failing CLI stops the run naming the file.
+ * malformed file or a failing CLI stops the run naming the file; a CLI that
+ * does not know `figma diff --snapshot` is reported as too old.
  */
 export function loadFigma({ root, exec, check = true }) {
   const out = {};
@@ -218,12 +297,22 @@ export function loadFigma({ root, exec, check = true }) {
       try {
         text = exec(args);
       } catch (e) {
+        if (TOO_OLD.test(e.message)) {
+          throw new Error(
+            `the design-data CLI is too old: it has no \`figma diff --snapshot\` (build or pass a newer --cli): ${e.message.split("\n")[0]}`,
+          );
+        }
         throw new Error(`${snapRel(id)}: ${e.message}`);
       }
       return parseDiff(id, String(text));
     };
     const first = run();
-    const { counts, unstableNames } = tally(id, first, check ? run() : null);
+    const { counts, unstableNames } = stableCounts(first, check ? run() : null);
+    if (file.rule !== WEB_RULE && first.counts.designDataOnly > 0) {
+      throw new Error(
+        `${snapRel(id)}: figma diff reported design-data-only entries for a file that is not named by the web rule`,
+      );
+    }
     out[id] = summarize(file, counts, unstableNames);
   }
   return Object.keys(out).length ? out : null;

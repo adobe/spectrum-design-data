@@ -200,7 +200,16 @@
         "valueMismatch": { "$ref": "#/definitions/figmaCount" },
         "multiModeMismatch": { "$ref": "#/definitions/figmaCount" },
         "figmaOnly": { "$ref": "#/definitions/figmaCount" },
-        "designDataOnly": { "$ref": "#/definitions/figmaCount" },
+        "designDataOnly": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "maximum": 1000000,
+          "description": "Design-data tokens with no Figma variable. null (not computed) for a file named by a rule other than the web one: the CLI runs that pass for the web file only. The validator rejects null for web."
+        },
+        "skipped": {
+          "$ref": "#/definitions/figmaCount",
+          "description": "Variables the diff could not compare (skipped-uncovered and partially-uncovered). Not part of compared."
+        },
         "compared": {
           "$ref": "#/definitions/figmaCount",
           "description": "matched + valueMismatch + multiModeMismatch"

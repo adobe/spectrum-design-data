@@ -59,12 +59,23 @@ export function validateHistoryText(text) {
       }
     }
     for (const [fid, x] of Object.entries(entry.figma ?? {})) {
-      if (
-        Number.isInteger(x?.compared) &&
-        x.compared !== x.matched + x.valueMismatch + x.multiModeMismatch
-      ) {
+      const at = `line ${n}: field /figma/${fid}`;
+      if (x?.designDataOnly === null && fid === "web") {
         errors.push(
-          `line ${n}: field /figma/${fid}/compared is not matched + valueMismatch + multiModeMismatch`,
+          `${at}/designDataOnly is null but the web file computes it`,
+        );
+      }
+      if (!Number.isInteger(x?.compared)) continue;
+      if (x.compared !== x.matched + x.valueMismatch + x.multiModeMismatch) {
+        errors.push(
+          `${at}/compared is not matched + valueMismatch + multiModeMismatch`,
+        );
+      }
+      // share is 100 * matched / compared rounded to one decimal (0 when nothing was compared).
+      const want = x.compared === 0 ? 0 : (100 * x.matched) / x.compared;
+      if (typeof x.share === "number" && Math.abs(x.share - want) > 0.051) {
+        errors.push(
+          `${at}/share ${x.share} is not 100 * matched / compared (${Math.round(want * 10) / 10}, one decimal)`,
         );
       }
     }

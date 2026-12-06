@@ -25,7 +25,7 @@ export function sortKeys(v) {
     return Object.fromEntries(
       Object.keys(v)
         .sort(byStr)
-        .map((k) => [k, sortKeys(v[k])]),
+        .map((k) => [k, sortKeys(v[k])])
     );
   }
   return v;
@@ -33,7 +33,7 @@ export function sortKeys(v) {
 
 const numbers = (o) =>
   Object.fromEntries(
-    Object.entries(o ?? {}).filter(([, x]) => typeof x === "number"),
+    Object.entries(o ?? {}).filter(([, x]) => typeof x === "number")
   );
 
 /** The snapshot key: the explicit date when given, else the repo commit. */
@@ -127,9 +127,12 @@ export function compactReport(report) {
       sharedByNone: report.pairwise.sharedByNone,
     },
     platformLevel: groups,
-    ...(report.figma ? { figma: compactFigma(report.figma) } : {}),
+    ...(hasFigma(report.figma) ? { figma: compactFigma(report.figma) } : {}),
   };
 }
+
+export const hasFigma = (f) =>
+  f !== null && typeof f === "object" && Object.keys(f).length > 0;
 
 /** Per Figma file: the counts, the share matched and the stamp of the file version. */
 export function compactFigma(figma) {
@@ -145,6 +148,7 @@ export function compactFigma(figma) {
         multiModeMismatch: x.counts.multiModeMismatch,
         figmaOnly: x.counts.figmaOnly,
         designDataOnly: x.counts.designDataOnly,
+        skipped: x.counts.skipped,
         compared: x.compared,
         share: x.matchedShare,
       },

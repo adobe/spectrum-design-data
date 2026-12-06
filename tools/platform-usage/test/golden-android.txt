@@ -80,7 +80,8 @@ Design intent in Figma against design data, read from the committed `platforms/f
 | Value mismatch | 0 | 15 |
 | Multi-mode mismatch | 10 | 5 |
 | Figma only | 7 | 3 |
-| Design data only | 0 | 4 |
+| Design data only | n/a | 4 |
+| Skipped | 0 | 2 |
 | Compared (matched + both mismatch kinds) | 100 | 100 |
 | **Share matched of compared** | **90%** (90 of 100) | **80%** (80 of 100) |
 | Names unstable, left out | n/a | 2 |
@@ -89,8 +90,18 @@ Design intent in Figma against design data, read from the committed `platforms/f
 - Value mismatch: a single-mode token whose Figma value differs from design data.
 - Multi-mode mismatch: a token that differs from design data in at least one of its modes.
 - Figma only: a Figma variable with no design-data token of that name.
-- Design data only: a design-data token with no Figma variable of that name.
+- Design data only: a design-data token with no Figma variable of that name (web file only).
+- Skipped: a variable the diff could not compare (an unresolved alias, an unhandled type, or a mode it could not convert).
 - Names unstable: entries that differed between two CLI runs are left out of the counts above.
+
+What each file is compared with:
+
+- ios: Compared with the tokens the iOS manifest resolves, not the whole foundation. Figma-only variables are outside the share.
+- web: Compared with the whole foundation (default data, no manifest). Figma-only variables and design-data tokens with no Figma variable are outside the share.
+
+The three shares have different baselines and are not coverage figures: compare a file only with its own earlier figures, not with the other files.
+
+Design data only is n/a for iOS and Android: the pass that finds it runs only for the web file, so a zero there would mean not computed.
 
 ## Pairwise overlap (live, non-wireframe records)
 

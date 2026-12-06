@@ -141,34 +141,37 @@ export const legacyEntries = [
 ];
 export const byUuid = new Map(legacyRecords.map((r) => [r.uuid, r]));
 
-const figmaFile = (name, key, version) => ({
+const figmaFile = (name, key, version, rule) => ({
   fileName: name,
   fileKey: key,
   version,
+  rule,
   lastModified: "2026-12-03T16:03:50.522Z",
 });
 
 /** The Figma section for the web and iOS files (Android has no snapshot in this fixture). */
 export const figma = {
   ios: summarize(
-    figmaFile("S2 / iOS", "iosKey", "111"),
+    figmaFile("S2 / iOS", "iosKey", "111", "codesyntax-web"),
     {
       matched: 90,
       valueMismatch: 0,
       multiModeMismatch: 10,
       figmaOnly: 7,
       designDataOnly: 0,
+      skipped: 0,
     },
     null,
   ),
   web: summarize(
-    figmaFile("S2 / Web", "webKey", "222"),
+    figmaFile("S2 / Web", "webKey", "222", "strip-first-segment"),
     {
       matched: 80,
       valueMismatch: 15,
       multiModeMismatch: 5,
       figmaOnly: 3,
       designDataOnly: 4,
+      skipped: 2,
     },
     2,
   ),

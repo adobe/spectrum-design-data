@@ -28,7 +28,7 @@ import {
 } from "./lib/readme.mjs";
 import { compactReport, parseHistory } from "./lib/history.mjs";
 import { buildReport, renderMarkdown } from "./lib/report.mjs";
-import { loadFigma } from "./lib/figma-report.mjs";
+import { loadFigma, makeExec } from "./lib/figma-report.mjs";
 import { classifyPlatform, loadUsage } from "./lib/shipped.mjs";
 import { appendHistory, HISTORY_PATH } from "./lib/validate-history.mjs";
 
@@ -74,7 +74,14 @@ if (positionals[0] === "history" && opt["from-report"]) {
 }
 
 function findCli() {
-  if (opt.cli) return resolve(opt.cli);
+  if (opt.cli) {
+    const c = resolve(opt.cli);
+    if (!existsSync(c)) {
+      console.error(`--cli ${c}: no such file`);
+      process.exit(2);
+    }
+    return c;
+  }
   for (const p of ["sdk/target/release", "sdk/target/debug"]) {
     const c = join(ROOT, p, "design-data");
     if (existsSync(c)) return c;
@@ -216,7 +223,7 @@ const historyLines = (() => {
 
 let figma;
 try {
-  figma = loadFigma({ root: ROOT, exec, check });
+  figma = loadFigma({ root: ROOT, exec: makeExec(cli, ROOT), check });
 } catch (e) {
   console.error(e.message);
   process.exit(1);

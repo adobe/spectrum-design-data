@@ -19,7 +19,8 @@ import {
   stable,
   valueDiffs,
 } from "./metrics.mjs";
-import { latestSnapshot } from "./history.mjs";
+import { hasFigma, latestSnapshot } from "./history.mjs";
+import { BASIS_NOTE, DESIGN_DATA_ONLY_NOTE, basisOf } from "./figma-basis.mjs";
 import { liveNameIndex, shippedFromUsage, sourceTag } from "./shipped.mjs";
 
 export const SCHEMA_VERSION = 1;
@@ -307,7 +308,7 @@ export function buildReport(input) {
     asOf: { ...input.asOf, liveNonWireframeFoundationRecords: live.size },
     skippedPlatforms: input.skipped,
     notes,
-    ...(input.figma ? { figma: input.figma } : {}),
+    ...(hasFigma(input.figma) ? { figma: input.figma } : {}),
     stalePlatforms: Object.keys(stale),
     platforms,
     pairwise: {
@@ -360,9 +361,22 @@ const FIGMA_ROWS = [
   [
     "Design data only",
     "designDataOnly",
-    "a design-data token with no Figma variable of that name",
+    "a design-data token with no Figma variable of that name (web file only)",
+  ],
+  [
+    "Skipped",
+    "skipped",
+    "a variable the diff could not compare (an unresolved alias, an unhandled type, or a mode it could not convert)",
   ],
 ];
+
+/** One table cell: no pipes or line breaks, at most 80 characters. */
+const mdCell = (v) => {
+  const t = String(v)
+    .replace(/[\r\n]+/g, " ")
+    .replace(/\|/g, "\\|");
+  return t.length > 80 ? `${t.slice(0, 79)}…` : t;
+};
 
 function figmaMarkdown(figma) {
   const fids = Object.keys(figma).sort();
@@ -372,20 +386,22 @@ function figmaMarkdown(figma) {
     "",
   );
   L.push(
-    `| Metric | ${fids.join(" | ")} |`,
+    `| Metric | ${fids.map(mdCell).join(" | ")} |`,
     `| --- | ${fids.map(() => "---").join(" | ")} |`,
   );
   const row = (label, fn) =>
     L.push(`| ${label} | ${fids.map((id) => fn(figma[id])).join(" | ")} |`);
-  row("Figma file", (x) => `${x.fileName} (${x.fileKey})`);
-  row("File version", (x) => x.version);
-  row("Last modified", (x) => x.lastModified);
-  for (const [label, key] of FIGMA_ROWS) row(label, (x) => f(x.counts[key]));
+  row("Figma file", (x) => mdCell(`${x.fileName} (${x.fileKey})`));
+  row("File version", (x) => mdCell(x.version));
+  row("Last modified", (x) => mdCell(x.lastModified));
+  for (const [label, key] of FIGMA_ROWS) {
+    row(label, (x) => (x.counts[key] === null ? "n/a" : f(x.counts[key])));
+  }
   row("Compared (matched + both mismatch kinds)", (x) => f(x.compared));
-  row(
-    "**Share matched of compared**",
-    (x) =>
-      `**${x.matchedShare}%** (${f(x.counts.matched)} of ${f(x.compared)})`,
+  row("**Share matched of compared**", (x) =>
+    x.compared > 0
+      ? `**${x.matchedShare}%** (${f(x.counts.matched)} of ${f(x.compared)})`
+      : "n/a (nothing compared)",
   );
   if (fids.some((id) => figma[id].unstableNames)) {
     row("Names unstable, left out", (x) => f(x.unstableNames));
@@ -396,6 +412,13 @@ function figmaMarkdown(figma) {
     L.push(
       "- Names unstable: entries that differed between two CLI runs are left out of the counts above.",
     );
+  }
+  L.push("", "What each file is compared with:", "");
+  for (const id of fids)
+    L.push(`- ${mdCell(id)}: ${basisOf(id) || "not recorded"}`);
+  L.push("", BASIS_NOTE);
+  if (fids.some((id) => figma[id].counts.designDataOnly === null)) {
+    L.push("", DESIGN_DATA_ONLY_NOTE);
   }
   L.push("");
   return L;
@@ -595,7 +618,7 @@ export function renderMarkdown(r) {
     }
     L.push("");
   }
-  if (r.figma) L.push(...figmaMarkdown(r.figma));
+  if (hasFigma(r.figma)) L.push(...figmaMarkdown(r.figma));
   L.push("## Pairwise overlap (live, non-wireframe records)", "");
   L.push(
     "| A | B | Both | Union | Jaccard | Note |",
