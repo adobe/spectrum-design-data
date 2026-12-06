@@ -742,6 +742,7 @@ mod validation_conformance {
             "SPEC-111", "SPEC-112", "SPEC-113", "SPEC-114", "SPEC-115", "SPEC-116", "SPEC-117",
             "SPEC-118", "SPEC-119", "SPEC-120", "SPEC-121", "SPEC-122", "SPEC-123", "SPEC-125",
             "SPEC-126", "SPEC-127", "SPEC-128", "SPEC-129", "SPEC-130", "SPEC-131", "SPEC-132",
+            "SPEC-133",
         ] {
             assert!(registered.contains(id), "{id} is not in default_rules()");
         }
@@ -1128,8 +1129,18 @@ mod manifest_extensions_conformance {
 
     /// Build the base graph and resolve+apply `<dir>/manifest.json` against it
     /// via `apply_configured`, returning the resulting graph on success.
+    /// The base graph plus the case's optional `foundation-relationships/`.
+    pub(crate) fn foundation_case(dir: &Path) -> Result<TokenGraph, CoreError> {
+        let graph = base_graph();
+        let rel_dir = dir.join("foundation-relationships");
+        if rel_dir.is_dir() {
+            return Ok(graph.with_relationships(TokenGraph::load_spec_relationships(&rel_dir)?));
+        }
+        Ok(graph)
+    }
+
     pub(crate) fn apply_case(dir: &Path) -> Result<TokenGraph, CoreError> {
-        let mut graph = base_graph();
+        let mut graph = foundation_case(dir)?;
         let resolved = ResolvedData {
             tokens_root: PathBuf::from("tokens"),
             schemas_root: repo_schemas_root(),
@@ -1167,6 +1178,189 @@ mod manifest_extensions_conformance {
             }
         }
         assert!(failures.is_empty(), "{}", failures.join("\n"));
+    }
+
+    fn names_of(dir: &Path) -> (Vec<String>, Vec<String>) {
+        let applied = apply_case(dir).unwrap();
+        crate::manifest::applied_names(&applied, &foundation_case(dir).unwrap())
+    }
+
+    /// A valid case whose `expected.json` has `sameAppliedSetAs: <other case>` must apply to the
+    /// same names as that case.
+    #[test]
+    fn same_applied_set_predicates_hold() {
+        let mut checked = 0;
+        for dir in case_dirs(&family_root().join("valid")) {
+            let expected: Value =
+                serde_json::from_str(&std::fs::read_to_string(dir.join("expected.json")).unwrap())
+                    .unwrap();
+            if let Some(other) = expected.get("sameAppliedSetAs").and_then(Value::as_str) {
+                let twin = family_root().join("valid").join(other);
+                assert_eq!(names_of(&dir), names_of(&twin), "{}", dir.display());
+                assert!(!names_of(&dir).0.is_empty());
+                checked += 1;
+            }
+        }
+        assert_eq!(checked, 1);
+    }
+
+    #[test]
+    fn include_names_file_and_exclude_interplay() {
+        let tokens = |case: &str| names_of(&family_root().join("valid").join(case)).0;
+        assert_eq!(
+            tokens("include-names-file"),
+            vec!["button-background-color"]
+        );
+        assert_eq!(
+            tokens("include-names-with-exclude"),
+            vec!["button-background-color"]
+        );
+    }
+
+    #[test]
+    fn a_matching_relationship_name_applies() {
+        let dir = family_root().join("valid/include-names-relationship");
+        let g = apply_case(&dir).unwrap();
+        let uuids: Vec<_> = g
+            .relationships
+            .iter()
+            .filter_map(|r| r.uuid.as_deref())
+            .collect();
+        assert_eq!(uuids, vec!["11111111-1111-4111-8111-111111111111"]);
+    }
+
+    /// Names printed for a platform that adds its own token and relationship round-trip: the
+    /// extension records are not names, they are never narrowed, and the applied set is the same.
+    #[test]
+    fn names_round_trip_with_extension_records_and_are_never_narrowed() {
+        let src = family_root().join("valid/include-names-extension-roundtrip");
+        let before = apply_case(&src).unwrap();
+        let (tokens, rels) = names_of(&src);
+        assert_eq!(tokens, vec!["button-background-color", "button-color"]);
+        assert_eq!(
+            rels,
+            vec![
+                "11111111-1111-4111-8111-111111111111",
+                "33333333-3333-4333-8333-333333333333"
+            ]
+        );
+
+        let tmp = tempfile::tempdir().unwrap();
+        copy_dir(&src, tmp.path());
+        let mut m: Value =
+            serde_json::from_str(&std::fs::read_to_string(src.join("manifest.json")).unwrap())
+                .unwrap();
+        m.as_object_mut().unwrap().remove("exclude");
+        m["includeNames"] = serde_json::json!({ "tokens": tokens, "relationships": rels });
+        std::fs::write(tmp.path().join("manifest.json"), m.to_string()).unwrap();
+        let after = apply_case(tmp.path()).unwrap();
+        let keys = |g: &TokenGraph| {
+            let mut k: Vec<_> = g.tokens.keys().cloned().collect();
+            k.sort();
+            k
+        };
+        let uuids = |g: &TokenGraph| {
+            let mut k: Vec<_> = g
+                .relationships
+                .iter()
+                .filter_map(|r| r.uuid.clone())
+                .collect();
+            k.sort();
+            k
+        };
+        assert_eq!(keys(&before), keys(&after));
+        assert_eq!(uuids(&before), uuids(&after));
+        assert!(uuids(&after).contains(&"22222222-2222-4222-8222-222222222222".to_string()));
+
+        // `relationships: []` keeps no foundation relationship but keeps the added one.
+        m["includeNames"] = serde_json::json!({ "relationships": [] });
+        std::fs::write(tmp.path().join("manifest.json"), m.to_string()).unwrap();
+        let none = apply_case(tmp.path()).unwrap();
+        assert_eq!(uuids(&none), vec!["22222222-2222-4222-8222-222222222222"]);
+    }
+
+    fn copy_dir(from: &Path, to: &Path) {
+        for e in std::fs::read_dir(from).unwrap().flatten() {
+            let (p, t) = (e.path(), to.join(e.file_name()));
+            if p.is_dir() {
+                std::fs::create_dir_all(&t).unwrap();
+                copy_dir(&p, &t);
+            } else {
+                std::fs::copy(&p, &t).unwrap();
+            }
+        }
+    }
+
+    #[test]
+    fn include_names_rejects_duplicates_and_a_symlink_out_of_the_platform_dir() {
+        let base = family_root().join("valid/include-names-parity-names");
+        let tmp = tempfile::tempdir().unwrap();
+        copy_dir(&base, tmp.path());
+        let write = |names: &str| {
+            std::fs::write(
+                tmp.path().join("manifest.json"),
+                format!(
+                    r#"{{"specVersion":"1.0.0-draft","foundationVersion":"1.0.0","includeNames":{names}}}"#
+                ),
+            )
+            .unwrap();
+        };
+        write(r#"{"tokens":["button-color","button-color"]}"#);
+        let e = apply_case(tmp.path()).unwrap_err().to_string();
+        assert!(e.contains("lists \"button-color\" more than once"), "{e}");
+
+        std::fs::write(tmp.path().join("dup.json"), r#"{"tokens":["a","a"]}"#).unwrap();
+        write(r#""dup.json""#);
+        let e = apply_case(tmp.path()).unwrap_err().to_string();
+        assert!(
+            e.contains("dup.json") && e.contains("more than once"),
+            "{e}"
+        );
+        std::fs::write(tmp.path().join("dup.json"), "[]").unwrap();
+        let e = apply_case(tmp.path()).unwrap_err().to_string();
+        assert!(e.contains("must be an object"), "{e}");
+
+        #[cfg(unix)]
+        {
+            let outside = tempfile::tempdir().unwrap();
+            std::fs::write(
+                outside.path().join("n.json"),
+                r#"{"tokens":["button-color"]}"#,
+            )
+            .unwrap();
+            std::os::unix::fs::symlink(outside.path().join("n.json"), tmp.path().join("link.json"))
+                .unwrap();
+            write(r#""link.json""#);
+            let e = apply_case(tmp.path()).unwrap_err().to_string();
+            assert!(e.contains("outside the platform directory"), "{e}");
+        }
+    }
+
+    #[test]
+    fn a_names_file_that_cannot_be_resolved_is_an_error_not_a_pass() {
+        let tmp = tempfile::tempdir().unwrap();
+        copy_dir(&family_root().join("valid/include-names-file"), tmp.path());
+        std::fs::remove_file(tmp.path().join("names.json")).unwrap();
+        let e = apply_case(tmp.path()).unwrap_err().to_string();
+        assert!(e.contains("failed to resolve includeNames file"), "{e}");
+    }
+
+    #[test]
+    fn engine_rejects_duplicate_names_without_the_schema() {
+        let dir = tempfile::tempdir().unwrap();
+        let names = serde_json::json!({ "tokens": ["a", "a"] });
+        let err = crate::manifest::check_include_names_for_test(&names).unwrap_err();
+        assert!(err.to_string().contains("more than once"), "{err}");
+        drop(dir);
+    }
+
+    #[test]
+    fn an_unmatched_name_from_a_file_names_the_file() {
+        let tmp = tempfile::tempdir().unwrap();
+        copy_dir(&family_root().join("valid/include-names-file"), tmp.path());
+        std::fs::write(tmp.path().join("names.json"), r#"{"tokens":["zzz"]}"#).unwrap();
+        let e = apply_case(tmp.path()).unwrap_err().to_string();
+        assert!(e.contains("SPEC-133") && e.contains("names.json"), "{e}");
     }
 
     #[test]

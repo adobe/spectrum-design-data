@@ -405,6 +405,28 @@ fn validate_reports_a_platform_manifest_that_cannot_apply() {
         .stdout(contains("no-such-mode-set"));
 }
 
+/// SPEC-133 for the file form names the names file and points inside it (no `includeNames`
+/// wrapper in the file).
+#[test]
+fn validate_reports_an_unmatched_include_name_in_a_names_file() {
+    let project = setup_recipe_project(json!({
+        "specVersion": "1.0.0-draft",
+        "foundationVersion": "1.0.0",
+        "platform": "fixture-names",
+        "includeNames": "names.json"
+    }));
+    fs::write(
+        project.path().join("names.json"),
+        json!({ "tokens": ["no-such-token"] }).to_string(),
+    )
+    .expect("write names file");
+    validate_recipes(&project)
+        .stdout(contains("SPEC-133"))
+        .stdout(contains("names.json"))
+        .stdout(contains("\"/tokens/0\""))
+        .stdout(contains("SPEC-082").not());
+}
+
 /// Foundation recipes load first, then the manifest's `extensions/visuals/button.json`
 /// replaces the `button` recipe. Returns the `validate` report as JSON.
 fn validate_with_platform_recipe(property: &str) -> serde_json::Value {

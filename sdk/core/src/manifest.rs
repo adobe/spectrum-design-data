@@ -244,6 +244,12 @@ pub fn load_configured_manifest(resolved: &ResolvedData) -> Result<Option<Value>
             resolved.schemas_root.display()
         ))
     })?;
+    if let Some(inline) = manifest.get("includeNames").filter(|v| v.is_object()) {
+        check_include_names(
+            inline,
+            &format!("platform manifest {}", manifest_path.display()),
+        )?;
+    }
     let errors = SchemaRegistry::validate_manifest(&manifest, &schema_path)?;
     if !errors.is_empty() {
         return Err(CoreError::ParseError(format!(
@@ -251,6 +257,58 @@ pub fn load_configured_manifest(resolved: &ResolvedData) -> Result<Option<Value>
             manifest_path.display(),
             errors.join("\n  ")
         )));
+    }
+
+    if let Some(file) = manifest
+        .get("includeNames")
+        .and_then(Value::as_str)
+        .map(str::to_string)
+    {
+        let rel = Path::new(&file);
+        if !include_names_path_is_plain(rel) {
+            return Err(CoreError::ParseError(format!(
+                "manifest includeNames \"{file}\" must be a relative path inside the \
+                 platform directory (no absolute, root-relative, drive-relative or \"..\" \
+                 components)"
+            )));
+        }
+        let dir = manifest_dir(manifest_path);
+        let path = dir.join(rel);
+        // A symlink inside the platform directory must not lead outside it; a path that
+        // cannot be resolved is an error, not a pass.
+        let inside = match (path.canonicalize(), dir.canonicalize()) {
+            (Ok(p), Ok(d)) => Ok(p.starts_with(d)),
+            (Err(e), _) | (_, Err(e)) => Err(e),
+        };
+        match inside {
+            Ok(true) => {}
+            Ok(false) => {
+                return Err(CoreError::ParseError(format!(
+                    "manifest includeNames \"{file}\" resolves outside the platform directory"
+                )));
+            }
+            Err(e) => {
+                return Err(CoreError::ParseError(format!(
+                    "failed to resolve includeNames file {}: {e}",
+                    path.display()
+                )));
+            }
+        }
+        let names: Value = serde_json::from_str(&std::fs::read_to_string(&path).map_err(|e| {
+            CoreError::ParseError(format!(
+                "failed to read includeNames file {}: {e}",
+                path.display()
+            ))
+        })?)
+        .map_err(|e| {
+            CoreError::ParseError(format!(
+                "failed to parse includeNames file {}: {e}",
+                path.display()
+            ))
+        })?;
+        check_include_names(&names, &format!("includeNames file {}", path.display()))?;
+        manifest["includeNamesFile"] = Value::String(path.display().to_string());
+        manifest["includeNames"] = names;
     }
 
     // Layer 2's `extensions/` directory (spec/manifest.md#extensions-directory) is
@@ -271,6 +329,92 @@ pub fn load_configured_manifest(resolved: &ResolvedData) -> Result<Option<Value>
     }
 
     Ok(Some(manifest))
+}
+
+/// The directory a manifest sits in; `.` for a bare file name (whose `parent()` is `""`).
+fn manifest_dir(manifest_path: &Path) -> &Path {
+    match manifest_path.parent() {
+        Some(d) if !d.as_os_str().is_empty() => d,
+        _ => Path::new("."),
+    }
+}
+
+#[cfg(test)]
+pub(crate) fn check_include_names_for_test(names: &Value) -> Result<(), CoreError> {
+    check_include_names(names, "test")
+}
+
+/// A names-file path is plain when every component is a normal name or `.`: no root, drive
+/// prefix, root-relative (`\\foo`) or `..` component.
+fn include_names_path_is_plain(rel: &Path) -> bool {
+    rel.components()
+        .all(|c| matches!(c, Component::Normal(_) | Component::CurDir))
+}
+
+/// Check the shape of an `includeNames` object: only `tokens` and `relationships`, each an
+/// array of distinct non-empty strings. `what` names where it came from.
+fn check_include_names(names: &Value, what: &str) -> Result<(), CoreError> {
+    let bad = |why: String| Err(CoreError::ParseError(format!("{what}: includeNames {why}")));
+    let Some(obj) = names.as_object() else {
+        return bad(
+            "must be an object with optional \"tokens\" and \"relationships\" arrays".into(),
+        );
+    };
+    for (key, value) in obj {
+        if key != "tokens" && key != "relationships" {
+            return bad(format!("has unknown key \"{key}\""));
+        }
+        let Some(list) = value.as_array() else {
+            return bad(format!("{key} must be an array of strings"));
+        };
+        let mut seen = std::collections::HashSet::new();
+        for item in list {
+            match item.as_str().filter(|s| !s.is_empty()) {
+                None => return bad(format!("{key} must hold only non-empty strings")),
+                Some(n) if !seen.insert(n) => {
+                    return bad(format!("{key} lists \"{n}\" more than once"));
+                }
+                Some(_) => {}
+            }
+        }
+    }
+    Ok(())
+}
+
+/// The names the platform selects from the foundation once its manifest is applied: sorted,
+/// distinct token legacy keys and relationship uuids, in the shape of `includeNames`. Tokens and
+/// relationships the platform adds in `extensions/` are not names to include (they are never
+/// narrowed), so only names the `foundation` graph also has are listed.
+pub fn applied_names(applied: &TokenGraph, foundation: &TokenGraph) -> (Vec<String>, Vec<String>) {
+    let key = |r: &crate::graph::TokenRecord| {
+        r.raw
+            .get("name")
+            .and_then(crate::naming::extract_legacy_key)
+    };
+    let known: std::collections::HashSet<String> =
+        foundation.tokens.values().filter_map(key).collect();
+    let mut tokens: Vec<String> = applied
+        .tokens
+        .values()
+        .filter_map(key)
+        .filter(|k| known.contains(k))
+        .collect();
+    tokens.sort_unstable();
+    tokens.dedup();
+    let known: std::collections::HashSet<&str> = foundation
+        .relationships
+        .iter()
+        .filter_map(|r| r.uuid.as_deref())
+        .collect();
+    let mut rels: Vec<String> = applied
+        .relationships
+        .iter()
+        .filter_map(|r| r.uuid.clone())
+        .filter(|u| known.contains(u.as_str()))
+        .collect();
+    rels.sort_unstable();
+    rels.dedup();
+    (tokens, rels)
 }
 
 /// Apply the Layer 2 platform manifest declared in `.design-data.toml`
@@ -1127,6 +1271,95 @@ mod tests {
         assert!(graph.tokens.contains_key("btn-bg"));
         assert!(graph.tokens.contains_key("btn-fg"));
         assert!(!graph.tokens.contains_key("chk-bg"));
+    }
+
+    #[test]
+    fn names_file_paths_must_be_plain_and_a_bare_manifest_name_means_cwd() {
+        for ok in ["names.json", "./names.json", "sub/names.json"] {
+            assert!(include_names_path_is_plain(Path::new(ok)), "{ok}");
+        }
+        for bad in ["../names.json", "a/../names.json", "/names.json"] {
+            assert!(!include_names_path_is_plain(Path::new(bad)), "{bad}");
+        }
+        #[cfg(windows)]
+        for bad in ["\\names.json", "C:names.json", "C:\\names.json"] {
+            assert!(!include_names_path_is_plain(Path::new(bad)), "{bad}");
+        }
+        assert_eq!(manifest_dir(Path::new("manifest.json")), Path::new("."));
+        assert_eq!(manifest_dir(Path::new("a/manifest.json")), Path::new("a"));
+    }
+
+    #[test]
+    fn lookup_sets_are_built_only_for_present_arrays() {
+        let g = make_graph();
+        let m = json!({ "includeNames": {} });
+        assert!(g.unmatched_include_names(&m).is_empty());
+        let m = json!({ "includeNames": { "tokens": ["button-color"] } });
+        assert!(g.unmatched_include_names(&m).is_empty());
+    }
+
+    fn rel(uuid: &str) -> crate::graph::RelationshipRecord {
+        crate::graph::RelationshipRecord {
+            file: PathBuf::from("r.json"),
+            index: 0,
+            uuid: Some(uuid.to_string()),
+            raw: json!({ "uuid": uuid }),
+        }
+    }
+
+    fn apply_names(names: Value, extra: Value) -> Result<TokenGraph, CoreError> {
+        let mut graph = make_graph().with_relationships(vec![rel("r1"), rel("r2")]);
+        let mut manifest = json!({ "specVersion": "1.0.0-draft", "foundationVersion": "1.0.0", "includeNames": names });
+        manifest
+            .as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        graph.apply_platform_manifest(&manifest).map(|_| graph)
+    }
+
+    #[test]
+    fn include_names_narrows_tokens_and_relationships_independently() {
+        let g = apply_names(json!({ "tokens": ["button-color"] }), json!({})).unwrap();
+        assert_eq!(g.tokens.keys().collect::<Vec<_>>(), vec!["btn-fg"]);
+        assert_eq!(g.relationships.len(), 2, "absent array narrows nothing");
+        let g = apply_names(json!({ "relationships": ["r2"], "tokens": [] }), json!({})).unwrap();
+        assert!(g.tokens.is_empty(), "empty array keeps nothing");
+        assert_eq!(g.relationships[0].uuid.as_deref(), Some("r2"));
+        assert_eq!(g.relationships.len(), 1);
+    }
+
+    #[test]
+    fn include_names_runs_after_include_and_before_exclude_and_overrides() {
+        let names = json!({ "tokens": ["button-color", "checkbox-background-color"] });
+        let g = apply_names(names.clone(), json!({ "include": ["component=button"] })).unwrap();
+        assert_eq!(g.tokens.keys().collect::<Vec<_>>(), vec!["btn-fg"]);
+        let g = apply_names(names.clone(), json!({ "exclude": ["component=checkbox"] })).unwrap();
+        assert_eq!(g.tokens.keys().collect::<Vec<_>>(), vec!["btn-fg"]);
+        // an override of a token the names dropped matches nothing
+        let m = json!({ "overrides": [{ "target": "u-btn-bg", "value": "#000" }] });
+        let g = apply_names(names, m).unwrap();
+        assert_eq!(g.tokens["btn-fg"].raw["value"], "#111");
+        assert!(!g.tokens.contains_key("btn-bg"));
+    }
+
+    #[test]
+    fn include_names_matching_nothing_is_an_error_naming_the_entry() {
+        for names in [
+            json!({ "tokens": ["button-color", "typo-color"] }),
+            json!({ "relationships": ["nope"] }),
+        ] {
+            let e = apply_names(names, json!({})).unwrap_err().to_string();
+            assert!(
+                e.contains("SPEC-133") && (e.contains("typo-color") || e.contains("nope")),
+                "{e}"
+            );
+        }
+        // removed by `exclude` afterwards: not an error
+        apply_names(
+            json!({ "tokens": ["button-color"] }),
+            json!({ "exclude": ["component=button"] }),
+        )
+        .unwrap();
     }
 
     #[test]

@@ -864,6 +864,38 @@ impl TokenGraph {
         Ok(())
     }
 
+    /// Entries of an inline `includeNames` that match nothing in this graph, as
+    /// (`"tokens"` or `"relationships"`, index, name). Call it on the foundation graph.
+    pub fn unmatched_include_names(&self, manifest: &Value) -> Vec<(&'static str, usize, String)> {
+        let Some(names) = manifest.get("includeNames").filter(|v| v.is_object()) else {
+            return Vec::new();
+        };
+        let mut out = Vec::new();
+        for kind in ["tokens", "relationships"] {
+            let Some(list) = names.get(kind).and_then(Value::as_array) else {
+                continue;
+            };
+            // Each lookup set is built only when its array is present.
+            let known: HashSet<String> = if kind == "tokens" {
+                self.tokens
+                    .values()
+                    .filter_map(|r| r.raw.get("name").and_then(extract_legacy_key))
+                    .collect()
+            } else {
+                self.relationships
+                    .iter()
+                    .filter_map(|r| r.uuid.clone())
+                    .collect()
+            };
+            for (i, n) in list.iter().filter_map(Value::as_str).enumerate() {
+                if !known.contains(n) {
+                    out.push((kind, i, n.to_string()));
+                }
+            }
+        }
+        out
+    }
+
     /// Apply a Layer 2 **platform manifest** to this (foundation) graph in place.
     ///
     /// Implements the Foundation → Platform cascade from `spec/manifest.md` and
@@ -871,6 +903,9 @@ impl TokenGraph {
     /// product-context overlay handled by [`Self::load_product_context`].
     ///
     /// Steps (applied in order):
+    /// 0. `includeNames` is checked against the foundation set first (a name that
+    ///    matches nothing is [`CoreError::ParseError`], SPEC-133); it then narrows
+    ///    tokens and relationships between `include` and `exclude` in step 1.
     /// 1. `include` / `exclude` — filter the foundation token set using the
     ///    query grammar (`spec/query.md`). When `include` is present and
     ///    non-empty, only tokens matching at least one include query are kept;
@@ -902,6 +937,17 @@ impl TokenGraph {
     ) -> Result<PlatformManifest, CoreError> {
         // Name keys a query may use, taken before include and exclude prune the graph.
         let known_keys = query::manifest_query_keys(self);
+        // includeNames are checked against the foundation set, before any filter.
+        if let Some((kind, index, name)) = self.unmatched_include_names(manifest).first() {
+            let file = manifest
+                .get("includeNamesFile")
+                .and_then(Value::as_str)
+                .map_or_else(String::new, |f| format!(" (names file {f})"));
+            return Err(CoreError::ParseError(format!(
+                "SPEC-133: {}{file}",
+                include_name_message(kind, *index, name)
+            )));
+        }
         // 1. include / exclude filtering.
         if let Some(entries) = manifest.get("include").and_then(|v| v.as_array()) {
             if !entries.is_empty() {
@@ -916,6 +962,29 @@ impl TokenGraph {
                 }
                 self.tokens.retain(|k, _| keep.contains(k));
             }
+        }
+        match manifest.get("includeNames") {
+            Some(Value::String(path)) => {
+                return Err(CoreError::ParseError(format!(
+                    "manifest includeNames file {path:?} was not loaded; \
+                     load the manifest with manifest::load_configured_manifest"
+                )));
+            }
+            Some(names @ Value::Object(_)) => {
+                if let Some(keep) = string_set(names.get("tokens")) {
+                    self.tokens.retain(|_, r| {
+                        r.raw
+                            .get("name")
+                            .and_then(extract_legacy_key)
+                            .is_some_and(|k| keep.contains(&k))
+                    });
+                }
+                if let Some(keep) = string_set(names.get("relationships")) {
+                    self.relationships
+                        .retain(|r| r.uuid.as_ref().is_some_and(|u| keep.contains(u)));
+                }
+            }
+            _ => {}
         }
         if let Some(entries) = manifest.get("exclude").and_then(|v| v.as_array()) {
             let mut drop: HashSet<String> = HashSet::new();
@@ -2477,6 +2546,27 @@ pub struct UnmatchedOverride {
 /// One foundation token matched by a manifest `overrides[].target` string.
 /// (shadowed source key, name object, original value, uuid).
 type OverrideTargetMatch = (String, Value, Option<Value>, Option<String>);
+
+/// The SPEC-133 message, shared by the engine error and the rule.
+pub fn include_name_message(kind: &str, index: usize, name: &str) -> String {
+    format!(
+        "Manifest includeNames.{kind}[{index}] \"{name}\" matches no foundation {}",
+        if kind == "tokens" {
+            "token"
+        } else {
+            "relationship"
+        }
+    )
+}
+
+fn string_set(v: Option<&Value>) -> Option<HashSet<String>> {
+    Some(
+        v?.as_array()?
+            .iter()
+            .filter_map(|x| x.as_str().map(str::to_string))
+            .collect(),
+    )
+}
 
 /// Add-or-replace `record` in `vec`: replaces the first element matching `key`,
 /// or appends if none match. Shared by the manifest `extensions.components` and

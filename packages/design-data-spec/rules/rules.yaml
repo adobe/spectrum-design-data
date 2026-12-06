@@ -1915,12 +1915,28 @@ rules:
     layer: 2
     category: reference-integrity
     note: >
-      Runs only when a platform manifest is in scope. Overrides apply after include and exclude,
+      Runs only when a platform manifest is in scope. Overrides apply after include, includeNames and exclude,
       so an override whose target was excluded matches nothing and would otherwise be dropped
       without a trace.
     assert: >
       A platform manifest `overrides[]` target SHOULD match at least one token once `include` and
       `exclude` have been applied.
-    message: "Manifest overrides[{index}] target {target} matches no token after include and exclude"
+    message: "Manifest overrides[{index}] target {target} matches no token after include, includeNames and exclude"
     spec_ref: spec/manifest.md#application-order
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-133
+    name: manifest-include-name-matches
+    severity: error
+    layer: 2
+    category: reference-integrity
+    note: >
+      Runs only when a platform manifest with `includeNames` is in scope. Names are checked against
+      the foundation set before any `include`, `exclude` or override applies, so a typo or a renamed
+      record is caught instead of silently dropping a token or relationship the platform meant to ship.
+    assert: >
+      Every `includeNames.tokens` entry MUST be the legacy key of at least one foundation token, and
+      every `includeNames.relationships` entry MUST be the `uuid` of a foundation relationship.
+    message: 'Manifest includeNames.{kind}[{index}] "{name}" matches no foundation {kind_singular}'
+    spec_ref: spec/manifest.md#includenames
     introduced_in: "1.0.0-draft"

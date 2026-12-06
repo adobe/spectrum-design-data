@@ -1,0 +1,6 @@
+{
+  "specVersion": "1.0.0-draft",
+  "foundationVersion": "1.0.0",
+  "platform": "fixture",
+  "includeNames": { "tokens": ["button-backgrnd-color"] }
+}
