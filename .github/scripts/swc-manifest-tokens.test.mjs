@@ -13,6 +13,7 @@
 
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -27,6 +28,30 @@ const run = (...args) =>
     maxBuffer: 1 << 28,
     stdio: ["ignore", "pipe", "pipe"],
   });
+
+const manifest = JSON.parse(
+  readFileSync(join(repo, "platforms/web-components/manifest.json"), "utf8"),
+);
+const semver = (version) => version.split(".").map(Number);
+
+test("the foundation pin is a release that is not newer than the dataset", () => {
+  // The pin records the release the manifest was authored against. Dataset releases move without
+  // touching this manifest, so equality would fail on every release; a pin newer than the dataset
+  // the test resolves, or a malformed one, is always wrong.
+  const match = /^@adobe\/spectrum-design-data@(\d+\.\d+\.\d+)$/.exec(
+    manifest.foundationVersion,
+  );
+  assert.ok(match, `malformed pin ${manifest.foundationVersion}`);
+  const dataset = JSON.parse(
+    readFileSync(join(repo, "packages/design-data/package.json"), "utf8"),
+  ).version;
+  const [pin, current] = [semver(match[1]), semver(dataset)];
+  const firstDifference = pin.findIndex((part, i) => part !== current[i]);
+  assert.ok(
+    firstDifference === -1 || pin[firstDifference] < current[firstDifference],
+    `pin ${match[1]} is newer than dataset ${dataset}`,
+  );
+});
 
 // 2,761 foundation records, minus 680 the platform does not ship, plus 44 platform-only records.
 const SHIPPED_RECORDS = 2761 - 680 + 44;
@@ -85,15 +110,17 @@ test("web-components manifest yields the shipped SWC gen2 token set", () => {
 });
 
 test("applying the manifest raises no override or relationship warning", () => {
-  const { stdout, stderr } = spawnSync(
+  const { error, status, stdout, stderr } = spawnSync(
     cli,
     ["validate", "--platform", "web-components", "packages/design-data/tokens"],
     { cwd: repo, encoding: "utf8", maxBuffer: 1 << 28 },
   );
+  assert.equal(error, undefined, "the CLI ran");
+  assert.equal(status, 0, `validate exited ${status}: ${stderr}`);
   assert.doesNotMatch(stdout + stderr, /SPEC-132|MANIFEST-00/);
 });
 
-const dtcg = (colorScheme) =>
+const dtcg = (colorScheme, scale = "desktop") =>
   JSON.parse(
     run(
       "query",
@@ -106,25 +133,39 @@ const dtcg = (colorScheme) =>
       "--color-scheme",
       colorScheme,
       "--scale",
-      "desktop",
+      scale,
     ),
   );
 
-test("every shipped token resolves to a value in both color schemes", () => {
+test("every shipped token resolves to a value in both color schemes and both scales", () => {
   for (const scheme of ["light", "dark"]) {
-    const document = dtcg(scheme);
-    const empty = Object.entries(document)
-      .filter(([, token]) => {
-        const value = token.$value;
-        return (
-          value === undefined ||
-          value === "" ||
-          (typeof value === "object" && Object.keys(value).length === 0)
-        );
-      })
-      .map(([name]) => name);
-    assert.deepEqual(empty, [], `${scheme}: tokens without a value`);
+    for (const scale of ["desktop", "mobile"]) {
+      const document = dtcg(scheme, scale);
+      const empty = Object.entries(document)
+        .filter(([, token]) => {
+          const value = token.$value;
+          return (
+            value === undefined ||
+            value === "" ||
+            (typeof value === "object" && Object.keys(value).length === 0)
+          );
+        })
+        .map(([name]) => name);
+      assert.deepEqual(empty, [], `${scheme} ${scale}: tokens without a value`);
+    }
   }
+});
+
+test("exactly 63 shipped tokens (scale-dependent names) differ between desktop and mobile", () => {
+  const desktop = dtcg("light", "desktop");
+  const mobile = dtcg("light", "mobile");
+  assert.deepEqual(Object.keys(mobile).sort(), Object.keys(desktop).sort());
+  const scaled = Object.keys(desktop).filter(
+    (name) =>
+      JSON.stringify(desktop[name].$value) !==
+      JSON.stringify(mobile[name].$value),
+  );
+  assert.equal(scaled.length, 63, scaled.join(", "));
 });
 
 test("tokens that alias excluded foundation tokens are re-pointed at SWC's own", () => {
@@ -190,4 +231,31 @@ test("platform-only literal tokens carry a DTCG $type from their $schema", () =>
   assert.equal(light["popover-border-opacity-dark"].$type, "number");
   assert.equal(light["font-family-korean"].$type, "fontFamily");
   assert.equal(light["code-font"].$type, "fontFamily");
+});
+
+test("every relationship the manifest removes names a foundation record, once", () => {
+  // A remove op that names no record is silent in validate-manifest, so a re-minted uuid would
+  // leave the relationship shipped.
+  const removed = JSON.parse(
+    readFileSync(
+      join(
+        repo,
+        "platforms/web-components/extensions/relationships/swc-unshipped.json",
+      ),
+      "utf8",
+    ),
+  ).map((op) => {
+    assert.equal(op.op, "remove");
+    return op.uuid;
+  });
+  assert.equal(new Set(removed).size, removed.length, "duplicate remove ops");
+  const dir = join(repo, "packages/design-data/relationships");
+  const foundation = new Set(
+    readdirSync(dir)
+      .filter((file) => file.endsWith(".json"))
+      .flatMap((file) => JSON.parse(readFileSync(join(dir, file), "utf8")))
+      .map((record) => record.uuid),
+  );
+  const unknown = removed.filter((uuid) => !foundation.has(uuid));
+  assert.deepEqual(unknown, [], "remove ops that match no foundation record");
 });

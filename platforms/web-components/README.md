@@ -71,6 +71,8 @@ guard, and so does a listed gap that no longer reports (remove it; `--print-base
   output has no `$type` for them until one is added. `font-style` has no DTCG type either.
 * `validate-manifest` does not warn when a `uuid=` exclude matches nothing, so a stale uuid exclude (a
   record that was removed or re-minted upstream) is silent.
+* The 2,125 records include the `colorScheme=wireframe` records (495), kept on purpose: they are part of the
+  platform's web-level data and are to be excluded only in legacy-format outputs.
 * The tests assert an exact record count (2,125), so a foundation PR that adds or removes a token record
   also updates this platform's test.
 * Broad excludes remove every foundation token with that name key, including tokens added later. The
