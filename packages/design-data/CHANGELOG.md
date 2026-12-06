@@ -1,5 +1,47 @@
 # @adobe/spectrum-design-data
 
+## 4.20.0
+
+### Minor Changes
+
+- [#2447](https://github.com/adobe/spectrum-design-data/pull/2447) [`c3c49ff`](https://github.com/adobe/spectrum-design-data/commit/c3c49ff9924b29f27470f33d26918ee711a0df1d) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the behavior contract for `menu`.
+  - The menu has the `menu` role. Its items take their role from `selectionMode`: `menuitemradio`
+    for `single`, `menuitemcheckbox` for `multiple` and `menuitem` for no selection (or none set).
+    Items expose `aria-checked` and `aria-disabled`.
+  - Arrow keys, Home and End move focus between items, skip a disabled item and stop at the ends.
+    Enter and Space choose an item; a single menu keeps its selected item when it is chosen again.
+  - Escape raises `dismiss`. The menu has no open state: the host (a picker, a trigger) owns
+    `isOpen` and closes the menu.
+  - Left out: submenus and typeahead. Choosing an item in a menu with no selection
+    raises no event yet.
+
+- [#2451](https://github.com/adobe/spectrum-design-data/pull/2451) [`bb8d21f`](https://github.com/adobe/spectrum-design-data/commit/bb8d21f39e6737f32e8a6a6aa5dd9145b34e7f04) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the behavior contracts for `picker` and `combo-box`.
+  - Picker and combo box each own `isOpen` for their popup list. The field has the `combobox`
+    role and exposes `aria-expanded` and `aria-controls` (while open). The options have the
+    `option` role and expose `aria-selected` and `aria-disabled`; a disabled option is skipped
+    and chooses nothing.
+  - Picker: ArrowDown, ArrowUp and Enter open the list on the selected option (else the first,
+    or the last for ArrowUp). Arrow keys move, Enter or Space choose and close, Escape closes
+    without choosing.
+  - Combo box: the focus stays on the input and `aria-activedescendant` names the focused
+    option. `menuTrigger` decides what opens the list: `input` (typing), `focus`, or `manual`.
+  - The spec sheet's Keyboard rows for a combo box list only the keys that reach the input (Enter
+    chooses; Space types), and the registry gains the `menuTrigger` facet.
+  - Enter on a combo box with no focused option closes the list; on a closed combo box it does
+    nothing.
+  - Left out: typeahead, text filtering, Tab, Space on a closed picker, Home and End in a picker,
+    Alt+ArrowDown, and clearing the text on a second Escape.
+
+### Patch Changes
+
+- [#2442](https://github.com/adobe/spectrum-design-data/pull/2442) [`5f88d47`](https://github.com/adobe/spectrum-design-data/commit/5f88d475c185b17eb558c6f9ba7c48cecaacd813) Thanks [@GarthDB](https://github.com/GarthDB)! - Switch relationships now describe their fill and stroke colors as `color` plus an
+  `attribute` (`background` or `border`) instead of the fused `background-color` and
+  `border-color` properties, and the switch recipe selects by that attribute.
+  The gray-25 mark drawn on the selected track is its own `handle` record, and the
+  selected-track gray-25 records are labeled `Track`.
+  The checked switch track no longer draws an inner stroke; the only visible change is
+  antialiasing at the track edge.
+
 ## 4.19.0
 
 ### Minor Changes
