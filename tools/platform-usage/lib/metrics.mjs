@@ -133,8 +133,30 @@ export function recordMetrics(foundation, records) {
 
 const scaleOf = (r) => r.scope?.options?.scale ?? r.name?.scale ?? null;
 
-// Resolved values of a record for `scale`. A `$ref` is a record uuid or a
-// concept id (whose member records differ by scale); null when unresolvable.
+/**
+ * Records grouped by the ids a `$ref` may name besides a record uuid: a
+ * `conceptId` or a `setUuid` (mode-set group id that survives only on sibling
+ * records). These are the same targets sdk/core accepts (`resolve_alias_key`,
+ * `find_relationship_target`, SPEC-055), but members are picked by scale only:
+ * the engine takes one child by context score (tokens) or the first match
+ * (relationships). Here, when several records match one scale, all their values
+ * are kept and compared.
+ */
+export function refGroups(byUuid) {
+  const groups = new Map();
+  for (const x of byUuid.values()) {
+    for (const id of new Set([x.conceptId, x.setUuid])) {
+      if (!id) continue;
+      if (!groups.has(id)) groups.set(id, []);
+      groups.get(id).push(x);
+    }
+  }
+  return groups;
+}
+
+// Resolved values of a record for `scale`. A `$ref` is a record uuid, a
+// concept id or a setUuid (whose member records differ by scale); null when
+// it names none of them.
 export function resolveValues(byUuid, byConcept, rec, scale, depth = 0) {
   if (!rec || depth > 10) return null;
   if (rec.value !== undefined) return [stable(rec.value)];
@@ -166,12 +188,7 @@ export function classifyLegacy(names, entries, byUuid) {
     dep.get(e.legacyKey).push(e);
   }
   const siblings = new Map();
-  const byConcept = new Map();
-  for (const x of byUuid.values()) {
-    if (!x.conceptId) continue;
-    if (!byConcept.has(x.conceptId)) byConcept.set(x.conceptId, []);
-    byConcept.get(x.conceptId).push(x);
-  }
+  const byConcept = refGroups(byUuid);
   for (const x of byUuid.values()) {
     if (!x.name || !isLive(x)) continue;
     const k = stable({ ...x.name, scale: null });
@@ -216,17 +233,31 @@ export function classifyLegacy(names, entries, byUuid) {
       const sibs = target.name
         ? (siblings.get(key(target)) ?? [target])
         : [target];
-      const sc = scaleOf(r);
-      const same = sibs.filter((x) => scaleOf(x) === sc);
-      const a = resolveValues(byUuid, byConcept, r, sc);
-      const b = (same.length ? same : sibs).map((c) =>
-        resolveValues(byUuid, byConcept, c, sc),
-      );
-      if (!a || b.includes(null)) {
-        verdict = "unresolved";
-        break;
+      // A record with no scale of its own (a deprecated legacy record) is
+      // compared per scale, desktop with desktop and mobile with mobile.
+      const scaleOfRecord = scaleOf(r);
+      const scales = scaleOfRecord
+        ? [scaleOfRecord]
+        : [
+            ...new Set(
+              [...sibs, ...(byConcept.get(r.$ref) ?? [])]
+                .map(scaleOf)
+                .filter(Boolean),
+            ),
+          ];
+      for (const sc of scales.length ? scales : [null]) {
+        const same = sibs.filter((x) => scaleOf(x) === sc);
+        const a = resolveValues(byUuid, byConcept, r, sc);
+        const b = (same.length ? same : sibs).map((c) =>
+          resolveValues(byUuid, byConcept, c, sc),
+        );
+        if (!a || b.includes(null)) {
+          verdict = "unresolved";
+          break;
+        }
+        if (new Set([...a, ...b.flat()]).size > 1) verdict = "value";
       }
-      if (new Set([...a, ...b.flat()]).size > 1) verdict = "value";
+      if (verdict === "unresolved") break;
     }
     if (verdict === "chain") out.replacementDeprecated++;
     else if (verdict === "unresolved") out.unresolved++;
