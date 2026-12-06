@@ -1,0 +1,307 @@
+/*
+Copyright 2026 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
+
+import assert from "node:assert/strict";
+import test from "node:test";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import {
+  cautions,
+  HEAT,
+  loadHistory,
+  renderPage,
+  splitRow,
+} from "./platform-alignment.js";
+
+const plat = (over = {}) => ({
+  asOf: {
+    foundationPin: "foundation@1.0.0",
+    sourceRef: "swc@abc",
+    sourceRefDetail: "tag v1, 2026-01-02",
+  },
+  stale: false,
+  recordsUnstable: null,
+  shipped: {
+    live: 8,
+    share: 80,
+    unchanged: 6,
+    overridden: 2,
+    notShipped: 2,
+    platformOnly: 1,
+  },
+  wireframeApplied: 3,
+  used: "not measured",
+  valueDifferences: { names: 1, unstableNames: 0 },
+  deprecatedReliance: {
+    deprecatedOnly: 5,
+    valueChanging: 2,
+    sameValueRename: 2,
+    noReplacement: 1,
+  },
+  recipeGaps: 1,
+  ...over,
+});
+const snap = (date, deprecated) => ({
+  schemaVersion: 1,
+  snapshot: date,
+  asOf: { repoSha: "abc", date, datasetVersion: "1.0.0", cliVersion: "x" },
+  liveFoundationRecords: 10,
+  platforms: {
+    "web-components": plat({
+      used: { liveRecords: 4, share: 40 },
+      deprecatedReliance: { deprecatedOnly: deprecated },
+    }),
+    ios: plat({
+      stale: true,
+      valueDifferences: { names: 2, unstableNames: 3 },
+      deprecatedReliance: "not computed",
+      asOf: {
+        foundationPin: "foundation@0.9.0",
+        sourceRef: "not recorded",
+        sourceRefDetail: null,
+      },
+    }),
+  },
+  pairwise: {
+    pairs: [
+      { a: "ios", b: "web-components", both: 2, union: 9, jaccard: 0.22 },
+    ],
+    sharedByAll: 2,
+    sharedByNone: 1,
+  },
+  platformLevel: {
+    mobile: {
+      computed: true,
+      members: ["ios"],
+      missing: ["android"],
+      staleMembers: ["ios"],
+      union: 8,
+      unionShare: 80,
+      intersection: 8,
+      intersectionShare: 80,
+    },
+  },
+  futureSection: { figma: 1 },
+});
+
+test("one snapshot: numbers, marks, no line chart, no invented figures", () => {
+  const html = renderPage([snap("2026-01-10", 5)]);
+  assert.match(html, /<strong>80%<\/strong>/);
+  assert.match(html, /40% /);
+  assert.match(html, /not measured|not computed/);
+  assert.match(html, /Stale/);
+  assert.match(html, /Not stable/);
+  assert.match(html, /One snapshot so far/);
+  assert.doesNotMatch(html, /pa-line-series pa-s0/);
+  assert.match(html, /role="img"/);
+  assert.match(
+    html,
+    /Android has no platform data yet|Android has no data yet/,
+  );
+  assert.match(html, /8 days/);
+  assert.doesNotMatch(html, /SPEC-\d+/);
+});
+
+test("two snapshots draw the burn-down line with a text alternative", () => {
+  const html = renderPage([snap("2026-01-10", 5), snap("2026-02-10", 3)]);
+  assert.match(html, /<polyline class="pa-line-series pa-s0"/);
+  assert.match(html, /5 on 2026-01-10, 3 on 2026-02-10/);
+  assert.match(html, /2026-02-10/);
+});
+
+test("cautions explain stale and unstable platforms", () => {
+  const s = snap("2026-01-10", 1);
+  assert.equal(cautions(s.platforms.ios, s, "ios").length, 2);
+  assert.equal(
+    cautions(s.platforms["web-components"], s, "web-components").length,
+    0,
+  );
+});
+
+test("HTML-escapes data and tolerates a missing platform in a snapshot", () => {
+  const a = snap("2026-01-10", 1);
+  const b = snap("2026-02-10", 1);
+  b.platforms["web-components"].asOf.sourceRef = "x<script>@y";
+  delete b.platforms.ios;
+  const html = renderPage([a, b]);
+  assert.doesNotMatch(html, /<script/);
+  assert.match(html, /not in this snapshot/);
+});
+
+test("the committed history renders", () => {
+  const html = renderPage(loadHistory());
+  assert.match(html, /Platform alignment/);
+});
+
+test("heat cells carry a numeric level attribute (the site rewrites class on cells)", () => {
+  const html = renderPage([snap("2026-01-10", 5)]);
+  assert.match(html, /<td data-heat="1"><strong>0\.22<\/strong>/);
+});
+
+const lum = (hex) => {
+  const c = [1, 3, 5].map((i) => {
+    const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+const ratio = (a, b) => {
+  const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
+};
+
+test("every heat level has at least 4.5:1 text contrast", () => {
+  assert.equal(HEAT.length, 5);
+  for (const [i, h] of HEAT.entries()) {
+    assert.ok(ratio(h.bg, h.fg) >= 4.5, `level ${i}: ${ratio(h.bg, h.fg)}`);
+  }
+  const html = renderPage([snap("2026-01-10", 5)]);
+  for (const h of HEAT) assert.ok(html.includes(`color:${h.fg} !important`));
+});
+
+test("a legacy-name split row adds up to its total, with the other column", () => {
+  const rows = [
+    {
+      deprecatedOnly: 550,
+      valueChanging: 383,
+      sameValueRename: 83,
+      noReplacement: 68,
+      replacementDeprecated: 3,
+      unresolved: 13,
+    },
+    {
+      deprecatedOnly: 550,
+      valueChanging: 383,
+      sameValueRename: 92,
+      noReplacement: 68,
+      replacementDeprecated: 3,
+      unresolved: 4,
+    },
+    {
+      deprecatedOnly: 221,
+      valueChanging: 136,
+      sameValueRename: 61,
+      noReplacement: 17,
+      replacementDeprecated: 0,
+      unresolved: 7,
+    },
+  ];
+  for (const d of rows) {
+    const r = splitRow(d);
+    assert.equal(r.other, 0);
+    assert.equal(r.cells.reduce((a, b) => a + b, 0) + r.other, r.total);
+  }
+  assert.equal(splitRow({ deprecatedOnly: 10, valueChanging: 4 }).other, 6);
+});
+
+test("the committed history split adds up for every platform and the page shows every bucket", () => {
+  const h = loadHistory();
+  const latest = h[h.length - 1];
+  for (const p of Object.values(latest.platforms)) {
+    if (typeof p.deprecatedReliance !== "object") continue;
+    assert.equal(splitRow(p.deprecatedReliance).other, 0);
+  }
+  const html = renderPage(h);
+  for (const t of [
+    "Replacement is also retired",
+    "Replacement not found",
+    "Total relied on",
+  ]) {
+    assert.ok(html.includes(t), t);
+  }
+});
+
+test("a split with leftovers gets an Other column", () => {
+  const a = snap("2026-01-10", 5);
+  assert.match(renderPage([a]), /<th scope="col">Other<\/th>/);
+});
+
+test("quotes are escaped so aria-label cannot be broken out of", () => {
+  const b = snap("2026-02-10", 1);
+  b.platforms["web-components"].asOf.sourceRef = 'x"onmouseover="y@z';
+  const html = renderPage([b]);
+  assert.doesNotMatch(html, /x"onmouseover/);
+  assert.match(html, /x&quot;onmouseover/);
+  const shortName = renderPage([
+    { ...snap("2026-03-01", 1), platforms: { 'a"b': plat() } },
+  ]);
+  assert.doesNotMatch(shortName, /aria-label="[^"]*a"b/);
+});
+
+test("the page uses the newest snapshot by date whatever the order given", () => {
+  const html = renderPage([snap("2026-03-01", 3), snap("2026-01-01", 9)]);
+  assert.match(html, /as of 2026-03-01/);
+});
+
+test("headings use plain words and explain where a figure is missing", () => {
+  const html = renderPage([snap("2026-01-10", 5)]);
+  assert.doesNotMatch(html, /Jaccard|Foundation pin|dataset/);
+  assert.match(html, /Foundation version/);
+  assert.match(
+    html,
+    /where we can read the product's own code: Web Components today/,
+  );
+  assert.match(html, /scrolls sideways/);
+});
+
+test("a platform with a long platform-only bar gets an explanation", () => {
+  const s = snap("2026-01-10", 5);
+  s.platforms.ios.shipped.platformOnly = 900;
+  assert.match(renderPage([s]), /platforms\/ios\/README\.md/);
+  assert.doesNotMatch(
+    renderPage([snap("2026-01-10", 5)]),
+    /long bar is mostly/,
+  );
+});
+
+const bad = (text) => {
+  const f = join(mkdtempSync(join(tmpdir(), "pa-")), "h.jsonl");
+  writeFileSync(f, text);
+  return f;
+};
+
+test("loadHistory errors name the file, the line and the field", () => {
+  const missing = join(tmpdir(), "no-such-history.jsonl");
+  assert.throws(
+    () => loadHistory(missing),
+    (e) => e.message.startsWith(missing) && /cannot read/.test(e.message),
+  );
+  const malformed = bad("{nope\n");
+  assert.throws(
+    () => loadHistory(malformed),
+    (e) =>
+      e.message.startsWith(malformed) &&
+      /line 1 is not valid JSON/.test(e.message),
+  );
+  const line = JSON.parse(JSON.stringify(loadHistory()[0]));
+  delete line.platforms.ios.shipped;
+  const noField = bad(`${JSON.stringify(line)}\n`);
+  assert.throws(
+    () => loadHistory(noField),
+    (e) =>
+      e.message.startsWith(noField) &&
+      /line 1: field \/platforms\/ios\/shipped/.test(e.message),
+  );
+  assert.throws(() => loadHistory(bad("\n")), /empty/);
+});
+
+test("the burn-down runs oldest to newest even if given out of order", () => {
+  const html = renderPage([snap("2026-03-01", 3), snap("2026-01-01", 9)]);
+  assert.match(html, /9 on 2026-01-01, 3 on 2026-03-01/);
+});
+
+test("charts keep a minimum width so labels stay readable on small screens", () => {
+  const html = renderPage([snap("2026-01-10", 5)]);
+  assert.match(html, /\.pa-chart\{[^}]*min-width:560px/);
+  assert.match(html, /<div class="pa-scroll"><svg class="pa-chart"/);
+});

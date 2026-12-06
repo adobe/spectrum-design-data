@@ -37,6 +37,15 @@ tasks:
       - node
       - scripts/copy-spec.js
     toolchain: "system"
+  test:
+    command:
+      - node
+      - --test
+      - "config/platform-alignment.test.js"
+    toolchain: "system"
+    inputs:
+      - "config/**/*"
+      - "/platforms/metrics/history.jsonl"
   build:
     command:
       - pnpm
