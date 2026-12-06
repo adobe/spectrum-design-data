@@ -123,19 +123,6 @@
       "emit": "change"
     },
     {
-      "on": "activate",
-      "guard": {
-        "facet": "open",
-        "is": "false"
-      },
-      "do": {
-        "set": {
-          "isOpen": true
-        }
-      },
-      "emit": "change"
-    },
-    {
       "on": "navigate-next",
       "guard": {
         "facet": "open",
@@ -256,6 +243,11 @@
     }
   },
   "wcag": [
+    {
+      "criterion": "1.3.1",
+      "level": "A",
+      "title": "Info and Relationships"
+    },
     {
       "criterion": "2.1.1",
       "level": "A",

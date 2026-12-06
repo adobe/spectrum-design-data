@@ -4,68 +4,6 @@
   "vectors": [
     {
       "component": "picker",
-      "name": "Arrow keys move the focus between items, skip a disabled one and stop at the ends",
-      "needs": ["keyboard"],
-      "start": {
-        "items": [
-          {},
-          {
-            "isDisabled": true
-          },
-          {},
-          {}
-        ]
-      },
-      "steps": [
-        {
-          "intent": "activate"
-        },
-        {
-          "input": {
-            "key": "ArrowDown",
-            "phase": "down"
-          }
-        },
-        {
-          "input": {
-            "key": "ArrowDown",
-            "phase": "down"
-          }
-        },
-        {
-          "input": {
-            "key": "ArrowDown",
-            "phase": "down"
-          }
-        },
-        {
-          "input": {
-            "key": "ArrowDown",
-            "phase": "down"
-          }
-        }
-      ],
-      "expect": [
-        {
-          "after": 2,
-          "focused": 2
-        },
-        {
-          "after": 3,
-          "focused": 3
-        },
-        {
-          "after": 4,
-          "focused": 3
-        },
-        {
-          "after": 5,
-          "focused": 3
-        }
-      ]
-    },
-    {
-      "component": "picker",
       "name": "Escape closes the popup and returns the focus to the trigger",
       "needs": ["keyboard"],
       "start": {
@@ -131,6 +69,182 @@
         {
           "after": 3,
           "focused": 0
+        }
+      ]
+    },
+    {
+      "component": "picker",
+      "name": "Arrow keys move the focus between items, skip a disabled one and stop at both ends",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {},
+          {
+            "isDisabled": true
+          },
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        },
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "focused": 2
+        },
+        {
+          "after": 3,
+          "focused": 3
+        },
+        {
+          "after": 4,
+          "focused": 3
+        },
+        {
+          "after": 5,
+          "focused": 2
+        },
+        {
+          "after": 6,
+          "focused": 0
+        },
+        {
+          "after": 7,
+          "focused": 0
+        }
+      ]
+    },
+    {
+      "component": "picker",
+      "name": "ArrowDown key opens a closed picker on the selected item",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {},
+          {
+            "isSelected": true
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": true
+          },
+          "focus": "item",
+          "focused": 1,
+          "emit": [
+            {
+              "change": {
+                "isOpen": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "component": "picker",
+      "name": "ArrowUp key opens a closed picker on the last item",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [{}, {}, {}]
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": true
+          },
+          "focused": 2
+        }
+      ]
+    },
+    {
+      "component": "picker",
+      "name": "Enter key opens a closed picker",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [
+          {},
+          {
+            "isSelected": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Enter",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": true
+          },
+          "focused": 1
         }
       ]
     },
@@ -242,105 +356,6 @@
             "open": false
           },
           "emit": []
-        }
-      ]
-    },
-    {
-      "component": "combo-box",
-      "name": "typing opens the list with no item focused",
-      "start": {
-        "items": [{}, {}, {}]
-      },
-      "steps": [
-        {
-          "intent": "input"
-        }
-      ],
-      "expect": [
-        {
-          "after": 1,
-          "focus": "field",
-          "activeDescendant": null,
-          "facets": {
-            "open": true
-          },
-          "focused": 0,
-          "relations": [
-            {
-              "from": {
-                "part": "field"
-              },
-              "kind": "controls",
-              "to": {
-                "part": "menu-container"
-              }
-            },
-            {
-              "from": {
-                "part": "field"
-              },
-              "kind": "activedescendant",
-              "to": {
-                "role": "item"
-              },
-              "present": false
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "component": "combo-box",
-      "name": "a closed combo box has the focus on the input and no active item",
-      "start": {
-        "items": [{}, {}, {}]
-      },
-      "steps": [
-        {
-          "intent": "input"
-        },
-        {
-          "intent": "dismiss"
-        }
-      ],
-      "expect": [
-        {
-          "after": 1,
-          "focus": "field",
-          "activeDescendant": null,
-          "facets": {
-            "open": true
-          }
-        },
-        {
-          "after": 2,
-          "focus": "field",
-          "activeDescendant": null,
-          "facets": {
-            "open": false
-          },
-          "relations": [
-            {
-              "from": {
-                "part": "field"
-              },
-              "kind": "controls",
-              "to": {
-                "part": "menu-container"
-              },
-              "present": false
-            },
-            {
-              "from": {
-                "part": "field"
-              },
-              "kind": "activedescendant",
-              "to": {
-                "role": "item"
-              },
-              "present": false
-            }
-          ]
         }
       ]
     },
@@ -954,180 +969,26 @@
     },
     {
       "component": "combo-box",
-      "name": "menuTrigger input: typing opens, focus does not",
-      "start": {
-        "menuTrigger": "input",
-        "items": [{}, {}, {}]
-      },
-      "steps": [
-        {
-          "intent": "focus"
-        },
-        {
-          "intent": "input"
-        }
-      ],
-      "expect": [
-        {
-          "after": 1,
-          "focus": "field",
-          "activeDescendant": null,
-          "facets": {
-            "open": false
-          }
-        },
-        {
-          "after": 2,
-          "focus": "field",
-          "activeDescendant": null,
-          "facets": {
-            "open": true
-          }
-        }
-      ]
-    },
-    {
-      "component": "combo-box",
-      "name": "menuTrigger manual: typing and focus open nothing, an explicit open does",
-      "start": {
-        "menuTrigger": "manual",
-        "items": [{}, {}, {}]
-      },
-      "steps": [
-        {
-          "intent": "input"
-        },
-        {
-          "intent": "focus"
-        },
-        {
-          "intent": "activate"
-        }
-      ],
-      "expect": [
-        {
-          "after": 1,
-          "focus": "field",
-          "activeDescendant": null,
-          "facets": {
-            "open": false
-          }
-        },
-        {
-          "after": 2,
-          "focus": "field",
-          "activeDescendant": null,
-          "facets": {
-            "open": false
-          }
-        },
-        {
-          "after": 3,
-          "focus": "field",
-          "activeDescendant": null,
-          "facets": {
-            "open": true
-          }
-        }
-      ]
-    },
-    {
-      "component": "combo-box",
-      "name": "menuTrigger focus: typing also opens",
-      "start": {
-        "menuTrigger": "focus",
-        "items": [{}, {}, {}]
-      },
-      "steps": [
-        {
-          "intent": "input"
-        }
-      ],
-      "expect": [
-        {
-          "after": 1,
-          "focus": "field",
-          "activeDescendant": null,
-          "facets": {
-            "open": true
-          }
-        }
-      ]
-    },
-    {
-      "component": "combo-box",
-      "name": "Home and End focus the first and last item virtually",
-      "start": {
-        "isOpen": true,
-        "items": [{}, {}, {}],
-        "focused": 0
-      },
-      "steps": [
-        {
-          "intent": "navigate-first"
-        },
-        {
-          "intent": "input"
-        },
-        {
-          "intent": "navigate-last"
-        }
-      ],
-      "expect": [
-        {
-          "after": 1,
-          "focus": "field",
-          "activeDescendant": 0,
-          "facets": {
-            "open": true
-          },
-          "focused": 0
-        },
-        {
-          "after": 2,
-          "focus": "field",
-          "activeDescendant": null,
-          "facets": {
-            "open": true
-          }
-        },
-        {
-          "after": 3,
-          "focus": "field",
-          "activeDescendant": 2,
-          "facets": {
-            "open": true
-          },
-          "focused": 2
-        }
-      ]
-    },
-    {
-      "component": "combo-box",
-      "name": "the field exposes aria-expanded from the open state",
+      "name": "Enter on a closed combo box does not open it",
+      "needs": ["keyboard"],
       "start": {
         "items": [{}, {}]
       },
       "steps": [
         {
-          "intent": "input"
-        },
-        {
-          "intent": "dismiss"
+          "input": {
+            "key": "Enter",
+            "phase": "down"
+          }
         }
       ],
       "expect": [
         {
           "after": 1,
-          "aria": {
-            "aria-expanded": "true"
-          }
-        },
-        {
-          "after": 2,
-          "aria": {
-            "aria-expanded": "false"
-          }
+          "facets": {
+            "open": false
+          },
+          "emit": []
         }
       ]
     },

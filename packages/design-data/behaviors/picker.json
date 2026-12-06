@@ -51,19 +51,6 @@
         "facet": "open",
         "is": "true"
       }
-    },
-    {
-      "from": {
-        "part": "menu-container"
-      },
-      "kind": "activedescendant",
-      "to": {
-        "role": "item"
-      },
-      "when": {
-        "facet": "open",
-        "is": "true"
-      }
     }
   ],
   "transitions": [
@@ -201,6 +188,11 @@
     }
   },
   "wcag": [
+    {
+      "criterion": "1.3.1",
+      "level": "A",
+      "title": "Info and Relationships"
+    },
     {
       "criterion": "2.1.1",
       "level": "A",

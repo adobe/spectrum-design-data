@@ -13,5 +13,7 @@ Add the behavior contracts for `picker` and `combo-box`.
   without choosing.
 - Combo box: the focus stays on the input and `aria-activedescendant` names the focused
   option. `menuTrigger` decides what opens the list: `input` (typing), `focus`, or `manual`.
+- The spec sheet's Keyboard rows for a combo box list only the keys that reach the input (Enter
+  chooses; Space types), and the registry gains the `menuTrigger` facet.
 - Left out: typeahead, text filtering, Tab, Space and Home/End on a closed picker,
   Alt+ArrowDown, and clearing the text on a second Escape.
