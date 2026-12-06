@@ -233,6 +233,10 @@
                 { "const": true },
                 { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" }
               ]
+            },
+            "iconRotation": {
+              "description": "Clockwise quarter turns, in degrees, of the nested component's content icons, about their center; replaces the icon part's own `rotation`. Needs `icon` (SPEC-089); not mirrored by writing direction.",
+              "enum": [0, 90, 180, 270]
             }
           },
           "additionalProperties": {

@@ -78,6 +78,7 @@ pub(crate) fn requests(graph: &TokenGraph, v: &VisualRecord) -> Vec<RenderReques
                         icon: None,
                         text_metrics: None,
                         slots: Default::default(),
+                        icon_rotation: None,
                         width: None,
                     });
                 }
