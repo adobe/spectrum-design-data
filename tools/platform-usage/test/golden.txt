@@ -18,6 +18,7 @@
 - Kept legacy names: a name counts as "same-value rename" when the raw value, after following $ref, equals the replacement's value for the same scale. This is not a comparison across the four modes.
 - Stale manifest (ios): its pin differs from the pin the other platforms use, so its shipped share, overlap and rollup figures are not comparable.
 - Value differences come from the CLI's DTCG output. Entries that differ between two CLI runs are left out and counted as unstable; only the stable entries are compared. This check applies to DTCG-derived value differences only.
+- Used counts references in component code only. For web-components that is component CSS, not tokens.css (where tokens reference other tokens). History lines written before usage.json was the source (web-components 864 records / 47.4% on 2026-12-05) also counted those token-to-token references: they are not comparable, so a lower figure is not a drop.
 - iOS value differences are inflated by the increased-contrast-wins-by-default bug.
 
 ## Implementation level

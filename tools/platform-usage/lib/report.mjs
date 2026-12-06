@@ -127,7 +127,8 @@ export function buildReport(input) {
       ? shippedFromUsage(foundation, legacyEntries, p.usage.names)
       : null;
     const shipped = us ? us.shipped : m.shipped;
-    shippedById[id] = shipped;
+    // A platform with no manifest stays out of the overlap and group math.
+    if (hasRecords) shippedById[id] = shipped;
     const overriddenIn = hasRecords
       ? new Set(
           p.records
@@ -239,12 +240,17 @@ export function buildReport(input) {
       "Value differences come from the CLI's DTCG output. Entries that differ between two CLI runs are left out and counted as unstable; only the stable entries are compared. This check applies to DTCG-derived value differences only.",
     );
   }
+  if (ids.some((id) => platforms[id].used !== NOT_MEASURED)) {
+    notes.push(
+      "Used counts references in component code only. For web-components that is component CSS, not tokens.css (where tokens reference other tokens). History lines written before usage.json was the source (web-components 864 records / 47.4% on 2026-12-05) also counted those token-to-token references: they are not comparable, so a lower figure is not a drop.",
+    );
+  }
   const noManifest = ids.filter(
     (id) => !Array.isArray(input.platforms[id].records),
   );
   if (noManifest.length) {
     notes.push(
-      `No manifest (${noManifest.join(", ")}): shipped and the names the package defines come from usage.json only; applied, overridden, platform-only, wireframe and value-difference figures are n/a.`,
+      `No manifest (${noManifest.join(", ")}): shipped and the names the package defines come from usage.json only; applied, overridden, platform-only, wireframe and value-difference figures are n/a. It is shown per implementation only and is left out of the pairwise overlap and the platform-level rollups until it has a manifest.`,
     );
   }
   if (ids.includes("ios")) {
@@ -267,7 +273,7 @@ export function buildReport(input) {
     pairwise: {
       ...pw,
       sharedByNone: [...live].filter((u) =>
-        ids.every((id) => !shippedById[id].has(u)),
+        Object.keys(shippedById).every((id) => !shippedById[id].has(u)),
       ).length,
     },
     platformLevel: {

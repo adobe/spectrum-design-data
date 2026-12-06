@@ -19,7 +19,8 @@
 - Kept legacy names: a name counts as "same-value rename" when the raw value, after following $ref, equals the replacement's value for the same scale. This is not a comparison across the four modes.
 - Stale manifest (ios): its pin differs from the pin the other platforms use, so its shipped share, overlap and rollup figures are not comparable.
 - Value differences come from the CLI's DTCG output. Entries that differ between two CLI runs are left out and counted as unstable; only the stable entries are compared. This check applies to DTCG-derived value differences only.
-- No manifest (android): shipped and the names the package defines come from usage.json only; applied, overridden, platform-only, wireframe and value-difference figures are n/a.
+- Used counts references in component code only. For web-components that is component CSS, not tokens.css (where tokens reference other tokens). History lines written before usage.json was the source (web-components 864 records / 47.4% on 2026-12-05) also counted those token-to-token references: they are not comparable, so a lower figure is not a drop.
+- No manifest (android): shipped and the names the package defines come from usage.json only; applied, overridden, platform-only, wireframe and value-difference figures are n/a. It is shown per implementation only and is left out of the pairwise overlap and the platform-level rollups until it has a manifest.
 - iOS value differences are inflated by the increased-contrast-wins-by-default bug.
 
 ## Implementation level
@@ -71,32 +72,28 @@
 
 | A | B | Both | Union | Jaccard | Note |
 | --- | --- | --- | --- | --- | --- |
-| android | ios | 2 | 3 | 0.67 | STALE MANIFEST: figures not comparable (ios) |
-| android | react-spectrum | 1 | 3 | 0.33 |  |
-| android | web-components | 1 | 4 | 0.25 |  |
 | ios | react-spectrum | 2 | 3 | 0.67 | STALE MANIFEST: figures not comparable (ios) |
 | ios | web-components | 2 | 4 | 0.50 | STALE MANIFEST: figures not comparable (ios) |
 | react-spectrum | web-components | 2 | 3 | 0.67 |  |
 
-Shared by all: 1. Shared by none: 0. STALE MANIFEST: figures not comparable (ios included).
+Shared by all: 2. Shared by none: 0. STALE MANIFEST: figures not comparable (ios included).
 
 ## Platform level (derived by grouping implementations; there is no platform-level manifest yet)
 
 ### mobile
 
-Members: android, ios
+Members: ios. Missing (computed from the members that exist): android. Single member: union equals intersection.
 
 STALE MANIFEST: figures not comparable (ios).
 
 - Union (at least one member): 3 (75% of foundation)
-- Intersection (all members): 2 (50% of foundation)
+- Intersection (all members): 3 (75% of foundation)
 - Kept legacy names (union): not computed
 - Recipe gaps (total): not recorded (members with data: none)
 
 | Implementation | Shipped | Share | Unique to this implementation | Beyond group intersection | Overridden in intersection |
 | --- | --- | --- | --- | --- | --- |
-| android | 2 | 50% | 0 | 0 (0%) | n/a |
-| ios | 3 | 75% | 1 | 1 (33.3%) | 0 |
+| ios | 3 | 75% | 3 | 0 (0%) | 0 |
 
 ### web
 

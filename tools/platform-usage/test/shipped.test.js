@@ -253,14 +253,49 @@ test("a platform with only a usage.json (android) reports shipped and leaves man
   });
   t.true(r.notes.some((n) => n.startsWith("No manifest (android)")));
   t.false(buildReport(input).notes.some((n) => n.startsWith("No manifest")));
-  const mobile = r.platformLevel.groups.mobile;
-  t.deepEqual(mobile.members, ["android", "ios"]);
-  t.deepEqual(mobile.missing, []);
-  t.is(
-    mobile.perMember.find((m) => m.id === "android")
-      .overriddenInGroupIntersection,
-    null,
+  t.true(r.notes.some((n) => n.includes("left out of the pairwise overlap")));
+});
+
+test("a platform with no manifest never enters the overlap or the group rollups", (t) => {
+  const base = buildReport(input);
+  const r = buildReport(inputWithAndroid);
+  t.deepEqual(r.pairwise, base.pairwise);
+  t.deepEqual(r.platformLevel, base.platformLevel);
+  t.deepEqual(r.platformLevel.groups.mobile.members, ["ios"]);
+  t.deepEqual(r.platformLevel.groups.mobile.missing, ["android"]);
+  t.false(r.pairwise.pairs.some((p) => p.a === "android" || p.b === "android"));
+  // Even when android ships the one record nothing else ships, "shared by none" is unchanged.
+  const wide = buildReport({
+    ...inputWithAndroid,
+    platforms: {
+      ...inputWithAndroid.platforms,
+      android: {
+        usage: { ...usages.android, names: ["n-f1", "n-f2", "n-f3", "n-f4"] },
+      },
+    },
+  });
+  t.is(wide.pairwise.sharedByNone, base.pairwise.sharedByNone);
+  t.is(wide.pairwise.sharedByAll, base.pairwise.sharedByAll);
+  t.is(wide.platforms.android.metrics.shippedShare, 100);
+});
+
+test("used notes say an older used figure is not comparable", (t) => {
+  t.true(
+    buildReport(input).notes.some(
+      (n) => n.includes("864 records / 47.4%") && n.includes("not a drop"),
+    ),
   );
+  const none = buildReport({
+    ...input,
+    platforms: {
+      ...platforms,
+      "web-components": {
+        ...platforms["web-components"],
+        usage: { ...usages["web-components"], referenced: null },
+      },
+    },
+  });
+  t.false(none.notes.some((n) => n.includes("not a drop")));
 });
 
 test("a platform with neither records nor usage is refused", (t) => {
