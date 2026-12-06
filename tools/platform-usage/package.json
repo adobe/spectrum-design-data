@@ -13,6 +13,7 @@
     "test": "ava",
     "report": "node report.mjs",
     "usage": "node usage-extract.mjs",
+    "drift": "node drift.mjs",
     "figma": "node figma-extract.mjs",
     "include-names": "node include-names.mjs"
   },
