@@ -6,8 +6,8 @@
   "version": "2428815285578071184",
   "lastModified": "2026-12-03T16:57:04.527Z",
   "rule": "codesyntax-web",
-  "contentHash": "c1acd802b323055117354934864b11b0310f97f7643b2bd2adf39d6032f143e5",
-  "structureHash": "cd10436d93d19481e822b7c92fab3d8d063d8db7616b4e92f753f7997fb66803",
+  "contentHash": "1860d10a2436f68e4937b33bc4a8e8da842b96a450b29bc223162998975f2615",
+  "structureHash": "1cdbec5dbbe70250d5dbff2ac37faf4987ed88ae916abbac951339a78e4e64a0",
   "counts": {
     "variables": 595,
     "local": 559,
@@ -19,14 +19,8 @@
     "unresolvedOtherAliases": 0
   },
   "collections": [
-    {
-      "name": "Layout",
-      "modes": ["Value"]
-    },
-    {
-      "name": "Platforms",
-      "modes": ["iOS", "Android"]
-    },
+    { "name": "Layout", "modes": ["Value"] },
+    { "name": "Platforms", "modes": ["iOS", "Android"] },
     {
       "name": "SpiOS Color",
       "modes": [
@@ -38,18 +32,9 @@
         "IC - dark elevated"
       ]
     },
-    {
-      "name": "Tracking Font Size",
-      "modes": ["Large"]
-    },
-    {
-      "name": "Tracking pt",
-      "modes": ["Mode 1"]
-    },
-    {
-      "name": "Typography",
-      "modes": ["Mode 1"]
-    }
+    { "name": "Tracking Font Size", "modes": ["Large"] },
+    { "name": "Tracking pt", "modes": ["Mode 1"] },
+    { "name": "Typography", "modes": ["Mode 1"] }
   ],
   "names": {
     "accent-background-color-default": {
@@ -428,9 +413,7 @@
       "dark elevated": "#5681ff",
       "light": "#4b75ff"
     },
-    "body": {
-      "Mode 1": null
-    },
+    "body": { "Mode 1": null },
     "brown-100": {
       "IC - dark": "#231808",
       "IC - dark elevated": "#231808",
@@ -559,93 +542,35 @@
       "dark elevated": "#a38454",
       "light": "#8b6d42"
     },
-    "button-border-width-200": {
-      "Value": 2
-    },
-    "button-lg-h-gap": {
-      "Value": 6
-    },
-    "button-lg-h-padding": {
-      "Value": 18
-    },
-    "button-lg-icon-only-h-padding": {
-      "Value": 16
-    },
-    "button-lg-icon-only-v-padding": {
-      "Value": 16
-    },
-    "button-lg-radius": {
-      "Value": 10
-    },
-    "button-lg-radius-capsule": {
-      "Value": 28
-    },
-    "button-lg-v-padding": {
-      "Value": 16
-    },
-    "button-md-h-gap": {
-      "Value": 6
-    },
-    "button-md-h-padding": {
-      "Value": 14
-    },
-    "button-md-icon-only-h-padding": {
-      "Value": 10
-    },
-    "button-md-icon-only-v-padding": {
-      "Value": 10
-    },
-    "button-md-radius": {
-      "Value": 8
-    },
-    "button-md-radius-capsule": {
-      "Value": 20
-    },
-    "button-md-v-padding": {
-      "Value": 8
-    },
-    "button-sm-h-gap": {
-      "Value": 6
-    },
-    "button-sm-h-padding": {
-      "Value": 10
-    },
-    "button-sm-icon-only-h-padding": {
-      "Value": 6.5
-    },
-    "button-sm-icon-only-v-padding": {
-      "Value": 6.5
-    },
-    "button-sm-radius": {
-      "Value": 8
-    },
-    "button-sm-radius-capsule": {
-      "Value": 15
-    },
-    "button-sm-v-padding": {
-      "Value": 5
-    },
-    "button-trailing-list-h-gap": {
-      "Value": 6
-    },
-    "button-trailing-list-h-padding": {
-      "Value": 11
-    },
-    "button-trailing-list-radius": {
-      "Value": 8
-    },
-    "button-trailing-list-radius-capsule": {
-      "Value": 18
-    },
-    "button-trailing-list-v-padding": {
-      "Value": 6
-    },
-    "button-trailing-list-⛔icon-only-h-padding": {
-      "Value": 6
-    },
-    "capsule-radius": {
-      "Value": 99
-    },
+    "button-border-width-200": { "Value": 2 },
+    "button-lg-h-gap": { "Value": 6 },
+    "button-lg-h-padding": { "Value": 18 },
+    "button-lg-icon-only-h-padding": { "Value": 16 },
+    "button-lg-icon-only-v-padding": { "Value": 16 },
+    "button-lg-radius": { "Value": 10 },
+    "button-lg-radius-capsule": { "Value": 28 },
+    "button-lg-v-padding": { "Value": 16 },
+    "button-md-h-gap": { "Value": 6 },
+    "button-md-h-padding": { "Value": 14 },
+    "button-md-icon-only-h-padding": { "Value": 10 },
+    "button-md-icon-only-v-padding": { "Value": 10 },
+    "button-md-radius": { "Value": 8 },
+    "button-md-radius-capsule": { "Value": 20 },
+    "button-md-v-padding": { "Value": 8 },
+    "button-sm-h-gap": { "Value": 6 },
+    "button-sm-h-padding": { "Value": 10 },
+    "button-sm-icon-only-h-padding": { "Value": 6.5 },
+    "button-sm-icon-only-v-padding": { "Value": 6.5 },
+    "button-sm-radius": { "Value": 8 },
+    "button-sm-radius-capsule": { "Value": 15 },
+    "button-sm-v-padding": { "Value": 5 },
+    "button-trailing-list-h-gap": { "Value": 6 },
+    "button-trailing-list-h-padding": { "Value": 11 },
+    "button-trailing-list-radius": { "Value": 8 },
+    "button-trailing-list-radius-capsule": { "Value": 18 },
+    "button-trailing-list-v-padding": { "Value": 6 },
+    "button-trailing-list-⛔icon-only-h-padding": { "Value": 6 },
+    "capsule-radius": { "Value": 99 },
     "celery-100": {
       "IC - dark": "#0b1f00",
       "IC - dark elevated": "#0b1f00",
@@ -1030,33 +955,15 @@
       "dark elevated": "#c07750",
       "light": "#aa5e38"
     },
-    "corner-radius-100": {
-      "Value": 8
-    },
-    "corner-radius-1000": {
-      "Value": 9999
-    },
-    "corner-radius-200": {
-      "Value": 14
-    },
-    "corner-radius-25": {
-      "Value": 2
-    },
-    "corner-radius-300": {
-      "Value": 20
-    },
-    "corner-radius-400": {
-      "Value": 26
-    },
-    "corner-radius-50": {
-      "Value": 4
-    },
-    "corner-radius-500": {
-      "Value": 32
-    },
-    "corner-radius-600": {
-      "Value": 38
-    },
+    "corner-radius-100": { "Value": 8 },
+    "corner-radius-1000": { "Value": 9999 },
+    "corner-radius-200": { "Value": 14 },
+    "corner-radius-25": { "Value": 2 },
+    "corner-radius-300": { "Value": 20 },
+    "corner-radius-400": { "Value": 26 },
+    "corner-radius-50": { "Value": 4 },
+    "corner-radius-500": { "Value": 32 },
+    "corner-radius-600": { "Value": 38 },
     "cyan-100": {
       "IC - dark": "#001d27",
       "IC - dark elevated": "#001d27",
@@ -1217,9 +1124,7 @@
       "dark elevated": "#ffffff47",
       "light": "#00000038"
     },
-    "drop-shadow-elevated-ambient-blur": {
-      "Value": 20
-    },
+    "drop-shadow-elevated-ambient-blur": { "Value": 20 },
     "drop-shadow-elevated-ambient-color": {
       "IC - dark": "#0000001f",
       "IC - dark elevated": "#0000001f",
@@ -1228,12 +1133,8 @@
       "dark elevated": "#0000001f",
       "light": "#0000000a"
     },
-    "drop-shadow-elevated-ambient-y": {
-      "Value": 10
-    },
-    "drop-shadow-elevated-key-blur": {
-      "Value": 16
-    },
+    "drop-shadow-elevated-ambient-y": { "Value": 10 },
+    "drop-shadow-elevated-key-blur": { "Value": 16 },
     "drop-shadow-elevated-key-color": {
       "IC - dark": "#0000002e",
       "IC - dark elevated": "#0000002e",
@@ -1242,12 +1143,8 @@
       "dark elevated": "#0000002e",
       "light": "#0000000f"
     },
-    "drop-shadow-elevated-key-y": {
-      "Value": 4
-    },
-    "family-default": {
-      "Mode 1": "Adobe Clean Spectrum VF"
-    },
+    "drop-shadow-elevated-key-y": { "Value": 4 },
+    "family-default": { "Mode 1": "Adobe Clean Spectrum VF" },
     "fill-primary-color": {
       "IC - dark": "#ffffff36",
       "IC - dark elevated": "#ffffff36",
@@ -1808,60 +1705,24 @@
       "dark elevated": "#fffffff0",
       "light": "#000000ed"
     },
-    "letter-spacing-font-size-100": {
-      "Large": 0.3149999976158142
-    },
-    "letter-spacing-font-size-200": {
-      "Large": 0.23999999463558197
-    },
-    "letter-spacing-font-size-300": {
-      "Large": 0.12999999523162842
-    },
-    "letter-spacing-font-size-400": {
-      "Large": 0
-    },
-    "letter-spacing-font-size-50": {
-      "Large": 0.33000001311302185
-    },
-    "letter-spacing-font-size-500": {
-      "Large": 0
-    },
-    "letter-spacing-font-size-700": {
-      "Large": 0
-    },
-    "letter-spacing-font-size-75": {
-      "Large": 0.36000001430511475
-    },
-    "letter-spacing-font-size-900": {
-      "Large": 0
-    },
-    "list-row-ax-v-gap": {
-      "Value": 8
-    },
-    "list-row-h-gap": {
-      "Value": 16
-    },
-    "list-row-h-padding": {
-      "Value": 16
-    },
-    "list-row-h-padding-to-button": {
-      "Value": 5
-    },
-    "list-row-radius": {
-      "Value": 10
-    },
-    "list-row-reserved-icon-width": {
-      "Value": 24
-    },
-    "list-row-tall-v-padding": {
-      "Value": 9
-    },
-    "list-row-v-padding": {
-      "Value": 11
-    },
-    "list-row-v-padding-to-button": {
-      "Value": 5
-    },
+    "letter-spacing-font-size-100": { "Large": 0.3149999976158142 },
+    "letter-spacing-font-size-200": { "Large": 0.23999999463558197 },
+    "letter-spacing-font-size-300": { "Large": 0.12999999523162842 },
+    "letter-spacing-font-size-400": { "Large": 0 },
+    "letter-spacing-font-size-50": { "Large": 0.33000001311302185 },
+    "letter-spacing-font-size-500": { "Large": 0 },
+    "letter-spacing-font-size-700": { "Large": 0 },
+    "letter-spacing-font-size-75": { "Large": 0.36000001430511475 },
+    "letter-spacing-font-size-900": { "Large": 0 },
+    "list-row-ax-v-gap": { "Value": 8 },
+    "list-row-h-gap": { "Value": 16 },
+    "list-row-h-padding": { "Value": 16 },
+    "list-row-h-padding-to-button": { "Value": 5 },
+    "list-row-radius": { "Value": 10 },
+    "list-row-reserved-icon-width": { "Value": 24 },
+    "list-row-tall-v-padding": { "Value": 9 },
+    "list-row-v-padding": { "Value": 11 },
+    "list-row-v-padding-to-button": { "Value": 5 },
     "magenta-100": {
       "IC - dark": "#3b0016",
       "IC - dark elevated": "#3b0016",
@@ -2974,33 +2835,15 @@
       "dark elevated": "#898989",
       "light": "#727272"
     },
-    "size-100": {
-      "Mode 1": 14
-    },
-    "size-200": {
-      "Mode 1": 16
-    },
-    "size-300": {
-      "Mode 1": 18
-    },
-    "size-400": {
-      "Mode 1": 20
-    },
-    "size-50": {
-      "Mode 1": 11
-    },
-    "size-500": {
-      "Mode 1": 22
-    },
-    "size-700": {
-      "Mode 1": 28
-    },
-    "size-75": {
-      "Mode 1": 12
-    },
-    "size-900": {
-      "Mode 1": 36
-    },
+    "size-100": { "Mode 1": 14 },
+    "size-200": { "Mode 1": 16 },
+    "size-300": { "Mode 1": 18 },
+    "size-400": { "Mode 1": 20 },
+    "size-50": { "Mode 1": 11 },
+    "size-500": { "Mode 1": 22 },
+    "size-700": { "Mode 1": 28 },
+    "size-75": { "Mode 1": 12 },
+    "size-900": { "Mode 1": 36 },
     "slider-thumb-color-default": {
       "IC - dark": "#ffffff8f",
       "IC - dark elevated": "#ffffff8f",
@@ -3025,9 +2868,7 @@
       "dark elevated": "#ffffff47",
       "light": "#00000038"
     },
-    "subheadline": {
-      "Mode 1": null
-    },
+    "subheadline": { "Mode 1": null },
     "subtle-background-color-default": {
       "IC - dark": "#ffffff24",
       "IC - dark elevated": "#ffffff24",
@@ -3060,30 +2901,14 @@
       "dark elevated": "#ffffff2b",
       "light": "#00000026"
     },
-    "toast-border-width": {
-      "Value": 0.33000001311302185
-    },
-    "toast-h-gap": {
-      "Value": 10
-    },
-    "toast-h-padding": {
-      "Value": 16
-    },
-    "toast-h-padding-to-button-singleline": {
-      "Value": 11
-    },
-    "toast-radius": {
-      "Value": 20
-    },
-    "toast-text-v-gap": {
-      "Value": 2
-    },
-    "toast-v-gap": {
-      "Value": 10
-    },
-    "toast-v-padding": {
-      "Value": 16
-    },
+    "toast-border-width": { "Value": 0.33000001311302185 },
+    "toast-h-gap": { "Value": 10 },
+    "toast-h-padding": { "Value": 16 },
+    "toast-h-padding-to-button-singleline": { "Value": 11 },
+    "toast-radius": { "Value": 20 },
+    "toast-text-v-gap": { "Value": 2 },
+    "toast-v-gap": { "Value": 10 },
+    "toast-v-padding": { "Value": 16 },
     "transparent-black-100": {
       "IC - dark": "#0000001f",
       "IC - dark elevated": "#0000001f",
@@ -3420,18 +3245,10 @@
       "dark elevated": "#0b97a4",
       "light": "#087e89"
     },
-    "weight-bold": {
-      "Mode 1": "Bold"
-    },
-    "weight-medium": {
-      "Mode 1": "Medium"
-    },
-    "weight-regular": {
-      "Mode 1": "Regular"
-    },
-    "weight-semibold": {
-      "Mode 1": 600
-    },
+    "weight-bold": { "Mode 1": "Bold" },
+    "weight-medium": { "Mode 1": "Medium" },
+    "weight-regular": { "Mode 1": "Regular" },
+    "weight-semibold": { "Mode 1": 600 },
     "white": {
       "IC - dark": "#ffffff",
       "IC - dark elevated": "#ffffff",

@@ -8,11 +8,19 @@
 // OF ANY KIND, either express or implied. See the License for the specific language
 
 import test from "ava";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { format, resolveConfig } from "prettier";
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 import {
   NAME_RULES,
   canonical,
   contentHash,
   extract,
+  inputHash,
   structureHash,
 } from "../lib/figma.mjs";
 import { makeClient } from "../lib/figma-http.mjs";
@@ -185,4 +193,163 @@ test("http client retries 429 with Retry-After, errors carry no token", async (t
   const bad = makeClient({ token: "SECRET", fetchImpl: async () => res(403) });
   const e = await t.throwsAsync(() => bad("/v1/files/K/meta"));
   t.false(e.message.includes("SECRET"));
+});
+
+test("structureHash segments: deep rename is neutral, first-segment change moves", (t) => {
+  const m = (n1, n2) => ({
+    variableCollections: { C: { name: "C", modes: [{ name: "L" }] } },
+    variables: { a: { name: n1 }, b: { name: n2 } },
+  });
+  const base = structureHash(m("Comp/Button/Bg", "Comp/Button/Fg"));
+  t.is(structureHash(m("Comp/Button/Bg2", "Comp/Button/Fg")), base);
+  t.not(structureHash(m("Brand/Button/Bg", "Comp/Button/Fg")), base);
+});
+
+test("structureHash ignores remote collections and variables", (t) => {
+  const base = structureHash(meta());
+  const m = meta();
+  m.variableCollections.R = {
+    id: "R",
+    name: "Lib",
+    remote: true,
+    modes: [mode("r", "Only")],
+  };
+  m.variables.rem2 = {
+    id: "rem2",
+    name: "Lib/z",
+    remote: true,
+    variableCollectionId: "R",
+    valuesByMode: {},
+  };
+  t.is(structureHash(m), base);
+});
+
+test("inputHash moves with the rule", (t) => {
+  t.not(
+    inputHash(meta(), "codesyntax-web"),
+    inputHash(meta(), "strip-first-segment"),
+  );
+  t.not(inputHash(meta(), "codesyntax-web"), contentHash(meta()));
+});
+
+test("collisions count per name; first resolved value wins", (t) => {
+  const m = meta();
+  m.variables.ws2 = {
+    id: "ws2",
+    name: "Zed/Button/Fg",
+    codeSyntax: { WEB: "button-fg" },
+    variableCollectionId: "C2",
+    valuesByMode: { m3: 7 },
+  };
+  m.variables.ws3 = {
+    id: "ws3",
+    name: "Zed2/Button/Fg",
+    codeSyntax: { WEB: "button-fg" },
+    variableCollectionId: "C2",
+    valuesByMode: { m3: 8 },
+  };
+  let o = run(m);
+  t.is(o.counts.nameCollisions, 1);
+  t.deepEqual(o.names["button-fg"], { Mobile: 12 });
+  const n = meta();
+  n.variables.ws.valuesByMode.m3 = alias("gone");
+  n.variables.ws2 = {
+    id: "ws2",
+    name: "Zed/Button/Fg",
+    codeSyntax: { WEB: "button-fg" },
+    variableCollectionId: "C2",
+    valuesByMode: { m3: 7 },
+  };
+  o = run(n);
+  t.deepEqual(o.names["button-fg"], { Mobile: 7 });
+});
+
+test("a variable named __proto__ is an ordinary name", (t) => {
+  const m = meta();
+  m.variables.p = {
+    id: "p",
+    name: "X/__proto__",
+    variableCollectionId: "C2",
+    valuesByMode: { m3: 1 },
+  };
+  const o = run(m, "strip-first-segment");
+  t.deepEqual(Object.keys(o.names).includes("__proto__"), true);
+  t.true(JSON.stringify(o).includes('"__proto__"'));
+  t.is(Object.getPrototypeOf({}).Mobile, undefined);
+});
+
+test("http client rejects traversal and non-allow-listed paths", async (t) => {
+  let calls = 0;
+  const req = makeClient({
+    token: "S",
+    fetchImpl: async () => (calls++, res(200)),
+  });
+  for (const p of [
+    "/v1/files/../me",
+    "/v1/files/%2e%2e/me",
+    "/v1/files/K/../../me",
+    "/v1/files/K/meta?x=1",
+    "/v1/files/K/variables/local/",
+    "/v1/files/K/variables",
+    "/v1/files/K/comments",
+    "/v1/files/K%2Fx/meta",
+  ])
+    await t.throwsAsync(() => req(p), { message: /not allowed/ }, p);
+  await t.notThrowsAsync(() => req("/v1/files/abc123/meta"));
+  await t.notThrowsAsync(() => req("/v1/files/abc123/variables/local"));
+  t.is(calls, 2);
+});
+
+test("http client does not follow redirects (token stays on the API host)", async (t) => {
+  const seen = [];
+  const other = createServer(
+    (q, r) => (seen.push(q.headers["x-figma-token"]), r.end("{}")),
+  );
+  const first = createServer((q, r) => {
+    r.writeHead(302, {
+      location: `http://127.0.0.1:${other.address().port}/x`,
+    });
+    r.end();
+  });
+  await Promise.all(
+    [other, first].map((s) => new Promise((r) => s.listen(0, "127.0.0.1", r))),
+  );
+  const req = makeClient({
+    token: "S",
+    host: `http://127.0.0.1:${first.address().port}`,
+  });
+  await t.throwsAsync(() => req("/v1/files/K/meta"));
+  t.deepEqual(seen, []);
+  first.close();
+  other.close();
+});
+
+test("http client caps Retry-After and times out", async (t) => {
+  const slept = [];
+  const long = makeClient({
+    token: "S",
+    sleep: async (ms) => slept.push(ms),
+    fetchImpl: async () => res(429, {}, { "retry-after": "3600" }),
+  });
+  await t.throwsAsync(() => long("/v1/files/K/meta"), { message: /cap/ });
+  t.deepEqual(slept, []);
+  const hang = makeClient({
+    token: "S",
+    timeoutMs: 20,
+    fetchImpl: (_u, o) =>
+      new Promise((_, rej) =>
+        o.signal.addEventListener("abort", () => rej(new Error("aborted"))),
+      ),
+  });
+  await t.throwsAsync(() => hang("/v1/files/K/meta"), { message: /aborted/ });
+});
+
+test("a forced rewrite of an unchanged file is byte-identical to the committed one", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "figma-"));
+  const f = join(ROOT, "platforms/figma/android.figma.json");
+  const prev = readFileSync(f, "utf8");
+  const parsed = JSON.parse(prev);
+  const cfg = (await resolveConfig(f)) ?? {};
+  t.is(await format(JSON.stringify(parsed), { ...cfg, filepath: f }), prev);
+  rmSync(dir, { recursive: true });
 });

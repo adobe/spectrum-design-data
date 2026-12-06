@@ -14,7 +14,8 @@ import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { FILES, contentHash, extract } from "./lib/figma.mjs";
+import { format, resolveConfig } from "prettier";
+import { FILES, extract, inputHash } from "./lib/figma.mjs";
 import { makeClient } from "./lib/figma-http.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -24,6 +25,7 @@ const DEFAULT_ENV = join(homedir(), "repos/spectrum-design-data/.env");
 const { values: opt } = parseArgs({
   options: {
     check: { type: "boolean" },
+    force: { type: "boolean" },
     only: { type: "string" },
     "env-file": { type: "string" },
   },
@@ -56,8 +58,8 @@ for (const id of ids) {
   const { meta } = await request(`/v1/files/${key}/variables/local`);
   const path = join(OUT, `${id}.figma.json`);
   const prev = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
-  const hash = contentHash(meta);
-  const same = prev?.contentHash === hash;
+  const hash = inputHash(meta, rule);
+  const same = !opt.force && prev?.contentHash === hash;
   const stamp = `version ${file.version} lastModified ${file.last_touched_at}`;
   if (same) {
     console.log(`${id}: unchanged (${stamp})`);
@@ -79,7 +81,12 @@ for (const id of ids) {
     },
   });
   mkdirSync(OUT, { recursive: true });
-  writeFileSync(path, JSON.stringify(out, null, 1) + "\n");
+  // Format as the repo's prettier does, so a forced rerun of an unchanged file is byte-identical to the committed one.
+  const cfg = (await resolveConfig(path)) ?? {};
+  writeFileSync(
+    path,
+    await format(JSON.stringify(out), { ...cfg, filepath: path }),
+  );
   const c = out.counts;
   console.log(
     `${id}: written ${c.names} names, ${c.unresolvedRemoteAliases} unresolved remote aliases (${stamp})`,

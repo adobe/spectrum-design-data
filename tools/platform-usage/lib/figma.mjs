@@ -36,7 +36,15 @@ export function canonical(v, key) {
   return v;
 }
 
+export const SCHEMA_VERSION = 1;
+// Bump when the name rules or value resolution change, so committed files are rewritten.
+export const RULES_VERSION = 2;
+
 export const contentHash = (meta) => sha(JSON.stringify(canonical(meta)));
+
+// Decides regeneration: the variables hash plus the code that turns it into a file.
+export const inputHash = (meta, rule) =>
+  sha(`${SCHEMA_VERSION}:${RULES_VERSION}:${rule}:${contentHash(meta)}`);
 
 const firstSegment = (n) => n.split("/")[0];
 const stripFirst = (n) => {
@@ -53,14 +61,19 @@ export const NAME_RULES = {
 };
 
 export function structureHash(meta) {
-  const cols = Object.values(meta.variableCollections ?? {});
+  // Local only, like the `collections` field of the output.
+  const cols = Object.values(meta.variableCollections ?? {}).filter(
+    (c) => !c.remote,
+  );
   const uniq = (a) => [...new Set(a)].sort();
   return sha(
     JSON.stringify({
       collections: uniq(cols.map((c) => c.name)),
       modes: uniq(cols.flatMap((c) => c.modes.map((m) => m.name))),
       segments: uniq(
-        Object.values(meta.variables ?? {}).map((v) => firstSegment(v.name)),
+        Object.values(meta.variables ?? {})
+          .filter((v) => !v.remote)
+          .map((v) => firstSegment(v.name)),
       ),
     }),
   );
@@ -128,7 +141,8 @@ export function extract(meta, { platform, rule, source }) {
     unresolvedRemoteAliases: 0,
     unresolvedOtherAliases: 0,
   };
-  const names = {};
+  const names = Object.create(null);
+  const collided = new Set();
   const vars = Object.values(meta.variables ?? {}).sort((a, b) =>
     a.name < b.name ? -1 : a.name > b.name ? 1 : a.id < b.id ? -1 : 1,
   );
@@ -145,19 +159,22 @@ export function extract(meta, { platform, rule, source }) {
     }
     const col = meta.variableCollections[v.variableCollectionId];
     const key = nameOf(v);
-    const entry = (names[key] ??= {});
-    let collided = false;
+    const seen = key in names;
+    const entry = (names[key] ??= Object.create(null));
+    if (seen) collided.add(key);
     for (const mode of col.modes) {
       const raw = v.valuesByMode[mode.modeId];
       if (raw === undefined) continue;
       const r = resolve(meta, raw, mode.name);
       if (r.unresolved === "remote") counts.unresolvedRemoteAliases++;
       else if (r.unresolved) counts.unresolvedOtherAliases++;
-      if (mode.name in entry) collided = true;
-      else entry[mode.name] = r.unresolved ? null : r.value;
+      // On a collision the first resolved value (by sorted variable name, then id) wins.
+      const val = r.unresolved ? null : r.value;
+      if (!(mode.name in entry) || (entry[mode.name] === null && val !== null))
+        entry[mode.name] = val;
     }
-    if (collided) counts.nameCollisions++;
   }
+  counts.nameCollisions = collided.size;
   const sorted = Object.fromEntries(
     Object.keys(names)
       .sort()
@@ -172,14 +189,14 @@ export function extract(meta, { platform, rule, source }) {
   );
   counts.names = Object.keys(sorted).length;
   return {
-    schemaVersion: 1,
+    schemaVersion: SCHEMA_VERSION,
     platform,
     fileKey: source.fileKey,
     fileName: source.fileName,
     version: source.version,
     lastModified: source.lastModified,
     rule,
-    contentHash: contentHash(meta),
+    contentHash: inputHash(meta, rule),
     structureHash: structureHash(meta),
     counts,
     collections: Object.values(meta.variableCollections ?? {})
