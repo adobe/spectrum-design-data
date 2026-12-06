@@ -35,7 +35,7 @@ const manifest = JSON.parse(
 const semver = (version) => version.split(".").map(Number);
 
 test("the foundation pin is a release that is not newer than the dataset", () => {
-  // The pin records the release the manifest was authored against. Dataset releases move without
+  // This cannot detect drift, only a malformed pin or a pin from the future (a typo). The pin records the release the manifest was authored against. Dataset releases move without
   // touching this manifest, so equality would fail on every release; a pin newer than the dataset
   // the test resolves, or a malformed one, is always wrong.
   const match = /^@adobe\/spectrum-design-data@(\d+\.\d+\.\d+)$/.exec(
@@ -228,6 +228,9 @@ test("every relationship the manifest removes names a foundation record, once", 
     assert.equal(op.op, "remove");
     return op.uuid;
   });
+  // The count is pinned so dropping an op (the first or the last included) fails here: no CLI
+  // command shows the applied relationship graph, and SPEC-076 does not change when an op is dropped.
+  assert.equal(removed.length, 511, "number of remove ops");
   assert.equal(new Set(removed).size, removed.length, "duplicate remove ops");
   const dir = join(repo, "packages/design-data/relationships");
   const foundation = new Set(
