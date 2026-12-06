@@ -1183,8 +1183,8 @@ enum FigmaSub {
         /// Figma personal access token (or set FIGMA_TOKEN env var); required unless `--snapshot`
         #[arg(long, env = "FIGMA_TOKEN", hide_env_values = true)]
         token: Option<String>,
-        /// Diff offline against a captured `figma read --format json` snapshot instead of
-        /// calling the Figma API
+        /// Diff offline against a captured `figma read --format json` snapshot (the `meta`
+        /// object) or a raw `variables/local` response, instead of calling the Figma API
         #[arg(long, value_name = "PATH")]
         snapshot: Option<PathBuf>,
         /// Path to a name-mapping override artifact (from `figma audit`); overrides take
@@ -1209,7 +1209,7 @@ enum FigmaSub {
         /// `android`; any case) or a path (contains `/` or ends in `.json`) to a JSON object
         /// `{"figma mode": "design-data mode" | null}` (null leaves that mode out). Targets
         /// must be modes of the dataset; Figma modes the map and the dataset do not cover are
-        /// reported (stderr, and `unmapped_modes` in the JSON). `ios` and `android` keep light and dark and read the
+        /// reported (a warning on stderr in pretty output only; `unmapped_modes` in the JSON, where stderr stays clean). `ios` and `android` keep light and dark and read the
         /// single-mode `Value`/`Mode 1` collections as the mobile scale
         #[arg(long, value_name = "PRESET|PATH")]
         mode_map: Option<String>,
@@ -4931,8 +4931,7 @@ fn load_figma_mode_map(spec: &str) -> miette::Result<figma::import::ModeMap> {
         .into_diagnostic()
         .wrap_err_with(|| format!("failed to read --mode-map file {spec}"))?;
     figma::import::ModeMap::from_json(&text)
-        .into_diagnostic()
-        .wrap_err_with(|| format!("invalid mode map {spec}"))
+        .map_err(|e| miette::miette!("invalid mode map {spec}: {e}"))
 }
 
 /// Refuse a contrast value or a mode-map target the dataset does not define, and list
@@ -5037,12 +5036,6 @@ fn run_figma_diff(
                 "match={} value-mismatch={} figma-only={} design-data-only={} skipped-uncovered={} multi-mode-mismatch={} (renamed={})",
                 c.matched, c.value_mismatch, c.figma_only, c.design_data_only, c.skipped_uncovered, c.multi_mode_mismatch, c.renamed,
             );
-            if !report.unmapped_modes.is_empty() {
-                eprintln!(
-                    "warning: Figma modes covered by neither the mode map nor the dataset (compared against an arbitrary member): {}",
-                    report.unmapped_modes.join(", ")
-                );
-            }
             if !report.unmapped_modes.is_empty() {
                 eprintln!(
                     "warning: Figma modes covered by neither the mode map nor the dataset (compared against an arbitrary member): {}",

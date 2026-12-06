@@ -114,6 +114,36 @@ pub struct DiffReport {
     pub unmapped_modes: Vec<String>,
 }
 
+/// `record` is whichever member of its set the key lookup found first. When the caller
+/// pinned axes (`--contrast`), switch to the member of the same set that carries them,
+/// but only when that member really does: a set with no such member keeps `record`.
+fn pin_pinned_axes<'g>(
+    graph: &'g TokenGraph,
+    record: &'g design_data_core::graph::TokenRecord,
+    pinned: &HashMap<String, String>,
+) -> &'g design_data_core::graph::TokenRecord {
+    let Some(concept_id) = record_concept_id(&record.raw).filter(|_| !pinned.is_empty()) else {
+        return record;
+    };
+    let name_of = |r: &design_data_core::graph::TokenRecord| r.raw.get("name").cloned();
+    let record_name = name_of(record);
+    graph
+        .resolve_concept_in_context(concept_id, pinned)
+        .filter(|candidate| {
+            let candidate_name = name_of(candidate);
+            pinned.iter().all(|(axis, mode)| {
+                let has_axis = |n: &Option<Value>| n.as_ref().and_then(|n| n.get(axis)).is_some();
+                !has_axis(&record_name)
+                    || candidate_name
+                        .as_ref()
+                        .and_then(|n| n.get(axis))
+                        .and_then(Value::as_str)
+                        == Some(mode.as_str())
+            })
+        })
+        .unwrap_or(record)
+}
+
 /// How a diff reads a Figma file beyond the web defaults.
 #[derive(Debug, Clone, Default)]
 pub struct DiffConfig {
@@ -501,6 +531,7 @@ pub fn diff_values_with_config(
         // scale/scheme the top-level record was picked for. Pin the chain to
         // that same axis, matching how a mode-less Figma variable's own alias
         // chain stays on one collection mode (its default) throughout.
+        let record = pin_pinned_axes(graph, record, &cfg.context);
         let leaf = default_source_context(graph, record)
             .map(|ctx| record.resolve_leaf_in_context(graph, &ctx))
             .unwrap_or(leaf);
@@ -546,6 +577,16 @@ pub fn diff_values_with_config(
     // A file missing the `.Color theme`/`.Platform scale` collections can't
     // produce an export payload at all; that's a reason to skip this one
     // pass, not to discard the Figma-driven diff already computed above.
+    // The generator's names are web names and its collections need the web mode
+    // sets, so the pass means nothing (and can fail) for a file named by another rule.
+    if cfg.name_rule != NameRule::Web {
+        entries.sort_by(|a, b| a.name.cmp(&b.name));
+        return Ok(DiffReport {
+            entries,
+            counts,
+            unmapped_modes: Vec::new(),
+        });
+    }
     let export_tokens = crate::mapping::export_tokens(graph)?;
     let specs = crate::mapping::collection_specs(&graph.mode_sets)?;
     let specs = if no_folder_prefix {

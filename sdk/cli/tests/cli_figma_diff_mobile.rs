@@ -278,8 +278,34 @@ fn uncovered_modes_are_reported_and_presets_ignore_case() {
     fs::write(&map, r#"{"light": "light"}"#).unwrap();
     let out = run_in(p, &snap, &["--mode-map", map.to_str().unwrap()]);
     assert!(out.status.success());
+    assert!(out.stderr.is_empty(), "JSON stderr stays clean");
     let report: Value = serde_json::from_slice(&out.stdout).unwrap();
     assert_eq!(report["unmapped_modes"], json!(["dark elevated"]));
+
+    // Pretty output warns once on stderr.
+    let pretty = Command::cargo_bin("design-data")
+        .unwrap()
+        .current_dir(p)
+        .args([
+            "figma",
+            "diff",
+            "--name-rule",
+            "codesyntax-web",
+            "--snapshot",
+        ])
+        .arg(&snap)
+        .args(["--mode-map", map.to_str().unwrap()])
+        .output()
+        .unwrap();
+    let stderr = String::from_utf8_lossy(&pretty.stderr);
+    assert_eq!(stderr.matches("warning:").count(), 1, "{stderr}");
+
+    // Keys that differ only in case are refused.
+    let clash = p.join("clash.json");
+    fs::write(&clash, r#"{"light": "light", "Light": "dark"}"#).unwrap();
+    let bad = run_in(p, &snap, &["--mode-map", clash.to_str().unwrap()]);
+    assert!(!bad.status.success());
+    assert!(String::from_utf8_lossy(&bad.stderr).contains("same mode"));
 
     // The ios preset covers every mode in the file, in any case.
     let out = run_in(p, &snap, &["--mode-map", "IOS", "--contrast", "regular"]);

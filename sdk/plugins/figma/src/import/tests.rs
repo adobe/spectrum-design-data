@@ -3143,6 +3143,8 @@ fn mode_map_presets_and_files() {
         Some("mobile")
     );
     assert!(ModeMap::from_json("[1]").is_err());
+    let err = ModeMap::from_json(r#"{"light": "light", "Light": "dark"}"#).unwrap_err();
+    assert!(err.contains("`Light`") && err.contains("`light`"), "{err}");
 }
 
 #[test]
@@ -3242,4 +3244,47 @@ fn default_config_is_the_web_diff() {
         serde_json::to_string(&b).unwrap()
     );
     assert!(matches!(a.entries[0].class, DiffClass::Match));
+}
+
+#[test]
+fn pinned_contrast_selects_the_member_for_a_single_mode_variable() {
+    let dir = tempfile::tempdir().unwrap();
+    let member = |contrast: &str, uuid: &str, value: &str| {
+        json!({
+            "$schema": "https://example.com/color.json",
+            "name": {"colorRole": "accent", "contrast": contrast, "legacyKey": "accent-color-default"},
+            "value": value,
+            "uuid": uuid,
+            "conceptId": "su-accent",
+        })
+    };
+    // The high member sorts first by uuid, so an unpinned lookup lands on it.
+    let tokens = json!([
+        member("high", "a-high", "#000000"),
+        member("regular", "b-regular", "#ff8000"),
+    ]);
+    std::fs::write(dir.path().join("tokens.json"), tokens.to_string()).unwrap();
+    let mut graph = TokenGraph::from_json_dir(dir.path()).unwrap();
+    graph.mode_sets = vec![design_data_core::graph::ModeSetRecord {
+        file: PathBuf::from("contrast.json"),
+        name: "contrast".to_string(),
+        modes: vec!["regular".to_string(), "high".to_string()],
+        default_mode: "regular".to_string(),
+    }];
+    let mut var = mock_variable("Alias/Accent/Default", "COLOR", vec![("m-1", orange())]);
+    var.code_syntax
+        .insert("WEB".to_string(), "accent-color-default".to_string());
+    let meta = mock_meta_modes(var, &[("m-1", "Mode 1")]);
+
+    let mut cfg = mobile_config("ios");
+    let unpinned = diff_values_with_config(&meta, &graph, None, &cfg).unwrap();
+    assert!(!matches!(unpinned.entries[0].class, DiffClass::Match));
+
+    cfg.context = HashMap::from([("contrast".to_string(), "regular".to_string())]);
+    let pinned = diff_values_with_config(&meta, &graph, None, &cfg).unwrap();
+    assert!(
+        matches!(pinned.entries[0].class, DiffClass::Match),
+        "{:?}",
+        pinned.entries
+    );
 }

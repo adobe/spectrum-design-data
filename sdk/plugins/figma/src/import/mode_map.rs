@@ -49,8 +49,17 @@ impl ModeMap {
     }
 
     /// Parse a JSON object of `{ "figma mode": "design-data mode" | null }`.
-    pub fn from_json(text: &str) -> Result<Self, serde_json::Error> {
-        let raw: HashMap<String, Option<String>> = serde_json::from_str(text)?;
+    pub fn from_json(text: &str) -> Result<Self, String> {
+        let raw: std::collections::BTreeMap<String, Option<String>> =
+            serde_json::from_str(text).map_err(|e| e.to_string())?;
+        let mut seen: HashMap<String, &str> = HashMap::new();
+        for key in raw.keys() {
+            if let Some(other) = seen.insert(key.to_lowercase(), key) {
+                return Err(format!(
+                    "keys `{other}` and `{key}` are the same mode (mode names are case-insensitive)"
+                ));
+            }
+        }
         Ok(Self::from_entries(raw))
     }
 
