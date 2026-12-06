@@ -30,17 +30,29 @@ import {
 import {
   checkRef,
   cloneBare,
+  cloneWarnings,
   commitDate,
   latestTag,
   listTags,
   materialize,
   resolveSha,
 } from "./git.mjs";
+import { ANDROID, extractAndroid } from "./android.mjs";
+import { IOS, extractIos } from "./ios.mjs";
 import { RSP, TOKENS_PACKAGE, extractRsp, tokensPin } from "./rsp.mjs";
 import { SWC, extractSwc } from "./swc.mjs";
 
-export const PLATFORMS = { [SWC.id]: SWC, [RSP.id]: RSP };
+export const PLATFORMS = {
+  [SWC.id]: SWC,
+  [RSP.id]: RSP,
+  [IOS.id]: IOS,
+  [ANDROID.id]: ANDROID,
+};
 export const SCHEMA_VERSION = 1;
+
+// Without --only: a remote run covers the platforms that can be read remotely; local-only platforms (private repositories) are left out.
+export const defaultIds = (remote) =>
+  Object.keys(PLATFORMS).filter((id) => !(remote && PLATFORMS[id].local));
 
 export function outPath(platformsDir, p, kind) {
   return join(
@@ -146,7 +158,11 @@ export function build(p, src, { repo, url, tokensJson, prev, forceJump }) {
     const r =
       p.id === SWC.id
         ? extractSwc(root, opts)
-        : extractRsp(root, loadTokens(tokensPin(root), tokensJson), opts);
+        : p.id === IOS.id
+          ? extractIos(root, opts)
+          : p.id === ANDROID.id
+            ? extractAndroid(root, opts)
+            : extractRsp(root, loadTokens(tokensPin(root), tokensJson), opts);
     return {
       schemaVersion: SCHEMA_VERSION,
       source: {
@@ -218,6 +234,48 @@ export function appliedNames(cli, id, root) {
   };
 }
 
+// A platform with no manifest (Android) is compared with the foundation itself: names that no foundation record or relationship carries.
+export function foundationNames(cli, root) {
+  let keys;
+  try {
+    keys = JSON.parse(
+      execFileSync(cli, ["dump-legacy-keys", "packages/design-data/tokens"], {
+        cwd: root,
+        encoding: "utf8",
+        maxBuffer: 256 * 1024 * 1024,
+        stdio: ["ignore", "pipe", "pipe"],
+      }),
+    );
+  } catch (e) {
+    throw new UsageError(
+      1,
+      `${cli} dump-legacy-keys failed: ${
+        String(e.stderr || e.message)
+          .trim()
+          .split("\n")[0]
+      }`,
+    );
+  }
+  const live = new Set(
+    keys.filter((k) => !k.deprecated).map((k) => k.legacyKey),
+  );
+  const all = new Set(keys.map((k) => k.legacyKey));
+  return { live, all };
+}
+
+export function foundationLines(doc, f) {
+  const notLive = doc.names.filter((n) => !f.live.has(n));
+  const unknown = notLive.filter((n) => !f.all.has(n));
+  const lines = [
+    `vs foundation (${f.live.size} live legacy names): ${doc.names.length - notLive.length} live, ${notLive.length - unknown.length} only in deprecated records, ${unknown.length} not foundation tokens`,
+  ];
+  for (const n of notLive)
+    lines.push(
+      `  ${f.all.has(n) ? "~ deprecated" : "? not in foundation"} ${n}`,
+    );
+  return lines;
+}
+
 // legacyKey of every record in platforms/<id>/extensions/tokens/*.json: names the platform adds itself.
 export function extensionNames(platformsDir, id) {
   const dir = join(platformsDir, id, "extensions/tokens");
@@ -232,8 +290,31 @@ export function extensionNames(platformsDir, id) {
   return sortedUnique(names);
 }
 
+// name -> sorted file names of platforms/<id>/extensions/tokens that define it (unique names, not records).
+export function extensionSources(platformsDir, id) {
+  const dir = join(platformsDir, id, "extensions/tokens");
+  const out = new Map();
+  if (!existsSync(dir)) return out;
+  for (const f of readdirSync(dir)
+    .filter((f) => f.endsWith(".json"))
+    .sort()) {
+    for (const rec of JSON.parse(readFileSync(join(dir, f), "utf8"))) {
+      const n = rec?.name?.legacyKey ?? rec?.name?.property;
+      if (n) out.set(n, [...new Set([...(out.get(n) ?? []), f])].sort());
+    }
+  }
+  return out;
+}
+
 // Report-only comparison; changes nothing. Returns lines and whether the committed file would change.
-export function diffReport(doc, prev, applied, extension) {
+export function diffReport(
+  doc,
+  prev,
+  applied,
+  extension,
+  unshipped = false,
+  sources = new Map(),
+) {
   const lines = [];
   const cur = doc.names;
   let changed = false;
@@ -269,6 +350,22 @@ export function diffReport(doc, prev, applied, extension) {
     );
     for (const n of gap) lines.push(`  + ${n}`);
     for (const n of d.removed) lines.push(`  - ${n}`);
+    // Records the platform keeps for its recipes (stopgaps, legacy lists) that the package does not generate.
+    const shipped = new Set(cur);
+    const stop = extension.filter((n) => !shipped.has(n));
+    if (unshipped) {
+      lines.push(
+        `platform-owned extension names the package does not ship: ${stop.length} of ${extension.length}`,
+      );
+      const by = new Map();
+      for (const n of stop) {
+        const k = (sources.get(n) ?? ["?"]).join(" + ");
+        by.set(k, (by.get(k) ?? 0) + 1);
+      }
+      for (const [k, c] of [...by].sort())
+        lines.push(`  by source file: ${k}: ${c}`);
+      for (const n of stop) lines.push(`  ! ${n}`);
+    }
   }
   return { lines, changed };
 }
@@ -288,14 +385,30 @@ export async function run({
   cli,
   tokensJson,
   outFile,
+  skipMissing = false,
+  now,
   log = console.log,
 }) {
   let changed = false;
+  let ran = 0;
   for (const id of ids) {
     const p = PLATFORMS[id];
     if (!p) throw new UsageError(1, `unknown platform: ${id}`);
     const where = { repo: repoFor(p), url: urlFor(p) };
+    if (skipMissing && p.local && !existsSync(join(where.repo, ".git"))) {
+      log(`${id}: skipped: no local clone at ${where.repo}`);
+      continue;
+    }
+    ran++;
     const src = resolveSource(p, { ...where, ref, kind });
+    if (p.local && !where.url)
+      for (const w of cloneWarnings(
+        where.repo,
+        src.sha,
+        commitDate(where.repo, src.sha),
+        now,
+      ))
+        log(`${id}: warning: ${w}`);
     const path = outFile ?? outPath(platformsDir, p, src.kind);
     const prev = readPrev(path);
     const stamp = `${src.ref} ${src.sha.slice(0, 9)} ${src.kind}`;
@@ -315,13 +428,19 @@ export async function run({
     }
     const doc = build(p, src, { ...where, tokensJson, prev, forceJump });
     if (diff) {
-      const applied = cli ? appliedNames(cli, id, dirname(platformsDir)) : null;
+      const root = dirname(platformsDir);
+      const applied =
+        cli && p.hasManifest !== false ? appliedNames(cli, id, root) : null;
       const r = diffReport(
         doc,
         prev,
         applied,
         extensionNames(platformsDir, id),
+        p.local,
+        extensionSources(platformsDir, id),
       );
+      if (cli && p.hasManifest === false)
+        r.lines.push(...foundationLines(doc, foundationNames(cli, root)));
       log(`${id}: ${doc.names.length} names at ${stamp}`);
       for (const l of r.lines) log(l);
       changed ||= r.changed;
@@ -334,5 +453,7 @@ export async function run({
       `${id}: written ${doc.names.length} names (${stamp})${prev && prev.structureHash !== doc.structureHash ? "; structure fingerprint changed: run the AI structure check" : ""}`,
     );
   }
+  if (ran === 0)
+    throw new UsageError(1, "no platform could run: no local clone found");
   return (check || diff) && changed ? 2 : 0;
 }
