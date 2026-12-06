@@ -1,0 +1,157 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/platform-metrics-history.json",
+  "title": "Platform metrics history line",
+  "description": "One line of platforms/metrics/history.jsonl: the compact metrics of one platform report. Additional properties are allowed everywhere so new sections (for example Figma) can be added without a schema break.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "snapshot",
+    "asOf",
+    "liveFoundationRecords",
+    "platforms",
+    "pairwise",
+    "platformLevel"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "snapshot": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Snapshot key: the explicit date when one was given, else the repo commit. One line per key."
+    },
+    "asOf": {
+      "type": "object",
+      "required": ["repoSha", "cliVersion"],
+      "properties": {
+        "repoSha": { "type": "string" },
+        "datasetVersion": { "type": ["string", "null"] },
+        "cliVersion": { "type": "string" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "liveNonWireframeFoundationRecords": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "liveFoundationRecords": { "type": "integer", "minimum": 0 },
+    "platforms": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/definitions/platform" }
+    },
+    "pairwise": {
+      "type": "object",
+      "required": ["pairs", "sharedByAll", "sharedByNone"],
+      "properties": {
+        "pairs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["a", "b", "both", "union", "jaccard"],
+            "properties": {
+              "a": { "type": "string" },
+              "b": { "type": "string" },
+              "both": { "type": "integer", "minimum": 0 },
+              "union": { "type": "integer", "minimum": 0 },
+              "jaccard": { "type": "number", "minimum": 0, "maximum": 1 }
+            }
+          }
+        },
+        "sharedByAll": { "type": "integer", "minimum": 0 },
+        "sharedByNone": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "platformLevel": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["computed", "members"],
+        "properties": {
+          "computed": { "type": "boolean" },
+          "members": { "type": "array", "items": { "type": "string" } },
+          "missing": { "type": "array", "items": { "type": "string" } },
+          "staleMembers": { "type": "array", "items": { "type": "string" } },
+          "union": { "type": "integer", "minimum": 0 },
+          "unionShare": { "type": "number" },
+          "intersection": { "type": "integer", "minimum": 0 },
+          "intersectionShare": { "type": "number" }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "platform": {
+      "type": "object",
+      "required": [
+        "asOf",
+        "stale",
+        "shipped",
+        "wireframeApplied",
+        "used",
+        "deprecatedReliance",
+        "recipeGaps"
+      ],
+      "properties": {
+        "asOf": {
+          "type": "object",
+          "required": ["foundationPin", "sourceRef"],
+          "properties": {
+            "foundationPin": { "type": "string" },
+            "sourceRef": { "type": "string" },
+            "sourceRefDetail": { "type": ["string", "null"] }
+          }
+        },
+        "stale": { "type": "boolean" },
+        "recordsUnstable": { "type": ["boolean", "null"] },
+        "shipped": {
+          "type": "object",
+          "required": [
+            "live",
+            "share",
+            "unchanged",
+            "overridden",
+            "notShipped",
+            "platformOnly"
+          ],
+          "properties": {
+            "live": { "type": "integer", "minimum": 0 },
+            "share": { "type": "number", "minimum": 0, "maximum": 100 },
+            "unchanged": { "type": "integer", "minimum": 0 },
+            "overridden": { "type": "integer", "minimum": 0 },
+            "notShipped": { "type": "integer", "minimum": 0 },
+            "platformOnly": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "wireframeApplied": { "type": "integer", "minimum": 0 },
+        "used": {
+          "oneOf": [
+            { "const": "not measured" },
+            {
+              "type": "object",
+              "required": ["liveRecords", "share"],
+              "properties": {
+                "liveRecords": { "type": "integer", "minimum": 0 },
+                "share": { "type": "number", "minimum": 0, "maximum": 100 }
+              }
+            }
+          ]
+        },
+        "valueDifferences": {
+          "type": "object",
+          "properties": {
+            "names": { "type": ["integer", "null"] },
+            "unstableNames": { "type": ["integer", "null"] }
+          }
+        },
+        "deprecatedReliance": {
+          "description": "Counts of deprecated-only legacy names the platform still lists, split as the report splits them. Keys are whatever numeric fields the report carries.",
+          "oneOf": [
+            { "const": "not computed" },
+            {
+              "type": "object",
+              "additionalProperties": { "type": "number" }
+            }
+          ]
+        },
+        "recipeGaps": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    }
+  }
+}

@@ -39,6 +39,7 @@ test("recordMetrics counts shipped share over live non-wireframe records", (t) =
   t.is(m.shippedLive, 3);
   t.is(m.shippedShare, 75);
   t.is(m.overridden, 1);
+  t.is(m.overriddenLive, 1);
   t.is(m.extension, 1);
   t.is(m.wireframeApplied, 1);
   t.is(m.foundationExcluded, 2);

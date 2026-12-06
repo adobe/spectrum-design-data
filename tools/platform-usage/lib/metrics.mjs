@@ -104,12 +104,16 @@ export function recordMetrics(foundation, records) {
   const live = liveFoundation(foundation);
   const applied = new Set(records.map((r) => r.uuid));
   let overridden = 0;
+  let overriddenLive = 0;
   let extension = 0;
   let wireframeApplied = 0;
   for (const r of records) {
     const f = fByUuid.get(r.uuid);
     if (!f) extension++;
-    else if (stable(f) !== stable(r)) overridden++;
+    else if (stable(f) !== stable(r)) {
+      overridden++;
+      if (live.has(r.uuid)) overriddenLive++;
+    }
     if (isWireframe(r)) wireframeApplied++;
   }
   const shipped = new Set([...applied].filter((u) => live.has(u)));
@@ -120,6 +124,7 @@ export function recordMetrics(foundation, records) {
     shippedLive: shipped.size,
     shippedShare: pct(shipped.size, live.size),
     overridden,
+    overriddenLive,
     extension,
     wireframeApplied,
     shipped,

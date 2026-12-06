@@ -26,13 +26,17 @@ import {
   sourceDetailFromReadme,
   sourceRefFromReadme,
 } from "./lib/readme.mjs";
+import { compactReport, upsertHistory } from "./lib/history.mjs";
 import { buildReport, renderMarkdown } from "./lib/report.mjs";
+import { HISTORY_PATH, validateHistoryText } from "./lib/validate-history.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const DATA = "packages/design-data";
 
-const { values: opt } = parseArgs({
+const { values: opt, positionals } = parseArgs({
+  allowPositionals: true,
   options: {
+    history: { type: "string" },
     cli: { type: "string" },
     out: { type: "string" },
     date: { type: "string" },
@@ -205,7 +209,21 @@ const report = buildReport({
 });
 
 const md = renderMarkdown(report);
-if (opt.out) {
+if (positionals[0] === "history") {
+  const path = resolve(opt.history ?? HISTORY_PATH);
+  const next = upsertHistory(
+    existsSync(path) ? readFileSync(path, "utf8") : "",
+    compactReport(report),
+  );
+  const errors = validateHistoryText(next);
+  if (errors.length) {
+    console.error(`history is invalid, nothing written:\n${errors.join("\n")}`);
+    process.exit(1);
+  }
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, next);
+  console.error(`wrote ${path}`);
+} else if (opt.out) {
   mkdirSync(opt.out, { recursive: true });
   writeFileSync(
     join(opt.out, "platform-metrics.json"),
