@@ -78,19 +78,18 @@
           "relationship": { "property": "corner-radius", "part": "track" },
           "relativeTo": "height"
         },
-        "strokeWidth": {
-          "relationship": { "property": "border-width", "part": "track" }
-        },
-        "fill": [
+        "strokeWidth": [
           {
-            "relationship": {
-              "property": "color",
-              "attribute": "background",
-              "part": "track"
-            }
+            "relationship": { "property": "border-width", "part": "track" }
           },
           {
             "when": { "facets": { "checked": "checked" } },
+            "value": 0,
+            "priority": 1
+          }
+        ],
+        "fill": [
+          {
             "relationship": {
               "property": "color",
               "attribute": "background",
@@ -121,30 +120,6 @@
               "attribute": "border",
               "part": "track"
             }
-          },
-          {
-            "when": { "facets": { "checked": "checked" } },
-            "relationship": {
-              "property": "color",
-              "attribute": "background",
-              "part": "track"
-            }
-          },
-          {
-            "when": {
-              "options": { "isEmphasized": true },
-              "facets": { "checked": "checked" }
-            },
-            "relationship": { "property": "content-color", "part": "track" }
-          },
-          {
-            "when": { "facets": { "checked": "checked", "disabled": "true" } },
-            "relationship": {
-              "property": "color",
-              "attribute": "background",
-              "part": "track"
-            },
-            "priority": 11
           }
         ]
       }
@@ -177,23 +152,6 @@
               "attribute": "background",
               "part": "handle"
             }
-          },
-          {
-            "when": { "facets": { "checked": "checked" } },
-            "relationship": {
-              "property": "color",
-              "attribute": "background",
-              "part": "handle"
-            }
-          },
-          {
-            "when": { "facets": { "checked": "checked", "disabled": "true" } },
-            "relationship": {
-              "property": "color",
-              "attribute": "background",
-              "part": "handle"
-            },
-            "priority": 11
           }
         ]
       }
