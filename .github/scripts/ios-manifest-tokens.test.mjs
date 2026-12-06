@@ -13,7 +13,8 @@
 
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -44,6 +45,23 @@ function matches(record, query) {
     return Array.isArray(have) ? have.includes(want) : String(have) === want;
   });
 }
+const stable = (v) =>
+  Array.isArray(v)
+    ? `[${v.map(stable).join(",")}]`
+    : v && typeof v === "object"
+      ? `{${Object.keys(v)
+          .sort()
+          .map((k) => `${JSON.stringify(k)}:${stable(v[k])}`)
+          .join(",")}}`
+      : JSON.stringify(v);
+// Identity of an iOS-own record: a short hash of its name object (names repeat across the
+// imported records, so the fixture is a sorted multiset).
+const recordKey = (t) =>
+  createHash("sha1").update(stable(t.name)).digest("hex").slice(0, 12);
+const ownRecordsFixture = join(
+  repo,
+  ".github/scripts/fixtures/ios-own-records.json",
+);
 const queryAll = (...extra) =>
   JSON.parse(
     run("query", ...extra, "--filter", "property=*", "--format", "json"),
@@ -131,6 +149,15 @@ test("ios manifest yields the shipped Spectrum iOS token set", () => {
   const own = platformFiles("tokens").flat().length;
   const dropped = foundation.filter((r) => excludes.some((q) => matches(r, q)));
   assert.equal(applied.length, foundation.length - dropped.length + own);
+  assert.ok(
+    excludes.includes("colorScheme=wireframe"),
+    "the manifest excludes the wireframe mode",
+  );
+  assert.deepEqual(
+    applied.filter((r) => r.name?.colorScheme === "wireframe").length,
+    0,
+    "wireframe records applied",
+  );
   const foundationIds = new Set(foundation.map((r) => r.uuid));
   const appliedFoundation = applied.filter((r) => foundationIds.has(r.uuid));
   assert.equal(appliedFoundation.length, foundation.length - dropped.length);
@@ -377,4 +404,22 @@ test("the names the tests assert are not named by an imported record", () => {
   ]) {
     assert.ok(!imported.has(name), `${name} is named by an imported record`);
   }
+});
+
+test("the iOS-own records are the committed set", () => {
+  // The platform's own records (stopgap, iOS-only, imported) change only when someone edits the
+  // extension files; regenerate the fixture with UPDATE_OWN_RECORDS=1 and review the diff.
+  const keys = platformFiles("tokens").flat().map(recordKey).sort();
+  if (process.env.UPDATE_OWN_RECORDS) {
+    writeFileSync(ownRecordsFixture, `${JSON.stringify(keys, null, 0)}\n`);
+  }
+  const want = JSON.parse(readFileSync(ownRecordsFixture, "utf8"));
+  const count = (list) =>
+    list.reduce((m, k) => m.set(k, (m.get(k) ?? 0) + 1), new Map());
+  const have = count(keys);
+  const wanted = count(want);
+  const diff = (a, b) =>
+    [...a].filter(([k, n]) => n > (b.get(k) ?? 0)).map(([k]) => k);
+  assert.deepEqual(diff(wanted, have), [], "own records removed");
+  assert.deepEqual(diff(have, wanted), [], "own records added");
 });

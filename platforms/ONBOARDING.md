@@ -12,7 +12,7 @@ The commands below assume `design-data` is that binary.
 ## Add a platform
 
 1. **Register the id** in `packages/design-data/registry/platform-implementations.json`
-   (the manifest's `platform` field must match it).
+   (the manifest's `platform` field should match an id there).
 
 2. **Create `platforms/<id>/manifest.json`**, copying the shape of
    [`web-components/manifest.json`](web-components/manifest.json): `specVersion`,
@@ -36,8 +36,9 @@ The commands below assume `design-data` is that binary.
    ```
 
    Point the manifest at the file (`"includeNames": "include-names.json"`).
-   `design-data platform names --platform <id>` prints what an existing manifest ships in
-   the same shape; before and after converting an `exclude` manifest the two outputs must match.
+   `design-data platform names --platform <id>` prints what an existing manifest ships as
+   `includeNames` JSON (`tokens` is the same list as `include-names.json`; `relationships` is also
+   printed). Before and after converting an `exclude` manifest the two outputs must match.
    `web-components` is converted; the other platforms are being converted.
 
 6. **Ownership.** Add or reassign your line in `.github/CODEOWNERS` (one line per path; the
