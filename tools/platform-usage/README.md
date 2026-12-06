@@ -30,3 +30,140 @@ Per implementation: applied records, foundation records excluded, **shipped** sh
 **Platform level** groups implementations (default `web` = web-components + react-spectrum, `mobile` = ios + android; override with `--groups`, a JSON object of group to member ids). A group computes from the members that exist and says which are missing. It reports union, intersection, per-implementation unique and beyond-intersection counts, and the web-only / mobile-only / both / neither foundation split.
 
 The "as of" block lists the repo commit, CLI version, each manifest's foundation pin and the `name@sha` source reference read from the platform README, or `not recorded` with the reason; a tag and date are added when the README gives them next to the reference. The JSON carries `schemaVersion`.
+
+## Figma extractor
+
+`figma-extract.mjs` writes two files per platform, `platforms/figma/<id>.figma.json` (normalized) and `platforms/figma/<id>.snapshot.json` (reduced raw, see below) for `web`, `ios`, `android`, from the official Figma main files (`S2 / Web`, `S2 / iOS`, `S2 / Android`; never a branch or the exporter's POC file). No AI in the data path. It sends GET requests only: the HTTP layer (`lib/figma-http.mjs`) refuses any other method and any path that is not `/v1/files/<key>/meta` or `/v1/files/<key>/variables/local` (an allow-list regex, so `..`, `%` and query strings are rejected). It does not follow redirects, caps `Retry-After` at 60 s and times out each request, retries 429 with `Retry-After` or backoff, and never puts the token in an error.
+
+```bash
+node tools/platform-usage/figma-extract.mjs            # fetch all three, rewrite only the files whose variables changed
+node tools/platform-usage/figma-extract.mjs --check    # no writes; exit 0 unchanged, 2 changed
+node tools/platform-usage/figma-extract.mjs --only ios
+node tools/platform-usage/figma-extract.mjs --force    # rewrite even if unchanged (byte-identical when Figma is unchanged)
+```
+
+The token is `FIGMA_TOKEN` from the environment, else from a file holding a `FIGMA_TOKEN=` line (`--token-file <path>`; quotes and an inline `# comment` are not part of the value). The token must be printable ASCII; otherwise the run stops with a message that does not show it. An empty `FIGMA_TOKEN` is an error. Tests use hand-made fixtures and never need it.
+
+**Change detection.** Per file: `GET /v1/files/:key/meta` (version, last modified), then `GET /v1/files/:key/variables/local`. A file is regenerated only when `contentHash` differs. It hashes the key-sorted variables response (with `variableIds` order normalized, because Figma returns it in a different order per call) together with the schema and rules versions, so a change to the name rules or schema also rewrites the files. An unchanged file is not rewritten. There is no `fetchedAt`: the file carries the `version` and `lastModified` of the fetch that last changed it, so an unchanged Figma file gives a byte-identical file.
+
+**Reduced raw snapshot (`<id>.snapshot.json`).** A `VariablesMeta` (`variableCollections` and `variables`, keys sorted, prettier-formatted) that `design-data figma diff --snapshot` accepts unchanged, so the platform alignment numbers can be reproduced offline. It keeps only what the diff loader reads: per variable `id`, `key` (the loader requires it), `name`, `resolvedType`, `variableCollectionId`, `valuesByMode`, plus `remote` and `hiddenFromPublishing` when true and `codeSyntax.WEB` when present; per collection `id`, `key`, `name`, `defaultModeId`, `modes`, plus `remote` when true. Descriptions, scopes, `variableIds`, other `codeSyntax` platforms and collection flags are dropped. It is written by the same run, is compared by content (a missing or stale snapshot is rewritten and counts as changed for `--check`, without touching an unchanged `figma.json`), and a rerun on unchanged Figma data is byte-identical.
+
+```bash
+design-data figma diff --snapshot platforms/figma/ios.snapshot.json --manifest platforms/ios/manifest.json \
+  --name-rule codesyntax-web --mode-map ios --contrast regular        # 351 match, 6 multi-mode mismatch, 138 figma-only
+design-data figma diff --snapshot platforms/figma/android.snapshot.json \
+  --name-rule codesyntax-web --mode-map android --contrast regular    # 88 match, 11 value mismatch, 10 multi-mode mismatch, 37 figma-only
+```
+
+The snapshot carries no Figma version stamp (a stamp would add a field the diff loader does not read; the version and date are in `<id>.figma.json`). It includes remote-library variable keys, ids and collection names: identifiers only, from public Figma data. The numbers are for the committed data (iOS version `2428815285578071184`, Android `2429248474906256990`); they move when the snapshots are refreshed. The web file uses the default flags. `test/figma-snapshot.test.js` asserts the iOS and Android numbers through the real CLI when a built `design-data` is found (`DESIGN_DATA_CLI`, or `sdk/target/{release,debug}`), and skips that test otherwise.
+
+**Schema (`schemaVersion` 1).**
+
+| Field                                                        | Meaning                                                                                                                                                                                                                                                                                                                                |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `platform`, `fileKey`, `fileName`, `version`, `lastModified` | Stamp of the fetch that produced the content                                                                                                                                                                                                                                                                                           |
+| `rule`                                                       | Name rule: `strip-first-segment` (web: drop the first path segment, keep case) or `codesyntax-web` (iOS, Android: `codeSyntax.WEB`, else drop the first segment, lowercase, `/` to `-`). Both live in `NAME_RULES` in `lib/figma.mjs`; the file uses the platform's rule.                                                              |
+| `contentHash`                                                | Regeneration hash (see above)                                                                                                                                                                                                                                                                                                          |
+| `structureHash`                                              | Hash of sorted local collection names, mode names and first path segments. Compare it with the previous value to run a structure review only when the structure moved.                                                                                                                                                                 |
+| `counts`                                                     | `variables`, `local`, `hidden`, `remote`, `names`, `nameCollisions` (names produced by more than one variable: modes merged; per mode the first resolved value by sorted variable name then id wins), `unresolvedRemoteAliases` (alias to a remote or absent variable: value `null`), `unresolvedOtherAliases` (cycle or missing mode) |
+| `collections`                                                | Local collections with their mode names                                                                                                                                                                                                                                                                                                |
+| `names`                                                      | `{ name: { mode: value } }`, sorted. Aliases are followed per mode name (default mode as fallback); the color-with-opacity shape folds a 0 to 100 opacity into the alpha. Colors are `#rrggbb` or `#rrggbbaa` (8-bit alpha); numbers, strings and booleans are as stored. Hidden and remote variables are not listed, only counted.    |
+
+Remote library variables (System Colors, the remote `S2.Color-theme`) are not resolved; the unresolved count is the report. Typography name exceptions in the web rule are not applied here.
+
+**Exit codes.** 0 unchanged (or written, without `--check`), 2 changed (`--check` only), 1 usage or config (bad flag, unknown platform, missing or invalid token), 3 network or HTTP error (including rate-limit give-up and redirects), 4 malformed response (nothing is written).
+
+**Daily schedule (not created by this slice).** On the machine that holds the token, run once a day:
+
+```bash
+node tools/platform-usage/figma-extract.mjs --check; rc=$?
+if [ $rc -eq 2 ]; then node tools/platform-usage/figma-extract.mjs; else exit $rc; fi
+```
+
+Run `--check` first and the full extractor only on exit code 2 (changed); exit 0 ends the job quietly and any error code is passed on. Any scheduler works, for example cron (`0 7 * * * cd <repo> && <command above>`) or a launchd agent with `StartCalendarInterval` at hour 7 that runs the same command from the repo root, with `FIGMA_TOKEN` in its environment or env file. The job only rewrites files and reports; opening a PR is a later slice.
+
+## Usage extractors (`usage-extract.mjs`)
+
+Deterministic extractors that write `platforms/<id>/usage.json` for the two web implementations and the two mobile ones (iOS, Android): the design-data token names the implementation ships. No AI is in the data path, the implementation repos are read only (files come out of `git archive` into a scratch directory, never from the working tree), and a rerun on the same ref is byte-identical (no timestamps; `source.date` is the commit date).
+
+```bash
+node tools/platform-usage/usage-extract.mjs                       # latest release tag of every platform -> platforms/<id>/usage.json
+node tools/platform-usage/usage-extract.mjs --check               # tags only: exit 0 unchanged, 2 changed
+node tools/platform-usage/usage-extract.mjs --diff --cli path/to/design-data   # report only, writes nothing
+node tools/platform-usage/usage-extract.mjs --only react-spectrum --ref main   # snapshot -> usage.next.json (kind next)
+```
+
+Options: `--only <id[,id]>` (`web-components`, `react-spectrum`, `ios`, `android`), `--repo <path>` (one platform; default `~/Spectrum/spectrum-web-components`, `~/Spectrum/react-spectrum`, `~/Spectrum/spectrum-tokens-ios`, `~/Spectrum/spectrum-tokens-android`), `--remote` or `--remote-url <url>` (read tags and a shallow blobless clone from GitHub instead of a local checkout; no secret is needed; a remote must be an `https://` or `file://` url or an absolute path, and a ref may not start with `-` or contain whitespace, so neither can reach git as an option; the two mobile platforms refuse both flags: their repositories are private and are read from a local checkout only). Without `--only`, `--remote` and `--remote-url` cover only the platforms that can be read remotely (the two web ones). Without `--only` and without a remote flag every platform is considered, and a mobile platform whose clone is missing prints `<id>: skipped: no local clone at <path>` and is left out; the exit code follows the platforms that ran, and a run in which none ran exits 1. With `--only`, a missing clone is an error, `--ref <tag|branch>`, `--kind release|next` (default `release` for a release tag, else `next`; `next` on a release tag is rejected), `--tokens-json <variables.json>` (React Spectrum; otherwise `npm pack @adobe/spectrum-tokens@<pin>` into a scratch directory, where the pin is read from the s2 `package.json`), `--out <file>`, `--force` (rewrite even when unchanged), `--force-jump`.
+
+Exit codes: `0` unchanged or written, `2` changed (`--check`, `--diff`), `1` usage or config, `3` network, `4` unrecognized structure.
+
+### Schema
+
+```json
+{
+  "schemaVersion": 1,
+  "source": {
+    "repo": "adobe/react-spectrum",
+    "ref": "@react-spectrum/s2@1.9.0",
+    "sha": "...",
+    "kind": "release",
+    "date": "2026-12-01"
+  },
+  "extractor": { "name": "usage-extract/rsp", "version": "1" },
+  "structureHash": "...",
+  "names": ["sorted", "legacy-key", "names"]
+}
+```
+
+`names` are legacy token keys, the form the manifests and `design-data platform names` use. Extra fields per platform:
+
+* **web-components** (`gen2-*` tags): `names` are the `--swc-*` names defined in `gen2/packages/swc/stylesheets/tokens.css` (shipped: 1,771 at `gen2-2.0.0-beta.7`). `referenced.tokenCalls` are the `token("...")` names and `referenced.cssVars` the `var(--swc-...)` names in component CSS (every `.css` under `gen2/packages/swc` except `tokens.css`, plus `gen2/packages/icons/src/stylesheets`; comments stripped, `node_modules` and dot directories skipped; `TOKEN(` matches too, as CSS function names are case-insensitive, and custom property names are case-sensitive, so `--swc-theme--sizeM` is kept whole). A `cssVars` name can be a component-local custom property rather than a token; the report intersects it with the foundation.
+
+* **react-spectrum** (`@react-spectrum/s2@*` tags): `literals` are the first string argument of `getToken`, `colorToken`, `weirdColorToken`, `fontSizeToken`, `shadowToken` and `rawColorToken` in `packages/@react-spectrum/s2/style/*.ts` (173), `scalePrefixes` are the `colorScale('<p>')` and `simpleColorScale('<p>')` prefixes (26), and `names` is every `<prefix>-<number>` token plus the literals, closed over `{alias}` references in the pinned `@adobe/spectrum-tokens` `variables.json` (587). The scan covers the s2 `style/` and `src/` directories (`src/` holds no token helper call today; a call added there is picked up). It leaves out `@react-spectrum/ai` and `s2/scripts/buildPageCss.mjs`, which reference 5 more names (`accent-content-color-down`, `accent-content-color-hover` and three margin multipliers): those are separate packages and a docs build script, not the s2 style macro. `tokensPackage` records that pin. `generateOverlayColorScale` adds no names: it reads `transparent-white-*`, which `simpleColorScale` already covers.
+
+* **ios** (tags `x.y.z`): `names` are the `designName:` values of the metadata switch in `Sources/SpectrumTokens/GeneratedFiles/SP*Token.generated.swift`, verbatim: Swift's camelCase case names are not used, the design names are already the kebab legacy keys (2,272 at `2.7.0`, equal to `.github/scripts/fixtures/ios-shipped-names.json`). `deprecated` lists the names whose `deprecatedComment` is set (170; they are still shipped, so they stay in `names`). `irregularNames` lists names that are not plain kebab-case, kept as written: `button-trailing-list-\u26d4icon-only-h-padding` carries a U+26D4 character in the package itself, so no manifest name can match it (it shows as "used but not applied" in `--diff`). Each token file's `/// Represents the design token, **`x`**.` doc line must agree with its metadata.
+
+* **android** (tags `v<x>.<y>.<z>`; betas are not releases): `names` are the `Design token \`x\`.`KDoc names of the enum entries in`spectrum\_tokens\_core/.../core/generated/Spectrum\*Token.generated.kt`(154 at`v1.0.0`: color 118, font size 20, relative measurement 9, font weight 4, font family 2, font style 1). The other six enums (gradient stop, measurement, multiplier, opacity, text align, text transform) are empty at `v1.0.0\`; the fingerprint records which files are empty, so one that gains entries changes it. Each entry's camelCase name must match its KDoc name. The Figma path of the Android repo is not read: it needs a token and is a separate slice.
+
+`usage.json` is the latest release; a `--ref main` snapshot goes to `usage.next.json` and is not committed.
+
+Comments are removed with a string-aware scanner before any pattern runs (`/* */` in CSS; `/* */` and `//` in TypeScript), so a commented-out `--swc-*` definition or `getToken('x')` adds nothing and a trailing `// getToken(bar)` raises nothing. `export const <name>Token = ...` in `tokens.ts` is recognized as a helper declaration like `export function`. A repository with no tags works with an explicit `--ref`; without one it exits 1 (no release tag: fetch the tags or pass `--ref`). `npm pack` runs with `--ignore-scripts`, and scratch directories are removed on SIGINT and SIGTERM (exit 130 and 143).
+
+### Failing loudly
+
+The extractor exits 4 instead of writing a wrong set when: a path it reads is missing; `tokens.css` has no `:root` block or no names; a `token()` call has a non-literal argument; `tokens.ts` stops exporting one of the helpers, or exports a new `*Token` or `*ColorScale` helper; a helper name appears outside `tokens.ts` other than as `helper('literal')` (an alias, an indirect or computed use, a non-literal argument); a file imports a name `tokens.ts` does not export, or aliases one; the referenced SWC `token()` set is empty or either referenced set drops more than 10% from the committed file; a literal name is not in `variables.json`; an alias target is missing; the s2 package does not pin the tokens package exactly; or the name count moves more than 10% from the committed file (`--force-jump` after a human has looked). The `structureHash` is a SHA-256 over what the extractor relies on (paths, regexes, helper names, which files call them), not over the names. When it changes between runs the run says so: that is the signal for an AI check of the new structure, and nothing else needs one.
+
+### Diff against the manifest
+
+`--diff` prints names added and removed against the committed `usage.json`, and, with `--cli`, against the applied manifest. The applied set is `design-data platform names <id>` (token legacy keys and relationship uuids) with each relationship uuid mapped to its legacy key through `dump-legacy-keys`. That list holds foundation records only, so names the platform adds itself (`extensions/tokens/*.json`, 43 for web-components) never appear in it; the diff lists them as platform-owned, not as missing. Applied names that only a deprecated relationship record carries are counted apart from live ones. For iOS it also lists the platform-owned extension names the package does not ship (the button and switch stopgap records the recipes still bind, and records keyed by property name: 68 of 388 at `2.7.0`, counted as unique names and printed per source file: 23 button stopgap, 16 switch stopgap (the 39 stopgap names the iOS README lists), 29 in `imported.tokens.json`). Android has no manifest: with `--cli`, `--diff` compares its names with the foundation instead (`dump-legacy-keys`): live names, names only a deprecated record carries, and names no foundation record has (30 at `v1.0.0`). A missing committed `usage.json` means every name counts as added, so `--diff` exits 2 there, as `--check` does. Nothing here edits a manifest. `platforms/android/` holds only `usage.json`; `report.mjs` and the validators skip a platform directory without a manifest.
+
+### Schedule recipe (documented, not wired)
+
+Web platforms run from a scheduled workflow with `--remote`. iOS and Android run on a machine that has local clones of the two token repositories (a MacBook schedule), because their repositories are private and the extractor uses no network and no credentials; refresh the clones first (`git fetch --tags`), since tags are read from the local clone.
+
+1. Daily: `usage-extract.mjs --check` (web: `--remote --check`). Exit 0: stop. Exit 2: run `usage-extract.mjs` for the changed platform (`--only ios`, `--only android`) and open a review with the changed `usage.json` (report only until the manifests read `usage.json`).
+2. Weekly: `usage-extract.mjs --only ios --ref main --kind next` (and `android`), which writes `usage.next.json` (not committed).
+   Tags are read from the local clone and nothing here touches the network, so the schedule must run `git fetch --tags` in each clone first. A run on a local clone also prints warnings (never errors): the newest release tag is more than 90 days old, `FETCH_HEAD` is missing or older than 7 days, or the release tag's commit is on none of `origin/HEAD`, `origin/main`, `origin/master`, `main`, `master` (a tag cut from a release branch is accepted, because the data is still that release's).
+   `--check` compares tags only, for every extractor: it reads no file contents. A file removed from a clone between tags (a small change under the 10% guard) is seen when the tag moves: the full run reports a changed `structureHash` (or the name diff), and `--diff` shows the name changes at any time.
+3. When a run prints that the structure fingerprint changed, or exits 4, run the AI structure check before trusting the output. The `structureHash` change is the only trigger for it.
+
+`--check` compares `source.{repo,ref,sha,kind}` only. After changing an extractor, rerun with `--force`.
+
+### Handover
+
+A platform team copies `lib/usage/<platform>.mjs` and `lib/usage/common.mjs` (or runs the CLI), runs it in its own release workflow, and commits `usage.json` next to the manifest. The schema above is the contract; the extractor name and version identify what produced a file.
+
+## Declared names (`include-names.mjs`)
+
+Writes `platforms/<platform>/include-names.json` (`{"tokens": [...]}`, sorted): the names in the platform's committed `usage.json` that are foundation token legacy keys, read with `dump-legacy-keys` from `--cli`. It is the source of the manifest's `includeNames`.
+
+```bash
+node tools/platform-usage/include-names.mjs --cli path/to/design-data          # write (default platform web-components)
+node tools/platform-usage/include-names.mjs --check --cli path/to/design-data  # write nothing; exit 2 when stale
+```
+
+Exit codes: 0 written or current, 1 `usage.json` has no `names` array (nothing is written), 2 stale (`--check`). `--dir` points at another platform directory.
+
+## History
+
+`node tools/platform-usage/report.mjs history [--history path] [--date YYYY-MM-DD] [--cli ...] [--swc-repo ...]` runs the report and writes its compact metrics as one sorted-key JSON line to `platforms/metrics/history.jsonl` (schema: `platforms/metrics/history.schema.json`). The snapshot key is `--date`, else the repo commit; re-running for the same key replaces that line. The file is validated before it is written. The docs-site page "Platform alignment" renders this file at build time. Both the line and the schema accept additional fields.

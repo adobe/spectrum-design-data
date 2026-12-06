@@ -1183,8 +1183,8 @@ enum FigmaSub {
         /// Figma personal access token (or set FIGMA_TOKEN env var); required unless `--snapshot`
         #[arg(long, env = "FIGMA_TOKEN", hide_env_values = true)]
         token: Option<String>,
-        /// Diff offline against a captured `figma read --format json` snapshot instead of
-        /// calling the Figma API
+        /// Diff offline against a captured `figma read --format json` snapshot (the `meta`
+        /// object) or a raw `variables/local` response, instead of calling the Figma API
         #[arg(long, value_name = "PATH")]
         snapshot: Option<PathBuf>,
         /// Path to a name-mapping override artifact (from `figma audit`); overrides take
@@ -1200,6 +1200,24 @@ enum FigmaSub {
         /// --no-folder-prefix`) instead of `colorTheme/`/`platformScale/` names
         #[arg(long)]
         no_folder_prefix: bool,
+        /// How Figma variable names map to token names: `web` strips the first path
+        /// segment; `codesyntax-web` (mobile files) reads `codeSyntax.WEB`, else strips the
+        /// first segment, lowercases and joins with `-`, and skips hidden variables
+        #[arg(long, value_enum, default_value_t = FigmaNameRule::Web)]
+        name_rule: FigmaNameRule,
+        /// Map the file's mode names to design-data modes: a preset (`web`, `ios`,
+        /// `android`; any case) or a path (contains `/` or ends in `.json`) to a JSON object
+        /// `{"figma mode": "design-data mode" | null}` (null leaves that mode out). Targets
+        /// must be modes of the dataset; Figma modes the map and the dataset do not cover are
+        /// reported (a warning on stderr in pretty output only; `unmapped_modes` in the JSON, where stderr stays clean). `ios` and `android` keep light and dark and read the
+        /// single-mode `Value`/`Mode 1` collections as the mobile scale
+        #[arg(long, value_name = "PRESET|PATH")]
+        mode_map: Option<String>,
+        /// Pin the contrast axis (`regular` or `high`, as the dataset defines them) when a
+        /// token has members per contrast mode. It changes nothing for a token without
+        /// contrast members, which is the case for the current iOS, Android and web files
+        #[arg(long, value_name = "MODE")]
+        contrast: Option<String>,
         /// Output format (pretty or json)
         #[arg(long, value_enum, default_value_t = OutputFormat::Pretty)]
         format: OutputFormat,
@@ -2196,6 +2214,7 @@ fn run_render(
         label,
         icon,
         text_metrics,
+        icon_rotation: None,
         width,
         slots,
     };
@@ -4848,7 +4867,15 @@ fn load_figma_diff_inputs(
         let text = std::fs::read_to_string(snapshot_path)
             .into_diagnostic()
             .wrap_err_with(|| format!("failed to read snapshot {}", snapshot_path.display()))?;
-        serde_json::from_str(&text)
+        // `figma read --format json` writes the `meta` object; a raw `variables/local`
+        // response wraps it as `{ "status", "error", "meta" }`.
+        let mut raw: serde_json::Value = serde_json::from_str(&text)
+            .into_diagnostic()
+            .wrap_err_with(|| format!("failed to parse snapshot {}", snapshot_path.display()))?;
+        if let Some(meta) = raw.get_mut("meta").map(serde_json::Value::take) {
+            raw = meta;
+        }
+        serde_json::from_value(raw)
             .into_diagnostic()
             .wrap_err_with(|| format!("failed to parse snapshot {}", snapshot_path.display()))?
     } else {
@@ -4876,26 +4903,122 @@ fn load_figma_diff_inputs(
     Ok((meta, mapping_map, graph))
 }
 
+/// Name rule for `figma diff`.
+#[derive(Clone, Copy, Debug, clap::ValueEnum)]
+enum FigmaNameRule {
+    Web,
+    CodesyntaxWeb,
+}
+
+impl From<FigmaNameRule> for figma::import::NameRule {
+    fn from(rule: FigmaNameRule) -> Self {
+        match rule {
+            FigmaNameRule::Web => Self::Web,
+            FigmaNameRule::CodesyntaxWeb => Self::CodesyntaxWeb,
+        }
+    }
+}
+
+/// A `--mode-map` value: a preset name (any case), else a path (it contains a
+/// path separator or ends in `.json`) to a JSON file.
+fn load_figma_mode_map(spec: &str) -> miette::Result<figma::import::ModeMap> {
+    if let Some(preset) = figma::import::ModeMap::preset(&spec.to_lowercase()) {
+        return Ok(preset);
+    }
+    if !(spec.contains(['/', '\\']) || spec.ends_with(".json")) {
+        miette::bail!("--mode-map `{spec}` is not a preset (web, ios, android); a file path must contain a `/` or end in `.json`");
+    }
+    let text = std::fs::read_to_string(spec)
+        .into_diagnostic()
+        .wrap_err_with(|| format!("failed to read --mode-map file {spec}"))?;
+    figma::import::ModeMap::from_json(&text)
+        .map_err(|e| miette::miette!("invalid mode map {spec}: {e}"))
+}
+
+/// Refuse a contrast value or a mode-map target the dataset does not define, and list
+/// the Figma modes (of collections with more than one) that neither the map nor the
+/// dataset covers: those resolve against an arbitrary default member, so they are
+/// reported rather than refused (a partial map is a fair way to look at one mode).
+fn check_figma_diff_modes(
+    cfg: &figma::import::DiffConfig,
+    graph: &TokenGraph,
+    meta: &figma::types::VariablesMeta,
+) -> miette::Result<Vec<String>> {
+    let known: std::collections::BTreeSet<&str> = graph
+        .mode_sets
+        .iter()
+        .flat_map(|m| m.modes.iter().map(String::as_str))
+        .collect();
+    let list = |modes: &mut dyn Iterator<Item = &str>| modes.collect::<Vec<_>>().join(", ");
+    if let Some(contrast) = cfg.context.get("contrast") {
+        let mut valid = graph
+            .mode_sets
+            .iter()
+            .filter(|m| m.name == "contrast")
+            .flat_map(|m| m.modes.iter().map(String::as_str));
+        let valid: Vec<&str> = valid.by_ref().collect();
+        if !valid.contains(&contrast.as_str()) {
+            miette::bail!(
+                "--contrast `{contrast}` is not a contrast mode of this dataset (valid: {})",
+                valid.join(", ")
+            );
+        }
+    }
+    let Some(map) = &cfg.mode_map else {
+        return Ok(Vec::new());
+    };
+    if let Some(bad) = map.targets().into_iter().find(|t| !known.contains(t)) {
+        miette::bail!(
+            "mode map target `{bad}` is not a mode of this dataset (valid: {})",
+            list(&mut known.iter().copied())
+        );
+    }
+    let mut unmapped: Vec<String> = meta
+        .variable_collections
+        .values()
+        .filter(|c| !c.remote && c.modes.len() > 1)
+        .flat_map(|c| c.modes.iter().map(|m| m.name.clone()))
+        .filter(|n| !map.lists(n) && !known.contains(n.to_lowercase().as_str()))
+        .collect();
+    unmapped.sort();
+    unmapped.dedup();
+    Ok(unmapped)
+}
+
+fn load_figma_diff_config(
+    no_folder_prefix: bool,
+    name_rule: FigmaNameRule,
+    mode_map: Option<&str>,
+    contrast: Option<&str>,
+) -> miette::Result<figma::import::DiffConfig> {
+    Ok(figma::import::DiffConfig {
+        no_folder_prefix,
+        name_rule: name_rule.into(),
+        mode_map: mode_map.map(load_figma_mode_map).transpose()?,
+        context: contrast
+            .map(|c| HashMap::from([("contrast".to_string(), c.to_lowercase())]))
+            .unwrap_or_default(),
+    })
+}
+
 fn run_figma_diff(
     file_key: Option<&str>,
     token: Option<&str>,
     snapshot: Option<&Path>,
     mapping: Option<&Path>,
     manifest: Option<&Path>,
-    no_folder_prefix: bool,
+    cfg: &figma::import::DiffConfig,
     format: OutputFormat,
 ) -> miette::Result<ExitCode> {
     let (meta, mapping_map, graph) =
         load_figma_diff_inputs(file_key, token, snapshot, mapping, manifest)?;
+    let unmapped_modes = check_figma_diff_modes(cfg, &graph, &meta)?;
 
     // 3. Diff.
-    let report = figma::import::diff_values_with_options(
-        &meta,
-        &graph,
-        mapping_map.as_ref(),
-        no_folder_prefix,
-    )
-    .map_err(|e| miette::miette!("{e}"))?;
+    let mut report =
+        figma::import::diff_values_with_config(&meta, &graph, mapping_map.as_ref(), cfg)
+            .map_err(|e| miette::miette!("{e}"))?;
+    report.unmapped_modes = unmapped_modes;
 
     match format {
         OutputFormat::Json => {
@@ -4914,6 +5037,12 @@ fn run_figma_diff(
                 "match={} value-mismatch={} figma-only={} design-data-only={} skipped-uncovered={} multi-mode-mismatch={} (renamed={})",
                 c.matched, c.value_mismatch, c.figma_only, c.design_data_only, c.skipped_uncovered, c.multi_mode_mismatch, c.renamed,
             );
+            if !report.unmapped_modes.is_empty() {
+                eprintln!(
+                    "warning: Figma modes covered by neither the mode map nor the dataset (compared against an arbitrary member): {}",
+                    report.unmapped_modes.join(", ")
+                );
+            }
             for entry in report
                 .entries
                 .iter()
@@ -6291,16 +6420,27 @@ fn main() -> ExitCode {
                 mapping,
                 manifest,
                 no_folder_prefix,
+                name_rule,
+                mode_map,
+                contrast,
                 format,
-            } => run_figma_diff(
-                file_key.as_deref(),
-                token.as_deref(),
-                snapshot.as_deref(),
-                mapping.as_deref(),
-                manifest.as_deref(),
+            } => load_figma_diff_config(
                 no_folder_prefix,
-                format,
-            ),
+                name_rule,
+                mode_map.as_deref(),
+                contrast.as_deref(),
+            )
+            .and_then(|cfg| {
+                run_figma_diff(
+                    file_key.as_deref(),
+                    token.as_deref(),
+                    snapshot.as_deref(),
+                    mapping.as_deref(),
+                    manifest.as_deref(),
+                    &cfg,
+                    format,
+                )
+            }),
             FigmaSub::Pair {
                 file_key,
                 token,

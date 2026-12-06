@@ -348,6 +348,9 @@ pub struct RenderRequest {
     pub text_metrics: Option<TextMetrics>,
     /// Components that fill the component's slots (`slots` request field), by slot name.
     pub slots: HashMap<String, Vec<SlotFill>>,
+    /// Set only by a nested part's `with.iconRotation`: replaces the rotation of every content icon.
+    #[serde(skip)]
+    pub icon_rotation: Option<f64>,
 }
 
 /// One fill of a slot: a component and the options it is drawn with (spec: component-visuals.md,
@@ -2420,6 +2423,27 @@ fn part_icon<'a>(
     match choices.get(format!("{set}:{name}")).and_then(Value::as_str) {
         Some(key) => (Some(icon), Some(key), None),
         None => (Some(icon), None, Some(drawing_miss(set, name, &req.size))),
+    }
+}
+
+/// The icon a nested part's literal `with.icon` names: the first of `workflow` then `ui` whose
+/// icons the nested recipe's content icon can draw. An unknown name keeps `workflow`, so the
+/// part draws the placeholder and says why.
+fn literal_icon(nested: &CompiledVariant, name: &str) -> IconOverride {
+    let known = |set: &str| {
+        let key = format!("{set}:{name}");
+        nested
+            .parts
+            .values()
+            .any(|p| p["iconChoices"].get(&key).is_some())
+    };
+    let set = ["workflow", "ui"]
+        .into_iter()
+        .find(|s| known(s))
+        .unwrap_or("workflow");
+    IconOverride::Icon {
+        set: set.into(),
+        name: name.into(),
     }
 }
 
@@ -6259,8 +6283,13 @@ fn solve_root(
             ));
         }
         let (icon, key, miss) = part_icon(part, req);
-        if matches!(req.icon, Some(IconOverride::Icon { .. })) && is_content_icon(part).0 {
-            n.rotation = None;
+        if is_content_icon(part).0 {
+            if matches!(req.icon, Some(IconOverride::Icon { .. })) {
+                n.rotation = None;
+            }
+            if req.icon_rotation.is_some() {
+                n.rotation = req.icon_rotation;
+            }
         }
         n.icon = icon.map(|mut icon| {
             icon.drawing = key.and_then(|k| variant.drawings.get(k)).cloned();
@@ -6627,7 +6656,7 @@ struct Nested {
 
 /// Solve a `component` part's embedded recipe (see `CompileCx::compile_nested`). The nested
 /// request has its own component and size, the host's mode and text metrics, no states (the
-/// host's hover, down and focus do not reach it) and no icon override; `with`
+/// host's hover, down and focus do not reach it) and no icon override except a string `with.icon`; `with`
 /// options (and its `label`, the nested text) are literals or `{ "option": name }`, read from the host request.
 /// A `label` that reads a presence flag (`true`, the host has no string `label` option) takes the
 /// request's label; `false` or an empty request label leaves the nested label empty.
@@ -6713,6 +6742,7 @@ fn solve_component(cx: &mut Ctx, id: &str, part: &Value, host: &Host<'_>) -> Opt
     let mut options = HashMap::new();
     let mut label = String::new();
     let mut icon = None;
+    let mut icon_rotation = None;
     let mut states: Vec<String> = Vec::new();
     for (name, v) in part
         .get("with")
@@ -6753,9 +6783,22 @@ fn solve_component(cx: &mut Ctx, id: &str, part: &Value, host: &Host<'_>) -> Opt
                 // The host's label option is a presence flag: the request label is the copy.
                 label = cx.req.label.clone();
             }
+        } else if name == "iconRotation" {
+            icon_rotation = v.as_f64().filter(|r| [0.0, 90.0, 180.0, 270.0].contains(r));
         } else if name == "icon" {
             if v == Value::Bool(true) && matches!(cx.req.icon, Some(IconOverride::Icon { .. })) {
                 icon = cx.req.icon.clone();
+            } else if let Some(name) = v.as_str() {
+                icon = Some(literal_icon(&variant, name));
+                if variant
+                    .parts
+                    .values()
+                    .any(|p| is_content_icon(p).0 && p.get("iconChoices").is_none())
+                {
+                    cx.diags.push(format!(
+                        "component part '{id}': no icon catalog is loaded, so with.icon '{name}' is assumed to be a workflow icon"
+                    ));
+                }
             }
         } else if !v.is_null() {
             options.insert(name.clone(), v);
@@ -6763,6 +6806,7 @@ fn solve_component(cx: &mut Ctx, id: &str, part: &Value, host: &Host<'_>) -> Opt
     }
     let req = RenderRequest {
         icon,
+        icon_rotation,
         component: part.get("component")?.as_str()?.to_string(),
         size: part.get("nestedSize")?.as_str()?.to_string(),
         options,
@@ -6945,7 +6989,15 @@ fn solve_slot(cx: &mut Ctx, id: &str, part: &Value) -> Vec<Nested> {
             .unwrap_or_default();
         // shortcut: a fill option whose value is an object with an `option` key is read as a
         // host binding by `solve_component`; no component option has such a value.
-        with.extend(fill.options.iter().map(|(k, v)| (k.clone(), v.clone())));
+        // A fill's string `icon` and its `iconRotation` are not honored (only a recipe's own `with` sets them).
+        with.extend(
+            fill.options
+                .iter()
+                .filter(|(k, v)| {
+                    !(k.as_str() == "icon" && v.is_string()) && k.as_str() != "iconRotation"
+                })
+                .map(|(k, v)| (k.clone(), v.clone())),
+        );
         if let Some(state) = &fill.state {
             with.insert("state".into(), state.as_str().into());
         }
@@ -11707,6 +11759,63 @@ mod tests {
     }
 
     #[test]
+    fn a_literal_with_icon_diagnoses_a_missing_catalog_only_for_a_content_icon() {
+        let diags = |g: &TokenGraph, component: &str, with: Value| {
+            let r = host(serde_json::json!({
+                "r": { "kind": "box", "children": ["b"] },
+                "b": comp(component, with)
+            }));
+            nest_scene(g, &r, "m", &[], &[]).unwrap().diagnostics
+        };
+        let g = nest_graph(&[]);
+        let named = serde_json::json!({ "icon": "calendar" });
+        let silent = diags(
+            &g,
+            "help-text",
+            serde_json::json!({ "text": "Hi", "icon": "calendar" }),
+        );
+        assert!(
+            silent.is_empty(),
+            "no content icon, catalog loaded: {silent:?}"
+        );
+        assert!(diags(&g, "action-button", named.clone()).is_empty());
+        let bare = nest_graph(&[]).with_icons(vec![]);
+        let d = diags(&bare, "action-button", named);
+        assert!(
+            d.iter().any(|d| d.contains("no icon catalog is loaded")),
+            "{d:?}"
+        );
+    }
+
+    #[test]
+    fn a_slot_fills_string_icon_option_is_ignored() {
+        let r = slot_host(actions_slot(serde_json::json!({})));
+        let icon = |opts: Value| {
+            let s = slot_scene(&r, fills(&[("action-button", opts)]));
+            let n = s.nodes.iter().find(|n| n.icon.is_some()).unwrap();
+            n.icon.as_ref().map(|i| i.name.clone())
+        };
+        assert_eq!(
+            icon(serde_json::json!({ "icon": "calendar" })),
+            Some("add".into())
+        );
+        assert_eq!(icon(Value::Null), Some("add".into()));
+        // `icon: true` on a fill still forwards the host request's icon.
+        let g = nest_graph(&[]);
+        let g = &link_nested(g, "accordion", &r);
+        let mut rq = req(&[]);
+        rq.component = "accordion".into();
+        rq.icon = Some(IconOverride::Icon {
+            set: "workflow".into(),
+            name: "calendar".into(),
+        });
+        rq.slots = fills(&[("action-button", serde_json::json!({ "icon": true }))]);
+        let s = build_scene(g, &r, &rq).unwrap();
+        let n = s.nodes.iter().find(|n| n.icon.is_some()).unwrap();
+        assert_eq!(n.icon.as_ref().map(|i| i.name.as_str()), Some("calendar"));
+    }
+
+    #[test]
     fn a_request_slot_key_that_matches_no_slot_warns() {
         let r = slot_host(actions_slot(serde_json::json!({})));
         let warns = |key: &str| {
@@ -12070,6 +12179,113 @@ mod tests {
         });
         assert_eq!(chevron(calendar), (Some("calendar".into()), None));
         assert_eq!(chevron(Some(IconOverride::None)).0, Some("chevron".into()));
+    }
+
+    #[test]
+    fn a_literal_with_icon_names_the_nested_content_icon() {
+        let g = nest_graph(&[]);
+        let icon = |with: Value| {
+            let r = host(serde_json::json!({
+                "r": { "kind": "box", "children": ["b"] },
+                "b": comp("action-button", with)
+            }));
+            let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+            let n = part(&s, "b.icon").unwrap().clone();
+            (n.icon.map(|i| (i.set, i.name)), s.diagnostics)
+        };
+        let named = |set: &str, name: &str| Some((set.to_string(), name.to_string()));
+        let (got, diags) = icon(serde_json::json!({ "icon": "calendar" }));
+        assert_eq!((got, diags.len()), (named("workflow", "calendar"), 0));
+        let (got, diags) = icon(serde_json::json!({ "icon": "checkmark" }));
+        assert_eq!((got, diags.len()), (named("ui", "checkmark"), 0));
+        let (got, diags) = icon(serde_json::json!({ "icon": "no-such-icon" }));
+        assert_eq!(got, named("workflow", "no-such-icon"));
+        assert!(
+            diags.iter().any(|d| d.contains("no-such-icon")),
+            "{diags:?}"
+        );
+        // `add` is in both sets: workflow wins.
+        let (got, _) = icon(serde_json::json!({ "icon": "add" }));
+        assert_eq!(got, named("workflow", "add"));
+        // `true` with no request icon keeps the nested default.
+        let (got, _) = icon(serde_json::json!({ "icon": true }));
+        assert_eq!(got, named("workflow", "add"));
+    }
+
+    #[test]
+    fn a_nested_icon_rotation_replaces_the_content_icon_rotation_only() {
+        let g = nest_graph(&[]);
+        let rot = |component: &str, with: Value| {
+            let r = host(serde_json::json!({
+                "r": { "kind": "box", "children": ["b"] },
+                "b": comp(component, with)
+            }));
+            let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+            let icon = part(&s, "b.icon").map(|n| n.rotation);
+            let others: Vec<_> = s
+                .nodes
+                .iter()
+                .filter(|n| n.kind != "icon" && n.rotation.is_some())
+                .map(|n| n.part.clone())
+                .collect();
+            (icon, others)
+        };
+        // The in-field button's own chevron is fixed at 90.
+        assert_eq!(
+            rot("in-field-button", serde_json::json!({})).0,
+            Some(Some(90.0))
+        );
+        for (given, want) in [(0, 0.0), (90, 90.0), (180, 180.0), (270, 270.0)] {
+            for icon in [serde_json::json!(true), serde_json::json!("chevron")] {
+                let (got, others) = rot(
+                    "in-field-button",
+                    serde_json::json!({ "icon": icon, "iconRotation": given }),
+                );
+                assert_eq!(got, Some(Some(want)), "{icon} {given}");
+                assert!(others.is_empty(), "{others:?}");
+            }
+        }
+        // Only a content icon is rotated, and an invalid angle is ignored by the engine.
+        let (got, _) = rot("in-field-button", serde_json::json!({ "iconRotation": 45 }));
+        assert_eq!(got, Some(Some(90.0)));
+        // A nested component without a content icon ignores the key.
+        let (got, others) = rot(
+            "help-text",
+            serde_json::json!({ "text": "Hi", "icon": true, "iconRotation": 90 }),
+        );
+        assert_eq!(got.flatten(), None);
+        assert!(others.is_empty(), "{others:?}");
+    }
+
+    #[test]
+    fn a_nested_icon_rotation_leaves_a_non_content_icon_upright() {
+        let g = nest_graph(&[]);
+        let r = host(serde_json::json!({
+            "r": { "kind": "box", "children": ["b"] },
+            "b": comp("checkbox", serde_json::json!({ "isSelected": true, "icon": true, "iconRotation": 90 }))
+        }));
+        let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+        let mark = s
+            .nodes
+            .iter()
+            .find(|n| n.part == "b.checkmark")
+            .expect("checkmark drawn");
+        assert_eq!(mark.rotation, None);
+    }
+
+    #[test]
+    fn a_slot_fills_icon_rotation_is_ignored() {
+        let r = slot_host(actions_slot(serde_json::json!({})));
+        let rotation = |opts: Value| {
+            let s = slot_scene(&r, fills(&[("action-button", opts)]));
+            s.nodes.iter().find(|n| n.icon.is_some()).unwrap().rotation
+        };
+        let base = rotation(Value::Null);
+        assert_eq!(rotation(serde_json::json!({ "iconRotation": 180 })), base);
+        assert_eq!(
+            rotation(serde_json::json!({ "icon": true, "iconRotation": 180 })),
+            base
+        );
     }
 
     #[test]

@@ -255,6 +255,7 @@ fn requests(name: &str, recipe: &Value, component: &Value) -> Vec<(String, Rende
             icon: None,
             text_metrics: None,
             slots: Default::default(),
+            icon_rotation: None,
             width: None,
         }
     };
@@ -485,8 +486,9 @@ fn a_facets_clause_draws_the_same_scene_as_the_option_form() {
         .clone();
     let mut recipe = faceted.clone();
     *recipe
-        .pointer_mut("/parts/track/props/fill/1/when")
-        .expect("track fill rule") = serde_json::json!({ "options": { "isSelected": true } });
+        .pointer_mut("/parts/track/props/strokeWidth/1/when")
+        .expect("track stroke-width rule") =
+        serde_json::json!({ "options": { "isSelected": true } });
     assert_ne!(recipe, faceted);
     let svg = |recipe: &Value, selected: bool| {
         let req = RenderRequest {

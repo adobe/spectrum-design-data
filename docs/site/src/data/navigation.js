@@ -18,6 +18,7 @@ export default {
     { text: "AI", url: "/ai/" },
     { text: "Articles", url: "/articles/" },
     { text: "Specification", url: "/spec/" },
+    { text: "Platform alignment", url: "/platform-alignment/" },
     { text: "Tools", url: "/tools/" },
   ],
   bottom: [],

@@ -116,8 +116,24 @@ pub(crate) fn check_option(
 ) -> Option<String> {
     // `icon: true` forwards the host request's icon, not an option (spec: component-visuals.md).
     if name == "icon" {
-        return (value != &Value::Bool(true))
-            .then(|| "'icon' must be `true` (it forwards the host request's icon)".to_string());
+        let named = value.as_str().is_some_and(|n| {
+            !n.is_empty()
+                && n.split('-').all(|w| {
+                    !w.is_empty()
+                        && w.chars()
+                            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
+                })
+        });
+        return (value != &Value::Bool(true) && !named).then(|| {
+            "'icon' must be `true` (forwards the host request's icon) or a kebab-case icon name"
+                .to_string()
+        });
+    }
+    if name == "iconRotation" {
+        return (!value
+            .as_u64()
+            .is_some_and(|r| [0, 90, 180, 270].contains(&r)))
+        .then(|| "'iconRotation' must be 0, 90, 180 or 270".to_string());
     }
     // `label` is the nested request's text, not an option (spec: component-visuals.md, Options).
     let label = serde_json::json!({ "type": "string" });
@@ -249,6 +265,14 @@ impl ValidationRule for Rule {
                     if let Some(reason) = check_option(graph, v, &nested_comp.raw, opt, value) {
                         bad(&format!("{path}/with/{opt}"), reason);
                     }
+                }
+                if part.pointer("/with/iconRotation").is_some()
+                    && part.pointer("/with/icon").is_none()
+                {
+                    bad(
+                        &format!("{path}/with/iconRotation"),
+                        "'iconRotation' needs `with.icon` (`true` or an icon name)".into(),
+                    );
                 }
                 let nested_scale = recipe.raw.get("sizeScale").and_then(Value::as_object);
                 for size in v
@@ -384,10 +408,42 @@ mod tests {
     }
 
     #[test]
-    fn icon_true_forwards_the_request_icon_and_nothing_else_is_allowed() {
+    fn icon_rotation_is_a_quarter_turn_and_needs_with_icon() {
+        let run_with = |with: Value| run(&graph(parts(nested(with, ok_map())), vec![]));
+        for r in [0, 90, 180, 270] {
+            assert!(run_with(json!({"icon": true, "iconRotation": r})).is_empty());
+            assert!(run_with(json!({"icon": "chevron", "iconRotation": r})).is_empty());
+        }
+        for bad in [
+            json!(45),
+            json!(-90),
+            json!(360),
+            json!("90"),
+            json!(true),
+            json!(90.5),
+            json!(90.0),
+            json!({"option": "x"}),
+            Value::Null,
+        ] {
+            let got = run_with(json!({"icon": true, "iconRotation": bad}));
+            assert_eq!(got.len(), 1, "{bad}: {got:?}");
+        }
+        assert_eq!(run_with(json!({"iconRotation": 90})).len(), 1);
+    }
+
+    #[test]
+    fn icon_is_true_or_a_kebab_case_name_and_nothing_else() {
         let ok = |with: Value| run(&graph(parts(nested(with, ok_map())), vec![]));
         assert!(ok(json!({"icon": true})).is_empty());
-        assert_eq!(ok(json!({"icon": "edit"})).len(), 1);
+        assert!(ok(json!({"icon": "chevron-left"})).is_empty());
+        assert!(ok(json!({"icon": "a1-b2"})).is_empty());
+        assert_eq!(ok(json!({"icon": "ui:chevron"})).len(), 1);
+        assert_eq!(ok(json!({"icon": "Edit"})).len(), 1);
+        assert_eq!(ok(json!({"icon": ""})).len(), 1);
+        for bad in ["a--b", "-a", "a-", "a b", "a/b"] {
+            assert_eq!(ok(json!({"icon": bad})).len(), 1, "{bad}");
+        }
+        assert_eq!(ok(json!({"icon": false})).len(), 1);
         assert_eq!(ok(json!({"icon": {"option": "tone"}})).len(), 1);
     }
 

@@ -1,0 +1,10 @@
+{
+  "layer": 2,
+  "errors": [
+    {
+      "rule_id": "SPEC-089",
+      "severity": "error",
+      "message_pattern": ".*action.*toolbar.*iconRotation.*needs.*with\\.icon.*"
+    }
+  ]
+}

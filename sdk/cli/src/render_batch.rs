@@ -158,6 +158,7 @@ pub fn run_batch(
                 .ok_or_else(|| format!("no visual recipe for '{}'", st.component))?
                 .raw;
             let req = RenderRequest {
+                icon_rotation: None,
                 component: env.0.canonical_component(&st.component).to_string(),
                 size: st.size.clone(),
                 states: st.states.clone(),

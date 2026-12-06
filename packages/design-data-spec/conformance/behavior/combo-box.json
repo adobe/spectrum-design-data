@@ -1,0 +1,461 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "combo-box",
+  "pins": {
+    "state": ["isOpen", "menuTrigger"],
+    "wcag": [
+      {
+        "criterion": "1.3.1",
+        "level": "A",
+        "title": "Info and Relationships"
+      },
+      {
+        "criterion": "2.1.1",
+        "level": "A",
+        "title": "Keyboard"
+      },
+      {
+        "criterion": "4.1.2",
+        "level": "A",
+        "title": "Name, Role, Value"
+      }
+    ],
+    "parts": {
+      "field": {
+        "role": "combobox",
+        "focus": "tab-stop",
+        "handles": ["navigate-options", "activate", "dismiss"]
+      },
+      "menu-container": {
+        "focus": "none"
+      }
+    }
+  },
+  "vectors": [
+    {
+      "name": "typing opens the list with no item focused",
+      "start": {
+        "items": [{}, {}, {}]
+      },
+      "steps": [
+        {
+          "intent": "input"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "field",
+          "activeDescendant": null,
+          "facets": {
+            "open": true
+          },
+          "focused": 0,
+          "relations": [
+            {
+              "from": {
+                "part": "field"
+              },
+              "kind": "controls",
+              "to": {
+                "part": "menu-container"
+              }
+            },
+            {
+              "from": {
+                "part": "field"
+              },
+              "kind": "activedescendant",
+              "to": {
+                "role": "item"
+              },
+              "present": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a closed combo box has the focus on the input and no active item",
+      "start": {
+        "items": [{}, {}, {}]
+      },
+      "steps": [
+        {
+          "intent": "input"
+        },
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "field",
+          "activeDescendant": null,
+          "facets": {
+            "open": true
+          }
+        },
+        {
+          "after": 2,
+          "focus": "field",
+          "activeDescendant": null,
+          "facets": {
+            "open": false
+          },
+          "relations": [
+            {
+              "from": {
+                "part": "field"
+              },
+              "kind": "controls",
+              "to": {
+                "part": "menu-container"
+              },
+              "present": false
+            },
+            {
+              "from": {
+                "part": "field"
+              },
+              "kind": "activedescendant",
+              "to": {
+                "role": "item"
+              },
+              "present": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "menuTrigger input: typing opens, focus does not",
+      "start": {
+        "menuTrigger": "input",
+        "items": [{}, {}, {}]
+      },
+      "steps": [
+        {
+          "intent": "focus"
+        },
+        {
+          "intent": "input"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "field",
+          "activeDescendant": null,
+          "facets": {
+            "open": false
+          }
+        },
+        {
+          "after": 2,
+          "focus": "field",
+          "activeDescendant": null,
+          "facets": {
+            "open": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "menuTrigger focus: focus opens the list with no item focused",
+      "start": {
+        "menuTrigger": "focus",
+        "items": [{}, {}, {}]
+      },
+      "steps": [
+        {
+          "intent": "focus"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "field",
+          "activeDescendant": null,
+          "facets": {
+            "open": true
+          },
+          "focused": 0
+        }
+      ]
+    },
+    {
+      "name": "menuTrigger manual: typing and focus open nothing, ArrowDown opens on the first item",
+      "start": {
+        "menuTrigger": "manual",
+        "items": [{}, {}, {}]
+      },
+      "steps": [
+        {
+          "intent": "input"
+        },
+        {
+          "intent": "focus"
+        },
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "field",
+          "activeDescendant": null,
+          "facets": {
+            "open": false
+          }
+        },
+        {
+          "after": 2,
+          "focus": "field",
+          "activeDescendant": null,
+          "facets": {
+            "open": false
+          }
+        },
+        {
+          "after": 3,
+          "focus": "field",
+          "activeDescendant": 0,
+          "facets": {
+            "open": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "menuTrigger focus: typing also opens",
+      "start": {
+        "menuTrigger": "focus",
+        "items": [{}, {}, {}]
+      },
+      "steps": [
+        {
+          "intent": "input"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "field",
+          "activeDescendant": null,
+          "facets": {
+            "open": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Home and End focus the first and last item virtually",
+      "start": {
+        "isOpen": true,
+        "items": [{}, {}, {}],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-first"
+        },
+        {
+          "intent": "input"
+        },
+        {
+          "intent": "navigate-last"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "field",
+          "activeDescendant": 0,
+          "facets": {
+            "open": true
+          },
+          "focused": 0
+        },
+        {
+          "after": 2,
+          "focus": "field",
+          "activeDescendant": null,
+          "facets": {
+            "open": true
+          }
+        },
+        {
+          "after": 3,
+          "focus": "field",
+          "activeDescendant": 2,
+          "facets": {
+            "open": true
+          },
+          "focused": 2
+        }
+      ]
+    },
+    {
+      "name": "Home and End focus no item when every item is skipped",
+      "start": {
+        "isOpen": true,
+        "items": [
+          {
+            "isDisabled": true
+          },
+          {
+            "isDisabled": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "navigate-first"
+        },
+        {
+          "intent": "navigate-last"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "field",
+          "activeDescendant": null,
+          "facets": {
+            "open": true
+          }
+        },
+        {
+          "after": 2,
+          "focus": "field",
+          "activeDescendant": null,
+          "facets": {
+            "open": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "focus on an open list with menuTrigger focus does nothing",
+      "start": {
+        "isOpen": true,
+        "menuTrigger": "focus",
+        "items": [{}, {}]
+      },
+      "steps": [
+        {
+          "intent": "focus"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": true
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "activating a disabled option chooses nothing and the list stays open",
+      "start": {
+        "isOpen": true,
+        "items": [
+          {
+            "isDisabled": true
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "item": 0,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": true
+          },
+          "items": [
+            {
+              "selected": false
+            },
+            {
+              "selected": false
+            }
+          ],
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "the field exposes aria-expanded from the open state",
+      "start": {
+        "items": [{}, {}]
+      },
+      "steps": [
+        {
+          "intent": "input"
+        },
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "aria": {
+            "aria-expanded": "true"
+          }
+        },
+        {
+          "after": 2,
+          "aria": {
+            "aria-expanded": "false"
+          }
+        }
+      ]
+    },
+    {
+      "name": "the options expose aria-selected and aria-disabled",
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {
+            "isDisabled": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "itemRole": "option",
+          "itemAria": [
+            {
+              "aria-selected": "true",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "true"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

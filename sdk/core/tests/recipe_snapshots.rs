@@ -236,6 +236,7 @@ fn render_recipe(graph: &TokenGraph, cache: &SceneCache, name: &str) -> Run {
                 for scheme in &schemes {
                     for scale in &scales {
                         let req = RenderRequest {
+                            icon_rotation: None,
                             component: name.into(),
                             size: size.clone(),
                             states: state.into_iter().cloned().collect(),

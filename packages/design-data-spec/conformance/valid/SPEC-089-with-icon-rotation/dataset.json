@@ -1,0 +1,117 @@
+{
+  "tokens": [],
+  "components": [
+    {
+      "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/toolbar.json",
+      "name": "toolbar",
+      "displayName": "Toolbar",
+      "meta": {
+        "category": "actions",
+        "documentationUrl": "https://spectrum.adobe.com/page/toolbar/"
+      },
+      "anatomy": [
+        {
+          "name": "root",
+          "description": "Bar.",
+          "required": true,
+          "contains": ["action"]
+        },
+        {
+          "name": "action",
+          "description": "Nested button.",
+          "component": "button"
+        }
+      ]
+    },
+    {
+      "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/button.json",
+      "name": "button",
+      "displayName": "Button",
+      "meta": {
+        "category": "actions",
+        "documentationUrl": "https://spectrum.adobe.com/page/button/"
+      },
+      "anatomy": [
+        {
+          "name": "root",
+          "description": "Button.",
+          "required": true,
+          "contains": ["icon"]
+        },
+        {
+          "name": "icon",
+          "description": "Glyph."
+        }
+      ]
+    }
+  ],
+  "visuals": [
+    {
+      "component": "toolbar",
+      "root": "root",
+      "sizeScale": {
+        "m": 100
+      },
+      "parts": {
+        "root": {
+          "kind": "box",
+          "children": ["action"]
+        },
+        "action": {
+          "kind": "component",
+          "sizeMap": {
+            "m": "m"
+          },
+          "with": { "icon": "checkmark", "iconRotation": 180 }
+        }
+      }
+    },
+    {
+      "component": "button",
+      "root": "root",
+      "sizeScale": {
+        "m": 100
+      },
+      "parts": {
+        "root": {
+          "kind": "box",
+          "children": ["icon"]
+        },
+        "icon": {
+          "kind": "icon",
+          "icon": {
+            "set": "ui",
+            "name": "checkmark",
+            "content": true
+          }
+        }
+      }
+    }
+  ],
+  "icons": [
+    {
+      "set": "ui",
+      "source": {
+        "repository": "https://github.com/adobe/react-spectrum",
+        "commit": "0000000000000000000000000000000000000000",
+        "path": "ui-icons",
+        "license": "Apache-2.0",
+        "copyright": "Copyright 2024 Adobe. All rights reserved."
+      },
+      "icons": {
+        "checkmark": {
+          "sizes": {
+            "100": {
+              "viewBox": "0 0 10 10",
+              "paths": [
+                {
+                  "d": "M1 5l3 3 5-6"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

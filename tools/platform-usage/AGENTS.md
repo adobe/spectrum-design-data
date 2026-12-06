@@ -2,7 +2,7 @@
 
 # tools/platform-usage
 
-Deterministic report of how much of the foundation each platform manifest ships. No network, no AI.
+Deterministic report of how much of the foundation each platform manifest ships. No AI in any data path. The report script uses no network; the Figma extractor makes GET-only requests (see the README); `usage-extract.mjs` reads local implementation checkouts read only (iOS and Android: local checkouts only, no network, no credentials, no remote URLs in any file).
 
 * **Audience:** maintainer. **Lifecycle:** active. **npm:** not published.
 * Repository-wide rules are in [the root AGENTS.md](../../AGENTS.md). The [repository index](../../docs/repo-index.md) lists every project.
@@ -12,4 +12,9 @@ Deterministic report of how much of the foundation each platform manifest ships.
 ```bash
 moon run platform-usage:test
 node tools/platform-usage/report.mjs --cli <design-data binary>
+node tools/platform-usage/usage-extract.mjs --check                 # local checkouts under ~/Spectrum
+node tools/platform-usage/usage-extract.mjs --remote --check         # tags from GitHub, no checkout needed
+node tools/platform-usage/include-names.mjs --cli <design-data binary>   # platforms/web-components/include-names.json from usage.json (--check: exit 2 when stale)
 ```
+
+The Figma extractor writes `platforms/figma/<id>.figma.json` and `<id>.snapshot.json` (reduced raw form for `design-data figma diff --snapshot`). Keep the snapshot to the fields the diff loader reads (`reduce` in `lib/figma.mjs`); a new field the diff starts to read needs a `reduce` change and a test. Never call a non-GET endpoint: the token has write scope.
