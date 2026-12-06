@@ -19,7 +19,7 @@
       "container": {
         "role": "menu",
         "focus": "none",
-        "handles": ["dismiss"]
+        "handles": ["navigate-options", "activate", "dismiss"]
       }
     }
   },

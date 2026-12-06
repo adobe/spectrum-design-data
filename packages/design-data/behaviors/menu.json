@@ -21,7 +21,7 @@
     "container": {
       "role": "menu",
       "focus": "none",
-      "handles": ["dismiss"]
+      "handles": ["navigate-options", "activate", "dismiss"]
     }
   },
   "transitions": [{ "on": "dismiss", "do": {}, "emit": "dismiss" }],
