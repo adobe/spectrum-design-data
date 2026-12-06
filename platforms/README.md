@@ -29,12 +29,12 @@ real, versioned, validated in this repo's CI, and consumable today via
 
 ## What is here
 
-| Directory                                    | What it holds                                                                                |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `ios/`, `react-spectrum/`, `web-components/` | A platform manifest (`manifest.json`), `extensions/`, `README.md` and `usage.json`           |
-| `android/`                                   | `usage.json` only (no manifest yet)                                                          |
-| `figma/`                                     | Figma variable extracts and snapshots for `web`, `ios` and `android` (`figma-extract.mjs`)   |
-| `metrics/`                                   | `history.jsonl`, one platform-report snapshot per release (see its README)                   |
+| Directory                                    | What it holds                                                                              |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `ios/`, `react-spectrum/`, `web-components/` | A platform manifest (`manifest.json`), `extensions/`, `README.md` and `usage.json`         |
+| `android/`                                   | `usage.json` only (no manifest yet)                                                        |
+| `figma/`                                     | Figma variable extracts and snapshots for `web`, `ios` and `android` (`figma-extract.mjs`) |
+| `metrics/`                                   | `history.jsonl`, one platform-report snapshot per release (see its README)                 |
 
 New platform teams: see [`ONBOARDING.md`](ONBOARDING.md).
 
@@ -54,7 +54,7 @@ platforms/<id>/
                             implementations, one
                             file per artifact (see manifest.md#extensions-directory)
   README.md               — what this platform is, current incubation status,
-                            and an `Owner:` line naming the team that owns the content
+                            and a pointer to the team that owns the content
 ```
 
 Each `<id>` must match an id registered in
@@ -99,7 +99,7 @@ the mechanical half:
 After the team's new repo is live and green in CI, flip this repo's
 `[platforms.<id>]` entry from a `path` to a `github` remote (pinned to that
 repo's release tag/branch/sha — see `packages/design-data-spec/spec/manifest.md`),
-delete `platforms/<id>/`, and update the Owner line in the platform's README (this repo has no CODEOWNERS file yet; adding one is a pending decision). See
+delete `platforms/<id>/`, and update the platform's entry in `.github/CODEOWNERS`. See
 [`docs/MIGRATION.md`](../docs/MIGRATION.md) (h890.27.13) for the full
 step-by-step, using the iOS POC as the worked example.
 
@@ -211,19 +211,19 @@ Not settled yet; see the spec for the full list.
 
 ## Ownership
 
-Ownership is recorded in each `platforms/<id>/README.md` as an `Owner:` line. Until
-a platform team is assigned it reads "to be assigned by the platform team". A
-repo-level `CODEOWNERS` file does not exist yet; whether to add one is a pending decision.
+Ownership is recorded in `.github/CODEOWNERS`, one line per platform path. Every entry
+names a placeholder owner ([**@GarthDB**](https://github.com/GarthDB)) until the platform or implementation team is
+assigned; replace the entry for a platform when its team is assigned.
 
 ## Status
 
-| id               | Team                    | Status                      |
-| ---------------- | ----------------------- | --------------------------- |
-| `react-spectrum` | React Spectrum          | Incubating                  |
-| `web-components` | Spectrum Web Components | Incubating                  |
-| `ios`            | Monorepo maintainers    | Incubating proof of concept |
+| id               | Team                    | Status                       |
+| ---------------- | ----------------------- | ---------------------------- |
+| `react-spectrum` | React Spectrum          | Incubating                   |
+| `web-components` | Spectrum Web Components | Incubating                   |
+| `ios`            | Monorepo maintainers    | Incubating proof of concept  |
 | `android`        | Not assigned            | Usage data only, no manifest |
-| `rune`           | GarthDB / spectrum-rune | Team-owned (reference)      |
+| `rune`           | GarthDB / spectrum-rune | Team-owned (reference)       |
 
 The React Spectrum and Web Components teams have not been asked to take
 ownership yet. These manifests exercise the cascade against their different

@@ -1,7 +1,5 @@
 # Spectrum Web Components platform manifest
 
-Owner: to be assigned by the platform team.
-
 This manifest is being incubated here on behalf of the [Spectrum Web Components
 (SWC)](https://github.com/adobe/spectrum-web-components) team, following the
 model described in [`platforms/README.md`](../README.md). It is not yet owned

@@ -1,0 +1,12 @@
+# Copyright 2026 Adobe. All rights reserved.
+
+# Placeholder ownership for the platform paths. Every entry is owned by @GarthDB until each
+# platform or implementation team is assigned; replace the owner on a line when its team is
+# assigned. Entries are one per path so each can be reassigned independently.
+/platforms/web-components/ @GarthDB
+/platforms/react-spectrum/ @GarthDB
+/platforms/ios/ @GarthDB
+/platforms/android/ @GarthDB
+/platforms/figma/ @GarthDB
+/platforms/metrics/ @GarthDB
+/tools/platform-usage/ @GarthDB

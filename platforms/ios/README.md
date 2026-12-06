@@ -2,8 +2,6 @@
 
 # iOS platform manifest
 
-Owner: to be assigned by the platform team.
-
 This is an incubating proof of concept, not a production iOS implementation
 or an iOS-team adoption commitment. Monorepo maintainers steward the data until
 an implementation team is ready to own it.
@@ -59,10 +57,10 @@ taken from the `designName:` metadata of `Sources/SpectrumTokens/GeneratedFiles/
 its `legacyKey`: 952 live names match token records, 394 match only a live relationship record, 550 match only a
 deprecated relationship record, and 206 match neither. `formatting.casing` stays `camelCase`.
 
-- `exclude` (74 name-key queries and 60 `uuid` queries) removes the 658 foundation token records iOS does not
+* `exclude` (74 name-key queries and 60 `uuid` queries) removes the 658 foundation token records iOS does not
   ship, plus the 496 wireframe records (`colorScheme=wireframe`). iOS ships only light and dark.
-- `extensions/relationships/ios-unshipped.json` removes the 88 live relationship records iOS has no name for.
-- `extensions/tokens/ios-only.tokens.json` holds 194 of the 206 names with no foundation record: 79 colors (14
+* `extensions/relationships/ios-unshipped.json` removes the 88 live relationship records iOS has no name for.
+* `extensions/tokens/ios-only.tokens.json` holds 194 of the 206 names with no foundation record: 79 colors (14
   alias a foundation color and follow the color scheme), 105 measurements, font sizes, a font family and weight,
   a multiplier, an opacity and a gradient stop. Every record carries its `$schema` token type except `semi-bold-font-weight` (`semiBold`; the font-weight
   schema has no semi-bold) and the stopgap font weights `button-*-font-weight` (`600`) and `switch-font-weight` (`400`). `slider-track-tick-background-color`
@@ -72,14 +70,14 @@ deprecated relationship record, and 206 match neither. `formatting.casing` stays
   `button-{sm,md,lg}-{h-gap,h-padding,v-padding,radius-capsule}` names) live in `button-ios-stopgap.tokens.json`,
   where the `button-ios` recipe binds them. Eleven `letter-spacing-*` names scale with dynamic type size on iOS;
   the record holds the `Large` (default) step.
-- `overrides` (26): 7 `corner-radius-*` base records take iOS's own radius scale (`100` is `8px`, `1000` is
+* `overrides` (26): 7 `corner-radius-*` base records take iOS's own radius scale (`100` is `8px`, `1000` is
   `9999`; the other radius tokens alias these), 18 `font-size-*` mobile records take the values iOS ships (iOS
   font sizes are the desktop scale: `font-size-100` is `14px`), and `neutral-content-color-default` re-points at `gray-1000`
   (`icon-color-primary-default` aliases it, so it follows). The three teal overrides of the old manifest are gone:
   iOS now ships the foundation seafoam value.
-- Existing recipes, `componentAliases`, and naming exceptions are kept. `validate --platform ios` raises no
+* Existing recipes, `componentAliases`, and naming exceptions are kept. `validate --platform ios` raises no
   SPEC-079 on `button-ios` or `switch-ios`.
-- Value check: every shipped token was resolved with `query --platform ios --format dtcg` (light and dark,
+* Value check: every shipped token was resolved with `query --platform ios --format dtcg` (light and dark,
   mobile and desktop) and compared with the generated Swift values (literal, alias, light-dark and
   scale-dependent). None resolves to an empty value. Differences that remain: see Known limits.
   The values of names that match only a relationship record are **not value-checked** (dtcg output has no
@@ -93,7 +91,7 @@ The baseline only shrinks: a new gap fails the guard, and so does a listed gap t
 
 ### Known limits
 
-- **Contrast data.** `extensions/tokens/imported.tokens.json` keeps its increased-contrast records. The resolver
+* **Contrast data.** `extensions/tokens/imported.tokens.json` keeps its increased-contrast records. The resolver
   does not select by contrast yet, so with no `--contrast` argument a shipped color name that an imported record also names can resolve to the
   increased-contrast value instead of the regular one, and which names do so changes from run to run (two
   runs of the same query differed on 95 to 100 keys; 173 distinct names varied over six runs); with `--contrast regular` those names return nothing.
@@ -102,9 +100,9 @@ The baseline only shrinks: a new gap fails the guard, and so does a listed gap t
   `ios-only.tokens.json` now generates were removed as duplicates. Three imported increased-contrast values
   (`seafoam-700` dark, `background-editing-layer-2-color` light, `neutral-extra-subdued-content-color-default`
   dark) differ from today's Swift.
-- **Stopgap records.** 39 `button-ios` and `switch-ios` stopgap names are not shipped by iOS (`button-primary-*`,
+* **Stopgap records.** 39 `button-ios` and `switch-ios` stopgap names are not shipped by iOS (`button-primary-*`,
   `button-lg-font-*`, `switch-*`), but the two recipes and the switch render golden bind them, so they stay.
-- **Colors the engine cannot override.** Only 2 of the 9 Figma-mobile colors that differ from the foundation resolve to iOS's value:
+* **Colors the engine cannot override.** Only 2 of the 9 Figma-mobile colors that differ from the foundation resolve to iOS's value:
   `neutral-content-color-default` is overridden and `icon-color-primary-default` follows it (pure black and white). The
   other 7 need scheme-aware overrides, which the engine cannot express yet. iOS ships transparent disabled colors (`disabled-{background,border,content}-color`),
   `drop-shadow-color` (dark), `drop-shadow-elevated-key-color`, `neutral-subdued-content-color-default` and
@@ -112,51 +110,51 @@ The baseline only shrinks: a new gap fails the guard, and so does a listed gap t
   these are scheme-less aliases, so no override can carry both schemes. These names resolve to the foundation
   value and are not overridden. The `slider-*-disabled-*` iOS-only colors alias the disabled colors and carry the
   same gap.
-- **Representation only.** Font families (`adobeClean` against `Adobe Clean Spectrum VF`), font weights
+* **Representation only.** Font families (`adobeClean` against `Adobe Clean Spectrum VF`), font weights
   (`extraBold` against `extra-bold`), relative measurements (`2.0 dp`) and `letter-spacing` units differ in
   spelling only. Deprecated `field-width-*` tokens differ in value from the foundation and are not overridden.
-- One deprecated iOS name carries a stray character: `button-trailing-list-⛔icon-only-h-padding`. No foundation
+* One deprecated iOS name carries a stray character: `button-trailing-list-⛔icon-only-h-padding`. No foundation
   record matches it and it has no extension record.
-- Deprecated iOS names with no foundation record (28, for example `charteuse-*`) get no new extension record;
+* Deprecated iOS names with no foundation record (28, for example `charteuse-*`) get no new extension record;
   the imported data already covers the `charteuse-*` colors.
-- The tests assert an exact record count (2,984), so a foundation PR that adds or removes a token record also
+* The tests assert an exact record count (2,984), so a foundation PR that adds or removes a token record also
   updates this platform's test.
-- Broad excludes remove every foundation token with that name key, including tokens added later. The ones that
+* Broad excludes remove every foundation token with that name key, including tokens added later. The ones that
   match 7 or more records today (40 more match fewer):
-  - `colorScheme=wireframe`: 496 records
-  - `colorFamily=transparent-neutral`: 54 records
-  - `colorFamily=transparent-neutral-inverse`: 54 records
-  - `structure=container`: 54 records
-  - `structure=base`: 52 records
-  - `property=line-height`: 36 records
-  - `anatomy=visual`: 34 records
-  - `property=typography`: 30 records
-  - `property=minimum-width`: 27 records
-  - `size=xxl`: 26 records
-  - `anatomy=bar`: 23 records
-  - `property=minimum-height`: 21 records
-  - `property=padding`: 21 records
-  - `anatomy=list-item`: 20 records
-  - `structure=banner`: 19 records
-  - `colorFamily=transparent-static-black`: 18 records
-  - `colorFamily=transparent-static-white`: 18 records
-  - `structure=accessory`: 18 records
-  - `anatomy=workflow-icon`: 16 records
-  - `density=spacious`: 15 records
-  - `size=xxxl`: 14 records
-  - `structure=list`: 13 records
-  - `density=compact`: 12 records
-  - `icon=ui`: 12 records
-  - `scaleIndex=350`: 11 records
-  - `structure=group`: 11 records
-  - `icon=add`: 10 records
-  - `scaleIndex=750`: 10 records
-  - `anatomy=control`: 9 records
-  - `scaleIndex=125`: 9 records
-  - `scaleIndex=150`: 9 records
-  - `scaleIndex=950`: 9 records
-  - `icon=drag-handle`: 8 records
-  - `property=aspect-ratio`: 8 records
+  * `colorScheme=wireframe`: 496 records
+  * `colorFamily=transparent-neutral`: 54 records
+  * `colorFamily=transparent-neutral-inverse`: 54 records
+  * `structure=container`: 54 records
+  * `structure=base`: 52 records
+  * `property=line-height`: 36 records
+  * `anatomy=visual`: 34 records
+  * `property=typography`: 30 records
+  * `property=minimum-width`: 27 records
+  * `size=xxl`: 26 records
+  * `anatomy=bar`: 23 records
+  * `property=minimum-height`: 21 records
+  * `property=padding`: 21 records
+  * `anatomy=list-item`: 20 records
+  * `structure=banner`: 19 records
+  * `colorFamily=transparent-static-black`: 18 records
+  * `colorFamily=transparent-static-white`: 18 records
+  * `structure=accessory`: 18 records
+  * `anatomy=workflow-icon`: 16 records
+  * `density=spacious`: 15 records
+  * `size=xxxl`: 14 records
+  * `structure=list`: 13 records
+  * `density=compact`: 12 records
+  * `icon=ui`: 12 records
+  * `scaleIndex=350`: 11 records
+  * `structure=group`: 11 records
+  * `icon=add`: 10 records
+  * `scaleIndex=750`: 10 records
+  * `anatomy=control`: 9 records
+  * `scaleIndex=125`: 9 records
+  * `scaleIndex=150`: 9 records
+  * `scaleIndex=950`: 9 records
+  * `icon=drag-handle`: 8 records
+  * `property=aspect-ratio`: 8 records
 
 Check it with `node --test .github/scripts/ios-manifest-tokens.test.mjs` (needs `moon run sdk:build`).
 

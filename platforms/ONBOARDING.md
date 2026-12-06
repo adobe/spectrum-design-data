@@ -13,16 +13,20 @@ The commands below assume `design-data` is that binary.
 
 1. **Register the id** in `packages/design-data/registry/platform-implementations.json`
    (the manifest's `platform` field must match it).
+
 2. **Create `platforms/<id>/manifest.json`**, copying the shape of
    [`web-components/manifest.json`](web-components/manifest.json): `specVersion`,
    `foundationVersion` pin, `platform`, `platformVersion`, `repository`, then filters,
    `overrides` and `formatting` as needed. Add `extensions/` fragments for records only
    your platform has.
+
 3. **Select it** by adding `<id> = "platforms/<id>/manifest.json"` under `[platforms]`
    in the repo-root `.design-data.toml`.
+
 4. **Record what you ship.** `platforms/<id>/usage.json` is the independent list of token
    names your implementation uses, written by `tools/platform-usage/usage-extract.mjs`
    (see `tools/platform-usage/README.md`).
+
 5. **Declare it with `includeNames`** instead of an `exclude` list, so a token added to the
    foundation does not ship to you until you use it. Generate the list from `usage.json`:
 
@@ -36,9 +40,8 @@ The commands below assume `design-data` is that binary.
    the same shape; before and after converting an `exclude` manifest the two outputs must match.
    `web-components` is converted; the other platforms are being converted.
 
-6. **Ownership.** Write an `Owner:` line in `platforms/<id>/README.md` (until a team is
-   assigned: "to be assigned by the platform team"). This repo has no CODEOWNERS file yet;
-   adding one is a pending decision.
+6. **Ownership.** Add or reassign your line in `.github/CODEOWNERS` (one line per path; the
+   owner is a placeholder, [**@GarthDB**](https://github.com/GarthDB), until your team is assigned).
 
 ## Check your work
 
