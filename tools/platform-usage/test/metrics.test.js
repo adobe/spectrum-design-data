@@ -304,3 +304,39 @@ test("classifyLegacy follows a $ref to a setUuid instead of calling it unresolve
   t.is(run("ss").unresolved, 0);
   t.is(run("gone").unresolved, 1);
 });
+
+test("classifyLegacy compares a scale-less legacy record per scale", (t) => {
+  const d = { desktop: "24px", mobile: "28px" };
+  const build = (replacement) => [
+    {
+      uuid: "d",
+      legacyKey: "old",
+      $ref: "ss",
+      lifecycle: { deprecatedIn: "1", replacedBy: "r" },
+    },
+    { uuid: "r", name: { property: "p" }, $ref: "tc" },
+    ...["desktop", "mobile"].map((sc) => ({
+      uuid: `s-${sc}`,
+      setUuid: "ss",
+      scope: { options: { scale: sc } },
+      value: d[sc],
+    })),
+    ...["desktop", "mobile"].map((sc) => ({
+      uuid: `t-${sc}`,
+      conceptId: "tc",
+      name: { property: "p" },
+      scope: { options: { scale: sc } },
+      value: replacement[sc],
+    })),
+  ];
+  const entries = [{ legacyKey: "old", uuid: "d", deprecated: true }];
+  const run = (replacement) =>
+    classifyLegacy(
+      ["old"],
+      entries,
+      new Map(build(replacement).map((x) => [x.uuid, x])),
+    );
+  t.is(run(d).sameValueRename, 1);
+  t.is(run(d).valueChanging, 0);
+  t.is(run({ desktop: "24px", mobile: "30px" }).valueChanging, 1);
+});

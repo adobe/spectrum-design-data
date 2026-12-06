@@ -130,9 +130,12 @@ const scaleOf = (r) => r.scope?.options?.scale ?? r.name?.scale ?? null;
 
 /**
  * Records grouped by the ids a `$ref` may name besides a record uuid: a
- * `conceptId` (token members) or a `setUuid` (mode-set group id that survives
- * only on sibling records). Mirrors sdk/core `resolve_alias_key` (concept) and
- * `find_relationship_target` (uuid or setUuid), which SPEC-055 accepts.
+ * `conceptId` or a `setUuid` (mode-set group id that survives only on sibling
+ * records). These are the same targets sdk/core accepts (`resolve_alias_key`,
+ * `find_relationship_target`, SPEC-055), but members are picked by scale only:
+ * the engine takes one child by context score (tokens) or the first match
+ * (relationships). Here, when several records match one scale, all their values
+ * are kept and compared.
  */
 export function refGroups(byUuid) {
   const groups = new Map();
@@ -225,17 +228,31 @@ export function classifyLegacy(names, entries, byUuid) {
       const sibs = target.name
         ? (siblings.get(key(target)) ?? [target])
         : [target];
-      const sc = scaleOf(r);
-      const same = sibs.filter((x) => scaleOf(x) === sc);
-      const a = resolveValues(byUuid, byConcept, r, sc);
-      const b = (same.length ? same : sibs).map((c) =>
-        resolveValues(byUuid, byConcept, c, sc),
-      );
-      if (!a || b.includes(null)) {
-        verdict = "unresolved";
-        break;
+      // A record with no scale of its own (a deprecated legacy record) is
+      // compared per scale, desktop with desktop and mobile with mobile.
+      const scaleOfRecord = scaleOf(r);
+      const scales = scaleOfRecord
+        ? [scaleOfRecord]
+        : [
+            ...new Set(
+              [...sibs, ...(byConcept.get(r.$ref) ?? [])]
+                .map(scaleOf)
+                .filter(Boolean),
+            ),
+          ];
+      for (const sc of scales.length ? scales : [null]) {
+        const same = sibs.filter((x) => scaleOf(x) === sc);
+        const a = resolveValues(byUuid, byConcept, r, sc);
+        const b = (same.length ? same : sibs).map((c) =>
+          resolveValues(byUuid, byConcept, c, sc),
+        );
+        if (!a || b.includes(null)) {
+          verdict = "unresolved";
+          break;
+        }
+        if (new Set([...a, ...b.flat()]).size > 1) verdict = "value";
       }
-      if (new Set([...a, ...b.flat()]).size > 1) verdict = "value";
+      if (verdict === "unresolved") break;
     }
     if (verdict === "chain") out.replacementDeprecated++;
     else if (verdict === "unresolved") out.unresolved++;
