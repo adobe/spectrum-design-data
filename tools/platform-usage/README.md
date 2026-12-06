@@ -70,3 +70,65 @@ if [ $rc -eq 2 ]; then node tools/platform-usage/figma-extract.mjs; else exit $r
 ```
 
 Run `--check` first and the full extractor only on exit code 2 (changed); exit 0 ends the job quietly and any error code is passed on. Any scheduler works, for example cron (`0 7 * * * cd <repo> && <command above>`) or a launchd agent with `StartCalendarInterval` at hour 7 that runs the same command from the repo root, with `FIGMA_TOKEN` in its environment or env file. The job only rewrites files and reports; opening a PR is a later slice.
+
+## Usage extractors (`usage-extract.mjs`)
+
+Deterministic extractors that write `platforms/<id>/usage.json` for the two web implementations: the design-data token names the implementation ships. No AI is in the data path, the implementation repos are read only (files come out of `git archive` into a scratch directory, never from the working tree), and a rerun on the same ref is byte-identical (no timestamps; `source.date` is the commit date).
+
+```bash
+node tools/platform-usage/usage-extract.mjs                       # latest release tag of both -> platforms/<id>/usage.json
+node tools/platform-usage/usage-extract.mjs --check               # tags only: exit 0 unchanged, 2 changed
+node tools/platform-usage/usage-extract.mjs --diff --cli path/to/design-data   # report only, writes nothing
+node tools/platform-usage/usage-extract.mjs --only react-spectrum --ref main   # snapshot -> usage.next.json (kind next)
+```
+
+Options: `--only <id[,id]>`, `--repo <path>` (one platform; default `~/Spectrum/spectrum-web-components` and `~/Spectrum/react-spectrum`), `--remote` or `--remote-url <url>` (read tags and a shallow blobless clone from GitHub instead of a local checkout; no secret is needed; a remote must be an `https://` or `file://` url or an absolute path, and a ref may not start with `-` or contain whitespace, so neither can reach git as an option), `--ref <tag|branch>`, `--kind release|next` (default `release` for a release tag, else `next`; `next` on a release tag is rejected), `--tokens-json <variables.json>` (React Spectrum; otherwise `npm pack @adobe/spectrum-tokens@<pin>` into a scratch directory, where the pin is read from the s2 `package.json`), `--out <file>`, `--force` (rewrite even when unchanged), `--force-jump`.
+
+Exit codes: `0` unchanged or written, `2` changed (`--check`, `--diff`), `1` usage or config, `3` network, `4` unrecognized structure.
+
+### Schema
+
+```json
+{
+  "schemaVersion": 1,
+  "source": {
+    "repo": "adobe/react-spectrum",
+    "ref": "@react-spectrum/s2@1.9.0",
+    "sha": "...",
+    "kind": "release",
+    "date": "2026-12-01"
+  },
+  "extractor": { "name": "usage-extract/rsp", "version": "1" },
+  "structureHash": "...",
+  "names": ["sorted", "legacy-key", "names"]
+}
+```
+
+`names` are legacy token keys, the form the manifests and `design-data platform names` use. Extra fields per platform:
+
+* **web-components** (`gen2-*` tags): `names` are the `--swc-*` names defined in `gen2/packages/swc/stylesheets/tokens.css` (shipped: 1,771 at `gen2-2.0.0-beta.7`). `referenced.tokenCalls` are the `token("...")` names and `referenced.cssVars` the `var(--swc-...)` names in component CSS (every `.css` under `gen2/packages/swc` except `tokens.css`, plus `gen2/packages/icons/src/stylesheets`; comments stripped, `node_modules` and dot directories skipped; `TOKEN(` matches too, as CSS function names are case-insensitive, and custom property names are case-sensitive, so `--swc-theme--sizeM` is kept whole). A `cssVars` name can be a component-local custom property rather than a token; the report intersects it with the foundation.
+* **react-spectrum** (`@react-spectrum/s2@*` tags): `literals` are the first string argument of `getToken`, `colorToken`, `weirdColorToken`, `fontSizeToken`, `shadowToken` and `rawColorToken` in `packages/@react-spectrum/s2/style/*.ts` (173), `scalePrefixes` are the `colorScale('<p>')` and `simpleColorScale('<p>')` prefixes (26), and `names` is every `<prefix>-<number>` token plus the literals, closed over `{alias}` references in the pinned `@adobe/spectrum-tokens` `variables.json` (587). The scan covers the s2 `style/` and `src/` directories (`src/` holds no token helper call today; a call added there is picked up). It leaves out `@react-spectrum/ai` and `s2/scripts/buildPageCss.mjs`, which reference 5 more names (`accent-content-color-down`, `accent-content-color-hover` and three margin multipliers): those are separate packages and a docs build script, not the s2 style macro. `tokensPackage` records that pin. `generateOverlayColorScale` adds no names: it reads `transparent-white-*`, which `simpleColorScale` already covers.
+
+`usage.json` is the latest release; a `--ref main` snapshot goes to `usage.next.json` and is not committed.
+
+Comments are removed with a string-aware scanner before any pattern runs (`/* */` in CSS; `/* */` and `//` in TypeScript), so a commented-out `--swc-*` definition or `getToken('x')` adds nothing and a trailing `// getToken(bar)` raises nothing. `export const <name>Token = ...` in `tokens.ts` is recognized as a helper declaration like `export function`. A repository with no tags works with an explicit `--ref`; without one it exits 4 (no release tag). `npm pack` runs with `--ignore-scripts`, and scratch directories are removed on SIGINT and SIGTERM (exit 130 and 143).
+
+### Failing loudly
+
+The extractor exits 4 instead of writing a wrong set when: a path it reads is missing; `tokens.css` has no `:root` block or no names; a `token()` call has a non-literal argument; `tokens.ts` stops exporting one of the helpers, or exports a new `*Token` or `*ColorScale` helper; a helper name appears outside `tokens.ts` other than as `helper('literal')` (an alias, an indirect or computed use, a non-literal argument); a file imports a name `tokens.ts` does not export, or aliases one; the referenced SWC `token()` set is empty or either referenced set drops more than 10% from the committed file; a literal name is not in `variables.json`; an alias target is missing; the s2 package does not pin the tokens package exactly; or the name count moves more than 10% from the committed file (`--force-jump` after a human has looked). The `structureHash` is a SHA-256 over what the extractor relies on (paths, regexes, helper names, which files call them), not over the names. When it changes between runs the run says so: that is the signal for an AI check of the new structure, and nothing else needs one.
+
+### Diff against the manifest
+
+`--diff` prints names added and removed against the committed `usage.json`, and, with `--cli`, against the applied manifest. The applied set is `design-data platform names <id>` (token legacy keys and relationship uuids) with each relationship uuid mapped to its legacy key through `dump-legacy-keys`. That list holds foundation records only, so names the platform adds itself (`extensions/tokens/*.json`, 43 for web-components) never appear in it; the diff lists them as platform-owned, not as missing. Applied names that only a deprecated relationship record carries are counted apart from live ones. A missing committed `usage.json` means every name counts as added, so `--diff` exits 2 there, as `--check` does. Nothing here edits a manifest.
+
+### Schedule recipe (documented, not wired)
+
+1. Daily: `usage-extract.mjs --remote --check`. Exit 0: stop. Exit 2: run `usage-extract.mjs --remote` and open a review with the changed `usage.json` (report only until the manifests read `usage.json`).
+2. Weekly: `usage-extract.mjs --remote --ref main --kind next`, which writes `usage.next.json`.
+3. When a run prints that the structure fingerprint changed, or exits 4, run the AI structure check before trusting the output.
+
+`--check` compares `source.{repo,ref,sha,kind}` only. After changing an extractor, rerun with `--force`.
+
+### Handover
+
+A platform team copies `lib/usage/<platform>.mjs` and `lib/usage/common.mjs` (or runs the CLI), runs it in its own release workflow, and commits `usage.json` next to the manifest. The schema above is the contract; the extractor name and version identify what produced a file.
