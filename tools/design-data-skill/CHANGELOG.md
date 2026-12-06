@@ -1,5 +1,12 @@
 # @adobe/design-data-skill
 
+## 2.3.2
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @adobe/design-data-mcp@1.20.2
+
 ## 2.3.1
 
 ### Patch Changes

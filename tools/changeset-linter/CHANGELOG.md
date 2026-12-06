@@ -1,5 +1,11 @@
 # @adobe/changeset-linter
 
+## 1.2.1
+
+### Patch Changes
+
+- [#2420](https://github.com/adobe/spectrum-design-data/pull/2420) [`0ce1875`](https://github.com/adobe/spectrum-design-data/commit/0ce187533b05503e152f5ee55341450f605c89e9) Thanks [@GarthDB](https://github.com/GarthDB)! - Allow Node 22 and later: the `engines.node` range is now `>=20.12.0` instead of `~20.12`.
+
 ## 1.2.0
 
 ### Minor Changes

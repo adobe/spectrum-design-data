@@ -1,25 +1,253 @@
 {
   "specVersion": "1.0.0-draft",
   "platform": "ios",
+  "foundationVersion": "@adobe/spectrum-design-data@4.17.0",
+  "platformVersion": "Spectrum iOS (spectrum-tokens-ios)",
   "repository": "https://github.com/adobe/spectrum-design-data/tree/main/platforms/ios",
-  "foundationVersion": "3.6.0",
-  "exclude": ["colorScheme=wireframe"],
+  "exclude": [
+    "colorScheme=wireframe",
+    "anatomy=bar",
+    "anatomy=control",
+    "anatomy=day",
+    "anatomy=field,scaleIndex=100",
+    "anatomy=field,scaleIndex=200",
+    "anatomy=field,scaleIndex=300",
+    "anatomy=field,scaleIndex=75",
+    "anatomy=in-field-button",
+    "anatomy=list-item",
+    "anatomy=selection-indicator",
+    "anatomy=text,property=gap",
+    "anatomy=visual",
+    "anatomy=workflow-icon",
+    "colorFamily=static-chartreuse",
+    "colorFamily=static-cyan",
+    "colorFamily=static-green",
+    "colorFamily=static-orange",
+    "colorFamily=static-purple",
+    "colorFamily=static-turquoise",
+    "colorFamily=transparent-neutral",
+    "colorFamily=transparent-neutral-inverse",
+    "colorFamily=transparent-static-black",
+    "colorFamily=transparent-static-white",
+    "density=compact",
+    "density=spacious",
+    "from=label",
+    "from=visual",
+    "icon=add",
+    "icon=drag-handle",
+    "icon=gripper",
+    "icon=link-out,scaleIndex=300",
+    "icon=link-out,scaleIndex=400",
+    "icon=ui",
+    "motionRole=transition",
+    "property=aspect-ratio",
+    "property=component-padding-vertical-100",
+    "property=component-padding-vertical-200",
+    "property=component-padding-vertical-300",
+    "property=component-padding-vertical-50",
+    "property=component-padding-vertical-75",
+    "property=dash-gap",
+    "property=drop-shadow",
+    "property=drop-target-dash-length",
+    "property=key-color",
+    "property=line-height",
+    "property=minimum-height",
+    "property=minimum-width",
+    "property=padding",
+    "property=typography",
+    "property=vertical-align-items",
+    "qualifier=highlight",
+    "scaleIndex=125",
+    "scaleIndex=150",
+    "scaleIndex=1700",
+    "scaleIndex=1800",
+    "scaleIndex=1900",
+    "scaleIndex=2000",
+    "scaleIndex=350",
+    "scaleIndex=450",
+    "scaleIndex=550",
+    "scaleIndex=750",
+    "scaleIndex=85",
+    "scaleIndex=950",
+    "size=xxl",
+    "size=xxxl",
+    "structure=accessory",
+    "structure=banner",
+    "structure=base",
+    "structure=container",
+    "structure=group",
+    "structure=list",
+    "variant=ambient",
+    "variant=dragged-key",
+    "uuid=018f02b1-2f01-4b48-8161-4a0e9d2eed09",
+    "uuid=03042116-4c2d-4a29-b17f-47da76f5e103",
+    "uuid=0516bc3d-36a1-4dcb-9d1d-1fce7c431890",
+    "uuid=1b040ae6-315e-49a5-9363-62ba79b139ff",
+    "uuid=1d7aaaf6-0a4b-41a7-a510-d3dbcee6996f",
+    "uuid=1fd0e732-d2be-4b2d-a898-8ed6d7158312",
+    "uuid=2bdf7b47-450a-4da9-bddb-f4cef626c889",
+    "uuid=341e5068-62cb-4e3f-a0a1-54c107db50cc",
+    "uuid=35f7c244-75f8-4fc4-bf07-0534f0dbdc87",
+    "uuid=3f789efb-5c0c-4f60-a54c-1d4d4e77f62c",
+    "uuid=4650acd2-32bf-4c59-b73e-90965643392e",
+    "uuid=47d7dca9-deed-4508-aec4-55713e1548ce",
+    "uuid=4a5f821c-2703-48ba-85d2-15c922514839",
+    "uuid=5065fe2c-135e-41a1-8495-7471e4e185b7",
+    "uuid=54198ff3-d745-40b1-bcc0-2bca4fe1955e",
+    "uuid=59ce78e2-3fbb-4e2a-be17-07afce5ca987",
+    "uuid=5fc1c687-7181-4c8d-bb76-aba2d742db09",
+    "uuid=61c77769-5598-4509-8ec6-579838e2ca0c",
+    "uuid=67cafee2-a871-4689-a2d7-985eabe8c0b3",
+    "uuid=6bf55034-f65e-4ce5-af39-b36c2ef2af0b",
+    "uuid=6c0a6608-4b6b-4f40-b24d-f1d121165638",
+    "uuid=6d45c79e-f65b-49da-878b-d65c00df49c7",
+    "uuid=7289003d-78b6-4c61-aada-a3252a7a9bd2",
+    "uuid=854384ce-1548-4e55-b19e-042b7a82db0e",
+    "uuid=865349c3-a5e0-4940-b404-918616390195",
+    "uuid=8ac99ac4-b63c-4824-a49f-35f0820cde81",
+    "uuid=94faa089-0cd2-44c3-bab6-53a754fe2c56",
+    "uuid=953a3ae4-200e-4021-84cc-7177c0199bb0",
+    "uuid=9e6c70a8-d921-42b2-9084-7408424124ef",
+    "uuid=a3dcf01b-ae10-42d3-9d10-582a352d27ca",
+    "uuid=a6f37fff-9050-4b30-b345-bfd67adf6239",
+    "uuid=a6fb2dc7-d4b9-497d-af1a-863217a84b2a",
+    "uuid=ac0a6745-630e-40a3-a0e9-15cb0cbbbf0d",
+    "uuid=aca4b30c-1352-433a-a372-fbfcd5f73c8d",
+    "uuid=b7093f51-e97a-4cdc-b068-f00ef8bb6658",
+    "uuid=bb4894cd-5fab-4d17-aea3-7e43c650a1db",
+    "uuid=bcc60e9b-aa1f-4989-b17f-0aed21a30db7",
+    "uuid=c46f0475-b34e-4f08-ae8c-728f23b09ef9",
+    "uuid=cc57bed6-8348-4c30-bfdc-88a34d4d5886",
+    "uuid=cd0e53b5-8477-475c-9f19-b6f27ce9cf6d",
+    "uuid=cd8c0d5f-5796-4d89-9c89-3285abde6930",
+    "uuid=d0703b1d-57f0-4601-9353-e1807cd966a3",
+    "uuid=d4d44881-8175-414b-b707-e94d3f97a983",
+    "uuid=d5f4d0aa-6301-400f-a585-50a815768c19",
+    "uuid=d8fc21df-dcf5-4d7e-9366-f1df094c95c2",
+    "uuid=db351495-cc43-4fb6-9e36-404e6d7cf375",
+    "uuid=dc734505-ee27-4ffa-abdb-7edb9420007d",
+    "uuid=def10fcb-9261-4869-b221-48707c4037fb",
+    "uuid=e0caf147-d392-4eb4-bcc3-b4133176915c",
+    "uuid=e397b1c2-18ad-421d-a16a-91a94a8fb510",
+    "uuid=e832d8ae-a96c-4770-8cbc-4ca81ecf5a41",
+    "uuid=e965de93-70ec-4da2-a674-8f450363cc64",
+    "uuid=e9940242-95ec-460f-a701-b734ae55f877",
+    "uuid=eade2b64-ec37-4e11-959e-963f7aeade0f",
+    "uuid=ef7a07e3-a405-4788-a62b-771b0db019a8",
+    "uuid=f1fb98f5-401c-40ff-88da-b06c97ef8a39",
+    "uuid=f3dbabcc-8aca-4c2a-83de-31052be74892",
+    "uuid=f60d39bb-d6de-472f-92f2-16d376899c7a",
+    "uuid=f743ffcd-019e-4f25-b559-5d563a2d8996",
+    "uuid=fb035d45-e63b-4cd4-b220-675a52e99399"
+  ],
   "componentAliases": {
     "button": "button-ios",
     "switch": "switch-ios"
   },
   "overrides": [
     {
-      "target": "736e4768-7944-40ec-a412-4cd36299e03d",
-      "value": "rgba(9, 144, 120, 1.0)"
+      "target": "bf24d15e-ad86-4b6a-a9e0-e8fd49a5ae30",
+      "value": "8px"
     },
     {
-      "target": "9a727140-328d-430f-9b10-8965eebe77d1",
-      "value": "rgba(9, 144, 120, 1.0)"
+      "target": "52ad01be-f512-4fa3-ae67-8c6cef70810c",
+      "value": "14px"
     },
     {
-      "target": "df8f47d4-5c3b-4ecb-b9fb-5d2dbd39d696",
-      "value": "rgba(9, 144, 120, 1.0)"
+      "target": "154642d7-c23d-44fd-9d79-b719ef32922e",
+      "value": "20px"
+    },
+    {
+      "target": "690db7ae-cae8-49bb-8777-b4f1829b2f0b",
+      "value": "26px"
+    },
+    {
+      "target": "ada2ea1d-1728-411a-8aae-a198ce390a25",
+      "value": "32px"
+    },
+    {
+      "target": "abc0f309-3bd2-4800-af12-b27386e86617",
+      "value": "38px"
+    },
+    {
+      "target": "e4ad85b2-97bf-48cf-a5a9-3ff3d1fada5b",
+      "value": 9999
+    },
+    {
+      "target": "43ca4c0d-7803-4e8e-b444-26fe70d5304c",
+      "$ref": "dbe6ded6-404a-4011-9a64-d2375eca73d3"
+    },
+    {
+      "target": "5946a4e5-8bed-4dd7-aa73-9ebe232f9790",
+      "value": "10px"
+    },
+    {
+      "target": "b7561ce1-e12e-4aed-9766-181f7eca309e",
+      "value": "11px"
+    },
+    {
+      "target": "07e1c2a8-3925-4d71-8fae-3486483ff44c",
+      "value": "12px"
+    },
+    {
+      "target": "2f9ee3cf-ccb1-4f0b-aed6-96e472fb7411",
+      "value": "14px"
+    },
+    {
+      "target": "7e51ff4e-2749-49d1-b9ed-75de92a73991",
+      "value": "16px"
+    },
+    {
+      "target": "9b9a7175-dcca-43aa-98ce-f1c3e4eefda7",
+      "value": "18px"
+    },
+    {
+      "target": "d5ed0e8d-01ac-495f-bd15-fecc30af17c4",
+      "value": "20px"
+    },
+    {
+      "target": "a69a5079-1b5b-4ccf-946f-8b6e3fae4d7e",
+      "value": "22px"
+    },
+    {
+      "target": "ac892307-2559-48f5-9e2c-98dabbb0abc2",
+      "value": "25px"
+    },
+    {
+      "target": "6bd6456c-b73b-4926-8e67-7b942e32bbc2",
+      "value": "28px"
+    },
+    {
+      "target": "bdfae93d-ae49-456b-af54-8620ea976ca8",
+      "value": "32px"
+    },
+    {
+      "target": "5296e771-6d04-4e9a-b1fe-ab22d4dfd92b",
+      "value": "36px"
+    },
+    {
+      "target": "8b158ab0-7e82-4dab-a4d9-84cf7a71fa0a",
+      "value": "40px"
+    },
+    {
+      "target": "5eb96c78-c8f6-4e31-9bc8-fa62794ac4db",
+      "value": "45px"
+    },
+    {
+      "target": "0ab38fb2-0de9-4be0-8967-8241379706be",
+      "value": "51px"
+    },
+    {
+      "target": "bd880141-81f6-47fe-a421-01124fe66b67",
+      "value": "58px"
+    },
+    {
+      "target": "999b22ec-e19e-4fee-a1db-3cb89c58a51c",
+      "value": "65px"
+    },
+    {
+      "target": "94741f6e-8c95-4329-8e06-d6f261e5b0eb",
+      "value": "73px"
     }
   ],
   "formatting": {

@@ -25,7 +25,8 @@
     "root:test-platform-recipes-guard",
     "root:test-component-content-changes",
     "figma-spec-plugin:check",
-    "platform-capture:test"
+    "platform-capture:test",
+    "platform-usage:test"
   ],
   "rust": [
     "sdk:fmt-check",
@@ -52,6 +53,7 @@
     "root:validate-platform-recipes",
     "root:test-platform-recipes-e2e",
     "root:test-swc-manifest-tokens",
+    "root:test-ios-manifest-tokens",
     "root:test-react-spectrum-manifest-tokens",
     "figma-spec-plugin:test",
     "sdk-wasm-visual:test",

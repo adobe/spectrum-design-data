@@ -1,0 +1,2418 @@
+[
+  {
+    "name": {
+      "property": "accent-background-color-pressed",
+      "legacyKey": "accent-background-color-pressed",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(39, 77, 234, 1)",
+    "uuid": "5ea8d31f-d6d6-5914-85f1-12c6dd9a063a"
+  },
+  {
+    "name": {
+      "property": "accent-background-color-pressed",
+      "legacyKey": "accent-background-color-pressed",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(52, 91, 248, 1)",
+    "uuid": "17f12032-296c-5d66-9159-3a51dda916b4"
+  },
+  {
+    "name": {
+      "property": "ai-button-background-base-color-default",
+      "legacyKey": "ai-button-background-base-color-default",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.9)",
+    "uuid": "3b921445-99e1-5a84-9b84-c06ca17d9b76"
+  },
+  {
+    "name": {
+      "property": "ai-button-background-base-color-default",
+      "legacyKey": "ai-button-background-base-color-default",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(17, 17, 17, 0.9)",
+    "uuid": "06ef49b4-1bee-5bf5-833b-9ad543dc9482"
+  },
+  {
+    "name": {
+      "property": "ai-button-background-bottom-highlight-stop-1-color-default",
+      "legacyKey": "ai-button-background-bottom-highlight-stop-1-color-default",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.64)",
+    "uuid": "a713c575-4468-5557-ac98-c2f48e7c2d60"
+  },
+  {
+    "name": {
+      "property": "ai-button-background-bottom-highlight-stop-1-color-default",
+      "legacyKey": "ai-button-background-bottom-highlight-stop-1-color-default",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.12)",
+    "uuid": "9875023e-cd58-5170-8cde-616807c5b20f"
+  },
+  {
+    "name": {
+      "property": "ai-button-background-bottom-highlight-stop-2-color-default",
+      "legacyKey": "ai-button-background-bottom-highlight-stop-2-color-default"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0)",
+    "uuid": "6647cde9-f288-57f4-80ef-4f50d6d3aff2"
+  },
+  {
+    "name": {
+      "property": "ai-button-background-gradient-stop-1-color-default",
+      "legacyKey": "ai-button-background-gradient-stop-1-color-default",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(247, 181, 255, 0.44)",
+    "uuid": "38edb579-5550-5d01-bb9b-14fa9d838444"
+  },
+  {
+    "name": {
+      "property": "ai-button-background-gradient-stop-1-color-default",
+      "legacyKey": "ai-button-background-gradient-stop-1-color-default",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(90, 0, 57, 0.36)",
+    "uuid": "357431e4-38f6-5b30-8548-415a5e252c97"
+  },
+  {
+    "name": {
+      "property": "ai-button-background-gradient-stop-1-color-pressed",
+      "legacyKey": "ai-button-background-gradient-stop-1-color-pressed",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(247, 181, 255, 0.72)",
+    "uuid": "4dece1d8-fcae-51cf-974f-b61e5d416859"
+  },
+  {
+    "name": {
+      "property": "ai-button-background-gradient-stop-1-color-pressed",
+      "legacyKey": "ai-button-background-gradient-stop-1-color-pressed",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(90, 0, 57, 0.56)",
+    "uuid": "578b3885-5589-5fa4-949e-5567d4ccb4a4"
+  },
+  {
+    "name": {
+      "property": "ai-button-background-gradient-stop-2-color-default",
+      "legacyKey": "ai-button-background-gradient-stop-2-color-default",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(236, 105, 255, 0.44)",
+    "uuid": "0afdca76-099e-5a02-babc-ae398b4a3c59"
+  },
+  {
+    "name": {
+      "property": "ai-button-background-gradient-stop-2-color-default",
+      "legacyKey": "ai-button-background-gradient-stop-2-color-default",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(115, 7, 75, 0.36)",
+    "uuid": "2a0847c8-fab6-500b-a6b8-0654c04d3e5f"
+  },
+  {
+    "name": {
+      "property": "ai-button-background-gradient-stop-2-color-pressed",
+      "legacyKey": "ai-button-background-gradient-stop-2-color-pressed",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(236, 105, 255, 0.72)",
+    "uuid": "850ffd2f-5a8f-52aa-95c1-b0ab6d4e4be2"
+  },
+  {
+    "name": {
+      "property": "ai-button-background-gradient-stop-2-color-pressed",
+      "legacyKey": "ai-button-background-gradient-stop-2-color-pressed",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(115, 7, 75, 0.56)",
+    "uuid": "c105dffd-46bf-5b92-937f-39a4d82d90bd"
+  },
+  {
+    "name": {
+      "property": "ai-button-background-gradient-stop-3-color-default",
+      "legacyKey": "ai-button-background-gradient-stop-3-color-default",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 81, 61, 0.44)",
+    "uuid": "35dc150a-4ac0-59a1-9133-84b5cda4fa7b"
+  },
+  {
+    "name": {
+      "property": "ai-button-background-gradient-stop-3-color-default",
+      "legacyKey": "ai-button-background-gradient-stop-3-color-default",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(123, 0, 45, 0.36)",
+    "uuid": "48d71e3b-6295-5fd6-ad0f-36b27bc701b3"
+  },
+  {
+    "name": {
+      "property": "ai-button-background-gradient-stop-3-color-pressed",
+      "legacyKey": "ai-button-background-gradient-stop-3-color-pressed",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 81, 61, 0.72)",
+    "uuid": "129721dc-f266-586d-8923-8c79160484f7"
+  },
+  {
+    "name": {
+      "property": "ai-button-background-gradient-stop-3-color-pressed",
+      "legacyKey": "ai-button-background-gradient-stop-3-color-pressed",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(123, 0, 45, 0.56)",
+    "uuid": "e473c801-73a6-5e81-8b0d-3acc966a6ed9"
+  },
+  {
+    "name": {
+      "property": "ai-button-background-gradient-stop-4-color-default",
+      "legacyKey": "ai-button-background-gradient-stop-4-color-default",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 162, 19, 0.44)",
+    "uuid": "b5a4ab04-dd0f-5c1d-8179-5c34673d96d6"
+  },
+  {
+    "name": {
+      "property": "ai-button-background-gradient-stop-4-color-default",
+      "legacyKey": "ai-button-background-gradient-stop-4-color-default",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(93, 0, 34, 0.36)",
+    "uuid": "e292ed0f-706e-54b5-b0a7-48ca78d2033e"
+  },
+  {
+    "name": {
+      "property": "ai-button-background-gradient-stop-4-color-pressed",
+      "legacyKey": "ai-button-background-gradient-stop-4-color-pressed",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 162, 19, 0.72)",
+    "uuid": "cb8d89fb-072b-58c9-be23-18ca505fa0ce"
+  },
+  {
+    "name": {
+      "property": "ai-button-background-gradient-stop-4-color-pressed",
+      "legacyKey": "ai-button-background-gradient-stop-4-color-pressed",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(93, 0, 34, 0.56)",
+    "uuid": "08be5b22-9d36-54d8-8b3b-51b12ee0ca16"
+  },
+  {
+    "name": {
+      "property": "ai-button-background-gray-overlay-color-default",
+      "legacyKey": "ai-button-background-gray-overlay-color-default",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(143, 143, 143, 0.24)",
+    "uuid": "2f1893f9-dfb0-547e-83dd-c231867e304d"
+  },
+  {
+    "name": {
+      "property": "ai-button-background-gray-overlay-color-default",
+      "legacyKey": "ai-button-background-gray-overlay-color-default",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(109, 109, 109, 0.1)",
+    "uuid": "33c44a07-3d6e-5c31-8450-c323f59f59d4"
+  },
+  {
+    "name": {
+      "property": "ai-button-background-pink-overlay-color-default",
+      "legacyKey": "ai-button-background-pink-overlay-color-default",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 246, 252, 0.4)",
+    "uuid": "110dd92f-bcbe-5628-b3ff-722d728150bc"
+  },
+  {
+    "name": {
+      "property": "ai-button-background-pink-overlay-color-default",
+      "legacyKey": "ai-button-background-pink-overlay-color-default",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(58, 0, 37, 0.02)",
+    "uuid": "d5961e25-c061-5d61-8a8a-8f2f912d0616"
+  },
+  {
+    "name": {
+      "property": "ai-button-border-stop-1-color-default",
+      "legacyKey": "ai-button-border-stop-1-color-default",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0.1)",
+    "uuid": "455437a6-7a91-5b87-800e-12bb54d4c1ef"
+  },
+  {
+    "name": {
+      "property": "ai-button-border-stop-1-color-default",
+      "legacyKey": "ai-button-border-stop-1-color-default",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.1)",
+    "uuid": "f860cfe5-f9a2-5727-a8f5-64e1de0b0fa5"
+  },
+  {
+    "name": {
+      "property": "ai-button-border-stop-2-color-default",
+      "legacyKey": "ai-button-border-stop-2-color-default",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0.02)",
+    "uuid": "d3fb5598-59eb-5708-95f9-ddd03aa3a0c8"
+  },
+  {
+    "name": {
+      "property": "ai-button-border-stop-2-color-default",
+      "legacyKey": "ai-button-border-stop-2-color-default",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.02)",
+    "uuid": "bdc50956-5431-5034-a510-d037d6e99abb"
+  },
+  {
+    "name": {
+      "property": "ai-button-content-color-default",
+      "legacyKey": "ai-button-content-color-default",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(83, 0, 53, 1)",
+    "uuid": "61606051-2279-5893-9498-d743f83284f1"
+  },
+  {
+    "name": {
+      "property": "ai-button-content-color-default",
+      "legacyKey": "ai-button-content-color-default",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.94)",
+    "uuid": "a4214550-6579-5603-8e48-c55c5af1f0d1"
+  },
+  {
+    "name": {
+      "property": "background-browsing-base-color",
+      "legacyKey": "background-browsing-base-color",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 1)",
+    "uuid": "ae786b0a-366c-57ff-b946-adf76b135e37"
+  },
+  {
+    "name": {
+      "property": "background-browsing-base-color",
+      "legacyKey": "background-browsing-base-color",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 1)",
+    "uuid": "d7a322de-0cc4-5bbd-afd2-6c7c758c2fc1"
+  },
+  {
+    "name": {
+      "property": "background-browsing-layer-1-color",
+      "legacyKey": "background-browsing-layer-1-color",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(243, 243, 243, 1)",
+    "uuid": "ad2be6f6-3cd9-5c5f-b034-f317418d40cf"
+  },
+  {
+    "name": {
+      "property": "background-browsing-layer-1-color",
+      "legacyKey": "background-browsing-layer-1-color",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(27, 27, 27, 1)",
+    "uuid": "a9ba7782-3267-5cd0-a220-9d870fb44dcf"
+  },
+  {
+    "name": {
+      "property": "background-browsing-layer-2-color",
+      "legacyKey": "background-browsing-layer-2-color",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 1)",
+    "uuid": "94a77f9f-5eee-5b0b-b12f-923d8ece4dbb"
+  },
+  {
+    "name": {
+      "property": "background-browsing-layer-2-color",
+      "legacyKey": "background-browsing-layer-2-color",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(44, 44, 44, 1)",
+    "uuid": "9aacc515-e81a-53e2-8f5c-28fd6b7bd94b"
+  },
+  {
+    "name": {
+      "property": "background-editing-layer-1-color",
+      "legacyKey": "background-editing-layer-1-color",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(243, 243, 243, 1)",
+    "uuid": "016c8540-b56f-58bc-be4e-5ba001d6593e"
+  },
+  {
+    "name": {
+      "property": "background-editing-layer-1-color",
+      "legacyKey": "background-editing-layer-1-color",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(27, 27, 27, 1)",
+    "uuid": "418fa781-728c-5b55-825c-5c62f5c7f7f9"
+  },
+  {
+    "name": {
+      "property": "background-editing-layer-2-color",
+      "legacyKey": "background-editing-layer-2-color",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 1)",
+    "uuid": "a0c1a19b-8484-5f69-a7e1-88f28e79aa4b"
+  },
+  {
+    "name": {
+      "property": "background-editing-layer-2-color",
+      "legacyKey": "background-editing-layer-2-color",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(44, 44, 44, 1)",
+    "uuid": "fa323536-51c4-52f6-b5c8-514fe9ebdfb1"
+  },
+  {
+    "name": {
+      "property": "background-editing-pasteboard-color",
+      "legacyKey": "background-editing-pasteboard-color",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(225, 225, 225, 1)",
+    "uuid": "46629542-1c68-50fe-aab8-24045107733a"
+  },
+  {
+    "name": {
+      "property": "background-editing-pasteboard-color",
+      "legacyKey": "background-editing-pasteboard-color",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 1)",
+    "uuid": "db5c24aa-6c18-5dae-a684-91edaa41c9c4"
+  },
+  {
+    "name": {
+      "property": "background-grouped-base-color",
+      "legacyKey": "background-grouped-base-color",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(243, 243, 243, 1)",
+    "uuid": "40919021-d423-52b0-82db-8aefc59b85af"
+  },
+  {
+    "name": {
+      "property": "background-grouped-base-color",
+      "legacyKey": "background-grouped-base-color",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 1)",
+    "uuid": "2bb0398e-29be-5bba-9565-57717199f27d"
+  },
+  {
+    "name": {
+      "property": "background-grouped-layer-1-color",
+      "legacyKey": "background-grouped-layer-1-color",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 1)",
+    "uuid": "30961931-dfe7-58be-9e31-86ce1d2810ba"
+  },
+  {
+    "name": {
+      "property": "background-grouped-layer-1-color",
+      "legacyKey": "background-grouped-layer-1-color",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(27, 27, 27, 1)",
+    "uuid": "af788921-fb05-594e-a0a9-69dd052c164d"
+  },
+  {
+    "name": {
+      "property": "background-grouped-layer-2-color",
+      "legacyKey": "background-grouped-layer-2-color",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(243, 243, 243, 1)",
+    "uuid": "60307e91-ad47-5d6d-891a-92a7fc3fc518"
+  },
+  {
+    "name": {
+      "property": "background-grouped-layer-2-color",
+      "legacyKey": "background-grouped-layer-2-color",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(44, 44, 44, 1)",
+    "uuid": "880bb258-7f7b-5089-b5df-9906844593fc"
+  },
+  {
+    "name": {
+      "property": "button-border-width-200",
+      "legacyKey": "button-border-width-200"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "2px",
+    "uuid": "5d99f9c9-482b-5c2c-b833-9efeafd0ad27"
+  },
+  {
+    "name": {
+      "property": "button-lg-radius",
+      "legacyKey": "button-lg-radius"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "10px",
+    "uuid": "c7e0c8be-a415-5dae-b101-8bf9d2ac80ce"
+  },
+  {
+    "name": {
+      "property": "button-md-radius",
+      "legacyKey": "button-md-radius"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "8px",
+    "uuid": "a4e6c747-54a8-5648-8432-6b3003074bf5"
+  },
+  {
+    "name": {
+      "property": "button-sm-radius",
+      "legacyKey": "button-sm-radius"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "8px",
+    "uuid": "398b73e1-4ef9-5bd8-8e05-61c6e2434fbf"
+  },
+  {
+    "name": {
+      "property": "button-trailing-list-h-gap",
+      "legacyKey": "button-trailing-list-h-gap"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "6px",
+    "uuid": "e7de89ee-343c-5a69-bd39-62044e1cb81c"
+  },
+  {
+    "name": {
+      "property": "button-trailing-list-h-padding",
+      "legacyKey": "button-trailing-list-h-padding"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "11px",
+    "uuid": "c0caf3ed-44e4-5b33-95e2-3747b0cbce7f"
+  },
+  {
+    "name": {
+      "property": "button-trailing-list-radius",
+      "legacyKey": "button-trailing-list-radius"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "8px",
+    "uuid": "35dff6f0-ffd6-5b76-9335-d801b904e1b7"
+  },
+  {
+    "name": {
+      "property": "button-trailing-list-radius-capsule",
+      "legacyKey": "button-trailing-list-radius-capsule"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "18px",
+    "uuid": "c24fbdc8-c066-56d0-8f1c-4663634e3747"
+  },
+  {
+    "name": {
+      "property": "button-trailing-list-v-padding",
+      "legacyKey": "button-trailing-list-v-padding"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "6px",
+    "uuid": "4967579b-e3d8-590a-803f-214b78eba31f"
+  },
+  {
+    "name": {
+      "property": "capsule-radius",
+      "legacyKey": "capsule-radius"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "99px",
+    "uuid": "f6ee9bf8-9825-5fcf-9592-a5d3e7761c10"
+  },
+  {
+    "name": {
+      "property": "corner-radius-25",
+      "legacyKey": "corner-radius-25"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "2px",
+    "uuid": "96ce76ff-ef2c-55da-86e0-468d2382771f"
+  },
+  {
+    "name": {
+      "property": "corner-radius-50",
+      "legacyKey": "corner-radius-50"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "4px",
+    "uuid": "1ddc5a9c-847b-51aa-893e-0024e7c3c735"
+  },
+  {
+    "name": {
+      "property": "drop-shadow-elevated-ambient-blur",
+      "legacyKey": "drop-shadow-elevated-ambient-blur"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "20px",
+    "uuid": "37bf9e1e-a978-5ff0-92e9-54b7eac9e13e"
+  },
+  {
+    "name": {
+      "property": "drop-shadow-elevated-ambient-color",
+      "legacyKey": "drop-shadow-elevated-ambient-color",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0.04)",
+    "uuid": "f349847d-6b6a-54cf-975d-8ba5403866ca"
+  },
+  {
+    "name": {
+      "property": "drop-shadow-elevated-ambient-color",
+      "legacyKey": "drop-shadow-elevated-ambient-color",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0.12)",
+    "uuid": "bd9b3bc2-d4c7-5058-bf51-9e9423ea7761"
+  },
+  {
+    "name": {
+      "property": "drop-shadow-elevated-ambient-y",
+      "legacyKey": "drop-shadow-elevated-ambient-y"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "10px",
+    "uuid": "eed3f72f-0247-53b3-a4c5-861d224ad033"
+  },
+  {
+    "name": {
+      "property": "drop-shadow-elevated-key-blur",
+      "legacyKey": "drop-shadow-elevated-key-blur"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "16px",
+    "uuid": "acf4dbe1-5a06-5b26-b6de-0aea4e3a4eff"
+  },
+  {
+    "name": {
+      "property": "drop-shadow-elevated-key-y",
+      "legacyKey": "drop-shadow-elevated-key-y"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "4px",
+    "uuid": "7cd4456b-0f4c-53b1-ae6d-7ef5ecd8dafe"
+  },
+  {
+    "name": {
+      "property": "fill-primary-color",
+      "legacyKey": "fill-primary-color",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0.12)",
+    "uuid": "937799fa-f9d7-576b-8438-713b599844b4"
+  },
+  {
+    "name": {
+      "property": "fill-primary-color",
+      "legacyKey": "fill-primary-color",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.17)",
+    "uuid": "4b504f12-d843-5b04-85e3-580bd1463499"
+  },
+  {
+    "name": {
+      "property": "fill-quaternary-color",
+      "legacyKey": "fill-quaternary-color",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0.03)",
+    "uuid": "6b63635e-20d4-5220-a2d1-f6511a20659a"
+  },
+  {
+    "name": {
+      "property": "fill-quaternary-color",
+      "legacyKey": "fill-quaternary-color",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.07)",
+    "uuid": "16d05e40-93e4-5b8c-bb3b-5fe969b5ff25"
+  },
+  {
+    "name": {
+      "property": "fill-secondary-color",
+      "legacyKey": "fill-secondary-color",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0.09)",
+    "uuid": "62491dae-1768-520f-9598-83561ac30c07"
+  },
+  {
+    "name": {
+      "property": "fill-secondary-color",
+      "legacyKey": "fill-secondary-color",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.14)",
+    "uuid": "b29cae2f-7890-590f-8291-f813b196a4d8"
+  },
+  {
+    "name": {
+      "property": "fill-tertiary-color",
+      "legacyKey": "fill-tertiary-color",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0.05)",
+    "uuid": "d194f981-9185-5df7-a629-9bdf875fc653"
+  },
+  {
+    "name": {
+      "property": "fill-tertiary-color",
+      "legacyKey": "fill-tertiary-color",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.11)",
+    "uuid": "6de0420c-7237-5cdc-a6d7-c4f94a1ace18"
+  },
+  {
+    "name": {
+      "property": "font-size-20",
+      "legacyKey": "font-size-20"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-size.json",
+    "value": "10px",
+    "uuid": "76d46c09-84b2-5834-b270-2a063791a0af"
+  },
+  {
+    "name": {
+      "property": "gradient-stop-1-disabled",
+      "legacyKey": "gradient-stop-1-disabled"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/gradient-stop.json",
+    "value": 0,
+    "uuid": "87bd2189-bd10-53a4-92c5-fa08e6faaf91"
+  },
+  {
+    "name": {
+      "property": "inverted-background-color-default",
+      "legacyKey": "inverted-background-color-default",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0.84)",
+    "uuid": "2a4bf7c9-21fd-517a-b4ec-159c6f81b4c8"
+  },
+  {
+    "name": {
+      "property": "inverted-background-color-default",
+      "legacyKey": "inverted-background-color-default",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.85)",
+    "uuid": "1a5c9d3a-896e-5bb1-87d9-5c8ebf4ce7ba"
+  },
+  {
+    "name": {
+      "property": "inverted-background-color-hover",
+      "legacyKey": "inverted-background-color-hover",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0.93)",
+    "uuid": "f3286bdd-63ca-549f-946a-7c3d25a2ff90"
+  },
+  {
+    "name": {
+      "property": "inverted-background-color-hover",
+      "legacyKey": "inverted-background-color-hover",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.94)",
+    "uuid": "94482ae1-3b94-5c42-88ef-2f0306dd34cf"
+  },
+  {
+    "name": {
+      "property": "inverted-background-color-pressed",
+      "legacyKey": "inverted-background-color-pressed",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0.93)",
+    "uuid": "148f9828-aee1-5f69-9d27-7832297f06a5"
+  },
+  {
+    "name": {
+      "property": "inverted-background-color-pressed",
+      "legacyKey": "inverted-background-color-pressed",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.94)",
+    "uuid": "ff7d5756-8b45-51e8-8fd1-a24c76806065"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-body-l",
+      "legacyKey": "letter-spacing-body-l"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0.135px",
+    "uuid": "85b7401b-16ee-5c7e-94be-f3f393ab0bc4"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-body-m",
+      "legacyKey": "letter-spacing-body-m"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0.24px",
+    "uuid": "c95feed5-1fef-5714-b44c-92f916b1dcaa"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-body-s",
+      "legacyKey": "letter-spacing-body-s"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0.315px",
+    "uuid": "003ad30c-2758-5632-a158-0a528181c676"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-body-xs",
+      "legacyKey": "letter-spacing-body-xs"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0.36px",
+    "uuid": "d410c423-37a6-55b6-aea3-4a89b09a15dc"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-body-xxs",
+      "legacyKey": "letter-spacing-body-xxs"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0.33px",
+    "uuid": "13d36e0c-d927-52dd-88a8-91a39b4a85ef"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-10",
+      "legacyKey": "letter-spacing-font-size-10"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0.3px",
+    "uuid": "edd3222a-d579-510b-9d4a-a6234fc9070b"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-11",
+      "legacyKey": "letter-spacing-font-size-11"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0.33px",
+    "uuid": "85176c71-3e05-5125-b0ee-2fc566cece8a"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-12",
+      "legacyKey": "letter-spacing-font-size-12"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0.36px",
+    "uuid": "1679f0e4-c628-5926-ae34-e30202317d79"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-13",
+      "legacyKey": "letter-spacing-font-size-13"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0.341px",
+    "uuid": "ae498f17-619b-56e8-baf0-0e0edb61e187"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-14",
+      "legacyKey": "letter-spacing-font-size-14"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0.315px",
+    "uuid": "daa883a7-b8a6-5a4a-97b7-c11c7da480d0"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-15",
+      "legacyKey": "letter-spacing-font-size-15"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0.281px",
+    "uuid": "36e4e64c-5694-55a3-b758-bcdb18fa46f0"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-16",
+      "legacyKey": "letter-spacing-font-size-16"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0.24px",
+    "uuid": "aa9ca6c0-1c5e-567c-b816-89bc307e458f"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-17",
+      "legacyKey": "letter-spacing-font-size-17"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0.191px",
+    "uuid": "4f6fffd3-9773-5989-a730-e03c7dbed0cf"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-18",
+      "legacyKey": "letter-spacing-font-size-18"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0.135px",
+    "uuid": "0a9a35e9-7f7f-5cc2-9a2b-d0361833ea74"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-19",
+      "legacyKey": "letter-spacing-font-size-19"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0.071px",
+    "uuid": "3e4cebc9-0db7-5081-a1f2-04e9a0cd5864"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-20",
+      "legacyKey": "letter-spacing-font-size-20"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "91d276dc-88ea-58ce-b2de-b0b851c98038"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-21",
+      "legacyKey": "letter-spacing-font-size-21"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "05dcaf69-18f7-5409-b96d-eba656350716"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-22",
+      "legacyKey": "letter-spacing-font-size-22"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "b6d7ad5f-8912-5d33-a0ff-ecdd20e3f767"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-23",
+      "legacyKey": "letter-spacing-font-size-23"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "922cd130-ac63-5cf9-9519-99da6ff24f49"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-24",
+      "legacyKey": "letter-spacing-font-size-24"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "80a6aaac-70a8-5e57-8079-57965f5656f0"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-25",
+      "legacyKey": "letter-spacing-font-size-25"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "5dedf5d6-36d7-591a-b4fb-c23a062e5342"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-26",
+      "legacyKey": "letter-spacing-font-size-26"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "049263c7-f2b5-5e7b-97de-15c1d766c3e5"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-27",
+      "legacyKey": "letter-spacing-font-size-27"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "cf4f1d93-4da2-53ac-82d2-51c71df90fd2"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-28",
+      "legacyKey": "letter-spacing-font-size-28"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "e3e49f61-aeaf-5733-b53b-6c31d463aa13"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-29",
+      "legacyKey": "letter-spacing-font-size-29"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "08208add-8e44-5354-86c0-1f80dfa584c2"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-30",
+      "legacyKey": "letter-spacing-font-size-30"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "347f5a66-16e6-50b7-ac8b-b1bfc7caed55"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-31",
+      "legacyKey": "letter-spacing-font-size-31"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "b3b8c46b-6d12-5df3-9580-f7bbeb3ec9c1"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-32",
+      "legacyKey": "letter-spacing-font-size-32"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "45000af7-4c2a-5343-9007-e629704ded26"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-33",
+      "legacyKey": "letter-spacing-font-size-33"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "cfc02329-3f9f-5037-a419-90d0dd7407e2"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-34",
+      "legacyKey": "letter-spacing-font-size-34"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "91dcef5f-29a0-55c9-bc69-472f61612619"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-35",
+      "legacyKey": "letter-spacing-font-size-35"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "77afc562-f90c-5f31-9687-3caa370780fc"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-36",
+      "legacyKey": "letter-spacing-font-size-36"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "e76798bb-41bd-52d6-bb5c-f842d03042ca"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-37",
+      "legacyKey": "letter-spacing-font-size-37"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "3abb30b1-f487-54ae-accc-a3f5ea1443ab"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-38",
+      "legacyKey": "letter-spacing-font-size-38"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "a5ca881d-1e25-568b-95b5-2ae60f3fe94b"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-39",
+      "legacyKey": "letter-spacing-font-size-39"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "adda9848-9d92-5612-ae79-bc2472331cab"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-40",
+      "legacyKey": "letter-spacing-font-size-40"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "d366b29a-7803-5c49-96d4-74d434a80045"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-41",
+      "legacyKey": "letter-spacing-font-size-41"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "5f68a331-2493-5a31-9da8-07e369a39c94"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-42",
+      "legacyKey": "letter-spacing-font-size-42"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "4c89af8d-3e6a-553c-be7c-e29c2b2f51da"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-43",
+      "legacyKey": "letter-spacing-font-size-43"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "58879a8c-4716-5187-ab6d-902d7f37592d"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-44",
+      "legacyKey": "letter-spacing-font-size-44"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "9cbb435f-47dd-531a-9fab-e7a28d6ba248"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-45",
+      "legacyKey": "letter-spacing-font-size-45"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "03fb2b0d-bc9d-57fe-afa9-da7e715b86e0"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-46",
+      "legacyKey": "letter-spacing-font-size-46"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "44b375f8-f6c4-5cfc-9015-c7083eb6374e"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-47",
+      "legacyKey": "letter-spacing-font-size-47"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "e5f4bf33-b995-560d-9235-877f7cc14b3f"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-48",
+      "legacyKey": "letter-spacing-font-size-48"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "6bbcd03d-87ca-56da-b5ff-81663b16380b"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-49",
+      "legacyKey": "letter-spacing-font-size-49"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "22e898ef-1e56-5759-9f75-0e7f1a4c907b"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-50",
+      "legacyKey": "letter-spacing-font-size-50"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "48d68ca7-25b7-5b6b-bd77-16731cbf353f"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-51",
+      "legacyKey": "letter-spacing-font-size-51"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "860313bc-a6d7-5c8c-96b8-7e903023f1a6"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-52",
+      "legacyKey": "letter-spacing-font-size-52"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "4bfe5e6e-7c8b-5545-a881-7307e85efa74"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-53",
+      "legacyKey": "letter-spacing-font-size-53"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "e3467731-6051-5adc-a123-21d7b33aa3df"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-54",
+      "legacyKey": "letter-spacing-font-size-54"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "d2266dda-013f-55ea-9c30-045ab2acd721"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-55",
+      "legacyKey": "letter-spacing-font-size-55"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "94a2c0f9-f5cd-539e-a9d2-6dc13aa0046d"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-56",
+      "legacyKey": "letter-spacing-font-size-56"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "c859a352-2877-5554-aa68-972428e56e1f"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-57",
+      "legacyKey": "letter-spacing-font-size-57"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "378c48ff-e9fe-5e6e-b58c-a243857fa4d0"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-58",
+      "legacyKey": "letter-spacing-font-size-58"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "933f6382-c7bb-503d-b421-92f2a908a223"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-59",
+      "legacyKey": "letter-spacing-font-size-59"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "adb62be7-cab7-5451-9e27-9d50939f5f72"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-60",
+      "legacyKey": "letter-spacing-font-size-60"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "f9bfea17-8a99-567c-b925-9b99bae5dd52"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-61",
+      "legacyKey": "letter-spacing-font-size-61"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "b4a08e51-4b87-5232-8e3f-f85464709817"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-62",
+      "legacyKey": "letter-spacing-font-size-62"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "d6a99dcb-19d1-50e2-902f-476711a5413c"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-63",
+      "legacyKey": "letter-spacing-font-size-63"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "af524ba0-ae53-51e3-9918-f02bfbd584ab"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-64",
+      "legacyKey": "letter-spacing-font-size-64"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "1b303940-a2c4-59e2-a6a6-3c1d21d6d77a"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-8",
+      "legacyKey": "letter-spacing-font-size-8"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0.24px",
+    "uuid": "b574e3ed-aeee-5fbd-812c-488c0d831073"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-font-size-9",
+      "legacyKey": "letter-spacing-font-size-9"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0.27px",
+    "uuid": "0b0ee095-5825-5bd4-9633-00e7780e2a14"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-heading-l",
+      "legacyKey": "letter-spacing-heading-l"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "2a5c1501-b378-5817-97f6-136ba16fd808"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-heading-m",
+      "legacyKey": "letter-spacing-heading-m"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "682d3d71-5c11-5ee9-870f-7f36eea25286"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-heading-xl",
+      "legacyKey": "letter-spacing-heading-xl"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "b6c0a1fa-59a0-5dda-9fad-57a416abd9be"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-title-l",
+      "legacyKey": "letter-spacing-title-l"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0.135px",
+    "uuid": "de97088a-5f42-5425-984f-9eeb9984a5ef"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-title-m",
+      "legacyKey": "letter-spacing-title-m"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0.24px",
+    "uuid": "373ec979-e825-54d3-b3b7-2d579a304209"
+  },
+  {
+    "name": {
+      "property": "letter-spacing-title-xl",
+      "legacyKey": "letter-spacing-title-xl"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "ea49f1f3-20a1-5294-a2d7-02fcdb285f06"
+  },
+  {
+    "name": {
+      "property": "list-row-ax-v-gap",
+      "legacyKey": "list-row-ax-v-gap"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "8px",
+    "uuid": "2a213572-361d-56f0-bc93-d8aafb2a0996"
+  },
+  {
+    "name": {
+      "property": "list-row-h-gap",
+      "legacyKey": "list-row-h-gap"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "16px",
+    "uuid": "9e168fe9-58b5-5ab1-a619-07627eba35ca"
+  },
+  {
+    "name": {
+      "property": "list-row-h-padding",
+      "legacyKey": "list-row-h-padding"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "16px",
+    "uuid": "a8501503-7b8e-5843-83a5-775c96af0ac6"
+  },
+  {
+    "name": {
+      "property": "list-row-h-padding-to-button",
+      "legacyKey": "list-row-h-padding-to-button"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "5px",
+    "uuid": "a22e73da-7f8b-5a70-b75f-6d7282b91586"
+  },
+  {
+    "name": {
+      "property": "list-row-radius",
+      "legacyKey": "list-row-radius"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "10px",
+    "uuid": "8def5c30-223a-503a-9aa8-6dc10595f72f"
+  },
+  {
+    "name": {
+      "property": "list-row-reserved-icon-width",
+      "legacyKey": "list-row-reserved-icon-width"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "24px",
+    "uuid": "dba3f542-16d9-53fd-8188-1ca3db36ad7d"
+  },
+  {
+    "name": {
+      "property": "list-row-tall-v-padding",
+      "legacyKey": "list-row-tall-v-padding"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "9px",
+    "uuid": "e5431b8e-dcd9-5226-95a8-13a9604ac1ea"
+  },
+  {
+    "name": {
+      "property": "list-row-v-padding",
+      "legacyKey": "list-row-v-padding"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "11px",
+    "uuid": "53b9bdf9-e6e7-5eaf-a622-769c37e84c78"
+  },
+  {
+    "name": {
+      "property": "list-row-v-padding-to-button",
+      "legacyKey": "list-row-v-padding-to-button"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "5px",
+    "uuid": "2ce398c3-388c-5ecd-89e7-6bda669e8ed5"
+  },
+  {
+    "name": {
+      "property": "negative-button-background-color-default",
+      "legacyKey": "negative-button-background-color-default",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0.05)",
+    "uuid": "09329299-ed40-5082-bd7d-489db775ec7d"
+  },
+  {
+    "name": {
+      "property": "negative-button-background-color-default",
+      "legacyKey": "negative-button-background-color-default",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.11)",
+    "uuid": "8b645b41-b43d-5426-b85a-67b680a0a37c"
+  },
+  {
+    "name": {
+      "property": "negative-button-background-color-hover",
+      "legacyKey": "negative-button-background-color-hover",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0.09)",
+    "uuid": "96c748c3-f63d-523a-a906-9549c0816035"
+  },
+  {
+    "name": {
+      "property": "negative-button-background-color-hover",
+      "legacyKey": "negative-button-background-color-hover",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.14)",
+    "uuid": "52cdd155-50d2-5265-9269-e2032239b3b7"
+  },
+  {
+    "name": {
+      "property": "negative-button-background-color-pressed",
+      "legacyKey": "negative-button-background-color-pressed",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0.09)",
+    "uuid": "6a7e04f6-2279-5b98-b81d-d92dfed0fbf2"
+  },
+  {
+    "name": {
+      "property": "negative-button-background-color-pressed",
+      "legacyKey": "negative-button-background-color-pressed",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.14)",
+    "uuid": "cc7629e0-9867-510d-9f65-748a856756ba"
+  },
+  {
+    "name": {
+      "property": "negative-button-content-color-default",
+      "legacyKey": "negative-button-content-color-default",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(215, 50, 32, 1)",
+    "uuid": "927992ee-0f58-50c7-8c40-34d4fa83f6c6"
+  },
+  {
+    "name": {
+      "property": "negative-button-content-color-default",
+      "legacyKey": "negative-button-content-color-default",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(252, 67, 46, 1)",
+    "uuid": "bd652da3-33f0-5357-ada5-89ac88c3454c"
+  },
+  {
+    "name": {
+      "property": "neutral-extra-subdued-content-color-default",
+      "legacyKey": "neutral-extra-subdued-content-color-default",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0.22)",
+    "uuid": "1d6ea264-e770-54cd-9966-4bb6e1e5049b"
+  },
+  {
+    "name": {
+      "property": "neutral-extra-subdued-content-color-default",
+      "legacyKey": "neutral-extra-subdued-content-color-default",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.28)",
+    "uuid": "4e0c5d70-ef76-5d49-96e1-58400fc2bd0d"
+  },
+  {
+    "name": {
+      "property": "neutral-inverted-content-color-default",
+      "legacyKey": "neutral-inverted-content-color-default",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 1)",
+    "uuid": "661d35ab-b640-5020-9469-4f5b7ec06306"
+  },
+  {
+    "name": {
+      "property": "neutral-inverted-content-color-default",
+      "legacyKey": "neutral-inverted-content-color-default",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 1)",
+    "uuid": "8c0e03ba-589e-5313-b2da-051f422232d9"
+  },
+  {
+    "name": {
+      "property": "notice-content-color-default",
+      "legacyKey": "notice-content-color-default",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(194, 78, 0, 1)",
+    "uuid": "a19edcd3-6781-5540-89fb-fda1a3cdbe5f"
+  },
+  {
+    "name": {
+      "property": "notice-content-color-default",
+      "legacyKey": "notice-content-color-default",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(224, 100, 0, 1)",
+    "uuid": "2335b83d-b41c-5e54-922f-096d7889bd3b"
+  },
+  {
+    "name": {
+      "property": "positive-content-color-default",
+      "legacyKey": "positive-content-color-default",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(5, 131, 78, 1)",
+    "uuid": "40a47cb2-da00-510e-a847-2849a6f06dc5"
+  },
+  {
+    "name": {
+      "property": "positive-content-color-default",
+      "legacyKey": "positive-content-color-default",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(9, 157, 89, 1)",
+    "uuid": "4bcd481a-d4d5-53bb-9b97-2de5844582b0"
+  },
+  {
+    "name": {
+      "property": "quiet-background-color-default",
+      "legacyKey": "quiet-background-color-default",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0)",
+    "uuid": "5f2c783b-af30-5c8f-86f5-272711f82e7d"
+  },
+  {
+    "name": {
+      "property": "quiet-background-color-default",
+      "legacyKey": "quiet-background-color-default",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0)",
+    "uuid": "0783d63f-4080-50d8-b9b0-aac92ed9b4f5"
+  },
+  {
+    "name": {
+      "property": "quiet-background-color-hover",
+      "legacyKey": "quiet-background-color-hover",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0.05)",
+    "uuid": "7d907ccb-02f4-5a1c-a862-229b995053d6"
+  },
+  {
+    "name": {
+      "property": "quiet-background-color-hover",
+      "legacyKey": "quiet-background-color-hover",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.11)",
+    "uuid": "a4c7b686-ab69-5dcc-a29b-ccd286bc0eee"
+  },
+  {
+    "name": {
+      "property": "quiet-background-color-pressed",
+      "legacyKey": "quiet-background-color-pressed",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0.05)",
+    "uuid": "a893b1b2-b80a-5dd0-b5f8-34ca98b1453a"
+  },
+  {
+    "name": {
+      "property": "quiet-background-color-pressed",
+      "legacyKey": "quiet-background-color-pressed",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.11)",
+    "uuid": "e2f4fcaf-7bb9-5afb-8cc0-9e8702562a02"
+  },
+  {
+    "name": {
+      "property": "secondary-toggle-button-same-labels-background-color-default",
+      "legacyKey": "secondary-toggle-button-same-labels-background-color-default",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0.12)",
+    "uuid": "5ade7408-0d87-554c-96ea-c7adfdc2906b"
+  },
+  {
+    "name": {
+      "property": "secondary-toggle-button-same-labels-background-color-default",
+      "legacyKey": "secondary-toggle-button-same-labels-background-color-default",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.17)",
+    "uuid": "30e4cd03-a69c-5e38-9457-932f140a724e"
+  },
+  {
+    "name": {
+      "property": "secondary-toggle-button-same-labels-background-color-hover",
+      "legacyKey": "secondary-toggle-button-same-labels-background-color-hover",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0.09)",
+    "uuid": "bde5315b-2b73-5b8f-90fb-85818cf4fdca"
+  },
+  {
+    "name": {
+      "property": "secondary-toggle-button-same-labels-background-color-hover",
+      "legacyKey": "secondary-toggle-button-same-labels-background-color-hover",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.14)",
+    "uuid": "37945052-5862-544b-9e65-a9fdb65c6168"
+  },
+  {
+    "name": {
+      "property": "secondary-toggle-button-same-labels-background-color-pressed",
+      "legacyKey": "secondary-toggle-button-same-labels-background-color-pressed",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0.09)",
+    "uuid": "26a0e6e9-c1a8-5ddc-bf0b-004f2661b6d6"
+  },
+  {
+    "name": {
+      "property": "secondary-toggle-button-same-labels-background-color-pressed",
+      "legacyKey": "secondary-toggle-button-same-labels-background-color-pressed",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.14)",
+    "uuid": "2cb189fc-b55c-5d99-b541-e9ff37549e79"
+  },
+  {
+    "name": {
+      "property": "secondary-toggle-button-same-labels-content-color-default",
+      "legacyKey": "secondary-toggle-button-same-labels-content-color-default",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 1)",
+    "uuid": "51032a67-d1d8-54c7-853c-a32499b5a511"
+  },
+  {
+    "name": {
+      "property": "secondary-toggle-button-same-labels-content-color-default",
+      "legacyKey": "secondary-toggle-button-same-labels-content-color-default",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 1)",
+    "uuid": "d0350ad8-7728-5717-98e8-dedbf9c4ebbe"
+  },
+  {
+    "name": {
+      "property": "selected",
+      "legacyKey": "selected",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 1)",
+    "uuid": "f90c7577-f6b9-5022-b516-42a86808173b"
+  },
+  {
+    "name": {
+      "property": "selected",
+      "legacyKey": "selected",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 1)",
+    "uuid": "8a3da5e7-4a05-5141-a64f-6a1dbb264692"
+  },
+  {
+    "name": {
+      "property": "selected-background-color",
+      "legacyKey": "selected-background-color",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 1)",
+    "uuid": "d0249944-6cc6-5966-bb2c-05bb6128817c"
+  },
+  {
+    "name": {
+      "property": "selected-background-color",
+      "legacyKey": "selected-background-color",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 1)",
+    "uuid": "b94bd927-c682-538f-be5c-709e210c1702"
+  },
+  {
+    "name": {
+      "property": "selected-border-color",
+      "legacyKey": "selected-border-color",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 1)",
+    "uuid": "b3ae8863-0981-5730-a0ef-e2ec8f53189f"
+  },
+  {
+    "name": {
+      "property": "selected-border-color",
+      "legacyKey": "selected-border-color",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 1)",
+    "uuid": "79061dd2-fff8-5028-b4f2-30e6b874f920"
+  },
+  {
+    "name": {
+      "property": "semi-bold-font-weight",
+      "legacyKey": "semi-bold-font-weight"
+    },
+    "value": "semiBold",
+    "uuid": "9cbb8571-62cf-59c4-99d5-6a48891d3b7a"
+  },
+  {
+    "name": {
+      "property": "separator-color",
+      "legacyKey": "separator-color",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0.09)",
+    "uuid": "943cb239-608d-5428-8720-1558861c78da"
+  },
+  {
+    "name": {
+      "property": "separator-color",
+      "legacyKey": "separator-color",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.11)",
+    "uuid": "6260f09e-e816-512b-b6d8-9c06291cd4ee"
+  },
+  {
+    "name": {
+      "property": "slider-handle-border-color-default",
+      "legacyKey": "slider-handle-border-color-default"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "5bed317b-eaa5-4f93-bc0d-d8f51e0b4680",
+    "uuid": "54a13b61-d8fa-56a0-987c-f14c01b8ec61"
+  },
+  {
+    "name": {
+      "property": "slider-handle-border-color-disabled",
+      "legacyKey": "slider-handle-border-color-disabled"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "95d856ee-e054-4b74-a492-8afec6addf73",
+    "uuid": "474d3e98-32e1-594e-a4cc-6b85dab7af52"
+  },
+  {
+    "name": {
+      "property": "slider-handle-border-color-down",
+      "legacyKey": "slider-handle-border-color-down"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "f417fb5b-c7cc-41c2-a870-f6cd9a280c22",
+    "uuid": "08716a7f-c92a-5760-92ae-5fc2130c6392"
+  },
+  {
+    "name": {
+      "property": "slider-handle-border-color-focus",
+      "legacyKey": "slider-handle-border-color-focus"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "f417fb5b-c7cc-41c2-a870-f6cd9a280c22",
+    "uuid": "99f5b174-c645-5764-a8ba-185369995afc"
+  },
+  {
+    "name": {
+      "property": "slider-handle-border-color-hover",
+      "legacyKey": "slider-handle-border-color-hover"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "f417fb5b-c7cc-41c2-a870-f6cd9a280c22",
+    "uuid": "5198f4bc-9913-5802-9c08-b03d35a36aa9"
+  },
+  {
+    "name": {
+      "property": "slider-handle-focus-fill-color",
+      "legacyKey": "slider-handle-focus-fill-color"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "5233b8b1-4bdd-4253-9973-10a02cd8d1ee",
+    "uuid": "07c0dbf0-5674-541e-b98b-495ba873c59b"
+  },
+  {
+    "name": {
+      "property": "slider-handle-focus-fill-color-disabled",
+      "legacyKey": "slider-handle-focus-fill-color-disabled"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "5233b8b1-4bdd-4253-9973-10a02cd8d1ee",
+    "uuid": "b254a7c5-35e0-530d-a481-fd0d7a7fd8da"
+  },
+  {
+    "name": {
+      "property": "slider-handle-focus-ring-color",
+      "legacyKey": "slider-handle-focus-ring-color"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "e8a8cb68-a74c-4829-8e17-fb749df4373a",
+    "uuid": "b71b8a14-32d7-503c-b9c9-e18e096aa2ed"
+  },
+  {
+    "name": {
+      "property": "slider-text-content-color",
+      "legacyKey": "slider-text-content-color"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "9718d650-1231-4ba3-ab70-cd7df0913aaa",
+    "uuid": "da18e320-dd63-5329-874d-c6dc9ee7a0f1"
+  },
+  {
+    "name": {
+      "property": "slider-text-disabled-content-color",
+      "legacyKey": "slider-text-disabled-content-color"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "bd32f329-e174-4439-9718-ecc420237f4d",
+    "uuid": "d71dcc85-3ac8-5326-abc4-4527b3f7415a"
+  },
+  {
+    "name": {
+      "property": "slider-thumb-color-default",
+      "legacyKey": "slider-thumb-color-default",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0.5)",
+    "uuid": "8dcac5d2-9f55-55a4-ba8d-b4771b73b1ad"
+  },
+  {
+    "name": {
+      "property": "slider-thumb-color-default",
+      "legacyKey": "slider-thumb-color-default",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.56)",
+    "uuid": "49512611-8377-5aab-9824-cd0a26f58059"
+  },
+  {
+    "name": {
+      "property": "slider-thumb-color-pressed",
+      "legacyKey": "slider-thumb-color-pressed",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 1)",
+    "uuid": "464d66fb-70d9-5dfc-b9ff-49d40b0835ea"
+  },
+  {
+    "name": {
+      "property": "slider-thumb-color-pressed",
+      "legacyKey": "slider-thumb-color-pressed",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 1)",
+    "uuid": "0f61e02f-11a4-5d60-a1bb-2cd73c03348d"
+  },
+  {
+    "name": {
+      "property": "slider-thumb-color-under-text",
+      "legacyKey": "slider-thumb-color-under-text",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0.22)",
+    "uuid": "be0eea5a-1902-5238-9a43-ee36210a6177"
+  },
+  {
+    "name": {
+      "property": "slider-thumb-color-under-text",
+      "legacyKey": "slider-thumb-color-under-text",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.28)",
+    "uuid": "49b323ff-1d79-59fd-98ba-4a1d77cb04c5"
+  },
+  {
+    "name": {
+      "property": "slider-track-background-color",
+      "legacyKey": "slider-track-background-color"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "dac01571-b26a-4aef-ace7-d0e34e917570",
+    "uuid": "29f654d7-25f8-5553-b7eb-715fa5c8db6a"
+  },
+  {
+    "name": {
+      "property": "slider-track-background-fill-color",
+      "legacyKey": "slider-track-background-fill-color"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "5bed317b-eaa5-4f93-bc0d-d8f51e0b4680",
+    "uuid": "7834dd41-52c5-53ef-a208-0c07785558d1"
+  },
+  {
+    "name": {
+      "property": "slider-track-disabled-background-color",
+      "legacyKey": "slider-track-disabled-background-color"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "634f9a47-98ae-4988-a72b-45f68f8dac3c",
+    "uuid": "40d4c8b0-8847-59ea-a650-ca2b79f176b8"
+  },
+  {
+    "name": {
+      "property": "slider-track-disabled-background-fill-color",
+      "legacyKey": "slider-track-disabled-background-fill-color"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
+    "$ref": "634f9a47-98ae-4988-a72b-45f68f8dac3c",
+    "uuid": "f0f28a88-d6a1-5762-8d0d-1ead57ad5b3e"
+  },
+  {
+    "name": {
+      "property": "slider-track-tick-background-color",
+      "legacyKey": "slider-track-tick-background-color"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 1)",
+    "uuid": "0b01a41c-ec73-5c74-bc9d-11583793d2eb"
+  },
+  {
+    "name": {
+      "property": "sp-clear-color",
+      "legacyKey": "sp-clear-color"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0)",
+    "uuid": "d307e222-857c-53a5-b49a-47a83fb4b91f"
+  },
+  {
+    "name": {
+      "property": "sp-zero-measurement",
+      "legacyKey": "sp-zero-measurement"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0px",
+    "uuid": "d8d35b15-00c5-5c31-8bdb-c8d700b56778"
+  },
+  {
+    "name": {
+      "property": "sp-zero-multiplier",
+      "legacyKey": "sp-zero-multiplier"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/multiplier.json",
+    "value": 0,
+    "uuid": "ae8b34bd-00c8-5695-b8b6-60ba301df6bc"
+  },
+  {
+    "name": {
+      "property": "sp-zero-opacity",
+      "legacyKey": "sp-zero-opacity"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/opacity.json",
+    "value": "0",
+    "uuid": "8f9d3703-0641-5eee-bb31-6019f0f6381f"
+  },
+  {
+    "name": {
+      "property": "subtle-background-color-default",
+      "legacyKey": "subtle-background-color-default",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0.05)",
+    "uuid": "3775a62f-7027-5606-9aa7-8905ffd6f4a3"
+  },
+  {
+    "name": {
+      "property": "subtle-background-color-default",
+      "legacyKey": "subtle-background-color-default",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.11)",
+    "uuid": "dedd7472-3b19-562b-950f-91a53f967c78"
+  },
+  {
+    "name": {
+      "property": "subtle-background-color-hover",
+      "legacyKey": "subtle-background-color-hover",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0.09)",
+    "uuid": "9c08453f-83df-555a-a033-5bfc2ddbea92"
+  },
+  {
+    "name": {
+      "property": "subtle-background-color-hover",
+      "legacyKey": "subtle-background-color-hover",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.14)",
+    "uuid": "37a13d95-9ef2-5219-99cd-41aaf0326681"
+  },
+  {
+    "name": {
+      "property": "subtle-background-color-pressed",
+      "legacyKey": "subtle-background-color-pressed",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0.09)",
+    "uuid": "57c93439-7fd6-5cea-99f9-e8ddee677086"
+  },
+  {
+    "name": {
+      "property": "subtle-background-color-pressed",
+      "legacyKey": "subtle-background-color-pressed",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.14)",
+    "uuid": "03d20f83-247a-559f-b2c7-a80520323fb1"
+  },
+  {
+    "name": {
+      "property": "subtle-border-color-default",
+      "legacyKey": "subtle-border-color-default",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(0, 0, 0, 0.15)",
+    "uuid": "36c557b2-748f-5dc3-8c0c-844a1bc79410"
+  },
+  {
+    "name": {
+      "property": "subtle-border-color-default",
+      "legacyKey": "subtle-border-color-default",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 0.17)",
+    "uuid": "dc62d05b-e560-5df4-950d-6c9b149deb69"
+  },
+  {
+    "name": {
+      "property": "switch-selected-emphasized-track-color",
+      "legacyKey": "switch-selected-emphasized-track-color",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(59, 99, 251, 1)",
+    "uuid": "0b1d80cf-ae58-505c-9832-8c6785b40a91"
+  },
+  {
+    "name": {
+      "property": "switch-selected-emphasized-track-color",
+      "legacyKey": "switch-selected-emphasized-track-color",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(52, 91, 248, 1)",
+    "uuid": "779dff68-7ecf-5a4f-9aaa-5be653dca3f4"
+  },
+  {
+    "name": {
+      "property": "switch-selected-not-emphasized-track-color",
+      "legacyKey": "switch-selected-not-emphasized-track-color",
+      "colorScheme": "light"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(80, 80, 80, 1)",
+    "uuid": "7366f576-265f-5a6c-b0f4-b9936e997fb2"
+  },
+  {
+    "name": {
+      "property": "switch-selected-not-emphasized-track-color",
+      "legacyKey": "switch-selected-not-emphasized-track-color",
+      "colorScheme": "dark"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(219, 219, 219, 1)",
+    "uuid": "3c6c0583-0837-5faa-ac54-a1c2f89185e6"
+  },
+  {
+    "name": {
+      "property": "switch-thumb-tint-color",
+      "legacyKey": "switch-thumb-tint-color"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
+    "value": "rgba(255, 255, 255, 1)",
+    "uuid": "743353c5-9838-5290-a301-394cb40e0e69"
+  },
+  {
+    "name": {
+      "property": "system-body-size-l",
+      "legacyKey": "system-body-size-l"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-size.json",
+    "value": "17px",
+    "uuid": "c73bdcb7-5a91-5844-b589-c8d96122598e"
+  },
+  {
+    "name": {
+      "property": "system-font-family",
+      "legacyKey": "system-font-family"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-family.json",
+    "value": "system",
+    "uuid": "77140953-63fe-5e33-97ca-be5ca4900af2"
+  },
+  {
+    "name": {
+      "property": "toast-border-width",
+      "legacyKey": "toast-border-width"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "0.33000001311302185px",
+    "uuid": "376ad5c5-e083-5e77-bde0-3e0225c88eca"
+  },
+  {
+    "name": {
+      "property": "toast-h-gap",
+      "legacyKey": "toast-h-gap"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "10px",
+    "uuid": "fe4fda1d-073e-503a-af77-da1269027fb3"
+  },
+  {
+    "name": {
+      "property": "toast-h-padding",
+      "legacyKey": "toast-h-padding"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "16px",
+    "uuid": "209677cb-e9a1-5de9-acbb-69b10239cc38"
+  },
+  {
+    "name": {
+      "property": "toast-h-padding-to-button-singleline",
+      "legacyKey": "toast-h-padding-to-button-singleline"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "11px",
+    "uuid": "8226de83-b274-58f9-869d-44e434e7e639"
+  },
+  {
+    "name": {
+      "property": "toast-radius",
+      "legacyKey": "toast-radius"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "20px",
+    "uuid": "cec258c6-3035-5dc7-a888-c462b0a3ac2a"
+  },
+  {
+    "name": {
+      "property": "toast-text-v-gap",
+      "legacyKey": "toast-text-v-gap"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "2px",
+    "uuid": "a902dc91-d813-5076-b6a5-8b2389472db0"
+  },
+  {
+    "name": {
+      "property": "toast-v-gap",
+      "legacyKey": "toast-v-gap"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "10px",
+    "uuid": "fc3a93f7-2e1a-53f8-8d57-5208fe542661"
+  },
+  {
+    "name": {
+      "property": "toast-v-padding",
+      "legacyKey": "toast-v-padding"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "16px",
+    "uuid": "c57f10a9-87af-58db-a3c8-ebcd545926a7"
+  },
+  {
+    "name": {
+      "property": "trailing-icon-large",
+      "legacyKey": "trailing-icon-large"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-size.json",
+    "value": "17px",
+    "uuid": "7178cadb-25a2-56ec-9c40-6283cff72367"
+  },
+  {
+    "name": {
+      "property": "trailing-icon-medium",
+      "legacyKey": "trailing-icon-medium"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-size.json",
+    "value": "17px",
+    "uuid": "2bf508c3-7253-5e7d-9ed9-24c3a4acb419"
+  },
+  {
+    "name": {
+      "property": "trailing-icon-small",
+      "legacyKey": "trailing-icon-small"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-size.json",
+    "value": "15px",
+    "uuid": "d62d6c72-b299-5a94-b23d-f57820ed99ed"
+  },
+  {
+    "name": {
+      "property": "tree-view-drag-handle-to-checkbox",
+      "legacyKey": "tree-view-drag-handle-to-checkbox"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "10px",
+    "uuid": "7146dfcc-3380-524b-9794-2ce7e35b0bc0"
+  },
+  {
+    "name": {
+      "property": "tree-view-edge-to-drag-handle",
+      "legacyKey": "tree-view-edge-to-drag-handle"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "5px",
+    "uuid": "d35b81f0-a35b-5e2e-920f-fc5d3b9265a8"
+  },
+  {
+    "name": {
+      "property": "tree-view-top-to-drag-handle",
+      "legacyKey": "tree-view-top-to-drag-handle"
+    },
+    "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+    "value": "19px",
+    "uuid": "08519704-4300-5cce-bb7c-ebce39134806"
+  }
+]

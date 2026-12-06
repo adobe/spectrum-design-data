@@ -97,6 +97,21 @@ tasks:
       - "/packages/design-data/tokens/**/*"
       - "/packages/design-data/relationships/**/*"
       - ".github/scripts/swc-manifest-tokens.test.mjs"
+  # Applies platforms/ios with the real CLI and checks the Spectrum iOS shipped token set.
+  test-ios-manifest-tokens:
+    command:
+      - node
+      - --test
+      - .github/scripts/ios-manifest-tokens.test.mjs
+    deps:
+      - sdk:build
+    inputs:
+      - "/platforms/ios/**/*"
+      - "/.design-data.toml"
+      - "/packages/design-data/tokens/**/*"
+      - "/packages/design-data/relationships/**/*"
+      - ".github/scripts/ios-manifest-tokens.test.mjs"
+      - ".github/scripts/fixtures/ios-shipped-names.json"
   # Applies platforms/react-spectrum with the real CLI and checks the React Spectrum S2 shipped token set.
   test-react-spectrum-manifest-tokens:
     command:
