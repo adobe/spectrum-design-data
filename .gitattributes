@@ -1,2 +1,4 @@
 sdk/plugins/site/assets/spectrum-controls.js linguist-generated=true -diff
 tools/design-data-skill/skills/design-data/references/** linguist-generated=true -diff
+
+platforms/figma/*.snapshot.json linguist-generated=true -diff
