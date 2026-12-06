@@ -14,4 +14,5 @@ moon run platform-usage:test
 node tools/platform-usage/report.mjs --cli <design-data binary>
 node tools/platform-usage/usage-extract.mjs --check                 # local checkouts under ~/Spectrum
 node tools/platform-usage/usage-extract.mjs --remote --check         # tags from GitHub, no checkout needed
+node tools/platform-usage/include-names.mjs --cli <design-data binary>   # platforms/web-components/include-names.json from usage.json (--check: exit 2 when stale)
 ```

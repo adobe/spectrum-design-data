@@ -13,7 +13,16 @@
 
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -53,8 +62,6 @@ test("the foundation pin is a release that is not newer than the dataset", () =>
   );
 });
 
-// 2,761 foundation records, minus 680 the platform does not ship, plus 44 platform-only records.
-const SHIPPED_RECORDS = 2761 - 680 + 44;
 const SHIPPED = [
   "accent-background-color-default",
   "blue-500",
@@ -81,13 +88,72 @@ const EXCLUDED = [
   "side-label-character-count-to-field",
 ];
 
-test("web-components manifest yields the shipped SWC gen2 token set", () => {
-  run("validate-manifest", "--platform", "web-components");
-  const keys = new Map(
-    JSON.parse(
-      run("dump-legacy-keys", "packages/design-data/tokens", "--tokens-only"),
-    ).map((entry) => [entry.uuid, entry.legacyKey]),
+const tokensDir = join(repo, "packages/design-data/tokens");
+const platformDir = join(repo, "platforms/web-components");
+const usageNames = new Set(
+  JSON.parse(readFileSync(join(platformDir, "usage.json"), "utf8")).names,
+);
+const foundationEntries = JSON.parse(
+  run("dump-legacy-keys", tokensDir, "--tokens-only"),
+);
+const foundationKeys = (entries) =>
+  new Set(entries.map((entry) => entry.legacyKey).filter(Boolean));
+const independent = (foundation) =>
+  [...usageNames].filter((name) => foundation.has(name)).sort();
+
+// A project directory that holds a copy of the platform, with a copy of the foundation tokens when a mutation needs one.
+const scratch = (mutate = () => {}) => {
+  const dir = mkdtempSync(join(tmpdir(), "swc-manifest-"));
+  mkdirSync(join(dir, "platforms"));
+  cpSync(platformDir, join(dir, "platforms/web-components"), {
+    recursive: true,
+  });
+  cpSync(tokensDir, join(dir, "tokens"), { recursive: true });
+  writeFileSync(
+    join(dir, ".design-data.toml"),
+    '[platforms]\nweb-components = "platforms/web-components/manifest.json"\n',
   );
+  mutate(dir);
+  return dir;
+};
+const inScratch = (dir, ...args) =>
+  spawnSync(cli, [...args, "--platform", "web-components"], {
+    cwd: dir,
+    encoding: "utf8",
+    maxBuffer: 1 << 28,
+  });
+const namesFile = (dir) =>
+  join(dir, "platforms/web-components/include-names.json");
+const readNames = (dir) => JSON.parse(readFileSync(namesFile(dir), "utf8"));
+const writeNames = (dir, names) =>
+  writeFileSync(namesFile(dir), JSON.stringify(names));
+const appliedFoundationNames = (dir) => {
+  const result = inScratch(
+    dir,
+    "query",
+    "./tokens",
+    "--filter",
+    "property=*",
+    "--format",
+    "json",
+  );
+  assert.equal(result.status, 0, result.stderr);
+  const entries = JSON.parse(
+    run("dump-legacy-keys", join(dir, "tokens"), "--tokens-only"),
+  );
+  const keys = new Map(entries.map((entry) => [entry.uuid, entry.legacyKey]));
+  const foundation = foundationKeys(entries);
+  return [
+    ...new Set(
+      JSON.parse(result.stdout)
+        .map((token) => token.name.legacyKey ?? keys.get(token.uuid))
+        .filter((name) => foundation.has(name)),
+    ),
+  ].sort();
+};
+
+test("web-components manifest declares the names SWC ships", () => {
+  run("validate-manifest", "--platform", "web-components");
   const applied = JSON.parse(
     run(
       "query",
@@ -99,13 +165,172 @@ test("web-components manifest yields the shipped SWC gen2 token set", () => {
       "json",
     ),
   );
-  assert.equal(applied.length, SHIPPED_RECORDS);
+  const keys = new Map(
+    foundationEntries.map((entry) => [entry.uuid, entry.legacyKey]),
+  );
   const names = new Set(
     applied.map((token) => token.name.legacyKey ?? keys.get(token.uuid)),
   );
   for (const name of SHIPPED) assert.ok(names.has(name), `${name} is shipped`);
   for (const name of EXCLUDED) {
     assert.ok(!names.has(name), `${name} is not shipped`);
+  }
+});
+
+test("the applied foundation token names equal the usage file's names that are foundation tokens", () => {
+  const expected = independent(foundationKeys(foundationEntries));
+  assert.ok(expected.length > 1000, "usage.json yields the shipped names");
+  const declared = JSON.parse(
+    readFileSync(join(platformDir, "include-names.json"), "utf8"),
+  ).tokens;
+  assert.deepEqual(declared, expected, "include-names.json is stale");
+  assert.deepEqual(
+    JSON.parse(run("platform", "names", "web-components")).tokens,
+    expected,
+  );
+  const dir = scratch();
+  try {
+    assert.deepEqual(appliedFoundationNames(dir), expected);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("colorScheme=wireframe records stay applied", () => {
+  assert.ok(
+    !JSON.stringify(manifest.exclude ?? []).includes("colorScheme"),
+    "the manifest has no colorScheme exclude",
+  );
+  const wireframe = JSON.parse(
+    run(
+      "query",
+      "--platform",
+      "web-components",
+      "--filter",
+      "colorScheme=wireframe",
+      "--format",
+      "json",
+    ),
+  );
+  assert.equal(wireframe.length, 495, "wireframe records applied");
+});
+
+test("every declared name matches a foundation token (SPEC-133 is clean)", () => {
+  const { status, stdout, stderr } = spawnSync(
+    cli,
+    ["validate", "--platform", "web-components", "packages/design-data/tokens"],
+    { cwd: repo, encoding: "utf8", maxBuffer: 1 << 28 },
+  );
+  assert.equal(status, 0, stderr);
+  assert.doesNotMatch(stdout + stderr, /SPEC-133/);
+});
+
+test("a name that matches no foundation token fails SPEC-133", () => {
+  const dir = scratch((d) => {
+    const names = JSON.parse(
+      readFileSync(
+        join(d, "platforms/web-components/include-names.json"),
+        "utf8",
+      ),
+    );
+    names.tokens.push("no-such-token-name");
+    writeFileSync(
+      join(d, "platforms/web-components/include-names.json"),
+      JSON.stringify(names),
+    );
+  });
+  try {
+    const result = inScratch(dir, "validate", "./tokens");
+    assert.notEqual(result.status, 0);
+    assert.match(result.stdout + result.stderr, /SPEC-133/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("dropping a declared name changes the applied set away from usage.json", () => {
+  const dir = scratch((d) => {
+    const names = readNames(d);
+    names.tokens = names.tokens.filter((name) => name !== "blue-500");
+    writeNames(d, names);
+  });
+  try {
+    const expected = independent(foundationKeys(foundationEntries));
+    assert.notDeepEqual(appliedFoundationNames(dir), expected);
+    assert.ok(!appliedFoundationNames(dir).includes("blue-500"));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("declaring a foundation token that usage.json does not list changes the applied set", () => {
+  const extra = foundationEntries
+    .map((entry) => entry.legacyKey)
+    .find((name) => name && !usageNames.has(name));
+  assert.ok(extra, "the foundation has a token SWC does not use");
+  const dir = scratch((d) => {
+    const names = readNames(d);
+    names.tokens = [...names.tokens, extra].sort();
+    writeNames(d, names);
+  });
+  try {
+    const expected = independent(foundationKeys(foundationEntries));
+    assert.ok(appliedFoundationNames(dir).includes(extra));
+    assert.notDeepEqual(appliedFoundationNames(dir), expected);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a token added to the foundation is not shipped", () => {
+  const dir = scratch((d) => {
+    writeFileSync(
+      join(d, "tokens/zz-fake.tokens.json"),
+      JSON.stringify([
+        {
+          name: { property: "zz-fake", legacyKey: "zz-fake-token" },
+          $schema:
+            "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-weight.json",
+          value: "black",
+          uuid: "11111111-2222-4333-8444-555555555555",
+          conceptId: "3cc7b870-87c4-4b59-8897-06a59959e4f7",
+        },
+      ]),
+    );
+  });
+  try {
+    const foundation = JSON.parse(
+      execFileSync(
+        cli,
+        [
+          "query",
+          "./tokens",
+          "--filter",
+          "property=zz-fake",
+          "--format",
+          "json",
+        ],
+        {
+          cwd: dir,
+          encoding: "utf8",
+        },
+      ),
+    );
+    assert.equal(foundation.length, 1, "the fake token is in the foundation");
+    const shipped = inScratch(
+      dir,
+      "query",
+      "./tokens",
+      "--filter",
+      "property=zz-fake",
+      "--count",
+    );
+    assert.match(shipped.stdout.trim(), /^\D*0\D*$/, shipped.stdout);
+    const applied = appliedFoundationNames(dir);
+    assert.ok(!applied.includes("zz-fake-token"), "the fake name leaked");
+    assert.deepEqual(applied, independent(foundationKeys(foundationEntries)));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });
 
