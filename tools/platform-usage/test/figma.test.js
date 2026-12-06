@@ -8,12 +8,18 @@
 // OF ANY KIND, either express or implied. See the License for the specific language
 
 import test from "ava";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import {
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { spawnSync } from "node:child_process";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { format, resolveConfig } from "prettier";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 import {
   NAME_RULES,
@@ -23,7 +29,8 @@ import {
   inputHash,
   structureHash,
 } from "../lib/figma.mjs";
-import { makeClient } from "../lib/figma-http.mjs";
+import { FigmaError, makeClient, parseValue } from "../lib/figma-http.mjs";
+import { run as runCli, writeAtomic } from "../lib/figma-run.mjs";
 
 const mode = (modeId, name) => ({ modeId, name });
 const alias = (id) => ({ type: "VARIABLE_ALIAS", id });
@@ -344,12 +351,165 @@ test("http client caps Retry-After and times out", async (t) => {
   await t.throwsAsync(() => hang("/v1/files/K/meta"), { message: /aborted/ });
 });
 
-test("a forced rewrite of an unchanged file is byte-identical to the committed one", async (t) => {
+const CLI = join(ROOT, "tools/platform-usage/figma-extract.mjs");
+
+test("a malformed token is rejected with a message that never shows it", (t) => {
+  for (const tok of [
+    "abc\0def",
+    "abc\rdef",
+    "abc\ndef",
+    "abc\u201Cdef",
+    "",
+    "has space",
+  ]) {
+    const e = t.throws(() => makeClient({ token: tok }), {
+      instanceOf: FigmaError,
+    });
+    t.is(e.code, 1);
+    if (tok) t.false(e.message.includes(tok));
+  }
+});
+
+test("CLI: malformed or empty FIGMA_TOKEN exits 1 and prints nothing secret", (t) => {
+  for (const tok of ["TOPSECRET\rx", "TOPSECRET\nx", "TOPSECRET\u201Cx", ""]) {
+    const r = spawnSync("node", [CLI, "--check"], {
+      env: { ...process.env, FIGMA_TOKEN: tok },
+      encoding: "utf8",
+    });
+    t.is(r.status, 1);
+    t.false((r.stdout + r.stderr).includes("TOPSECRET"));
+  }
+});
+
+test("CLI: --token-file is accepted (not Node's --env-file) and an unknown flag exits 1", (t) => {
+  const r = spawnSync("node", [CLI, "--token-file", "/nonexistent"], {
+    env: { ...process.env, FIGMA_TOKEN: undefined },
+    encoding: "utf8",
+  });
+  t.is(r.status, 1);
+  t.regex(r.stderr, /FIGMA_TOKEN is not set/);
+  t.is(spawnSync("node", [CLI, "--bogus"], { encoding: "utf8" }).status, 1);
+});
+
+test("errors thrown below fetch are redacted", async (t) => {
+  const req = makeClient({
+    token: "TOPSECRET",
+    fetchImpl: async () => {
+      throw new Error('bad header "TOPSECRET"');
+    },
+  });
+  const e = await t.throwsAsync(() => req("/v1/files/K/meta"));
+  t.is(e.code, 3);
+  t.false(e.message.includes("TOPSECRET"));
+});
+
+test("http client rejects non-string paths and near-miss endpoints", async (t) => {
+  const req = makeClient({ token: "S", fetchImpl: async () => res(200) });
+  let n = 0;
+  const evil = { toString: () => (n++ === 0 ? "/v1/files/K/meta" : "/v1/me") };
+  await t.throwsAsync(() => req(evil), { message: /not allowed/ });
+  for (const p of [
+    "/v1/files/K/versions",
+    "/v1/files/K/",
+    "/v1/files/K",
+    "/v1/files//meta",
+    "/v1/files/K/meta/x",
+    "/v1/files/K/variables/published",
+    "//v1/files/K/meta",
+  ])
+    await t.throwsAsync(() => req(p), { message: /not allowed/ }, p);
+});
+
+test("no sleep after the final 429", async (t) => {
+  const slept = [];
+  const req = makeClient({
+    token: "S",
+    sleep: async (ms) => slept.push(ms),
+    fetchImpl: async () => res(429),
+  });
+  const e = await t.throwsAsync(() => req("/v1/files/K/meta"));
+  t.is(e.code, 3);
+  t.is(slept.length, 4);
+});
+
+test("color+opacity whose color is a string variable is unresolved", (t) => {
+  const m = meta();
+  m.variables.s = {
+    id: "s",
+    name: "S/str",
+    variableCollectionId: "C2",
+    valuesByMode: { m3: "hello" },
+  };
+  m.variables.t.valuesByMode.m1 = { color: alias("s"), opacity: alias("op") };
+  const o = run(m);
+  t.is(o.names["button-bg"].Light, null);
+  t.is(o.counts.unresolvedOtherAliases, 1);
+});
+
+test("parseValue strips quotes and inline comments", (t) => {
+  t.is(parseValue("abc # note"), "abc");
+  t.is(parseValue('"abc" # note'), "abc");
+  t.is(parseValue(" 'abc'"), "abc");
+  t.is(parseValue("abc#frag"), "abc#frag");
+});
+
+test("writeAtomic leaves the committed file intact on failure", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "figma-"));
-  const f = join(ROOT, "platforms/figma/android.figma.json");
-  const prev = readFileSync(f, "utf8");
-  const parsed = JSON.parse(prev);
-  const cfg = (await resolveConfig(f)) ?? {};
-  t.is(await format(JSON.stringify(parsed), { ...cfg, filepath: f }), prev);
+  const f = join(dir, "a.json");
+  writeFileSync(f, "old");
+  t.throws(() =>
+    writeAtomic(f, "new", {
+      rename: () => {
+        throw new Error("boom");
+      },
+    }),
+  );
+  t.is(readFileSync(f, "utf8"), "old");
+  t.deepEqual(readdirSync(dir), ["a.json"]);
+  writeAtomic(f, "new");
+  t.is(readFileSync(f, "utf8"), "new");
+  rmSync(dir, { recursive: true });
+});
+
+const fixtureReq = (m) => async (p) =>
+  p.endsWith("/meta")
+    ? { file: { name: "F", version: "7", last_touched_at: "T" } }
+    : { meta: m };
+
+test("run: round-trip is byte-stable, exit codes, malformed response writes nothing", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "figma-"));
+  const base = { ids: ["android"], outDir: dir, log: () => {} };
+  const request = fixtureReq(meta());
+  t.is(await runCli({ ...base, request, check: true }), 2);
+  t.deepEqual(readdirSync(dir), []);
+  t.is(await runCli({ ...base, request }), 0);
+  const f = join(dir, "android.figma.json");
+  const first = readFileSync(f);
+  t.is(await runCli({ ...base, request, check: true }), 0);
+  t.is(await runCli({ ...base, request, force: true }), 0);
+  t.true(first.equals(readFileSync(f)));
+  const changed = meta();
+  changed.variables.ws.valuesByMode.m3 = 13;
+  t.is(await runCli({ ...base, request: fixtureReq(changed), check: true }), 2);
+  const e = await t.throwsAsync(() =>
+    runCli({ ...base, request: async () => ({}), force: true }),
+  );
+  t.is(e.code, 4);
+  t.true(first.equals(readFileSync(f)));
+  const half = async (p) =>
+    p.endsWith("/meta")
+      ? { file: { name: "F", version: "7", last_touched_at: "T" } }
+      : { meta: {} };
+  t.is(
+    (await t.throwsAsync(() => runCli({ ...base, request: half, force: true })))
+      .code,
+    4,
+  );
+  t.true(first.equals(readFileSync(f)));
+  t.is(
+    (await t.throwsAsync(() => runCli({ ...base, ids: ["nope"], request })))
+      .code,
+    1,
+  );
   rmSync(dir, { recursive: true });
 });

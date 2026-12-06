@@ -115,8 +115,7 @@ function resolve(meta, value, modeName, depth = 0) {
     const c = resolve(meta, value.color, modeName, depth + 1);
     const bad = o.unresolved ?? c.unresolved;
     if (bad) return { unresolved: bad };
-    if (typeof o.value !== "number" || typeof c.value !== "string")
-      return { unresolved: "other" };
+    if (typeof o.value !== "number" || !c.raw) return { unresolved: "other" };
     const a = Math.round((o.value / 100) * 1e6) / 1e6;
     return {
       value: colorHex({ ...c.raw, a: (c.raw.a ?? 1) * a }),

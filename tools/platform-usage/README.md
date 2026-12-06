@@ -42,9 +42,9 @@ node tools/platform-usage/figma-extract.mjs --only ios
 node tools/platform-usage/figma-extract.mjs --force    # rewrite even if unchanged (byte-identical when Figma is unchanged)
 ```
 
-The token is `FIGMA_TOKEN` from the environment, else from an env file holding a `FIGMA_TOKEN=` line (`--env-file <path>`). Tests use hand-made fixtures and never need it.
+The token is `FIGMA_TOKEN` from the environment, else from a file holding a `FIGMA_TOKEN=` line (`--token-file <path>`; quotes and an inline `# comment` are not part of the value). The token must be printable ASCII; otherwise the run stops with a message that does not show it. An empty `FIGMA_TOKEN` is an error. Tests use hand-made fixtures and never need it.
 
-**Change detection.** Per file: `GET /v1/files/:key/meta` (version, last modified), then `GET /v1/files/:key/variables/local`. A file is regenerated only when `contentHash` differs. It hashes the key-sorted variables response (with `variableIds` order normalized, because Figma returns it in a different order per call) together with the schema and rules versions, so a change to the name rules or schema also rewrites the files. It differs from the committed one. An unchanged file is not rewritten. There is no `fetchedAt`: the file carries the `version` and `lastModified` of the fetch that last changed it, so an unchanged Figma file gives a byte-identical file.
+**Change detection.** Per file: `GET /v1/files/:key/meta` (version, last modified), then `GET /v1/files/:key/variables/local`. A file is regenerated only when `contentHash` differs. It hashes the key-sorted variables response (with `variableIds` order normalized, because Figma returns it in a different order per call) together with the schema and rules versions, so a change to the name rules or schema also rewrites the files. An unchanged file is not rewritten. There is no `fetchedAt`: the file carries the `version` and `lastModified` of the fetch that last changed it, so an unchanged Figma file gives a byte-identical file.
 
 **Schema (`schemaVersion` 1).**
 
@@ -60,10 +60,13 @@ The token is `FIGMA_TOKEN` from the environment, else from an env file holding a
 
 Remote library variables (System Colors, the remote `S2.Color-theme`) are not resolved; the unresolved count is the report. Typography name exceptions in the web rule are not applied here.
 
+**Exit codes.** 0 unchanged (or written, without `--check`), 2 changed (`--check` only), 1 usage or config (bad flag, unknown platform, missing or invalid token), 3 network or HTTP error (including rate-limit give-up and redirects), 4 malformed response (nothing is written).
+
 **Daily schedule (not created by this slice).** On the machine that holds the token, run once a day:
 
 ```bash
-node tools/platform-usage/figma-extract.mjs --check; [ $? -eq 2 ] && node tools/platform-usage/figma-extract.mjs
+node tools/platform-usage/figma-extract.mjs --check; rc=$?
+if [ $rc -eq 2 ]; then node tools/platform-usage/figma-extract.mjs; else exit $rc; fi
 ```
 
-That is: run `--check` first, and run the full extractor only on exit code 2 (changed); other failures stay failures. Any scheduler works, for example cron (`0 7 * * * cd <repo> && <command above>`) or a launchd agent with `StartCalendarInterval` at hour 7 that runs the same command from the repo root, with `FIGMA_TOKEN` in its environment or env file. The job only rewrites files and reports; opening a PR is a later slice.
+Run `--check` first and the full extractor only on exit code 2 (changed); exit 0 ends the job quietly and any error code is passed on. Any scheduler works, for example cron (`0 7 * * * cd <repo> && <command above>`) or a launchd agent with `StartCalendarInterval` at hour 7 that runs the same command from the repo root, with `FIGMA_TOKEN` in its environment or env file. The job only rewrites files and reports; opening a PR is a later slice.
