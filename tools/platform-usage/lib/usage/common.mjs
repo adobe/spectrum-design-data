@@ -10,6 +10,7 @@
 
 import { createHash } from "node:crypto";
 import {
+  mkdtempSync,
   readFileSync,
   readdirSync,
   renameSync,
@@ -17,6 +18,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 // Exit codes: 1 usage/config, 3 network, 4 unrecognized or malformed structure.
@@ -90,4 +92,61 @@ export function writeAtomic(path, text) {
     rmSync(tmp, { force: true });
     throw e;
   }
+}
+
+// Remove comments without touching string contents. `line` also strips `//` comments (not CSS).
+// shortcut: a `${...}` inside a template literal is treated as string text, and a quote inside a regex literal
+// ends at the line break; upgrade to the TypeScript scanner if the style files start using either around helper calls.
+export function stripComments(text, { line }) {
+  let out = "";
+  for (let i = 0; i < text.length; ) {
+    const c = text[i];
+    const next = text[i + 1];
+    if (c === "/" && next === "*") {
+      const end = text.indexOf("*/", i + 2);
+      out += " ";
+      i = end < 0 ? text.length : end + 2;
+    } else if (line && c === "/" && next === "/") {
+      const end = text.indexOf("\n", i);
+      i = end < 0 ? text.length : end;
+    } else if (c === '"' || c === "'" || c === "`") {
+      let j = i + 1;
+      while (j < text.length && text[j] !== c) {
+        if (text[j] === "\\") j++;
+        else if (c !== "`" && text[j] === "\n") break;
+        j++;
+      }
+      out += text.slice(i, j + 1);
+      i = j + 1;
+    } else {
+      out += c;
+      i++;
+    }
+  }
+  return out;
+}
+
+// Scratch directories are removed on SIGINT and SIGTERM too, with the conventional exit code.
+const scratchDirs = new Set();
+let handlersInstalled = false;
+export function scratch(prefix) {
+  const dir = mkdtempSync(join(tmpdir(), prefix));
+  scratchDirs.add(dir);
+  if (!handlersInstalled) {
+    handlersInstalled = true;
+    for (const [sig, code] of [
+      ["SIGINT", 130],
+      ["SIGTERM", 143],
+    ])
+      process.on(sig, () => {
+        for (const d of scratchDirs)
+          rmSync(d, { recursive: true, force: true });
+        process.exit(code);
+      });
+  }
+  return dir;
+}
+export function release(dir) {
+  scratchDirs.delete(dir);
+  rmSync(dir, { recursive: true, force: true });
 }

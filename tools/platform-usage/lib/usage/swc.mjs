@@ -14,6 +14,7 @@ import {
   read,
   sha256,
   sortedUnique,
+  stripComments,
   walk,
   existsDir,
 } from "./common.mjs";
@@ -39,14 +40,17 @@ const TOKENS_CSS = `${PKG}/stylesheets/tokens.css`;
 // Custom property names are case-sensitive in CSS, and some are camelCase (`--swc-theme--sizeM`).
 const DEF = /^\s*--swc-([A-Za-z0-9-]+)\s*:/gm;
 const TOKEN_CALL = /(?<![\w-])token\(\s*["']([a-z0-9-]+)["']\s*\)/gi;
-const VAR_REF = /var\(\s*--swc-([A-Za-z0-9-]+)/g;
+// `var(` is case-insensitive like `token(`, the custom property name after it is not.
+const VAR_REF = /(?<![\w-])[Vv][Aa][Rr]\(\s*--swc-([A-Za-z0-9-]+)/g;
 // Any other token( call (a variable, a template) is a form this extractor cannot read.
 // Function names are case-insensitive in CSS, so TOKEN(...) is a token call too.
 const ANY_TOKEN_CALL = /(?<![\w-])token\(/gi;
 
 // `root` holds the SWC checkout (or its gen2/packages/swc subtree). Returns the shipped names and what component CSS references.
 export function extractSwc(root, { prev, forceJump } = {}) {
-  const css = read(root, TOKENS_CSS);
+  const raw = read(root, TOKENS_CSS);
+  // A commented-out definition is not a shipped name.
+  const css = stripComments(raw, { line: false });
   const rootBlock = css.match(/^:root\b[^{;]*\{/m);
   if (!rootBlock)
     throw new UsageError(
@@ -78,7 +82,7 @@ export function extractSwc(root, { prev, forceJump } = {}) {
       `unrecognized layout: no component CSS under ${PKG}`,
     );
   for (const f of files) {
-    const t = read(root, f).replace(/\/\*[\s\S]*?\*\//g, "");
+    const t = stripComments(read(root, f), { line: false });
     const plain = [...t.matchAll(TOKEN_CALL)];
     if ([...t.matchAll(ANY_TOKEN_CALL)].length !== plain.length)
       throw new UsageError(4, `unrecognized token() argument in ${f}`);
@@ -107,7 +111,7 @@ export function extractSwc(root, { prev, forceJump } = {}) {
     tokensCss: TOKENS_CSS,
     scanRoots: SCAN_ROOTS,
     patterns: [DEF, TOKEN_CALL, VAR_REF, ANY_TOKEN_CALL].map(String),
-    generatedMarker: /dynamically generated via swc-tokens/.test(css),
+    generatedMarker: /dynamically generated via swc-tokens/.test(raw),
     // The selector list that carries the definitions (`:root` or `:root, :host`): a new one is a layout change.
     rootSelector: rootBlock[0].replace(/\s+/g, " "),
   };

@@ -14,6 +14,7 @@ import {
   read,
   sha256,
   sortedUnique,
+  stripComments,
   walk,
   existsDir,
 } from "./common.mjs";
@@ -65,10 +66,9 @@ const MODULE_STMT =
   /\b(?:import|export)\s+(?:type\s+)?([^;'"]*?)\s*from\s*['"]([^'"]+)['"]/g;
 const TOKENS_MODULE = /(^|\/)tokens(\.[cm]?[jt]sx?)?$/;
 const EXPORT_DECL = /^export (?:function|const|interface|type|class) (\w+)/gm;
-const EXPORTED = /^export function (\w+)/gm;
+const EXPORTED = /^export (?:function|const) (\w+)/gm;
 
-const withoutComments = (t) =>
-  t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+const withoutComments = (t) => stripComments(t, { line: true });
 
 // Reads the pinned @adobe/spectrum-tokens version from the s2 package.json.
 export function tokensPin(root) {

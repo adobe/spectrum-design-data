@@ -111,13 +111,15 @@ Exit codes: `0` unchanged or written, `2` changed (`--check`, `--diff`), `1` usa
 
 `usage.json` is the latest release; a `--ref main` snapshot goes to `usage.next.json` and is not committed.
 
+Comments are removed with a string-aware scanner before any pattern runs (`/* */` in CSS; `/* */` and `//` in TypeScript), so a commented-out `--swc-*` definition or `getToken('x')` adds nothing and a trailing `// getToken(bar)` raises nothing. `export const <name>Token = ...` in `tokens.ts` is recognized as a helper declaration like `export function`. A repository with no tags works with an explicit `--ref`; without one it exits 4 (no release tag). `npm pack` runs with `--ignore-scripts`, and scratch directories are removed on SIGINT and SIGTERM (exit 130 and 143).
+
 ### Failing loudly
 
 The extractor exits 4 instead of writing a wrong set when: a path it reads is missing; `tokens.css` has no `:root` block or no names; a `token()` call has a non-literal argument; `tokens.ts` stops exporting one of the helpers, or exports a new `*Token` or `*ColorScale` helper; a helper name appears outside `tokens.ts` other than as `helper('literal')` (an alias, an indirect or computed use, a non-literal argument); a file imports a name `tokens.ts` does not export, or aliases one; the referenced SWC `token()` set is empty or either referenced set drops more than 10% from the committed file; a literal name is not in `variables.json`; an alias target is missing; the s2 package does not pin the tokens package exactly; or the name count moves more than 10% from the committed file (`--force-jump` after a human has looked). The `structureHash` is a SHA-256 over what the extractor relies on (paths, regexes, helper names, which files call them), not over the names. When it changes between runs the run says so: that is the signal for an AI check of the new structure, and nothing else needs one.
 
 ### Diff against the manifest
 
-`--diff` prints names added and removed against the committed `usage.json`, and, with `--cli`, against the applied manifest. The applied set is `design-data platform names <id>` (token legacy keys and relationship uuids) with each relationship uuid mapped to its legacy key through `dump-legacy-keys`. That list holds foundation records only, so names the platform adds itself (`extensions/tokens/*.json`, 43 for web-components) never appear in it; the diff lists them as platform-owned, not as missing. Applied names that only a deprecated relationship record carries are counted apart from live ones. Nothing here edits a manifest.
+`--diff` prints names added and removed against the committed `usage.json`, and, with `--cli`, against the applied manifest. The applied set is `design-data platform names <id>` (token legacy keys and relationship uuids) with each relationship uuid mapped to its legacy key through `dump-legacy-keys`. That list holds foundation records only, so names the platform adds itself (`extensions/tokens/*.json`, 43 for web-components) never appear in it; the diff lists them as platform-owned, not as missing. Applied names that only a deprecated relationship record carries are counted apart from live ones. A missing committed `usage.json` means every name counts as added, so `--diff` exits 2 there, as `--check` does. Nothing here edits a manifest.
 
 ### Schedule recipe (documented, not wired)
 

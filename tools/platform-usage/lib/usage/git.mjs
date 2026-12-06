@@ -79,6 +79,23 @@ export function compareTags(a, b) {
   return 0;
 }
 
+// `show-ref` exits 1 with no output when the repository has no tags; that is an empty set, not a broken checkout.
+function localTags(repo) {
+  try {
+    return git(["-C", repo, "show-ref", "--tags", "-d"]);
+  } catch (e) {
+    if (e.status === 1 && !String(e.stderr).trim() && !e.stdout) return "";
+    throw new UsageError(
+      1,
+      `${repo} is not a git checkout: ${
+        String(e.stderr || e.message)
+          .trim()
+          .split("\n")[0]
+      }`,
+    );
+  }
+}
+
 // Map of tag -> commit sha for tags matching `pattern`, from `git ls-remote` (remote url) or the local clone.
 export function listTags({ repo, url }, pattern) {
   const out = url
@@ -88,13 +105,7 @@ export function listTags({ repo, url }, pattern) {
         "--",
         checkUrl(url),
       ])
-    : gitOrFail(1, `${repo} is not a git checkout`, [
-        "-C",
-        repo,
-        "show-ref",
-        "--tags",
-        "-d",
-      ]);
+    : localTags(repo);
   const tags = new Map();
   for (const line of out.split("\n")) {
     const m = line.match(/^([0-9a-f]{40})\s+refs\/tags\/(.+?)(\^\{\})?$/);

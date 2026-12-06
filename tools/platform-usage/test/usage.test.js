@@ -9,7 +9,7 @@
 // governing permissions and limitations under the License.
 
 import test from "ava";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -21,7 +21,7 @@ import {
 import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { UsageError } from "../lib/usage/common.mjs";
+import { UsageError, stripComments } from "../lib/usage/common.mjs";
 import {
   compareTags,
   latestTag,
@@ -29,7 +29,13 @@ import {
   materialize,
 } from "../lib/usage/git.mjs";
 import { RSP, extractRsp } from "../lib/usage/rsp.mjs";
-import { PLATFORMS, diffReport, loadTokens, run } from "../lib/usage/run.mjs";
+import {
+  PLATFORMS,
+  diffReport,
+  loadTokens,
+  packArgs,
+  run,
+} from "../lib/usage/run.mjs";
 import { checkRef, checkUrl } from "../lib/usage/git.mjs";
 import { SWC, extractSwc } from "../lib/usage/swc.mjs";
 
@@ -754,11 +760,11 @@ test("fingerprints are pinned: a changed pattern or scan root shows as a new has
   rspTree(b);
   t.is(
     extractSwc(a).structureHash,
-    "2c9b088f6921986974e3a722d5a5f31cc446a3551c5403329ba98b4b007fd3e0",
+    "3c2355ae7dc425ae1966222cb05ade14be8341f4032724ba5d1257f6526720b8",
   );
   t.is(
     extractRsp(b, VARS).structureHash,
-    "fe5aa045c1fed7a11635b4aa41a7aee97f13e3bdf2b186ee654e0dc03fa11ace",
+    "03bdc18c6cecc2b9d61258a70167866537d14b00c09512addd456db9861ea264",
   );
 });
 
@@ -906,3 +912,143 @@ test("cli: an unknown flag prints a usage error and exits 1", (t) => {
   t.regex(r.stderr, /^usage: Unknown option '--bogus'/);
   t.notRegex(r.stderr, /ERR_PARSE_ARGS/);
 });
+
+// ---- review round 3 ---------------------------------------------------------
+
+test("stripComments is string-aware", (t) => {
+  t.is(
+    stripComments("a /* x */ b", { line: false }).replace(/\s+/g, " "),
+    "a b",
+  );
+  t.is(
+    stripComments("a // x\nb", { line: false }),
+    "a // x\nb",
+    "css keeps //",
+  );
+  t.is(stripComments("a // x\nb", { line: true }), "a \nb");
+  t.is(stripComments(`u('http://x') // c`, { line: true }), `u('http://x') `);
+  t.is(
+    stripComments(`'/* no */' "// no"`, { line: true }),
+    `'/* no */' "// no"`,
+  );
+  t.is(stripComments("x /* never closed", { line: true }), "x  ");
+});
+
+test("rsp: an `export const *Token` helper is a helper too", (t) => {
+  const root = tmp();
+  rspTree(root, {
+    tokens: tokensTs("export const newToken = (x: string) => x;"),
+    theme: `${IMPORT}import {newToken} from './tokens';\nnewToken('lit-get'); ${SCALE}`,
+  });
+  t.is(
+    code(() => extractRsp(root, VARS)),
+    4,
+    "unknown helper declared with const",
+  );
+  rspTree(root, {
+    tokens: tokensTs().replace(
+      "export function shadowToken(name, x) { return 1; }",
+      "export const shadowToken = (name, x) => 1;",
+    ),
+  });
+  t.is(
+    code(() => extractRsp(root, VARS)),
+    "no error",
+    "a known helper declared with const is still found",
+  );
+});
+
+test("rsp: trailing comments neither add nor hide names", (t) => {
+  const root = tmp();
+  rspTree(root, {
+    theme: `${IMPORT}export const x = [getToken('lit-get'), colorScale('blue')]; // getToken('lit-weird')\nconst y = getToken('lit-font'); // getToken(bar)\nconst z = getToken('lit-raw'); /* getToken(baz) */\nconst u = 'http://a/b'; const w = getToken('lit-shadow');`,
+  });
+  const r = extractRsp(root, VARS);
+  t.false(r.extra.literals.includes("lit-weird"));
+  t.true(
+    ["lit-get", "lit-font", "lit-raw", "lit-shadow"].every((n) =>
+      r.extra.literals.includes(n),
+    ),
+  );
+});
+
+test("swc: commented-out definitions and VAR( are handled", (t) => {
+  const root = tmp();
+  swcTree(root, {
+    button: `.x { z: token("a-100"); a: VAR(--swc-b-200); b: Var( --swc-a-100 ); c: var(--SWC-x); }`,
+  });
+  put(
+    root,
+    `${PKG}/stylesheets/tokens.css`,
+    `/* dynamically generated via swc-tokens */\n:root {\n  --swc-a-100: 1;\n  /* old\n  --swc-ghost: 2px;\n  */\n  --swc-b-200: 3; /* --swc-ghost2: 1; */\n}\n`,
+  );
+  const r = extractSwc(root);
+  t.deepEqual(r.names, ["a-100", "b-200"]);
+  t.deepEqual(r.extra.referenced.cssVars, ["a-100", "b-200"]);
+});
+
+test("git: a repository without tags works with an explicit ref and says so without one", async (t) => {
+  const repo = tmp();
+  git(repo, "init", "-q", "-b", "main");
+  swcTree(repo);
+  git(repo, "add", "-A");
+  git(repo, "commit", "-qm", "one");
+  t.is(listTags({ repo }, SWC.tagPattern).size, 0);
+  const out = tmp();
+  t.is(await run(opts(repo, out, { ref: "main" })), 0);
+  t.is(readOut(out, "usage.next.json").source.ref, "main");
+  const e = await run(opts(repo, out)).catch((x) => x);
+  t.is(e.code, 4);
+  t.regex(e.message, /no release tag/);
+  const nongit = tmp();
+  t.is(
+    code(() => listTags({ repo: nongit }, SWC.tagPattern)),
+    1,
+  );
+});
+
+test("run --diff and --check agree: a missing committed file is exit 2", async (t) => {
+  const repo = swcRepo();
+  const out = tmp();
+  const lines = [];
+  t.is(
+    await run(opts(repo, out, { diff: true, log: (l) => lines.push(l) })),
+    2,
+  );
+  t.true(
+    lines.some((l) =>
+      /no committed usage.json: all 4 names would be added/.test(l),
+    ),
+  );
+  t.is(await run(opts(repo, out, { check: true })), 2);
+});
+
+test("npm pack never runs package scripts", (t) => {
+  t.true(packArgs("14.15.0").includes("--ignore-scripts"));
+  t.true(packArgs("14.15.0").includes("@adobe/spectrum-tokens@14.15.0"));
+});
+
+for (const [sig, exit] of [
+  ["SIGINT", 130],
+  ["SIGTERM", 143],
+]) {
+  test(`${sig} removes scratch directories and exits ${exit}`, async (t) => {
+    const lib = new URL("../lib/usage/common.mjs", import.meta.url).href;
+    const script = `import { scratch } from ${JSON.stringify(lib)};
+      const d = scratch("usage-test-sig-"); console.log(d); setInterval(() => {}, 1000);`;
+    const child = spawn("node", ["--input-type=module", "-e", script]);
+    let dir = "";
+    await new Promise((res) =>
+      child.stdout.on("data", (b) => {
+        dir += b;
+        if (dir.includes("\n")) res();
+      }),
+    );
+    dir = dir.trim();
+    t.true(existsSync(dir));
+    child.kill(sig);
+    const status = await new Promise((res) => child.on("exit", (c) => res(c)));
+    t.is(status, exit);
+    t.false(existsSync(dir));
+  });
+}

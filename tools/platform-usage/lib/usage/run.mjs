@@ -20,7 +20,13 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { format, resolveConfig } from "prettier";
-import { UsageError, sortedUnique, writeAtomic } from "./common.mjs";
+import {
+  UsageError,
+  release,
+  scratch,
+  sortedUnique,
+  writeAtomic,
+} from "./common.mjs";
 import {
   checkRef,
   cloneBare,
@@ -74,6 +80,14 @@ export function resolveSource(p, { repo, url, ref, kind }) {
   };
 }
 
+// Scripts of the fetched package must never run.
+export const packArgs = (version) => [
+  "pack",
+  `${TOKENS_PACKAGE}@${version}`,
+  "--silent",
+  "--ignore-scripts",
+];
+
 // The pinned variables.json: a local file, else `npm pack` of the exact version into a scratch dir.
 export function loadTokens(version, file) {
   const read = (path) => {
@@ -84,14 +98,13 @@ export function loadTokens(version, file) {
     }
   };
   if (file) return read(file);
-  const dir = mkdtempSync(join(tmpdir(), "usage-tokens-"));
+  const dir = scratch("usage-tokens-");
   try {
     try {
-      execFileSync(
-        "npm",
-        ["pack", `${TOKENS_PACKAGE}@${version}`, "--silent"],
-        { cwd: dir, stdio: ["ignore", "pipe", "pipe"] },
-      );
+      execFileSync("npm", packArgs(version), {
+        cwd: dir,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
     } catch {
       throw new UsageError(
         3,
@@ -116,17 +129,17 @@ export function loadTokens(version, file) {
       );
     return read(join(dir, "package/dist/json/variables.json"));
   } finally {
-    rmSync(dir, { recursive: true, force: true });
+    release(dir);
   }
 }
 
 // Build the usage document for one platform. Reads only the pinned paths of the ref, via git archive.
 export function build(p, src, { repo, url, tokensJson, prev, forceJump }) {
-  const scratch = mkdtempSync(join(tmpdir(), "usage-src-"));
+  const work = scratch("usage-src-");
   try {
     let from = repo;
-    if (url) from = cloneBare(url, src.ref, join(scratch, "clone"));
-    const root = join(scratch, "tree");
+    if (url) from = cloneBare(url, src.ref, join(work, "clone"));
+    const root = join(work, "tree");
     mkdirSync(root);
     materialize(from, src.sha, p.paths, root);
     const opts = { prev, forceJump };
@@ -149,7 +162,7 @@ export function build(p, src, { repo, url, tokensJson, prev, forceJump }) {
       ...r.extra,
     };
   } finally {
-    rmSync(scratch, { recursive: true, force: true });
+    release(work);
   }
 }
 
@@ -236,7 +249,13 @@ export function diffReport(doc, prev, applied, extension) {
     for (const n of d.removed) lines.push(`  - ${n}`);
     if (prev.structureHash !== doc.structureHash)
       lines.push("  structure fingerprint CHANGED: run the AI structure check");
-  } else lines.push("no committed usage.json to compare with");
+  } else {
+    // A missing committed file means every name is new: the same exit code as --check.
+    changed = true;
+    lines.push(
+      `no committed usage.json: all ${cur.length} names would be added`,
+    );
+  }
   if (applied) {
     const ext = new Set(extension);
     const dep = new Set(applied.deprecatedOnly);

@@ -8,7 +8,7 @@
     "date": "2026-11-09"
   },
   "extractor": { "name": "usage-extract/swc", "version": "1" },
-  "structureHash": "2c9b088f6921986974e3a722d5a5f31cc446a3551c5403329ba98b4b007fd3e0",
+  "structureHash": "3c2355ae7dc425ae1966222cb05ade14be8341f4032724ba5d1257f6526720b8",
   "names": [
     "accent-background-color-default",
     "accent-background-color-down",
