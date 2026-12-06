@@ -1,5 +1,5 @@
 ---
-"@adobe/spectrum-design-data": patch
+"@adobe/design-data-wasm": patch
 ---
 
 Draw the cover image in the standard dialog and the coach mark.
