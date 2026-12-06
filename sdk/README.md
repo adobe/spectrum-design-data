@@ -331,6 +331,8 @@ design-data figma diff --snapshot ios.json --manifest platforms/ios/manifest.jso
   --name-rule codesyntax-web --mode-map ios --contrast regular --format json
 ```
 
+Mode-map targets and `--contrast` must be modes of the dataset (an unknown value is an error that lists the valid ones). Figma modes of multi-mode collections that neither the map nor the dataset covers are listed on stderr and as `unmapped_modes` in the JSON. `--mode-map` is a preset (any case) or a path (contains `/` or ends in `.json`). `--snapshot` takes the `meta` object or a raw `variables/local` response. `--contrast` changes nothing for a token without contrast members, which is the case for the current iOS, Android and web files.
+
 A color with a literal `opacity` is read on Figma's 0 to 100 scale, the same as an
 aliased one (`opacity` 4 gives alpha 0.04).
 

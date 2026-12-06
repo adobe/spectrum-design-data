@@ -22,7 +22,7 @@ pub struct ModeMap(HashMap<String, Option<String>>);
 impl ModeMap {
     /// A preset by name: `web` (modes named as in the web file, no entries),
     /// `ios` or `android`. Mobile files keep light and dark; the high-contrast
-    /// and elevated modes are left out, and their single-mode collections
+    /// and elevated modes (and the iOS file's `iOS`/`Android` platform modes) are left out, and their single-mode collections
     /// (`Value`, `Mode 1`) are read as the mobile scale.
     pub fn preset(name: &str) -> Option<Self> {
         let mobile: &[(&str, Option<&str>)] = &[
@@ -32,6 +32,8 @@ impl ModeMap {
             ("mode 1", Some("mobile")),
         ];
         let ios_only: &[(&str, Option<&str>)] = &[
+            ("ios", None),
+            ("android", None),
             ("dark elevated", None),
             ("ic - light", None),
             ("ic - dark", None),
@@ -71,6 +73,19 @@ impl ModeMap {
     /// The design-data mode to compare `figma_mode` against, lowercased: the
     /// mapped name, the Figma name itself when the map does not list it, or
     /// `None` when the map excludes it.
+    /// Whether the map names `figma_mode` itself (a mapping or an exclusion).
+    pub fn lists(&self, figma_mode: &str) -> bool {
+        self.0.contains_key(&figma_mode.to_lowercase())
+    }
+
+    /// Every design-data mode name the map points at, sorted and unique.
+    pub fn targets(&self) -> Vec<&str> {
+        let mut t: Vec<&str> = self.0.values().flatten().map(String::as_str).collect();
+        t.sort_unstable();
+        t.dedup();
+        t
+    }
+
     pub(super) fn resolve(&self, figma_mode: &str) -> Option<String> {
         let key = figma_mode.to_lowercase();
         match self.0.get(&key) {

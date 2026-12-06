@@ -2948,6 +2948,15 @@ fn codesyntax_web_name_rule_inverts_names() {
         rule.invert(&without, None).as_deref(),
         Some("accent-default")
     );
+    // An empty codeSyntax.WEB is no codeSyntax.
+    let empty = ios_color_variable("Alias/Accent/Default", Some(""));
+    assert_eq!(rule.invert(&empty, None).as_deref(), Some("accent-default"));
+    // A name without a `/` is kept whole (lowercased), like the extractor does.
+    let flat = ios_color_variable("Letter-Spacing-Font-Size-100", None);
+    assert_eq!(
+        rule.invert(&flat, None).as_deref(),
+        Some("letter-spacing-font-size-100")
+    );
     // The web rule keeps the case and turns nothing into a dash.
     assert_eq!(
         NameRule::Web.invert(&without, None).as_deref(),

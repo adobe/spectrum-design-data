@@ -108,6 +108,10 @@ pub struct DiffReport {
     /// Sorted by name for stable, script-friendly output.
     pub entries: Vec<DiffEntry>,
     pub counts: DiffCounts,
+    /// Figma modes (of collections with more than one) that neither the mode map
+    /// nor the dataset covers. Set by the caller; empty without a mode map.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub unmapped_modes: Vec<String>,
 }
 
 /// How a diff reads a Figma file beyond the web defaults.
@@ -584,5 +588,9 @@ pub fn diff_values_with_config(
     }
 
     entries.sort_by(|a, b| a.name.cmp(&b.name));
-    Ok(DiffReport { entries, counts })
+    Ok(DiffReport {
+        entries,
+        counts,
+        unmapped_modes: Vec::new(),
+    })
 }

@@ -56,7 +56,7 @@ pub enum NameRule {
     #[default]
     Web,
     /// Mobile files: `codeSyntax.WEB` when present, else the first segment is
-    /// dropped, the rest lowercased and `/` turned into `-`. Variables hidden
+    /// dropped (a name with no `/` is kept whole), the rest lowercased and `/` turned into `-`. Variables hidden
     /// from publishing are not part of the platform and are skipped.
     CodesyntaxWeb,
 }
@@ -86,10 +86,10 @@ impl NameRule {
                         .cloned()
                 })
                 .or_else(|| {
-                    variable
-                        .name
-                        .split_once('/')
-                        .map(|(_, key)| key.to_lowercase().replace('/', "-"))
+                    // A name without a `/` is kept whole, like the extractor does.
+                    let name = &variable.name;
+                    let key = name.split_once('/').map_or(name.as_str(), |(_, key)| key);
+                    Some(key.to_lowercase().replace('/', "-"))
                 }),
         }
     }

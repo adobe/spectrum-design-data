@@ -1206,13 +1206,16 @@ enum FigmaSub {
         #[arg(long, value_enum, default_value_t = FigmaNameRule::Web)]
         name_rule: FigmaNameRule,
         /// Map the file's mode names to design-data modes: a preset (`web`, `ios`,
-        /// `android`) or a path to a JSON object `{"figma mode": "design-data mode" | null}`
-        /// (null leaves that mode out). `ios` and `android` keep light and dark and read the
+        /// `android`; any case) or a path (contains `/` or ends in `.json`) to a JSON object
+        /// `{"figma mode": "design-data mode" | null}` (null leaves that mode out). Targets
+        /// must be modes of the dataset; Figma modes the map and the dataset do not cover are
+        /// reported (stderr, and `unmapped_modes` in the JSON). `ios` and `android` keep light and dark and read the
         /// single-mode `Value`/`Mode 1` collections as the mobile scale
         #[arg(long, value_name = "PRESET|PATH")]
         mode_map: Option<String>,
-        /// Pin the contrast axis for every mode (for example `regular`); without it a
-        /// multi-axis token may resolve its high-contrast member
+        /// Pin the contrast axis (`regular` or `high`, as the dataset defines them) when a
+        /// token has members per contrast mode. It changes nothing for a token without
+        /// contrast members, which is the case for the current iOS, Android and web files
         #[arg(long, value_name = "MODE")]
         contrast: Option<String>,
         /// Output format (pretty or json)
@@ -4863,7 +4866,15 @@ fn load_figma_diff_inputs(
         let text = std::fs::read_to_string(snapshot_path)
             .into_diagnostic()
             .wrap_err_with(|| format!("failed to read snapshot {}", snapshot_path.display()))?;
-        serde_json::from_str(&text)
+        // `figma read --format json` writes the `meta` object; a raw `variables/local`
+        // response wraps it as `{ "status", "error", "meta" }`.
+        let mut raw: serde_json::Value = serde_json::from_str(&text)
+            .into_diagnostic()
+            .wrap_err_with(|| format!("failed to parse snapshot {}", snapshot_path.display()))?;
+        if let Some(meta) = raw.get_mut("meta").map(serde_json::Value::take) {
+            raw = meta;
+        }
+        serde_json::from_value(raw)
             .into_diagnostic()
             .wrap_err_with(|| format!("failed to parse snapshot {}", snapshot_path.display()))?
     } else {
@@ -4907,19 +4918,71 @@ impl From<FigmaNameRule> for figma::import::NameRule {
     }
 }
 
-/// A `--mode-map` value: a preset name, else a path to a JSON file.
+/// A `--mode-map` value: a preset name (any case), else a path (it contains a
+/// path separator or ends in `.json`) to a JSON file.
 fn load_figma_mode_map(spec: &str) -> miette::Result<figma::import::ModeMap> {
-    if let Some(preset) = figma::import::ModeMap::preset(spec) {
+    if let Some(preset) = figma::import::ModeMap::preset(&spec.to_lowercase()) {
         return Ok(preset);
+    }
+    if !(spec.contains(['/', '\\']) || spec.ends_with(".json")) {
+        miette::bail!("--mode-map `{spec}` is not a preset (web, ios, android); a file path must contain a `/` or end in `.json`");
     }
     let text = std::fs::read_to_string(spec)
         .into_diagnostic()
-        .wrap_err_with(|| {
-            format!("--mode-map `{spec}` is not a preset (web, ios, android) or a readable file")
-        })?;
+        .wrap_err_with(|| format!("failed to read --mode-map file {spec}"))?;
     figma::import::ModeMap::from_json(&text)
         .into_diagnostic()
         .wrap_err_with(|| format!("invalid mode map {spec}"))
+}
+
+/// Refuse a contrast value or a mode-map target the dataset does not define, and list
+/// the Figma modes (of collections with more than one) that neither the map nor the
+/// dataset covers: those resolve against an arbitrary default member, so they are
+/// reported rather than refused (a partial map is a fair way to look at one mode).
+fn check_figma_diff_modes(
+    cfg: &figma::import::DiffConfig,
+    graph: &TokenGraph,
+    meta: &figma::types::VariablesMeta,
+) -> miette::Result<Vec<String>> {
+    let known: std::collections::BTreeSet<&str> = graph
+        .mode_sets
+        .iter()
+        .flat_map(|m| m.modes.iter().map(String::as_str))
+        .collect();
+    let list = |modes: &mut dyn Iterator<Item = &str>| modes.collect::<Vec<_>>().join(", ");
+    if let Some(contrast) = cfg.context.get("contrast") {
+        let mut valid = graph
+            .mode_sets
+            .iter()
+            .filter(|m| m.name == "contrast")
+            .flat_map(|m| m.modes.iter().map(String::as_str));
+        let valid: Vec<&str> = valid.by_ref().collect();
+        if !valid.contains(&contrast.as_str()) {
+            miette::bail!(
+                "--contrast `{contrast}` is not a contrast mode of this dataset (valid: {})",
+                valid.join(", ")
+            );
+        }
+    }
+    let Some(map) = &cfg.mode_map else {
+        return Ok(Vec::new());
+    };
+    if let Some(bad) = map.targets().into_iter().find(|t| !known.contains(t)) {
+        miette::bail!(
+            "mode map target `{bad}` is not a mode of this dataset (valid: {})",
+            list(&mut known.iter().copied())
+        );
+    }
+    let mut unmapped: Vec<String> = meta
+        .variable_collections
+        .values()
+        .filter(|c| !c.remote && c.modes.len() > 1)
+        .flat_map(|c| c.modes.iter().map(|m| m.name.clone()))
+        .filter(|n| !map.lists(n) && !known.contains(n.to_lowercase().as_str()))
+        .collect();
+    unmapped.sort();
+    unmapped.dedup();
+    Ok(unmapped)
 }
 
 fn load_figma_diff_config(
@@ -4949,10 +5012,13 @@ fn run_figma_diff(
 ) -> miette::Result<ExitCode> {
     let (meta, mapping_map, graph) =
         load_figma_diff_inputs(file_key, token, snapshot, mapping, manifest)?;
+    let unmapped_modes = check_figma_diff_modes(cfg, &graph, &meta)?;
 
     // 3. Diff.
-    let report = figma::import::diff_values_with_config(&meta, &graph, mapping_map.as_ref(), cfg)
-        .map_err(|e| miette::miette!("{e}"))?;
+    let mut report =
+        figma::import::diff_values_with_config(&meta, &graph, mapping_map.as_ref(), cfg)
+            .map_err(|e| miette::miette!("{e}"))?;
+    report.unmapped_modes = unmapped_modes;
 
     match format {
         OutputFormat::Json => {
@@ -4971,6 +5037,18 @@ fn run_figma_diff(
                 "match={} value-mismatch={} figma-only={} design-data-only={} skipped-uncovered={} multi-mode-mismatch={} (renamed={})",
                 c.matched, c.value_mismatch, c.figma_only, c.design_data_only, c.skipped_uncovered, c.multi_mode_mismatch, c.renamed,
             );
+            if !report.unmapped_modes.is_empty() {
+                eprintln!(
+                    "warning: Figma modes covered by neither the mode map nor the dataset (compared against an arbitrary member): {}",
+                    report.unmapped_modes.join(", ")
+                );
+            }
+            if !report.unmapped_modes.is_empty() {
+                eprintln!(
+                    "warning: Figma modes covered by neither the mode map nor the dataset (compared against an arbitrary member): {}",
+                    report.unmapped_modes.join(", ")
+                );
+            }
             for entry in report
                 .entries
                 .iter()
