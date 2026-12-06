@@ -1,0 +1,81 @@
+// Copyright 2026 Adobe. All rights reserved.
+// This file is licensed to you under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License. You may obtain a copy
+// of the License at http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software distributed under
+// the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+// OF ANY KIND, either express or implied. See the License for the specific language
+// governing permissions and limitations under the License.
+
+//! Mapping from a Figma file's mode names to design-data mode names, for files
+//! whose modes are not named like the web file's (`Light`/`Dark`/`Wireframe`).
+
+use std::collections::HashMap;
+
+/// Figma mode name (case-insensitive) to a design-data mode name; modes the
+/// map does not list keep their own name. Maps to
+/// `None` for a mode the diff leaves out (for example iOS `dark elevated`).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ModeMap(HashMap<String, Option<String>>);
+
+impl ModeMap {
+    /// A preset by name: `web` (modes named as in the web file, no entries),
+    /// `ios` or `android`. Mobile files keep light and dark; the high-contrast
+    /// and elevated modes are left out, and their single-mode collections
+    /// (`Value`, `Mode 1`) are read as the mobile scale.
+    pub fn preset(name: &str) -> Option<Self> {
+        let mobile: &[(&str, Option<&str>)] = &[
+            ("light", Some("light")),
+            ("dark", Some("dark")),
+            ("value", Some("mobile")),
+            ("mode 1", Some("mobile")),
+        ];
+        let ios_only: &[(&str, Option<&str>)] = &[
+            ("dark elevated", None),
+            ("ic - light", None),
+            ("ic - dark", None),
+            ("ic - dark elevated", None),
+        ];
+        let entries: Vec<_> = match name {
+            "web" => vec![],
+            "android" => mobile.to_vec(),
+            "ios" => mobile.iter().chain(ios_only).copied().collect(),
+            _ => return None,
+        };
+        Some(Self::from_entries(entries))
+    }
+
+    /// Parse a JSON object of `{ "figma mode": "design-data mode" | null }`.
+    pub fn from_json(text: &str) -> Result<Self, serde_json::Error> {
+        let raw: HashMap<String, Option<String>> = serde_json::from_str(text)?;
+        Ok(Self::from_entries(raw))
+    }
+
+    fn from_entries<K: AsRef<str>, V: AsRef<str>>(
+        entries: impl IntoIterator<Item = (K, Option<V>)>,
+    ) -> Self {
+        Self(
+            entries
+                .into_iter()
+                .map(|(k, v)| {
+                    (
+                        k.as_ref().to_lowercase(),
+                        v.map(|v| v.as_ref().to_lowercase()),
+                    )
+                })
+                .collect(),
+        )
+    }
+
+    /// The design-data mode to compare `figma_mode` against, lowercased: the
+    /// mapped name, the Figma name itself when the map does not list it, or
+    /// `None` when the map excludes it.
+    pub(super) fn resolve(&self, figma_mode: &str) -> Option<String> {
+        let key = figma_mode.to_lowercase();
+        match self.0.get(&key) {
+            Some(mapped) => mapped.clone(),
+            None => Some(key),
+        }
+    }
+}

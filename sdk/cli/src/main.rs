@@ -1200,6 +1200,21 @@ enum FigmaSub {
         /// --no-folder-prefix`) instead of `colorTheme/`/`platformScale/` names
         #[arg(long)]
         no_folder_prefix: bool,
+        /// How Figma variable names map to token names: `web` strips the first path
+        /// segment; `codesyntax-web` (mobile files) reads `codeSyntax.WEB`, else strips the
+        /// first segment, lowercases and joins with `-`, and skips hidden variables
+        #[arg(long, value_enum, default_value_t = FigmaNameRule::Web)]
+        name_rule: FigmaNameRule,
+        /// Map the file's mode names to design-data modes: a preset (`web`, `ios`,
+        /// `android`) or a path to a JSON object `{"figma mode": "design-data mode" | null}`
+        /// (null leaves that mode out). `ios` and `android` keep light and dark and read the
+        /// single-mode `Value`/`Mode 1` collections as the mobile scale
+        #[arg(long, value_name = "PRESET|PATH")]
+        mode_map: Option<String>,
+        /// Pin the contrast axis for every mode (for example `regular`); without it a
+        /// multi-axis token may resolve its high-contrast member
+        #[arg(long, value_name = "MODE")]
+        contrast: Option<String>,
         /// Output format (pretty or json)
         #[arg(long, value_enum, default_value_t = OutputFormat::Pretty)]
         format: OutputFormat,
@@ -4876,26 +4891,68 @@ fn load_figma_diff_inputs(
     Ok((meta, mapping_map, graph))
 }
 
+/// Name rule for `figma diff`.
+#[derive(Clone, Copy, Debug, clap::ValueEnum)]
+enum FigmaNameRule {
+    Web,
+    CodesyntaxWeb,
+}
+
+impl From<FigmaNameRule> for figma::import::NameRule {
+    fn from(rule: FigmaNameRule) -> Self {
+        match rule {
+            FigmaNameRule::Web => Self::Web,
+            FigmaNameRule::CodesyntaxWeb => Self::CodesyntaxWeb,
+        }
+    }
+}
+
+/// A `--mode-map` value: a preset name, else a path to a JSON file.
+fn load_figma_mode_map(spec: &str) -> miette::Result<figma::import::ModeMap> {
+    if let Some(preset) = figma::import::ModeMap::preset(spec) {
+        return Ok(preset);
+    }
+    let text = std::fs::read_to_string(spec)
+        .into_diagnostic()
+        .wrap_err_with(|| {
+            format!("--mode-map `{spec}` is not a preset (web, ios, android) or a readable file")
+        })?;
+    figma::import::ModeMap::from_json(&text)
+        .into_diagnostic()
+        .wrap_err_with(|| format!("invalid mode map {spec}"))
+}
+
+fn load_figma_diff_config(
+    no_folder_prefix: bool,
+    name_rule: FigmaNameRule,
+    mode_map: Option<&str>,
+    contrast: Option<&str>,
+) -> miette::Result<figma::import::DiffConfig> {
+    Ok(figma::import::DiffConfig {
+        no_folder_prefix,
+        name_rule: name_rule.into(),
+        mode_map: mode_map.map(load_figma_mode_map).transpose()?,
+        context: contrast
+            .map(|c| HashMap::from([("contrast".to_string(), c.to_lowercase())]))
+            .unwrap_or_default(),
+    })
+}
+
 fn run_figma_diff(
     file_key: Option<&str>,
     token: Option<&str>,
     snapshot: Option<&Path>,
     mapping: Option<&Path>,
     manifest: Option<&Path>,
-    no_folder_prefix: bool,
+    cfg: &figma::import::DiffConfig,
     format: OutputFormat,
 ) -> miette::Result<ExitCode> {
     let (meta, mapping_map, graph) =
         load_figma_diff_inputs(file_key, token, snapshot, mapping, manifest)?;
 
     // 3. Diff.
-    let report = figma::import::diff_values_with_options(
-        &meta,
-        &graph,
-        mapping_map.as_ref(),
-        no_folder_prefix,
-    )
-    .map_err(|e| miette::miette!("{e}"))?;
+    let report = figma::import::diff_values_with_config(&meta, &graph, mapping_map.as_ref(), cfg)
+        .map_err(|e| miette::miette!("{e}"))?;
 
     match format {
         OutputFormat::Json => {
@@ -6291,16 +6348,27 @@ fn main() -> ExitCode {
                 mapping,
                 manifest,
                 no_folder_prefix,
+                name_rule,
+                mode_map,
+                contrast,
                 format,
-            } => run_figma_diff(
-                file_key.as_deref(),
-                token.as_deref(),
-                snapshot.as_deref(),
-                mapping.as_deref(),
-                manifest.as_deref(),
+            } => load_figma_diff_config(
                 no_folder_prefix,
-                format,
-            ),
+                name_rule,
+                mode_map.as_deref(),
+                contrast.as_deref(),
+            )
+            .and_then(|cfg| {
+                run_figma_diff(
+                    file_key.as_deref(),
+                    token.as_deref(),
+                    snapshot.as_deref(),
+                    mapping.as_deref(),
+                    manifest.as_deref(),
+                    &cfg,
+                    format,
+                )
+            }),
             FigmaSub::Pair {
                 file_key,
                 token,

@@ -1885,11 +1885,20 @@ fn a_color_with_an_opacity_alias_compares_as_rgba() {
     assert_eq!(report.counts.multi_mode_mismatch, 1, "{:?}", report.entries);
 }
 
-/// A literal opacity has no known scale, so it is not guessed at.
+/// A literal opacity is read on Figma's 0 to 100 scale, like an aliased one
+/// (and like the `platform-usage` extractor): 4 folds into alpha 0.04.
 #[test]
-fn a_color_with_a_literal_opacity_stays_unconvertible() {
+fn a_color_with_a_literal_opacity_folds_it_on_the_figma_scale() {
     let meta = mock_meta(vec![]);
     let value = json!({"color": {"r": 0.0, "g": 0.0, "b": 0.0, "a": 1.0}, "opacity": 4.0});
+    let resolved = resolve_figma_value(&meta, &value, 0, None).unwrap();
+    assert_eq!(resolved["a"], json!(0.04));
+}
+
+#[test]
+fn a_color_with_a_non_numeric_opacity_stays_unconvertible() {
+    let meta = mock_meta(vec![]);
+    let value = json!({"color": {"r": 0.0, "g": 0.0, "b": 0.0, "a": 1.0}, "opacity": "4"});
     assert!(resolve_figma_value(&meta, &value, 0, None).is_none());
 }
 
@@ -2854,4 +2863,374 @@ fn emitted_override_applies_cleanly_through_platform_manifest() {
 
     let record = graph.resolve_alias_key("u-blue-100").unwrap();
     assert_eq!(record.raw.get("value"), Some(&json!("#0000ff")));
+}
+
+// ── Mobile files: name rule, mode map, pinned axes ───────────────────────────
+
+fn mock_meta_modes(variable: FigmaVariable, modes: &[(&str, &str)]) -> VariablesMeta {
+    use super::super::types::{FigmaMode, FigmaVariableCollection};
+    let id = variable.variable_collection_id.clone();
+    let collection = FigmaVariableCollection {
+        id: id.clone(),
+        name: "SpiOS Color".to_string(),
+        key: "k".to_string(),
+        modes: modes
+            .iter()
+            .map(|(mode_id, name)| FigmaMode {
+                mode_id: mode_id.to_string(),
+                name: name.to_string(),
+            })
+            .collect(),
+        default_mode_id: modes[0].0.to_string(),
+        remote: false,
+        hidden_from_publishing: false,
+        variable_ids: vec![],
+    };
+    VariablesMeta {
+        variables: HashMap::from([(variable.id.clone(), variable)]),
+        variable_collections: HashMap::from([(id, collection)]),
+    }
+}
+
+fn orange() -> Value {
+    json!({"r": 1.0, "g": 0.5019607843137255, "b": 0.0, "a": 1.0})
+}
+
+fn blue() -> Value {
+    json!({"r": 0.0, "g": 0.0, "b": 1.0, "a": 1.0})
+}
+
+fn mobile_config(preset: &str) -> DiffConfig {
+    DiffConfig {
+        name_rule: NameRule::CodesyntaxWeb,
+        mode_map: ModeMap::preset(preset),
+        ..DiffConfig::default()
+    }
+}
+
+use super::mode_map::ModeMap;
+
+fn ios_color_variable(name: &str, code_syntax: Option<&str>) -> FigmaVariable {
+    let mut v = mock_variable(
+        name,
+        "COLOR",
+        vec![
+            ("m-light", orange()),
+            ("m-dark", blue()),
+            (
+                "m-dark-elevated",
+                json!({"r": 1.0, "g": 1.0, "b": 1.0, "a": 1.0}),
+            ),
+        ],
+    );
+    if let Some(web) = code_syntax {
+        v.code_syntax.insert("WEB".to_string(), web.to_string());
+    }
+    v
+}
+
+const IOS_MODES: [(&str, &str); 3] = [
+    ("m-light", "light"),
+    ("m-dark", "dark"),
+    ("m-dark-elevated", "dark elevated"),
+];
+
+#[test]
+fn codesyntax_web_name_rule_inverts_names() {
+    let with_syntax = ios_color_variable("Alias/Accent/Default", Some("accent-color-default"));
+    let without = ios_color_variable("Alias/Accent/Default", None);
+    let rule = NameRule::CodesyntaxWeb;
+    assert_eq!(
+        rule.invert(&with_syntax, None).as_deref(),
+        Some("accent-color-default")
+    );
+    assert_eq!(
+        rule.invert(&without, None).as_deref(),
+        Some("accent-default")
+    );
+    // The web rule keeps the case and turns nothing into a dash.
+    assert_eq!(
+        NameRule::Web.invert(&without, None).as_deref(),
+        Some("Accent-Default")
+    );
+    // A rename-map entry beats codeSyntax.
+    let renames = HashMap::from([("Alias/Accent/Default".to_string(), "renamed".to_string())]);
+    assert_eq!(
+        rule.invert(&with_syntax, Some(&renames)).as_deref(),
+        Some("renamed")
+    );
+}
+
+#[test]
+fn codesyntax_web_rule_matches_and_the_web_rule_does_not() {
+    let var = ios_color_variable("Alias/Hand Named", Some("accent-color-default"));
+    let meta = mock_meta_modes(var, &IOS_MODES);
+    let graph = mock_color_set_graph(
+        "accent-color-default",
+        json!("#ff8000"),
+        json!("#0000ff"),
+        json!("#ffffff"),
+    );
+
+    let web = diff_values(&meta, &graph, None).unwrap();
+    assert_eq!(web.counts.figma_only, 1);
+
+    let mobile = diff_values_with_config(&meta, &graph, None, &mobile_config("ios")).unwrap();
+    assert_eq!(mobile.counts.matched, 1, "{:?}", mobile.entries);
+    assert_eq!(mobile.counts.figma_only, 0);
+}
+
+#[test]
+fn codesyntax_web_rule_skips_hidden_variables() {
+    let mut var = ios_color_variable("Alias/Accent/Default", Some("accent-color-default"));
+    var.hidden_from_publishing = true;
+    let meta = mock_meta_modes(var, &IOS_MODES);
+    let graph = mock_color_set_graph(
+        "accent-color-default",
+        json!("#ff8000"),
+        json!("#0000ff"),
+        json!("#ffffff"),
+    );
+    let mobile = diff_values_with_config(&meta, &graph, None, &mobile_config("ios")).unwrap();
+    assert!(mobile.entries.is_empty(), "{:?}", mobile.entries);
+    let web = diff_values(&meta, &graph, None).unwrap();
+    assert_eq!(web.entries.len(), 1);
+}
+
+#[test]
+fn codesyntax_web_rule_does_not_pair_by_alias_chain() {
+    // The target's own name inverts to a real token, but the mobile rule trusts
+    // the variable's own name only.
+    let target = mock_variable("Palette/Gray 25", "COLOR", vec![("m-light", orange())]);
+    let mut alias = mock_variable(
+        "Alias/Hand Named",
+        "COLOR",
+        vec![(
+            "m-light",
+            json!({"type": "VARIABLE_ALIAS", "id": target.id.clone()}),
+        )],
+    );
+    alias
+        .code_syntax
+        .insert("WEB".to_string(), "no-such-token".to_string());
+    let mut meta = mock_meta_modes(alias, &[("m-light", "light")]);
+    meta.variables.insert(target.id.clone(), target);
+    let graph = mock_graph("gray 25", "u1", json!("#ff8000"));
+    let cfg = mobile_config("ios");
+    let report = diff_values_with_config(&meta, &graph, None, &cfg).unwrap();
+    let alias_entry = report
+        .entries
+        .iter()
+        .find(|e| e.name == "Alias/Hand Named")
+        .unwrap();
+    assert!(matches!(alias_entry.class, DiffClass::FigmaOnly));
+}
+
+#[test]
+fn mode_map_leaves_out_excluded_modes() {
+    // Dark elevated holds white, design data has no such mode: with the ios
+    // preset it is left out and the variable matches; without a map it is not.
+    let var = ios_color_variable("Alias/Accent/Default", Some("accent-color-default"));
+    let meta = mock_meta_modes(var, &IOS_MODES);
+    let graph = mock_color_set_graph(
+        "accent-color-default",
+        json!("#ff8000"),
+        json!("#0000ff"),
+        json!("#ffffff"),
+    );
+
+    let mapped = diff_values_with_config(&meta, &graph, None, &mobile_config("ios")).unwrap();
+    assert!(
+        matches!(mapped.entries[0].class, DiffClass::Match),
+        "{:?}",
+        mapped.entries
+    );
+
+    let unmapped = diff_values_with_config(
+        &meta,
+        &graph,
+        None,
+        &DiffConfig {
+            name_rule: NameRule::CodesyntaxWeb,
+            ..DiffConfig::default()
+        },
+    )
+    .unwrap();
+    assert!(
+        !matches!(unmapped.entries[0].class, DiffClass::Match),
+        "{:?}",
+        unmapped.entries
+    );
+}
+
+#[test]
+fn mode_map_renames_a_mode_and_still_reports_real_mismatches() {
+    // `Day`/`Night` stand for light/dark; Night disagrees with design data.
+    let var = mock_variable(
+        "colorTheme/accent-color-default",
+        "COLOR",
+        vec![("m-day", orange()), ("m-night", orange())],
+    );
+    let meta = mock_meta_modes(var, &[("m-day", "Day"), ("m-night", "Night")]);
+    let graph = mock_color_set_graph(
+        "accent-color-default",
+        json!("#ff8000"),
+        json!("#0000ff"),
+        json!("#ffffff"),
+    );
+    let map = ModeMap::from_json(r#"{"Day": "light", "NIGHT": "dark"}"#).unwrap();
+    let cfg = DiffConfig {
+        mode_map: Some(map),
+        ..DiffConfig::default()
+    };
+    let report = diff_values_with_config(&meta, &graph, None, &cfg).unwrap();
+    match &report.entries[0].class {
+        DiffClass::MultiModeMismatch { modes } => {
+            let by: HashMap<&str, &DiffClass> =
+                modes.iter().map(|m| (m.mode.as_str(), &m.class)).collect();
+            assert!(matches!(by["Day"], DiffClass::Match));
+            assert!(matches!(by["Night"], DiffClass::ValueMismatch { .. }));
+        }
+        other => panic!("expected MultiModeMismatch, got {other:?}"),
+    }
+}
+
+#[test]
+fn mode_map_with_every_mode_excluded_is_skipped() {
+    let var = mock_variable(
+        "colorTheme/x",
+        "COLOR",
+        vec![("m-a", orange()), ("m-b", blue())],
+    );
+    let meta = mock_meta_modes(var, &[("m-a", "A"), ("m-b", "B")]);
+    let graph = mock_color_set_graph("x", json!("#ff8000"), json!("#0000ff"), json!("#ffffff"));
+    let cfg = DiffConfig {
+        mode_map: Some(ModeMap::from_json(r#"{"a": null, "b": null}"#).unwrap()),
+        ..DiffConfig::default()
+    };
+    let report = diff_values_with_config(&meta, &graph, None, &cfg).unwrap();
+    assert!(matches!(
+        &report.entries[0].class,
+        DiffClass::SkippedUncovered { reason } if reason == "no-mapped-mode"
+    ));
+}
+
+#[test]
+fn mode_map_presets_and_files() {
+    assert!(ModeMap::preset("web").is_some());
+    assert!(ModeMap::preset("ios").is_some());
+    assert!(ModeMap::preset("android").is_some());
+    assert!(ModeMap::preset("tvos").is_none());
+    assert_eq!(ModeMap::preset("ios").unwrap().resolve("IC - Light"), None);
+    assert_eq!(
+        ModeMap::preset("android")
+            .unwrap()
+            .resolve("IC - Light")
+            .as_deref(),
+        Some("ic - light")
+    );
+    assert_eq!(
+        ModeMap::preset("ios").unwrap().resolve("Value").as_deref(),
+        Some("mobile")
+    );
+    assert!(ModeMap::from_json("[1]").is_err());
+}
+
+#[test]
+fn mode_map_reads_a_single_mode_collection_as_the_mobile_scale() {
+    let var = mock_variable("Layout/Gap", "FLOAT", vec![("m-v", json!(12.0))]);
+    let mut v = var;
+    v.code_syntax.insert("WEB".to_string(), "gap".to_string());
+    let meta = mock_meta_modes(v, &[("m-v", "Value")]);
+    let graph = mock_scale_graph("gap", json!("8px"), json!("12px"));
+    let with = diff_values_with_config(&meta, &graph, None, &mobile_config("ios")).unwrap();
+    assert!(
+        matches!(with.entries[0].class, DiffClass::Match),
+        "{:?}",
+        with.entries
+    );
+    let without = diff_values_with_config(
+        &meta,
+        &graph,
+        None,
+        &DiffConfig {
+            name_rule: NameRule::CodesyntaxWeb,
+            ..DiffConfig::default()
+        },
+    )
+    .unwrap();
+    assert!(!matches!(without.entries[0].class, DiffClass::Match));
+}
+
+#[test]
+fn pinned_contrast_selects_the_regular_member() {
+    let dir = tempfile::tempdir().unwrap();
+    let member = |scheme: &str, contrast: &str, uuid: &str, value: &str| {
+        json!({
+            "$schema": "https://example.com/color.json",
+            "name": {"colorRole": "accent", "colorScheme": scheme, "contrast": contrast,
+                     "legacyKey": "accent-color-default"},
+            "value": value,
+            "uuid": uuid,
+            "conceptId": "su-accent",
+        })
+    };
+    // The high members sort first by uuid, so an unpinned lookup lands on them.
+    let tokens = json!([
+        member("light", "high", "a-light-high", "#000000"),
+        member("light", "regular", "b-light-regular", "#ff8000"),
+        member("dark", "high", "a-dark-high", "#ffffff"),
+        member("dark", "regular", "b-dark-regular", "#0000ff"),
+    ]);
+    std::fs::write(dir.path().join("tokens.json"), tokens.to_string()).unwrap();
+    let mut graph = with_real_mode_sets(TokenGraph::from_json_dir(dir.path()).unwrap());
+    graph
+        .mode_sets
+        .push(design_data_core::graph::ModeSetRecord {
+            file: PathBuf::from("contrast.json"),
+            name: "contrast".to_string(),
+            modes: vec!["regular".to_string(), "high".to_string()],
+            default_mode: "regular".to_string(),
+        });
+    let var = ios_color_variable("Alias/Accent/Default", Some("accent-color-default"));
+    let meta = mock_meta_modes(var, &IOS_MODES);
+
+    let mut cfg = mobile_config("ios");
+    let unpinned = diff_values_with_config(&meta, &graph, None, &cfg).unwrap();
+    assert!(!matches!(unpinned.entries[0].class, DiffClass::Match));
+
+    cfg.context = HashMap::from([("contrast".to_string(), "regular".to_string())]);
+    let pinned = diff_values_with_config(&meta, &graph, None, &cfg).unwrap();
+    assert!(
+        matches!(pinned.entries[0].class, DiffClass::Match),
+        "{:?}",
+        pinned.entries
+    );
+}
+
+#[test]
+fn default_config_is_the_web_diff() {
+    let var = ios_color_variable("colorTheme/accent-color-default", None);
+    let meta = mock_meta_color_theme(mock_variable(
+        &var.name,
+        "COLOR",
+        vec![
+            ("m-light", orange()),
+            ("m-dark", blue()),
+            ("m-wireframe", orange()),
+        ],
+    ));
+    let graph = mock_color_set_graph(
+        "accent-color-default",
+        json!("#ff8000"),
+        json!("#0000ff"),
+        json!("#ff8000"),
+    );
+    let a = diff_values(&meta, &graph, None).unwrap();
+    let b = diff_values_with_config(&meta, &graph, None, &DiffConfig::default()).unwrap();
+    assert_eq!(
+        serde_json::to_string(&a).unwrap(),
+        serde_json::to_string(&b).unwrap()
+    );
+    assert!(matches!(a.entries[0].class, DiffClass::Match));
 }

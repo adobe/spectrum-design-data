@@ -315,6 +315,25 @@ compared mode-by-mode against design-data's own per-mode values):
 design-data figma diff --snapshot figma-vars.json --format json
 ```
 
+A mobile file (iOS, Android) names its variables and modes differently from the
+web file. `--name-rule codesyntax-web` reads `codeSyntax.WEB` first, else drops the
+first path segment, lowercases and joins with `-`; it skips variables hidden from
+publishing and pairs by the variable's own name only (no alias-chain fallback).
+`--mode-map ios|android|web|<file.json>` maps the file's mode names to design-data
+modes: `ios` and `android` compare light and dark, leave out `dark elevated` and the
+`IC - *` modes, and read the single-mode `Value`/`Mode 1` collections as the mobile
+scale. A file is `{"figma mode": "design-data mode" | null}` (`null` leaves the mode
+out; unlisted modes keep their name). `--contrast regular` pins the contrast axis
+for every mode:
+
+```bash
+design-data figma diff --snapshot ios.json --manifest platforms/ios/manifest.json \
+  --name-rule codesyntax-web --mode-map ios --contrast regular --format json
+```
+
+A color with a literal `opacity` is read on Figma's 0 to 100 scale, the same as an
+aliased one (`opacity` 4 gives alpha 0.04).
+
 ### primer
 
 Emit a structural overview of the dataset — useful as context at the start of an agent session.
