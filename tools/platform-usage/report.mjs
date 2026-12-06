@@ -85,12 +85,19 @@ const dtcg = (platform) =>
   );
 
 // A platform whose resolved values differ between two runs cannot be reported reproducibly.
+const canon = (m) =>
+  JSON.stringify(
+    Object.entries(m)
+      .sort(([x], [y]) => (x < y ? -1 : 1))
+      .map(([k, v]) => [
+        k,
+        Object.entries(v).sort(([x], [y]) => (x < y ? -1 : 1)),
+      ]),
+  );
 const stableDtcg = (id) => {
   const a = dtcg(id);
-  return {
-    dtcg: a,
-    dtcgUnstable: JSON.stringify(a) !== JSON.stringify(dtcg(id)),
-  };
+  const b = dtcg(id);
+  return { dtcg: a, dtcgUnstable: canon(a) !== canon(b) };
 };
 
 const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));

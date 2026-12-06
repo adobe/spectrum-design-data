@@ -20,7 +20,7 @@ Per implementation: applied records, foundation records excluded, **shipped** sh
 
 **Kept legacy names**: the names a platform README lists under "Legacy aliases", split by how the deprecation replaced them (value-changing, same-value rename, no replacement; replacement deprecated and unresolved are reported separately). A platform without a README list prints `not computed`. A name is unresolved when a `$ref` in the data points at no record.
 
-**Used** is measured only for web-components, from `token("...")` and `var(--swc-...)` in the `gen2/packages/swc` CSS of a local `--swc-repo` checkout (read only). Without the flag, and for every other platform, it prints `not measured`.
+**Used** is measured only for web-components, from `token("...")` and `var(--swc-...)` in the `gen2/packages/swc` CSS of a local `--swc-repo` checkout (read only). Referenced names that match no live foundation record (mostly component-local `--swc-` custom properties) are counted as unresolved and do not feed the share. Without the flag, and for every other platform, it prints `not measured`.
 
 **Platform level** groups implementations (default `web` = web-components + react-spectrum, `mobile` = ios + android; override with `--groups`, a JSON object of group to member ids). A group computes from the members that exist and says which are missing. It reports union, intersection, per-implementation unique and beyond-intersection counts, and the web-only / mobile-only / both / neither foundation split.
 
