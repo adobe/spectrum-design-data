@@ -60,10 +60,10 @@ deprecated relationship record, and 206 match neither. `formatting.casing` stays
 - `exclude` (74 name-key queries and 60 `uuid` queries) removes the 658 foundation token records iOS does not
   ship, plus the 496 wireframe records (`colorScheme=wireframe`). iOS ships only light and dark.
 - `extensions/relationships/ios-unshipped.json` removes the 88 live relationship records iOS has no name for.
-- `extensions/tokens/ios-only.tokens.json` holds 194 of the 206 names with no foundation record: 79 colors (16
+- `extensions/tokens/ios-only.tokens.json` holds 194 of the 206 names with no foundation record: 79 colors (14
   alias a foundation color and follow the color scheme), 105 measurements, font sizes, a font family and weight,
   a multiplier, an opacity and a gradient stop. Every record carries its `$schema` token type except `semi-bold-font-weight` (`semiBold`; the font-weight
-  schema has no semi-bold) and the `button-*-font-weight` stopgap values (`600`). `slider-track-tick-background-color`
+  schema has no semi-bold) and the stopgap font weights `button-*-font-weight` (`600`) and `switch-font-weight` (`400`). `slider-track-tick-background-color`
   and `switch-thumb-tint-color` are literals, because their foundation targets (`black`, `white`) are deprecated.
   The 121 Figma-only names (`ai-button-*`, `background-{browsing,editing,grouped}-*`, `fill-*`, `button-*`, `toast-*`, `list-*` and so on)
   come from Figma through `figma-tokens.json` in `spectrum-tokens-ios`, the 85 iOS-owned names from its `ios-tokens/*.json`. The other 12 (the
