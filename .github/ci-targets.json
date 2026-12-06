@@ -26,7 +26,8 @@
     "root:test-component-content-changes",
     "figma-spec-plugin:check",
     "platform-capture:test",
-    "platform-usage:test"
+    "platform-usage:test",
+    "site:test"
   ],
   "rust": [
     "sdk:fmt-check",

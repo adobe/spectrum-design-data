@@ -37,6 +37,20 @@ tasks:
       - node
       - scripts/copy-spec.js
     toolchain: "system"
+  test:
+    command:
+      - node
+      - --test
+      - "config/platform-alignment.test.js"
+      - "config/spectrum-tables.test.js"
+    toolchain: "system"
+    inputs:
+      - "config/**/*"
+      - "/platforms/metrics/history.jsonl"
+      - "/platforms/metrics/history.schema.json"
+      - "/tools/platform-usage/lib/history.mjs"
+      - "/tools/platform-usage/lib/validate-history.mjs"
+      - "eleventy.config.js"
   build:
     command:
       - pnpm

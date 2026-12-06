@@ -150,3 +150,42 @@ export function release(dir) {
   scratchDirs.delete(dir);
   rmSync(dir, { recursive: true, force: true });
 }
+
+// Design names as written in the implementation's generated code. Whitespace, control characters or a repeated name mean the
+// reader and the layout disagree. A name that is not plain kebab-case (one iOS name carries U+26D4) is kept verbatim and reported.
+export function designNames(label, all) {
+  const seen = new Set();
+  for (const n of all) {
+    if (!n || /[\s\x00-\x1f\x7f]/.test(n))
+      throw new UsageError(
+        4,
+        `${label}: unreadable design name ${JSON.stringify(n)}`,
+      );
+    if (seen.has(n))
+      throw new UsageError(4, `${label}: design name ${n} appears twice`);
+    seen.add(n);
+  }
+  const names = sortedUnique(seen);
+  return {
+    names,
+    irregular: names.filter((n) => !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(n)),
+  };
+}
+
+// The files of a generated directory, relative to root: each must match a token-file pattern or be a known support file.
+export function generatedFiles(root, dir, ext, tokenFile, support) {
+  const files = walk(root, dir, ext);
+  const unknown = files.filter((f) => {
+    const base = f.slice(dir.length + 1);
+    return !(tokenFile.test(base) || support.includes(base));
+  });
+  if (unknown.length)
+    throw new UsageError(
+      4,
+      `unrecognized file(s) in ${dir}: ${unknown.map((f) => f.slice(dir.length + 1)).join(", ")}`,
+    );
+  const tokens = files.filter((f) => tokenFile.test(f.slice(dir.length + 1)));
+  if (tokens.length === 0)
+    throw new UsageError(4, `unrecognized layout: no token files in ${dir}`);
+  return { files, tokens };
+}

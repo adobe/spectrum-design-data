@@ -9,6 +9,8 @@
 // governing permissions and limitations under the License.
 
 import { execFileSync, spawnSync } from "node:child_process";
+import { statSync } from "node:fs";
+import { isAbsolute, join } from "node:path";
 import { UsageError } from "./common.mjs";
 
 const git = (args, opts = {}) =>
@@ -119,8 +121,8 @@ export function listTags({ repo, url }, pattern) {
 export function latestTag(tags) {
   if (tags.size === 0)
     throw new UsageError(
-      4,
-      "no release tag matches the platform's tag pattern",
+      1,
+      "no release tag matches the platform's tag pattern (fetch the tags, or pass --ref)",
     );
   return [...tags.keys()].sort(compareTags).at(-1);
 }
@@ -207,4 +209,67 @@ export function materialize(repo, sha, wanted, dir) {
   const tar = spawnSync("tar", ["-x", "-C", dir], { input: ar.stdout });
   if (tar.status !== 0)
     throw new UsageError(1, `tar failed: ${String(tar.stderr).trim()}`);
+}
+
+const DAY = 86400000;
+export const STALE_TAG_DAYS = 90;
+export const STALE_FETCH_DAYS = 7;
+
+// Warnings about a local clone, from its own files only (never a network call): the newest release tag is old, the clone
+// was not fetched lately (mtime of FETCH_HEAD), or the release commit is on no default branch (a release branch is legitimate).
+export function cloneWarnings(repo, sha, tagDate, now = Date.now()) {
+  const out = [];
+  const age = (now - Date.parse(tagDate)) / DAY;
+  if (age > STALE_TAG_DAYS)
+    out.push(
+      `newest release tag is ${Math.floor(age)} days old (${tagDate}); fetch the clone's tags if a newer release exists`,
+    );
+  let fetched = null;
+  try {
+    const fh = git([
+      "-C",
+      repo,
+      "rev-parse",
+      "--git-path",
+      "FETCH_HEAD",
+    ]).trim();
+    fetched = statSync(isAbsolute(fh) ? fh : join(repo, fh)).mtimeMs;
+  } catch {}
+  if (fetched === null)
+    out.push(
+      "the clone has no recorded fetch (no FETCH_HEAD): tags may be stale",
+    );
+  else if ((now - fetched) / DAY > STALE_FETCH_DAYS)
+    out.push(
+      `the clone was last fetched ${Math.floor((now - fetched) / DAY)} days ago: tags may be stale`,
+    );
+  const heads = [
+    "refs/remotes/origin/HEAD",
+    "refs/remotes/origin/main",
+    "refs/remotes/origin/master",
+    "refs/heads/main",
+    "refs/heads/master",
+  ].filter(
+    (r) =>
+      spawnSync("git", [
+        "-C",
+        repo,
+        "rev-parse",
+        "--verify",
+        "--quiet",
+        `${r}^{commit}`,
+      ]).status === 0,
+  );
+  if (
+    heads.length > 0 &&
+    !heads.some(
+      (r) =>
+        spawnSync("git", ["-C", repo, "merge-base", "--is-ancestor", sha, r])
+          .status === 0,
+    )
+  )
+    out.push(
+      `the release commit ${sha.slice(0, 9)} is not on the default branch`,
+    );
+  return out;
 }

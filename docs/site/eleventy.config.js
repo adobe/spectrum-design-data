@@ -19,6 +19,7 @@ import { fileURLToPath } from "url";
 import { siteName, siteDescription } from "./src/data/meta.js";
 import navigation from "./src/data/navigation.js";
 import { cssConfig } from "./config/plugins/css-config.js";
+import { spectrumTables } from "./config/spectrum-tables.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -110,23 +111,7 @@ export default async function (eleventyConfig) {
   eleventyConfig.addTransform("spectrum-tables", (content, outputPath) => {
     if (typeof content !== "string" || !outputPath?.endsWith(".html"))
       return content;
-    return content
-      .replace(
-        /<table(\s|>)/g,
-        '<table class="spectrum-Table spectrum-Table--sizeM"$1',
-      )
-      .replace(/<thead(\s|>)/g, '<thead class="spectrum-Table-head"$1')
-      .replace(/<th(\s|>)/g, '<th class="spectrum-Table-headCell"$1')
-      .replace(/<tbody(\s|>)/g, '<tbody class="spectrum-Table-body"$1')
-      .replace(/<td(\s|>)/g, '<td class="spectrum-Table-cell"$1')
-      .replace(
-        /<tbody class="spectrum-Table-body">\s*<tr>(\s*)<td/g,
-        '<tbody class="spectrum-Table-body">\n<tr class="spectrum-Table-row">$1<td',
-      )
-      .replace(
-        /(<\/tr>\s*)<tr>(\s*)<td/g,
-        '$1<tr class="spectrum-Table-row">$2<td',
-      );
+    return spectrumTables(content);
   });
 
   return {

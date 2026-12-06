@@ -198,3 +198,8 @@ tools/platform-capture/.cache/
 # Lock file of the per-component baseline updates (sdk/core/tests/common/baselines.rs);
 # a killed update can leave it behind.
 sdk/core/tests/fixtures/components/.baselines.lock
+
+# Platform metrics history: lock, takeover mutex and temp files from an interrupted run
+platforms/metrics/history.jsonl.lock
+platforms/metrics/history.jsonl.lock.takeover/
+platforms/metrics/history.jsonl.*.tmp

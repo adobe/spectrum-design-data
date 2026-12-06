@@ -419,7 +419,7 @@ test("git: listTags peels annotated tags and latestTag picks the highest release
   t.is(latestTag(tags), "gen2-1.1.0-beta.1");
   t.is(
     code(() => latestTag(new Map())),
-    4,
+    1,
   );
   rmSync(repo, { recursive: true, force: true });
 });
@@ -612,6 +612,8 @@ test("materialize exports only the named paths", (t) => {
 
 test("platform registry", (t) => {
   t.deepEqual(Object.keys(PLATFORMS).sort(), [
+    "android",
+    "ios",
     "react-spectrum",
     "web-components",
   ]);
@@ -998,7 +1000,7 @@ test("git: a repository without tags works with an explicit ref and says so with
   t.is(await run(opts(repo, out, { ref: "main" })), 0);
   t.is(readOut(out, "usage.next.json").source.ref, "main");
   const e = await run(opts(repo, out)).catch((x) => x);
-  t.is(e.code, 4);
+  t.is(e.code, 1);
   t.regex(e.message, /no release tag/);
   const nongit = tmp();
   t.is(

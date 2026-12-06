@@ -30,6 +30,10 @@
       "reason": "intentional: diffs legacy token releases"
     },
     {
+      "path": "tools/platform-usage/**",
+      "reason": "intentional: the React Spectrum usage extractor reads the pinned @adobe/spectrum-tokens package to map names"
+    },
+    {
       "path": "tools/release-analyzer/**",
       "reason": "intentional: analyzes legacy token releases"
     },

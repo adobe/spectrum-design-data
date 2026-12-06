@@ -14,7 +14,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { UsageError } from "./lib/usage/common.mjs";
-import { PLATFORMS, run } from "./lib/usage/run.mjs";
+import { defaultIds, run } from "./lib/usage/run.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -37,7 +37,9 @@ try {
       out: { type: "string" },
     },
   });
-  const ids = o.only ? o.only.split(",") : Object.keys(PLATFORMS);
+  // Without --only, a remote run covers the platforms that can be read remotely; a local run skips a local-only platform whose clone is absent.
+  const remote = o.remote || o["remote-url"];
+  const ids = o.only ? o.only.split(",") : defaultIds(remote);
   if ((o.repo || o.out || o["remote-url"]) && ids.length !== 1)
     throw new UsageError(
       1,
@@ -53,12 +55,20 @@ try {
       platformsDir: join(ROOT, "platforms"),
       check: o.check,
       diff: o.diff,
+      skipMissing: !o.only,
       force: o.force,
       forceJump: o["force-jump"],
       repoFor: (p) =>
         resolve(o.repo ?? join(homedir(), "Spectrum", p.localDir)),
-      urlFor: (p) =>
-        o.remote || o["remote-url"] ? (o["remote-url"] ?? p.url) : null,
+      urlFor: (p) => {
+        if (!o.remote && !o["remote-url"]) return null;
+        if (p.local)
+          throw new UsageError(
+            1,
+            `${p.id} is read from a local checkout only (--repo): --remote and --remote-url do not apply`,
+          );
+        return o["remote-url"] ?? p.url;
+      },
       ref: o.ref,
       kind: o.kind,
       cli: o.cli && resolve(o.cli),
