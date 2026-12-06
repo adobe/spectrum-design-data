@@ -1,0 +1,3405 @@
+{
+  "schemaVersion": 1,
+  "platform": "ios",
+  "fileKey": "OQExiy8bX0pRqee71eAWX6",
+  "fileName": "S2 / iOS",
+  "version": "2428815285578071184",
+  "lastModified": "2026-12-03T16:57:04.527Z",
+  "rule": "codesyntax-web",
+  "contentHash": "1860d10a2436f68e4937b33bc4a8e8da842b96a450b29bc223162998975f2615",
+  "structureHash": "1cdbec5dbbe70250d5dbff2ac37faf4987ed88ae916abbac951339a78e4e64a0",
+  "counts": {
+    "variables": 595,
+    "local": 559,
+    "hidden": 64,
+    "remote": 36,
+    "names": 494,
+    "nameCollisions": 1,
+    "unresolvedRemoteAliases": 2,
+    "unresolvedOtherAliases": 0
+  },
+  "collections": [
+    { "name": "Layout", "modes": ["Value"] },
+    { "name": "Platforms", "modes": ["iOS", "Android"] },
+    {
+      "name": "SpiOS Color",
+      "modes": [
+        "light",
+        "dark",
+        "dark elevated",
+        "IC - light",
+        "IC - dark",
+        "IC - dark elevated"
+      ]
+    },
+    { "name": "Tracking Font Size", "modes": ["Large"] },
+    { "name": "Tracking pt", "modes": ["Mode 1"] },
+    { "name": "Typography", "modes": ["Mode 1"] }
+  ],
+  "names": {
+    "accent-background-color-default": {
+      "IC - dark": "#5681ff",
+      "IC - dark elevated": "#5681ff",
+      "IC - light": "#274dea",
+      "dark": "#4069fd",
+      "dark elevated": "#4069fd",
+      "light": "#3b63fb"
+    },
+    "accent-background-color-hover": {
+      "IC - dark": "#4069fd",
+      "IC - dark elevated": "#4069fd",
+      "IC - light": "#1d3ecf",
+      "dark": "#345bf8",
+      "dark elevated": "#345bf8",
+      "light": "#274dea"
+    },
+    "accent-background-color-pressed": {
+      "IC - dark": "#4069fd",
+      "IC - dark elevated": "#4069fd",
+      "IC - light": "#1d3ecf",
+      "dark": "#345bf8",
+      "dark elevated": "#345bf8",
+      "light": "#274dea"
+    },
+    "accent-content-color-default": {
+      "IC - dark": "#b5d5fd",
+      "IC - dark elevated": "#b5d5fd",
+      "IC - light": "#1d3ecf",
+      "dark": "#5681ff",
+      "dark elevated": "#5681ff",
+      "light": "#3b63fb"
+    },
+    "ai-button-background-base-color-default": {
+      "IC - dark": "#111111fa",
+      "IC - dark elevated": "#111111fa",
+      "IC - light": "#fffffffa",
+      "dark": "#111111cc",
+      "dark elevated": "#111111cc",
+      "light": "#ffffffa6"
+    },
+    "ai-button-background-bottom-highlight-stop-1-color-default": {
+      "IC - dark": "#ffffff1f",
+      "IC - dark elevated": "#ffffff1f",
+      "IC - light": "#ffffffa3",
+      "dark": "#ffffff1f",
+      "dark elevated": "#ffffff1f",
+      "light": "#ffffffa3"
+    },
+    "ai-button-background-bottom-highlight-stop-2-color-default": {
+      "IC - dark": "#ffffff00",
+      "IC - dark elevated": "#ffffff00",
+      "IC - light": "#ffffff00",
+      "dark": "#ffffff00",
+      "dark elevated": "#ffffff00",
+      "light": "#ffffff00"
+    },
+    "ai-button-background-gradient-stop-1-color-default": {
+      "IC - dark": "#73074b5c",
+      "IC - dark elevated": "#73074b5c",
+      "IC - light": "#f393ff70",
+      "dark": "#5a00395c",
+      "dark elevated": "#5a00395c",
+      "light": "#f7b5ff70"
+    },
+    "ai-button-background-gradient-stop-1-color-pressed": {
+      "IC - dark": "#73074b8f",
+      "IC - dark elevated": "#73074b8f",
+      "IC - light": "#f393ffb8",
+      "dark": "#5a00398f",
+      "dark elevated": "#5a00398f",
+      "light": "#f7b5ffb8"
+    },
+    "ai-button-background-gradient-stop-2-color-default": {
+      "IC - dark": "#8f12615c",
+      "IC - dark elevated": "#8f12615c",
+      "IC - light": "#df4df570",
+      "dark": "#73074b5c",
+      "dark elevated": "#73074b5c",
+      "light": "#ec69ff70"
+    },
+    "ai-button-background-gradient-stop-2-color-pressed": {
+      "IC - dark": "#8f12618f",
+      "IC - dark elevated": "#8f12618f",
+      "IC - light": "#df4df5b8",
+      "dark": "#73074b8f",
+      "dark elevated": "#73074b8f",
+      "light": "#ec69ffb8"
+    },
+    "ai-button-background-gradient-stop-3-color-default": {
+      "IC - dark": "#98073c5c",
+      "IC - dark elevated": "#98073c5c",
+      "IC - light": "#f0382370",
+      "dark": "#7b002d5c",
+      "dark elevated": "#7b002d5c",
+      "light": "#ff513d70"
+    },
+    "ai-button-background-gradient-stop-3-color-pressed": {
+      "IC - dark": "#98073c8f",
+      "IC - dark elevated": "#98073c8f",
+      "IC - light": "#f03823b8",
+      "dark": "#7b002d8f",
+      "dark elevated": "#7b002d8f",
+      "light": "#ff513db8"
+    },
+    "ai-button-background-gradient-stop-4-color-default": {
+      "IC - dark": "#7b002d5c",
+      "IC - dark elevated": "#7b002d5c",
+      "IC - light": "#fc7d0070",
+      "dark": "#5d00225c",
+      "dark elevated": "#5d00225c",
+      "light": "#ffa21370"
+    },
+    "ai-button-background-gradient-stop-4-color-pressed": {
+      "IC - dark": "#7b002d8f",
+      "IC - dark elevated": "#7b002d8f",
+      "IC - light": "#fc7d00b8",
+      "dark": "#5d00228f",
+      "dark elevated": "#5d00228f",
+      "light": "#ffa213b8"
+    },
+    "ai-button-background-gray-overlay-color-default": {
+      "IC - dark": "#8a8a8a1a",
+      "IC - dark elevated": "#8a8a8a1a",
+      "IC - light": "#7171713d",
+      "dark": "#6d6d6d1a",
+      "dark elevated": "#6d6d6d1a",
+      "light": "#8f8f8f3d"
+    },
+    "ai-button-background-pink-overlay-color-default": {
+      "IC - dark": "#3a002508",
+      "IC - dark elevated": "#3a002508",
+      "IC - light": "#fff6fc66",
+      "dark": "#3a002508",
+      "dark elevated": "#3a002508",
+      "light": "#fff6fc66"
+    },
+    "ai-button-border-stop-1-color-default": {
+      "IC - dark": "#ffffff1a",
+      "IC - dark elevated": "#ffffff1a",
+      "IC - light": "#0000001a",
+      "dark": "#ffffff1a",
+      "dark elevated": "#ffffff1a",
+      "light": "#0000001a"
+    },
+    "ai-button-border-stop-2-color-default": {
+      "IC - dark": "#ffffff05",
+      "IC - dark elevated": "#ffffff05",
+      "IC - light": "#00000005",
+      "dark": "#ffffff05",
+      "dark elevated": "#ffffff05",
+      "light": "#00000005"
+    },
+    "ai-button-content-color-default": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#3e0027",
+      "dark": "#fffffff0",
+      "dark elevated": "#fffffff0",
+      "light": "#530035"
+    },
+    "background-browsing-base-color": {
+      "IC - dark": "#000000",
+      "IC - dark elevated": "#222222",
+      "IC - light": "#ffffff",
+      "dark": "#000000",
+      "dark elevated": "#1b1b1b",
+      "light": "#ffffff"
+    },
+    "background-browsing-layer-1-color": {
+      "IC - dark": "#222222",
+      "IC - dark elevated": "#323232",
+      "IC - light": "#e9e9e9",
+      "dark": "#1b1b1b",
+      "dark elevated": "#2c2c2c",
+      "light": "#f3f3f3"
+    },
+    "background-browsing-layer-2-color": {
+      "IC - dark": "#323232",
+      "IC - dark elevated": "#444444",
+      "IC - light": "#ffffff",
+      "dark": "#2c2c2c",
+      "dark elevated": "#393939",
+      "light": "#ffffff"
+    },
+    "background-editing-layer-1-color": {
+      "IC - dark": "#222222",
+      "IC - dark elevated": "#323232",
+      "IC - light": "#e9e9e9",
+      "dark": "#1b1b1b",
+      "dark elevated": "#2c2c2c",
+      "light": "#f3f3f3"
+    },
+    "background-editing-layer-2-color": {
+      "IC - dark": "#323232",
+      "IC - dark elevated": "#444444",
+      "IC - light": "#ffffff",
+      "dark": "#2c2c2c",
+      "dark elevated": "#393939",
+      "light": "#ffffff"
+    },
+    "background-editing-pasteboard-color": {
+      "IC - dark": "#000000",
+      "IC - dark elevated": "#222222",
+      "IC - light": "#dadada",
+      "dark": "#000000",
+      "dark elevated": "#1b1b1b",
+      "light": "#e1e1e1"
+    },
+    "background-grouped-base-color": {
+      "IC - dark": "#000000",
+      "IC - dark elevated": "#222222",
+      "IC - light": "#e9e9e9",
+      "dark": "#000000",
+      "dark elevated": "#1b1b1b",
+      "light": "#f3f3f3"
+    },
+    "background-grouped-layer-1-color": {
+      "IC - dark": "#222222",
+      "IC - dark elevated": "#323232",
+      "IC - light": "#ffffff",
+      "dark": "#1b1b1b",
+      "dark elevated": "#2c2c2c",
+      "light": "#ffffff"
+    },
+    "background-grouped-layer-2-color": {
+      "IC - dark": "#323232",
+      "IC - dark elevated": "#444444",
+      "IC - light": "#e9e9e9",
+      "dark": "#2c2c2c",
+      "dark elevated": "#393939",
+      "light": "#f3f3f3"
+    },
+    "black": {
+      "IC - dark": "#000000",
+      "IC - dark elevated": "#000000",
+      "IC - light": "#000000",
+      "dark": "#000000",
+      "dark elevated": "#000000",
+      "light": "#000000"
+    },
+    "blue-100": {
+      "IC - dark": "#0e173f",
+      "IC - dark elevated": "#0e173f",
+      "IC - light": "#f5f9ff",
+      "dark": "#0e173f",
+      "dark elevated": "#0e173f",
+      "light": "#f5f9ff"
+    },
+    "blue-1000": {
+      "IC - dark": "#7ca9fc",
+      "IC - dark elevated": "#7ca9fc",
+      "IC - light": "#1d3ecf",
+      "dark": "#6995fe",
+      "dark elevated": "#6995fe",
+      "light": "#274dea"
+    },
+    "blue-1100": {
+      "IC - dark": "#98c0fc",
+      "IC - dark elevated": "#98c0fc",
+      "IC - light": "#1532ad",
+      "dark": "#7ca9fc",
+      "dark elevated": "#7ca9fc",
+      "light": "#1d3ecf"
+    },
+    "blue-1200": {
+      "IC - dark": "#b5d5fd",
+      "IC - dark elevated": "#b5d5fd",
+      "IC - light": "#10288c",
+      "dark": "#98c0fc",
+      "dark elevated": "#98c0fc",
+      "light": "#1532ad"
+    },
+    "blue-1300": {
+      "IC - dark": "#d5e7fe",
+      "IC - dark elevated": "#d5e7fe",
+      "IC - light": "#0c1f69",
+      "dark": "#b5d5fd",
+      "dark elevated": "#b5d5fd",
+      "light": "#10288c"
+    },
+    "blue-1400": {
+      "IC - dark": "#eef5ff",
+      "IC - dark elevated": "#eef5ff",
+      "IC - light": "#0e1843",
+      "dark": "#d5e7fe",
+      "dark elevated": "#d5e7fe",
+      "light": "#0c1f69"
+    },
+    "blue-1500": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#070b1e",
+      "dark": "#eef5ff",
+      "dark elevated": "#eef5ff",
+      "light": "#0e1843"
+    },
+    "blue-1600": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#070b1e",
+      "dark": "#ffffff",
+      "dark elevated": "#ffffff",
+      "light": "#070b1e"
+    },
+    "blue-200": {
+      "IC - dark": "#0c2175",
+      "IC - dark elevated": "#0c2175",
+      "IC - light": "#cbe2fe",
+      "dark": "#0f1c52",
+      "dark elevated": "#0f1c52",
+      "light": "#e5f0fe"
+    },
+    "blue-300": {
+      "IC - dark": "#122d9a",
+      "IC - dark elevated": "#122d9a",
+      "IC - light": "#accffd",
+      "dark": "#0c2175",
+      "dark elevated": "#0c2175",
+      "light": "#cbe2fe"
+    },
+    "blue-400": {
+      "IC - dark": "#1a3ac3",
+      "IC - dark elevated": "#1a3ac3",
+      "IC - light": "#8eb9fc",
+      "dark": "#122d9a",
+      "dark elevated": "#122d9a",
+      "light": "#accffd"
+    },
+    "blue-500": {
+      "IC - dark": "#2549e5",
+      "IC - dark elevated": "#2549e5",
+      "IC - light": "#729efd",
+      "dark": "#1a3ac3",
+      "dark elevated": "#1a3ac3",
+      "light": "#8eb9fc"
+    },
+    "blue-600": {
+      "IC - dark": "#345bf8",
+      "IC - dark elevated": "#345bf8",
+      "IC - light": "#5d89ff",
+      "dark": "#2549e5",
+      "dark elevated": "#2549e5",
+      "light": "#729efd"
+    },
+    "blue-700": {
+      "IC - dark": "#4069fd",
+      "IC - dark elevated": "#4069fd",
+      "IC - light": "#4b75ff",
+      "dark": "#345bf8",
+      "dark elevated": "#345bf8",
+      "light": "#5d89ff"
+    },
+    "blue-800": {
+      "IC - dark": "#5681ff",
+      "IC - dark elevated": "#5681ff",
+      "IC - light": "#3b63fb",
+      "dark": "#4069fd",
+      "dark elevated": "#4069fd",
+      "light": "#4b75ff"
+    },
+    "blue-900": {
+      "IC - dark": "#6995fe",
+      "IC - dark elevated": "#6995fe",
+      "IC - light": "#274dea",
+      "dark": "#5681ff",
+      "dark elevated": "#5681ff",
+      "light": "#3b63fb"
+    },
+    "blue-visual-color": {
+      "IC - dark": "#6995fe",
+      "IC - dark elevated": "#6995fe",
+      "IC - light": "#3b63fb",
+      "dark": "#5681ff",
+      "dark elevated": "#5681ff",
+      "light": "#4b75ff"
+    },
+    "body": { "Mode 1": null },
+    "brown-100": {
+      "IC - dark": "#231808",
+      "IC - dark elevated": "#231808",
+      "IC - light": "#fcf7f2",
+      "dark": "#231808",
+      "dark elevated": "#231808",
+      "light": "#fcf7f2"
+    },
+    "brown-1000": {
+      "IC - dark": "#c7a370",
+      "IC - dark elevated": "#c7a370",
+      "IC - light": "#674c23",
+      "dark": "#b59362",
+      "dark elevated": "#b59362",
+      "light": "#775b32"
+    },
+    "brown-1100": {
+      "IC - dark": "#deb982",
+      "IC - dark elevated": "#deb982",
+      "IC - light": "#583d15",
+      "dark": "#c7a370",
+      "dark elevated": "#c7a370",
+      "light": "#674c23"
+    },
+    "brown-1200": {
+      "IC - dark": "#e8cfa9",
+      "IC - dark elevated": "#e8cfa9",
+      "IC - light": "#463111",
+      "dark": "#deb982",
+      "dark elevated": "#deb982",
+      "light": "#583d15"
+    },
+    "brown-1300": {
+      "IC - dark": "#f2e3ce",
+      "IC - dark elevated": "#f2e3ce",
+      "IC - light": "#34250d",
+      "dark": "#e8cfa9",
+      "dark elevated": "#e8cfa9",
+      "light": "#463111"
+    },
+    "brown-1400": {
+      "IC - dark": "#faf4ec",
+      "IC - dark elevated": "#faf4ec",
+      "IC - light": "#261a09",
+      "dark": "#f2e3ce",
+      "dark elevated": "#f2e3ce",
+      "light": "#34250d"
+    },
+    "brown-1500": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#100c04",
+      "dark": "#faf4ec",
+      "dark elevated": "#faf4ec",
+      "light": "#261a09"
+    },
+    "brown-1600": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#100c04",
+      "dark": "#ffffff",
+      "dark elevated": "#ffffff",
+      "light": "#100c04"
+    },
+    "brown-200": {
+      "IC - dark": "#3a280e",
+      "IC - dark elevated": "#3a280e",
+      "IC - light": "#efddc3",
+      "dark": "#2c1f0b",
+      "dark elevated": "#2c1f0b",
+      "light": "#f7eee1"
+    },
+    "brown-300": {
+      "IC - dark": "#4e3713",
+      "IC - dark elevated": "#4e3713",
+      "IC - light": "#e5c89d",
+      "dark": "#3a280e",
+      "dark elevated": "#3a280e",
+      "light": "#efddc3"
+    },
+    "brown-400": {
+      "IC - dark": "#62471e",
+      "IC - dark elevated": "#62471e",
+      "IC - light": "#d6b17b",
+      "dark": "#4e3713",
+      "dark elevated": "#4e3713",
+      "light": "#e5c89d"
+    },
+    "brown-500": {
+      "IC - dark": "#73582f",
+      "IC - dark elevated": "#73582f",
+      "IC - light": "#be9b68",
+      "dark": "#62471e",
+      "dark elevated": "#62471e",
+      "light": "#d6b17b"
+    },
+    "brown-600": {
+      "IC - dark": "#84683d",
+      "IC - dark elevated": "#84683d",
+      "IC - light": "#ab8a5a",
+      "dark": "#73582f",
+      "dark elevated": "#73582f",
+      "light": "#be9b68"
+    },
+    "brown-700": {
+      "IC - dark": "#8f7245",
+      "IC - dark elevated": "#8f7245",
+      "IC - light": "#9a7b4d",
+      "dark": "#84683d",
+      "dark elevated": "#84683d",
+      "light": "#ab8a5a"
+    },
+    "brown-800": {
+      "IC - dark": "#a38454",
+      "IC - dark elevated": "#a38454",
+      "IC - light": "#8b6d42",
+      "dark": "#8f7245",
+      "dark elevated": "#8f7245",
+      "light": "#9a7b4d"
+    },
+    "brown-900": {
+      "IC - dark": "#b59362",
+      "IC - dark elevated": "#b59362",
+      "IC - light": "#775b32",
+      "dark": "#a38454",
+      "dark elevated": "#a38454",
+      "light": "#8b6d42"
+    },
+    "button-border-width-200": { "Value": 2 },
+    "button-lg-h-gap": { "Value": 6 },
+    "button-lg-h-padding": { "Value": 18 },
+    "button-lg-icon-only-h-padding": { "Value": 16 },
+    "button-lg-icon-only-v-padding": { "Value": 16 },
+    "button-lg-radius": { "Value": 10 },
+    "button-lg-radius-capsule": { "Value": 28 },
+    "button-lg-v-padding": { "Value": 16 },
+    "button-md-h-gap": { "Value": 6 },
+    "button-md-h-padding": { "Value": 14 },
+    "button-md-icon-only-h-padding": { "Value": 10 },
+    "button-md-icon-only-v-padding": { "Value": 10 },
+    "button-md-radius": { "Value": 8 },
+    "button-md-radius-capsule": { "Value": 20 },
+    "button-md-v-padding": { "Value": 8 },
+    "button-sm-h-gap": { "Value": 6 },
+    "button-sm-h-padding": { "Value": 10 },
+    "button-sm-icon-only-h-padding": { "Value": 6.5 },
+    "button-sm-icon-only-v-padding": { "Value": 6.5 },
+    "button-sm-radius": { "Value": 8 },
+    "button-sm-radius-capsule": { "Value": 15 },
+    "button-sm-v-padding": { "Value": 5 },
+    "button-trailing-list-h-gap": { "Value": 6 },
+    "button-trailing-list-h-padding": { "Value": 11 },
+    "button-trailing-list-radius": { "Value": 8 },
+    "button-trailing-list-radius-capsule": { "Value": 18 },
+    "button-trailing-list-v-padding": { "Value": 6 },
+    "button-trailing-list-⛔icon-only-h-padding": { "Value": 6 },
+    "capsule-radius": { "Value": 99 },
+    "celery-100": {
+      "IC - dark": "#0b1f00",
+      "IC - dark elevated": "#0b1f00",
+      "IC - light": "#ebffdc",
+      "dark": "#0b1f00",
+      "dark elevated": "#0b1f00",
+      "light": "#ebffdc"
+    },
+    "celery-1000": {
+      "IC - dark": "#64be23",
+      "IC - dark elevated": "#64be23",
+      "IC - light": "#2c5c09",
+      "dark": "#58ac1c",
+      "dark elevated": "#58ac1c",
+      "light": "#346d0c"
+    },
+    "celery-1100": {
+      "IC - dark": "#74d52e",
+      "IC - dark elevated": "#74d52e",
+      "IC - light": "#234b06",
+      "dark": "#64be23",
+      "dark elevated": "#64be23",
+      "light": "#2c5c09"
+    },
+    "celery-1200": {
+      "IC - dark": "#88ea41",
+      "IC - dark elevated": "#88ea41",
+      "IC - light": "#1b3c03",
+      "dark": "#74d52e",
+      "dark elevated": "#74d52e",
+      "light": "#234b06"
+    },
+    "celery-1300": {
+      "IC - dark": "#aafb70",
+      "IC - dark elevated": "#aafb70",
+      "IC - light": "#132e00",
+      "dark": "#88ea41",
+      "dark elevated": "#88ea41",
+      "light": "#1b3c03"
+    },
+    "celery-1400": {
+      "IC - dark": "#deffc6",
+      "IC - dark elevated": "#deffc6",
+      "IC - light": "#0c2100",
+      "dark": "#aafb70",
+      "dark elevated": "#aafb70",
+      "light": "#132e00"
+    },
+    "celery-1500": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#040f00",
+      "dark": "#deffc6",
+      "dark elevated": "#deffc6",
+      "light": "#0c2100"
+    },
+    "celery-1600": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#040f00",
+      "dark": "#ffffff",
+      "dark elevated": "#ffffff",
+      "light": "#040f00"
+    },
+    "celery-200": {
+      "IC - dark": "#153301",
+      "IC - dark elevated": "#153301",
+      "IC - light": "#9df75c",
+      "dark": "#0f2600",
+      "dark elevated": "#0f2600",
+      "light": "#c5ff9c"
+    },
+    "celery-300": {
+      "IC - dark": "#1f4304",
+      "IC - dark elevated": "#1f4304",
+      "IC - light": "#81e43a",
+      "dark": "#153301",
+      "dark elevated": "#153301",
+      "light": "#9df75c"
+    },
+    "celery-400": {
+      "IC - dark": "#295608",
+      "IC - dark elevated": "#295608",
+      "IC - light": "#6ece2a",
+      "dark": "#1f4304",
+      "dark elevated": "#1f4304",
+      "light": "#81e43a"
+    },
+    "celery-500": {
+      "IC - dark": "#32690b",
+      "IC - dark elevated": "#32690b",
+      "IC - light": "#5db41f",
+      "dark": "#295608",
+      "dark elevated": "#295608",
+      "light": "#6ece2a"
+    },
+    "celery-600": {
+      "IC - dark": "#3c7a0f",
+      "IC - dark elevated": "#3c7a0f",
+      "IC - light": "#52a119",
+      "dark": "#32690b",
+      "dark elevated": "#32690b",
+      "light": "#5db41f"
+    },
+    "celery-700": {
+      "IC - dark": "#428612",
+      "IC - dark elevated": "#428612",
+      "IC - light": "#489014",
+      "dark": "#3c7a0f",
+      "dark elevated": "#3c7a0f",
+      "light": "#52a119"
+    },
+    "celery-800": {
+      "IC - dark": "#4e9a17",
+      "IC - dark elevated": "#4e9a17",
+      "IC - light": "#408111",
+      "dark": "#428612",
+      "dark elevated": "#428612",
+      "light": "#489014"
+    },
+    "celery-900": {
+      "IC - dark": "#58ac1c",
+      "IC - dark elevated": "#58ac1c",
+      "IC - light": "#346d0c",
+      "dark": "#4e9a17",
+      "dark elevated": "#4e9a17",
+      "light": "#408111"
+    },
+    "chartreuse-100": {
+      "IC - dark": "#171c00",
+      "IC - dark elevated": "#171c00",
+      "IC - light": "#f6fbde",
+      "dark": "#171c00",
+      "dark elevated": "#171c00",
+      "light": "#f6fbde"
+    },
+    "chartreuse-1000": {
+      "IC - dark": "#97b500",
+      "IC - dark elevated": "#97b500",
+      "IC - light": "#495700",
+      "dark": "#88a400",
+      "dark elevated": "#88a400",
+      "light": "#566700"
+    },
+    "chartreuse-1100": {
+      "IC - dark": "#a9cb00",
+      "IC - dark elevated": "#a9cb00",
+      "IC - light": "#3c4700",
+      "dark": "#97b500",
+      "dark elevated": "#97b500",
+      "light": "#495700"
+    },
+    "chartreuse-1200": {
+      "IC - dark": "#bbe100",
+      "IC - dark elevated": "#bbe100",
+      "IC - light": "#2f3900",
+      "dark": "#a9cb00",
+      "dark elevated": "#a9cb00",
+      "light": "#3c4700"
+    },
+    "chartreuse-1300": {
+      "IC - dark": "#dbf075",
+      "IC - dark elevated": "#dbf075",
+      "IC - light": "#232b00",
+      "dark": "#bbe100",
+      "dark elevated": "#bbe100",
+      "light": "#2f3900"
+    },
+    "chartreuse-1400": {
+      "IC - dark": "#f2f9ce",
+      "IC - dark elevated": "#f2f9ce",
+      "IC - light": "#191e00",
+      "dark": "#dbf075",
+      "dark elevated": "#dbf075",
+      "light": "#232b00"
+    },
+    "chartreuse-1500": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#0b0e00",
+      "dark": "#f2f9ce",
+      "dark elevated": "#f2f9ce",
+      "light": "#191e00"
+    },
+    "chartreuse-1600": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#0b0e00",
+      "dark": "#ffffff",
+      "dark elevated": "#ffffff",
+      "light": "#0b0e00"
+    },
+    "chartreuse-200": {
+      "IC - dark": "#272f00",
+      "IC - dark elevated": "#272f00",
+      "IC - light": "#d0ec46",
+      "dark": "#1e2400",
+      "dark elevated": "#1e2400",
+      "light": "#eaf6ad"
+    },
+    "chartreuse-300": {
+      "IC - dark": "#353f00",
+      "IC - dark elevated": "#353f00",
+      "IC - light": "#b6db00",
+      "dark": "#272f00",
+      "dark elevated": "#272f00",
+      "light": "#d0ec46"
+    },
+    "chartreuse-400": {
+      "IC - dark": "#445200",
+      "IC - dark elevated": "#445200",
+      "IC - light": "#a3c400",
+      "dark": "#353f00",
+      "dark elevated": "#353f00",
+      "light": "#b6db00"
+    },
+    "chartreuse-500": {
+      "IC - dark": "#536400",
+      "IC - dark elevated": "#536400",
+      "IC - light": "#8fac00",
+      "dark": "#445200",
+      "dark elevated": "#445200",
+      "light": "#a3c400"
+    },
+    "chartreuse-600": {
+      "IC - dark": "#617400",
+      "IC - dark elevated": "#617400",
+      "IC - light": "#809900",
+      "dark": "#536400",
+      "dark elevated": "#536400",
+      "light": "#8fac00"
+    },
+    "chartreuse-700": {
+      "IC - dark": "#6a7f00",
+      "IC - dark elevated": "#6a7f00",
+      "IC - light": "#728900",
+      "dark": "#617400",
+      "dark elevated": "#617400",
+      "light": "#809900"
+    },
+    "chartreuse-800": {
+      "IC - dark": "#7a9300",
+      "IC - dark elevated": "#7a9300",
+      "IC - light": "#667a00",
+      "dark": "#6a7f00",
+      "dark elevated": "#6a7f00",
+      "light": "#728900"
+    },
+    "chartreuse-900": {
+      "IC - dark": "#88a400",
+      "IC - dark elevated": "#88a400",
+      "IC - light": "#566700",
+      "dark": "#7a9300",
+      "dark elevated": "#7a9300",
+      "light": "#667a00"
+    },
+    "cinnamon-100": {
+      "IC - dark": "#301104",
+      "IC - dark elevated": "#301104",
+      "IC - light": "#fdf7f3",
+      "dark": "#301104",
+      "dark elevated": "#f6f8fc",
+      "light": "#fdf7f3"
+    },
+    "cinnamon-1000": {
+      "IC - dark": "#dc9a76",
+      "IC - dark elevated": "#dc9a76",
+      "IC - light": "#803e20",
+      "dark": "#ce8863",
+      "dark elevated": "#ce8863",
+      "light": "#934d2b"
+    },
+    "cinnamon-1100": {
+      "IC - dark": "#e8b395",
+      "IC - dark elevated": "#e8b395",
+      "IC - light": "#6e3015",
+      "dark": "#dc9a76",
+      "dark elevated": "#dc9a76",
+      "light": "#803e20"
+    },
+    "cinnamon-1200": {
+      "IC - dark": "#efcbb7",
+      "IC - dark elevated": "#efcbb7",
+      "IC - light": "#5c230b",
+      "dark": "#e8b395",
+      "dark elevated": "#e8b395",
+      "light": "#6e3015"
+    },
+    "cinnamon-1300": {
+      "IC - dark": "#f6e1d6",
+      "IC - dark elevated": "#f6e1d6",
+      "IC - light": "#481906",
+      "dark": "#efcbb7",
+      "dark elevated": "#efcbb7",
+      "light": "#5c230b"
+    },
+    "cinnamon-1400": {
+      "IC - dark": "#fcf4ef",
+      "IC - dark elevated": "#fcf4ef",
+      "IC - light": "#341204",
+      "dark": "#f6e1d6",
+      "dark elevated": "#f6e1d6",
+      "light": "#481906"
+    },
+    "cinnamon-1500": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#180802",
+      "dark": "#fcf4ef",
+      "dark elevated": "#fcf4ef",
+      "light": "#341204"
+    },
+    "cinnamon-1600": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#180802",
+      "dark": "#ffffff",
+      "dark elevated": "#ffffff",
+      "light": "#180802"
+    },
+    "cinnamon-200": {
+      "IC - dark": "#4f1c07",
+      "IC - dark elevated": "#4f1c07",
+      "IC - light": "#f4dacb",
+      "dark": "#3b1505",
+      "dark elevated": "#3b1505",
+      "light": "#f9ece5"
+    },
+    "cinnamon-300": {
+      "IC - dark": "#64290f",
+      "IC - dark elevated": "#64290f",
+      "IC - light": "#edc4ac",
+      "dark": "#4f1c07",
+      "dark elevated": "#4f1c07",
+      "light": "#f4dacb"
+    },
+    "cinnamon-400": {
+      "IC - dark": "#7a391c",
+      "IC - dark elevated": "#7a391c",
+      "IC - light": "#e5aa88",
+      "dark": "#64290f",
+      "dark elevated": "#64290f",
+      "light": "#edc4ac"
+    },
+    "cinnamon-500": {
+      "IC - dark": "#8f4a28",
+      "IC - dark elevated": "#8f4a28",
+      "IC - light": "#d4916c",
+      "dark": "#7a391c",
+      "dark elevated": "#7a391c",
+      "light": "#e5aa88"
+    },
+    "cinnamon-600": {
+      "IC - dark": "#a35834",
+      "IC - dark elevated": "#a35834",
+      "IC - light": "#c67e58",
+      "dark": "#8f4a28",
+      "dark elevated": "#8f4a28",
+      "light": "#d4916c"
+    },
+    "cinnamon-700": {
+      "IC - dark": "#b0623b",
+      "IC - dark elevated": "#b0623b",
+      "IC - light": "#b86d46",
+      "dark": "#a35834",
+      "dark elevated": "#a35834",
+      "light": "#c67e58"
+    },
+    "cinnamon-800": {
+      "IC - dark": "#c07750",
+      "IC - dark elevated": "#c07750",
+      "IC - light": "#aa5e38",
+      "dark": "#b0623b",
+      "dark elevated": "#b0623b",
+      "light": "#b86d46"
+    },
+    "cinnamon-900": {
+      "IC - dark": "#ce8863",
+      "IC - dark elevated": "#ce8863",
+      "IC - light": "#934d2b",
+      "dark": "#c07750",
+      "dark elevated": "#c07750",
+      "light": "#aa5e38"
+    },
+    "corner-radius-100": { "Value": 8 },
+    "corner-radius-1000": { "Value": 9999 },
+    "corner-radius-200": { "Value": 14 },
+    "corner-radius-25": { "Value": 2 },
+    "corner-radius-300": { "Value": 20 },
+    "corner-radius-400": { "Value": 26 },
+    "corner-radius-50": { "Value": 4 },
+    "corner-radius-500": { "Value": 32 },
+    "corner-radius-600": { "Value": 38 },
+    "cyan-100": {
+      "IC - dark": "#001d27",
+      "IC - dark elevated": "#001d27",
+      "IC - light": "#eefafe",
+      "dark": "#001d27",
+      "dark elevated": "#001d27",
+      "light": "#eefafe"
+    },
+    "cyan-1000": {
+      "IC - dark": "#3fb1ff",
+      "IC - dark elevated": "#3fb1ff",
+      "IC - light": "#005779",
+      "dark": "#269ff4",
+      "dark elevated": "#269ff4",
+      "light": "#046691"
+    },
+    "cyan-1100": {
+      "IC - dark": "#6bc7ff",
+      "IC - dark elevated": "#6bc7ff",
+      "IC - light": "#004762",
+      "dark": "#3fb1ff",
+      "dark elevated": "#3fb1ff",
+      "light": "#005779"
+    },
+    "cyan-1200": {
+      "IC - dark": "#98dbff",
+      "IC - dark elevated": "#98dbff",
+      "IC - light": "#00394e",
+      "dark": "#6bc7ff",
+      "dark elevated": "#6bc7ff",
+      "light": "#004762"
+    },
+    "cyan-1300": {
+      "IC - dark": "#c3ecfc",
+      "IC - dark elevated": "#c3ecfc",
+      "IC - light": "#002b3b",
+      "dark": "#98dbff",
+      "dark elevated": "#98dbff",
+      "light": "#00394e"
+    },
+    "cyan-1400": {
+      "IC - dark": "#e6f8fd",
+      "IC - dark elevated": "#e6f8fd",
+      "IC - light": "#001f2b",
+      "dark": "#c3ecfc",
+      "dark elevated": "#c3ecfc",
+      "light": "#002b3b"
+    },
+    "cyan-1500": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#000e14",
+      "dark": "#e6f8fd",
+      "dark elevated": "#e6f8fd",
+      "light": "#001f2b"
+    },
+    "cyan-1600": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#000e14",
+      "dark": "#ffffff",
+      "dark elevated": "#ffffff",
+      "light": "#000e14"
+    },
+    "cyan-200": {
+      "IC - dark": "#003041",
+      "IC - dark elevated": "#003041",
+      "IC - light": "#b7e7fc",
+      "dark": "#002431",
+      "dark elevated": "#002431",
+      "light": "#d9f4fd"
+    },
+    "cyan-300": {
+      "IC - dark": "#004058",
+      "IC - dark elevated": "#004058",
+      "IC - light": "#8ad5ff",
+      "dark": "#003041",
+      "dark elevated": "#003041",
+      "light": "#b7e7fc"
+    },
+    "cyan-400": {
+      "IC - dark": "#005271",
+      "IC - dark elevated": "#005271",
+      "IC - light": "#5cc0ff",
+      "dark": "#004058",
+      "dark elevated": "#004058",
+      "light": "#8ad5ff"
+    },
+    "cyan-500": {
+      "IC - dark": "#03638c",
+      "IC - dark elevated": "#03638c",
+      "IC - light": "#30a7fe",
+      "dark": "#005271",
+      "dark elevated": "#005271",
+      "light": "#5cc0ff"
+    },
+    "cyan-600": {
+      "IC - dark": "#0873a8",
+      "IC - dark elevated": "#0873a8",
+      "IC - light": "#1d95e7",
+      "dark": "#03638c",
+      "dark elevated": "#03638c",
+      "light": "#30a7fe"
+    },
+    "cyan-700": {
+      "IC - dark": "#0d7dba",
+      "IC - dark elevated": "#0d7dba",
+      "IC - light": "#1286cd",
+      "dark": "#0873a8",
+      "dark elevated": "#0873a8",
+      "light": "#1d95e7"
+    },
+    "cyan-800": {
+      "IC - dark": "#188edc",
+      "IC - dark elevated": "#188edc",
+      "IC - light": "#0b78b3",
+      "dark": "#0d7dba",
+      "dark elevated": "#0d7dba",
+      "light": "#1286cd"
+    },
+    "cyan-900": {
+      "IC - dark": "#269ff4",
+      "IC - dark elevated": "#269ff4",
+      "IC - light": "#046691",
+      "dark": "#188edc",
+      "dark elevated": "#188edc",
+      "light": "#0b78b3"
+    },
+    "cyan-visual-color": {
+      "IC - dark": "#269ff4",
+      "IC - dark elevated": "#269ff4",
+      "IC - light": "#1d95e7",
+      "dark": "#188edc",
+      "dark elevated": "#188edc",
+      "light": "#30a7fe"
+    },
+    "disabled-background-color": {
+      "IC - dark": "#ffffff1c",
+      "IC - dark elevated": "#ffffff1c",
+      "IC - light": "#0000000d",
+      "dark": "#ffffff12",
+      "dark elevated": "#ffffff12",
+      "light": "#00000008"
+    },
+    "disabled-border-color": {
+      "IC - dark": "#ffffff36",
+      "IC - dark elevated": "#ffffff36",
+      "IC - light": "#00000038",
+      "dark": "#ffffff2b",
+      "dark elevated": "#ffffff2b",
+      "light": "#00000026"
+    },
+    "disabled-content-color": {
+      "IC - dark": "#ffffffa8",
+      "IC - dark elevated": "#ffffffa8",
+      "IC - light": "#00000080",
+      "dark": "#ffffff47",
+      "dark elevated": "#ffffff47",
+      "light": "#00000038"
+    },
+    "drop-shadow-elevated-ambient-blur": { "Value": 20 },
+    "drop-shadow-elevated-ambient-color": {
+      "IC - dark": "#0000001f",
+      "IC - dark elevated": "#0000001f",
+      "IC - light": "#0000000a",
+      "dark": "#0000001f",
+      "dark elevated": "#0000001f",
+      "light": "#0000000a"
+    },
+    "drop-shadow-elevated-ambient-y": { "Value": 10 },
+    "drop-shadow-elevated-key-blur": { "Value": 16 },
+    "drop-shadow-elevated-key-color": {
+      "IC - dark": "#0000002e",
+      "IC - dark elevated": "#0000002e",
+      "IC - light": "#0000000f",
+      "dark": "#0000002e",
+      "dark elevated": "#0000002e",
+      "light": "#0000000f"
+    },
+    "drop-shadow-elevated-key-y": { "Value": 4 },
+    "family-default": { "Mode 1": "Adobe Clean Spectrum VF" },
+    "fill-primary-color": {
+      "IC - dark": "#ffffff36",
+      "IC - dark elevated": "#ffffff36",
+      "IC - light": "#00000026",
+      "dark": "#ffffff2b",
+      "dark elevated": "#ffffff2b",
+      "light": "#0000001f"
+    },
+    "fill-quaternary-color": {
+      "IC - dark": "#ffffff1c",
+      "IC - dark elevated": "#ffffff1c",
+      "IC - light": "#0000000d",
+      "dark": "#ffffff12",
+      "dark elevated": "#ffffff12",
+      "light": "#00000008"
+    },
+    "fill-secondary-color": {
+      "IC - dark": "#ffffff2b",
+      "IC - dark elevated": "#ffffff2b",
+      "IC - light": "#0000001f",
+      "dark": "#ffffff24",
+      "dark elevated": "#ffffff24",
+      "light": "#00000017"
+    },
+    "fill-tertiary-color": {
+      "IC - dark": "#ffffff24",
+      "IC - dark elevated": "#ffffff24",
+      "IC - light": "#00000017",
+      "dark": "#ffffff1c",
+      "dark elevated": "#ffffff1c",
+      "light": "#0000000d"
+    },
+    "fuchsia-100": {
+      "IC - dark": "#32003d",
+      "IC - dark elevated": "#32003d",
+      "IC - light": "#fef6ff",
+      "dark": "#32003d",
+      "dark elevated": "#32003d",
+      "light": "#fef6ff"
+    },
+    "fuchsia-1000": {
+      "IC - dark": "#f07aff",
+      "IC - dark elevated": "#f07aff",
+      "IC - light": "#871b9a",
+      "dark": "#e85bfd",
+      "dark elevated": "#e85bfd",
+      "light": "#9c28af"
+    },
+    "fuchsia-1100": {
+      "IC - dark": "#f59fff",
+      "IC - dark elevated": "#f59fff",
+      "IC - light": "#710f83",
+      "dark": "#f07aff",
+      "dark elevated": "#f07aff",
+      "light": "#871b9a"
+    },
+    "fuchsia-1200": {
+      "IC - dark": "#f8bfff",
+      "IC - dark elevated": "#f8bfff",
+      "IC - light": "#5c046d",
+      "dark": "#f59fff",
+      "dark elevated": "#f59fff",
+      "light": "#710f83"
+    },
+    "fuchsia-1300": {
+      "IC - dark": "#fbdbff",
+      "IC - dark elevated": "#fbdbff",
+      "IC - light": "#480058",
+      "dark": "#f8bfff",
+      "dark elevated": "#f8bfff",
+      "light": "#5c046d"
+    },
+    "fuchsia-1400": {
+      "IC - dark": "#fdf1ff",
+      "IC - dark elevated": "#fdf1ff",
+      "IC - light": "#360042",
+      "dark": "#fbdbff",
+      "dark elevated": "#fbdbff",
+      "light": "#480058"
+    },
+    "fuchsia-1500": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#1d0023",
+      "dark": "#fdf1ff",
+      "dark elevated": "#fdf1ff",
+      "light": "#360042"
+    },
+    "fuchsia-1600": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#1d0023",
+      "dark": "#ffffff",
+      "dark elevated": "#ffffff",
+      "light": "#1d0023"
+    },
+    "fuchsia-200": {
+      "IC - dark": "#4f005f",
+      "IC - dark elevated": "#4f005f",
+      "IC - light": "#fad3ff",
+      "dark": "#3d004a",
+      "dark elevated": "#3d004a",
+      "light": "#fde9ff"
+    },
+    "fuchsia-300": {
+      "IC - dark": "#660978",
+      "IC - dark elevated": "#660978",
+      "IC - light": "#f7b5ff",
+      "dark": "#4f005f",
+      "dark elevated": "#4f005f",
+      "light": "#fad3ff"
+    },
+    "fuchsia-400": {
+      "IC - dark": "#7f1792",
+      "IC - dark elevated": "#7f1792",
+      "IC - light": "#f393ff",
+      "dark": "#660978",
+      "dark elevated": "#660978",
+      "light": "#f7b5ff"
+    },
+    "fuchsia-500": {
+      "IC - dark": "#9726aa",
+      "IC - dark elevated": "#9726aa",
+      "IC - light": "#ec69ff",
+      "dark": "#7f1792",
+      "dark elevated": "#7f1792",
+      "light": "#f393ff"
+    },
+    "fuchsia-600": {
+      "IC - dark": "#ad33c0",
+      "IC - dark elevated": "#ad33c0",
+      "IC - light": "#df4df5",
+      "dark": "#9726aa",
+      "dark elevated": "#9726aa",
+      "light": "#ec69ff"
+    },
+    "fuchsia-700": {
+      "IC - dark": "#ba3cce",
+      "IC - dark elevated": "#ba3cce",
+      "IC - light": "#c844dc",
+      "dark": "#ad33c0",
+      "dark elevated": "#ad33c0",
+      "light": "#df4df5"
+    },
+    "fuchsia-800": {
+      "IC - dark": "#d549eb",
+      "IC - dark elevated": "#d549eb",
+      "IC - light": "#b539c8",
+      "dark": "#ba3cce",
+      "dark elevated": "#ba3cce",
+      "light": "#c844dc"
+    },
+    "fuchsia-900": {
+      "IC - dark": "#e85bfd",
+      "IC - dark elevated": "#e85bfd",
+      "IC - light": "#9c28af",
+      "dark": "#d549eb",
+      "dark elevated": "#d549eb",
+      "light": "#b539c8"
+    },
+    "gray-100": {
+      "IC - dark": "#323232",
+      "IC - dark elevated": "#323232",
+      "IC - light": "#e1e1e1",
+      "dark": "#2c2c2c",
+      "dark elevated": "#2c2c2c",
+      "light": "#e9e9e9"
+    },
+    "gray-1000": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#000000",
+      "dark": "#ffffff",
+      "dark elevated": "#ffffff",
+      "light": "#000000"
+    },
+    "gray-200": {
+      "IC - dark": "#393939",
+      "IC - dark elevated": "#393939",
+      "IC - light": "#dadada",
+      "dark": "#323232",
+      "dark elevated": "#323232",
+      "light": "#e1e1e1"
+    },
+    "gray-25": {
+      "IC - dark": "#111111",
+      "IC - dark elevated": "#111111",
+      "IC - light": "#ffffff",
+      "dark": "#111111",
+      "dark elevated": "#111111",
+      "light": "#ffffff"
+    },
+    "gray-300": {
+      "IC - dark": "#444444",
+      "IC - dark elevated": "#444444",
+      "IC - light": "#c6c6c6",
+      "dark": "#393939",
+      "dark elevated": "#393939",
+      "light": "#dadada"
+    },
+    "gray-400": {
+      "IC - dark": "#6d6d6d",
+      "IC - dark elevated": "#6d6d6d",
+      "IC - light": "#8f8f8f",
+      "dark": "#444444",
+      "dark elevated": "#444444",
+      "light": "#c6c6c6"
+    },
+    "gray-50": {
+      "IC - dark": "#222222",
+      "IC - dark elevated": "#222222",
+      "IC - light": "#f3f3f3",
+      "dark": "#1b1b1b",
+      "dark elevated": "#1b1b1b",
+      "light": "#f8f8f8"
+    },
+    "gray-500": {
+      "IC - dark": "#8a8a8a",
+      "IC - dark elevated": "#8a8a8a",
+      "IC - light": "#717171",
+      "dark": "#6d6d6d",
+      "dark elevated": "#6d6d6d",
+      "light": "#8f8f8f"
+    },
+    "gray-600": {
+      "IC - dark": "#afafaf",
+      "IC - dark elevated": "#afafaf",
+      "IC - light": "#505050",
+      "dark": "#8a8a8a",
+      "dark elevated": "#8a8a8a",
+      "light": "#717171"
+    },
+    "gray-700": {
+      "IC - dark": "#dbdbdb",
+      "IC - dark elevated": "#dbdbdb",
+      "IC - light": "#292929",
+      "dark": "#afafaf",
+      "dark elevated": "#afafaf",
+      "light": "#505050"
+    },
+    "gray-75": {
+      "IC - dark": "#2c2c2c",
+      "IC - dark elevated": "#2c2c2c",
+      "IC - light": "#e9e9e9",
+      "dark": "#222222",
+      "dark elevated": "#222222",
+      "light": "#f3f3f3"
+    },
+    "gray-800": {
+      "IC - dark": "#f2f2f2",
+      "IC - dark elevated": "#f2f2f2",
+      "IC - light": "#131313",
+      "dark": "#dbdbdb",
+      "dark elevated": "#dbdbdb",
+      "light": "#292929"
+    },
+    "gray-900": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#000000",
+      "dark": "#f2f2f2",
+      "dark elevated": "#f2f2f2",
+      "light": "#131313"
+    },
+    "gray-visual-color": {
+      "IC - dark": "#afafaf",
+      "IC - dark elevated": "#afafaf",
+      "IC - light": "#717171",
+      "dark": "#8a8a8a",
+      "dark elevated": "#8a8a8a",
+      "light": "#8f8f8f"
+    },
+    "green-100": {
+      "IC - dark": "#001e17",
+      "IC - dark elevated": "#001e17",
+      "IC - light": "#edfcf1",
+      "dark": "#001e17",
+      "dark elevated": "#001e17",
+      "light": "#edfcf1"
+    },
+    "green-1000": {
+      "IC - dark": "#18c16e",
+      "IC - dark elevated": "#18c16e",
+      "IC - light": "#025d3c",
+      "dark": "#0eaf62",
+      "dark elevated": "#0eaf62",
+      "light": "#036e45"
+    },
+    "green-1100": {
+      "IC - dark": "#39d786",
+      "IC - dark elevated": "#39d786",
+      "IC - light": "#014c34",
+      "dark": "#18c16e",
+      "dark elevated": "#18c16e",
+      "light": "#025d3c"
+    },
+    "green-1200": {
+      "IC - dark": "#7ee7ac",
+      "IC - dark elevated": "#7ee7ac",
+      "IC - light": "#003d2c",
+      "dark": "#39d786",
+      "dark elevated": "#39d786",
+      "light": "#014c34"
+    },
+    "green-1300": {
+      "IC - dark": "#bdf1d0",
+      "IC - dark elevated": "#bdf1d0",
+      "IC - light": "#002e22",
+      "dark": "#7ee7ac",
+      "dark elevated": "#7ee7ac",
+      "light": "#003d2c"
+    },
+    "green-1400": {
+      "IC - dark": "#e5faec",
+      "IC - dark elevated": "#e5faec",
+      "IC - light": "#002119",
+      "dark": "#bdf1d0",
+      "dark elevated": "#bdf1d0",
+      "light": "#002e22"
+    },
+    "green-1500": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#000f0c",
+      "dark": "#e5faec",
+      "dark elevated": "#e5faec",
+      "light": "#002119"
+    },
+    "green-1600": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#000f0c",
+      "dark": "#ffffff",
+      "dark elevated": "#ffffff",
+      "light": "#000f0c"
+    },
+    "green-200": {
+      "IC - dark": "#003326",
+      "IC - dark elevated": "#003326",
+      "IC - light": "#adeec5",
+      "dark": "#00261d",
+      "dark elevated": "#00261d",
+      "light": "#d7f7e1"
+    },
+    "green-300": {
+      "IC - dark": "#004430",
+      "IC - dark elevated": "#004430",
+      "IC - light": "#6be3a2",
+      "dark": "#003326",
+      "dark elevated": "#003326",
+      "light": "#adeec5"
+    },
+    "green-400": {
+      "IC - dark": "#02573a",
+      "IC - dark elevated": "#02573a",
+      "IC - light": "#2bd17d",
+      "dark": "#004430",
+      "dark elevated": "#004430",
+      "light": "#6be3a2"
+    },
+    "green-500": {
+      "IC - dark": "#036a43",
+      "IC - dark elevated": "#036a43",
+      "IC - light": "#12b867",
+      "dark": "#02573a",
+      "dark elevated": "#02573a",
+      "light": "#2bd17d"
+    },
+    "green-600": {
+      "IC - dark": "#047c4b",
+      "IC - dark elevated": "#047c4b",
+      "IC - light": "#0ba45d",
+      "dark": "#036a43",
+      "dark elevated": "#036a43",
+      "light": "#12b867"
+    },
+    "green-700": {
+      "IC - dark": "#068850",
+      "IC - dark elevated": "#068850",
+      "IC - light": "#079355",
+      "dark": "#047c4b",
+      "dark elevated": "#047c4b",
+      "light": "#0ba45d"
+    },
+    "green-800": {
+      "IC - dark": "#099d59",
+      "IC - dark elevated": "#099d59",
+      "IC - light": "#05834e",
+      "dark": "#068850",
+      "dark elevated": "#068850",
+      "light": "#079355"
+    },
+    "green-900": {
+      "IC - dark": "#0eaf62",
+      "IC - dark elevated": "#0eaf62",
+      "IC - light": "#036e45",
+      "dark": "#099d59",
+      "dark elevated": "#099d59",
+      "light": "#05834e"
+    },
+    "green-visual-color": {
+      "IC - dark": "#099d59",
+      "IC - dark elevated": "#099d59",
+      "IC - light": "#079355",
+      "dark": "#068850",
+      "dark elevated": "#068850",
+      "light": "#0ba45d"
+    },
+    "indigo-100": {
+      "IC - dark": "#1e005d",
+      "IC - dark elevated": "#1e005d",
+      "IC - light": "#f7f8ff",
+      "dark": "#1e005d",
+      "dark elevated": "#1e005d",
+      "light": "#f7f8ff"
+    },
+    "indigo-1000": {
+      "IC - dark": "#99a1ff",
+      "IC - dark elevated": "#99a1ff",
+      "IC - light": "#5424db",
+      "dark": "#8b8dfe",
+      "dark elevated": "#8b8dfe",
+      "light": "#6338ee"
+    },
+    "indigo-1100": {
+      "IC - dark": "#b0baff",
+      "IC - dark elevated": "#b0baff",
+      "IC - light": "#4513bf",
+      "dark": "#99a1ff",
+      "dark elevated": "#99a1ff",
+      "light": "#5424db"
+    },
+    "indigo-1200": {
+      "IC - dark": "#c7d0ff",
+      "IC - dark elevated": "#c7d0ff",
+      "IC - light": "#3706a0",
+      "dark": "#b0baff",
+      "dark elevated": "#b0baff",
+      "light": "#4513bf"
+    },
+    "indigo-1300": {
+      "IC - dark": "#dfe4ff",
+      "IC - dark elevated": "#dfe4ff",
+      "IC - light": "#2a0081",
+      "dark": "#c7d0ff",
+      "dark elevated": "#c7d0ff",
+      "light": "#3706a0"
+    },
+    "indigo-1400": {
+      "IC - dark": "#f3f4ff",
+      "IC - dark elevated": "#f3f4ff",
+      "IC - light": "#1f0062",
+      "dark": "#dfe4ff",
+      "dark elevated": "#dfe4ff",
+      "light": "#2a0081"
+    },
+    "indigo-1500": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#110036",
+      "dark": "#f3f4ff",
+      "dark elevated": "#f3f4ff",
+      "light": "#1f0062"
+    },
+    "indigo-1600": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#110036",
+      "dark": "#ffffff",
+      "dark elevated": "#ffffff",
+      "light": "#110036"
+    },
+    "indigo-200": {
+      "IC - dark": "#2f008c",
+      "IC - dark elevated": "#2f008c",
+      "IC - light": "#d8deff",
+      "dark": "#23006e",
+      "dark elevated": "#23006e",
+      "light": "#ebeeff"
+    },
+    "indigo-300": {
+      "IC - dark": "#3e0cae",
+      "IC - dark elevated": "#3e0cae",
+      "IC - light": "#c0c9ff",
+      "dark": "#2f008c",
+      "dark elevated": "#2f008c",
+      "light": "#d8deff"
+    },
+    "indigo-400": {
+      "IC - dark": "#4f1ed1",
+      "IC - dark elevated": "#4f1ed1",
+      "IC - light": "#a7b2ff",
+      "dark": "#3e0cae",
+      "dark elevated": "#3e0cae",
+      "light": "#c0c9ff"
+    },
+    "indigo-500": {
+      "IC - dark": "#5f34eb",
+      "IC - dark elevated": "#5f34eb",
+      "IC - light": "#9197fe",
+      "dark": "#4f1ed1",
+      "dark elevated": "#4f1ed1",
+      "light": "#a7b2ff"
+    },
+    "indigo-600": {
+      "IC - dark": "#6d4bf8",
+      "IC - dark elevated": "#6d4bf8",
+      "IC - light": "#8480fe",
+      "dark": "#5f34eb",
+      "dark elevated": "#5f34eb",
+      "light": "#9197fe"
+    },
+    "indigo-700": {
+      "IC - dark": "#745bfc",
+      "IC - dark elevated": "#745bfc",
+      "IC - light": "#7a6afd",
+      "dark": "#6d4bf8",
+      "dark elevated": "#6d4bf8",
+      "light": "#8480fe"
+    },
+    "indigo-800": {
+      "IC - dark": "#8077fe",
+      "IC - dark elevated": "#8077fe",
+      "IC - light": "#7155fa",
+      "dark": "#745bfc",
+      "dark elevated": "#745bfc",
+      "light": "#7a6afd"
+    },
+    "indigo-900": {
+      "IC - dark": "#8b8dfe",
+      "IC - dark elevated": "#8b8dfe",
+      "IC - light": "#6338ee",
+      "dark": "#8077fe",
+      "dark elevated": "#8077fe",
+      "light": "#7155fa"
+    },
+    "inverted-background-color-default": {
+      "IC - dark": "#fffffff0",
+      "IC - dark elevated": "#fffffff0",
+      "IC - light": "#000000ed",
+      "dark": "#ffffffd9",
+      "dark elevated": "#ffffffd9",
+      "light": "#000000d6"
+    },
+    "inverted-background-color-hover": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#000000",
+      "dark": "#fffffff0",
+      "dark elevated": "#fffffff0",
+      "light": "#000000ed"
+    },
+    "inverted-background-color-pressed": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#000000",
+      "dark": "#fffffff0",
+      "dark elevated": "#fffffff0",
+      "light": "#000000ed"
+    },
+    "letter-spacing-font-size-100": { "Large": 0.3149999976158142 },
+    "letter-spacing-font-size-200": { "Large": 0.23999999463558197 },
+    "letter-spacing-font-size-300": { "Large": 0.12999999523162842 },
+    "letter-spacing-font-size-400": { "Large": 0 },
+    "letter-spacing-font-size-50": { "Large": 0.33000001311302185 },
+    "letter-spacing-font-size-500": { "Large": 0 },
+    "letter-spacing-font-size-700": { "Large": 0 },
+    "letter-spacing-font-size-75": { "Large": 0.36000001430511475 },
+    "letter-spacing-font-size-900": { "Large": 0 },
+    "list-row-ax-v-gap": { "Value": 8 },
+    "list-row-h-gap": { "Value": 16 },
+    "list-row-h-padding": { "Value": 16 },
+    "list-row-h-padding-to-button": { "Value": 5 },
+    "list-row-radius": { "Value": 10 },
+    "list-row-reserved-icon-width": { "Value": 24 },
+    "list-row-tall-v-padding": { "Value": 9 },
+    "list-row-v-padding": { "Value": 11 },
+    "list-row-v-padding-to-button": { "Value": 5 },
+    "magenta-100": {
+      "IC - dark": "#3b0016",
+      "IC - dark elevated": "#3b0016",
+      "IC - light": "#fff5f8",
+      "dark": "#3b0016",
+      "dark elevated": "#3b0016",
+      "light": "#fff5f8"
+    },
+    "magenta-1000": {
+      "IC - dark": "#ff80ab",
+      "IC - dark elevated": "#ff80ab",
+      "IC - light": "#a3053e",
+      "dark": "#ff6095",
+      "dark elevated": "#ff6095",
+      "light": "#ba1650"
+    },
+    "magenta-1100": {
+      "IC - dark": "#ffa3c2",
+      "IC - dark elevated": "#ffa3c2",
+      "IC - light": "#880033",
+      "dark": "#ff80ab",
+      "dark elevated": "#ff80ab",
+      "light": "#a3053e"
+    },
+    "magenta-1200": {
+      "IC - dark": "#ffc1d6",
+      "IC - dark elevated": "#ffc1d6",
+      "IC - light": "#6f0028",
+      "dark": "#ffa3c2",
+      "dark elevated": "#ffa3c2",
+      "light": "#880033"
+    },
+    "magenta-1300": {
+      "IC - dark": "#ffdce8",
+      "IC - dark elevated": "#ffdce8",
+      "IC - light": "#56001e",
+      "dark": "#ffc1d6",
+      "dark elevated": "#ffc1d6",
+      "light": "#6f0028"
+    },
+    "magenta-1400": {
+      "IC - dark": "#fff1f6",
+      "IC - dark elevated": "#fff1f6",
+      "IC - light": "#400016",
+      "dark": "#ffdce8",
+      "dark elevated": "#ffdce8",
+      "light": "#56001e"
+    },
+    "magenta-1500": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#23000c",
+      "dark": "#fff1f6",
+      "dark elevated": "#fff1f6",
+      "light": "#400016"
+    },
+    "magenta-1600": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#23000c",
+      "dark": "#ffffff",
+      "dark elevated": "#ffffff",
+      "light": "#23000c"
+    },
+    "magenta-200": {
+      "IC - dark": "#5d0022",
+      "IC - dark elevated": "#5d0022",
+      "IC - light": "#ffd5e3",
+      "dark": "#4a001b",
+      "dark elevated": "#4a001b",
+      "light": "#ffe8f0"
+    },
+    "magenta-300": {
+      "IC - dark": "#7b002d",
+      "IC - dark elevated": "#7b002d",
+      "IC - light": "#ffb9d0",
+      "dark": "#5d0022",
+      "dark elevated": "#5d0022",
+      "light": "#ffd5e3"
+    },
+    "magenta-400": {
+      "IC - dark": "#98073c",
+      "IC - dark elevated": "#98073c",
+      "IC - light": "#ff98bb",
+      "dark": "#7b002d",
+      "dark elevated": "#7b002d",
+      "light": "#ffb9d0"
+    },
+    "magenta-500": {
+      "IC - dark": "#b5134c",
+      "IC - dark elevated": "#b5134c",
+      "IC - light": "#ff709f",
+      "dark": "#98073c",
+      "dark elevated": "#98073c",
+      "light": "#ff98bb"
+    },
+    "magenta-600": {
+      "IC - dark": "#cf1f5c",
+      "IC - dark elevated": "#cf1f5c",
+      "IC - light": "#ff4885",
+      "dark": "#b5134c",
+      "dark elevated": "#b5134c",
+      "light": "#ff709f"
+    },
+    "magenta-700": {
+      "IC - dark": "#e02665",
+      "IC - dark elevated": "#e02665",
+      "IC - light": "#f02d6e",
+      "dark": "#cf1f5c",
+      "dark elevated": "#cf1f5c",
+      "light": "#ff4885"
+    },
+    "magenta-800": {
+      "IC - dark": "#ff3377",
+      "IC - dark elevated": "#ff3377",
+      "IC - light": "#d92361",
+      "dark": "#e02665",
+      "dark elevated": "#e02665",
+      "light": "#f02d6e"
+    },
+    "magenta-900": {
+      "IC - dark": "#ff6095",
+      "IC - dark elevated": "#ff6095",
+      "IC - light": "#ba1650",
+      "dark": "#ff3377",
+      "dark elevated": "#ff3377",
+      "light": "#d92361"
+    },
+    "magenta-visual-color": {
+      "IC - dark": "#ff6095",
+      "IC - dark elevated": "#ff6095",
+      "IC - light": "#d92361",
+      "dark": "#ff3377",
+      "dark elevated": "#ff3377",
+      "light": "#f02d6e"
+    },
+    "negative-background-color-default": {
+      "IC - dark": "#fc432e",
+      "IC - dark elevated": "#fc432e",
+      "IC - light": "#b72818",
+      "dark": "#df3422",
+      "dark elevated": "#df3422",
+      "light": "#d73220"
+    },
+    "negative-button-background-color-default": {
+      "IC - dark": "#df3422",
+      "IC - dark elevated": "#df3422",
+      "IC - light": "#b72818",
+      "dark": "#ffffff1c",
+      "dark elevated": "#ffffff1c",
+      "light": "#0000000d"
+    },
+    "negative-button-background-color-hover": {
+      "IC - dark": "#cd2e1d",
+      "IC - dark elevated": "#cd2e1d",
+      "IC - light": "#9c2113",
+      "dark": "#ffffff24",
+      "dark elevated": "#ffffff24",
+      "light": "#00000017"
+    },
+    "negative-button-background-color-pressed": {
+      "IC - dark": "#cd2e1d",
+      "IC - dark elevated": "#cd2e1d",
+      "IC - light": "#9c2113",
+      "dark": "#ffffff24",
+      "dark elevated": "#ffffff24",
+      "light": "#00000017"
+    },
+    "negative-button-content-color-default": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#ffffff",
+      "dark": "#fc432e",
+      "dark elevated": "#fc432e",
+      "light": "#d73220"
+    },
+    "negative-content-color-default": {
+      "IC - dark": "#ffc4bd",
+      "IC - dark elevated": "#ffc4bd",
+      "IC - light": "#9c2113",
+      "dark": "#fc432e",
+      "dark elevated": "#fc432e",
+      "light": "#d73220"
+    },
+    "neutral-content-color-default": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#000000",
+      "dark": "#ffffff",
+      "dark elevated": "#ffffff",
+      "light": "#000000"
+    },
+    "neutral-extra-subdued-content-color-default": {
+      "IC - dark": "#ffffffa8",
+      "IC - dark elevated": "#ffffffa8",
+      "IC - light": "#00000080",
+      "dark": "#ffffff47",
+      "dark elevated": "#ffffff47",
+      "light": "#00000038"
+    },
+    "neutral-inverted-content-color-default": {
+      "IC - dark": "#000000",
+      "IC - dark elevated": "#000000",
+      "IC - light": "#ffffff",
+      "dark": "#000000",
+      "dark elevated": "#000000",
+      "light": "#ffffff"
+    },
+    "neutral-subdued-content-color-default": {
+      "IC - dark": "#ffffffde",
+      "IC - dark elevated": "#ffffffde",
+      "IC - light": "#00000099",
+      "dark": "#ffffff8f",
+      "dark elevated": "#ffffff8f",
+      "light": "#00000080"
+    },
+    "notice-content-color-default": {
+      "IC - dark": "#ffc974",
+      "IC - dark elevated": "#ffc974",
+      "IC - light": "#903300",
+      "dark": "#e06400",
+      "dark elevated": "#e06400",
+      "light": "#c24e00"
+    },
+    "orange-100": {
+      "IC - dark": "#311000",
+      "IC - dark elevated": "#311000",
+      "IC - light": "#fff6e7",
+      "dark": "#311000",
+      "dark elevated": "#311000",
+      "light": "#fff6e7"
+    },
+    "orange-1000": {
+      "IC - dark": "#ff8900",
+      "IC - dark elevated": "#ff8900",
+      "IC - light": "#903300",
+      "dark": "#f37500",
+      "dark elevated": "#f37500",
+      "light": "#a73e00"
+    },
+    "orange-1100": {
+      "IC - dark": "#ffad2d",
+      "IC - dark elevated": "#ffad2d",
+      "IC - light": "#762900",
+      "dark": "#ff8900",
+      "dark elevated": "#ff8900",
+      "light": "#903300"
+    },
+    "orange-1200": {
+      "IC - dark": "#ffc974",
+      "IC - dark elevated": "#ffc974",
+      "IC - light": "#5f2000",
+      "dark": "#ffad2d",
+      "dark elevated": "#ffad2d",
+      "light": "#762900"
+    },
+    "orange-1300": {
+      "IC - dark": "#ffe1b2",
+      "IC - dark elevated": "#ffe1b2",
+      "IC - light": "#491800",
+      "dark": "#ffc974",
+      "dark elevated": "#ffc974",
+      "light": "#5f2000"
+    },
+    "orange-1400": {
+      "IC - dark": "#fff3e1",
+      "IC - dark elevated": "#fff3e1",
+      "IC - light": "#341200",
+      "dark": "#ffe1b2",
+      "dark elevated": "#ffe1b2",
+      "light": "#491800"
+    },
+    "orange-1500": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#190800",
+      "dark": "#fff3e1",
+      "dark elevated": "#fff3e1",
+      "light": "#341200"
+    },
+    "orange-1600": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#190800",
+      "dark": "#ffffff",
+      "dark elevated": "#ffffff",
+      "light": "#190800"
+    },
+    "orange-200": {
+      "IC - dark": "#501b00",
+      "IC - dark elevated": "#501b00",
+      "IC - light": "#ffda9e",
+      "dark": "#3d1500",
+      "dark elevated": "#3d1500",
+      "light": "#ffeccf"
+    },
+    "orange-300": {
+      "IC - dark": "#6a2400",
+      "IC - dark elevated": "#6a2400",
+      "IC - light": "#ffc15e",
+      "dark": "#501b00",
+      "dark elevated": "#501b00",
+      "light": "#ffda9e"
+    },
+    "orange-400": {
+      "IC - dark": "#872f00",
+      "IC - dark elevated": "#872f00",
+      "IC - light": "#ffa213",
+      "dark": "#6a2400",
+      "dark elevated": "#6a2400",
+      "light": "#ffc15e"
+    },
+    "orange-500": {
+      "IC - dark": "#a23b00",
+      "IC - dark elevated": "#a23b00",
+      "IC - light": "#fc7d00",
+      "dark": "#872f00",
+      "dark elevated": "#872f00",
+      "light": "#ffa213"
+    },
+    "orange-600": {
+      "IC - dark": "#b94900",
+      "IC - dark elevated": "#b94900",
+      "IC - light": "#e86a00",
+      "dark": "#a23b00",
+      "dark elevated": "#a23b00",
+      "light": "#fc7d00"
+    },
+    "orange-700": {
+      "IC - dark": "#c75200",
+      "IC - dark elevated": "#c75200",
+      "IC - light": "#d45b00",
+      "dark": "#b94900",
+      "dark elevated": "#b94900",
+      "light": "#e86a00"
+    },
+    "orange-800": {
+      "IC - dark": "#e06400",
+      "IC - dark elevated": "#e06400",
+      "IC - light": "#c24e00",
+      "dark": "#c75200",
+      "dark elevated": "#c75200",
+      "light": "#d45b00"
+    },
+    "orange-900": {
+      "IC - dark": "#f37500",
+      "IC - dark elevated": "#f37500",
+      "IC - light": "#a73e00",
+      "dark": "#e06400",
+      "dark elevated": "#e06400",
+      "light": "#c24e00"
+    },
+    "orange-visual-color": {
+      "IC - dark": "#f37500",
+      "IC - dark elevated": "#f37500",
+      "IC - light": "#d45b00",
+      "dark": "#e06400",
+      "dark elevated": "#e06400",
+      "light": "#e86a00"
+    },
+    "overlay-color": {
+      "IC - dark": "#0000008f",
+      "IC - dark elevated": "#0000008f",
+      "IC - light": "#0000008f",
+      "dark": "#0000008f",
+      "dark elevated": "#0000008f",
+      "light": "#00000038"
+    },
+    "pink-100": {
+      "IC - dark": "#3a0025",
+      "IC - dark elevated": "#3a0025",
+      "IC - light": "#fff6fc",
+      "dark": "#3a0025",
+      "dark elevated": "#3a0025",
+      "light": "#fff6fc"
+    },
+    "pink-1000": {
+      "IC - dark": "#ff7ad2",
+      "IC - dark elevated": "#ff7ad2",
+      "IC - light": "#981668",
+      "dark": "#fb5ac4",
+      "dark elevated": "#fb5ac4",
+      "light": "#b01f7b"
+    },
+    "pink-1100": {
+      "IC - dark": "#ff9fdf",
+      "IC - dark elevated": "#ff9fdf",
+      "IC - light": "#800c55",
+      "dark": "#ff7ad2",
+      "dark elevated": "#ff7ad2",
+      "light": "#981668"
+    },
+    "pink-1200": {
+      "IC - dark": "#ffbfea",
+      "IC - dark elevated": "#ffbfea",
+      "IC - light": "#690344",
+      "dark": "#ff9fdf",
+      "dark elevated": "#ff9fdf",
+      "light": "#800c55"
+    },
+    "pink-1300": {
+      "IC - dark": "#ffdbf3",
+      "IC - dark elevated": "#ffdbf3",
+      "IC - light": "#530035",
+      "dark": "#ffbfea",
+      "dark elevated": "#ffbfea",
+      "light": "#690344"
+    },
+    "pink-1400": {
+      "IC - dark": "#fff1fa",
+      "IC - dark elevated": "#fff1fa",
+      "IC - light": "#3e0027",
+      "dark": "#ffdbf3",
+      "dark elevated": "#ffdbf3",
+      "light": "#530035"
+    },
+    "pink-1500": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#210015",
+      "dark": "#fff1fa",
+      "dark elevated": "#fff1fa",
+      "light": "#3e0027"
+    },
+    "pink-1600": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#210015",
+      "dark": "#ffffff",
+      "dark elevated": "#ffffff",
+      "light": "#210015"
+    },
+    "pink-200": {
+      "IC - dark": "#5a0039",
+      "IC - dark elevated": "#5a0039",
+      "IC - light": "#ffd3f0",
+      "dark": "#47002c",
+      "dark elevated": "#47002c",
+      "light": "#ffe8f7"
+    },
+    "pink-300": {
+      "IC - dark": "#73074b",
+      "IC - dark elevated": "#73074b",
+      "IC - light": "#ffb5e6",
+      "dark": "#5a0039",
+      "dark elevated": "#5a0039",
+      "light": "#ffd3f0"
+    },
+    "pink-400": {
+      "IC - dark": "#8f1261",
+      "IC - dark elevated": "#8f1261",
+      "IC - light": "#ff94db",
+      "dark": "#73074b",
+      "dark elevated": "#73074b",
+      "light": "#ffb5e6"
+    },
+    "pink-500": {
+      "IC - dark": "#ab1d77",
+      "IC - dark elevated": "#ab1d77",
+      "IC - light": "#ff67cc",
+      "dark": "#8f1261",
+      "dark elevated": "#8f1261",
+      "light": "#ff94db"
+    },
+    "pink-600": {
+      "IC - dark": "#c4278a",
+      "IC - dark elevated": "#c4278a",
+      "IC - light": "#f24cb8",
+      "dark": "#ab1d77",
+      "dark elevated": "#ab1d77",
+      "light": "#ff67cc"
+    },
+    "pink-700": {
+      "IC - dark": "#d52d97",
+      "IC - dark elevated": "#d52d97",
+      "IC - light": "#e434a3",
+      "dark": "#c4278a",
+      "dark elevated": "#c4278a",
+      "light": "#f24cb8"
+    },
+    "pink-800": {
+      "IC - dark": "#ec43af",
+      "IC - dark elevated": "#ec43af",
+      "IC - light": "#ce2a92",
+      "dark": "#d52d97",
+      "dark elevated": "#d52d97",
+      "light": "#e434a3"
+    },
+    "pink-900": {
+      "IC - dark": "#fb5ac4",
+      "IC - dark elevated": "#fb5ac4",
+      "IC - light": "#b01f7b",
+      "dark": "#ec43af",
+      "dark elevated": "#ec43af",
+      "light": "#ce2a92"
+    },
+    "positive-content-color-default": {
+      "IC - dark": "#7ee7ac",
+      "IC - dark elevated": "#7ee7ac",
+      "IC - light": "#025d3c",
+      "dark": "#099d59",
+      "dark elevated": "#099d59",
+      "light": "#05834e"
+    },
+    "purple-100": {
+      "IC - dark": "#29004f",
+      "IC - dark elevated": "#29004f",
+      "IC - light": "#fbf7fe",
+      "dark": "#29004f",
+      "dark elevated": "#29004f",
+      "light": "#fbf7fe"
+    },
+    "purple-1000": {
+      "IC - dark": "#c595f0",
+      "IC - dark elevated": "#c595f0",
+      "IC - light": "#730dcc",
+      "dark": "#ba7fed",
+      "dark elevated": "#ba7fed",
+      "light": "#8628d9"
+    },
+    "purple-1100": {
+      "IC - dark": "#d4b0f4",
+      "IC - dark elevated": "#d4b0f4",
+      "IC - light": "#5d00b1",
+      "dark": "#c595f0",
+      "dark elevated": "#c595f0",
+      "light": "#730dcc"
+    },
+    "purple-1200": {
+      "IC - dark": "#e1c9f7",
+      "IC - dark elevated": "#e1c9f7",
+      "IC - light": "#4b0090",
+      "dark": "#d4b0f4",
+      "dark elevated": "#d4b0f4",
+      "light": "#5d00b1"
+    },
+    "purple-1300": {
+      "IC - dark": "#eee0fa",
+      "IC - dark elevated": "#eee0fa",
+      "IC - light": "#3b006f",
+      "dark": "#e1c9f7",
+      "dark elevated": "#e1c9f7",
+      "light": "#4b0090"
+    },
+    "purple-1400": {
+      "IC - dark": "#f8f3fd",
+      "IC - dark elevated": "#f8f3fd",
+      "IC - light": "#2c0054",
+      "dark": "#eee0fa",
+      "dark elevated": "#eee0fa",
+      "light": "#3b006f"
+    },
+    "purple-1500": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#17002d",
+      "dark": "#f8f3fd",
+      "dark elevated": "#f8f3fd",
+      "light": "#2c0054"
+    },
+    "purple-1600": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#17002d",
+      "dark": "#ffffff",
+      "dark elevated": "#ffffff",
+      "light": "#17002d"
+    },
+    "purple-200": {
+      "IC - dark": "#40007a",
+      "IC - dark elevated": "#40007a",
+      "IC - light": "#ebdaf9",
+      "dark": "#320060",
+      "dark elevated": "#320060",
+      "light": "#f4ebfc"
+    },
+    "purple-300": {
+      "IC - dark": "#53009f",
+      "IC - dark elevated": "#53009f",
+      "IC - light": "#ddc1f6",
+      "dark": "#40007a",
+      "dark elevated": "#40007a",
+      "light": "#ebdaf9"
+    },
+    "purple-400": {
+      "IC - dark": "#6b06c3",
+      "IC - dark elevated": "#6b06c3",
+      "IC - light": "#d0a7f3",
+      "dark": "#53009f",
+      "dark elevated": "#53009f",
+      "light": "#ddc1f6"
+    },
+    "purple-500": {
+      "IC - dark": "#8222d7",
+      "IC - dark elevated": "#8222d7",
+      "IC - light": "#bf8aee",
+      "dark": "#6b06c3",
+      "dark elevated": "#6b06c3",
+      "light": "#d0a7f3"
+    },
+    "purple-600": {
+      "IC - dark": "#943ee0",
+      "IC - dark elevated": "#943ee0",
+      "IC - light": "#b272eb",
+      "dark": "#8222d7",
+      "dark elevated": "#8222d7",
+      "light": "#bf8aee"
+    },
+    "purple-700": {
+      "IC - dark": "#9d4ee4",
+      "IC - dark elevated": "#9d4ee4",
+      "IC - light": "#a65ce7",
+      "dark": "#943ee0",
+      "dark elevated": "#943ee0",
+      "light": "#b272eb"
+    },
+    "purple-800": {
+      "IC - dark": "#ad69e9",
+      "IC - dark elevated": "#ad69e9",
+      "IC - light": "#9a47e2",
+      "dark": "#9d4ee4",
+      "dark elevated": "#9d4ee4",
+      "light": "#a65ce7"
+    },
+    "purple-900": {
+      "IC - dark": "#ba7fed",
+      "IC - dark elevated": "#ba7fed",
+      "IC - light": "#8628d9",
+      "dark": "#ad69e9",
+      "dark elevated": "#ad69e9",
+      "light": "#9a47e2"
+    },
+    "purple-visual-color": {
+      "IC - dark": "#ba7fed",
+      "IC - dark elevated": "#ba7fed",
+      "IC - light": "#9a47e2",
+      "dark": "#ad69e9",
+      "dark elevated": "#ad69e9",
+      "light": "#a65ce7"
+    },
+    "quiet-background-color-default": {
+      "IC - dark": "#ffffff00",
+      "IC - dark elevated": "#ffffff00",
+      "IC - light": "#00000000",
+      "dark": "#ffffff00",
+      "dark elevated": "#ffffff00",
+      "light": "#00000000"
+    },
+    "quiet-background-color-hover": {
+      "IC - dark": "#ffffff24",
+      "IC - dark elevated": "#ffffff24",
+      "IC - light": "#00000017",
+      "dark": "#ffffff1c",
+      "dark elevated": "#ffffff1c",
+      "light": "#0000000d"
+    },
+    "quiet-background-color-pressed": {
+      "IC - dark": "#ffffff24",
+      "IC - dark elevated": "#ffffff24",
+      "IC - light": "#00000017",
+      "dark": "#ffffff1c",
+      "dark elevated": "#ffffff1c",
+      "light": "#0000000d"
+    },
+    "red-100": {
+      "IC - dark": "#360a03",
+      "IC - dark elevated": "#360a03",
+      "IC - light": "#fff6f5",
+      "dark": "#360a03",
+      "dark elevated": "#360a03",
+      "light": "#fff6f5"
+    },
+    "red-1000": {
+      "IC - dark": "#ff8678",
+      "IC - dark elevated": "#ff8678",
+      "IC - light": "#9c2113",
+      "dark": "#ff6756",
+      "dark elevated": "#ff6756",
+      "light": "#b72818"
+    },
+    "red-1100": {
+      "IC - dark": "#ffa79d",
+      "IC - dark elevated": "#ffa79d",
+      "IC - light": "#811b0e",
+      "dark": "#ff8678",
+      "dark elevated": "#ff8678",
+      "light": "#9c2113"
+    },
+    "red-1200": {
+      "IC - dark": "#ffc4bd",
+      "IC - dark elevated": "#ffc4bd",
+      "IC - light": "#68150a",
+      "dark": "#ffa79d",
+      "dark elevated": "#ffa79d",
+      "light": "#811b0e"
+    },
+    "red-1300": {
+      "IC - dark": "#ffdedb",
+      "IC - dark elevated": "#ffdedb",
+      "IC - light": "#501006",
+      "dark": "#ffc4bd",
+      "dark elevated": "#ffc4bd",
+      "light": "#68150a"
+    },
+    "red-1400": {
+      "IC - dark": "#fff2f0",
+      "IC - dark elevated": "#fff2f0",
+      "IC - light": "#3b0b04",
+      "dark": "#ffdedb",
+      "dark elevated": "#ffdedb",
+      "light": "#501006"
+    },
+    "red-1500": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#1d0502",
+      "dark": "#fff2f0",
+      "dark elevated": "#fff2f0",
+      "light": "#3b0b04"
+    },
+    "red-1600": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#1d0502",
+      "dark": "#ffffff",
+      "dark elevated": "#ffffff",
+      "light": "#1d0502"
+    },
+    "red-200": {
+      "IC - dark": "#571107",
+      "IC - dark elevated": "#571107",
+      "IC - light": "#ffd6d1",
+      "dark": "#440d05",
+      "dark elevated": "#440d05",
+      "light": "#ffebe8"
+    },
+    "red-300": {
+      "IC - dark": "#73180b",
+      "IC - dark elevated": "#73180b",
+      "IC - light": "#ffbcb4",
+      "dark": "#571107",
+      "dark elevated": "#571107",
+      "light": "#ffd6d1"
+    },
+    "red-400": {
+      "IC - dark": "#931f11",
+      "IC - dark elevated": "#931f11",
+      "IC - light": "#ff9d91",
+      "dark": "#73180b",
+      "dark elevated": "#73180b",
+      "light": "#ffbcb4"
+    },
+    "red-500": {
+      "IC - dark": "#b12617",
+      "IC - dark elevated": "#b12617",
+      "IC - light": "#ff7665",
+      "dark": "#931f11",
+      "dark elevated": "#931f11",
+      "light": "#ff9d91"
+    },
+    "red-600": {
+      "IC - dark": "#cd2e1d",
+      "IC - dark elevated": "#cd2e1d",
+      "IC - light": "#ff513d",
+      "dark": "#b12617",
+      "dark elevated": "#b12617",
+      "light": "#ff7665"
+    },
+    "red-700": {
+      "IC - dark": "#df3422",
+      "IC - dark elevated": "#df3422",
+      "IC - light": "#f03823",
+      "dark": "#cd2e1d",
+      "dark elevated": "#cd2e1d",
+      "light": "#ff513d"
+    },
+    "red-800": {
+      "IC - dark": "#fc432e",
+      "IC - dark elevated": "#fc432e",
+      "IC - light": "#d73220",
+      "dark": "#df3422",
+      "dark elevated": "#df3422",
+      "light": "#f03823"
+    },
+    "red-900": {
+      "IC - dark": "#ff6756",
+      "IC - dark elevated": "#ff6756",
+      "IC - light": "#b72818",
+      "dark": "#fc432e",
+      "dark elevated": "#fc432e",
+      "light": "#d73220"
+    },
+    "red-visual-color": {
+      "IC - dark": "#df3422",
+      "IC - dark elevated": "#df3422",
+      "IC - light": "#d73220",
+      "dark": "#cd2e1d",
+      "dark elevated": "#cd2e1d",
+      "light": "#f03823"
+    },
+    "seafoam-100": {
+      "IC - dark": "#001e1b",
+      "IC - dark elevated": "#001e1b",
+      "IC - light": "#ebfbf6",
+      "dark": "#001e1b",
+      "dark elevated": "#001e1b",
+      "light": "#ebfbf6"
+    },
+    "seafoam-1000": {
+      "IC - dark": "#0ebe9c",
+      "IC - dark elevated": "#0ebe9c",
+      "IC - light": "#035c50",
+      "dark": "#0cad8e",
+      "dark elevated": "#0cad8e",
+      "light": "#056c5c"
+    },
+    "seafoam-1100": {
+      "IC - dark": "#1dd6b0",
+      "IC - dark elevated": "#1dd6b0",
+      "IC - light": "#014b43",
+      "dark": "#0ebe9c",
+      "dark elevated": "#0ebe9c",
+      "light": "#035c50"
+    },
+    "seafoam-1200": {
+      "IC - dark": "#7ae5cb",
+      "IC - dark elevated": "#7ae5cb",
+      "IC - light": "#003c36",
+      "dark": "#1dd6b0",
+      "dark elevated": "#1dd6b0",
+      "light": "#014b43"
+    },
+    "seafoam-1300": {
+      "IC - dark": "#baf1de",
+      "IC - dark elevated": "#baf1de",
+      "IC - light": "#002e28",
+      "dark": "#7ae5cb",
+      "dark elevated": "#7ae5cb",
+      "light": "#003c36"
+    },
+    "seafoam-1400": {
+      "IC - dark": "#e5f9f3",
+      "IC - dark elevated": "#e5f9f3",
+      "IC - light": "#00211d",
+      "dark": "#baf1de",
+      "dark elevated": "#baf1de",
+      "light": "#002e28"
+    },
+    "seafoam-1500": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#000f0e",
+      "dark": "#e5f9f3",
+      "dark elevated": "#e5f9f3",
+      "light": "#00211d"
+    },
+    "seafoam-1600": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#000f0e",
+      "dark": "#ffffff",
+      "dark elevated": "#ffffff",
+      "light": "#000f0e"
+    },
+    "seafoam-200": {
+      "IC - dark": "#00322c",
+      "IC - dark elevated": "#00322c",
+      "IC - light": "#a9edd8",
+      "dark": "#002723",
+      "dark elevated": "#002723",
+      "light": "#d3f6ea"
+    },
+    "seafoam-300": {
+      "IC - dark": "#00433b",
+      "IC - dark elevated": "#00433b",
+      "IC - light": "#5ce1c2",
+      "dark": "#00322c",
+      "dark elevated": "#00322c",
+      "light": "#a9edd8"
+    },
+    "seafoam-400": {
+      "IC - dark": "#02564b",
+      "IC - dark elevated": "#02564b",
+      "IC - light": "#10cfa9",
+      "dark": "#00433b",
+      "dark elevated": "#00433b",
+      "light": "#5ce1c2"
+    },
+    "seafoam-500": {
+      "IC - dark": "#046959",
+      "IC - dark elevated": "#046959",
+      "IC - light": "#0db595",
+      "dark": "#02564b",
+      "dark elevated": "#02564b",
+      "light": "#10cfa9"
+    },
+    "seafoam-600": {
+      "IC - dark": "#067a67",
+      "IC - dark elevated": "#067a67",
+      "IC - light": "#0ba286",
+      "dark": "#046959",
+      "dark elevated": "#046959",
+      "light": "#0db595"
+    },
+    "seafoam-700": {
+      "IC - dark": "#088670",
+      "IC - dark elevated": "#088670",
+      "IC - light": "#099078",
+      "dark": "#067a67",
+      "dark elevated": "#067a67",
+      "light": "#0ba286"
+    },
+    "seafoam-800": {
+      "IC - dark": "#0a9a80",
+      "IC - dark elevated": "#0a9a80",
+      "IC - light": "#07816d",
+      "dark": "#088670",
+      "dark elevated": "#088670",
+      "light": "#099078"
+    },
+    "seafoam-900": {
+      "IC - dark": "#0cad8e",
+      "IC - dark elevated": "#0cad8e",
+      "IC - light": "#056c5c",
+      "dark": "#0a9a80",
+      "dark elevated": "#0a9a80",
+      "light": "#07816d"
+    },
+    "secondary-toggle-button-same-labels-background-color-default": {
+      "IC - dark": "#fffffff0",
+      "IC - dark elevated": "#fffffff0",
+      "IC - light": "#000000ed",
+      "dark": "#ffffff2b",
+      "dark elevated": "#ffffff2b",
+      "light": "#0000001f"
+    },
+    "secondary-toggle-button-same-labels-background-color-hover": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#000000",
+      "dark": "#ffffff24",
+      "dark elevated": "#ffffff24",
+      "light": "#00000017"
+    },
+    "secondary-toggle-button-same-labels-background-color-pressed": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#000000",
+      "dark": "#ffffff24",
+      "dark elevated": "#ffffff24",
+      "light": "#00000017"
+    },
+    "secondary-toggle-button-same-labels-content-color-default": {
+      "IC - dark": "#000000",
+      "IC - dark elevated": "#000000",
+      "IC - light": "#ffffff",
+      "dark": "#ffffff",
+      "dark elevated": "#ffffff",
+      "light": "#000000"
+    },
+    "selected-background-color": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#000000",
+      "dark": "#ffffff",
+      "dark elevated": "#ffffff",
+      "light": "#000000"
+    },
+    "selected-border-color": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#000000",
+      "dark": "#ffffff",
+      "dark elevated": "#ffffff",
+      "light": "#000000"
+    },
+    "separator-color": {
+      "IC - dark": "#ffffff1c",
+      "IC - dark elevated": "#ffffff1c",
+      "IC - light": "#00000017",
+      "dark": "#ffffff1c",
+      "dark elevated": "#ffffff1c",
+      "light": "#00000017"
+    },
+    "silver-100": {
+      "IC - dark": "#1a1a1a",
+      "IC - dark elevated": "#1a1a1a",
+      "IC - light": "#f7f7f7",
+      "dark": "#1a1a1a",
+      "dark elevated": "#1a1a1a",
+      "light": "#f7f7f7"
+    },
+    "silver-1000": {
+      "IC - dark": "#a9a9a9",
+      "IC - dark elevated": "#a9a9a9",
+      "IC - light": "#515151",
+      "dark": "#989898",
+      "dark elevated": "#989898",
+      "light": "#606060"
+    },
+    "silver-1100": {
+      "IC - dark": "#bebebe",
+      "IC - dark elevated": "#bebebe",
+      "IC - light": "#424242",
+      "dark": "#a9a9a9",
+      "dark elevated": "#a9a9a9",
+      "light": "#515151"
+    },
+    "silver-1200": {
+      "IC - dark": "#d3d3d3",
+      "IC - dark elevated": "#d3d3d3",
+      "IC - light": "#343434",
+      "dark": "#bebebe",
+      "dark elevated": "#bebebe",
+      "light": "#424242"
+    },
+    "silver-1300": {
+      "IC - dark": "#e5e5e5",
+      "IC - dark elevated": "#e5e5e5",
+      "IC - light": "#272727",
+      "dark": "#d3d3d3",
+      "dark elevated": "#d3d3d3",
+      "light": "#343434"
+    },
+    "silver-1400": {
+      "IC - dark": "#f4f4f4",
+      "IC - dark elevated": "#f4f4f4",
+      "IC - light": "#1c1c1c",
+      "dark": "#e5e5e5",
+      "dark elevated": "#e5e5e5",
+      "light": "#272727"
+    },
+    "silver-1500": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#0c0c0c",
+      "dark": "#f4f4f4",
+      "dark elevated": "#f4f4f4",
+      "light": "#1c1c1c"
+    },
+    "silver-1600": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#0c0c0c",
+      "dark": "#ffffff",
+      "dark elevated": "#ffffff",
+      "light": "#0c0c0c"
+    },
+    "silver-200": {
+      "IC - dark": "#2c2c2c",
+      "IC - dark elevated": "#2c2c2c",
+      "IC - light": "#dfdfdf",
+      "dark": "#212121",
+      "dark elevated": "#212121",
+      "light": "#efefef"
+    },
+    "silver-300": {
+      "IC - dark": "#3b3b3b",
+      "IC - dark elevated": "#3b3b3b",
+      "IC - light": "#cccccc",
+      "dark": "#2c2c2c",
+      "dark elevated": "#2c2c2c",
+      "light": "#dfdfdf"
+    },
+    "silver-400": {
+      "IC - dark": "#4c4c4c",
+      "IC - dark elevated": "#4c4c4c",
+      "IC - light": "#b7b7b7",
+      "dark": "#3b3b3b",
+      "dark elevated": "#3b3b3b",
+      "light": "#cccccc"
+    },
+    "silver-500": {
+      "IC - dark": "#5c5c5c",
+      "IC - dark elevated": "#5c5c5c",
+      "IC - light": "#a0a0a0",
+      "dark": "#4c4c4c",
+      "dark elevated": "#4c4c4c",
+      "light": "#b7b7b7"
+    },
+    "silver-600": {
+      "IC - dark": "#6c6c6c",
+      "IC - dark elevated": "#6c6c6c",
+      "IC - light": "#8f8f8f",
+      "dark": "#5c5c5c",
+      "dark elevated": "#5c5c5c",
+      "light": "#a0a0a0"
+    },
+    "silver-700": {
+      "IC - dark": "#767676",
+      "IC - dark elevated": "#767676",
+      "IC - light": "#808080",
+      "dark": "#6c6c6c",
+      "dark elevated": "#6c6c6c",
+      "light": "#8f8f8f"
+    },
+    "silver-800": {
+      "IC - dark": "#898989",
+      "IC - dark elevated": "#898989",
+      "IC - light": "#727272",
+      "dark": "#767676",
+      "dark elevated": "#767676",
+      "light": "#808080"
+    },
+    "silver-900": {
+      "IC - dark": "#989898",
+      "IC - dark elevated": "#989898",
+      "IC - light": "#606060",
+      "dark": "#898989",
+      "dark elevated": "#898989",
+      "light": "#727272"
+    },
+    "size-100": { "Mode 1": 14 },
+    "size-200": { "Mode 1": 16 },
+    "size-300": { "Mode 1": 18 },
+    "size-400": { "Mode 1": 20 },
+    "size-50": { "Mode 1": 11 },
+    "size-500": { "Mode 1": 22 },
+    "size-700": { "Mode 1": 28 },
+    "size-75": { "Mode 1": 12 },
+    "size-900": { "Mode 1": 36 },
+    "slider-thumb-color-default": {
+      "IC - dark": "#ffffff8f",
+      "IC - dark elevated": "#ffffff8f",
+      "IC - light": "#00000080",
+      "dark": "#ffffff8f",
+      "dark elevated": "#ffffff8f",
+      "light": "#00000080"
+    },
+    "slider-thumb-color-pressed": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#000000",
+      "dark": "#ffffff",
+      "dark elevated": "#ffffff",
+      "light": "#000000"
+    },
+    "slider-thumb-color-under-text": {
+      "IC - dark": "#ffffff47",
+      "IC - dark elevated": "#ffffff47",
+      "IC - light": "#00000038",
+      "dark": "#ffffff47",
+      "dark elevated": "#ffffff47",
+      "light": "#00000038"
+    },
+    "subheadline": { "Mode 1": null },
+    "subtle-background-color-default": {
+      "IC - dark": "#ffffff24",
+      "IC - dark elevated": "#ffffff24",
+      "IC - light": "#00000017",
+      "dark": "#ffffff1c",
+      "dark elevated": "#ffffff1c",
+      "light": "#0000000d"
+    },
+    "subtle-background-color-hover": {
+      "IC - dark": "#ffffff2b",
+      "IC - dark elevated": "#ffffff2b",
+      "IC - light": "#0000001f",
+      "dark": "#ffffff24",
+      "dark elevated": "#ffffff24",
+      "light": "#00000017"
+    },
+    "subtle-background-color-pressed": {
+      "IC - dark": "#ffffff2b",
+      "IC - dark elevated": "#ffffff2b",
+      "IC - light": "#0000001f",
+      "dark": "#ffffff24",
+      "dark elevated": "#ffffff24",
+      "light": "#00000017"
+    },
+    "subtle-border-color-default": {
+      "IC - dark": "#ffffff36",
+      "IC - dark elevated": "#ffffff36",
+      "IC - light": "#00000038",
+      "dark": "#ffffff2b",
+      "dark elevated": "#ffffff2b",
+      "light": "#00000026"
+    },
+    "toast-border-width": { "Value": 0.33000001311302185 },
+    "toast-h-gap": { "Value": 10 },
+    "toast-h-padding": { "Value": 16 },
+    "toast-h-padding-to-button-singleline": { "Value": 11 },
+    "toast-radius": { "Value": 20 },
+    "toast-text-v-gap": { "Value": 2 },
+    "toast-v-gap": { "Value": 10 },
+    "toast-v-padding": { "Value": 16 },
+    "transparent-black-100": {
+      "IC - dark": "#0000001f",
+      "IC - dark elevated": "#0000001f",
+      "IC - light": "#0000001f",
+      "dark": "#00000017",
+      "dark elevated": "#00000017",
+      "light": "#00000017"
+    },
+    "transparent-black-1000": {
+      "IC - dark": "#000000",
+      "IC - dark elevated": "#000000",
+      "IC - light": "#000000",
+      "dark": "#000000",
+      "dark elevated": "#000000",
+      "light": "#000000"
+    },
+    "transparent-black-200": {
+      "IC - dark": "#00000026",
+      "IC - dark elevated": "#00000026",
+      "IC - light": "#00000026",
+      "dark": "#0000001f",
+      "dark elevated": "#0000001f",
+      "light": "#0000001f"
+    },
+    "transparent-black-25": {
+      "IC - dark": "#00000000",
+      "IC - dark elevated": "#00000000",
+      "IC - light": "#00000000",
+      "dark": "#00000000",
+      "dark elevated": "#00000000",
+      "light": "#00000000"
+    },
+    "transparent-black-300": {
+      "IC - dark": "#00000038",
+      "IC - dark elevated": "#00000038",
+      "IC - light": "#00000038",
+      "dark": "#00000026",
+      "dark elevated": "#00000026",
+      "light": "#00000026"
+    },
+    "transparent-black-400": {
+      "IC - dark": "#00000070",
+      "IC - dark elevated": "#00000070",
+      "IC - light": "#00000070",
+      "dark": "#00000038",
+      "dark elevated": "#00000038",
+      "light": "#00000038"
+    },
+    "transparent-black-50": {
+      "IC - dark": "#0000000d",
+      "IC - dark elevated": "#0000000d",
+      "IC - light": "#0000000d",
+      "dark": "#00000008",
+      "dark elevated": "#00000008",
+      "light": "#00000008"
+    },
+    "transparent-black-500": {
+      "IC - dark": "#0000008f",
+      "IC - dark elevated": "#0000008f",
+      "IC - light": "#0000008f",
+      "dark": "#00000070",
+      "dark elevated": "#00000070",
+      "light": "#00000070"
+    },
+    "transparent-black-600": {
+      "IC - dark": "#000000b0",
+      "IC - dark elevated": "#000000b0",
+      "IC - light": "#000000b0",
+      "dark": "#0000008f",
+      "dark elevated": "#0000008f",
+      "light": "#0000008f"
+    },
+    "transparent-black-700": {
+      "IC - dark": "#000000d6",
+      "IC - dark elevated": "#000000d6",
+      "IC - light": "#000000d6",
+      "dark": "#000000b0",
+      "dark elevated": "#000000b0",
+      "light": "#000000b0"
+    },
+    "transparent-black-75": {
+      "IC - dark": "#00000017",
+      "IC - dark elevated": "#00000017",
+      "IC - light": "#00000017",
+      "dark": "#0000000d",
+      "dark elevated": "#0000000d",
+      "light": "#0000000d"
+    },
+    "transparent-black-800": {
+      "IC - dark": "#000000ed",
+      "IC - dark elevated": "#000000ed",
+      "IC - light": "#000000ed",
+      "dark": "#000000d6",
+      "dark elevated": "#000000d6",
+      "light": "#000000d6"
+    },
+    "transparent-black-900": {
+      "IC - dark": "#000000",
+      "IC - dark elevated": "#000000",
+      "IC - light": "#000000",
+      "dark": "#000000ed",
+      "dark elevated": "#000000ed",
+      "light": "#000000ed"
+    },
+    "transparent-white-100": {
+      "IC - dark": "#ffffff24",
+      "IC - dark elevated": "#ffffff24",
+      "IC - light": "#ffffff24",
+      "dark": "#ffffff1c",
+      "dark elevated": "#ffffff1c",
+      "light": "#ffffff1c"
+    },
+    "transparent-white-1000": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#ffffff",
+      "dark": "#ffffff",
+      "dark elevated": "#ffffff",
+      "light": "#ffffff"
+    },
+    "transparent-white-200": {
+      "IC - dark": "#ffffff2b",
+      "IC - dark elevated": "#ffffff2b",
+      "IC - light": "#ffffff2b",
+      "dark": "#ffffff24",
+      "dark elevated": "#ffffff24",
+      "light": "#ffffff24"
+    },
+    "transparent-white-25": {
+      "IC - dark": "#ffffff00",
+      "IC - dark elevated": "#ffffff00",
+      "IC - light": "#ffffff00",
+      "dark": "#ffffff00",
+      "dark elevated": "#ffffff00",
+      "light": "#ffffff00"
+    },
+    "transparent-white-300": {
+      "IC - dark": "#ffffff36",
+      "IC - dark elevated": "#ffffff36",
+      "IC - light": "#ffffff36",
+      "dark": "#ffffff2b",
+      "dark elevated": "#ffffff2b",
+      "light": "#ffffff2b"
+    },
+    "transparent-white-400": {
+      "IC - dark": "#ffffff63",
+      "IC - dark elevated": "#ffffff63",
+      "IC - light": "#ffffff63",
+      "dark": "#ffffff36",
+      "dark elevated": "#ffffff36",
+      "light": "#ffffff36"
+    },
+    "transparent-white-50": {
+      "IC - dark": "#ffffff12",
+      "IC - dark elevated": "#ffffff12",
+      "IC - light": "#ffffff12",
+      "dark": "#ffffff0a",
+      "dark elevated": "#ffffff0a",
+      "light": "#ffffff0a"
+    },
+    "transparent-white-500": {
+      "IC - dark": "#ffffff82",
+      "IC - dark elevated": "#ffffff82",
+      "IC - light": "#ffffff82",
+      "dark": "#ffffff63",
+      "dark elevated": "#ffffff63",
+      "light": "#ffffff63"
+    },
+    "transparent-white-600": {
+      "IC - dark": "#ffffffa8",
+      "IC - dark elevated": "#ffffffa8",
+      "IC - light": "#ffffffa8",
+      "dark": "#ffffff82",
+      "dark elevated": "#ffffff82",
+      "light": "#ffffff82"
+    },
+    "transparent-white-700": {
+      "IC - dark": "#ffffffd9",
+      "IC - dark elevated": "#ffffffd9",
+      "IC - light": "#ffffffd9",
+      "dark": "#ffffffa8",
+      "dark elevated": "#ffffffa8",
+      "light": "#ffffffa8"
+    },
+    "transparent-white-75": {
+      "IC - dark": "#ffffff1c",
+      "IC - dark elevated": "#ffffff1c",
+      "IC - light": "#ffffff1c",
+      "dark": "#ffffff12",
+      "dark elevated": "#ffffff12",
+      "light": "#ffffff12"
+    },
+    "transparent-white-800": {
+      "IC - dark": "#fffffff0",
+      "IC - dark elevated": "#fffffff0",
+      "IC - light": "#fffffff0",
+      "dark": "#ffffffd9",
+      "dark elevated": "#ffffffd9",
+      "light": "#ffffffd9"
+    },
+    "transparent-white-900": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#ffffff",
+      "dark": "#fffffff0",
+      "dark elevated": "#fffffff0",
+      "light": "#fffffff0"
+    },
+    "turquoise-100": {
+      "IC - dark": "#001e21",
+      "IC - dark elevated": "#001e21",
+      "IC - light": "#eefbfb",
+      "dark": "#001e21",
+      "dark elevated": "#001e21",
+      "light": "#eefbfb"
+    },
+    "turquoise-1000": {
+      "IC - dark": "#10baca",
+      "IC - dark elevated": "#10baca",
+      "IC - light": "#035a62",
+      "dark": "#0da8b6",
+      "dark elevated": "#0da8b6",
+      "light": "#056b74"
+    },
+    "turquoise-1100": {
+      "IC - dark": "#40d0dc",
+      "IC - dark elevated": "#40d0dc",
+      "IC - light": "#014a51",
+      "dark": "#10baca",
+      "dark elevated": "#10baca",
+      "light": "#035a62"
+    },
+    "turquoise-1200": {
+      "IC - dark": "#80e1e7",
+      "IC - dark elevated": "#80e1e7",
+      "IC - light": "#003b41",
+      "dark": "#40d0dc",
+      "dark elevated": "#40d0dc",
+      "light": "#014a51"
+    },
+    "turquoise-1300": {
+      "IC - dark": "#b7f0f0",
+      "IC - dark elevated": "#b7f0f0",
+      "IC - light": "#002c31",
+      "dark": "#80e1e7",
+      "dark elevated": "#80e1e7",
+      "light": "#003b41"
+    },
+    "turquoise-1400": {
+      "IC - dark": "#e4f9f9",
+      "IC - dark elevated": "#e4f9f9",
+      "IC - light": "#002023",
+      "dark": "#b7f0f0",
+      "dark elevated": "#b7f0f0",
+      "light": "#002c31"
+    },
+    "turquoise-1500": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#000f11",
+      "dark": "#e4f9f9",
+      "dark elevated": "#e4f9f9",
+      "light": "#002023"
+    },
+    "turquoise-1600": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#000f11",
+      "dark": "#ffffff",
+      "dark elevated": "#ffffff",
+      "light": "#000f11"
+    },
+    "turquoise-200": {
+      "IC - dark": "#003136",
+      "IC - dark elevated": "#003136",
+      "IC - light": "#a9eced",
+      "dark": "#002529",
+      "dark elevated": "#002529",
+      "light": "#d1f5f5"
+    },
+    "turquoise-300": {
+      "IC - dark": "#004248",
+      "IC - dark elevated": "#004248",
+      "IC - light": "#6fdde4",
+      "dark": "#003136",
+      "dark elevated": "#003136",
+      "light": "#a9eced"
+    },
+    "turquoise-400": {
+      "IC - dark": "#03545c",
+      "IC - dark elevated": "#03545c",
+      "IC - light": "#27cad8",
+      "dark": "#004248",
+      "dark elevated": "#004248",
+      "light": "#6fdde4"
+    },
+    "turquoise-500": {
+      "IC - dark": "#056770",
+      "IC - dark elevated": "#056770",
+      "IC - light": "#0fb1c0",
+      "dark": "#03545c",
+      "dark elevated": "#03545c",
+      "light": "#27cad8"
+    },
+    "turquoise-600": {
+      "IC - dark": "#077883",
+      "IC - dark elevated": "#077883",
+      "IC - light": "#0c9eab",
+      "dark": "#056770",
+      "dark elevated": "#056770",
+      "light": "#0fb1c0"
+    },
+    "turquoise-700": {
+      "IC - dark": "#09838e",
+      "IC - dark elevated": "#09838e",
+      "IC - light": "#0a8d99",
+      "dark": "#077883",
+      "dark elevated": "#077883",
+      "light": "#0c9eab"
+    },
+    "turquoise-800": {
+      "IC - dark": "#0b97a4",
+      "IC - dark elevated": "#0b97a4",
+      "IC - light": "#087e89",
+      "dark": "#09838e",
+      "dark elevated": "#09838e",
+      "light": "#0a8d99"
+    },
+    "turquoise-900": {
+      "IC - dark": "#0da8b6",
+      "IC - dark elevated": "#0da8b6",
+      "IC - light": "#056b74",
+      "dark": "#0b97a4",
+      "dark elevated": "#0b97a4",
+      "light": "#087e89"
+    },
+    "weight-bold": { "Mode 1": "Bold" },
+    "weight-medium": { "Mode 1": "Medium" },
+    "weight-regular": { "Mode 1": "Regular" },
+    "weight-semibold": { "Mode 1": 600 },
+    "white": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#ffffff",
+      "dark": "#ffffff",
+      "dark elevated": "#ffffff",
+      "light": "#ffffff"
+    },
+    "yellow-100": {
+      "IC - dark": "#251700",
+      "IC - dark elevated": "#251700",
+      "IC - light": "#fff8cc",
+      "dark": "#251700",
+      "dark elevated": "#251700",
+      "light": "#fff8cc"
+    },
+    "yellow-1000": {
+      "IC - dark": "#da9f00",
+      "IC - dark elevated": "#da9f00",
+      "IC - light": "#724800",
+      "dark": "#cb8d00",
+      "dark elevated": "#cb8d00",
+      "light": "#865500"
+    },
+    "yellow-1100": {
+      "IC - dark": "#ebb700",
+      "IC - dark elevated": "#ebb700",
+      "IC - light": "#5d3b00",
+      "dark": "#da9f00",
+      "dark elevated": "#da9f00",
+      "light": "#724800"
+    },
+    "yellow-1200": {
+      "IC - dark": "#f9ce00",
+      "IC - dark elevated": "#f9ce00",
+      "IC - light": "#4b2f00",
+      "dark": "#ebb700",
+      "dark elevated": "#ebb700",
+      "light": "#5d3b00"
+    },
+    "yellow-1300": {
+      "IC - dark": "#ffe656",
+      "IC - dark elevated": "#ffe656",
+      "IC - light": "#382300",
+      "dark": "#f9ce00",
+      "dark elevated": "#f9ce00",
+      "light": "#4b2f00"
+    },
+    "yellow-1400": {
+      "IC - dark": "#fff6c3",
+      "IC - dark elevated": "#fff6c3",
+      "IC - light": "#281900",
+      "dark": "#ffe656",
+      "dark elevated": "#ffe656",
+      "light": "#382300"
+    },
+    "yellow-1500": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#120b00",
+      "dark": "#fff6c3",
+      "dark elevated": "#fff6c3",
+      "light": "#281900"
+    },
+    "yellow-1600": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#120b00",
+      "dark": "#ffffff",
+      "dark elevated": "#ffffff",
+      "light": "#120b00"
+    },
+    "yellow-200": {
+      "IC - dark": "#3d2700",
+      "IC - dark elevated": "#3d2700",
+      "IC - light": "#ffde2c",
+      "dark": "#2f1d00",
+      "dark elevated": "#2f1d00",
+      "light": "#fff197"
+    },
+    "yellow-300": {
+      "IC - dark": "#533400",
+      "IC - dark elevated": "#533400",
+      "IC - light": "#f5c700",
+      "dark": "#3d2700",
+      "dark elevated": "#3d2700",
+      "light": "#ffde2c"
+    },
+    "yellow-400": {
+      "IC - dark": "#6b4300",
+      "IC - dark elevated": "#6b4300",
+      "IC - light": "#e6af00",
+      "dark": "#533400",
+      "dark elevated": "#533400",
+      "light": "#f5c700"
+    },
+    "yellow-500": {
+      "IC - dark": "#825200",
+      "IC - dark elevated": "#825200",
+      "IC - light": "#d29500",
+      "dark": "#6b4300",
+      "dark elevated": "#6b4300",
+      "light": "#e6af00"
+    },
+    "yellow-600": {
+      "IC - dark": "#976100",
+      "IC - dark elevated": "#976100",
+      "IC - light": "#c18300",
+      "dark": "#825200",
+      "dark elevated": "#825200",
+      "light": "#d29500"
+    },
+    "yellow-700": {
+      "IC - dark": "#a46a00",
+      "IC - dark elevated": "#a46a00",
+      "IC - light": "#af7400",
+      "dark": "#976100",
+      "dark elevated": "#976100",
+      "light": "#c18300"
+    },
+    "yellow-800": {
+      "IC - dark": "#ba7c00",
+      "IC - dark elevated": "#ba7c00",
+      "IC - light": "#9e6600",
+      "dark": "#a46a00",
+      "dark elevated": "#a46a00",
+      "light": "#af7400"
+    },
+    "yellow-900": {
+      "IC - dark": "#cb8d00",
+      "IC - dark elevated": "#cb8d00",
+      "IC - light": "#865500",
+      "dark": "#ba7c00",
+      "dark elevated": "#ba7c00",
+      "light": "#9e6600"
+    },
+    "yellow-visual-color": {
+      "IC - dark": "#ebb700",
+      "IC - dark elevated": "#ebb700",
+      "IC - light": "#c18300",
+      "dark": "#da9f00",
+      "dark elevated": "#da9f00",
+      "light": "#d29500"
+    },
+    "🚫 _selected": {
+      "IC - dark": "#ffffff",
+      "IC - dark elevated": "#ffffff",
+      "IC - light": "#000000",
+      "dark": "#ffffff",
+      "dark elevated": "#ffffff",
+      "light": "#000000"
+    }
+  }
+}
