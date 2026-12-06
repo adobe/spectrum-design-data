@@ -1,0 +1,17 @@
+---
+"@adobe/spectrum-design-data": minor
+---
+
+Add the behavior contracts for `picker` and `combo-box`.
+
+- Picker and combo box each own `isOpen` for their popup list. The field has the `combobox`
+  role and exposes `aria-expanded` and `aria-controls` (while open). The options have the
+  `option` role and expose `aria-selected` and `aria-disabled`; a disabled option is skipped
+  and chooses nothing.
+- Picker: ArrowDown, ArrowUp and Enter open the list on the selected option (else the first,
+  or the last for ArrowUp). Arrow keys move, Enter or Space choose and close, Escape closes
+  without choosing.
+- Combo box: the focus stays on the input and `aria-activedescendant` names the focused
+  option. `menuTrigger` decides what opens the list: `input` (typing), `focus`, or `manual`.
+- Left out: typeahead, text filtering, Tab, Space and Home/End on a closed picker,
+  Alt+ArrowDown, and clearing the text on a second Escape.

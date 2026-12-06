@@ -1,0 +1,127 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "combo-box",
+  "pins": {
+    "state": ["isOpen", "menuTrigger"],
+    "wcag": [
+      {
+        "criterion": "2.1.1",
+        "level": "A",
+        "title": "Keyboard"
+      },
+      {
+        "criterion": "4.1.2",
+        "level": "A",
+        "title": "Name, Role, Value"
+      }
+    ],
+    "parts": {
+      "field": {
+        "role": "combobox",
+        "focus": "tab-stop",
+        "handles": ["navigate-options", "activate", "dismiss"]
+      },
+      "menu-container": {
+        "focus": "none"
+      }
+    }
+  },
+  "vectors": [
+    {
+      "name": "menuTrigger focus: focus opens the list with no item focused",
+      "start": {
+        "menuTrigger": "focus",
+        "items": [{}, {}, {}]
+      },
+      "steps": [
+        {
+          "intent": "focus"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "field",
+          "activeDescendant": null,
+          "facets": {
+            "open": true
+          },
+          "focused": 0
+        }
+      ]
+    },
+    {
+      "name": "Home and End focus no item when every item is skipped",
+      "start": {
+        "isOpen": true,
+        "items": [
+          {
+            "isDisabled": true
+          },
+          {
+            "isDisabled": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "navigate-first"
+        },
+        {
+          "intent": "navigate-last"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "field",
+          "activeDescendant": null,
+          "facets": {
+            "open": true
+          }
+        },
+        {
+          "after": 2,
+          "focus": "field",
+          "activeDescendant": null,
+          "facets": {
+            "open": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "the options expose aria-selected and aria-disabled",
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {
+            "isDisabled": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "itemAria": [
+            {
+              "aria-selected": "true",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "true"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
