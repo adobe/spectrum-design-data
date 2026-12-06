@@ -165,6 +165,7 @@
     },
     {
       "name": "cover-image",
+      "presentWhen": { "options": { "showImage": true } },
       "description": "Optional image at the top. Shown with showImage."
     },
     {
