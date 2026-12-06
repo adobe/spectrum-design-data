@@ -33,7 +33,7 @@ The "as of" block lists the repo commit, CLI version, each manifest's foundation
 
 ## Figma extractor
 
-`figma-extract.mjs` writes two files per platform, `platforms/figma/<id>.figma.json` (normalized) and `platforms/figma/<id>.snapshot.json` (reduced raw, see below) for `web`, `ios`, `android`, from the official Figma main files (`S2 / Web with Variables`, `S2 / iOS`, `S2 / Android`; never a branch or the exporter's POC file). No AI in the data path. It sends GET requests only: the HTTP layer (`lib/figma-http.mjs`) refuses any other method and any path that is not `/v1/files/<key>/meta` or `/v1/files/<key>/variables/local` (an allow-list regex, so `..`, `%` and query strings are rejected). It does not follow redirects, caps `Retry-After` at 60 s and times out each request, retries 429 with `Retry-After` or backoff, and never puts the token in an error.
+`figma-extract.mjs` writes two files per platform, `platforms/figma/<id>.figma.json` (normalized) and `platforms/figma/<id>.snapshot.json` (reduced raw, see below) for `web`, `ios`, `android`, from the official Figma main files (`S2 / Web`, `S2 / iOS`, `S2 / Android`; never a branch or the exporter's POC file). No AI in the data path. It sends GET requests only: the HTTP layer (`lib/figma-http.mjs`) refuses any other method and any path that is not `/v1/files/<key>/meta` or `/v1/files/<key>/variables/local` (an allow-list regex, so `..`, `%` and query strings are rejected). It does not follow redirects, caps `Retry-After` at 60 s and times out each request, retries 429 with `Retry-After` or backoff, and never puts the token in an error.
 
 ```bash
 node tools/platform-usage/figma-extract.mjs            # fetch all three, rewrite only the files whose variables changed
@@ -55,7 +55,7 @@ design-data figma diff --snapshot platforms/figma/android.snapshot.json \
   --name-rule codesyntax-web --mode-map android --contrast regular    # 88 match, 11 value mismatch, 10 multi-mode mismatch, 37 figma-only
 ```
 
-The numbers are for the committed data (iOS version `2428815285578071184`, Android `2429248474906256990`); they move when the snapshots are refreshed. The web file uses the default flags. `test/figma-snapshot.test.js` asserts the iOS and Android numbers through the real CLI when a built `design-data` is found (`DESIGN_DATA_CLI`, or `sdk/target/{release,debug}`), and skips that test otherwise.
+The snapshot carries no Figma version stamp (a stamp would add a field the diff loader does not read; the version and date are in `<id>.figma.json`). It includes remote-library variable keys, ids and collection names: identifiers only, from public Figma data. The numbers are for the committed data (iOS version `2428815285578071184`, Android `2429248474906256990`); they move when the snapshots are refreshed. The web file uses the default flags. `test/figma-snapshot.test.js` asserts the iOS and Android numbers through the real CLI when a built `design-data` is found (`DESIGN_DATA_CLI`, or `sdk/target/{release,debug}`), and skips that test otherwise.
 
 **Schema (`schemaVersion` 1).**
 

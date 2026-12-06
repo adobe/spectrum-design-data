@@ -40,7 +40,7 @@ export function canonical(v, key) {
 // diff loader (sdk/plugins/figma types, import/naming, import/diff) uses. `key` is required by the loader.
 // Dropped: descriptions, scopes, variableIds, collection hiddenFromPublishing, codeSyntax other than WEB.
 export function reduce(meta) {
-  const variables = {};
+  const variables = Object.create(null);
   for (const [id, v] of Object.entries(meta.variables ?? {})) {
     const o = {
       id: v.id,
@@ -56,7 +56,7 @@ export function reduce(meta) {
       o.codeSyntax = { WEB: v.codeSyntax.WEB };
     variables[id] = o;
   }
-  const variableCollections = {};
+  const variableCollections = Object.create(null);
   for (const [id, c] of Object.entries(meta.variableCollections ?? {})) {
     const o = {
       id: c.id,

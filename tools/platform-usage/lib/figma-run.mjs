@@ -51,7 +51,74 @@ export function checkResponses(metaRes, varsRes) {
     throw new FigmaError(4, "unexpected file metadata response");
   if (!isObj(m) || !isObj(m.variables) || !isObj(m.variableCollections))
     throw new FigmaError(4, "unexpected variables response");
+  validateMeta(m);
   return { file: f, meta: m };
+}
+
+const str = (v) => typeof v === "string";
+const optional = (o, k, ok) => o[k] === undefined || ok(o[k]);
+const bad = (what, id, field) =>
+  new FigmaError(
+    4,
+    `malformed variables response: ${what} ${JSON.stringify(String(id)).slice(0, 80)}: ${field}`,
+  );
+
+// Everything the snapshot (the VariablesMeta the Rust loader deserializes) and extract() rely on.
+// A dangling alias target is allowed: remote-library variables are not in the response.
+function checkValue(v, what, id, depth = 0) {
+  if (typeof v === "number" && !Number.isFinite(v))
+    throw bad(what, id, "non-finite number in valuesByMode");
+  if (depth > 8) throw bad(what, id, "valuesByMode nested too deep");
+  if (v && typeof v === "object")
+    for (const x of Object.values(v)) checkValue(x, what, id, depth + 1);
+}
+
+export function validateMeta(m) {
+  for (const [k, c] of Object.entries(m.variableCollections)) {
+    if (!isObj(c)) throw bad("collection", k, "not an object");
+    if (c.id !== k) throw bad("collection", k, "id differs from its map key");
+    if (!str(c.name)) throw bad("collection", k, "name is not a string");
+    if (
+      !Array.isArray(c.modes) ||
+      !c.modes.every((x) => isObj(x) && str(x.modeId) && str(x.name))
+    )
+      throw bad("collection", k, "modes is not a list of {modeId, name}");
+    if (
+      !optional(c, "key", str) ||
+      !optional(c, "defaultModeId", str) ||
+      !optional(c, "remote", (x) => typeof x === "boolean")
+    )
+      throw bad(
+        "collection",
+        k,
+        "key, defaultModeId or remote has a wrong type",
+      );
+  }
+  for (const [k, v] of Object.entries(m.variables)) {
+    if (!isObj(v)) throw bad("variable", k, "not an object");
+    if (v.id !== k) throw bad("variable", k, "id differs from its map key");
+    for (const f of ["name", "resolvedType", "variableCollectionId"])
+      if (!str(v[f])) throw bad("variable", k, `${f} is not a string`);
+    if (!isObj(v.valuesByMode))
+      throw bad("variable", k, "valuesByMode is not an object");
+    if (
+      !optional(v, "key", str) ||
+      !optional(v, "remote", (x) => typeof x === "boolean") ||
+      !optional(v, "hiddenFromPublishing", (x) => typeof x === "boolean") ||
+      !optional(v, "codeSyntax", isObj)
+    )
+      throw bad(
+        "variable",
+        k,
+        "key, remote, hiddenFromPublishing or codeSyntax has a wrong type",
+      );
+    if (
+      !v.remote &&
+      !Object.hasOwn(m.variableCollections, v.variableCollectionId)
+    )
+      throw bad("variable", k, "variableCollectionId names no collection");
+    checkValue(v.valuesByMode, "variable", k);
+  }
 }
 
 // Returns the exit code: 0 unchanged, 2 changed (--check). Throws FigmaError otherwise.
@@ -96,27 +163,35 @@ export async function run({
       log(`${id}: CHANGED (${stamp})`);
       continue;
     }
+    // Build both files before writing either, so a failure leaves nothing half written.
+    let out;
+    let jsonText;
+    if (jsonStale) {
+      try {
+        out = extract(meta, {
+          platform: id,
+          rule,
+          source: {
+            fileKey: key,
+            fileName: file.name,
+            version: file.version,
+            lastModified: file.last_touched_at,
+          },
+        });
+      } catch (e) {
+        if (e instanceof FigmaError) throw e;
+        throw new FigmaError(4, `${id}: unexpected variables response`);
+      }
+      // Format as the repo's prettier does, so a forced rerun of an unchanged file is byte-identical to the committed one.
+      jsonText = await format(JSON.stringify(out), { ...cfg, filepath: path });
+    }
     mkdirSync(outDir, { recursive: true });
     if (snapStale) writeAtomic(snapPath, snapText);
     if (!jsonStale) {
       log(`${id}: snapshot written (${stamp})`);
       continue;
     }
-    const out = extract(meta, {
-      platform: id,
-      rule,
-      source: {
-        fileKey: key,
-        fileName: file.name,
-        version: file.version,
-        lastModified: file.last_touched_at,
-      },
-    });
-    // Format as the repo's prettier does, so a forced rerun of an unchanged file is byte-identical to the committed one.
-    writeAtomic(
-      path,
-      await format(JSON.stringify(out), { ...cfg, filepath: path }),
-    );
+    writeAtomic(path, jsonText);
     const c = out.counts;
     log(
       `${id}: written ${c.names} names, ${c.unresolvedRemoteAliases} unresolved remote aliases (${stamp})`,

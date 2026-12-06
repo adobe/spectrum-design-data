@@ -13,6 +13,7 @@ import { spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -328,6 +329,13 @@ cliTest(
       ]),
       { match: 351, "multi-mode-mismatch": 6, "figma-only": 138 },
     );
+    t.deepEqual(tally(["--snapshot", snap("web")]), {
+      match: 3097,
+      "value-mismatch": 22,
+      "figma-only": 76,
+      "multi-mode-mismatch": 60,
+      "design-data-only": 998,
+    });
     t.deepEqual(
       tally([
         "--snapshot",
@@ -376,3 +384,122 @@ cliTest(
     rmSync(dir, { recursive: true });
   },
 );
+
+const snapshotDir = () => mkdtempSync(join(tmpdir(), "figma-snap-"));
+const listing = (dir) =>
+  readdirSync(dir)
+    .sort()
+    .map((f) => [f, readFileSync(join(dir, f), "utf8")]);
+
+test("a malformed response exits 4 and writes nothing, before or after a first good run", async (t) => {
+  const cases = {
+    "variable without name": (m) => delete m.variables.z.name,
+    "non-string name": (m) => (m.variables.z.name = 5),
+    "variable without resolvedType": (m) => delete m.variables.z.resolvedType,
+    "variable without valuesByMode": (m) => delete m.variables.z.valuesByMode,
+    "variable without variableCollectionId": (m) =>
+      delete m.variables.z.variableCollectionId,
+    "variable in an unknown collection": (m) =>
+      (m.variables.z.variableCollectionId = "nope"),
+    "id differs from the map key": (m) => (m.variables.z.id = "other"),
+    "collection id differs from the map key": (m) =>
+      (m.variableCollections.C2.id = "other"),
+    "collection without modes": (m) => delete m.variableCollections.C2.modes,
+    "collection with a malformed mode": (m) =>
+      (m.variableCollections.C2.modes = [{ name: "x" }]),
+    "collection without a name": (m) => delete m.variableCollections.C2.name,
+    "wrong-typed key": (m) => (m.variables.z.key = 7),
+    "wrong-typed remote": (m) => (m.variables.z.remote = "yes"),
+    NaN: (m) => (m.variables.z.valuesByMode.m3 = Number.NaN),
+    Infinity: (m) => (m.variables.z.valuesByMode.m3 = Number.POSITIVE_INFINITY),
+    "nested Infinity": (m) =>
+      (m.variables.a.valuesByMode.m1 = { r: -Infinity, g: 0, b: 0, a: 1 }),
+  };
+  for (const [name, mutate] of Object.entries(cases)) {
+    for (const prime of [false, true]) {
+      const dir = snapshotDir();
+      const good = { ids: ["ios"], outDir: dir, log: () => {} };
+      if (prime) await run({ ...good, request: req(raw()) });
+      const before = listing(dir);
+      const m = raw();
+      mutate(m);
+      const e = await t.throwsAsync(
+        () => run({ ...good, force: true, request: req(m) }),
+        undefined,
+        name,
+      );
+      t.is(e.code, 4, name);
+      t.deepEqual(listing(dir), before, name);
+      rmSync(dir, { recursive: true });
+    }
+  }
+});
+
+test("a dangling alias, a remote-library target and a cycle are allowed", async (t) => {
+  const dir = snapshotDir();
+  const m = raw();
+  m.variables.z.valuesByMode.m3 = alias("not-in-the-response");
+  m.variables.a.valuesByMode.m1 = alias("a");
+  t.is(
+    await run({ ids: ["ios"], outDir: dir, log: () => {}, request: req(m) }),
+    0,
+  );
+  const snap = JSON.parse(readFileSync(join(dir, "ios.snapshot.json"), "utf8"));
+  t.is(snap.variables.z.valuesByMode.m3.id, "not-in-the-response");
+  rmSync(dir, { recursive: true });
+});
+
+test("a __proto__, constructor or prototype key is an ordinary entry", (t) => {
+  for (const k of ["__proto__", "constructor", "prototype"]) {
+    const m = JSON.parse(
+      JSON.stringify(raw())
+        .replace('"z":{', `"${k}":{`)
+        .replace('"id":"z"', `"id":"${k}"`),
+    );
+    const r = reduce(m);
+    t.true(Object.keys(r.variables).includes(k), k);
+    t.is(JSON.parse(JSON.stringify(r)).variables[k]?.id, k, k);
+    const c = JSON.parse(
+      JSON.stringify(raw())
+        .replace('"C2":{', `"${k}":{`)
+        .replace('"id":"C2"', `"id":"${k}"`),
+    );
+    t.true(Object.keys(reduce(c).variableCollections).includes(k), k);
+  }
+});
+
+test("a snapshot-only change leaves an unchanged figma.json untouched", async (t) => {
+  const dir = snapshotDir();
+  const base = { ids: ["ios"], outDir: dir, log: () => {} };
+  await run({ ...base, request: req(raw()) });
+  const json = join(dir, "ios.figma.json");
+  const before = readFileSync(json);
+  rmSync(join(dir, "ios.snapshot.json"));
+  const bumped = async (p) =>
+    p.endsWith("/meta")
+      ? { file: { name: "F", version: "8", last_touched_at: "T2" } }
+      : { meta: raw() };
+  t.is(await run({ ...base, request: bumped }), 0);
+  t.true(before.equals(readFileSync(json)));
+  t.true(existsSync(join(dir, "ios.snapshot.json")));
+  rmSync(dir, { recursive: true });
+});
+
+test("run writes reduce(meta), not the raw response", async (t) => {
+  const dir = snapshotDir();
+  await run({ ids: ["ios"], outDir: dir, log: () => {}, request: req(raw()) });
+  const got = JSON.parse(readFileSync(join(dir, "ios.snapshot.json"), "utf8"));
+  t.deepEqual(got, JSON.parse(JSON.stringify(reduce(raw()))));
+  t.not(JSON.stringify(got), JSON.stringify(raw()));
+  t.false(JSON.stringify(got).includes("dropped"));
+  rmSync(dir, { recursive: true });
+});
+
+test("an omitted key becomes an empty string the loader accepts", (t) => {
+  const m = raw();
+  delete m.variables.a.key;
+  delete m.variableCollections.C1.key;
+  const r = reduce(m);
+  t.is(r.variables.a.key, "");
+  t.is(r.variableCollections.C1.key, "");
+});
