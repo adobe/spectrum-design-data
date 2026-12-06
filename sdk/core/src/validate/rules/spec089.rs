@@ -129,6 +129,12 @@ pub(crate) fn check_option(
                 .to_string()
         });
     }
+    if name == "iconRotation" {
+        return (!value
+            .as_u64()
+            .is_some_and(|r| [0, 90, 180, 270].contains(&r)))
+        .then(|| "'iconRotation' must be 0, 90, 180 or 270".to_string());
+    }
     // `label` is the nested request's text, not an option (spec: component-visuals.md, Options).
     let label = serde_json::json!({ "type": "string" });
     let opt = nested
@@ -259,6 +265,14 @@ impl ValidationRule for Rule {
                     if let Some(reason) = check_option(graph, v, &nested_comp.raw, opt, value) {
                         bad(&format!("{path}/with/{opt}"), reason);
                     }
+                }
+                if part.pointer("/with/iconRotation").is_some()
+                    && part.pointer("/with/icon").is_none()
+                {
+                    bad(
+                        &format!("{path}/with/iconRotation"),
+                        "'iconRotation' needs `with.icon` (`true` or an icon name)".into(),
+                    );
                 }
                 let nested_scale = recipe.raw.get("sizeScale").and_then(Value::as_object);
                 for size in v
@@ -391,6 +405,30 @@ mod tests {
         assert!(ok(json!({"label": {"option": "tone"}})).is_empty());
         assert_eq!(ok(json!({"label": true})).len(), 1);
         assert_eq!(ok(json!({"label": {"option": "isOpen"}})).len(), 1);
+    }
+
+    #[test]
+    fn icon_rotation_is_a_quarter_turn_and_needs_with_icon() {
+        let run_with = |with: Value| run(&graph(parts(nested(with, ok_map())), vec![]));
+        for r in [0, 90, 180, 270] {
+            assert!(run_with(json!({"icon": true, "iconRotation": r})).is_empty());
+            assert!(run_with(json!({"icon": "chevron", "iconRotation": r})).is_empty());
+        }
+        for bad in [
+            json!(45),
+            json!(-90),
+            json!(360),
+            json!("90"),
+            json!(true),
+            json!(90.5),
+            json!(90.0),
+            json!({"option": "x"}),
+            Value::Null,
+        ] {
+            let got = run_with(json!({"icon": true, "iconRotation": bad}));
+            assert_eq!(got.len(), 1, "{bad}: {got:?}");
+        }
+        assert_eq!(run_with(json!({"iconRotation": 90})).len(), 1);
     }
 
     #[test]

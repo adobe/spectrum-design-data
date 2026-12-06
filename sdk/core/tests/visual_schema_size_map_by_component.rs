@@ -101,3 +101,33 @@ fn with_icon_is_true_or_a_kebab_case_name() {
         assert!(!errs(bad.clone()).is_empty(), "{bad}");
     }
 }
+
+#[test]
+fn with_icon_rotation_is_a_quarter_turn() {
+    let errs = |rotation: Value| {
+        let part = json!({ "kind": "component", "sizeMap": { "m": "m" },
+            "with": { "icon": true, "iconRotation": rotation } });
+        let recipe = json!({
+            "component": "x", "root": "r", "sizeScale": { "m": 1 },
+            "parts": { "r": { "kind": "box", "children": ["a"] }, "a": part }
+        });
+        let schema = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../packages/design-data-spec/schemas/component-visual.schema.json");
+        SchemaRegistry::validate_value_against_schema_file(&recipe, &schema).expect("schema loads")
+    };
+    for ok in [0, 90, 180, 270] {
+        assert!(errs(json!(ok)).is_empty(), "{ok}");
+    }
+    for bad in [
+        json!(45),
+        json!(-90),
+        json!(360),
+        json!("90"),
+        json!(true),
+        json!(90.5),
+        json!(null),
+        json!({ "option": "x" }),
+    ] {
+        assert!(!errs(bad.clone()).is_empty(), "{bad}");
+    }
+}

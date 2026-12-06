@@ -57,6 +57,7 @@ fn scene_with(overflow: &str, label: &str, width: f64, extra: Value) -> Scene {
         icon: None,
         text_metrics: None,
         slots: Default::default(),
+        icon_rotation: None,
         width: Some(width),
     };
     build_scene(&graph, &recipe, &req).expect("scene")

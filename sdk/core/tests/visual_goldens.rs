@@ -255,6 +255,7 @@ fn requests(name: &str, recipe: &Value, component: &Value) -> Vec<(String, Rende
             icon: None,
             text_metrics: None,
             slots: Default::default(),
+            icon_rotation: None,
             width: None,
         }
     };

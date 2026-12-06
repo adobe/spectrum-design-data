@@ -833,6 +833,7 @@ impl Ctx<'_> {
             text_metrics: self.text_metrics.cloned(),
             width: None,
             slots,
+            icon_rotation: None,
         };
         let scene = visual::build_scene_cached(self.graph, recipe, &req, &self.scenes)?;
         // Fit the scene into the block once, so renderers only apply this view.

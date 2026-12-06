@@ -2214,6 +2214,7 @@ fn run_render(
         label,
         icon,
         text_metrics,
+        icon_rotation: None,
         width,
         slots,
     };

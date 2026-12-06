@@ -47,6 +47,7 @@ fn request(component: &str, size: &str, scale: &str) -> RenderRequest {
         icon: None,
         text_metrics: None,
         slots: Default::default(),
+        icon_rotation: None,
         width: None,
     }
 }

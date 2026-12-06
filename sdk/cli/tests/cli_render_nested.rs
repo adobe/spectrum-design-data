@@ -189,3 +189,138 @@ fn a_slot_fills_string_icon_option_draws_the_default_icon() {
     assert_eq!(with_icon, render("{}"));
     assert!(!with_icon.contains("calendar"));
 }
+
+fn date_picker_with(with: Value) -> tempfile::TempDir {
+    let dir = tempfile::tempdir().unwrap();
+    let visuals = dir.path().join("visuals");
+    std::fs::create_dir(&visuals).unwrap();
+    for e in std::fs::read_dir(repo_root().join("packages/design-data/visuals")).unwrap() {
+        let e = e.unwrap();
+        std::fs::copy(e.path(), visuals.join(e.file_name())).unwrap();
+    }
+    let file = visuals.join("date-picker.json");
+    let mut recipe: Value = serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+    recipe["parts"]["in-field-button"]["with"] = with;
+    std::fs::write(&file, recipe.to_string()).unwrap();
+    dir
+}
+
+fn render_date_picker(dir: &tempfile::TempDir, format: &str) -> String {
+    let out = Command::cargo_bin("design-data")
+        .unwrap()
+        .current_dir(repo_root())
+        .args([
+            "render",
+            "date-picker",
+            "--format",
+            format,
+            "--visuals-path",
+        ])
+        .arg(dir.path().join("visuals"))
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    String::from_utf8(out.stdout).unwrap()
+}
+
+#[test]
+fn a_nested_icon_rotation_turns_only_the_chevron() {
+    let draw = |rotation: i64| {
+        let dir =
+            date_picker_with(serde_json::json!({"icon": "chevron", "iconRotation": rotation}));
+        let scene: Value = serde_json::from_str(&render_date_picker(&dir, "scene")).unwrap();
+        (scene, render_date_picker(&dir, "svg"))
+    };
+    let (right, right_svg) = draw(0);
+    let (left, left_svg) = draw(180);
+    let rotation = |s: &Value| {
+        let n = s["nodes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|n| n["part"] == "in-field-button.icon")
+            .unwrap();
+        (n["rotation"].as_f64(), n["icon"]["name"].clone())
+    };
+    assert_eq!(rotation(&right), (Some(0.0), "chevron".into()));
+    assert_eq!(rotation(&left), (Some(180.0), "chevron".into()));
+    // The two scenes differ in that one number and nothing else.
+    let strip = |mut s: Value| {
+        for n in s["nodes"].as_array_mut().unwrap() {
+            if n["part"] == "in-field-button.icon" {
+                n["rotation"] = Value::Null;
+            }
+        }
+        s
+    };
+    assert_ne!(right, left);
+    assert_eq!(strip(right), strip(left));
+    assert!(!right_svg.contains("rotate("), "0 draws upright");
+    let turn = left_svg
+        .split("rotate(180 ")
+        .nth(1)
+        .expect("180 turns the icon");
+    // The rotation is about the center of the icon box, so the right-pointing chevron faces left.
+    let center: Vec<f64> = turn
+        .split(')')
+        .next()
+        .unwrap()
+        .split(' ')
+        .map(|v| v.parse().unwrap())
+        .collect();
+    assert_eq!(center.len(), 2);
+    assert_eq!(
+        left_svg.replace(
+            &format!(" transform=\"rotate(180 {} {})\"", center[0], center[1]),
+            ""
+        ),
+        right_svg
+    );
+}
+
+#[test]
+fn a_nested_icon_rotation_is_not_added_to_the_part_rotation() {
+    let dir = date_picker_with(serde_json::json!({"icon": true, "iconRotation": 90}));
+    let plain = date_picker_with(serde_json::json!({"icon": true}));
+    // The in-field button's own chevron is 90 already: 90 changes nothing, 270 does.
+    assert_eq!(
+        render_date_picker(&dir, "svg"),
+        render_date_picker(&plain, "svg")
+    );
+    let up = date_picker_with(serde_json::json!({"icon": true, "iconRotation": 270}));
+    assert!(render_date_picker(&up, "svg").contains("rotate(270 "));
+}
+
+#[test]
+fn a_slot_fills_icon_rotation_option_changes_nothing() {
+    let render = |options: &str| {
+        let slots =
+            format!(r#"{{"default":[{{"component":"action-button","options":{options}}}]}}"#);
+        let out = Command::cargo_bin("design-data")
+            .unwrap()
+            .current_dir(repo_root())
+            .args([
+                "render",
+                "action-group",
+                "--format",
+                "scene",
+                "--slots",
+                &slots,
+            ])
+            .output()
+            .unwrap();
+        assert!(out.status.success());
+        String::from_utf8(out.stdout).unwrap()
+    };
+    let base = render("{}");
+    for options in [
+        r#"{"iconRotation":180}"#,
+        r#"{"icon":true,"iconRotation":90}"#,
+    ] {
+        assert_eq!(render(options), base, "{options}");
+    }
+}
