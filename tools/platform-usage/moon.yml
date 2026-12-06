@@ -14,6 +14,7 @@ tasks:
       - "drift.mjs"
       - "figma-extract.mjs"
       - "package.json"
+      - "/platforms/figma/*"
   # Needs a built design-data CLI; about 30 s. Prints the markdown report to stdout.
   report:
     command: [node, report.mjs]
@@ -29,7 +30,7 @@ tasks:
     command: [node, include-names.mjs, --check]
     options:
       runInCI: false
-  # Needs FIGMA_TOKEN (env or the env file). GET requests only. Rewrites platforms/figma/*.figma.json when a file's variables changed.
+  # Needs FIGMA_TOKEN (env or the env file). GET requests only. Rewrites platforms/figma/*.figma.json and *.snapshot.json when a file's variables changed.
   figma-extract:
     command: [node, figma-extract.mjs]
     options:

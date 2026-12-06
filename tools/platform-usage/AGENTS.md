@@ -18,6 +18,11 @@ node tools/platform-usage/include-names.mjs --cli <design-data binary>   # platf
 node tools/platform-usage/drift.mjs [--format json]                  # are the committed usage.json files stale? exit 0 current, 2 behind
 ```
 
+<<<<<<< HEAD
 Drift schedule (MacBook, daily): `git fetch --tags` in each clone, then `drift.mjs --format json`. Exit 2: run `usage-extract.mjs --only <id>` for the platforms the table lists; run the AI structure check only when the extractor reports a changed `structureHash`. Mobile clones are read locally only; a missing clone prints `skipped: no local clone` and does not count toward the exit code.
 
-Drift exit codes: `0` every platform that ran is current, `2` any `newer-release`, `stale-by-age` or `no-usage-file`, `1` usage or config (bad flag, unknown platform, missing clone with `--only`, mobile with `--remote`, none could run), `4` malformed stamp. A platform skipped for a missing clone does not count. An unchanged release is never flagged by age; age matters only for the weekly `next` snapshot (14 days) or a clone with no tags.
+# Drift exit codes: `0` every platform that ran is current, `2` any `newer-release`, `stale-by-age` or `no-usage-file`, `1` usage or config (bad flag, unknown platform, missing clone with `--only`, mobile with `--remote`, none could run), `4` malformed stamp. A platform skipped for a missing clone does not count. An unchanged release is never flagged by age; age matters only for the weekly `next` snapshot (14 days) or a clone with no tags.
+
+The Figma extractor writes `platforms/figma/<id>.figma.json` and `<id>.snapshot.json` (reduced raw form for `design-data figma diff --snapshot`). Keep the snapshot to the fields the diff loader reads (`reduce` in `lib/figma.mjs`); a new field the diff starts to read needs a `reduce` change and a test. Never call a non-GET endpoint: the token has write scope.
+
+> > > > > > > origin/main

@@ -34,75 +34,80 @@ import { run as runCli, writeAtomic } from "../lib/figma-run.mjs";
 
 const mode = (modeId, name) => ({ modeId, name });
 const alias = (id) => ({ type: "VARIABLE_ALIAS", id });
-const meta = () => ({
-  variableCollections: {
-    C1: {
-      id: "C1",
-      name: "Palette",
-      defaultModeId: "m1",
-      modes: [mode("m1", "Light"), mode("m2", "Dark")],
-    },
-    C2: {
-      id: "C2",
-      name: "Layout",
-      defaultModeId: "m3",
-      modes: [mode("m3", "Mobile")],
-    },
-  },
-  variables: {
-    a: {
-      id: "a",
-      name: "Palette/Gray/25",
-      variableCollectionId: "C1",
-      valuesByMode: {
-        m1: { r: 1, g: 1, b: 1, a: 1 },
-        m2: { r: 0, g: 0, b: 0, a: 1 },
+const withTypes = (m) => {
+  for (const v of Object.values(m.variables)) v.resolvedType ??= "FLOAT";
+  return m;
+};
+const meta = () =>
+  withTypes({
+    variableCollections: {
+      C1: {
+        id: "C1",
+        name: "Palette",
+        defaultModeId: "m1",
+        modes: [mode("m1", "Light"), mode("m2", "Dark")],
+      },
+      C2: {
+        id: "C2",
+        name: "Layout",
+        defaultModeId: "m3",
+        modes: [mode("m3", "Mobile")],
       },
     },
-    op: {
-      id: "op",
-      name: "Opacity/65",
-      variableCollectionId: "C2",
-      valuesByMode: { m3: 65 },
-    },
-    t: {
-      id: "t",
-      name: "Component/Button/Bg",
-      variableCollectionId: "C1",
-      valuesByMode: {
-        m1: { color: alias("a"), opacity: alias("op") },
-        m2: alias("a"),
+    variables: {
+      a: {
+        id: "a",
+        name: "Palette/Gray/25",
+        variableCollectionId: "C1",
+        valuesByMode: {
+          m1: { r: 1, g: 1, b: 1, a: 1 },
+          m2: { r: 0, g: 0, b: 0, a: 1 },
+        },
+      },
+      op: {
+        id: "op",
+        name: "Opacity/65",
+        variableCollectionId: "C2",
+        valuesByMode: { m3: 65 },
+      },
+      t: {
+        id: "t",
+        name: "Component/Button/Bg",
+        variableCollectionId: "C1",
+        valuesByMode: {
+          m1: { color: alias("a"), opacity: alias("op") },
+          m2: alias("a"),
+        },
+      },
+      ws: {
+        id: "ws",
+        name: "Component/Button/Fg",
+        codeSyntax: { WEB: "button-fg" },
+        variableCollectionId: "C2",
+        valuesByMode: { m3: 12 },
+      },
+      hid: {
+        id: "hid",
+        name: "Hidden/x",
+        hiddenFromPublishing: true,
+        variableCollectionId: "C2",
+        valuesByMode: { m3: 1 },
+      },
+      rem: {
+        id: "rem",
+        name: "Remote/y",
+        remote: true,
+        variableCollectionId: "C2",
+        valuesByMode: { m3: 1 },
+      },
+      ur: {
+        id: "ur",
+        name: "Component/Button/Ur",
+        variableCollectionId: "C2",
+        valuesByMode: { m3: alias("gone") },
       },
     },
-    ws: {
-      id: "ws",
-      name: "Component/Button/Fg",
-      codeSyntax: { WEB: "button-fg" },
-      variableCollectionId: "C2",
-      valuesByMode: { m3: 12 },
-    },
-    hid: {
-      id: "hid",
-      name: "Hidden/x",
-      hiddenFromPublishing: true,
-      variableCollectionId: "C2",
-      valuesByMode: { m3: 1 },
-    },
-    rem: {
-      id: "rem",
-      name: "Remote/y",
-      remote: true,
-      variableCollectionId: "C2",
-      valuesByMode: { m3: 1 },
-    },
-    ur: {
-      id: "ur",
-      name: "Component/Button/Ur",
-      variableCollectionId: "C2",
-      valuesByMode: { m3: alias("gone") },
-    },
-  },
-});
+  });
 const src = { fileKey: "K", fileName: "F", version: "1", lastModified: "t" };
 const run = (m, rule = "codesyntax-web") =>
   extract(m, { platform: "ios", rule, source: src });

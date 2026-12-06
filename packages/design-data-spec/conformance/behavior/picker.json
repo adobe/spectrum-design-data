@@ -1,0 +1,383 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "picker",
+  "pins": {
+    "state": ["isOpen"],
+    "wcag": [
+      {
+        "criterion": "1.3.1",
+        "level": "A",
+        "title": "Info and Relationships"
+      },
+      {
+        "criterion": "2.1.1",
+        "level": "A",
+        "title": "Keyboard"
+      },
+      {
+        "criterion": "4.1.2",
+        "level": "A",
+        "title": "Name, Role, Value"
+      }
+    ],
+    "parts": {
+      "field": {
+        "role": "combobox",
+        "focus": "tab-stop",
+        "handles": ["navigate-options", "activate", "dismiss"]
+      },
+      "menu-container": {
+        "focus": "none",
+        "handles": ["navigate-options", "dismiss"]
+      }
+    }
+  },
+  "vectors": [
+    {
+      "name": "opening focuses the selected item",
+      "start": {
+        "items": [
+          {},
+          {
+            "isSelected": true
+          },
+          {}
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "item",
+          "focused": 1,
+          "facets": {
+            "open": true
+          },
+          "emit": [
+            {
+              "change": {
+                "isOpen": true
+              }
+            }
+          ],
+          "relations": [
+            {
+              "from": {
+                "part": "field"
+              },
+              "kind": "controls",
+              "to": {
+                "part": "menu-container"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "opening with nothing selected focuses the first item",
+      "start": {
+        "items": [{}, {}, {}],
+        "focused": 2
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "item",
+          "focused": 0
+        }
+      ]
+    },
+    {
+      "name": "the first and last intents focus the first and last enabled item of an open picker",
+      "start": {
+        "items": [
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        },
+        {
+          "intent": "navigate-last"
+        },
+        {
+          "intent": "navigate-first"
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "focused": 2
+        },
+        {
+          "after": 3,
+          "focused": 1
+        }
+      ]
+    },
+    {
+      "name": "dismiss on a closed picker does nothing",
+      "start": {
+        "items": [{}, {}]
+      },
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": false
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "ArrowDown on a closed picker opens it on the selected item",
+      "start": {
+        "items": [
+          {},
+          {
+            "isSelected": true
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "item",
+          "focused": 1,
+          "facets": {
+            "open": true
+          },
+          "emit": [
+            {
+              "change": {
+                "isOpen": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ArrowUp on a closed picker opens it on the last item",
+      "start": {
+        "items": [{}, {}, {}]
+      },
+      "steps": [
+        {
+          "intent": "navigate-previous"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "item",
+          "focused": 2,
+          "facets": {
+            "open": true
+          },
+          "emit": [
+            {
+              "change": {
+                "isOpen": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "opening skips a disabled first item",
+      "start": {
+        "items": [
+          {
+            "isDisabled": true
+          },
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1
+        }
+      ]
+    },
+    {
+      "name": "choosing the selected item keeps it selected and closes the popup",
+      "start": {
+        "items": [
+          {},
+          {
+            "isSelected": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        },
+        {
+          "item": 1,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "facets": {
+            "open": false
+          },
+          "items": [
+            {
+              "selected": false
+            },
+            {
+              "selected": true
+            }
+          ],
+          "emit": [
+            {
+              "change": {
+                "isOpen": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a disabled item chooses nothing and the popup stays open",
+      "start": {
+        "items": [
+          {},
+          {
+            "isDisabled": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        },
+        {
+          "item": 1,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "facets": {
+            "open": true
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "the field exposes aria-expanded from the open state and the options aria-selected and aria-disabled",
+      "start": {
+        "items": [
+          {
+            "isSelected": true
+          },
+          {
+            "isDisabled": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        },
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "aria": {
+            "aria-expanded": "true"
+          },
+          "itemRole": "option",
+          "itemAria": [
+            {
+              "aria-selected": "true",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-selected": "false",
+              "aria-disabled": "true"
+            }
+          ]
+        },
+        {
+          "after": 2,
+          "aria": {
+            "aria-expanded": "false"
+          }
+        }
+      ]
+    },
+    {
+      "name": "known limit (pinned, not APG): Tab is not modeled, so the open popup stays open until the host closes it",
+      "start": {
+        "items": [{}, {}]
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        },
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "facets": {
+            "open": true
+          }
+        }
+      ]
+    }
+  ]
+}
