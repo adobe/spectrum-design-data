@@ -780,7 +780,11 @@
       "component": "checkbox",
       "part": "box",
       "property": "color",
-      "attribute": "background"
+      "attribute": "background",
+      "options": {
+        "isSelected": false,
+        "isIndeterminate": false
+      }
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -792,7 +796,11 @@
       "component": "checkbox",
       "part": "box",
       "property": "color",
-      "attribute": "background"
+      "attribute": "background",
+      "options": {
+        "isSelected": false,
+        "isIndeterminate": false
+      }
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -804,7 +812,11 @@
       "component": "checkbox",
       "part": "box",
       "property": "color",
-      "attribute": "background"
+      "attribute": "background",
+      "options": {
+        "isSelected": false,
+        "isIndeterminate": false
+      }
     },
     "context": "Control",
     "contextRole": ["control"],

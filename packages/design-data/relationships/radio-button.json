@@ -667,7 +667,10 @@
       "component": "radio-button",
       "part": "control",
       "property": "color",
-      "attribute": "background"
+      "attribute": "background",
+      "options": {
+        "isSelected": false
+      }
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -679,7 +682,10 @@
       "component": "radio-button",
       "part": "control",
       "property": "color",
-      "attribute": "background"
+      "attribute": "background",
+      "options": {
+        "isSelected": false
+      }
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -691,7 +697,10 @@
       "component": "radio-button",
       "part": "control",
       "property": "color",
-      "attribute": "background"
+      "attribute": "background",
+      "options": {
+        "isSelected": false
+      }
     },
     "context": "Control",
     "contextRole": ["control"],
