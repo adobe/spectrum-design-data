@@ -1,0 +1,17 @@
+# Copyright 2026 Adobe. All rights reserved.
+# Licensed under the Apache License, Version 2.0.
+$schema: "https://moonrepo.dev/schemas/project.json"
+layer: tool
+tasks:
+  test:
+    command: [pnpm, ava]
+    inputs:
+      - "lib/**/*"
+      - "test/**/*"
+      - "report.mjs"
+      - "package.json"
+  # Needs a built design-data CLI; about 30 s. Prints the markdown report to stdout.
+  report:
+    command: [node, report.mjs]
+    options:
+      runInCI: false

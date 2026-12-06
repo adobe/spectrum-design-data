@@ -353,6 +353,15 @@
       "summary": "Captures platform reference renderings (iOS simulator, Storybook) for comparison with renderer output. Images stay out of the repo."
     },
     {
+      "path": "tools/platform-usage",
+      "kind": "area",
+      "audience": "maintainer",
+      "lifecycle": "active",
+      "published": false,
+      "llms": false,
+      "summary": "Deterministic report of how much of the foundation each platform manifest ships, with platform-level rollups."
+    },
+    {
       "path": "tools/release-analyzer",
       "kind": "package",
       "audience": "maintainer",
