@@ -30,9 +30,9 @@ Regenerating the same snapshot always produces a small diff: the iOS value-diffe
 
 Operational notes on the lock:
 
-- The lock file holds a random owner token and only its owner removes it. Taking over a stale lock happens inside a second mutex (`history.jsonl.lock.takeover/`, an exclusively created directory) that re-checks the lock's age before removing anything, so two runs cannot both take a stale lock and a fresh lock is never deleted.
-- A run killed with SIGKILL leaves its lock behind and blocks retries until the lock is 60 seconds old; delete `history.jsonl.lock` to retry sooner.
-- The lock is held for the whole read, validation and write, so a slow disk lengthens the wait for other runs, which stop instead of queueing.
-- The age check compares the lock file's modification time with the local clock, so on a network file system with clock skew between machines a lock can look stale early or late. Run `history` from one machine.
-- Shares in the history (`unionShare`, `intersectionShare`, `shipped.share`, `used.share`) are percentages from 0 to 100; `jaccard` is from 0 to 1. Platform keys must match `^[a-z0-9][a-z0-9-]*$`.
-- The lock, takeover directory and temp files are git-ignored.
+* The lock file holds a random owner token and only its owner removes it. Taking over a stale lock happens inside a second mutex (`history.jsonl.lock.takeover/`, an exclusively created directory) that re-checks the lock's age before removing anything, so two runs cannot both take a stale lock and a fresh lock is never deleted.
+* A run killed with SIGKILL leaves its lock behind and blocks retries until the lock is 60 seconds old; delete `history.jsonl.lock` to retry sooner.
+* The lock is held for the whole read, validation and write, so a slow disk lengthens the wait for other runs, which stop instead of queueing.
+* The age check compares the lock file's modification time with the local clock, so on a network file system with clock skew between machines a lock can look stale early or late. Run `history` from one machine.
+* Shares in the history (`unionShare`, `intersectionShare`, `shipped.share`, `used.share`) are percentages from 0 to 100; `jaccard` is from 0 to 1. Platform keys must match `^[a-z0-9][a-z0-9-]*$`.
+* The lock, takeover directory and temp files are git-ignored.

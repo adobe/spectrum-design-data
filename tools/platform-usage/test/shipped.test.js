@@ -13,6 +13,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -25,6 +26,7 @@ import {
   classifyPlatform,
   liveNameIndex,
   loadUsage,
+  MAX_USAGE_BYTES,
   parseUsage,
   shippedFromUsage,
 } from "../lib/shipped.mjs";
@@ -75,8 +77,8 @@ test("parseUsage refuses a shape it does not know, naming the platform", (t) => 
   bad([], /not a JSON object/);
   bad(raw({ schemaVersion: 2 }), /schemaVersion 2 is not 1/);
   bad(raw({ schemaVersion: undefined }), /schemaVersion/);
-  bad(raw({ source: undefined }), /source needs repo, ref and sha/);
-  bad(raw({ source: { repo: "r", ref: "v1" } }), /source needs/);
+  bad(raw({ source: undefined }), /source is not an object/);
+  bad(raw({ source: { repo: "r", ref: "v1" } }), /source.sha is missing/);
   bad(raw({ names: "a" }), /names is not an array of strings/);
   bad(raw({ names: ["a", 1] }), /names is not an array of strings/);
   bad(raw({ referenced: {} }), /referenced needs tokenCalls and cssVars/);
@@ -279,23 +281,45 @@ test("a platform with no manifest never enters the overlap or the group rollups"
   t.is(wide.platforms.android.metrics.shippedShare, 100);
 });
 
-test("used notes say an older used figure is not comparable", (t) => {
-  t.true(
-    buildReport(input).notes.some(
-      (n) => n.includes("864 records / 47.4%") && n.includes("not a drop"),
+const oldLine = (date, used) => {
+  const e = compactReport(buildReport(input));
+  e.asOf = { ...e.asOf, date };
+  e.snapshot = date;
+  for (const p of Object.values(e.platforms)) {
+    delete p.shippedSource;
+    delete p.shippedNames;
+    delete p.usedSource;
+  }
+  e.platforms["web-components"].used = used;
+  return e;
+};
+const newLine = (date) => {
+  const e = compactReport(buildReport(input));
+  e.asOf = { ...e.asOf, date };
+  e.snapshot = date;
+  return e;
+};
+
+test("the not-comparable note appears only while the newest history line used the earlier method", (t) => {
+  const note = (history) =>
+    buildReport({ ...input, history }).notes.filter((n) =>
+      n.includes("not a drop"),
+    );
+  const old = oldLine("2026-12-05", { liveRecords: 864, share: 47.4 });
+  const [one] = note([old]);
+  t.regex(one, /history line of 2026-12-05 measured web-components used/);
+  t.regex(one, /\(864 records \/ 47.4%\)/);
+  t.deepEqual(note([old, newLine("2027-01-05")]), []);
+  t.is(note([newLine("2027-01-05"), old]).length, 0);
+  t.deepEqual(note([]), []);
+  t.deepEqual(note(undefined), []);
+  t.deepEqual(note([oldLine("2026-12-05", "not measured")]), []);
+  t.is(
+    note([oldLine("2026-11-01", { liveRecords: 1, share: 2 })])[0].includes(
+      "1 records",
     ),
+    true,
   );
-  const none = buildReport({
-    ...input,
-    platforms: {
-      ...platforms,
-      "web-components": {
-        ...platforms["web-components"],
-        usage: { ...usages["web-components"], referenced: null },
-      },
-    },
-  });
-  t.false(none.notes.some((n) => n.includes("not a drop")));
 });
 
 test("a platform with neither records nor usage is refused", (t) => {
@@ -325,10 +349,13 @@ test("markdown shows the source, the comparison and n/a for a platform without a
     md,
     /\| Manifest-applied share \(comparison\) \| n\/a \| 50% \(2\) \|/,
   );
-  t.regex(md, /\| Names the package defines \| 3 \| 3 \| not recorded \| 6 \|/);
   t.regex(
     md,
-    /Defined names that are deprecated-only in the foundation \| 0 \| 0 \| not recorded \| 1 \|/,
+    /\| Names the package defines \| 3 \| 3 \| n\/a \(no usage.json\) \| 6 \|/,
+  );
+  t.regex(
+    md,
+    /Defined names that are deprecated-only in the foundation \| 0 \| 0 \| n\/a \(no usage.json\) \| 1 \|/,
   );
   t.regex(md, /not measured \(no component-code references recorded\)/);
   t.regex(md, /\*\*android\*\*: n\/a \(no manifest\)/);
@@ -387,19 +414,6 @@ test("a report written before usage.json was the source still compacts", (t) => 
   t.deepEqual(validateHistoryText(`${toLine(e)}\n`), []);
 });
 
-test("the history schema bounds the new fields", (t) => {
-  const e = compactReport(buildReport(inputWithAndroid));
-  const bad = (edit) => {
-    const c = JSON.parse(JSON.stringify(e));
-    edit(c);
-    return validateHistoryText(`${toLine(c)}\n`).length > 0;
-  };
-  t.true(bad((c) => (c.platforms.ios.shippedSource.kind = "other")));
-  t.true(bad((c) => (c.platforms.ios.shipped.platformOnly = "x")));
-  t.true(bad((c) => (c.platforms.ios.wireframeApplied = -1)));
-  t.false(bad((c) => (c.platforms.ios.usedSource = null)));
-});
-
 const withRoot = (files, fn) => {
   const root = mkdtempSync(join(tmpdir(), "shipped-"));
   try {
@@ -447,11 +461,11 @@ test("classifyPlatform: a configured manifest is full, a usage.json alone is usa
   );
   t.deepEqual(
     classifyPlatform({ hasManifest: false, configured: false, usage: u }),
-    { mode: "usage-only" },
+    { mode: "usage-only", manifest: "missing" },
   );
   t.deepEqual(
     classifyPlatform({ hasManifest: true, configured: false, usage: u }),
-    { mode: "usage-only" },
+    { mode: "usage-only", manifest: "not-configured" },
   );
   t.deepEqual(
     classifyPlatform({ hasManifest: false, configured: false, usage: null }),
@@ -461,4 +475,190 @@ test("classifyPlatform: a configured manifest is full, a usage.json alone is usa
     classifyPlatform({ hasManifest: true, configured: false, usage: null }),
     { mode: "skipped", reason: "no .design-data.toml entry, no usage.json" },
   );
+});
+
+test("parseUsage names the missing source field and checks its type, date and kind", (t) => {
+  const src = (over) => raw({ source: { ...raw().source, ...over } });
+  const bad = (json, re) =>
+    t.throws(() => parseUsage("p", json), { message: re });
+  for (const k of ["repo", "ref", "sha"]) {
+    bad(src({ [k]: undefined }), new RegExp(`source\\.${k} is missing`));
+    bad(
+      src({ [k]: "" }),
+      new RegExp(`source\\.${k} is missing or not a non-empty string`),
+    );
+    bad(src({ [k]: 7 }), new RegExp(`source\\.${k}`));
+  }
+  bad(raw({ source: "x" }), /source is not an object/);
+  bad(raw({ source: [] }), /source is not an object/);
+  bad(raw({ source: null }), /source is not an object/);
+  bad(src({ date: {} }), /source.date is not a YYYY-MM-DD string/);
+  bad(src({ date: "2026-1-1" }), /source.date/);
+  bad(src({ date: 20260101 }), /source.date/);
+  bad(src({ kind: "beta" }), /source.kind is not one of release, next/);
+  t.is(
+    parseUsage("p", src({ kind: "next", date: "2026-02-03" })).source.kind,
+    "next",
+  );
+  t.is(
+    parseUsage("p", src({ kind: undefined, date: undefined })).source.date,
+    null,
+  );
+});
+
+test("parseUsage dedupes and sorts referenced names", (t) => {
+  const u = parseUsage(
+    "p",
+    raw({
+      referenced: { tokenCalls: ["b", "a", "b"], cssVars: ["d", "c", "d"] },
+    }),
+  );
+  t.deepEqual(u.referenced, { tokenNames: ["a", "b"], varNames: ["c", "d"] });
+});
+
+test("a live record with a deprecated legacy alias: the alias ships nothing", (t) => {
+  const entries = [
+    ...legacyEntries,
+    { legacyKey: "n-f1-old", uuid: "f1", source: "token", deprecated: true },
+  ];
+  const { byName } = liveNameIndex(foundation, entries);
+  t.false(byName.has("n-f1-old"));
+  const s = shippedFromUsage(foundation, entries, ["n-f1-old"]);
+  t.is(s.shippedLive, 0);
+  t.deepEqual(s.names, {
+    defined: 1,
+    live: 0,
+    deprecatedOnly: 1,
+    otherEntries: 0,
+    notInFoundation: 0,
+  });
+});
+
+test("loadUsage refuses a symlink, a dangling symlink, a non-file, an oversize file and an unreadable path, naming the file", (t) => {
+  withRoot(
+    {
+      "platforms/real/usage.json": JSON.stringify(raw()),
+      "platforms/file": "x",
+    },
+    (root) => {
+      const d = (id) => join(root, "platforms", id);
+      mkdirSync(d("link"), { recursive: true });
+      symlinkSync(join(d("real"), "usage.json"), join(d("link"), "usage.json"));
+      mkdirSync(d("dangling"), { recursive: true });
+      symlinkSync(
+        join(root, "nowhere.json"),
+        join(d("dangling"), "usage.json"),
+      );
+      mkdirSync(join(d("dir"), "usage.json"), { recursive: true });
+      mkdirSync(d("big"), { recursive: true });
+      writeFileSync(
+        join(d("big"), "usage.json"),
+        Buffer.alloc(MAX_USAGE_BYTES + 1, 32),
+      );
+      const err = (id, re) =>
+        t.throws(() => loadUsage(root, id), { message: re });
+      err("link", /platforms\/link\/usage.json: is a symlink/);
+      err("dangling", /platforms\/dangling\/usage.json: is a symlink/);
+      err("dir", /platforms\/dir\/usage.json: is not a regular file/);
+      err("big", /platforms\/big\/usage.json: is larger than 10485760 bytes/);
+      err("file", /platforms\/file\/usage.json: cannot be read \(ENOTDIR\)/);
+      t.is(loadUsage(root, "absent"), null);
+      t.deepEqual(loadUsage(root, "real").names, ["a", "b"]);
+      writeFileSync(
+        join(d("big"), "usage.json"),
+        Buffer.alloc(MAX_USAGE_BYTES, 32),
+      );
+      t.throws(() => loadUsage(root, "big"), { message: /not valid JSON/ });
+    },
+  );
+});
+
+test("classifyPlatform says why a platform is usage-only", (t) => {
+  const u = parseUsage("p", raw());
+  t.is(
+    classifyPlatform({ hasManifest: false, configured: false, usage: u })
+      .manifest,
+    "missing",
+  );
+  t.is(
+    classifyPlatform({ hasManifest: true, configured: false, usage: u })
+      .manifest,
+    "not-configured",
+  );
+});
+
+test("a manifest not in .design-data.toml is reported as usage-only, not silently", (t) => {
+  const r = buildReport({
+    ...input,
+    platforms: {
+      ...platforms,
+      android: { usage: usages.android, manifestState: "not-configured" },
+    },
+  });
+  t.true(
+    r.notes.some((n) =>
+      n.startsWith("Manifest not in .design-data.toml (android)"),
+    ),
+  );
+  t.false(r.notes.some((n) => n.startsWith("No manifest")));
+  const both = buildReport({
+    ...input,
+    platforms: {
+      ...platforms,
+      android: { usage: usages.android, manifestState: "not-configured" },
+      extra: { usage: usages.android, manifestState: "missing" },
+    },
+  });
+  t.true(both.notes.some((n) => n.startsWith("No manifest (extra)")));
+  t.true(
+    both.notes.some((n) =>
+      n.startsWith("Manifest not in .design-data.toml (android)"),
+    ),
+  );
+});
+
+test("a platform with no usage.json is labelled manifest-derived, not 'names the package defines'", (t) => {
+  const md = renderMarkdown(buildReport(input));
+  t.regex(md, /\*\*50%\*\* \(2\) \(manifest-applied, no usage.json\)/);
+  t.regex(
+    md,
+    /\| Names the package defines \| 3 \| n\/a \(no usage.json\) \| 6 \|/,
+  );
+  t.regex(
+    md,
+    /\*\*Shipped: share of live foundation\*\* \(names the package defines in usage.json; manifest-applied where marked\)/,
+  );
+  t.notRegex(md, /\*\*75%\*\* \(3\) \(manifest-applied/);
+  t.notRegex(md, /Defined names[^\n]*not recorded/);
+});
+
+test("the history schema bounds every new field", (t) => {
+  const e = compactReport(buildReport(inputWithAndroid));
+  const fails = (edit) => {
+    const c = JSON.parse(JSON.stringify(e));
+    edit(c);
+    return validateHistoryText(`${toLine(c)}\n`).length > 0;
+  };
+  const ios = (c) => c.platforms.ios;
+  const wc = (c) => c.platforms["web-components"];
+  t.deepEqual(validateHistoryText(`${toLine(e)}\n`), []);
+  t.true(fails((c) => (ios(c).shipped.manifestLive = -1)));
+  t.true(fails((c) => (ios(c).shipped.manifestLive = 1.5)));
+  t.true(fails((c) => (ios(c).shipped.manifestShare = 100.1)));
+  t.true(fails((c) => (ios(c).shipped.manifestShare = -1)));
+  t.true(fails((c) => delete ios(c).shippedSource.kind));
+  t.true(fails((c) => (ios(c).shippedSource.kind = "other")));
+  t.true(fails((c) => (ios(c).shippedSource.repo = "")));
+  t.true(fails((c) => (ios(c).shippedSource.ref = 3)));
+  t.true(fails((c) => (ios(c).shippedSource.sha = "")));
+  t.true(fails((c) => (ios(c).shippedSource.date = "June")));
+  t.true(fails((c) => delete wc(c).usedSource.kind));
+  t.true(fails((c) => (wc(c).usedSource.sha = "")));
+  t.true(fails((c) => (wc(c).usedSource = "x")));
+  t.true(fails((c) => (ios(c).shippedNames.live = -1)));
+  t.true(fails((c) => (ios(c).shippedNames.defined = "3")));
+  t.true(fails((c) => delete ios(c).shippedNames.notInFoundation));
+  t.true(fails((c) => (ios(c).shippedNames = [])));
+  t.false(fails((c) => (ios(c).shippedNames = null)));
+  t.false(fails((c) => (wc(c).usedSource = null)));
 });

@@ -501,3 +501,98 @@ test("a long platform-only bar on a platform other than iOS is explained generic
   );
   assert.doesNotMatch(html, /platforms\/ios\/README/);
 });
+
+const withAndroid = () => {
+  const s = snap("2026-01-10", 5);
+  s.platforms.android = plat({
+    asOf: {
+      foundationPin: "not recorded",
+      sourceRef: "not recorded",
+      sourceRefDetail: null,
+    },
+    shipped: {
+      live: 2,
+      share: 20,
+      unchanged: null,
+      overridden: null,
+      notShipped: 8,
+      platformOnly: null,
+    },
+    wireframeApplied: null,
+    valueDifferences: { names: null, unstableNames: null },
+    deprecatedReliance: "not computed",
+    shippedSource: { kind: "usage.json", ref: "v1.0.0" },
+  });
+  return s;
+};
+
+test("a platform with no manifest shows n/a, draws no bar and is not called absent", () => {
+  const html = renderPage([withAndroid()]);
+  assert.doesNotMatch(html, /Android has no platform data yet/);
+  assert.doesNotMatch(html, /Android has no data yet/);
+  assert.match(html, /Android is shown per platform only/);
+  assert.match(html, /left out of the overlap and the group figures/);
+  assert.match(html, /<strong>20%<\/strong>/);
+  assert.match(html, /<span class="pa-big">n\/a<\/span><span>Android<\/span>/);
+  assert.doesNotMatch(html, /<span class="pa-big">0%<\/span><span>Android/);
+  assert.doesNotMatch(html, /n\/a of 10/);
+  const chart = html.match(/<svg class="pa-chart"[\s\S]*?<\/svg>/)[0];
+  assert.match(chart, /Android: n\/a \(no manifest\)/);
+  assert.match(chart, /n\/a: no manifest, so the split is not computed/);
+  assert.equal((chart.match(/<rect class="pa-/g) ?? []).length, 8);
+  assert.doesNotMatch(chart, /NaN|Infinity/);
+  assert.doesNotMatch(html, /NaN|Infinity/);
+});
+
+test("a group naming a platform that is also in the snapshot says per platform only", () => {
+  const s = withAndroid();
+  assert.match(
+    renderPage([s]),
+    /Android is shown per platform only \(no manifest yet\) and not in these figures/,
+  );
+  s.platformLevel.mobile = {
+    computed: false,
+    members: [],
+    missing: ["android", "ios"],
+  };
+  assert.match(
+    renderPage([s]),
+    /not computed \(Android, iOS are shown per platform only/,
+  );
+  const gone = snap("2026-01-10", 5);
+  gone.platformLevel.mobile.missing = ["android"];
+  const html = renderPage([gone]);
+  assert.match(html, /Android has no data yet/);
+  assert.doesNotMatch(html, /shown per platform only/);
+});
+
+test("all-null counts never produce a zero-width max", () => {
+  const s = withAndroid();
+  for (const id of Object.keys(s.platforms)) {
+    s.platforms[id].shipped = {
+      live: 1,
+      share: 10,
+      unchanged: null,
+      overridden: null,
+      notShipped: 9,
+      platformOnly: null,
+    };
+  }
+  const html = renderPage([s]);
+  assert.doesNotMatch(html, /NaN|Infinity/);
+  const chart = html.match(/<svg class="pa-chart"[\s\S]*?<\/svg>/)[0];
+  assert.doesNotMatch(chart, /<rect class="pa-/);
+});
+
+test("a platform with no counts does not set the scale of the other bars", () => {
+  const s = withAndroid();
+  s.platforms.android.shipped.notShipped = 500;
+  const chart = renderPage([s]).match(
+    /<svg class="pa-chart"[\s\S]*?<\/svg>/,
+  )[0];
+  const widths = [
+    ...chart.matchAll(/<rect class="pa-[a-z]+" [^>]*width="([\d.]+)"/g),
+  ].map((m) => Number(m[1]));
+  assert.equal(widths.length, 8);
+  assert.ok(Math.abs(widths.reduce((a, b) => a + b, 0) - 2 * 580) < 0.5);
+});

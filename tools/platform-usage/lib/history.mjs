@@ -25,7 +25,7 @@ export function sortKeys(v) {
     return Object.fromEntries(
       Object.keys(v)
         .sort(byStr)
-        .map((k) => [k, sortKeys(v[k])]),
+        .map((k) => [k, sortKeys(v[k])])
     );
   }
   return v;
@@ -33,7 +33,7 @@ export function sortKeys(v) {
 
 const numbers = (o) =>
   Object.fromEntries(
-    Object.entries(o ?? {}).filter(([, x]) => typeof x === "number"),
+    Object.entries(o ?? {}).filter(([, x]) => typeof x === "number")
   );
 
 /** The snapshot key: the explicit date when given, else the repo commit. */

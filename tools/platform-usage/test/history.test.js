@@ -262,6 +262,14 @@ const REQUIRED = [
     "used",
     k,
   ]),
+  ["platforms", "web-components", "shippedSource", "kind"],
+  ...[
+    "defined",
+    "live",
+    "deprecatedOnly",
+    "otherEntries",
+    "notInFoundation",
+  ].map((k) => ["platforms", "web-components", "shippedNames", k]),
 ];
 
 const countRequired = (node) =>

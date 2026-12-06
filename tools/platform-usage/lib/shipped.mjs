@@ -11,10 +11,13 @@
 // Pure functions: no I/O, no clock. Read the committed platforms/<id>/usage.json
 // (written by the usage extractors) as the shipped and used source.
 
-import { existsSync, readFileSync } from "node:fs";
+import { lstatSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { liveFoundation, pct } from "./metrics.mjs";
 
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const KINDS = ["release", "next"];
+export const MAX_USAGE_BYTES = 10 * 1024 * 1024;
 const isStr = (v) => typeof v === "string" && v.length > 0;
 const isStrArray = (v) =>
   Array.isArray(v) && v.every((x) => typeof x === "string");
@@ -31,8 +34,17 @@ export function parseUsage(id, json) {
     bad(`schemaVersion ${JSON.stringify(json.schemaVersion)} is not 1`);
   }
   const s = json.source;
-  if (!s || !isStr(s.repo) || !isStr(s.ref) || !isStr(s.sha)) {
-    bad("source needs repo, ref and sha");
+  if (s === null || typeof s !== "object" || Array.isArray(s)) {
+    bad("source is not an object");
+  }
+  for (const k of ["repo", "ref", "sha"]) {
+    if (!isStr(s[k])) bad(`source.${k} is missing or not a non-empty string`);
+  }
+  if (s.date != null && !(typeof s.date === "string" && DATE.test(s.date))) {
+    bad("source.date is not a YYYY-MM-DD string");
+  }
+  if (s.kind != null && !KINDS.includes(s.kind)) {
+    bad(`source.kind is not one of ${KINDS.join(", ")}`);
   }
   if (!isStrArray(json.names)) bad("names is not an array of strings");
   const r = json.referenced;
@@ -118,27 +130,48 @@ export const sourceTag = (u) => ({
   date: u.source.date,
 });
 
-/** The parsed platforms/<id>/usage.json under `root`, or null when the platform has none. */
+/**
+ * The parsed platforms/<id>/usage.json under `root`, or null when the platform
+ * has none (only ENOENT). A symlink, a non-file or a file over MAX_USAGE_BYTES
+ * is an error naming the file.
+ */
 export function loadUsage(root, id) {
-  const p = join(root, "platforms", id, "usage.json");
-  if (!existsSync(p)) return null;
+  const rel = `platforms/${id}/usage.json`;
+  const p = join(root, rel);
+  let st;
+  try {
+    st = lstatSync(p);
+  } catch (e) {
+    if (e.code === "ENOENT") return null;
+    throw new Error(`${rel}: cannot be read (${e.code ?? e.name})`);
+  }
+  if (st.isSymbolicLink()) throw new Error(`${rel}: is a symlink`);
+  if (!st.isFile()) throw new Error(`${rel}: is not a regular file`);
+  if (st.size > MAX_USAGE_BYTES) {
+    throw new Error(`${rel}: is larger than ${MAX_USAGE_BYTES} bytes`);
+  }
   let json;
   try {
     json = JSON.parse(readFileSync(p, "utf8"));
   } catch (e) {
-    throw new Error(`platforms/${id}/usage.json: not valid JSON (${e.name})`);
+    throw new Error(`${rel}: not valid JSON (${e.name})`);
   }
   return parseUsage(id, json);
 }
 
 /**
  * How a platform enters the report: `full` (a configured manifest: records and
- * value differences), `usage-only` (no usable manifest, but a usage.json: shipped
- * and names only) or `skipped` with the reason.
+ * value differences), `usage-only` (a usage.json but no usable manifest: shipped
+ * and names only; `manifest` says why) or `skipped` with the reason.
  */
 export function classifyPlatform({ hasManifest, configured, usage }) {
   if (hasManifest && configured) return { mode: "full" };
-  if (usage) return { mode: "usage-only" };
+  if (usage) {
+    return {
+      mode: "usage-only",
+      manifest: hasManifest ? "not-configured" : "missing",
+    };
+  }
   return {
     mode: "skipped",
     reason: `${hasManifest ? "no .design-data.toml entry" : "no manifest"}, no usage.json`,

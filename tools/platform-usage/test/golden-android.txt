@@ -19,8 +19,7 @@
 - Kept legacy names: a name counts as "same-value rename" when the raw value, after following $ref, equals the replacement's value for the same scale. This is not a comparison across the four modes.
 - Stale manifest (ios): its pin differs from the pin the other platforms use, so its shipped share, overlap and rollup figures are not comparable.
 - Value differences come from the CLI's DTCG output. Entries that differ between two CLI runs are left out and counted as unstable; only the stable entries are compared. This check applies to DTCG-derived value differences only.
-- Used counts references in component code only. For web-components that is component CSS, not tokens.css (where tokens reference other tokens). History lines written before usage.json was the source (web-components 864 records / 47.4% on 2026-12-05) also counted those token-to-token references: they are not comparable, so a lower figure is not a drop.
-- No manifest (android): shipped and the names the package defines come from usage.json only; applied, overridden, platform-only, wireframe and value-difference figures are n/a. It is shown per implementation only and is left out of the pairwise overlap and the platform-level rollups until it has a manifest.
+- No manifest (android): shipped and the names the package defines come from usage.json only; applied, overridden, platform-only, wireframe and value-difference figures are n/a. It is shown per implementation only and is left out of the pairwise overlap and the platform-level rollups until it has a working manifest.
 - iOS value differences are inflated by the increased-contrast-wins-by-default bug.
 
 ## Implementation level
@@ -30,11 +29,11 @@
 | Manifest status | no manifest | stale manifest: figures not comparable (pin 0.9.0, other platforms use 1.0.0) | current | current |
 | Applied token records | n/a | 2 | 2 | 5 |
 | Foundation records excluded | n/a | 4 | 4 | 2 |
-| **Shipped: share of live foundation** (names the package defines) | **50%** (2) | **75%** (3) | **50%** (2) | **75%** (3) |
+| **Shipped: share of live foundation** (names the package defines in usage.json; manifest-applied where marked) | **50%** (2) | **75%** (3) | **50%** (2) (manifest-applied, no usage.json) | **75%** (3) |
 | **Used** (live records referenced by component code) | not measured (no component-code references recorded) | not measured (no component-code references recorded) | not measured (no component-code references recorded) | 75% (3 records, 3 names) |
-| Names the package defines | 3 | 3 | not recorded | 6 |
-| Defined names that are deprecated-only in the foundation | 0 | 0 | not recorded | 1 |
-| Defined names in no foundation record (platform-owned) | 1 | 0 | not recorded | 1 |
+| Names the package defines | 3 | 3 | n/a (no usage.json) | 6 |
+| Defined names that are deprecated-only in the foundation | 0 | 0 | n/a (no usage.json) | 1 |
+| Defined names in no foundation record (platform-owned) | 1 | 0 | n/a (no usage.json) | 1 |
 | Manifest-applied share (comparison) | n/a | 50% (2) | n/a | 75% (3) |
 | Overridden records | n/a | 0 | 0 | 1 |
 | Platform-only (extension) records | n/a | 0 | 0 | 1 |

@@ -19,11 +19,13 @@ import {
   stable,
   valueDiffs,
 } from "./metrics.mjs";
-import { shippedFromUsage, sourceTag } from "./shipped.mjs";
+import { latestSnapshot } from "./history.mjs";
+import { liveNameIndex, shippedFromUsage, sourceTag } from "./shipped.mjs";
 
 export const SCHEMA_VERSION = 1;
 const NOT_MEASURED = "not measured";
 const NOT_RECORDED = "not recorded";
+const NO_USAGE = "n/a (no usage.json)";
 
 /**
  * "Used": live, non-wireframe foundation records whose legacy name is referenced
@@ -32,14 +34,8 @@ const NOT_RECORDED = "not recorded";
  * A var() name that matches no live token is a component-local custom property.
  */
 export function usedMetrics(foundation, legacyEntries, used) {
-  const live = liveFoundation(foundation);
-  const byName = new Map();
+  const { live, byName } = liveNameIndex(foundation, legacyEntries);
   const anyEntry = new Set(legacyEntries.map((e) => e.legacyKey));
-  for (const e of legacyEntries) {
-    if (e.source !== "token" || e.deprecated || !live.has(e.uuid)) continue;
-    if (!byName.has(e.legacyKey)) byName.set(e.legacyKey, new Set());
-    byName.get(e.legacyKey).add(e.uuid);
-  }
   const tokens = new Set(used.tokenNames);
   const vars = new Set(used.varNames);
   const all = new Set([...tokens, ...vars]);
@@ -87,6 +83,29 @@ export function stalePlatforms(platforms) {
         .map(([id, v]) => [id, v]),
     ),
   };
+}
+
+/**
+ * Platforms whose `used` in the newest history line came from the earlier
+ * method (a line with no `shippedSource`). Empty once the newest line has one.
+ */
+export function oldMethodUsed(history) {
+  if (!Array.isArray(history) || !history.length) return [];
+  const latest = latestSnapshot(
+    history.map((entry, i) => ({ entry, i })).map((x) => x.entry),
+  );
+  const out = [];
+  for (const id of Object.keys(latest?.platforms ?? {}).sort()) {
+    const p = latest.platforms[id];
+    if (p.shippedSource || !p.used || typeof p.used !== "object") continue;
+    out.push({
+      id,
+      date: latest.asOf?.date ?? latest.snapshot,
+      liveRecords: p.used.liveRecords,
+      share: p.used.share,
+    });
+  }
+  return out;
 }
 
 /** Keep only dtcg entries equal in two runs; count the rest. */
@@ -232,7 +251,9 @@ export function buildReport(input) {
   ];
   if (Object.keys(stale).length) {
     notes.push(
-      `Stale manifest (${Object.keys(stale).join(", ")}): its pin differs from the pin the other platforms use, so its shipped share, overlap and rollup figures are not comparable.`,
+      `Stale manifest (${Object.keys(stale).join(
+        ", ",
+      )}): its pin differs from the pin the other platforms use, so its shipped share, overlap and rollup figures are not comparable.`,
     );
   }
   if (ids.some((id) => platforms[id].valueDifferences.unstableEntries > 0)) {
@@ -240,17 +261,35 @@ export function buildReport(input) {
       "Value differences come from the CLI's DTCG output. Entries that differ between two CLI runs are left out and counted as unstable; only the stable entries are compared. This check applies to DTCG-derived value differences only.",
     );
   }
-  if (ids.some((id) => platforms[id].used !== NOT_MEASURED)) {
+  for (const o of oldMethodUsed(input.history)) {
     notes.push(
-      "Used counts references in component code only. For web-components that is component CSS, not tokens.css (where tokens reference other tokens). History lines written before usage.json was the source (web-components 864 records / 47.4% on 2026-12-05) also counted those token-to-token references: they are not comparable, so a lower figure is not a drop.",
+      `Used counts references in component code only (web-components: component CSS, not tokens.css, where tokens reference other tokens). The history line of ${
+        o.date
+      } measured ${
+        o.id
+      } used by an earlier method that also counted those token-to-token references (${f(
+        o.liveRecords,
+      )} records / ${
+        o.share
+      }%): it is not comparable with the figure above, so a lower figure is not a drop. This note goes away once a history line is written with the current method.`,
     );
   }
   const noManifest = ids.filter(
-    (id) => !Array.isArray(input.platforms[id].records),
+    (id) =>
+      !Array.isArray(input.platforms[id].records) &&
+      input.platforms[id].manifestState !== "not-configured",
   );
+  const unconfigured = ids.filter(
+    (id) => input.platforms[id].manifestState === "not-configured",
+  );
+  const tail =
+    "shipped and the names the package defines come from usage.json only; applied, overridden, platform-only, wireframe and value-difference figures are n/a. It is shown per implementation only and is left out of the pairwise overlap and the platform-level rollups until it has a working manifest.";
   if (noManifest.length) {
+    notes.push(`No manifest (${noManifest.join(", ")}): ${tail}`);
+  }
+  if (unconfigured.length) {
     notes.push(
-      `No manifest (${noManifest.join(", ")}): shipped and the names the package defines come from usage.json only; applied, overridden, platform-only, wireframe and value-difference figures are n/a. It is shown per implementation only and is left out of the pairwise overlap and the platform-level rollups until it has a manifest.`,
+      `Manifest not in .design-data.toml (${unconfigured.join(", ")}): ${tail}`,
     );
   }
   if (ids.includes("ios")) {
@@ -308,16 +347,22 @@ export function renderMarkdown(r) {
   L.push(`- CLI version: ${a.cliVersion}`);
   if (a.date) L.push(`- Date: ${a.date}`);
   L.push(
-    `- Live, non-wireframe foundation records: ${f(a.liveNonWireframeFoundationRecords)}`,
+    `- Live, non-wireframe foundation records: ${f(
+      a.liveNonWireframeFoundationRecords,
+    )}`,
   );
   for (const id of ids) {
     const p = r.platforms[id].asOf;
     L.push(
-      `- ${id}: foundation pin ${p.foundationPin}; source ref ${p.sourceRef}${p.sourceRefDetail ? ` (${p.sourceRefDetail})` : ""}; shipped from ${src(r.platforms[id].shippedSource)}`,
+      `- ${id}: foundation pin ${p.foundationPin}; source ref ${p.sourceRef}${
+        p.sourceRefDetail ? ` (${p.sourceRefDetail})` : ""
+      }; shipped from ${src(r.platforms[id].shippedSource)}`,
     );
   }
   L.push(
-    `- Skipped: ${r.skippedPlatforms.length ? r.skippedPlatforms.join(", ") : "none"}`,
+    `- Skipped: ${
+      r.skippedPlatforms.length ? r.skippedPlatforms.join(", ") : "none"
+    }`,
   );
   L.push("", "## Notes", "", ...r.notes.map((n) => `- ${n}`), "");
   const row = (label, fn) =>
@@ -340,37 +385,46 @@ export function renderMarkdown(r) {
   );
   L.push(
     row(
-      "**Shipped: share of live foundation** (names the package defines)",
-      (p) => `**${p.metrics.shippedShare}%** (${f(p.metrics.shippedLive)})`,
+      "**Shipped: share of live foundation** (names the package defines in usage.json; manifest-applied where marked)",
+      (p) =>
+        `**${p.metrics.shippedShare}%** (${f(p.metrics.shippedLive)})${
+          p.shippedSource.kind === "manifest"
+            ? " (manifest-applied, no usage.json)"
+            : ""
+        }`,
     ),
   );
   L.push(
     row("**Used** (live records referenced by component code)", (p) =>
       p.used === NOT_MEASURED
         ? `${NOT_MEASURED} (no component-code references recorded)`
-        : `${p.used.liveRecordsUsedShare}% (${f(p.used.liveRecordsUsed)} records, ${f(p.used.resolvedNames)} names)`,
+        : `${p.used.liveRecordsUsedShare}% (${f(
+            p.used.liveRecordsUsed,
+          )} records, ${f(p.used.resolvedNames)} names)`,
     ),
   );
   L.push(
     row("Names the package defines", (p) =>
-      p.shippedNames ? f(p.shippedNames.defined) : NOT_RECORDED,
+      p.shippedNames ? f(p.shippedNames.defined) : NO_USAGE,
     ),
   );
   L.push(
     row("Defined names that are deprecated-only in the foundation", (p) =>
-      p.shippedNames ? f(p.shippedNames.deprecatedOnly) : NOT_RECORDED,
+      p.shippedNames ? f(p.shippedNames.deprecatedOnly) : NO_USAGE,
     ),
   );
   L.push(
     row("Defined names in no foundation record (platform-owned)", (p) =>
-      p.shippedNames ? f(p.shippedNames.notInFoundation) : NOT_RECORDED,
+      p.shippedNames ? f(p.shippedNames.notInFoundation) : NO_USAGE,
     ),
   );
   L.push(
     row("Manifest-applied share (comparison)", (p) =>
       p.metrics.manifestShippedShare === undefined
         ? "n/a"
-        : `${p.metrics.manifestShippedShare}% (${f(p.metrics.manifestShippedLive)})`,
+        : `${p.metrics.manifestShippedShare}% (${f(
+            p.metrics.manifestShippedLive,
+          )})`,
     ),
   );
   L.push(row("Overridden records", (p) => f(p.metrics.overridden)));
@@ -381,7 +435,13 @@ export function renderMarkdown(r) {
     row("Names with value differing from foundation (4 modes)", (p) => {
       const v = p.valueDifferences;
       if (v.names === null) return "n/a";
-      return `${f(v.names)} (${f(v.diffs)}/${f(v.compared)})${v.unstableNames ? `; ${f(v.unstableNames)} names unstable, left out; this figure varies from run to run` : ""}`;
+      return `${f(v.names)} (${f(v.diffs)}/${f(v.compared)})${
+        v.unstableNames
+          ? `; ${f(
+              v.unstableNames,
+            )} names unstable, left out; this figure varies from run to run`
+          : ""
+      }`;
     }),
   );
   L.push(
@@ -399,13 +459,33 @@ export function renderMarkdown(r) {
     const u = r.platforms[id].used;
     L.push(`### Used (${id})`, "");
     L.push(
-      `- token() names: ${f(u.tokenFunctionNames)}; resolving to a live record: ${f(u.tokenNamesResolved)}; in the dataset only as deprecated, relationship or wireframe entries: ${f(u.tokenNamesOtherEntries)}; in no dataset entry: ${f(u.tokenNamesNotInDataset.length)}${u.tokenNamesNotInDataset.length ? ` (${u.tokenNamesNotInDataset.join(", ")})` : ""}`,
+      `- token() names: ${f(
+        u.tokenFunctionNames,
+      )}; resolving to a live record: ${f(
+        u.tokenNamesResolved,
+      )}; in the dataset only as deprecated, relationship or wireframe entries: ${f(
+        u.tokenNamesOtherEntries,
+      )}; in no dataset entry: ${f(u.tokenNamesNotInDataset.length)}${
+        u.tokenNamesNotInDataset.length
+          ? ` (${u.tokenNamesNotInDataset.join(", ")})`
+          : ""
+      }`,
     );
     L.push(
-      `- var(--swc-*) names: ${f(u.varReferenceNames)}; component-local custom properties (not tokens): ${f(u.componentLocalNames)}`,
+      `- var(--swc-*) names: ${f(
+        u.varReferenceNames,
+      )}; component-local custom properties (not tokens): ${f(
+        u.componentLocalNames,
+      )}`,
     );
     L.push(
-      `- Referenced names resolving to a live token: ${f(u.resolvedNames)} of ${f(u.referencedNames)}; live records used: ${f(u.liveRecordsUsed)} (${u.liveRecordsUsedShare}%). One name can match several records (modes, scales), so records are not tokens.`,
+      `- Referenced names resolving to a live token: ${f(
+        u.resolvedNames,
+      )} of ${f(u.referencedNames)}; live records used: ${f(
+        u.liveRecordsUsed,
+      )} (${
+        u.liveRecordsUsedShare
+      }%). One name can match several records (modes, scales), so records are not tokens.`,
       "",
     );
   }
@@ -419,18 +499,32 @@ export function renderMarkdown(r) {
     L.push(
       k === "not computed"
         ? `| ${id} | not computed (no list in the platform README) | | | | | | |`
-        : `| ${id} | ${f(k.listed)} | ${f(k.deprecatedOnly)} | ${f(k.valueChanging)} | ${f(k.sameValueRename)} | ${f(k.noReplacement)} | ${f(k.replacementDeprecated)} | ${f(k.unresolved)} |`,
+        : `| ${id} | ${f(k.listed)} | ${f(k.deprecatedOnly)} | ${f(
+            k.valueChanging,
+          )} | ${f(k.sameValueRename)} | ${f(k.noReplacement)} | ${f(
+            k.replacementDeprecated,
+          )} | ${f(k.unresolved)} |`,
     );
   }
   L.push("", "### Biggest value differences", "");
   for (const id of ids) {
     const b = r.platforms[id].valueDifferences.biggest;
     L.push(
-      `**${id}**: ${r.platforms[id].valueDifferences.names === null ? "n/a (no manifest)" : b.length ? "" : "none"}`,
+      `**${id}**: ${
+        r.platforms[id].valueDifferences.names === null
+          ? "n/a (no manifest)"
+          : b.length
+            ? ""
+            : "none"
+      }`,
     );
     for (const d of b) {
       L.push(
-        `- \`${d.name}\` (${d.mode}): ${JSON.stringify(d.foundation)} -> ${JSON.stringify(d.platform)}${d.delta === null ? "" : `, max channel delta ${d.delta}/255`}`,
+        `- \`${d.name}\` (${d.mode}): ${JSON.stringify(
+          d.foundation,
+        )} -> ${JSON.stringify(d.platform)}${
+          d.delta === null ? "" : `, max channel delta ${d.delta}/255`
+        }`,
       );
     }
     L.push("");
@@ -443,12 +537,16 @@ export function renderMarkdown(r) {
   for (const p of r.pairwise.pairs) {
     const s = [p.a, p.b].filter((x) => stale.has(x));
     L.push(
-      `| ${p.a} | ${p.b} | ${f(p.both)} | ${f(p.union)} | ${p.jaccard.toFixed(2)} | ${s.length ? `${STALE} (${s.join(", ")})` : ""} |`,
+      `| ${p.a} | ${p.b} | ${f(p.both)} | ${f(p.union)} | ${p.jaccard.toFixed(
+        2,
+      )} | ${s.length ? `${STALE} (${s.join(", ")})` : ""} |`,
     );
   }
   L.push(
     "",
-    `Shared by all: ${f(r.pairwise.sharedByAll)}. Shared by none: ${f(r.pairwise.sharedByNone)}.${stale.size ? ` ${STALE} (${[...stale].join(", ")} included).` : ""}`,
+    `Shared by all: ${f(r.pairwise.sharedByAll)}. Shared by none: ${f(
+      r.pairwise.sharedByNone,
+    )}.${stale.size ? ` ${STALE} (${[...stale].join(", ")} included).` : ""}`,
     "",
   );
   const pl = r.platformLevel;
@@ -463,21 +561,41 @@ export function renderMarkdown(r) {
       continue;
     }
     L.push(
-      `Members: ${v.members.join(", ")}${v.missing.length ? `. Missing (computed from the members that exist): ${v.missing.join(", ")}` : ""}${v.members.length === 1 ? ". Single member: union equals intersection." : ""}`,
+      `Members: ${v.members.join(", ")}${
+        v.missing.length
+          ? `. Missing (computed from the members that exist): ${v.missing.join(
+              ", ",
+            )}`
+          : ""
+      }${
+        v.members.length === 1
+          ? ". Single member: union equals intersection."
+          : ""
+      }`,
       "",
     );
     if (v.staleMembers.length) {
       L.push(`${STALE} (${v.staleMembers.join(", ")}).`, "");
     }
     L.push(
-      `- Union (at least one member): ${f(v.union)} (${v.unionShare}% of foundation)`,
+      `- Union (at least one member): ${f(v.union)} (${
+        v.unionShare
+      }% of foundation)`,
     );
     L.push(
-      `- Intersection (all members): ${f(v.intersection)} (${v.intersectionShare}% of foundation)`,
+      `- Intersection (all members): ${f(v.intersection)} (${
+        v.intersectionShare
+      }% of foundation)`,
     );
     L.push(`- Kept legacy names (union): ${f(v.keptLegacyNamesUnion)}`);
     L.push(
-      `- Recipe gaps (total): ${f(v.recipeGaps.total)}${v.recipeGaps.total === NOT_RECORDED ? ` (members with data: ${v.recipeGaps.membersWithData.join(", ") || "none"})` : ` (members included: ${v.recipeGaps.membersWithData.join(", ")})`}`,
+      `- Recipe gaps (total): ${f(v.recipeGaps.total)}${
+        v.recipeGaps.total === NOT_RECORDED
+          ? ` (members with data: ${
+              v.recipeGaps.membersWithData.join(", ") || "none"
+            })`
+          : ` (members included: ${v.recipeGaps.membersWithData.join(", ")})`
+      }`,
       "",
     );
     L.push(
@@ -486,7 +604,15 @@ export function renderMarkdown(r) {
     );
     for (const m of v.perMember) {
       L.push(
-        `| ${m.id} | ${f(m.shipped)} | ${m.share}% | ${f(m.uniqueToThisImplementation)} | ${f(m.beyondGroupIntersection)} (${m.beyondGroupIntersectionPct}%) | ${m.overriddenInGroupIntersection === null ? "n/a" : f(m.overriddenInGroupIntersection)} |`,
+        `| ${m.id} | ${f(m.shipped)} | ${m.share}% | ${f(
+          m.uniqueToThisImplementation,
+        )} | ${f(m.beyondGroupIntersection)} (${
+          m.beyondGroupIntersectionPct
+        }%) | ${
+          m.overriddenInGroupIntersection === null
+            ? "n/a"
+            : f(m.overriddenInGroupIntersection)
+        } |`,
       );
     }
     L.push("");

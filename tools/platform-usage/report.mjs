@@ -26,7 +26,7 @@ import {
   sourceDetailFromReadme,
   sourceRefFromReadme,
 } from "./lib/readme.mjs";
-import { compactReport } from "./lib/history.mjs";
+import { compactReport, parseHistory } from "./lib/history.mjs";
 import { buildReport, renderMarkdown } from "./lib/report.mjs";
 import { classifyPlatform, loadUsage } from "./lib/shipped.mjs";
 import { appendHistory, HISTORY_PATH } from "./lib/validate-history.mjs";
@@ -168,7 +168,7 @@ for (const id of new Set([...dirs, ...Object.values(groups).flat()])) {
   if (how.mode === "skipped") {
     skipped.push(`${id} (${how.reason})`);
   } else if (how.mode === "usage-only") {
-    platforms[id] = { usage };
+    platforms[id] = { usage, manifestState: how.manifest };
   } else {
     const text = readme(id);
     const records = query(id);
@@ -202,7 +202,19 @@ for (const dir of ["tokens", "relationships"]) {
   }
 }
 
+// The committed history, only to say when an older line used another method.
+const historyLines = (() => {
+  try {
+    return parseHistory(
+      readFileSync(resolve(opt.history ?? HISTORY_PATH), "utf8"),
+    );
+  } catch {
+    return [];
+  }
+})();
+
 const report = buildReport({
+  history: historyLines,
   foundation: query(null),
   foundationDtcg: dtcg(null),
   legacyEntries: run("dump-legacy-keys", `${DATA}/tokens`),
