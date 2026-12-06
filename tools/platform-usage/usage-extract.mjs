@@ -57,8 +57,15 @@ try {
       forceJump: o["force-jump"],
       repoFor: (p) =>
         resolve(o.repo ?? join(homedir(), "Spectrum", p.localDir)),
-      urlFor: (p) =>
-        o.remote || o["remote-url"] ? (o["remote-url"] ?? p.url) : null,
+      urlFor: (p) => {
+        if (!o.remote && !o["remote-url"]) return null;
+        if (p.local)
+          throw new UsageError(
+            1,
+            `${p.id} is read from a local checkout only (--repo): --remote and --remote-url do not apply`,
+          );
+        return o["remote-url"] ?? p.url;
+      },
       ref: o.ref,
       kind: o.kind,
       cli: o.cli && resolve(o.cli),

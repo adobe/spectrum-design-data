@@ -612,6 +612,8 @@ test("materialize exports only the named paths", (t) => {
 
 test("platform registry", (t) => {
   t.deepEqual(Object.keys(PLATFORMS).sort(), [
+    "android",
+    "ios",
     "react-spectrum",
     "web-components",
   ]);
