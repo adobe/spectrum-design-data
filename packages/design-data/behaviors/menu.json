@@ -1,0 +1,96 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "menu",
+  "state": ["selectionMode"],
+  "facets": {
+    "selection": {
+      "from": "selectionMode",
+      "values": {
+        "none": ["no selection", "none", false, null],
+        "multiple": "multiple"
+      },
+      "otherwise": "single"
+    },
+    "allowsEmpty": {
+      "from": "selectionMode",
+      "values": { "true": "multiple" },
+      "otherwise": "false"
+    }
+  },
+  "parts": {
+    "container": {
+      "role": "menu",
+      "focus": "none",
+      "handles": ["dismiss"]
+    }
+  },
+  "transitions": [{ "on": "dismiss", "do": {}, "emit": "dismiss" }],
+  "collection": {
+    "slot": "default",
+    "item": {
+      "extends": ["interactive"],
+      "state": ["isSelected", "isDisabled"],
+      "facets": {
+        "selected": {
+          "from": "isSelected",
+          "values": { "false": false, "true": true }
+        },
+        "disabled": {
+          "from": "isDisabled",
+          "values": { "false": false, "true": true }
+        }
+      },
+      "parts": {
+        "menu-item": {
+          "role": "menuitem",
+          "focus": "roving",
+          "press": "activate"
+        }
+      },
+      "semantics": {
+        "menu-item": {
+          "selected": {
+            "ariaState": "aria-checked",
+            "map": { "false": "false", "true": "true" }
+          },
+          "disabled": {
+            "ariaState": "aria-disabled",
+            "map": { "false": "false", "true": "true" }
+          }
+        }
+      },
+      "transitions": [
+        {
+          "on": "activate",
+          "guard": { "facet": "disabled", "is": "false" },
+          "do": { "choose": "isSelected" },
+          "emit": "change"
+        }
+      ]
+    },
+    "choose": {
+      "mode": { "facet": "selection" },
+      "allowsEmpty": { "facet": "allowsEmpty" }
+    },
+    "traversal": {
+      "skip": { "facet": "disabled", "is": "true" },
+      "wrap": false,
+      "first": true,
+      "last": true,
+      "selectOnMove": false,
+      "focus": "roving"
+    },
+    "itemRole": {
+      "facet": "selection",
+      "values": {
+        "single": "menuitemradio",
+        "multiple": "menuitemcheckbox",
+        "none": "menuitem"
+      }
+    }
+  },
+  "wcag": [
+    { "criterion": "2.1.1", "level": "A", "title": "Keyboard" },
+    { "criterion": "4.1.2", "level": "A", "title": "Name, Role, Value" }
+  ]
+}

@@ -1,0 +1,352 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "menu",
+  "pins": {
+    "state": ["selectionMode"],
+    "wcag": [
+      {
+        "criterion": "2.1.1",
+        "level": "A",
+        "title": "Keyboard"
+      },
+      {
+        "criterion": "4.1.2",
+        "level": "A",
+        "title": "Name, Role, Value"
+      }
+    ],
+    "parts": {
+      "container": {
+        "role": "menu",
+        "focus": "none",
+        "handles": ["dismiss"]
+      }
+    }
+  },
+  "vectors": [
+    {
+      "name": "single: choosing an item selects it and clears the other",
+      "start": {
+        "selectionMode": "single",
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "item": 2,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": false
+            },
+            {
+              "selected": false
+            },
+            {
+              "selected": true
+            }
+          ],
+          "emit": [
+            {
+              "change": {
+                "isSelected": [2]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "single: choosing the selected item keeps it selected, as a radio does",
+      "start": {
+        "selectionMode": "single",
+        "items": [
+          {},
+          {
+            "isSelected": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": false
+            },
+            {
+              "selected": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "multiple: choosing toggles an item and the others stay as they are",
+      "start": {
+        "selectionMode": "multiple",
+        "items": [
+          {
+            "isSelected": true
+          },
+          {},
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "activate"
+        },
+        {
+          "item": 0,
+          "intent": "activate"
+        },
+        {
+          "item": 1,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": true
+            },
+            {
+              "selected": true
+            },
+            {
+              "selected": false
+            }
+          ],
+          "emit": [
+            {
+              "change": {
+                "isSelected": [0, 1]
+              }
+            }
+          ]
+        },
+        {
+          "after": 2,
+          "items": [
+            {
+              "selected": false
+            },
+            {
+              "selected": true
+            },
+            {
+              "selected": false
+            }
+          ]
+        },
+        {
+          "after": 3,
+          "items": [
+            {
+              "selected": false
+            },
+            {
+              "selected": false
+            },
+            {
+              "selected": false
+            }
+          ],
+          "emit": [
+            {
+              "change": {
+                "isSelected": []
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "known limit: no selection, choosing an item selects nothing and raises no event",
+      "start": {
+        "selectionMode": "no selection",
+        "items": [{}, {}]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": false
+            },
+            {
+              "selected": false
+            }
+          ],
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "a menu with no selectionMode chooses nothing, like no selection",
+      "start": {
+        "items": [{}, {}]
+      },
+      "steps": [
+        {
+          "item": 0,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "selected": false
+            },
+            {
+              "selected": false
+            }
+          ],
+          "itemRole": "menuitem"
+        }
+      ]
+    },
+    {
+      "name": "the items' role follows selectionMode: radio, checkbox, plain",
+      "start": {
+        "selectionMode": "single",
+        "items": [{}]
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "itemRole": "menuitemradio"
+        }
+      ]
+    },
+    {
+      "name": "multiple gives menuitemcheckbox items",
+      "start": {
+        "selectionMode": "multiple",
+        "items": [{}]
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "itemRole": "menuitemcheckbox"
+        }
+      ]
+    },
+    {
+      "name": "no selection gives menuitem items",
+      "start": {
+        "selectionMode": "no selection",
+        "items": [{}]
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "itemRole": "menuitem"
+        }
+      ]
+    },
+    {
+      "name": "an item exposes aria-checked from its selection and aria-disabled",
+      "start": {
+        "selectionMode": "single",
+        "items": [
+          {
+            "isSelected": true
+          },
+          {
+            "isDisabled": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "itemAria": [
+            {
+              "aria-checked": "true",
+              "aria-disabled": "false"
+            },
+            {
+              "aria-checked": "false",
+              "aria-disabled": "true"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "choosing never closes the menu itself: it has no open state",
+      "start": {
+        "selectionMode": "single",
+        "items": [{}, {}]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
