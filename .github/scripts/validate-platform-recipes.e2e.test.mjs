@@ -168,21 +168,6 @@ describe("platform recipe guard on ios", { concurrency: true }, () => {
       ext.extends = "no-such-mode-set";
       writeFileSync(file, JSON.stringify(ext));
       const result = await guard(root);
-      const dbg = await run(
-        cli,
-        ["validate", "./tokens", "--platform", "ios", "--components-path", "./components", "--relationships-path", "./relationships", "--visuals-path", "./visuals", "--icons-path", "./icons", "--mode-sets-path", "./mode-sets", "--exceptions-path", "./naming-exceptions.json", "--format", "json"],
-        { cwd: join(root, "packages/design-data") },
-      );
-      console.error("DBG guard", result.status, JSON.stringify(result.stderr.split("\n").filter((l) => !l.startsWith("  SPEC-076")).join("\n")).slice(0, 3000), "OUT", result.stdout.slice(0, 500));
-      console.error("DBG status", dbg.status, "stdout", dbg.stdout.length, "stderr", dbg.stderr.slice(0, 1500));
-      try {
-        const j = JSON.parse(dbg.stdout);
-        const rules = {};
-        for (const d of [...j.errors, ...j.warnings]) rules[d.rule_id] = (rules[d.rule_id] ?? 0) + 1;
-        console.error("DBG rules", JSON.stringify(rules), JSON.stringify(j.errors.slice(0, 3)).slice(0, 1500));
-      } catch (e) {
-        console.error("DBG parse", String(e), dbg.stdout.slice(0, 500));
-      }
       assert.equal(result.status, 1);
       assert.match(result.stderr, /ios: \d+ recipe binding gap/);
       assert.match(result.stderr, /failed to apply/);

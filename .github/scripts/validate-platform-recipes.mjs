@@ -247,6 +247,8 @@ function main() {
 
   if (failed) {
     console.error("\nOne or more platforms drop tokens a recipe binds.");
-    process.exit(1);
+    // Not process.exit(): on Linux a long report on a pipe is cut off when the process exits before
+    // stderr drains.
+    process.exitCode = 1;
   }
 }
