@@ -232,7 +232,7 @@ const KEY_PLATFORM: &str = "web";
 /// `navigate-next` and `navigate-previous`; every other intent is raised under its own name.
 fn raised_by(intent: &str) -> Vec<&str> {
     match intent {
-        "activate" => vec!["press-start", "press-end"],
+        "activate" => vec!["press-start", "press-end", "activate"],
         "navigate-items" | "navigate-options" => vec!["navigate-next", "navigate-previous"],
         other => vec![other],
     }
@@ -351,7 +351,13 @@ fn accessibility(graph: &TokenGraph, component: &Value, name: &str) -> Option<Ve
         let v = design_data_core::behavior::accessibility_view(&c.raw, &graph.behavior_patterns);
         let obj = a.as_object_mut()?;
         contract_roles.extend(v.role.clone());
-        let item_parts = c.raw.pointer("/collection/item/parts");
+        // With virtual focus the items never take the key events (the input keeps the focus), so
+        // the item roles' keys (Space on an option) do not apply.
+        let virtual_focus = c.raw.pointer("/overlay/virtualFocus") == Some(&Value::Bool(true));
+        let item_parts = c
+            .raw
+            .pointer("/collection/item/parts")
+            .filter(|_| !virtual_focus);
         for r in item_parts
             .and_then(Value::as_object)
             .into_iter()
@@ -933,6 +939,12 @@ mod tests {
     /// and a key shared by root and item role is listed once.
     #[test]
     fn keyboard_block_reads_item_role_bindings() {
+        // A picker's options take the focus (Enter and Space choose); a combo box keeps the focus
+        // on the input, so only the combobox Enter binding (`activate`) is documented.
+        let g = bound_graph();
+        assert!(keyboard(&g, "picker").contains(&"activate=Enter, Space".to_string()));
+        assert!(keyboard(&g, "combo-box").contains(&"activate=Enter".to_string()));
+
         let g = bound_graph();
         assert_eq!(
             keyboard(&g, "calendar"),
