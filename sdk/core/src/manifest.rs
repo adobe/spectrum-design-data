@@ -1833,6 +1833,11 @@ mod tests {
         let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../platforms/react-spectrum");
         let manifest_path = project.path().join("manifest.json");
         std::fs::copy(source.join("manifest.json"), &manifest_path).unwrap();
+        std::fs::copy(
+            source.join("include-names.json"),
+            project.path().join("include-names.json"),
+        )
+        .unwrap();
         let fragments = project.path().join("extensions/implementations");
         std::fs::create_dir_all(&fragments).unwrap();
         for entry in std::fs::read_dir(source.join("extensions/implementations")).unwrap() {

@@ -13,7 +13,16 @@
 
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { readdirSync, readFileSync } from "node:fs";
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -30,7 +39,7 @@ const run = (...args) =>
   });
 
 const manifest = JSON.parse(
-  readFileSync(join(repo, "platforms/react-spectrum/manifest.json"), "utf8"),
+  readFileSync(join(repo, "platforms/react-spectrum/manifest.json"), "utf8")
 );
 const semver = (version) => version.split(".").map(Number);
 
@@ -39,22 +48,20 @@ test("the foundation pin is a release that is not newer than the dataset", () =>
   // touching this manifest, so equality would fail on every release; a pin newer than the dataset
   // the test resolves, or a malformed one, is always wrong.
   const match = /^@adobe\/spectrum-design-data@(\d+\.\d+\.\d+)$/.exec(
-    manifest.foundationVersion,
+    manifest.foundationVersion
   );
   assert.ok(match, `malformed pin ${manifest.foundationVersion}`);
   const dataset = JSON.parse(
-    readFileSync(join(repo, "packages/design-data/package.json"), "utf8"),
+    readFileSync(join(repo, "packages/design-data/package.json"), "utf8")
   ).version;
   const [pin, current] = [semver(match[1]), semver(dataset)];
   const firstDifference = pin.findIndex((part, i) => part !== current[i]);
   assert.ok(
     firstDifference === -1 || pin[firstDifference] < current[firstDifference],
-    `pin ${match[1]} is newer than dataset ${dataset}`,
+    `pin ${match[1]} is newer than dataset ${dataset}`
   );
 });
 
-// 2,761 foundation records, minus 1,442 the platform does not ship; no platform-only records.
-const SHIPPED_RECORDS = 2761 - 1442;
 const SHIPPED = [
   "accent-background-color-default",
   "blue-500",
@@ -77,13 +84,74 @@ const EXCLUDED = [
   "side-label-character-count-to-field",
 ];
 
-test("react-spectrum manifest yields the shipped S2 token set", () => {
-  run("validate-manifest", "--platform", "react-spectrum");
-  const keys = new Map(
-    JSON.parse(
-      run("dump-legacy-keys", "packages/design-data/tokens", "--tokens-only"),
-    ).map((entry) => [entry.uuid, entry.legacyKey]),
+const tokensDir = join(repo, "packages/design-data/tokens");
+const platformDir = join(repo, "platforms/react-spectrum");
+const usageNames = new Set(
+  JSON.parse(readFileSync(join(platformDir, "usage.json"), "utf8")).names
+);
+const foundationEntries = JSON.parse(
+  run("dump-legacy-keys", tokensDir, "--tokens-only")
+);
+const foundationKeys = (entries) =>
+  new Set(entries.map((entry) => entry.legacyKey).filter(Boolean));
+const independent = (foundation) =>
+  [...usageNames].filter((name) => foundation.has(name)).sort();
+
+// A project directory that holds a copy of the platform, with a copy of the foundation tokens when a mutation needs one.
+const scratch = (mutate = () => {}) => {
+  const dir = mkdtempSync(join(tmpdir(), "rsp-manifest-"));
+  mkdirSync(join(dir, "platforms"));
+  cpSync(platformDir, join(dir, "platforms/react-spectrum"), {
+    recursive: true,
+  });
+  cpSync(tokensDir, join(dir, "tokens"), { recursive: true });
+  writeFileSync(
+    join(dir, ".design-data.toml"),
+    '[platforms]\nreact-spectrum = "platforms/react-spectrum/manifest.json"\n'
   );
+  mutate(dir);
+  return dir;
+};
+const inScratch = (dir, ...args) =>
+  spawnSync(cli, [...args, "--platform", "react-spectrum"], {
+    cwd: dir,
+    encoding: "utf8",
+    maxBuffer: 1 << 28,
+  });
+const namesFile = (dir) =>
+  join(dir, "platforms/react-spectrum/include-names.json");
+const readNames = (dir) => JSON.parse(readFileSync(namesFile(dir), "utf8"));
+const writeNames = (dir, names) =>
+  writeFileSync(namesFile(dir), JSON.stringify(names));
+const appliedFoundationNames = (dir) => {
+  const result = inScratch(
+    dir,
+    "query",
+    "./tokens",
+    "--filter",
+    "property=*",
+    "--format",
+    "json"
+  );
+  assert.equal(result.status, 0, result.stderr);
+  const entries = JSON.parse(
+    run("dump-legacy-keys", join(dir, "tokens"), "--tokens-only")
+  );
+  const keys = new Map(entries.map((entry) => [entry.uuid, entry.legacyKey]));
+  const foundation = foundationKeys(entries);
+  return [
+    ...new Set(
+      JSON.parse(result.stdout)
+        .map((token) => token.name.legacyKey ?? keys.get(token.uuid))
+        .filter((name) => foundation.has(name))
+    ),
+  ].sort();
+};
+
+test("react-spectrum manifest declares the names S2 references", () => {
+  run("validate-manifest", "--platform", "react-spectrum");
+  assert.equal(manifest.includeNames, "include-names.json");
+  assert.equal(manifest.exclude, undefined, "the manifest has no exclude");
   const applied = JSON.parse(
     run(
       "query",
@@ -92,12 +160,14 @@ test("react-spectrum manifest yields the shipped S2 token set", () => {
       "--filter",
       "property=*",
       "--format",
-      "json",
-    ),
+      "json"
+    )
   );
-  assert.equal(applied.length, SHIPPED_RECORDS);
+  const keys = new Map(
+    foundationEntries.map((entry) => [entry.uuid, entry.legacyKey])
+  );
   const names = new Set(
-    applied.map((token) => token.name.legacyKey ?? keys.get(token.uuid)),
+    applied.map((token) => token.name.legacyKey ?? keys.get(token.uuid))
   );
   for (const name of SHIPPED) assert.ok(names.has(name), `${name} is shipped`);
   for (const name of EXCLUDED) {
@@ -105,11 +175,237 @@ test("react-spectrum manifest yields the shipped S2 token set", () => {
   }
 });
 
+test("the applied foundation token names equal the usage file's names that are foundation tokens", () => {
+  const expected = independent(foundationKeys(foundationEntries));
+  assert.ok(expected.length > 500, "usage.json yields the shipped names");
+  const declared = JSON.parse(
+    readFileSync(join(platformDir, "include-names.json"), "utf8")
+  ).tokens;
+  assert.deepEqual(declared, expected, "include-names.json is stale");
+  assert.deepEqual(
+    JSON.parse(run("platform", "names", "react-spectrum")).tokens,
+    expected
+  );
+  const dir = scratch();
+  try {
+    assert.deepEqual(appliedFoundationNames(dir), expected);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("colorScheme=wireframe records stay applied", () => {
+  assert.ok(
+    !JSON.stringify(manifest.exclude ?? []).includes("colorScheme"),
+    "the manifest has no colorScheme exclude"
+  );
+  const wireframe = JSON.parse(
+    run(
+      "query",
+      "--platform",
+      "react-spectrum",
+      "--filter",
+      "colorScheme=wireframe",
+      "--format",
+      "json"
+    )
+  );
+  assert.equal(wireframe.length, 384, "wireframe records applied");
+});
+
+test("every declared name matches a foundation token (SPEC-133 is clean)", () => {
+  const { status, stdout, stderr } = spawnSync(
+    cli,
+    ["validate", "--platform", "react-spectrum", "packages/design-data/tokens"],
+    { cwd: repo, encoding: "utf8", maxBuffer: 1 << 28 }
+  );
+  assert.equal(status, 0, stderr);
+  assert.doesNotMatch(stdout + stderr, /SPEC-133/);
+});
+
+test("a name that matches no foundation token fails SPEC-133", () => {
+  const dir = scratch((d) => {
+    const names = readNames(d);
+    names.tokens.push("no-such-token-name");
+    writeNames(d, names);
+  });
+  try {
+    const result = inScratch(dir, "validate", "./tokens");
+    assert.notEqual(result.status, 0);
+    assert.match(result.stdout + result.stderr, /SPEC-133/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("dropping a declared name changes the applied set away from usage.json", () => {
+  const dir = scratch((d) => {
+    const names = readNames(d);
+    names.tokens = names.tokens.filter((name) => name !== "blue-500");
+    writeNames(d, names);
+  });
+  try {
+    const expected = independent(foundationKeys(foundationEntries));
+    const applied = appliedFoundationNames(dir);
+    assert.notDeepEqual(applied, expected);
+    assert.ok(!applied.includes("blue-500"));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("declaring a foundation token that usage.json does not list changes the applied set", () => {
+  const extra = foundationEntries
+    .map((entry) => entry.legacyKey)
+    .find((name) => name && !usageNames.has(name));
+  assert.ok(extra, "the foundation has a token S2 does not use");
+  const dir = scratch((d) => {
+    const names = readNames(d);
+    names.tokens = [...names.tokens, extra].sort();
+    writeNames(d, names);
+  });
+  try {
+    const expected = independent(foundationKeys(foundationEntries));
+    const applied = appliedFoundationNames(dir);
+    assert.ok(applied.includes(extra));
+    assert.notDeepEqual(applied, expected);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a token added to the foundation is not shipped", () => {
+  const dir = scratch((d) => {
+    writeFileSync(
+      join(d, "tokens/zz-fake.tokens.json"),
+      JSON.stringify([
+        {
+          name: { property: "zz-fake", legacyKey: "zz-fake-token" },
+          $schema:
+            "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/font-weight.json",
+          value: "black",
+          uuid: "11111111-2222-4333-8444-555555555555",
+          conceptId: "3cc7b870-87c4-4b59-8897-06a59959e4f7",
+        },
+      ])
+    );
+  });
+  try {
+    const foundation = JSON.parse(
+      execFileSync(
+        cli,
+        [
+          "query",
+          "./tokens",
+          "--filter",
+          "property=zz-fake",
+          "--format",
+          "json",
+        ],
+        { cwd: dir, encoding: "utf8" }
+      )
+    );
+    assert.equal(foundation.length, 1, "the fake token is in the foundation");
+    const shipped = inScratch(
+      dir,
+      "query",
+      "./tokens",
+      "--filter",
+      "property=zz-fake",
+      "--count"
+    );
+    assert.match(shipped.stdout.trim(), /^\D*0\D*$/, shipped.stdout);
+    const applied = appliedFoundationNames(dir);
+    assert.ok(!applied.includes("zz-fake-token"), "the fake name leaked");
+    assert.deepEqual(applied, independent(foundationKeys(foundationEntries)));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("the names file is sorted, unique and holds only foundation token names", () => {
+  const { tokens } = JSON.parse(
+    readFileSync(join(platformDir, "include-names.json"), "utf8")
+  );
+  assert.deepEqual(tokens, [...new Set(tokens)].sort());
+  const foundation = foundationKeys(foundationEntries);
+  assert.deepEqual(
+    tokens.filter((name) => !foundation.has(name)),
+    []
+  );
+});
+
+test("usage names without a foundation token are not declared", () => {
+  const foundation = foundationKeys(foundationEntries);
+  const orphans = [...usageNames].filter((name) => !foundation.has(name));
+  assert.ok(orphans.length > 0, "usage.json lists names with no token");
+  const declared = new Set(
+    JSON.parse(
+      readFileSync(join(platformDir, "include-names.json"), "utf8")
+    ).tokens
+  );
+  assert.deepEqual(
+    orphans.filter((name) => declared.has(name)),
+    []
+  );
+});
+
+test("a manifest without includeNames ships far more than usage.json lists", () => {
+  const dir = scratch((d) => {
+    const file = join(d, "platforms/react-spectrum/manifest.json");
+    const m = JSON.parse(readFileSync(file, "utf8"));
+    delete m.includeNames;
+    writeFileSync(file, JSON.stringify(m));
+  });
+  try {
+    const expected = independent(foundationKeys(foundationEntries));
+    const applied = appliedFoundationNames(dir);
+    assert.ok(applied.length > expected.length * 2, `${applied.length}`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("an empty names list ships no foundation token", () => {
+  const dir = scratch((d) => writeNames(d, { tokens: [] }));
+  try {
+    const result = inScratch(
+      dir,
+      "query",
+      "./tokens",
+      "--filter",
+      "property=*",
+      "--count"
+    );
+    assert.match(result.stdout.trim(), /^\D*0\D*$/, result.stdout);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+for (const name of ["gray-25", "drop-shadow-elevated", "font-size-100"]) {
+  test(`dropping ${name} removes exactly that name`, () => {
+    const dir = scratch((d) => {
+      const names = readNames(d);
+      names.tokens = names.tokens.filter((n) => n !== name);
+      writeNames(d, names);
+    });
+    try {
+      const expected = independent(foundationKeys(foundationEntries)).filter(
+        (n) => n !== name
+      );
+      assert.deepEqual(appliedFoundationNames(dir), expected);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+}
+
 test("applying the manifest raises no override or relationship warning", () => {
   const { error, status, stdout, stderr } = spawnSync(
     cli,
     ["validate", "--platform", "react-spectrum", "packages/design-data/tokens"],
-    { cwd: repo, encoding: "utf8", maxBuffer: 1 << 28 },
+    { cwd: repo, encoding: "utf8", maxBuffer: 1 << 28 }
   );
   assert.equal(error, undefined, "the CLI ran");
   assert.equal(status, 0, `validate exited ${status}: ${stderr}`);
@@ -129,8 +425,8 @@ const dtcg = (colorScheme, scale = "desktop") =>
       "--color-scheme",
       colorScheme,
       "--scale",
-      scale,
-    ),
+      scale
+    )
   );
 
 test("every shipped token resolves to a value in both color schemes and both scales", () => {
@@ -159,7 +455,7 @@ test("exactly 12 shipped tokens (font sizes) differ between desktop and mobile",
   const scaled = Object.keys(desktop).filter(
     (name) =>
       JSON.stringify(desktop[name].$value) !==
-      JSON.stringify(mobile[name].$value),
+      JSON.stringify(mobile[name].$value)
   );
   assert.equal(scaled.length, 12, scaled.join(", "));
 });
@@ -203,12 +499,12 @@ test("the relationships the platform does not ship are removed", () => {
       cwd: join(repo, "packages/design-data"),
       encoding: "utf8",
       maxBuffer: 1 << 28,
-    },
+    }
   );
   const gaps = JSON.parse(stdout).warnings.filter(
     (d) =>
       d.rule_id === "SPEC-076" &&
-      /alert-dialog.*fontFamily: no relationship 'font-family'/.test(d.message),
+      /alert-dialog.*fontFamily: no relationship 'font-family'/.test(d.message)
   );
   assert.ok(gaps.length >= 1, "the removed font-family relationships report");
 });
@@ -220,10 +516,10 @@ test("every relationship the manifest removes names a foundation record, once", 
     readFileSync(
       join(
         repo,
-        "platforms/react-spectrum/extensions/relationships/rsp-unshipped.json",
+        "platforms/react-spectrum/extensions/relationships/rsp-unshipped.json"
       ),
-      "utf8",
-    ),
+      "utf8"
+    )
   ).map((op) => {
     assert.equal(op.op, "remove");
     return op.uuid;
@@ -237,7 +533,7 @@ test("every relationship the manifest removes names a foundation record, once", 
     readdirSync(dir)
       .filter((file) => file.endsWith(".json"))
       .flatMap((file) => JSON.parse(readFileSync(join(dir, file), "utf8")))
-      .map((record) => record.uuid),
+      .map((record) => record.uuid)
   );
   const unknown = removed.filter((uuid) => !foundation.has(uuid));
   assert.deepEqual(unknown, [], "remove ops that match no foundation record");
