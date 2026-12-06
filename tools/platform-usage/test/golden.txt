@@ -6,18 +6,19 @@
 - Dataset version: 1.1.0
 - CLI version: design-data 0.0.0
 - Live, non-wireframe foundation records: 4
-- ios: foundation pin foundation@0.9.0; source ref not recorded
-- react-spectrum: foundation pin foundation@1.0.0; source ref not recorded
-- web-components: foundation pin foundation@1.0.0; source ref swc@abc123def (tag v1, 2026-01-02)
-- Skipped (no manifest): android (no manifest)
+- ios: foundation pin foundation@0.9.0; source ref not recorded; shipped from usage.json 2.0.0 (012345678, 2026-01-02)
+- react-spectrum: foundation pin foundation@1.0.0; source ref not recorded; shipped from manifest-applied records (no usage.json)
+- web-components: foundation pin foundation@1.0.0; source ref swc@abc123def (tag v1, 2026-01-02); shipped from usage.json gen2-1.0.0 (012345678, 2026-01-02)
+- Skipped: android (no manifest)
 
 ## Notes
 
 - Wireframe records are kept at the web platform level; they are excluded only from legacy-format outputs.
-- "Shipped" is the share of live foundation records a platform applies; "used" is measured only for web-components, from component CSS references.
+- "Shipped" is the share of live foundation records whose legacy name the platform package defines (from platforms/<id>/usage.json; a platform without one falls back to the records its manifest applies). "Used" is the share of live foundation records referenced by component code; it is measured only where usage.json lists references (web-components: component CSS) and is "not measured" for the others.
 - Kept legacy names: a name counts as "same-value rename" when the raw value, after following $ref, equals the replacement's value for the same scale. This is not a comparison across the four modes.
 - Stale manifest (ios): its pin differs from the pin the other platforms use, so its shipped share, overlap and rollup figures are not comparable.
 - Value differences come from the CLI's DTCG output. Entries that differ between two CLI runs are left out and counted as unstable; only the stable entries are compared. This check applies to DTCG-derived value differences only.
+- Used counts references in component code only. For web-components that is component CSS, not tokens.css (where tokens reference other tokens). History lines written before usage.json was the source (web-components 864 records / 47.4% on 2026-12-05) also counted those token-to-token references: they are not comparable, so a lower figure is not a drop.
 - iOS value differences are inflated by the increased-contrast-wins-by-default bug.
 
 ## Implementation level
@@ -27,8 +28,12 @@
 | Manifest status | stale manifest: figures not comparable (pin 0.9.0, other platforms use 1.0.0) | current | current |
 | Applied token records | 2 | 2 | 5 |
 | Foundation records excluded | 4 | 4 | 2 |
-| **Shipped: share of live foundation** | **50%** (2) | **50%** (2) | **75%** (3) |
-| **Used** (live records whose name component CSS references) | not measured | not measured | 75% (3 records, 3 names) |
+| **Shipped: share of live foundation** (names the package defines) | **75%** (3) | **50%** (2) | **75%** (3) |
+| **Used** (live records referenced by component code) | not measured (no component-code references recorded) | not measured (no component-code references recorded) | 75% (3 records, 3 names) |
+| Names the package defines | 3 | not recorded | 6 |
+| Defined names that are deprecated-only in the foundation | 0 | not recorded | 1 |
+| Defined names in no foundation record (platform-owned) | 0 | not recorded | 1 |
+| Manifest-applied share (comparison) | 50% (2) | n/a | 75% (3) |
 | Overridden records | 0 | 0 | 1 |
 | Platform-only (extension) records | 0 | 0 | 1 |
 | Names with value differing from foundation (4 modes) | 0 (0/0) | 0 (0/1) | 1 (1/2); 1 names unstable, left out; this figure varies from run to run |
@@ -62,11 +67,11 @@
 
 | A | B | Both | Union | Jaccard | Note |
 | --- | --- | --- | --- | --- | --- |
-| ios | react-spectrum | 1 | 3 | 0.33 | STALE MANIFEST: figures not comparable (ios) |
-| ios | web-components | 1 | 4 | 0.25 | STALE MANIFEST: figures not comparable (ios) |
+| ios | react-spectrum | 2 | 3 | 0.67 | STALE MANIFEST: figures not comparable (ios) |
+| ios | web-components | 2 | 4 | 0.50 | STALE MANIFEST: figures not comparable (ios) |
 | react-spectrum | web-components | 2 | 3 | 0.67 |  |
 
-Shared by all: 1. Shared by none: 0. STALE MANIFEST: figures not comparable (ios included).
+Shared by all: 2. Shared by none: 0. STALE MANIFEST: figures not comparable (ios included).
 
 ## Platform level (derived by grouping implementations; there is no platform-level manifest yet)
 
@@ -76,14 +81,14 @@ Members: ios. Missing (computed from the members that exist): android. Single me
 
 STALE MANIFEST: figures not comparable (ios).
 
-- Union (at least one member): 2 (50% of foundation)
-- Intersection (all members): 2 (50% of foundation)
+- Union (at least one member): 3 (75% of foundation)
+- Intersection (all members): 3 (75% of foundation)
 - Kept legacy names (union): not computed
 - Recipe gaps (total): not recorded (members with data: none)
 
 | Implementation | Shipped | Share | Unique to this implementation | Beyond group intersection | Overridden in intersection |
 | --- | --- | --- | --- | --- | --- |
-| ios | 2 | 50% | 2 | 0 (0%) | 0 |
+| ios | 3 | 75% | 3 | 0 (0%) | 0 |
 
 ### web
 
@@ -103,7 +108,7 @@ Members: react-spectrum, web-components
 
 STALE MANIFEST: figures not comparable (groups with a stale member: mobile).
 
-- Shipped by every group: 1 (25%)
+- Shipped by every group: 2 (50%)
 - mobile only: 1 (25%)
-- web only: 2 (50%)
+- web only: 1 (25%)
 - Neither / no group: 0 (0%)

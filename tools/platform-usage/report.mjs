@@ -28,6 +28,7 @@ import {
 } from "./lib/readme.mjs";
 import { compactReport } from "./lib/history.mjs";
 import { buildReport, renderMarkdown } from "./lib/report.mjs";
+import { classifyPlatform, loadUsage } from "./lib/shipped.mjs";
 import { appendHistory, HISTORY_PATH } from "./lib/validate-history.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -42,7 +43,6 @@ const { values: opt, positionals } = parseArgs({
     out: { type: "string" },
     date: { type: "string" },
     groups: { type: "string" },
-    "swc-repo": { type: "string" },
     "no-stability-check": { type: "boolean" },
   },
 });
@@ -132,31 +132,6 @@ const readme = (id) => {
   return existsSync(p) ? readFileSync(p, "utf8") : "";
 };
 
-// SWC component CSS: token("name") and var(--swc-name) references. Dot
-// directories (.storybook docs styling) are not component CSS.
-function swcUsed(repo) {
-  const tokenNames = new Set();
-  const varNames = new Set();
-  const walk = (d) => {
-    for (const e of readdirSync(d, { withFileTypes: true })) {
-      if (e.name === "node_modules" || e.name.startsWith(".")) continue;
-      const p = join(d, e.name);
-      if (e.isDirectory()) walk(p);
-      else if (e.name.endsWith(".css")) {
-        const t = readFileSync(p, "utf8");
-        for (const x of t.matchAll(/token\(\s*["']([a-z0-9-]+)["']\s*\)/g)) {
-          tokenNames.add(x[1]);
-        }
-        for (const x of t.matchAll(/var\(\s*--swc-([a-z0-9-]+)/g)) {
-          varNames.add(x[1]);
-        }
-      }
-    }
-  };
-  walk(join(repo, "gen2/packages/swc"));
-  return { tokenNames: [...tokenNames].sort(), varNames: [...varNames].sort() };
-}
-
 const check = !opt["no-stability-check"];
 const groups = opt.groups ? readJson(opt.groups) : DEFAULT_GROUPS;
 const gaps = readJson(
@@ -178,14 +153,28 @@ const dirs = readdirSync(join(ROOT, "platforms"), { withFileTypes: true })
   .sort();
 for (const id of new Set([...dirs, ...Object.values(groups).flat()])) {
   const mp = join(ROOT, "platforms", id, "manifest.json");
-  if (!existsSync(mp)) skipped.push(`${id} (no manifest)`);
-  else if (!configured.has(id)) {
-    skipped.push(`${id} (no .design-data.toml entry)`);
+  let usage;
+  try {
+    usage = loadUsage(ROOT, id);
+  } catch (e) {
+    console.error(e.message);
+    process.exit(1);
+  }
+  const how = classifyPlatform({
+    hasManifest: existsSync(mp),
+    configured: configured.has(id),
+    usage,
+  });
+  if (how.mode === "skipped") {
+    skipped.push(`${id} (${how.reason})`);
+  } else if (how.mode === "usage-only") {
+    platforms[id] = { usage };
   } else {
     const text = readme(id);
     const records = query(id);
     const sourceRef = sourceRefFromReadme(text);
     platforms[id] = {
+      usage,
       records,
       recordsUnstable: check
         ? byUuidKey(records) !== byUuidKey(query(id))
@@ -221,7 +210,6 @@ const report = buildReport({
   groups,
   platforms,
   skipped: skipped.sort(),
-  usedSwc: opt["swc-repo"] ? swcUsed(resolve(opt["swc-repo"])) : null,
   asOf: {
     repoSha: execFileSync("git", ["rev-parse", "--short=9", "HEAD"], {
       cwd: ROOT,

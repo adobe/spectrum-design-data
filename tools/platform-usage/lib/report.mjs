@@ -19,6 +19,7 @@ import {
   stable,
   valueDiffs,
 } from "./metrics.mjs";
+import { shippedFromUsage, sourceTag } from "./shipped.mjs";
 
 export const SCHEMA_VERSION = 1;
 const NOT_MEASURED = "not measured";
@@ -117,11 +118,58 @@ export function buildReport(input) {
   const fByUuid = new Map(foundation.map((r) => [r.uuid, r]));
   for (const id of ids) {
     const p = input.platforms[id];
-    const m = recordMetrics(foundation, p.records);
-    shippedById[id] = m.shipped;
-    const { shipped, ...metrics } = m;
+    const hasRecords = Array.isArray(p.records);
+    if (!hasRecords && !p.usage) {
+      throw new Error(`${id}: needs manifest records or a usage.json`);
+    }
+    const m = hasRecords ? recordMetrics(foundation, p.records) : null;
+    const us = p.usage
+      ? shippedFromUsage(foundation, legacyEntries, p.usage.names)
+      : null;
+    const shipped = us ? us.shipped : m.shipped;
+    // A platform with no manifest stays out of the overlap and group math.
+    if (hasRecords) shippedById[id] = shipped;
+    const overriddenIn = hasRecords
+      ? new Set(
+          p.records
+            .filter(
+              (r) =>
+                fByUuid.has(r.uuid) &&
+                stable(fByUuid.get(r.uuid)) !== stable(r),
+            )
+            .map((r) => r.uuid),
+        )
+      : null;
+    const metrics = {
+      applied: m?.applied ?? null,
+      foundationExcluded: m?.foundationExcluded ?? null,
+      liveFoundation: live.size,
+      shippedLive: shipped.size,
+      shippedShare: pct(shipped.size, live.size),
+      overridden: m?.overridden ?? null,
+      overriddenLive: overriddenIn
+        ? [...overriddenIn].filter((u) => shipped.has(u)).length
+        : null,
+      extension: m?.extension ?? null,
+      wireframeApplied: m?.wireframeApplied ?? null,
+      ...(m && us
+        ? {
+            manifestShippedLive: m.shippedLive,
+            manifestShippedShare: m.shippedShare,
+          }
+        : {}),
+    };
     let valueDifferences;
-    if (p.dtcg2) {
+    if (!hasRecords) {
+      valueDifferences = {
+        names: null,
+        diffs: null,
+        compared: null,
+        biggest: [],
+        unstableEntries: null,
+        unstableNames: null,
+      };
+    } else if (p.dtcg2) {
       const sub = stableSubset(p.dtcg, p.dtcg2);
       const { nameList: _n, ...d } = valueDiffs(foundationDtcg, sub.kept);
       valueDifferences = {
@@ -146,14 +194,7 @@ export function buildReport(input) {
         : null,
       recipeGaps: p.recipeGaps ?? null,
       stale: id in stale,
-      overriddenIn: new Set(
-        p.records
-          .filter(
-            (r) =>
-              fByUuid.has(r.uuid) && stable(fByUuid.get(r.uuid)) !== stable(r),
-          )
-          .map((r) => r.uuid),
-      ),
+      overriddenIn,
     };
     platforms[id] = {
       asOf: {
@@ -170,17 +211,23 @@ export function buildReport(input) {
       valueDifferences,
       keptLegacyNames: legacy,
       recipeGaps: p.recipeGaps ?? null,
-      used:
-        id === "web-components" && input.usedSwc
-          ? usedMetrics(foundation, legacyEntries, input.usedSwc)
-          : NOT_MEASURED,
+      shippedSource: us
+        ? { kind: "usage.json", ...sourceTag(p.usage) }
+        : { kind: "manifest" },
+      shippedNames: us ? us.names : null,
+      usedSource: p.usage?.referenced
+        ? { kind: "usage.json", ...sourceTag(p.usage) }
+        : null,
+      used: p.usage?.referenced
+        ? usedMetrics(foundation, legacyEntries, p.usage.referenced)
+        : NOT_MEASURED,
     };
   }
   const pw = pairwise(shippedById);
   const roll = groupRollups({ groups, live, shippedById, impl });
   const notes = [
     "Wireframe records are kept at the web platform level; they are excluded only from legacy-format outputs.",
-    '"Shipped" is the share of live foundation records a platform applies; "used" is measured only for web-components, from component CSS references.',
+    '"Shipped" is the share of live foundation records whose legacy name the platform package defines (from platforms/<id>/usage.json; a platform without one falls back to the records its manifest applies). "Used" is the share of live foundation records referenced by component code; it is measured only where usage.json lists references (web-components: component CSS) and is "not measured" for the others.',
     'Kept legacy names: a name counts as "same-value rename" when the raw value, after following $ref, equals the replacement\'s value for the same scale. This is not a comparison across the four modes.',
   ];
   if (Object.keys(stale).length) {
@@ -191,6 +238,19 @@ export function buildReport(input) {
   if (ids.some((id) => platforms[id].valueDifferences.unstableEntries > 0)) {
     notes.push(
       "Value differences come from the CLI's DTCG output. Entries that differ between two CLI runs are left out and counted as unstable; only the stable entries are compared. This check applies to DTCG-derived value differences only.",
+    );
+  }
+  if (ids.some((id) => platforms[id].used !== NOT_MEASURED)) {
+    notes.push(
+      "Used counts references in component code only. For web-components that is component CSS, not tokens.css (where tokens reference other tokens). History lines written before usage.json was the source (web-components 864 records / 47.4% on 2026-12-05) also counted those token-to-token references: they are not comparable, so a lower figure is not a drop.",
+    );
+  }
+  const noManifest = ids.filter(
+    (id) => !Array.isArray(input.platforms[id].records),
+  );
+  if (noManifest.length) {
+    notes.push(
+      `No manifest (${noManifest.join(", ")}): shipped and the names the package defines come from usage.json only; applied, overridden, platform-only, wireframe and value-difference figures are n/a. It is shown per implementation only and is left out of the pairwise overlap and the platform-level rollups until it has a manifest.`,
     );
   }
   if (ids.includes("ios")) {
@@ -213,7 +273,7 @@ export function buildReport(input) {
     pairwise: {
       ...pw,
       sharedByNone: [...live].filter((u) =>
-        ids.every((id) => !shippedById[id].has(u)),
+        Object.keys(shippedById).every((id) => !shippedById[id].has(u)),
       ).length,
     },
     platformLevel: {
@@ -225,7 +285,15 @@ export function buildReport(input) {
 }
 
 const f = (v) =>
-  typeof v === "number" ? v.toLocaleString("en-US") : String(v);
+  v === null
+    ? "n/a"
+    : typeof v === "number"
+      ? v.toLocaleString("en-US")
+      : String(v);
+const src = (s) =>
+  s.kind === "usage.json"
+    ? `usage.json ${s.ref} (${s.sha.slice(0, 9)}${s.date ? `, ${s.date}` : ""})`
+    : "manifest-applied records (no usage.json)";
 const STALE = "STALE MANIFEST: figures not comparable";
 
 export function renderMarkdown(r) {
@@ -245,11 +313,11 @@ export function renderMarkdown(r) {
   for (const id of ids) {
     const p = r.platforms[id].asOf;
     L.push(
-      `- ${id}: foundation pin ${p.foundationPin}; source ref ${p.sourceRef}${p.sourceRefDetail ? ` (${p.sourceRefDetail})` : ""}`,
+      `- ${id}: foundation pin ${p.foundationPin}; source ref ${p.sourceRef}${p.sourceRefDetail ? ` (${p.sourceRefDetail})` : ""}; shipped from ${src(r.platforms[id].shippedSource)}`,
     );
   }
   L.push(
-    `- Skipped (no manifest): ${r.skippedPlatforms.length ? r.skippedPlatforms.join(", ") : "none"}`,
+    `- Skipped: ${r.skippedPlatforms.length ? r.skippedPlatforms.join(", ") : "none"}`,
   );
   L.push("", "## Notes", "", ...r.notes.map((n) => `- ${n}`), "");
   const row = (label, fn) =>
@@ -259,22 +327,50 @@ export function renderMarkdown(r) {
     `| Metric | ${ids.join(" | ")} |`,
     `| --- | ${ids.map(() => "---").join(" | ")} |`,
   );
-  L.push(row("Manifest status", (p) => p.staleManifest ?? "current"));
+  L.push(
+    row("Manifest status", (p) =>
+      p.metrics.applied === null
+        ? "no manifest"
+        : (p.staleManifest ?? "current"),
+    ),
+  );
   L.push(row("Applied token records", (p) => f(p.metrics.applied)));
   L.push(
     row("Foundation records excluded", (p) => f(p.metrics.foundationExcluded)),
   );
   L.push(
     row(
-      "**Shipped: share of live foundation**",
+      "**Shipped: share of live foundation** (names the package defines)",
       (p) => `**${p.metrics.shippedShare}%** (${f(p.metrics.shippedLive)})`,
     ),
   );
   L.push(
-    row("**Used** (live records whose name component CSS references)", (p) =>
+    row("**Used** (live records referenced by component code)", (p) =>
       p.used === NOT_MEASURED
-        ? NOT_MEASURED
+        ? `${NOT_MEASURED} (no component-code references recorded)`
         : `${p.used.liveRecordsUsedShare}% (${f(p.used.liveRecordsUsed)} records, ${f(p.used.resolvedNames)} names)`,
+    ),
+  );
+  L.push(
+    row("Names the package defines", (p) =>
+      p.shippedNames ? f(p.shippedNames.defined) : NOT_RECORDED,
+    ),
+  );
+  L.push(
+    row("Defined names that are deprecated-only in the foundation", (p) =>
+      p.shippedNames ? f(p.shippedNames.deprecatedOnly) : NOT_RECORDED,
+    ),
+  );
+  L.push(
+    row("Defined names in no foundation record (platform-owned)", (p) =>
+      p.shippedNames ? f(p.shippedNames.notInFoundation) : NOT_RECORDED,
+    ),
+  );
+  L.push(
+    row("Manifest-applied share (comparison)", (p) =>
+      p.metrics.manifestShippedShare === undefined
+        ? "n/a"
+        : `${p.metrics.manifestShippedShare}% (${f(p.metrics.manifestShippedLive)})`,
     ),
   );
   L.push(row("Overridden records", (p) => f(p.metrics.overridden)));
@@ -284,6 +380,7 @@ export function renderMarkdown(r) {
   L.push(
     row("Names with value differing from foundation (4 modes)", (p) => {
       const v = p.valueDifferences;
+      if (v.names === null) return "n/a";
       return `${f(v.names)} (${f(v.diffs)}/${f(v.compared)})${v.unstableNames ? `; ${f(v.unstableNames)} names unstable, left out; this figure varies from run to run` : ""}`;
     }),
   );
@@ -298,10 +395,9 @@ export function renderMarkdown(r) {
     ),
   );
   L.push("");
-  const swc = Object.values(r.platforms).find((p) => p.used !== NOT_MEASURED);
-  if (swc) {
-    const u = swc.used;
-    L.push("### Used (web-components)", "");
+  for (const id of ids.filter((x) => r.platforms[x].used !== NOT_MEASURED)) {
+    const u = r.platforms[id].used;
+    L.push(`### Used (${id})`, "");
     L.push(
       `- token() names: ${f(u.tokenFunctionNames)}; resolving to a live record: ${f(u.tokenNamesResolved)}; in the dataset only as deprecated, relationship or wireframe entries: ${f(u.tokenNamesOtherEntries)}; in no dataset entry: ${f(u.tokenNamesNotInDataset.length)}${u.tokenNamesNotInDataset.length ? ` (${u.tokenNamesNotInDataset.join(", ")})` : ""}`,
     );
@@ -329,7 +425,9 @@ export function renderMarkdown(r) {
   L.push("", "### Biggest value differences", "");
   for (const id of ids) {
     const b = r.platforms[id].valueDifferences.biggest;
-    L.push(`**${id}**: ${b.length ? "" : "none"}`);
+    L.push(
+      `**${id}**: ${r.platforms[id].valueDifferences.names === null ? "n/a (no manifest)" : b.length ? "" : "none"}`,
+    );
     for (const d of b) {
       L.push(
         `- \`${d.name}\` (${d.mode}): ${JSON.stringify(d.foundation)} -> ${JSON.stringify(d.platform)}${d.delta === null ? "" : `, max channel delta ${d.delta}/255`}`,

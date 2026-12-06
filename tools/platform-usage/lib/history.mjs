@@ -44,10 +44,8 @@ export function compactReport(report) {
   const platforms = {};
   for (const [id, p] of Object.entries(report.platforms)) {
     const m = p.metrics;
-    const overriddenLive = Math.min(
-      m.overriddenLive ?? m.overridden,
-      m.shippedLive,
-    );
+    const ov = m.overriddenLive !== undefined ? m.overriddenLive : m.overridden;
+    const overriddenLive = ov == null ? null : Math.min(ov, m.shippedLive);
     const v = p.valueDifferences ?? {};
     const k = p.keptLegacyNames;
     platforms[id] = {
@@ -61,12 +59,26 @@ export function compactReport(report) {
       shipped: {
         live: m.shippedLive,
         share: m.shippedShare,
-        unchanged: m.shippedLive - overriddenLive,
+        unchanged:
+          overriddenLive === null ? null : m.shippedLive - overriddenLive,
         overridden: overriddenLive,
         notShipped: m.liveFoundation - m.shippedLive,
-        platformOnly: m.extension,
+        platformOnly: m.extension ?? null,
+        ...(m.manifestShippedLive === undefined
+          ? {}
+          : {
+              manifestLive: m.manifestShippedLive,
+              manifestShare: m.manifestShippedShare,
+            }),
       },
-      wireframeApplied: m.wireframeApplied,
+      ...(p.shippedSource
+        ? {
+            shippedSource: p.shippedSource,
+            shippedNames: p.shippedNames ?? null,
+            usedSource: p.usedSource ?? null,
+          }
+        : {}),
+      wireframeApplied: m.wireframeApplied ?? null,
       used:
         p.used === NOT_MEASURED
           ? NOT_MEASURED
