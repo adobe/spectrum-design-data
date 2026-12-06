@@ -48,6 +48,11 @@ const esc = (s) =>
     .replace(/'/g, "&#39;");
 const num = (n) => (typeof n === "number" ? n.toLocaleString("en-US") : "n/a");
 const pct = (n, d) => (d ? Math.round((n / d) * 1000) / 10 : 0);
+/** A platform with no manifest has null manifest-derived counts: nothing to draw or divide. */
+const hasCounts = (p) =>
+  ["unchanged", "overridden", "notShipped", "platformOnly"].every(
+    (k) => typeof p.shipped[k] === "number",
+  );
 
 /** Read the committed history; a bad file fails the build with file, line and field. */
 export function loadHistory(file = HISTORY_FILE) {
@@ -131,10 +136,13 @@ const SEGMENTS = [
 function stackedBars(s) {
   const pl = ids(s);
   const max = Math.max(
-    ...pl.map((id) => {
-      const x = s.platforms[id].shipped;
-      return x.unchanged + x.overridden + x.notShipped + x.platformOnly;
-    }),
+    1,
+    ...pl
+      .filter((id) => hasCounts(s.platforms[id]))
+      .map((id) => {
+        const x = s.platforms[id].shipped;
+        return x.unchanged + x.overridden + x.notShipped + x.platformOnly;
+      }),
   );
   const W = CHART_VIEWBOX_W;
   const label = 130;
@@ -145,12 +153,14 @@ function stackedBars(s) {
   for (const id of pl) {
     const x = s.platforms[id].shipped;
     let cx = label;
-    const segs = SEGMENTS.map(([k, , cls]) => {
-      const w = (x[k] / max) * barW;
-      const r = `<rect class="${cls}" x="${cx.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="24"/>`;
-      cx += w;
-      return r;
-    }).join("");
+    const segs = hasCounts(s.platforms[id])
+      ? SEGMENTS.map(([k, , cls]) => {
+          const w = (x[k] / max) * barW;
+          const r = `<rect class="${cls}" x="${cx.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="24"/>`;
+          cx += w;
+          return r;
+        }).join("")
+      : `<text x="${label}" y="${y + 17}">n/a: no manifest, so the split is not computed</text>`;
     rows.push(
       `<text x="${label - 8}" y="${y + 17}" text-anchor="end">${esc(name(id))}</text>${segs}`,
     );
@@ -159,6 +169,9 @@ function stackedBars(s) {
   const alt = pl
     .map((id) => {
       const x = s.platforms[id].shipped;
+      if (!hasCounts(s.platforms[id])) {
+        return `${name(id)}: n/a (no manifest)`;
+      }
       return `${name(id)}: ${num(x.unchanged)} same, ${num(x.overridden)} overridden, ${num(x.notShipped)} not shipped, ${num(x.platformOnly)} platform-only`;
     })
     .join(". ");
@@ -331,16 +344,32 @@ function headline(s) {
   return `<table class="pa-table"><caption>Headline figures, as of ${esc(stamp(s))}</caption><thead><tr><th scope="col">Platform</th><th scope="col">Shipped</th><th scope="col">Used</th><th scope="col">Legacy names still relied on</th><th scope="col">Caution</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
+/** Group members with no group figures: shown per platform only, or absent altogether. */
+function missingText(s, missing, lead = false) {
+  const per = missing.filter((id) => s.platforms[id]);
+  const none = missing.filter((id) => !s.platforms[id]);
+  return [
+    per.length
+      ? `${per.map(name).join(", ")} ${per.length === 1 ? "is" : "are"} shown per platform only (no manifest yet) and not in these figures`
+      : "",
+    none.length
+      ? lead
+        ? `no ${none.map(name).join(", ")} data yet`
+        : `${none.map(name).join(", ")} has no data yet`
+      : "",
+  ]
+    .filter(Boolean)
+    .join("; ");
+}
+
 function platformLevel(s) {
   const rows = Object.entries(s.platformLevel ?? {})
     .sort(([a], [b]) => (a < b ? -1 : 1))
     .map(([g, v]) => {
       if (!v.computed) {
-        return `<tr><th scope="row">${esc(groupName(g))}</th><td colspan="3">not computed (no ${esc((v.missing ?? []).map(name).join(", "))} data yet)</td></tr>`;
+        return `<tr><th scope="row">${esc(groupName(g))}</th><td colspan="3">not computed (${esc(missingText(s, v.missing ?? [], true))})</td></tr>`;
       }
-      const missing = v.missing?.length
-        ? `${esc(v.missing.map(name).join(", "))} has no data yet`
-        : "";
+      const missing = v.missing?.length ? esc(missingText(s, v.missing)) : "";
       const stale = v.staleMembers?.length
         ? `Includes stale data (${esc(v.staleMembers.map(name).join(", "))})`
         : "";
@@ -355,6 +384,9 @@ function unchangedNumbers(s) {
     .map((id) => {
       const x = s.platforms[id].shipped;
       const live = s.liveFoundationRecords;
+      if (typeof x.unchanged !== "number") {
+        return `<li><span class="pa-big">n/a</span><span>${esc(name(id))}</span><span class="pa-sub">no manifest, so how many records ship with the same value is not computed</span></li>`;
+      }
       return `<li><span class="pa-big">${pct(x.unchanged, live)}%</span><span>${esc(name(id))}</span><span class="pa-sub">${num(x.unchanged)} of ${num(live)} foundation records, shipped with the same value${s.platforms[id].stale ? " (stale)" : ""}</span></li>`;
     })
     .join("")}</ul>`;
@@ -421,15 +453,17 @@ export function renderPage(unsorted) {
   const wf = ids(s)
     .filter((id) => s.platforms[id].wireframeApplied > 0)
     .map((id) => `${name(id)} (${num(s.platforms[id].wireframeApplied)})`);
-  const pending = [
+  const missingIds = [
     ...new Set(
       Object.values(s.platformLevel ?? {}).flatMap((g) => g.missing ?? []),
     ),
   ];
+  const pending = missingIds.filter((id) => !s.platforms[id]);
+  const perOnly = missingIds.filter((id) => s.platforms[id]);
   return `${STYLE}
 <h1>Platform alignment</h1>
 <p>How much of the Spectrum foundation each platform ships, how much of it they change, and how many retired token names they still depend on. Figures are as of <strong>${esc(stamp(s))}</strong> (repo commit ${esc(s.asOf.repoSha)}, design data ${esc(s.asOf.datasetVersion ?? "version not recorded")}), from ${history.length} committed snapshot${history.length === 1 ? "" : "s"}. This page reads the saved snapshots only; it does not recalculate anything.</p>
-<p class="pa-note">The foundation has ${live} live, non-wireframe token records. Every percentage below is measured against that number.${pending.length ? ` ${esc(pending.map(name).join(", "))} has no platform data yet and is not shown.` : ""} This page has a light theme only, like the rest of the site.</p>
+<p class="pa-note">The foundation has ${live} live, non-wireframe token records. Every percentage below is measured against that number.${pending.length ? ` ${esc(pending.map(name).join(", "))} has no platform data yet and is not shown.` : ""}${perOnly.length ? ` ${esc(perOnly.map(name).join(", "))} is shown per platform only: it has no manifest yet, so it is left out of the overlap and the group figures.` : ""} This page has a light theme only, like the rest of the site.</p>
 
 <h2>Headline</h2>
 <p class="pa-def"><strong>Shipped:</strong> the share of foundation records a platform applies. <strong>Used:</strong> the share of foundation records the platform's component code actually references; it is measured only where noted and otherwise reads “not measured”. <strong>Legacy names still relied on:</strong> retired token names the platform still lists as in use.</p>

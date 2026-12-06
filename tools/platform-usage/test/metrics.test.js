@@ -31,6 +31,7 @@ import {
   foundation,
   foundationDtcg,
   input,
+  usedSwc,
   legacyEntries,
   platforms,
 } from "./fixture.js";
@@ -101,7 +102,7 @@ test("two groups: only-one-group counts", (t) => {
 
 test("buildReport: pairwise, notes and not-measured labels", (t) => {
   const r = buildReport(input);
-  t.is(r.pairwise.sharedByAll, 1);
+  t.is(r.pairwise.sharedByAll, 2);
   t.is(r.pairwise.sharedByNone, 0);
   t.is(r.platforms.ios.keptLegacyNames, "not computed");
   t.is(r.platforms["react-spectrum"].used, "not measured");
@@ -120,7 +121,7 @@ test("README parsers", (t) => {
 });
 
 test("usedMetrics maps names through dump-legacy-keys entries", (t) => {
-  const u = usedMetrics(foundation, legacyEntries, input.usedSwc);
+  const u = usedMetrics(foundation, legacyEntries, usedSwc);
   t.is(u.tokenFunctionNames, 5);
   t.is(u.tokenNamesResolved, 2);
   t.deepEqual(u.tokenNamesNotInDataset, ["missing-tok"]);
@@ -229,8 +230,11 @@ test("JSON report shape", (t) => {
     "metrics",
     "recipeGaps",
     "recordsUnstable",
+    "shippedNames",
+    "shippedSource",
     "staleManifest",
     "used",
+    "usedSource",
     "valueDifferences",
   ]);
   t.is(JSON.stringify(r), JSON.stringify(buildReport(input)));

@@ -13,6 +13,9 @@ tasks:
       - "include-names.mjs"
       - "figma-extract.mjs"
       - "package.json"
+      - "/platforms/metrics/history.schema.json"
+      - "/platforms/metrics/history.jsonl"
+      - "/platforms/*/usage.json"
       - "/platforms/figma/*"
   # Needs a built design-data CLI; about 30 s. Prints the markdown report to stdout.
   report:
