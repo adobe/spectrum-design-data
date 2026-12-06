@@ -162,6 +162,7 @@
     },
     {
       "name": "cover-image",
+      "presentWhen": { "options": { "showImage": true } },
       "description": "Optional image at the top, 16:9 or 4:3. Shown with showImage."
     },
     {

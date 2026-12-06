@@ -252,5 +252,19 @@
         }
       ]
     }
+  },
+  {
+    "name": "with-image",
+    "options": {
+      "showImage": true
+    }
+  },
+  {
+    "name": "with-image-mobile",
+    "colorScheme": "dark",
+    "scale": "mobile",
+    "options": {
+      "showImage": true
+    }
   }
 ]
