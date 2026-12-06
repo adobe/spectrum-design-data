@@ -93,6 +93,8 @@
         "m": "m"
       },
       "with": {
+        "icon": "chevron",
+        "iconRotation": 180,
         "isDisabled": {
           "option": "isDisabled"
         }
@@ -107,6 +109,8 @@
         "m": "m"
       },
       "with": {
+        "icon": "chevron",
+        "iconRotation": 0,
         "isDisabled": {
           "option": "isDisabled"
         }
