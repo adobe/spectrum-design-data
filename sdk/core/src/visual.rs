@@ -2423,6 +2423,27 @@ fn part_icon<'a>(
     }
 }
 
+/// The icon a nested part's literal `with.icon` names: the first of `workflow` then `ui` whose
+/// icons the nested recipe's content icon can draw. An unknown name keeps `workflow`, so the
+/// part draws the placeholder and says why.
+fn literal_icon(nested: &CompiledVariant, name: &str) -> IconOverride {
+    let known = |set: &str| {
+        let key = format!("{set}:{name}");
+        nested
+            .parts
+            .values()
+            .any(|p| p["iconChoices"].get(&key).is_some())
+    };
+    let set = ["workflow", "ui"]
+        .into_iter()
+        .find(|s| known(s))
+        .unwrap_or("workflow");
+    IconOverride::Icon {
+        set: set.into(),
+        name: name.into(),
+    }
+}
+
 /// Whether `part` is an icon part whose `icon` has `content: true`, and `optional: true`.
 fn is_content_icon(part: &Value) -> (bool, bool) {
     let flag = |k: &str| part.pointer(&format!("/icon/{k}")) == Some(&Value::Bool(true));
@@ -6756,6 +6777,8 @@ fn solve_component(cx: &mut Ctx, id: &str, part: &Value, host: &Host<'_>) -> Opt
         } else if name == "icon" {
             if v == Value::Bool(true) && matches!(cx.req.icon, Some(IconOverride::Icon { .. })) {
                 icon = cx.req.icon.clone();
+            } else if let Some(name) = v.as_str() {
+                icon = Some(literal_icon(&variant, name));
             }
         } else if !v.is_null() {
             options.insert(name.clone(), v);
@@ -12070,6 +12093,34 @@ mod tests {
         });
         assert_eq!(chevron(calendar), (Some("calendar".into()), None));
         assert_eq!(chevron(Some(IconOverride::None)).0, Some("chevron".into()));
+    }
+
+    #[test]
+    fn a_literal_with_icon_names_the_nested_content_icon() {
+        let g = nest_graph(&[]);
+        let icon = |with: Value| {
+            let r = host(serde_json::json!({
+                "r": { "kind": "box", "children": ["b"] },
+                "b": comp("action-button", with)
+            }));
+            let s = nest_scene(&g, &r, "m", &[], &[]).unwrap();
+            let n = part(&s, "b.icon").unwrap().clone();
+            (n.icon.map(|i| (i.set, i.name)), s.diagnostics)
+        };
+        let named = |set: &str, name: &str| Some((set.to_string(), name.to_string()));
+        let (got, diags) = icon(serde_json::json!({ "icon": "calendar" }));
+        assert_eq!((got, diags.len()), (named("workflow", "calendar"), 0));
+        let (got, diags) = icon(serde_json::json!({ "icon": "checkmark" }));
+        assert_eq!((got, diags.len()), (named("ui", "checkmark"), 0));
+        let (got, diags) = icon(serde_json::json!({ "icon": "no-such-icon" }));
+        assert_eq!(got, named("workflow", "no-such-icon"));
+        assert!(
+            diags.iter().any(|d| d.contains("no-such-icon")),
+            "{diags:?}"
+        );
+        // `true` with no request icon keeps the nested default.
+        let (got, _) = icon(serde_json::json!({ "icon": true }));
+        assert_eq!(got, named("workflow", "add"));
     }
 
     #[test]

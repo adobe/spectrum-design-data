@@ -1091,7 +1091,7 @@ rules:
       `packages/design-data/icons`, or `validate-dataset`). The recipe schema requires the
       reference on every `icon` part; this rule checks it against the catalog.
     assert: >
-      The `icon` an icon part references (`set` and `name`) MUST exist in the `icons/` catalog.
+      The `icon` an icon part references (`set` and `name`), and a string `with.icon` of a component part, MUST exist in the `icons/` catalog (the latter in `workflow` or `ui`).
     message: "Part '{part}' of '{component}' references icon {set}:{name}, but {reason}"
     spec_ref: spec/component-visuals.md#icons
     introduced_in: "1.0.0-draft"
@@ -1166,7 +1166,7 @@ rules:
       nests a component is checked when the platform graph is loaded.
     assert: >
       A `component` part MUST name a declared component that has a visual recipe. Each `with`
-      key MUST be an option of that component with a valid value, and a `{option}` binding MUST
+      key MUST be an option of that component with a valid value (`icon` is `true` or a kebab-case icon name), and a `{option}` binding MUST
       name an option of the host of the same type. A `{option, map}` binding MUST name a host option, key only values of it (a boolean's as "true"/"false") and map to valid values of the nested option. `sizeMap` MUST have an entry for every
       `sizeScale` key of the host, each a `sizeScale` key of the nested recipe. A recipe MUST NOT
       nest itself, directly or through other recipes, or nest more than two levels deep. The part

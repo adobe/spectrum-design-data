@@ -116,8 +116,18 @@ pub(crate) fn check_option(
 ) -> Option<String> {
     // `icon: true` forwards the host request's icon, not an option (spec: component-visuals.md).
     if name == "icon" {
-        return (value != &Value::Bool(true))
-            .then(|| "'icon' must be `true` (it forwards the host request's icon)".to_string());
+        let named = value.as_str().is_some_and(|n| {
+            !n.is_empty()
+                && n.split('-').all(|w| {
+                    !w.is_empty()
+                        && w.chars()
+                            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
+                })
+        });
+        return (value != &Value::Bool(true) && !named).then(|| {
+            "'icon' must be `true` (forwards the host request's icon) or a kebab-case icon name"
+                .to_string()
+        });
     }
     // `label` is the nested request's text, not an option (spec: component-visuals.md, Options).
     let label = serde_json::json!({ "type": "string" });
@@ -384,10 +394,13 @@ mod tests {
     }
 
     #[test]
-    fn icon_true_forwards_the_request_icon_and_nothing_else_is_allowed() {
+    fn icon_is_true_or_a_kebab_case_name_and_nothing_else() {
         let ok = |with: Value| run(&graph(parts(nested(with, ok_map())), vec![]));
         assert!(ok(json!({"icon": true})).is_empty());
-        assert_eq!(ok(json!({"icon": "edit"})).len(), 1);
+        assert!(ok(json!({"icon": "chevron-left"})).is_empty());
+        assert_eq!(ok(json!({"icon": "Edit"})).len(), 1);
+        assert_eq!(ok(json!({"icon": ""})).len(), 1);
+        assert_eq!(ok(json!({"icon": false})).len(), 1);
         assert_eq!(ok(json!({"icon": {"option": "tone"}})).len(), 1);
     }
 

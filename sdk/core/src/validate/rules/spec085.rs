@@ -62,6 +62,24 @@ impl Rule {
                 continue;
             };
             for (id, part) in parts {
+                if let Some(name) = part.pointer("/with/icon").and_then(Value::as_str) {
+                    let found = ["workflow", "ui"].iter().any(|s| {
+                        graph.icons.iter().any(|r| {
+                            r.set == *s && r.raw.get("icons").is_some_and(|i| i.get(name).is_some())
+                        })
+                    });
+                    if !found {
+                        out.push(error(
+                            self.id(),
+                            v,
+                            &format!("/parts/{id}/with/icon"),
+                            format!(
+                                "Part '{id}' of '{}' names icon '{name}' in `with.icon`, but no `workflow` or `ui` icon has that name",
+                                v.component
+                            ),
+                        ));
+                    }
+                }
                 let Some(icon) = IconRef::of_part(part) else {
                     continue; // Layer 1 requires `icon` on icon parts
                 };
@@ -155,6 +173,21 @@ pub(crate) mod tests {
         assert!(run(&Rule, &g)[0]
             .message
             .contains("no icon set 'workflow' is loaded"));
+    }
+
+    #[test]
+    fn a_literal_with_icon_must_name_a_catalog_icon() {
+        let mut g = with_icons(json!({ "set": "ui", "name": "checkmark" }), &[("ui", ui())]);
+        let run_with = |g: &mut TokenGraph, name: &str| {
+            let mut v = g.visuals[0].clone();
+            v.raw["parts"]["mark"]["with"] = json!({ "icon": name });
+            g.visuals = vec![v];
+            run(&Rule, g)
+        };
+        assert!(run_with(&mut g, "checkmark").is_empty());
+        let d = run_with(&mut g, "chevron-left");
+        assert_eq!(d.len(), 1, "{d:?}");
+        assert_eq!(d[0].instance_path.as_deref(), Some("/parts/mark/with/icon"));
     }
 
     #[test]
