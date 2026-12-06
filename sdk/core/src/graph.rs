@@ -870,30 +870,25 @@ impl TokenGraph {
         let Some(names) = manifest.get("includeNames").filter(|v| v.is_object()) else {
             return Vec::new();
         };
-        let keys: HashSet<String> = self
-            .tokens
-            .values()
-            .filter_map(|r| r.raw.get("name").and_then(extract_legacy_key))
-            .collect();
-        let uuids: HashSet<&str> = self
-            .relationships
-            .iter()
-            .filter_map(|r| r.uuid.as_deref())
-            .collect();
         let mut out = Vec::new();
-        for (kind, known) in [("tokens", true), ("relationships", false)] {
-            let list = names
-                .get(kind)
-                .and_then(Value::as_array)
-                .into_iter()
-                .flatten();
-            for (i, n) in list.filter_map(Value::as_str).enumerate() {
-                let hit = if known {
-                    keys.contains(n)
-                } else {
-                    uuids.contains(n)
-                };
-                if !hit {
+        for kind in ["tokens", "relationships"] {
+            let Some(list) = names.get(kind).and_then(Value::as_array) else {
+                continue;
+            };
+            // Each lookup set is built only when its array is present.
+            let known: HashSet<String> = if kind == "tokens" {
+                self.tokens
+                    .values()
+                    .filter_map(|r| r.raw.get("name").and_then(extract_legacy_key))
+                    .collect()
+            } else {
+                self.relationships
+                    .iter()
+                    .filter_map(|r| r.uuid.clone())
+                    .collect()
+            };
+            for (i, n) in list.iter().filter_map(Value::as_str).enumerate() {
+                if !known.contains(n) {
                     out.push((kind, i, n.to_string()));
                 }
             }
@@ -908,6 +903,9 @@ impl TokenGraph {
     /// product-context overlay handled by [`Self::load_product_context`].
     ///
     /// Steps (applied in order):
+    /// 0. `includeNames` is checked against the foundation set first (a name that
+    ///    matches nothing is [`CoreError::ParseError`], SPEC-133); it then narrows
+    ///    tokens and relationships between `include` and `exclude` in step 1.
     /// 1. `include` / `exclude` — filter the foundation token set using the
     ///    query grammar (`spec/query.md`). When `include` is present and
     ///    non-empty, only tokens matching at least one include query are kept;

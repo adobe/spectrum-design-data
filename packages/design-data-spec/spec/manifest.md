@@ -77,6 +77,8 @@ A platform that ships a small part of the foundation can list what it ships inst
 
 ```json
 {
+  "specVersion": "1.0.0-draft",
+  "foundationVersion": "1.0.0",
   "platform": "example",
   "includeNames": {
     "tokens": ["button-background-color", "button-color"],
@@ -98,7 +100,7 @@ A platform that ships a small part of the foundation can list what it ships inst
 
 **NORMATIVE:** Each array **MUST** hold distinct, non-empty strings, and the object **MUST NOT** have keys other than `tokens` and `relationships`. An implementation **MUST** fail with an error that names the duplicate (or the names file, for the file form). For the file form, the path **MUST** be relative, **MUST NOT** contain `..`, and **MUST** resolve (after following symbolic links) to a location inside the platform directory.
 
-**Converting from `exclude`.** `design-data platform names [id]` prints the applied names as JSON in the `includeNames` shape. It lists foundation names only: tokens and relationships the platform adds in `extensions/` are never narrowed and are not names to include (SPEC-133 would reject them). A platform converts by writing that output to a file, replacing its name-level `exclude` entries and relationship `remove` ops with `"includeNames": "<file>"`, and running the command again: the two outputs **MUST** be identical. Mode-level excludes such as `colorScheme=wireframe` stay in `exclude`, because one name keeps all of a token's variants.
+**Converting from `exclude`.** `design-data platform names [id]` prints the applied names as JSON in the `includeNames` shape. It lists foundation names only: tokens and relationships the platform adds in `extensions/` are never narrowed and are not names to include (SPEC-133 would reject them). A platform converts by writing that output to a file, replacing its name-level `exclude` entries and relationship `remove` ops with `"includeNames": "<file>"`, and running the command again: the two outputs **MUST** be identical. An `extensions/relationships` `override` whose target the names no longer list targets a record that is gone, which is an error (MANIFEST-004): drop the override, or keep it and add its target uuid to `includeNames.relationships`. Mode-level excludes such as `colorScheme=wireframe` stay in `exclude`, because one name keeps all of a token's variants.
 
 ### `overrides`
 
@@ -108,9 +110,9 @@ Each override object **MUST** include enough information to identify a target to
 
 #### Application order
 
-**NORMATIVE:** An implementation **MUST** apply a manifest in this order: `include`, then `includeNames`, then `exclude`, then `overrides`, then `extensions` tokens. Overrides therefore see only tokens that survived `include` and `exclude`, and a token removed by `exclude` is not restored by an override that targets it.
+**NORMATIVE:** An implementation **MUST** apply a manifest in this order: `include`, then `includeNames`, then `exclude`, then `overrides`, then `extensions` tokens. Overrides therefore see only tokens that survived `include`, `includeNames` and `exclude`, and a token removed by `exclude` is not restored by an override that targets it.
 
-**NORMATIVE:** An `overrides` entry whose target matches no token at that point has no effect. A validator **SHOULD** report it as a warning (SPEC-132 `manifest-override-matches-a-token`), most often a target that `exclude` removed.
+**NORMATIVE:** An `overrides` entry whose target matches no token at that point has no effect. A validator **SHOULD** report it as a warning (SPEC-132 `manifest-override-matches-a-token`), most often a target that `exclude` or `includeNames` removed.
 
 An override **replaces** the foundation record for that platform's graph: the replacement keeps the target's key and `uuid`, sits at the **platform** layer, and keeps every other field of the original record (`$schema`, `$valueType`, `lifecycle`, `description`, `conceptId`, and so on). Only `value` or `$ref` changes; an override that supplies `$ref` removes `value`, and one that supplies `value` removes `$ref`. The foundation package on disk is untouched. [Query](query.md) returns one record per token, and [`resolve` / `resolve_property`](cascade.md) still apply `Foundation < Platform < Product` precedence, so a platform override beats the foundation value and a product override beats both.
 

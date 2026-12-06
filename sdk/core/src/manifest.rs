@@ -265,23 +265,34 @@ pub fn load_configured_manifest(resolved: &ResolvedData) -> Result<Option<Value>
         .map(str::to_string)
     {
         let rel = Path::new(&file);
-        if rel.is_absolute() || rel.components().any(|c| matches!(c, Component::ParentDir)) {
+        if !include_names_path_is_plain(rel) {
             return Err(CoreError::ParseError(format!(
                 "manifest includeNames \"{file}\" must be a relative path inside the \
-                 platform directory (no absolute paths or \"..\" components)"
+                 platform directory (no absolute, root-relative, drive-relative or \"..\" \
+                 components)"
             )));
         }
-        let dir = manifest_path.parent().unwrap_or(Path::new("."));
+        let dir = manifest_dir(manifest_path);
         let path = dir.join(rel);
-        // A symlink inside the platform directory must not lead outside it.
-        let escapes = match (path.canonicalize(), dir.canonicalize()) {
-            (Ok(p), Ok(d)) => !p.starts_with(d),
-            _ => false,
+        // A symlink inside the platform directory must not lead outside it; a path that
+        // cannot be resolved is an error, not a pass.
+        let inside = match (path.canonicalize(), dir.canonicalize()) {
+            (Ok(p), Ok(d)) => Ok(p.starts_with(d)),
+            (Err(e), _) | (_, Err(e)) => Err(e),
         };
-        if escapes {
-            return Err(CoreError::ParseError(format!(
-                "manifest includeNames \"{file}\" resolves outside the platform directory"
-            )));
+        match inside {
+            Ok(true) => {}
+            Ok(false) => {
+                return Err(CoreError::ParseError(format!(
+                    "manifest includeNames \"{file}\" resolves outside the platform directory"
+                )));
+            }
+            Err(e) => {
+                return Err(CoreError::ParseError(format!(
+                    "failed to resolve includeNames file {}: {e}",
+                    path.display()
+                )));
+            }
         }
         let names: Value = serde_json::from_str(&std::fs::read_to_string(&path).map_err(|e| {
             CoreError::ParseError(format!(
@@ -318,6 +329,26 @@ pub fn load_configured_manifest(resolved: &ResolvedData) -> Result<Option<Value>
     }
 
     Ok(Some(manifest))
+}
+
+/// The directory a manifest sits in; `.` for a bare file name (whose `parent()` is `""`).
+fn manifest_dir(manifest_path: &Path) -> &Path {
+    match manifest_path.parent() {
+        Some(d) if !d.as_os_str().is_empty() => d,
+        _ => Path::new("."),
+    }
+}
+
+#[cfg(test)]
+pub(crate) fn check_include_names_for_test(names: &Value) -> Result<(), CoreError> {
+    check_include_names(names, "test")
+}
+
+/// A names-file path is plain when every component is a normal name or `.`: no root, drive
+/// prefix, root-relative (`\\foo`) or `..` component.
+fn include_names_path_is_plain(rel: &Path) -> bool {
+    rel.components()
+        .all(|c| matches!(c, Component::Normal(_) | Component::CurDir))
 }
 
 /// Check the shape of an `includeNames` object: only `tokens` and `relationships`, each an
@@ -1240,6 +1271,31 @@ mod tests {
         assert!(graph.tokens.contains_key("btn-bg"));
         assert!(graph.tokens.contains_key("btn-fg"));
         assert!(!graph.tokens.contains_key("chk-bg"));
+    }
+
+    #[test]
+    fn names_file_paths_must_be_plain_and_a_bare_manifest_name_means_cwd() {
+        for ok in ["names.json", "./names.json", "sub/names.json"] {
+            assert!(include_names_path_is_plain(Path::new(ok)), "{ok}");
+        }
+        for bad in ["../names.json", "a/../names.json", "/names.json"] {
+            assert!(!include_names_path_is_plain(Path::new(bad)), "{bad}");
+        }
+        #[cfg(windows)]
+        for bad in ["\\names.json", "C:names.json", "C:\\names.json"] {
+            assert!(!include_names_path_is_plain(Path::new(bad)), "{bad}");
+        }
+        assert_eq!(manifest_dir(Path::new("manifest.json")), Path::new("."));
+        assert_eq!(manifest_dir(Path::new("a/manifest.json")), Path::new("a"));
+    }
+
+    #[test]
+    fn lookup_sets_are_built_only_for_present_arrays() {
+        let g = make_graph();
+        let m = json!({ "includeNames": {} });
+        assert!(g.unmatched_include_names(&m).is_empty());
+        let m = json!({ "includeNames": { "tokens": ["button-color"] } });
+        assert!(g.unmatched_include_names(&m).is_empty());
     }
 
     fn rel(uuid: &str) -> crate::graph::RelationshipRecord {

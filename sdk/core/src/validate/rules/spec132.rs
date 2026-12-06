@@ -44,7 +44,7 @@ impl ValidationRule for Rule {
                 rule_id: Some(self.id().to_string()),
                 severity: Severity::Warning,
                 message: format!(
-                    "Manifest overrides[{}] target {:?} matches no token after include and exclude, so it has no effect (order: include, exclude, overrides, extension tokens)",
+                    "Manifest overrides[{}] target {:?} matches no token after include, includeNames and exclude, so it has no effect (order: include, includeNames, exclude, overrides, extension tokens)",
                     o.index, o.target
                 ),
                 instance_path: Some(format!("/overrides/{}", o.index)),

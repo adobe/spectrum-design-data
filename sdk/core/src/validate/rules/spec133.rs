@@ -45,7 +45,12 @@ impl ValidationRule for Rule {
                 rule_id: Some(self.id().to_string()),
                 severity: Severity::Error,
                 message: crate::graph::include_name_message(kind, index, &name),
-                instance_path: Some(format!("/includeNames/{kind}/{index}")),
+                // Inside a names file there is no `includeNames` wrapper.
+                instance_path: Some(if manifest.get("includeNamesFile").is_some() {
+                    format!("/{kind}/{index}")
+                } else {
+                    format!("/includeNames/{kind}/{index}")
+                }),
                 schema_path: None,
             })
             .collect()

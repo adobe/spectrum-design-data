@@ -1337,6 +1337,24 @@ mod manifest_extensions_conformance {
     }
 
     #[test]
+    fn a_names_file_that_cannot_be_resolved_is_an_error_not_a_pass() {
+        let tmp = tempfile::tempdir().unwrap();
+        copy_dir(&family_root().join("valid/include-names-file"), tmp.path());
+        std::fs::remove_file(tmp.path().join("names.json")).unwrap();
+        let e = apply_case(tmp.path()).unwrap_err().to_string();
+        assert!(e.contains("failed to resolve includeNames file"), "{e}");
+    }
+
+    #[test]
+    fn engine_rejects_duplicate_names_without_the_schema() {
+        let dir = tempfile::tempdir().unwrap();
+        let names = serde_json::json!({ "tokens": ["a", "a"] });
+        let err = crate::manifest::check_include_names_for_test(&names).unwrap_err();
+        assert!(err.to_string().contains("more than once"), "{err}");
+        drop(dir);
+    }
+
+    #[test]
     fn an_unmatched_name_from_a_file_names_the_file() {
         let tmp = tempfile::tempdir().unwrap();
         copy_dir(&family_root().join("valid/include-names-file"), tmp.path());
