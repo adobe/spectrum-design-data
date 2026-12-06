@@ -99,14 +99,13 @@ export function evaluate({
       rows.push({ ...row, status: "no-clone" });
       continue;
     }
-    try {
-      row.latestTag = latestTag(listTags(where, p.tagPattern));
-    } catch (e) {
-      if (e instanceof UsageError) e.message = `${id}: ${e.message}`;
-      throw e;
-    }
-    const newer = compareTags(row.latestTag, stamp.ref) > 0;
-    const old = row.ageDays > maxAgeDays || row.next?.ageDays > nextMaxAgeDays;
+    const tags = listTags(where, p.tagPattern);
+    // Age alone is not drift: a release that is still the latest is current. The stamped date is used only when the clone has no tags.
+    const blind = tags.size === 0;
+    if (!blind) row.latestTag = latestTag(tags);
+    const newer = !blind && compareTags(row.latestTag, stamp.ref) > 0;
+    const old =
+      row.next?.ageDays > nextMaxAgeDays || (blind && row.ageDays > maxAgeDays);
     row.status = newer ? "newer-release" : old ? "stale-by-age" : "current";
     rows.push(row);
   }

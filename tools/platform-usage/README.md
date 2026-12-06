@@ -155,15 +155,15 @@ node tools/platform-usage/drift.mjs --only ios --repo path/to/clone --max-age-da
 
 Options: `--only <id[,id]>`, `--repo <path>` (one platform), `--remote`, `--max-age-days N` (default 45), `--next-max-age-days N` (default 14, applied to `usage.next.json` when it exists), `--format table|json`, `--now YYYY-MM-DD` (fixed clock for reproducible output). Tag comparison and clone access reuse `lib/usage/git.mjs`.
 
-| Status          | Meaning                                                                                                              |
-| --------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `current`       | Latest release tag is the stamped ref (or older), and the stamp and `next` snapshot are young                        |
-| `newer-release` | The clone has a newer release tag than the stamped ref                                                               |
-| `stale-by-age`  | The stamped `source.date` is older than `--max-age-days`, or the `next` snapshot is older than `--next-max-age-days` |
-| `no-clone`      | No local clone, so nothing to compare (without `--only`); printed as `skipped: no local clone`                       |
-| `no-usage-file` | `platforms/<id>/usage.json` does not exist                                                                           |
+| Status          | Meaning                                                                                                                                                                 |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `current`       | Latest release tag is the stamped ref (or older), and the stamp and `next` snapshot are young                                                                           |
+| `newer-release` | The clone has a newer release tag than the stamped ref                                                                                                                  |
+| `stale-by-age`  | The `next` snapshot is older than `--next-max-age-days`, or the clone has no release tags (latest unknown) and the stamped `source.date` is older than `--max-age-days` |
+| `no-clone`      | No local clone, so nothing to compare (without `--only`); printed as `skipped: no local clone`                                                                          |
+| `no-usage-file` | `platforms/<id>/usage.json` does not exist                                                                                                                              |
 
-The age is days since the stamped commit date (not since the last run). The JSON has `schemaVersion`, `asOf`, the thresholds, `exit` and one object per platform (`id`, `status`, `ref`, `date`, `latestTag`, `ageDays`, `next`).
+`ageDays` is days since the stamped commit date (not since the last run). It decides the status only when the clone has no release tags: a release that is still the latest (for example iOS `2.7.0`) is never drift, so a daily run does not alarm on it. `--max-age-days` applies to that fallback. The JSON has `schemaVersion`, `asOf`, the thresholds, `exit` and one object per platform (`id`, `status`, `ref`, `date`, `latestTag`, `ageDays`, `next`).
 
 Exit codes: `0` every platform that ran is current, `2` any `newer-release`, `stale-by-age` or `no-usage-file`, `1` usage or config (bad flag, unknown platform, a missing clone with `--only`, a mobile platform with `--remote`, none could run), `4` a malformed stamp. Platforms skipped for a missing clone do not count.
 
@@ -174,7 +174,7 @@ for c in ~/Spectrum/*/; do git -C "$c" fetch --tags --quiet; done
 node tools/platform-usage/drift.mjs --format json > drift.json; rc=$?
 ```
 
-Exit 0: stop. Exit 2: read the rows, run `usage-extract.mjs --only <id>` for each platform that is `newer-release` or `stale-by-age` and open a review with the changed `usage.json`; run the AI structure check only when that run prints that the `structureHash` changed. Exit 1 or 4: the schedule or a file is broken, report it.
+Exit 0: stop. Exit 2: read the rows, run `usage-extract.mjs --only <id>` for each platform that is `newer-release` (for `stale-by-age`, refresh the clone tags or the `next` snapshot) and open a review with the changed `usage.json`; run the AI structure check only when that run prints that the `structureHash` changed. Exit 1 or 4: the schedule or a file is broken, report it.
 
 **Later: the report.** `report.mjs` can read the same JSON (`drift.json`, or call `evaluate` from `lib/drift.mjs`) and print a "usage data freshness" line per platform next to the "as of" block. That is not done here.
 

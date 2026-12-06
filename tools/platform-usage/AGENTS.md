@@ -15,7 +15,9 @@ node tools/platform-usage/report.mjs --cli <design-data binary>
 node tools/platform-usage/usage-extract.mjs --check                 # local checkouts under ~/Spectrum
 node tools/platform-usage/usage-extract.mjs --remote --check         # tags from GitHub, no checkout needed
 node tools/platform-usage/include-names.mjs --cli <design-data binary>   # platforms/web-components/include-names.json from usage.json (--check: exit 2 when stale)
-node tools/platform-usage/drift.mjs [--format json]                  # are the committed usage.json files stale? exit 0 current, 2 behind or old
+node tools/platform-usage/drift.mjs [--format json]                  # are the committed usage.json files stale? exit 0 current, 2 behind
 ```
 
 Drift schedule (MacBook, daily): `git fetch --tags` in each clone, then `drift.mjs --format json`. Exit 2: run `usage-extract.mjs --only <id>` for the platforms the table lists; run the AI structure check only when the extractor reports a changed `structureHash`. Mobile clones are read locally only; a missing clone prints `skipped: no local clone` and does not count toward the exit code.
+
+Drift exit codes: `0` every platform that ran is current, `2` any `newer-release`, `stale-by-age` or `no-usage-file`, `1` usage or config (bad flag, unknown platform, missing clone with `--only`, mobile with `--remote`, none could run), `4` malformed stamp. A platform skipped for a missing clone does not count. An unchanged release is never flagged by age; age matters only for the weekly `next` snapshot (14 days) or a clone with no tags.

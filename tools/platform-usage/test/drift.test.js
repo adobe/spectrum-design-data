@@ -115,17 +115,34 @@ test("stamp ahead of the clone's newest tag is current", (t) => {
   clean(d);
 });
 
-test("age over the threshold: stale-by-age; threshold is configurable and inclusive", (t) => {
-  const { d, run } = setup(["2.7.0"], { date: "2026-10-01" });
-  t.is(run()[0].ageDays, 66);
-  t.is(run()[0].status, "stale-by-age");
+test("an unchanged release is current however old the stamp is", (t) => {
+  const { d, run } = setup(["2.7.0"], { date: "2025-01-01" });
+  const [r] = run();
+  t.true(r.ageDays > 300);
+  t.is(r.status, "current");
+  t.is(exitCode([r]), 0);
+  clean(d);
+});
+
+test("a clone with no release tags falls back to the stamp age; threshold configurable and inclusive", (t) => {
+  const { d, run } = setup([], { date: "2026-10-01" });
+  const [r] = run();
+  t.is(r.latestTag, null);
+  t.is(r.ageDays, 66);
+  t.is(r.status, "stale-by-age");
   t.is(run({ maxAgeDays: 66 })[0].status, "current");
   t.is(run({ maxAgeDays: 65 })[0].status, "stale-by-age");
   clean(d);
 });
 
-test("newer-release wins over stale-by-age", (t) => {
-  const { d, run } = setup(["2.7.0", "2.8.0"], { date: "2026-10-01" });
+test("newer-release wins over an old next snapshot", (t) => {
+  const { d, platformsDir, run } = setup(["2.7.0", "2.8.0"]);
+  usage(platformsDir, "ios", {
+    ref: "main",
+    kind: "next",
+    date: "2026-10-01",
+    file: "usage.next.json",
+  });
   t.is(run()[0].status, "newer-release");
   clean(d);
 });
@@ -142,6 +159,8 @@ test("an old next snapshot makes a current platform stale-by-age; a young one do
   t.is(r.next.ageDays, 35);
   t.is(r.status, "stale-by-age");
   t.is(run({ nextMaxAgeDays: 40 })[0].status, "current");
+  t.is(run({ nextMaxAgeDays: 35 })[0].status, "current");
+  t.is(run({ nextMaxAgeDays: 34 })[0].status, "stale-by-age");
   usage(platformsDir, "ios", {
     ref: "main",
     kind: "next",
@@ -178,9 +197,9 @@ test("no usage file: no-usage-file, exit 2, no clone needed", (t) => {
   clean(d);
 });
 
-test("a repo with no release tag is a usage error", (t) => {
+test("tags that are not release tags count as no tags", (t) => {
   const { d, run } = setup(["not-a-release"]);
-  t.is(t.throws(() => run()).code, 1);
+  t.is(run()[0].latestTag, null);
   clean(d);
 });
 
@@ -319,10 +338,8 @@ test("CLI: json, usage errors and the mobile --remote refusal", (t) => {
 
 test("CLI end to end against a fake clone (table, json, exit codes)", (t) => {
   const home = tmp();
-  const repo = clone(join(home, "c"), ["2.7.0"]);
   const env = { ...process.env, HOME: home, USERPROFILE: home };
-  const base = ["--only", "ios", "--repo", repo];
-  // Committed ios stamp is 2.7.0; the fake clone has the same tag. Pin --now close to the stamp date.
+  // The fake clone carries the committed iOS stamp's own tag, so it is current.
   const stamp = JSON.parse(
     execFileSync(
       "cat",
@@ -330,6 +347,8 @@ test("CLI end to end against a fake clone (table, json, exit codes)", (t) => {
       { encoding: "utf8" },
     ),
   ).source;
+  const repo = clone(join(home, "c"), [stamp.ref]);
+  const base = ["--only", "ios", "--repo", repo];
   const day = Date.parse(`${stamp.date}T00:00:00Z`) + 86400000;
   const now = new Date(day).toISOString().slice(0, 10);
   const ok = spawnSync(
@@ -337,13 +356,21 @@ test("CLI end to end against a fake clone (table, json, exit codes)", (t) => {
     [DRIFT, ...base, "--now", now, "--format", "json"],
     { encoding: "utf8", env },
   );
-  t.is(ok.status, stamp.ref === "2.7.0" ? 0 : 2);
+  t.is(ok.status, 0);
   t.is(JSON.parse(ok.stdout).platforms[0].id, "ios");
-  const old = spawnSync("node", [DRIFT, ...base, "--now", "2099-01-01"], {
+  const aged = spawnSync("node", [DRIFT, ...base, "--now", "2099-01-01"], {
     encoding: "utf8",
     env,
   });
-  t.is(old.status, 2);
-  t.regex(old.stdout, /stale-by-age|newer-release/);
+  t.is(aged.status, 0);
+  t.regex(aged.stdout, /current/);
+  const newer = clone(join(home, "n"), [stamp.ref, "99.0.0"]);
+  const behind = spawnSync(
+    "node",
+    [DRIFT, "--only", "ios", "--repo", newer, "--now", now],
+    { encoding: "utf8", env },
+  );
+  t.is(behind.status, 2);
+  t.regex(behind.stdout, /newer-release/);
   clean(home);
 });
