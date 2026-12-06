@@ -10,7 +10,7 @@ node tools/platform-usage/report.mjs --cli path/to/design-data \
   [--out dir] [--date YYYY-MM-DD] [--groups groups.json] [--swc-repo path/to/spectrum-web-components]
 ```
 
-A whole-repo run takes about 30 s, so the AVA tests use small in-memory fixtures and a golden file (`test/golden.md`; regenerate with `UPDATE_GOLDEN=1 pnpm exec ava`) instead of a real-repo smoke test. Run the command above as the manual check.
+A whole-repo run takes about 30 s, so the AVA tests use small in-memory fixtures and a golden file (`test/golden.txt`; regenerate with `UPDATE_GOLDEN=1 pnpm exec ava`) instead of a real-repo smoke test. Run the command above as the manual check.
 
 ## What it reports
 

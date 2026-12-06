@@ -132,7 +132,7 @@ export function resolveValues(byUuid, byConcept, rec, scale, depth = 0) {
   if (rec.value !== undefined) return [stable(rec.value)];
   if (!rec.$ref) return null;
   const direct = byUuid.get(rec.$ref);
-  const targets = direct ? [direct] : byConcept.get(rec.$ref) ?? [];
+  const targets = direct ? [direct] : (byConcept.get(rec.$ref) ?? []);
   const pick = targets.filter((t) => scaleOf(t) === scale);
   const out = [];
   for (const t of pick.length ? pick : targets) {
@@ -205,7 +205,9 @@ export function classifyLegacy(names, entries, byUuid) {
         break;
       }
       const key = (x) => stable({ ...x.name, scale: null });
-      const sibs = target.name ? siblings.get(key(target)) ?? [target] : [target];
+      const sibs = target.name
+        ? (siblings.get(key(target)) ?? [target])
+        : [target];
       const sc = scaleOf(r);
       const same = sibs.filter((x) => scaleOf(x) === sc);
       const a = resolveValues(byUuid, byConcept, r, sc);

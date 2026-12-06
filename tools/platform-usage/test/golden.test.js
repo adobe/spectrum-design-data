@@ -15,7 +15,7 @@ import test from "ava";
 import { buildReport, renderMarkdown } from "../lib/report.mjs";
 import { input } from "./fixture.js";
 
-const golden = join(dirname(fileURLToPath(import.meta.url)), "golden.md");
+const golden = join(dirname(fileURLToPath(import.meta.url)), "golden.txt");
 
 test("markdown report matches the golden file and is deterministic", (t) => {
   const md = renderMarkdown(buildReport(input));

@@ -53,7 +53,9 @@ export function buildReport(input) {
     const m = recordMetrics(foundation, p.records);
     shippedById[id] = m.shipped;
     const { shipped, ...metrics } = m;
-    const diffs = valueDiffs(foundationDtcg, p.dtcg);
+    const { nameList: _n, ...diffs } = p.dtcgUnstable
+      ? { unstable: true, biggest: [] }
+      : valueDiffs(foundationDtcg, p.dtcg);
     const legacy = p.legacyNames
       ? classifyLegacy(p.legacyNames, legacyEntries, byUuid)
       : "not computed";
@@ -83,12 +85,7 @@ export function buildReport(input) {
         sourceRef: p.sourceRef ?? NOT_RECORDED,
       },
       metrics,
-      valueDifferences: {
-        names: diffs.names,
-        diffs: diffs.diffs,
-        compared: diffs.compared,
-        biggest: diffs.biggest,
-      },
+      valueDifferences: diffs,
       keptLegacyNames: legacy,
       recipeGaps: p.recipeGaps ?? null,
       wireframeNote:
@@ -102,6 +99,11 @@ export function buildReport(input) {
   const pw = pairwise(shippedById);
   const roll = groupRollups({ groups, live, shippedById, impl });
   const notes = [];
+  if (ids.some((id) => platforms[id].valueDifferences.unstable)) {
+    notes.push(
+      "A platform marked not stable resolves differently between two CLI runs (the contrast-default bug); its value differences are not reported so that the report stays reproducible.",
+    );
+  }
   if (ids.includes("ios")) {
     notes.push(
       "iOS value differences are inflated by the increased-contrast-wins-by-default bug; do not publish the iOS value-difference numbers.",
@@ -183,10 +185,10 @@ export function renderMarkdown(r) {
     row("Platform-only (extension) records", (p) => f(p.metrics.extension)),
   );
   L.push(
-    row(
-      "Names with value differing from foundation (4 modes)",
-      (p) =>
-        `${f(p.valueDifferences.names)} (${f(p.valueDifferences.diffs)}/${f(p.valueDifferences.compared)})`,
+    row("Names with value differing from foundation (4 modes)", (p) =>
+      p.valueDifferences.unstable
+        ? "not stable (CLI output differs between runs)"
+        : `${f(p.valueDifferences.names)} (${f(p.valueDifferences.diffs)}/${f(p.valueDifferences.compared)})`,
     ),
   );
   L.push(

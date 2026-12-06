@@ -84,6 +84,15 @@ const dtcg = (platform) =>
     ]),
   );
 
+// A platform whose resolved values differ between two runs cannot be reported reproducibly.
+const stableDtcg = (id) => {
+  const a = dtcg(id);
+  return {
+    dtcg: a,
+    dtcgUnstable: JSON.stringify(a) !== JSON.stringify(dtcg(id)),
+  };
+};
+
 const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
 const readme = (id) => {
   const p = join(ROOT, "platforms", id, "README.md");
@@ -138,7 +147,7 @@ for (const id of new Set([...dirs, ...Object.values(groups).flat()])) {
     const text = readme(id);
     platforms[id] = {
       records: query(id),
-      dtcg: dtcg(id),
+      ...stableDtcg(id),
       foundationPin: readJson(mp).foundationVersion,
       sourceRef: sourceRefFromReadme(text),
       legacyNames: legacyNamesFromReadme(text),

@@ -108,3 +108,13 @@ test("README parsers", (t) => {
   t.is(sourceRefFromReadme(md), "spectrum-web-components@43dffef4f");
   t.is(sourceRefFromReadme("none"), null);
 });
+
+test("a platform with unstable CLI output reports no value differences", (t) => {
+  const r = buildReport({
+    ...input,
+    platforms: { ...platforms, ios: { ...platforms.ios, dtcgUnstable: true } },
+  });
+  t.true(r.platforms.ios.valueDifferences.unstable);
+  t.is(r.platforms["web-components"].valueDifferences.names, 1);
+  t.true(r.notes.some((n) => n.includes("not stable")));
+});
