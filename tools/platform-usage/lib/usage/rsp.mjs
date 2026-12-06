@@ -15,6 +15,7 @@ import {
   sha256,
   sortedUnique,
   walk,
+  existsDir,
 } from "./common.mjs";
 
 export const RSP = {
@@ -25,12 +26,14 @@ export const RSP = {
   localDir: "react-spectrum",
   paths: [
     "packages/@react-spectrum/s2/style",
+    "packages/@react-spectrum/s2/src",
     "packages/@react-spectrum/s2/package.json",
   ],
   extractor: { name: "usage-extract/rsp", version: "1" },
   jumpLimit: 0.1,
 };
 
+const SRC = "packages/@react-spectrum/s2/src";
 const STYLE = "packages/@react-spectrum/s2/style";
 const PKG_JSON = "packages/@react-spectrum/s2/package.json";
 const TOKENS_TS = `${STYLE}/tokens.ts`;
@@ -49,10 +52,19 @@ export const SCALE_HELPERS = ["colorScale", "simpleColorScale"];
 const OTHER_EXPORTS = ["autoStaticColor", "generateOverlayColorScale"];
 const ALL = [...LITERAL_HELPERS, ...SCALE_HELPERS];
 
-const callRe = (names, tail) =>
-  new RegExp(`(?<![\\w$])(?<![^.]\\.)(${names.join("|")})\\(${tail}`, "g");
-const LITERAL_CALL = callRe(ALL, `\\s*(['"])([^'"\\n]+)\\2`);
-const ANY_CALL = callRe(ALL, "");
+// A bare helper name: not a member access (`x.getToken`) and not part of a longer identifier.
+const BARE = `(?<![\\w$])(?<![^.]\\.)`;
+// Whitespace is allowed between the callee and the paren, and the literal must be the whole first argument.
+const LITERAL_CALL = new RegExp(
+  `${BARE}(${ALL.join("|")})\\s*\\(\\s*(['"])([^'"\\n]+)\\2\\s*[,)]`,
+  "g",
+);
+const HELPER_USE = new RegExp(`${BARE}(?:${ALL.join("|")})(?![\\w$])`, "g");
+// import/export ... from '<module>': group 1 is the clause, group 2 the module.
+const MODULE_STMT =
+  /\b(?:import|export)\s+(?:type\s+)?([^;'"]*?)\s*from\s*['"]([^'"]+)['"]/g;
+const TOKENS_MODULE = /(^|\/)tokens(\.[cm]?[jt]sx?)?$/;
+const EXPORT_DECL = /^export (?:function|const|interface|type|class) (\w+)/gm;
 const EXPORTED = /^export function (\w+)/gm;
 
 const withoutComments = (t) =>
@@ -109,19 +121,58 @@ export function extractRsp(root, vars, { prev, forceJump } = {}) {
       `expected helper(s) missing from tokens.ts: ${missing.join(", ")}`,
     );
 
+  const exported = new Set(
+    [...withoutComments(tokensTs).matchAll(EXPORT_DECL)].map((m) => m[1]),
+  );
   const literals = new Set();
   const prefixes = new Set();
   const callers = new Set();
   const called = new Set();
-  const files = walk(root, STYLE, ".ts").filter(
-    (f) => !f.includes("/__tests__/"),
-  );
+  const files = [
+    ...walk(root, STYLE, ".ts"),
+    ...(existsDir(root, SRC)
+      ? [...walk(root, SRC, ".ts"), ...walk(root, SRC, ".tsx")]
+      : []),
+  ]
+    .filter((f) => !f.includes("/__tests__/"))
+    .sort();
   for (const f of files) {
-    const t = withoutComments(read(root, f));
+    let t = withoutComments(read(root, f));
+    // tokens.ts calls colorToken(token) inside colorScale; everywhere else a call that hides its name is an error.
+    if (f !== TOKENS_TS) {
+      t = t.replace(MODULE_STMT, (stmt, clause, mod) => {
+        if (!TOKENS_MODULE.test(mod)) return stmt;
+        const m = clause.match(/^\{([^}]*)\}$/);
+        if (!m)
+          throw new UsageError(
+            4,
+            `${f}: import of ${mod} is not a named import list`,
+          );
+        for (const spec of m[1]
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)) {
+          const name = spec.replace(/^type\s+/, "");
+          if (/\s/.test(name))
+            throw new UsageError(
+              4,
+              `${f}: aliased import "${spec}" from ${mod} hides a token helper`,
+            );
+          if (!exported.has(name))
+            throw new UsageError(
+              4,
+              `${f}: imports "${name}" from ${mod}, which tokens.ts does not export (renamed helper?)`,
+            );
+        }
+        return "";
+      });
+    }
     const lits = [...t.matchAll(LITERAL_CALL)];
-    // tokens.ts calls colorToken(token) inside colorScale; everywhere else a non-literal argument hides a name.
-    if (f !== TOKENS_TS && [...t.matchAll(ANY_CALL)].length !== lits.length)
-      throw new UsageError(4, `non-literal token helper argument in ${f}`);
+    if (f !== TOKENS_TS && [...t.matchAll(HELPER_USE)].length !== lits.length)
+      throw new UsageError(
+        4,
+        `non-literal or indirect token helper use in ${f}`,
+      );
     for (const m of lits) {
       (SCALE_HELPERS.includes(m[1]) ? prefixes : literals).add(m[3]);
       called.add(m[1]);
@@ -170,7 +221,15 @@ export function extractRsp(root, vars, { prev, forceJump } = {}) {
     helpersDefined: helpers.sort(),
     helpersCalled: [...called].sort(),
     filesWithCalls: [...callers].sort(),
-    patterns: [LITERAL_CALL, EXPORTED].map((r) => r.source),
+    patterns: [
+      LITERAL_CALL,
+      HELPER_USE,
+      MODULE_STMT,
+      TOKENS_MODULE,
+      EXPORT_DECL,
+      EXPORTED,
+    ].map(String),
+    scanRoots: [STYLE, SRC],
   };
   return {
     names: sorted,

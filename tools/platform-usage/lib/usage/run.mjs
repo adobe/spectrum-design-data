@@ -22,6 +22,7 @@ import { dirname, join } from "node:path";
 import { format, resolveConfig } from "prettier";
 import { UsageError, sortedUnique, writeAtomic } from "./common.mjs";
 import {
+  checkRef,
   cloneBare,
   commitDate,
   latestTag,
@@ -55,10 +56,15 @@ const readPrev = (path) => {
 // ref + kind + sha, resolved without reading any file contents (the --check path).
 export function resolveSource(p, { repo, url, ref, kind }) {
   const tags = listTags({ repo, url }, p.tagPattern);
-  const theRef = ref ?? latestTag(tags);
+  const theRef = ref === undefined ? latestTag(tags) : checkRef(ref);
   const theKind = kind ?? (tags.has(theRef) ? "release" : "next");
   if (!["release", "next"].includes(theKind))
     throw new UsageError(1, `--kind must be release or next, not ${theKind}`);
+  if (theKind === "next" && tags.has(theRef))
+    throw new UsageError(
+      1,
+      `${theRef} is a release tag: --kind next is for branch snapshots`,
+    );
   if (theKind === "release" && !tags.has(theRef))
     throw new UsageError(1, `${theRef} is not a release tag of ${p.repo}`);
   return {

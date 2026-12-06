@@ -34,6 +34,25 @@ const gitOrFail = (code, what, args, opts) => {
   }
 };
 
+// A url or ref that starts with "-" would be read by git as an option (`--upload-pack=cmd` runs a command).
+export function checkUrl(url) {
+  if (/[\s\x00-\x1f\x7f]/.test(url) || !/^(https:\/\/|file:\/\/|\/)/.test(url))
+    throw new UsageError(
+      1,
+      "a remote must be an https:// or file:// url or an absolute path, without whitespace",
+    );
+  return url;
+}
+
+export function checkRef(ref) {
+  if (!/^[A-Za-z0-9._@+\/][A-Za-z0-9._@+\/-]*$/.test(ref) || ref.includes(".."))
+    throw new UsageError(
+      1,
+      `not a usable tag or branch name: ${JSON.stringify(ref)}`,
+    );
+  return ref;
+}
+
 // Semver precedence for tags like gen2-2.0.0-beta.7 or @react-spectrum/s2@1.9.0.
 export function compareTags(a, b) {
   const parse = (t) => {
@@ -63,7 +82,12 @@ export function compareTags(a, b) {
 // Map of tag -> commit sha for tags matching `pattern`, from `git ls-remote` (remote url) or the local clone.
 export function listTags({ repo, url }, pattern) {
   const out = url
-    ? gitOrFail(3, `cannot read tags from ${url}`, ["ls-remote", "--tags", url])
+    ? gitOrFail(3, `cannot read tags from ${url}`, [
+        "ls-remote",
+        "--tags",
+        "--",
+        checkUrl(url),
+      ])
     : gitOrFail(1, `${repo} is not a git checkout`, [
         "-C",
         repo,
@@ -96,9 +120,10 @@ export function resolveSha({ repo, url }, ref, tags) {
   if (url) {
     const out = gitOrFail(3, `cannot read ${ref} from ${url}`, [
       "ls-remote",
-      url,
-      ref,
-      `refs/heads/${ref}`,
+      "--",
+      checkUrl(url),
+      checkRef(ref),
+      `refs/heads/${checkRef(ref)}`,
     ]);
     const m = out.match(/^([0-9a-f]{40})\s+refs\/heads\//m);
     if (!m)
@@ -113,7 +138,7 @@ export function resolveSha({ repo, url }, ref, tags) {
     repo,
     "rev-parse",
     "--verify",
-    `${ref}^{commit}`,
+    `${checkRef(ref)}^{commit}`,
   ]).trim();
 }
 
@@ -127,8 +152,9 @@ export function cloneBare(url, ref, dir) {
     "--filter=blob:none",
     "--no-checkout",
     "--branch",
-    ref,
-    url,
+    checkRef(ref),
+    "--",
+    checkUrl(url),
     dir,
   ]);
   return dir;
@@ -145,7 +171,20 @@ export const commitDate = (repo, sha) =>
   ]).trim();
 
 // Export `paths` of `sha` into `dir` without touching the checkout's working tree.
-export function materialize(repo, sha, paths, dir) {
+// A path the ref does not have is skipped here; the extractor then reports the ones it needs as missing.
+export function materialize(repo, sha, wanted, dir) {
+  const listed = spawnSync(
+    "git",
+    ["-C", repo, "ls-tree", "--name-only", sha, "--", ...wanted],
+    { encoding: "utf8" },
+  );
+  if (listed.status !== 0)
+    throw new UsageError(
+      4,
+      `unrecognized layout: cannot read ${sha}: ${String(listed.stderr).trim()}`,
+    );
+  const have = new Set(listed.stdout.split("\n").filter(Boolean));
+  const paths = wanted.filter((p) => have.has(p));
   const ar = spawnSync("git", ["-C", repo, "archive", sha, "--", ...paths], {
     maxBuffer: 1024 * 1024 * 1024,
   });

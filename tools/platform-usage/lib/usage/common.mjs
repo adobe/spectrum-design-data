@@ -13,6 +13,7 @@ import {
   readFileSync,
   readdirSync,
   renameSync,
+  statSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -25,6 +26,14 @@ export class UsageError extends Error {
     this.code = code;
   }
 }
+
+export const existsDir = (root, rel) => {
+  try {
+    return statSync(join(root, rel)).isDirectory();
+  } catch {
+    return false;
+  }
+};
 
 export const sha256 = (v) =>
   createHash("sha256").update(JSON.stringify(v)).digest("hex");

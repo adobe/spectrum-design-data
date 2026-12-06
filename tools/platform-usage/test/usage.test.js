@@ -9,7 +9,7 @@
 // governing permissions and limitations under the License.
 
 import test from "ava";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -20,6 +20,7 @@ import {
 } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { UsageError } from "../lib/usage/common.mjs";
 import {
   compareTags,
@@ -29,9 +30,18 @@ import {
 } from "../lib/usage/git.mjs";
 import { RSP, extractRsp } from "../lib/usage/rsp.mjs";
 import { PLATFORMS, diffReport, loadTokens, run } from "../lib/usage/run.mjs";
+import { checkRef, checkUrl } from "../lib/usage/git.mjs";
 import { SWC, extractSwc } from "../lib/usage/swc.mjs";
 
-const tmp = () => mkdtempSync(join(tmpdir(), "usage-test-"));
+const made = [];
+const tmp = () => {
+  const d = mkdtempSync(join(tmpdir(), "usage-test-"));
+  made.push(d);
+  return d;
+};
+test.after.always(() => {
+  for (const d of made) rmSync(d, { recursive: true, force: true });
+});
 const put = (root, rel, text) => {
   mkdirSync(dirname(join(root, rel)), { recursive: true });
   writeFileSync(join(root, rel), text);
@@ -67,7 +77,7 @@ const swcTree = (
 
 const STYLE = "packages/@react-spectrum/s2/style";
 const tokensTs = (extra = "") => `
-export function getToken(name) { return 1; }
+export interface ColorRef {}\nexport function getToken(name) { return 1; }
 export function colorToken(name) { return colorToken(name); }
 export function rawColorToken(name) { return 1; }
 export function weirdColorToken(name) { return 1; }
@@ -79,7 +89,8 @@ export function autoStaticColor() {}
 export function generateOverlayColorScale() { return getToken('overlay-literal'); }
 ${extra}
 `;
-const themeTs = `
+const IMPORT = `import {getToken, colorToken, weirdColorToken, fontSizeToken, shadowToken, rawColorToken, colorScale, simpleColorScale, type ColorRef} from './tokens' with {type: 'macro'};\n`;
+const themeTs = `${IMPORT}
 // getToken('in-line-comment')
 const theme = {
   a: getToken('lit-get'),
@@ -117,7 +128,7 @@ const rspTree = (
 ) => {
   put(root, `${STYLE}/tokens.ts`, tokens);
   put(root, `${STYLE}/spectrum-theme.ts`, theme);
-  put(root, `${STYLE}/__tests__/t.test.js`, `getToken('from-test')`);
+  put(root, `${STYLE}/__tests__/t.test.ts`, `getToken('from-test')`);
   put(
     root,
     "packages/@react-spectrum/s2/package.json",
@@ -661,3 +672,237 @@ const rspTag = "@react-spectrum/s2@1.9.0";
     rmSync(dir, { recursive: true });
   },
 );
+
+// ---- review round: guards against silent under-extraction ------------------
+
+const swcCode = (opts, ext) => {
+  const root = tmp();
+  swcTree(root, opts);
+  ext?.(root);
+  return code(() => extractSwc(root, opts?.run));
+};
+
+test("swc: renaming token() on the SWC side fails loudly instead of emptying referenced.tokenCalls", (t) => {
+  t.is(swcCode({ button: `.x { gap: tk("a-100"); }` }), 4);
+});
+
+test("swc: a drop in referenced counts above the limit fails unless forced", (t) => {
+  const root = tmp();
+  swcTree(root);
+  const ten = (p) => Array.from({ length: 10 }, (_, i) => `${p}${i}`);
+  const names = ["a-100", "b-200", "c-300"];
+  for (const k of ["tokenCalls", "cssVars"]) {
+    const prev = {
+      names,
+      referenced: {
+        tokenCalls: ["a-100", "b-200"],
+        cssVars: ["button-gap"],
+        [k]: ten("x"),
+      },
+    };
+    t.is(
+      code(() => extractSwc(root, { prev })),
+      4,
+      k,
+    );
+    t.is(extractSwc(root, { prev, forceJump: true }).names.length, 3);
+  }
+});
+
+test("swc: TOKEN() is a token call, camelCase var names are kept whole, repeated definitions count once", (t) => {
+  const root = tmp();
+  swcTree(root, {
+    button: `.x { a: TOKEN("a-100"); b: Token('b-200'); c: var(--swc-theme--sizeM, 1); }`,
+  });
+  put(
+    root,
+    `${PKG}/stylesheets/tokens.css`,
+    `:root {\n  --swc-a-100: 1;\n  --swc-a-100: 2;\n  --swc-b-200: 3;\n  --swc-theme--sizeM: 4;\n}\n`,
+  );
+  const r = extractSwc(root);
+  t.deepEqual(r.names, ["a-100", "b-200", "theme--sizeM"]);
+  t.deepEqual(r.extra.referenced, {
+    tokenCalls: ["a-100", "b-200"],
+    cssVars: ["theme--sizeM"],
+  });
+});
+
+test("swc: icons stylesheets are scanned, and an uppercase TOKEN() with a variable still fails", (t) => {
+  const root = tmp();
+  swcTree(root);
+  put(
+    root,
+    "gen2/packages/icons/src/stylesheets/icon-base.css",
+    `.i { a: token("icon-only"); }`,
+  );
+  t.true(extractSwc(root).extra.referenced.tokenCalls.includes("icon-only"));
+  put(
+    root,
+    "gen2/packages/icons/src/stylesheets/icon-base.css",
+    `.i { a: TOKEN(var(--x)); }`,
+  );
+  t.is(
+    code(() => extractSwc(root)),
+    4,
+  );
+});
+
+test("fingerprints are pinned: a changed pattern or scan root shows as a new hash", (t) => {
+  const a = tmp();
+  swcTree(a);
+  const b = tmp();
+  rspTree(b);
+  t.is(
+    extractSwc(a).structureHash,
+    "2c9b088f6921986974e3a722d5a5f31cc446a3551c5403329ba98b4b007fd3e0",
+  );
+  t.is(
+    extractRsp(b, VARS).structureHash,
+    "fe5aa045c1fed7a11635b4aa41a7aee97f13e3bdf2b186ee654e0dc03fa11ace",
+  );
+});
+
+const rspWith = (theme, extra) => {
+  const root = tmp();
+  rspTree(root, { theme: `${IMPORT}${theme}` });
+  extra?.(root);
+  return code(() => extractRsp(root, VARS));
+};
+const SCALE = "...colorScale('blue');";
+
+test("rsp: whitespace before the paren is accepted", (t) => {
+  const root = tmp();
+  rspTree(root, {
+    theme: `${IMPORT}x: getToken ('lit-get'), y: colorToken\n('lit-color'), ${SCALE}`,
+  });
+  t.true(extractRsp(root, VARS).extra.literals.includes("lit-get"));
+  t.true(extractRsp(root, VARS).extra.literals.includes("lit-color"));
+});
+
+test("rsp: aliased, unknown, namespace and default imports from tokens fail loudly", (t) => {
+  const tok = (clause) => `import ${clause} from './tokens';\n${SCALE}`;
+  const run = (clause) => {
+    const root = tmp();
+    rspTree(root, { theme: tok(clause) });
+    return code(() => extractRsp(root, VARS));
+  };
+  t.is(run("{getToken as gt}"), 4, "alias");
+  const root = tmp();
+  rspTree(root, { theme: tok("{getToken as gt}") });
+  t.throws(() => extractRsp(root, VARS), { message: /aliased import/ });
+  t.is(run("{getTok}"), 4, "helper renamed on the s2 side");
+  t.is(run("* as T"), 4, "namespace");
+  t.is(run("T"), 4, "default");
+});
+
+test("rsp: indirect or computed helper uses fail loudly", (t) => {
+  t.is(rspWith(`const f = getToken; f('lit-get'); ${SCALE}`), 4, "assigned");
+  t.is(rspWith(`[getToken][0]('lit-get'); ${SCALE}`), 4, "indexed");
+  t.is(
+    rspWith(`getToken('lit-' + 'get'); ${SCALE}`),
+    4,
+    "concatenated argument",
+  );
+  t.is(rspWith("getToken(`lit-get`); " + SCALE), 4, "template literal");
+  t.is(rspWith(`getToken(); ${SCALE}`), 4, "no argument");
+});
+
+test("rsp: s2/src is scanned and held to the same rules", (t) => {
+  const SRC = "packages/@react-spectrum/s2/src";
+  const root = tmp();
+  rspTree(root);
+  put(
+    root,
+    `${SRC}/Thing.tsx`,
+    `import {getToken} from '../style/tokens';\nconst z = getToken('lit-weird');`,
+  );
+  t.true(extractRsp(root, VARS).extra.literals.includes("lit-weird"));
+  put(
+    root,
+    `${SRC}/Thing.tsx`,
+    `import {getToken as gt} from '../style/tokens';\ngt('lit-weird');`,
+  );
+  t.is(
+    code(() => extractRsp(root, VARS)),
+    4,
+    "alias in src",
+  );
+  put(root, `${SRC}/Thing.tsx`, `const q = getToken(name);`);
+  t.is(
+    code(() => extractRsp(root, VARS)),
+    4,
+    "non-literal in src",
+  );
+  put(root, `${SRC}/__tests__/x.test.tsx`, `getToken(name)`);
+  put(root, `${SRC}/Thing.tsx`, `export const q = 1;`);
+  t.is(extractRsp(root, VARS).names.length, 12);
+});
+
+test("git: urls and refs that git could read as options or commands are rejected", (t) => {
+  for (const u of [
+    "--upload-pack=touch x",
+    "-x",
+    "ext::sh -c id",
+    "ssh://h/r",
+    "rel/path",
+    "https://h/a b",
+    "/a\nb",
+    "",
+  ])
+    t.is(
+      code(() => checkUrl(u)),
+      1,
+      JSON.stringify(u),
+    );
+  for (const u of [
+    "https://github.com/adobe/react-spectrum",
+    "file:///tmp/r",
+    "/tmp/r",
+  ])
+    t.is(checkUrl(u), u);
+  for (const r of [
+    "-x",
+    "--upload-pack=x",
+    "a b",
+    "a\nb",
+    "a..b",
+    "",
+    "a:b",
+    "a~1",
+    "a\\b",
+  ])
+    t.is(
+      code(() => checkRef(r)),
+      1,
+      JSON.stringify(r),
+    );
+  for (const r of [
+    "main",
+    "gen2-2.0.0-beta.7",
+    "@react-spectrum/s2@1.9.0",
+    "release/1.x",
+  ])
+    t.is(checkRef(r), r);
+});
+
+test("run: --kind next on a release tag is rejected", async (t) => {
+  const repo = swcRepo();
+  const out = tmp();
+  const e = await run(
+    opts(repo, out, { ref: "gen2-1.0.0", kind: "next" }),
+  ).catch((x) => x);
+  t.is(e.code, 1);
+  t.regex(e.message, /release tag/);
+  rmSync(repo, { recursive: true, force: true });
+});
+
+test("cli: an unknown flag prints a usage error and exits 1", (t) => {
+  const bin = join(
+    dirname(fileURLToPath(import.meta.url)),
+    "../usage-extract.mjs",
+  );
+  const r = spawnSync("node", [bin, "--bogus"], { encoding: "utf8" });
+  t.is(r.status, 1);
+  t.regex(r.stderr, /^usage: Unknown option '--bogus'/);
+  t.notRegex(r.stderr, /ERR_PARSE_ARGS/);
+});

@@ -12,5 +12,6 @@ Deterministic report of how much of the foundation each platform manifest ships.
 ```bash
 moon run platform-usage:test
 node tools/platform-usage/report.mjs --cli <design-data binary>
-node tools/platform-usage/usage-extract.mjs --check
+node tools/platform-usage/usage-extract.mjs --check                 # local checkouts under ~/Spectrum
+node tools/platform-usage/usage-extract.mjs --remote --check         # tags from GitHub, no checkout needed
 ```

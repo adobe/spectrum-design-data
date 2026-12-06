@@ -8,7 +8,7 @@
     "date": "2026-11-09"
   },
   "extractor": { "name": "usage-extract/swc", "version": "1" },
-  "structureHash": "7e6a2e6274b91507c5f55c09ea694fa35f27a5a0585d25354ae359894942ef1e",
+  "structureHash": "2c9b088f6921986974e3a722d5a5f31cc446a3551c5403329ba98b4b007fd3e0",
   "names": [
     "accent-background-color-default",
     "accent-background-color-down",
@@ -2531,7 +2531,8 @@
       "text-field-padding-block",
       "text-field-padding-inline",
       "text-field-validation-icon-size",
-      "theme--size",
+      "theme--sizeL",
+      "theme--sizeM",
       "theme-size",
       "thumbnail-size",
       "title-cjk-font-size",

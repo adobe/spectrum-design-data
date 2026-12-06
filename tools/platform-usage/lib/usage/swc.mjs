@@ -15,7 +15,11 @@ import {
   sha256,
   sortedUnique,
   walk,
+  existsDir,
 } from "./common.mjs";
+
+const PKG_ROOT = "gen2/packages/swc";
+const ICON_CSS = "gen2/packages/icons/src/stylesheets";
 
 export const SWC = {
   id: "web-components",
@@ -23,18 +27,22 @@ export const SWC = {
   url: "https://github.com/adobe/spectrum-web-components",
   tagPattern: /^gen2-/,
   localDir: "spectrum-web-components",
-  paths: ["gen2/packages/swc"],
+  paths: [PKG_ROOT, ICON_CSS],
   extractor: { name: "usage-extract/swc", version: "1" },
   jumpLimit: 0.1,
 };
 
-const PKG = "gen2/packages/swc";
+const PKG = PKG_ROOT;
+// CSS roots scanned for references. The icons package carries icon-base.css, which uses token().
+const SCAN_ROOTS = [PKG, ICON_CSS];
 const TOKENS_CSS = `${PKG}/stylesheets/tokens.css`;
-const DEF = /^\s*--swc-([a-z0-9-]+)\s*:/gm;
-const TOKEN_CALL = /token\(\s*["']([a-z0-9-]+)["']\s*\)/g;
-const VAR_REF = /var\(\s*--swc-([a-z0-9-]+)/g;
+// Custom property names are case-sensitive in CSS, and some are camelCase (`--swc-theme--sizeM`).
+const DEF = /^\s*--swc-([A-Za-z0-9-]+)\s*:/gm;
+const TOKEN_CALL = /(?<![\w-])token\(\s*["']([a-z0-9-]+)["']\s*\)/gi;
+const VAR_REF = /var\(\s*--swc-([A-Za-z0-9-]+)/g;
 // Any other token( call (a variable, a template) is a form this extractor cannot read.
-const ANY_TOKEN_CALL = /(?<![\w-])token\(/g;
+// Function names are case-insensitive in CSS, so TOKEN(...) is a token call too.
+const ANY_TOKEN_CALL = /(?<![\w-])token\(/gi;
 
 // `root` holds the SWC checkout (or its gen2/packages/swc subtree). Returns the shipped names and what component CSS references.
 export function extractSwc(root, { prev, forceJump } = {}) {
@@ -61,7 +69,9 @@ export function extractSwc(root, { prev, forceJump } = {}) {
 
   const tokenCalls = new Set();
   const cssVars = new Set();
-  const files = walk(root, PKG, ".css").filter((f) => f !== TOKENS_CSS);
+  const files = SCAN_ROOTS.flatMap((r) =>
+    r === PKG || existsDir(root, r) ? walk(root, r, ".css") : [],
+  ).filter((f) => f !== TOKENS_CSS);
   if (files.length === 0)
     throw new UsageError(
       4,
@@ -75,10 +85,28 @@ export function extractSwc(root, { prev, forceJump } = {}) {
     for (const m of plain) tokenCalls.add(m[1]);
     for (const m of t.matchAll(VAR_REF)) cssVars.add(m[1]);
   }
+  const refs = {
+    tokenCalls: sortedUnique(tokenCalls),
+    cssVars: sortedUnique(cssVars),
+  };
+  // A rename of token() or var() on the SWC side leaves the defined names alone but empties these.
+  if (refs.tokenCalls.length === 0)
+    throw new UsageError(
+      4,
+      "unrecognized layout: component CSS has no token() references",
+    );
+  for (const k of ["tokenCalls", "cssVars"])
+    checkJump(
+      `referenced ${k}`,
+      prev?.referenced?.[k]?.length,
+      refs[k].length,
+      SWC.jumpLimit,
+      forceJump,
+    );
   const structure = {
     tokensCss: TOKENS_CSS,
-    scanRoot: PKG,
-    patterns: [DEF, TOKEN_CALL, VAR_REF].map((r) => r.source),
+    scanRoots: SCAN_ROOTS,
+    patterns: [DEF, TOKEN_CALL, VAR_REF, ANY_TOKEN_CALL].map(String),
     generatedMarker: /dynamically generated via swc-tokens/.test(css),
     // The selector list that carries the definitions (`:root` or `:root, :host`): a new one is a layout change.
     rootSelector: rootBlock[0].replace(/\s+/g, " "),
@@ -86,10 +114,7 @@ export function extractSwc(root, { prev, forceJump } = {}) {
   return {
     names,
     extra: {
-      referenced: {
-        tokenCalls: sortedUnique(tokenCalls),
-        cssVars: sortedUnique(cssVars),
-      },
+      referenced: refs,
     },
     structureHash: sha256(structure),
   };

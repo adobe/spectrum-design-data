@@ -67,9 +67,10 @@ try {
     }),
   );
 } catch (e) {
+  const flag = String(e?.code).startsWith("ERR_PARSE_ARGS");
   console.error(
-    e instanceof UsageError
-      ? e.message
+    e instanceof UsageError || flag
+      ? `${flag ? "usage: " : ""}${e.message}${flag ? " (see tools/platform-usage/README.md)" : ""}`
       : `error: ${e?.code ?? e?.message ?? "failed"}`,
   );
   process.exit(e instanceof UsageError ? e.code : 1);
