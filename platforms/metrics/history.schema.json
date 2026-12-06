@@ -216,11 +216,11 @@
               "maximum": 100
             },
             "unchanged": {
-              "type": "integer",
+              "type": ["integer", "null"],
               "minimum": 0
             },
             "overridden": {
-              "type": "integer",
+              "type": ["integer", "null"],
               "minimum": 0
             },
             "notShipped": {
@@ -228,13 +228,28 @@
               "minimum": 0
             },
             "platformOnly": {
-              "type": "integer",
+              "type": ["integer", "null"],
               "minimum": 0
             }
           }
         },
+        "shippedSource": {
+          "type": "object",
+          "description": "Where shipped came from: kind usage.json (names the package defines, with the repo, ref, sha and date of the extraction) or manifest (records the manifest applies, when no usage.json exists). Absent in lines written before usage.json was the source, which used the manifest.",
+          "properties": {
+            "kind": { "enum": ["usage.json", "manifest"] }
+          }
+        },
+        "usedSource": {
+          "type": ["object", "null"],
+          "description": "The usage.json whose component-code references the used share was measured from; null when used is not measured."
+        },
+        "shippedNames": {
+          "type": ["object", "null"],
+          "description": "Names the package defines, split into live (a live foundation record carries it), deprecatedOnly, otherEntries and notInFoundation."
+        },
         "wireframeApplied": {
-          "type": "integer",
+          "type": ["integer", "null"],
           "minimum": 0
         },
         "used": {

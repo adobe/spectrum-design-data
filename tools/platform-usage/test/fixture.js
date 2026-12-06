@@ -34,8 +34,42 @@ export const foundationDtcg = modes(
   { a: c("#ffffff") },
 );
 
+const usageSource = (repo, ref) => ({
+  repo,
+  ref,
+  sha: "0123456789abcdef0123456789abcdef01234567",
+  kind: "release",
+  date: "2026-01-02",
+});
+
+export const usedSwc = {
+  tokenNames: ["n-f1", "n-f2", "n-f5", "gone-1", "missing-tok"],
+  varNames: ["n-f3", "local-x"],
+};
+
+// Parsed usage.json (see parseUsage). The web-components names ship the same
+// records its manifest applies; the ios names ship one record more.
+export const usages = {
+  "web-components": {
+    source: usageSource("example/swc", "gen2-1.0.0"),
+    names: ["gone-1", "n-f1", "n-f2", "n-f3", "n-f5", "own-x"],
+    referenced: usedSwc,
+  },
+  ios: {
+    source: usageSource("example/ios", "2.0.0"),
+    names: ["n-f1", "n-f2", "n-f4"],
+    referenced: null,
+  },
+  android: {
+    source: usageSource("example/android", "v1.0.0"),
+    names: ["n-f1", "n-f4", "android-own"],
+    referenced: null,
+  },
+};
+
 export const platforms = {
   "web-components": {
+    usage: usages["web-components"],
     records: [
       foundation[0],
       foundation[1],
@@ -59,6 +93,7 @@ export const platforms = {
     recipeGaps: 5,
   },
   ios: {
+    usage: usages.ios,
     foundationPin: "foundation@0.9.0",
     records: [foundation[0], foundation[3]],
     dtcg: modes({}, {}),
@@ -115,13 +150,16 @@ export const input = {
   },
   platforms,
   skipped: ["android (no manifest)"],
-  usedSwc: {
-    tokenNames: ["n-f1", "n-f2", "n-f5", "gone-1", "missing-tok"],
-    varNames: ["n-f3", "local-x"],
-  },
   asOf: {
     repoSha: "0123456",
     datasetVersion: "1.1.0",
     cliVersion: "design-data 0.0.0",
   },
+};
+
+/** The fixture plus android, which has a usage.json and no manifest. */
+export const inputWithAndroid = {
+  ...input,
+  platforms: { ...platforms, android: { usage: usages.android } },
+  skipped: [],
 };
