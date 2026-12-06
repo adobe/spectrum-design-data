@@ -1870,4 +1870,27 @@ mod tests {
         ]);
         assert_eq!(rows_of(&sheet)[0]["items"].as_array().unwrap().len(), 1);
     }
+
+    #[test]
+    fn an_attribute_on_only_one_of_two_same_token_records_keeps_them_apart() {
+        let sheet = sheet_of(&[
+            json!({"component": "widget", "property": "color", "part": "track", "attribute": "border"}),
+            json!({"component": "widget", "property": "color", "part": "handle"}),
+        ]);
+        assert_eq!(rows_of(&sheet)[0]["items"].as_array().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn split_items_keep_record_order_across_runs() {
+        let scopes = [
+            json!({"component": "widget", "property": "color", "part": "track", "attribute": "border"}),
+            json!({"component": "widget", "property": "color", "part": "handle", "attribute": "background"}),
+            json!({"component": "widget", "property": "color", "part": "track", "attribute": "background"}),
+        ];
+        let first = sheet_of(&scopes);
+        for _ in 0..5 {
+            assert_eq!(sheet_of(&scopes), first);
+        }
+        assert_eq!(rows_of(&first)[0]["items"].as_array().unwrap().len(), 3);
+    }
 }
