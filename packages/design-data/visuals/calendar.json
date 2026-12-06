@@ -75,6 +75,12 @@
         },
         "align": {
           "value": "center"
+        },
+        "height": {
+          "relationship": {
+            "property": "height",
+            "part": "month-header"
+          }
         }
       }
     },
@@ -87,11 +93,9 @@
         "m": "m"
       },
       "with": {
-        "isQuiet": true,
         "isDisabled": {
           "option": "isDisabled"
-        },
-        "icon": true
+        }
       }
     },
     "next-button": {
@@ -103,11 +107,9 @@
         "m": "m"
       },
       "with": {
-        "isQuiet": true,
         "isDisabled": {
           "option": "isDisabled"
-        },
-        "icon": true
+        }
       }
     },
     "title": {

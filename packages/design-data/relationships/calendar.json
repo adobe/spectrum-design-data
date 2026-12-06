@@ -654,5 +654,16 @@
     "contextQualifier": "between months",
     "$ref": "ec565065-0820-460f-9a1b-b81911c48cb5",
     "uuid": "d0c566a8-c7f9-5694-8c61-c65b403c30a4"
+  },
+  {
+    "scope": {
+      "component": "calendar",
+      "part": "month-header",
+      "property": "height"
+    },
+    "context": "Size",
+    "contextRole": ["size"],
+    "$ref": "9e6c70a8-d921-42b2-9084-7408424124ef",
+    "uuid": "9d2df420-5642-5673-9170-786a92cdee90"
   }
 ]

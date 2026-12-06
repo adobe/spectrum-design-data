@@ -155,6 +155,7 @@
     },
     "description": {
       "type": "string",
+      "default": null,
       "description": "Help text or error message drawn below the first month. Drawn only when set; isError makes it a negative message."
     },
     "minValue": {
@@ -249,12 +250,12 @@
     },
     {
       "name": "previous-button",
-      "component": "action-button",
+      "component": "in-field-button",
       "description": "Quiet action-button (component action-button with isQuiet true) that moves to the previous month. Drawn on the first visible month."
     },
     {
       "name": "next-button",
-      "component": "action-button",
+      "component": "in-field-button",
       "description": "Quiet action-button (component action-button with isQuiet true) that moves to the next month. Drawn on the last visible month."
     },
     {
