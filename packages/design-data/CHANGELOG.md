@@ -1,5 +1,30 @@
 # @adobe/spectrum-design-data
 
+## 4.20.0
+
+### Minor Changes
+
+- [#2447](https://github.com/adobe/spectrum-design-data/pull/2447) [`c3c49ff`](https://github.com/adobe/spectrum-design-data/commit/c3c49ff9924b29f27470f33d26918ee711a0df1d) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the behavior contract for `menu`.
+  - The menu has the `menu` role. Its items take their role from `selectionMode`: `menuitemradio`
+    for `single`, `menuitemcheckbox` for `multiple` and `menuitem` for no selection (or none set).
+    Items expose `aria-checked` and `aria-disabled`.
+  - Arrow keys, Home and End move focus between items, skip a disabled item and stop at the ends.
+    Enter and Space choose an item; a single menu keeps its selected item when it is chosen again.
+  - Escape raises `dismiss`. The menu has no open state: the host (a picker, a trigger) owns
+    `isOpen` and closes the menu.
+  - Left out: submenus and typeahead. Choosing an item in a menu with no selection
+    raises no event yet.
+
+### Patch Changes
+
+- [#2442](https://github.com/adobe/spectrum-design-data/pull/2442) [`5f88d47`](https://github.com/adobe/spectrum-design-data/commit/5f88d475c185b17eb558c6f9ba7c48cecaacd813) Thanks [@GarthDB](https://github.com/GarthDB)! - Switch relationships now describe their fill and stroke colors as `color` plus an
+  `attribute` (`background` or `border`) instead of the fused `background-color` and
+  `border-color` properties, and the switch recipe selects by that attribute.
+  The gray-25 mark drawn on the selected track is its own `handle` record, and the
+  selected-track gray-25 records are labeled `Track`.
+  The checked switch track no longer draws an inner stroke; the only visible change is
+  antialiasing at the track edge.
+
 ## 4.19.0
 
 ### Minor Changes

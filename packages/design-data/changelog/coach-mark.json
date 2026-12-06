@@ -379,6 +379,26 @@
           "metadata": {"count":2,"fields":["scope.options.structure","scope.structure"]}
         }
       ]
+    },
+    {
+      "release": "4.20.0",
+      "version": "3.2.0",
+      "bump": "minor",
+      "date": "2026-12-06",
+      "commit": "2c00fbbcc87fbcb83c4df65bbed945aabfea776c",
+      "commits": [
+        {
+          "commit": "efbd71d22426fd744e33ff6e07a10f5a3c9f41b4",
+          "date": "2026-12-06",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2438,"title":"feat(design-data): draw the cover image in standard-dialog and coach-mark","url":"https://github.com/adobe/spectrum-design-data/pull/2438"},
+          "entries": [
+            {"id":"efbd71d2-0","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"coach-mark/anatomy/cover-image","name":"cover-image","fields":[{"path":"presentWhen.options.showImage","after":true}]},
+            {"id":"efbd71d2-1","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"coach-mark/visual/parts/container","name":"container","fields":[{"path":"children","before":["title","description","button-group"],"after":["cover-image","title","description","button-group"]},{"path":"props.paddingBlockStart","before":{"relationship":{"property":"padding","part":"container"}},"after":[{"when":{"options":{"showImage":true}},"value":0},{"relationship":{"property":"padding","part":"container"}}]}]},
+            {"id":"efbd71d2-2","kind":"visual-part","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":[],"record":"coach-mark/visual/parts/cover-image","name":"cover-image","fields":[]},
+            {"id":"efbd71d2-3","kind":"visual","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"coach-mark/visual/notVisual","name":"notVisual","fields":[{"path":"notVisual","before":["actions","isOpen","showImage"],"after":["actions","isOpen"]}]}
+          ]
+        }
+      ]
     }
   ]
 }
