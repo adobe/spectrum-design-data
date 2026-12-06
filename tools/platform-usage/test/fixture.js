@@ -46,16 +46,20 @@ export const platforms = {
     dtcg: modes({ a: c("#000008"), b: c("#101010") }, { a: c("#ffffff") }),
     foundationPin: "foundation@1.0.0",
     sourceRef: "swc@abc123def",
+    sourceRefDetail: "tag v1, 2026-01-02",
+    dtcg2: modes({ a: c("#000008"), b: c("#202020") }, { a: c("#ffffff") }),
     legacyNames: ["old-same", "old-value", "old-none"],
     recipeGaps: 3,
   },
   "react-spectrum": {
+    foundationPin: "foundation@1.0.0",
     records: [foundation[0], foundation[1]],
     dtcg: modes({ a: c("#000000") }, {}),
     legacyNames: ["old-none"],
     recipeGaps: 5,
   },
   ios: {
+    foundationPin: "foundation@0.9.0",
     records: [foundation[0], foundation[3]],
     dtcg: modes({}, {}),
     legacyNames: null,
@@ -86,6 +90,13 @@ export const legacyRecords = [
   },
 ];
 export const legacyEntries = [
+  ...["f1", "f2", "f3", "f4", "f5"].map((u) => ({
+    legacyKey: `n-${u}`,
+    uuid: u,
+    source: "token",
+    deprecated: false,
+  })),
+  { legacyKey: "gone-1", uuid: "g1", source: "token", deprecated: true },
   { legacyKey: "old-same", uuid: "d1", deprecated: true },
   { legacyKey: "old-value", uuid: "d2", deprecated: true },
   { legacyKey: "old-none", uuid: "d3", deprecated: true },
@@ -104,6 +115,13 @@ export const input = {
   },
   platforms,
   skipped: ["android (no manifest)"],
-  usedSwc: ["n-f1", "n-f2", "missing-name"],
-  asOf: { repoSha: "0123456", cliVersion: "design-data 0.0.0" },
+  usedSwc: {
+    tokenNames: ["n-f1", "n-f2", "n-f5", "gone-1", "missing-tok"],
+    varNames: ["n-f3", "local-x"],
+  },
+  asOf: {
+    repoSha: "0123456",
+    datasetVersion: "1.1.0",
+    cliVersion: "design-data 0.0.0",
+  },
 };

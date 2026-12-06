@@ -27,3 +27,11 @@ export function sourceRefFromReadme(text) {
   const m = text.match(/\b([A-Za-z][\w.-]*)@([0-9a-f]{7,40})\b/);
   return m ? `${m[1]}@${m[2].slice(0, 9)}` : null;
 }
+
+/** Tag and date the README gives next to its source reference, or null. */
+export function sourceDetailFromReadme(text) {
+  const tag = text.match(/\btag\s+`([^`]+)`/i)?.[1];
+  const date = text.match(/\b(\d{4}-\d{2}-\d{2})\b/)?.[1];
+  const parts = [tag && `tag ${tag}`, date].filter(Boolean);
+  return parts.length ? parts.join(", ") : null;
+}

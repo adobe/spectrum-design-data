@@ -11,12 +11,19 @@
 import test from "ava";
 import {
   classifyLegacy,
+  pairwise,
   groupRollups,
   recordMetrics,
   valueDiffs,
 } from "../lib/metrics.mjs";
 import { legacyNamesFromReadme, sourceRefFromReadme } from "../lib/readme.mjs";
-import { buildReport } from "../lib/report.mjs";
+import {
+  buildReport,
+  stalePlatforms,
+  stableSubset,
+  usedMetrics,
+  SCHEMA_VERSION,
+} from "../lib/report.mjs";
 import {
   byUuid,
   foundation,
@@ -95,7 +102,7 @@ test("buildReport: pairwise, notes and not-measured labels", (t) => {
   t.is(r.pairwise.sharedByNone, 0);
   t.is(r.platforms.ios.keptLegacyNames, "not computed");
   t.is(r.platforms["react-spectrum"].used, "not measured");
-  t.is(r.platforms["web-components"].used.liveRecordsUsed, 2);
+  t.is(r.platforms["web-components"].used.liveRecordsUsed, 3);
   t.true(r.notes.some((n) => n.includes("increased-contrast")));
   t.is(r.platformLevel.groups.mobile.members.length, 1);
 });
@@ -109,12 +116,119 @@ test("README parsers", (t) => {
   t.is(sourceRefFromReadme("none"), null);
 });
 
-test("a platform with unstable CLI output reports no value differences", (t) => {
-  const r = buildReport({
-    ...input,
-    platforms: { ...platforms, ios: { ...platforms.ios, dtcgUnstable: true } },
-  });
-  t.true(r.platforms.ios.valueDifferences.unstable);
+test("usedMetrics maps names through dump-legacy-keys entries", (t) => {
+  const u = usedMetrics(foundation, legacyEntries, input.usedSwc);
+  t.is(u.tokenFunctionNames, 5);
+  t.is(u.tokenNamesResolved, 2);
+  t.deepEqual(u.tokenNamesNotInDataset, ["missing-tok"]);
+  t.is(u.tokenNamesOtherEntries, 2);
+  t.is(u.varReferenceNames, 2);
+  t.is(u.componentLocalNames, 1);
+  t.is(u.liveRecordsUsed, 3);
+  t.is(u.liveRecordsUsedShare, 75);
+});
+
+test("stale manifests are those off the common pin", (t) => {
+  const s = stalePlatforms(platforms);
+  t.is(s.reference, "foundation@1.0.0".replace(/^.*@/, ""));
+  t.deepEqual(s.stale, { ios: "0.9.0" });
+  const r = buildReport(input);
+  t.truthy(r.platforms.ios.staleManifest);
+  t.is(r.platforms["web-components"].staleManifest, null);
+  t.deepEqual(r.platformLevel.groups.mobile.staleMembers, ["ios"]);
+});
+
+test("group recipe gaps print not recorded when a member has no data", (t) => {
+  const r = buildReport(input);
+  t.is(r.platformLevel.groups.mobile.recipeGaps.total, "not recorded");
+  t.is(r.platformLevel.groups.web.recipeGaps.total, 8);
+  t.deepEqual(r.platformLevel.groups.web.recipeGaps.membersWithData, [
+    "react-spectrum",
+    "web-components",
+  ]);
+});
+
+test("stableSubset drops entries that differ between runs", (t) => {
+  const s = stableSubset(
+    { m: { a: { $value: 1 }, b: { $value: 2 } } },
+    { m: { a: { $value: 1 }, b: { $value: 3 } } },
+  );
+  t.deepEqual(s.kept, { m: { a: { $value: 1 } } });
+  t.is(s.entries, 1);
+  t.is(s.names, 1);
+  const r = buildReport(input);
+  t.is(r.platforms["web-components"].valueDifferences.unstableNames, 1);
   t.is(r.platforms["web-components"].valueDifferences.names, 1);
-  t.true(r.notes.some((n) => n.includes("not stable")));
+});
+
+test("value differences are alpha aware", (t) => {
+  const d = valueDiffs(
+    { m: { a: { $value: "#00000017" } } },
+    { m: { a: { $value: "#00000014" } } },
+  );
+  t.is(d.biggest[0].delta, 3);
+});
+
+test("pairwise computes Jaccard, shared by all", (t) => {
+  const r = pairwise({
+    a: new Set(["1", "2", "3"]),
+    b: new Set(["2", "3", "4"]),
+    c: new Set(["3"]),
+  });
+  t.deepEqual(r.pairs[0], { a: "a", b: "b", both: 2, union: 4, jaccard: 0.5 });
+  t.is(r.sharedByAll, 1);
+});
+
+test("same-value rename compares raw values after following $ref", (t) => {
+  const recs = [
+    {
+      uuid: "d",
+      legacyKey: "o1",
+      value: "#fff",
+      lifecycle: { deprecatedIn: "1", replacedBy: "r" },
+    },
+    { uuid: "r", name: { property: "p" }, $ref: "c" },
+    { uuid: "t", conceptId: "c", name: { property: "t" }, value: "#ffffff" },
+  ];
+  const entries = [{ legacyKey: "o1", uuid: "d", deprecated: true }];
+  const k = classifyLegacy(
+    ["o1"],
+    entries,
+    new Map(recs.map((x) => [x.uuid, x])),
+  );
+  t.is(k.valueChanging, 1);
+  t.is(k.sameValueRename, 0);
+  recs[0].value = "#ffffff";
+  const k2 = classifyLegacy(
+    ["o1"],
+    entries,
+    new Map(recs.map((x) => [x.uuid, x])),
+  );
+  t.is(k2.sameValueRename, 1);
+});
+
+test("JSON report shape", (t) => {
+  const r = buildReport(input);
+  t.is(r.schemaVersion, SCHEMA_VERSION);
+  t.deepEqual(Object.keys(r).sort(), [
+    "asOf",
+    "notes",
+    "pairwise",
+    "platformLevel",
+    "platforms",
+    "schemaVersion",
+    "skippedPlatforms",
+    "stalePlatforms",
+  ]);
+  t.deepEqual(Object.keys(r.platforms["web-components"]).sort(), [
+    "asOf",
+    "keptLegacyNames",
+    "metrics",
+    "recipeGaps",
+    "recordsUnstable",
+    "staleManifest",
+    "used",
+    "valueDifferences",
+  ]);
+  t.is(JSON.stringify(r), JSON.stringify(buildReport(input)));
 });

@@ -26,7 +26,7 @@ export const MODES = [
 const byStr = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const sorted = (iter) => [...iter].sort(byStr);
 const pct = (n, d) => (d === 0 ? 0 : Math.round((n / d) * 1000) / 10);
-const stable = (v) =>
+export const stable = (v) =>
   JSON.stringify(v, (_k, x) =>
     x && typeof x === "object" && !Array.isArray(x)
       ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => byStr(a, b)))
@@ -43,9 +43,12 @@ export function liveFoundation(foundation) {
   );
 }
 
+// RGBA channels (0-255) of a #rrggbb or #rrggbbaa string, else null.
 const channels = (hex) =>
   typeof hex === "string" && /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(hex)
-    ? [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+    ? [1, 3, 5, 7].map((i) =>
+        hex.length > i + 1 ? parseInt(hex.slice(i, i + 2), 16) : 255,
+      )
     : null;
 
 function magnitude(a, b) {
@@ -297,7 +300,6 @@ export function groupRollups({ groups, live, shippedById, impl }) {
           shipped: s.size,
           share: pct(s.size, live.size),
           uniqueToThisImplementation: unique.length,
-          shareOfGroupIntersection: pct(inter.size, inter.size),
           beyondGroupIntersection: beyond,
           beyondGroupIntersectionPct: pct(beyond, s.size),
           overriddenInGroupIntersection: impl[m].overriddenIn
@@ -306,7 +308,17 @@ export function groupRollups({ groups, live, shippedById, impl }) {
         };
       }),
       keptLegacyNamesUnion: legacyKnown ? new Set(names).size : "not computed",
-      recipeGaps: members.reduce((n, m) => n + (impl[m].recipeGaps ?? 0), 0),
+      recipeGaps: (() => {
+        const withData = members.filter((m) => impl[m].recipeGaps != null);
+        return {
+          total:
+            withData.length === members.length
+              ? withData.reduce((n, m) => n + impl[m].recipeGaps, 0)
+              : "not recorded",
+          membersWithData: withData,
+        };
+      })(),
+      staleMembers: members.filter((m) => impl[m].stale),
     };
   }
   const gs = sorted(Object.keys(unionByGroup));
@@ -321,6 +333,7 @@ export function groupRollups({ groups, live, shippedById, impl }) {
   }
   out.crossGroup = {
     groups: gs,
+    staleGroups: gs.filter((g) => out.groups[g].staleMembers.length),
     liveFoundation: live.size,
     all: cross.all,
     allShare: pct(cross.all, live.size),

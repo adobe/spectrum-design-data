@@ -21,7 +21,11 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { DEFAULT_GROUPS, MODES } from "./lib/metrics.mjs";
-import { legacyNamesFromReadme, sourceRefFromReadme } from "./lib/readme.mjs";
+import {
+  legacyNamesFromReadme,
+  sourceDetailFromReadme,
+  sourceRefFromReadme,
+} from "./lib/readme.mjs";
 import { buildReport, renderMarkdown } from "./lib/report.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -34,32 +38,37 @@ const { values: opt } = parseArgs({
     date: { type: "string" },
     groups: { type: "string" },
     "swc-repo": { type: "string" },
+    "no-stability-check": { type: "boolean" },
   },
 });
 
-function buildCli() {
-  const target = join(process.env.HOME, "sdd-targets/metricsreport");
-  execFileSync(
-    "cargo",
-    ["build", "--manifest-path", "sdk/Cargo.toml", "-p", "design-data-cli"],
-    {
-      cwd: ROOT,
-      stdio: "inherit",
-      env: { ...process.env, CARGO_TARGET_DIR: target, CARGO_BUILD_JOBS: "3" },
-    },
+function findCli() {
+  if (opt.cli) return resolve(opt.cli);
+  for (const p of ["sdk/target/release", "sdk/target/debug"]) {
+    const c = join(ROOT, p, "design-data");
+    if (existsSync(c)) return c;
+  }
+  console.error(
+    "No design-data CLI found in sdk/target/{release,debug}. Build one (cargo build -p design-data-cli) or pass --cli <path>.",
   );
-  return join(target, "debug/design-data");
+  process.exit(2);
 }
 
-const cli = resolve(opt.cli ?? buildCli());
-const run = (...args) =>
-  JSON.parse(
-    execFileSync(cli, args, {
+const cli = findCli();
+const exec = (args) => {
+  try {
+    return execFileSync(cli, args, {
       cwd: ROOT,
       maxBuffer: 1 << 30,
-      stdio: ["ignore", "pipe", "ignore"],
-    }),
-  );
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+  } catch (e) {
+    throw new Error(
+      `design-data ${args.join(" ")} failed: ${e.stderr?.toString() || e.message}`,
+    );
+  }
+};
+const run = (...args) => JSON.parse(exec(args));
 const query = (platform, extra = ["--format", "json"]) =>
   run(
     "query",
@@ -84,21 +93,8 @@ const dtcg = (platform) =>
     ]),
   );
 
-// A platform whose resolved values differ between two runs cannot be reported reproducibly.
-const canon = (m) =>
-  JSON.stringify(
-    Object.entries(m)
-      .sort(([x], [y]) => (x < y ? -1 : 1))
-      .map(([k, v]) => [
-        k,
-        Object.entries(v).sort(([x], [y]) => (x < y ? -1 : 1)),
-      ]),
-  );
-const stableDtcg = (id) => {
-  const a = dtcg(id);
-  const b = dtcg(id);
-  return { dtcg: a, dtcgUnstable: canon(a) !== canon(b) };
-};
+const byUuidKey = (a) =>
+  JSON.stringify([...a].map((r) => JSON.stringify(r)).sort());
 
 const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
 const readme = (id) => {
@@ -106,9 +102,11 @@ const readme = (id) => {
   return existsSync(p) ? readFileSync(p, "utf8") : "";
 };
 
-// SWC component CSS: token("name") and var(--swc-name) references.
+// SWC component CSS: token("name") and var(--swc-name) references. Dot
+// directories (.storybook docs styling) are not component CSS.
 function swcUsed(repo) {
-  const names = new Set();
+  const tokenNames = new Set();
+  const varNames = new Set();
   const walk = (d) => {
     for (const e of readdirSync(d, { withFileTypes: true })) {
       if (e.name === "node_modules" || e.name.startsWith(".")) continue;
@@ -116,17 +114,20 @@ function swcUsed(repo) {
       if (e.isDirectory()) walk(p);
       else if (e.name.endsWith(".css")) {
         const t = readFileSync(p, "utf8");
-        for (const x of t.matchAll(/token\(\s*["']([a-z0-9-]+)["']\s*\)/g))
-          names.add(x[1]);
-        for (const x of t.matchAll(/var\(\s*--swc-([a-z0-9-]+)/g))
-          names.add(x[1]);
+        for (const x of t.matchAll(/token\(\s*["']([a-z0-9-]+)["']\s*\)/g)) {
+          tokenNames.add(x[1]);
+        }
+        for (const x of t.matchAll(/var\(\s*--swc-([a-z0-9-]+)/g)) {
+          varNames.add(x[1]);
+        }
       }
     }
   };
   walk(join(repo, "gen2/packages/swc"));
-  return [...names].sort();
+  return { tokenNames: [...tokenNames].sort(), varNames: [...varNames].sort() };
 }
 
+const check = !opt["no-stability-check"];
 const groups = opt.groups ? readJson(opt.groups) : DEFAULT_GROUPS;
 const gaps = readJson(
   join(ROOT, ".github/scripts/platform-recipe-gaps-baseline.json"),
@@ -148,15 +149,24 @@ const dirs = readdirSync(join(ROOT, "platforms"), { withFileTypes: true })
 for (const id of new Set([...dirs, ...Object.values(groups).flat()])) {
   const mp = join(ROOT, "platforms", id, "manifest.json");
   if (!existsSync(mp)) skipped.push(`${id} (no manifest)`);
-  else if (!configured.has(id))
+  else if (!configured.has(id)) {
     skipped.push(`${id} (no .design-data.toml entry)`);
-  else {
+  } else {
     const text = readme(id);
+    const records = query(id);
+    const sourceRef = sourceRefFromReadme(text);
     platforms[id] = {
-      records: query(id),
-      ...stableDtcg(id),
+      records,
+      recordsUnstable: check
+        ? byUuidKey(records) !== byUuidKey(query(id))
+        : null,
+      dtcg: dtcg(id),
+      ...(check ? { dtcg2: dtcg(id) } : {}),
       foundationPin: readJson(mp).foundationVersion,
-      sourceRef: sourceRefFromReadme(text),
+      sourceRef,
+      sourceRefDetail: sourceRef
+        ? sourceDetailFromReadme(text)
+        : `no name@sha reference found in platforms/${id}/README.md`,
       legacyNames: legacyNamesFromReadme(text),
       recipeGaps: gaps[id]?.gaps?.length ?? null,
     };
@@ -188,6 +198,7 @@ const report = buildReport({
     })
       .toString()
       .trim(),
+    datasetVersion: readJson(join(ROOT, DATA, "package.json")).version,
     cliVersion: execFileSync(cli, ["--version"]).toString().trim(),
     ...(opt.date ? { date: opt.date } : {}),
   },
