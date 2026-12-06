@@ -64,3 +64,40 @@ fn a_selector_attribute_may_be_null_and_no_other_key_may() {
         assert!(!selector_errors(bad.clone()).is_empty(), "{bad}");
     }
 }
+
+#[test]
+fn with_icon_is_true_or_a_kebab_case_name() {
+    let errs = |icon: Value| {
+        let part =
+            json!({ "kind": "component", "sizeMap": { "m": "m" }, "with": { "icon": icon } });
+        let recipe = json!({
+            "component": "x", "root": "r", "sizeScale": { "m": 1 },
+            "parts": { "r": { "kind": "box", "children": ["a"] }, "a": part }
+        });
+        let schema = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../packages/design-data-spec/schemas/component-visual.schema.json");
+        SchemaRegistry::validate_value_against_schema_file(&recipe, &schema).expect("schema loads")
+    };
+    for ok in [
+        json!(true),
+        json!("chevron"),
+        json!("chevron-left"),
+        json!("a1-b2"),
+    ] {
+        assert!(errs(ok.clone()).is_empty(), "{ok}");
+    }
+    for bad in [
+        json!(""),
+        json!("A"),
+        json!("a b"),
+        json!("a/b"),
+        json!("ui:chevron"),
+        json!("a--b"),
+        json!("-a"),
+        json!("a-"),
+        json!(1),
+        json!(false),
+    ] {
+        assert!(!errs(bad.clone()).is_empty(), "{bad}");
+    }
+}
