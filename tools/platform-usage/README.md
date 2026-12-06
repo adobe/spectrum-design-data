@@ -157,6 +157,47 @@ Web platforms run from a scheduled workflow with `--remote`. iOS and Android run
 
 A platform team copies `lib/usage/<platform>.mjs` and `lib/usage/common.mjs` (or runs the CLI), runs it in its own release workflow, and commits `usage.json` next to the manifest. The schema above is the contract; the extractor name and version identify what produced a file.
 
+## Drift check (`drift.mjs`)
+
+One command that says whether each platform's committed `usage.json` is stale. It reads the `source` stamp of `platforms/<id>/usage.json` (and `usage.next.json` when present), reads release tags from a local clone (or `--remote` for the two web platforms), and writes nothing. It never reads credentials or remote URLs of the private mobile repositories, and tags come from the local clone only (run `git fetch --tags` first).
+
+```bash
+node tools/platform-usage/drift.mjs                       # table, local clones under ~/Spectrum
+node tools/platform-usage/drift.mjs --format json         # machine readable
+node tools/platform-usage/drift.mjs --remote              # web platforms from GitHub tags; mobile is not read
+node tools/platform-usage/drift.mjs --only ios --repo path/to/clone --max-age-days 30
+```
+
+Options: `--only <id[,id]>` (no empty or unknown ids, duplicates dropped; rows are always sorted by platform id), `--repo <path>` (one platform; a working checkout or a bare repository), `--remote`, `--require-all` (a platform skipped for a missing clone exits 2), `--max-age-days N` (default 45; positive whole numbers only), `--next-max-age-days N` (default 14, applied to `usage.next.json` when it exists), `--format table|json`, `--now YYYY-MM-DD` (a real calendar date; fixed clock for reproducible output). A stamp dated more than a day after the clock is malformed. Tag comparison and clone access reuse `lib/usage/git.mjs`.
+
+| Status          | Meaning                                                                                                                                                                 |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `current`       | Latest release tag is the stamped ref (or older), and the stamp and `next` snapshot are young                                                                           |
+| `newer-release` | The clone has a newer release tag than the stamped ref                                                                                                                  |
+| `stale-by-age`  | The `next` snapshot is older than `--next-max-age-days`, or the clone has no release tags (latest unknown) and the stamped `source.date` is older than `--max-age-days` |
+| `no-clone`      | No local clone, so nothing to compare (without `--only`); printed as `skipped: no local clone`                                                                          |
+| `no-usage-file` | `platforms/<id>/usage.json` does not exist                                                                                                                              |
+| `error`         | A tag matches the platform pattern but is not a version (the row carries an `error` field naming it); the other rows are still evaluated and the exit code is 4         |
+
+Only releases count: pre-release tags (`-alpha.1`, `-beta.7`) are ignored when choosing the latest release, as long as the platform has a stable tag; a series with only pre-releases (today `gen2-*`) is compared as is. The extractor's `latestTag` still counts pre-releases, so running the extractor at an alpha is harmless: drift keeps saying `current`. A tag that matches the platform pattern but has no version (for example `gen2-foo`) makes that platform's row `error` (naming the tag); the other rows are still evaluated and the exit code is 4 after all rows print.
+
+`usage.next.json` is never committed: the 14-day `next` rule is a local-only signal that fires only on a machine that ran `usage-extract --ref main --kind next`. In CI and on a clean checkout the file is absent, `next` is `null` and that rule is silent. A committed `usage.json` must be a release stamp (`kind` `release`); a `next` stamp there is malformed (exit 4). Usage files must be regular files (no symlinks) under 10 MB.
+
+`ageDays` is days since the stamped commit date (not since the last run). It decides the status only when the clone has no release tags: a release that is still the latest (for example iOS `2.7.0`) is never drift, so a daily run does not alarm on it. `--max-age-days` applies to that fallback. The JSON has `schemaVersion`, `asOf`, the thresholds, `exit` and one object per platform (`id`, `status`, `ref`, `date`, `latestTag`, `ageDays`, `next`, and `error` on an `error` row only).
+
+Exit codes: `0` every platform that ran is current, `2` any `newer-release`, `stale-by-age` or `no-usage-file`, `1` usage or config (bad flag, unknown platform, a missing clone with `--only`, a mobile platform with `--remote`, none could run), `4` a malformed stamp, an unreadable usage file or a tag that is not a version. Platforms skipped for a missing clone do not count, unless `--require-all`. `--only <id>` with a missing clone, and `--remote` with a mobile platform, are `1` (never `2`).
+
+**Schedule recipe (documented, not wired).** On the MacBook that holds the mobile clones, once a day:
+
+```bash
+for c in ~/Spectrum/*/; do git -C "$c" fetch --tags --quiet; done
+node tools/platform-usage/drift.mjs --require-all --format json > drift.json; rc=$?
+```
+
+The schedule uses `--require-all`, so a missing mobile clone shows up as exit 2 instead of hiding behind a current web platform. Exit 0: stop. Exit 2: read the rows, run `usage-extract.mjs --only <id>` for each platform that is `newer-release` (for `stale-by-age`, refresh the clone tags or the `next` snapshot) and open a review with the changed `usage.json`; run the AI structure check only when that run prints that the `structureHash` changed. Exit 1 or 4: the schedule or a file is broken, report it.
+
+**Later: the report.** `report.mjs` can read the same JSON (`drift.json`, or call `evaluate` from `lib/drift.mjs`) and print a "usage data freshness" line per platform next to the "as of" block. That is not done here.
+
 ## Declared names (`include-names.mjs`)
 
 Writes `platforms/<platform>/include-names.json` (`{"tokens": [...]}`, sorted): the names in the platform's committed `usage.json` that are foundation token legacy keys, read with `dump-legacy-keys` from `--cli`. It is the source of the manifest's `includeNames`.

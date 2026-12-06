@@ -37,22 +37,14 @@ import {
   materialize,
   resolveSha,
 } from "./git.mjs";
+import { PLATFORMS, defaultIds } from "./platforms.mjs";
 import { ANDROID, extractAndroid } from "./android.mjs";
 import { IOS, extractIos } from "./ios.mjs";
 import { RSP, TOKENS_PACKAGE, extractRsp, tokensPin } from "./rsp.mjs";
 import { SWC, extractSwc } from "./swc.mjs";
 
-export const PLATFORMS = {
-  [SWC.id]: SWC,
-  [RSP.id]: RSP,
-  [IOS.id]: IOS,
-  [ANDROID.id]: ANDROID,
-};
+export { PLATFORMS, defaultIds };
 export const SCHEMA_VERSION = 1;
-
-// Without --only: a remote run covers the platforms that can be read remotely; local-only platforms (private repositories) are left out.
-export const defaultIds = (remote) =>
-  Object.keys(PLATFORMS).filter((id) => !(remote && PLATFORMS[id].local));
 
 export function outPath(platformsDir, p, kind) {
   return join(

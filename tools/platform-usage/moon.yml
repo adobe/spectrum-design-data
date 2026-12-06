@@ -11,6 +11,7 @@ tasks:
       - "report.mjs"
       - "usage-extract.mjs"
       - "include-names.mjs"
+      - "drift.mjs"
       - "figma-extract.mjs"
       - "package.json"
       - "/platforms/metrics/history.schema.json"
@@ -39,5 +40,10 @@ tasks:
   # Needs FIGMA_TOKEN (env or the env file). GET requests only. Rewrites platforms/figma/*.figma.json and *.snapshot.json when a file's variables changed.
   figma-extract:
     command: [node, figma-extract.mjs]
+    options:
+      runInCI: false
+  # Reads usage.json stamps and tags of local clones (no network without --remote). Exits 2 when a platform is behind or stale.
+  drift:
+    command: [node, drift.mjs]
     options:
       runInCI: false
