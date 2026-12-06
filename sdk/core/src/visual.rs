@@ -6779,10 +6779,10 @@ fn solve_component(cx: &mut Ctx, id: &str, part: &Value, host: &Host<'_>) -> Opt
                 icon = cx.req.icon.clone();
             } else if let Some(name) = v.as_str() {
                 icon = Some(literal_icon(&variant, name));
-                if !variant
+                if variant
                     .parts
                     .values()
-                    .any(|p| p.get("iconChoices").is_some())
+                    .any(|p| is_content_icon(p).0 && p.get("iconChoices").is_none())
                 {
                     cx.diags.push(format!(
                         "component part '{id}': no icon catalog is loaded, so with.icon '{name}' is assumed to be a workflow icon"
@@ -11745,6 +11745,35 @@ mod tests {
     }
 
     #[test]
+    fn a_literal_with_icon_diagnoses_a_missing_catalog_only_for_a_content_icon() {
+        let diags = |g: &TokenGraph, component: &str, with: Value| {
+            let r = host(serde_json::json!({
+                "r": { "kind": "box", "children": ["b"] },
+                "b": comp(component, with)
+            }));
+            nest_scene(g, &r, "m", &[], &[]).unwrap().diagnostics
+        };
+        let g = nest_graph(&[]);
+        let named = serde_json::json!({ "icon": "calendar" });
+        let silent = diags(
+            &g,
+            "help-text",
+            serde_json::json!({ "text": "Hi", "icon": "calendar" }),
+        );
+        assert!(
+            silent.is_empty(),
+            "no content icon, catalog loaded: {silent:?}"
+        );
+        assert!(diags(&g, "action-button", named.clone()).is_empty());
+        let bare = nest_graph(&[]).with_icons(vec![]);
+        let d = diags(&bare, "action-button", named);
+        assert!(
+            d.iter().any(|d| d.contains("no icon catalog is loaded")),
+            "{d:?}"
+        );
+    }
+
+    #[test]
     fn a_slot_fills_string_icon_option_is_ignored() {
         let r = slot_host(actions_slot(serde_json::json!({})));
         let icon = |opts: Value| {
@@ -11757,6 +11786,19 @@ mod tests {
             Some("add".into())
         );
         assert_eq!(icon(Value::Null), Some("add".into()));
+        // `icon: true` on a fill still forwards the host request's icon.
+        let g = nest_graph(&[]);
+        let g = &link_nested(g, "accordion", &r);
+        let mut rq = req(&[]);
+        rq.component = "accordion".into();
+        rq.icon = Some(IconOverride::Icon {
+            set: "workflow".into(),
+            name: "calendar".into(),
+        });
+        rq.slots = fills(&[("action-button", serde_json::json!({ "icon": true }))]);
+        let s = build_scene(g, &r, &rq).unwrap();
+        let n = s.nodes.iter().find(|n| n.icon.is_some()).unwrap();
+        assert_eq!(n.icon.as_ref().map(|i| i.name.as_str()), Some("calendar"));
     }
 
     #[test]

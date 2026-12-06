@@ -398,6 +398,8 @@ mod tests {
         let ok = |with: Value| run(&graph(parts(nested(with, ok_map())), vec![]));
         assert!(ok(json!({"icon": true})).is_empty());
         assert!(ok(json!({"icon": "chevron-left"})).is_empty());
+        assert!(ok(json!({"icon": "a1-b2"})).is_empty());
+        assert_eq!(ok(json!({"icon": "ui:chevron"})).len(), 1);
         assert_eq!(ok(json!({"icon": "Edit"})).len(), 1);
         assert_eq!(ok(json!({"icon": ""})).len(), 1);
         for bad in ["a--b", "-a", "a-", "a b", "a/b"] {

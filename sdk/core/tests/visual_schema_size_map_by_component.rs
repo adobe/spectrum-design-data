@@ -91,6 +91,7 @@ fn with_icon_is_true_or_a_kebab_case_name() {
         json!("A"),
         json!("a b"),
         json!("a/b"),
+        json!("ui:chevron"),
         json!("a--b"),
         json!("-a"),
         json!("a-"),
