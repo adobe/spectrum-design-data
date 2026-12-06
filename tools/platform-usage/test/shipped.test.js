@@ -617,7 +617,7 @@ test("a manifest not in .design-data.toml is reported as usage-only, not silentl
   );
 });
 
-test("a platform with no usage.json is labelled manifest-derived, not 'names the package defines'", (t) => {
+test("a platform with no usage.json is labeled manifest-derived, not 'names the package defines'", (t) => {
   const md = renderMarkdown(buildReport(input));
   t.regex(md, /\*\*50%\*\* \(2\) \(manifest-applied, no usage.json\)/);
   t.regex(
