@@ -19,3 +19,9 @@ Regenerate the current snapshot, for example after the report's logic changes (t
 ```bash
 node tools/platform-usage/report.mjs history --cli path/to/design-data --date 2026-12-05 --swc-repo path/to/spectrum-web-components
 ```
+
+Concurrent runs: a write takes an exclusive lock file (`history.jsonl.lock`, created with the `wx` flag and removed when the run ends, even on failure). A second run that finds a fresh lock stops with a clear message instead of waiting, so one update can never silently overwrite another; a lock older than 60 seconds is treated as left behind by a crashed run and replaced. A failed write leaves the history byte-identical and no temp file. I chose the lock over a README warning because the cost is a few lines and the failure (a lost snapshot) would be silent.
+
+`--from-report <platform-metrics.json>` (a report written with `--out`) appends from an existing report instead of running the CLI again.
+
+Regenerating the same snapshot always produces a small diff: the iOS value-difference cells are unstable (the report's own check leaves out 168 to 174 names that resolve differently on repeat runs, and the counted names vary between 133 and 140). Regenerate only when the report's numbers have really changed.

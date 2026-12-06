@@ -205,3 +205,87 @@ test("writeHistory replaces the file and leaves no temp file", (t) => {
   t.is(readFileSync(f, "utf8"), "two\n");
   t.deepEqual(readdirSync(d), ["h.jsonl"]);
 });
+
+const schema = JSON.parse(
+  readFileSync(
+    new URL("../../../platforms/metrics/history.schema.json", import.meta.url),
+    "utf8",
+  ),
+);
+
+// Every key a `required` list names, as a path into a valid line.
+const REQUIRED = [
+  ...[
+    "schemaVersion",
+    "snapshot",
+    "asOf",
+    "liveFoundationRecords",
+    "platforms",
+    "pairwise",
+    "platformLevel",
+  ].map((k) => [k]),
+  ...["repoSha", "cliVersion"].map((k) => ["asOf", k]),
+  ...["pairs", "sharedByAll", "sharedByNone"].map((k) => ["pairwise", k]),
+  ...["a", "b", "both", "union", "jaccard"].map((k) => [
+    "pairwise",
+    "pairs",
+    0,
+    k,
+  ]),
+  ...["computed", "members"].map((k) => ["platformLevel", "web", k]),
+  ...[
+    "asOf",
+    "stale",
+    "shipped",
+    "wireframeApplied",
+    "used",
+    "deprecatedReliance",
+    "recipeGaps",
+  ].map((k) => ["platforms", "web-components", k]),
+  ...["foundationPin", "sourceRef"].map((k) => [
+    "platforms",
+    "web-components",
+    "asOf",
+    k,
+  ]),
+  ...[
+    "live",
+    "share",
+    "unchanged",
+    "overridden",
+    "notShipped",
+    "platformOnly",
+  ].map((k) => ["platforms", "web-components", "shipped", k]),
+  ...["liveRecords", "share"].map((k) => [
+    "platforms",
+    "web-components",
+    "used",
+    k,
+  ]),
+];
+
+const countRequired = (node) =>
+  !node || typeof node !== "object"
+    ? 0
+    : Object.entries(node).reduce(
+        (n, [k, v]) =>
+          n +
+          (k === "required" && Array.isArray(v) ? v.length : countRequired(v)),
+        0,
+      );
+
+test("the table of required keys covers every required key in the schema", (t) => {
+  t.is(REQUIRED.length, countRequired(schema));
+});
+
+test("a line missing any required key is rejected", (t) => {
+  for (const path of REQUIRED) {
+    const e = JSON.parse(JSON.stringify(entry()));
+    t.truthy(e.platformLevel.web, "fixture has a web group");
+    let o = e;
+    for (const k of path.slice(0, -1)) o = o[k];
+    t.true(path.at(-1) in o, path.join("."));
+    delete o[path.at(-1)];
+    t.true(validateHistoryText(`${toLine(e)}\n`).length > 0, path.join("."));
+  }
+});
