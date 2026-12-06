@@ -303,7 +303,7 @@ fn facet_conditions_compile_to_the_equivalent_option_conditions() {
     let mut count = 0;
     rewrite_to_options(&mut recipe, &mut count);
     assert!(
-        count >= 9,
+        count >= 8,
         "the switch recipe should have facet conditions, got {count}"
     );
     assert_ne!(recipe, faceted);

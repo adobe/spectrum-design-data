@@ -12,6 +12,7 @@
   "scripts": {
     "test": "ava",
     "report": "node report.mjs",
+    "usage": "node usage-extract.mjs",
     "figma": "node figma-extract.mjs"
   },
   "dependencies": {

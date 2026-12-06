@@ -164,7 +164,13 @@ pub fn pair_by_value(
         let matches: Vec<&str> = by_key
             .iter()
             .filter(|(_, leaf)| {
-                let source_value = scale_aligned_source_value(variable, meta, graph, leaf);
+                let source_value = scale_aligned_source_value(
+                    variable,
+                    meta,
+                    graph,
+                    leaf,
+                    &super::diff::DiffConfig::default(),
+                );
                 diff_against_source(
                     &variable.resolved_type,
                     &resolved,

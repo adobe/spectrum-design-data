@@ -1,0 +1,148 @@
+{
+  "platform": "web",
+  "role": "menu",
+  "vectors": [
+    {
+      "component": "menu",
+      "name": "ArrowDown and ArrowUp move between items, skip a disabled one and stop at the ends",
+      "needs": ["keyboard"],
+      "start": {
+        "selectionMode": "single",
+        "items": [
+          {},
+          {
+            "isDisabled": true
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "ArrowUp",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 2,
+          "emit": []
+        },
+        {
+          "after": 2,
+          "focused": 2
+        },
+        {
+          "after": 3,
+          "focused": 0
+        },
+        {
+          "after": 4,
+          "focused": 0
+        }
+      ]
+    },
+    {
+      "component": "menu",
+      "name": "Home and End go to the first and last enabled item",
+      "needs": ["keyboard"],
+      "start": {
+        "selectionMode": "single",
+        "items": [
+          {
+            "isDisabled": true
+          },
+          {},
+          {},
+          {
+            "isDisabled": true
+          }
+        ],
+        "focused": 2
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Home",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "End",
+            "phase": "down"
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1
+        },
+        {
+          "after": 2,
+          "focused": 2
+        }
+      ]
+    },
+    {
+      "component": "menu",
+      "name": "Escape raises dismiss and nothing else: the host that owns isOpen closes the menu",
+      "needs": ["keyboard"],
+      "start": {
+        "selectionMode": "single",
+        "items": [{}, {}]
+      },
+      "steps": [
+        {
+          "input": {
+            "key": "Escape",
+            "phase": "down"
+          }
+        },
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "dismiss": {}
+            }
+          ],
+          "focused": 0
+        },
+        {
+          "after": 2,
+          "emit": [
+            {
+              "dismiss": {}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
