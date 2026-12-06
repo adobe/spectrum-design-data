@@ -54,6 +54,14 @@ export function loadHistory(file = HISTORY_FILE) {
   return sortSnapshots(readHistory(file));
 }
 
+/** The date of each snapshot; the snapshot key is added when two share a date. */
+const snapshotLabels = (history) =>
+  history.map((s) =>
+    history.filter((o) => stamp(o) === stamp(s)).length > 1
+      ? `${stamp(s)} (${s.snapshot})`
+      : stamp(s),
+  );
+
 const stamp = (s) => s.asOf?.date ?? s.snapshot;
 const ids = (s) => Object.keys(s.platforms).sort();
 const days = (from, to) =>
@@ -165,10 +173,10 @@ function stackedBars(s) {
     })
     .join("");
   return `<figure class="pa-figure">
-<div class="pa-scroll" role="region" aria-label="Scrollable content" tabindex="0"><svg class="pa-chart" viewBox="0 0 ${W} ${y + 4}" role="img" aria-label="${esc(alt)}">${PATTERNS}${rows.join("")}</svg></div>
+${wrap(`<svg class="pa-chart" viewBox="0 0 ${W} ${y + 4}" role="img" aria-label="${esc(alt)}">${PATTERNS}${rows.join("")}</svg>`, "What each platform ships: chart")}
 <ul class="pa-legend">${legend}</ul>
 <details class="pa-data"><summary>Show the numbers</summary>
-<table class="pa-table"><caption>Records by platform, as of ${esc(stamp(s))}</caption><thead><tr><th scope="col">Platform</th><th scope="col">Same as foundation</th><th scope="col">Overridden</th><th scope="col">Not shipped</th><th scope="col">Platform-only</th></tr></thead><tbody>${rowsTable}</tbody></table></details>
+${wrap(`<table class="pa-table"><caption>Records by platform, as of ${esc(stamp(s))}</caption><thead><tr><th scope="col">Platform</th><th scope="col">Same as foundation</th><th scope="col">Overridden</th><th scope="col">Not shipped</th><th scope="col">Platform-only</th></tr></thead><tbody>${rowsTable}</tbody></table>`, "What each platform ships: numbers")}</details>
 </figure>`;
 }
 
@@ -178,12 +186,14 @@ const PATTERNS = `<defs>
 </defs>`;
 
 function burnDown(history) {
+  const labels = snapshotLabels(history);
   const pl = [...new Set(history.flatMap(ids))].sort();
   const series = pl.map((id) => ({
     id,
     points: history
-      .map((s) => ({
-        at: stamp(s),
+      .map((s, i) => ({
+        i,
+        at: labels[i],
         v: s.platforms[id] ? reliance(s.platforms[id]) : null,
       }))
       .filter((p) => p.v !== null),
@@ -195,13 +205,11 @@ function burnDown(history) {
     const W = CHART_VIEWBOX_W;
     const H = 260;
     const m = { l: 50, r: 20, t: 14, b: 40 };
-    const stamps = history.map(stamp);
+    const stamps = labels;
     const max = Math.max(1, ...has.flatMap((s) => s.points.map((p) => p.v)));
-    const X = (at) =>
+    const X = (i) =>
       m.l +
-      (stamps.length === 1
-        ? 0
-        : (stamps.indexOf(at) / (stamps.length - 1)) * (W - m.l - m.r));
+      (stamps.length === 1 ? 0 : (i / (stamps.length - 1)) * (W - m.l - m.r));
     const Y = (v) => H - m.b - (v / max) * (H - m.t - m.b);
     const parts = [
       `<line class="pa-axis" x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}"/>`,
@@ -209,16 +217,16 @@ function burnDown(history) {
       `<text x="${m.l - 6}" y="${Y(0) + 4}" text-anchor="end">0</text>`,
       `<text x="${m.l - 6}" y="${Y(max) + 4}" text-anchor="end">${num(max)}</text>`,
       ...stamps.map(
-        (a) =>
-          `<text x="${X(a)}" y="${H - 14}" text-anchor="middle">${esc(a)}</text>`,
+        (a, i) =>
+          `<text x="${X(i)}" y="${H - 14}" text-anchor="middle">${esc(a)}</text>`,
       ),
     ];
     has.forEach((s, i) => {
       const st = SERIES_STYLE[i % SERIES_STYLE.length];
-      const pts = s.points.map((p) => `${X(p.at)},${Y(p.v)}`).join(" ");
+      const pts = s.points.map((p) => `${X(p.i)},${Y(p.v)}`).join(" ");
       parts.push(
         `<polyline class="pa-line-series pa-s${i % 4}" fill="none" ${st.dash ? `stroke-dasharray="${st.dash}"` : ""} points="${pts}"/>`,
-        `<g class="pa-marker pa-s${i % 4}">${s.points.map((p) => marker(st.shape, X(p.at), Y(p.v))).join("")}</g>`,
+        `<g class="pa-marker pa-s${i % 4}">${s.points.map((p) => marker(st.shape, X(p.i), Y(p.v))).join("")}</g>`,
       );
     });
     const alt = has
@@ -233,11 +241,9 @@ function burnDown(history) {
         return `<li><svg width="34" height="14" aria-hidden="true" focusable="false"><line class="pa-line-series pa-s${i % 4}" x1="0" y1="7" x2="26" y2="7" ${st.dash ? `stroke-dasharray="${st.dash}"` : ""}/><g class="pa-marker pa-s${i % 4}">${marker(st.shape, 13, 7)}</g></svg> ${esc(name(s.id))}</li>`;
       })
       .join("");
-    svg = `<div class="pa-scroll" role="region" aria-label="Scrollable content" tabindex="0"><svg class="pa-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Legacy names still relied on, per platform, over time. ${esc(alt)}">${parts.join("")}</svg></div><ul class="pa-legend">${legend}</ul>`;
+    svg = `${wrap(`<svg class="pa-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Legacy names still relied on, per platform, over time. ${esc(alt)}">${parts.join("")}</svg>`, "Legacy names over time: chart")}<ul class="pa-legend">${legend}</ul>`;
   }
-  const head = history
-    .map((s) => `<th scope="col">${esc(stamp(s))}</th>`)
-    .join("");
+  const head = labels.map((l) => `<th scope="col">${esc(l)}</th>`).join("");
   const body = pl
     .map(
       (id) =>
@@ -254,7 +260,7 @@ function burnDown(history) {
   const note = multi
     ? ""
     : `<p class="pa-note">One snapshot so far. A line appears here once there are two.</p>`;
-  return `<figure class="pa-figure">${svg}${note}<table class="pa-table"><caption>Legacy names still relied on, per snapshot</caption><thead><tr><th scope="col">Platform</th>${head}</tr></thead><tbody>${body}</tbody></table></figure>`;
+  return `<figure class="pa-figure">${svg}${note}${wrap(`<table class="pa-table"><caption>Legacy names still relied on, per snapshot</caption><thead><tr><th scope="col">Platform</th>${head}</tr></thead><tbody>${body}</tbody></table>`, "Legacy names over time: numbers")}</figure>`;
 }
 
 /** 0 to 4; an overlap of exactly 1 stays in the top level. */
@@ -405,8 +411,8 @@ ${HEAT_CSS}
 @media (max-width:640px){article table.spectrum-Table{font-size:var(--spectrum-font-size-75)}article table.spectrum-Table th,article table.spectrum-Table td{padding:6px}}
 </style>`;
 
-const wrap = (html) =>
-  `<div class="pa-scroll" role="region" aria-label="Scrollable content" tabindex="0">${html}</div>`;
+const wrap = (html, label) =>
+  `<div class="pa-scroll" role="region" aria-label="${esc(label)}" tabindex="0">${html}</div>`;
 
 export function renderPage(unsorted) {
   const history = sortSnapshots(unsorted);
@@ -427,11 +433,11 @@ export function renderPage(unsorted) {
 
 <h2>Headline</h2>
 <p class="pa-def"><strong>Shipped:</strong> the share of foundation records a platform applies. <strong>Used:</strong> the share of foundation records the platform's component code actually references; it is measured only where noted and otherwise reads “not measured”. <strong>Legacy names still relied on:</strong> retired token names the platform still lists as in use.</p>
-${wrap(headline(s))}
+${wrap(headline(s), "Headline figures")}
 ${usedNote(s)}
 <h3>Platform groups</h3>
 <p class="pa-def">A group combines its members: “at least one ships it” counts a record once if any member ships it; “all ship it” counts only records every member ships.</p>
-${wrap(platformLevel(s))}
+${wrap(platformLevel(s), "Platform groups")}
 
 <h2>What each platform ships</h2>
 <p class="pa-def">Each bar counts foundation records: shipped with the same value, shipped with a changed (overridden) value, or not shipped, plus records that exist only on that platform. On a narrow screen the chart scrolls sideways; “Show the numbers” gives the same figures as a table.</p>
@@ -449,11 +455,11 @@ ${splitTable(s)}
 
 <h2>Overlap between platforms</h2>
 <p class="pa-def">For each pair, the share of records either one ships that both ship (overlap score: shared records divided by combined records), with the record counts underneath.</p>
-${wrap(heatmap(s))}
+${wrap(heatmap(s), "Overlap between platforms")}
 
 <h2>How fresh the data is</h2>
 <p class="pa-def">The source each platform's figures were taken from, and how old that source was on the snapshot date. Foundation version: the version of the Spectrum foundation the platform's data was built from.</p>
-${wrap(freshness(s))}
+${wrap(freshness(s), "How fresh the data is")}
 
 <h2>Notes</h2>
 <ul>
@@ -501,6 +507,7 @@ function splitTable(s) {
   );
   return `${wrap(
     `<table class="pa-table"><caption>Why the names are still in use (latest snapshot)</caption><thead><tr><th scope="col">Platform</th><th scope="col">Total relied on</th>${head}${showOther ? '<th scope="col">Other</th>' : ""}</tr></thead><tbody>${rows}</tbody></table>`,
+    "Why the names are still in use",
   )}
 <p class="pa-note">Each row adds up to its total. “Replacement has a different value”: the live replacement resolves to another value, so switching changes the result. “Same value, renamed”: only the name changed. “No replacement”: the name was retired with nothing to take its place. “Replacement is also retired”: the replacement has itself been retired. “Replacement not found”: the data points at a replacement that does not exist.${showOther ? " “Other”: names the report counts but does not place in these groups." : ""}</p>`;
 }
@@ -520,7 +527,7 @@ const platformOnlyNote = (s) =>
     )
     .map((id) =>
       id === "ios"
-        ? `${name(id)}'s long bar is mostly platform-only records (${num(s.platforms[id].shipped.platformOnly)}): ${name(id)} defines many records of its own, such as names the foundation does not have (stored once per color scheme and size) and imported increased-contrast color values. See platforms/ios/README.md for the breakdown. These are counted in records, not names.`
-        : `${name(id)}'s long bar is mostly platform-only records (${num(s.platforms[id].shipped.platformOnly)}) that have no foundation record.`,
+        ? `${esc(name(id))}'s long bar is mostly platform-only records (${num(s.platforms[id].shipped.platformOnly)}): ${esc(name(id))} defines many records of its own, such as names the foundation does not have (stored once per color scheme and size) and imported increased-contrast color values. See platforms/ios/README.md for the breakdown. These are counted in records, not names.`
+        : `${esc(name(id))}'s long bar is mostly platform-only records (${num(s.platforms[id].shipped.platformOnly)}) that have no foundation record.`,
     )
     .join(" ");

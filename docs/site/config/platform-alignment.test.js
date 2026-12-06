@@ -357,3 +357,147 @@ test("platforms where the figure is not measured say so and point to the note", 
     /not measured/,
   );
 });
+
+const HOSTILE = `<script>alert(1)</script>"'&>`;
+const ALLOWED_TAGS = new Set(
+  "style h1 h2 h3 p strong ul li span div table caption thead tbody tr th td figure svg defs pattern rect line circle polygon polyline text g details summary code br a".split(
+    " ",
+  ),
+);
+const tagNames = (html) => [
+  ...new Set(
+    [...html.matchAll(/<\/?([a-zA-Z][a-zA-Z0-9]*)\b/g)].map((m) =>
+      m[1].toLowerCase(),
+    ),
+  ),
+];
+
+test("hostile platform keys, labels and reasons never appear unescaped", () => {
+  const mk = (date) => {
+    const s = snap(date, 5);
+    const evil = (p) => ({
+      ...p,
+      asOf: {
+        foundationPin: HOSTILE,
+        sourceRef: `${HOSTILE}@${HOSTILE}`,
+        sourceRefDetail: `tag ${HOSTILE}, 2026-01-02`,
+      },
+      stale: true,
+      recordsUnstable: true,
+      shipped: { ...p.shipped, platformOnly: 5000 },
+      wireframeApplied: 4,
+    });
+    s.platforms = { [HOSTILE]: evil(plat()), ios: evil(plat()) };
+    s.platformLevel = {
+      [HOSTILE]: { computed: false, members: [], missing: [HOSTILE] },
+      web: {
+        computed: true,
+        members: [HOSTILE],
+        missing: [HOSTILE],
+        staleMembers: [HOSTILE],
+        union: 1,
+        unionShare: 1,
+        intersection: 1,
+        intersectionShare: 1,
+      },
+    };
+    s.pairwise.pairs = [
+      { a: HOSTILE, b: "ios", both: 1, union: 2, jaccard: 0.5 },
+    ];
+    s.snapshot = HOSTILE;
+    s.asOf = { ...s.asOf, repoSha: HOSTILE, datasetVersion: HOSTILE };
+    return s;
+  };
+  const html = renderPage([mk("2026-01-10"), mk("2026-01-10")]);
+  assert.doesNotMatch(html, /<script/i);
+  assert.doesNotMatch(html, /alert\(1\)<\/script>/);
+  assert.doesNotMatch(html, /"'&>/);
+  for (const t of tagNames(html))
+    assert.ok(ALLOWED_TAGS.has(t), `unexpected tag ${t}`);
+  // every attribute value is closed: no attribute contains a stray quote from the data
+  for (const tag of html
+    .replace(/<style>[\s\S]*?<\/style>/, "")
+    .match(/<[a-z][^>]*>/g)) {
+    assert.equal((tag.match(/"/g) ?? []).length % 2, 0, tag);
+  }
+});
+
+test("every table sits in its own keyboard-reachable, uniquely labeled scroll region", () => {
+  const html = renderPage([snap("2026-01-10", 5), snap("2026-02-10", 3)]);
+  const regions = [...html.matchAll(/<div class="pa-scroll"([^>]*)>/g)].map(
+    (m) => m[1],
+  );
+  const labels = regions.map((r) => r.match(/aria-label="([^"]*)"/)[1]);
+  assert.equal(new Set(labels).size, labels.length, labels.join(" | "));
+  for (const r of regions) {
+    assert.match(r, /role="region"/);
+    assert.match(r, /tabindex="0"/);
+  }
+  assert.ok(!labels.includes("Scrollable content"));
+  // no table outside a scroll region
+  const outside = html
+    .replace(/<div class="pa-scroll"[^>]*>[\s\S]*?<\/div>(?=\s*(<|$))/g, "")
+    .match(/<table/g);
+  assert.equal(outside, null);
+  // the numbers table in the details element and the burn-down table are wrapped
+  assert.match(
+    html,
+    /<details class="pa-data"><summary>Show the numbers<\/summary>\s*<div class="pa-scroll"/,
+  );
+  assert.match(html, /aria-label="Legacy names over time: numbers"/);
+});
+
+test("two snapshots with the same date plot at different places", () => {
+  const a = snap("2026-01-10", 9);
+  const b = snap("2026-01-10", 3);
+  a.snapshot = "key-a";
+  b.snapshot = "key-b";
+  const html = renderPage([a, b]);
+  const pts = html
+    .match(/<polyline class="pa-line-series pa-s0"[^>]*points="([^"]*)"/)[1]
+    .split(" ");
+  assert.equal(pts.length, 2);
+  assert.notEqual(pts[0].split(",")[0], pts[1].split(",")[0]);
+  assert.match(html, /2026-01-10 \(key-a\)/);
+  assert.match(html, /2026-01-10 \(key-b\)/);
+});
+
+test("an unstable-records platform says its figures cannot be reproduced", () => {
+  const s = snap("2026-01-10", 5);
+  s.platforms.ios.recordsUnstable = true;
+  s.platforms.ios.valueDifferences = { names: 1, unstableNames: 0 };
+  assert.match(renderPage([s]), /different records on two runs/);
+  assert.equal(
+    cautions({ ...plat(), recordsUnstable: true }, s, "x").length,
+    1,
+  );
+});
+
+test("a group that could not be computed says why", () => {
+  const s = snap("2026-01-10", 5);
+  s.platformLevel.web = { computed: false, members: [], missing: ["android"] };
+  assert.match(renderPage([s]), /not computed \(no Android data yet\)/);
+});
+
+test("the overlap table and the unchanged cards flag a stale platform", () => {
+  const html = renderPage([snap("2026-01-10", 5)]);
+  assert.match(html, /Includes a stale platform \(iOS\)/);
+  assert.match(html, /shipped with the same value \(stale\)/);
+  const fresh = snap("2026-01-10", 5);
+  fresh.platforms.ios.stale = false;
+  assert.doesNotMatch(
+    renderPage([fresh]),
+    /Includes a stale platform|\(stale\)/,
+  );
+});
+
+test("a long platform-only bar on a platform other than iOS is explained generically", () => {
+  const s = snap("2026-01-10", 5);
+  s.platforms["web-components"].shipped.platformOnly = 900;
+  const html = renderPage([s]);
+  assert.match(
+    html,
+    /Web Components's long bar is mostly platform-only records \(900\) that have no foundation record/,
+  );
+  assert.doesNotMatch(html, /platforms\/ios\/README/);
+});
