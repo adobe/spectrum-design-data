@@ -8,16 +8,24 @@
 // OF ANY KIND, either express or implied. See the License for the specific language
 // governing permissions and limitations under the License.
 
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "ava";
 import {
   compactReport,
+  latestSnapshot,
   parseHistory,
   toLine,
   upsertHistory,
 } from "../lib/history.mjs";
 import { buildReport } from "../lib/report.mjs";
-import { HISTORY_PATH, validateHistoryText } from "../lib/validate-history.mjs";
+import {
+  HISTORY_PATH,
+  readHistory,
+  validateHistoryText,
+  writeHistory,
+} from "../lib/validate-history.mjs";
 import { input } from "./fixture.js";
 
 const report = (asOf) => buildReport({ ...input, asOf });
@@ -100,11 +108,100 @@ test("validation rejects bad lines", (t) => {
   t.true(
     validateHistoryText(good.trimEnd()).some((m) => m.includes("newline")),
   );
-  t.throws(() => validateHistoryText("{nope\n"), { message: /not JSON/ });
+  t.throws(() => validateHistoryText("{nope\n"), { message: /not valid JSON/ });
 });
 
 test("the committed history file is valid", (t) => {
   const text = readFileSync(HISTORY_PATH, "utf8");
   t.deepEqual(validateHistoryText(text), []);
   t.true(parseHistory(text).length >= 1);
+});
+
+const tmp = () => mkdtempSync(join(tmpdir(), "history-"));
+const entryAt = (date) =>
+  entry({ repoSha: `sha-${date}`, cliVersion: "x 1", date });
+
+test("back-filling an older date sorts it first and never makes it the latest", (t) => {
+  let text = upsertHistory("", entryAt("2026-03-01"));
+  text = upsertHistory(text, entryAt("2026-01-01"));
+  text = upsertHistory(text, entryAt("2026-02-01"));
+  const lines = parseHistory(text);
+  t.deepEqual(
+    lines.map((l) => l.snapshot),
+    ["2026-01-01", "2026-02-01", "2026-03-01"],
+  );
+  t.is(latestSnapshot(lines).snapshot, "2026-03-01");
+  t.is(latestSnapshot([...lines].reverse()).snapshot, "2026-03-01");
+  t.deepEqual(validateHistoryText(text), []);
+  t.true(
+    validateHistoryText(`${toLine(lines[2])}\n${toLine(lines[0])}\n`).some(
+      (m) => m.includes("not sorted"),
+    ),
+  );
+});
+
+test("equal dates keep file order and undated lines sort last", (t) => {
+  const undated = entry({ repoSha: "zzz", cliVersion: "x 1" });
+  let text = upsertHistory("", undated);
+  text = upsertHistory(text, entryAt("2026-01-01"));
+  t.deepEqual(
+    parseHistory(text).map((l) => l.snapshot),
+    ["2026-01-01", "zzz"],
+  );
+});
+
+test("pair rows must carry their fields", (t) => {
+  for (const key of ["a", "b", "both", "union", "jaccard"]) {
+    const e = JSON.parse(JSON.stringify(entry()));
+    delete e.pairwise.pairs[0][key];
+    t.true(
+      validateHistoryText(`${toLine(e)}\n`).some((m) => m.includes(key)),
+      key,
+    );
+  }
+});
+
+test("readHistory names the file for a missing file", (t) => {
+  const f = join(tmp(), "nope.jsonl");
+  const e = t.throws(() => readHistory(f));
+  t.true(e.message.startsWith(f));
+  t.regex(e.message, /cannot read/);
+  t.notRegex(e.message, /^ENOENT/);
+});
+
+test("readHistory names the file and line for malformed JSON", (t) => {
+  const f = join(tmp(), "h.jsonl");
+  writeFileSync(f, `${toLine(entry())}\n{"broken":\n`);
+  const e = t.throws(() => readHistory(f));
+  t.true(e.message.startsWith(f));
+  t.regex(e.message, /line 2 is not valid JSON/);
+  t.notRegex(e.message, /position/);
+});
+
+test("readHistory names the file, line and field path for a missing field", (t) => {
+  const f = join(tmp(), "h.jsonl");
+  const e0 = JSON.parse(JSON.stringify(entry()));
+  delete e0.platforms.ios.shipped;
+  writeFileSync(f, `${toLine(e0)}\n`);
+  const e = t.throws(() => readHistory(f));
+  t.true(e.message.startsWith(f));
+  t.regex(e.message, /line 1: field \/platforms\/ios\/shipped/);
+  t.notRegex(e.message, /Cannot read properties/);
+});
+
+test("readHistory rejects an empty file and accepts a good one", (t) => {
+  const f = join(tmp(), "h.jsonl");
+  writeFileSync(f, "\n");
+  t.regex(t.throws(() => readHistory(f)).message, /empty/);
+  writeFileSync(f, upsertHistory("", entry()));
+  t.is(readHistory(f).length, 1);
+});
+
+test("writeHistory replaces the file and leaves no temp file", (t) => {
+  const d = tmp();
+  const f = join(d, "h.jsonl");
+  writeHistory(f, "one\n");
+  writeHistory(f, "two\n");
+  t.is(readFileSync(f, "utf8"), "two\n");
+  t.deepEqual(readdirSync(d), ["h.jsonl"]);
 });

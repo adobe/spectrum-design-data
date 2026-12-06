@@ -8,11 +8,11 @@
 // OF ANY KIND, either express or implied. See the License for the specific language
 // governing permissions and limitations under the License.
 
-import { readFileSync } from "node:fs";
+import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv from "ajv";
-import { parseHistory, toLine } from "./history.mjs";
+import { parseHistory, sortSnapshots, toLine } from "./history.mjs";
 
 export const HISTORY_PATH = resolve(
   dirname(fileURLToPath(import.meta.url)),
@@ -35,7 +35,10 @@ export function validateHistoryText(text) {
     const n = i + 1;
     if (!validate(entry)) {
       for (const e of validate.errors) {
-        errors.push(`line ${n}: ${e.instancePath || "/"} ${e.message}`);
+        const at = e.params?.missingProperty
+          ? `${e.instancePath}/${e.params.missingProperty}`
+          : e.instancePath || "/";
+        errors.push(`line ${n}: field ${at} ${e.message}`);
       }
     }
     if (seen.has(entry.snapshot)) {
@@ -46,6 +49,45 @@ export function validateHistoryText(text) {
       errors.push(`line ${n}: not in canonical sorted-key form`);
     }
   });
+  const entries = parseHistory(text);
+  const order = sortSnapshots(entries).map((e) => e.snapshot);
+  if (entries.some((e, i) => e.snapshot !== order[i])) {
+    errors.push("lines are not sorted by source date (oldest first)");
+  }
   if (text && !text.endsWith("\n")) errors.push("missing trailing newline");
   return errors;
+}
+
+/** Read and validate the history file; every failure names the file. */
+export function readHistory(file = HISTORY_PATH) {
+  let text;
+  try {
+    text = readFileSync(file, "utf8");
+  } catch (e) {
+    throw new Error(
+      `${file}: cannot read the platform metrics history (${e.code ?? e.message}). Create it with: node tools/platform-usage/report.mjs history`,
+    );
+  }
+  if (!text.trim()) {
+    throw new Error(`${file}: the platform metrics history is empty`);
+  }
+  let errors;
+  try {
+    errors = validateHistoryText(text);
+  } catch (e) {
+    throw new Error(`${file}: ${e.message}`);
+  }
+  if (errors.length) {
+    throw new Error(
+      `${file}: invalid platform metrics history:\n  ${errors.join("\n  ")}`,
+    );
+  }
+  return parseHistory(text);
+}
+
+/** Write through a temp file in the same directory, then rename. */
+export function writeHistory(file, text) {
+  const tmp = `${file}.${process.pid}.tmp`;
+  writeFileSync(tmp, text);
+  renameSync(tmp, file);
 }

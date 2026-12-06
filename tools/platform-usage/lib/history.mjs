@@ -128,19 +128,32 @@ export function parseHistory(text) {
       try {
         return JSON.parse(l);
       } catch (e) {
-        throw new Error(`history line ${i + 1} is not JSON: ${e.message}`);
+        throw new Error(`history line ${i + 1} is not valid JSON (${e.name})`);
       }
     });
 }
 
+const sortKey = (e) => e.asOf?.date ?? "\uffff";
+
+/** Stable sort by source date, oldest first; undated (commit-keyed) lines sort last. */
+export const sortSnapshots = (lines) =>
+  lines
+    .map((l, i) => [l, i])
+    .sort((x, y) => byStr(sortKey(x[0]), sortKey(y[0])) || x[1] - y[1])
+    .map(([l]) => l);
+
+/** The newest snapshot by source date; ties go to the later line. */
+export const latestSnapshot = (lines) => sortSnapshots(lines).at(-1);
+
 /**
  * Add `entry` to the history text. An entry with the same snapshot key replaces
- * the existing line in place; otherwise it is appended. Returns the new text.
+ * the existing line; otherwise it is added. Lines end up sorted by source date,
+ * so back-filling an older date never becomes the newest. Returns the new text.
  */
 export function upsertHistory(text, entry) {
   const lines = parseHistory(text);
   const i = lines.findIndex((l) => l.snapshot === entry.snapshot);
   if (i >= 0) lines[i] = entry;
   else lines.push(entry);
-  return `${lines.map(toLine).join("\n")}\n`;
+  return `${sortSnapshots(lines).map(toLine).join("\n")}\n`;
 }

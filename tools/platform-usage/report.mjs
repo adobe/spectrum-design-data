@@ -28,7 +28,11 @@ import {
 } from "./lib/readme.mjs";
 import { compactReport, upsertHistory } from "./lib/history.mjs";
 import { buildReport, renderMarkdown } from "./lib/report.mjs";
-import { HISTORY_PATH, validateHistoryText } from "./lib/validate-history.mjs";
+import {
+  HISTORY_PATH,
+  validateHistoryText,
+  writeHistory,
+} from "./lib/validate-history.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const DATA = "packages/design-data";
@@ -221,7 +225,7 @@ if (positionals[0] === "history") {
     process.exit(1);
   }
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, next);
+  writeHistory(path, next);
   console.error(`wrote ${path}`);
 } else if (opt.out) {
   mkdirSync(opt.out, { recursive: true });
