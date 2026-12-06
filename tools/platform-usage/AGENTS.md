@@ -2,7 +2,7 @@
 
 # tools/platform-usage
 
-Deterministic report of how much of the foundation each platform manifest ships. No AI. The report needs no network; `usage-extract.mjs` reads local implementation checkouts read only.
+Deterministic report of how much of the foundation each platform manifest ships. No AI in any data path. The report script uses no network; the Figma extractor makes GET-only requests (see the README); `usage-extract.mjs` reads local implementation checkouts read only.
 
 * **Audience:** maintainer. **Lifecycle:** active. **npm:** not published.
 * Repository-wide rules are in [the root AGENTS.md](../../AGENTS.md). The [repository index](../../docs/repo-index.md) lists every project.
