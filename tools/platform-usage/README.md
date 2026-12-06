@@ -30,3 +30,33 @@ Per implementation: applied records, foundation records excluded, **shipped** sh
 **Platform level** groups implementations (default `web` = web-components + react-spectrum, `mobile` = ios + android; override with `--groups`, a JSON object of group to member ids). A group computes from the members that exist and says which are missing. It reports union, intersection, per-implementation unique and beyond-intersection counts, and the web-only / mobile-only / both / neither foundation split.
 
 The "as of" block lists the repo commit, CLI version, each manifest's foundation pin and the `name@sha` source reference read from the platform README, or `not recorded` with the reason; a tag and date are added when the README gives them next to the reference. The JSON carries `schemaVersion`.
+
+## Figma extractor
+
+`figma-extract.mjs` writes one normalized file per platform, `platforms/figma/<id>.figma.json` (`web`, `ios`, `android`), from the official Figma main files (`S2 / Web with Variables`, `S2 / iOS`, `S2 / Android`; never a branch or the exporter's POC file). No AI in the data path. It sends GET requests only: the HTTP layer (`lib/figma-http.mjs`) refuses any other method and any path outside `/v1/files/`, retries 429 with `Retry-After` or backoff, and never puts the token in an error.
+
+```bash
+node tools/platform-usage/figma-extract.mjs            # fetch all three, rewrite only the files whose variables changed
+node tools/platform-usage/figma-extract.mjs --check    # no writes; exit 0 unchanged, 2 changed
+node tools/platform-usage/figma-extract.mjs --only ios
+```
+
+The token is `FIGMA_TOKEN` from the environment, else from `~/repos/spectrum-design-data/.env` (`--env-file` to change it). Tests use hand-made fixtures and never need it.
+
+**Change detection.** Per file: `GET /v1/files/:key/meta` (version, last modified), then `GET /v1/files/:key/variables/local`. A file is regenerated only when `contentHash` (SHA-256 of the key-sorted variables response, with `variableIds` order normalized because Figma returns it in a different order per call) differs from the committed one. An unchanged file is not rewritten. There is no `fetchedAt`: the file carries the `version` and `lastModified` of the fetch that last changed it, so an unchanged Figma file gives a byte-identical file.
+
+**Schema (`schemaVersion` 1).**
+
+| Field                                                        | Meaning                                                                                                                                                                                                                                                                                                                             |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `platform`, `fileKey`, `fileName`, `version`, `lastModified` | Stamp of the fetch that produced the content                                                                                                                                                                                                                                                                                        |
+| `rule`                                                       | Name rule: `strip-first-segment` (web: drop the first path segment, keep case) or `codesyntax-web` (iOS, Android: `codeSyntax.WEB`, else drop the first segment, lowercase, `/` to `-`). Both live in `NAME_RULES` in `lib/figma.mjs`; the file uses the platform's rule.                                                           |
+| `contentHash`                                                | Hash of the whole variables response (see above)                                                                                                                                                                                                                                                                                    |
+| `structureHash`                                              | Hash of sorted collection names, mode names and first path segments. Compare it with the previous value to run a structure review only when the structure moved.                                                                                                                                                                    |
+| `counts`                                                     | `variables`, `local`, `hidden`, `remote`, `names`, `nameCollisions` (same name from two variables: modes merged, first by sorted name wins), `unresolvedRemoteAliases` (alias to a remote or absent variable: value `null`), `unresolvedOtherAliases` (cycle or missing mode)                                                       |
+| `collections`                                                | Local collections with their mode names                                                                                                                                                                                                                                                                                             |
+| `names`                                                      | `{ name: { mode: value } }`, sorted. Aliases are followed per mode name (default mode as fallback); the color-with-opacity shape folds a 0 to 100 opacity into the alpha. Colors are `#rrggbb` or `#rrggbbaa` (8-bit alpha); numbers, strings and booleans are as stored. Hidden and remote variables are not listed, only counted. |
+
+Remote library variables (System Colors, the remote `S2.Color-theme`) are not resolved; the unresolved count is the report. Typography name exceptions in the web rule are not applied here.
+
+**Daily schedule (MacBook, not created by this slice).** Run `figma-extract.mjs --check` once a day and act on exit 2. Either a Paseo schedule (`paseo_create_schedule` with cron `0 7 * * *`, prompt "run `node tools/platform-usage/figma-extract.mjs`, report counts and stamps only") or a launchd agent in `~/Library/LaunchAgents/` with `StartCalendarInterval` Hour 7 whose `ProgramArguments` are `node` and the script path, run from the repo root with `FIGMA_TOKEN` in the environment or the env file above. Report only; opening a PR is a later slice.

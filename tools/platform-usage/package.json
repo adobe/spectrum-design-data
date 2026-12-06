@@ -11,7 +11,8 @@
   },
   "scripts": {
     "test": "ava",
-    "report": "node report.mjs"
+    "report": "node report.mjs",
+    "figma": "node figma-extract.mjs"
   },
   "devDependencies": {
     "ava": "^6.1.1"
