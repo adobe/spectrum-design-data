@@ -121,16 +121,21 @@ export function compactReport(report) {
 export const toLine = (entry) => JSON.stringify(sortKeys(entry));
 
 export function parseHistory(text) {
-  return text
-    .split("\n")
-    .filter((l) => l.trim())
-    .map((l, i) => {
-      try {
-        return JSON.parse(l);
-      } catch (e) {
-        throw new Error(`history line ${i + 1} is not valid JSON (${e.name})`);
-      }
-    });
+  const out = [];
+  text.split("\n").forEach((l, i) => {
+    if (!l.trim()) return;
+    let v;
+    try {
+      v = JSON.parse(l);
+    } catch (e) {
+      throw new Error(`history line ${i + 1} is not valid JSON (${e.name})`);
+    }
+    if (v === null || typeof v !== "object" || Array.isArray(v)) {
+      throw new Error(`history line ${i + 1} is not a JSON object`);
+    }
+    out.push(v);
+  });
+  return out;
 }
 
 const sortKey = (e) => e.asOf?.date ?? "\uffff";
