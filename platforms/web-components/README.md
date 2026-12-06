@@ -80,6 +80,10 @@ guard, and so does a listed gap that no longer reports (remove it; `--print-base
   regenerated. A new SWC release is picked up by refreshing `usage.json` and then the names file.
 * Relationships are not declared by name here: the 6 removals stay in `extensions/relationships/swc-unshipped.json`.
 
+A CLI released before `includeNames` (design-data-cli 0.63.20 and older) ignores the field without an error and ships
+every record. Use a CLI that supports `includeNames` (0.63.21 or later once released); the manifest has no
+minimum-CLI field.
+
 ### Refreshing the names
 
 `include-names.json` is derived from `usage.json`, never from the applied manifest:

@@ -24,11 +24,16 @@ const { values: o } = parseArgs({
       type: "string",
       default: join(ROOT, "sdk/target/debug/design-data"),
     },
+    dir: { type: "string" },
     check: { type: "boolean" },
   },
 });
-const dir = join(ROOT, "platforms", o.platform);
+const dir = o.dir ? resolve(o.dir) : join(ROOT, "platforms", o.platform);
 const usage = JSON.parse(readFileSync(join(dir, "usage.json"), "utf8"));
+if (!Array.isArray(usage.names)) {
+  console.error(`${join(dir, "usage.json")} has no names array`);
+  process.exit(1);
+}
 const keys = JSON.parse(
   execFileSync(
     o.cli,

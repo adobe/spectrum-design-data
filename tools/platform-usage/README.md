@@ -132,3 +132,14 @@ The extractor exits 4 instead of writing a wrong set when: a path it reads is mi
 ### Handover
 
 A platform team copies `lib/usage/<platform>.mjs` and `lib/usage/common.mjs` (or runs the CLI), runs it in its own release workflow, and commits `usage.json` next to the manifest. The schema above is the contract; the extractor name and version identify what produced a file.
+
+## Declared names (`include-names.mjs`)
+
+Writes `platforms/<platform>/include-names.json` (`{"tokens": [...]}`, sorted): the names in the platform's committed `usage.json` that are foundation token legacy keys, read with `dump-legacy-keys` from `--cli`. It is the source of the manifest's `includeNames`.
+
+```bash
+node tools/platform-usage/include-names.mjs --cli path/to/design-data          # write (default platform web-components)
+node tools/platform-usage/include-names.mjs --check --cli path/to/design-data  # write nothing; exit 2 when stale
+```
+
+Exit codes: 0 written or current, 1 `usage.json` has no `names` array (nothing is written), 2 stale (`--check`). `--dir` points at another platform directory.

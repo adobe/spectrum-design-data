@@ -23,6 +23,11 @@ tasks:
     command: [node, usage-extract.mjs]
     options:
       runInCI: false
+  # Needs a built design-data CLI. Exits 2 when platforms/web-components/include-names.json is stale against usage.json.
+  include-names-check:
+    command: [node, include-names.mjs, --check]
+    options:
+      runInCI: false
   # Needs FIGMA_TOKEN (env or the env file). GET requests only. Rewrites platforms/figma/*.figma.json when a file's variables changed.
   figma-extract:
     command: [node, figma-extract.mjs]

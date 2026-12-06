@@ -138,10 +138,11 @@ const appliedFoundationNames = (dir) => {
     "json",
   );
   assert.equal(result.status, 0, result.stderr);
-  const keys = new Map(
-    foundationEntries.map((entry) => [entry.uuid, entry.legacyKey]),
+  const entries = JSON.parse(
+    run("dump-legacy-keys", join(dir, "tokens"), "--tokens-only"),
   );
-  const foundation = foundationKeys(foundationEntries);
+  const keys = new Map(entries.map((entry) => [entry.uuid, entry.legacyKey]));
+  const foundation = foundationKeys(entries);
   return [
     ...new Set(
       JSON.parse(result.stdout)
@@ -193,6 +194,25 @@ test("the applied foundation token names equal the usage file's names that are f
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("colorScheme=wireframe records stay applied", () => {
+  assert.ok(
+    !JSON.stringify(manifest.exclude ?? []).includes("colorScheme"),
+    "the manifest has no colorScheme exclude",
+  );
+  const wireframe = JSON.parse(
+    run(
+      "query",
+      "--platform",
+      "web-components",
+      "--filter",
+      "colorScheme=wireframe",
+      "--format",
+      "json",
+    ),
+  );
+  assert.equal(wireframe.length, 495, "wireframe records applied");
 });
 
 test("every declared name matches a foundation token (SPEC-133 is clean)", () => {
@@ -306,10 +326,9 @@ test("a token added to the foundation is not shipped", () => {
       "--count",
     );
     assert.match(shipped.stdout.trim(), /^\D*0\D*$/, shipped.stdout);
-    assert.deepEqual(
-      appliedFoundationNames(dir),
-      independent(foundationKeys(foundationEntries)),
-    );
+    const applied = appliedFoundationNames(dir);
+    assert.ok(!applied.includes("zz-fake-token"), "the fake name leaked");
+    assert.deepEqual(applied, independent(foundationKeys(foundationEntries)));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
