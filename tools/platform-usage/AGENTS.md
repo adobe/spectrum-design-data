@@ -2,7 +2,7 @@
 
 # tools/platform-usage
 
-Deterministic report of how much of the foundation each platform manifest ships. The report script uses no network and no AI; the Figma extractor makes GET-only requests (see the README).
+Deterministic report of how much of the foundation each platform manifest ships. No AI in any data path. The report script uses no network; the Figma extractor makes GET-only requests (see the README); `usage-extract.mjs` reads local implementation checkouts read only.
 
 * **Audience:** maintainer. **Lifecycle:** active. **npm:** not published.
 * Repository-wide rules are in [the root AGENTS.md](../../AGENTS.md). The [repository index](../../docs/repo-index.md) lists every project.
@@ -12,4 +12,6 @@ Deterministic report of how much of the foundation each platform manifest ships.
 ```bash
 moon run platform-usage:test
 node tools/platform-usage/report.mjs --cli <design-data binary>
+node tools/platform-usage/usage-extract.mjs --check                 # local checkouts under ~/Spectrum
+node tools/platform-usage/usage-extract.mjs --remote --check         # tags from GitHub, no checkout needed
 ```

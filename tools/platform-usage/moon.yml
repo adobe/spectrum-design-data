@@ -9,11 +9,17 @@ tasks:
       - "lib/**/*"
       - "test/**/*"
       - "report.mjs"
+      - "usage-extract.mjs"
       - "figma-extract.mjs"
       - "package.json"
   # Needs a built design-data CLI; about 30 s. Prints the markdown report to stdout.
   report:
     command: [node, report.mjs]
+    options:
+      runInCI: false
+  # Reads local checkouts under ~/Spectrum (read only); needs network only for the pinned @adobe/spectrum-tokens tarball.
+  usage-extract:
+    command: [node, usage-extract.mjs]
     options:
       runInCI: false
   # Needs FIGMA_TOKEN (env or the env file). GET requests only. Rewrites platforms/figma/*.figma.json when a file's variables changed.

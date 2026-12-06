@@ -54,6 +54,8 @@ The baseline only shrinks: a new gap fails the guard, and so does a listed gap t
 
 ### Known limits
 
+* The 1,319 records include the `colorScheme=wireframe` records (384), kept on purpose: they are part of the
+  platform's web-level data and are to be excluded only in legacy-format outputs.
 * The 1,319-record count is exact in the test, so a foundation PR that adds or removes a token record also updates
   `.github/scripts/react-spectrum-manifest-tokens.test.mjs`.
 * `validate-manifest` does not warn when a `uuid=` exclude matches nothing, so a stale uuid exclude is silent.
@@ -100,8 +102,8 @@ authored by the React Spectrum team**: they were generated from a local source c
 accepts exact export matches. Regenerate rather than hand-edit until the team
 takes ownership (see `packages/design-data-spec/spec/manifest.md#extensionsimplementations`).
 
-No other React Spectrum-specific extension exists yet — see
-`extensions/README.md` for the category layout.
+The other React Spectrum-specific extension is `extensions/relationships/rsp-unshipped.json` (the 511
+relationship removals above). See `extensions/README.md` for the category layout.
 
 ## Validating locally
 

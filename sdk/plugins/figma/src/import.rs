@@ -24,6 +24,7 @@
 //! entry points built on top of that core.
 
 mod diff;
+mod mode_map;
 mod naming;
 mod overrides;
 mod pair;
@@ -32,7 +33,10 @@ mod resolve;
 mod tests;
 
 pub use diff::{
-    diff_values, diff_values_with_options, DiffClass, DiffCounts, DiffEntry, DiffReport, ModeDiff,
+    diff_values, diff_values_with_config, diff_values_with_options, DiffClass, DiffConfig,
+    DiffCounts, DiffEntry, DiffReport, ModeDiff,
 };
+pub use mode_map::ModeMap;
+pub use naming::NameRule;
 pub use overrides::{build_import_overrides, ImportSummary};
 pub use pair::{pair_by_value, PairingCandidate, PairingReport};
