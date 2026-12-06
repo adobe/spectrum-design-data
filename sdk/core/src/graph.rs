@@ -896,12 +896,61 @@ impl TokenGraph {
     /// The caller is responsible for Layer 1 schema validation of the manifest
     /// (see [`crate::schema::validate_manifest`]); this method assumes a
     /// structurally valid document and ignores fields it does not recognize.
+    /// Entries of an inline `includeNames` that match nothing in this graph, as
+    /// (`"tokens"` or `"relationships"`, index, name). Call it on the foundation graph.
+    pub fn unmatched_include_names(&self, manifest: &Value) -> Vec<(&'static str, usize, String)> {
+        let Some(names) = manifest.get("includeNames").filter(|v| v.is_object()) else {
+            return Vec::new();
+        };
+        let keys: HashSet<String> = self
+            .tokens
+            .values()
+            .filter_map(|r| r.raw.get("name").and_then(extract_legacy_key))
+            .collect();
+        let uuids: HashSet<&str> = self
+            .relationships
+            .iter()
+            .filter_map(|r| r.uuid.as_deref())
+            .collect();
+        let mut out = Vec::new();
+        for (kind, known) in [("tokens", true), ("relationships", false)] {
+            let list = names
+                .get(kind)
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten();
+            for (i, n) in list.filter_map(Value::as_str).enumerate() {
+                let hit = if known {
+                    keys.contains(n)
+                } else {
+                    uuids.contains(n)
+                };
+                if !hit {
+                    out.push((kind, i, n.to_string()));
+                }
+            }
+        }
+        out
+    }
+
     pub fn apply_platform_manifest(
         &mut self,
         manifest: &Value,
     ) -> Result<PlatformManifest, CoreError> {
         // Name keys a query may use, taken before include and exclude prune the graph.
         let known_keys = query::manifest_query_keys(self);
+        // includeNames are checked against the foundation set, before any filter.
+        if let Some((kind, index, name)) = self.unmatched_include_names(manifest).first() {
+            return Err(CoreError::ParseError(format!(
+                "SPEC-133: manifest includeNames.{kind}[{index}] {name:?} matches no \
+                 foundation {}",
+                if *kind == "tokens" {
+                    "token"
+                } else {
+                    "relationship"
+                }
+            )));
+        }
         // 1. include / exclude filtering.
         if let Some(entries) = manifest.get("include").and_then(|v| v.as_array()) {
             if !entries.is_empty() {
@@ -916,6 +965,29 @@ impl TokenGraph {
                 }
                 self.tokens.retain(|k, _| keep.contains(k));
             }
+        }
+        match manifest.get("includeNames") {
+            Some(Value::String(path)) => {
+                return Err(CoreError::ParseError(format!(
+                    "manifest includeNames file {path:?} was not loaded; \
+                     load the manifest with manifest::load_configured_manifest"
+                )));
+            }
+            Some(names @ Value::Object(_)) => {
+                if let Some(keep) = string_set(names.get("tokens")) {
+                    self.tokens.retain(|_, r| {
+                        r.raw
+                            .get("name")
+                            .and_then(extract_legacy_key)
+                            .is_some_and(|k| keep.contains(&k))
+                    });
+                }
+                if let Some(keep) = string_set(names.get("relationships")) {
+                    self.relationships
+                        .retain(|r| r.uuid.as_ref().is_some_and(|u| keep.contains(u)));
+                }
+            }
+            _ => {}
         }
         if let Some(entries) = manifest.get("exclude").and_then(|v| v.as_array()) {
             let mut drop: HashSet<String> = HashSet::new();
@@ -2477,6 +2549,15 @@ pub struct UnmatchedOverride {
 /// One foundation token matched by a manifest `overrides[].target` string.
 /// (shadowed source key, name object, original value, uuid).
 type OverrideTargetMatch = (String, Value, Option<Value>, Option<String>);
+
+fn string_set(v: Option<&Value>) -> Option<HashSet<String>> {
+    Some(
+        v?.as_array()?
+            .iter()
+            .filter_map(|x| x.as_str().map(str::to_string))
+            .collect(),
+    )
+}
 
 /// Add-or-replace `record` in `vec`: replaces the first element matching `key`,
 /// or appends if none match. Shared by the manifest `extensions.components` and

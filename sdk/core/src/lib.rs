@@ -742,6 +742,7 @@ mod validation_conformance {
             "SPEC-111", "SPEC-112", "SPEC-113", "SPEC-114", "SPEC-115", "SPEC-116", "SPEC-117",
             "SPEC-118", "SPEC-119", "SPEC-120", "SPEC-121", "SPEC-122", "SPEC-123", "SPEC-125",
             "SPEC-126", "SPEC-127", "SPEC-128", "SPEC-129", "SPEC-130", "SPEC-131", "SPEC-132",
+            "SPEC-133",
         ] {
             assert!(registered.contains(id), "{id} is not in default_rules()");
         }
@@ -1130,6 +1131,10 @@ mod manifest_extensions_conformance {
     /// via `apply_configured`, returning the resulting graph on success.
     pub(crate) fn apply_case(dir: &Path) -> Result<TokenGraph, CoreError> {
         let mut graph = base_graph();
+        let rel_dir = dir.join("foundation-relationships");
+        if rel_dir.is_dir() {
+            graph = graph.with_relationships(TokenGraph::load_spec_relationships(&rel_dir)?);
+        }
         let resolved = ResolvedData {
             tokens_root: PathBuf::from("tokens"),
             schemas_root: repo_schemas_root(),
@@ -1167,6 +1172,35 @@ mod manifest_extensions_conformance {
             }
         }
         assert!(failures.is_empty(), "{}", failures.join("\n"));
+    }
+
+    #[test]
+    fn include_names_matches_its_exclude_twin() {
+        let applied = |case: &str| {
+            let g = apply_case(&family_root().join("valid").join(case)).unwrap();
+            crate::manifest::applied_names(&g)
+        };
+        let names = applied("include-names-parity-names");
+        assert_eq!(names.0, vec!["button-background-color", "button-color"]);
+        assert_eq!(names, applied("include-names-parity-exclude"));
+    }
+
+    #[test]
+    fn include_names_file_and_exclude_interplay() {
+        let tokens = |case: &str| {
+            crate::manifest::applied_names(
+                &apply_case(&family_root().join("valid").join(case)).unwrap(),
+            )
+            .0
+        };
+        assert_eq!(
+            tokens("include-names-file"),
+            vec!["button-background-color"]
+        );
+        assert_eq!(
+            tokens("include-names-with-exclude"),
+            vec!["button-background-color"]
+        );
     }
 
     #[test]

@@ -12,6 +12,7 @@ The manifest supports a fixed, enumerated set of operations against the foundati
 | --------------------------------------------------------- | ------------------------------------------------------------ | --------------------------------- | -------------------------------------------- |
 | Remove / exclude                                          | Yes                                                          | `exclude`                         | Tokens only                                  |
 | Include / whitelist                                       | Yes                                                          | `include`                         | Tokens only                                  |
+| Include by name (ship only what is listed)                | Yes                                                          | `includeNames`                    | Tokens and relationships                     |
 | Override value (type-preserving)                          | Yes                                                          | `overrides[].value`               | Tokens only                                  |
 | Override → re-alias                                       | Yes                                                          | `overrides[].$ref`                | Tokens only                                  |
 | Add new tokens (may alias via `$ref`)                     | Yes                                                          | `extensions/tokens/`              | Tokens                                       |
@@ -45,19 +46,20 @@ A manifest **MUST** conform to [`manifest.schema.json`](../schemas/manifest.sche
 
 ## Optional fields
 
-| Field                 | Type            | Description                                                                                                                                                                                                 |
-| --------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `platform`            | string          | Machine-readable platform implementation id (e.g. `"react-spectrum"`, `"web-components"`, `"ios"`), matching an id in the platform-implementations registry. See [Identity fields](#identity-fields) below. |
-| `platformVersion`     | string          | Human-readable description of the platform implementation, e.g. `"React Spectrum 3.x"`. Distinct from `foundationVersion`.                                                                                  |
-| `repository`          | string          | URL of the repository that owns (or will eventually own) this platform manifest.                                                                                                                            |
-| `include`             | array of string | Semantic **queries** selecting subsets of foundation tokens to materialize.                                                                                                                                 |
-| `exclude`             | array of string | Queries removing tokens from the included set.                                                                                                                                                              |
-| `overrides`           | array of object | Typed overrides; each entry **MUST** preserve the target token’s **value type**.                                                                                                                            |
-| `extensionsDir`       | string          | Path (relative to the manifest) to the platform's `extensions/` directory. Default: `"extensions"`. See [`extensions/` directory](#extensions-directory) below.                                             |
-| `namingExceptions`    | object          | Platform-local overlay on the base naming-exceptions set: names to add and/or remove for this platform's naming validation.                                                                                 |
-| `formatting`          | object          | Rules for serializing structured name objects into platform-specific token name strings.                                                                                                                    |
-| `componentAliases`    | object          | Maps a foundation component name to a component the platform declares. See [`componentAliases`](#componentaliases).                                                                                         |
-| `modeSetRestrictions` | object          | Mode set restrictions for this platform; see [Mode Sets — Platform restrictions](mode-sets.md#platform-restrictions).                                                                                       |
+| Field                 | Type             | Description                                                                                                                                                                                                 |
+| --------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `platform`            | string           | Machine-readable platform implementation id (e.g. `"react-spectrum"`, `"web-components"`, `"ios"`), matching an id in the platform-implementations registry. See [Identity fields](#identity-fields) below. |
+| `platformVersion`     | string           | Human-readable description of the platform implementation, e.g. `"React Spectrum 3.x"`. Distinct from `foundationVersion`.                                                                                  |
+| `repository`          | string           | URL of the repository that owns (or will eventually own) this platform manifest.                                                                                                                            |
+| `include`             | array of string  | Semantic **queries** selecting subsets of foundation tokens to materialize.                                                                                                                                 |
+| `includeNames`        | object or string | Token legacy keys and relationship uuids the platform ships; see [`includeNames`](#includenames).                                                                                                           |
+| `exclude`             | array of string  | Queries removing tokens from the included set.                                                                                                                                                              |
+| `overrides`           | array of object  | Typed overrides; each entry **MUST** preserve the target token’s **value type**.                                                                                                                            |
+| `extensionsDir`       | string           | Path (relative to the manifest) to the platform's `extensions/` directory. Default: `"extensions"`. See [`extensions/` directory](#extensions-directory) below.                                             |
+| `namingExceptions`    | object           | Platform-local overlay on the base naming-exceptions set: names to add and/or remove for this platform's naming validation.                                                                                 |
+| `formatting`          | object           | Rules for serializing structured name objects into platform-specific token name strings.                                                                                                                    |
+| `componentAliases`    | object           | Maps a foundation component name to a component the platform declares. See [`componentAliases`](#componentaliases).                                                                                         |
+| `modeSetRestrictions` | object           | Mode set restrictions for this platform; see [Mode Sets — Platform restrictions](mode-sets.md#platform-restrictions).                                                                                       |
 
 ### `include` / `exclude`
 
@@ -69,6 +71,33 @@ See [Query — Formal grammar](query.md#formal-grammar) for the EBNF and [Query 
 
 > **Migration note (from earlier `1.0.0-draft` revisions):** Prior revisions instructed implementations to treat manifest query values as opaque identifiers. That clause is lifted as of this revision. Any manifest that uses non-query strings in `include`/`exclude` must be updated to use valid query notation; the SPEC-039 rule reports column-level parse errors to guide migration.
 
+### `includeNames`
+
+A platform that ships a small part of the foundation can list what it ships instead of excluding what it does not. A record the foundation adds later then stays out of the platform until the platform names it.
+
+```json
+{
+  "platform": "example",
+  "includeNames": {
+    "tokens": ["button-background-color", "button-color"],
+    "relationships": ["5ba88741-0552-5c3a-a729-1f772241514b"]
+  }
+}
+```
+
+`includeNames` is an object with two optional arrays, or a string: a path, relative to the manifest, to a JSON file holding that same object (a long list reads better as a file).
+
+* **`tokens`** are token **legacy keys**, the flat key a token has in legacy output and in `legacyKey` ([Taxonomy — Default serialization](taxonomy.md#default-serialization-legacy-format)). One name selects every record that has that key, so its `desktop` and `mobile` and its color-scheme and contrast variants stay together. The platform manifests today select with name-field queries, which have no flat form; the legacy key is the only flat name a token has.
+* **`relationships`** are relationship record `uuid`s. A relationship record has no name; `uuid` is the identity that `extensions/relationships/` `override` and `remove` already use. A foundation relationship without a `uuid` cannot be named, so it is dropped when `relationships` is present.
+
+**NORMATIVE:** Presence narrows. When `includeNames.tokens` is present, only tokens whose legacy key is listed stay. When `includeNames.relationships` is present, only foundation relationships whose `uuid` is listed stay. An absent array narrows nothing; an empty array keeps nothing. The two arrays narrow independently.
+
+**NORMATIVE:** `includeNames` applies after `include` and before `exclude`, so a token must pass both `include` and `includeNames`, and `exclude` still removes from what is left. Overrides and `extensions` apply afterward and see only the narrowed set; relationships a platform adds in `extensions/relationships/` are never narrowed, and an `override` or `remove` there targets the narrowed set.
+
+**NORMATIVE:** Names are checked against the foundation set as it is before `include`, `exclude` or any override. A name that matches nothing is a Layer 2 conformance error (SPEC-133 `manifest-include-name-matches`), and an implementation applying the manifest **MUST** fail with an error naming it, so a typo or a renamed record is caught. A name that matches a record `include` or `exclude` then removes is not an error.
+
+**Converting from `exclude`.** `design-data platform names [id]` prints the names of the applied set as JSON in the `includeNames` shape. A platform converts by writing that output to a file, replacing its `exclude` entries and `remove` ops with `"includeNames": "<file>"`, and running the command again: the two outputs **MUST** be identical.
+
 ### `overrides`
 
 Each override object **MUST** include enough information to identify a target token and supply a replacement **value** or **$ref** compatible with the target’s type.
@@ -77,7 +106,7 @@ Each override object **MUST** include enough information to identify a target to
 
 #### Application order
 
-**NORMATIVE:** An implementation **MUST** apply a manifest in this order: `include`, then `exclude`, then `overrides`, then `extensions` tokens. Overrides therefore see only tokens that survived `include` and `exclude`, and a token removed by `exclude` is not restored by an override that targets it.
+**NORMATIVE:** An implementation **MUST** apply a manifest in this order: `include`, then `includeNames`, then `exclude`, then `overrides`, then `extensions` tokens. Overrides therefore see only tokens that survived `include` and `exclude`, and a token removed by `exclude` is not restored by an override that targets it.
 
 **NORMATIVE:** An `overrides` entry whose target matches no token at that point has no effect. A validator **SHOULD** report it as a warning (SPEC-132 `manifest-override-matches-a-token`), most often a target that `exclude` removed.
 

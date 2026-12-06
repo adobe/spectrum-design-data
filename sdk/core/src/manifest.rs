@@ -253,6 +253,50 @@ pub fn load_configured_manifest(resolved: &ResolvedData) -> Result<Option<Value>
         )));
     }
 
+    if let Some(file) = manifest
+        .get("includeNames")
+        .and_then(Value::as_str)
+        .map(str::to_string)
+    {
+        let rel = Path::new(&file);
+        if rel.is_absolute() || rel.components().any(|c| matches!(c, Component::ParentDir)) {
+            return Err(CoreError::ParseError(format!(
+                "manifest includeNames \"{file}\" must be a relative path inside the \
+                 platform directory (no absolute paths or \"..\" components)"
+            )));
+        }
+        let path = manifest_path.parent().unwrap_or(Path::new(".")).join(rel);
+        let names: Value = serde_json::from_str(&std::fs::read_to_string(&path).map_err(|e| {
+            CoreError::ParseError(format!(
+                "failed to read includeNames file {}: {e}",
+                path.display()
+            ))
+        })?)
+        .map_err(|e| {
+            CoreError::ParseError(format!(
+                "failed to parse includeNames file {}: {e}",
+                path.display()
+            ))
+        })?;
+        let shape = serde_json::json!({ "includeNames": names });
+        let errors = SchemaRegistry::validate_manifest(
+            &serde_json::json!({
+                "specVersion": manifest["specVersion"],
+                "foundationVersion": manifest["foundationVersion"],
+                "includeNames": shape["includeNames"],
+            }),
+            &schema_path,
+        )?;
+        if !errors.is_empty() || !names.is_object() {
+            return Err(CoreError::ParseError(format!(
+                "includeNames file {} must be an object with optional \"tokens\" and \
+                 \"relationships\" string arrays",
+                path.display()
+            )));
+        }
+        manifest["includeNames"] = names;
+    }
+
     // Layer 2's `extensions/` directory (spec/manifest.md#extensions-directory) is
     // glob+merged into the same `extensions` object shape the schema used to allow
     // inline, then spliced in post-validation — the manifest.json on disk no longer
@@ -271,6 +315,30 @@ pub fn load_configured_manifest(resolved: &ResolvedData) -> Result<Option<Value>
     }
 
     Ok(Some(manifest))
+}
+
+/// The names a platform ships once its manifest is applied: sorted, distinct token legacy
+/// keys and relationship uuids, in the shape of `includeNames`.
+pub fn applied_names(graph: &TokenGraph) -> (Vec<String>, Vec<String>) {
+    let mut tokens: Vec<String> = graph
+        .tokens
+        .values()
+        .filter_map(|r| {
+            r.raw
+                .get("name")
+                .and_then(crate::naming::extract_legacy_key)
+        })
+        .collect();
+    tokens.sort_unstable();
+    tokens.dedup();
+    let mut rels: Vec<String> = graph
+        .relationships
+        .iter()
+        .filter_map(|r| r.uuid.clone())
+        .collect();
+    rels.sort_unstable();
+    rels.dedup();
+    (tokens, rels)
 }
 
 /// Apply the Layer 2 platform manifest declared in `.design-data.toml`
@@ -1127,6 +1195,70 @@ mod tests {
         assert!(graph.tokens.contains_key("btn-bg"));
         assert!(graph.tokens.contains_key("btn-fg"));
         assert!(!graph.tokens.contains_key("chk-bg"));
+    }
+
+    fn rel(uuid: &str) -> crate::graph::RelationshipRecord {
+        crate::graph::RelationshipRecord {
+            file: PathBuf::from("r.json"),
+            index: 0,
+            uuid: Some(uuid.to_string()),
+            raw: json!({ "uuid": uuid }),
+        }
+    }
+
+    fn apply_names(names: Value, extra: Value) -> Result<TokenGraph, CoreError> {
+        let mut graph = make_graph().with_relationships(vec![rel("r1"), rel("r2")]);
+        let mut manifest = json!({ "specVersion": "1.0.0-draft", "foundationVersion": "1.0.0", "includeNames": names });
+        manifest
+            .as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        graph.apply_platform_manifest(&manifest).map(|_| graph)
+    }
+
+    #[test]
+    fn include_names_narrows_tokens_and_relationships_independently() {
+        let g = apply_names(json!({ "tokens": ["button-color"] }), json!({})).unwrap();
+        assert_eq!(g.tokens.keys().collect::<Vec<_>>(), vec!["btn-fg"]);
+        assert_eq!(g.relationships.len(), 2, "absent array narrows nothing");
+        let g = apply_names(json!({ "relationships": ["r2"], "tokens": [] }), json!({})).unwrap();
+        assert!(g.tokens.is_empty(), "empty array keeps nothing");
+        assert_eq!(g.relationships[0].uuid.as_deref(), Some("r2"));
+        assert_eq!(g.relationships.len(), 1);
+    }
+
+    #[test]
+    fn include_names_runs_after_include_and_before_exclude_and_overrides() {
+        let names = json!({ "tokens": ["button-color", "checkbox-background-color"] });
+        let g = apply_names(names.clone(), json!({ "include": ["component=button"] })).unwrap();
+        assert_eq!(g.tokens.keys().collect::<Vec<_>>(), vec!["btn-fg"]);
+        let g = apply_names(names.clone(), json!({ "exclude": ["component=checkbox"] })).unwrap();
+        assert_eq!(g.tokens.keys().collect::<Vec<_>>(), vec!["btn-fg"]);
+        // an override of a token the names dropped matches nothing
+        let m = json!({ "overrides": [{ "target": "u-btn-bg", "value": "#000" }] });
+        let g = apply_names(names, m).unwrap();
+        assert_eq!(g.tokens["btn-fg"].raw["value"], "#111");
+        assert!(!g.tokens.contains_key("btn-bg"));
+    }
+
+    #[test]
+    fn include_names_matching_nothing_is_an_error_naming_the_entry() {
+        for names in [
+            json!({ "tokens": ["button-color", "typo-color"] }),
+            json!({ "relationships": ["nope"] }),
+        ] {
+            let e = apply_names(names, json!({})).unwrap_err().to_string();
+            assert!(
+                e.contains("SPEC-133") && (e.contains("typo-color") || e.contains("nope")),
+                "{e}"
+            );
+        }
+        // removed by `exclude` afterwards: not an error
+        apply_names(
+            json!({ "tokens": ["button-color"] }),
+            json!({ "exclude": ["component=button"] }),
+        )
+        .unwrap();
     }
 
     #[test]

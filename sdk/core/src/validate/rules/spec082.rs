@@ -38,6 +38,9 @@ impl ValidationRule for Rule {
         if has_unparseable_query(manifest, ctx.graph) {
             return vec![]; // SPEC-039 explains it
         }
+        if !ctx.graph.unmatched_include_names(manifest).is_empty() {
+            return vec![]; // SPEC-133 explains it
+        }
         let Err(error) = ctx.graph.clone().apply_platform_manifest(manifest) else {
             return vec![];
         };

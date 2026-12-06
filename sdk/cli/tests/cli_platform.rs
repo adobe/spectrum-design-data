@@ -1607,3 +1607,49 @@ fn a_malformed_recipe_names_its_file() {
         .failure()
         .stderr(contains("broken.json"));
 }
+
+#[test]
+fn platform_names_converts_an_exclude_manifest_with_the_same_applied_names() {
+    let project = setup_project_with_named_platform();
+    let manifest = project.path().join("rsp.manifest.json");
+    let names = |c: &mut Command| -> String {
+        let out = c
+            .current_dir(project.path())
+            .args(["platform", "names", "rsp"])
+            .assert()
+            .success()
+            .get_output()
+            .stdout
+            .clone();
+        String::from_utf8(out).expect("utf8")
+    };
+    let base = json!({
+        "specVersion": "1.0.0-draft", "foundationVersion": "1.0.0", "platform": "react-spectrum",
+        "exclude": ["component=button"],
+    });
+    fs::write(&manifest, base.to_string()).expect("write exclude manifest");
+    let before = names(&mut Command::cargo_bin("design-data").expect("binary"));
+    assert!(before.contains("\"tokens\""));
+    assert!(!before.contains("\"button-"));
+
+    fs::write(project.path().join("names.json"), &before).expect("write names");
+    let converted = json!({
+        "specVersion": "1.0.0-draft", "foundationVersion": "1.0.0", "platform": "react-spectrum",
+        "includeNames": "names.json",
+    });
+    fs::write(&manifest, converted.to_string()).expect("write includeNames manifest");
+    let after = names(&mut Command::cargo_bin("design-data").expect("binary"));
+    assert_eq!(before, after);
+
+    fs::write(
+        project.path().join("names.json"),
+        json!({ "tokens": ["no-such-token-name"] }).to_string(),
+    )
+    .expect("write bad names");
+    Command::cargo_bin("design-data")
+        .expect("binary")
+        .current_dir(project.path())
+        .args(["platform", "names", "rsp"])
+        .assert()
+        .failure();
+}

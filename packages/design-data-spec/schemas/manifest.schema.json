@@ -36,6 +36,28 @@
         "minLength": 1
       }
     },
+    "includeNames": {
+      "description": "Names the platform ships, instead of the queries it drops. Either an inline object or a path (relative to the manifest) to a JSON file of the same shape. `tokens` are token legacy keys, `relationships` are relationship record uuids. Narrows the foundation set before `exclude`; a name that matches nothing is an error (SPEC-133).",
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tokens": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "relationships": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      ]
+    },
     "exclude": {
       "type": "array",
       "items": {

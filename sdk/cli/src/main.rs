@@ -881,6 +881,13 @@ enum PlatformSub {
         #[arg(long, value_enum, default_value_t = OutputFormat::Pretty)]
         format: OutputFormat,
     },
+    /// Print the names the platform ships once its manifest is applied (token legacy keys and
+    /// relationship uuids) as JSON in the `includeNames` shape. Run it before and after
+    /// converting an `exclude` manifest to `includeNames`: the two outputs must be identical
+    Names {
+        /// Platform id (default: the configured `default_platform`)
+        id: Option<String>,
+    },
     /// Show details for one named `[platforms.<id>]` entry: resolved manifest
     /// location (local path, or remote repo + pin), identity fields, and
     /// foundation-version drift vs. this build (advisory only)
@@ -1354,6 +1361,45 @@ fn project_cli_range_finding() -> miette::Result<Option<String>> {
             data_source::requirements::cli_range_mismatch(&range, env!("CARGO_PKG_VERSION"))
         })
     }))
+}
+
+fn run_platform_names(id: Option<String>) -> miette::Result<ExitCode> {
+    let resolved = resolve_data_source(CliPathOverrides {
+        platform_id: id,
+        ..Default::default()
+    })?;
+    if resolved.platform_manifest.is_none() {
+        eprintln!(
+            "design-data: error: no platform manifest configured (pass a platform id, or set `default_platform` in `.design-data.toml`)"
+        );
+        return Ok(ExitCode::from(2));
+    }
+    let graph = TokenGraph::open_cached_with_catalogs(
+        &resolved.tokens_root,
+        resolved.mode_sets.as_deref(),
+        resolved.components.as_deref(),
+    )
+    .into_diagnostic()
+    .wrap_err_with(|| {
+        format!(
+            "failed to load tokens from {}",
+            resolved.tokens_root.display()
+        )
+    })?;
+    let mut graph = with_relationships_for_theme(graph, &resolved)?;
+    manifest::apply_configured(&mut graph, &resolved)
+        .into_diagnostic()
+        .wrap_err("failed to apply platform manifest cascade")?;
+    let (tokens, relationships) = manifest::applied_names(&graph);
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&serde_json::json!({
+            "tokens": tokens,
+            "relationships": relationships,
+        }))
+        .into_diagnostic()?
+    );
+    Ok(ExitCode::SUCCESS)
 }
 
 /// Hold this CLI to the project's `cli_version`, once, before any command runs: a command that
@@ -5886,6 +5932,7 @@ fn main() -> ExitCode {
         },
         Commands::Platform { sub } => match sub {
             PlatformSub::List { format } => run_platform_list(format),
+            PlatformSub::Names { id } => run_platform_names(id),
             PlatformSub::Show { id, format } => run_platform_show(&id, format),
             PlatformSub::Doctor { id, latest, format } => doctor::run(id, latest, format),
             PlatformSub::Impact {
