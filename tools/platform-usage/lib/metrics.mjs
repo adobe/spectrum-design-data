@@ -128,8 +128,27 @@ export function recordMetrics(foundation, records) {
 
 const scaleOf = (r) => r.scope?.options?.scale ?? r.name?.scale ?? null;
 
-// Resolved values of a record for `scale`. A `$ref` is a record uuid or a
-// concept id (whose member records differ by scale); null when unresolvable.
+/**
+ * Records grouped by the ids a `$ref` may name besides a record uuid: a
+ * `conceptId` (token members) or a `setUuid` (mode-set group id that survives
+ * only on sibling records). Mirrors sdk/core `resolve_alias_key` (concept) and
+ * `find_relationship_target` (uuid or setUuid), which SPEC-055 accepts.
+ */
+export function refGroups(byUuid) {
+  const groups = new Map();
+  for (const x of byUuid.values()) {
+    for (const id of new Set([x.conceptId, x.setUuid])) {
+      if (!id) continue;
+      if (!groups.has(id)) groups.set(id, []);
+      groups.get(id).push(x);
+    }
+  }
+  return groups;
+}
+
+// Resolved values of a record for `scale`. A `$ref` is a record uuid, a
+// concept id or a setUuid (whose member records differ by scale); null when
+// it names none of them.
 export function resolveValues(byUuid, byConcept, rec, scale, depth = 0) {
   if (!rec || depth > 10) return null;
   if (rec.value !== undefined) return [stable(rec.value)];
@@ -161,12 +180,7 @@ export function classifyLegacy(names, entries, byUuid) {
     dep.get(e.legacyKey).push(e);
   }
   const siblings = new Map();
-  const byConcept = new Map();
-  for (const x of byUuid.values()) {
-    if (!x.conceptId) continue;
-    if (!byConcept.has(x.conceptId)) byConcept.set(x.conceptId, []);
-    byConcept.get(x.conceptId).push(x);
-  }
+  const byConcept = refGroups(byUuid);
   for (const x of byUuid.values()) {
     if (!x.name || !isLive(x)) continue;
     const k = stable({ ...x.name, scale: null });

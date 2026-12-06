@@ -11,6 +11,8 @@
 import test from "ava";
 import {
   classifyLegacy,
+  refGroups,
+  resolveValues,
   pairwise,
   groupRollups,
   recordMetrics,
@@ -231,4 +233,74 @@ test("JSON report shape", (t) => {
     "valueDifferences",
   ]);
   t.is(JSON.stringify(r), JSON.stringify(buildReport(input)));
+});
+
+test("a $ref resolves to a record uuid, a concept id or a setUuid, and else stays unresolved", (t) => {
+  const recs = [
+    { uuid: "u1", value: "1px" },
+    {
+      uuid: "m1",
+      conceptId: "cc",
+      scope: { options: { scale: "desktop" } },
+      value: "2px",
+    },
+    {
+      uuid: "m2",
+      conceptId: "cc",
+      scope: { options: { scale: "mobile" } },
+      value: "3px",
+    },
+    {
+      uuid: "s1",
+      setUuid: "ss",
+      scope: { options: { scale: "desktop" } },
+      value: "4px",
+    },
+    {
+      uuid: "s2",
+      setUuid: "ss",
+      scope: { options: { scale: "mobile" } },
+      value: "5px",
+    },
+  ];
+  const byUuid = new Map(recs.map((x) => [x.uuid, x]));
+  const groups = refGroups(byUuid);
+  const at = (ref, scale = "mobile") =>
+    resolveValues(byUuid, groups, { $ref: ref }, scale);
+  t.deepEqual(at("u1"), [JSON.stringify("1px")]);
+  t.deepEqual(at("cc", "desktop"), [JSON.stringify("2px")]);
+  t.deepEqual(at("cc"), [JSON.stringify("3px")]);
+  t.deepEqual(at("ss", "desktop"), [JSON.stringify("4px")]);
+  t.deepEqual(at("ss"), [JSON.stringify("5px")]);
+  t.is(at("nowhere"), null);
+});
+
+test("classifyLegacy follows a $ref to a setUuid instead of calling it unresolved", (t) => {
+  const mk = (ref) => [
+    {
+      uuid: "d",
+      legacyKey: "old",
+      scope: { options: { scale: "desktop" } },
+      $ref: ref,
+      lifecycle: { deprecatedIn: "1", replacedBy: "r" },
+    },
+    {
+      uuid: "r",
+      name: { property: "p" },
+      value: "4px",
+      scope: { options: { scale: "desktop" } },
+    },
+    {
+      uuid: "s1",
+      setUuid: "ss",
+      scope: { options: { scale: "desktop" } },
+      value: "4px",
+    },
+  ];
+  const entries = [{ legacyKey: "old", uuid: "d", deprecated: true }];
+  const run = (ref) =>
+    classifyLegacy(["old"], entries, new Map(mk(ref).map((x) => [x.uuid, x])));
+  t.is(run("ss").sameValueRename, 1);
+  t.is(run("ss").unresolved, 0);
+  t.is(run("gone").unresolved, 1);
 });
