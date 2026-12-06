@@ -237,6 +237,14 @@
       "source": "state-group",
       "values": ["status", "alert"],
       "from": ["variant"]
+    },
+    {
+      "id": "menuTrigger",
+      "label": "Menu trigger",
+      "description": "What opens a combo box's popup list: `input` (typing), `focus` (also when the field takes the focus) or `manual` (only an explicit open, ArrowDown or ArrowUp). Derived from `menuTrigger`; a contract writes it with `order: first match wins` so an unset value reads as `input`.",
+      "source": "state-group",
+      "values": ["input", "focus", "manual"],
+      "from": ["menuTrigger"]
     }
   ]
 }

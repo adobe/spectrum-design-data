@@ -1,0 +1,136 @@
+{
+  "platform": "web",
+  "role": "option",
+  "item": true,
+  "vectors": [
+    {
+      "component": "picker",
+      "name": "choosing an item in single mode selects it and closes the popup",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [{}, {}, {}]
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        },
+        {
+          "input": {
+            "key": "ArrowDown",
+            "phase": "down"
+          }
+        },
+        {
+          "input": {
+            "key": "Enter",
+            "phase": "down",
+            "item": 1
+          }
+        },
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 3,
+          "focus": "trigger",
+          "facets": {
+            "open": false
+          },
+          "focused": 1,
+          "items": [
+            {
+              "selected": false
+            },
+            {
+              "selected": true
+            },
+            {
+              "selected": false
+            }
+          ],
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            },
+            {
+              "change": {
+                "isOpen": false
+              }
+            }
+          ]
+        },
+        {
+          "after": 4,
+          "focus": "item",
+          "focused": 1
+        }
+      ]
+    },
+    {
+      "component": "picker",
+      "name": "Space chooses an option on key up, not on key down, and closes the popup",
+      "needs": ["keyboard"],
+      "start": {
+        "items": [{}, {}, {}]
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        },
+        {
+          "input": {
+            "key": "Space",
+            "phase": "down",
+            "item": 1
+          }
+        },
+        {
+          "input": {
+            "key": "Space",
+            "phase": "up",
+            "item": 1
+          }
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "emit": []
+        },
+        {
+          "after": 3,
+          "facets": {
+            "open": false
+          },
+          "items": [
+            {
+              "selected": false
+            },
+            {
+              "selected": true
+            },
+            {
+              "selected": false
+            }
+          ],
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
+            },
+            {
+              "change": {
+                "isOpen": false
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
