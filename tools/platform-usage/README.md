@@ -141,7 +141,7 @@ The extractor exits 4 instead of writing a wrong set when: a path it reads is mi
 
 Web platforms run from a scheduled workflow with `--remote`. iOS and Android run on a machine that has local clones of the two token repositories (a MacBook schedule), because their repositories are private and the extractor uses no network and no credentials; refresh the clones first (`git fetch --tags`), since tags are read from the local clone.
 
-1. Daily: `usage-extract.mjs --check` (web: `--remote --check`). Exit 0: stop. Exit 2: run `usage-extract.mjs` for the changed platform (`--only ios`, `--only android`) and open a review with the changed `usage.json` (report only until the manifests read `usage.json`).
+1. Daily: `usage-extract.mjs --check` (web: `--remote --check`). The schedule uses `--require-all`, so a missing mobile clone shows up as exit 2 instead of hiding behind a current web platform. Exit 0: stop. Exit 2: run `usage-extract.mjs` for the changed platform (`--only ios`, `--only android`) and open a review with the changed `usage.json` (report only until the manifests read `usage.json`).
 2. Weekly: `usage-extract.mjs --only ios --ref main --kind next` (and `android`), which writes `usage.next.json` (not committed).
    Tags are read from the local clone and nothing here touches the network, so the schedule must run `git fetch --tags` in each clone first. A run on a local clone also prints warnings (never errors): the newest release tag is more than 90 days old, `FETCH_HEAD` is missing or older than 7 days, or the release tag's commit is on none of `origin/HEAD`, `origin/main`, `origin/master`, `main`, `master` (a tag cut from a release branch is accepted, because the data is still that release's).
    `--check` compares tags only, for every extractor: it reads no file contents. A file removed from a clone between tags (a small change under the 10% guard) is seen when the tag moves: the full run reports a changed `structureHash` (or the name diff), and `--diff` shows the name changes at any time.
@@ -164,7 +164,7 @@ node tools/platform-usage/drift.mjs --remote              # web platforms from G
 node tools/platform-usage/drift.mjs --only ios --repo path/to/clone --max-age-days 30
 ```
 
-Options: `--only <id[,id]>`, `--repo <path>` (one platform), `--remote`, `--max-age-days N` (default 45), `--next-max-age-days N` (default 14, applied to `usage.next.json` when it exists), `--format table|json`, `--now YYYY-MM-DD` (fixed clock for reproducible output). Tag comparison and clone access reuse `lib/usage/git.mjs`.
+Options: `--only <id[,id]>` (no empty or unknown ids, duplicates dropped; rows are always sorted by platform id), `--repo <path>` (one platform; a working checkout or a bare repository), `--remote`, `--require-all` (a platform skipped for a missing clone exits 2), `--max-age-days N` (default 45; positive whole numbers only), `--next-max-age-days N` (default 14, applied to `usage.next.json` when it exists), `--format table|json`, `--now YYYY-MM-DD` (a real calendar date; fixed clock for reproducible output). A stamp dated more than a day after the clock is malformed. Tag comparison and clone access reuse `lib/usage/git.mjs`.
 
 | Status          | Meaning                                                                                                                                                                 |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -174,18 +174,22 @@ Options: `--only <id[,id]>`, `--repo <path>` (one platform), `--remote`, `--max-
 | `no-clone`      | No local clone, so nothing to compare (without `--only`); printed as `skipped: no local clone`                                                                          |
 | `no-usage-file` | `platforms/<id>/usage.json` does not exist                                                                                                                              |
 
+Only releases count: pre-release tags (`-alpha.1`, `-beta.7`) are ignored when choosing the latest release, as long as the platform has a stable tag; a series with only pre-releases (today `gen2-*`) is compared as is. A tag that matches the platform pattern but has no version (for example `gen2-foo`) makes that platform's row `error` (naming the tag); the other rows are still evaluated and the exit code is 4 after all rows print.
+
+`usage.next.json` is never committed: the 14-day `next` rule is a local-only signal that fires only on a machine that ran `usage-extract --ref main --kind next`. In CI and on a clean checkout the file is absent, `next` is `null` and that rule is silent. A committed `usage.json` must be a release stamp (`kind` `release`); a `next` stamp there is malformed (exit 4). Usage files must be regular files (no symlinks) under 10 MB.
+
 `ageDays` is days since the stamped commit date (not since the last run). It decides the status only when the clone has no release tags: a release that is still the latest (for example iOS `2.7.0`) is never drift, so a daily run does not alarm on it. `--max-age-days` applies to that fallback. The JSON has `schemaVersion`, `asOf`, the thresholds, `exit` and one object per platform (`id`, `status`, `ref`, `date`, `latestTag`, `ageDays`, `next`).
 
-Exit codes: `0` every platform that ran is current, `2` any `newer-release`, `stale-by-age` or `no-usage-file`, `1` usage or config (bad flag, unknown platform, a missing clone with `--only`, a mobile platform with `--remote`, none could run), `4` a malformed stamp. Platforms skipped for a missing clone do not count.
+Exit codes: `0` every platform that ran is current, `2` any `newer-release`, `stale-by-age` or `no-usage-file`, `1` usage or config (bad flag, unknown platform, a missing clone with `--only`, a mobile platform with `--remote`, none could run), `4` a malformed stamp, an unreadable usage file or a tag that is not a version. Platforms skipped for a missing clone do not count, unless `--require-all`. `--only <id>` with a missing clone, and `--remote` with a mobile platform, are `1` (never `2`).
 
 **Schedule recipe (documented, not wired).** On the MacBook that holds the mobile clones, once a day:
 
 ```bash
 for c in ~/Spectrum/*/; do git -C "$c" fetch --tags --quiet; done
-node tools/platform-usage/drift.mjs --format json > drift.json; rc=$?
+node tools/platform-usage/drift.mjs --require-all --format json > drift.json; rc=$?
 ```
 
-Exit 0: stop. Exit 2: read the rows, run `usage-extract.mjs --only <id>` for each platform that is `newer-release` (for `stale-by-age`, refresh the clone tags or the `next` snapshot) and open a review with the changed `usage.json`; run the AI structure check only when that run prints that the `structureHash` changed. Exit 1 or 4: the schedule or a file is broken, report it.
+The schedule uses `--require-all`, so a missing mobile clone shows up as exit 2 instead of hiding behind a current web platform. Exit 0: stop. Exit 2: read the rows, run `usage-extract.mjs --only <id>` for each platform that is `newer-release` (for `stale-by-age`, refresh the clone tags or the `next` snapshot) and open a review with the changed `usage.json`; run the AI structure check only when that run prints that the `structureHash` changed. Exit 1 or 4: the schedule or a file is broken, report it.
 
 **Later: the report.** `report.mjs` can read the same JSON (`drift.json`, or call `evaluate` from `lib/drift.mjs`) and print a "usage data freshness" line per platform next to the "as of" block. That is not done here.
 

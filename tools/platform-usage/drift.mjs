@@ -14,7 +14,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { UsageError } from "./lib/usage/common.mjs";
-import { defaultIds } from "./lib/usage/run.mjs";
+import { defaultIds } from "./lib/usage/platforms.mjs";
 import {
   MAX_AGE_DAYS,
   NEXT_MAX_AGE_DAYS,
@@ -22,11 +22,12 @@ import {
   exitCode,
   formatJson,
   formatTable,
+  isDate,
 } from "./lib/drift.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
-// Exit codes: 0 all current, 2 any newer-release, stale-by-age or no-usage-file, 1 usage/config, 4 malformed stamp.
+// Exit codes: 0 all current, 2 any newer-release, stale-by-age or no-usage-file (or a skipped clone with --require-all), 1 usage/config, 4 malformed stamp or a tag that is not a version.
 try {
   const { values: o } = parseArgs({
     options: {
@@ -37,19 +38,27 @@ try {
       "next-max-age-days": { type: "string" },
       format: { type: "string", default: "table" },
       now: { type: "string" },
+      "require-all": { type: "boolean" },
     },
   });
   const days = (v, def, flag) => {
     if (v === undefined) return def;
-    if (!/^\d+$/.test(v))
-      throw new UsageError(1, `${flag} must be a whole number of days`);
+    if (!/^\d+$/.test(v) || !Number.isSafeInteger(Number(v)) || Number(v) < 1)
+      throw new UsageError(
+        1,
+        `${flag} must be a positive whole number of days`,
+      );
     return Number(v);
   };
   if (!["table", "json"].includes(o.format))
     throw new UsageError(1, "--format must be table or json");
-  if (o.now !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(o.now))
+  if (o.now !== undefined && !isDate(o.now))
     throw new UsageError(1, "--now must be YYYY-MM-DD");
-  const ids = o.only ? o.only.split(",") : defaultIds(o.remote);
+  if (o.only !== undefined && o.only.split(",").some((x) => !x))
+    throw new UsageError(1, "--only needs platform ids, comma separated");
+  const ids = [
+    ...new Set(o.only !== undefined ? o.only.split(",") : defaultIds(o.remote)),
+  ];
   if (o.repo && ids.length !== 1)
     throw new UsageError(1, "--repo needs a single platform: pass --only <id>");
   if (o.remote && o.repo)
@@ -74,21 +83,18 @@ try {
         );
       return p.url;
     },
-    skipMissing: !o.only,
+    skipMissing: o.only === undefined,
     maxAgeDays,
     nextMaxAgeDays,
     now,
   });
-  const code = exitCode(rows);
+  const requireAll = Boolean(o["require-all"]);
+  const code = exitCode(rows, { requireAll });
   console.log(
     o.format === "json"
-      ? formatJson(rows, { now, maxAgeDays, nextMaxAgeDays })
+      ? formatJson(rows, { now, maxAgeDays, nextMaxAgeDays, requireAll })
       : formatTable(rows),
   );
-  if (o.format === "table")
-    for (const r of rows)
-      if (r.status === "no-clone")
-        console.log(`${r.id}: skipped: no local clone`);
   process.exit(code);
 } catch (e) {
   const flag = String(e?.code).startsWith("ERR_PARSE_ARGS");

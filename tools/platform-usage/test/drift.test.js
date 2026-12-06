@@ -10,16 +10,26 @@
 
 import test from "ava";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { UsageError } from "../lib/usage/common.mjs";
 import {
+  MAX_AGE_DAYS,
+  NEXT_MAX_AGE_DAYS,
+  SCHEMA_VERSION,
   evaluate,
   exitCode,
   formatJson,
   formatTable,
+  isDate,
   readStamp,
 } from "../lib/drift.mjs";
 import { PLATFORMS } from "../lib/usage/run.mjs";
@@ -191,7 +201,7 @@ test("no clone: skipped row without --only, error with --only, never counts for 
 test("no usage file: no-usage-file, exit 2, no clone needed", (t) => {
   const { d, platformsDir, run } = setup(["2.7.0"]);
   rmSync(join(platformsDir, "ios", "usage.json"));
-  const [r] = run({ repoFor: () => join(d, "nope") });
+  const [r] = run({ repoFor: () => join(d, "nope"), skipMissing: true });
   t.is(r.status, "no-usage-file");
   t.is(exitCode([r]), 2);
   clean(d);
@@ -372,5 +382,362 @@ test("CLI end to end against a fake clone (table, json, exit codes)", (t) => {
   );
   t.is(behind.status, 2);
   t.regex(behind.stdout, /newer-release/);
+  clean(home);
+});
+
+// ---- review round: validation, rows, boundaries ----
+
+const cli = (home, ...a) =>
+  spawnSync("node", [DRIFT, ...a], {
+    encoding: "utf8",
+    env: { ...process.env, HOME: home, USERPROFILE: home },
+  });
+
+test("constants are pinned", (t) => {
+  t.is(MAX_AGE_DAYS, 45);
+  t.is(NEXT_MAX_AGE_DAYS, 14);
+  t.is(SCHEMA_VERSION, 1);
+});
+
+test("default thresholds: 45 days for the tagless fallback, 14 for next, boundary and one past", (t) => {
+  // no tags, stamp 45 days old (2026-10-22) is current; 46 days is stale
+  for (const [date, want] of [
+    ["2026-10-22", "current"],
+    ["2026-10-21", "stale-by-age"],
+  ]) {
+    const { d, run } = setup([], { date });
+    t.is(run()[0].status, want, date);
+    clean(d);
+  }
+  for (const [date, want] of [
+    ["2026-11-22", "current"],
+    ["2026-11-21", "stale-by-age"],
+  ]) {
+    const { d, platformsDir, run } = setup(["2.7.0"]);
+    usage(platformsDir, "ios", {
+      ref: "main",
+      kind: "next",
+      date,
+      file: "usage.next.json",
+    });
+    t.is(run()[0].next.ageDays, date === "2026-11-22" ? 14 : 15);
+    t.is(run()[0].status, want, date);
+    clean(d);
+  }
+});
+
+test("isDate rejects rollover and non-strings", (t) => {
+  t.true(isDate("2026-02-28"));
+  t.false(isDate("2026-02-30"));
+  t.false(isDate("2026-13-40"));
+  t.false(isDate(20260228));
+  t.false(isDate("2026-2-3"));
+});
+
+test("sha must be exactly 40 hex digits and ref a string", (t) => {
+  for (const b of [
+    { sha: "a".repeat(39) },
+    { sha: "a".repeat(41) },
+    { ref: 7 },
+  ]) {
+    const { d, run } = setup(["2.7.0"], b);
+    t.is(t.throws(() => run()).code, 4, JSON.stringify(b));
+    clean(d);
+  }
+});
+
+test("ageDays floors a stamp read at a non-midnight time", (t) => {
+  const { d, run } = setup(["2.7.0"]);
+  t.is(run({ now: NOW + 12 * 3600000 })[0].ageDays, 19);
+  clean(d);
+});
+
+test("a stamp date in the future is malformed (one day of skew allowed)", (t) => {
+  let s = setup(["2.7.0"], { date: "2026-12-07" });
+  t.is(s.run()[0].status, "current");
+  clean(s.d);
+  s = setup(["2.7.0"], { date: "2026-12-08" });
+  const e = t.throws(() => s.run());
+  t.is(e.code, 4);
+  t.regex(e.message, /platforms\/ios\/usage\.json/);
+  t.regex(e.message, /future/);
+  clean(s.d);
+});
+
+test("usage.json must be a release stamp, usage.next.json a next stamp", (t) => {
+  let s = setup(["2.7.0"], { ref: "main", kind: "next" });
+  let e = t.throws(() => s.run());
+  t.is(e.code, 4);
+  t.regex(e.message, /must be a release stamp/);
+  clean(s.d);
+  s = setup(["2.7.0"]);
+  usage(s.platformsDir, "ios", {
+    ref: "2.7.0",
+    kind: "release",
+    date: "2026-11-17",
+    file: "usage.next.json",
+  });
+  e = t.throws(() => s.run());
+  t.is(e.code, 4);
+  t.regex(e.message, /usage\.next\.json must be a next stamp/);
+  clean(s.d);
+});
+
+test("usage files: symlink, directory, oversize and bad JSON name platforms/<id>/..., never an absolute path", (t) => {
+  const s = setup(["2.7.0"]);
+  const f = join(s.platformsDir, "ios", "usage.json");
+  const check = (re) => {
+    const e = t.throws(() => s.run());
+    t.is(e.code, 4);
+    t.regex(e.message, re);
+    t.false(e.message.includes(s.d));
+  };
+  writeFileSync(f, "{");
+  check(/platforms\/ios\/usage\.json is not valid JSON/);
+  writeFileSync(f, " ".repeat(10 * 1024 * 1024 + 1));
+  check(/larger than 10 MB/);
+  rmSync(f);
+  mkdirSync(f);
+  check(/is not a regular file/);
+  rmSync(f, { recursive: true });
+  writeFileSync(join(s.d, "real.json"), "{}");
+  symlinkSync(join(s.d, "real.json"), f);
+  check(/is not a regular file/);
+  clean(s.d);
+});
+
+test("--only names that are inherited object keys are unknown platforms", (t) => {
+  for (const id of ["toString", "constructor", "__proto__", "hasOwnProperty"])
+    t.is(
+      t.throws(() =>
+        evaluate({
+          ids: [id],
+          platformsDir: "x",
+          repoFor: () => "",
+          urlFor: () => null,
+        }),
+      ).message,
+      `unknown platform: ${id}`,
+    );
+});
+
+test("rows are deduplicated and sorted by id", (t) => {
+  const d = tmp();
+  const platformsDir = join(d, "platforms");
+  for (const id of ["ios", "android"]) {
+    const ref = id === "ios" ? "2.7.0" : "v1.0.0";
+    usage(platformsDir, id, { ref, date: "2026-11-17" });
+  }
+  const repos = {
+    ios: clone(join(d, "i"), ["2.7.0"]),
+    android: clone(join(d, "a"), ["v1.0.0"]),
+  };
+  const rows = evaluate({
+    ids: ["ios", "android", "ios"],
+    platformsDir,
+    repoFor: (p) => repos[p.id],
+    urlFor: () => null,
+    now: NOW,
+  });
+  t.deepEqual(
+    rows.map((r) => r.id),
+    ["android", "ios"],
+  );
+  t.true(
+    formatTable(rows).indexOf("android") < formatTable(rows).indexOf("ios"),
+  );
+  clean(d);
+});
+
+test("a bare repository is a clone", (t) => {
+  const s = setup(["2.7.0"]);
+  const bare = join(s.d, "bare.git");
+  execFileSync("git", ["clone", "-q", "--bare", s.repo, bare]);
+  t.is(s.run({ repoFor: () => bare })[0].status, "current");
+  clean(s.d);
+});
+
+test("a tag that is not a version is an error row for that platform only; exit 4 after every row", (t) => {
+  const d = tmp();
+  const platformsDir = join(d, "platforms");
+  usage(platformsDir, "ios", { ref: "2.7.0", date: "2026-11-17" });
+  usage(platformsDir, "web-components", {
+    ref: "gen2-2.0.0-beta.7",
+    date: "2026-11-09",
+  });
+  const repos = {
+    ios: clone(join(d, "i"), ["2.7.0"]),
+    "web-components": clone(join(d, "w"), ["gen2-foo", "gen2-2.0.0-beta.7"]),
+  };
+  const rows = evaluate({
+    ids: ["ios", "web-components"],
+    platformsDir,
+    repoFor: (p) => repos[p.id],
+    urlFor: () => null,
+    now: NOW,
+  });
+  t.is(rows[0].status, "current");
+  t.is(rows[1].status, "error");
+  t.is(rows[1].error, "tag is not a version: gen2-foo");
+  t.is(exitCode(rows), 4);
+  t.regex(formatTable(rows), /web-components: tag is not a version: gen2-foo/);
+  t.is(
+    JSON.parse(
+      formatJson(rows, { now: NOW, maxAgeDays: 45, nextMaxAgeDays: 14 }),
+    ).exit,
+    4,
+  );
+  clean(d);
+});
+
+test("pre-release tags are ignored while a stable release exists", (t) => {
+  const d = tmp();
+  const platformsDir = join(d, "platforms");
+  usage(platformsDir, "react-spectrum", {
+    ref: "@react-spectrum/s2@1.9.0",
+    date: "2026-12-01",
+  });
+  const repo = clone(join(d, "r"), [
+    "@react-spectrum/s2@1.9.0",
+    "@react-spectrum/s2@1.10.0-alpha.1",
+  ]);
+  const [r] = evaluate({
+    ids: ["react-spectrum"],
+    platformsDir,
+    repoFor: () => repo,
+    urlFor: () => null,
+    now: NOW,
+  });
+  t.is(r.latestTag, "@react-spectrum/s2@1.9.0");
+  t.is(r.status, "current");
+  clean(d);
+});
+
+test("a series with only pre-releases is compared as is", (t) => {
+  const d = tmp();
+  const platformsDir = join(d, "platforms");
+  usage(platformsDir, "web-components", {
+    ref: "gen2-2.0.0-beta.7",
+    date: "2026-11-09",
+  });
+  const repo = clone(join(d, "w"), ["gen2-2.0.0-beta.7", "gen2-2.0.0-beta.8"]);
+  const [r] = evaluate({
+    ids: ["web-components"],
+    platformsDir,
+    repoFor: () => repo,
+    urlFor: () => null,
+    now: NOW,
+  });
+  t.is(r.status, "newer-release");
+  clean(d);
+});
+
+test("exitCode: --require-all makes a skipped clone exit 2", (t) => {
+  const rows = [{ status: "current" }, { status: "no-clone" }];
+  t.is(exitCode(rows), 0);
+  t.is(exitCode(rows, { requireAll: true }), 2);
+  t.is(exitCode([{ status: "current" }], { requireAll: true }), 0);
+});
+
+test("CLI: --now is a strict date", (t) => {
+  const home = tmp();
+  for (const n of ["2026-13-40", "2026-02-30", "2026-1-1"]) {
+    t.is(cli(home, "--now", n).status, 1, n);
+  }
+  clean(home);
+});
+
+test("CLI: --only validation and day flags, each for its own reason", (t) => {
+  const home = tmp();
+  const repo = clone(join(home, "c"), ["2.7.0"]);
+  const ok = ["--only", "ios", "--repo", repo];
+  for (const [a, re] of [
+    [["--only", ""], /--only needs platform ids/],
+    [["--only", "ios,"], /--only needs platform ids/],
+    [["--only", "toString"], /unknown platform: toString/],
+    [["--only", "constructor"], /unknown platform: constructor/],
+    [["--only", "__proto__"], /unknown platform: __proto__/],
+    [[...ok, "--max-age-days", "1.5"], /positive whole number/],
+    [[...ok, "--max-age-days", "0"], /positive whole number/],
+    [
+      [...ok, "--max-age-days", "99999999999999999999"],
+      /positive whole number/,
+    ],
+    [[...ok, "--next-max-age-days", "1.5"], /positive whole number/],
+    [[...ok, "--next-max-age-days", "0"], /positive whole number/],
+    [
+      [...ok, "--next-max-age-days", "99999999999999999999"],
+      /positive whole number/,
+    ],
+    [[...ok, "--remote"], /exclusive/],
+    [["--only", "android", "--remote"], /local checkout only/],
+    [
+      ["--only", "ios", "--repo", join(home, "none")],
+      /ios: no local clone \(pass --repo/,
+    ],
+  ]) {
+    const r = cli(home, ...a);
+    t.is(r.status, 1, a.join(" "));
+    t.regex(r.stderr, re, a.join(" "));
+  }
+  t.is(cli(home, ...ok, "--max-age-days", "1").status, 0);
+  clean(home);
+});
+
+test("CLI: JSON carries the thresholds; no-usage-file with a missing clone is still exit 1", (t) => {
+  const home = tmp();
+  const repo = clone(join(home, "c"), ["2.7.0"]);
+  const r = cli(
+    home,
+    "--only",
+    "ios",
+    "--repo",
+    repo,
+    "--max-age-days",
+    "30",
+    "--next-max-age-days",
+    "7",
+    "--format",
+    "json",
+  );
+  const doc = JSON.parse(r.stdout);
+  t.is(doc.maxAgeDays, 30);
+  t.is(doc.nextMaxAgeDays, 7);
+  t.is(doc.schemaVersion, 1);
+  t.is(cli(home, "--only", "ios", "--repo", join(home, "none")).status, 1);
+  clean(home);
+});
+
+test("CLI: skipped line in table mode, --require-all, sorted rows, no absolute path in errors", (t) => {
+  const home = tmp();
+  const stamp = JSON.parse(
+    execFileSync(
+      "cat",
+      [join(HERE, "..", "..", "..", "platforms", "ios", "usage.json")],
+      { encoding: "utf8" },
+    ),
+  ).source;
+  clone(join(home, "Spectrum", PLATFORMS.ios.localDir), [stamp.ref]);
+  const now = "2026-12-06";
+  const r = cli(home, "--now", now);
+  t.is(r.status, 0);
+  t.regex(r.stdout, /android: skipped: no local clone/);
+  t.regex(r.stdout, /web-components: skipped: no local clone/);
+  t.is(cli(home, "--now", now, "--require-all").status, 2);
+  t.is(
+    JSON.parse(
+      cli(home, "--now", now, "--require-all", "--format", "json").stdout,
+    ).exit,
+    2,
+  );
+  const ids = JSON.parse(
+    cli(home, "--now", now, "--format", "json").stdout,
+  ).platforms.map((p) => p.id);
+  t.deepEqual(ids, [...ids].sort());
+  const broken = join(home, "broken");
+  mkdirSync(broken);
+  const e = cli(home, "--only", "ios", "--repo", broken);
+  t.is(e.status, 1);
+  t.false(e.stderr.includes(home));
   clean(home);
 });

@@ -9,7 +9,7 @@
 // governing permissions and limitations under the License.
 
 import { execFileSync, spawnSync } from "node:child_process";
-import { statSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
 import { UsageError } from "./common.mjs";
 
@@ -55,15 +55,17 @@ export function checkRef(ref) {
   return ref;
 }
 
+// The version in a tag like gen2-2.0.0-beta.7 or @react-spectrum/s2@1.9.0, or null when the tag carries none.
+export function tagVersion(t) {
+  const m = t.match(/(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/);
+  return (
+    m && { core: m.slice(1, 4).map(Number), pre: m[4]?.split(".") ?? null }
+  );
+}
+
 // Semver precedence for tags like gen2-2.0.0-beta.7 or @react-spectrum/s2@1.9.0.
 export function compareTags(a, b) {
-  const parse = (t) => {
-    const m = t.match(/(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/);
-    return (
-      m && { core: m.slice(1, 4).map(Number), pre: m[4]?.split(".") ?? null }
-    );
-  };
-  const [x, y] = [parse(a), parse(b)];
+  const [x, y] = [tagVersion(a), tagVersion(b)];
   if (!x || !y) throw new UsageError(4, `tag is not a version: ${x ? b : a}`);
   for (let i = 0; i < 3; i++)
     if (x.core[i] !== y.core[i]) return x.core[i] - y.core[i];
@@ -82,24 +84,38 @@ export function compareTags(a, b) {
 }
 
 // `show-ref` exits 1 with no output when the repository has no tags; that is an empty set, not a broken checkout.
-function localTags(repo) {
+function localTags(repo, label) {
   try {
     return git(["-C", repo, "show-ref", "--tags", "-d"]);
   } catch (e) {
     if (e.status === 1 && !String(e.stderr).trim() && !e.stdout) return "";
     throw new UsageError(
       1,
-      `${repo} is not a git checkout: ${
-        String(e.stderr || e.message)
-          .trim()
-          .split("\n")[0]
-      }`,
+      label
+        ? `clone for ${label} is not a git checkout`
+        : `${repo} is not a git checkout: ${
+            String(e.stderr || e.message)
+              .trim()
+              .split("\n")[0]
+          }`,
     );
   }
 }
 
+// A working checkout (has .git) or a bare repository (HEAD and refs/ only).
+export function isClone(repo) {
+  if (existsSync(join(repo, ".git"))) return true;
+  try {
+    return (
+      git(["-C", repo, "rev-parse", "--is-bare-repository"]).trim() === "true"
+    );
+  } catch {
+    return false;
+  }
+}
+
 // Map of tag -> commit sha for tags matching `pattern`, from `git ls-remote` (remote url) or the local clone.
-export function listTags({ repo, url }, pattern) {
+export function listTags({ repo, url }, pattern, label) {
   const out = url
     ? gitOrFail(3, `cannot read tags from ${url}`, [
         "ls-remote",
@@ -107,7 +123,7 @@ export function listTags({ repo, url }, pattern) {
         "--",
         checkUrl(url),
       ])
-    : localTags(repo);
+    : localTags(repo, label);
   const tags = new Map();
   for (const line of out.split("\n")) {
     const m = line.match(/^([0-9a-f]{40})\s+refs\/tags\/(.+?)(\^\{\})?$/);
