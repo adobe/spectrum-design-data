@@ -36,6 +36,41 @@ export function canonical(v, key) {
   return v;
 }
 
+// The reduced raw form `design-data figma diff --snapshot` reads: a VariablesMeta with only the fields the
+// diff loader (sdk/plugins/figma types, import/naming, import/diff) uses. `key` is required by the loader.
+// Dropped: descriptions, scopes, variableIds, collection hiddenFromPublishing, codeSyntax other than WEB.
+export function reduce(meta) {
+  const variables = {};
+  for (const [id, v] of Object.entries(meta.variables ?? {})) {
+    const o = {
+      id: v.id,
+      key: v.key ?? "",
+      name: v.name,
+      resolvedType: v.resolvedType,
+      variableCollectionId: v.variableCollectionId,
+      valuesByMode: v.valuesByMode,
+    };
+    if (v.remote) o.remote = true;
+    if (v.hiddenFromPublishing) o.hiddenFromPublishing = true;
+    if (typeof v.codeSyntax?.WEB === "string")
+      o.codeSyntax = { WEB: v.codeSyntax.WEB };
+    variables[id] = o;
+  }
+  const variableCollections = {};
+  for (const [id, c] of Object.entries(meta.variableCollections ?? {})) {
+    const o = {
+      id: c.id,
+      key: c.key ?? "",
+      name: c.name,
+      defaultModeId: c.defaultModeId,
+      modes: c.modes.map((m) => ({ modeId: m.modeId, name: m.name })),
+    };
+    if (c.remote) o.remote = true;
+    variableCollections[id] = o;
+  }
+  return canonical({ variableCollections, variables });
+}
+
 export const SCHEMA_VERSION = 1;
 // Bump when the name rules or value resolution change, so committed files are rewritten.
 export const RULES_VERSION = 2;

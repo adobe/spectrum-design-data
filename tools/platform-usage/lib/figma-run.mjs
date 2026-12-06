@@ -18,7 +18,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { format, resolveConfig } from "prettier";
-import { FILES, extract, inputHash } from "./figma.mjs";
+import { FILES, extract, inputHash, reduce } from "./figma.mjs";
 import { FigmaError } from "./figma-http.mjs";
 
 // Write beside the target and rename, so an interrupted run never leaves a truncated committed file.
@@ -76,13 +76,30 @@ export async function run({
       ? JSON.parse(readFileSync(path, "utf8"))
       : null;
     const stamp = `version ${file.version} lastModified ${file.last_touched_at}`;
-    if (!force && prev?.contentHash === inputHash(meta, rule)) {
+    // The reduced snapshot is compared by content, so a missing or stale one is rewritten
+    // without bumping the version that stamps the committed figma.json.
+    const snapPath = join(outDir, `${id}.snapshot.json`);
+    const cfg = (await resolveConfig(path)) ?? {};
+    const snapText = await format(JSON.stringify(reduce(meta)), {
+      ...cfg,
+      filepath: snapPath,
+    });
+    const snapStale =
+      !existsSync(snapPath) || readFileSync(snapPath, "utf8") !== snapText;
+    const jsonStale = force || prev?.contentHash !== inputHash(meta, rule);
+    if (!jsonStale && !snapStale) {
       log(`${id}: unchanged (${stamp})`);
       continue;
     }
     changed = true;
     if (check) {
       log(`${id}: CHANGED (${stamp})`);
+      continue;
+    }
+    mkdirSync(outDir, { recursive: true });
+    if (snapStale) writeAtomic(snapPath, snapText);
+    if (!jsonStale) {
+      log(`${id}: snapshot written (${stamp})`);
       continue;
     }
     const out = extract(meta, {
@@ -95,9 +112,7 @@ export async function run({
         lastModified: file.last_touched_at,
       },
     });
-    mkdirSync(outDir, { recursive: true });
     // Format as the repo's prettier does, so a forced rerun of an unchanged file is byte-identical to the committed one.
-    const cfg = (await resolveConfig(path)) ?? {};
     writeAtomic(
       path,
       await format(JSON.stringify(out), { ...cfg, filepath: path }),
