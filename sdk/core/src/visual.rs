@@ -6648,7 +6648,7 @@ struct Nested {
 
 /// Solve a `component` part's embedded recipe (see `CompileCx::compile_nested`). The nested
 /// request has its own component and size, the host's mode and text metrics, no states (the
-/// host's hover, down and focus do not reach it) and no icon override; `with`
+/// host's hover, down and focus do not reach it) and no icon override except a string `with.icon`; `with`
 /// options (and its `label`, the nested text) are literals or `{ "option": name }`, read from the host request.
 /// A `label` that reads a presence flag (`true`, the host has no string `label` option) takes the
 /// request's label; `false` or an empty request label leaves the nested label empty.
@@ -6779,6 +6779,15 @@ fn solve_component(cx: &mut Ctx, id: &str, part: &Value, host: &Host<'_>) -> Opt
                 icon = cx.req.icon.clone();
             } else if let Some(name) = v.as_str() {
                 icon = Some(literal_icon(&variant, name));
+                if !variant
+                    .parts
+                    .values()
+                    .any(|p| p.get("iconChoices").is_some())
+                {
+                    cx.diags.push(format!(
+                        "component part '{id}': no icon catalog is loaded, so with.icon '{name}' is assumed to be a workflow icon"
+                    ));
+                }
             }
         } else if !v.is_null() {
             options.insert(name.clone(), v);
@@ -6968,7 +6977,13 @@ fn solve_slot(cx: &mut Ctx, id: &str, part: &Value) -> Vec<Nested> {
             .unwrap_or_default();
         // shortcut: a fill option whose value is an object with an `option` key is read as a
         // host binding by `solve_component`; no component option has such a value.
-        with.extend(fill.options.iter().map(|(k, v)| (k.clone(), v.clone())));
+        // A fill's string `icon` is not honored (only a recipe's own `with.icon` names an icon).
+        with.extend(
+            fill.options
+                .iter()
+                .filter(|(k, v)| !(k.as_str() == "icon" && v.is_string()))
+                .map(|(k, v)| (k.clone(), v.clone())),
+        );
         if let Some(state) = &fill.state {
             with.insert("state".into(), state.as_str().into());
         }
@@ -11730,6 +11745,21 @@ mod tests {
     }
 
     #[test]
+    fn a_slot_fills_string_icon_option_is_ignored() {
+        let r = slot_host(actions_slot(serde_json::json!({})));
+        let icon = |opts: Value| {
+            let s = slot_scene(&r, fills(&[("action-button", opts)]));
+            let n = s.nodes.iter().find(|n| n.icon.is_some()).unwrap();
+            n.icon.as_ref().map(|i| i.name.clone())
+        };
+        assert_eq!(
+            icon(serde_json::json!({ "icon": "calendar" })),
+            Some("add".into())
+        );
+        assert_eq!(icon(Value::Null), Some("add".into()));
+    }
+
+    #[test]
     fn a_request_slot_key_that_matches_no_slot_warns() {
         let r = slot_host(actions_slot(serde_json::json!({})));
         let warns = |key: &str| {
@@ -12118,6 +12148,9 @@ mod tests {
             diags.iter().any(|d| d.contains("no-such-icon")),
             "{diags:?}"
         );
+        // `add` is in both sets: workflow wins.
+        let (got, _) = icon(serde_json::json!({ "icon": "add" }));
+        assert_eq!(got, named("workflow", "add"));
         // `true` with no request icon keeps the nested default.
         let (got, _) = icon(serde_json::json!({ "icon": true }));
         assert_eq!(got, named("workflow", "add"));

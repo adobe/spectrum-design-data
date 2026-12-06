@@ -1092,7 +1092,7 @@ rules:
       reference on every `icon` part; this rule checks it against the catalog.
     assert: >
       The `icon` an icon part references (`set` and `name`), and a string `with.icon` of a component part, MUST exist in the `icons/` catalog (the latter in `workflow` or `ui`).
-    message: "Part '{part}' of '{component}' references icon {set}:{name}, but {reason}"
+    message: "Part '{part}' of '{component}' references icon {set}:{name} (or names icon '{name}' in `with.icon`), but {reason}"
     spec_ref: spec/component-visuals.md#icons
     introduced_in: "1.0.0-draft"
 

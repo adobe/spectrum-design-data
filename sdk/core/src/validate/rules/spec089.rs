@@ -400,6 +400,9 @@ mod tests {
         assert!(ok(json!({"icon": "chevron-left"})).is_empty());
         assert_eq!(ok(json!({"icon": "Edit"})).len(), 1);
         assert_eq!(ok(json!({"icon": ""})).len(), 1);
+        for bad in ["a--b", "-a", "a-", "a b", "a/b"] {
+            assert_eq!(ok(json!({"icon": bad})).len(), 1, "{bad}");
+        }
         assert_eq!(ok(json!({"icon": false})).len(), 1);
         assert_eq!(ok(json!({"icon": {"option": "tone"}})).len(), 1);
     }

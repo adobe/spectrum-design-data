@@ -177,7 +177,11 @@ pub(crate) mod tests {
 
     #[test]
     fn a_literal_with_icon_must_name_a_catalog_icon() {
-        let mut g = with_icons(json!({ "set": "ui", "name": "checkmark" }), &[("ui", ui())]);
+        let workflow = json!({ "edit": { "sizes": { "100": { "viewBox": "0 0 10 10", "paths": [{ "d": "M0 0" }] } } } });
+        let mut g = with_icons(
+            json!({ "set": "ui", "name": "checkmark" }),
+            &[("ui", ui()), ("workflow", workflow)],
+        );
         let run_with = |g: &mut TokenGraph, name: &str| {
             let mut v = g.visuals[0].clone();
             v.raw["parts"]["mark"]["with"] = json!({ "icon": name });
@@ -185,9 +189,11 @@ pub(crate) mod tests {
             run(&Rule, g)
         };
         assert!(run_with(&mut g, "checkmark").is_empty());
+        assert!(run_with(&mut g, "edit").is_empty());
         let d = run_with(&mut g, "chevron-left");
         assert_eq!(d.len(), 1, "{d:?}");
         assert_eq!(d[0].instance_path.as_deref(), Some("/parts/mark/with/icon"));
+        assert_eq!(d[0].severity, Severity::Error);
     }
 
     #[test]
