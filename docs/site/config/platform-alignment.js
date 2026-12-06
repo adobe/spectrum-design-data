@@ -165,7 +165,7 @@ function stackedBars(s) {
     })
     .join("");
   return `<figure class="pa-figure">
-<div class="pa-scroll"><svg class="pa-chart" viewBox="0 0 ${W} ${y + 4}" role="img" aria-label="${esc(alt)}">${PATTERNS}${rows.join("")}</svg></div>
+<div class="pa-scroll" role="region" aria-label="Scrollable content" tabindex="0"><svg class="pa-chart" viewBox="0 0 ${W} ${y + 4}" role="img" aria-label="${esc(alt)}">${PATTERNS}${rows.join("")}</svg></div>
 <ul class="pa-legend">${legend}</ul>
 <details class="pa-data"><summary>Show the numbers</summary>
 <table class="pa-table"><caption>Records by platform, as of ${esc(stamp(s))}</caption><thead><tr><th scope="col">Platform</th><th scope="col">Same as foundation</th><th scope="col">Overridden</th><th scope="col">Not shipped</th><th scope="col">Platform-only</th></tr></thead><tbody>${rowsTable}</tbody></table></details>
@@ -233,7 +233,7 @@ function burnDown(history) {
         return `<li><svg width="34" height="14" aria-hidden="true" focusable="false"><line class="pa-line-series pa-s${i % 4}" x1="0" y1="7" x2="26" y2="7" ${st.dash ? `stroke-dasharray="${st.dash}"` : ""}/><g class="pa-marker pa-s${i % 4}">${marker(st.shape, 13, 7)}</g></svg> ${esc(name(s.id))}</li>`;
       })
       .join("");
-    svg = `<div class="pa-scroll"><svg class="pa-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Legacy names still relied on, per platform, over time. ${esc(alt)}">${parts.join("")}</svg></div><ul class="pa-legend">${legend}</ul>`;
+    svg = `<div class="pa-scroll" role="region" aria-label="Scrollable content" tabindex="0"><svg class="pa-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Legacy names still relied on, per platform, over time. ${esc(alt)}">${parts.join("")}</svg></div><ul class="pa-legend">${legend}</ul>`;
   }
   const head = history
     .map((s) => `<th scope="col">${esc(stamp(s))}</th>`)
@@ -405,7 +405,8 @@ ${HEAT_CSS}
 @media (max-width:640px){article table.spectrum-Table{font-size:var(--spectrum-font-size-75)}article table.spectrum-Table th,article table.spectrum-Table td{padding:6px}}
 </style>`;
 
-const wrap = (html) => `<div class="pa-scroll">${html}</div>`;
+const wrap = (html) =>
+  `<div class="pa-scroll" role="region" aria-label="Scrollable content" tabindex="0">${html}</div>`;
 
 export function renderPage(unsorted) {
   const history = sortSnapshots(unsorted);

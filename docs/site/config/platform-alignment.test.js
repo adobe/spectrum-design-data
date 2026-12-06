@@ -307,7 +307,10 @@ test("the burn-down runs oldest to newest even if given out of order", () => {
 test("charts keep a minimum width so labels stay readable on small screens", () => {
   const html = renderPage([snap("2026-01-10", 5)]);
   assert.match(html, /\.pa-chart\{[^}]*min-width:560px/);
-  assert.match(html, /<div class="pa-scroll"><svg class="pa-chart"/);
+  assert.match(
+    html,
+    /<div class="pa-scroll"[^>]*tabindex="0"><svg class="pa-chart"/,
+  );
 });
 
 test("chart labels render at 12 px or more when the chart is at its minimum width", () => {
