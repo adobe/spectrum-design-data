@@ -159,3 +159,33 @@ fn an_expanded_item_draws_its_content_and_a_collapsed_one_does_not() {
     assert_eq!(text("accordion-item-2.content"), None);
     assert_eq!(text("accordion-item-3.content"), None);
 }
+
+#[test]
+fn a_slot_fills_string_icon_option_draws_the_default_icon() {
+    let render = |options: &str| {
+        let slots =
+            format!(r#"{{"default":[{{"component":"action-button","options":{options}}}]}}"#);
+        let out = Command::cargo_bin("design-data")
+            .unwrap()
+            .current_dir(repo_root())
+            .args([
+                "render",
+                "action-group",
+                "--format",
+                "scene",
+                "--slots",
+                &slots,
+            ])
+            .output()
+            .unwrap();
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        String::from_utf8(out.stdout).unwrap()
+    };
+    let with_icon = render(r#"{"icon":"calendar"}"#);
+    assert_eq!(with_icon, render("{}"));
+    assert!(!with_icon.contains("calendar"));
+}
