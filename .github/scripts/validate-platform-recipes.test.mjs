@@ -10,6 +10,9 @@
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -151,4 +154,46 @@ test("--baseline without a file is a usage error", () => {
   );
   assert.equal(result.status, 2);
   assert.match(result.stderr, /--baseline needs a file/);
+});
+
+test("a long stale-baseline report is written in full before the guard exits", () => {
+  const dir = mkdtempSync(join(tmpdir(), "guard-long-"));
+  try {
+    const stale = Array.from(
+      { length: 2000 },
+      (_, i) => `SPEC-076 ./visuals/x${i}.json ${"long message ".repeat(20)}`,
+    );
+    writeFileSync(
+      join(dir, "baseline.json"),
+      JSON.stringify({ p: { gaps: stale } }),
+    );
+    writeFileSync(
+      join(dir, "report.json"),
+      JSON.stringify({ errors: [], warnings: [] }),
+    );
+    const result = spawnSync(
+      "node",
+      [
+        script,
+        "--report",
+        join(dir, "report.json"),
+        "--platform",
+        "p",
+        "--baseline",
+        join(dir, "baseline.json"),
+      ],
+      { encoding: "utf8", maxBuffer: 1 << 26 },
+    );
+    assert.equal(result.status, 1);
+    assert.ok(
+      result.stderr.length > 200000,
+      "report is longer than a pipe buffer",
+    );
+    assert.match(
+      result.stderr,
+      /prints the current SPEC-076 lines to regenerate it\.\s*$/,
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

@@ -65,17 +65,17 @@ const run = (file, args, options = {}) =>
 const guard = (root) =>
   run("node", [script, "--repo-root", root, "--platform", "ios"]);
 
-// Adds the foundation badge recipe to ios, with `edit` applied to the parsed recipe. Badge, not
+// Adds the foundation heading recipe to ios, with `edit` applied to the parsed recipe. Heading, not
 // button: ios aliases `button` to its own `button-ios` recipe, so a copy of the foundation button
 // is no longer what ios renders.
 function addIosRecipe(root, edit = () => {}) {
   const recipe = JSON.parse(
-    readFileSync(join(root, "packages/design-data/visuals/badge.json"), "utf8"),
+    readFileSync(join(root, "packages/design-data/visuals/heading.json"), "utf8"),
   );
   edit(recipe);
   const dir = join(root, "platforms/ios/extensions/visuals");
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, "badge.json"), JSON.stringify(recipe));
+  writeFileSync(join(dir, "heading.json"), JSON.stringify(recipe));
 }
 
 // Points the first relationship a recipe binds at a property no relationship has.
