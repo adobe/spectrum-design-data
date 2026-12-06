@@ -31,9 +31,14 @@ to the foundation by its `legacyKey`: 1,029 match token records, 478 match only 
 live relationship record, 221 match only a deprecated relationship record, and 43
 match neither.
 
-* `exclude` lists name-key queries (`property`, `colorFamily`, `scaleIndex`,
-  `anatomy`, ...) for the foundation token records SWC does not ship, plus a few
-  `uuid` queries for records no name-key query separates from a shipped one.
+* `includeNames` points at `include-names.json`: the foundation token legacy keys SWC ships (1,029).
+  The manifest declares what SWC uses instead of excluding what it does not, so a token added to the
+  foundation does not ship to SWC until SWC uses it. The list is the names in `usage.json` (the
+  independent record of `tokens.css` and the `token()` and `var()` references at a release tag) that are
+  foundation token legacy keys, sorted. The other 742 usage names have no foundation token: the 43 in
+  `extensions/tokens` and the component-level names that belong to implementations. The manifest has no
+  `exclude`: no entry was a mode-level query, and `colorScheme=wireframe` records stay in the applied set
+  as before (a legacy key covers all of its variants).
 * `extensions/tokens/swc-only.tokens.json` records the 43 names with no foundation
   counterpart (animation durations and easings, font-family stacks, light/dark
   suffixed opacity and checkerboard tokens, `font-size`).
@@ -69,36 +74,21 @@ guard, and so does a listed gap that no longer reports (remove it; `--print-base
   font-family, font-style, font-size, alias), so DTCG output has a `$type` for them. The 19 animation
   records (14 durations, 5 easings) carry none: `token-types/` has no duration or easing type, so DTCG
   output has no `$type` for them until one is added. `font-style` has no DTCG type either.
-* `validate-manifest` does not warn when a `uuid=` exclude matches nothing, so a stale uuid exclude (a
-  record that was removed or re-minted upstream) is silent.
 * The 2,125 records include the `colorScheme=wireframe` records (495), kept on purpose: they are part of the
   platform's web-level data and are to be excluded only in legacy-format outputs.
-* The tests assert an exact record count (2,125), so a foundation PR that adds or removes a token record
-  also updates this platform's test.
-* Broad excludes remove every foundation token with that name key, including tokens added later. The
-  ones that match 7 or more records today (78 more match 1 to 6 each):
-  * `property=space-between`: 133 records
-  * `property=width`: 40 records
-  * `anatomy=visual`: 34 records
-  * `property=typography`: 30 records
-  * `property=height`: 28 records
-  * `property=minimum-width`: 27 records
-  * `anatomy=bar`: 23 records
-  * `property=minimum-height`: 21 records
-  * `icon=checkmark`: 16 records
-  * `icon=chevron`: 16 records
-  * `icon=dash`: 16 records
-  * `icon=arrow`: 14 records
-  * `icon=cross`: 14 records
-  * `colorFamily=transparent-black`: 13 records
-  * `colorFamily=transparent-white`: 13 records
-  * `property=maximum-width`: 13 records
-  * `icon=add`: 10 records
-  * `icon=link-out`: 10 records
-  * `anatomy=control`: 9 records
-  * `icon=drag-handle`: 8 records
-  * `property=aspect-ratio`: 8 records
-  * `icon=asterisk`: 7 records
+* A name SWC uses that the foundation renames or removes fails SPEC-133 until `include-names.json` is
+  regenerated. A new SWC release is picked up by refreshing `usage.json` and then the names file.
+* Relationships are not declared by name here: the 6 removals stay in `extensions/relationships/swc-unshipped.json`.
+
+### Refreshing the names
+
+`include-names.json` is derived from `usage.json`, never from the applied manifest:
+
+```sh
+node tools/platform-usage/usage-extract.mjs --only web-components   # refresh usage.json (optional)
+node tools/platform-usage/include-names.mjs --cli path/to/design-data   # rewrite include-names.json
+node tools/platform-usage/include-names.mjs --check --cli path/to/design-data   # exit 2 when stale
+```
 
 Check it with `node --test .github/scripts/swc-manifest-tokens.test.mjs`
 (needs `moon run sdk:build`).
