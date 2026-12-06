@@ -44,7 +44,8 @@ const esc = (s) =>
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 const num = (n) => (typeof n === "number" ? n.toLocaleString("en-US") : "n/a");
 const pct = (n, d) => (d ? Math.round((n / d) * 1000) / 10 : 0);
 
@@ -108,6 +109,10 @@ function marker(shape, x, y) {
   return `<circle cx="${x}" cy="${y}" r="${r}"/>`;
 }
 
+export const CHART_VIEWBOX_W = 720;
+export const CHART_MIN_WIDTH_PX = 560;
+export const CHART_FONT_PX = 16;
+
 const SEGMENTS = [
   ["unchanged", "Same as the foundation", "pa-unchanged"],
   ["overridden", "Overridden (value changed)", "pa-overridden"],
@@ -123,7 +128,7 @@ function stackedBars(s) {
       return x.unchanged + x.overridden + x.notShipped + x.platformOnly;
     }),
   );
-  const W = 720;
+  const W = CHART_VIEWBOX_W;
   const label = 130;
   const barW = W - label - 10;
   const rowH = 38;
@@ -187,7 +192,7 @@ function burnDown(history) {
   const multi = has.some((s) => s.points.length >= 2);
   let svg = "";
   if (multi) {
-    const W = 720;
+    const W = CHART_VIEWBOX_W;
     const H = 260;
     const m = { l: 50, r: 20, t: 14, b: 40 };
     const stamps = history.map(stamp);
@@ -252,6 +257,9 @@ function burnDown(history) {
   return `<figure class="pa-figure">${svg}${note}<table class="pa-table"><caption>Legacy names still relied on, per snapshot</caption><thead><tr><th scope="col">Platform</th>${head}</tr></thead><tbody>${body}</tbody></table></figure>`;
 }
 
+/** 0 to 4; an overlap of exactly 1 stays in the top level. */
+export const heatLevel = (j) => Math.min(4, Math.floor(j * 5));
+
 function heatmap(s) {
   const pl = ids(s).filter((id) =>
     s.pairwise.pairs.some((p) => p.a === id || p.b === id),
@@ -262,7 +270,7 @@ function heatmap(s) {
       (x) => (x.a === a && x.b === b) || (x.a === b && x.b === a),
     );
     if (!p) return `<td>n/a</td>`;
-    const lvl = Math.min(4, Math.floor(p.jaccard * 5));
+    const lvl = heatLevel(p.jaccard);
     return `<td data-heat="${lvl}"><strong>${p.jaccard.toFixed(2)}</strong><br><span class="pa-heat-sub">${num(p.both)} of ${num(p.union)}</span></td>`;
   };
   const head = pl.map((id) => `<th scope="col">${esc(name(id))}</th>`).join("");
@@ -365,7 +373,7 @@ article table.spectrum-Table th,article table.spectrum-Table td{border-bottom:1p
 .pa-sub{color:var(--spectrum-gray-700);font-size:var(--spectrum-font-size-75)}
 .pa-scroll{overflow-x:auto}
 .pa-figure{margin:var(--spacing-default) 0}
-.pa-chart{width:100%;min-width:560px;height:auto;margin:0;font-size:15px}
+.pa-chart{width:100%;min-width:${CHART_MIN_WIDTH_PX}px;height:auto;margin:0;font-size:${CHART_FONT_PX}px}
 .pa-chart text{fill:var(--spectrum-gray-900)}
 .pa-unchanged{fill:var(--spectrum-blue-700,#2680eb)}
 .pa-overridden{fill:url(#pa-hatch)}

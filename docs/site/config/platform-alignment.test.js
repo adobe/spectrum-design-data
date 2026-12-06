@@ -16,8 +16,12 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+  CHART_FONT_PX,
+  CHART_MIN_WIDTH_PX,
+  CHART_VIEWBOX_W,
   cautions,
   HEAT,
+  heatLevel,
   loadHistory,
   renderPage,
   splitRow,
@@ -304,4 +308,49 @@ test("charts keep a minimum width so labels stay readable on small screens", () 
   const html = renderPage([snap("2026-01-10", 5)]);
   assert.match(html, /\.pa-chart\{[^}]*min-width:560px/);
   assert.match(html, /<div class="pa-scroll"><svg class="pa-chart"/);
+});
+
+test("chart labels render at 12 px or more when the chart is at its minimum width", () => {
+  assert.ok((CHART_FONT_PX * CHART_MIN_WIDTH_PX) / CHART_VIEWBOX_W >= 12);
+  const html = renderPage([snap("2026-01-10", 5), snap("2026-02-10", 3)]);
+  const css = html.match(/\.pa-chart\{([^}]*)\}/)[1];
+  const font = Number(css.match(/font-size:(\d+(?:\.\d+)?)px/)[1]);
+  const min = Number(css.match(/min-width:(\d+(?:\.\d+)?)px/)[1]);
+  for (const m of html.matchAll(/viewBox="0 0 (\d+) \d+"/g)) {
+    if (Number(m[1]) < 100) continue;
+    assert.ok((font * min) / Number(m[1]) >= 12, `viewBox ${m[1]}`);
+  }
+});
+
+test("all five special characters are escaped", () => {
+  const b = snap("2026-02-10", 1);
+  b.platforms["web-components"].asOf.sourceRef = "a&b<c>d\"e'f@g";
+  const html = renderPage([b]);
+  for (const e of ["a&amp;b", "b&lt;c", "c&gt;d", "d&quot;e", "e&#39;f"]) {
+    assert.ok(html.includes(e), e);
+  }
+  assert.doesNotMatch(html, /a&b|b<c|c>d|d"e|e'f/);
+});
+
+test("heat levels: 0 is level 0 and an overlap of exactly 1 stays in the top level", () => {
+  assert.equal(heatLevel(0), 0);
+  assert.equal(heatLevel(0.19), 0);
+  assert.equal(heatLevel(0.2), 1);
+  assert.equal(heatLevel(0.99), 4);
+  assert.equal(heatLevel(1), 4);
+  const s = snap("2026-01-10", 5);
+  s.pairwise.pairs[0].jaccard = 1;
+  assert.match(renderPage([s]), /<td[^>]*data-heat="4"[^>]*><strong>1\.00/);
+});
+
+test("platforms where the figure is not measured say so and point to the note", () => {
+  const html = renderPage([snap("2026-01-10", 5)]);
+  assert.match(html, /not measured <span class="pa-sub">\(see note\)<\/span>/);
+  assert.match(html, /Note: “used” is only measured where we can read/);
+  const measured = snap("2026-01-10", 5);
+  measured.platforms.ios.used = { liveRecords: 1, share: 1 };
+  assert.doesNotMatch(
+    renderPage([measured]).match(/<tr><th[^>]*>iOS<\/th>.*?<\/tr>/)[0],
+    /not measured/,
+  );
 });

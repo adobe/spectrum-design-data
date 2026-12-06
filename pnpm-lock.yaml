@@ -178,6 +178,9 @@ importers:
       '@spectrum-css/typography':
         specifier: ^8.1.0
         version: 8.2.0(@spectrum-css/tokens@16.0.2)
+      ajv:
+        specifier: ^8.17.1
+        version: 8.17.1
       github-slugger:
         specifier: ^2.0.0
         version: 2.0.0
