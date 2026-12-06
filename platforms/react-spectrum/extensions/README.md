@@ -16,5 +16,6 @@ Foundation→Platform cascade before it's applied to the graph:
 | `mode-sets/`           | Platform-local mode-set declarations                                               |
 | `implementations/`     | This platform's rows in a component's `implementations` (upsert or `op: "remove"`) |
 
-No React Spectrum-specific content exists yet — see
-`platforms/react-spectrum/README.md` for why.
+`relationships/rsp-unshipped.json` removes the relationships S2 has no name for, and `implementations/` and
+`platform-extensions/` hold staged fragments; the other categories are empty. See
+`platforms/react-spectrum/README.md`.
