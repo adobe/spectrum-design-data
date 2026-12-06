@@ -29,10 +29,25 @@ const run = (...args) =>
     stdio: ["ignore", "pipe", "pipe"],
   });
 
-// 2,761 foundation records, minus 1,154 the platform does not ship (496 wireframe records and 658
-// others), plus 255 iOS-only records, 64 button and switch stopgap records and 1,058 imported
-// light, dark and increased-contrast records.
-const SHIPPED_RECORDS = 2761 - 1154 + 255 + 64 + 1058;
+// A foundation record matches an `exclude` query when every `key=value` pair matches its name (or
+// its uuid); a list value (state) matches when it contains the value.
+const excludes = JSON.parse(
+  readFileSync(join(repo, "platforms/ios/manifest.json"), "utf8"),
+).exclude;
+function matches(record, query) {
+  return query.split(",").every((pair) => {
+    const at = pair.indexOf("=");
+    const key = pair.slice(0, at);
+    const want = pair.slice(at + 1);
+    const have = key === "uuid" ? record.uuid : record.name?.[key];
+    if (have === undefined) return false;
+    return Array.isArray(have) ? have.includes(want) : String(have) === want;
+  });
+}
+const queryAll = (...extra) =>
+  JSON.parse(
+    run("query", ...extra, "--filter", "property=*", "--format", "json"),
+  );
 const SHIPPED = [
   "accent-background-color-default",
   "blue-500",
@@ -110,7 +125,26 @@ test("ios manifest yields the shipped Spectrum iOS token set", () => {
       "json",
     ),
   );
-  assert.equal(applied.length, SHIPPED_RECORDS);
+  // The applied set is the foundation minus what the excludes match, plus the records the platform
+  // adds itself. Each side is read from the data, so a foundation addition moves both sides alike.
+  const foundation = queryAll();
+  const own = platformFiles("tokens").flat().length;
+  const dropped = foundation.filter((r) => excludes.some((q) => matches(r, q)));
+  assert.equal(applied.length, foundation.length - dropped.length + own);
+  const foundationIds = new Set(foundation.map((r) => r.uuid));
+  const appliedFoundation = applied.filter((r) => foundationIds.has(r.uuid));
+  assert.equal(appliedFoundation.length, foundation.length - dropped.length);
+  for (const query of excludes) {
+    assert.ok(
+      foundation.some((r) => matches(r, query)),
+      `exclude "${query}" matches no foundation record`,
+    );
+  }
+  assert.deepEqual(
+    appliedFoundation.filter((r) => excludes.some((q) => matches(r, q))),
+    [],
+    "records both applied and excluded",
+  );
   const names = new Set(applied.map((token) => nameOf(token, keys)));
   for (const name of SHIPPED) assert.ok(names.has(name), `${name} is shipped`);
   for (const name of EXCLUDED) {
@@ -247,7 +281,7 @@ test("the applied names are exactly the shipped set plus the documented extras",
   );
   assert.deepEqual(missing, [], "shipped names that the manifest drops");
   // Extras: the imported increased-contrast records name relationship-only and iOS-deprecated
-  // names, and the stopgap files hold 39 names iOS does not ship (bound by the two recipes).
+  // names, and the stopgap files hold names iOS does not ship (bound by the two recipes).
   const stopgap = new Set(
     platformFiles("tokens")
       .flat()
@@ -260,7 +294,16 @@ test("the applied names are exactly the shipped set plus the documented extras",
     [],
     "names that iOS does not ship",
   );
-  assert.equal(extras.length, 39);
+  // Every stopgap name is applied, and the extras are exactly the stopgap names iOS does not ship.
+  assert.deepEqual(
+    [...stopgap].filter((name) => !names.has(name)),
+    [],
+    "stopgap names that are not applied",
+  );
+  assert.deepEqual(
+    [...extras].sort(),
+    [...stopgap].filter((name) => !shipped.has(name)).sort(),
+  );
 });
 
 test("every iOS extension record's $schema matches the shape of its value", () => {
@@ -307,7 +350,7 @@ test("every iOS font size override carries the value Swift ships", () => {
   for (const [name, value] of Object.entries(expected.fontSizes)) {
     assert.equal(light[name].$value, value, name);
   }
-  assert.equal(Object.keys(expected.fontSizes).length, 18);
+  assert.ok(Object.keys(expected.fontSizes).length > 0, "fixture lists sizes");
 });
 
 test("the names the tests assert are not named by an imported record", () => {

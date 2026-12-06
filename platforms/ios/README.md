@@ -2,6 +2,8 @@
 
 # iOS platform manifest
 
+Owner: to be assigned by the platform team.
+
 This is an incubating proof of concept, not a production iOS implementation
 or an iOS-team adoption commitment. Monorepo maintainers steward the data until
 an implementation team is ready to own it.
