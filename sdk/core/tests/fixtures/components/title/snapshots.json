@@ -1,6 +1,10 @@
 {
-  "emphasis=\"emphasized\",family=\"sans-serif\"": "fc49c7b59abb1f8c",
-  "emphasis=\"emphasized\",family=\"serif\"": "632a3a7353775a10",
-  "emphasis=\"strong\",family=\"sans-serif\"": "93df1b46c4f5d056",
-  "emphasis=\"strong\",family=\"serif\"": "bc25a36ed4c959a0"
+  "emphasis=\"emphasized\",family=\"sans-serif\",script=\"cjk\"": "6746fd7a015eea6a",
+  "emphasis=\"emphasized\",family=\"sans-serif\",script=\"latin\"": "1fd2c013a7286512",
+  "emphasis=\"emphasized\",family=\"serif\",script=\"cjk\"": "4116f11e3a1c6e2e",
+  "emphasis=\"emphasized\",family=\"serif\",script=\"latin\"": "3bc537e51751ca3a",
+  "emphasis=\"strong\",family=\"sans-serif\",script=\"cjk\"": "175ba278e9b3747a",
+  "emphasis=\"strong\",family=\"sans-serif\",script=\"latin\"": "218a86a4ac9eba1a",
+  "emphasis=\"strong\",family=\"serif\",script=\"cjk\"": "8d10b0f6ddd6eba4",
+  "emphasis=\"strong\",family=\"serif\",script=\"latin\"": "52fadead07e56bdc"
 }

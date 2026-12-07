@@ -1,4 +1,6 @@
 {
-  "orientation=\"horizontal\"": "26552595d724ddad",
-  "orientation=\"vertical\"": "2f29140725787845"
+  "orientation=\"horizontal\",script=\"cjk\"": "380a5323cc04e1bc",
+  "orientation=\"horizontal\",script=\"latin\"": "5cdd3b3fee638cd3",
+  "orientation=\"vertical\",script=\"cjk\"": "04d3fbfa5df0db03",
+  "orientation=\"vertical\",script=\"latin\"": "35dfdfa786855623"
 }
