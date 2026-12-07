@@ -150,16 +150,17 @@ rm -rf "$w/c"
 
 # the menu selected-item regression (bead 5m92.6.3): pinning the 8 single-selection start-edge ->
 # label records to isSelected=false moves a selected item's label x 40 -> 20 and the menu width
-# 276.9 -> 236.9. Only the spec sheet scene shows it (render --batch of the same request does not),
-# so the harness must fail by default and name the menu sheet block; a control with the data
+# 276.9 -> 236.9 (that scene shift no longer occurs; the sheet rows still move: lost/gained). Render --batch does not show it,
+# so the harness must fail by default and report the menu sheet rows; a control with the data
 # unchanged passes. --collections-only keeps the run short (the sheet comparison always runs).
 cp -R "$w/a" "$w/m"
 jq '(.[71:79][] | .scope.options.isSelected) = false' "$w/a/packages/design-data/relationships/menu.json" >"$w/menu-rel.json"
 mv "$w/menu-rel.json" "$w/m/packages/design-data/relationships/menu.json"
 mc() { node "$HERE/render-compare.mjs" --base-root "$w/a" --pr-root "$1" --base-cli "$CLI" --pr-cli "$CLI" --components menu --png-sample 0 --collections-only "${@:2}"; }
 expect 1 "the menu isSelected pin regression fails by default" mc "$w/m"
-grep -q "menu / layout--spacing--icon-to-label-" "$w/out.txt" && grep -Eq "render.scene.(nodes|measurements)\[.*\]\.(x|w): " "$w/out.txt" || { echo "FAIL: the menu sheet scene diff is not named" >&2; exit 1; }
-echo "ok: the failure names the menu sheet block and its scene geometry"
+# On current data the pin moves the sheet rows (4 lost, 4 gained: the isSelected condition) but not the sheet scene, so assert the row diff.
+grep -Eq "^spec-sheet --all: .*rows lost [1-9][0-9]*, gained [1-9][0-9]*" "$w/out.txt" && grep -q "lost row in menu: .*start-edge" "$w/out.txt" || { echo "FAIL: the menu sheet row diff is not reported" >&2; exit 1; }
+echo "ok: the failure reports the lost and gained menu sheet rows"
 expect 0 "a control (same data) passes" mc "$w/a"
 rm -rf "$w/m"
 

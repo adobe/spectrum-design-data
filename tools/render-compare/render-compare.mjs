@@ -27,6 +27,14 @@ import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import {
+  applyAllowlist,
+  batchCase,
+  entryKey,
+  firstDiff,
+  parseAllowlist,
+  splitBlocks,
+} from "./sheet-vs-batch.mjs";
+import {
   matrixFor,
   pairCoverage,
   readComponent,
@@ -56,6 +64,9 @@ const { values: opt } = parseArgs({
     seed: { type: "string", default: "0" },
     "png-sample": { type: "string", default: "20" },
     "no-spec-sheet": { type: "boolean", default: false },
+    "no-sheet-vs-batch": { type: "boolean", default: false },
+    "sheet-allowlist": { type: "string" },
+    "sheet-sample": { type: "string" },
     "no-collections": { type: "boolean", default: false },
     "collections-only": { type: "boolean", default: false },
     jobs: { type: "string", default: String(cpus().length) },
@@ -86,6 +97,10 @@ const num = (name) => {
 };
 const STEP = Math.max(1, num("sample"));
 const SEED = num("seed");
+const SHEET_STEP = Math.max(
+  1,
+  opt["sheet-sample"] === undefined ? STEP : num("sheet-sample"),
+);
 const PNG_N = num("png-sample");
 const JOBS = Math.max(1, num("jobs"));
 const EXAMPLES = num("examples");
@@ -969,6 +984,8 @@ function sectionsDiff(a, b, keys) {
   }
 }
 
+let sheetFiles = [];
+let prSheetDir = null;
 const sheets = {
   run: false,
   components: 0,
@@ -1025,6 +1042,8 @@ if (!opt["no-spec-sheet"] && !pastDeadline()) {
       : null;
   const files = wanted ? common.filter((f) => wanted.has(f)) : common;
   sheets.components = files.length;
+  sheetFiles = files;
+  prSheetDir = dirs.pr;
   const program = `input_filename as $p | ($p | split("/") | last) as $f | (${jqBody}\n) | [$f, {rest: del(.pages[]?.blocks[]?.rows), blocks: [.pages[]?.blocks[]? | {b: .id, v: del(.rows)}], rows: [.pages[]?.blocks[]? | {b: .id, r: (.rows // [])}]}]`;
   const load = async (dir) => {
     const m = new Map();
@@ -1143,6 +1162,88 @@ if (!opt["no-spec-sheet"] && !pastDeadline()) {
   timings.specSheet = (Date.now() - t3) / 1000;
 }
 
+// ---- sheet vs batch --------------------------------------------------------------------
+// Every spec-sheet block draws a request; the batch render of that request on the PR CLI must resolve to
+// the same values (fill, stroke, sizes, text). Scene metadata (relationship, uuid, tokens) is not compared.
+
+const svb = {
+  run: false,
+  blocks: 0,
+  requests: 0,
+  noRequest: 0,
+  checked: 0,
+  fresh: [],
+  allowed: [],
+  stale: [],
+  failed: [],
+};
+if (sheets.run && !opt["no-sheet-vs-batch"] && !pastDeadline()) {
+  const t4 = Date.now();
+  svb.run = true;
+  const allowFile = resolve(opt["sheet-allowlist"] ?? join(HERE, "sheet-vs-batch-allowlist.json"));
+  let allowlist = [];
+  try {
+    allowlist = parseAllowlist(readFileSync(allowFile, "utf8"));
+  } catch (e) {
+    setup(`sheet allowlist ${allowFile}: ${e.message}`);
+  }
+  const divergences = [];
+  const checked = new Set();
+  await pool(sheetFiles, JOBS, async (f) => {
+    const comp = f.slice(0, -5);
+    const sheet = JSON.parse(readFileSync(join(prSheetDir, f), "utf8"));
+    const { checkable: blocks, skipped } = splitBlocks(
+      (sheet.pages ?? []).flatMap((pg) => pg.blocks ?? []),
+    );
+    svb.noRequest += skipped;
+    const picked = blocks.filter((_, i) => i % SHEET_STEP === 0);
+    svb.blocks += picked.length;
+    // hash-first: identical requests render once
+    const uniq = new Map();
+    for (const b of picked) {
+      const k = JSON.stringify(b.render.request);
+      if (!uniq.has(k)) uniq.set(k, uniq.size);
+    }
+    svb.requests += uniq.size;
+    if (!uniq.size) return;
+    const dir = join(out, "sheet-vs-batch", comp);
+    mkdirSync(dir, { recursive: true });
+    const cases = join(dir, "cases.json");
+    writeFileSync(
+      cases,
+      JSON.stringify({
+        states: [...uniq].map(([k, i]) => batchCase(JSON.parse(k), `r${i}`)),
+      }),
+    );
+    const r = await run(
+      prCli,
+      ["render", "--batch", cases, "--out", join(dir, "out"), "--path", DATA],
+      { cwd: prRoot },
+    );
+    if (r.code !== 0 && !existsSync(join(dir, "out", "index.json"))) {
+      svb.failed.push(`${comp}: batch render exited ${r.code}: ${r.stderr.slice(0, 200)}`);
+      return;
+    }
+    for (const b of picked) {
+      const id = `r${uniq.get(JSON.stringify(b.render.request))}`;
+      const sf = join(dir, "out", `${id}.scene.json`);
+      if (!existsSync(sf)) {
+        svb.failed.push(`${comp} / ${b.id}: batch produced no scene for the block's request`);
+        continue;
+      }
+      checked.add(entryKey(comp, b.id));
+      const diff = firstDiff(b.render.scene, JSON.parse(readFileSync(sf, "utf8")));
+      if (diff) divergences.push({ component: comp, block: b.id, diff });
+    }
+  });
+  svb.checked = checked.size;
+  Object.assign(svb, applyAllowlist(divergences, checked, allowlist));
+  svb.allowlistKeys = allowlist.map((e) => entryKey(e.component, e.block));
+  timings.sheetVsBatch = (Date.now() - t4) / 1000;
+}
+const svbFail =
+  svb.run && (svb.fresh.length || svb.stale.length || svb.failed.length);
+
 // ---- report ----------------------------------------------------------------------------
 
 const sheetFail =
@@ -1162,7 +1263,7 @@ const diffs =
   T.stderrDiff +
   T.exitDiff +
   png.diff;
-const fail = rep.vacuous.length > 0 || diffs > 0 || sheetFail;
+const fail = rep.vacuous.length > 0 || diffs > 0 || sheetFail || svbFail;
 const incomplete = deadlineHit;
 
 // Per component, the categories that differ and by how much (only non-zero ones).
@@ -1272,6 +1373,17 @@ if (sheets.run) {
   for (const e of sheets.examples)
     console.log(`  ${e.kind} row in ${e.component}: ${e.row}`);
 }
+if (svb.run) {
+  const allowedBlocks = new Set(svb.allowlistKeys);
+  console.log(
+    `sheet vs batch: ${svb.checked} block(s) checked, ${svb.noRequest} without render.request not checked (${svb.requests} distinct request(s)); new divergences ${svb.fresh.length}, allowlisted ${svb.allowed.length}, stale allowlist entries ${svb.stale.length}`,
+  );
+  for (const e of svb.fresh.slice(0, Math.max(EXAMPLES, 20)))
+    console.log(`  DIVERGES ${entryKey(e.component, e.block)}${allowedBlocks.has(entryKey(e.component, e.block)) ? " (allowlisted block, different first diff)" : ""}\n      ${e.diff}`);
+  for (const e of svb.stale)
+    console.log(`  STALE allowlist entry (no longer diverges): ${entryKey(e.component, e.block)}`);
+  for (const f of svb.failed) console.log(`  ${f}`);
+}
 for (const e of rep.examples)
   console.log(
     `\nexample [${e.kind}] ${e.component} ${e.id}${e.case?.options ? " " + JSON.stringify({ size: e.case.size, states: e.case.states, options: e.case.options, mode: [e.case.colorScheme, e.case.scale], label: e.case.label, icon: e.case.icon }) : ""}\n  ${String(e.detail).split("\n").join("\n  ")}`,
@@ -1285,7 +1397,7 @@ const total =
   (timings.png ?? 0) +
   (timings.specSheet ?? 0);
 console.log(
-  `\ntimings (s): render ${timings.render.toFixed(1)}, compare ${timings.compare.toFixed(1)}${PNG_N ? `, png ${timings.png?.toFixed(1)}` : ""}${sheets.run ? `, spec-sheet ${timings.specSheet.toFixed(1)}` : ""}, total ${total.toFixed(1)}`,
+  `\ntimings (s): render ${timings.render.toFixed(1)}, compare ${timings.compare.toFixed(1)}${PNG_N ? `, png ${timings.png?.toFixed(1)}` : ""}${sheets.run ? `, spec-sheet ${timings.specSheet.toFixed(1)}` : ""}${svb.run ? `, sheet-vs-batch ${timings.sheetVsBatch.toFixed(1)}` : ""}, total ${total.toFixed(1)}`,
 );
 if (verdict.unexpected?.length)
   console.log(
@@ -1325,6 +1437,7 @@ const summary = {
   distinct: { base: distinct.base.size, pr: distinct.pr.size },
   png,
   sheets,
+  sheetVsBatch: svb,
   vacuous: rep.vacuous,
   warnings,
   components: rep.components,
