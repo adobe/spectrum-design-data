@@ -58,17 +58,41 @@ fn words(id: &str) -> String {
     id.replace('-', " ")
 }
 
+/// One endpoint of a record's `scope.between` (`from` or `to`), trimmed, or `None` when it is
+/// missing or blank.
+pub fn between_endpoint<'a>(raw: &'a Value, key: &str) -> Option<&'a str> {
+    raw.pointer("/scope/between")
+        .and_then(|b| b.get(key))
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+}
+
 /// The bracket `from to to` of a record's `scope.between`, each endpoint trimmed with its hyphens
 /// read as spaces, or `None` when an endpoint is missing or blank. SPEC-090 and SPEC-134 share it.
 pub fn between_bracket(raw: &Value) -> Option<String> {
-    let end = |k: &str| {
-        raw.pointer("/scope/between")
-            .and_then(|b| b.get(k))
-            .and_then(Value::as_str)
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
+    Some(format!(
+        "{} to {}",
+        words(between_endpoint(raw, "from")?),
+        words(between_endpoint(raw, "to")?)
+    ))
+}
+
+/// The endpoint words an "X to Y" bracket of a `context` string names: each comma-separated
+/// clause of the parenthesised detail that has ` to ` gives its two sides, trimmed, blanks
+/// dropped (`(header to body, body to footer)` gives header, body, body, footer). A string with
+/// no bracket gives none. SPEC-135 reads these for a record that has no `scope.between`.
+pub fn bracket_endpoints(context: &str) -> Vec<String> {
+    let Some(detail) = split_context(context).1 else {
+        return Vec::new();
     };
-    Some(format!("{} to {}", words(end("from")?), words(end("to")?)))
+    detail
+        .split(',')
+        .filter_map(|clause| clause.split_once(" to "))
+        .flat_map(|(a, b)| [a, b])
+        .map(|w| w.trim().to_string())
+        .filter(|w| !w.is_empty())
+        .collect()
 }
 
 /// The derived context of a record, or `None` when it has no label (no `contextRole`, a role

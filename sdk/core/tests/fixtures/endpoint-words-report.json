@@ -1,0 +1,129 @@
+{
+  "checked": 1101,
+  "flaggedRecords": 120,
+  "flaggedComponents": 25,
+  "perComponent": {
+    "accordion": 22,
+    "action-group": 3,
+    "alert-dialog": 2,
+    "avatar-group": 7,
+    "breadcrumbs": 14,
+    "button-group": 2,
+    "card": 4,
+    "coach-mark": 3,
+    "color-loupe": 1,
+    "contextual-help": 4,
+    "date-picker": 2,
+    "form-item": 4,
+    "list-view": 8,
+    "menu": 1,
+    "meter": 9,
+    "popover": 3,
+    "progress-bar": 9,
+    "side-navigation": 2,
+    "stack-item": 1,
+    "standard-dialog": 2,
+    "swatch": 1,
+    "swatch-group": 3,
+    "table": 9,
+    "tag-group": 2,
+    "tooltip": 2
+  },
+  "wordsPerComponent": {
+    "accordion": {
+      "label": 8,
+      "text": 14
+    },
+    "action-group": {
+      "action-button": 3
+    },
+    "alert-dialog": {
+      "content": 2
+    },
+    "avatar-group": {
+      "avatar": 7
+    },
+    "breadcrumbs": {
+      "bottom-text": 1,
+      "text": 13,
+      "top-text": 1
+    },
+    "button-group": {
+      "button": 2
+    },
+    "card": {
+      "action-button": 1,
+      "footer": 2,
+      "header": 1,
+      "thumbnail": 1
+    },
+    "coach-mark": {
+      "body": 2,
+      "header": 2,
+      "text": 1
+    },
+    "color-loupe": {
+      "color-handle": 1
+    },
+    "contextual-help": {
+      "body": 3,
+      "header": 3,
+      "text": 1
+    },
+    "date-picker": {
+      "days": 2
+    },
+    "form-item": {
+      "field": 4,
+      "label": 4
+    },
+    "list-view": {
+      "text": 7,
+      "workflow-icon": 1
+    },
+    "menu": {
+      "actions/value-area": 1,
+      "label-area": 1
+    },
+    "meter": {
+      "field-label": 5,
+      "progress-bar": 4,
+      "text": 5
+    },
+    "popover": {
+      "content-area": 2,
+      "source": 1
+    },
+    "progress-bar": {
+      "field-label": 5,
+      "progress-bar": 4,
+      "text": 5
+    },
+    "side-navigation": {
+      "content": 2
+    },
+    "stack-item": {
+      "item": 1
+    },
+    "standard-dialog": {
+      "content": 2
+    },
+    "swatch": {
+      "swatch": 1
+    },
+    "swatch-group": {
+      "swatch": 3
+    },
+    "table": {
+      "text": 9,
+      "visual": 1
+    },
+    "tag-group": {
+      "tag": 2
+    },
+    "tooltip": {
+      "source": 1,
+      "text": 1
+    }
+  }
+}
