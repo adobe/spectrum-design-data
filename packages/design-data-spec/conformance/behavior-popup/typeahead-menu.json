@@ -798,6 +798,76 @@
           "focused": 0
         }
       ]
+    },
+    {
+      "name": "closing the popup clears the typed text, so a reopen within the reset time starts over",
+      "start": {
+        "selectionMode": "single",
+        "isOpen": true,
+        "items": [
+          {
+            "label": "Apple"
+          },
+          {
+            "label": "Banana"
+          },
+          {
+            "label": "Blueberry"
+          },
+          {
+            "label": "Cherry",
+            "isDisabled": true
+          },
+          {
+            "label": "Cranberry"
+          },
+          {
+            "label": "Date"
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "type": "b"
+        },
+        {
+          "intent": "dismiss"
+        },
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "type": "l"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "item",
+          "focused": 1
+        },
+        {
+          "after": 2,
+          "focus": "trigger",
+          "facets": {
+            "open": false
+          }
+        },
+        {
+          "after": 3,
+          "focus": "item",
+          "focused": 0,
+          "facets": {
+            "open": true
+          }
+        },
+        {
+          "after": 4,
+          "focus": "item",
+          "focused": 0
+        }
+      ]
     }
   ]
 }
