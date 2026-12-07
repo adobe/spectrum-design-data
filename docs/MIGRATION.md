@@ -157,7 +157,7 @@ git rm -r platforms/<id>/
 Update `platforms/README.md`'s status table (remove the row, or mark it
 "Graduated" with a link to the new repo — see how
 spectrum-design-data-h890.22.6 tracks the still-open Android follow-up for
-the precedent), and remove the team's entry from `CODEOWNERS` if it only
+the precedent), and remove the team's entry from `.github/CODEOWNERS` if it only
 existed to review `platforms/<id>/`.
 
 ## Known limitations to route around, not silently hit

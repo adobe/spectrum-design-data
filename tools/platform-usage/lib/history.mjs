@@ -127,7 +127,33 @@ export function compactReport(report) {
       sharedByNone: report.pairwise.sharedByNone,
     },
     platformLevel: groups,
+    ...(hasFigma(report.figma) ? { figma: compactFigma(report.figma) } : {}),
   };
+}
+
+export const hasFigma = (f) =>
+  f !== null && typeof f === "object" && Object.keys(f).length > 0;
+
+/** Per Figma file: the counts, the share matched and the stamp of the file version. */
+export function compactFigma(figma) {
+  return Object.fromEntries(
+    Object.entries(figma).map(([id, x]) => [
+      id,
+      {
+        fileName: x.fileName,
+        version: x.version,
+        lastModified: x.lastModified,
+        matched: x.counts.matched,
+        valueMismatch: x.counts.valueMismatch,
+        multiModeMismatch: x.counts.multiModeMismatch,
+        figmaOnly: x.counts.figmaOnly,
+        designDataOnly: x.counts.designDataOnly,
+        skipped: x.counts.skipped,
+        compared: x.compared,
+        share: x.matchedShare,
+      },
+    ]),
+  );
 }
 
 export const toLine = (entry) => JSON.stringify(sortKeys(entry));

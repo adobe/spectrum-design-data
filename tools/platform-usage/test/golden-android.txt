@@ -67,6 +67,43 @@
 **web-components**: 
 - `a` (light-desktop): "#000000" -> "#000008", max channel delta 8/255
 
+## Figma alignment (report only)
+
+Design intent in Figma against design data, read from the committed `platforms/figma/<id>.snapshot.json` files. It says what the Figma files hold, not what a platform ships, and nothing gates on it.
+
+| Metric | ios | web |
+| --- | --- | --- |
+| Figma file | S2 / iOS (iosKey) | S2 / Web (webKey) |
+| File version | 111 | 222 |
+| Last modified | 2026-12-03T16:03:50.522Z | 2026-12-03T16:03:50.522Z |
+| Matched | 90 | 80 |
+| Value mismatch | 0 | 10 |
+| Multi-mode mismatch | 15 | 5 |
+| Figma only | 7 | 3 |
+| Design data only | n/a | 4 |
+| Skipped | 0 | 2 |
+| Compared (matched + both mismatch kinds) | 105 | 95 |
+| **Matched, share of compared** | **85.7%** (90 of 105) | **84.2%** (80 of 95) |
+| Figma only, % of file (outside the share) | 6% (7 of 112) | 3% (3 of 100) |
+| Names unstable, left out | n/a | 2 |
+
+- Matched: the design-data value equals the Figma value in every mode the file maps.
+- Value mismatch: a single-mode token whose Figma value differs from design data.
+- Multi-mode mismatch: a token that differs from design data in at least one of its modes.
+- Figma only: a Figma variable with no design-data token of that name.
+- Design data only: a design-data token with no Figma variable of that name (web file only).
+- Skipped: a variable the diff could not compare (an unresolved alias, an unhandled type, or a mode it could not convert).
+- Names unstable: entries that differed between two CLI runs are left out of the counts above.
+
+What each file is compared with:
+
+- ios: Compared with the tokens the iOS manifest resolves, not the whole foundation. Figma-only variables are outside the share.
+- web: Compared with the whole foundation (default data, no manifest). Figma-only variables and design-data tokens with no Figma variable are outside the share.
+
+The three shares have different baselines and are not coverage figures: compare a file only with its own earlier figures, not with the other files.
+
+Design data only is n/a for iOS and Android: the pass that finds it runs only for the web file, so a zero there would mean not computed.
+
 ## Pairwise overlap (live, non-wireframe records)
 
 | A | B | Both | Union | Jaccard | Note |

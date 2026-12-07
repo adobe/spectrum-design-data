@@ -216,6 +216,7 @@ test("JSON report shape", (t) => {
   t.is(r.schemaVersion, SCHEMA_VERSION);
   t.deepEqual(Object.keys(r).sort(), [
     "asOf",
+    "figma",
     "notes",
     "pairwise",
     "platformLevel",

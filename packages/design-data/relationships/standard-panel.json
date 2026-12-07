@@ -3,7 +3,8 @@
     "scope": {
       "component": "standard-panel",
       "part": "drag-handle",
-      "property": "color"
+      "property": "color",
+      "attribute": "background"
     },
     "context": "Gripper",
     "contextRole": ["gripper"],
@@ -17,6 +18,7 @@
       "component": "standard-panel",
       "part": "drag-handle",
       "property": "color",
+      "attribute": "background",
       "options": {
         "type": "dragged"
       }

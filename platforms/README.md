@@ -27,13 +27,28 @@ Incubating here defers that overhead without blocking on it: the manifest is
 real, versioned, validated in this repo's CI, and consumable today via
 `--platform <id>` — it just hasn't moved yet.
 
+## What is here
+
+| Directory                                    | What it holds                                                                              |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `ios/`, `react-spectrum/`, `web-components/` | A platform manifest (`manifest.json`), `extensions/`, `README.md` and `usage.json`         |
+| `android/`                                   | `usage.json` only (no manifest yet)                                                        |
+| `figma/`                                     | Figma variable extracts and snapshots for `web`, `ios` and `android` (`figma-extract.mjs`) |
+| `metrics/`                                   | `history.jsonl`, one platform-report snapshot per release (see its README)                 |
+
+New platform teams: see [`ONBOARDING.md`](ONBOARDING.md).
+
 ## Directory shape
 
 ```text
 platforms/<id>/
   manifest.json          — specVersion, foundationVersion pin, identity fields
-                            (platform/platformVersion/repository), include/
-                            exclude filters, overrides, formatting rules
+                            (platform/platformVersion/repository), `exclude` or
+                            `includeNames` filters, overrides, formatting rules
+  include-names.json     — optional: the list `includeNames` points at
+                            (web-components today)
+  usage.json             — the token names the implementation ships, written by
+                            tools/platform-usage/usage-extract.mjs
   extensions/             — platform-local tokens/components/fields/guidelines/
                             platform-extensions/relationships/mode-sets/
                             implementations, one
@@ -84,7 +99,7 @@ the mechanical half:
 After the team's new repo is live and green in CI, flip this repo's
 `[platforms.<id>]` entry from a `path` to a `github` remote (pinned to that
 repo's release tag/branch/sha — see `packages/design-data-spec/spec/manifest.md`),
-delete `platforms/<id>/`, and update `CODEOWNERS`. See
+delete `platforms/<id>/`, and update the platform's entry in `.github/CODEOWNERS`. See
 [`docs/MIGRATION.md`](../docs/MIGRATION.md) (h890.27.13) for the full
 step-by-step, using the iOS POC as the worked example.
 
@@ -194,19 +209,27 @@ Not settled yet; see the spec for the full list.
 * Where the fallback mode for a promoted mode is declared.
 * Whether `overriddenBy` should carry `platformVersion` (deferred).
 
+## Ownership
+
+Ownership is recorded in `.github/CODEOWNERS`, one line per platform path. Every entry
+names a placeholder owner ([**@GarthDB**](https://github.com/GarthDB)) until the platform or implementation team is
+assigned; replace the entry for a platform when its team is assigned.
+
 ## Status
 
-| id               | Team                    | Status                      |
-| ---------------- | ----------------------- | --------------------------- |
-| `react-spectrum` | React Spectrum          | Incubating                  |
-| `web-components` | Spectrum Web Components | Incubating                  |
-| `ios`            | Monorepo maintainers    | Incubating proof of concept |
-| `rune`           | GarthDB / spectrum-rune | Team-owned (reference)      |
+| id               | Team                    | Status                       |
+| ---------------- | ----------------------- | ---------------------------- |
+| `react-spectrum` | React Spectrum          | Incubating                   |
+| `web-components` | Spectrum Web Components | Incubating                   |
+| `ios`            | Monorepo maintainers    | Incubating proof of concept  |
+| `android`        | Not assigned            | Usage data only, no manifest |
+| `rune`           | GarthDB / spectrum-rune | Team-owned (reference)       |
 
 The React Spectrum and Web Components teams have not been asked to take
 ownership yet. These manifests exercise the cascade against their different
-outputs (JS token exports and `--spectrum-*` CSS custom properties) before
-either team is asked to adopt it.
+outputs (JS token exports and `--swc-*` CSS custom properties) before
+either team is asked to adopt it. Web Components already declares what it ships with
+`includeNames` (generated from `usage.json`); more platforms are being converted.
 
 `rune` is the first platform whose manifest lives in its own repo
 ([`GarthDB/spectrum-rune`](https://github.com/GarthDB/spectrum-rune)). It has no

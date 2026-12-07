@@ -1,5 +1,17 @@
 # @adobe/spectrum-design-data
 
+## 4.20.1
+
+### Patch Changes
+
+- [#2459](https://github.com/adobe/spectrum-design-data/pull/2459) [`38fb8cd`](https://github.com/adobe/spectrum-design-data/commit/38fb8cde571a0bc133383567b0729a9402836901) Thanks [@GarthDB](https://github.com/GarthDB)! - Checkbox and radio-button relationships now describe their fill colors as `color` plus
+  `attribute: background` instead of the fused `background-color` property, and the checkbox
+  and radio-button recipes select by that attribute.
+  The gray-25 mark drawn on the selected control is its own record on its own part: the
+  `checkmark` and `dash` parts (`attribute: content`) for checkbox and the `selection-indicator`
+  part (`attribute: background`) for radio-button.
+  Rendered output is unchanged.
+
 ## 4.20.0
 
 ### Minor Changes
