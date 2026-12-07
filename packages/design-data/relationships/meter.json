@@ -470,8 +470,8 @@
         "staticColor": "black"
       }
     },
-    "context": "Control",
-    "contextRole": ["control"],
+    "context": "Track and indicator",
+    "contextRole": ["track", "control"],
     "$ref": "0599d3b0-4d9e-4a12-ae0e-8f60e3533ab9",
     "uuid": "735baec9-cb2d-554a-b3b7-3c613671814c"
   },
@@ -512,8 +512,8 @@
         "staticColor": "white"
       }
     },
-    "context": "Control",
-    "contextRole": ["control"],
+    "context": "Track and indicator",
+    "contextRole": ["track", "control"],
     "$ref": "a1cbc282-1376-48d1-b8bb-92f10aef7c6f",
     "uuid": "428576e3-2e68-54f2-99f5-5a2696b87f15"
   },
