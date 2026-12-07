@@ -1,8 +1,14 @@
 {
-  "emphasis=\"emphasized\",family=\"sans-serif\"": "69b752ec424fc306",
-  "emphasis=\"emphasized\",family=\"serif\"": "21844fc0c090d544",
-  "emphasis=\"light\",family=\"sans-serif\"": "b47cb5e56fa17c6e",
-  "emphasis=\"light\",family=\"serif\"": "b58efde8724b7d0a",
-  "emphasis=\"strong\",family=\"sans-serif\"": "667753ba98ae3cd7",
-  "emphasis=\"strong\",family=\"serif\"": "b9065bdb85dddb6d"
+  "emphasis=\"emphasized\",family=\"sans-serif\",script=\"cjk\"": "989b3aa217905ae0",
+  "emphasis=\"emphasized\",family=\"sans-serif\",script=\"latin\"": "687dec9a5728efda",
+  "emphasis=\"emphasized\",family=\"serif\",script=\"cjk\"": "0eb96b1ea37a0386",
+  "emphasis=\"emphasized\",family=\"serif\",script=\"latin\"": "632ebd5b689444c2",
+  "emphasis=\"light\",family=\"sans-serif\",script=\"cjk\"": "f3ef90af0058fabc",
+  "emphasis=\"light\",family=\"sans-serif\",script=\"latin\"": "17d4ec2f1229c540",
+  "emphasis=\"light\",family=\"serif\",script=\"cjk\"": "40dfe73eb8f8c9c2",
+  "emphasis=\"light\",family=\"serif\",script=\"latin\"": "1126d3c2156cf05c",
+  "emphasis=\"strong\",family=\"sans-serif\",script=\"cjk\"": "58a5274e9e3d0382",
+  "emphasis=\"strong\",family=\"sans-serif\",script=\"latin\"": "1e61a3cd7781cbd1",
+  "emphasis=\"strong\",family=\"serif\",script=\"cjk\"": "354386af60f6d806",
+  "emphasis=\"strong\",family=\"serif\",script=\"latin\"": "27a3deb8b395c5a3"
 }
