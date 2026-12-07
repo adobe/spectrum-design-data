@@ -20,6 +20,7 @@ pub mod changelog;
 pub mod compat;
 pub mod component;
 pub mod constraints;
+pub mod context_string;
 pub mod context_suggest;
 pub mod data_source;
 pub mod derived;
@@ -742,7 +743,7 @@ mod validation_conformance {
             "SPEC-111", "SPEC-112", "SPEC-113", "SPEC-114", "SPEC-115", "SPEC-116", "SPEC-117",
             "SPEC-118", "SPEC-119", "SPEC-120", "SPEC-121", "SPEC-122", "SPEC-123", "SPEC-125",
             "SPEC-126", "SPEC-127", "SPEC-128", "SPEC-129", "SPEC-130", "SPEC-131", "SPEC-132",
-            "SPEC-133",
+            "SPEC-133", "SPEC-134",
         ] {
             assert!(registered.contains(id), "{id} is not in default_rules()");
         }
@@ -808,10 +809,12 @@ mod validation_conformance {
                 let re = Regex::new(pattern)
                     .unwrap_or_else(|e| panic!("{case}: invalid message_pattern {pattern:?}: {e}"));
 
+                let path = expected_err.get("instance_path").and_then(|v| v.as_str());
                 let matched = diagnostics.iter().any(|d| {
                     d.rule_id.as_deref() == Some(rule_id)
                         && severity_str(&d.severity) == severity
                         && re.is_match(&d.message)
+                        && path.is_none_or(|p| d.instance_path.as_deref() == Some(p))
                 });
 
                 if !matched {
@@ -890,11 +893,12 @@ mod validation_conformance {
                 }
             }
             // The relations example is valid for every kind: SPEC-126 must not warn on it.
-            if case == "SPEC-126" {
-                for d in diagnostics
-                    .iter()
-                    .filter(|d| d.rule_id.as_deref() == Some("SPEC-126"))
-                {
+            // The derived-context example must not warn under SPEC-134 or SPEC-090.
+            if case == "SPEC-126" || case == "SPEC-134" {
+                for d in diagnostics.iter().filter(|d| {
+                    d.rule_id.as_deref() == Some(case.as_str())
+                        || (case == "SPEC-134" && d.rule_id.as_deref() == Some("SPEC-090"))
+                }) {
                     failures.push(format!("{case}: unexpected {}", d.message));
                 }
             }

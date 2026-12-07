@@ -1940,3 +1940,22 @@ rules:
     message: 'Manifest includeNames.{kind}[{index}] "{name}" matches no foundation {kind_singular}'
     spec_ref: spec/manifest.md#includenames
     introduced_in: "1.0.0-draft"
+
+  - id: SPEC-134
+    name: relationship-context-matches-derived
+    severity: warning
+    layer: 2
+    category: relationship
+    note: >
+      The derived string is the `contextRole` labels joined, then `(from to to)` from `scope.between`
+      with each endpoint's hyphens read as spaces. A record with no `contextRole`, no `scope.between`
+      or a missing or blank endpoint has no label and is not checked. SPEC-134 does not read
+      `contextPart` or `contextQualifier` (SPEC-090 checks that they carry the same words), so a
+      mismatch is fixed by changing the string and that field together. A deprecated record
+      (`lifecycle.deprecatedIn`) is skipped. Held at a baseline until the strings are migrated.
+    assert: >
+      The `context` of a relationship that has a `contextRole` and a `scope.between` SHOULD equal the
+      string derived from them.
+    message: "Relationship record {index} has context '{context}', but contextRole and scope.between derive '{derived}' ({kind}); change the context together with any contextQualifier or contextPart that repeats its bracket"
+    spec_ref: spec/relationship-format.md#context
+    introduced_in: "1.0.0-draft"

@@ -1,0 +1,11 @@
+{
+  "layer": 2,
+  "errors": [
+    {
+      "rule_id": "SPEC-134",
+      "severity": "warning",
+      "message_pattern": ".*Relationship record 0 has context 'Spacing \\(text to top edge\\)', but contextRole and scope.between derive 'Spacing \\(top edge to text\\)' \\(endpoints-swapped\\).*",
+      "instance_path": "/0/context"
+    }
+  ]
+}
