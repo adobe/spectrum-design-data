@@ -39,6 +39,7 @@ export const LIFECYCLE_KINDS: Record<NotificationKindId, LifecyclePolicy> = {
   colorRole: { planned: "Phase 2" },
   style: STUDIO_ONLY,
   structure: STUDIO_ONLY,
+  preset: STUDIO_ONLY,
   formula: STUDIO_ONLY,
   rule: STUDIO_ONLY,
   interpolation: STUDIO_ONLY,

@@ -30,6 +30,7 @@ import {
   setPreviewParameterAtom,
 } from "../modes/previewState";
 import { modeSetsAtom } from "../modes/documentState";
+import { activePresetSizingAtom } from "../modes/presetState";
 import { editModeAtom } from "../../state/view/editMode";
 import { rulesAtom } from "../logic/library";
 import { interpolationsAtom, scaleTypesAtom } from "../logic/scaleTypeLibrary";
@@ -648,7 +649,10 @@ export const resolvedTypographyDocumentAtom = atom((get) =>
     get(typographyDocumentAtom),
     get(activeModesAtom),
     get(previewOverridesAtom),
-    { modeSets: get(modeSetsAtom) },
+    {
+      modeSets: get(modeSetsAtom),
+      presetSizing: get(activePresetSizingAtom).sizing,
+    },
   ),
 );
 

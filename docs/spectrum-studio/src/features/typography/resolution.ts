@@ -11,12 +11,19 @@ export function resolveTypographyDocument(
   base: TypographyDocument,
   modes: readonly Mode[],
   preview?: PreviewOverrides,
-  { modeSets }: { modeSets?: ModeSet[] } = {},
+  {
+    modeSets,
+    presetSizing,
+  }: {
+    modeSets?: ModeSet[];
+    presetSizing?: { componentSize: number; textSize: number };
+  } = {},
 ): TypographyDocument {
   let resolved = base;
   const sizing = resolveSizingFactors(
     resolveModeParameterValues({ typography: base }, modes, preview, {
       modeSets,
+      presetSizing,
     }),
   );
   const textSize = sizing.status === "ready" ? sizing.textSize : Number.NaN;

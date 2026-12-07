@@ -80,6 +80,7 @@ export type FoundationKind =
   | "rule"
   | "scale-type"
   | "interpolation"
+  | "preset"
   | "taxonomy"
   | "structure"
   | "style";

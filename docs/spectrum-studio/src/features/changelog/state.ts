@@ -66,6 +66,8 @@ import {
   scaleTypesAtom,
 } from "../logic/scaleTypeLibrary";
 import { removeInterpolationWithFallbackAtom } from "../logic/interpolationReferences";
+import { presetsDocumentAtom } from "../modes/presetDocumentState";
+import { PRESETS_DEFAULTS } from "../modes/presets";
 import { removeScaleTypeWithFallbackAtom } from "../logic/scaleTypeReferences";
 import {
   defaultColorDocument,
@@ -962,6 +964,18 @@ export const revertChangeItemAtom = atom(null, (get, set, item: ChangeItem) => {
     return;
   }
   if (item.topic === "logic") {
+    if (item.sourceKind === "preset") {
+      const document = get(presetsDocumentAtom);
+      set(presetsDocumentAtom, {
+        ...document,
+        presets: restoreObject(
+          structuredClone(PRESETS_DEFAULTS.presets),
+          document.presets,
+          item.id,
+        ),
+      });
+      return;
+    }
     if (item.sourceKind === "scale-type") {
       if (!SCALE_TYPE_DEFAULTS.some((scaleType) => scaleType.id === item.id))
         set(removeScaleTypeWithFallbackAtom, item.id);
@@ -1293,6 +1307,7 @@ export const revertChangeTopicAtom = atom(
       set(rulesAtom, structuredClone([...RULE_DEFAULTS]));
       set(scaleTypesAtom, structuredClone([...SCALE_TYPE_DEFAULTS]));
       set(interpolationsAtom, structuredClone([...INTERPOLATION_DEFAULTS]));
+      set(presetsDocumentAtom, structuredClone(PRESETS_DEFAULTS));
       repointToShippedRules(get, set);
       return;
     }

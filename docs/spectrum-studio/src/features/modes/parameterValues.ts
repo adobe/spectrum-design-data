@@ -5,6 +5,7 @@ import { foundationDocumentsAtom } from "./foundationDocuments";
 import { previewOverridesAtom } from "./previewState";
 import { modeSetsAtom } from "./documentState";
 import { resolveModeParameterValues } from "./parameterResolution";
+import { activePresetSizingAtom } from "./presetState";
 export {
   resolveModeParameterValues,
   type ModeParameterValues,
@@ -15,6 +16,9 @@ export const modeParameterValuesAtom = atom((get) =>
     get(foundationDocumentsAtom),
     get(activeModesAtom),
     get(previewOverridesAtom),
-    { modeSets: get(modeSetsAtom) },
+    {
+      modeSets: get(modeSetsAtom),
+      presetSizing: get(activePresetSizingAtom).sizing,
+    },
   ),
 );

@@ -93,6 +93,13 @@ const navItems: readonly (NavSidebarItem | NavSidebarSection)[] = [
         Icon: getCategoryIcon("rules"),
       },
       { id: "modes", label: "Modes", Icon: getCategoryIcon("modes") },
+      {
+        id: "presets",
+        label: "Presets",
+        Icon: getCategoryIcon("presets"),
+        status: "TBD",
+        statusVariant: "notice",
+      },
     ],
   },
   {

@@ -42,6 +42,7 @@ const pages: Record<string, ComponentType> = {
   platforms: lazy(() => import("./Platforms")),
   themes: lazy(() => import("./Themes")),
   modes: lazy(() => import("./Modes")),
+  presets: lazy(() => import("./Presets")),
   skills: lazy(() => import("./Skills")),
   components: lazy(() => import("./Components")),
   settings: lazy(() => import("./Settings")),

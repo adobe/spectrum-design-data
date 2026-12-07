@@ -163,6 +163,7 @@ export const Sections: Story = {
       "Formulas",
       "Rules",
       "Modes",
+      "Presets",
       "Tokens",
       "Registry",
       "Skills",
@@ -186,6 +187,8 @@ export const Sections: Story = {
         nav.queryByRole("link", { name: label, exact: true }),
       ).toBeNull();
     }
+    await userEvent.click(nav.getByRole("link", { name: /^Presets\b/ }));
+    await expect(args.onPageChange).toHaveBeenLastCalledWith("presets");
     await userEvent.click(nav.getByRole("link", { name: /^Rules\b/ }));
     await expect(args.onPageChange).toHaveBeenLastCalledWith("rules");
     await expect(nav.getByRole("link", { name: /^Rules\b/ })).toHaveAttribute(

@@ -228,6 +228,12 @@ import {
   foundationParameterSettingsAtom,
 } from "../modes/foundationSettingsState";
 import type { NumericSource } from "./numericProposal";
+import { presetsDocumentAtom } from "../modes/presetDocumentState";
+import {
+  isPresetsDocument,
+  PRESETS_DEFAULTS,
+  type PresetsDocument,
+} from "../modes/presets";
 
 export interface EditSessionSnapshot {
   styles?: StylesDocument;
@@ -258,6 +264,8 @@ export interface EditSessionSnapshot {
   platforms: Platform[];
   adaptiveClaims: AdaptiveClaims;
   foundationParameterSettings?: FoundationParameterSettings;
+  /** Optional so snapshots saved before Presets existed stay valid. */
+  presets?: PresetsDocument;
 }
 
 const optionalSnapshotField =
@@ -289,6 +297,7 @@ const snapshotValidators = {
     isFoundationParameterSettings,
   ),
   adaptiveClaims: isAdaptiveClaims,
+  presets: optionalSnapshotField(isPresetsDocument),
 } satisfies Record<keyof EditSessionSnapshot, (value: unknown) => boolean>;
 
 export function isSnapshot(data: unknown): data is EditSessionSnapshot | null {
@@ -398,6 +407,7 @@ function captureSourceSnapshot(get: Getter): EditSessionSnapshot {
     platforms: get(platformsAtom),
     adaptiveClaims: get(adaptiveClaimsAtom),
     foundationParameterSettings: get(foundationParameterSettingsAtom),
+    presets: get(presetsDocumentAtom),
   };
   return snapshot;
 }
@@ -452,6 +462,7 @@ export function createDefaultSnapshot(): EditSessionSnapshot {
     platforms: structuredClone([...PLATFORM_DEFAULTS]),
     adaptiveClaims: { ...ADAPTIVE_CLAIM_DEFAULTS },
     foundationParameterSettings: foundationParameterDefaults(),
+    presets: structuredClone(PRESETS_DEFAULTS),
   };
 }
 
@@ -815,6 +826,10 @@ export const restoreAuthoringSnapshotAtom = atom(
         foundationParameterSettingsAtom,
         snapshot.foundationParameterSettings ??
           foundationParameterDefaults(snapshot.adaptiveClaims),
+      );
+      set(
+        presetsDocumentAtom,
+        snapshot.presets ?? structuredClone(PRESETS_DEFAULTS),
       );
       set(
         modeSelectionAtom,

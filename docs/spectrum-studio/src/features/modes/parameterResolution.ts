@@ -18,7 +18,14 @@ export function resolveModeParameterValues(
   documents: FoundationDocuments,
   modes: readonly Mode[],
   preview?: PreviewOverrides,
-  { modeSets }: { modeSets?: ModeSet[] } = {},
+  {
+    modeSets,
+    presetSizing,
+  }: {
+    modeSets?: ModeSet[];
+    /** Preview-only preset multipliers, stacked on the resolved sizing. */
+    presetSizing?: { componentSize: number; textSize: number };
+  } = {},
 ): ModeParameterValues {
   const owners = modeSets ? parameterOwners(modeSets) : undefined;
   const values: ModeParameterValues = {};
@@ -53,7 +60,11 @@ export function resolveModeParameterValues(
       if (override !== undefined) value = override;
     }
     // These are modal baselines, not replacement-style adaptive previews.
-    values[id] = typeof value === "number" ? value : Number.NaN;
+    const factor =
+      id === "size.componentSize"
+        ? presetSizing?.componentSize
+        : presetSizing?.textSize;
+    values[id] = typeof value === "number" ? value * (factor ?? 1) : Number.NaN;
   }
   return values;
 }

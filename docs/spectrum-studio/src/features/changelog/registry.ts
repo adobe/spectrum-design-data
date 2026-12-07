@@ -132,6 +132,13 @@ export const CHANGE_DOMAINS = {
     label: "Interpolations",
     sourceKind: "interpolation",
   },
+  presets: {
+    topic: "logic",
+    category: "presets",
+    label: "Presets",
+    sourceKind: "preset",
+    collection: "presets",
+  },
   modeSets: {
     topic: "modes",
     category: "modes",

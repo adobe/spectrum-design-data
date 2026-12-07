@@ -71,6 +71,7 @@ export const NOTIFICATION_KINDS = {
   font: { noun: "Font", tier: "item" },
   shadowLayer: { noun: "Shadow layer", tier: "part" },
   modeSet: { noun: "Mode set", tier: "item" },
+  preset: { noun: "Preset", tier: "item" },
   formula: { noun: "Formula", tier: "item" },
   rule: { noun: "Rule", tier: "item" },
   interpolation: { noun: "Interpolation", tier: "item" },

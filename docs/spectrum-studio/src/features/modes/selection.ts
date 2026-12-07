@@ -14,6 +14,8 @@ import {
   previewOverridesAtom,
   clearPreviewParametersAtom,
 } from "./previewState";
+import { activePresetIdAtom, presetsDocumentAtom } from "./presetDocumentState";
+import { isModeSupported } from "./presets";
 
 export const MODE_SELECTION_SCHEMA_VERSION = 1;
 
@@ -75,6 +77,11 @@ export const selectModeAtom = atom(
       (modeSet && resolveActiveMode(modeSet, selection)?.id === input.modeId)
     )
       return;
+    const presetId = get(activePresetIdAtom);
+    const preset = presetId
+      ? get(presetsDocumentAtom).presets.find((item) => item.id === presetId)
+      : undefined;
+    if (modeSet && !isModeSupported(preset, modeSet, input.modeId)) return;
     set(modeSelectionAtom, {
       ...selection,
       [input.modeSetKey]: input.modeId,

@@ -16,6 +16,7 @@ import {
 import { style } from "@react-spectrum/s2/style" with { type: "macro" };
 import Search from "@react-spectrum/s2/icons/Search";
 import { CategoryIcon } from "./CategoryIcon";
+import { PresetPicker } from "./PresetPicker";
 import Edit from "@react-spectrum/s2/icons/Edit";
 import Saturation from "@react-spectrum/s2/icons/Saturation";
 import appLogo from "../assets/Adobe_logo.svg";
@@ -194,6 +195,7 @@ export function TopBar() {
             <PickerItem id="theme-2">Aether</PickerItem>
             <PickerItem id="theme-3">Express</PickerItem>
           </Picker>
+          <PresetPicker />
           <span className={branchStyles}>
             {isEditMode ? `${BRANCH_NAME}` : `${VERSION}`}
           </span>

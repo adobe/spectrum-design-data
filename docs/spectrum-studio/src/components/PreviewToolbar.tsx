@@ -2,7 +2,7 @@
 import { style } from "@react-spectrum/s2/style" with { type: "macro" };
 import { useAtomValue, useSetAtom } from "jotai";
 import { useLayoutEffect, useRef, useState } from "react";
-import { modeSetsAtom } from "../features/modes/state";
+import { presetVisibleModeSetsAtom } from "../features/modes/presetState";
 import { displayedModeIdsAtom, resetModeAtom } from "../features/modes/preview";
 import { AdaptiveControlsMenu } from "./AdaptiveControlsMenu";
 import { ModeSetControl } from "./ModeSetControl";
@@ -27,7 +27,7 @@ export function PreviewToolbar({
   placement?: "overlay" | "header";
   showAdaptiveControls?: boolean;
 }) {
-  const sets = useAtomValue(modeSetsAtom);
+  const sets = useAtomValue(presetVisibleModeSetsAtom);
   const displayed = useAtomValue(displayedModeIdsAtom);
   const reset = useSetAtom(resetModeAtom);
   const wrapper = useRef<HTMLDivElement>(null);
