@@ -56,6 +56,10 @@ node tools/platform-usage/report.mjs --cli path/to/design-data   # platform repo
 `platform doctor` runs the manifest, recipe-binding, extension, pin, CLI-version and registry
 checks and ends with `0 error(s), 0 warning(s)` when clean. It exits 1 on an error.
 
+If you edit `platforms/ios/extensions/tokens/`, regenerate the own-records fixture:
+`UPDATE_OWN_RECORDS=1 node --test --test-name-pattern 'committed set' .github/scripts/ios-manifest-tokens.test.mjs`
+(the DESIGN_DATA_CLI env var or `sdk/target/debug/design-data` must exist).
+
 ## What CI runs
 
 From `.github/ci-targets.json` (the ones that look at platforms):

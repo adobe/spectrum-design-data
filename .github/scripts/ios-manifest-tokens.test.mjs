@@ -62,6 +62,8 @@ const ownRecordsFixture = join(
   repo,
   ".github/scripts/fixtures/ios-own-records.json",
 );
+const regenerate =
+  "UPDATE_OWN_RECORDS=1 node --test --test-name-pattern 'committed set' .github/scripts/ios-manifest-tokens.test.mjs";
 const queryAll = (...extra) =>
   JSON.parse(
     run("query", ...extra, "--filter", "property=*", "--format", "json"),
@@ -411,7 +413,7 @@ test("the iOS-own records are the committed set", () => {
   // extension files; regenerate the fixture with UPDATE_OWN_RECORDS=1 and review the diff.
   const keys = platformFiles("tokens").flat().map(recordKey).sort();
   if (process.env.UPDATE_OWN_RECORDS) {
-    writeFileSync(ownRecordsFixture, `${JSON.stringify(keys, null, 0)}\n`);
+    writeFileSync(ownRecordsFixture, `${JSON.stringify(keys, null, 2)}\n`);
   }
   const want = JSON.parse(readFileSync(ownRecordsFixture, "utf8"));
   const count = (list) =>
@@ -420,6 +422,7 @@ test("the iOS-own records are the committed set", () => {
   const wanted = count(want);
   const diff = (a, b) =>
     [...a].filter(([k, n]) => n > (b.get(k) ?? 0)).map(([k]) => k);
-  assert.deepEqual(diff(wanted, have), [], "own records removed");
-  assert.deepEqual(diff(have, wanted), [], "own records added");
+  const fix = `regenerate with: ${regenerate}`;
+  assert.deepEqual(diff(wanted, have), [], `own records removed; ${fix}`);
+  assert.deepEqual(diff(have, wanted), [], `own records added; ${fix}`);
 });
