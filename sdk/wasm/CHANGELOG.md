@@ -1,5 +1,25 @@
 # @adobe/design-data-wasm
 
+## 0.46.2
+
+### Patch Changes
+
+- [#2448](https://github.com/adobe/spectrum-design-data/pull/2448) [`38bd86b`](https://github.com/adobe/spectrum-design-data/commit/38bd86bb446caf6519d5794ea1f776713ed38cfa) Thanks [@GarthDB](https://github.com/GarthDB)! - Draw the calendar's previous and next buttons and its help text.
+
+  Each month now has a header row of equal height. The first month draws an
+  in-field-button before its title and the last month draws one after it (a
+  single month draws both). A new `description` option draws help text under the
+  first month, negative when `isError` is true. The previous button's chevron
+  points left and the next button's points right, and both buttons are 32 px.
+
+- [#2459](https://github.com/adobe/spectrum-design-data/pull/2459) [`38fb8cd`](https://github.com/adobe/spectrum-design-data/commit/38fb8cde571a0bc133383567b0729a9402836901) Thanks [@GarthDB](https://github.com/GarthDB)! - Checkbox and radio-button relationships now describe their fill colors as `color` plus
+  `attribute: background` instead of the fused `background-color` property, and the checkbox
+  and radio-button recipes select by that attribute.
+  The gray-25 mark drawn on the selected control is its own record on its own part: the
+  `checkmark` and `dash` parts (`attribute: content`) for checkbox and the `selection-indicator`
+  part (`attribute: background`) for radio-button.
+  Rendered output is unchanged.
+
 ## 0.46.1
 
 ### Patch Changes
