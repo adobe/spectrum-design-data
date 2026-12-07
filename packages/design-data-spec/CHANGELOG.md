@@ -1,5 +1,35 @@
 # @adobe/design-data-spec
 
+## 7.18.0
+
+### Minor Changes
+
+- [#2434](https://github.com/adobe/spectrum-design-data/pull/2434) [`daaab61`](https://github.com/adobe/spectrum-design-data/commit/daaab615fc539ad950732f435dc4afa3e033b1c5) Thanks [@GarthDB](https://github.com/GarthDB)! - A platform manifest can now list what it ships with `includeNames`, instead of excluding what it
+  does not. It takes token legacy keys (one name keeps a token's desktop, mobile and color-scheme
+  variants together) and relationship uuids, inline or as a JSON file next to the manifest. It
+  applies after `include` and before `exclude`, `overrides` and extensions. A record the foundation
+  adds later then stays out of the platform until the platform names it.
+
+  A name that matches no foundation token or relationship is an error (new rule SPEC-133), so a typo
+  or a renamed record is caught.
+
+  `design-data platform names [id]` prints the foundation names a platform ships (not the records it
+  adds in `extensions/`) in the same shape, so a platform can convert an `exclude` manifest and check
+  that the applied set did not change. Duplicate names, and a names file that is not inside the
+  platform directory, are errors.
+
+- [#2456](https://github.com/adobe/spectrum-design-data/pull/2456) [`ee1fedf`](https://github.com/adobe/spectrum-design-data/commit/ee1fedf929c8431b27d3e11a2c5567062b104bcf) Thanks [@GarthDB](https://github.com/GarthDB)! - A nested component part's `with` can now carry `iconRotation` (0, 90, 180 or 270, clockwise), which
+  sets the rotation of the nested component's content icons about their center and replaces the icon
+  part's own `rotation`. It needs `with.icon` (SPEC-089 reports it otherwise, and for any other value)
+  and is not mirrored by writing direction. A slot fill's `options.iconRotation` is ignored. With the
+  `chevron` icon, `180` points left and `0` right.
+
+- [#2449](https://github.com/adobe/spectrum-design-data/pull/2449) [`2c00fbb`](https://github.com/adobe/spectrum-design-data/commit/2c00fbbcc87fbcb83c4df65bbed945aabfea776c) Thanks [@GarthDB](https://github.com/GarthDB)! - A nested component part's `with.icon` can now name an icon, such as `"chevron-left"`, instead of
+  only `true`. The name is looked up in the `workflow` set, then the `ui` set, and replaces the nested
+  component's content icons the way a request icon does (upright; size and color unchanged). `true`
+  behaves as before. A name in neither set is a SPEC-085 error when the icon catalog is loaded; a
+  renderer draws the placeholder with a diagnostic. SPEC-089 accepts a kebab-case name.
+
 ## 7.17.0
 
 ### Minor Changes

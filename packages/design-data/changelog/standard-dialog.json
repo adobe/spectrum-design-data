@@ -356,6 +356,26 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.20.0",
+      "version": "3.2.0",
+      "bump": "minor",
+      "date": "2026-12-06",
+      "commit": "69dacc6973bfc45b1f7ce50acabac3cdc30d43fe",
+      "commits": [
+        {
+          "commit": "efbd71d22426fd744e33ff6e07a10f5a3c9f41b4",
+          "date": "2026-12-06",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2438,"title":"feat(design-data): draw the cover image in standard-dialog and coach-mark","url":"https://github.com/adobe/spectrum-design-data/pull/2438"},
+          "entries": [
+            {"id":"efbd71d2-0","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"standard-dialog/anatomy/cover-image","name":"cover-image","fields":[{"path":"presentWhen.options.showImage","after":true}]},
+            {"id":"efbd71d2-1","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"standard-dialog/visual/parts/container","name":"container","fields":[{"path":"children","before":["header","body","footer"],"after":["cover-image","header","body","footer"]},{"path":"props.paddingBlockStart","before":{"relationship":{"property":"padding","part":"container"}},"after":[{"when":{"options":{"showImage":true}},"value":0},{"relationship":{"property":"padding","part":"container"}}]}]},
+            {"id":"efbd71d2-2","kind":"visual-part","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":[],"record":"standard-dialog/visual/parts/cover-image","name":"cover-image","fields":[]},
+            {"id":"efbd71d2-3","kind":"visual","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"standard-dialog/visual/notVisual","name":"notVisual","fields":[{"path":"notVisual","before":["isOpen","showImage","footerContent","primaryActionLabel","secondaryActionLabel","cancelActionLabel","hideCloseButton"],"after":["isOpen","footerContent","primaryActionLabel","secondaryActionLabel","cancelActionLabel","hideCloseButton"]}]}
+          ]
+        }
+      ]
     }
   ]
 }
