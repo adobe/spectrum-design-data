@@ -893,6 +893,140 @@
           "focused": 0
         }
       ]
+    },
+    {
+      "name": "a reopened list searches from where an open would focus, not from the item focused before it closed",
+      "start": {
+        "selectionMode": "single",
+        "isOpen": false,
+        "items": [
+          {
+            "label": "Apple"
+          },
+          {
+            "label": "Banana"
+          },
+          {
+            "label": "Blueberry"
+          },
+          {
+            "label": "Cherry",
+            "isDisabled": true
+          },
+          {
+            "label": "Cranberry"
+          },
+          {
+            "label": "Date"
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "input"
+        },
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "intent": "dismiss"
+        },
+        {
+          "intent": "input"
+        },
+        {
+          "type": "b"
+        }
+      ],
+      "expect": [
+        {
+          "after": 4,
+          "focus": "input",
+          "focused": 2,
+          "activeDescendant": 2
+        },
+        {
+          "after": 6,
+          "focus": "input",
+          "activeDescendant": null,
+          "facets": {
+            "open": true
+          }
+        },
+        {
+          "after": 7,
+          "focus": "input",
+          "focused": 1,
+          "activeDescendant": 1
+        }
+      ]
+    },
+    {
+      "name": "a miss on a reopened list leaves the focus and the active item as they were",
+      "start": {
+        "selectionMode": "single",
+        "isOpen": false,
+        "items": [
+          {
+            "label": "Apple"
+          },
+          {
+            "label": "Banana"
+          },
+          {
+            "label": "Blueberry"
+          },
+          {
+            "label": "Cherry",
+            "isDisabled": true
+          },
+          {
+            "label": "Cranberry"
+          },
+          {
+            "label": "Date"
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "input"
+        },
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "intent": "dismiss"
+        },
+        {
+          "intent": "input"
+        },
+        {
+          "type": "z"
+        }
+      ],
+      "expect": [
+        {
+          "after": 7,
+          "focus": "input",
+          "focused": 2,
+          "activeDescendant": null
+        }
+      ]
     }
   ]
 }

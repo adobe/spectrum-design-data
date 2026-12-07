@@ -2,7 +2,7 @@
   "description": "A menu popup with typeahead: typed characters move the roving focus by label. Runs against the real web bindings.",
   "contract": {
     "component": "menu-popup-fixture-typeahead",
-    "state": ["isOpen", "selectionMode"],
+    "state": ["isOpen", "selectionMode", "isDisabled"],
     "facets": {
       "open": {
         "from": "isOpen",
@@ -19,6 +19,13 @@
           "single": {}
         },
         "order": "first match wins"
+      },
+      "groupDisabled": {
+        "from": "isDisabled",
+        "values": {
+          "false": false,
+          "true": true
+        }
       }
     },
     "overlay": {
@@ -155,6 +162,10 @@
         "last": true,
         "skip": {
           "facet": "disabled",
+          "is": "true"
+        },
+        "skipAll": {
+          "facet": "groupDisabled",
           "is": "true"
         }
       },
@@ -864,6 +875,48 @@
         },
         {
           "after": 4,
+          "focus": "item",
+          "focused": 0
+        }
+      ]
+    },
+    {
+      "name": "a disabled collection takes no typeahead: traversal skipAll skips every item",
+      "start": {
+        "selectionMode": "single",
+        "isOpen": true,
+        "items": [
+          {
+            "label": "Apple"
+          },
+          {
+            "label": "Banana"
+          },
+          {
+            "label": "Blueberry"
+          },
+          {
+            "label": "Cherry",
+            "isDisabled": true
+          },
+          {
+            "label": "Cranberry"
+          },
+          {
+            "label": "Date"
+          }
+        ],
+        "focused": 0,
+        "isDisabled": true
+      },
+      "steps": [
+        {
+          "type": "d"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
           "focus": "item",
           "focused": 0
         }

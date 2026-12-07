@@ -922,6 +922,10 @@
                     "minLength": 1,
                     "maxLength": 1,
                     "description": "One printable character typed on the contract (a space is printable; the runner rejects a control character). The runner raises `typeahead`; a collection with `typeahead` moves its focus by the label, any other contract ignores it unless a transition handles `typeahead`."
+                  },
+                  "in": {
+                    "$ref": "#/$defs/name",
+                    "description": "A composing contract: type in the composed session of this alias (a key of `composes`) instead of the host."
                   }
                 },
                 "additionalProperties": false

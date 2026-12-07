@@ -574,3 +574,34 @@ fn a_type_step_on_a_collection_without_typeahead_does_nothing() {
     v[0]["expect"] = json!([{ "after": 1, "focused": 0 }]);
     assert_eq!(failures(&c, &v, &web()), 0);
 }
+
+#[test]
+fn check_contract_reports_a_bad_typeahead() {
+    let (mut c, _) = fixture("typeahead-menu");
+    assert!(check_contract(&c, &patterns(), None)
+        .iter()
+        .all(|i| i.contains("no `pins`")));
+    c["collection"]["typeahead"]["option"] = json!("title");
+    let issues = check_contract(&c, &patterns(), None).join("\n");
+    assert!(issues.contains("item option 'title'"), "{issues}");
+    c["collection"]["typeahead"] = json!({ "option": "label", "resetMs": 0 });
+    let issues = check_contract(&c, &patterns(), None).join("\n");
+    assert!(issues.contains("typeahead.resetMs`"), "{issues}");
+}
+
+/// A collection that is not a popup has no open state: `type` always searches it.
+#[test]
+fn typeahead_searches_a_collection_that_is_not_a_popup() {
+    let (mut c, mut v) = fixture("typeahead-menu");
+    for k in ["overlay", "relations", "transitions"] {
+        c.as_object_mut().unwrap().remove(k);
+    }
+    for k in ["selectAndClose", "itemRole"] {
+        c["collection"].as_object_mut().unwrap().remove(k);
+    }
+    v.truncate(1);
+    v[0]["start"].as_object_mut().unwrap().remove("isOpen");
+    v[0]["steps"] = json!([{ "type": "d" }]);
+    v[0]["expect"] = json!([{ "after": 1, "focused": 5 }]);
+    assert_eq!(failures(&c, &v, &web()), 0);
+}

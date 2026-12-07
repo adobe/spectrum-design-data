@@ -647,7 +647,20 @@ impl<'a> Group<'a> {
         }
         self.typed.push(ch.to_ascii_lowercase());
         self.typed_at = now;
-        self.all_skipped = false;
+        let skip_all = |g: &Self| -> Result<bool, String> {
+            match g.col().pointer("/traversal/skipAll") {
+                Some(guard) => holds(guard, group_facets),
+                None => Ok(false),
+            }
+        };
+        self.all_skipped = skip_all(self)?;
+        // A virtually focused list with no item focused (it just opened) starts where an open
+        // would put the focus, not where it was when the list closed.
+        let kept = self.focus;
+        if self.virtual_focus && !self.active {
+            self.focus_on_open()?;
+            self.all_skipped = skip_all(self)?;
+        }
         let visible = self.visible()?;
         let from = visible.iter().position(|v| *v == self.focus).unwrap_or(0);
         let mut target = None;
@@ -660,6 +673,9 @@ impl<'a> Group<'a> {
                 target = Some(at);
                 break;
             }
+        }
+        if target.is_none() {
+            self.focus = kept;
         }
         self.land(group_facets, target)
     }

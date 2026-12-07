@@ -1712,6 +1712,21 @@ pub fn check_contract(
                 );
             }
         }
+        if let Some(t) = c.get("typeahead") {
+            let option = t.get("option").and_then(Value::as_str).unwrap_or_default();
+            if let Some(Value::Object(item)) = c.get("item") {
+                let listed = item.get("state").and_then(Value::as_array);
+                if !listed.is_some_and(|l| l.iter().any(|s| s.as_str() == Some(option))) {
+                    out.push(format!("`collection.typeahead` reads item option '{option}', which the item's `state` does not list"));
+                }
+            }
+            if t.get("resetMs")
+                .and_then(Value::as_u64)
+                .is_none_or(|n| n < 1)
+            {
+                out.push("`collection.typeahead.resetMs` must be a positive whole number".into());
+            }
+        }
         if let Some(r) = c.get("itemRole") {
             let facet = r.get("facet").and_then(Value::as_str).unwrap_or_default();
             if !m.facets.contains_key(facet) {
