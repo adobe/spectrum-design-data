@@ -52,6 +52,8 @@ pub struct ComponentStatus {
     pub colliding_identities: usize,
     /// Records whose `scope.property` carries structure.
     pub structured_property_records: usize,
+    /// The component declares `lifecycle.deprecatedIn`: an archive, outside the identity goal.
+    pub deprecated: bool,
     pub has_recipe: bool,
     /// L3 does not apply: exactly one declared anatomy part, named `text`, and no visual recipe.
     pub l3_not_applicable: bool,
@@ -161,6 +163,7 @@ pub fn status_report(graph: &TokenGraph) -> Vec<ComponentStatus> {
             unstructured_records: 0,
             colliding_identities: 0,
             structured_property_records: 0,
+            deprecated: false,
             has_recipe: false,
             l3_not_applicable: false,
             context_selectors: 0,
@@ -205,10 +208,10 @@ pub fn status_report(graph: &TokenGraph) -> Vec<ComponentStatus> {
                 .or_default()
                 .insert(str_of(raw, "context").map(str::to_string));
         }
-        let deprecated = decl
+        s.deprecated = decl
             .and_then(|c| c.raw.pointer("/lifecycle/deprecatedIn"))
             .is_some_and(|v| !v.is_null());
-        if !deprecated {
+        if !s.deprecated {
             s.colliding_identities = identities.values().filter(|c| c.len() > 1).count();
         }
         for v in graph.visuals.iter().filter(|v| v.component == name) {
@@ -319,6 +322,7 @@ mod tests {
         assert_eq!(status_report(&g)[0].colliding_identities, 1);
         g.components[0].raw["lifecycle"] = json!({"deprecatedIn": "3.0.0"});
         assert_eq!(status_report(&g)[0].colliding_identities, 0);
+        assert!(status_report(&g)[0].deprecated);
     }
 
     fn level(g: &TokenGraph) -> u8 {
