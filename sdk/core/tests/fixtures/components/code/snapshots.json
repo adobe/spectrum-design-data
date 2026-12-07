@@ -1,4 +1,6 @@
 {
-  "emphasis=\"emphasized\"": "050b6a7dbc5d2987",
-  "emphasis=\"strong\"": "f3020eaf9465b30b"
+  "emphasis=\"emphasized\",script=\"cjk\"": "39aefef8bce9cdd4",
+  "emphasis=\"emphasized\",script=\"latin\"": "3da682aceeff7ba3",
+  "emphasis=\"strong\",script=\"cjk\"": "ee86e865c9720e20",
+  "emphasis=\"strong\",script=\"latin\"": "cb188e559152ffb3"
 }
