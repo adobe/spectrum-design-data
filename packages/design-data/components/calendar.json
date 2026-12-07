@@ -251,12 +251,12 @@
     {
       "name": "previous-button",
       "component": "in-field-button",
-      "description": "Quiet action-button (component action-button with isQuiet true) that moves to the previous month. Drawn on the first visible month."
+      "description": "In-field button (component in-field-button, drawn with its gray fill) with a chevron that moves to the previous month. Drawn on the first visible month."
     },
     {
       "name": "next-button",
       "component": "in-field-button",
-      "description": "Quiet action-button (component action-button with isQuiet true) that moves to the next month. Drawn on the last visible month."
+      "description": "In-field button (component in-field-button, drawn with its gray fill) with a chevron that moves to the next month. Drawn on the last visible month."
     },
     {
       "name": "month",
