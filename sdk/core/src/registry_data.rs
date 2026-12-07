@@ -1491,9 +1491,15 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     {
       "id": "month",
       "label": "Month",
-      "description": "One month of a calendar: its title, weekday grid and day grid",
+      "description": "One month of a calendar: its header, weekday grid and day grid",
       "usedIn": ["s2-docs"],
       "aliases": ["calendar-grid"]
+    },
+    {
+      "id": "month-header",
+      "label": "Month Header",
+      "description": "Row above a calendar month's grids: the previous button, the month title and the next button",
+      "usedIn": ["s2-docs"]
     },
     {
       "id": "weekday-grid",
