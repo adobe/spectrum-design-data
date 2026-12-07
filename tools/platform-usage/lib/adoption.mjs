@@ -9,15 +9,18 @@
 // governing permissions and limitations under the License.
 
 import { execFile } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import {
   existsSync,
+  lstatSync,
   mkdirSync,
   readFileSync,
+  realpathSync,
   renameSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { basename, dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv from "ajv";
 import { format, resolveConfig } from "prettier";
@@ -35,6 +38,7 @@ export const PER_PAGE = 100;
 export const RESULT_CAP = 1000;
 const MAX_RETRY_AFTER_S = 120;
 const MAX_TRIES = 5;
+const MAX_FILE_BYTES = 1024 * 1024;
 
 // Exit codes: 1 usage/config, 3 network/HTTP, 4 malformed response.
 export class AdoptionError extends Error {
@@ -113,20 +117,54 @@ export function buildQueries() {
   return q;
 }
 
-/** Default runner: the GitHub CLI's own auth, nothing else. */
-export const ghRunner = (args) =>
+// Variables that redirect gh to another host or change its output; GH_TOKEN and GITHUB_TOKEN pass through, but only ever to github.com (every call names the host).
+const STRIP_ENV = [
+  "GH_HOST",
+  "GH_ENTERPRISE_TOKEN",
+  "GITHUB_ENTERPRISE_TOKEN",
+  "GH_REPO",
+  "GH_DEBUG",
+  "GH_FORCE_TTY",
+];
+export const HOST = "github.com";
+export const REQUEST_TIMEOUT_MS = 60_000;
+
+export function ghEnv(env = process.env) {
+  const out = { ...env };
+  for (const k of STRIP_ENV) delete out[k];
+  return { ...out, GH_PROMPT_DISABLED: "1", GH_PAGER: "", NO_COLOR: "1" };
+}
+
+/** Default runner: the GitHub CLI's own auth, a sanitized environment, a timeout. */
+export const ghRunner = (
+  args,
+  { bin = "gh", timeoutMs = REQUEST_TIMEOUT_MS, env = process.env } = {},
+) =>
   new Promise((res, rej) =>
     execFile(
-      "gh",
+      bin,
       args,
-      { maxBuffer: 64 * 1024 * 1024 },
+      { maxBuffer: 64 * 1024 * 1024, timeout: timeoutMs, env: ghEnv(env) },
       (err, stdout, stderr) => {
         if (err && err.code === "ENOENT")
           return rej(new AdoptionError(1, "gh CLI not found on PATH"));
+        if (err && err.killed)
+          return rej(
+            new AdoptionError(
+              3,
+              `search timed out after ${Math.round(timeoutMs / 1000)}s`,
+            ),
+          );
         res({ code: err ? (err.code ?? 1) : 0, stdout, stderr });
       },
     ),
   );
+
+/** The message and exit code for any error; an unexpected error shows only its code. */
+export const describeError = (e) =>
+  e instanceof AdoptionError
+    ? { message: e.message, code: e.code }
+    : { message: `error: ${e?.code ?? "failed"}`, code: 1 };
 
 /** Split `gh api -i` output into status, headers (lower-cased) and body. */
 export function parseResponse(stdout) {
@@ -144,10 +182,35 @@ export function parseResponse(stdout) {
   return { status: Number(m[2]), headers, body: m[4] };
 }
 
+/** Seconds to wait for a rate-limited response, or null when it is not a rate limit. */
+export function rateLimitWait(res, attempt, now) {
+  const h = res.headers;
+  const raw = h["retry-after"];
+  const limited =
+    raw !== undefined ||
+    h["x-ratelimit-remaining"] === "0" ||
+    /rate limit/i.test(res.body ?? "");
+  if (!limited) return null;
+  if (raw !== undefined) {
+    const n = Number(raw);
+    if (raw.trim() !== "" && !Number.isNaN(n)) {
+      if (n > 0) return n;
+    } else {
+      const ms = Date.parse(raw);
+      if (!Number.isNaN(ms)) return Math.max(1, Math.ceil((ms - now()) / 1000));
+    }
+  }
+  const reset = Number(h["x-ratelimit-reset"]);
+  if (h["x-ratelimit-remaining"] === "0" && reset > 0)
+    return Math.max(1, reset - Math.floor(now() / 1000));
+  return 2 ** attempt * 15;
+}
+
 /**
  * Rate-limited, retrying, read-only client over a `gh` runner. Requests are
- * spaced by `intervalMs`; 403/429 waits for Retry-After (or the reset time)
- * and gives up with exit 3 when the wait exceeds the cap.
+ * spaced by `intervalMs`; a rate-limit 403/429 waits for Retry-After (seconds
+ * or an HTTP date) or the reset time and gives up with exit 3 when the wait
+ * exceeds the cap. Any other 403 is an auth failure and stops at once.
  */
 export function makeSearch({
   run = ghRunner,
@@ -159,6 +222,8 @@ export function makeSearch({
   return async function search(q, page) {
     const args = [
       "api",
+      "--hostname",
+      HOST,
       "-i",
       "-X",
       "GET",
@@ -188,17 +253,16 @@ export function makeSearch({
         throw e;
       }
       if (res.status === 403 || res.status === 429) {
-        const ra = Number(res.headers["retry-after"]);
-        const reset = Number(res.headers["x-ratelimit-reset"]);
-        let wait;
-        if (Number.isFinite(ra) && ra > 0) wait = ra;
-        else if (res.headers["x-ratelimit-remaining"] === "0" && reset > 0)
-          wait = Math.max(1, reset - Math.floor(now() / 1000));
-        else wait = 2 ** i * 15;
+        const wait = rateLimitWait(res, i, now);
+        if (wait === null)
+          throw new AdoptionError(
+            3,
+            `search failed: HTTP ${res.status} (not a rate limit; check gh auth status)`,
+          );
         if (wait > MAX_RETRY_AFTER_S)
           throw new AdoptionError(
             3,
-            `search rate limited: wait of ${wait}s exceeds the ${MAX_RETRY_AFTER_S}s cap; rerun later`,
+            `search rate limited: wait of ${Number.isFinite(wait) ? wait + "s" : "an unbounded time"} exceeds the ${MAX_RETRY_AFTER_S}s cap; rerun later`,
           );
         if (i === MAX_TRIES - 1) break;
         await sleep(wait * 1000);
@@ -214,7 +278,11 @@ export function makeSearch({
       } catch {
         throw new AdoptionError(4, "search: response is not JSON");
       }
-      if (typeof json?.total_count !== "number" || !Array.isArray(json.items))
+      if (
+        !Number.isInteger(json?.total_count) ||
+        json.total_count < 0 ||
+        !Array.isArray(json.items)
+      )
         throw new AdoptionError(4, "search: response lacks total_count/items");
       return json;
     }
@@ -223,6 +291,7 @@ export function makeSearch({
 }
 
 const lc = (s) => s.toLowerCase();
+const FULL_NAME = /^[^/\s]+\/[^/\s]+$/;
 
 /** Run one code-search query, paging to the cap. Returns repos (full_name set) and totals. */
 export async function runQuery(search, q, { verify, maxPages }) {
@@ -237,32 +306,54 @@ export async function runQuery(search, q, { verify, maxPages }) {
     pages++;
     if (page === 1) totalCount = json.total_count;
     incomplete ||= json.incomplete_results === true;
-    for (const it of json.items) {
+    for (const [idx, it] of json.items.entries()) {
+      const at = `item ${idx} of page ${page}`;
       const name = it?.repository?.full_name;
-      if (typeof name !== "string" || !name.includes("/"))
-        throw new AdoptionError(4, "search: item without repository.full_name");
+      if (typeof name !== "string" || !FULL_NAME.test(name))
+        throw new AdoptionError(
+          4,
+          `search: ${at} has no valid repository.full_name`,
+        );
+      if (it.text_matches != null && !Array.isArray(it.text_matches))
+        throw new AdoptionError(4, `search: ${at} has malformed text_matches`);
       hits++;
+      const key = lc(name);
       if (it.repository.fork === true) continue;
-      if (lc(name) === OWN_REPO) continue;
+      if (key === OWN_REPO) continue;
       if (verify) {
-        const frags = (it.text_matches ?? []).map((t) => t.fragment ?? "");
+        const frags = (it.text_matches ?? []).map((t) =>
+          typeof t?.fragment === "string" ? t.fragment : "",
+        );
         if (frags.length && !frags.some((f) => verify.test(f))) continue;
       }
-      repos.add(name);
+      repos.add(key);
     }
     if (json.items.length < PER_PAGE || hits >= totalCount) break;
   }
-  const truncated =
-    incomplete ||
-    totalCount > RESULT_CAP ||
-    (totalCount > hits && pages >= maxPages);
+  const truncated = incomplete || totalCount > hits;
   return { repos, totalCount, truncated };
 }
 
 const owner = (name) => name.split("/")[0];
 
 /** Run every query (optionally scoped to orgs) and build one `github-public` source. */
-export async function collect({ search, date, orgs = [], maxPages = 10 }) {
+export function normalizeOrgs(orgs = []) {
+  const out = new Set();
+  for (const o of orgs) {
+    if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(o))
+      throw new AdoptionError(1, "--org must be a GitHub org name");
+    out.add(lc(o));
+  }
+  return [...out].sort();
+}
+
+export async function collect({
+  search,
+  date,
+  orgs: rawOrgs = [],
+  maxPages = 10,
+}) {
+  const orgs = normalizeOrgs(rawOrgs);
   const scopes = orgs.length ? orgs.map((o) => ` org:${o}`) : [""];
   const queries = {};
   // any = packages, CLI and manifests; mentions = the agent:* text citations.
@@ -303,7 +394,7 @@ export async function collect({ search, date, orgs = [], maxPages = 10 }) {
   return {
     source: {
       source: SOURCE,
-      scope: orgs.length ? [...orgs].sort() : ["public"],
+      scope: orgs.length ? orgs : ["public"],
       queries: sortKeys(queries),
     },
     names,
@@ -333,6 +424,13 @@ export async function render(sources, file = ADOPTION_PATH) {
   return format(text, { ...config, parser: "json", filepath: file });
 }
 
+/** A real calendar date, YYYY-MM-DD. */
+export const validDate = (d) =>
+  typeof d === "string" &&
+  /^\d{4}-\d{2}-\d{2}$/.test(d) &&
+  !Number.isNaN(Date.parse(`${d}T00:00:00Z`)) &&
+  new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10) === d;
+
 export function validateAdoption(doc) {
   const validate = new Ajv({ allErrors: true }).compile(
     JSON.parse(readFileSync(SCHEMA_PATH, "utf8")),
@@ -343,16 +441,29 @@ export function validateAdoption(doc) {
         `${e.instancePath || "/"}${e.params?.missingProperty ? "/" + e.params.missingProperty : ""} ${e.message}`,
     );
   const errors = [];
-  for (const s of doc.sources)
-    for (const [id, q] of Object.entries(s.queries))
+  const seen = new Set();
+  for (const s of doc.sources) {
+    if (seen.has(s.source)) errors.push(`duplicate source ${s.source}`);
+    seen.add(s.source);
+    for (const [id, q] of Object.entries(s.queries)) {
       if (q.distinctOwners > q.distinctRepos)
         errors.push(`${s.source}/${id}: distinctOwners exceeds distinctRepos`);
+      if (!validDate(q.queriedAt))
+        errors.push(`${s.source}/${id}: queriedAt is not a calendar date`);
+    }
+  }
   return errors;
 }
 
 /** Read and validate a committed file; a missing file is `null`. */
 export function readAdoption(file = ADOPTION_PATH) {
   if (!existsSync(file)) return null;
+  const st = lstatSync(file);
+  if (!st.isFile() || st.size > MAX_FILE_BYTES)
+    throw new AdoptionError(
+      4,
+      `${file}: must be a regular file under ${MAX_FILE_BYTES} bytes`,
+    );
   let doc;
   try {
     doc = JSON.parse(readFileSync(file, "utf8"));
@@ -377,18 +488,21 @@ export const changed = (a, b) => stable(a ?? null) !== stable(b ?? null);
 /** Replace (or add) the `github-public` source, keeping any other source. */
 export function mergeSource(doc, source) {
   const others = (doc?.sources ?? []).filter((s) => s.source !== source.source);
-  return [...others, source].sort((a, b) => a.source.localeCompare(b.source));
+  return [...others, source].sort((a, b) =>
+    a.source < b.source ? -1 : a.source > b.source ? 1 : 0,
+  );
 }
 
-export function writeAtomic(file, text) {
-  mkdirSync(dirname(file), { recursive: true });
-  const tmp = `${file}.${process.pid}.tmp`;
+export function writeAtomic(file, text, io = {}) {
+  const fs = { mkdirSync, writeFileSync, renameSync, unlinkSync, ...io };
+  fs.mkdirSync(dirname(file), { recursive: true });
+  const tmp = `${file}.${randomBytes(6).toString("hex")}.tmp`;
   try {
-    writeFileSync(tmp, text);
-    renameSync(tmp, file);
+    fs.writeFileSync(tmp, text, { flag: "wx" });
+    fs.renameSync(tmp, file);
   } catch (e) {
     try {
-      unlinkSync(tmp);
+      fs.unlinkSync(tmp);
     } catch {
       // the temp file may not exist
     }
@@ -396,9 +510,33 @@ export function writeAtomic(file, text) {
   }
 }
 
+export const METRICS_DIR = dirname(ADOPTION_PATH);
+
+/** --out must be a plain .json file directly inside platforms/metrics: no traversal, no symlinks. */
+export function resolveOut(out, root = METRICS_DIR) {
+  if (typeof out !== "string" || out === "")
+    throw new AdoptionError(1, "--out must not be empty");
+  const file = resolve(out);
+  const base = realpathSync(root);
+  if (dirname(file) !== resolve(root) && dirname(file) !== base)
+    throw new AdoptionError(1, `--out must be a file inside ${root}`);
+  if (!basename(file).endsWith(".json"))
+    throw new AdoptionError(1, "--out must be a .json file");
+  const real = join(base, basename(file));
+  let st = null;
+  try {
+    st = lstatSync(real);
+  } catch {
+    // a new file
+  }
+  if (st?.isSymbolicLink())
+    throw new AdoptionError(1, "--out must not be a symlink");
+  return real;
+}
+
 /**
  * Collect, compare with the committed file and (unless check/dryRun) write.
- * Returns { code, out } where code is 0 unchanged/written, 2 changed (check/dryRun).
+ * Returns { diff, text, names, source }; the caller maps `diff` to an exit code.
  */
 export async function runAdoption({
   search,

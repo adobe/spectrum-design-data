@@ -12,7 +12,11 @@ import { parseArgs } from "node:util";
 import {
   ADOPTION_PATH,
   AdoptionError,
+  describeError,
   makeSearch,
+  normalizeOrgs,
+  resolveOut,
+  validDate,
   runAdoption,
 } from "./lib/adoption.mjs";
 
@@ -31,20 +35,19 @@ try {
     },
   });
   const date = opt.date ?? new Date().toISOString().slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date)))
-    throw new AdoptionError(1, "--date must be YYYY-MM-DD");
+  if (!validDate(date)) throw new AdoptionError(1, "--date must be YYYY-MM-DD");
   const maxPages = Number(opt["max-pages"] ?? 10);
-  const intervalMs = Number(opt["interval-ms"] ?? 7000);
   if (!Number.isInteger(maxPages) || maxPages < 1 || maxPages > 10)
     throw new AdoptionError(1, "--max-pages must be 1 to 10");
-  if (!Number.isFinite(intervalMs) || intervalMs < 0)
-    throw new AdoptionError(1, "--interval-ms must be a number >= 0");
-  const orgs = opt.org ?? [];
-  if (orgs.some((o) => !/^[A-Za-z0-9][A-Za-z0-9-]*$/.test(o)))
-    throw new AdoptionError(1, "--org must be a GitHub org name");
+  const interval = opt["interval-ms"] ?? "7000";
+  if (!/^\d+$/.test(interval))
+    throw new AdoptionError(1, "--interval-ms must be a whole number >= 0");
+  const intervalMs = Number(interval);
+  const orgs = normalizeOrgs(opt.org ?? []);
+  const file = opt.out === undefined ? ADOPTION_PATH : resolveOut(opt.out);
   const { diff, text, names } = await runAdoption({
     search: makeSearch({ intervalMs }),
-    file: opt.out ?? ADOPTION_PATH,
+    file,
     date,
     orgs,
     maxPages,
@@ -61,8 +64,7 @@ try {
   }
   process.exit(0);
 } catch (e) {
-  console.error(
-    e instanceof AdoptionError ? e.message : `error: ${e?.code ?? "failed"}`,
-  );
-  process.exit(e instanceof AdoptionError ? e.code : 1);
+  const { message, code } = describeError(e);
+  console.error(message);
+  process.exit(code);
 }

@@ -9,17 +9,37 @@
 // governing permissions and limitations under the License.
 
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "ava";
 import {
   AdoptionError,
+  METRICS_DIR,
   OWN_REPO,
   PACKAGES,
   buildQueries,
   changed,
+  describeError,
+  ghEnv,
+  ghRunner,
   makeSearch,
+  mergeSource,
+  normalizeOrgs,
+  rateLimitWait,
+  resolveOut,
+  validDate,
+  writeAtomic,
   parseResponse,
   readAdoption,
   runAdoption,
@@ -319,9 +339,18 @@ test("the request is a read-only GET through gh api, no auth flags", async (t) =
   const { run, calls } = fake(() => resp(200, page([])));
   await quick(run).search("a b", 3);
   const a = calls[0];
-  t.deepEqual(a.slice(0, 4), ["api", "-i", "-X", "GET"]);
+  t.deepEqual(a.slice(0, 6), [
+    "api",
+    "--hostname",
+    "github.com",
+    "-i",
+    "-X",
+    "GET",
+  ]);
+  t.true(a.includes("Accept: application/vnd.github.text-match+json"));
+  t.true(a.includes("per_page=100"));
   t.true(a.includes("search/code"));
-  t.false(a.some((x) => /token|authorization|--hostname|--input/i.test(x)));
+  t.false(a.some((x) => /token|authorization|--input/i.test(x)));
   t.true(a.includes("q=a b"));
   t.true(a.includes("page=3"));
 });
@@ -567,7 +596,8 @@ test("CLI: fake gh on PATH; exit codes, --list, and the token never printed", (t
     `#!/bin/sh\nprintf 'HTTP/2.0 200 OK\\r\\ncontent-type: application/json\\r\\n\\r\\n%s' '${body}'\n`,
     { mode: 0o755 },
   );
-  const out = join(dir, "a.json");
+  const out = join(METRICS_DIR, `.adoption-test-${process.pid}.json`);
+  t.teardown(() => rmSync(out, { force: true }));
   const run = (...args) =>
     spawnSync(
       process.execPath,
@@ -630,4 +660,385 @@ test("CLI: missing gh exits 1; failing gh exits 3", (t) => {
     ).status,
     3,
   );
+});
+
+// ---- round 2 ----
+
+test("repository and owner names dedupe case-insensitively", async (t) => {
+  const { run } = fake(() =>
+    resp(200, page([item("Acme/App"), item("acme/app"), item("ACME/Other")])),
+  );
+  const r = await runQuery(quick(run).search, "x", opts);
+  t.deepEqual([...r.repos].sort(), ["acme/app", "acme/other"]);
+  const f = await go(
+    run
+      ? fake(() => resp(200, page([item("Acme/App"), item("ACME/Other")]))).run
+      : null,
+    setup().file,
+  );
+  t.is(f.source.queries.any.distinctOwners, 1);
+  t.is(f.source.queries.any.distinctRepos, 2);
+  t.deepEqual(
+    (
+      await runQuery(
+        quick(
+          fake(() => resp(200, page([item("ADOBE/Spectrum-Design-Data")]))).run,
+        ).search,
+        "x",
+        opts,
+      )
+    ).repos.size,
+    0,
+  );
+});
+
+test("malformed full_name, text_matches and total_count exit 4 without echoing content", async (t) => {
+  for (const name of ["/", "/repo", "owner/", "a/b/c", "a b/c", 5]) {
+    const f = fake(() =>
+      resp(200, page([item("ok/ok"), { repository: { full_name: name } }])),
+    );
+    const e = await t.throwsAsync(runQuery(quick(f.run).search, "x", opts));
+    t.is(e.code, 4);
+    t.regex(e.message, /item 1 of page 1/);
+    t.false(e.message.includes(String(name)) && String(name).length > 2);
+  }
+  const f = fake(() =>
+    resp(200, page([item("a/b", { text_matches: "oops" })])),
+  );
+  t.is((await t.throwsAsync(runQuery(quick(f.run).search, "x", opts))).code, 4);
+  for (const total of [-1, 1.5, "3", null]) {
+    const g = fake(() => resp(200, { total_count: total, items: [] }));
+    t.is((await t.throwsAsync(quick(g.run).search("x", 1))).code, 4);
+  }
+});
+
+test("truncated is true whenever fewer items were seen than the total", async (t) => {
+  const early = fake(() => resp(200, page([], 500)));
+  t.true((await runQuery(quick(early.run).search, "x", opts)).truncated);
+  const f422 = fake((q, p) =>
+    p === 1
+      ? resp(
+          200,
+          page(
+            Array.from({ length: 100 }, (_, i) => item(`o/${i}`)),
+            500,
+          ),
+        )
+      : resp(422, {}),
+  );
+  t.true((await runQuery(quick(f422.run).search, "x", opts)).truncated);
+});
+
+test("the 1,000 cap boundary: exactly 1,000 is complete, 1,001 is truncated", async (t) => {
+  const mk = (total) =>
+    fake((q, p) =>
+      p > 10
+        ? resp(422, {})
+        : resp(
+            200,
+            page(
+              Array.from({ length: 100 }, (_, i) => item(`o/${p}-${i}`)),
+              total,
+            ),
+          ),
+    );
+  t.false((await runQuery(quick(mk(1000).run).search, "x", opts)).truncated);
+  t.true((await runQuery(quick(mk(1001).run).search, "x", opts)).truncated);
+});
+
+test("a 422 on page 1 is a rejected query (exit 3), not an empty result", async (t) => {
+  const f = fake(() => resp(422, { message: "Validation Failed" }));
+  t.is((await t.throwsAsync(runQuery(quick(f.run).search, "x", opts))).code, 3);
+});
+
+test("a 403 that is not a rate limit stops at once with exit 3", async (t) => {
+  const f = fake(() => resp(403, { message: "Resource not accessible" }));
+  const { search, sleeps } = quick(f.run);
+  const e = await t.throwsAsync(search("x", 1));
+  t.is(e.code, 3);
+  t.regex(e.message, /not a rate limit/);
+  t.is(f.calls.length, 1);
+  t.deepEqual(sleeps, []);
+});
+
+test("a 403 is retried for each rate-limit signal", async (t) => {
+  for (const [h, body] of [
+    [{ "x-ratelimit-remaining": "0", "x-ratelimit-reset": "1000030" }, {}],
+    [{ "retry-after": "5" }, {}],
+    [{}, { message: "You have exceeded a secondary rate limit" }],
+  ]) {
+    const f = fake((q, p, n) =>
+      n === 1 ? resp(403, body, h) : resp(200, page([])),
+    );
+    const { search } = quick(f.run, { now: () => 1_000_000_000 });
+    await search("x", 1);
+    t.is(f.calls.length, 2);
+  }
+});
+
+test("the x-ratelimit-remaining 0 check is what makes a bare 403 retryable", (t) => {
+  const mk = (remaining) => ({
+    headers: { "x-ratelimit-remaining": remaining, "x-ratelimit-reset": "100" },
+    body: "{}",
+  });
+  t.not(
+    rateLimitWait(mk("0"), 0, () => 0),
+    null,
+  );
+  t.is(
+    rateLimitWait(mk("5"), 0, () => 0),
+    null,
+  );
+});
+
+test("Retry-After: HTTP date, NaN, Infinity, negative, zero", (t) => {
+  const now = () => Date.parse("2026-12-06T00:00:00Z");
+  const w = (ra) =>
+    rateLimitWait({ headers: { "retry-after": ra }, body: "" }, 0, now);
+  t.is(w("Sun, 06 Dec 2026 00:00:30 GMT"), 30);
+  t.is(w("Sat, 05 Dec 2026 00:00:00 GMT"), 1);
+  t.is(w("1e309"), Infinity);
+  t.is(w("-5"), 15);
+  t.is(w("0"), 15);
+  t.is(w("soon"), 15);
+  t.is(w(""), 15);
+  t.is(w("7"), 7);
+});
+
+test("an unbounded or too-long Retry-After exits 3 with no sleep", async (t) => {
+  for (const ra of ["1e309", "Wed, 01 Jan 2031 00:00:00 GMT", "121"]) {
+    const f = fake(() => resp(429, {}, { "retry-after": ra }));
+    const { search, sleeps } = quick(f.run, {
+      now: () => Date.parse("2026-12-06T00:00:00Z"),
+    });
+    t.is((await t.throwsAsync(search("x", 1))).code, 3, ra);
+    t.deepEqual(sleeps, []);
+  }
+});
+
+test("no sleep after the final retry", async (t) => {
+  const f = fake(() => resp(429, {}, { "retry-after": "1" }));
+  const { search, sleeps } = quick(f.run);
+  await t.throwsAsync(search("x", 1));
+  t.is(sleeps.length, 4);
+});
+
+test("gh stderr never reaches an error message", async (t) => {
+  const search = makeSearch({
+    run: async () => ({
+      code: 1,
+      stdout: "",
+      stderr: `bad credentials ${TOKEN}`,
+    }),
+    intervalMs: 0,
+  });
+  const e = await t.throwsAsync(search("x", 1));
+  t.false(e.message.includes(TOKEN));
+  t.false(e.message.includes("credentials"));
+});
+
+test("describeError shows only the code of an unexpected error", (t) => {
+  const e = Object.assign(new Error(`boom ${TOKEN} /secret/path`), {
+    code: "EACCES",
+  });
+  t.deepEqual(describeError(e), { message: "error: EACCES", code: 1 });
+  t.deepEqual(describeError(new Error("x")), {
+    message: "error: failed",
+    code: 1,
+  });
+  t.deepEqual(describeError(new AdoptionError(3, "net")), {
+    message: "net",
+    code: 3,
+  });
+});
+
+// fake gh binary that records argv and env
+const recorder = () => {
+  const dir = mkdtempSync(join(tmpdir(), "adoption-rec-"));
+  const bin = join(dir, "gh");
+  const log = join(dir, "log.json");
+  writeFileSync(
+    bin,
+    `#!/usr/bin/env node
+require("fs").writeFileSync(${JSON.stringify(log)}, JSON.stringify({ argv: process.argv.slice(2), env: process.env }));
+process.stdout.write("HTTP/2.0 200 OK\\r\\ncontent-type: x\\r\\n\\r\\n" + JSON.stringify({ total_count: 0, items: [] }));
+`,
+    { mode: 0o755 },
+  );
+  return { bin, log, dir };
+};
+
+test("gh is called with --hostname github.com and a sanitized environment", async (t) => {
+  const { bin, log } = recorder();
+  const poisoned = {
+    ...process.env,
+    GH_HOST: "git.corp.example.com",
+    GH_ENTERPRISE_TOKEN: "ent-secret",
+    GITHUB_ENTERPRISE_TOKEN: "ent-secret2",
+    GH_REPO: "evil/repo",
+    GH_DEBUG: "api",
+    GH_FORCE_TTY: "1",
+    GH_TOKEN: "dotcom-token",
+    GITHUB_TOKEN: "dotcom-token2",
+  };
+  const out = await ghRunner(
+    ["api", "--hostname", "github.com", "search/code"],
+    { bin, env: poisoned },
+  );
+  t.is(out.code, 0);
+  const rec = JSON.parse(readFileSync(log, "utf8"));
+  t.deepEqual(rec.argv.slice(0, 3), ["api", "--hostname", "github.com"]);
+  for (const k of [
+    "GH_HOST",
+    "GH_ENTERPRISE_TOKEN",
+    "GITHUB_ENTERPRISE_TOKEN",
+    "GH_REPO",
+    "GH_DEBUG",
+    "GH_FORCE_TTY",
+  ])
+    t.false(k in rec.env, k);
+  t.is(rec.env.GH_TOKEN, "dotcom-token");
+  t.is(rec.env.GITHUB_TOKEN, "dotcom-token2");
+  t.is(rec.env.GH_PROMPT_DISABLED, "1");
+  t.is(rec.env.GH_PAGER, "");
+  t.is(rec.env.NO_COLOR, "1");
+  t.false("GH_HOST" in ghEnv({ GH_HOST: "x" }));
+});
+
+test("the search client names the host on every request (via the real runner)", async (t) => {
+  const { bin, log } = recorder();
+  const search = makeSearch({
+    run: (args) => ghRunner(args, { bin }),
+    intervalMs: 0,
+  });
+  await search("x", 1);
+  t.deepEqual(JSON.parse(readFileSync(log, "utf8")).argv.slice(0, 3), [
+    "api",
+    "--hostname",
+    "github.com",
+  ]);
+});
+
+test("a hung gh is killed at the timeout and maps to exit 3", async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "adoption-hang-"));
+  const bin = join(dir, "gh");
+  writeFileSync(bin, "#!/bin/sh\nexec sleep 30\n", { mode: 0o755 });
+  const e = await t.throwsAsync(ghRunner(["api"], { bin, timeoutMs: 200 }));
+  t.is(e.code, 3);
+  t.regex(e.message, /timed out/);
+});
+
+test("--out is confined to a plain .json file in the metrics directory", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "adoption-root-"));
+  const outside = mkdtempSync(join(tmpdir(), "adoption-outside-"));
+  const ok = resolveOut(join(root, "a.json"), root);
+  t.true(ok.endsWith("a.json"));
+  const cases = [
+    "",
+    join(outside, "a.json"),
+    join(root, "..", "x.json"),
+    join(root, "sub", "a.json"),
+    join(root, "a.txt"),
+  ];
+  for (const c of cases) t.is(t.throws(() => resolveOut(c, root)).code, 1, c);
+  symlinkSync(join(outside, "t.json"), join(root, "link.json"));
+  t.is(t.throws(() => resolveOut(join(root, "link.json"), root)).code, 1);
+  const linkDir = join(outside, "linked");
+  symlinkSync(root, linkDir);
+  t.is(t.throws(() => resolveOut(join(linkDir, "a.json"), root)).code, 1);
+});
+
+test("validDate is a strict calendar check", (t) => {
+  t.true(validDate("2026-12-06"));
+  t.true(validDate("2028-02-29"));
+  for (const d of [
+    "2026-02-30",
+    "2026-13-01",
+    "2026-1-1",
+    "",
+    "2026-12-06T00:00",
+    undefined,
+  ])
+    t.false(validDate(d), String(d));
+});
+
+test("orgs are validated, lower-cased, deduped and sorted", (t) => {
+  t.deepEqual(normalizeOrgs(["Zed", "adobe", "ADOBE"]), ["adobe", "zed"]);
+  for (const bad of ["adobe-", "-adobe", "a b", "", "a/b"])
+    t.is(t.throws(() => normalizeOrgs([bad])).code, 1, bad);
+});
+
+test("query order does not depend on --org order", async (t) => {
+  const a = fake(() => resp(200, page([])));
+  const b = fake(() => resp(200, page([])));
+  await go(a.run, setup().file, { orgs: ["b", "a"] });
+  await go(b.run, setup().file, { orgs: ["a", "b", "A"] });
+  t.deepEqual(a.calls.map(qOf), b.calls.map(qOf));
+});
+
+test("schema checks: duplicate sources, impossible dates, wrong sort", (t) => {
+  const d = good();
+  d.sources.push(good().sources[0]);
+  t.regex(validateAdoption(d).join(), /duplicate source/);
+  t.regex(
+    validateAdoption(mut((q) => (q.queriedAt = "2026-02-30"))).join(),
+    /calendar date/,
+  );
+  t.deepEqual(
+    mergeSource(
+      { sources: [{ source: "b" }, { source: "Z" }] },
+      { source: "a" },
+    ).map((s) => s.source),
+    ["Z", "a", "b"],
+  );
+});
+
+test("readAdoption refuses symlinks, directories and oversized files", (t) => {
+  const { dir, file } = setup();
+  const real = join(dir, "real.json");
+  writeFileSync(real, JSON.stringify(good()));
+  symlinkSync(real, file);
+  t.is(t.throws(() => readAdoption(file)).code, 4);
+  t.is(t.throws(() => readAdoption(dir)).code, 4);
+  const big = join(dir, "big.json");
+  writeFileSync(big, " ".repeat(1024 * 1024 + 1));
+  t.is(t.throws(() => readAdoption(big)).code, 4);
+  t.notThrows(() => readAdoption(real));
+});
+
+test("a crash mid-write leaves the committed file intact and no temp file", (t) => {
+  const { dir, file } = setup();
+  writeFileSync(file, "old");
+  const crash = (io) => t.throws(() => writeAtomic(file, "new", io));
+  crash({
+    renameSync: () => {
+      throw new Error("rename failed");
+    },
+  });
+  crash({
+    writeFileSync: (f) => {
+      writeFileSync(f, "ne");
+      throw new Error("disk full");
+    },
+  });
+  t.is(readFileSync(file, "utf8"), "old");
+  t.deepEqual(readdirSync(dir), ["adoption.json"]);
+  writeAtomic(file, "new");
+  t.is(readFileSync(file, "utf8"), "new");
+});
+
+test("the temp file is created exclusively with a random name", (t) => {
+  const { file } = setup();
+  const seen = [];
+  const io = {
+    writeFileSync: (f, d, o) => {
+      seen.push([f, o]);
+      writeFileSync(f, d, o);
+    },
+  };
+  writeAtomic(file, "a", io);
+  writeAtomic(file, "b", io);
+  t.is(seen[0][1].flag, "wx");
+  t.not(seen[0][0], seen[1][0]);
+  t.not(seen[0][0], `${file}.${process.pid}.tmp`);
 });
