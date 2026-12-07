@@ -21,8 +21,10 @@ import { gzipSync } from "node:zlib";
 // graph (`explore` with `Limits::interaction`), which the runner shares with the CLI.
 // Raised 2026-12-03 to 448,000 / 155,000 (435,194 / 150,114 measured on main): embedded contract data
 // grows with every contract and two PRs wait on it. Long-term fix: the wasm split.
+// Raised 2026-12-07 to 448,000 / 157,000 (gzip only; 154,785 measured on main under Node 22.22.0):
+// the group activate event and item-semantics `when` need about 500 B gzip.
 const MAX_RAW = 448_000;
-const MAX_GZIP = 155_000;
+const MAX_GZIP = 157_000;
 
 it("the wasm fits its size budget (node and web targets)", () => {
   let seen = 0;
