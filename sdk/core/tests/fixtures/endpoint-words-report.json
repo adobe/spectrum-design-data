@@ -1,7 +1,7 @@
 {
-  "checked": 1101,
-  "flaggedRecords": 120,
-  "flaggedComponents": 25,
+  "checked": 1098,
+  "flaggedRecords": 116,
+  "flaggedComponents": 24,
   "perComponent": {
     "accordion": 22,
     "action-group": 3,
@@ -9,7 +9,6 @@
     "avatar-group": 7,
     "breadcrumbs": 14,
     "button-group": 2,
-    "card": 4,
     "coach-mark": 3,
     "color-loupe": 1,
     "contextual-help": 4,
@@ -50,12 +49,6 @@
     },
     "button-group": {
       "button": 2
-    },
-    "card": {
-      "action-button": 1,
-      "footer": 2,
-      "header": 1,
-      "thumbnail": 1
     },
     "coach-mark": {
       "body": 2,
