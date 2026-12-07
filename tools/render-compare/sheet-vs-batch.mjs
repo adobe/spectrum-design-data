@@ -11,7 +11,7 @@
 // Sheet-vs-batch consistency: every spec-sheet block's resolved scene values must equal the batch
 // render of the request the block draws. Pure helpers; the stage lives in render-compare.mjs.
 
-const NODE_FIELDS = [
+export const NODE_FIELDS = [
   "kind",
   "x",
   "y",
@@ -65,19 +65,27 @@ export function firstDiff(sheetScene, batchScene) {
   return null;
 }
 
+/** Splits a sheet's blocks into those the check can run (request and scene present) and a count of those it cannot. */
+export function splitBlocks(blocks) {
+  const checkable = blocks.filter((b) => b.render?.request && b.render?.scene);
+  return { checkable, skipped: blocks.length - checkable.length };
+}
+
 export const entryKey = (component, block) => `${component} / ${block}`;
 
 /**
  * divergences: [{component, block, diff}] found; checked: Set of entryKey values actually compared;
- * allowlist: [{component, block, reason}]. Returns the new divergences, the allowed ones, and stale
+ * allowlist: [{component, block, diff, reason}]; an entry only covers the exact first diff it names, so a
+ * different divergence in an allowlisted block is new. Returns the new divergences, the allowed ones, and stale
  * entries (checked and now agreeing). Entries not checked in this run (other component, sampled out) are left alone.
  */
 export function applyAllowlist(divergences, checked, allowlist) {
-  const allowed = new Map(allowlist.map((e) => [entryKey(e.component, e.block), e]));
+  const pinned = new Map(allowlist.map((e) => [entryKey(e.component, e.block), e.diff]));
+  const covered = (d) => pinned.get(entryKey(d.component, d.block)) === d.diff;
   const diverged = new Set(divergences.map((d) => entryKey(d.component, d.block)));
   return {
-    fresh: divergences.filter((d) => !allowed.has(entryKey(d.component, d.block))),
-    allowed: divergences.filter((d) => allowed.has(entryKey(d.component, d.block))),
+    fresh: divergences.filter((d) => !covered(d)),
+    allowed: divergences.filter(covered),
     stale: allowlist.filter((e) => {
       const k = entryKey(e.component, e.block);
       return checked.has(k) && !diverged.has(k);
@@ -85,12 +93,12 @@ export function applyAllowlist(divergences, checked, allowlist) {
   };
 }
 
-/** Validates the allowlist file shape: an array of {component, block, reason} with a non-empty reason. */
+/** Validates the allowlist file shape: an array of {component, block, diff, reason}, all non-empty strings. */
 export function parseAllowlist(text) {
   const list = JSON.parse(text);
   if (!Array.isArray(list)) throw new Error("allowlist must be an array");
   for (const e of list)
-    for (const k of ["component", "block", "reason"])
+    for (const k of ["component", "block", "diff", "reason"])
       if (typeof e?.[k] !== "string" || !e[k].trim())
         throw new Error(`allowlist entry needs a non-empty ${k}: ${JSON.stringify(e)}`);
   return list;

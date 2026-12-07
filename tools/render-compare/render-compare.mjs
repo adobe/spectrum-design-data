@@ -32,6 +32,7 @@ import {
   entryKey,
   firstDiff,
   parseAllowlist,
+  splitBlocks,
 } from "./sheet-vs-batch.mjs";
 import {
   matrixFor,
@@ -1169,6 +1170,7 @@ const svb = {
   run: false,
   blocks: 0,
   requests: 0,
+  noRequest: 0,
   checked: 0,
   fresh: [],
   allowed: [],
@@ -1190,9 +1192,10 @@ if (sheets.run && !opt["no-sheet-vs-batch"] && !pastDeadline()) {
   await pool(sheetFiles, JOBS, async (f) => {
     const comp = f.slice(0, -5);
     const sheet = JSON.parse(readFileSync(join(prSheetDir, f), "utf8"));
-    const blocks = (sheet.pages ?? [])
-      .flatMap((pg) => pg.blocks ?? [])
-      .filter((b) => b.render?.request && b.render?.scene);
+    const { checkable: blocks, skipped } = splitBlocks(
+      (sheet.pages ?? []).flatMap((pg) => pg.blocks ?? []),
+    );
+    svb.noRequest += skipped;
     const picked = blocks.filter((_, i) => i % SHEET_STEP === 0);
     svb.blocks += picked.length;
     // hash-first: identical requests render once
@@ -1235,6 +1238,7 @@ if (sheets.run && !opt["no-sheet-vs-batch"] && !pastDeadline()) {
   });
   svb.checked = checked.size;
   Object.assign(svb, applyAllowlist(divergences, checked, allowlist));
+  svb.allowlistKeys = allowlist.map((e) => entryKey(e.component, e.block));
   timings.sheetVsBatch = (Date.now() - t4) / 1000;
 }
 const svbFail =
@@ -1370,11 +1374,12 @@ if (sheets.run) {
     console.log(`  ${e.kind} row in ${e.component}: ${e.row}`);
 }
 if (svb.run) {
+  const allowedBlocks = new Set(svb.allowlistKeys);
   console.log(
-    `sheet vs batch: ${svb.checked} block(s) checked (${svb.requests} distinct request(s)); new divergences ${svb.fresh.length}, allowlisted ${svb.allowed.length}, stale allowlist entries ${svb.stale.length}`,
+    `sheet vs batch: ${svb.checked} block(s) checked, ${svb.noRequest} without render.request not checked (${svb.requests} distinct request(s)); new divergences ${svb.fresh.length}, allowlisted ${svb.allowed.length}, stale allowlist entries ${svb.stale.length}`,
   );
   for (const e of svb.fresh.slice(0, Math.max(EXAMPLES, 20)))
-    console.log(`  DIVERGES ${entryKey(e.component, e.block)}\n      ${e.diff}`);
+    console.log(`  DIVERGES ${entryKey(e.component, e.block)}${allowedBlocks.has(entryKey(e.component, e.block)) ? " (allowlisted block, different first diff)" : ""}\n      ${e.diff}`);
   for (const e of svb.stale)
     console.log(`  STALE allowlist entry (no longer diverges): ${entryKey(e.component, e.block)}`);
   for (const f of svb.failed) console.log(`  ${f}`);

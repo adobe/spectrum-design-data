@@ -13,8 +13,10 @@ import assert from "node:assert/strict";
 import {
   applyAllowlist,
   batchCase,
+  NODE_FIELDS,
   firstDiff,
   parseAllowlist,
+  splitBlocks,
 } from "./sheet-vs-batch.mjs";
 
 const scene = (fill) => ({
@@ -33,8 +35,8 @@ test("batchCase flattens mode", () => {
   assert.deepEqual(c, { component: "x", id: "i", colorScheme: "dark", scale: "mobile" });
 });
 
-const d = (block) => ({ component: "menu", block, diff: "x" });
-const allow = [{ component: "menu", block: "b1", reason: "known" }];
+const d = (block, diff = "x") => ({ component: "menu", block, diff });
+const allow = [{ component: "menu", block: "b1", diff: "x", reason: "known" }];
 
 test("allowlisted divergence passes", () => {
   const r = applyAllowlist([d("b1")], new Set(["menu / b1"]), allow);
@@ -52,5 +54,35 @@ test("a stale entry (checked, agrees) fails; an unchecked entry does not", () =>
 });
 
 test("parseAllowlist requires a reason", () => {
-  assert.throws(() => parseAllowlist('[{"component":"a","block":"b","reason":""}]'));
+  assert.throws(() => parseAllowlist('[{"component":"a","block":"b","diff":"d","reason":""}]'));
+});
+
+test("an allowlisted block with a different first diff is a new divergence", () => {
+  const r = applyAllowlist([d("b1", "width: 1 -> 2")], new Set(["menu / b1"]), allow);
+  assert.equal(r.fresh.length, 1);
+  assert.equal(r.stale.length, 0);
+});
+
+test("parseAllowlist requires a diff", () => {
+  assert.throws(() => parseAllowlist('[{"component":"a","block":"b","reason":"r"}]'));
+});
+
+test("splitBlocks counts blocks without a request or scene", () => {
+  const ok = { render: { request: {}, scene: {} } };
+  const r = splitBlocks([ok, { render: { scene: {} } }, { id: "t" }, ok]);
+  assert.equal(r.checkable.length, 2);
+  assert.equal(r.skipped, 2);
+});
+
+test("NODE_FIELDS lists every resolved field and each one is compared", () => {
+  assert.deepEqual(NODE_FIELDS, [
+    "kind", "x", "y", "w", "h", "fill", "stroke", "stroke_width", "radius", "radii",
+    "text", "font_size", "font_weight", "color",
+  ]);
+  const base = { part: "a", kind: "box", x: 0, y: 0, w: 1, h: 1, fill: "f", stroke: "s", stroke_width: 1, radius: 1, radii: [1], text: "t", font_size: 1, font_weight: 1, color: "c" };
+  for (const f of NODE_FIELDS) {
+    const other = { ...base, [f]: "changed" };
+    const diff = firstDiff({ width: 1, height: 1, nodes: [base] }, { width: 1, height: 1, nodes: [other] });
+    assert.match(diff, new RegExp(`^nodes\\[a\\]\\.${f}: `), f);
+  }
 });

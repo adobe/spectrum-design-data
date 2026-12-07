@@ -2,21 +2,25 @@
   {
     "component": "accordion",
     "block": "layout--spacing--section-title-to-action-area-",
+    "diff": "nodes[accordion-item-1.actions].kind: \"box\" -> (absent)",
     "reason": "the sheet scene has an accordion-item-1.actions box that batch render of the block's request does not draw"
   },
   {
     "component": "action-group",
     "block": "layout--spacing--action-button-to-action-button-",
+    "diff": "width: 64 -> 16",
     "reason": "spacing block: sheet scene width 64, batch render of the same request 16 (the sheet draws a wider demo than its request records)"
   },
   {
     "component": "button-group",
     "block": "layout--spacing--button-to-button-",
+    "diff": "width: 88 -> 16",
     "reason": "spacing block: sheet scene width 88, batch render of the same request 16 (the sheet draws a wider demo than its request records)"
   },
   {
     "component": "swatch-group",
     "block": "layout--spacing--swatch-to-swatch-",
+    "diff": "width: 48 -> 16",
     "reason": "spacing block: sheet scene width 48, batch render of the same request 16 (the sheet draws a wider demo than its request records)"
   }
 ]
