@@ -3335,6 +3335,11 @@ const QUALIFIERS_JSON: &str = r##"{
       "id": "has-stepper",
       "label": "Has stepper",
       "description": "Configuration where the in-field stepper buttons are shown; inverse of the hideStepper component option."
+    },
+    {
+      "id": "hero-image",
+      "label": "Hero image",
+      "description": "Configuration where the card leads with a large hero image, which sets a taller minimum height."
     }
   ]
 }
