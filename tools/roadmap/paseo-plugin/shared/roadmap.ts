@@ -31,7 +31,9 @@ export type Epic = z.infer<typeof epicSchema>;
 export const listProjects = defineRpc({
   name: "roadmap.projects",
   input: z.object({}),
-  output: z.object({ projects: z.array(z.object({ path: z.string(), name: z.string() })) }),
+  output: z.object({
+    projects: z.array(z.object({ path: z.string(), name: z.string() })),
+  }),
 });
 
 export const loadRoadmap = defineRpc({
@@ -68,11 +70,15 @@ interface Raw {
   status?: string;
   issue_type?: string;
   priority?: number;
+  labels?: string[] | null;
   dependencies?: { depends_on_id: string; type: string }[] | null;
 }
 
 /** Order open epics by dependency. Column = 1 + last column of everything blocking it (or an ancestor). */
-export function buildRoadmap(issues: Raw[]): { epics: Epic[]; columns: number } {
+export function buildRoadmap(issues: Raw[]): {
+  epics: Epic[];
+  columns: number;
+} {
   const by = new Map(issues.map((i) => [i.id, i]));
   const kids = new Map<string, string[]>();
   const parent = new Map<string, string>();
@@ -88,8 +94,17 @@ export function buildRoadmap(issues: Raw[]): { epics: Epic[]; columns: number } 
       }
     }
   }
-  const live = (id: string) => by.get(id)?.status !== "closed";
-  const isEpic = (id: string) => by.get(id)?.issue_type === "epic" && (kids.get(id)?.length ?? 0) > 0;
+  // Deferred and triage beads are out of the plan: neither done nor left (closed ones still count as done).
+  const out = (id: string) => {
+    const i = by.get(id);
+    return (
+      i?.status !== "closed" &&
+      (i?.status === "deferred" || !!i?.labels?.includes("triage"))
+    );
+  };
+  const live = (id: string) => by.get(id)?.status !== "closed" && !out(id);
+  const isEpic = (id: string) =>
+    by.get(id)?.issue_type === "epic" && (kids.get(id)?.length ?? 0) > 0;
   const memo = new Map<string, [number, number] | null>();
   const busy = new Set<string>();
 
@@ -106,9 +121,15 @@ export function buildRoadmap(issues: Raw[]): { epics: Epic[]; columns: number } 
     }
     let res: [number, number] | null;
     if (isEpic(id)) {
-      const sub = (kids.get(id) ?? []).filter(live).map(range).filter((r): r is [number, number] => !!r);
+      const sub = (kids.get(id) ?? [])
+        .filter(live)
+        .map(range)
+        .filter((r): r is [number, number] => !!r);
       res = sub.length
-        ? [Math.max(lo, Math.min(...sub.map((r) => r[0]))), Math.max(lo, ...sub.map((r) => r[1]))]
+        ? [
+            Math.max(lo, Math.min(...sub.map((r) => r[0]))),
+            Math.max(lo, ...sub.map((r) => r[1])),
+          ]
         : null;
     } else res = [lo, lo];
     busy.delete(id);
@@ -116,21 +137,33 @@ export function buildRoadmap(issues: Raw[]): { epics: Epic[]; columns: number } 
     return res;
   }
 
-  const subtree = (id: string): string[] => [id, ...(kids.get(id) ?? []).flatMap(subtree)];
+  const subtree = (id: string): string[] => [
+    id,
+    ...(kids.get(id) ?? []).flatMap(subtree),
+  ];
   const ancestors = (id: string): string[] => {
     const a: string[] = [];
     for (let p = parent.get(id); p; p = parent.get(p)) a.push(p);
     return a;
   };
   // The epic that owns an issue (itself if it is an epic), used to name what blocks an epic.
-  const owner = (id: string): string | undefined => (isEpic(id) ? id : parent.get(id));
+  const owner = (id: string): string | undefined =>
+    isEpic(id) ? id : parent.get(id);
   const dependentsOf = new Map<string, Set<string>>();
   for (const [blocked, bs] of blockers) {
     const ob = owner(blocked);
     for (const b of bs) {
       const o = owner(b);
-      if (!o || !ob || o === ob || subtree(o).includes(ob) || subtree(ob).includes(o)) continue;
-      for (const a of [o, ...ancestors(o)]) dependentsOf.set(a, (dependentsOf.get(a) ?? new Set()).add(ob));
+      if (
+        !o ||
+        !ob ||
+        o === ob ||
+        subtree(o).includes(ob) ||
+        subtree(ob).includes(o)
+      )
+        continue;
+      for (const a of [o, ...ancestors(o)])
+        dependentsOf.set(a, (dependentsOf.get(a) ?? new Set()).add(ob));
     }
   }
 
@@ -149,13 +182,35 @@ export function buildRoadmap(issues: Raw[]): { epics: Epic[]; columns: number } 
     const leaves = leavesOf(id);
     const sub = subtree(id);
     const nodes = [...sub, ...ancestors(id)];
-    const blockedBy = [...new Set(nodes.flatMap((n) => blockers.get(n) ?? []).filter(live).map(owner).filter((o): o is string => !!o && !sub.includes(o) && !ancestors(id).includes(o)))].map((o) => by.get(o)!.title ?? o);
+    const blockedBy = [
+      ...new Set(
+        nodes
+          .flatMap((n) => blockers.get(n) ?? [])
+          .filter(live)
+          .map(owner)
+          .filter(
+            (o): o is string =>
+              !!o && !sub.includes(o) && !ancestors(id).includes(o),
+          ),
+      ),
+    ].map((o) => by.get(o)!.title ?? o);
     const dependents = [...(dependentsOf.get(id) ?? [])].length;
-    const inProgress = leaves.filter((l) => by.get(l)!.status === "in_progress").length;
+    const inProgress = leaves.filter(
+      (l) => by.get(l)!.status === "in_progress",
+    ).length;
     const linked = blockedBy.length > 0 || dependents > 0;
-    const group = inProgress > 0 || (linked && blockedBy.length === 0) ? "now" : !linked ? "independent" : r[0] <= 1 ? "next" : "later";
+    const group =
+      inProgress > 0 || (linked && blockedBy.length === 0)
+        ? "now"
+        : !linked
+          ? "independent"
+          : r[0] <= 1
+            ? "next"
+            : "later";
     epics.push({
-      parentTitle: parent.has(id) ? (by.get(parent.get(id)!)?.title ?? null) : null,
+      parentTitle: parent.has(id)
+        ? (by.get(parent.get(id)!)?.title ?? null)
+        : null,
       blockedBy,
       dependents,
       inProgress,
@@ -166,11 +221,16 @@ export function buildRoadmap(issues: Raw[]): { epics: Epic[]; columns: number } 
       depth: depthOf(id),
       start: r[0],
       end: r[1],
-      total: leaves.length,
-      done: leaves.filter((l) => !live(l)).length,
+      total: leaves.filter((l) => !out(l)).length,
+      done: leaves.filter((l) => by.get(l)!.status === "closed").length,
       leaves: leaves
         .filter(live)
-        .map((l) => ({ id: l, title: by.get(l)!.title ?? l, status: by.get(l)!.status ?? "open", layer: range(l)?.[0] ?? 0 }))
+        .map((l) => ({
+          id: l,
+          title: by.get(l)!.title ?? l,
+          status: by.get(l)!.status ?? "open",
+          layer: range(l)?.[0] ?? 0,
+        }))
         .sort((a, b) => a.layer - b.layer),
     });
     (kids.get(id) ?? [])

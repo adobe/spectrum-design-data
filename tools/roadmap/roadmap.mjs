@@ -44,7 +44,9 @@ function build(issues) {
       }
     }
   }
-  const live = i => i.status !== 'closed';
+  // deferred and triage beads are out of the plan: neither done nor left
+  const out = i => i.status !== 'closed' && (i.status === 'deferred' || (i.labels || []).includes('triage'));
+  const live = i => i.status !== 'closed' && !out(i);
   const memo = new Map(), busy = new Set();
   // [start, end] layer range of an issue (leaf: one layer; epic: its open leaves)
   function range(id) {
@@ -64,14 +66,14 @@ function build(issues) {
     busy.delete(id); memo.set(id, res);
     return res;
   }
-  return { by, kids, range, live };
+  return { by, kids, range, live, out };
 }
 function render() {
-  const { by, kids, range, live } = build(data);
+  const { by, kids, range, live, out } = build(data);
   const showLeaves = document.getElementById('leaves').checked;
   const rows = [];
   let max = 0;
-  const count = id => { let t = 0, d = 0; const walk = x => { const k = kids.get(x); if (!k.length) { t++; d += by.get(x).status === 'closed'; } else k.forEach(walk); }; walk(id); return [t, d]; };
+  const count = id => { let t = 0, d = 0; const walk = x => { const k = kids.get(x); if (!k.length) { if (out(by.get(x))) return; t++; d += by.get(x).status === 'closed'; } else k.forEach(walk); }; walk(id); return [t, d]; };
   function visit(id, depth) {
     const i = by.get(id), isEpic = i.issue_type === 'epic' && kids.get(id).length;
     if (!isEpic && !showLeaves) return;
