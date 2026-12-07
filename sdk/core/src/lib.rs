@@ -20,6 +20,7 @@ pub mod changelog;
 pub mod compat;
 pub mod component;
 pub mod constraints;
+pub mod context_string;
 pub mod context_suggest;
 pub mod data_source;
 pub mod derived;
@@ -742,7 +743,7 @@ mod validation_conformance {
             "SPEC-111", "SPEC-112", "SPEC-113", "SPEC-114", "SPEC-115", "SPEC-116", "SPEC-117",
             "SPEC-118", "SPEC-119", "SPEC-120", "SPEC-121", "SPEC-122", "SPEC-123", "SPEC-125",
             "SPEC-126", "SPEC-127", "SPEC-128", "SPEC-129", "SPEC-130", "SPEC-131", "SPEC-132",
-            "SPEC-133",
+            "SPEC-133", "SPEC-134",
         ] {
             assert!(registered.contains(id), "{id} is not in default_rules()");
         }

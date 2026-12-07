@@ -1,0 +1,59 @@
+{
+  "tokens": [],
+  "components": [
+    {
+      "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/accordion.json",
+      "name": "accordion",
+      "displayName": "Accordion",
+      "meta": {
+        "category": "actions"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "scope": {
+        "component": "accordion",
+        "property": "space-between",
+        "between": {
+          "from": "top-edge",
+          "to": "text"
+        }
+      },
+      "context": "Spacing (top edge to text)",
+      "contextRole": [
+        "spacing"
+      ],
+      "value": "4px",
+      "uuid": "aaaaaaaa-0134-4000-8000-000000000101"
+    },
+    {
+      "scope": {
+        "component": "accordion",
+        "property": "space-between",
+        "between": {
+          "from": "start-edge",
+          "to": "icon"
+        }
+      },
+      "context": "Spacing (start/end edges)",
+      "contextRole": [
+        "spacing"
+      ],
+      "value": "4px",
+      "uuid": "aaaaaaaa-0134-4000-8000-000000000102",
+      "lifecycle": {
+        "deprecatedIn": "3.0.0"
+      }
+    },
+    {
+      "scope": {
+        "component": "accordion",
+        "property": "space-between"
+      },
+      "context": "Anything (at all)",
+      "value": "4px",
+      "uuid": "aaaaaaaa-0134-4000-8000-000000000103"
+    }
+  ]
+}
