@@ -48,6 +48,13 @@ const remaps = [
     ? readdirSync(registry).map((d) => join(registry, d))
     : []),
   ...(hash ? [`/rustc/${hash}`] : []),
+  join(
+    execFileSync("rustc", ["--print", "sysroot"], { encoding: "utf8" }).trim(),
+    "lib",
+    "rustlib",
+    "src",
+    "rust",
+  ),
 ].map((p) => `--remap-path-prefix=${p}=`);
 const flags = [
   ...(process.env.RUSTFLAGS?.split(/\s+/).filter(Boolean) ?? []),
