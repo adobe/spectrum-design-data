@@ -8,8 +8,8 @@ description: >
   snapshot; it does not generate component code.
 metadata:
   author: adobe
-  version: "2.3.3"
-  designDataVersion: "4.20.0"
+  version: "2.3.4"
+  designDataVersion: "4.20.1"
 when_to_use: >
   Trigger on: token names (color, spacing, typography, dimension), "which token",
   "Spectrum component options", design-data primer, query tokens, suggest token,
@@ -77,15 +77,15 @@ Token answers:
 
 | Need                                                           | Offline answer                                        | What to do                                                                                                                                                                                            |
 | -------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Render a component to SVG or PNG (`design-data-render`)        | None                                                  | MCP tool if present, else `npx -y @adobe/design-data-mcp@1.20.3 call design-data-render '{"component":"<id>","format":"png"}'` (the PNG goes to a file and the path is printed).                      |
-| Rank tokens by intent (`design-data-suggest`)                  | Search names with `token '*word*'`                    | MCP tool if present, else `npx -y @adobe/design-data-mcp@1.20.3 call design-data-suggest '{...}'`.                                                                                                    |
-| Specificity and neighbors (`design-data-refinements`)          | None (no purpose fields)                              | MCP tool if present, else `npx -y @adobe/design-data-mcp@1.20.3 call design-data-refinements '{...}'`.                                                                                                |
-| Which components use a token (`design-data-token-usage`)       | None                                                  | MCP tool if present, else `npx -y @adobe/design-data-mcp@1.20.3 call design-data-token-usage '{...}'`.                                                                                                |
-| Contrast by token name (`design-data-contrast`)                | Look up both colors with `token`, then compute WCAG 2 | MCP tool if present, else `npx -y @adobe/design-data-mcp@1.20.3 call design-data-contrast '{...}'`.                                                                                                   |
-| Full bindings: any options, sizes, schemes, scales, contexts   | `bindings` (light/desktop, default options only)      | MCP `design-data-component-tokens` with `options`, `colorScheme`, `scale`; else `npx -y @adobe/design-data-mcp@1.20.3 call design-data-component-tokens '{"component":"<id>","colorScheme":"dark"}'`. |
-| Deprecated tokens, `layer`/`tier`/`uuid` (`design-data-query`) | None                                                  | MCP tool if present, else `npx -y @adobe/design-data-mcp@1.20.3 call design-data-query '{"filter":"tier=semantic,property=color","limit":5}'`.                                                        |
-| Visual recipe (`design-data-visual-recipe`)                    | None                                                  | MCP tool if present, else `npx -y @adobe/design-data-mcp@1.20.3 call design-data-visual-recipe '{"id":"<component>"}'`.                                                                               |
-| Guideline page content (`design-data-guideline`)               | Title and link only                                   | Open the link, or MCP tool, else `npx -y @adobe/design-data-mcp@1.20.3 call design-data-guideline '{"id":"<id>"}'` (ids: `design-data-guideline-list`).                                               |
+| Render a component to SVG or PNG (`design-data-render`)        | None                                                  | MCP tool if present, else `npx -y @adobe/design-data-mcp@1.20.4 call design-data-render '{"component":"<id>","format":"png"}'` (the PNG goes to a file and the path is printed).                      |
+| Rank tokens by intent (`design-data-suggest`)                  | Search names with `token '*word*'`                    | MCP tool if present, else `npx -y @adobe/design-data-mcp@1.20.4 call design-data-suggest '{...}'`.                                                                                                    |
+| Specificity and neighbors (`design-data-refinements`)          | None (no purpose fields)                              | MCP tool if present, else `npx -y @adobe/design-data-mcp@1.20.4 call design-data-refinements '{...}'`.                                                                                                |
+| Which components use a token (`design-data-token-usage`)       | None                                                  | MCP tool if present, else `npx -y @adobe/design-data-mcp@1.20.4 call design-data-token-usage '{...}'`.                                                                                                |
+| Contrast by token name (`design-data-contrast`)                | Look up both colors with `token`, then compute WCAG 2 | MCP tool if present, else `npx -y @adobe/design-data-mcp@1.20.4 call design-data-contrast '{...}'`.                                                                                                   |
+| Full bindings: any options, sizes, schemes, scales, contexts   | `bindings` (light/desktop, default options only)      | MCP `design-data-component-tokens` with `options`, `colorScheme`, `scale`; else `npx -y @adobe/design-data-mcp@1.20.4 call design-data-component-tokens '{"component":"<id>","colorScheme":"dark"}'`. |
+| Deprecated tokens, `layer`/`tier`/`uuid` (`design-data-query`) | None                                                  | MCP tool if present, else `npx -y @adobe/design-data-mcp@1.20.4 call design-data-query '{"filter":"tier=semantic,property=color","limit":5}'`.                                                        |
+| Visual recipe (`design-data-visual-recipe`)                    | None                                                  | MCP tool if present, else `npx -y @adobe/design-data-mcp@1.20.4 call design-data-visual-recipe '{"id":"<component>"}'`.                                                                               |
+| Guideline page content (`design-data-guideline`)               | Title and link only                                   | Open the link, or MCP tool, else `npx -y @adobe/design-data-mcp@1.20.4 call design-data-guideline '{"id":"<id>"}'` (ids: `design-data-guideline-list`).                                               |
 
 To get the MCP tools, install the **plugin** (it registers the server; see the
 package README), or add the server yourself, pinned to the version this skill was
@@ -96,13 +96,13 @@ written for:
   "mcpServers": {
     "design-data": {
       "command": "npx",
-      "args": ["-y", "@adobe/design-data-mcp@1.20.3"]
+      "args": ["-y", "@adobe/design-data-mcp@1.20.4"]
     }
   }
 }
 ```
 
-Without an MCP client, `npx -y @adobe/design-data-mcp@1.20.3 call <tool> '<json-args>'` runs one tool and prints its result as JSON (`list` prints the tool names); a tool's arguments are in its input schema below.
+Without an MCP client, `npx -y @adobe/design-data-mcp@1.20.4 call <tool> '<json-args>'` runs one tool and prints its result as JSON (`list` prints the tool names); a tool's arguments are in its input schema below.
 
 If a `design-data-*` tool is listed, prefer it for anything above; it reads the
 same Spectrum data, at the version of the server.
