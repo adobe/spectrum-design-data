@@ -370,7 +370,7 @@ const world = (extra = {}) =>
         ),
       );
     if (q.includes("filename:CLAUDE.md"))
-      return resp(200, page([item("acme/app")], 1));
+      return resp(200, page([item("men/tion")], 1));
     return resp(200, page([]));
   });
 const setup = () => {
@@ -397,6 +397,9 @@ test("counts distinct repos and owners per id, rollup dedupes across ids", async
   t.is(q.any.distinctRepos, 3);
   t.is(q.any.distinctOwners, 2);
   t.deepEqual(r.names.any, ["acme/app", "acme/other", "zed/x"]);
+  t.deepEqual(r.names.mentions, ["men/tion"]);
+  t.is(q.mentions.distinctRepos, 1);
+  t.is(q.mentions.totalCount, 2);
 });
 
 test("the committed text has counts only: no repo names, no token", async (t) => {

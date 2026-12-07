@@ -52,7 +52,7 @@
         "agent:skills": {
           "distinctRepos": 122,
           "distinctOwners": 121,
-          "totalCount": 141,
+          "totalCount": 163,
           "truncated": false,
           "queriedAt": "2026-12-06",
           "queries": [
@@ -61,9 +61,9 @@
           ]
         },
         "any": {
-          "distinctRepos": 145,
-          "distinctOwners": 139,
-          "totalCount": 246,
+          "distinctRepos": 22,
+          "distinctOwners": 18,
+          "totalCount": 94,
           "truncated": false,
           "queriedAt": "2026-12-06",
           "queries": [
@@ -103,17 +103,7 @@
             "design-data-cli extension:sh",
             "design-data-cli filename:Makefile",
             "design-data-cli filename:Dockerfile",
-            "specVersion foundationVersion filename:manifest.json path:platforms",
-            "\"spectrum-design-data\" filename:.mcp.json",
-            "\"design-data-mcp\" filename:.mcp.json",
-            "\"spectrum-design-data\" filename:AGENTS.md",
-            "\"design-data-mcp\" filename:AGENTS.md",
-            "\"spectrum-design-data\" filename:CLAUDE.md",
-            "\"design-data-mcp\" filename:CLAUDE.md",
-            "\"spectrum-design-data\" path:.cursor/rules",
-            "\"design-data-mcp\" path:.cursor/rules",
-            "\"spectrum-design-data\" path:skills",
-            "\"design-data-mcp\" path:skills"
+            "specVersion foundationVersion filename:manifest.json path:platforms"
           ]
         },
         "cli-install": {
@@ -127,6 +117,25 @@
             "design-data-cli extension:sh",
             "design-data-cli filename:Makefile",
             "design-data-cli filename:Dockerfile"
+          ]
+        },
+        "mentions": {
+          "distinctRepos": 123,
+          "distinctOwners": 122,
+          "totalCount": 174,
+          "truncated": false,
+          "queriedAt": "2026-12-06",
+          "queries": [
+            "\"spectrum-design-data\" filename:.mcp.json",
+            "\"design-data-mcp\" filename:.mcp.json",
+            "\"spectrum-design-data\" filename:AGENTS.md",
+            "\"design-data-mcp\" filename:AGENTS.md",
+            "\"spectrum-design-data\" filename:CLAUDE.md",
+            "\"design-data-mcp\" filename:CLAUDE.md",
+            "\"spectrum-design-data\" path:.cursor/rules",
+            "\"design-data-mcp\" path:.cursor/rules",
+            "\"spectrum-design-data\" path:skills",
+            "\"design-data-mcp\" path:skills"
           ]
         },
         "npm:@adobe/design-data": {

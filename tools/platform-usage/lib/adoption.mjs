@@ -265,10 +265,11 @@ const owner = (name) => name.split("/")[0];
 export async function collect({ search, date, orgs = [], maxPages = 10 }) {
   const scopes = orgs.length ? orgs.map((o) => ` org:${o}`) : [""];
   const queries = {};
-  const all = new Set();
-  const allStrings = [];
-  let allTotal = 0;
-  let allTrunc = false;
+  // any = packages, CLI and manifests; mentions = the agent:* text citations.
+  const roll = {
+    any: [new Set(), [], 0, false],
+    mentions: [new Set(), [], 0, false],
+  };
   const per = [];
   for (const spec of buildQueries()) {
     const repos = new Set();
@@ -285,15 +286,19 @@ export async function collect({ search, date, orgs = [], maxPages = 10 }) {
         truncated ||= r.truncated;
       }
     per.push([spec.id, repos]);
-    repos.forEach((n) => all.add(n));
-    allStrings.push(...strings);
-    allTotal += totalCount;
-    allTrunc ||= truncated;
+    const r = roll[spec.id.startsWith("agent:") ? "mentions" : "any"];
+    repos.forEach((n) => r[0].add(n));
+    r[1].push(...strings);
+    r[2] += totalCount;
+    r[3] ||= truncated;
     queries[spec.id] = entry(repos, totalCount, truncated, date, strings);
   }
-  queries.any = entry(all, allTotal, allTrunc, date, allStrings);
+  for (const [id, [set, strings, total, trunc]] of Object.entries(roll))
+    queries[id] = entry(set, total, trunc, date, strings);
   const names = Object.fromEntries(
-    [...per, ["any", all]].map(([id, s]) => [id, [...s].sort()]),
+    [...per, ...Object.entries(roll).map(([id, r]) => [id, r[0]])].map(
+      ([id, s]) => [id, [...s].sort()],
+    ),
   );
   return {
     source: {
