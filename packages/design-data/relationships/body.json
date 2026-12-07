@@ -287,7 +287,8 @@
     "scope": {
       "component": "body",
       "part": "text",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "f417fb5b-c7cc-41c2-a870-f6cd9a280c22",
