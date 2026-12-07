@@ -11,5 +11,5 @@ Read .ai/rules/orchestrated-work.md first and follow its Reviewer section and it
 PR: <url>, head <sha>
 Focus: <risk areas, for example data and engine contracts, render matrix>
 Required checks: <option x state matrix size and BASE vs PR method, legacy output diff, recipe_snapshots, mutation checks, budget>
-Report: write the FULL report to <report path>. Final message: first line `VERDICT: APPROVE | CHANGES | BLOCK`, then the questions (or none), the path and a 5-line summary.
+Report: write the FULL report to <report path>. Final message: first line `VERDICT: APPROVE | CHANGES | BLOCK`, then the questions (or none), Triage findings (non-blocking nits, one line each, or none), the path and a 5-line summary.
 ```
