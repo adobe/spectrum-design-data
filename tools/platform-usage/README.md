@@ -214,3 +214,62 @@ Exit codes: 0 written or current, 1 `usage.json` has no `names` array (nothing i
 `node tools/platform-usage/report.mjs history [--history path] [--date YYYY-MM-DD] [--cli ...]` runs the report and writes its compact metrics as one sorted-key JSON line to `platforms/metrics/history.jsonl` (schema: `platforms/metrics/history.schema.json`). The snapshot key is `--date`, else the repo commit; re-running for the same key replaces that line. The file is validated before it is written. The docs-site page "Platform alignment" renders this file at build time. Both the line and the schema accept additional fields.
 
 The line also records `shippedSource`, `shippedNames` and `usedSource` per platform (additive; see `platforms/metrics/README.md`). Platforms with no manifest have `null` manifest-derived counts, which the schema allows. Lines committed before `usage.json` became the shipped source measured shipped from the manifest, so their numbers differ from a rerun today.
+
+## Adoption signals (`adoption.mjs`)
+
+Counts how many distinct public GitHub repositories and owners reference design-data, from GitHub's public code search only. Nothing in our tools is instrumented, and the numbers are mentions, not users.
+
+```bash
+node tools/platform-usage/adoption.mjs                 # query, rewrite platforms/metrics/adoption.json when counts changed
+node tools/platform-usage/adoption.mjs --check         # no writes; exit 0 unchanged, 2 changed
+node tools/platform-usage/adoption.mjs --dry-run       # print the would-be file to stdout, write nothing (exit 2 when it differs)
+node tools/platform-usage/adoption.mjs --list          # also print the matching repository names to stdout (never committed)
+```
+
+Options: `--org <name>` (repeatable, lower-cased, deduped and sorted: append `org:<name>` to every query; see below), `--out <file>` (a plain `.json` file directly inside `platforms/metrics`; traversal, symlinks and other directories are refused), `--date YYYY-MM-DD` (the `queriedAt` stamp, default today UTC), `--max-pages N` (1 to 10, default 10; 100 results per page), `--interval-ms N` (whole milliseconds between requests, default 7000). `--date` must be a real calendar date.
+
+Exit codes: 0 unchanged or written, 2 changed (`--check`, `--dry-run`), 1 usage or config (bad flag, `gh` not installed), 3 network or HTTP (including a rate-limit give-up), 4 malformed response or a malformed committed file (nothing is written).
+
+**Auth.** It shells out to `gh api --hostname github.com -i -X GET search/code`, so it uses the GitHub CLI's existing login and nothing else. Every call names `github.com`, and the child process gets a sanitized environment: `GH_HOST`, `GH_ENTERPRISE_TOKEN`, `GITHUB_ENTERPRISE_TOKEN`, `GH_REPO`, `GH_DEBUG` and `GH_FORCE_TTY` are removed (a `GH_HOST` pointing at an internal GitHub Enterprise would otherwise redirect the search and write internal counts as `github-public`), prompts and the pager are off, and each request is killed after 60 s (exit 3). `GH_TOKEN` and `GITHUB_TOKEN` pass through and are only ever sent to github.com. no token is read, passed, logged or written by this code, and tests assert none reaches any output. GET search endpoints only. Run `gh auth status` first.
+
+**Queries.** Ids and what they look for (`buildQueries` in `lib/adoption.mjs` is the list; each committed entry carries its exact query strings):
+
+| Id                                                                                           | Looks for                                                                                                                                      |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm:<package>` (8)                                                                          | the package name in `package.json`, `package-lock.json`, `pnpm-lock.yaml`, `yarn.lock` (one query per file; repos are unioned across the four) |
+| `cli-install`                                                                                | `design-data-cli` in `.github/workflows`, `*.sh`, `Makefile`, `Dockerfile`                                                                     |
+| `platform-manifest`                                                                          | `manifest.json` under a `platforms/` path containing `specVersion` and `foundationVersion`                                                     |
+| `agent:mcp-json`, `agent:agents-md`, `agent:claude-md`, `agent:cursor-rules`, `agent:skills` | `spectrum-design-data` or `design-data-mcp` in `.mcp.json`, `AGENTS.md`, `CLAUDE.md`, `.cursor/rules`, a `skills` path                         |
+| `any`                                                                                        | distinct repositories across the `npm:*`, `cli-install` and `platform-manifest` ids: references to the packages, CLI and manifests             |
+| `mentions`                                                                                   | distinct repositories across the `agent:*` ids: text citations or notices that name the project (many are not installs)                        |
+
+The npm packages are `@adobe/design-data-mcp`, `-skill`, `@adobe/design-data` (core), `-spec`, `-wasm`, `@adobe/spectrum-tokens`, `@adobe/spectrum-design-data-mcp` and `@adobe/design-data-agent-mcp`. Bare `design-data` is not used for agent config: it matches unrelated projects. Search tokenizes loosely (`"@adobe/design-data"` also hits `@adobe/design-data-mcp`), so a hit is kept only when its text-match fragments contain the exact name (a hit with no fragments is kept).
+
+Org-less queries are accepted by the search API, so the default scope is every public repository. If GitHub ever starts rejecting them, `--org adobe --org <other>` scopes each query to those orgs; the scope is recorded in the file.
+
+**Counting.** `distinctRepos` and `distinctOwners` dedupe by repository `full_name`, case-insensitively (owner = the part before the slash; `--list` prints lower-case names). `adobe/spectrum-design-data` and any hit the API marks as a fork are excluded (code search leaves forks out by default anyway). `totalCount` is the API's file count summed over the id's queries, own repository included, so it is larger than the repository count. `truncated` is true when fewer results were read than the API's total (the 1,000-result cap, `--max-pages`, an empty or rejected later page) or the API said `incomplete_results`: the counts are then a floor. A response with an invalid repository name, a non-array `text_matches` or a bad `total_count` stops the run with exit 4; a 403 that is not a rate limit (no `Retry-After`, remaining quota, or rate-limit message) stops at once with exit 3 instead of retrying.
+
+**Rate limits.** Code search allows about 10 requests a minute when authenticated. Requests are spaced 7 s apart; a rate-limit 403 or 429 waits for `Retry-After` (seconds or an HTTP date) or the `x-ratelimit-reset` time, else 15 s doubling, up to five tries, and a wait over 120 s stops with exit 3. A full run is about 45 requests and takes five to six minutes.
+
+**Output.** `platforms/metrics/adoption.json` (schema `platforms/metrics/adoption.schema.json`, validated before every write and on read). It holds counts only; names go to stdout with `--list`. Shape: `{ schemaVersion, sources: [ { source: "github-public", scope, queries: { <id>: { distinctRepos, distinctOwners, totalCount, truncated, queriedAt, queries } } } ] }`. `sources` is an array so a second source (the internal GitHub Enterprise org, anonymized counts) can be added later without a schema break: a run replaces only the `github-public` entry and keeps any other. A write goes to a random-named temp file created exclusively, then a rename, so a crash leaves the committed file intact; a symlink, a directory or a file over 1 MB in its place is refused (exit 4). A file is rewritten only when a count, flag or query string changes (`queriedAt` alone does not), so a rerun on identical API results is byte-identical.
+
+**Schedule (documented, not wired).** Monthly, on the MacBook where `gh` is logged in:
+
+```bash
+node tools/platform-usage/adoption.mjs --check; rc=$?
+if [ $rc -eq 2 ]; then node tools/platform-usage/adoption.mjs; elif [ $rc -ne 0 ]; then exit $rc; fi
+```
+
+Then review the diff and open a PR with the changed file.
+
+**Feeding the history later.** Not done here, and `history.schema.json` is unchanged. A later step can add an optional top-level `adoption` object to a history line (`{ source, queriedAt, distinctRepos, distinctOwners }` taken from the `any` entry); the history schema already allows additional properties, so it needs no schema break.
+
+**Reading the numbers.**
+
+* `any` is a **floor**, not a census: default branch only, forks excluded, files over 384 KB skipped, indexing lag, 1,000 results per query, and other `adobe/*` repositories still count. It is the number to quote for "references to the packages, CLI or manifests", never for use.
+* It is dominated by the older `@adobe/spectrum-tokens` package. In the first run (2026-12-06) 20 of the 22 `any` repositories came from it; the newer design-data packages had 0 or 1 repository each (`@adobe/design-data-spec` 1, the other six packages 0), `cli-install` 0 and `platform-manifest` 1. So the headline overstates adoption of the new tools: read the per-id rows, and treat `npm:@adobe/spectrum-tokens` as the legacy package and every other `npm:*` id as the current ones.
+* `mentions` is text citations (NOTICE files, awesome-lists, articles that name the project). It must not be quoted as adoption.
+
+**Limits of public code search.** It indexes the default branch only, with a lag of hours to days; it skips forks and files over 384 KB (most large lockfiles); each query returns at most 1,000 results; matching is token-based, not a regex; and private repositories and other forges are invisible. Repositories that vendor, rename or bundle the packages are missed.
+
+**What this does not measure.** Use. A repository that lists a package, a manifest or a skill may never run it, and one that runs it from a private repo, a monorepo lockfile over the size limit, a fork or a non-default branch is not seen. The `agent:*` ids are kept out of `any` and counted as `mentions`, and many are citations or copied notices rather than installs. People who use the CLI, MCP server or data without committing a reference (a one-off `npx`, a download) leave no trace. Counts of distinct repos are not counts of people or teams, and an owner can be a person or an organization. npm download counts are a floor at best and are out of scope: weekly counts spread evenly across versions suggest mirrors or CI rather than people.

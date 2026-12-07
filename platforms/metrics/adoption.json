@@ -1,0 +1,258 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "source": "github-public",
+      "scope": ["public"],
+      "queries": {
+        "agent:agents-md": {
+          "distinctRepos": 1,
+          "distinctOwners": 1,
+          "totalCount": 7,
+          "truncated": false,
+          "queriedAt": "2026-12-06",
+          "queries": [
+            "\"spectrum-design-data\" filename:AGENTS.md",
+            "\"design-data-mcp\" filename:AGENTS.md"
+          ]
+        },
+        "agent:claude-md": {
+          "distinctRepos": 0,
+          "distinctOwners": 0,
+          "totalCount": 0,
+          "truncated": false,
+          "queriedAt": "2026-12-06",
+          "queries": [
+            "\"spectrum-design-data\" filename:CLAUDE.md",
+            "\"design-data-mcp\" filename:CLAUDE.md"
+          ]
+        },
+        "agent:cursor-rules": {
+          "distinctRepos": 0,
+          "distinctOwners": 0,
+          "totalCount": 3,
+          "truncated": false,
+          "queriedAt": "2026-12-06",
+          "queries": [
+            "\"spectrum-design-data\" path:.cursor/rules",
+            "\"design-data-mcp\" path:.cursor/rules"
+          ]
+        },
+        "agent:mcp-json": {
+          "distinctRepos": 0,
+          "distinctOwners": 0,
+          "totalCount": 1,
+          "truncated": false,
+          "queriedAt": "2026-12-06",
+          "queries": [
+            "\"spectrum-design-data\" filename:.mcp.json",
+            "\"design-data-mcp\" filename:.mcp.json"
+          ]
+        },
+        "agent:skills": {
+          "distinctRepos": 122,
+          "distinctOwners": 121,
+          "totalCount": 163,
+          "truncated": false,
+          "queriedAt": "2026-12-06",
+          "queries": [
+            "\"spectrum-design-data\" path:skills",
+            "\"design-data-mcp\" path:skills"
+          ]
+        },
+        "any": {
+          "distinctRepos": 22,
+          "distinctOwners": 18,
+          "totalCount": 94,
+          "truncated": false,
+          "queriedAt": "2026-12-06",
+          "queries": [
+            "\"@adobe/design-data-mcp\" filename:package.json",
+            "\"@adobe/design-data-mcp\" filename:package-lock.json",
+            "\"@adobe/design-data-mcp\" filename:pnpm-lock.yaml",
+            "\"@adobe/design-data-mcp\" filename:yarn.lock",
+            "\"@adobe/design-data-skill\" filename:package.json",
+            "\"@adobe/design-data-skill\" filename:package-lock.json",
+            "\"@adobe/design-data-skill\" filename:pnpm-lock.yaml",
+            "\"@adobe/design-data-skill\" filename:yarn.lock",
+            "\"@adobe/design-data\" filename:package.json",
+            "\"@adobe/design-data\" filename:package-lock.json",
+            "\"@adobe/design-data\" filename:pnpm-lock.yaml",
+            "\"@adobe/design-data\" filename:yarn.lock",
+            "\"@adobe/design-data-spec\" filename:package.json",
+            "\"@adobe/design-data-spec\" filename:package-lock.json",
+            "\"@adobe/design-data-spec\" filename:pnpm-lock.yaml",
+            "\"@adobe/design-data-spec\" filename:yarn.lock",
+            "\"@adobe/design-data-wasm\" filename:package.json",
+            "\"@adobe/design-data-wasm\" filename:package-lock.json",
+            "\"@adobe/design-data-wasm\" filename:pnpm-lock.yaml",
+            "\"@adobe/design-data-wasm\" filename:yarn.lock",
+            "\"@adobe/spectrum-tokens\" filename:package.json",
+            "\"@adobe/spectrum-tokens\" filename:package-lock.json",
+            "\"@adobe/spectrum-tokens\" filename:pnpm-lock.yaml",
+            "\"@adobe/spectrum-tokens\" filename:yarn.lock",
+            "\"@adobe/spectrum-design-data-mcp\" filename:package.json",
+            "\"@adobe/spectrum-design-data-mcp\" filename:package-lock.json",
+            "\"@adobe/spectrum-design-data-mcp\" filename:pnpm-lock.yaml",
+            "\"@adobe/spectrum-design-data-mcp\" filename:yarn.lock",
+            "\"@adobe/design-data-agent-mcp\" filename:package.json",
+            "\"@adobe/design-data-agent-mcp\" filename:package-lock.json",
+            "\"@adobe/design-data-agent-mcp\" filename:pnpm-lock.yaml",
+            "\"@adobe/design-data-agent-mcp\" filename:yarn.lock",
+            "design-data-cli path:.github/workflows",
+            "design-data-cli extension:sh",
+            "design-data-cli filename:Makefile",
+            "design-data-cli filename:Dockerfile",
+            "specVersion foundationVersion filename:manifest.json path:platforms"
+          ]
+        },
+        "cli-install": {
+          "distinctRepos": 0,
+          "distinctOwners": 0,
+          "totalCount": 16,
+          "truncated": false,
+          "queriedAt": "2026-12-06",
+          "queries": [
+            "design-data-cli path:.github/workflows",
+            "design-data-cli extension:sh",
+            "design-data-cli filename:Makefile",
+            "design-data-cli filename:Dockerfile"
+          ]
+        },
+        "mentions": {
+          "distinctRepos": 123,
+          "distinctOwners": 122,
+          "totalCount": 174,
+          "truncated": false,
+          "queriedAt": "2026-12-06",
+          "queries": [
+            "\"spectrum-design-data\" filename:.mcp.json",
+            "\"design-data-mcp\" filename:.mcp.json",
+            "\"spectrum-design-data\" filename:AGENTS.md",
+            "\"design-data-mcp\" filename:AGENTS.md",
+            "\"spectrum-design-data\" filename:CLAUDE.md",
+            "\"design-data-mcp\" filename:CLAUDE.md",
+            "\"spectrum-design-data\" path:.cursor/rules",
+            "\"design-data-mcp\" path:.cursor/rules",
+            "\"spectrum-design-data\" path:skills",
+            "\"design-data-mcp\" path:skills"
+          ]
+        },
+        "npm:@adobe/design-data": {
+          "distinctRepos": 0,
+          "distinctOwners": 0,
+          "totalCount": 18,
+          "truncated": false,
+          "queriedAt": "2026-12-06",
+          "queries": [
+            "\"@adobe/design-data\" filename:package.json",
+            "\"@adobe/design-data\" filename:package-lock.json",
+            "\"@adobe/design-data\" filename:pnpm-lock.yaml",
+            "\"@adobe/design-data\" filename:yarn.lock"
+          ]
+        },
+        "npm:@adobe/design-data-agent-mcp": {
+          "distinctRepos": 0,
+          "distinctOwners": 0,
+          "totalCount": 1,
+          "truncated": false,
+          "queriedAt": "2026-12-06",
+          "queries": [
+            "\"@adobe/design-data-agent-mcp\" filename:package.json",
+            "\"@adobe/design-data-agent-mcp\" filename:package-lock.json",
+            "\"@adobe/design-data-agent-mcp\" filename:pnpm-lock.yaml",
+            "\"@adobe/design-data-agent-mcp\" filename:yarn.lock"
+          ]
+        },
+        "npm:@adobe/design-data-mcp": {
+          "distinctRepos": 0,
+          "distinctOwners": 0,
+          "totalCount": 4,
+          "truncated": false,
+          "queriedAt": "2026-12-06",
+          "queries": [
+            "\"@adobe/design-data-mcp\" filename:package.json",
+            "\"@adobe/design-data-mcp\" filename:package-lock.json",
+            "\"@adobe/design-data-mcp\" filename:pnpm-lock.yaml",
+            "\"@adobe/design-data-mcp\" filename:yarn.lock"
+          ]
+        },
+        "npm:@adobe/design-data-skill": {
+          "distinctRepos": 0,
+          "distinctOwners": 0,
+          "totalCount": 1,
+          "truncated": false,
+          "queriedAt": "2026-12-06",
+          "queries": [
+            "\"@adobe/design-data-skill\" filename:package.json",
+            "\"@adobe/design-data-skill\" filename:package-lock.json",
+            "\"@adobe/design-data-skill\" filename:pnpm-lock.yaml",
+            "\"@adobe/design-data-skill\" filename:yarn.lock"
+          ]
+        },
+        "npm:@adobe/design-data-spec": {
+          "distinctRepos": 1,
+          "distinctOwners": 1,
+          "totalCount": 6,
+          "truncated": false,
+          "queriedAt": "2026-12-06",
+          "queries": [
+            "\"@adobe/design-data-spec\" filename:package.json",
+            "\"@adobe/design-data-spec\" filename:package-lock.json",
+            "\"@adobe/design-data-spec\" filename:pnpm-lock.yaml",
+            "\"@adobe/design-data-spec\" filename:yarn.lock"
+          ]
+        },
+        "npm:@adobe/design-data-wasm": {
+          "distinctRepos": 0,
+          "distinctOwners": 0,
+          "totalCount": 7,
+          "truncated": false,
+          "queriedAt": "2026-12-06",
+          "queries": [
+            "\"@adobe/design-data-wasm\" filename:package.json",
+            "\"@adobe/design-data-wasm\" filename:package-lock.json",
+            "\"@adobe/design-data-wasm\" filename:pnpm-lock.yaml",
+            "\"@adobe/design-data-wasm\" filename:yarn.lock"
+          ]
+        },
+        "npm:@adobe/spectrum-design-data-mcp": {
+          "distinctRepos": 0,
+          "distinctOwners": 0,
+          "totalCount": 1,
+          "truncated": false,
+          "queriedAt": "2026-12-06",
+          "queries": [
+            "\"@adobe/spectrum-design-data-mcp\" filename:package.json",
+            "\"@adobe/spectrum-design-data-mcp\" filename:package-lock.json",
+            "\"@adobe/spectrum-design-data-mcp\" filename:pnpm-lock.yaml",
+            "\"@adobe/spectrum-design-data-mcp\" filename:yarn.lock"
+          ]
+        },
+        "npm:@adobe/spectrum-tokens": {
+          "distinctRepos": 20,
+          "distinctOwners": 17,
+          "totalCount": 36,
+          "truncated": false,
+          "queriedAt": "2026-12-06",
+          "queries": [
+            "\"@adobe/spectrum-tokens\" filename:package.json",
+            "\"@adobe/spectrum-tokens\" filename:package-lock.json",
+            "\"@adobe/spectrum-tokens\" filename:pnpm-lock.yaml",
+            "\"@adobe/spectrum-tokens\" filename:yarn.lock"
+          ]
+        },
+        "platform-manifest": {
+          "distinctRepos": 1,
+          "distinctOwners": 1,
+          "totalCount": 4,
+          "truncated": false,
+          "queriedAt": "2026-12-06",
+          "queries": [
+            "specVersion foundationVersion filename:manifest.json path:platforms"
+          ]
+        }
+      }
+    }
+  ]
+}
