@@ -66,8 +66,8 @@ deprecated relationship record, and 206 match neither. `formatting.casing` stays
   this platform adds itself (`extensions/tokens`, 1,377 of them) are never filtered by it.
 - `exclude` keeps one entry, `colorScheme=wireframe`, which removes the 496 wireframe records. It is a mode-level
   query, not a name, so `includeNames` cannot express it: iOS ships only light and dark, and a declared name would
-  otherwise pull in its wireframe variants (a legacy key covers every variant of a record). The 134 name-key and
-  `uuid` excludes it replaces are gone; 2,984 records remain, as before.
+  otherwise pull in its wireframe variants (a legacy key covers every variant of a record). The 133 name-key and
+  `uuid` excludes it replaces (73 name-key, 60 `uuid`) are gone; 2,984 records remain, as before.
 - `extensions/relationships/ios-unshipped.json` removes the 88 live relationship records iOS has no name for.
 - `extensions/tokens/ios-only.tokens.json` holds 194 of the 206 names with no foundation record: 79 colors (14
   alias a foundation color and follow the color scheme), 105 measurements, font sizes, a font family and weight,
@@ -137,8 +137,7 @@ The baseline only shrinks: a new gap fails the guard, and so does a listed gap t
 - `design-data platform eject` does not write `include-names.json` yet, so an ejected iOS manifest keeps the
   `includeNames` path but not the file (a CLI gap tracked separately).
 
-A CLI released before `includeNames` ignores the field without an error and ships every foundation record. Use
-design-data-cli 0.63.21 or later; older CLIs ignore `includeNames` and ship everything. The manifest has no
+Use design-data-cli 0.63.21 or later; older CLIs ignore `includeNames` and ship everything. The manifest has no
 minimum-CLI field.
 
 ### Refreshing the names

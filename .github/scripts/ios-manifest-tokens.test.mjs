@@ -42,14 +42,13 @@ const run = (...args) =>
 // A foundation record matches an `exclude` query when every `key=value` pair matches its name (or
 // its uuid); a list value (state) matches when it contains the value.
 const manifest = JSON.parse(
-  readFileSync(join(repo, "platforms/ios/manifest.json"), "utf8")
+  readFileSync(join(repo, "platforms/ios/manifest.json"), "utf8"),
 );
 const excludes = manifest.exclude ?? [];
 const platformDir = join(repo, "platforms/ios");
 const declared = new Set(
-  JSON.parse(
-    readFileSync(join(platformDir, "include-names.json"), "utf8")
-  ).tokens
+  JSON.parse(readFileSync(join(platformDir, "include-names.json"), "utf8"))
+    .tokens,
 );
 function matches(record, query) {
   return query.split(",").every((pair) => {
@@ -65,24 +64,24 @@ const stable = (v) =>
   Array.isArray(v)
     ? `[${v.map(stable).join(",")}]`
     : v && typeof v === "object"
-    ? `{${Object.keys(v)
-        .sort()
-        .map((k) => `${JSON.stringify(k)}:${stable(v[k])}`)
-        .join(",")}}`
-    : JSON.stringify(v);
+      ? `{${Object.keys(v)
+          .sort()
+          .map((k) => `${JSON.stringify(k)}:${stable(v[k])}`)
+          .join(",")}}`
+      : JSON.stringify(v);
 // Identity of an iOS-own record: a short hash of its name object (names repeat across the
 // imported records, so the fixture is a sorted multiset).
 const recordKey = (t) =>
   createHash("sha1").update(stable(t.name)).digest("hex").slice(0, 12);
 const ownRecordsFixture = join(
   repo,
-  ".github/scripts/fixtures/ios-own-records.json"
+  ".github/scripts/fixtures/ios-own-records.json",
 );
 const regenerate =
   "UPDATE_OWN_RECORDS=1 node --test --test-name-pattern 'committed set' .github/scripts/ios-manifest-tokens.test.mjs";
 const queryAll = (...extra) =>
   JSON.parse(
-    run("query", ...extra, "--filter", "property=*", "--format", "json")
+    run("query", ...extra, "--filter", "property=*", "--format", "json"),
   );
 const SHIPPED = [
   "accent-background-color-default",
@@ -127,28 +126,28 @@ function nameOf(token, keys) {
 const expected = JSON.parse(
   readFileSync(
     join(repo, ".github/scripts/fixtures/ios-shipped-names.json"),
-    "utf8"
-  )
+    "utf8",
+  ),
 );
 const keysByUuid = () =>
   new Map(
     JSON.parse(
-      run("dump-legacy-keys", "packages/design-data/tokens", "--tokens-only")
-    ).map((entry) => [entry.uuid, entry.legacyKey])
+      run("dump-legacy-keys", "packages/design-data/tokens", "--tokens-only"),
+    ).map((entry) => [entry.uuid, entry.legacyKey]),
   );
 const platformFiles = (dir) =>
   readdirSync(join(repo, "platforms/ios/extensions", dir)).map((f) =>
     JSON.parse(
-      readFileSync(join(repo, "platforms/ios/extensions", dir, f), "utf8")
-    )
+      readFileSync(join(repo, "platforms/ios/extensions", dir, f), "utf8"),
+    ),
   );
 
 test("ios manifest yields the shipped Spectrum iOS token set", () => {
   run("validate-manifest", "--platform", "ios");
   const keys = new Map(
     JSON.parse(
-      run("dump-legacy-keys", "packages/design-data/tokens", "--tokens-only")
-    ).map((entry) => [entry.uuid, entry.legacyKey])
+      run("dump-legacy-keys", "packages/design-data/tokens", "--tokens-only"),
+    ).map((entry) => [entry.uuid, entry.legacyKey]),
   );
   const applied = JSON.parse(
     run(
@@ -158,8 +157,8 @@ test("ios manifest yields the shipped Spectrum iOS token set", () => {
       "--filter",
       "property=*",
       "--format",
-      "json"
-    )
+      "json",
+    ),
   );
   // The applied set is the foundation records whose legacy key the manifest declares (minus the
   // wireframe mode), plus the records the platform adds itself. Each side is read from the data, so
@@ -168,7 +167,7 @@ test("ios manifest yields the shipped Spectrum iOS token set", () => {
   const own = platformFiles("tokens").flat().length;
   const wanted = foundation.filter(
     (r) =>
-      declared.has(keys.get(r.uuid)) && !excludes.some((q) => matches(r, q))
+      declared.has(keys.get(r.uuid)) && !excludes.some((q) => matches(r, q)),
   );
   assert.equal(applied.length, wanted.length + own);
   const foundationIds = new Set(foundation.map((r) => r.uuid));
@@ -176,7 +175,7 @@ test("ios manifest yields the shipped Spectrum iOS token set", () => {
   assert.deepEqual(
     appliedFoundation.map((r) => r.uuid).sort(),
     wanted.map((r) => r.uuid).sort(),
-    "applied foundation records differ from the declared names"
+    "applied foundation records differ from the declared names",
   );
   const names = new Set(applied.map((token) => nameOf(token, keys)));
   for (const name of SHIPPED) assert.ok(names.has(name), `${name} is shipped`);
@@ -189,7 +188,7 @@ test("applying the manifest raises no override or relationship warning", () => {
   const { stdout, stderr } = spawnSync(
     cli,
     ["validate", "--platform", "ios", "packages/design-data/tokens"],
-    { cwd: repo, encoding: "utf8", maxBuffer: 1 << 28 }
+    { cwd: repo, encoding: "utf8", maxBuffer: 1 << 28 },
   );
   assert.doesNotMatch(stdout + stderr, /SPEC-132|MANIFEST-00/);
 });
@@ -207,8 +206,8 @@ const dtcg = (colorScheme, scale = "mobile") =>
       "--color-scheme",
       colorScheme,
       "--scale",
-      scale
-    )
+      scale,
+    ),
   );
 
 test("every shipped token resolves to a value in both color schemes", () => {
@@ -244,7 +243,7 @@ test("iOS-only tokens carry their Swift values and a DTCG type", () => {
   assert.equal(light["background-browsing-base-color"].$type, "color");
   assert.notEqual(
     light["background-browsing-base-color"].$value,
-    dark["background-browsing-base-color"].$value
+    dark["background-browsing-base-color"].$value,
   );
   assert.equal(light["system-font-family"].$type, "fontFamily");
   assert.equal(light["sp-zero-opacity"].$type, "number");
@@ -280,12 +279,12 @@ test("the relationships the platform does not ship are removed", () => {
       cwd: join(repo, "packages/design-data"),
       encoding: "utf8",
       maxBuffer: 1 << 28,
-    }
+    },
   );
   const gaps = JSON.parse(stdout).warnings.filter(
     (d) =>
       d.rule_id === "SPEC-076" &&
-      /avatar: gradient: no relationship 'gradient-stop'/.test(d.message)
+      /avatar: gradient: no relationship 'gradient-stop'/.test(d.message),
   );
   assert.ok(gaps.length >= 1, `${gaps.length} avatar gradient-stop gaps`);
 });
@@ -300,8 +299,8 @@ test("the applied names are exactly the shipped set plus the documented extras",
       "--filter",
       "property=*",
       "--format",
-      "json"
-    )
+      "json",
+    ),
   );
   const names = new Set(applied.map((token) => nameOf(token, keys)));
   const shipped = new Set([
@@ -310,7 +309,7 @@ test("the applied names are exactly the shipped set plus the documented extras",
     ...expected.otherNames,
   ]);
   const missing = [...expected.tokenNames, ...expected.extensionNames].filter(
-    (name) => !names.has(name)
+    (name) => !names.has(name),
   );
   assert.deepEqual(missing, [], "shipped names that the manifest drops");
   // Extras: the imported increased-contrast records name relationship-only and iOS-deprecated
@@ -319,23 +318,23 @@ test("the applied names are exactly the shipped set plus the documented extras",
     platformFiles("tokens")
       .flat()
       .filter((t) => t.description?.startsWith("Stopgap"))
-      .map((t) => t.name.legacyKey)
+      .map((t) => t.name.legacyKey),
   );
   const extras = [...names].filter((name) => !shipped.has(name));
   assert.deepEqual(
     extras.filter((name) => !stopgap.has(name)),
     [],
-    "names that iOS does not ship"
+    "names that iOS does not ship",
   );
   // Every stopgap name is applied, and the extras are exactly the stopgap names iOS does not ship.
   assert.deepEqual(
     [...stopgap].filter((name) => !names.has(name)),
     [],
-    "stopgap names that are not applied"
+    "stopgap names that are not applied",
   );
   assert.deepEqual(
     [...extras].sort(),
-    [...stopgap].filter((name) => !shipped.has(name)).sort()
+    [...stopgap].filter((name) => !shipped.has(name)).sort(),
   );
 });
 
@@ -363,7 +362,7 @@ test("every iOS extension record's $schema matches the shape of its value", () =
       assert.equal(
         token.$schema,
         `${types}alias.json`,
-        JSON.stringify(token.name)
+        JSON.stringify(token.name),
       );
     }
     if (!token.$schema) continue;
@@ -371,7 +370,7 @@ test("every iOS extension record's $schema matches the shape of its value", () =
     assert.ok(check[type], `${type}: no shape check`);
     assert.ok(
       check[type](token),
-      `${type} does not fit ${JSON.stringify(token)}`
+      `${type} does not fit ${JSON.stringify(token)}`,
     );
     checked += 1;
   }
@@ -393,9 +392,9 @@ test("the names the tests assert are not named by an imported record", () => {
     JSON.parse(
       readFileSync(
         join(repo, "platforms/ios/extensions/tokens/imported.tokens.json"),
-        "utf8"
-      )
-    ).map((t) => nameOf(t, new Map()))
+        "utf8",
+      ),
+    ).map((t) => nameOf(t, new Map())),
   );
   for (const name of [
     "neutral-content-color-default",
@@ -433,10 +432,10 @@ test("the iOS-own records are the committed set", () => {
 
 // The names the manifest declares, as the platform's usage file lists them.
 const usageNames = new Set(
-  JSON.parse(readFileSync(join(platformDir, "usage.json"), "utf8")).names
+  JSON.parse(readFileSync(join(platformDir, "usage.json"), "utf8")).names,
 );
 const foundationEntries = JSON.parse(
-  run("dump-legacy-keys", "packages/design-data/tokens", "--tokens-only")
+  run("dump-legacy-keys", "packages/design-data/tokens", "--tokens-only"),
 );
 const foundationKeySet = (entries) =>
   new Set(entries.map((e) => e.legacyKey).filter(Boolean));
@@ -452,7 +451,7 @@ const scratch = (mutate = () => {}) => {
   cpSync(tokensDir, join(dir, "tokens"), { recursive: true });
   writeFileSync(
     join(dir, ".design-data.toml"),
-    '[platforms]\nios = "platforms/ios/manifest.json"\n'
+    '[platforms]\nios = "platforms/ios/manifest.json"\n',
   );
   mutate(dir);
   return dir;
@@ -492,11 +491,11 @@ const appliedFoundationNames = (dir) => {
     "--filter",
     "property=*",
     "--format",
-    "json"
+    "json",
   );
   assert.equal(result.status, 0, result.stderr);
   const entries = JSON.parse(
-    run("dump-legacy-keys", join(dir, "tokens"), "--tokens-only")
+    run("dump-legacy-keys", join(dir, "tokens"), "--tokens-only"),
   );
   const keys = new Map(entries.map((e) => [e.uuid, e.legacyKey]));
   return [
@@ -504,7 +503,7 @@ const appliedFoundationNames = (dir) => {
       JSON.parse(result.stdout)
         .filter((t) => keys.has(t.uuid))
         .map((t) => keys.get(t.uuid))
-        .filter(Boolean)
+        .filter(Boolean),
     ),
   ].sort();
 };
@@ -516,13 +515,13 @@ test("the manifest declares names and keeps only the wireframe mode exclude", ()
   assert.deepEqual(excludes, ["colorScheme=wireframe"]);
   assert.ok(
     excludes.every((q) => !/^(uuid|property|anatomy|structure)=/.test(q)),
-    "no name or uuid excludes remain"
+    "no name or uuid excludes remain",
   );
 });
 
 test("the declared names are the usage file's names that are foundation token legacy keys", () => {
   const { tokens } = JSON.parse(
-    readFileSync(join(platformDir, "include-names.json"), "utf8")
+    readFileSync(join(platformDir, "include-names.json"), "utf8"),
   );
   assert.deepEqual(tokens, unchanged());
   assert.deepEqual(tokens, [...new Set(tokens)].sort());
@@ -548,18 +547,18 @@ test("colorScheme=wireframe records stay out of the applied set", () => {
   const foundation = queryAll();
   const keys = keysByUuid();
   const wireframe = foundation.filter(
-    (r) => r.name?.colorScheme === "wireframe"
+    (r) => r.name?.colorScheme === "wireframe",
   );
   assert.ok(wireframe.length > 400, `${wireframe.length} wireframe records`);
   // Without the exclude the declared names would ship these records, so the exclude is doing work.
   const declaredWireframe = wireframe.filter((r) =>
-    declared.has(keys.get(r.uuid))
+    declared.has(keys.get(r.uuid)),
   );
   assert.ok(declaredWireframe.length > 400, `${declaredWireframe.length}`);
   const applied = queryAll("--platform", "ios");
   assert.equal(
     applied.filter((r) => r.name?.colorScheme === "wireframe").length,
-    0
+    0,
   );
 });
 
@@ -573,10 +572,10 @@ test("dropping the wireframe exclude ships the wireframe records", () => {
         "./tokens",
         "--filter",
         "colorScheme=wireframe",
-        "--count"
+        "--count",
       );
       assert.ok(countOf(result) > 400, result.stdout);
-    }
+    },
   );
 });
 
@@ -584,7 +583,7 @@ test("every declared name matches a foundation token (SPEC-133 is clean)", () =>
   const { stdout, stderr } = spawnSync(
     cli,
     ["validate", "--platform", "ios", "packages/design-data/tokens"],
-    { cwd: repo, encoding: "utf8", maxBuffer: 1 << 28 }
+    { cwd: repo, encoding: "utf8", maxBuffer: 1 << 28 },
   );
   assert.doesNotMatch(stdout + stderr, /SPEC-133/);
 });
@@ -596,7 +595,7 @@ test("a name that matches no foundation token fails SPEC-133", () => {
       const result = inScratch(dir, "validate", "./tokens");
       assert.notEqual(result.status, 0);
       assert.match(result.stdout + result.stderr, /SPEC-133/);
-    }
+    },
   );
 });
 
@@ -610,7 +609,7 @@ test("dropping a declared name changes the applied set away from usage.json", ()
       const applied = appliedFoundationNames(dir);
       assert.notDeepEqual(applied, unchanged());
       assert.ok(!applied.includes("blue-500"));
-    }
+    },
   );
 });
 
@@ -625,7 +624,7 @@ test("declaring a foundation token that usage.json does not list ships it", () =
       const applied = appliedFoundationNames(dir);
       assert.ok(applied.includes(extra));
       assert.notDeepEqual(applied, unchanged());
-    }
+    },
   );
 });
 
@@ -643,7 +642,7 @@ test("a token added to the foundation is not shipped", () => {
             uuid: "11111111-2222-4333-8444-555555555555",
             conceptId: "3cc7b870-87c4-4b59-8897-06a59959e4f7",
           },
-        ])
+        ]),
       ),
     (dir) => {
       const fake = ["query", "./tokens", "--filter", "property=zz-fake"];
@@ -656,7 +655,7 @@ test("a token added to the foundation is not shipped", () => {
       assert.match(shipped.stdout.trim(), /^\D*0\D*$/, shipped.stdout);
       const applied = appliedFoundationNames(dir);
       assert.ok(!applied.includes("zz-fake-token"), "the fake name leaked");
-    }
+    },
   );
 });
 
@@ -664,8 +663,22 @@ test("a manifest without includeNames ships far more than usage.json lists", () 
   withScratch(
     (d) => editManifest(d, (m) => delete m.includeNames),
     (dir) => {
-      assert.ok(appliedFoundationNames(dir).length > unchanged().length + 300);
-    }
+      // Exactly the legacy keys of the non-wireframe foundation records, so the difference from the
+      // declared names is the foundation's undeclared keys.
+      const keys = keysByUuid();
+      const all = [
+        ...new Set(
+          queryAll()
+            .filter((r) => r.name?.colorScheme !== "wireframe")
+            .map((r) => keys.get(r.uuid))
+            .filter(Boolean),
+        ),
+      ].sort();
+      const applied = appliedFoundationNames(dir);
+      assert.deepEqual(applied, all);
+      assert.equal(applied.length - declared.size, all.length - declared.size);
+      assert.ok(all.length > declared.size, "undeclared foundation keys exist");
+    },
   );
 });
 
@@ -675,7 +688,7 @@ test("an empty names list ships no foundation token", () => {
     (dir) => {
       const applied = appliedFoundationNames(dir);
       assert.deepEqual(applied, []);
-    }
+    },
   );
 });
 
@@ -689,9 +702,9 @@ for (const name of ["gray-25", "corner-radius-100", "font-size-100"]) {
       (dir) => {
         assert.deepEqual(
           appliedFoundationNames(dir),
-          unchanged().filter((n) => n !== name)
+          unchanged().filter((n) => n !== name),
         );
-      }
+      },
     );
   });
 }
@@ -707,13 +720,60 @@ test("platform-owned extension records are not narrowed by includeNames", () => 
         "./tokens",
         "--filter",
         "property=*",
-        "--count"
+        "--count",
       );
       assert.equal(
         countOf(result),
         platformFiles("tokens").flat().length,
-        result.stdout
+        result.stdout,
       );
-    }
+    },
   );
+});
+
+const generator = join(repo, "tools/platform-usage/include-names.mjs");
+const generate = (dir, ...args) =>
+  spawnSync(
+    "node",
+    [generator, "--platform", "ios", "--dir", dir, "--cli", cli, ...args],
+    { cwd: repo, encoding: "utf8", maxBuffer: 1 << 28 },
+  );
+
+test("the names generator is current, sorted, and --check exits 2 when stale", () => {
+  assert.equal(generate(platformDir, "--check").status, 0);
+  withScratch(undefined, (dir) => {
+    const file = join(dir, "platforms/ios/include-names.json");
+    const names = readNames(dir);
+    writeNames(dir, { tokens: [...names.tokens].reverse() });
+    const stale = generate(join(dir, "platforms/ios"), "--check");
+    assert.equal(stale.status, 2, stale.stderr);
+    assert.equal(
+      readFileSync(file, "utf8"),
+      JSON.stringify({ tokens: [...names.tokens].reverse() }),
+    );
+    // The generator sorts: a usage file in reverse order still yields the sorted list.
+    const usageFile = join(dir, "platforms/ios/usage.json");
+    const usage = JSON.parse(readFileSync(usageFile, "utf8"));
+    writeFileSync(
+      usageFile,
+      JSON.stringify({ ...usage, names: [...usage.names].sort().reverse() }),
+    );
+    assert.equal(generate(join(dir, "platforms/ios")).status, 0);
+    assert.deepEqual(readNames(dir), names);
+  });
+});
+
+test("the names generator fails on a usage file without names and leaves the file untouched", () => {
+  withScratch(undefined, (dir) => {
+    const platform = join(dir, "platforms/ios");
+    writeFileSync(join(platform, "usage.json"), JSON.stringify({ source: {} }));
+    const before = readFileSync(join(platform, "include-names.json"), "utf8");
+    const result = generate(platform);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /has no names array/);
+    assert.equal(
+      readFileSync(join(platform, "include-names.json"), "utf8"),
+      before,
+    );
+  });
 });
