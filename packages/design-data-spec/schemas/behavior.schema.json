@@ -420,6 +420,11 @@
               "oneOf": [{ "type": "boolean" }, { "$ref": "#/$defs/facetRef" }],
               "default": false,
               "description": "Whether the group may have no item on. When false, choosing never turns the last item off. A facet reference names a group facet with values `true` and `false`."
+            },
+            "emitWhenNone": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The event the group raises when an item is activated while `mode` is `none`: `{ <name>: { item: <index> } }`. No item changes."
             }
           },
           "additionalProperties": false,
@@ -801,6 +806,10 @@
         "value": {
           "type": "string",
           "description": "A constant: the attribute always has this value, whatever the state (`aria-modal` is `true`, `aria-haspopup` is `dialog`). The key is a name for the entry, not a facet or option. Only the contract's own `semantics` may use it, not an inline item's."
+        },
+        "when": {
+          "$ref": "#/$defs/guard",
+          "description": "An inline collection item's entry only: a guard read against the group's facets. While it does not hold the attribute is absent (an item of a menu with no selection has no `aria-checked`)."
         },
         "axis": {
           "$ref": "#/$defs/name",

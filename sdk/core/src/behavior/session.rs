@@ -594,6 +594,7 @@ impl<'a> Session<'a> {
         let m = &*self.m;
         let run = &self.run;
         let facets = run.facets();
+        let group = self.group.as_ref().map(|g| g.trace(&facets));
         TraceStep {
             step: self.last.0.clone(),
             aria: aria_by_part(m, &run.options, &facets, None),
@@ -606,7 +607,7 @@ impl<'a> Session<'a> {
             facets,
             raised: self.last.1.clone(),
             focus: self.focus.clone(),
-            group: self.group.as_ref().map(Group::trace),
+            group,
             composed: (!self.children.is_empty()).then(|| {
                 ComposedTrace({
                     self.sessions
