@@ -441,6 +441,24 @@
           "additionalProperties": false,
           "description": "A popup collection (menu, picker, list box) closes when an item is chosen in `single` mode. The host owns the option, so the contract sets it and emits `change`, as `dismiss` does."
         },
+        "typeahead": {
+          "type": "object",
+          "required": ["option", "resetMs"],
+          "properties": {
+            "option": {
+              "$ref": "#/$defs/name",
+              "description": "The item option (listed in the item contract's `state`) holding its label, a string."
+            },
+            "resetMs": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 86400000,
+              "description": "Milliseconds of the vector clock after the last typed character at which the typed buffer starts over (a `tick` adds to the clock)."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Typeahead: a `type` step appends its character to a buffer and moves the focus to the first item, from the focused one on and wrapping, whose label starts with the buffer (ASCII case-insensitive), skipping items `traversal.skip` skips. No match keeps the focus. The buffer starts over `resetMs` after the last character."
+        },
         "itemRole": {
           "type": "object",
           "required": ["facet", "values"],
@@ -891,6 +909,19 @@
                     },
                     "additionalProperties": false,
                     "description": "A key press phase, resolved to intents through the platform's bindings for the role of the contract's role-carrying part. A key with no binding raises nothing."
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": ["type"],
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1,
+                    "description": "One printable character typed on the contract (a space is printable; the runner rejects a control character). The runner raises `typeahead`; a collection with `typeahead` moves its focus by the label, any other contract ignores it unless a transition handles `typeahead`."
                   }
                 },
                 "additionalProperties": false

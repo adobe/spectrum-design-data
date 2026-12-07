@@ -109,6 +109,7 @@ pub const INTERACTION_EVENTS: &[&str] = &[
     "press-outside",
     "move",
     "timeout",
+    "typeahead",
 ];
 
 /// The longest a vector's clock may run (one day, in ms): a `tick` past it is a mistyped duration.

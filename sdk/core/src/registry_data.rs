@@ -4379,6 +4379,12 @@ const INTENTS_JSON: &str = r##"{
       "category": "event"
     },
     {
+      "id": "typeahead",
+      "label": "Typeahead",
+      "description": "A printable character typed on a collection. The behavior vector runner raises it for a `type` step; a platform adapter raises it for a printable key. A collection with `typeahead` moves its focus to the first item whose label starts with the characters typed since the buffer last reset; no match keeps the focus.",
+      "category": "event"
+    },
+    {
       "id": "navigate-next",
       "label": "Navigate next",
       "description": "Logical movement to the next peer. The platform maps arrows and flips them for right-to-left.",

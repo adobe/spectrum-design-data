@@ -61,6 +61,10 @@ pub(super) struct Group<'a> {
     /// The intent that is running is a `navigate-*`: a popup that opens on it focuses an item
     /// virtually.
     pub(super) navigated: bool,
+    /// The characters typed since the clock last reset the buffer, and the clock when the last
+    /// one arrived (`collection.typeahead`).
+    typed: String,
+    typed_at: u64,
 }
 
 /// A literal or a `{ "facet": id }` reference, read as the string the facet value or literal
@@ -171,6 +175,8 @@ impl<'a> Group<'a> {
                 .unwrap_or(false),
             active: false,
             navigated: false,
+            typed: String::new(),
+            typed_at: 0,
         };
         if !group.items.is_empty() && !group.visible()?.contains(&focus) {
             return Err(format!(
@@ -578,6 +584,16 @@ impl<'a> Group<'a> {
             }
             _ => {}
         }
+        self.land(group_facets, target)
+    }
+
+    /// Moves the focus to `target` (a move that found none keeps it), then selects on move when
+    /// the traversal says so.
+    fn land(
+        &mut self,
+        group_facets: &BTreeMap<String, String>,
+        target: Option<usize>,
+    ) -> Result<Vec<Value>, String> {
         self.active |= self.virtual_focus && target.is_some();
         let Some(at) = target.filter(|t| *t != self.focus) else {
             return Ok(vec![]);
@@ -592,6 +608,60 @@ impl<'a> Group<'a> {
             return self.item_step(group_facets, at, &press, Some("keyboard"));
         }
         Ok(vec![])
+    }
+
+    /// Whether the collection declares `typeahead`.
+    pub(super) fn has_typeahead(&self) -> bool {
+        self.col().get("typeahead").is_some()
+    }
+
+    /// A closed popup has no list to search: the buffer starts over.
+    pub(super) fn clear_typed(&mut self) {
+        self.typed.clear();
+    }
+
+    /// The `typeahead` intent for one typed character at clock `now`. The buffer starts over once
+    /// `typeahead.resetMs` have passed since the last character; the focus then moves to the
+    /// first item, from the focused one on and wrapping past the end, whose `typeahead.option`
+    /// (its label) starts with the buffer, ignoring ASCII case and skipping what `traversal.skip`
+    /// skips. With no match the focus stays.
+    pub(super) fn typeahead(
+        &mut self,
+        group_facets: &BTreeMap<String, String>,
+        ch: char,
+        now: u64,
+    ) -> Result<Vec<Value>, String> {
+        let reset = self
+            .col()
+            .pointer("/typeahead/resetMs")
+            .and_then(Value::as_u64)
+            .ok_or("`typeahead` names no `resetMs`")?;
+        let label = self
+            .col()
+            .pointer("/typeahead/option")
+            .and_then(Value::as_str)
+            .ok_or("`typeahead` names no `option`")?
+            .to_string();
+        if now.saturating_sub(self.typed_at) >= reset {
+            self.typed.clear();
+        }
+        self.typed.push(ch.to_ascii_lowercase());
+        self.typed_at = now;
+        self.all_skipped = false;
+        let visible = self.visible()?;
+        let from = visible.iter().position(|v| *v == self.focus).unwrap_or(0);
+        let mut target = None;
+        for k in 0..visible.len() {
+            let at = visible[(from + k) % visible.len()];
+            let starts = option(&self.items[at].options, &label)
+                .as_str()
+                .is_some_and(|l| l.to_ascii_lowercase().starts_with(&self.typed));
+            if starts && !self.skipped(at)? {
+                target = Some(at);
+                break;
+            }
+        }
+        self.land(group_facets, target)
     }
 
     /// The focused index and each item's state, for a trace.

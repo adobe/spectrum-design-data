@@ -1,0 +1,803 @@
+{
+  "description": "A menu popup with typeahead: typed characters move the roving focus by label. Runs against the real web bindings.",
+  "contract": {
+    "component": "menu-popup-fixture-typeahead",
+    "state": ["isOpen", "selectionMode"],
+    "facets": {
+      "open": {
+        "from": "isOpen",
+        "values": {
+          "false": false,
+          "true": true
+        }
+      },
+      "selection": {
+        "from": "selectionMode",
+        "values": {
+          "none": "none",
+          "multiple": "multiple",
+          "single": {}
+        },
+        "order": "first match wins"
+      }
+    },
+    "overlay": {
+      "modal": false,
+      "initialFocus": "item",
+      "restoreFocus": true
+    },
+    "parts": {
+      "container": {
+        "role": "menu",
+        "focus": "none",
+        "handles": ["dismiss"]
+      }
+    },
+    "relations": [
+      {
+        "from": {
+          "role": "trigger"
+        },
+        "kind": "controls",
+        "to": {
+          "part": "container"
+        },
+        "when": {
+          "facet": "open",
+          "is": "true"
+        }
+      }
+    ],
+    "transitions": [
+      {
+        "on": "activate",
+        "guard": {
+          "facet": "open",
+          "is": "false"
+        },
+        "do": {
+          "set": {
+            "isOpen": true
+          }
+        },
+        "emit": "change"
+      },
+      {
+        "on": "navigate-next",
+        "guard": {
+          "facet": "open",
+          "is": "false"
+        },
+        "do": {
+          "set": {
+            "isOpen": true
+          }
+        },
+        "emit": "change"
+      },
+      {
+        "on": "navigate-previous",
+        "guard": {
+          "facet": "open",
+          "is": "false"
+        },
+        "do": {
+          "set": {
+            "isOpen": true
+          }
+        },
+        "emit": "change"
+      },
+      {
+        "on": "dismiss",
+        "guard": {
+          "facet": "open",
+          "is": "true"
+        },
+        "do": {
+          "set": {
+            "isOpen": false
+          }
+        },
+        "emit": "change"
+      }
+    ],
+    "collection": {
+      "slot": "default",
+      "item": {
+        "extends": ["interactive"],
+        "state": ["label", "isSelected", "isDisabled"],
+        "facets": {
+          "selected": {
+            "from": "isSelected",
+            "values": {
+              "false": false,
+              "true": true
+            }
+          },
+          "disabled": {
+            "from": "isDisabled",
+            "values": {
+              "false": false,
+              "true": true
+            }
+          }
+        },
+        "parts": {
+          "row": {
+            "role": "menuitem",
+            "focus": "roving",
+            "press": "activate"
+          }
+        },
+        "transitions": [
+          {
+            "on": "activate",
+            "guard": {
+              "facet": "disabled",
+              "is": "false"
+            },
+            "do": {
+              "choose": "isSelected"
+            },
+            "emit": "change"
+          }
+        ]
+      },
+      "choose": {
+        "mode": {
+          "facet": "selection"
+        },
+        "allowsEmpty": false
+      },
+      "traversal": {
+        "first": true,
+        "last": true,
+        "skip": {
+          "facet": "disabled",
+          "is": "true"
+        }
+      },
+      "selectAndClose": {
+        "option": "isOpen",
+        "emit": "change"
+      },
+      "itemRole": {
+        "facet": "selection",
+        "values": {
+          "single": "menuitemradio",
+          "multiple": "menuitemcheckbox",
+          "none": "menuitem"
+        }
+      },
+      "typeahead": {
+        "option": "label",
+        "resetMs": 500
+      }
+    }
+  },
+  "vectors": [
+    {
+      "name": "one character moves to the first label that starts with it",
+      "start": {
+        "selectionMode": "single",
+        "isOpen": true,
+        "items": [
+          {
+            "label": "Apple"
+          },
+          {
+            "label": "Banana"
+          },
+          {
+            "label": "Blueberry"
+          },
+          {
+            "label": "Cherry",
+            "isDisabled": true
+          },
+          {
+            "label": "Cranberry"
+          },
+          {
+            "label": "Date"
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "type": "d"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "item",
+          "focused": 5
+        }
+      ]
+    },
+    {
+      "name": "typing is case-insensitive",
+      "start": {
+        "selectionMode": "single",
+        "isOpen": true,
+        "items": [
+          {
+            "label": "Apple"
+          },
+          {
+            "label": "Banana"
+          },
+          {
+            "label": "Blueberry"
+          },
+          {
+            "label": "Cherry",
+            "isDisabled": true
+          },
+          {
+            "label": "Cranberry"
+          },
+          {
+            "label": "Date"
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "type": "B"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "item",
+          "focused": 1
+        }
+      ]
+    },
+    {
+      "name": "characters accumulate into a prefix while the clock has not reset",
+      "start": {
+        "selectionMode": "single",
+        "isOpen": true,
+        "items": [
+          {
+            "label": "Apple"
+          },
+          {
+            "label": "Banana"
+          },
+          {
+            "label": "Blueberry"
+          },
+          {
+            "label": "Cherry",
+            "isDisabled": true
+          },
+          {
+            "label": "Cranberry"
+          },
+          {
+            "label": "Date"
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "type": "b"
+        },
+        {
+          "type": "l"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "item",
+          "focused": 1
+        },
+        {
+          "after": 2,
+          "focus": "item",
+          "focused": 2
+        }
+      ]
+    },
+    {
+      "name": "a tick short of the reset keeps the buffer",
+      "start": {
+        "selectionMode": "single",
+        "isOpen": true,
+        "items": [
+          {
+            "label": "Apple"
+          },
+          {
+            "label": "Banana"
+          },
+          {
+            "label": "Blueberry"
+          },
+          {
+            "label": "Cherry",
+            "isDisabled": true
+          },
+          {
+            "label": "Cranberry"
+          },
+          {
+            "label": "Date"
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "type": "b"
+        },
+        {
+          "tick": {
+            "ms": 499
+          }
+        },
+        {
+          "type": "l"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "item",
+          "focused": 1
+        },
+        {
+          "after": 3,
+          "focus": "item",
+          "focused": 2
+        }
+      ]
+    },
+    {
+      "name": "500 ms after the last character the buffer starts over",
+      "start": {
+        "selectionMode": "single",
+        "isOpen": true,
+        "items": [
+          {
+            "label": "Apple"
+          },
+          {
+            "label": "Banana"
+          },
+          {
+            "label": "Blueberry"
+          },
+          {
+            "label": "Cherry",
+            "isDisabled": true
+          },
+          {
+            "label": "Cranberry"
+          },
+          {
+            "label": "Date"
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "type": "b"
+        },
+        {
+          "tick": {
+            "ms": 500
+          }
+        },
+        {
+          "type": "l"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "item",
+          "focused": 1
+        },
+        {
+          "after": 3,
+          "focus": "item",
+          "focused": 1
+        }
+      ]
+    },
+    {
+      "name": "ticks add up since the last character, and each character restarts the count",
+      "start": {
+        "selectionMode": "single",
+        "isOpen": true,
+        "items": [
+          {
+            "label": "Apple"
+          },
+          {
+            "label": "Banana"
+          },
+          {
+            "label": "Blueberry"
+          },
+          {
+            "label": "Cherry",
+            "isDisabled": true
+          },
+          {
+            "label": "Cranberry"
+          },
+          {
+            "label": "Date"
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "type": "b"
+        },
+        {
+          "tick": {
+            "ms": 300
+          }
+        },
+        {
+          "type": "l"
+        },
+        {
+          "tick": {
+            "ms": 300
+          }
+        },
+        {
+          "tick": {
+            "ms": 150
+          }
+        },
+        {
+          "type": "u"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "item",
+          "focused": 1
+        },
+        {
+          "after": 3,
+          "focus": "item",
+          "focused": 2
+        },
+        {
+          "after": 6,
+          "focus": "item",
+          "focused": 2
+        }
+      ]
+    },
+    {
+      "name": "a buffer that matches nothing keeps the focus",
+      "start": {
+        "selectionMode": "single",
+        "isOpen": true,
+        "items": [
+          {
+            "label": "Apple"
+          },
+          {
+            "label": "Banana"
+          },
+          {
+            "label": "Blueberry"
+          },
+          {
+            "label": "Cherry",
+            "isDisabled": true
+          },
+          {
+            "label": "Cranberry"
+          },
+          {
+            "label": "Date"
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "type": "z"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "item",
+          "focused": 0
+        }
+      ]
+    },
+    {
+      "name": "a prefix that stops matching keeps the focus where it was",
+      "start": {
+        "selectionMode": "single",
+        "isOpen": true,
+        "items": [
+          {
+            "label": "Apple"
+          },
+          {
+            "label": "Banana"
+          },
+          {
+            "label": "Blueberry"
+          },
+          {
+            "label": "Cherry",
+            "isDisabled": true
+          },
+          {
+            "label": "Cranberry"
+          },
+          {
+            "label": "Date"
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "type": "b"
+        },
+        {
+          "type": "z"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "item",
+          "focused": 1
+        },
+        {
+          "after": 2,
+          "focus": "item",
+          "focused": 1
+        }
+      ]
+    },
+    {
+      "name": "a disabled item is skipped",
+      "start": {
+        "selectionMode": "single",
+        "isOpen": true,
+        "items": [
+          {
+            "label": "Apple"
+          },
+          {
+            "label": "Banana"
+          },
+          {
+            "label": "Blueberry"
+          },
+          {
+            "label": "Cherry",
+            "isDisabled": true
+          },
+          {
+            "label": "Cranberry"
+          },
+          {
+            "label": "Date"
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "type": "c"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "item",
+          "focused": 4
+        }
+      ]
+    },
+    {
+      "name": "a search from the last items wraps to the start",
+      "start": {
+        "selectionMode": "single",
+        "isOpen": true,
+        "items": [
+          {
+            "label": "Apple"
+          },
+          {
+            "label": "Banana"
+          },
+          {
+            "label": "Blueberry"
+          },
+          {
+            "label": "Cherry",
+            "isDisabled": true
+          },
+          {
+            "label": "Cranberry"
+          },
+          {
+            "label": "Date"
+          }
+        ],
+        "focused": 5
+      },
+      "steps": [
+        {
+          "type": "a"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "item",
+          "focused": 0
+        }
+      ]
+    },
+    {
+      "name": "a focused item that matches keeps the focus",
+      "start": {
+        "selectionMode": "single",
+        "isOpen": true,
+        "items": [
+          {
+            "label": "Apple"
+          },
+          {
+            "label": "Banana"
+          },
+          {
+            "label": "Blueberry"
+          },
+          {
+            "label": "Cherry",
+            "isDisabled": true
+          },
+          {
+            "label": "Cranberry"
+          },
+          {
+            "label": "Date"
+          }
+        ],
+        "focused": 1
+      },
+      "steps": [
+        {
+          "type": "b"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "item",
+          "focused": 1
+        }
+      ]
+    },
+    {
+      "name": "a single character after a reset moves on from the focused item",
+      "start": {
+        "selectionMode": "single",
+        "isOpen": true,
+        "items": [
+          {
+            "label": "Apple"
+          },
+          {
+            "label": "Banana"
+          },
+          {
+            "label": "Blueberry"
+          },
+          {
+            "label": "Cherry",
+            "isDisabled": true
+          },
+          {
+            "label": "Cranberry"
+          },
+          {
+            "label": "Date"
+          }
+        ],
+        "focused": 1
+      },
+      "steps": [
+        {
+          "type": "c"
+        },
+        {
+          "tick": {
+            "ms": 500
+          }
+        },
+        {
+          "type": "b"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "item",
+          "focused": 4
+        },
+        {
+          "after": 3,
+          "focus": "item",
+          "focused": 1
+        }
+      ]
+    },
+    {
+      "name": "typing on a closed popup does nothing",
+      "start": {
+        "selectionMode": "single",
+        "isOpen": false,
+        "items": [
+          {
+            "label": "Apple"
+          },
+          {
+            "label": "Banana"
+          },
+          {
+            "label": "Blueberry"
+          },
+          {
+            "label": "Cherry",
+            "isDisabled": true
+          },
+          {
+            "label": "Cranberry"
+          },
+          {
+            "label": "Date"
+          }
+        ],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "type": "d"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "trigger",
+          "facets": {
+            "open": false
+          },
+          "focused": 0
+        }
+      ]
+    }
+  ]
+}
