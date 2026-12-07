@@ -1144,15 +1144,19 @@
     "scope": {
       "component": "card",
       "part": "container",
-      "property": "edge-to-content-compact-extra-small",
+      "property": "space-between",
+      "between": {
+        "from": "edge",
+        "to": "content"
+      },
       "options": {
         "size": "xs",
         "density": "compact"
       }
     },
-    "context": "Spacing (top/side/bottom edge to content)",
+    "context": "Spacing (edge to content)",
     "contextRole": ["spacing"],
-    "contextQualifier": "top/side/bottom edge to content",
+    "contextQualifier": "edge to content",
     "$ref": "f0d9117a-5606-4e49-a81f-f89938b34ca4",
     "uuid": "44afe4a4-8cf3-5880-997d-60be2c30b43e"
   },
@@ -1160,15 +1164,19 @@
     "scope": {
       "component": "card",
       "part": "container",
-      "property": "card-edge-to-content-default-extra-small",
+      "property": "space-between",
+      "between": {
+        "from": "edge",
+        "to": "content"
+      },
       "options": {
         "size": "xs",
         "density": "regular"
       }
     },
-    "context": "Spacing (top/side/bottom edge to content)",
+    "context": "Spacing (edge to content)",
     "contextRole": ["spacing"],
-    "contextQualifier": "top/side/bottom edge to content",
+    "contextQualifier": "edge to content",
     "$ref": "9fcd2823-9a13-44c0-a613-7dbe272b99a9",
     "uuid": "a4ef7c3f-7536-5bbc-92fe-dde935acdd7b"
   },
@@ -1176,15 +1184,19 @@
     "scope": {
       "component": "card",
       "part": "container",
-      "property": "edge-to-content-spacious-extra-small",
+      "property": "space-between",
+      "between": {
+        "from": "edge",
+        "to": "content"
+      },
       "options": {
         "size": "xs",
         "density": "spacious"
       }
     },
-    "context": "Spacing (top/side/bottom edge to content)",
+    "context": "Spacing (edge to content)",
     "contextRole": ["spacing"],
-    "contextQualifier": "top/side/bottom edge to content",
+    "contextQualifier": "edge to content",
     "$ref": "4c8d7d30-f0fb-4306-b78a-09ec0f2ffd97",
     "uuid": "0843396f-c56f-5a11-9117-736cb1189e78"
   },
@@ -1192,15 +1204,19 @@
     "scope": {
       "component": "card",
       "part": "container",
-      "property": "edge-to-content-compact-small",
+      "property": "space-between",
+      "between": {
+        "from": "edge",
+        "to": "content"
+      },
       "options": {
         "size": "s",
         "density": "compact"
       }
     },
-    "context": "Spacing (top/side/bottom edge to content)",
+    "context": "Spacing (edge to content)",
     "contextRole": ["spacing"],
-    "contextQualifier": "top/side/bottom edge to content",
+    "contextQualifier": "edge to content",
     "$ref": "9fcd2823-9a13-44c0-a613-7dbe272b99a9",
     "uuid": "8c23a1e3-6df5-50e3-81d0-616a5188849e"
   },
@@ -1208,15 +1224,19 @@
     "scope": {
       "component": "card",
       "part": "container",
-      "property": "card-edge-to-content-default-small",
+      "property": "space-between",
+      "between": {
+        "from": "edge",
+        "to": "content"
+      },
       "options": {
         "size": "s",
         "density": "regular"
       }
     },
-    "context": "Spacing (top/side/bottom edge to content)",
+    "context": "Spacing (edge to content)",
     "contextRole": ["spacing"],
-    "contextQualifier": "top/side/bottom edge to content",
+    "contextQualifier": "edge to content",
     "$ref": "4c8d7d30-f0fb-4306-b78a-09ec0f2ffd97",
     "uuid": "909d0a56-0e65-543c-98e8-d5ff984e585b"
   },
@@ -1224,15 +1244,19 @@
     "scope": {
       "component": "card",
       "part": "container",
-      "property": "edge-to-content-spacious-small",
+      "property": "space-between",
+      "between": {
+        "from": "edge",
+        "to": "content"
+      },
       "options": {
         "size": "s",
         "density": "spacious"
       }
     },
-    "context": "Spacing (top/side/bottom edge to content)",
+    "context": "Spacing (edge to content)",
     "contextRole": ["spacing"],
-    "contextQualifier": "top/side/bottom edge to content",
+    "contextQualifier": "edge to content",
     "$ref": "81e5f983-4ca0-4d45-89f0-4accd78d7946",
     "uuid": "bd92fb16-5f65-502a-8420-657318026b52"
   },
@@ -1240,15 +1264,19 @@
     "scope": {
       "component": "card",
       "part": "container",
-      "property": "edge-to-content-compact-medium",
+      "property": "space-between",
+      "between": {
+        "from": "edge",
+        "to": "content"
+      },
       "options": {
         "size": "m",
         "density": "compact"
       }
     },
-    "context": "Spacing (top/side/bottom edge to content)",
+    "context": "Spacing (edge to content)",
     "contextRole": ["spacing"],
-    "contextQualifier": "top/side/bottom edge to content",
+    "contextQualifier": "edge to content",
     "$ref": "4c8d7d30-f0fb-4306-b78a-09ec0f2ffd97",
     "uuid": "17527b5a-46ed-5a05-a3ac-e11c68aec02f"
   },
@@ -1256,15 +1284,19 @@
     "scope": {
       "component": "card",
       "part": "container",
-      "property": "card-edge-to-content-default-medium",
+      "property": "space-between",
+      "between": {
+        "from": "edge",
+        "to": "content"
+      },
       "options": {
         "size": "m",
         "density": "regular"
       }
     },
-    "context": "Spacing (top/side/bottom edge to content)",
+    "context": "Spacing (edge to content)",
     "contextRole": ["spacing"],
-    "contextQualifier": "top/side/bottom edge to content",
+    "contextQualifier": "edge to content",
     "$ref": "81e5f983-4ca0-4d45-89f0-4accd78d7946",
     "uuid": "4713a6e8-f995-5ec4-8b29-9b67847ca99b"
   },
@@ -1272,15 +1304,19 @@
     "scope": {
       "component": "card",
       "part": "container",
-      "property": "edge-to-content-spacious-medium",
+      "property": "space-between",
+      "between": {
+        "from": "edge",
+        "to": "content"
+      },
       "options": {
         "size": "m",
         "density": "spacious"
       }
     },
-    "context": "Spacing (top/side/bottom edge to content)",
+    "context": "Spacing (edge to content)",
     "contextRole": ["spacing"],
-    "contextQualifier": "top/side/bottom edge to content",
+    "contextQualifier": "edge to content",
     "$ref": "4cf528c8-fc7a-447b-ae4d-38b744ec1b0f",
     "uuid": "b202f232-fd27-568c-bf4a-9998bb530e7a"
   },
@@ -1288,15 +1324,19 @@
     "scope": {
       "component": "card",
       "part": "container",
-      "property": "edge-to-content-compact-large",
+      "property": "space-between",
+      "between": {
+        "from": "edge",
+        "to": "content"
+      },
       "options": {
         "size": "l",
         "density": "compact"
       }
     },
-    "context": "Spacing (top/side/bottom edge to content)",
+    "context": "Spacing (edge to content)",
     "contextRole": ["spacing"],
-    "contextQualifier": "top/side/bottom edge to content",
+    "contextQualifier": "edge to content",
     "$ref": "81e5f983-4ca0-4d45-89f0-4accd78d7946",
     "uuid": "146f7b28-49bc-5d0a-a481-18235f068aaa"
   },
@@ -1304,15 +1344,19 @@
     "scope": {
       "component": "card",
       "part": "container",
-      "property": "card-edge-to-content-default-large",
+      "property": "space-between",
+      "between": {
+        "from": "edge",
+        "to": "content"
+      },
       "options": {
         "size": "l",
         "density": "regular"
       }
     },
-    "context": "Spacing (top/side/bottom edge to content)",
+    "context": "Spacing (edge to content)",
     "contextRole": ["spacing"],
-    "contextQualifier": "top/side/bottom edge to content",
+    "contextQualifier": "edge to content",
     "$ref": "4cf528c8-fc7a-447b-ae4d-38b744ec1b0f",
     "uuid": "0e779e1a-97d6-5d36-9ef8-b93e61412227"
   },
@@ -1320,15 +1364,19 @@
     "scope": {
       "component": "card",
       "part": "container",
-      "property": "edge-to-content-spacious-large",
+      "property": "space-between",
+      "between": {
+        "from": "edge",
+        "to": "content"
+      },
       "options": {
         "size": "l",
         "density": "spacious"
       }
     },
-    "context": "Spacing (top/side/bottom edge to content)",
+    "context": "Spacing (edge to content)",
     "contextRole": ["spacing"],
-    "contextQualifier": "top/side/bottom edge to content",
+    "contextQualifier": "edge to content",
     "$ref": "2e855806-0f65-4df0-9d8f-74428daa358d",
     "uuid": "6f90c533-81d6-50d7-a6b2-2e0853556a0d"
   },
@@ -1336,15 +1384,19 @@
     "scope": {
       "component": "card",
       "part": "container",
-      "property": "edge-to-content-compact-extra-large",
+      "property": "space-between",
+      "between": {
+        "from": "edge",
+        "to": "content"
+      },
       "options": {
         "size": "xl",
         "density": "compact"
       }
     },
-    "context": "Spacing (top/side/bottom edge to content)",
+    "context": "Spacing (edge to content)",
     "contextRole": ["spacing"],
-    "contextQualifier": "top/side/bottom edge to content",
+    "contextQualifier": "edge to content",
     "$ref": "4cf528c8-fc7a-447b-ae4d-38b744ec1b0f",
     "uuid": "d4549304-cdb5-552c-87ee-0ce64a994671"
   },
@@ -1352,15 +1404,19 @@
     "scope": {
       "component": "card",
       "part": "container",
-      "property": "card-edge-to-content-default-extra-large",
+      "property": "space-between",
+      "between": {
+        "from": "edge",
+        "to": "content"
+      },
       "options": {
         "size": "xl",
         "density": "regular"
       }
     },
-    "context": "Spacing (top/side/bottom edge to content)",
+    "context": "Spacing (edge to content)",
     "contextRole": ["spacing"],
-    "contextQualifier": "top/side/bottom edge to content",
+    "contextQualifier": "edge to content",
     "$ref": "2e855806-0f65-4df0-9d8f-74428daa358d",
     "uuid": "faaa8c9f-eb6c-5831-ab0f-f1c3e99b207c"
   },
@@ -1368,15 +1424,19 @@
     "scope": {
       "component": "card",
       "part": "container",
-      "property": "edge-to-content-spacious-extra-large",
+      "property": "space-between",
+      "between": {
+        "from": "edge",
+        "to": "content"
+      },
       "options": {
         "size": "xl",
         "density": "spacious"
       }
     },
-    "context": "Spacing (top/side/bottom edge to content)",
+    "context": "Spacing (edge to content)",
     "contextRole": ["spacing"],
-    "contextQualifier": "top/side/bottom edge to content",
+    "contextQualifier": "edge to content",
     "$ref": "3801295f-e52b-412a-baf4-0b8e20449333",
     "uuid": "e50ae97e-5123-5bf7-9321-c47b52e98614"
   },
@@ -1701,7 +1761,12 @@
   {
     "scope": {
       "component": "card",
-      "property": "space-between"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "title",
+        "to": "action-button"
+      }
     },
     "context": "Spacing (title to action button)",
     "contextRole": ["spacing"],
@@ -2055,7 +2120,12 @@
   {
     "scope": {
       "component": "card",
-      "property": "spacing"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "header",
+        "to": "footer"
+      }
     },
     "context": "Spacing (header to footer)",
     "contextRole": ["spacing"],
@@ -2092,18 +2162,28 @@
   {
     "scope": {
       "component": "card",
-      "property": "spacing"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "preview",
+        "to": "title"
+      }
     },
-    "context": "Spacing (thumbnail to title)",
+    "context": "Spacing (preview to title)",
     "contextRole": ["spacing"],
-    "contextQualifier": "thumbnail to title",
+    "contextQualifier": "preview to title",
     "$ref": "507c0b4a-9dbc-4242-89fd-5efc4d1c35b9",
     "uuid": "9979f36e-8410-5d3d-90dc-767cd692053d"
   },
   {
     "scope": {
       "component": "card",
-      "property": "space-between"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "description",
+        "to": "footer"
+      }
     },
     "context": "Spacing (description to footer)",
     "contextRole": ["spacing"],
@@ -2246,33 +2326,48 @@
   {
     "scope": {
       "component": "card",
-      "property": "space-between"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "edge",
+        "to": "content"
+      }
     },
-    "context": "Spacing (top/side/bottom edge to content)",
+    "context": "Spacing (edge to content)",
     "contextRole": ["spacing"],
-    "contextQualifier": "top/side/bottom edge to content",
+    "contextQualifier": "edge to content",
     "$ref": "4c8d7d30-f0fb-4306-b78a-09ec0f2ffd97",
     "uuid": "5bf89756-49f7-5106-a117-7f9983598e07"
   },
   {
     "scope": {
       "component": "card",
-      "property": "space-between"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "edge",
+        "to": "content"
+      }
     },
-    "context": "Spacing (top/side/bottom edge to content)",
+    "context": "Spacing (edge to content)",
     "contextRole": ["spacing"],
-    "contextQualifier": "top/side/bottom edge to content",
+    "contextQualifier": "edge to content",
     "$ref": "81e5f983-4ca0-4d45-89f0-4accd78d7946",
     "uuid": "bd6f2b01-3d31-5d3f-aecf-4882346399b8"
   },
   {
     "scope": {
       "component": "card",
-      "property": "space-between"
+      "part": "container",
+      "property": "space-between",
+      "between": {
+        "from": "edge",
+        "to": "content"
+      }
     },
-    "context": "Spacing (top/side/bottom edge to content)",
+    "context": "Spacing (edge to content)",
     "contextRole": ["spacing"],
-    "contextQualifier": "top/side/bottom edge to content",
+    "contextQualifier": "edge to content",
     "$ref": "4cf528c8-fc7a-447b-ae4d-38b744ec1b0f",
     "uuid": "07207a7e-e720-5d25-ba27-e9bace3e6c0f"
   },
