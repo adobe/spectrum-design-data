@@ -5,9 +5,9 @@
   "mismatched": 874,
   "fieldEqualsStoredBracket": 874,
   "perKind": {
-    "endpoint-wording": 290,
+    "endpoint-wording": 288,
     "endpoints-swapped": 5,
-    "multi-part": 562,
+    "multi-part": 564,
     "role-wording": 17
   },
   "perComponent": {
