@@ -1,5 +1,5 @@
 ---
-"@adobe/design-data": patch
+"@adobe/spectrum-design-data": patch
 ---
 
 Give the color relationship records of body, code, detail and heading text
