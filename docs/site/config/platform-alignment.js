@@ -26,6 +26,7 @@ import {
   BASIS_NOTE,
   DESIGN_DATA_ONLY_NOTE,
   basisOf,
+  figmaOnlyPercent,
 } from "../../../tools/platform-usage/lib/figma-basis.mjs";
 import { readHistory } from "../../../tools/platform-usage/lib/validate-history.mjs";
 
@@ -327,6 +328,13 @@ const shareCell = (x) =>
     ? `${esc(x.share)}% <span class="pa-sub">(${num(x.matched)} of ${num(x.compared)})</span>`
     : "n/a";
 
+const figmaOnlyCell = (x) => {
+  const o = x ? figmaOnlyPercent(x) : null;
+  return o
+    ? `${o.percent}% <span class="pa-sub">(${num(o.figmaOnly)} of ${num(o.of)})</span>`
+    : "n/a";
+};
+
 /** Report-only Figma figures; older snapshots without them read n/a. */
 function figmaSection(history) {
   const head = `<h2>Figma alignment</h2>
@@ -347,7 +355,7 @@ function figmaSection(history) {
   const rows = lids
     .map((id) => {
       const x = figmaOf(latest, id);
-      return `<tr><th scope="row">${esc(figmaName(id))}</th><td>${shareCell(x)}</td><td>${text(x?.fileName)}</td><td>${text(x?.version)}</td><td>${text(x?.lastModified)}</td><td>${num(x?.matched)}</td><td>${num(x?.valueMismatch)}</td><td>${num(x?.multiModeMismatch)}</td><td>${num(x?.figmaOnly)}</td><td>${num(x?.designDataOnly)}</td>${skippedShown ? `<td>${num(x?.skipped)}</td>` : ""}</tr>`;
+      return `<tr><th scope="row">${esc(figmaName(id))}</th><td>${shareCell(x)}</td><td>${figmaOnlyCell(x)}</td><td>${text(x?.fileName)}</td><td>${text(x?.version)}</td><td>${text(x?.lastModified)}</td><td>${num(x?.matched)}</td><td>${num(x?.valueMismatch)}</td><td>${num(x?.multiModeMismatch)}</td><td>${num(x?.figmaOnly)}</td><td>${num(x?.designDataOnly)}</td>${skippedShown ? `<td>${num(x?.skipped)}</td>` : ""}</tr>`;
     })
     .join("");
   const basis = lids
@@ -367,7 +375,7 @@ function figmaSection(history) {
     .join("");
   return `${head}
 ${old}
-${wrap(`<table class="pa-table"><caption>Figma files against design data, as of ${esc(stamp(latest))}</caption><thead><tr><th scope="col">Platform</th><th scope="col">Share matched</th><th scope="col">Figma file</th><th scope="col">File version</th><th scope="col">Last modified</th><th scope="col">Matched</th><th scope="col">Value mismatch</th><th scope="col">Multi-mode mismatch</th><th scope="col">Figma only</th><th scope="col">Design data only</th>${skippedShown ? '<th scope="col">Skipped</th>' : ""}</tr></thead><tbody>${rows}</tbody></table>`, "Figma alignment")}
+${wrap(`<table class="pa-table"><caption>Figma files against design data, as of ${esc(stamp(latest))}</caption><thead><tr><th scope="col">Platform</th><th scope="col">Matched, % of compared</th><th scope="col">Figma only, % of file</th><th scope="col">Figma file</th><th scope="col">File version</th><th scope="col">Last modified</th><th scope="col">Matched</th><th scope="col">Value mismatch</th><th scope="col">Multi-mode mismatch</th><th scope="col">Figma only</th><th scope="col">Design data only</th>${skippedShown ? '<th scope="col">Skipped</th>' : ""}</tr></thead><tbody>${rows}</tbody></table>`, "Figma alignment")}
 <ul class="pa-def">
 <li><strong>Matched:</strong> the design-data value equals the Figma value in every mode the file maps.</li>
 <li><strong>Value mismatch:</strong> a single-mode token whose Figma value differs from design data.</li>
@@ -375,7 +383,8 @@ ${wrap(`<table class="pa-table"><caption>Figma files against design data, as of 
 <li><strong>Figma only:</strong> a Figma variable with no design-data token of that name.</li>
 <li><strong>Design data only:</strong> a design-data token with no Figma variable of that name (web file only).</li>
 <li><strong>Skipped:</strong> a variable the diff could not compare; shown only when there are some.</li>
-<li><strong>Share matched:</strong> matched tokens as a share of those compared (matched plus both kinds of mismatch). It is not coverage: Figma-only variables are outside it.</li>
+<li><strong>Matched, % of compared:</strong> matched tokens as a share of those compared (matched plus both kinds of mismatch). It is not coverage: Figma-only variables are outside it.</li>
+<li><strong>Figma only, % of file:</strong> Figma-only variables as a share of the file's variables (compared, Figma only and skipped), so the part outside the first figure is visible in the same row.</li>
 </ul>
 <p class="pa-def">What each file is compared with:</p>
 <ul class="pa-def">${basis}</ul>

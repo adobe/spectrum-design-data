@@ -35,6 +35,7 @@ import {
   stableCounts,
   summarize,
 } from "../lib/figma-report.mjs";
+import { figmaOnlyPercent } from "../lib/figma-basis.mjs";
 import { input } from "./fixture.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -641,6 +642,42 @@ test("Markdown cells cannot be broken by pipes, line breaks or a very long name"
   }
 });
 
+test("the Markdown puts Figma only, % of file next to the share of compared", (t) => {
+  const md = renderMarkdown(buildReport(input));
+  t.regex(md, /\| \*\*Matched, share of compared\*\* \| \*\*85.7%\*\* \(90 of 105\) \| \*\*84.2%\*\* \(80 of 95\) \|/);
+  t.regex(md, /\| Figma only, % of file \(outside the share\) \| 6% \(7 of 112\) \| 3% \(3 of 100\) \|/);
+  // Nothing compared: n/a, never 100%.
+  const none = {
+    ...input.figma.ios,
+    counts: { ...input.figma.ios.counts, matched: 0, valueMismatch: 0, multiModeMismatch: 0 },
+    compared: 0,
+    matchedShare: 0,
+  };
+  const md0 = renderMarkdown(buildReport({ ...input, figma: { ios: none } }));
+  t.regex(md0, /\| Figma only, % of file \(outside the share\) \| n\/a \|/);
+  // The real committed figures: iOS 28%, Android 25%, web 2%.
+  t.deepEqual(
+    [[138, 357, 0], [37, 109, 0], [76, 3179, 0]].map(([figmaOnly, compared, skipped]) => figmaOnlyPercent({ figmaOnly, compared, skipped })?.percent),
+    [28, 25, 2],
+  );
+  t.is(figmaOnlyPercent({ figmaOnly: 10, compared: 80, skipped: 10 }).of, 100);
+  t.is(figmaOnlyPercent({ figmaOnly: Number.NaN, compared: 5 }), null);
+  t.is(figmaOnlyPercent({ figmaOnly: 1, compared: 0 }), null);
+});
+
+test("two entries that share a name and differ only by legacy_key between runs are both unstable", (t) => {
+  const mk = (keyB) => ({
+    entries: [
+      { name: "Same/name", legacy_key: "a", class: "match" },
+      { name: "Same/name", legacy_key: keyB, class: "match" },
+    ],
+    counts: { matched: 2, value_mismatch: 0, multi_mode_mismatch: 0, figma_only: 0, design_data_only: 0, skipped_uncovered: 0 },
+  });
+  const r = stableCounts(parseDiff("ios", JSON.stringify(mk("b"))), parseDiff("ios", JSON.stringify(mk("c"))));
+  t.is(r.unstableNames, 2);
+  t.is(r.counts.matched, 1);
+});
+
 test("an empty figma object adds no section and no history field", (t) => {
   const r = buildReport({ ...input, figma: {} });
   t.false("figma" in r);
@@ -650,7 +687,7 @@ test("an empty figma object adds no section and no history field", (t) => {
 
 test("history compaction carries the counts of every Figma file", (t) => {
   const e = compactReport(buildReport(input));
-  t.is(e.figma.ios.multiModeMismatch, 10);
+  t.is(e.figma.ios.multiModeMismatch, 15);
   t.is(e.figma.web.designDataOnly, 4);
 });
 

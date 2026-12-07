@@ -27,3 +27,15 @@ export const DESIGN_DATA_ONLY_NOTE =
   "Design data only is n/a for iOS and Android: the pass that finds it runs only for the web file, so a zero there would mean not computed.";
 
 export const basisOf = (id) => (Object.hasOwn(BASIS, id) ? BASIS[id] : "");
+
+/**
+ * Figma-only variables as a whole-number percent of the file's variables
+ * (compared + Figma only + skipped). They are outside the matched share, so
+ * this puts the unlike bases in view. Null when nothing was compared.
+ */
+export function figmaOnlyPercent({ figmaOnly, compared, skipped }) {
+  const ok = (n) => Number.isFinite(n) && n >= 0;
+  if (!ok(figmaOnly) || !ok(compared) || compared === 0) return null;
+  const of = compared + figmaOnly + (ok(skipped) ? skipped : 0);
+  return { percent: Math.round((100 * figmaOnly) / of), figmaOnly, of };
+}

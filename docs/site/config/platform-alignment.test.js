@@ -677,7 +677,7 @@ test("hostile Figma data is escaped and null or wrong types read n/a", () => {
   assert.doesNotMatch(html, /onerror="/);
   assert.match(html, /&lt;img src=x onerror=&quot;a&quot;&gt;/);
   assert.doesNotMatch(html, /undefined|NaN|null/);
-  assert.match(html, /<th scope="row">Web<\/th><td>n\/a<\/td><td>n\/a<\/td><td>n\/a<\/td>/);
+  assert.match(html, /<th scope="row">Web<\/th><td>n\/a<\/td><td>2% [^]*?<\/td><td>n\/a<\/td><td>n\/a<\/td>/);
   assert.doesNotMatch(html, /\[object/);
 });
 
@@ -715,7 +715,7 @@ test("the Figma table leads with the share, says n/a for design data only and st
   const html = renderPage([cur]);
   assert.match(
     html,
-    /<th scope="col">Platform<\/th><th scope="col">Share matched<\/th><th scope="col">Figma file<\/th>/,
+    /<th scope="col">Platform<\/th><th scope="col">Matched, % of compared<\/th><th scope="col">Figma only, % of file<\/th><th scope="col">Figma file<\/th>/,
   );
   assert.match(rowOf(html, "iOS"), /<td>n\/a<\/td><\/tr>$/);
   assert.match(rowOf(html, "Web"), /<td>998<\/td><\/tr>$/);
@@ -795,9 +795,9 @@ test("non-finite numbers, zero compared and wrong types read n/a", () => {
     },
   ]);
   assert.doesNotMatch(html, /Infinity|NaN|(?<![\d.])0% <span/);
-  assert.match(rowOf(html, "Web"), /<td>n\/a<\/td><td>S2/);
-  assert.match(rowOf(html, "iOS"), /<td>n\/a<\/td><td>S2/);
-  assert.match(rowOf(html, "Android"), /<td>n\/a<\/td><td>S2/);
+  assert.match(rowOf(html, "Web"), /<td>n\/a<\/td><td>2% [^]*?<\/td><td>S2/);
+  assert.match(rowOf(html, "iOS"), /<td>n\/a<\/td><td>n\/a<\/td><td>S2/);
+  assert.match(rowOf(html, "Android"), /<td>n\/a<\/td><td>2% [^]*?<\/td><td>S2/);
 });
 
 test("an empty string and a wrong type in a text field read n/a", () => {
@@ -809,7 +809,7 @@ test("an empty string and a wrong type in a text field read n/a", () => {
   ]);
   assert.match(
     rowOf(html, "Web"),
-    /<td>97.4% .*?<\/td><td>n\/a<\/td><td>n\/a<\/td><td>n\/a<\/td>/,
+    /<td>97.4% .*?<\/td><td>2% .*?<\/td><td>n\/a<\/td><td>n\/a<\/td><td>n\/a<\/td>/,
   );
 });
 
@@ -838,4 +838,25 @@ test("the over-time table says each file has its own baseline", () => {
     html,
     /Each file has its own baseline: read a row across, never down/,
   );
+});
+
+test("each row shows Figma only as a percent of the file next to the matched share", () => {
+  const html = renderPage([
+    {
+      ...snap("2026-02-10", 5),
+      figma: {
+        ios: figmaFile({ fileName: "S2 / iOS", matched: 351, valueMismatch: 0, multiModeMismatch: 6, compared: 357, share: 98.3, figmaOnly: 138, designDataOnly: null }),
+        android: figmaFile({ fileName: "S2 / Android", matched: 88, valueMismatch: 11, multiModeMismatch: 10, compared: 109, share: 80.7, figmaOnly: 37, designDataOnly: null }),
+        web: figmaFile(),
+        zero: figmaFile({ compared: 0, matched: 0, share: 0, figmaOnly: 5 }),
+        bad: figmaFile({ figmaOnly: Number.NaN }),
+      },
+    },
+  ]);
+  assert.match(rowOf(html, "iOS"), /<td>98.3% <span class="pa-sub">\(351 of 357\)<\/span><\/td><td>28% <span class="pa-sub">\(138 of 495\)<\/span><\/td>/);
+  assert.match(rowOf(html, "Android"), /<td>80.7% [^]*?<\/td><td>25% <span class="pa-sub">\(37 of 146\)/);
+  assert.match(rowOf(html, "Web"), /<td>97.4% [^]*?<\/td><td>2% <span class="pa-sub">\(76 of 3,255\)/);
+  assert.match(rowOf(html, "zero"), /<td>n\/a<\/td><td>n\/a<\/td><td>S2/);
+  assert.match(rowOf(html, "bad"), /<td>97.4% [^]*?<\/td><td>n\/a<\/td><td>S2/);
+  assert.match(html, /<strong>Figma only, % of file:<\/strong>/);
 });

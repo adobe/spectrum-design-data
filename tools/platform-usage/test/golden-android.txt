@@ -77,13 +77,14 @@ Design intent in Figma against design data, read from the committed `platforms/f
 | File version | 111 | 222 |
 | Last modified | 2026-12-03T16:03:50.522Z | 2026-12-03T16:03:50.522Z |
 | Matched | 90 | 80 |
-| Value mismatch | 0 | 15 |
-| Multi-mode mismatch | 10 | 5 |
+| Value mismatch | 0 | 10 |
+| Multi-mode mismatch | 15 | 5 |
 | Figma only | 7 | 3 |
 | Design data only | n/a | 4 |
 | Skipped | 0 | 2 |
-| Compared (matched + both mismatch kinds) | 100 | 100 |
-| **Share matched of compared** | **90%** (90 of 100) | **80%** (80 of 100) |
+| Compared (matched + both mismatch kinds) | 105 | 95 |
+| **Matched, share of compared** | **85.7%** (90 of 105) | **84.2%** (80 of 95) |
+| Figma only, % of file (outside the share) | 6% (7 of 112) | 3% (3 of 100) |
 | Names unstable, left out | n/a | 2 |
 
 - Matched: the design-data value equals the Figma value in every mode the file maps.

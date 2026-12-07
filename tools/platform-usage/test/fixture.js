@@ -156,7 +156,7 @@ export const figma = {
     {
       matched: 90,
       valueMismatch: 0,
-      multiModeMismatch: 10,
+      multiModeMismatch: 15,
       figmaOnly: 7,
       designDataOnly: 0,
       skipped: 0,
@@ -167,7 +167,7 @@ export const figma = {
     figmaFile("S2 / Web", "webKey", "222", "strip-first-segment"),
     {
       matched: 80,
-      valueMismatch: 15,
+      valueMismatch: 10,
       multiModeMismatch: 5,
       figmaOnly: 3,
       designDataOnly: 4,

@@ -20,7 +20,12 @@ import {
   valueDiffs,
 } from "./metrics.mjs";
 import { hasFigma, latestSnapshot } from "./history.mjs";
-import { BASIS_NOTE, DESIGN_DATA_ONLY_NOTE, basisOf } from "./figma-basis.mjs";
+import {
+  BASIS_NOTE,
+  DESIGN_DATA_ONLY_NOTE,
+  basisOf,
+  figmaOnlyPercent,
+} from "./figma-basis.mjs";
 import { liveNameIndex, shippedFromUsage, sourceTag } from "./shipped.mjs";
 
 export const SCHEMA_VERSION = 1;
@@ -398,11 +403,15 @@ function figmaMarkdown(figma) {
     row(label, (x) => (x.counts[key] === null ? "n/a" : f(x.counts[key])));
   }
   row("Compared (matched + both mismatch kinds)", (x) => f(x.compared));
-  row("**Share matched of compared**", (x) =>
+  row("**Matched, share of compared**", (x) =>
     x.compared > 0
       ? `**${x.matchedShare}%** (${f(x.counts.matched)} of ${f(x.compared)})`
       : "n/a (nothing compared)",
   );
+  row("Figma only, % of file (outside the share)", (x) => {
+    const o = figmaOnlyPercent({ ...x.counts, compared: x.compared });
+    return o ? `${o.percent}% (${f(o.figmaOnly)} of ${f(o.of)})` : "n/a";
+  });
   if (fids.some((id) => figma[id].unstableNames)) {
     row("Names unstable, left out", (x) => f(x.unstableNames));
   }

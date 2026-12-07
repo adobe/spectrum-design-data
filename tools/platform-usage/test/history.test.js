@@ -318,16 +318,16 @@ test("the compact entry records the Figma counts per file, additively", (t) => {
     version: "222",
     lastModified: "2026-12-03T16:03:50.522Z",
     matched: 80,
-    valueMismatch: 15,
+    valueMismatch: 10,
     multiModeMismatch: 5,
     figmaOnly: 3,
     designDataOnly: 4,
     skipped: 2,
-    compared: 100,
-    share: 80,
+    compared: 95,
+    share: 84.2,
   });
-  t.is(e.figma.ios.compared, 100);
-  t.is(e.figma.ios.share, 90);
+  t.is(e.figma.ios.compared, 105);
+  t.is(e.figma.ios.share, 85.7);
   t.false("unstableNames" in e.figma.web);
   t.deepEqual(validateHistoryText(upsertHistory("", e)), []);
   const without = compactReport(buildReport({ ...input, figma: null }));
@@ -470,7 +470,7 @@ test("share must be 100 * matched / compared, to one decimal", (t) => {
     return validateHistoryText(`${toLine(e)}\n`);
   };
   t.deepEqual(
-    check((x) => (x.share = 80.04)),
+    check((x) => (x.share = 84.24)),
     [],
   );
   t.true(
@@ -478,7 +478,7 @@ test("share must be 100 * matched / compared, to one decimal", (t) => {
       /\/figma\/web\/share 3 is not 100/.test(m),
     ),
   );
-  t.true(check((x) => (x.share = 80.2)).length > 0);
+  t.true(check((x) => (x.share = 84.4)).length > 0);
   t.true(
     check((x) =>
       Object.assign(x, {
