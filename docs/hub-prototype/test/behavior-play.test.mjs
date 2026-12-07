@@ -1,9 +1,11 @@
 // Copyright 2026 Adobe. All rights reserved.
 
-import test from "node:test";
+import test, { after } from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -64,6 +66,54 @@ const fileOf = (name) => {
     runner: { contract, items, start: {} },
   };
 };
+
+// The state graph is written by the site build (`behavior/<component>.graph.json`), not by the
+// wasm module. Needs the CLI (DESIGN_DATA_CLI, or sdk/target/debug/design-data).
+const cli =
+  process.env.DESIGN_DATA_CLI ?? join(root, "sdk/target/debug/design-data");
+const site = mkdtempSync(join(tmpdir(), "behavior-play-"));
+execFileSync(
+  cli,
+  ["site", "--data-only", "--key-platform", "web", "--out", site],
+  { cwd: root, stdio: "ignore" },
+);
+after(() => rmSync(site, { recursive: true, force: true }));
+const prebuilt = (name) =>
+  readJson(join(site, "behavior", `${name}.graph.json`));
+
+test("the module draws no graph: the site build writes it", () => {
+  const b = new Behavior(JSON.stringify(contractOf("checkbox")), JSON.stringify(patterns), "[]");
+  assert.equal(b.graph, undefined);
+  assert.equal(b.graphSvg, undefined);
+  const svg = readFileSync(join(site, "behavior/checkbox.graph.svg"), "utf8");
+  assert.match(svg, /^<svg[\s>]/);
+  assert.match(svg, /data-node="unchecked"/);
+});
+
+test("the page's backend fetches the prebuilt graph of the open component", async () => {
+  const real = globalThis.fetch;
+  const seen = [];
+  globalThis.fetch = async (u) => {
+    const path = new URL(u).pathname;
+    seen.push(path.slice(path.indexOf("/behavior/")));
+    try {
+      const body = readFileSync(join(site, path.slice(path.indexOf("behavior/"))), "utf8");
+      return { ok: true, status: 200, json: async () => JSON.parse(body), text: async () => body };
+    } catch {
+      return { ok: false, status: 404 };
+    }
+  };
+  try {
+    const { backend } = await import("../../../sdk/plugins/site/assets/backend.js");
+    const got = await backend.behaviorGraph("checkbox");
+    assert.deepEqual(got.graph, prebuilt("checkbox"));
+    assert.equal(got.svg, readFileSync(join(site, "behavior/checkbox.graph.svg"), "utf8"));
+    assert.deepEqual(seen.sort(), ["/behavior/checkbox.graph.json", "/behavior/checkbox.graph.svg"]);
+    await assert.rejects(backend.behaviorGraph("no-such-component"), /HTTP 404/);
+  } finally {
+    globalThis.fetch = real;
+  }
+});
 
 const keys = boundKeys(bindings);
 
@@ -175,7 +225,7 @@ test("an unbound key reaches no step and an unhandled intent is an error the pag
 test("the current node and the last edge follow the snapshot", () => {
   const c = contractOf("checkbox");
   const b = new Behavior(JSON.stringify(c), JSON.stringify(patterns), "[]");
-  const graph = JSON.parse(b.graph(200, 12));
+  const graph = prebuilt("checkbox");
   const player = b.session("{}", JSON.stringify(bindings));
   const at = () => nodeOf(graph, JSON.parse(player.snapshot()));
   const first = at();
@@ -231,7 +281,7 @@ test("a collection's node follows its per-item facets", () => {
     JSON.stringify(patterns),
     JSON.stringify(file.runner.items),
   );
-  const graph = JSON.parse(b.graph(200, 12));
+  const graph = prebuilt("radio-group");
   const start = {
     orientation: "vertical",
     items: [{ isSelected: true }, {}, {}],
