@@ -2,7 +2,7 @@
   "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
   "component": "breadcrumbs",
   "pins": {
-    "state": [],
+    "state": ["isOpen"],
     "wcag": [
       {
         "criterion": "2.1.1",
@@ -15,7 +15,17 @@
         "title": "Name, Role, Value"
       }
     ],
-    "parts": {}
+    "parts": {
+      "container": {
+        "role": "navigation",
+        "focus": "none"
+      },
+      "truncated-menu": {
+        "role": "button",
+        "focus": "tab-stop",
+        "press": "activate"
+      }
+    }
   },
   "vectors": [
     {
@@ -342,6 +352,352 @@
               "disabled": "false"
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "pressing the truncated-menu opens the menu and the menu starts at its first item",
+      "start": {
+        "composed": {
+          "menu": {
+            "selectionMode": "none",
+            "items": [
+              {},
+              {},
+              {
+                "isDisabled": true
+              }
+            ],
+            "focused": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "true"
+          },
+          "aria": {
+            "aria-expanded": "true"
+          },
+          "emit": [
+            {
+              "change": {
+                "isOpen": true
+              }
+            }
+          ],
+          "composed": {
+            "menu": {
+              "focused": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "pressing the truncated-menu again closes the menu",
+      "start": {
+        "isOpen": true,
+        "composed": {
+          "menu": {
+            "selectionMode": "none",
+            "items": [
+              {},
+              {},
+              {
+                "isDisabled": true
+              }
+            ],
+            "focused": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false"
+          },
+          "aria": {
+            "aria-expanded": "false"
+          },
+          "emit": [
+            {
+              "change": {
+                "isOpen": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "aria-haspopup is the constant menu, open or closed",
+      "start": {},
+      "steps": [
+        {
+          "intent": "pointer-enter"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "aria": {
+            "aria-haspopup": "menu",
+            "aria-expanded": "false"
+          }
+        }
+      ]
+    },
+    {
+      "name": "dismiss closes an open truncated menu",
+      "start": {
+        "isOpen": true,
+        "composed": {
+          "menu": {
+            "selectionMode": "none",
+            "items": [
+              {},
+              {},
+              {
+                "isDisabled": true
+              }
+            ],
+            "focused": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false"
+          },
+          "emit": [
+            {
+              "change": {
+                "isOpen": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dismiss with the menu closed does nothing",
+      "start": {},
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false"
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "the open menu navigates its own items and skips a disabled one",
+      "start": {
+        "isOpen": true,
+        "composed": {
+          "menu": {
+            "selectionMode": "none",
+            "items": [
+              {},
+              {},
+              {
+                "isDisabled": true
+              }
+            ],
+            "focused": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "navigate-next",
+          "in": "menu"
+        },
+        {
+          "intent": "navigate-next",
+          "in": "menu"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "composed": {
+            "menu": {
+              "focused": 1
+            }
+          }
+        },
+        {
+          "after": 2,
+          "composed": {
+            "menu": {
+              "focused": 1
+            }
+          },
+          "facets": {
+            "open": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "choosing a menu item raises the menu's change event, prefixed, to the breadcrumbs",
+      "start": {
+        "isOpen": true,
+        "composed": {
+          "menu": {
+            "selectionMode": "single",
+            "items": [{}, {}],
+            "focused": 1
+          }
+        }
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "activate",
+          "in": "menu"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "menu.change": {
+                "isSelected": [1]
+              }
+            }
+          ],
+          "facets": {
+            "open": "true"
+          },
+          "composed": {
+            "menu": {
+              "items": [
+                {
+                  "selected": false
+                },
+                {
+                  "selected": true
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "reopening starts the menu fresh at its first item",
+      "start": {
+        "composed": {
+          "menu": {
+            "selectionMode": "none",
+            "items": [
+              {},
+              {},
+              {
+                "isDisabled": true
+              }
+            ],
+            "focused": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        },
+        {
+          "intent": "navigate-next",
+          "in": "menu"
+        },
+        {
+          "intent": "dismiss"
+        },
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "composed": {
+            "menu": {
+              "focused": 1
+            }
+          }
+        },
+        {
+          "after": 4,
+          "composed": {
+            "menu": {
+              "focused": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "the breadcrumb items keep roving while the menu is open",
+      "start": {
+        "isOpen": true,
+        "items": [{}, {}, {}],
+        "focused": 0,
+        "composed": {
+          "menu": {
+            "selectionMode": "none",
+            "items": [
+              {},
+              {},
+              {
+                "isDisabled": true
+              }
+            ],
+            "focused": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 1,
+          "facets": {
+            "open": "true"
+          }
         }
       ]
     }

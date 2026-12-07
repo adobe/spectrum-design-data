@@ -275,6 +275,34 @@ impl ValidationRule for Rule {
             }
         }
         for b in &ctx.graph.behaviors {
+            let Some(t) = b.raw.pointer("/collection/typeahead") else {
+                continue;
+            };
+            let at = "/collection/typeahead";
+            let option = t.get("option").and_then(Value::as_str).unwrap_or_default();
+            if let Some(options) = collection_item(ctx.graph, b).and_then(|i| i.options) {
+                if !options.contains(option) {
+                    out.push(warning(
+                        self.id(),
+                        b,
+                        at,
+                        format!("Behavior contract of '{}' has a `typeahead` reading item option '{option}', which the item contract does not list in `state`", b.component),
+                    ));
+                }
+            }
+            if t.get("resetMs")
+                .and_then(Value::as_u64)
+                .is_none_or(|n| n < 1)
+            {
+                out.push(warning(
+                    self.id(),
+                    b,
+                    at,
+                    format!("Behavior contract of '{}' has a `typeahead` whose `resetMs` is not a positive whole number", b.component),
+                ));
+            }
+        }
+        for b in &ctx.graph.behaviors {
             let Some(traversal) = b.raw.pointer("/collection/traversal") else {
                 continue;
             };
@@ -794,6 +822,24 @@ mod tests {
             let m = check(edit);
             assert!(m.iter().any(|m| m.contains(why)), "{why}: {m:?}");
         }
+    }
+
+    #[test]
+    fn flags_a_typeahead_that_reads_no_item_option_or_never_resets() {
+        let with = |t: serde_json::Value| {
+            check(move |c| {
+                c["collection"] = json!({
+                    "slot": "default",
+                    "item": { "state": ["label"] },
+                    "typeahead": t
+                })
+            })
+        };
+        assert!(with(json!({ "option": "label", "resetMs": 500 })).is_empty());
+        let m = with(json!({ "option": "title", "resetMs": 500 }));
+        assert!(m.iter().any(|m| m.contains("item option 'title'")), "{m:?}");
+        let m = with(json!({ "option": "label", "resetMs": 0 }));
+        assert!(m.iter().any(|m| m.contains("`resetMs`")), "{m:?}");
     }
 
     #[test]
