@@ -84,7 +84,10 @@
   ],
   "options": {
     "script": {
-      "$ref": "https://opensource.adobe.com/spectrum-design-data/schemas/types/typography-script.json"
+      "type": "string",
+      "default": "latin",
+      "description": "Writing system of the text run.",
+      "values": [{ "value": "latin" }, { "value": "cjk" }]
     },
     "illustration": {
       "type": "string",
