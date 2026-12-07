@@ -1,5 +1,5 @@
 ---
-"@adobe/spectrum-design-data": patch
+"@adobe/spectrum-design-data": minor
 "@adobe/design-data-wasm": patch
 ---
 
