@@ -523,16 +523,16 @@
       "component": "switch",
       "property": "space-between",
       "between": {
-        "from": "control",
+        "from": "track",
         "to": "label"
       },
       "options": {
         "size": "s"
       }
     },
-    "context": "Spacing (control to label)",
+    "context": "Spacing (track to label)",
     "contextRole": ["spacing"],
-    "contextQualifier": "control to label",
+    "contextQualifier": "track to label",
     "$ref": "1247c1ab-9e31-482a-832c-d32911a1e698",
     "uuid": "306fab76-b29b-54e5-bef5-453b814fa537"
   },
@@ -541,16 +541,16 @@
       "component": "switch",
       "property": "space-between",
       "between": {
-        "from": "control",
+        "from": "track",
         "to": "label"
       },
       "options": {
         "size": "m"
       }
     },
-    "context": "Spacing (control to label)",
+    "context": "Spacing (track to label)",
     "contextRole": ["spacing"],
-    "contextQualifier": "control to label",
+    "contextQualifier": "track to label",
     "$ref": "9898011f-a47c-4d5d-a74e-70b5f8d0b91c",
     "uuid": "fc5cb192-731b-53b4-b61b-3bd2fda53478"
   },
@@ -559,16 +559,16 @@
       "component": "switch",
       "property": "space-between",
       "between": {
-        "from": "control",
+        "from": "track",
         "to": "label"
       },
       "options": {
         "size": "l"
       }
     },
-    "context": "Spacing (control to label)",
+    "context": "Spacing (track to label)",
     "contextRole": ["spacing"],
-    "contextQualifier": "control to label",
+    "contextQualifier": "track to label",
     "$ref": "2f10fab2-66e0-4007-9c01-9643d472ba3b",
     "uuid": "cae39fb2-3c03-5cef-93f4-78d2454ed304"
   },
@@ -577,16 +577,16 @@
       "component": "switch",
       "property": "space-between",
       "between": {
-        "from": "control",
+        "from": "track",
         "to": "label"
       },
       "options": {
         "size": "xl"
       }
     },
-    "context": "Spacing (control to label)",
+    "context": "Spacing (track to label)",
     "contextRole": ["spacing"],
-    "contextQualifier": "control to label",
+    "contextQualifier": "track to label",
     "$ref": "42da5f00-7ba7-4a9a-8ab4-6f3552e22fdd",
     "uuid": "ea736184-e4b6-56eb-84fa-f2171fca321f"
   },
@@ -596,15 +596,15 @@
       "property": "space-between",
       "between": {
         "from": "top",
-        "to": "control"
+        "to": "track"
       },
       "options": {
         "size": "s"
       }
     },
-    "context": "Spacing (top edge to control)",
+    "context": "Spacing (top edge to track)",
     "contextRole": ["spacing"],
-    "contextQualifier": "top edge to control",
+    "contextQualifier": "top edge to track",
     "$ref": "80b4ea6a-2f97-4d23-9256-61e30ed07f4d",
     "uuid": "0d60087e-b64c-524f-ae0b-84b067a2296a"
   },
@@ -614,15 +614,15 @@
       "property": "space-between",
       "between": {
         "from": "top",
-        "to": "control"
+        "to": "track"
       },
       "options": {
         "size": "m"
       }
     },
-    "context": "Spacing (top edge to control)",
+    "context": "Spacing (top edge to track)",
     "contextRole": ["spacing"],
-    "contextQualifier": "top edge to control",
+    "contextQualifier": "top edge to track",
     "$ref": "5741f832-f012-45bc-9e87-6e07ab2cb87f",
     "uuid": "b5aee3e4-4f1d-5c22-a000-051d56c6d891"
   },
@@ -632,15 +632,15 @@
       "property": "space-between",
       "between": {
         "from": "top",
-        "to": "control"
+        "to": "track"
       },
       "options": {
         "size": "l"
       }
     },
-    "context": "Spacing (top edge to control)",
+    "context": "Spacing (top edge to track)",
     "contextRole": ["spacing"],
-    "contextQualifier": "top edge to control",
+    "contextQualifier": "top edge to track",
     "$ref": "cc707192-e70f-4965-8582-55fa97d02184",
     "uuid": "c4fb2bac-b945-5fed-88bc-12750330dda5"
   },
@@ -650,15 +650,15 @@
       "property": "space-between",
       "between": {
         "from": "top",
-        "to": "control"
+        "to": "track"
       },
       "options": {
         "size": "xl"
       }
     },
-    "context": "Spacing (top edge to control)",
+    "context": "Spacing (top edge to track)",
     "contextRole": ["spacing"],
-    "contextQualifier": "top edge to control",
+    "contextQualifier": "top edge to track",
     "$ref": "62ea5f0e-3cb5-4535-8cd1-a7f30ba932fc",
     "uuid": "7d29fae2-3b6c-5c38-adef-cf995a874b1a"
   },
@@ -1834,7 +1834,7 @@
       "options": {
         "scale": "desktop",
         "from": "top",
-        "to": "control",
+        "to": "track",
         "size": "xl"
       }
     },
@@ -1857,7 +1857,7 @@
       "options": {
         "scale": "mobile",
         "from": "top",
-        "to": "control",
+        "to": "track",
         "size": "xl"
       }
     },
@@ -1880,7 +1880,7 @@
       "options": {
         "scale": "desktop",
         "from": "top",
-        "to": "control",
+        "to": "track",
         "size": "l"
       }
     },
@@ -1903,7 +1903,7 @@
       "options": {
         "scale": "mobile",
         "from": "top",
-        "to": "control",
+        "to": "track",
         "size": "l"
       }
     },
@@ -1926,7 +1926,7 @@
       "options": {
         "scale": "desktop",
         "from": "top",
-        "to": "control",
+        "to": "track",
         "size": "m"
       }
     },
@@ -1949,7 +1949,7 @@
       "options": {
         "scale": "mobile",
         "from": "top",
-        "to": "control",
+        "to": "track",
         "size": "m"
       }
     },
@@ -1972,7 +1972,7 @@
       "options": {
         "scale": "desktop",
         "from": "top",
-        "to": "control",
+        "to": "track",
         "size": "s"
       }
     },
@@ -1995,7 +1995,7 @@
       "options": {
         "scale": "mobile",
         "from": "top",
-        "to": "control",
+        "to": "track",
         "size": "s"
       }
     },
