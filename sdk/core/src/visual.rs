@@ -9818,7 +9818,7 @@ mod tests {
         .unwrap();
         let lowered = with_context_selectors(&recipe, &g, "switch");
         let text = lowered.to_string();
-        assert!(text.contains("\"context\":\"Spacing (control to label)\""));
+        assert!(text.contains("\"context\":\"Spacing (track to label)\""));
         assert!(
             !text.contains("contextRole"),
             "every selector names a record"

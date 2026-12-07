@@ -33,6 +33,8 @@ pub enum Class {
     Api,
     Documentation,
     Metadata,
+    /// A relationship's recipe-selection key changed; recipes naming the old key stop resolving.
+    Identity,
 }
 
 /// Semver bump an entry implies. Ordered: the release bump is the maximum of its entries.
@@ -283,6 +285,14 @@ fn field_class(layer: Layer, kind: &str, f: &PropertyChange, kept: bool) -> Clas
             "value" | "$ref" | "sets" => Class::Visual,
             // An option pin picks which record renders.
             "scope" if kind == "relationship" => scope_class(f, kept),
+            // The legacy spelling of `scope.part`: moving it into `scope.part` keeps the key.
+            "contextPart" if kind == "relationship" => {
+                if kept {
+                    Class::Metadata
+                } else {
+                    Class::Identity
+                }
+            }
             "name" => Class::Api,
             "lifecycle" if path.contains("deprecatedIn") || path.contains("replacedBy") => {
                 Class::Api
@@ -308,7 +318,7 @@ fn field_class(layer: Layer, kind: &str, f: &PropertyChange, kept: bool) -> Clas
     }
 }
 
-/// Scope fields of a relationship. Identity changes are `api` (listed); a migration that
+/// Scope fields of a relationship. Identity changes are `identity` (listed); a migration that
 /// keeps the identity is `metadata`; an option pin picks which record renders (`visual`).
 fn scope_class(f: &PropertyChange, kept: bool) -> Class {
     let path = f.path.as_str();
@@ -325,24 +335,24 @@ fn scope_class(f: &PropertyChange, kept: bool) -> Class {
         } else if kept {
             Class::Metadata
         } else {
-            Class::Api
+            Class::Identity
         };
     }
     let mut it = path.split('.').skip(1);
     match (it.next(), it.next()) {
-        (Some("ordinal"), _) => Class::Api,
+        (Some("ordinal"), _) => Class::Identity,
         (Some("part" | "between" | "property" | "attribute"), _) => {
             if kept && matches!(path.split('.').nth(1), Some("part" | "between")) {
                 Class::Metadata
             } else {
-                Class::Api
+                Class::Identity
             }
         }
         (Some("options"), Some("from" | "to")) => {
             if kept {
                 Class::Metadata
             } else {
-                Class::Api
+                Class::Identity
             }
         }
         (Some("options"), _) => Class::Visual,
@@ -1224,17 +1234,20 @@ mod tests {
     }
 
     #[test]
-    fn identity_change_is_listed_as_api() {
+    fn identity_change_is_listed_as_identity() {
         let (c, _) = classes(
             with(|r| r["scope"]["part"] = json!("a")),
             with(|r| r["scope"]["part"] = json!("b")),
         );
-        assert!(!c.is_empty() && c.iter().all(|c| *c == Class::Api), "{c:?}");
+        assert!(
+            !c.is_empty() && c.iter().all(|c| *c == Class::Identity),
+            "{c:?}"
+        );
         let (c, _) = classes(
             with(|r| r["scope"]["options"] = json!({"from": "a", "to": "b"})),
             with(|r| r["scope"]["options"] = json!({"from": "a", "to": "c"})),
         );
-        assert!(c.contains(&Class::Api), "{c:?}");
+        assert!(c.contains(&Class::Identity), "{c:?}");
     }
 
     #[test]
@@ -1254,14 +1267,49 @@ mod tests {
     }
 
     #[test]
+    fn each_identity_field_change_is_identity_class() {
+        let one = |k: &str, a: Value, b: Value| {
+            classes(
+                with(|r| r["scope"][k] = a.clone()),
+                with(|r| r["scope"][k] = b.clone()),
+            )
+            .0
+        };
+        for (k, a, b) in [
+            ("part", json!("a"), json!("b")),
+            (
+                "between",
+                json!({"from": "a", "to": "b"}),
+                json!({"from": "a", "to": "c"}),
+            ),
+            ("property", json!("p1"), json!("p2")),
+            ("attribute", json!("x"), json!("y")),
+        ] {
+            let c = one(k, a, b);
+            assert!(
+                !c.is_empty() && c.iter().all(|c| *c == Class::Identity),
+                "{k}: {c:?}"
+            );
+        }
+        // contextPart changed or removed on a record with no scope.part
+        let (c, _) = classes(
+            with(|r| r["contextPart"] = json!("Dot")),
+            with(|r| r["contextPart"] = json!("Label")),
+        );
+        assert!(c.contains(&Class::Identity), "{c:?}");
+        let (c, _) = classes(with(|r| r["contextPart"] = json!("Dot")), with(|_| {}));
+        assert!(c.contains(&Class::Identity), "{c:?}");
+    }
+
+    #[test]
     fn changing_an_ordinal_is_an_identity_change() {
         let (c, _) = classes(
             with(|r| r["scope"]["ordinal"] = json!(1)),
             with(|r| r["scope"]["ordinal"] = json!(2)),
         );
-        assert!(c.contains(&Class::Api), "{c:?}");
+        assert!(c.contains(&Class::Identity), "{c:?}");
         let (c, _) = classes(with(|_| {}), with(|r| r["scope"]["ordinal"] = json!(1)));
-        assert!(c.contains(&Class::Api), "{c:?}");
+        assert!(c.contains(&Class::Identity), "{c:?}");
     }
 
     fn with_anatomy(old: Value, new: Value) -> (Vec<Class>, usize) {
@@ -1289,7 +1337,7 @@ mod tests {
         assert!(c.is_empty() && n > 0, "{c:?}");
         for other in ["label", "focus-indicator"] {
             let (c, _) = with_anatomy(rel("1", "t"), with(|r| r["scope"]["part"] = json!(other)));
-            assert!(c.contains(&Class::Api), "{other}: {c:?}");
+            assert!(c.contains(&Class::Identity), "{other}: {c:?}");
         }
     }
 

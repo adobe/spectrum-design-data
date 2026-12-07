@@ -10,7 +10,7 @@
 
 //! Ratchet for the visual recipe lints (SPEC-066..070, SPEC-083, SPEC-085, SPEC-086 and SPEC-087),
 //! the relationship duplicate lints (SPEC-072 and SPEC-088) and the relationship context lints
-//! (SPEC-090..092), the color attribute lints (SPEC-128..131), counted per relationship file.
+//! (SPEC-090..092), the color attribute lints (SPEC-128..131), the derived-context lint (SPEC-134), counted per relationship file.
 //!
 //! The lints are warnings, so `validate` stays green while the existing recipes
 //! are migrated. This test keeps the debt from growing: each (rule, recipe)
@@ -37,7 +37,7 @@ use design_data_core::validate::validate_all_with_full_options;
 const RULES: &[&str] = &[
     "SPEC-062", "SPEC-066", "SPEC-067", "SPEC-068", "SPEC-069", "SPEC-070", "SPEC-083", "SPEC-085",
     "SPEC-086", "SPEC-072", "SPEC-087", "SPEC-088", "SPEC-090", "SPEC-091", "SPEC-092", "SPEC-100",
-    "SPEC-101", "SPEC-128", "SPEC-129", "SPEC-130", "SPEC-131",
+    "SPEC-101", "SPEC-128", "SPEC-129", "SPEC-130", "SPEC-131", "SPEC-134",
 ];
 
 type Counts = BTreeMap<String, BTreeMap<String, usize>>;
