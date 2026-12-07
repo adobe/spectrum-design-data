@@ -7,7 +7,7 @@
   "notVisual": ["isReadOnly"],
   "derived": [
     {
-      "context": "Spacing (top edge to control)",
+      "context": "Spacing (top edge to track)",
       "property": "space-between",
       "part": "track",
       "from": "(height - label.lineHeight) / 2"
@@ -38,7 +38,7 @@
         "gap": {
           "relationship": {
             "property": "space-between",
-            "between": { "from": "control", "to": "label" }
+            "between": { "from": "track", "to": "label" }
           }
         },
         "pressDifference": {
