@@ -197,12 +197,20 @@ pub fn status_report(graph: &TokenGraph) -> Vec<ComponentStatus> {
             let key = format!(
                 "{property}\u{0}{attribute:?}\u{0}{part:?}\u{0}{between:?}\u{0}{ordinal:?}"
             );
+            if raw.get("$ref").is_none() {
+                continue;
+            }
             identities
                 .entry(key)
                 .or_default()
                 .insert(str_of(raw, "context").map(str::to_string));
         }
-        s.colliding_identities = identities.values().filter(|c| c.len() > 1).count();
+        let deprecated = decl
+            .and_then(|c| c.raw.pointer("/lifecycle/deprecatedIn"))
+            .is_some_and(|v| !v.is_null());
+        if !deprecated {
+            s.colliding_identities = identities.values().filter(|c| c.len() > 1).count();
+        }
         for v in graph.visuals.iter().filter(|v| v.component == name) {
             s.has_recipe = true;
             s.context_selectors += count_context_selectors(&v.raw);
@@ -296,7 +304,21 @@ mod tests {
         if let Some(p) = part {
             scope["part"] = json!(p);
         }
-        json!({"scope": scope, "context": context, "contextRole": roles})
+        json!({"scope": scope, "$ref": "t", "context": context, "contextRole": roles})
+    }
+
+    #[test]
+    fn deprecated_components_and_value_only_records_do_not_collide() {
+        let a = rel("gap", Some("label"), "Spacing", json!(["spacing"]));
+        let b = rel("gap", Some("label"), "Width", json!(["width"]));
+        let mut value_only = b.clone();
+        value_only.as_object_mut().unwrap().remove("$ref");
+        let g = graph("reviewed", vec![a.clone(), value_only], None);
+        assert_eq!(status_report(&g)[0].colliding_identities, 0);
+        let mut g = graph("reviewed", vec![a, b], None);
+        assert_eq!(status_report(&g)[0].colliding_identities, 1);
+        g.components[0].raw["lifecycle"] = json!({"deprecatedIn": "3.0.0"});
+        assert_eq!(status_report(&g)[0].colliding_identities, 0);
     }
 
     fn level(g: &TokenGraph) -> u8 {
