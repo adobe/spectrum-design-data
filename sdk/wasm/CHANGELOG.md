@@ -1,5 +1,124 @@
 # @adobe/design-data-wasm
 
+## 0.47.0
+
+### Minor Changes
+
+- [#2475](https://github.com/adobe/spectrum-design-data/pull/2475) [`27f212b`](https://github.com/adobe/spectrum-design-data/commit/27f212b4080c724142baf82e648d671f4034e0de) Thanks [@GarthDB](https://github.com/GarthDB)! - Behavior contracts can describe typeahead on a collection.
+  - A collection may declare `typeahead: { option, resetMs }`: `option` is the item option that
+    holds the label, `resetMs` (500 for the web) is how long after the last typed character the
+    typed text starts over. The time is contract data, not a runner constant.
+  - Vectors type with the step `{ "type": "b" }` (one printable character). The runner raises the
+    new event intent `typeahead`. The focus, roving or virtual, moves to the first item whose
+    label starts with the typed text, ignoring ASCII case and skipping items `traversal.skip`
+    skips, from the focused item on and wrapping. No match keeps the focus. `tick` steps move
+    the clock that resets the text.
+  - SPEC-119 checks that `typeahead.option` is in the item contract's `state` and that `resetMs`
+    is a positive whole number. Fixtures: `conformance/behavior-popup/typeahead-*.json`.
+
+### Patch Changes
+
+- [#2486](https://github.com/adobe/spectrum-design-data/pull/2486) [`999f989`](https://github.com/adobe/spectrum-design-data/commit/999f989d6c0eb3eb082e6622aa6471f7359f1b78) Thanks [@GarthDB](https://github.com/GarthDB)! - Pin the static color and the content attribute on four action-button
+  "Label, icon, and hold icon" color relationships (transparent white and black
+  800 and 900), so they are distinguishable from the default label colors. No
+  token value or name changes.
+
+- [#2471](https://github.com/adobe/spectrum-design-data/pull/2471) [`dd53a94`](https://github.com/adobe/spectrum-design-data/commit/dd53a94b79fe77d2e2880f2bd209d3eb90749eaf) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the anatomy parts that live spacing records already name.
+
+  `select-box`, `in-line-alert` and `card` gain a `content` part, `coach-mark` gains a
+  `footer` part and `tag-group` gains an `actions` group around its action button. The
+  edge-to-content and body-to-footer records now resolve to a declared part. No recipe
+  changes and no rendering changes. The `footer` and `actions` registry descriptions are
+  tightened.
+
+- [#2478](https://github.com/adobe/spectrum-design-data/pull/2478) [`3da74a3`](https://github.com/adobe/spectrum-design-data/commit/3da74a3d42870eb0f5478fca1afa1e5a28011d77) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a behavior contract for Tag field. The field is a combobox with a non-modal popup and virtual
+  focus: typing or ArrowDown opens it and dismiss closes it, unless the field is disabled. The
+  suggestion list is the composed combo box contract, and the tags are the tag group traversal
+  (roving, no wrap, disabled tags skipped). Text entry comes from the shared text pattern.
+
+- [#2476](https://github.com/adobe/spectrum-design-data/pull/2476) [`3bcb695`](https://github.com/adobe/spectrum-design-data/commit/3bcb695f8b03b5048b5ea001645a4874b7e5a960) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the breadcrumbs truncated-menu behavior.
+
+  The `breadcrumbs` contract gains an `isOpen` state, a `truncated-menu` trigger (role
+  `button`, `aria-expanded`, constant `aria-haspopup="menu"`, toggled by `activate`, closed
+  by `dismiss`) and composes the `menu` contract as its popup. The breadcrumb items keep
+  their own roving collection. Ten vectors pin the trigger, the menu session, the reset on
+  reopen and the prefixed `menu.change` event. No rendering changes.
+
+- [#2468](https://github.com/adobe/spectrum-design-data/pull/2468) [`38de31b`](https://github.com/adobe/spectrum-design-data/commit/38de31b5597662cc1fb8ad80d0c54c9bf9602424) Thanks [@GarthDB](https://github.com/GarthDB)! - Remove the five `card` minimum-height records pinned to `qualifier: default`.
+  - The unqualified `minimum-height` set (96, 144, 192, 240, 288) is the card's
+    default, so "default" added no meaning as a qualifier.
+  - The records had no `legacyKey`, so the legacy `@adobe/spectrum-tokens` output
+    is byte-identical. Their `$ref` tokens stay in the dataset. Four are shared
+    with the unqualified and hero-image sets; the size-s one
+    (`container-minimum-height-2x-small`, 120px) is now referenced by no card
+    record.
+  - The card spec sheet loses its "Height (minimum), default variant" block.
+  - Register `hero-image` in `registry/qualifiers.json`: the card's taller
+    minimum-height set already uses it.
+  - The embedded relationships and registry change, hence the wasm patch.
+
+- [#2491](https://github.com/adobe/spectrum-design-data/pull/2491) [`97e6620`](https://github.com/adobe/spectrum-design-data/commit/97e66201e4fb811e6e91e62b027b5fda991371d8) Thanks [@GarthDB](https://github.com/GarthDB)! - Structure the card spacing records and add the anatomy parts they name.
+
+  `card` gains `header`, `footer` and `action-button` parts. Its 19 live edge-to-content and
+  between-part spacing records now carry `scope.part` and `scope.between` instead of a fused
+  property name or no part, so every endpoint is a declared part (the `thumbnail` endpoint is the
+  existing `preview` part). Three bare edge-to-content records with no size or density option
+  are deprecated as duplicates of the sized ones. No rendering changes and no legacy output
+  changes.
+
+- [#2473](https://github.com/adobe/spectrum-design-data/pull/2473) [`dfddd84`](https://github.com/adobe/spectrum-design-data/commit/dfddd84de960ee8aabd522bb11642bf091c03c18) Thanks [@GarthDB](https://github.com/GarthDB)! - Checkbox and switch spacing relationships no longer name `control` as an endpoint, because
+  `control` is not a part in either component. The 16 records (top edge to control, control to
+  label) now point at the part that exists: `box` for checkbox and `track` for switch. Their
+  context text, the derived-spacing context in the recipes and the recipe gap selector follow
+  (for example "Spacing (box to label)"). Token values, `$ref` ids and record ids are unchanged,
+  and rendered output is unchanged.
+
+- [#2465](https://github.com/adobe/spectrum-design-data/pull/2465) [`4ce033f`](https://github.com/adobe/spectrum-design-data/commit/4ce033f661b560ee63fa892d05f772c7802eb38e) Thanks [@GarthDB](https://github.com/GarthDB)! - Give the color relationship records of body, code, detail and heading text
+  (`content`), the coach-indicator ring (`border`) and the standard-panel
+  drag handle (`background`) a `scope.attribute`, decided by the recipe prop
+  that binds each one. Rendering and the legacy token output are unchanged.
+
+- [#2466](https://github.com/adobe/spectrum-design-data/pull/2466) [`cfcba7f`](https://github.com/adobe/spectrum-design-data/commit/cfcba7f99758a1ac80053da38d46ee9f60099fd0) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the warning SPEC-134: the `context` of a live relationship record that has a `contextRole` and
+  a `scope.between` should equal the string derived from them, the `contextRole` labels followed by
+  `(from to to)` with each endpoint's hyphens read as spaces (`Spacing (top edge to control)`). A
+  record with no `contextRole` or no complete `between`, and a deprecated record, is not checked.
+  SPEC-090 now reads `between` the same way (hyphens as spaces).
+
+  Today 874 of the 1,015 checked records differ (most join endpoints, as in `start/end edges`, or
+  word an endpoint differently); the count is held at a per-component baseline, and a report of the
+  mismatches per component and kind is committed in the core tests. No data changes.
+
+- [#2480](https://github.com/adobe/spectrum-design-data/pull/2480) [`171ec61`](https://github.com/adobe/spectrum-design-data/commit/171ec61e3138fb08c2e130fe5023a6a2d18a4aef) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the warning SPEC-135: an endpoint word of a live relationship record, `scope.between.from` and
+  `.to` or, for a record with no `between`, the "X to Y" words of its `context` bracket, should be an
+  anatomy part its component declares. Axis words (`edge`, `top/bottom edge`) and registry aliases
+  of a declared part resolve. A deprecated record, a record using the legacy `options.from/to`
+  shape and a record whose component declares no anatomy are not checked.
+
+  Today 120 live records in 25 components name a word that is not a part (legacy words such as
+  `text`, child component names such as `avatar`, layout frames such as `content`); the count is
+  held at a per-component baseline, and a report of the words per component is committed in the
+  core tests. A new record that names a non-part word fails the baseline test. No data changes.
+
+- [#2484](https://github.com/adobe/spectrum-design-data/pull/2484) [`6a6a6fa`](https://github.com/adobe/spectrum-design-data/commit/6a6a6fa0916a96063509bde237fd6bb1fda731c8) Thanks [@GarthDB](https://github.com/GarthDB)! - Pin the error state on radio-button's two negative control color
+  relationships and declare the `isError` option, so they no longer read as the
+  default control color. No token value or name changes.
+
+- [#2481](https://github.com/adobe/spectrum-design-data/pull/2481) [`7b60b86`](https://github.com/adobe/spectrum-design-data/commit/7b60b86dd0c7f454fcdc14ca55130b3e916f38ff) Thanks [@GarthDB](https://github.com/GarthDB)! - Select-box relationships now describe their illustration and label colors as `color` plus
+  `attribute: content` instead of the fused `content-color` property, and the select-box
+  recipe selects by that attribute. Rendered output is unchanged.
+
+- [#2482](https://github.com/adobe/spectrum-design-data/pull/2482) [`3a23ea6`](https://github.com/adobe/spectrum-design-data/commit/3a23ea6c250e757c75a4407f5c0e505fce90b6aa) Thanks [@GarthDB](https://github.com/GarthDB)! - Count identity collisions only for live components and ref-carrying records.
+
+  The component status level-2 identity check now skips components that declare
+  `lifecycle.deprecatedIn` and ignores value-only records (no `$ref`) when looking for
+  two contexts sharing one identity. The avatar baseline rises from 1 to 2.
+  `design-data status --format json` gains a `deprecated` flag.
+
+- [#2477](https://github.com/adobe/spectrum-design-data/pull/2477) [`dac8c86`](https://github.com/adobe/spectrum-design-data/commit/dac8c864f33757c74751a36ce1ab9725a5189ad6) Thanks [@GarthDB](https://github.com/GarthDB)! - Declare the typography `script` option inline with `values` (`latin`, `cjk`)
+  and default `latin` on body, code, detail, heading, illustrated-message and
+  title, so the explorer builds a dropdown instead of a switch that sent
+  `script=true`.
+
 ## 0.46.2
 
 ### Patch Changes

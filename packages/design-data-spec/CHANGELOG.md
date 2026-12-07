@@ -1,5 +1,39 @@
 # @adobe/design-data-spec
 
+## 7.19.0
+
+### Minor Changes
+
+- [#2472](https://github.com/adobe/spectrum-design-data/pull/2472) [`d3f8957`](https://github.com/adobe/spectrum-design-data/commit/d3f8957fe0e9cdcbc6630604dc86964056bef55e) Thanks [@GarthDB](https://github.com/GarthDB)! - Add an `identity` class to the component changelog schema.
+
+  A change to a relationship's `scope.part`, `scope.between`,
+  `scope.property`, `scope.attribute`, `scope.ordinal` or `contextPart` is
+  classed `identity` instead of `api`. A `contextPart` change or removal on a
+  record with no `scope.part` is now listed too.
+
+  Existing changelog entries are not rewritten.
+
+- [#2466](https://github.com/adobe/spectrum-design-data/pull/2466) [`cfcba7f`](https://github.com/adobe/spectrum-design-data/commit/cfcba7f99758a1ac80053da38d46ee9f60099fd0) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the warning SPEC-134: the `context` of a live relationship record that has a `contextRole` and
+  a `scope.between` should equal the string derived from them, the `contextRole` labels followed by
+  `(from to to)` with each endpoint's hyphens read as spaces (`Spacing (top edge to control)`). A
+  record with no `contextRole` or no complete `between`, and a deprecated record, is not checked.
+  SPEC-090 now reads `between` the same way (hyphens as spaces).
+
+  Today 874 of the 1,015 checked records differ (most join endpoints, as in `start/end edges`, or
+  word an endpoint differently); the count is held at a per-component baseline, and a report of the
+  mismatches per component and kind is committed in the core tests. No data changes.
+
+- [#2480](https://github.com/adobe/spectrum-design-data/pull/2480) [`171ec61`](https://github.com/adobe/spectrum-design-data/commit/171ec61e3138fb08c2e130fe5023a6a2d18a4aef) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the warning SPEC-135: an endpoint word of a live relationship record, `scope.between.from` and
+  `.to` or, for a record with no `between`, the "X to Y" words of its `context` bracket, should be an
+  anatomy part its component declares. Axis words (`edge`, `top/bottom edge`) and registry aliases
+  of a declared part resolve. A deprecated record, a record using the legacy `options.from/to`
+  shape and a record whose component declares no anatomy are not checked.
+
+  Today 120 live records in 25 components name a word that is not a part (legacy words such as
+  `text`, child component names such as `avatar`, layout frames such as `content`); the count is
+  held at a per-component baseline, and a report of the words per component is committed in the
+  core tests. A new record that names a non-part word fails the baseline test. No data changes.
+
 ## 7.18.0
 
 ### Minor Changes

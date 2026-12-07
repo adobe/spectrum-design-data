@@ -585,6 +585,32 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.21.0",
+      "version": "1.5.0",
+      "bump": "minor",
+      "date": "2026-12-07",
+      "commit": "97e66201e4fb811e6e91e62b027b5fda991371d8",
+      "commits": [
+        {
+          "commit": "4ce033f661b560ee63fa892d05f772c7802eb38e",
+          "date": "2026-12-07",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2465,"title":"feat(design-data): attribute the unambiguous legacyKey color records","url":"https://github.com/adobe/spectrum-design-data/pull/2465"},
+          "entries": [],
+          "metadata": {"count":2,"fields":["scope.attribute"]}
+        },
+        {
+          "commit": "dd53a94b79fe77d2e2880f2bd209d3eb90749eaf",
+          "date": "2026-12-07",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2471,"title":"feat(design-data): add content, footer and actions anatomy parts","url":"https://github.com/adobe/spectrum-design-data/pull/2471"},
+          "entries": [
+            {"id":"dd53a94b-0","kind":"anatomy-part","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"in-line-alert/anatomy/content","name":"content","fields":[],"after":{"name":"content","description":"Content frame (Figma Heading and Content) inside the container. The container's edge padding is measured to it.","required":true}},
+            {"id":"dd53a94b-1","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"in-line-alert/anatomy/container","name":"container","fields":[{"path":"contains","before":["icon","title","description","button","link"],"after":["icon","content","title","description","button","link"]}]},
+            {"id":"dd53a94b-2","kind":"component","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"in-line-alert/anatomyReview","name":"anatomyReview","fields":[{"path":"anatomyReview.notes","before":"Owner decisions (A137, 2026-11-20): explicit root part container; text parts are title and description (Figma Heading and Content); link and button are separate parts. The style option picks the container fill (Figma 'Border fill' is the outline value, 'Subtle fill' subtle, 'Bold fill' bold). The 27 combined 'X and Icon' color records are split into a container record and an icon record sharing one $ref; the icon is absent for the neutral variant (presentWhen is not built yet, so the part carries no condition). Edge padding uses axis endpoints (start-edge, end-edge, top-edge, bottom-edge) to content. Figma S2 Web In-line alert.","after":"Owner decisions (A137, 2026-11-20): explicit root part container; text parts are title and description (Figma Heading and Content); link and button are separate parts. The style option picks the container fill (Figma 'Border fill' is the outline value, 'Subtle fill' subtle, 'Bold fill' bold). The 27 combined 'X and Icon' color records are split into a container record and an icon record sharing one $ref; the icon is absent for the neutral variant (presentWhen is not built yet, so the part carries no condition). Edge padding uses axis endpoints (start-edge, end-edge, top-edge, bottom-edge) to content. Figma S2 Web In-line alert. The content part (Figma Heading and Content) was added as decided in the December anatomy audit: the live edge-to-content spacing records measure to it. It is a frame with no recipe entry of its own: the recipe draws the children directly in the container, so they stay in the container's contains list."}]}
+          ]
+        }
+      ]
     }
   ]
 }

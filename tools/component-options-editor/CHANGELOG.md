@@ -1,5 +1,12 @@
 # @adobe/component-options-editor
 
+## 1.1.128
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @adobe/spectrum-component-api-schemas@7.1.21
+
 ## 1.1.127
 
 ### Patch Changes
