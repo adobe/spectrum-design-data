@@ -3,7 +3,7 @@
 # Anatomy layout-group audit (December 2026)
 
 **Status:** Report only. No anatomy, recipe, relationship or sheet data changes in this PR.\
-**Base:** `origin/main` at 38bd86bb4.\
+**Base:** `origin/main` at [`38bd86b`](https://github.com/adobe/spectrum-design-data/commit/38bd86bb4).\
 **Owner of the decisions:** the anatomy review (owner: Garth; Design confirms later).
 
 ## Why
@@ -23,12 +23,12 @@ The anatomy format now says a part is warranted when a design source names it an
 
 ## Result
 
-| Verdict | Count | Components |
-| --- | --- | --- |
-| Confirmed precedent, already applied | 1 | `accordion` (`actions`) |
-| Candidate group, owner decision needed | 7 | `checkbox`, `switch`, `select-box`, `in-line-alert`, `list-view`, `stack-item`, `tag-group` |
-| Flagged by the scan, not warranted | 13 | `action-group`, `avatar-group`, `breadcrumbs`, `button-group`, `color-loupe`, `meter`, `progress-bar`, `segmented-control`, `swatch-group`, `swatch`, `table`, `tabs`, `tree-view` |
-| No evidence of a dropped group | 71 | every other component, including the 3 drafts |
+| Verdict                                | Count | Components                                                                                                                                                                         |
+| -------------------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Confirmed precedent, already applied   | 1     | `accordion` (`actions`)                                                                                                                                                            |
+| Candidate group, owner decision needed | 7     | `checkbox`, `switch`, `select-box`, `in-line-alert`, `list-view`, `stack-item`, `tag-group`                                                                                        |
+| Flagged by the scan, not warranted     | 13    | `action-group`, `avatar-group`, `breadcrumbs`, `button-group`, `color-loupe`, `meter`, `progress-bar`, `segmented-control`, `swatch-group`, `swatch`, `table`, `tabs`, `tree-view` |
+| No evidence of a dropped group         | 71    | every other component, including the 3 drafts                                                                                                                                      |
 
 No scanned component has a decisively warranted missing group. The 7 candidates are borderline: each rests on a name a relationship record uses (a Figma frame word), and none has a recipe or record that binds a value to the group itself.
 
@@ -67,26 +67,26 @@ Other groups the review already added under the same logic, for comparison: `ste
 
 ## Flagged by the scan, not warranted
 
-| Component | Unresolved word | Evidence and reason |
-| --- | --- | --- |
+| Component                                                                | Unresolved word                               | Evidence and reason                                                                                                                                               |
+| ------------------------------------------------------------------------ | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `action-group`, `button-group`, `avatar-group`, `swatch-group`, `swatch` | `action-button`, `button`, `avatar`, `swatch` | Records name the child component. The host part is `action-buttons`, `buttons`, `avatars`, `swatches`: a naming mismatch with the host part, not a missing group. |
-| `breadcrumbs` | `text`, `top-text`, `bottom-text` | Spacing between two text lines of `breadcrumb-title`; a derived pair, no group. |
-| `meter`, `progress-bar` | `text` | The Figma Header frame is already the `header` part. |
-| `table` | `visual`, `text` | "Visual" is a category (icon, avatar, thumbnail), not a frame. |
-| `color-loupe` | `color-handle` | A nested component, not a group. |
-| `segmented-control`, `tabs`, `tree-view` | `workflow-icon` | Token references to the icon, not groups. |
+| `breadcrumbs`                                                            | `text`, `top-text`, `bottom-text`             | Spacing between two text lines of `breadcrumb-title`; a derived pair, no group.                                                                                   |
+| `meter`, `progress-bar`                                                  | `text`                                        | The Figma Header frame is already the `header` part.                                                                                                              |
+| `table`                                                                  | `visual`, `text`                              | "Visual" is a category (icon, avatar, thumbnail), not a frame.                                                                                                    |
+| `color-loupe`                                                            | `color-handle`                                | A nested component, not a group.                                                                                                                                  |
+| `segmented-control`, `tabs`, `tree-view`                                 | `workflow-icon`                               | Token references to the icon, not groups.                                                                                                                         |
 
 Also checked and excluded by the rule: the layout-only `Component wrapper` frames of `checkbox-group` and `radio-group` (options host exists), the wrapper frames of `illustrated-message`, `date-field` and `time-field` literal separators, and the `color-slider` stacking note (an engine limit on stacks in a non-root box, not a group).
 
 ## Decision table for the owner
 
-| # | Question | Options | Recommend |
-| --- | --- | --- | --- |
-| Q1 | `control` in checkbox and switch | a: keep excluded, leave endpoints as is; b: keep excluded, re-point 16 records to `box`/`track`; c: add `control` part | b |
-| Q2 | `content` in select-box and in-line-alert | a: no part; b: add `content` part; c: ask Design whether the frame carries the padding first | c |
-| Q3 | `text` in stack-item (and list-view, tree-view) | a: no part; b: add `text` part; c: ask Design | a |
-| Q4 | `actions` in tag-group | a: leave sibling `action-button`; b: add `actions` group; c: wait for Design (open design question) | c |
-| Q5 | Endpoint words that are not parts (21 components) | a: leave (Figma vocabulary); b: add a validator rule that endpoints resolve to parts or edges | a |
+| #  | Question                                          | Options                                                                                                                | Recommend |
+| -- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | --------- |
+| Q1 | `control` in checkbox and switch                  | a: keep excluded, leave endpoints as is; b: keep excluded, re-point 16 records to `box`/`track`; c: add `control` part | b         |
+| Q2 | `content` in select-box and in-line-alert         | a: no part; b: add `content` part; c: ask Design whether the frame carries the padding first                           | c         |
+| Q3 | `text` in stack-item (and list-view, tree-view)   | a: no part; b: add `text` part; c: ask Design                                                                          | a         |
+| Q4 | `actions` in tag-group                            | a: leave sibling `action-button`; b: add `actions` group; c: wait for Design (open design question)                    | c         |
+| Q5 | Endpoint words that are not parts (21 components) | a: leave (Figma vocabulary); b: add a validator rule that endpoints resolve to parts or edges                          | a         |
 
 ## Gates
 
