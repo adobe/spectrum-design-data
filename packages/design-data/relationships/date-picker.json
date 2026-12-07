@@ -105,8 +105,8 @@
       },
       "attribute": "background"
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Background",
+    "contextRole": ["background"],
     "$ref": "a8c6363c-5297-41e3-ad76-1b6d0d3a3cc9",
     "uuid": "e90312a0-c68e-5c9e-a9fa-05f9353f327c"
   },
@@ -120,8 +120,8 @@
       },
       "attribute": "border"
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Border",
+    "contextRole": ["border"],
     "$ref": "aad52960-a7ec-4f69-85f9-3e1a87975120",
     "uuid": "6169d2f2-2df6-556f-9923-d2e702e5578d"
   },
@@ -135,8 +135,8 @@
       },
       "attribute": "background"
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Background",
+    "contextRole": ["background"],
     "$ref": "ac61b090-d356-4f7f-ac6d-b4f20617c9e3",
     "uuid": "174f38ae-740d-5054-a296-46033618fcf6"
   },
@@ -150,8 +150,8 @@
       },
       "attribute": "border"
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Border",
+    "contextRole": ["border"],
     "$ref": "cc8c4299-c40d-4e93-80b2-c052ee8aaf40",
     "uuid": "9c004f65-3c3e-50a1-be27-faa2b164f8e1"
   },
@@ -165,8 +165,8 @@
       },
       "attribute": "background"
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Background",
+    "contextRole": ["background"],
     "$ref": "0906f3b2-74a9-4012-9e26-4d8f68f0eba9",
     "uuid": "6b5283b4-bbd4-5cd9-8915-d4da3089d388"
   },
@@ -180,8 +180,8 @@
       },
       "attribute": "border"
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Border",
+    "contextRole": ["border"],
     "$ref": "57d4b287-c9d9-4c56-894b-2df496d9a3b4",
     "uuid": "4024df57-9504-5208-b68b-5ca8b1cff4b3"
   },
@@ -408,7 +408,7 @@
         "size": "m"
       }
     },
-    "context": "Corner rounding",
+    "context": "Rounding",
     "contextRole": ["rounding"],
     "$ref": "67fb5355-6d7c-4e4e-a4cb-cdba10a85d84",
     "uuid": "f5ec2f42-7618-5386-9503-763a44f82b9c"
@@ -426,9 +426,9 @@
         "size": "m"
       }
     },
-    "context": "Spacing (start edge to value)",
+    "context": "Spacing (start/end edge to value)",
     "contextRole": ["spacing"],
-    "contextQualifier": "start edge to value",
+    "contextQualifier": "start/end edge to value",
     "$ref": "52a75511-eb1b-4de2-a1bb-959365d8dc1a",
     "uuid": "c8242791-5043-598b-b634-2407184fd54a"
   },
@@ -445,9 +445,9 @@
         "size": "m"
       }
     },
-    "context": "Spacing (start edge to value)",
+    "context": "Spacing (start/end edge to value)",
     "contextRole": ["spacing"],
-    "contextQualifier": "start edge to value",
+    "contextQualifier": "start/end edge to value",
     "$ref": "71731484-e759-4a5f-89ed-9fe04ac19aed",
     "uuid": "b7d51bab-8460-5fe5-ab47-6e791d34568e"
   },
