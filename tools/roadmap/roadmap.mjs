@@ -73,7 +73,7 @@ function render() {
   const showLeaves = document.getElementById('leaves').checked;
   const rows = [];
   let max = 0;
-  const count = id => { let t = 0, d = 0; const walk = x => { const k = kids.get(x); if (!k.length) { if (out(by.get(x))) return; t++; d += by.get(x).status === 'closed'; } else k.forEach(walk); }; walk(id); return [t, d]; };
+  const count = id => { let t = 0, d = 0; const walk = x => { const k = kids.get(x); if (by.get(x).issue_type !== 'epic' || !k.length) { if (out(by.get(x))) return; t++; d += by.get(x).status === 'closed'; } else k.forEach(walk); }; walk(id); return [t, d]; };
   function visit(id, depth) {
     const i = by.get(id), isEpic = i.issue_type === 'epic' && kids.get(id).length;
     if (!isEpic && !showLeaves) return;
