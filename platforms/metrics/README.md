@@ -36,3 +36,7 @@ Operational notes on the lock:
 * The age check compares the lock file's modification time with the local clock, so on a network file system with clock skew between machines a lock can look stale early or late. Run `history` from one machine.
 * Shares in the history (`unionShare`, `intersectionShare`, `shipped.share`, `used.share`) are percentages from 0 to 100; `jaccard` is from 0 to 1. Platform keys must match `^[a-z0-9][a-z0-9-]*$`.
 * The lock, takeover directory and temp files are git-ignored.
+
+## Adoption counts
+
+`adoption.json` (schema `adoption.schema.json`) holds counts of distinct public GitHub repositories and owners that reference design-data, written by `node tools/platform-usage/adoption.mjs`. It is separate from `history.jsonl` and does not change its schema. Counts only, no repository names; `sources` is an array so another source can be added later. See the "Adoption signals" section of `tools/platform-usage/README.md` for the queries, limits and what it does not measure.

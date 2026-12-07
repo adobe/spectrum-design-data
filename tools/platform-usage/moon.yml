@@ -12,10 +12,12 @@ tasks:
       - "usage-extract.mjs"
       - "include-names.mjs"
       - "drift.mjs"
+      - "adoption.mjs"
       - "figma-extract.mjs"
       - "package.json"
       - "/platforms/metrics/history.schema.json"
       - "/platforms/metrics/history.jsonl"
+      - "/platforms/metrics/adoption.*"
       - "/platforms/*/usage.json"
       - "/platforms/figma/*"
   # Needs a built design-data CLI; about 30 s. Prints the markdown report to stdout.
@@ -45,5 +47,10 @@ tasks:
   # Reads usage.json stamps and tags of local clones (no network without --remote). Exits 2 when a platform is behind or stale.
   drift:
     command: [node, drift.mjs]
+    options:
+      runInCI: false
+  # Needs `gh` logged in; read-only GET code searches, about 5 minutes. Exits 2 when platforms/metrics/adoption.json is stale.
+  adoption:
+    command: [node, adoption.mjs, --check]
     options:
       runInCI: false

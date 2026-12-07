@@ -16,6 +16,7 @@ node tools/platform-usage/usage-extract.mjs --check                 # local chec
 node tools/platform-usage/usage-extract.mjs --remote --check         # tags from GitHub, no checkout needed
 node tools/platform-usage/include-names.mjs --cli <design-data binary>   # platforms/web-components/include-names.json from usage.json (--check: exit 2 when stale)
 node tools/platform-usage/drift.mjs [--format json]                  # are the committed usage.json files stale? exit 0 current, 2 behind
+node tools/platform-usage/adoption.mjs [--check|--dry-run|--list]    # public GitHub code-search adoption counts -> platforms/metrics/adoption.json (uses the gh login; read-only GETs; exit 2 changed)
 ```
 
 Drift schedule (MacBook, daily): `git fetch --tags` in each clone, then `drift.mjs --require-all --format json` (`--require-all`: a skipped clone exits 2). Exit 2: run `usage-extract.mjs --only <id>` for the platforms the table lists; run the AI structure check only when the extractor reports a changed `structureHash`. Mobile clones are read locally only; a missing clone prints `skipped: no local clone` and does not count toward the exit code.
