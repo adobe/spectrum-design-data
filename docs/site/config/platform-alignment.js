@@ -22,6 +22,12 @@ import {
   latestSnapshot,
   sortSnapshots,
 } from "../../../tools/platform-usage/lib/history.mjs";
+import {
+  BASIS_NOTE,
+  DESIGN_DATA_ONLY_NOTE,
+  basisOf,
+  figmaOnlyPercent,
+} from "../../../tools/platform-usage/lib/figma-basis.mjs";
 import { readHistory } from "../../../tools/platform-usage/lib/validate-history.mjs";
 
 export const HISTORY_FILE = resolve(
@@ -36,8 +42,9 @@ const NAMES = {
   android: "Android",
 };
 const GROUP_NAMES = { web: "Web", mobile: "Mobile" };
-const name = (id) => NAMES[id] ?? id;
-const groupName = (id) => GROUP_NAMES[id] ?? id;
+const own = (o, k) => (Object.hasOwn(o, k) ? o[k] : undefined);
+const name = (id) => own(NAMES, id) ?? id;
+const groupName = (id) => own(GROUP_NAMES, id) ?? id;
 
 const esc = (s) =>
   String(s)
@@ -46,7 +53,10 @@ const esc = (s) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
-const num = (n) => (typeof n === "number" ? n.toLocaleString("en-US") : "n/a");
+const num = (n) =>
+  typeof n === "number" && Number.isFinite(n)
+    ? n.toLocaleString("en-US")
+    : "n/a";
 const pct = (n, d) => (d ? Math.round((n / d) * 1000) / 10 : 0);
 /** A platform with no manifest has null manifest-derived counts: nothing to draw or divide. */
 const hasCounts = (p) =>
@@ -304,6 +314,84 @@ function heatmap(s) {
 <p>Shipped by every platform: <strong>${num(s.pairwise.sharedByAll)}</strong> records. Shipped by none: <strong>${num(s.pairwise.sharedByNone)}</strong> records.${stale.length ? ` Includes a stale platform (${esc(stale.join(", "))}); its figures are not comparable.` : ""}</p>`;
 }
 
+const FIGMA_NAMES = { web: "Web", ios: "iOS", android: "Android" };
+const figmaName = (id) => own(FIGMA_NAMES, id) ?? id;
+const isMap = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const figmaIds = (s) => (isMap(s.figma) ? Object.keys(s.figma).sort() : []);
+const figmaOf = (s, id) => {
+  if (!isMap(s.figma) || !Object.hasOwn(s.figma, id)) return null;
+  return isMap(s.figma[id]) ? s.figma[id] : null;
+};
+const text = (v) => (typeof v === "string" && v ? esc(v) : "n/a");
+const shareCell = (x) =>
+  x && Number.isFinite(x.share) && Number.isFinite(x.compared) && x.compared > 0
+    ? `${esc(x.share)}% <span class="pa-sub">(${num(x.matched)} of ${num(x.compared)})</span>`
+    : "n/a";
+
+const figmaOnlyCell = (x) => {
+  const o = x ? figmaOnlyPercent(x) : null;
+  return o
+    ? `${o.percent}% <span class="pa-sub">(${num(o.figmaOnly)} of ${num(o.of)})</span>`
+    : "n/a";
+};
+
+/** Report-only Figma figures; older snapshots without them read n/a. */
+function figmaSection(history) {
+  const head = `<h2>Figma alignment</h2>
+<p class="pa-def">Report only, not a gate. Compares the design intent in each official Figma file (“S2 / Web”, “S2 / iOS”, “S2 / Android”) with design data. It describes what the Figma files hold, not what a platform ships. ${esc(BASIS_NOTE)}</p>`;
+  const withFigma = history.filter((s) => figmaIds(s).length);
+  if (!withFigma.length) {
+    return `${head}
+<p class="pa-note">n/a: no snapshot records Figma figures yet.</p>`;
+  }
+  const latest = latestSnapshot(withFigma);
+  const newest = latestSnapshot(history);
+  const old =
+    latest === newest
+      ? ""
+      : `<p class="pa-note">The newest snapshot (${esc(stamp(newest))}) has no Figma figures (n/a); the figures below are from ${esc(stamp(latest))}.</p>`;
+  const lids = figmaIds(latest);
+  const skippedShown = lids.some((id) => figmaOf(latest, id)?.skipped > 0);
+  const rows = lids
+    .map((id) => {
+      const x = figmaOf(latest, id);
+      return `<tr><th scope="row">${esc(figmaName(id))}</th><td>${shareCell(x)}</td><td>${figmaOnlyCell(x)}</td><td>${text(x?.fileName)}</td><td>${text(x?.version)}</td><td>${text(x?.lastModified)}</td><td>${num(x?.matched)}</td><td>${num(x?.valueMismatch)}</td><td>${num(x?.multiModeMismatch)}</td><td>${num(x?.figmaOnly)}</td><td>${num(x?.designDataOnly)}</td>${skippedShown ? `<td>${num(x?.skipped)}</td>` : ""}</tr>`;
+    })
+    .join("");
+  const basis = lids
+    .map(
+      (id) =>
+        `<li><strong>${esc(figmaName(id))}:</strong> ${esc(basisOf(id) || "not recorded")}</li>`,
+    )
+    .join("");
+  const noDdo = lids.some((id) => figmaOf(latest, id)?.designDataOnly === null);
+  const labels = snapshotLabels(history);
+  const all = [...new Set(history.flatMap(figmaIds))].sort();
+  const over = all
+    .map(
+      (id) =>
+        `<tr><th scope="row">${esc(figmaName(id))}</th>${history.map((s) => `<td>${shareCell(figmaOf(s, id))}</td>`).join("")}</tr>`,
+    )
+    .join("");
+  return `${head}
+${old}
+${wrap(`<table class="pa-table"><caption>Figma files against design data, as of ${esc(stamp(latest))}</caption><thead><tr><th scope="col">Platform</th><th scope="col">Matched, % of compared</th><th scope="col">Figma only, % of file</th><th scope="col">Figma file</th><th scope="col">File version</th><th scope="col">Last modified</th><th scope="col">Matched</th><th scope="col">Value mismatch</th><th scope="col">Multi-mode mismatch</th><th scope="col">Figma only</th><th scope="col">Design data only</th>${skippedShown ? '<th scope="col">Skipped</th>' : ""}</tr></thead><tbody>${rows}</tbody></table>`, "Figma alignment")}
+<ul class="pa-def">
+<li><strong>Matched:</strong> the design-data value equals the Figma value in every mode the file maps.</li>
+<li><strong>Value mismatch:</strong> a single-mode token whose Figma value differs from design data.</li>
+<li><strong>Multi-mode mismatch:</strong> a token that differs from design data in at least one of its modes.</li>
+<li><strong>Figma only:</strong> a Figma variable with no design-data token of that name.</li>
+<li><strong>Design data only:</strong> a design-data token with no Figma variable of that name (web file only).</li>
+<li><strong>Skipped:</strong> a variable the diff could not compare; shown only when there are some.</li>
+<li><strong>Matched, % of compared:</strong> matched tokens as a share of those compared (matched plus both kinds of mismatch). It is not coverage: Figma-only variables are outside it.</li>
+<li><strong>Figma only, % of file:</strong> Figma-only variables as a share of the file's variables (compared, Figma only and skipped), so the part outside the first figure is visible in the same row.</li>
+</ul>
+<p class="pa-def">What each file is compared with:</p>
+<ul class="pa-def">${basis}</ul>
+${noDdo ? `<p class="pa-note">${esc(DESIGN_DATA_ONLY_NOTE)}</p>` : ""}
+${wrap(`<table class="pa-table"><caption>Share matched, per snapshot and per file (n/a: no Figma figures in that snapshot). Each file has its own baseline: read a row across, never down.</caption><thead><tr><th scope="col">Platform</th>${labels.map((l) => `<th scope="col">${esc(l)}</th>`).join("")}</tr></thead><tbody>${over}</tbody></table>`, "Figma alignment over time")}`;
+}
+
 function freshness(s) {
   const rows = ids(s)
     .map((id) => {
@@ -463,7 +551,7 @@ export function renderPage(unsorted) {
   return `${STYLE}
 <h1>Platform alignment</h1>
 <p>How much of the Spectrum foundation each platform ships, how much of it they change, and how many retired token names they still depend on. Figures are as of <strong>${esc(stamp(s))}</strong> (repo commit ${esc(s.asOf.repoSha)}, design data ${esc(s.asOf.datasetVersion ?? "version not recorded")}), from ${history.length} committed snapshot${history.length === 1 ? "" : "s"}. This page reads the saved snapshots only; it does not recalculate anything.</p>
-<p class="pa-note">The foundation has ${live} live, non-wireframe token records. Every percentage below is measured against that number.${pending.length ? ` ${esc(pending.map(name).join(", "))} has no platform data yet and is not shown.` : ""}${perOnly.length ? ` ${esc(perOnly.map(name).join(", "))} is shown per platform only: it has no manifest yet, so it is left out of the overlap and the group figures.` : ""} This page has a light theme only, like the rest of the site.</p>
+<p class="pa-note">The foundation has ${live} live, non-wireframe token records. The shipped and used percentages below are measured against that number; the Figma figures have their own bases, stated in that section.${pending.length ? ` ${esc(pending.map(name).join(", "))} has no platform data yet and is not shown.` : ""}${perOnly.length ? ` ${esc(perOnly.map(name).join(", "))} is shown per platform only: it has no manifest yet, so it is left out of the overlap and the group figures.` : ""} This page has a light theme only, like the rest of the site.</p>
 
 <h2>Headline</h2>
 <p class="pa-def"><strong>Shipped:</strong> the share of foundation records a platform applies. <strong>Used:</strong> the share of foundation records the platform's component code actually references; it is measured only where noted and otherwise reads “not measured”. <strong>Legacy names still relied on:</strong> retired token names the platform still lists as in use.</p>
@@ -490,6 +578,8 @@ ${splitTable(s)}
 <h2>Overlap between platforms</h2>
 <p class="pa-def">For each pair, the share of records either one ships that both ship (overlap score: shared records divided by combined records), with the record counts underneath.</p>
 ${wrap(heatmap(s), "Overlap between platforms")}
+
+${figmaSection(history)}
 
 <h2>How fresh the data is</h2>
 <p class="pa-def">The source each platform's figures were taken from, and how old that source was on the snapshot date. Foundation version: the version of the Spectrum foundation the platform's data was built from.</p>

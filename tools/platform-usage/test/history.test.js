@@ -82,7 +82,7 @@ test("upsert appends a new snapshot and replaces the same one, never duplicating
 });
 
 test("validation accepts a good file and additive fields", (t) => {
-  const e = { ...entry(), figma: { specs: 3 } };
+  const e = { ...entry(), futureSection: { specs: 3 } };
   e.platforms.ios.futureField = 1;
   t.deepEqual(validateHistoryText(upsertHistory("", e)), []);
 });
@@ -262,6 +262,18 @@ const REQUIRED = [
     "used",
     k,
   ]),
+  ...[
+    "fileName",
+    "version",
+    "lastModified",
+    "matched",
+    "valueMismatch",
+    "multiModeMismatch",
+    "figmaOnly",
+    "designDataOnly",
+    "compared",
+    "share",
+  ].map((k) => ["figma", "web", k]),
   ["platforms", "web-components", "shippedSource", "kind"],
   ...[
     "defined",
@@ -296,4 +308,208 @@ test("a line missing any required key is rejected", (t) => {
     delete o[path.at(-1)];
     t.true(validateHistoryText(`${toLine(e)}\n`).length > 0, path.join("."));
   }
+});
+
+test("the compact entry records the Figma counts per file, additively", (t) => {
+  const e = entry();
+  t.deepEqual(Object.keys(e.figma), ["ios", "web"]);
+  t.deepEqual(e.figma.web, {
+    fileName: "S2 / Web",
+    version: "222",
+    lastModified: "2026-12-03T16:03:50.522Z",
+    matched: 80,
+    valueMismatch: 10,
+    multiModeMismatch: 5,
+    figmaOnly: 3,
+    designDataOnly: 4,
+    skipped: 2,
+    compared: 95,
+    share: 84.2,
+  });
+  t.is(e.figma.ios.compared, 105);
+  t.is(e.figma.ios.share, 85.7);
+  t.false("unstableNames" in e.figma.web);
+  t.deepEqual(validateHistoryText(upsertHistory("", e)), []);
+  const without = compactReport(buildReport({ ...input, figma: null }));
+  t.false("figma" in without);
+  t.deepEqual(validateHistoryText(upsertHistory("", without)), []);
+});
+
+test("the Figma schema rejects each out-of-bound field, each for its own reason", (t) => {
+  const bad = (mutate) => {
+    const e = JSON.parse(JSON.stringify(entry()));
+    mutate(e.figma.web);
+    return validateHistoryText(`${toLine(e)}\n`);
+  };
+  const says = (errors, k, re) =>
+    errors.some((m) => m.includes(`/figma/web/${k} `) && re.test(m));
+  for (const k of [
+    "matched",
+    "valueMismatch",
+    "multiModeMismatch",
+    "figmaOnly",
+    "designDataOnly",
+    "skipped",
+    "compared",
+  ]) {
+    t.true(
+      says(
+        bad((x) => (x[k] = -1)),
+        k,
+        /must be >= 0/,
+      ),
+      `${k} below 0`,
+    );
+    t.true(
+      says(
+        bad((x) => (x[k] = 1000001)),
+        k,
+        /must be <= 1000000/,
+      ),
+      `${k} above the bound`,
+    );
+    t.true(
+      says(
+        bad((x) => (x[k] = 1.5)),
+        k,
+        /must be (integer|null)/,
+      ),
+      `${k} not an integer`,
+    );
+    t.true(
+      says(
+        bad((x) => (x[k] = "5")),
+        k,
+        /must be (integer|null)/,
+      ),
+      `${k} a string`,
+    );
+  }
+  t.true(
+    says(
+      bad((x) => (x.share = 100.1)),
+      "share",
+      /must be <= 100/,
+    ),
+  );
+  t.true(
+    says(
+      bad((x) => (x.share = -0.1)),
+      "share",
+      /must be >= 0/,
+    ),
+  );
+  t.true(
+    says(
+      bad((x) => (x.fileName = "")),
+      "fileName",
+      /fewer than 1/,
+    ),
+  );
+  t.true(
+    says(
+      bad((x) => (x.fileName = "x".repeat(201))),
+      "fileName",
+      /more than 200/,
+    ),
+  );
+  t.true(
+    says(
+      bad((x) => (x.version = "9".repeat(65))),
+      "version",
+      /more than 64/,
+    ),
+  );
+  t.true(
+    says(
+      bad((x) => (x.lastModified = null)),
+      "lastModified",
+      /must be string/,
+    ),
+  );
+  t.true(
+    says(
+      bad((x) => (x.lastModified = "t".repeat(65))),
+      "lastModified",
+      /more than 64/,
+    ),
+  );
+  const e = JSON.parse(JSON.stringify(entry()));
+  e.figma["Bad Id"] = e.figma.web;
+  const errors = validateHistoryText(`${toLine(e)}\n`);
+  t.true(
+    errors.some((m) => /figma/.test(m) && /property name|pattern/.test(m)),
+    errors.join("\n"),
+  );
+  t.false(errors.some((m) => /compared|share/.test(m)));
+  const f = JSON.parse(JSON.stringify(entry()));
+  f.figma = [];
+  t.true(
+    validateHistoryText(`${toLine(f)}\n`).some((m) =>
+      /field \/figma must be object/.test(m),
+    ),
+  );
+});
+
+test("design data only is null only on a file that does not compute it", (t) => {
+  const e = JSON.parse(JSON.stringify(entry()));
+  t.is(e.figma.ios.designDataOnly, null);
+  t.deepEqual(validateHistoryText(`${toLine(e)}\n`), []);
+  e.figma.web.designDataOnly = null;
+  t.true(
+    validateHistoryText(`${toLine(e)}\n`).some((m) =>
+      /web\/designDataOnly is null/.test(m),
+    ),
+  );
+});
+
+test("share must be 100 * matched / compared, to one decimal", (t) => {
+  const check = (mutate) => {
+    const e = JSON.parse(JSON.stringify(entry()));
+    mutate(e.figma.web);
+    return validateHistoryText(`${toLine(e)}\n`);
+  };
+  t.deepEqual(
+    check((x) => (x.share = 84.24)),
+    [],
+  );
+  t.true(
+    check((x) => (x.share = 3)).some((m) =>
+      /\/figma\/web\/share 3 is not 100/.test(m),
+    ),
+  );
+  t.true(check((x) => (x.share = 84.4)).length > 0);
+  t.true(
+    check((x) =>
+      Object.assign(x, {
+        matched: 0,
+        valueMismatch: 0,
+        multiModeMismatch: 0,
+        compared: 0,
+        share: 50,
+      }),
+    ).length > 0,
+  );
+  t.deepEqual(
+    check((x) =>
+      Object.assign(x, {
+        matched: 0,
+        valueMismatch: 0,
+        multiModeMismatch: 0,
+        compared: 0,
+        share: 0,
+      }),
+    ),
+    [],
+  );
+});
+
+test("a Figma line whose compared differs from its parts is rejected", (t) => {
+  const e = JSON.parse(JSON.stringify(entry()));
+  e.figma.web.compared = 99;
+  t.true(
+    validateHistoryText(`${toLine(e)}\n`).some((m) =>
+      m.includes("/figma/web/compared"),
+    ),
+  );
 });
