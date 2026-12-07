@@ -148,7 +148,8 @@
                 "isOpen": false
               }
             }
-          ]
+          ],
+          "focus": "field"
         }
       ]
     },
@@ -196,7 +197,7 @@
       ]
     },
     {
-      "name": "the suggestion list runs as a composed combo box while open",
+      "name": "the suggestion list runs as a composed combo box with its own active item",
       "start": {
         "composed": {
           "suggestions": {
@@ -211,11 +212,20 @@
         {
           "intent": "input",
           "in": "suggestions"
+        },
+        {
+          "intent": "navigate-next",
+          "in": "suggestions"
+        },
+        {
+          "intent": "navigate-next",
+          "in": "suggestions"
         }
       ],
       "expect": [
         {
           "after": 2,
+          "focus": "field",
           "facets": {
             "open": "true"
           },
@@ -223,7 +233,19 @@
             "suggestions": {
               "facets": {
                 "open": "true"
-              }
+              },
+              "focus": "field",
+              "focused": 0,
+              "activeDescendant": null
+            }
+          }
+        },
+        {
+          "after": 4,
+          "composed": {
+            "suggestions": {
+              "focused": 1,
+              "activeDescendant": 1
             }
           }
         }
@@ -277,6 +299,118 @@
         {
           "after": 2,
           "focused": 2
+        }
+      ]
+    },
+    {
+      "name": "the focus stays on the field and the active tag follows the arrows",
+      "start": {
+        "isOpen": true,
+        "items": [{}, {}, {}],
+        "focused": 0
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "focus": "field",
+          "focused": 1,
+          "activeDescendant": 1
+        }
+      ]
+    },
+    {
+      "name": "no wrap at the last tag; moving past the end stays there",
+      "start": {
+        "isOpen": true,
+        "items": [{}, {}, {}]
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 3,
+          "focused": 2
+        },
+        {
+          "after": 4,
+          "focused": 2
+        },
+        {
+          "after": 5,
+          "focused": 2
+        }
+      ]
+    },
+    {
+      "name": "no wrap at the first tag",
+      "start": {
+        "isOpen": true,
+        "items": [{}, {}, {}]
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "intent": "navigate-previous"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 0
+        },
+        {
+          "after": 2,
+          "focused": 0
+        }
+      ]
+    },
+    {
+      "name": "navigate-first and navigate-last jump to the ends",
+      "start": {
+        "isOpen": true,
+        "items": [{}, {}, {}, {}]
+      },
+      "steps": [
+        {
+          "intent": "navigate-last"
+        },
+        {
+          "intent": "navigate-first"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focused": 3
+        },
+        {
+          "after": 2,
+          "focused": 0
         }
       ]
     }

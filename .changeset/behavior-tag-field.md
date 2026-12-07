@@ -1,6 +1,6 @@
 ---
-"@adobe/design-data-spec": minor
 "@adobe/spectrum-design-data": minor
+"@adobe/design-data-wasm": patch
 ---
 
 Add a behavior contract for Tag field. The field is a combobox with a non-modal popup and virtual
