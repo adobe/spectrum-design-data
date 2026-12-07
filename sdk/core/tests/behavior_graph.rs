@@ -10,6 +10,8 @@
 
 //! The behavior state graph (`behavior::explore`) and the `Session` it is built on.
 
+#![cfg(feature = "behavior-graph")]
+
 use std::path::PathBuf;
 
 use design_data_core::behavior::{

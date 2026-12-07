@@ -12,16 +12,23 @@
 //! traced runner records for each, so the explorer replays them without a runner of its own,
 //! and (`runner`) the contract and start state the browser runner (sdk/wasm-behavior) is built
 //! from. `behavior/patterns.json` (every pattern file) and `behavior/bindings.json` (the key
-//! platform's bindings, when there is one) are shared by all components.
+//! platform's bindings, when there is one) are shared by all components. Each component also
+//! gets `behavior/<component>.graph.json` and `.graph.svg`: its state graph, drawn at build.
 
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use design_data_core::behavior::{all_capabilities, run_dir_traced, Status};
+use design_data_core::behavior::{
+    all_capabilities, explore, run_dir_traced, Limits, Model, Status,
+};
 use design_data_core::discovery::discover_json_files;
 use design_data_core::graph::TokenGraph;
 use design_data_core::registry::RegistryData;
 use serde_json::{json, Map, Value};
+
+/// The limits of the state graph written beside each contract (`behavior/<component>.graph.*`).
+const GRAPH_MAX_STATES: usize = 200;
+const GRAPH_MAX_DEPTH: usize = 12;
 
 /// Where the contracts and suites are, and which platform's key suites to show (none: the
 /// platform has no key bindings, so only intent vectors are written).
@@ -54,12 +61,9 @@ pub fn behavior_files(
         }
     }
     let registry = RegistryData::embedded();
-    let patterns: Vec<Value> =
-        TokenGraph::load_spec_behavior_patterns(&src.behaviors.join("patterns"))
-            .map_err(|e| e.to_string())?
-            .into_iter()
-            .map(|p| p.raw)
-            .collect();
+    let pattern_records = TokenGraph::load_spec_behavior_patterns(&src.behaviors.join("patterns"))
+        .map_err(|e| e.to_string())?;
+    let patterns: Vec<Value> = pattern_records.iter().map(|p| p.raw.clone()).collect();
     // The interaction flags a pattern publishes get their state name even when no vector shows
     // them, so the live playground draws hover, down and keyboard focus.
     let published_names: BTreeMap<String, String> = patterns
@@ -187,6 +191,28 @@ pub fn behavior_files(
             format!("behavior/{file}.json"),
             serde_json::to_string(&doc).map_err(|e| e.to_string())?,
         ));
+        // The playground's state graph, found here so the browser runner carries no explorer. The
+        // runner gets the same inputs (`runner.items`), so a contract it cannot build (one that
+        // `composes` a component it is not given) has no graph either.
+        let item_contracts: Vec<Value> = items.iter().map(|c| (*c).clone()).collect();
+        if let Ok(model) = Model::new(&contract.raw, &pattern_records, &item_contracts) {
+            let graph = explore(
+                &model,
+                registry,
+                &all_capabilities(),
+                Limits {
+                    max_states: GRAPH_MAX_STATES,
+                    max_depth: GRAPH_MAX_DEPTH,
+                    ..Limits::default()
+                },
+            )
+            .map_err(|e| format!("{file}: {e}"))?;
+            out.push((
+                format!("behavior/{file}.graph.json"),
+                serde_json::to_string(&graph).map_err(|e| e.to_string())?,
+            ));
+            out.push((format!("behavior/{file}.graph.svg"), graph.to_svg()));
+        }
     }
     if !out.is_empty() {
         out.push((
