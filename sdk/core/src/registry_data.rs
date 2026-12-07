@@ -982,7 +982,7 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     {
       "id": "footer",
       "label": "Footer",
-      "description": "Footer section",
+      "description": "Footer section: the area at the bottom of a component that holds its closing text or controls",
       "usedIn": ["tokens"]
     },
     {
@@ -1301,7 +1301,7 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     {
       "id": "actions",
       "label": "Actions",
-      "description": "Group of action controls within a list item or tree node (action buttons, icon buttons)",
+      "description": "Group of action controls within a list item, tree node, accordion header or tag group (action buttons, icon buttons)",
       "aliases": ["direct-actions"],
       "usedIn": ["s2-docs"]
     },

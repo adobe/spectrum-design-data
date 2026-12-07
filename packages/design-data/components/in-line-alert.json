@@ -64,7 +64,12 @@
       "name": "container",
       "description": "Bordered or filled surface holding the alert content.",
       "required": true,
-      "contains": ["icon", "title", "description", "button", "link"]
+      "contains": ["icon", "content", "title", "description", "button", "link"]
+    },
+    {
+      "name": "content",
+      "description": "Content frame (Figma Heading and Content) inside the container. The container's edge padding is measured to it.",
+      "required": true
     },
     {
       "name": "icon",
@@ -94,7 +99,7 @@
   "anatomyReview": {
     "status": "reviewed",
     "reviewedIn": "1.0.0-draft",
-    "notes": "Owner decisions (A137, 2026-11-20): explicit root part container; text parts are title and description (Figma Heading and Content); link and button are separate parts. The style option picks the container fill (Figma 'Border fill' is the outline value, 'Subtle fill' subtle, 'Bold fill' bold). The 27 combined 'X and Icon' color records are split into a container record and an icon record sharing one $ref; the icon is absent for the neutral variant (presentWhen is not built yet, so the part carries no condition). Edge padding uses axis endpoints (start-edge, end-edge, top-edge, bottom-edge) to content. Figma S2 Web In-line alert."
+    "notes": "Owner decisions (A137, 2026-11-20): explicit root part container; text parts are title and description (Figma Heading and Content); link and button are separate parts. The style option picks the container fill (Figma 'Border fill' is the outline value, 'Subtle fill' subtle, 'Bold fill' bold). The 27 combined 'X and Icon' color records are split into a container record and an icon record sharing one $ref; the icon is absent for the neutral variant (presentWhen is not built yet, so the part carries no condition). Edge padding uses axis endpoints (start-edge, end-edge, top-edge, bottom-edge) to content. Figma S2 Web In-line alert. The content part (Figma Heading and Content) was added as decided in the December anatomy audit: the live edge-to-content spacing records measure to it. It is a frame with no recipe entry of its own: the recipe draws the children directly in the container, so they stay in the container's contains list."
   },
   "lifecycle": {
     "introduced": "1.0.0-draft"
