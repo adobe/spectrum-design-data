@@ -80,6 +80,7 @@ Write the full report to the path named in your task. End your message with the 
 * Gates, with the commands actually run, and mutation checks.
 * Decisions I made, each tagged `meaning`, `contract`, `local-reversible` or `scope`. Report meaning calls, do not decide them.
 * Questions for the owner, one item per question (never bundle): the question in one line, 2 to 4 options, your recommendation, `Blocks:` (beads or PRs), `If unanswered:` the default, evidence (file:line, bead, PR). Write `none` if empty.
+* Triage findings: every follow-up, nit or gap that does not block the task's epic exit criterion, one line each (title, one-sentence detail, bead id if known). Do not create beads for them: the orchestrator files them as `--priority 4 --label triage --defer 2027-01-15`. Write `none` if empty.
 
 Commit work in progress often.
 
@@ -92,4 +93,4 @@ Commit work in progress often.
 * Run mutation checks in a copy: revert each new behavior and confirm a test fails.
 * Read the PR's CI results (`gh pr checks <n>`) and the author's `pr-gate` table first. The table is stale unless its header names the PR head sha; re-run `pr-gate` only when it is missing or stale, and do not redo what it or CI already shows. Spend the time on mutation checks, precedent comparison and judgment. In round 2, re-check only what the fix touched.
 * Run the author gates above that apply and are not covered by `pr-gate` or CI, and check the mergeable state. A failing or pending required check is a blocker unless shown unrelated. Conflicting or behind is a should-fix.
-* Output is direct and matter-of-fact, with severity (not overstated) stated alongside its scenario, no flattery. Write the full report to the path named in your task. The first line of your final message is `VERDICT: APPROVE | CHANGES | BLOCK` (one of the three, nothing before it), then the questions block, then the path and a 5-line summary. A message without that first line is re-requested. Notifications are cut at roughly 4,000 characters.
+* Output is direct and matter-of-fact, with severity (not overstated) stated alongside its scenario, no flattery. Write the full report to the path named in your task. The first line of your final message is `VERDICT: APPROVE | CHANGES | BLOCK` (one of the three, nothing before it), then the questions block, then `Triage findings` (non-blocking nits and follow-ups, or `none`), then the path and a 5-line summary. A message without that first line is re-requested. Notifications are cut at roughly 4,000 characters.
