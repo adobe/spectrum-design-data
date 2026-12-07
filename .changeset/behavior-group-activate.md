@@ -4,7 +4,8 @@
 "@adobe/design-data-wasm": minor
 ---
 
-A collection can raise a group event when nothing is chosen, and item semantics can depend on a group facet.
+A collection can raise a group event when nothing is chosen, and item semantics can depend
+on a group facet.
 
 - `collection.choose.emitWhenNone` names an event. While `choose.mode` is `none`, activating
   an enabled item raises `{ <name>: { item: <index> } }` and changes no state. Menu binds it
