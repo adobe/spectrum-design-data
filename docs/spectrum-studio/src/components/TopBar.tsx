@@ -183,18 +183,6 @@ export function TopBar() {
               </PickerItem>
             ))}
           </EditablePicker>
-          <Picker
-            isQuiet
-            aria-label="Theme"
-            label={<CategoryIcon category="themes" />}
-            labelPosition="side"
-            defaultSelectedKey="theme-1"
-            UNSAFE_style={{ alignItems: "center" }}
-          >
-            <PickerItem id="theme-1">Spectrum 2</PickerItem>
-            <PickerItem id="theme-2">Aether</PickerItem>
-            <PickerItem id="theme-3">Express</PickerItem>
-          </Picker>
           <PresetPicker />
           <span className={branchStyles}>
             {isEditMode ? `${BRANCH_NAME}` : `${VERSION}`}

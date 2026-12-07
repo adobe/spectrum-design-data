@@ -38,7 +38,7 @@ export default function SystemHealthView() {
             gridColumnEnd: "[span 4]",
           })}
         >
-          <h1 className={style({ font: "heading-lg", margin: 0 })}>
+          <h1 className={style({ font: "heading-xl", margin: 0 })}>
             System health
           </h1>
           <p

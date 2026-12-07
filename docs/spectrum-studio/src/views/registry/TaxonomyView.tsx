@@ -17,7 +17,20 @@ import Add from "@react-spectrum/s2/icons/Add";
 import { useNotify } from "../../components/notifications/notificationContext";
 import { editModeAtom } from "../../state/view/editMode";
 import { activePageAtom } from "../../state/view/navigation";
-import { designSectionAtom } from "../../state/view/design";
+import {
+  foundationDetailOpenAtom,
+  structureDetailOpenAtom,
+  selectedStyleTypeAtom,
+} from "../../state/view/authoringPages";
+import {
+  authoringReferencePage,
+  styleTypeForKind,
+} from "../../features/authoringPages";
+import {
+  stylesDocumentAtom,
+  selectedStyleIdAtom,
+} from "../../features/styles/state";
+import { selectedStructureIdAtom } from "../../features/structures/documentState";
 import { rulesTabAtom } from "../../state/view/logicView";
 import { rulePresentation } from "../../features/logic/rulePresentation";
 import {
@@ -72,7 +85,11 @@ export function TaxonomyView() {
   const filters = useAtomValue(registryFiltersAtom);
   const edit = useSetAtom(editReferencedTaxonomyAtom);
   const setPage = useSetAtom(activePageAtom);
-  const setDesignSection = useSetAtom(designSectionAtom);
+  const setFoundationDetail = useSetAtom(foundationDetailOpenAtom);
+  const setStructureDetail = useSetAtom(structureDetailOpenAtom);
+  const setStyleType = useSetAtom(selectedStyleTypeAtom);
+  const setStyle = useSetAtom(selectedStyleIdAtom);
+  const setStructure = useSetAtom(selectedStructureIdAtom);
   const setRulesTab = useSetAtom(rulesTabAtom);
   const setFoundation = useSetAtom(subPanelTabSelectionAtom);
   const store = useStore();
@@ -106,15 +123,35 @@ export function TaxonomyView() {
   }
   function navigate(reference: RegistryReference) {
     const foundation = reference.foundation;
-    if (foundation)
+    if (foundation) {
       setFoundation((tabs) => ({
         ...tabs,
         [SECTIONS_SUBPANEL_TABS_STATE_KEY]: foundation,
       }));
-    if (reference.designSection) setDesignSection(reference.designSection);
+      setFoundationDetail(true);
+    }
+    const destination = authoringReferencePage(
+      reference.href,
+      reference.designSection,
+    );
+    if (destination === "styles") {
+      const recipe = store
+        .get(stylesDocumentAtom)
+        .recipes.find((item) => item.id === reference.styleId);
+      setStyle(recipe?.id ?? null);
+      setStyleType(
+        recipe
+          ? (styleTypeForKind(recipe.kind)?.id ?? null)
+          : (reference.styleTypeId ?? "backgrounds"),
+      );
+    }
+    if (destination === "structures") {
+      setStructure(reference.structureId ?? null);
+      setStructureDetail(Boolean(reference.structureId));
+    }
     if (reference.ruleType)
       setRulesTab(rulePresentation(reference.ruleType).type);
-    setPage(reference.href.slice(1));
+    setPage(destination);
   }
   function remove(base: TaxonomyDocument, categoryId: string, termId?: string) {
     const next = termId

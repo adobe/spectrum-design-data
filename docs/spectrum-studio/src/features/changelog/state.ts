@@ -68,6 +68,10 @@ import {
 import { removeInterpolationWithFallbackAtom } from "../logic/interpolationReferences";
 import { presetsDocumentAtom } from "../modes/presetDocumentState";
 import { PRESETS_DEFAULTS } from "../modes/presets";
+import {
+  PAGE_DESCRIPTION_DEFAULTS,
+  pageDescriptionsAtom,
+} from "../pageDescriptions";
 import { removeScaleTypeWithFallbackAtom } from "../logic/scaleTypeReferences";
 import {
   defaultColorDocument,
@@ -1232,6 +1236,10 @@ export const revertChangeItemAtom = atom(null, (get, set, item: ChangeItem) => {
 export const revertChangeTopicAtom = atom(
   null,
   (get, set, topic: ChangeTopic) => {
+    if (topic === "pages") {
+      set(pageDescriptionsAtom, structuredClone(PAGE_DESCRIPTION_DEFAULTS));
+      return;
+    }
     if (topic === "components") {
       set(
         editComponentsAtom,

@@ -78,6 +78,25 @@ const typography = comparison.groups
 const zoom = typography.fields.find((field) => field.key === "Text zoom")!;
 const fieldReset = restorePath(working, shipped, zoom.address!);
 assert.equal(fieldReset.typography.textZoom, shipped.typography.textZoom);
+
+const describedWorking = structuredClone(shipped);
+describedWorking.pageDescriptions!.descriptions.styles = "Edited styles text";
+const pageItems = compareAuthoring(shipped, describedWorking).groups.flatMap(
+  (group) => group.items.filter((item) => item.topic === "pages"),
+);
+assert.equal(
+  pageItems.length,
+  1,
+  "an edited page description appears in Changes",
+);
+assert.equal(pageItems[0].sourceKind, "page-description");
+const pageField = pageItems[0].fields[0];
+assert.ok(pageField.address, "a page description edit can be reset");
+assert.equal(
+  restorePath(describedWorking, shipped, pageField.address!).pageDescriptions!
+    .descriptions.styles,
+  shipped.pageDescriptions!.descriptions.styles,
+);
 assert.equal(fieldReset.typography.maxTextSize, working.typography.maxTextSize);
 assert.throws(
   () => restorePath(restored, shipped, platform.address!),

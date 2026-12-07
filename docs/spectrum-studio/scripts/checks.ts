@@ -14,6 +14,7 @@ import {
 import {
   localCheckLimits,
   heavyCheckLimits,
+  buildCheckLimits,
   ciCheckLimits,
   localCheckClass,
   runChecks,
@@ -29,6 +30,7 @@ let list = false;
 let all = false;
 let appApproved = false;
 let heavyApproved = false;
+let buildMemoryApproved = false;
 let scopeApproved = false;
 let timeoutMinutes: number | undefined;
 let files: string[] | undefined;
@@ -44,6 +46,7 @@ for (let index = 0; index < args.length; index++) {
   else if (argument === "--all") all = true;
   else if (argument === "--app-approved") appApproved = true;
   else if (argument === "--heavy-approved") heavyApproved = true;
+  else if (argument === "--build-memory-approved") buildMemoryApproved = true;
   else if (argument === "--scope-approved") scopeApproved = true;
   else if (argument === "--timeout-approved" && args[index + 1])
     timeoutMinutes = Number(args[++index]);
@@ -67,6 +70,8 @@ for (let index = 0; index < args.length; index++) {
     selected = args[++index].split(",");
   else throw new Error(`Unknown or incomplete checks argument: ${argument}`);
 }
+if (buildMemoryApproved && profile === "ci")
+  throw new Error("--build-memory-approved is only for local package builds.");
 if (all && (profile !== "ci" || selected))
   throw new Error(
     "--all requires --profile ci and cannot be combined with --only.",
@@ -242,11 +247,16 @@ else {
     : localCheckClass(resolved, {
         heavyApproved,
         projectApproved: scopeApproved,
+        buildMemoryApproved,
       });
   const limits = ci
     ? ciCheckLimits
     : withApprovedTimeout(
-        resourceClass === "small" ? localCheckLimits : heavyCheckLimits,
+        resourceClass === "small"
+          ? localCheckLimits
+          : resourceClass === "build"
+            ? buildCheckLimits
+            : heavyCheckLimits,
         resourceClass,
         timeoutMinutes,
       );

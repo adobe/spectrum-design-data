@@ -102,9 +102,25 @@ for (const approval of approvals) {
     process.exit(1);
   }
 }
+const { foundations, ...system } = structuredClone(designSystemDefaults.system);
+const { color, ...dimensions } = foundations;
+const before = { ...system, ...dimensions, colorSystem: color };
+// Only tokens with a saved identity can take an approved link; generated
+// identities (such as color roles) have nowhere to store one yet.
+const storedConcepts = new Set(
+  Object.values(before.browserTokenEdits ?? {}).flatMap((edit) =>
+    edit.authoring?.identity ? [edit.authoring.identity.conceptId] : [],
+  ),
+);
+for (const item of plan.skipped)
+  if (item.approvable && !storedConcepts.has(item.studioConceptId)) {
+    delete item.approvable;
+    item.reason +=
+      "; Studio generates this token's ID, so a link can't be saved yet";
+  }
 if (values.audit) {
   const target = resolve(values.audit);
-  writeFileSync(target, renderTokenLinkAudit(plan.skipped));
+  writeFileSync(target, renderTokenLinkAudit(plan.skipped, plan.linked));
   console.log(`Audit page written: ${target}`);
 }
 const group = (items: { label: string; reason?: string }[]) => {
@@ -138,15 +154,20 @@ for (const adoption of plan.adoptions)
 print("review", group(plan.skipped));
 
 if (values.write) {
-  const { foundations, ...system } = structuredClone(
-    designSystemDefaults.system,
-  );
-  const { color, ...dimensions } = foundations;
-  const before = { ...system, ...dimensions, colorSystem: color };
   const sources = adoptionsBySource(
     before.browserTokenEdits ?? {},
     plan.adoptions,
   );
+  const saved = new Set([...sources.values()].map((item) => item.conceptId));
+  const unsaved = plan.adoptions.filter(
+    (item) => item.approved && !saved.has(item.conceptId),
+  );
+  if (unsaved.length) {
+    console.error(
+      `Approved links that can't be saved: ${unsaved.map((item) => item.label).join(", ")}.`,
+    );
+    process.exit(1);
+  }
   const after = upgradeCanonicalTokenIdentities(before, undefined, sources);
   const dataset = readStudioDataset() as CanonicalAuthoringDataset;
   dataset.system.browserTokenEdits = after.browserTokenEdits;

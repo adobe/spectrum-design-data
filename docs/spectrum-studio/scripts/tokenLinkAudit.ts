@@ -1,5 +1,6 @@
 // Copyright 2026 Adobe. All rights reserved.
 import type {
+  LinkedToken,
   ReviewRow,
   SkippedAdoption,
 } from "../src/features/design-data/exactIdentityAdoption";
@@ -57,8 +58,13 @@ const cell = (value: unknown) => {
   return `<td>${shown.css ? `<span class="swatch" style="background:${escape(shown.css)}"></span>` : ""}<code>${escape(shown.text)}</code></td>`;
 };
 
+const rowId = (id?: string) =>
+  id
+    ? `<br><small title="${escape(id)}">row ${escape(id.slice(0, 8))}</small>`
+    : "";
+
 const rowHtml = (row: ReviewRow) =>
-  `<tr class="${escape(row.verdict)}"><td>${escape(mode(row.context))}</td>${cell(row.studioValue)}${cell(row.designDataValue)}<td>${escape(row.verdict)}${row.deltaE2000 === undefined ? "" : ` (ΔE ${row.deltaE2000.toFixed(2)})`}</td></tr>`;
+  `<tr class="${escape(row.verdict)}"><td>${escape(mode(row.context))}</td>${cell(row.studioValue).replace("</td>", `${rowId(row.studioRowId)}</td>`)}${cell(row.designDataValue).replace("</td>", `${rowId(row.designDataRowId)}</td>`)}<td>${escape(row.verdict)}${row.deltaE2000 === undefined ? "" : ` (ΔE ${row.deltaE2000.toFixed(2)})`}</td></tr>`;
 
 /** Structured design-data names read as `field: value · field: value`. */
 export function readableName(name: string): string {
@@ -100,7 +106,13 @@ const groupTitle = (item: SkippedAdoption) =>
     ? "Can be linked: only names or values differ"
     : "Review only: modes or matches don't line up";
 
-export function renderTokenLinkAudit(skipped: readonly SkippedAdoption[]) {
+export function renderTokenLinkAudit(
+  skipped: readonly SkippedAdoption[],
+  linked: readonly LinkedToken[] = [],
+) {
+  const renamed = linked
+    .filter((item) => item.rows?.length)
+    .sort((a, b) => a.label.localeCompare(b.label, "en", { numeric: true }));
   const groups = new Map<string, SkippedAdoption[]>();
   for (const item of [...skipped].sort(
     (a, b) =>
@@ -120,7 +132,19 @@ export function renderTokenLinkAudit(skipped: readonly SkippedAdoption[]) {
         ([title, items]) =>
           `<h2>${escape(title)} (${items.length})</h2>${items.map(card).join("\n")}`,
       )
-      .join("\n");
+      .join("\n") +
+    (renamed.length
+      ? `\n<h2>Linked, but the generated name differs (${renamed.length})</h2>\n<p>These already use design-data's IDs. Studio generates a different name for them; fix the classification or record the difference.</p>\n${renamed
+          .map((item) =>
+            card({
+              studioConceptId: item.conceptId,
+              label: item.label,
+              reason: item.differences ?? "name differs",
+              rows: item.rows,
+            }),
+          )
+          .join("\n")}`
+      : "");
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Token link audit</title>
 <style>

@@ -58,7 +58,8 @@ export type ChangeTopic =
   | "structures"
   | "styles"
   | "components"
-  | "platforms";
+  | "platforms"
+  | "pages";
 export type ChangeKind = "modified" | "new" | "removed" | "deprecated";
 export type FoundationKind =
   | "component-sizing"
@@ -83,7 +84,8 @@ export type FoundationKind =
   | "preset"
   | "taxonomy"
   | "structure"
-  | "style";
+  | "style"
+  | "page-description";
 
 export interface ChangeField {
   id?: string;

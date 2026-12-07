@@ -15,8 +15,10 @@ import { SampleApp } from "../views/SampleApp";
 import { ViewSwitcher } from "../views/ViewSwitcher";
 import "./Design.css";
 import { StructureValueScaleFlow } from "../panels/structures/StructureValueScaleFlow";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { LoadingIndicator } from "../components/LoadingIndicator";
+import type { StyleKind } from "../features/styles/model";
+import type { DesignSection } from "../state/view/design";
 
 const StylesPanel = lazy(async () => ({
   default: (await import("../panels/styles/StylesPanel")).StylesPanel,
@@ -41,12 +43,22 @@ const comingSoonStyles = style({
   padding: 16,
 });
 const tabsStyles = style({ flexGrow: 1, minHeight: 0, minWidth: 0 });
-// The Color roles accordion sits directly under the tab list.
+// The style lists sit directly under the tab list.
 const flushTabPanelStyles = style({ marginTop: 0 });
 
-export default function Design() {
+export default function Design({
+  fixedSection,
+  styleKind,
+  header,
+}: {
+  fixedSection?: DesignSection;
+  styleKind?: StyleKind;
+  /** Breadcrumbs for a drill-in page; shown in the side panel, or above the editor when there is none. */
+  header?: ReactNode;
+} = {}) {
   const notify = useNotify();
-  const [section, setSection] = useAtom(designSectionAtom);
+  const [selectedSection, setSection] = useAtom(designSectionAtom);
+  const section = fixedSection ?? selectedSection;
   const [view, setView] = useAtom(designViewAtom);
   const placeholder = (label: string) => (
     <div className={comingSoonStyles}>
@@ -56,51 +68,64 @@ export default function Design() {
   return (
     <>
       <StructureValueScaleFlow />
+      {fixedSection === "structures" && header && (
+        <div className="authoringDetailBar">{header}</div>
+      )}
       <div className="pageWithSubPanel" data-component="DesignLayout">
-        <SubPanel>
-          <Tabs
-            aria-label="Design sections"
-            selectedKey={section}
-            styles={tabsStyles}
-            onSelectionChange={(key) => {
-              if (
-                key === "concepts" ||
-                key === "elements" ||
-                key === "structures"
-              )
-                setSection(key);
-              else notify.error("This Design section is unavailable.");
-            }}
-          >
-            <TabList UNSAFE_className="designTabList">
-              <Tab id="concepts">
-                <CategoryIcon category="styles" />
-                <Text>Styles</Text>
-              </Tab>
-              <Tab id="structures">
-                <CategoryIcon category="structures" />
-                <Text>Structures</Text>
-              </Tab>
-            </TabList>
-            <TabPanel
-              id="concepts"
-              UNSAFE_className="designSectionPanel"
-              styles={flushTabPanelStyles}
+        {fixedSection === "concepts" ? (
+          <SubPanel header={header}>
+            <Suspense
+              fallback={<LoadingIndicator aria-label="Loading styles" />}
             >
-              <Suspense
-                fallback={<LoadingIndicator aria-label="Loading styles" />}
+              <StylesPanel kind={styleKind} />
+            </Suspense>
+          </SubPanel>
+        ) : fixedSection !== "structures" ? (
+          <SubPanel>
+            <Tabs
+              aria-label="Design sections"
+              selectedKey={section}
+              styles={tabsStyles}
+              onSelectionChange={(key) => {
+                if (
+                  key === "concepts" ||
+                  key === "elements" ||
+                  key === "structures"
+                )
+                  setSection(key);
+                else notify.error("This Design section is unavailable.");
+              }}
+            >
+              <TabList UNSAFE_className="designTabList">
+                <Tab id="concepts">
+                  <CategoryIcon category="styles" />
+                  <Text>Styles</Text>
+                </Tab>
+                <Tab id="structures">
+                  <CategoryIcon category="structures" />
+                  <Text>Structures</Text>
+                </Tab>
+              </TabList>
+              <TabPanel
+                id="concepts"
+                UNSAFE_className="designSectionPanel"
+                styles={flushTabPanelStyles}
               >
-                <StylesPanel />
-              </Suspense>
-            </TabPanel>
-            <TabPanel id="elements" UNSAFE_className="designSectionPanel">
-              {placeholder("Elements editing")}
-            </TabPanel>
-            <TabPanel id="structures" UNSAFE_className="designSectionPanel">
-              <StructuresPanel />
-            </TabPanel>
-          </Tabs>
-        </SubPanel>
+                <Suspense
+                  fallback={<LoadingIndicator aria-label="Loading styles" />}
+                >
+                  <StylesPanel />
+                </Suspense>
+              </TabPanel>
+              <TabPanel id="elements" UNSAFE_className="designSectionPanel">
+                {placeholder("Elements editing")}
+              </TabPanel>
+              <TabPanel id="structures" UNSAFE_className="designSectionPanel">
+                <StructuresPanel />
+              </TabPanel>
+            </Tabs>
+          </SubPanel>
+        ) : null}
         <ViewSwitcher<DesignView>
           aria-label="Design views"
           dataComponent="Design"

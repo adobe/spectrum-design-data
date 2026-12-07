@@ -37,7 +37,6 @@ const edit: BrowserTokenEdits = {
       identity: {
         sourceId: "mode-publication-fixture",
         conceptId: id,
-        name: { property: "opacity" },
         rows,
       },
     },

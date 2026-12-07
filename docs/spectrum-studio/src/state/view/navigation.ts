@@ -1,7 +1,28 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { atom } from "jotai";
+import {
+  foundationDetailOpenAtom,
+  selectedStyleTypeAtom,
+  structureDetailOpenAtom,
+} from "./authoringPages";
 
-export const activePageAtom = atom("home");
+const currentPageAtom = atom("home");
+
+/**
+ * The open top-level page. Leaving Foundations, Structures or Styles closes its drill-in page, so
+ * returning shows the landing page. Links that open a drill-in set it before switching pages.
+ */
+export const activePageAtom = atom(
+  (get) => get(currentPageAtom),
+  (get, set, page: string) => {
+    const leaving = get(currentPageAtom);
+    if (leaving === page) return;
+    if (leaving === "foundations") set(foundationDetailOpenAtom, false);
+    if (leaving === "structures") set(structureDetailOpenAtom, false);
+    if (leaving === "styles") set(selectedStyleTypeAtom, null);
+    set(currentPageAtom, page);
+  },
+);
 export const sidebarCollapsedAtom = atom(false);
 export const changelogCollapsedAtom = atom(true);
 

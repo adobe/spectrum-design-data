@@ -72,8 +72,22 @@ and a 180-second selection deadline. They cannot overlap small invocations.
 After a heavy check times out and the user approves a longer retry, add
 `--timeout-approved <minutes>` (1 to 10, heavy only) to raise both deadlines for
 that one invocation; the default stays 180 seconds.
-Both local classes limit each check's log to 2 MiB. Accounting includes the
+All local invocations limit each check's log to 2 MiB. Accounting includes the
 runner itself and its owned workload descendants, not just the child command.
+
+Production builds also default to 4 GiB. If the user explicitly approves an
+8 GiB production build, add `--build-memory-approved` for that invocation:
+
+```sh
+pnpm check:focused --profile performance --only package-build --scope-approved --heavy-approved --build-memory-approved
+```
+
+This allowance accepts only `package-build` and its WASM prerequisite, reserves
+the exclusive slot, and keeps the 180-second deadline, 48-process cap and cleanup
+protections. It cannot be combined with `--timeout-approved` or used for tests,
+other selections or CI. Ordinary checks and builds without the flag keep their
+existing budgets. A cutoff still requires a new decision; the flag does not
+authorize retries.
 
 In CI (`CI=true` with the CI profile), the existing comprehensive budget remains
 240 seconds per check, 3,600 seconds per selection, 48 processes and the smaller

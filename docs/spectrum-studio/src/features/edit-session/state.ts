@@ -234,6 +234,12 @@ import {
   PRESETS_DEFAULTS,
   type PresetsDocument,
 } from "../modes/presets";
+import {
+  isPageDescriptionsDocument,
+  PAGE_DESCRIPTION_DEFAULTS,
+  pageDescriptionsAtom,
+  type PageDescriptionsDocument,
+} from "../pageDescriptions";
 
 export interface EditSessionSnapshot {
   styles?: StylesDocument;
@@ -266,6 +272,8 @@ export interface EditSessionSnapshot {
   foundationParameterSettings?: FoundationParameterSettings;
   /** Optional so snapshots saved before Presets existed stay valid. */
   presets?: PresetsDocument;
+  /** Optional so snapshots saved before page descriptions existed stay valid. */
+  pageDescriptions?: PageDescriptionsDocument;
 }
 
 const optionalSnapshotField =
@@ -298,6 +306,7 @@ const snapshotValidators = {
   ),
   adaptiveClaims: isAdaptiveClaims,
   presets: optionalSnapshotField(isPresetsDocument),
+  pageDescriptions: optionalSnapshotField(isPageDescriptionsDocument),
 } satisfies Record<keyof EditSessionSnapshot, (value: unknown) => boolean>;
 
 export function isSnapshot(data: unknown): data is EditSessionSnapshot | null {
@@ -408,6 +417,7 @@ function captureSourceSnapshot(get: Getter): EditSessionSnapshot {
     adaptiveClaims: get(adaptiveClaimsAtom),
     foundationParameterSettings: get(foundationParameterSettingsAtom),
     presets: get(presetsDocumentAtom),
+    pageDescriptions: get(pageDescriptionsAtom),
   };
   return snapshot;
 }
@@ -463,6 +473,7 @@ export function createDefaultSnapshot(): EditSessionSnapshot {
     adaptiveClaims: { ...ADAPTIVE_CLAIM_DEFAULTS },
     foundationParameterSettings: foundationParameterDefaults(),
     presets: structuredClone(PRESETS_DEFAULTS),
+    pageDescriptions: structuredClone(PAGE_DESCRIPTION_DEFAULTS),
   };
 }
 
@@ -830,6 +841,10 @@ export const restoreAuthoringSnapshotAtom = atom(
       set(
         presetsDocumentAtom,
         snapshot.presets ?? structuredClone(PRESETS_DEFAULTS),
+      );
+      set(
+        pageDescriptionsAtom,
+        snapshot.pageDescriptions ?? structuredClone(PAGE_DESCRIPTION_DEFAULTS),
       );
       set(
         modeSelectionAtom,

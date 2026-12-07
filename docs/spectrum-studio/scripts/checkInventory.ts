@@ -257,6 +257,7 @@ export function checkInventory(
         "preview-worker.ts",
         "numeric-edit-core.ts",
         "editor-contract-static.ts",
+        "authoring-pages.ts",
         "editor-picker-sources.ts",
         "presets.ts",
       ].includes(file)

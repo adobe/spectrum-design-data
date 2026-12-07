@@ -181,14 +181,15 @@ const approvable = Object.fromEntries(
 assert.deepEqual(approvable, {
   s2: true,
   s3: true,
-  s4: false,
+  s4: true,
   s5: false,
   s6: false,
   s7: false,
 });
 
-// Reviewed approvals link tokens whose only problems are name or value
-// differences; structural mismatches stay skipped even when approved.
+// Reviewed approvals link tokens whose problems are name, value or mode-split
+// differences. A Studio row takes a design-data row ID only when the two pair
+// one-to-one; split rows keep their own IDs and the concept is linked.
 const appSplit = [record("app", "s11", "s11-a"), record("app", "s11", "s11-b")];
 const refSplit = [record("ref", "r11", "r11-a")];
 const reviewed = planExactIdentityAdoptions(
@@ -203,17 +204,32 @@ const reviewed = planExactIdentityAdoptions(
       row(appSplit[0], refSplit[0], "fail"),
       row(appSplit[1], refSplit[0], "fail"),
     ]),
+    concept("extra", [row(appExtra[0], refExtra[0])]),
   ],
-  [...appValue, ...appName, ...appSplit],
-  [...refValue, ...refName, ...refSplit],
-  new Set(["s2", "s11"]),
+  [...appValue, ...appName, ...appSplit, ...appExtra],
+  [...refValue, ...refName, ...refSplit, ...refExtra],
+  new Set(["s2", "s11", "s4"]),
 );
 assert.deepEqual(reviewed.adoptions, [
+  {
+    studioConceptId: "s11",
+    conceptId: "r11",
+    rows: { "s11-a": "s11-a", "s11-b": "s11-b" },
+    label: "split",
+    approved: true,
+  },
   {
     studioConceptId: "s2",
     conceptId: "r2",
     rows: { "s2-a": "r2-a" },
     label: "value",
+    approved: true,
+  },
+  {
+    studioConceptId: "s4",
+    conceptId: "r4",
+    rows: { "s4-a": "r4-a", "s4-b": "s4-b" },
+    label: "extra",
     approved: true,
   },
 ]);
@@ -225,13 +241,49 @@ assert.match(
   /name differs/,
   "Unapproved stays skipped.",
 );
-assert.match(reviewSkipped.s11.reason, /split their modes differently/);
-assert.equal(reviewSkipped.s11.approvable, undefined);
-assert.equal(reviewSkipped.s11.rows?.length, 2);
+const splitPlan = planExactIdentityAdoptions(
+  [
+    concept("split", [
+      row(appSplit[0], refSplit[0], "fail"),
+      row(appSplit[1], refSplit[0], "fail"),
+    ]),
+  ],
+  appSplit,
+  refSplit,
+);
+assert.match(splitPlan.skipped[0].reason, /split their modes differently/);
+assert.equal(splitPlan.skipped[0].approvable, true);
+assert.equal(splitPlan.skipped[0].rows?.length, 2);
+
+// A linked token whose generated name differs keeps its evidence for the page.
+const renamedPlan = planExactIdentityAdoptions(
+  [
+    concept(
+      "renamed",
+      [row(linked[0], refLinked[0])],
+      [{ field: "scaleIndex", app: "100", reference: "50" }],
+    ),
+  ],
+  linked,
+  refLinked,
+);
+assert.equal(renamedPlan.linked[0].rows?.length, 1);
+assert.match(renamedPlan.linked[0].differences!, /name differs \(scaleIndex\)/);
+assert.match(
+  renderTokenLinkAudit([], renamedPlan.linked),
+  /Linked, but the generated name differs \(1\)/,
+);
+assert.doesNotMatch(
+  renderTokenLinkAudit([], plan.linked),
+  /generated name differs/,
+);
 
 // The review page offers a checkbox only for approvable tokens and reads back
 // the approvals it generates.
-const page = renderTokenLinkAudit(reviewed.skipped);
+const page = renderTokenLinkAudit([
+  ...reviewed.skipped,
+  { ...splitPlan.skipped[0], approvable: undefined },
+]);
 assert.match(page, /data-studio="s3" data-design-data="r3"/);
 assert.doesNotMatch(page, /data-studio="s11"/);
 assert.match(page, /Review only/);

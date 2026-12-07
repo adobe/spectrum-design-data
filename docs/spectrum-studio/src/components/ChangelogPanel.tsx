@@ -189,6 +189,7 @@ function ReadyChangelogPanel({ isCollapsed }: { isCollapsed: boolean }) {
       "platforms",
       "registry",
       "components",
+      "pages",
     ]),
   );
   const [resetDialog, setResetDialog] = useState<Omit<

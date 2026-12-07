@@ -16,35 +16,15 @@ import {
   reconcileTokenIdentityRows,
   type TokenIdentity,
 } from "../tokens/canonicalIdentity";
-import { toDesignDataName } from "../design-data/taxonomyCrosswalk";
 import { componentTokenCatalog } from "../components/references";
 import type { ComponentsDocument } from "../components/model";
 import { canonicalTokenModeKey } from "../tokens/browserModel";
 import type { BrowserTokenEdits } from "../tokens/browserEditTypes";
 import { tokenUuid } from "../tokens/model";
+import { generatedTokenName } from "../tokens/generatedTokenName";
 
 function serializedName(row: CanonicalAliasRow, axes: Set<string>) {
-  const name =
-    row.token.semantic?.token.name ?? row.token.projection?.flat ?? {};
-  const result = toDesignDataName(
-    Object.fromEntries(
-      Object.entries(name).filter(
-        ([key]) => !axes.has(key) && key !== "legacyKey",
-      ),
-    ),
-    { tokenType: row.token.type },
-  ) as Record<string, string | number>;
-  // design-data names spell `number` as text, like the cascade export; Registry Number terms are numeric.
-  if (typeof result.number === "number") result.number = String(result.number);
-  if (
-    row.token.type === "typography" &&
-    result.element === "text" &&
-    result.property === "size"
-  ) {
-    delete result.element;
-    result.property = `font-size-${result.scaleIndex}`;
-  }
-  return result;
+  return generatedTokenName(row.token, axes);
 }
 
 /** Design-data IDs approved for a Studio source coordinate, keyed by mode context. */
@@ -187,22 +167,11 @@ export function upgradeCanonicalTokenIdentities<
       existing?.conceptId ??
       candidates[0]?.conceptId ??
       allocate(`concept:${coordinate}`);
-    const name =
-      existing?.name ??
-      Object.fromEntries(
-        Object.entries(
-          candidates[0]?.name ?? serializedName(group[0], axes),
-        ).filter(([key]) => !axes.has(key)),
-      );
     const identity: TokenIdentity = {
       sourceId: coordinate,
       conceptId,
-      name,
       rows: { ...existing?.rows, ...adopted?.rows },
     };
-    const property = serializedName(group[0], axes).property;
-    if (!identity.name.property && typeof property === "string")
-      identity.name = { ...identity.name, property };
     for (const row of group) {
       const selected = new Map(JSON.parse(row.context) as [string, string][]);
       const named = Object.fromEntries(

@@ -182,6 +182,12 @@ export const CHANGE_DOMAINS = {
     sourceKind: "compatibility-alias",
     collection: "tokens",
   },
+  pageDescriptions: {
+    topic: "pages",
+    category: "pages",
+    label: "Page descriptions",
+    sourceKind: "page-description",
+  },
 } satisfies Record<keyof EditSessionSnapshot, DomainDefinition>;
 
 const TOPIC_LABELS: Record<ChangeTopic, string> = {
@@ -194,6 +200,7 @@ const TOPIC_LABELS: Record<ChangeTopic, string> = {
   styles: "Styles",
   components: "Components",
   platforms: "Platforms",
+  pages: "Pages",
 };
 export const FOUNDATION_LABELS: Record<string, string> = {
   color: "Color",

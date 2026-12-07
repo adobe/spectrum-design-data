@@ -50,7 +50,6 @@ const edits: BrowserTokenEdits = Object.fromEntries(
         identity: {
           sourceId: source.id,
           conceptId: concepts[index],
-          name: { color: `category-${index + 1}` },
           rows: {},
         },
       },

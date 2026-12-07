@@ -28,7 +28,14 @@ const subPanelStyles = style({
   borderColor: "gray-100",
 });
 
-export function SubPanel({ children }: { children?: ReactNode }) {
+export function SubPanel({
+  children,
+  header,
+}: {
+  children?: ReactNode;
+  /** Pinned above the panel content, such as page breadcrumbs. */
+  header?: ReactNode;
+}) {
   const [width, setWidth] = useAtom(subPanelWidthAtom);
   const [maxWidth, setMaxWidth] = useState(Number.POSITIVE_INFINITY);
   const [isDragging, setDragging] = useState(false);
@@ -107,6 +114,7 @@ export function SubPanel({ children }: { children?: ReactNode }) {
         className={`subPanel ${subPanelStyles}`}
         style={{ "--sub-panel-width": `${renderedWidth}px` } as CSSProperties}
       >
+        {header && <div className="subPanelHeader">{header}</div>}
         {children}
       </aside>
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- focusable separator is the WAI-ARIA window splitter pattern */}

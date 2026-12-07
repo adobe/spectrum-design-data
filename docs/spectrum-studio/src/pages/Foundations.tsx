@@ -13,8 +13,15 @@ import { FoundationsSpacingPanel } from "../panels/foundations/FoundationsSpacin
 import { FoundationsTypographyPanel } from "../panels/foundations/FoundationsTypographyPanel";
 import { FoundationsIconsPanel } from "../panels/foundations/FoundationsIconsPanel";
 import { Text } from "@react-spectrum/s2";
-import { useAtomValue } from "jotai";
-import { lazy, Suspense } from "react";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import { LoadingIndicator } from "../components/LoadingIndicator";
 import { ViewSwitcher } from "../views/ViewSwitcher";
 import { SavedAgentSkills } from "../views/AgentSkillsView";
@@ -42,6 +49,31 @@ import { CurrentColorOutputBoundary } from "../components/ColorOutputBoundary";
 import { OpacityElements } from "../views/opacity/OpacityElements";
 import { OpacityAnalyze } from "../views/opacity/OpacityAnalyze";
 import { OpacityCssExport } from "../views/opacity/OpacityCssExport";
+import {
+  AuthoringBreadcrumbs,
+  AuthoringCardView,
+} from "../components/AuthoringCards";
+import {
+  EditablePageDescription,
+  PAGE_BODY_CLASS,
+  PageHeader,
+} from "../components/PageHeader";
+import { CardVisual } from "../components/CardVisual";
+import { primitiveReferencesAtom } from "../features/tokens/primitiveReferenceState";
+import { generatedIconsAtom } from "../features/icons/state";
+import { opacityResultAtom } from "../features/opacity/state";
+import { foundationDetailOpenAtom } from "../state/view/authoringPages";
+import {
+  FOUNDATION_PAGES,
+  foundationSamples,
+} from "../features/authoringPages";
+import {
+  cardVisual,
+  iconCardItems,
+  opacityCardItems,
+  referenceCardItem,
+} from "../features/authoringCardVisuals";
+import "./AuthoringPages.css";
 
 const ColorEvaluation = lazy(() =>
   import("../views/color-system/ColorEvaluation").then((module) => ({
@@ -65,6 +97,110 @@ const CssExport = lazy(() =>
 );
 
 export default function Foundations() {
+  const [returnFocus, setReturnFocus] = useState<string | null>(null);
+  const [detailOpen, setDetailOpen] = useAtom(foundationDetailOpenAtom);
+  const selectedTabs = useAtomValue(subPanelTabSelectionAtom);
+  const setTabs = useSetAtom(subPanelTabSelectionAtom);
+  const selected = selectedTabs[SECTIONS_SUBPANEL_TABS_STATE_KEY] ?? "colors";
+  const current = FOUNDATION_PAGES.find(
+    (foundation) => foundation.id === selected,
+  );
+  const clearFocus = useCallback(() => setReturnFocus(null), []);
+  if (detailOpen && current)
+    return (
+      <div className="authoringPage">
+        <FoundationEditor
+          header={
+            <AuthoringBreadcrumbs
+              root="Foundations"
+              current={current.label}
+              onBack={() => {
+                setReturnFocus(current.id);
+                setDetailOpen(false);
+              }}
+            />
+          }
+        />
+      </div>
+    );
+  return (
+    <div className={`authoringPage authoringLanding ${PAGE_BODY_CLASS}`}>
+      <PageHeader
+        title="Foundations"
+        description={
+          <EditablePageDescription page="foundations" title="Foundations" />
+        }
+      />
+      <FoundationCards
+        focusId={returnFocus}
+        onFocused={clearFocus}
+        onOpen={(id) => {
+          setTabs((tabs) => ({
+            ...tabs,
+            [SECTIONS_SUBPANEL_TABS_STATE_KEY]: id,
+          }));
+          setDetailOpen(true);
+        }}
+      />
+    </div>
+  );
+}
+
+function FoundationCards({
+  focusId,
+  onFocused,
+  onOpen,
+}: {
+  focusId: string | null;
+  onFocused: () => void;
+  onOpen: (id: string) => void;
+}) {
+  const references = useAtomValue(primitiveReferencesAtom);
+  const icons = useAtomValue(generatedIconsAtom);
+  const opacity = useAtomValue(opacityResultAtom);
+  const cards = useMemo(
+    () =>
+      FOUNDATION_PAGES.map((foundation) => {
+        const items =
+          foundation.id === "opacity"
+            ? opacityCardItems(opacity.levels, opacity.issues)
+            : foundation.id === "icons"
+              ? iconCardItems(icons[0])
+              : foundationSamples(
+                  references,
+                  foundation.category,
+                  Number.POSITIVE_INFINITY,
+                ).map(referenceCardItem);
+        const visual = cardVisual(items, {
+          lengthLayout:
+            "lengthLayout" in foundation ? foundation.lengthLayout : undefined,
+        });
+        return {
+          id: foundation.id,
+          title: foundation.label,
+          description: foundation.description,
+          preview: (
+            <CardVisual
+              visual={visual}
+              fallback={<CategoryIcon category={foundation.category} />}
+            />
+          ),
+        };
+      }),
+    [references, icons, opacity],
+  );
+  return (
+    <AuthoringCardView
+      label="Foundations"
+      cards={cards}
+      onOpen={onOpen}
+      focusId={focusId}
+      onFocused={onFocused}
+    />
+  );
+}
+
+function FoundationEditor({ header }: { header?: ReactNode }) {
   const selectedTabs = useAtomValue(subPanelTabSelectionAtom);
   const selectedFoundationTab =
     selectedTabs[SECTIONS_SUBPANEL_TABS_STATE_KEY] ?? "colors";
@@ -158,8 +294,9 @@ export default function Foundations() {
 
   return (
     <div className="pageWithSubPanel" data-component="FoundationsLayout">
-      <SubPanel>
+      <SubPanel header={header}>
         <SubPanelTabs
+          contentOnly
           aria-label="Foundation sections"
           stateKey={SECTIONS_SUBPANEL_TABS_STATE_KEY}
           tabs={[

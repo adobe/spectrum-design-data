@@ -1,11 +1,10 @@
 // Copyright 2026 Adobe. All rights reserved.
 import type { Meta, StoryObj } from "@storybook/react";
 import { expect, fn, userEvent, waitFor, within } from "@storybook/test";
-import { Accordion } from "@react-spectrum/s2";
 import { style } from "@react-spectrum/s2/style" with { type: "macro" };
 import { createStore, Provider } from "jotai";
 import { useState } from "react";
-import { ColorRolesAccordionItem } from "./ColorRoles";
+import { ColorRolesView } from "./ColorRoles";
 import { editModeAtom } from "../../state/view/editMode";
 import { stylesDocumentAtom } from "../../features/styles/state";
 import {
@@ -48,23 +47,16 @@ function Fixture({
       <NotificationContext.Provider value={notifications}>
         <div
           className={style({ backgroundColor: "layer-2" })}
-          style={{ maxWidth: 360 }}
+          style={{ maxWidth: 960 }}
         >
-          <Accordion
-            size="M"
-            density="spacious"
-            allowsMultipleExpanded
-            defaultExpandedKeys={["color-roles"]}
-          >
-            <ColorRolesAccordionItem />
-          </Accordion>
+          <ColorRolesView description="Named roles and the color scale each one uses." />
         </div>
       </NotificationContext.Provider>
     </Provider>
   );
 }
 const meta = {
-  title: "Panels/Styles/Color roles",
+  title: "Pages/Styles/Color roles",
   component: Fixture,
   parameters: { layout: "padded" },
 } satisfies Meta<typeof Fixture>;
@@ -75,29 +67,51 @@ export const Editing: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
-    await expect(canvas.getAllByRole("row")).toHaveLength(6);
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(6);
+    await expect(
+      within(canvas.getByRole("listitem", { name: "Negative" })).getByText(
+        /^Current selection: /,
+      ),
+    ).toBeVisible();
     await expect(
       canvas.getAllByTestId("color-role-gradient")[0].style.backgroundImage,
     ).toContain("linear-gradient");
     await userEvent.click(
       canvas.getByRole("button", { name: "Edit Negative" }),
     );
-    await waitFor(() =>
-      expect(body.getByRole("dialog", { name: "Edit Negative" })).toBeVisible(),
+    const editor = within(canvas.getByRole("group", { name: "Edit Negative" }));
+    await expect(editor.getByRole("textbox", { name: /Name/ })).toHaveValue(
+      "Negative",
     );
     await expect(
-      body.getByRole("button", { name: /Color scale/ }),
+      editor.getByRole("button", { name: /Color scale/ }),
     ).toBeVisible();
-    await userEvent.keyboard("{Escape}");
+    await expect(
+      editor.getByRole("textbox", { name: /Description/ }),
+    ).toBeVisible();
+    await expect(
+      body.queryByRole("dialog", { name: "Edit Negative" }),
+    ).not.toBeInTheDocument();
+    await userEvent.clear(editor.getByRole("textbox", { name: /Name/ }));
+    await expect(canvas.getByRole("button", { name: "Save" })).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole("group", { name: "Edit Negative" }),
+      ).not.toBeInTheDocument(),
+    );
+    await expect(
+      canvas.getByRole("heading", { name: "Negative" }),
+    ).toBeVisible();
     await userEvent.click(
       canvas.getByRole("button", { name: "Delete Negative" }),
     );
     await waitFor(() =>
       expect(
-        canvas.queryByRole("row", { name: "Negative" }),
+        canvas.queryByRole("listitem", { name: "Negative" }),
       ).not.toBeInTheDocument(),
     );
-    await expect(canvas.getAllByRole("row")).toHaveLength(5);
+    await expect(canvas.getAllByRole("listitem")).toHaveLength(5);
     canvasElement.dataset.playComplete = "true";
   },
 };

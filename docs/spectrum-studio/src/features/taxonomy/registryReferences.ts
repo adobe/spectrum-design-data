@@ -12,6 +12,7 @@ import { ELEMENT_CATEGORY_ID } from "../structures/elements";
 import { STRUCTURE_CATEGORY_IDS } from "../structures/vocabulary";
 import { leafElements } from "../structures/children";
 import { termLabel } from "./termPresentation";
+import { COLOR_ROLES_TYPE_ID } from "../authoringPages";
 
 export interface RegistryReference {
   id: string;
@@ -21,6 +22,10 @@ export interface RegistryReference {
   href: string;
   foundation?: TaxonomyScope;
   designSection?: "concepts" | "structures";
+  styleId?: string;
+  /** The Styles card to open when the reference is not a single style. */
+  styleTypeId?: string;
+  structureId?: string;
   ruleType?: RuleType;
   classification: Classification;
 }
@@ -97,6 +102,7 @@ export function registryReferences(
     classification: Classification,
     designSection?: RegistryReference["designSection"],
     ruleType?: RuleType,
+    target?: Pick<RegistryReference, "styleId" | "styleTypeId" | "structureId">,
   ) =>
     records.push({
       id,
@@ -106,6 +112,7 @@ export function registryReferences(
       classification,
       designSection,
       ruleType,
+      ...target,
       group: "Authoring references",
     });
   for (const structure of source.snapshot.structures?.structures ?? [])
@@ -122,6 +129,8 @@ export function registryReferences(
           }),
         },
         "structures",
+        undefined,
+        { structureId: structure.conceptId },
       );
   for (const component of source.snapshot.components?.components ?? [])
     for (const row of component.assignments)
@@ -149,6 +158,8 @@ export function registryReferences(
         ...recipe.name.classification,
       },
       "concepts",
+      undefined,
+      { styleId: recipe.id },
     );
     add(
       `style:${recipe.id}`,
@@ -157,6 +168,8 @@ export function registryReferences(
       "#design",
       recipe.classification,
       "concepts",
+      undefined,
+      { styleId: recipe.id },
     );
     for (const property of recipe.options) {
       if (property.kind !== "variant") continue;
@@ -167,6 +180,8 @@ export function registryReferences(
         "#design",
         property.classification,
         "concepts",
+        undefined,
+        { styleId: recipe.id },
       );
       for (const option of property.options)
         add(
@@ -176,6 +191,8 @@ export function registryReferences(
           "#design",
           option.classification,
           "concepts",
+          undefined,
+          { styleId: recipe.id },
         );
     }
   }
@@ -189,6 +206,8 @@ export function registryReferences(
         "#design",
         { [term.categoryId]: term.id },
         "concepts",
+        undefined,
+        { styleTypeId: COLOR_ROLES_TYPE_ID },
       );
   }
   function condition(node: RuleConditionNode, ruleId: string, name: string) {

@@ -392,6 +392,13 @@ assert(
   }),
   "Different mode rows cannot publish the same UUID.",
 );
+assert(
+  !isTokenIdentity({
+    ...snapshot.browserTokenEdits![conceptId].authoring!.identity,
+    name: { property: "opacity", scaleIndex: 100 },
+  }),
+  "Token names are generated, never stored in an identity.",
+);
 const duplicatePublication = structuredClone(snapshot.browserTokenEdits!);
 const otherPublication = Object.values(duplicatePublication).find(
   (edit) =>

@@ -71,6 +71,7 @@ import type { OpacityDocument } from "../opacity/model";
 import { semanticTokenSource } from "./semanticSource";
 import { tokenEditModeKeys, tokenIdentity } from "./canonicalIdentity";
 import { toDesignDataName } from "../design-data/taxonomyCrosswalk";
+import { generatedTokenName } from "./generatedTokenName";
 import { canonicalTokenByUuid } from "./canonicalCatalogue";
 
 export interface AliasAuthoringSource {
@@ -176,6 +177,7 @@ export function canonicalBaseAliasRows(
   } = {},
 ): CanonicalAliasRow[] {
   const axes = source.modeSets.filter((axis) => axis.modes.length);
+  const axisKeys = new Set(source.modeSets.map((axis) => axis.key));
   if (modeCombinationCount(axes) > 4096)
     throw new Error(
       "Too many declared mode combinations to validate alias targets.",
@@ -643,14 +645,12 @@ export function canonicalBaseAliasRows(
         token,
         ...(blocked && { outputError: blocked.error }),
         canonicalName: {
-          ...(toDesignDataName(
-            (token.fontId
-              ? token.projection?.flat
-              : (identity?.name ??
-                token.semantic?.token.name ??
-                token.projection?.flat)) ?? {},
-            { tokenType: token.fontId ? undefined : token.type },
-          ) as Record<string, string | number>),
+          ...(token.fontId
+            ? (toDesignDataName(token.projection?.flat ?? {}) as Record<
+                string,
+                string | number
+              >)
+            : generatedTokenName(token, axisKeys)),
           ...Object.fromEntries(
             (JSON.parse(context) as [string, string][]).flatMap(
               ([axisId, modeId]) => {

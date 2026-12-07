@@ -5,6 +5,7 @@ import Add from "@react-spectrum/s2/icons/Add";
 import { useAtomValue, useSetAtom } from "jotai";
 import { ModeSetCard } from "../components/ModeSetCard";
 import { centeredPageStyles } from "../components/pageLayout";
+import { PAGE_BODY_CLASS, PageHeader } from "../components/PageHeader";
 import { CategoryIllustratedMessage } from "../components/CategoryIllustratedMessage";
 import { EditOnly } from "../components/editable";
 import { modeSetsAtom } from "../features/modes/state";
@@ -22,15 +23,7 @@ const pageStyles = style({
   height: "full",
   minHeight: 0,
   overflow: "auto",
-  padding: 24,
 });
-const headerStyles = style({
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "space-between",
-  gap: 16,
-});
-const headingStyles = style({ font: "heading-lg", margin: 0 });
 const listStyles = style({ display: "flex", flexDirection: "column", gap: 16 });
 
 export default function Modes() {
@@ -44,22 +37,24 @@ export default function Modes() {
 
   return (
     <div className="pageMainContent" data-component="Modes">
-      <div className={`${pageStyles} ${centeredPageStyles}`}>
-        <header className={headerStyles}>
-          <h2 className={headingStyles}>Modes</h2>
-          <EditOnly>
-            <Button
-              variant="accent"
-              onPress={() => {
-                setPendingFoundation(null);
-                setEditingId(NEW_MODE_SET_ID);
-              }}
-            >
-              <Add />
-              <Text>Add mode set</Text>
-            </Button>
-          </EditOnly>
-        </header>
+      <div className={`${pageStyles} ${centeredPageStyles} ${PAGE_BODY_CLASS}`}>
+        <PageHeader
+          title="Modes"
+          actions={
+            <EditOnly>
+              <Button
+                variant="accent"
+                onPress={() => {
+                  setPendingFoundation(null);
+                  setEditingId(NEW_MODE_SET_ID);
+                }}
+              >
+                <Add />
+                <Text>Add mode set</Text>
+              </Button>
+            </EditOnly>
+          }
+        />
         {modeSets.length === 0 ? (
           <CategoryIllustratedMessage category="modes" title="No modes">
             Create a mode set to begin.

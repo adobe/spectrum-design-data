@@ -35,6 +35,8 @@ const pages: Record<string, ComponentType> = {
   analysis: lazy(() => import("./Analysis")),
   accessibility: Accessibility,
   foundations: lazy(() => import("./Foundations")),
+  styles: lazy(() => import("./Styles")),
+  structures: lazy(() => import("./Structures")),
   design: lazy(() => import("./Design")),
   formulas: lazy(() => import("./Formulas")),
   rules: lazy(() => import("./Rules")),

@@ -13,7 +13,6 @@ export interface TokenIdentity {
   /** Generator source coordinate, not a second token identity. */
   sourceId: string;
   conceptId: string;
-  name: { [field: string]: string | number };
   rows: { [context: string]: string };
 }
 
@@ -166,20 +165,12 @@ export function isTokenIdentity(value: unknown): value is TokenIdentity {
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   return (
     Object.keys(value).every((key) =>
-      ["sourceId", "conceptId", "name", "rows"].includes(key),
+      ["sourceId", "conceptId", "rows"].includes(key),
     ) &&
     typeof record.sourceId === "string" &&
     record.sourceId.length > 0 &&
     typeof record.conceptId === "string" &&
     uuid.test(record.conceptId) &&
-    !!record.name &&
-    typeof record.name === "object" &&
-    !Array.isArray(record.name) &&
-    Object.values(record.name).every(
-      (item) =>
-        typeof item === "string" ||
-        (typeof item === "number" && Number.isFinite(item)),
-    ) &&
     !!record.rows &&
     typeof record.rows === "object" &&
     !Array.isArray(record.rows) &&

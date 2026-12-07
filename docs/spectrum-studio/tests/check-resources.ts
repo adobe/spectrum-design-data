@@ -14,6 +14,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import {
   acquireCheckLease,
+  buildCheckBytes,
   defaultLeaseDirectory,
   ownedProcesses,
   processSamples,
@@ -151,6 +152,72 @@ try {
       }),
     /Invalid.*reservation/,
   );
+
+  const buildLease = () =>
+    acquireCheckLease(leaseDirectory, processSamples, {
+      resourceClass: "build",
+      reservedBytes: buildCheckBytes,
+      checks: ["analysis-wasm-build-sdk", "package-build"],
+    });
+  const build = buildLease();
+  assert.throws(small, /busy/);
+  assert.throws(() => acquireCheckLease(leaseDirectory), /busy/);
+  assert.throws(buildLease, /busy/);
+  const buildOwner = readFileSync(ownerPath, "utf8");
+  writeFileSync(
+    ownerPath,
+    JSON.stringify({
+      ...JSON.parse(buildOwner),
+      reservedBytes: buildCheckBytes + 1,
+    }),
+  );
+  assert.throws(small, /invalid reservation/);
+  writeFileSync(ownerPath, buildOwner);
+  build.release();
+  for (const acquire of [small, () => acquireCheckLease(leaseDirectory)]) {
+    const other = acquire();
+    assert.throws(buildLease, /busy/);
+    other.release();
+  }
+  for (const [resourceClass, reservedBytes] of [
+    ["build", buildCheckBytes + 1],
+    ["heavy", buildCheckBytes],
+  ] as const)
+    assert.throws(
+      () =>
+        acquireCheckLease(leaseDirectory, processSamples, {
+          resourceClass,
+          reservedBytes,
+        }),
+      /Invalid.*reservation/,
+    );
+  const buildRun = await runChecks(
+    [
+      node("analysis-wasm-build-sdk", "console.log('fixture prerequisite')"),
+      {
+        ...node("package-build", "console.log('fixture build')"),
+        requires: ["analysis-wasm-build-sdk"],
+      },
+    ],
+    {
+      cwd: directory,
+      logDirectory: join(directory, "build-budget"),
+      leaseDirectory,
+      resourceClass: "build",
+      selected: ["package-build"],
+    },
+  );
+  assert.equal(buildRun.exitCode, 0, JSON.stringify(buildRun));
+  assert.equal(buildRun.status, "completed");
+  if (buildRun.status === "completed") {
+    assert.equal(buildRun.resourceClass, "build");
+    assert.equal(buildRun.limits.maxRssBytes, buildCheckBytes);
+    assert.equal(buildRun.limits.runTimeoutMs, 180_000);
+    assert.deepEqual(
+      buildRun.results.map((result) => result.id),
+      ["analysis-wasm-build-sdk", "package-build"],
+    );
+  }
 
   const busyOwner = small();
   const busyOther = small();

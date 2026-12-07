@@ -73,7 +73,6 @@ source.browserTokenEdits = {
       identity: {
         sourceId: id,
         conceptId,
-        name: { property: "opacity", scaleIndex },
         rows: {},
       },
     },

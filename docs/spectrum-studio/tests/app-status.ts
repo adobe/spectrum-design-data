@@ -75,7 +75,7 @@ store.setApplyUpdate(() => applied++);
 store.applyUpdate();
 assert.equal(applied, 1);
 
-// Installed app window opens at 1920x1080 once, fitted and centred on smaller screens.
+// Installed app window opens at 1920x1080 once, fitted and centered on smaller screens.
 function windowEnvironment(
   screen: WindowSizeEnvironment["screen"],
   isStandalone = true,
@@ -121,7 +121,7 @@ assert.equal(applyInitialWindowSize(tab.env), false, "browser tabs untouched");
 assert.deepEqual(tab.calls, []);
 assert.equal(tab.stored.size, 0);
 
-// Title bar follows the top bar colour; missing tags and empty colours are ignored.
+// Title bar follows the top bar color; missing tags and empty colors are ignored.
 const meta = { content: "#ffffff" };
 assert.equal(setTitleBarColor(meta, "rgb(29, 29, 29)"), true);
 assert.equal(meta.content, "rgb(29, 29, 29)");
@@ -146,17 +146,18 @@ const topBar = readFileSync(
   new URL("../src/components/TopBar.tsx", import.meta.url),
   "utf8",
 );
+assert.doesNotMatch(
+  topBar,
+  /aria-label="Theme"/,
+  "The header theme picker stays hidden while the Themes page is hidden",
+);
 const buttonIndex = topBar.indexOf("<AppStatusButton />");
 const toggleIndex = topBar.indexOf('aria-label="Dark app appearance"');
 assert.ok(
   buttonIndex > 0 && buttonIndex < toggleIndex,
   "AppStatusButton renders before the appearance toggle",
 );
-assert.match(
-  topBar,
-  /setTitleBarColor\(/,
-  "top bar syncs the title bar colour",
-);
+assert.match(topBar, /setTitleBarColor\(/, "top bar syncs the title bar color");
 
 // Installed-app detection: standalone display mode, or iOS's navigator.standalone.
 const media = (matches: boolean) => () => ({ matches });

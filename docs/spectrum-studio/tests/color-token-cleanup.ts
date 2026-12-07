@@ -23,7 +23,6 @@ const originalEdits = {
       identity: {
         sourceId: nativeId,
         conceptId,
-        name: { property: "color", colorFamily: "test", scaleIndex: 100 },
         rows: { "[]": crypto.randomUUID() },
       },
     },

@@ -14,6 +14,7 @@ import { TaxonomyView } from "../views/registry/TaxonomyView";
 import { useAtomValue } from "jotai";
 import { persistenceIssuesAtom } from "../state/persist";
 import { CategoryIcon } from "../components/CategoryIcon";
+import { PAGE_BODY_CLASS, PageHeader } from "../components/PageHeader";
 
 const pageStyles = style({
   display: "flex",
@@ -22,18 +23,6 @@ const pageStyles = style({
   height: "full",
   minHeight: 0,
   overflow: "auto",
-  padding: 24,
-});
-const headingGroupStyles = style({
-  display: "flex",
-  flexDirection: "column",
-  gap: 4,
-});
-const headingStyles = style({ font: "heading-lg", margin: 0 });
-const introStyles = style({
-  font: "body",
-  color: "neutral-subdued",
-  margin: 0,
 });
 const tabPanelStyles = style({ marginTop: 16, minWidth: 0 });
 
@@ -41,13 +30,11 @@ export default function Registry() {
   const issues = useAtomValue(persistenceIssuesAtom);
   return (
     <div className="pageMainContent" data-component="Registry">
-      <div className={pageStyles}>
-        <header className={headingGroupStyles}>
-          <h2 className={headingStyles}>Registry</h2>
-          <p className={introStyles}>
-            Categories and terms used to name and organize your tokens.
-          </p>
-        </header>
+      <div className={`${pageStyles} ${PAGE_BODY_CLASS}`}>
+        <PageHeader
+          title="Registry"
+          description="Categories and terms used to name and organize your tokens."
+        />
         {issues.map((issue) => (
           <InlineAlert key={issue} variant="negative">
             <Heading>Stored data needs attention</Heading>

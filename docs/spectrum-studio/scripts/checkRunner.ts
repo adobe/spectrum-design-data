@@ -13,6 +13,7 @@ import { totalmem } from "node:os";
 import { createHash } from "node:crypto";
 import {
   acquireCheckLease,
+  buildCheckBytes,
   CheckBusyError,
   heavyCheckBytes,
   ownedProcesses,
@@ -46,6 +47,11 @@ export const heavyCheckLimits: CheckLimits = {
   maxProcesses: 48,
 };
 
+export const buildCheckLimits: CheckLimits = {
+  ...heavyCheckLimits,
+  maxRssBytes: buildCheckBytes,
+};
+
 export const ciCheckLimits: CheckLimits = {
   ...heavyCheckLimits,
   timeoutMs: 240_000,
@@ -62,6 +68,10 @@ export function withApprovedTimeout(
   minutes: number | undefined,
 ): CheckLimits {
   if (minutes === undefined) return limits;
+  if (resourceClass === "build")
+    throw new Error(
+      "--timeout-approved cannot be combined with --build-memory-approved; the build allowance keeps its 180-second deadline.",
+    );
   if (resourceClass !== "heavy")
     throw new Error(
       "--timeout-approved applies only to heavy local checks; add --heavy-approved.",
@@ -96,22 +106,36 @@ export interface CheckCommand {
 
 export function localCheckClass(
   checks: readonly CheckCommand[],
-  options: { heavyApproved?: boolean; projectApproved?: boolean } = {},
-): "small" | "heavy" {
+  options: {
+    heavyApproved?: boolean;
+    projectApproved?: boolean;
+    buildMemoryApproved?: boolean;
+  } = {},
+): "small" | "heavy" | "build" {
   if (!checks.length) throw new Error("Select at least one check.");
+  const build = options.buildMemoryApproved === true;
   if (
-    checks.some((check) => check.scope !== "element") &&
+    build &&
+    (checks.length !== 2 ||
+      checks[0]?.id !== "analysis-wasm-build-sdk" ||
+      checks[1]?.id !== "package-build")
+  )
+    throw new Error(
+      "--build-memory-approved requires only package-build and its analysis-wasm-build-sdk prerequisite.",
+    );
+  if (
+    (build || checks.some((check) => check.scope !== "element")) &&
     !options.projectApproved
   )
     throw new Error(
       "This selection includes integration, project-wide or unclassified work. Explicit user scope approval is required; then add --scope-approved.",
     );
-  const heavy = checks.some((check) => check.resources !== "small");
+  const heavy = build || checks.some((check) => check.resources !== "small");
   if (heavy && !options.heavyApproved)
     throw new Error(
       "This selection includes heavy or unclassified work. Explicit user approval is required; then add --heavy-approved.",
     );
-  return heavy ? "heavy" : "small";
+  return build ? "build" : heavy ? "heavy" : "small";
 }
 
 export interface CheckResult {
@@ -472,7 +496,9 @@ export async function runChecks(
       ? ciCheckLimits
       : resourceClass === "small"
         ? localCheckLimits
-        : heavyCheckLimits);
+        : resourceClass === "build"
+          ? buildCheckLimits
+          : heavyCheckLimits);
   for (const [name, value] of Object.entries(limits))
     if (!Number.isFinite(value) || value <= 0)
       throw new Error(`Invalid check resource limit: ${name}`);

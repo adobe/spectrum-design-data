@@ -12,6 +12,7 @@ import { style } from "@react-spectrum/s2/style" with { type: "macro" };
 import { useState } from "react";
 import { useAtomValue } from "jotai";
 import { CodeBlock } from "../components/CodeBlock";
+import { PAGE_BODY_CLASS, PageHeader } from "../components/PageHeader";
 import { useNotify } from "../components/notifications/notificationContext";
 import type { GeneratedSkill } from "../features/design-data/agentSkills";
 import {
@@ -20,7 +21,6 @@ import {
 } from "../features/design-data/agentSkillsState";
 
 const layout = style({
-  padding: 24,
   display: "flex",
   flexDirection: "column",
   gap: 16,
@@ -59,14 +59,14 @@ export function AgentSkillsView({
   const selected = shown.find((skill) => skill.name === chosen) ?? shown[0];
   const [error, setError] = useState("");
   return (
-    <div className={layout} data-component="AgentSkillsView">
-      <h1>Agent skills</h1>
-      <Text>
-        Skills are instructions for AI agents. They explain the intent of the
-        saved system and how to choose its tokens, without listing values. They
-        are rebuilt from your saved Foundations, Styles, Rules and Modes, so
-        unsaved edits appear after you save.
-      </Text>
+    <div
+      className={`${layout} ${PAGE_BODY_CLASS}`}
+      data-component="AgentSkillsView"
+    >
+      <PageHeader
+        title="Agent skills"
+        description="Skills are instructions for AI agents. They explain the intent of the saved system and how to choose its tokens, without listing values. They are rebuilt from your saved Foundations, Styles, Rules and Modes, so unsaved edits appear after you save."
+      />
       <div className={row}>
         {shown.length > 1 && (
           <Picker

@@ -1,6 +1,8 @@
 // Copyright 2026 Adobe. All rights reserved.
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import {
+  buildCheckLimits,
   ciCheckLimits,
   heavyCheckLimits,
   localCheckClass,
@@ -13,6 +15,7 @@ import {
   checkInventory,
   fileCheckInventory,
   runnerTypeCheck,
+  studioRoot,
 } from "../scripts/checkInventory";
 
 const element: CheckCommand = {
@@ -77,6 +80,82 @@ assert.throws(
   () => withApprovedTimeout(heavyCheckLimits, "heavy", Number.NaN),
   /1 to 10 minutes/,
 );
+
+const buildSelection = selectChecks(
+  [
+    { ...broad, id: "analysis-wasm-build-sdk" },
+    {
+      ...broad,
+      id: "package-build",
+      requires: ["analysis-wasm-build-sdk"],
+    },
+  ],
+  ["package-build"],
+);
+const buildApproval = {
+  heavyApproved: true,
+  projectApproved: true,
+  buildMemoryApproved: true,
+};
+assert.equal(localCheckClass(buildSelection, buildApproval), "build");
+assert.equal(
+  localCheckClass(buildSelection, {
+    heavyApproved: true,
+    projectApproved: true,
+  }),
+  "heavy",
+  "Production builds keep the ordinary budget without the explicit flag.",
+);
+assert.throws(
+  () =>
+    localCheckClass(buildSelection, {
+      ...buildApproval,
+      heavyApproved: false,
+    }),
+  /--heavy-approved/,
+);
+assert.throws(
+  () =>
+    localCheckClass(buildSelection, {
+      ...buildApproval,
+      projectApproved: false,
+    }),
+  /scope approval/,
+);
+for (const selection of [
+  [element],
+  [broad],
+  [buildSelection[1]],
+  [...buildSelection, element],
+])
+  assert.throws(
+    () => localCheckClass(selection, buildApproval),
+    /requires only package-build/,
+  );
+assert.throws(
+  () => withApprovedTimeout(buildCheckLimits, "build", 6),
+  /keeps its 180-second deadline/,
+);
+const ciBuild = spawnSync(
+  process.execPath,
+  [
+    "--import",
+    import.meta.resolve("tsx"),
+    "scripts/checks.ts",
+    "--profile",
+    "ci",
+    "--list",
+    "--build-memory-approved",
+  ],
+  {
+    cwd: studioRoot,
+    env: { ...process.env, CI: "true" },
+    encoding: "utf8",
+    timeout: 5000,
+  },
+);
+assert.equal(ciBuild.status, 1, ciBuild.stderr);
+assert.match(ciBuild.stderr, /only for local package builds/);
 
 const files = fileCheckInventory([
   "scripts/checkRunner.ts",

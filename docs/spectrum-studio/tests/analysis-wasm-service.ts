@@ -3,7 +3,11 @@ import assert from "node:assert/strict";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { analysisCodeVersion } from "../scripts/design-data-vite";
+import { fileURLToPath } from "node:url";
+import {
+  analysisCodeFiles,
+  analysisCodeVersion,
+} from "../scripts/design-data-vite";
 import type { AnalysisInput } from "../src/features/design-data/comparison";
 import {
   createValueResolutionService,
@@ -397,6 +401,23 @@ assert.equal(
   2,
 );
 assert.equal(loads.length, 3, "A refresh starts a fresh load.");
+
+const workerFiles = await analysisCodeFiles([
+  fileURLToPath(
+    new URL("../src/features/design-data/analysis.worker.ts", import.meta.url),
+  ),
+]);
+assert(
+  !workerFiles.includes(
+    fileURLToPath(
+      new URL(
+        "../src/features/design-data/analysisService.ts",
+        import.meta.url,
+      ),
+    ),
+  ),
+  "The analysis worker must not load its own worker-creating client at runtime.",
+);
 
 const codeRoot = await mkdtemp(join(tmpdir(), "analysis-code-version-"));
 const entry = join(codeRoot, "worker.ts");

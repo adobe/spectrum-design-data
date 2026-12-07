@@ -33,7 +33,7 @@
     "radius": "CornerRadiusEach",
     "elevation": "Layers",
     "motion": "Animation",
-    "styles": "ColorFill",
+    "styles": "Brush",
     "structures": "3D",
     "view.design": "Brush",
     "view.elements": "ViewGrid",

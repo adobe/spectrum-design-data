@@ -269,12 +269,17 @@ function generateTshirtArtifacts(
     );
     const original = bundle.tokens.find((token) => token.uuid === lineage.uuid);
     if (!original) continue;
+    // The name carries the published row's modes, not this lineage's, so
+    // lineages sharing one row publish one record.
+    const modeKeys = new Set(snapshot.modeSets.map((axis) => axis.key));
     replacements.set(original.uuid, {
       ...original,
       uuid,
       conceptId: identity.conceptId,
       name: canonicalTokenByUuid.get(uuid)?.name ?? {
-        ...identity.name,
+        ...Object.fromEntries(
+          Object.entries(original.name).filter(([key]) => !modeKeys.has(key)),
+        ),
         ...conditions,
       },
     });
@@ -316,7 +321,7 @@ function generateTshirtArtifacts(
       uuid,
       conceptId: identity.conceptId,
       name: canonicalTokenByUuid.get(uuid)?.name ?? {
-        ...identity.name,
+        ...row.token.name,
         ...row.context,
       },
     };

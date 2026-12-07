@@ -1,0 +1,47 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+
+/* Shared padding for every top-level page, so titles and content line up. */
+.studioPageBody {
+  box-sizing: border-box;
+  padding: 32px 48px;
+}
+
+.studioPageHeader {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.studioPageHeading {
+  display: flex;
+  flex: 1 1 320px;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.studioPageHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.studioPageDescription {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: 720px;
+}
+
+.studioPageDescriptionEditor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 720px;
+}
+
+.studioPageDescriptionButtons {
+  display: flex;
+  gap: 8px;
+}

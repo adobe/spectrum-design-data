@@ -45,6 +45,9 @@ export interface ReviewRow {
   designDataValue?: unknown;
   verdict: string;
   deltaE2000?: number;
+  /** Row IDs, so a reviewer can see how the modes pair up. */
+  studioRowId?: string;
+  designDataRowId?: string;
 }
 
 /** A Studio token that already uses design-data's concept ID. */
@@ -53,6 +56,8 @@ export interface LinkedToken {
   label: string;
   /** Name, value or row-ID differences still open for review. */
   differences?: string;
+  /** Per-mode evidence, present when the generated name differs from design-data's. */
+  rows?: ReviewRow[];
 }
 
 export interface ExactAdoptionPlan {
@@ -123,6 +128,10 @@ export function planExactIdentityAdoptions(
         designDataValue: row.referenceValue,
         verdict: row.verdict,
         ...(row.deltaE2000 === undefined ? {} : { deltaE2000: row.deltaE2000 }),
+        ...(row.app?.identity ? { studioRowId: row.app.identity } : {}),
+        ...(row.reference.identity
+          ? { designDataRowId: row.reference.identity }
+          : {}),
       });
       if (row.reference.conceptId) entry.targets.add(row.reference.conceptId);
       if (concept.differences.length)
@@ -155,15 +164,22 @@ export function planExactIdentityAdoptions(
       if (entry.close) problems.push("a value is close but not exact");
       if (entry.pairs.some(([studioRow, uuid]) => studioRow !== uuid))
         problems.push("row IDs differ");
+      const nameDiffers = [...entry.problems].some((problem) =>
+        problem.startsWith("name differs"),
+      );
       plan.linked.push({
         conceptId: studioConceptId,
         label: entry.label,
         ...(problems.length ? { differences: problems.sort().join("; ") } : {}),
+        ...(nameDiffers ? { rows: entry.rows } : {}),
       });
       continue;
     }
     const pairing = pairRows(studioConceptId, entry);
-    const reviewable = [...entry.problems].sort();
+    const reviewable = [
+      ...entry.problems,
+      ...(typeof pairing === "string" ? [] : pairing.mismatches),
+    ].sort();
     const blocking = [...entry.blockers].sort();
     const candidate =
       entry.targets.size === 1 ? [...entry.targets][0] : undefined;
@@ -199,35 +215,59 @@ export function planExactIdentityAdoptions(
   }
   return plan;
 
-  /** One-to-one, full-coverage pairing with one unclaimed design-data token, or why not. */
+  /**
+   * Pairing with one unclaimed design-data token, or why no approval can link it.
+   * A Studio row takes a design-data row ID only when the two pair exactly
+   * one-to-one; any other Studio row keeps its own ID. Split or extra Studio
+   * modes are reported as mismatches that a reviewer may approve.
+   */
   function pairRows(
     studioConceptId: string,
     entry: Evidence,
-  ): { conceptId: string; rows: Record<string, string> } | string {
+  ):
+    | { conceptId: string; rows: Record<string, string>; mismatches: string[] }
+    | string {
     if (entry.targets.size !== 1)
       return "rows pair with several design-data tokens";
     const [conceptId] = entry.targets;
     if ((claims.get(conceptId)?.length ?? 0) > 1)
       return "another Studio token pairs with the same design-data token";
-    const rows: Record<string, string> = {};
-    const used = new Set<string>();
-    let oneToOne = true;
+    const byStudio = new Map<string, Set<string>>();
+    const byReference = new Map<string, Set<string>>();
     for (const [studioRow, referenceRow] of entry.pairs) {
-      if ((rows[studioRow] ?? referenceRow) !== referenceRow) oneToOne = false;
-      if (rows[studioRow] === undefined && used.has(referenceRow))
-        oneToOne = false;
-      rows[studioRow] = referenceRow;
-      used.add(referenceRow);
+      byStudio.set(
+        studioRow,
+        (byStudio.get(studioRow) ?? new Set()).add(referenceRow),
+      );
+      byReference.set(
+        referenceRow,
+        (byReference.get(referenceRow) ?? new Set()).add(studioRow),
+      );
     }
-    if (!oneToOne)
-      return "Studio and design-data split their modes differently";
     const studio = appRows.get(studioConceptId) ?? new Set();
     const target = referenceRows.get(conceptId) ?? new Set();
-    if ([...studio].some((uuid) => !rows[uuid]))
-      return "design-data has no row for one of Studio's modes";
-    if ([...target].some((uuid) => !used.has(uuid)))
+    if ([...target].some((uuid) => !byReference.has(uuid)))
       return "Studio has no row for one of design-data's modes";
-    return { conceptId, rows };
+    const mismatches: string[] = [];
+    if (
+      [...byStudio.values(), ...byReference.values()].some(
+        (paired) => paired.size > 1,
+      )
+    )
+      mismatches.push("Studio and design-data split their modes differently");
+    if ([...studio].some((uuid) => !byStudio.has(uuid)))
+      mismatches.push("design-data has no row for one of Studio's modes");
+    const rows: Record<string, string> = {};
+    for (const uuid of studio) {
+      const [referenceRow, ...others] = byStudio.get(uuid) ?? [];
+      rows[uuid] =
+        referenceRow &&
+        !others.length &&
+        byReference.get(referenceRow)!.size === 1
+          ? referenceRow
+          : uuid;
+    }
+    return { conceptId, rows, mismatches };
   }
 }
 

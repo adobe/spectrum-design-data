@@ -74,7 +74,11 @@ they affect.
 Authoring envelope **28** stores token publication identities alongside token
 edits. A concept has one `conceptId`; each emitted mode row has its own `uuid`.
 Confirmed layout, typography and palette meanings adopt the actual design-data
-IDs and structured names. App-only meanings and rows receive stored UUIDs at
+IDs. An identity stores IDs only, never a name: the structured name is always
+generated from the token's current classification, and a row linked to a
+design-data UUID publishes that token's design-data name. A linked token whose
+generated name differs is listed on the token link audit page for review.
+App-only meanings and rows receive stored UUIDs at
 authoring or reconciliation boundaries, not during rendering or export.
 Unconfirmed meanings remain in the inventory without borrowing an upstream
 identity.
@@ -726,7 +730,7 @@ working data. The shared NumberField retains Spectrum's parsing and formatting;
 an observer in its existing visible label reads the public number-field state.
 Data Vis point controls use this shared field, including contrast and position.
 While a field is focused, background acceptance does not replace incomplete
-text or move the caret. Uncontrolled and unlabelled fields retain their existing
+text or move the caret. Uncontrolled and unlabeled fields retain their existing
 behavior.
 
 Valid numbers update preview proposals while typing. Authored sliders coalesce

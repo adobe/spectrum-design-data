@@ -205,7 +205,6 @@ memberEdits[memberConcept] = {
     identity: {
       sourceId: memberSources[0].id,
       conceptId: memberConcept,
-      name: { property: "color", colorFamily: "categorical", number: "1" },
       rows: { "[]": crypto.randomUUID() },
     },
     assignments: { "[]": { kind: "reference", targetId: second } },

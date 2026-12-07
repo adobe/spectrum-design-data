@@ -1,6 +1,5 @@
 // Copyright 2026 Adobe. All rights reserved.
 import {
-  Accordion,
   ActionButton,
   Button,
   DialogTrigger,
@@ -46,7 +45,6 @@ import { colorSystemDocumentAtom } from "../../features/color-system/state";
 import { browserModeContextAtom } from "../../features/tokens/browserState";
 import { popoverDialogStyles } from "../../components/popoverLayout";
 import { styleSampleIcon } from "../../features/styles/iconPreview";
-import { ColorRolesAccordionItem } from "./ColorRoles";
 import "../../views/styles/Styles.css";
 
 const STYLE_TAB_LABELS: Record<StyleKind, string> = {
@@ -115,7 +113,7 @@ function AddStyleButton({ kind }: { kind: StyleKind }) {
   );
 }
 
-export function StylesPanel() {
+export function StylesPanel({ kind: fixedKind }: { kind?: StyleKind } = {}) {
   const document = useAtomValue(stylesDocumentAtom),
     taxonomy = useAtomValue(taxonomyDocumentAtom);
   const artifacts = useAtomValue(styleLibraryArtifactsAtom);
@@ -129,144 +127,134 @@ export function StylesPanel() {
   const sampleText = useAtomValue(styleSampleTextAtom);
   const sampleIcons = useAtomValue(styleSampleIconsAtom);
   const [tab, setTab] = useState<StyleKind>("text");
-  return (
-    <div className="stylesLibrary" data-component="StylesPanel">
-      <Accordion
-        size="M"
-        density="spacious"
-        allowsMultipleExpanded
-        defaultExpandedKeys={["color-roles"]}
-      >
-        <ColorRolesAccordionItem />
-      </Accordion>
-      <div className="stylesTabs">
-        <Tabs
-          density="compact"
-          aria-label="Style kinds"
-          selectedKey={tab}
-          onSelectionChange={(key) => {
-            if (STYLE_KINDS.includes(key as StyleKind))
-              setTab(key as StyleKind);
+  function content(kind: StyleKind) {
+    const recipes = document.recipes.filter((recipe) => recipe.kind === kind);
+    return (
+      <>
+        {editing && (
+          <div className="stylesTabActions">
+            <AddStyleButton kind={kind} />
+          </div>
+        )}
+        <ListView
+          UNSAFE_className="previewList"
+          aria-label={STYLE_LABELS[kind]}
+          selectionMode="single"
+          selectionStyle="highlight"
+          isQuiet
+          overflowMode="wrap"
+          selectedKeys={selected ? [selected] : []}
+          onSelectionChange={(keys) => {
+            if (keys !== "all")
+              select([...keys].length ? String([...keys][0]) : null);
           }}
         >
-          <TabList>
-            {STYLE_KINDS.map((kind) => (
-              <Tab key={kind} id={kind}>
-                {STYLE_TAB_LABELS[kind]}
-              </Tab>
-            ))}
-          </TabList>
-          {STYLE_KINDS.map((kind) => {
-            const recipes = document.recipes.filter(
-              (recipe) => recipe.kind === kind,
+          {recipes.map((recipe) => {
+            const label = styleName(recipe, taxonomy);
+            const rows = artifacts.rows.filter(
+              (row) =>
+                row.recipeId === recipe.id &&
+                row.modeKey === mode.key &&
+                !row.outputId &&
+                row.optionIds.every((id) =>
+                  recipe.options.some(
+                    (option) =>
+                      option.kind === "variant" &&
+                      option.defaultOptionId === id,
+                  ),
+                ),
+            );
+            const family = rows.find(
+              (row) => row.property === "color",
+            )?.familyId;
+            const icon = styleSampleIcon(
+              recipe,
+              sampleIcons[recipe.id] ?? document.examples[recipe.id]?.icon,
             );
             return (
+              <ListViewItem key={recipe.id} id={recipe.id} textValue={label}>
+                <PreviewListItem
+                  inset
+                  label={label}
+                  preview={
+                    <span className="styleThumbnail" style={surface}>
+                      <StyleSample
+                        recipe={recipe}
+                        label={label}
+                        sampleText={sampleText}
+                        rows={rows.filter(
+                          (row) => !row.familyId || row.familyId === family,
+                        )}
+                        surface={String(surface.backgroundColor)}
+                        gamut={colors.settings.colorOutput.authoringGamut}
+                        icon={icon}
+                      />
+                    </span>
+                  }
+                  actions={
+                    editing && (
+                      <ActionButton
+                        isQuiet
+                        size="S"
+                        aria-label={`Delete ${label}`}
+                        onPress={() =>
+                          notify.remove({
+                            kind: "style",
+                            noun: label,
+                            run: (store) =>
+                              store.set(removeStyleAtom, recipe.id),
+                            undo: (removed) => {
+                              if (removed) store.set(restoreStyleAtom, removed);
+                            },
+                          })
+                        }
+                      >
+                        <Delete />
+                      </ActionButton>
+                    )
+                  }
+                />
+              </ListViewItem>
+            );
+          })}
+        </ListView>
+        {!recipes.length && <Text>No styles</Text>}
+      </>
+    );
+  }
+  return (
+    <div className="stylesLibrary" data-component="StylesPanel">
+      <div className="stylesTabs">
+        {fixedKind ? (
+          content(fixedKind)
+        ) : (
+          <Tabs
+            density="compact"
+            aria-label="Style kinds"
+            selectedKey={tab}
+            onSelectionChange={(key) => {
+              if (STYLE_KINDS.includes(key as StyleKind))
+                setTab(key as StyleKind);
+            }}
+          >
+            <TabList>
+              {STYLE_KINDS.map((kind) => (
+                <Tab key={kind} id={kind}>
+                  {STYLE_TAB_LABELS[kind]}
+                </Tab>
+              ))}
+            </TabList>
+            {STYLE_KINDS.map((kind) => (
               <TabPanel
                 key={kind}
                 id={kind}
                 UNSAFE_className={String(tabPanelStyles)}
               >
-                {editing && (
-                  <div className="stylesTabActions">
-                    <AddStyleButton kind={kind} />
-                  </div>
-                )}
-                <ListView
-                  UNSAFE_className="previewList"
-                  aria-label={STYLE_LABELS[kind]}
-                  selectionMode="single"
-                  selectionStyle="highlight"
-                  isQuiet
-                  overflowMode="wrap"
-                  selectedKeys={selected ? [selected] : []}
-                  onSelectionChange={(keys) => {
-                    if (keys !== "all")
-                      select([...keys].length ? String([...keys][0]) : null);
-                  }}
-                >
-                  {recipes.map((recipe) => {
-                    const label = styleName(recipe, taxonomy);
-                    const rows = artifacts.rows.filter(
-                      (row) =>
-                        row.recipeId === recipe.id &&
-                        row.modeKey === mode.key &&
-                        !row.outputId &&
-                        row.optionIds.every((id) =>
-                          recipe.options.some(
-                            (option) =>
-                              option.kind === "variant" &&
-                              option.defaultOptionId === id,
-                          ),
-                        ),
-                    );
-                    const family = rows.find(
-                      (row) => row.property === "color",
-                    )?.familyId;
-                    const icon = styleSampleIcon(
-                      recipe,
-                      sampleIcons[recipe.id] ??
-                        document.examples[recipe.id]?.icon,
-                    );
-                    return (
-                      <ListViewItem
-                        key={recipe.id}
-                        id={recipe.id}
-                        textValue={label}
-                      >
-                        <PreviewListItem
-                          inset
-                          label={label}
-                          preview={
-                            <span className="styleThumbnail" style={surface}>
-                              <StyleSample
-                                recipe={recipe}
-                                label={label}
-                                sampleText={sampleText}
-                                rows={rows.filter(
-                                  (row) =>
-                                    !row.familyId || row.familyId === family,
-                                )}
-                                surface={String(surface.backgroundColor)}
-                                gamut={
-                                  colors.settings.colorOutput.authoringGamut
-                                }
-                                icon={icon}
-                              />
-                            </span>
-                          }
-                          actions={
-                            editing && (
-                              <ActionButton
-                                isQuiet
-                                size="S"
-                                aria-label={`Delete ${label}`}
-                                onPress={() =>
-                                  notify.remove({
-                                    kind: "style",
-                                    noun: label,
-                                    run: (store) =>
-                                      store.set(removeStyleAtom, recipe.id),
-                                    undo: (removed) => {
-                                      if (removed)
-                                        store.set(restoreStyleAtom, removed);
-                                    },
-                                  })
-                                }
-                              >
-                                <Delete />
-                              </ActionButton>
-                            )
-                          }
-                        />
-                      </ListViewItem>
-                    );
-                  })}
-                </ListView>
-                {!recipes.length && <Text>No styles</Text>}
+                {content(kind)}
               </TabPanel>
-            );
-          })}
-        </Tabs>
+            ))}
+          </Tabs>
+        )}
       </div>
     </div>
   );

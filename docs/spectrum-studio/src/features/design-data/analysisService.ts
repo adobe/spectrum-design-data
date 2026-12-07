@@ -33,8 +33,6 @@ export interface AnalysisMessage {
   comparisonKey?: number;
   input: AnalysisWireJob;
 }
-/** The worker keeps this many recent comparisons for key lookups. */
-export const ANALYSIS_KEPT_RESULTS = 3;
 export type AnalysisReply = WorkerReply<AnalysisValue> & { id: number };
 type AnalysisWorker = Omit<
   TaskWorker<AnalysisMessage, AnalysisValue>,

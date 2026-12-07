@@ -66,8 +66,8 @@ export default defineConfig(({ command, isPreview, mode }) => {
         workbox: {
           globPatterns: ["**/*.{js,css,html,svg,png,woff,woff2,json}"],
           globIgnores: ["**/*.map", "**/analysis-reference-*.json"],
-          // The editor preview worker is ~6 MiB and must stay available offline.
-          maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+          // The app and worker bundles exceed 8 MiB and must stay available offline.
+          maximumFileSizeToCacheInBytes: 16 * 1024 * 1024,
           navigateFallback: "index.html",
           runtimeCaching: [
             {

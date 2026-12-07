@@ -10,18 +10,32 @@
   margin-block-end: 8px;
 }
 .colorRoleSwatch {
-  grid-area: icon;
-  grid-row-end: span 2;
-  align-self: center;
-  width: 32px;
-  height: 20px;
-  margin-inline-end: 8px;
-  border-radius: 4px;
+  flex-shrink: 0;
+  width: 112px;
+  height: 40px;
+  border-radius: 8px;
   background: var(--spectrum-gray-200);
 }
 .colorRolesEmpty {
   display: block;
   padding: 16px;
+}
+/* The Color roles page: a header and the list, with no side panel or preview. */
+.colorRolesPage {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 24px;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+/* Plain divs with list roles, so the global #root ul/li reset can't strip item padding. */
+.colorRolesPage .colorRolesList {
+  width: 100%;
+}
+.colorRolesPage .colorRolesEmpty {
+  padding: 0;
 }
 .stylesFields {
   display: flex;

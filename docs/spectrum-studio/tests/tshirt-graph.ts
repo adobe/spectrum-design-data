@@ -183,14 +183,18 @@ assert.ok(lineage);
 const changed = structuredClone(snapshot);
 const identity = tokenIdentity(changed.browserTokenEdits!, lineage.nativeId);
 assert.ok(identity);
-identity.name = { ...identity.name, property: "spacing" };
+assert.ok(!("name" in identity), "Token identities store IDs, not names.");
 identity.rows = Object.fromEntries(
   Object.keys(identity.rows).map((context) => [context, crypto.randomUUID()]),
 );
-assert.throws(
-  () => buildTshirtArtifacts(changed),
-  /incompatible primitive family/,
-  "Canonical remapping must not bypass final alias-family validation.",
+const remapped = buildTshirtArtifacts(changed).tokens.find((token) =>
+  Object.values(identity.rows).includes(token.uuid),
+);
+assert.ok(remapped);
+assert.equal(
+  remapped.name.property,
+  sizeTarget.name.property,
+  "Unlinked IDs keep the generated name.",
 );
 console.log(
   "Structure graphs preserve mode contexts and validate canonical output.",

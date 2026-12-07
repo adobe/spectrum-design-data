@@ -23,7 +23,8 @@ const Home = getCategoryIcon("home");
 const Shapes = getCategoryIcon("foundations");
 const NamingOrder = getCategoryIcon("registry");
 const TokenIcon = getCategoryIcon("tokens");
-const ObjectsIcon = getCategoryIcon("objects");
+const StructuresIcon = getCategoryIcon("structures");
+const StylesIcon = getCategoryIcon("styles");
 
 const exampleItems: readonly NavSidebarItem[] = [
   {
@@ -43,12 +44,13 @@ const exampleItems: readonly NavSidebarItem[] = [
   { id: "tokens", label: "Tokens", Icon: TokenIcon, status: "Review" },
   { id: "registry", label: "Registry", Icon: NamingOrder },
   {
-    id: "design",
-    label: "Objects",
-    Icon: ObjectsIcon,
+    id: "structures",
+    label: "Structures",
+    Icon: StructuresIcon,
     status: "",
     statusVariant: "negative",
   },
+  { id: "styles", label: "Styles", Icon: StylesIcon },
 ];
 
 const variants = [
@@ -172,9 +174,7 @@ export const Sections: Story = {
       "Migration",
       "Settings",
     ];
-    await expect(
-      nav.queryByRole("link", { name: "Home", exact: true }),
-    ).toBeNull();
+    await expect(nav.queryByRole("link", { name: "Home" })).toBeNull();
     await expect(nav.getAllByRole("link")).toHaveLength(names.length);
     for (const [index, name] of names.entries()) {
       await expect(nav.getAllByRole("link")[index]).toHaveAccessibleName(
@@ -183,9 +183,7 @@ export const Sections: Story = {
     }
     for (const label of sectionNames) {
       await expect(nav.getByText(label, { exact: true })).toBeVisible();
-      await expect(
-        nav.queryByRole("link", { name: label, exact: true }),
-      ).toBeNull();
+      await expect(nav.queryByRole("link", { name: label })).toBeNull();
     }
     await userEvent.click(nav.getByRole("link", { name: /^Presets\b/ }));
     await expect(args.onPageChange).toHaveBeenLastCalledWith("presets");
@@ -243,12 +241,11 @@ export const Sections: Story = {
         }
       }
     });
-    await expect(
-      nav.getByRole("link", { name: "Rules", exact: true }),
-    ).toHaveAttribute("aria-current", "page");
-    await userEvent.click(
-      nav.getByRole("link", { name: "Settings", exact: true }),
+    await expect(nav.getByRole("link", { name: "Rules" })).toHaveAttribute(
+      "aria-current",
+      "page",
     );
+    await userEvent.click(nav.getByRole("link", { name: "Settings" }));
     await expect(args.onPageChange).toHaveBeenLastCalledWith("platforms");
     await expect(nav.getByRole("button", { name: "Expand" })).toBeVisible();
     await userEvent.click(nav.getByRole("button", { name: "Expand" }));

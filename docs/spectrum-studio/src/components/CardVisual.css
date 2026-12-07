@@ -1,0 +1,140 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+.cardVisual {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: var(--authoring-card-preview-height, 192px);
+  padding: 16px;
+  background: var(--spectrum-gray-75);
+  color: var(--spectrum-gray-800);
+  overflow: hidden;
+}
+
+.cardVisualItems {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Grid layouts: the shared rule sets the column count. */
+.cardVisualItems[data-grid] {
+  display: grid;
+  place-items: center;
+  align-items: center;
+  justify-content: center;
+  align-content: center;
+  gap: 16px 20px;
+}
+
+.cardVisualEntry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.cardVisualNote {
+  position: absolute;
+  bottom: 6px;
+  font-size: 11px;
+  color: var(--spectrum-gray-700);
+}
+
+/* Bars: proportional heights, base value in the accent color. */
+.cardVisual-bars .cardVisualItems {
+  align-self: stretch;
+  height: 128px;
+  gap: 8px;
+}
+
+.cardVisual-squares .cardVisualEntry {
+  align-items: flex-end;
+}
+
+.cardVisualBar {
+  flex: 1 1 0;
+  max-width: 28px;
+  border-radius: 4px 4px 0 0;
+  background: var(--spectrum-gray-400);
+}
+
+.cardVisualSquare,
+.cardVisualCorner {
+  display: block;
+  background: var(--spectrum-gray-400);
+}
+
+.cardVisualCorner {
+  width: 40px;
+  height: 40px;
+  background: transparent;
+  border: 2px solid var(--spectrum-gray-600);
+}
+
+.cardVisualBar[data-emphasized],
+.cardVisualSquare[data-emphasized] {
+  background: var(--spectrum-blue-800);
+}
+
+.cardVisualCorner[data-emphasized] {
+  border-color: var(--spectrum-blue-800);
+}
+
+.cardVisual-swatches .cardVisualItems,
+.cardVisual-opacity .cardVisualItems {
+  gap: 8px;
+}
+
+.cardVisual-swatches .valuePreview,
+.cardVisual-opacity .valuePreview {
+  justify-content: center;
+}
+
+.cardVisual-swatches .valuePreviewShape,
+.cardVisual-opacity .valuePreviewShape {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+}
+
+.cardVisual-elevation {
+  background: var(--spectrum-gray-100);
+}
+
+.cardVisual-elevation .cardVisualItems {
+  gap: 20px 28px;
+}
+
+.cardVisual-elevation .valuePreview {
+  width: auto;
+  height: auto;
+  overflow: visible;
+}
+
+.cardVisual-elevation .valuePreviewShape {
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  border-radius: 6px;
+  background: var(--spectrum-gray-25, #fff);
+}
+
+.cardVisual-specimens .valuePreview,
+.cardVisual-icons .valuePreview {
+  width: auto;
+  height: auto;
+  justify-content: center;
+  overflow: visible;
+}
+
+.cardVisual-borders .valuePreview {
+  width: 48px;
+  height: 48px;
+}

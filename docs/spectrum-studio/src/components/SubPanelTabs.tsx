@@ -34,6 +34,7 @@ interface SubPanelTabsProps {
   selectedKey?: string;
   defaultSelectedKey?: string;
   onSelectionChange?: (key: string) => void;
+  contentOnly?: boolean;
 }
 
 const tabsStyles = style({
@@ -122,11 +123,24 @@ export function SubPanelTabs({
   selectedKey,
   defaultSelectedKey,
   onSelectionChange,
+  contentOnly = false,
 }: SubPanelTabsProps) {
   const [selectedTabs, setSelectedTabs] = useAtom(subPanelTabSelectionAtom);
   const initialSelectedKey = defaultSelectedKey ?? tabs[0]?.id;
   const sharedSelectedKey = selectedTabs[stateKey] ?? initialSelectedKey;
   const activeSelectedKey = selectedKey ?? sharedSelectedKey;
+
+  if (contentOnly) {
+    const active = tabs.find((tab) => tab.id === activeSelectedKey);
+    return (
+      <section
+        aria-label={ariaLabel}
+        className={tabPanelStyles({ isNoPadding: active?.noPadding })}
+      >
+        {active ? active.content : "This section is unavailable."}
+      </section>
+    );
+  }
 
   return (
     <Tabs

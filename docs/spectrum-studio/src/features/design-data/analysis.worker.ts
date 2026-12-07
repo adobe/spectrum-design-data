@@ -8,11 +8,10 @@ import {
 } from "./analysisWork";
 import type { AnalysisInput } from "./comparison";
 import { canonicalJson } from "./canonicalJson";
-import {
-  ANALYSIS_KEPT_RESULTS,
-  type AnalysisMessage,
-  type AnalysisReply,
-  type AnalysisValue,
+import type {
+  AnalysisMessage,
+  AnalysisReply,
+  AnalysisValue,
 } from "./analysisService";
 import {
   loadWasm,
@@ -39,6 +38,7 @@ let savedComparison:
   | undefined;
 // Recent comparisons, so the page can refer to them by message id instead of
 // copying the full app inventory and report back into the worker.
+const ANALYSIS_KEPT_RESULTS = 3;
 const kept = new Map<number, AnalysisComparisonResult>();
 const keep = (id: number, result: AnalysisComparisonResult) => {
   kept.set(id, result);
