@@ -2030,7 +2030,9 @@
     "scope": {
       "component": "action-button",
       "part": "container",
-      "property": "color"
+      "property": "color",
+      "attribute": "content",
+      "options": { "staticColor": "white" }
     },
     "context": "Label, icon, and hold icon",
     "contextRole": ["label", "icon", "icon"],
@@ -2041,7 +2043,9 @@
     "scope": {
       "component": "action-button",
       "part": "container",
-      "property": "color"
+      "property": "color",
+      "attribute": "content",
+      "options": { "staticColor": "white" }
     },
     "context": "Label, icon, and hold icon",
     "contextRole": ["label", "icon", "icon"],
@@ -2152,7 +2156,9 @@
     "scope": {
       "component": "action-button",
       "part": "container",
-      "property": "color"
+      "property": "color",
+      "attribute": "content",
+      "options": { "staticColor": "black" }
     },
     "context": "Label, icon, and hold icon",
     "contextRole": ["label", "icon", "icon"],
@@ -2163,7 +2169,9 @@
     "scope": {
       "component": "action-button",
       "part": "container",
-      "property": "color"
+      "property": "color",
+      "attribute": "content",
+      "options": { "staticColor": "black" }
     },
     "context": "Label, icon, and hold icon",
     "contextRole": ["label", "icon", "icon"],
