@@ -16,7 +16,7 @@ Constraints: <contracts, budgets, version expectations (for example Cargo is unt
 Gates: <commands and matrices that must pass for this change type>
 PR: title `<type(scope): description>`, base main, every template section filled.
 Gate: tools/pr-gate/pr-gate.sh after your last commit and after every merge of origin/main; summary table in the PR body (edit the body once, after your last push).
-Report: write the FULL report to <report path>, then end with the questions (or none), the path and a 5-line summary.
+Report: write the FULL report to <report path>, then end with the questions (or none), Triage findings (non-blocking follow-ups, one line each, or none), the path and a 5-line summary.
 ```
 
 ## Contract slice checklist
