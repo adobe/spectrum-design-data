@@ -1,0 +1,284 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "tag-field",
+  "pins": {
+    "state": ["isOpen", "isDisabled", "value"],
+    "wcag": [
+      {
+        "criterion": "1.3.1",
+        "level": "A",
+        "title": "Info and Relationships"
+      },
+      {
+        "criterion": "2.1.1",
+        "level": "A",
+        "title": "Keyboard"
+      },
+      {
+        "criterion": "4.1.2",
+        "level": "A",
+        "title": "Name, Role, Value"
+      }
+    ],
+    "parts": {
+      "field": {
+        "role": "combobox",
+        "focus": "tab-stop",
+        "handles": ["navigate-options", "activate", "dismiss"]
+      }
+    }
+  },
+  "vectors": [
+    {
+      "name": "typing opens the popup with the focus on the field",
+      "start": {
+        "composed": {
+          "suggestions": {
+            "items": [{}, {}]
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "input"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "field",
+          "facets": {
+            "open": "true"
+          },
+          "aria": {
+            "aria-expanded": "true"
+          },
+          "relations": [
+            {
+              "from": {
+                "part": "field"
+              },
+              "kind": "controls",
+              "to": {
+                "part": "suggestions.menu-container"
+              },
+              "present": true
+            }
+          ],
+          "emit": [
+            {
+              "change": {
+                "isOpen": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a closed field has no popup and aria-expanded false",
+      "start": {},
+      "steps": [
+        {
+          "intent": "focus"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false"
+          },
+          "aria": {
+            "aria-expanded": "false"
+          },
+          "relations": [
+            {
+              "from": {
+                "part": "field"
+              },
+              "kind": "controls",
+              "to": {
+                "part": "suggestions.menu-container"
+              },
+              "present": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dismiss closes the popup",
+      "start": {
+        "composed": {
+          "suggestions": {
+            "items": [{}, {}]
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "input"
+        },
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "facets": {
+            "open": "false"
+          },
+          "relations": [
+            {
+              "from": {
+                "part": "field"
+              },
+              "kind": "controls",
+              "to": {
+                "part": "suggestions.menu-container"
+              },
+              "present": false
+            }
+          ],
+          "emit": [
+            {
+              "change": {
+                "isOpen": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ArrowDown opens the popup",
+      "start": {
+        "composed": {
+          "suggestions": {
+            "items": [{}, {}]
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a disabled tag field does not open",
+      "start": {
+        "isDisabled": true
+      },
+      "steps": [
+        {
+          "intent": "input"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false"
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "the suggestion list runs as a composed combo box while open",
+      "start": {
+        "composed": {
+          "suggestions": {
+            "items": [{}, {}, {}]
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "input"
+        },
+        {
+          "intent": "input",
+          "in": "suggestions"
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "facets": {
+            "open": "true"
+          },
+          "composed": {
+            "suggestions": {
+              "facets": {
+                "open": "true"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "clear empties the typed text",
+      "start": {
+        "value": "abc"
+      },
+      "steps": [
+        {
+          "intent": "clear"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the tags are a roving group that skips a disabled tag",
+      "start": {
+        "items": [
+          {},
+          {
+            "isDisabled": true
+          },
+          {}
+        ],
+        "focused": 0,
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "navigate-next"
+        },
+        {
+          "intent": "navigate-next"
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "focused": 2
+        }
+      ]
+    }
+  ]
+}
