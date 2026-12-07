@@ -54,7 +54,7 @@ mod spec043;
 // inspects the on-disk directory layout before the graph is built. See
 // `crate::validate::dataset_structure` and `validate::validate_dataset`.
 mod behavior_util;
-mod color_util;
+pub(crate) mod color_util;
 mod deviation_util;
 pub mod manifest_bindings;
 pub mod manifest_extensions;
@@ -144,6 +144,7 @@ mod spec130;
 mod spec131;
 mod spec132;
 mod spec133;
+mod spec134;
 mod visual_util;
 
 use std::collections::HashSet;
@@ -373,6 +374,7 @@ pub fn default_rules() -> Vec<Box<dyn ValidationRule>> {
         Box::new(spec131::Rule),
         Box::new(spec132::Rule),
         Box::new(spec133::Rule),
+        Box::new(spec134::Rule),
     ]
 }
 

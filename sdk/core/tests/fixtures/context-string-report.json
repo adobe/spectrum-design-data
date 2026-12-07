@@ -1,0 +1,240 @@
+{
+  "liveWithContext": 5271,
+  "noLabel": 4256,
+  "matched": 141,
+  "mismatched": 874,
+  "fieldEqualsStoredBracket": 874,
+  "perKind": {
+    "endpoint-wording": 290,
+    "endpoints-swapped": 5,
+    "multi-part": 562,
+    "role-wording": 17
+  },
+  "perComponent": {
+    "accordion": 11,
+    "action-bar": 2,
+    "action-button": 33,
+    "action-group": 3,
+    "alert-banner": 7,
+    "alert-dialog": 1,
+    "avatar-group": 1,
+    "badge": 28,
+    "breadcrumbs": 24,
+    "button": 28,
+    "calendar": 5,
+    "card": 1,
+    "checkbox": 12,
+    "coach-mark": 2,
+    "color-handle": 1,
+    "color-slider": 1,
+    "combo-box": 56,
+    "date-field": 16,
+    "date-picker": 24,
+    "drop-zone": 3,
+    "field-label": 16,
+    "help-text": 4,
+    "illustrated-message": 4,
+    "in-line-alert": 7,
+    "list-view": 12,
+    "menu": 49,
+    "number-field": 63,
+    "picker": 69,
+    "radio-button": 12,
+    "search-field": 45,
+    "segmented-control": 14,
+    "select-box": 4,
+    "side-navigation": 14,
+    "slider": 32,
+    "stack-item": 2,
+    "standard-dialog": 1,
+    "steplist": 9,
+    "switch": 12,
+    "table": 3,
+    "tabs": 12,
+    "tag": 36,
+    "tag-field": 27,
+    "tag-group": 4,
+    "text-area": 68,
+    "text-field": 66,
+    "time-field": 16,
+    "toast": 4,
+    "tree-view": 10
+  },
+  "sample": [
+    {
+      "file": "accordion.json",
+      "index": 20,
+      "kind": "endpoint-wording",
+      "stored": "Spacing (end edges to content)",
+      "derived": "Spacing (end edge to content)"
+    },
+    {
+      "file": "action-button.json",
+      "index": 55,
+      "kind": "multi-part",
+      "stored": "Spacing (start/end edges)",
+      "derived": "Spacing (start edge to icon)"
+    },
+    {
+      "file": "badge.json",
+      "index": 34,
+      "kind": "multi-part",
+      "stored": "Spacing (start/end edges)",
+      "derived": "Spacing (start edge to label)"
+    },
+    {
+      "file": "breadcrumbs.json",
+      "index": 35,
+      "kind": "multi-part",
+      "stored": "Spacing (top and bottom edge to separator icon)",
+      "derived": "Spacing (bottom edge to separator)"
+    },
+    {
+      "file": "button.json",
+      "index": 60,
+      "kind": "multi-part",
+      "stored": "Spacing (top/bottom edge to label)",
+      "derived": "Spacing (bottom edge to label)"
+    },
+    {
+      "file": "combo-box.json",
+      "index": 33,
+      "kind": "multi-part",
+      "stored": "Spacing (start/end edge to value)",
+      "derived": "Spacing (start edge to value)"
+    },
+    {
+      "file": "combo-box.json",
+      "index": 78,
+      "kind": "role-wording",
+      "stored": "Leading icon (leading icon to end edge)",
+      "derived": "Icon (leading icon to end edge)"
+    },
+    {
+      "file": "date-picker.json",
+      "index": 44,
+      "kind": "endpoint-wording",
+      "stored": "Spacing (value to alert icon)",
+      "derived": "Spacing (segment to error icon)"
+    },
+    {
+      "file": "field-label.json",
+      "index": 21,
+      "kind": "multi-part",
+      "stored": "Spacing (top/bottom edge to label)",
+      "derived": "Spacing (label to bottom edge)"
+    },
+    {
+      "file": "menu.json",
+      "index": 28,
+      "kind": "multi-part",
+      "stored": "Spacing (start/end edges to content)",
+      "derived": "Spacing (end edge to label)"
+    },
+    {
+      "file": "menu.json",
+      "index": 72,
+      "kind": "multi-part",
+      "stored": "Spacing (start/end edges to content)",
+      "derived": "Spacing (start edge to label)"
+    },
+    {
+      "file": "number-field.json",
+      "index": 52,
+      "kind": "multi-part",
+      "stored": "Spacing (top/bottom edge to text)",
+      "derived": "Spacing (value to bottom edge)"
+    },
+    {
+      "file": "number-field.json",
+      "index": 97,
+      "kind": "endpoint-wording",
+      "stored": "Spacing (alert icon to end edge)",
+      "derived": "Spacing (error icon to end edge)"
+    },
+    {
+      "file": "picker.json",
+      "index": 71,
+      "kind": "multi-part",
+      "stored": "Spacing (top/bottom to disclosure icon)",
+      "derived": "Spacing (top edge to disclosure icon)"
+    },
+    {
+      "file": "picker.json",
+      "index": 113,
+      "kind": "multi-part",
+      "stored": "Spacing (top/bottom edge to progress circle icon)",
+      "derived": "Spacing (in field progress circle to bottom edge)"
+    },
+    {
+      "file": "search-field.json",
+      "index": 36,
+      "kind": "multi-part",
+      "stored": "Spacing (start/end edge to text)",
+      "derived": "Spacing (start edge to value)"
+    },
+    {
+      "file": "segmented-control.json",
+      "index": 9,
+      "kind": "multi-part",
+      "stored": "Spacing (start/end edges, workflow icon with label)",
+      "derived": "Spacing (start edge to icon)"
+    },
+    {
+      "file": "slider.json",
+      "index": 47,
+      "kind": "multi-part",
+      "stored": "Spacing (top/bottom edge to label)",
+      "derived": "Spacing (field label to bottom edge)"
+    },
+    {
+      "file": "steplist.json",
+      "index": 14,
+      "kind": "endpoint-wording",
+      "stored": "Spacing (text to visual)",
+      "derived": "Spacing (label to visual)"
+    },
+    {
+      "file": "tag-field.json",
+      "index": 28,
+      "kind": "multi-part",
+      "stored": "Spacing (top/bottom edge to alert icon)",
+      "derived": "Spacing (error icon to bottom edge)"
+    },
+    {
+      "file": "tag.json",
+      "index": 43,
+      "kind": "multi-part",
+      "stored": "Spacing (start/end edges)",
+      "derived": "Spacing (start edge to label)"
+    },
+    {
+      "file": "text-area.json",
+      "index": 20,
+      "kind": "multi-part",
+      "stored": "Spacing (start/end edge to value)",
+      "derived": "Spacing (start edge to value)"
+    },
+    {
+      "file": "text-area.json",
+      "index": 65,
+      "kind": "endpoint-wording",
+      "stored": "Spacing (alert icon to end edge)",
+      "derived": "Spacing (error icon to end edge)"
+    },
+    {
+      "file": "text-field.json",
+      "index": 25,
+      "kind": "multi-part",
+      "stored": "Spacing (start/end edge to value)",
+      "derived": "Spacing (start edge to value)"
+    },
+    {
+      "file": "text-field.json",
+      "index": 77,
+      "kind": "multi-part",
+      "stored": "Spacing (top/bottom edge to validation icon)",
+      "derived": "Spacing (top edge to validation marker)"
+    }
+  ]
+}

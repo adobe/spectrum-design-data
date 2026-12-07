@@ -13,7 +13,7 @@
   "impliesState": { "isIndeterminate": "selected" },
   "derived": [
     {
-      "context": "Spacing (top edge to control)",
+      "context": "Spacing (top edge to box)",
       "property": "space-between",
       "part": "box",
       "from": "(height - label.lineHeight) / 2"
@@ -49,7 +49,7 @@
         "gap": {
           "relationship": {
             "property": "space-between",
-            "between": { "from": "control", "to": "label" }
+            "between": { "from": "box", "to": "label" }
           }
         },
         "pressDifference": {

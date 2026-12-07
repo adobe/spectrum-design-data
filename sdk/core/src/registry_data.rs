@@ -982,7 +982,7 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     {
       "id": "footer",
       "label": "Footer",
-      "description": "Footer section",
+      "description": "Footer section: the area at the bottom of a component that holds its closing text or controls",
       "usedIn": ["tokens"]
     },
     {
@@ -1301,7 +1301,7 @@ const ANATOMY_TERMS_JSON: &str = r##"{
     {
       "id": "actions",
       "label": "Actions",
-      "description": "Group of action controls within a list item or tree node (action buttons, icon buttons)",
+      "description": "Group of action controls within a list item, tree node, accordion header or tag group (action buttons, icon buttons)",
       "aliases": ["direct-actions"],
       "usedIn": ["s2-docs"]
     },
@@ -3335,6 +3335,11 @@ const QUALIFIERS_JSON: &str = r##"{
       "id": "has-stepper",
       "label": "Has stepper",
       "description": "Configuration where the in-field stepper buttons are shown; inverse of the hideStepper component option."
+    },
+    {
+      "id": "hero-image",
+      "label": "Hero image",
+      "description": "Configuration where the card leads with a large hero image, which sets a taller minimum height."
     }
   ]
 }

@@ -88,8 +88,8 @@
       "description": "Semver bump."
     },
     "class": {
-      "enum": ["visual", "api", "documentation"],
-      "description": "visual: how the component looks or behaves (values, bindings, recipes). api: options, option values, states, anatomy, relationships present or removed, lifecycle. documentation: descriptions, document blocks, rationale. Metadata-class changes (legacy keys, ids, ordering, implementations, spec bookkeeping) are not entries; see commitChanges.metadata."
+      "enum": ["visual", "api", "documentation", "identity"],
+      "description": "visual: how the component looks or behaves (values, bindings, recipes). api: options, option values, states, anatomy, relationships present or removed, lifecycle. documentation: descriptions, document blocks, rationale. identity: a relationship's recipe-selection key changed (scope.part, scope.between, scope.property, scope.attribute, scope.ordinal, or a legacy contextPart), so recipe selectors naming the old key stop resolving; entries written before this class existed record such changes as api. Metadata-class changes (legacy keys, ids, ordering, implementations, spec bookkeeping) are not entries; see commitChanges.metadata."
     },
     "change": {
       "enum": [
