@@ -124,27 +124,13 @@
             "priority": 1
           }
         ],
-        "fill": [
-          {
-            "relationship": { "property": "color", "part": "box" }
-          },
-          {
-            "when": {
-              "options": {
-                "isSelected": true
-              }
-            },
-            "relationship": { "property": "background-color", "part": "box" }
-          },
-          {
-            "when": {
-              "facets": {
-                "checked": "indeterminate"
-              }
-            },
-            "relationship": { "property": "background-color", "part": "box" }
+        "fill": {
+          "relationship": {
+            "property": "color",
+            "attribute": "background",
+            "part": "box"
           }
-        ],
+        },
         "stroke": {
           "relationship": { "property": "content-color", "part": "box" }
         }
@@ -226,7 +212,11 @@
           }
         ],
         "color": {
-          "relationship": { "property": "color", "part": "box" }
+          "relationship": {
+            "property": "color",
+            "attribute": "content",
+            "part": "checkmark"
+          }
         }
       }
     },
@@ -306,7 +296,11 @@
           }
         ],
         "color": {
-          "relationship": { "property": "color", "part": "box" }
+          "relationship": {
+            "property": "color",
+            "attribute": "content",
+            "part": "dash"
+          }
         }
       }
     },

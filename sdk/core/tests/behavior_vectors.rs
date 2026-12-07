@@ -326,7 +326,7 @@ fn facet_conditions_compile_to_the_equivalent_option_conditions() {
     let mut recipe = faceted.clone();
     let mut count = 0;
     rewrite_to_options(&mut recipe, &mut count);
-    assert_eq!(count, 5, "pressed (3) and indeterminate (2)");
+    assert_eq!(count, 4, "pressed (3) and indeterminate (1)");
     assert_ne!(recipe, faceted);
     let want =
         without_empty_options(compile_recipe(&g, &recipe, "checkbox", &[mode.clone()]).unwrap());

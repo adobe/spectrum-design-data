@@ -133,17 +133,7 @@
           {
             "relationship": {
               "property": "color",
-              "part": "control"
-            }
-          },
-          {
-            "when": {
-              "facets": {
-                "checked": "checked"
-              }
-            },
-            "relationship": {
-              "property": "background-color",
+              "attribute": "background",
               "part": "control"
             }
           },
@@ -196,7 +186,8 @@
         "fill": {
           "relationship": {
             "property": "color",
-            "part": "control"
+            "attribute": "background",
+            "part": "selection-indicator"
           }
         }
       }

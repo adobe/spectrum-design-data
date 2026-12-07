@@ -171,7 +171,8 @@
     "scope": {
       "component": "checkbox",
       "part": "box",
-      "property": "background-color",
+      "property": "color",
+      "attribute": "background",
       "options": {
         "anyOf": [
           {
@@ -192,7 +193,8 @@
     "scope": {
       "component": "checkbox",
       "part": "box",
-      "property": "background-color",
+      "property": "color",
+      "attribute": "background",
       "options": {
         "anyOf": [
           {
@@ -213,7 +215,8 @@
     "scope": {
       "component": "checkbox",
       "part": "box",
-      "property": "background-color",
+      "property": "color",
+      "attribute": "background",
       "options": {
         "anyOf": [
           {
@@ -234,7 +237,8 @@
     "scope": {
       "component": "checkbox",
       "part": "box",
-      "property": "background-color",
+      "property": "color",
+      "attribute": "background",
       "options": {
         "anyOf": [
           {
@@ -775,7 +779,12 @@
     "scope": {
       "component": "checkbox",
       "part": "box",
-      "property": "color"
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isSelected": false,
+        "isIndeterminate": false
+      }
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -786,7 +795,12 @@
     "scope": {
       "component": "checkbox",
       "part": "box",
-      "property": "color"
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isSelected": false,
+        "isIndeterminate": false
+      }
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -797,7 +811,12 @@
     "scope": {
       "component": "checkbox",
       "part": "box",
-      "property": "color"
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isSelected": false,
+        "isIndeterminate": false
+      }
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -875,7 +894,8 @@
     "scope": {
       "component": "checkbox",
       "part": "box",
-      "property": "background-color",
+      "property": "color",
+      "attribute": "background",
       "options": {
         "anyOf": [
           {
@@ -897,7 +917,8 @@
     "scope": {
       "component": "checkbox",
       "part": "box",
-      "property": "background-color",
+      "property": "color",
+      "attribute": "background",
       "options": {
         "anyOf": [
           {
@@ -921,7 +942,8 @@
     "scope": {
       "component": "checkbox",
       "part": "box",
-      "property": "background-color",
+      "property": "color",
+      "attribute": "background",
       "options": {
         "anyOf": [
           {
@@ -945,7 +967,8 @@
     "scope": {
       "component": "checkbox",
       "part": "box",
-      "property": "background-color",
+      "property": "color",
+      "attribute": "background",
       "options": {
         "anyOf": [
           {
@@ -969,7 +992,8 @@
     "scope": {
       "component": "checkbox",
       "part": "box",
-      "property": "background-color",
+      "property": "color",
+      "attribute": "background",
       "options": {
         "anyOf": [
           {
@@ -1078,7 +1102,8 @@
     "scope": {
       "component": "checkbox",
       "part": "box",
-      "property": "background-color",
+      "property": "color",
+      "attribute": "background",
       "options": {
         "anyOf": [
           {
@@ -1101,7 +1126,8 @@
     "scope": {
       "component": "checkbox",
       "part": "box",
-      "property": "background-color",
+      "property": "color",
+      "attribute": "background",
       "options": {
         "anyOf": [
           {
@@ -1124,7 +1150,8 @@
     "scope": {
       "component": "checkbox",
       "part": "box",
-      "property": "background-color",
+      "property": "color",
+      "attribute": "background",
       "options": {
         "anyOf": [
           {
@@ -1147,7 +1174,8 @@
     "scope": {
       "component": "checkbox",
       "part": "box",
-      "property": "background-color",
+      "property": "color",
+      "attribute": "background",
       "options": {
         "anyOf": [
           {
@@ -1812,5 +1840,77 @@
     "contextRole": ["label"],
     "$ref": "80beb678-586c-4277-9db0-1ab373ec8f80",
     "uuid": "7e7178a7-5ab9-51d2-afc2-2dfd38ff1e65"
+  },
+  {
+    "scope": {
+      "component": "checkbox",
+      "part": "checkmark",
+      "property": "color",
+      "attribute": "content"
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "a8c6363c-5297-41e3-ad76-1b6d0d3a3cc9",
+    "uuid": "26c1bc11-fd66-4f99-bd2b-f6b0c0de079c"
+  },
+  {
+    "scope": {
+      "component": "checkbox",
+      "part": "dash",
+      "property": "color",
+      "attribute": "content"
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "a8c6363c-5297-41e3-ad76-1b6d0d3a3cc9",
+    "uuid": "2f7a1318-4f46-4c5d-914c-e955958756bc"
+  },
+  {
+    "scope": {
+      "component": "checkbox",
+      "part": "checkmark",
+      "property": "color",
+      "attribute": "content"
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "ac61b090-d356-4f7f-ac6d-b4f20617c9e3",
+    "uuid": "ba797edb-82c8-4119-b3ca-f909f695f01e"
+  },
+  {
+    "scope": {
+      "component": "checkbox",
+      "part": "dash",
+      "property": "color",
+      "attribute": "content"
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "ac61b090-d356-4f7f-ac6d-b4f20617c9e3",
+    "uuid": "4b6dec3f-23e6-43e3-bd37-b750dd685469"
+  },
+  {
+    "scope": {
+      "component": "checkbox",
+      "part": "checkmark",
+      "property": "color",
+      "attribute": "content"
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "0906f3b2-74a9-4012-9e26-4d8f68f0eba9",
+    "uuid": "a7aba08f-af14-48c0-b703-785afc0cbde6"
+  },
+  {
+    "scope": {
+      "component": "checkbox",
+      "part": "dash",
+      "property": "color",
+      "attribute": "content"
+    },
+    "context": "Icon",
+    "contextRole": ["icon"],
+    "$ref": "0906f3b2-74a9-4012-9e26-4d8f68f0eba9",
+    "uuid": "f05b9c79-dee6-4dad-beb7-4548a58433df"
   }
 ]
