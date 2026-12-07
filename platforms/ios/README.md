@@ -57,8 +57,17 @@ taken from the `designName:` metadata of `Sources/SpectrumTokens/GeneratedFiles/
 its `legacyKey`: 952 live names match token records, 394 match only a live relationship record, 550 match only a
 deprecated relationship record, and 206 match neither. `formatting.casing` stays `camelCase`.
 
-- `exclude` (74 name-key queries and 60 `uuid` queries) removes the 658 foundation token records iOS does not
-  ship, plus the 496 wireframe records (`colorScheme=wireframe`). iOS ships only light and dark.
+- `includeNames` points at `include-names.json`: the 968 foundation token legacy keys iOS ships. The manifest
+  declares what iOS uses instead of excluding what it does not, so a token added to the foundation does not ship
+  to iOS until iOS uses it. The list is the names in `usage.json` (the independent record of the generated Swift
+  token names at a release tag) that are foundation token legacy keys, sorted. The other usage names have no
+  foundation token record: they match relationship records only, or nothing, and are covered by the relationship
+  removals and the extension records below. `includeNames` narrows foundation token records only: the records
+  this platform adds itself (`extensions/tokens`, 1,377 of them) are never filtered by it.
+- `exclude` keeps one entry, `colorScheme=wireframe`, which removes the 496 wireframe records. It is a mode-level
+  query, not a name, so `includeNames` cannot express it: iOS ships only light and dark, and a declared name would
+  otherwise pull in its wireframe variants (a legacy key covers every variant of a record). The 134 name-key and
+  `uuid` excludes it replaces are gone; 2,984 records remain, as before.
 - `extensions/relationships/ios-unshipped.json` removes the 88 live relationship records iOS has no name for.
 - `extensions/tokens/ios-only.tokens.json` holds 194 of the 206 names with no foundation record: 79 colors (14
   alias a foundation color and follow the color scheme), 105 measurements, font sizes, a font family and weight,
@@ -117,44 +126,30 @@ The baseline only shrinks: a new gap fails the guard, and so does a listed gap t
   record matches it and it has no extension record.
 - Deprecated iOS names with no foundation record (28, for example `charteuse-*`) get no new extension record;
   the imported data already covers the `charteuse-*` colors.
-- The tests assert an exact record count (2,984), so a foundation PR that adds or removes a token record also
-  updates this platform's test.
-- Broad excludes remove every foundation token with that name key, including tokens added later. The ones that
-  match 7 or more records today (40 more match fewer):
-  - `colorScheme=wireframe`: 496 records
-  - `colorFamily=transparent-neutral`: 54 records
-  - `colorFamily=transparent-neutral-inverse`: 54 records
-  - `structure=container`: 54 records
-  - `structure=base`: 52 records
-  - `property=line-height`: 36 records
-  - `anatomy=visual`: 34 records
-  - `property=typography`: 30 records
-  - `property=minimum-width`: 27 records
-  - `size=xxl`: 26 records
-  - `anatomy=bar`: 23 records
-  - `property=minimum-height`: 21 records
-  - `property=padding`: 21 records
-  - `anatomy=list-item`: 20 records
-  - `structure=banner`: 19 records
-  - `colorFamily=transparent-static-black`: 18 records
-  - `colorFamily=transparent-static-white`: 18 records
-  - `structure=accessory`: 18 records
-  - `anatomy=workflow-icon`: 16 records
-  - `density=spacious`: 15 records
-  - `size=xxxl`: 14 records
-  - `structure=list`: 13 records
-  - `density=compact`: 12 records
-  - `icon=ui`: 12 records
-  - `scaleIndex=350`: 11 records
-  - `structure=group`: 11 records
-  - `icon=add`: 10 records
-  - `scaleIndex=750`: 10 records
-  - `anatomy=control`: 9 records
-  - `scaleIndex=125`: 9 records
-  - `scaleIndex=150`: 9 records
-  - `scaleIndex=950`: 9 records
-  - `icon=drag-handle`: 8 records
-  - `property=aspect-ratio`: 8 records
+- The applied record count is 2,984 today. The test derives it from the data (declared names, the wireframe
+  exclude and the platform's own records), so a foundation PR that adds or removes a token record needs no test edit.
+- A name iOS uses that the foundation renames or removes fails SPEC-133 until `include-names.json` is
+  regenerated. A new iOS release is picked up by refreshing `usage.json` and then the names file.
+- The wireframe exclude is the one query that stays: it removes every wireframe record, including ones added later.
+- 11 shipped names have no applied manifest record (the 6 `button-*-icon-only-*` names, `h-gap`, `h-padding`,
+  `v-padding`, `semantic-accent-default` and the stray-character name). They are an extension-record gap, not part
+  of `includeNames`, and are tracked separately.
+- `design-data platform eject` does not write `include-names.json` yet, so an ejected iOS manifest keeps the
+  `includeNames` path but not the file (a CLI gap tracked separately).
+
+A CLI released before `includeNames` ignores the field without an error and ships every foundation record. Use
+design-data-cli 0.63.21 or later; older CLIs ignore `includeNames` and ship everything. The manifest has no
+minimum-CLI field.
+
+### Refreshing the names
+
+`include-names.json` is derived from `usage.json`, never from the applied manifest:
+
+```sh
+node tools/platform-usage/usage-extract.mjs --only ios   # refresh usage.json (optional)
+node tools/platform-usage/include-names.mjs --platform ios --cli path/to/design-data   # rewrite include-names.json
+node tools/platform-usage/include-names.mjs --platform ios --check --cli path/to/design-data   # exit 2 when stale
+```
 
 Check it with `node --test .github/scripts/ios-manifest-tokens.test.mjs` (needs `moon run sdk:build`).
 

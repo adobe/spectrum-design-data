@@ -203,7 +203,7 @@ The schedule uses `--require-all`, so a missing mobile clone shows up as exit 2 
 Writes `platforms/<platform>/include-names.json` (`{"tokens": [...]}`, sorted): the names in the platform's committed `usage.json` that are foundation token legacy keys, read with `dump-legacy-keys` from `--cli`. It is the source of the manifest's `includeNames`.
 
 ```bash
-node tools/platform-usage/include-names.mjs --cli path/to/design-data          # write (default platform web-components; `--platform react-spectrum` for React Spectrum)
+node tools/platform-usage/include-names.mjs --cli path/to/design-data          # write (default platform web-components; `--platform react-spectrum`, `--platform ios`)
 node tools/platform-usage/include-names.mjs --check --cli path/to/design-data  # write nothing; exit 2 when stale
 ```
 
