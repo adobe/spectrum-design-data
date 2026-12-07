@@ -87,7 +87,8 @@
     "scope": {
       "component": "coach-indicator",
       "part": "ring",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Indicator",
     "contextRole": ["control"],
@@ -110,6 +111,7 @@
       "component": "coach-indicator",
       "part": "ring",
       "property": "color",
+      "attribute": "border",
       "options": {
         "staticColor": "white"
       }
@@ -123,7 +125,8 @@
     "scope": {
       "component": "coach-indicator",
       "part": "ring",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "85be576c-6810-4971-9748-e558384b903d",
