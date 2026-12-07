@@ -61,11 +61,9 @@ impl ValidationRule for Rule {
                     "contextRole '{bad}' is not in the relationship-contexts registry"
                 ))
             } else {
-                // With no part or qualifier, a `between` gives the bracket: `a to b`.
-                let between = raw.pointer("/scope/between").and_then(|b| {
-                    let end = |k: &str| b.get(k).and_then(Value::as_str);
-                    Some(format!("{} to {}", end("from")?, end("to")?))
-                });
+                // With no part or qualifier, a `between` gives the bracket: `a to b`, hyphens read as
+                // spaces (the derivation SPEC-134 shares).
+                let between = crate::context_string::between_bracket(raw);
                 let detail = part.or(qualifier).or(between.as_deref());
                 match (s("context"), ctx.registry.derive_context(&roles, detail)) {
                     (Some(c), Some(d)) if !ctx.registry.context_agrees(c, &roles, detail) => {
@@ -137,6 +135,16 @@ mod tests {
             |context: &str| json!({"scope": scope, "context": context, "contextRole": ["spacing"]});
         assert_eq!(run(rec("Spacing (control to label)")), 0);
         assert_eq!(run(rec("Spacing (label to control)")), 1);
+    }
+
+    #[test]
+    fn a_hyphenated_between_endpoint_reads_as_words() {
+        let scope = json!({"component": "tag", "property": "space-between",
+            "between": {"from": "section-header", "to": " row "}});
+        let rec =
+            |context: &str| json!({"scope": scope, "context": context, "contextRole": ["spacing"]});
+        assert_eq!(run(rec("Spacing (section header to row)")), 0);
+        assert_eq!(run(rec("Spacing (section-header to row)")), 1);
     }
 
     #[test]

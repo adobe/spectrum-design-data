@@ -11,7 +11,7 @@
 //! SPEC-134: relationship-context-matches-derived
 //!
 //! Warning. The `context` string of a live relationship record that has a `contextRole` and a
-//! `scope.between` MUST equal the string derived from them (`crate::context_string`): the role
+//! `scope.between` SHOULD equal the string derived from them (`crate::context_string`): the role
 //! labels, then `(from to to)` with each endpoint's hyphens read as spaces. A record with no
 //! derivable label is not checked, and a deprecated record (`lifecycle.deprecatedIn`) is a frozen
 //! archive and is skipped. Held at a baseline by `tests/recipe_lint_baseline.rs`.
@@ -46,7 +46,7 @@ impl ValidationRule for Rule {
                     r,
                     "context",
                     format!(
-                        "Relationship record {} has context '{}', but contextRole and scope.between derive '{derived}' ({})",
+                        "Relationship record {} has context '{}', but contextRole and scope.between derive '{derived}' ({}); change the context together with any contextQualifier or contextPart that repeats its bracket",
                         r.index,
                         stored.trim(),
                         kind.as_str()
@@ -67,7 +67,7 @@ mod tests {
 
     use super::Rule;
 
-    fn count(rec: Value) -> usize {
+    fn diagnostics(rec: Value) -> Vec<crate::report::Diagnostic> {
         let mut raw = json!({"scope": {"component": "x", "property": "gap",
             "between": {"from": "icon", "to": "label"}}, "$ref": "t", "contextRole": ["spacing"]});
         for (k, v) in rec.as_object().unwrap() {
@@ -81,7 +81,32 @@ mod tests {
             registry: RegistryData::embedded(),
             manifest: None,
         };
-        Rule.validate(&ctx).len()
+        Rule.validate(&ctx)
+    }
+
+    fn count(rec: Value) -> usize {
+        diagnostics(rec).len()
+    }
+
+    #[test]
+    fn the_diagnostic_points_at_the_context() {
+        let d = diagnostics(json!({"context": "Spacing (label to icon)"}));
+        assert_eq!(d[0].instance_path.as_deref(), Some("/0/context"));
+        assert!(d[0].message.contains("'Spacing (label to icon)'"));
+        assert!(d[0]
+            .message
+            .contains("change the context together with any contextQualifier"));
+        let d = diagnostics(json!({"context": "  Spacing (label to icon) "}));
+        assert!(d[0].message.contains("context 'Spacing (label to icon)',"));
+    }
+
+    #[test]
+    fn the_name_is_the_one_in_rules_yaml() {
+        let yaml = include_str!("../../../../../packages/design-data-spec/rules/rules.yaml");
+        let at = yaml.find("id: SPEC-134").unwrap();
+        let line = yaml[at..].lines().nth(1).unwrap().trim();
+        assert_eq!(line, format!("name: {}", Rule.name()));
+        assert_eq!(Rule.id(), "SPEC-134");
     }
 
     #[test]

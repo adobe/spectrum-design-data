@@ -11,7 +11,11 @@
 //! The mismatch report for SPEC-134: how many live relationship records carry a `context`
 //! that differs from the one derived from `contextRole` and `scope.between`, per component and
 //! per kind, with a sample. It sizes the migration that would make the strings follow the
-//! derivation. The committed copy is `tests/fixtures/context-string-report.json`; the test fails
+//! derivation. The mismatches are not bugs: the derived string is sometimes worse than the stored
+//! one (`value to alert icon` derives as `segment to error icon`, `vertically, between tree view
+//! items` as `row to row`), so each one is a review item for the migration. `fieldEqualsStoredBracket`
+//! counts the mismatches whose `contextQualifier` or `contextPart` repeats the stored bracket: for
+//! those the string and that field change together. The committed copy is `tests/fixtures/context-string-report.json`; the test fails
 //! when the data and the report disagree, and the report's total must equal the SPEC-134 baseline
 //! in `tests/fixtures/components/*/baselines.json`.
 //!
@@ -53,6 +57,7 @@ fn report() -> Value {
         "noLabel": r.no_label,
         "matched": r.matched,
         "mismatched": r.mismatches.len(),
+        "fieldEqualsStoredBracket": r.field_equals_bracket,
         "perKind": r.per_kind(),
         "perComponent": r.per_component(),
         "sample": sample,

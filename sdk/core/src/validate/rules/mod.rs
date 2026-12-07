@@ -54,7 +54,7 @@ mod spec043;
 // inspects the on-disk directory layout before the graph is built. See
 // `crate::validate::dataset_structure` and `validate::validate_dataset`.
 mod behavior_util;
-mod color_util;
+pub(crate) mod color_util;
 mod deviation_util;
 pub mod manifest_bindings;
 pub mod manifest_extensions;

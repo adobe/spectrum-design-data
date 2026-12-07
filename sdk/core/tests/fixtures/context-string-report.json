@@ -3,10 +3,11 @@
   "noLabel": 4261,
   "matched": 141,
   "mismatched": 874,
+  "fieldEqualsStoredBracket": 874,
   "perKind": {
-    "endpoint-wording": 315,
+    "endpoint-wording": 290,
     "endpoints-swapped": 5,
-    "multi-part": 537,
+    "multi-part": 562,
     "role-wording": 17
   },
   "perComponent": {
@@ -84,7 +85,7 @@
     {
       "file": "breadcrumbs.json",
       "index": 35,
-      "kind": "endpoint-wording",
+      "kind": "multi-part",
       "stored": "Spacing (top and bottom edge to separator icon)",
       "derived": "Spacing (bottom edge to separator)"
     },

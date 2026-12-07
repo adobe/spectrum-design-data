@@ -809,10 +809,12 @@ mod validation_conformance {
                 let re = Regex::new(pattern)
                     .unwrap_or_else(|e| panic!("{case}: invalid message_pattern {pattern:?}: {e}"));
 
+                let path = expected_err.get("instance_path").and_then(|v| v.as_str());
                 let matched = diagnostics.iter().any(|d| {
                     d.rule_id.as_deref() == Some(rule_id)
                         && severity_str(&d.severity) == severity
                         && re.is_match(&d.message)
+                        && path.is_none_or(|p| d.instance_path.as_deref() == Some(p))
                 });
 
                 if !matched {
@@ -891,11 +893,12 @@ mod validation_conformance {
                 }
             }
             // The relations example is valid for every kind: SPEC-126 must not warn on it.
-            if case == "SPEC-126" {
-                for d in diagnostics
-                    .iter()
-                    .filter(|d| d.rule_id.as_deref() == Some("SPEC-126"))
-                {
+            // The derived-context example must not warn under SPEC-134 or SPEC-090.
+            if case == "SPEC-126" || case == "SPEC-134" {
+                for d in diagnostics.iter().filter(|d| {
+                    d.rule_id.as_deref() == Some(case.as_str())
+                        || (case == "SPEC-134" && d.rule_id.as_deref() == Some("SPEC-090"))
+                }) {
                     failures.push(format!("{case}: unexpected {}", d.message));
                 }
             }

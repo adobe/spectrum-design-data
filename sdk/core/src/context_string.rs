@@ -22,13 +22,14 @@ use serde_json::Value;
 
 use crate::graph::RelationshipRecord;
 use crate::registry::{split_context, RegistryData};
+use crate::validate::rules::color_util::is_deprecated;
 
 /// Why a stored context differs from the derived one, most specific first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum MismatchKind {
     /// The stored bracket names the endpoints the other way round.
     EndpointsSwapped,
-    /// The stored bracket joins several endpoints (`start/end edges`).
+    /// The stored bracket joins several endpoints (`start/end edges`, `top and bottom edge`).
     MultiPart,
     /// The stored string has no bracket.
     NoBracket,
@@ -57,22 +58,29 @@ fn words(id: &str) -> String {
     id.replace('-', " ")
 }
 
-/// The derived context of a record, or `None` when it has no label.
-pub fn derive(registry: &RegistryData, raw: &Value) -> Option<String> {
-    let roles: Vec<&str> = raw
-        .get("contextRole")?
-        .as_array()?
-        .iter()
-        .filter_map(Value::as_str)
-        .collect();
+/// The bracket `from to to` of a record's `scope.between`, each endpoint trimmed with its hyphens
+/// read as spaces, or `None` when an endpoint is missing or blank. SPEC-090 and SPEC-134 share it.
+pub fn between_bracket(raw: &Value) -> Option<String> {
     let end = |k: &str| {
         raw.pointer("/scope/between")
             .and_then(|b| b.get(k))
             .and_then(Value::as_str)
+            .map(str::trim)
             .filter(|s| !s.is_empty())
     };
-    let bracket = format!("{} to {}", words(end("from")?), words(end("to")?));
-    registry.derive_context(&roles, Some(&bracket))
+    Some(format!("{} to {}", words(end("from")?), words(end("to")?)))
+}
+
+/// The derived context of a record, or `None` when it has no label (no `contextRole`, a role
+/// that is not a string, or no complete `scope.between`).
+pub fn derive(registry: &RegistryData, raw: &Value) -> Option<String> {
+    let roles = raw
+        .get("contextRole")?
+        .as_array()?
+        .iter()
+        .map(Value::as_str)
+        .collect::<Option<Vec<&str>>>()?;
+    registry.derive_context(&roles, Some(&between_bracket(raw)?))
 }
 
 /// How `stored` differs from `derived`, or `None` when it does not.
@@ -92,7 +100,7 @@ pub fn classify(stored: &str, derived: &str) -> Option<MismatchKind> {
     if s_head == d_head && swapped.as_deref() == Some(s_detail) {
         return Some(MismatchKind::EndpointsSwapped);
     }
-    if s_detail.contains('/') {
+    if s_detail.contains('/') || s_detail.contains(" and ") {
         return Some(MismatchKind::MultiPart);
     }
     Some(match (s_head == d_head, Some(s_detail) == d_detail) {
@@ -120,6 +128,9 @@ pub struct Report {
     /// Of those, the ones with no derivable label.
     pub no_label: usize,
     pub matched: usize,
+    /// Mismatches whose `contextQualifier` or `contextPart` equals the stored bracket: fixing
+    /// the string means changing that field too (SPEC-090 compares them).
+    pub field_equals_bracket: usize,
     pub mismatches: Vec<(std::path::PathBuf, Mismatch)>,
 }
 
@@ -141,12 +152,6 @@ impl Report {
     }
 }
 
-fn is_deprecated(rel: &RelationshipRecord) -> bool {
-    rel.raw
-        .pointer("/lifecycle/deprecatedIn")
-        .is_some_and(|d| !d.is_null())
-}
-
 /// Checks every live record that has a `context`; a deprecated record is skipped.
 pub fn check(registry: &RegistryData, records: &[RelationshipRecord]) -> Report {
     let mut report = Report::default();
@@ -161,21 +166,30 @@ pub fn check(registry: &RegistryData, records: &[RelationshipRecord]) -> Report 
         };
         match classify(stored, &derived) {
             None => report.matched += 1,
-            Some(kind) => report.mismatches.push((
-                rel.file.clone(),
-                Mismatch {
-                    index: rel.index,
-                    component: rel
-                        .raw
-                        .pointer("/scope/component")
-                        .and_then(Value::as_str)
-                        .unwrap_or("?")
-                        .to_string(),
-                    stored: stored.trim().to_string(),
-                    derived,
-                    kind,
-                },
-            )),
+            Some(kind) => {
+                let bracket = split_context(stored).1;
+                let field = |k: &str| rel.raw.get(k).and_then(Value::as_str).map(str::trim);
+                if bracket.is_some()
+                    && (field("contextQualifier") == bracket || field("contextPart") == bracket)
+                {
+                    report.field_equals_bracket += 1;
+                }
+                report.mismatches.push((
+                    rel.file.clone(),
+                    Mismatch {
+                        index: rel.index,
+                        component: rel
+                            .raw
+                            .pointer("/scope/component")
+                            .and_then(Value::as_str)
+                            .unwrap_or("?")
+                            .to_string(),
+                        stored: stored.trim().to_string(),
+                        derived,
+                        kind,
+                    },
+                ))
+            }
         }
     }
     report
@@ -260,7 +274,14 @@ mod tests {
         )
         .is_none());
         assert!(derive(r, &json!({"contextRole": ["spacing"]})).is_none());
+        assert!(derive(
+            r,
+            &json!({"contextRole": ["spacing", 123], "scope": {"between": between}})
+        )
+        .is_none());
         for b in [
+            json!({"from": "icon", "to": "  "}),
+            json!({"from": " ", "to": "x"}),
             json!({"from": "icon"}),
             json!({"to": "icon"}),
             json!({}),
@@ -284,6 +305,12 @@ mod tests {
                 Some(MismatchKind::EndpointsSwapped),
             ),
             ("Spacing (start/end edges)", Some(MismatchKind::MultiPart)),
+            (
+                "Spacing (top and bottom edge to label)",
+                Some(MismatchKind::MultiPart),
+            ),
+            ("  Spacing (icon to label)  ", None),
+            ("Padding (label to icon)", Some(MismatchKind::BothWording)),
             ("Spacing", Some(MismatchKind::NoBracket)),
             ("Padding (icon to label)", Some(MismatchKind::RoleWording)),
             (
@@ -312,7 +339,8 @@ mod tests {
             ),
             rec(
                 1,
-                json!({"scope": scope, "contextRole": ["spacing"], "context": "Spacing (label to icon)"}),
+                json!({"scope": scope, "contextRole": ["spacing"], "context": "  Spacing (label to icon) ",
+                    "contextQualifier": "label to icon", "lifecycle": {"deprecatedIn": null}}),
             ),
             rec(
                 2,
@@ -335,6 +363,8 @@ mod tests {
             ),
             (3, 1, 1, 1)
         );
+        assert_eq!(r.field_equals_bracket, 1);
+        assert_eq!(r.mismatches[0].1.stored, "Spacing (label to icon)");
         assert_eq!(r.per_component().get("x"), Some(&1));
         assert_eq!(r.per_kind().get("endpoints-swapped"), Some(&1));
     }

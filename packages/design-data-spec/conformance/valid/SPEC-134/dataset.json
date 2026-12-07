@@ -17,10 +17,10 @@
         "property": "space-between",
         "between": {
           "from": "top-edge",
-          "to": "text"
+          "to": "disclosure-icon"
         }
       },
-      "context": "Spacing (top edge to text)",
+      "context": "Spacing (top edge to disclosure icon)",
       "contextRole": [
         "spacing"
       ],
@@ -44,7 +44,8 @@
       "uuid": "aaaaaaaa-0134-4000-8000-000000000102",
       "lifecycle": {
         "deprecatedIn": "3.0.0"
-      }
+      },
+      "contextQualifier": "start/end edges"
     },
     {
       "scope": {
