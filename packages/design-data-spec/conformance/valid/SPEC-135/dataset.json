@@ -1,0 +1,94 @@
+{
+  "tokens": [],
+  "components": [
+    {
+      "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/accordion.json",
+      "name": "accordion",
+      "displayName": "Accordion",
+      "meta": {
+        "category": "actions"
+      },
+      "anatomy": [
+        {
+          "name": "container"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "icon"
+        },
+        {
+          "name": "disclosure-icon"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "scope": {
+        "component": "accordion",
+        "property": "space-between",
+        "between": {
+          "from": "top-edge",
+          "to": "disclosure-icon"
+        }
+      },
+      "value": "4px",
+      "uuid": "aaaaaaaa-0135-4000-8000-000000000101"
+    },
+    {
+      "scope": {
+        "component": "accordion",
+        "property": "space-between",
+        "between": {
+          "from": "icon",
+          "to": "text"
+        }
+      },
+      "value": "4px",
+      "uuid": "aaaaaaaa-0135-4000-8000-000000000102",
+      "lifecycle": {
+        "deprecatedIn": "3.0.0"
+      }
+    },
+    {
+      "scope": {
+        "component": "accordion",
+        "property": "space-between"
+      },
+      "value": "4px",
+      "uuid": "aaaaaaaa-0135-4000-8000-000000000103",
+      "context": "Spacing (label to icon, icon to start edge)"
+    },
+    {
+      "scope": {
+        "component": "accordion",
+        "property": "space-between"
+      },
+      "value": "4px",
+      "uuid": "aaaaaaaa-0135-4000-8000-000000000104",
+      "context": "Spacing (top/bottom edge)"
+    },
+    {
+      "scope": {
+        "component": "accordion",
+        "property": "space-between",
+        "between": {
+          "from": "alert-icon",
+          "to": "label"
+        }
+      },
+      "value": "4px",
+      "uuid": "aaaaaaaa-0135-4000-8000-000000000105"
+    },
+    {
+      "scope": {
+        "component": "accordion",
+        "property": "space-between"
+      },
+      "value": "4px",
+      "uuid": "aaaaaaaa-0135-4000-8000-000000000106"
+    }
+  ]
+}

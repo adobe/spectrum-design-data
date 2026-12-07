@@ -1,0 +1,50 @@
+{
+  "tokens": [],
+  "components": [
+    {
+      "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/accordion.json",
+      "name": "accordion",
+      "displayName": "Accordion",
+      "meta": {
+        "category": "actions"
+      },
+      "anatomy": [
+        {
+          "name": "container"
+        },
+        {
+          "name": "label"
+        },
+        {
+          "name": "icon"
+        },
+        {
+          "name": "disclosure-icon"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "scope": {
+        "component": "accordion",
+        "property": "space-between",
+        "between": {
+          "from": "top-edge",
+          "to": "text"
+        }
+      },
+      "value": "4px",
+      "uuid": "aaaaaaaa-0135-4000-8000-000000000101"
+    },
+    {
+      "scope": {
+        "component": "accordion",
+        "property": "space-between"
+      },
+      "value": "4px",
+      "uuid": "aaaaaaaa-0135-4000-8000-000000000102",
+      "context": "Spacing (label to header)"
+    }
+  ]
+}

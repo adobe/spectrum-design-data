@@ -8,14 +8,14 @@
 // OF ANY KIND, either express or implied. See the License for the specific language
 // governing permissions and limitations under the License.
 
-//! The behavior runner in the browser: `design_data_core::behavior::{Model, Session, explore}`
+//! The behavior runner in the browser: `design_data_core::behavior::{Model, Session}`
 //! over JSON the page already has (a contract, the patterns it extends, the platform key
 //! bindings). No runner logic lives here: this crate parses JSON in and serializes JSON out.
 
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use design_data_core::behavior::{explore, Limits, Model, Session};
+use design_data_core::behavior::{Model, Session};
 use design_data_core::graph::BehaviorPatternRecord;
 use design_data_core::registry::RegistryData;
 use serde_json::{Map, Value};
@@ -89,17 +89,6 @@ impl Behavior {
         serde_json::to_string(self.0.state()).map_err(js)
     }
 
-    /// The state graph as JSON (`design-data behavior graph --format json`).
-    pub fn graph(&self, max_states: usize, max_depth: usize) -> Result<String, JsError> {
-        serde_json::to_string(&self.explore(max_states, max_depth)?).map_err(js)
-    }
-
-    /// The state graph as a standalone `<svg>` (`design-data behavior graph --format svg`).
-    #[wasm_bindgen(js_name = "graphSvg")]
-    pub fn graph_svg(&self, max_states: usize, max_depth: usize) -> Result<String, JsError> {
-        Ok(self.explore(max_states, max_depth)?.to_svg())
-    }
-
     /// Starts a run. `start_json` is a vector's `start` (`{}` for none); `bindings_json` is a
     /// platform's key bindings file, which an `input` step needs (`undefined` for none).
     pub fn session(
@@ -126,26 +115,6 @@ impl Behavior {
         )
         .map_err(js)?;
         Ok(Player { session })
-    }
-}
-
-impl Behavior {
-    fn explore(
-        &self,
-        max_states: usize,
-        max_depth: usize,
-    ) -> Result<design_data_core::behavior::Graph, JsError> {
-        explore(
-            &self.0,
-            RegistryData::for_behavior(),
-            &caps_of(None),
-            Limits {
-                max_states,
-                max_depth,
-                ..Limits::default()
-            },
-        )
-        .map_err(js)
     }
 }
 
