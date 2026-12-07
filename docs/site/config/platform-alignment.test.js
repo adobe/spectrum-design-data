@@ -596,3 +596,267 @@ test("a platform with no counts does not set the scale of the other bars", () =>
   assert.equal(widths.length, 8);
   assert.ok(Math.abs(widths.reduce((a, b) => a + b, 0) - 2 * 580) < 0.5);
 });
+
+const figmaFile = (over = {}) => ({
+  fileName: "S2 / Web",
+  version: "222",
+  lastModified: "2026-12-03T16:03:50.522Z",
+  matched: 3097,
+  valueMismatch: 22,
+  multiModeMismatch: 60,
+  figmaOnly: 76,
+  designDataOnly: 998,
+  compared: 3179,
+  share: 97.4,
+  ...over,
+});
+
+test("the Figma section shows each file's counts and says n/a for lines without it", () => {
+  const old = snap("2026-01-10", 5);
+  const cur = {
+    ...snap("2026-02-10", 5),
+    figma: { web: figmaFile(), ios: figmaFile({ fileName: "S2 / iOS" }) },
+  };
+  const html = renderPage([old, cur]);
+  assert.match(html, /<h2>Figma alignment<\/h2>/);
+  assert.match(html, /Report only, not a gate/);
+  assert.match(
+    html,
+    /<th scope="row">Web<\/th><td>97.4% [^]*?<\/td><td>S2 \/ Web<\/td><td>222<\/td>/,
+  );
+  assert.match(html, /3,097/);
+  assert.match(html, /97.4% <span class="pa-sub">\(3,097 of 3,179\)/);
+  assert.match(html, /<th scope="row">iOS<\/th>/);
+  // The older line has no Figma figures: its column reads n/a, never a number.
+  assert.match(html, /<td>n\/a<\/td><td>97.4%/);
+  assert.match(html, /role="region" aria-label="Figma alignment"/);
+  assert.match(
+    html,
+    /<caption>Figma files against design data, as of 2026-02-10/,
+  );
+});
+
+test("with no Figma figures anywhere the section says n/a and invents nothing", () => {
+  const html = renderPage([snap("2026-01-10", 5)]);
+  assert.match(html, /<h2>Figma alignment<\/h2>/);
+  assert.match(html, /n\/a: no snapshot records Figma figures yet/);
+  assert.doesNotMatch(html, /Share matched/);
+});
+
+test("when the newest line lacks Figma figures the page says whose figures it shows", () => {
+  const old = { ...snap("2026-01-10", 5), figma: { web: figmaFile() } };
+  const html = renderPage([old, snap("2026-02-10", 5)]);
+  assert.match(
+    html,
+    /The newest snapshot \(2026-02-10\) has no Figma figures \(n\/a\); the figures below are from 2026-01-10/,
+  );
+  assert.match(html, /as of 2026-01-10/);
+});
+
+test("hostile Figma data is escaped and null or wrong types read n/a", () => {
+  const evil = '<img src=x onerror="a">';
+  const a = {
+    ...snap("2026-02-10", 5),
+    figma: {
+      [evil]: figmaFile({ fileName: evil, version: evil, lastModified: evil }),
+      web: figmaFile({
+        matched: null,
+        valueMismatch: "5",
+        multiModeMismatch: undefined,
+        share: "high",
+        fileName: null,
+        version: 7,
+      }),
+      ios: null,
+      android: "nope",
+    },
+  };
+  const b = { ...snap("2026-01-10", 5), figma: { [evil]: figmaFile() } };
+  const html = renderPage([a, b]);
+  assert.doesNotMatch(html, /<img/);
+  assert.doesNotMatch(html, /onerror="/);
+  assert.match(html, /&lt;img src=x onerror=&quot;a&quot;&gt;/);
+  assert.doesNotMatch(html, /undefined|NaN|null/);
+  assert.match(html, /<th scope="row">Web<\/th><td>n\/a<\/td><td>2% [^]*?<\/td><td>n\/a<\/td><td>n\/a<\/td>/);
+  assert.doesNotMatch(html, /\[object/);
+});
+
+test("the Figma tables scroll inside a region and the page narrows at 390 px", () => {
+  const html = renderPage([
+    { ...snap("2026-02-10", 5), figma: { web: figmaFile() } },
+  ]);
+  const regions = html.match(
+    /<div class="pa-scroll" role="region" aria-label="Figma alignment[^"]*" tabindex="0">/g,
+  );
+  assert.equal(regions.length, 2);
+  assert.match(html, /\.pa-scroll\{overflow-x:auto\}/);
+  assert.match(html, /@media \(max-width:640px\)/);
+  assert.equal(
+    (html.match(/<table/g) ?? []).length,
+    (html.match(/<\/table>/g) ?? []).length,
+  );
+});
+
+const rowOf = (html, label) =>
+  html.slice(html.indexOf("<h2>Figma alignment</h2>")).match(new RegExp(`<tr><th scope="row">${label}</th>.*?</tr>`))?.[0];
+
+test("the Figma table leads with the share, says n/a for design data only and states each basis", () => {
+  const cur = {
+    ...snap("2026-02-10", 5),
+    figma: {
+      web: figmaFile(),
+      ios: figmaFile({
+        fileName: "S2 / iOS",
+        designDataOnly: null,
+        skipped: 0,
+      }),
+    },
+  };
+  const html = renderPage([cur]);
+  assert.match(
+    html,
+    /<th scope="col">Platform<\/th><th scope="col">Matched, % of compared<\/th><th scope="col">Figma only, % of file<\/th><th scope="col">Figma file<\/th>/,
+  );
+  assert.match(rowOf(html, "iOS"), /<td>n\/a<\/td><\/tr>$/);
+  assert.match(rowOf(html, "Web"), /<td>998<\/td><\/tr>$/);
+  assert.match(
+    html,
+    /<strong>iOS:<\/strong> Compared with the tokens the iOS manifest resolves/,
+  );
+  assert.match(
+    html,
+    /<strong>Web:<\/strong> Compared with the whole foundation/,
+  );
+  assert.match(html, /not coverage figures/);
+  assert.match(html, /Design data only is n\/a for iOS and Android/);
+  assert.doesNotMatch(html, /<th scope="col">Skipped<\/th>/);
+  const withSkipped = renderPage([
+    { ...cur, figma: { web: figmaFile({ skipped: 3 }) } },
+  ]);
+  assert.match(withSkipped, /<th scope="col">Skipped<\/th>/);
+  assert.match(rowOf(withSkipped, "Web"), /<td>3<\/td><\/tr>$/);
+});
+
+test("the headline no longer claims every percentage is against the foundation count", () => {
+  const html = renderPage([snap("2026-01-10", 5)]);
+  assert.doesNotMatch(
+    html,
+    /Every percentage below is measured against that number/,
+  );
+  assert.match(
+    html,
+    /The shipped and used percentages below are measured against that number/,
+  );
+});
+
+test("prototype-chain ids render as plain data, never as inherited members", () => {
+  for (const id of ["constructor", "toString", "hasOwnProperty", "__proto__"]) {
+    const figma = JSON.parse(
+      `{${JSON.stringify(id)}: ${JSON.stringify(figmaFile())}}`,
+    );
+    const html = renderPage([{ ...snap("2026-02-10", 5), figma }]);
+    assert.doesNotMatch(html, /native code|\[object|function /, id);
+    assert.match(html, new RegExp(`<th scope="row">${id}</th><td>97.4%`), id);
+  }
+  // An own "__proto__" key in one line and none in another must not leak Object.prototype.
+  const a = {
+    ...snap("2026-01-10", 5),
+    figma: JSON.parse(`{"__proto__": ${JSON.stringify(figmaFile())}}`),
+  };
+  const b = { ...snap("2026-02-10", 5), figma: { web: figmaFile() } };
+  const html = renderPage([a, b]);
+  assert.doesNotMatch(html, /\[object|n\/a \(n\/a of n\/a\)/);
+  assert.match(rowOf(html, "__proto__"), /<td>97.4%.*<td>n\/a<\/td><\/tr>$/);
+  // A platform id that is a prototype member keeps its own name.
+  const p = renderPage([
+    { ...snap("2026-02-10", 5), platforms: { constructor: plat() } },
+  ]);
+  assert.doesNotMatch(p, /native code/);
+  // An array where the figma map should be is ignored.
+  assert.match(
+    renderPage([{ ...snap("2026-02-10", 5), figma: [figmaFile()] }]),
+    /no snapshot records Figma figures/,
+  );
+});
+
+test("non-finite numbers, zero compared and wrong types read n/a", () => {
+  const html = renderPage([
+    {
+      ...snap("2026-02-10", 5),
+      figma: {
+        web: figmaFile({
+          matched: Number.POSITIVE_INFINITY,
+          multiModeMismatch: Number.NaN,
+          share: Number.NaN,
+        }),
+        ios: figmaFile({ compared: 0, matched: 0, share: 0 }),
+        android: figmaFile({ share: "high" }),
+      },
+    },
+  ]);
+  assert.doesNotMatch(html, /Infinity|NaN|(?<![\d.])0% <span/);
+  assert.match(rowOf(html, "Web"), /<td>n\/a<\/td><td>2% [^]*?<\/td><td>S2/);
+  assert.match(rowOf(html, "iOS"), /<td>n\/a<\/td><td>n\/a<\/td><td>S2/);
+  assert.match(rowOf(html, "Android"), /<td>n\/a<\/td><td>2% [^]*?<\/td><td>S2/);
+});
+
+test("an empty string and a wrong type in a text field read n/a", () => {
+  const html = renderPage([
+    {
+      ...snap("2026-02-10", 5),
+      figma: { web: figmaFile({ fileName: "", version: "", lastModified: 5 }) },
+    },
+  ]);
+  assert.match(
+    rowOf(html, "Web"),
+    /<td>97.4% .*?<\/td><td>2% .*?<\/td><td>n\/a<\/td><td>n\/a<\/td><td>n\/a<\/td>/,
+  );
+});
+
+test("a hostile snapshot key in the newest line is escaped in the older-figures note", () => {
+  const evil = "<script>alert(1)</script>";
+  const old = { ...snap("2026-01-10", 5), figma: { web: figmaFile() } };
+  const newest = {
+    ...snap("2026-03-01", 5),
+    asOf: { repoSha: evil, cliVersion: "x" },
+    snapshot: evil,
+  };
+  delete newest.asOf.date;
+  const html = renderPage([old, newest]);
+  assert.doesNotMatch(html, /<script>alert/);
+  assert.match(
+    html,
+    /&lt;script&gt;alert\(1\)&lt;\/script&gt;\) has no Figma figures/,
+  );
+});
+
+test("the over-time table says each file has its own baseline", () => {
+  const html = renderPage([
+    { ...snap("2026-02-10", 5), figma: { web: figmaFile() } },
+  ]);
+  assert.match(
+    html,
+    /Each file has its own baseline: read a row across, never down/,
+  );
+});
+
+test("each row shows Figma only as a percent of the file next to the matched share", () => {
+  const html = renderPage([
+    {
+      ...snap("2026-02-10", 5),
+      figma: {
+        ios: figmaFile({ fileName: "S2 / iOS", matched: 351, valueMismatch: 0, multiModeMismatch: 6, compared: 357, share: 98.3, figmaOnly: 138, designDataOnly: null }),
+        android: figmaFile({ fileName: "S2 / Android", matched: 88, valueMismatch: 11, multiModeMismatch: 10, compared: 109, share: 80.7, figmaOnly: 37, designDataOnly: null }),
+        web: figmaFile(),
+        zero: figmaFile({ compared: 0, matched: 0, share: 0, figmaOnly: 5 }),
+        bad: figmaFile({ figmaOnly: Number.NaN }),
+      },
+    },
+  ]);
+  assert.match(rowOf(html, "iOS"), /<td>98.3% <span class="pa-sub">\(351 of 357\)<\/span><\/td><td>28% <span class="pa-sub">\(138 of 495\)<\/span><\/td>/);
+  assert.match(rowOf(html, "Android"), /<td>80.7% [^]*?<\/td><td>25% <span class="pa-sub">\(37 of 146\)/);
+  assert.match(rowOf(html, "Web"), /<td>97.4% [^]*?<\/td><td>2% <span class="pa-sub">\(76 of 3,255\)/);
+  assert.match(rowOf(html, "zero"), /<td>n\/a<\/td><td>n\/a<\/td><td>S2/);
+  assert.match(rowOf(html, "bad"), /<td>97.4% [^]*?<\/td><td>n\/a<\/td><td>S2/);
+  assert.match(html, /<strong>Figma only, % of file:<\/strong>/);
+});

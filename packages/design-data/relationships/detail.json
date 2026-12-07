@@ -390,7 +390,8 @@
     "scope": {
       "component": "detail",
       "part": "text",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Text",
     "contextRole": ["label"],

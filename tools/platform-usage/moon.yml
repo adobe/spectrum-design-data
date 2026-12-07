@@ -39,6 +39,10 @@ tasks:
     command: [node, include-names.mjs, --platform, react-spectrum, --check]
     options:
       runInCI: false
+  include-names-check-ios:
+    command: [node, include-names.mjs, --platform, ios, --check]
+    options:
+      runInCI: false
   # Needs FIGMA_TOKEN (env or the env file). GET requests only. Rewrites platforms/figma/*.figma.json and *.snapshot.json when a file's variables changed.
   figma-extract:
     command: [node, figma-extract.mjs]

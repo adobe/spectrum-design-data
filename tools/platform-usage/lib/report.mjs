@@ -19,7 +19,13 @@ import {
   stable,
   valueDiffs,
 } from "./metrics.mjs";
-import { latestSnapshot } from "./history.mjs";
+import { hasFigma, latestSnapshot } from "./history.mjs";
+import {
+  BASIS_NOTE,
+  DESIGN_DATA_ONLY_NOTE,
+  basisOf,
+  figmaOnlyPercent,
+} from "./figma-basis.mjs";
 import { liveNameIndex, shippedFromUsage, sourceTag } from "./shipped.mjs";
 
 export const SCHEMA_VERSION = 1;
@@ -307,6 +313,7 @@ export function buildReport(input) {
     asOf: { ...input.asOf, liveNonWireframeFoundationRecords: live.size },
     skippedPlatforms: input.skipped,
     notes,
+    ...(hasFigma(input.figma) ? { figma: input.figma } : {}),
     stalePlatforms: Object.keys(stale),
     platforms,
     pairwise: {
@@ -334,6 +341,97 @@ const src = (s) =>
     ? `usage.json ${s.ref} (${s.sha.slice(0, 9)}${s.date ? `, ${s.date}` : ""})`
     : "manifest-applied records (no usage.json)";
 const STALE = "STALE MANIFEST: figures not comparable";
+
+const FIGMA_ROWS = [
+  [
+    "Matched",
+    "matched",
+    "the design-data value equals the Figma value in every mode the file maps",
+  ],
+  [
+    "Value mismatch",
+    "valueMismatch",
+    "a single-mode token whose Figma value differs from design data",
+  ],
+  [
+    "Multi-mode mismatch",
+    "multiModeMismatch",
+    "a token that differs from design data in at least one of its modes",
+  ],
+  [
+    "Figma only",
+    "figmaOnly",
+    "a Figma variable with no design-data token of that name",
+  ],
+  [
+    "Design data only",
+    "designDataOnly",
+    "a design-data token with no Figma variable of that name (web file only)",
+  ],
+  [
+    "Skipped",
+    "skipped",
+    "a variable the diff could not compare (an unresolved alias, an unhandled type, or a mode it could not convert)",
+  ],
+];
+
+/** One table cell: no pipes or line breaks, at most 80 characters. */
+const mdCell = (v) => {
+  const t = String(v)
+    .replace(/[\r\n]+/g, " ")
+    .replace(/\|/g, "\\|");
+  return t.length > 80 ? `${t.slice(0, 79)}…` : t;
+};
+
+function figmaMarkdown(figma) {
+  const fids = Object.keys(figma).sort();
+  const L = ["## Figma alignment (report only)", ""];
+  L.push(
+    "Design intent in Figma against design data, read from the committed `platforms/figma/<id>.snapshot.json` files. It says what the Figma files hold, not what a platform ships, and nothing gates on it.",
+    "",
+  );
+  L.push(
+    `| Metric | ${fids.map(mdCell).join(" | ")} |`,
+    `| --- | ${fids.map(() => "---").join(" | ")} |`,
+  );
+  const row = (label, fn) =>
+    L.push(`| ${label} | ${fids.map((id) => fn(figma[id])).join(" | ")} |`);
+  row("Figma file", (x) => mdCell(`${x.fileName} (${x.fileKey})`));
+  row("File version", (x) => mdCell(x.version));
+  row("Last modified", (x) => mdCell(x.lastModified));
+  for (const [label, key] of FIGMA_ROWS) {
+    row(label, (x) => (x.counts[key] === null ? "n/a" : f(x.counts[key])));
+  }
+  row("Compared (matched + both mismatch kinds)", (x) => f(x.compared));
+  row("**Matched, share of compared**", (x) =>
+    x.compared > 0
+      ? `**${x.matchedShare}%** (${f(x.counts.matched)} of ${f(x.compared)})`
+      : "n/a (nothing compared)",
+  );
+  row("Figma only, % of file (outside the share)", (x) => {
+    const o = figmaOnlyPercent({ ...x.counts, compared: x.compared });
+    return o ? `${o.percent}% (${f(o.figmaOnly)} of ${f(o.of)})` : "n/a";
+  });
+  if (fids.some((id) => figma[id].unstableNames)) {
+    row("Names unstable, left out", (x) => f(x.unstableNames));
+  }
+  L.push("");
+  for (const [label, , text] of FIGMA_ROWS) L.push(`- ${label}: ${text}.`);
+  if (fids.some((id) => figma[id].unstableNames)) {
+    L.push(
+      "- Names unstable: entries that differed between two CLI runs are left out of the counts above.",
+    );
+  }
+  L.push("", "What each file is compared with:", "");
+  for (const id of fids)
+    L.push(`- ${mdCell(id)}: ${basisOf(id) || "not recorded"}`);
+  L.push("", BASIS_NOTE);
+  if (fids.some((id) => figma[id].counts.designDataOnly === null)) {
+    L.push("", DESIGN_DATA_ONLY_NOTE);
+  }
+  L.push("");
+  return L;
+}
 
 export function renderMarkdown(r) {
   const ids = Object.keys(r.platforms);
@@ -529,6 +627,7 @@ export function renderMarkdown(r) {
     }
     L.push("");
   }
+  if (hasFigma(r.figma)) L.push(...figmaMarkdown(r.figma));
   L.push("## Pairwise overlap (live, non-wireframe records)", "");
   L.push(
     "| A | B | Both | Union | Jaccard | Note |",
