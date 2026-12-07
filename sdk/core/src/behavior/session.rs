@@ -318,6 +318,8 @@ impl<'a> Session<'a> {
     ///   role does not bind, from the group's.
     /// * `{ "set": { "isOpen": true } }`: the host changes the contract's own options (a prop
     ///   change, not an intent). It raises nothing, and it cannot set an interaction flag.
+    /// * `{ "type": "b" }`: one printable character, the `typeahead` intent of a collection that
+    ///   declares `typeahead`.
     ///
     /// Errors: the contract does not handle the intent, a step with no intent, an item that does
     /// not exist, an `input` step with no bindings or an unbound role, a clock past one day, a
@@ -399,6 +401,25 @@ impl<'a> Session<'a> {
                 ));
             }
             dispatch(run, group, "timeout", None).map_err(at_step)?
+        } else if let Some(typed) = s.get("type") {
+            let ch = typed
+                .as_str()
+                .filter(|t| t.chars().count() == 1)
+                .and_then(|t| t.chars().next())
+                .filter(|c| !c.is_control())
+                .ok_or_else(|| {
+                    pick(
+                        &format!("`type` must be one printable character, got {typed}"),
+                        &format!(": `type` must be one printable character, got {typed}"),
+                    )
+                })?;
+            match group.as_mut().filter(|g| g.has_typeahead()) {
+                Some(g) if run.is_open() || !g.popup() => {
+                    g.typeahead(&run.facets(), ch, run.clock).map_err(at_step)?
+                }
+                Some(_) => Vec::new(),
+                None => dispatch(run, group, "typeahead", None).map_err(at_step)?,
+            }
         } else if let Some(input) = s.get("input") {
             let field = |f: &str| input.get(f).and_then(Value::as_str).unwrap_or_default();
             let bindings = self.bindings.as_deref().ok_or_else(|| {
@@ -511,6 +532,9 @@ impl<'a> Session<'a> {
                     g.focus_on_open().map_err(at_step)?;
                 }
             }
+        }
+        if let Some(g) = group.as_mut().filter(|g| g.popup() && !run.is_open()) {
+            g.clear_typed();
         }
         if let Some(g) = group.as_mut().filter(|g| g.virtual_focus()) {
             // The host keeps the focus on its part; the popup's item is only virtually focused,

@@ -65,7 +65,14 @@ fn failures(contract: &Value, vectors: &[Value], bindings: &Value) -> usize {
 
 #[test]
 fn the_popup_fixtures_pass_against_the_web_bindings() {
-    for name in ["menu", "listbox", "combobox"] {
+    for name in [
+        "menu",
+        "listbox",
+        "combobox",
+        "typeahead-menu",
+        "typeahead-listbox",
+        "typeahead-combobox",
+    ] {
         let (c, v) = fixture(name);
         assert!(v.len() >= 5, "{name}");
         assert_eq!(failures(&c, &v, &web()), 0, "{name}");
@@ -490,4 +497,111 @@ fn an_active_descendant_expectation_without_items_is_an_error() {
         "{:?}",
         r[0].status
     );
+}
+
+/// Every edit of the typeahead data, and the step itself, must fail a vector.
+#[test]
+fn a_broken_typeahead_fails_a_vector() {
+    for name in ["typeahead-menu", "typeahead-listbox", "typeahead-combobox"] {
+        let (c, v) = fixture(name);
+        let cases = [
+            ("/collection/typeahead/resetMs", json!(100)),
+            ("/collection/typeahead/resetMs", json!(1000)),
+            ("/collection/typeahead/option", json!("isSelected")),
+            (
+                "/collection/traversal/skip",
+                json!({ "facet": "disabled", "is": "false" }),
+            ),
+        ];
+        for (at, edit) in cases {
+            let mut c = c.clone();
+            set(&mut c, at, edit.clone());
+            assert!(
+                failures(&c, &v, &web()) > 0,
+                "{name} {at} = {edit} survived"
+            );
+        }
+        let mut no_typeahead = c.clone();
+        no_typeahead["collection"]
+            .as_object_mut()
+            .unwrap()
+            .remove("typeahead");
+        assert!(failures(&no_typeahead, &v, &web()) > 0, "{name}");
+    }
+}
+
+fn run_steps(name: &str, steps: Value) -> Vec<design_data_core::behavior::VectorResult> {
+    let (c, v) = fixture(name);
+    let mut vector = v[0].clone();
+    vector["steps"] = steps;
+    vector["expect"] = json!([{ "after": 1, "focused": 0 }]);
+    run_vectors_with(
+        &c,
+        &patterns(),
+        &[vector],
+        RegistryData::embedded(),
+        &all_capabilities(),
+        Some(&web()),
+        &[],
+    )
+}
+
+#[test]
+fn a_type_step_is_one_printable_character() {
+    for bad in [json!(""), json!("ab"), json!("\n"), json!(1), json!(null)] {
+        let r = run_steps("typeahead-menu", json!([{ "type": bad }]));
+        let Status::Fail(f) = &r[0].status else {
+            panic!("{bad} was accepted");
+        };
+        assert!(
+            f.join(" ").contains("one printable character"),
+            "{bad}: {f:?}"
+        );
+    }
+    let r = run_steps("typeahead-menu", json!([{ "type": " " }]));
+    assert!(
+        !format!("{:?}", r[0].status).contains("printable"),
+        "a space is printable"
+    );
+}
+
+#[test]
+fn a_type_step_on_a_collection_without_typeahead_does_nothing() {
+    let (mut c, mut v) = fixture("typeahead-menu");
+    c["collection"].as_object_mut().unwrap().remove("typeahead");
+    v.truncate(1);
+    v[0]["steps"] = json!([{ "type": "d" }]);
+    v[0]["expect"] = json!([{ "after": 1, "focused": 0 }]);
+    assert_eq!(failures(&c, &v, &web()), 0);
+}
+
+#[test]
+fn check_contract_reports_a_bad_typeahead() {
+    let (mut c, _) = fixture("typeahead-menu");
+    assert!(check_contract(&c, &patterns(), None)
+        .iter()
+        .all(|i| i.contains("no `pins`")));
+    c["collection"]["typeahead"]["option"] = json!("title");
+    let issues = check_contract(&c, &patterns(), None).join("\n");
+    assert!(issues.contains("item option 'title'"), "{issues}");
+    c["collection"]["typeahead"] = json!({ "option": "label", "resetMs": 0 });
+    let issues = check_contract(&c, &patterns(), None).join("\n");
+    assert!(issues.contains("typeahead.resetMs`"), "{issues}");
+}
+
+/// A collection that is not a popup has no open state: `type` always searches it.
+#[test]
+fn typeahead_searches_a_collection_that_is_not_a_popup() {
+    let (mut c, mut v) = fixture("typeahead-menu");
+    for k in ["overlay", "relations", "transitions"] {
+        c.as_object_mut().unwrap().remove(k);
+    }
+    for k in ["selectAndClose", "itemRole"] {
+        c["collection"].as_object_mut().unwrap().remove(k);
+    }
+    v.truncate(1);
+    v[0]["start"].as_object_mut().unwrap().remove("isOpen");
+    v[0]["steps"] = json!([{ "type": "d" }]);
+    v[0]["expect"] = json!([{ "after": 1, "focused": 5 }]);
+    assert_eq!(failures(&c, &v, &web()), 0);
 }
