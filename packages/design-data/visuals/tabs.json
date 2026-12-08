@@ -215,7 +215,8 @@
         "color": [
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "tab-item"
             }
           },
@@ -226,7 +227,8 @@
               }
             },
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "label"
             },
             "priority": 10
@@ -264,7 +266,8 @@
         "color": [
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "tab-item"
             }
           },
@@ -275,7 +278,8 @@
               }
             },
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "label"
             },
             "priority": 10
@@ -302,7 +306,8 @@
         "fill": [
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "background",
               "part": "tab-item"
             },
             "when": {

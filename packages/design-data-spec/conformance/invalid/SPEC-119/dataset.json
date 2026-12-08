@@ -70,6 +70,12 @@
     {
       "component": "checkbox",
       "extends": ["interactive"],
+      "composes": {
+        "popup": {
+          "component": "menu",
+          "when": { "facet": "ghost", "is": "true" }
+        }
+      },
       "state": ["isSelected", "isIndeterminate", "isDisabled"],
       "facets": {
         "checked": {
