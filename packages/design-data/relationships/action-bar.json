@@ -138,11 +138,12 @@
   {
     "scope": {
       "component": "action-bar",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isEmphasized": true
       },
-      "part": "container"
+      "part": "container",
+      "attribute": "background"
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -423,7 +424,8 @@
     "scope": {
       "component": "action-bar",
       "property": "color",
-      "part": "close-button"
+      "part": "close-button",
+      "attribute": "content"
     },
     "context": "Icon and Clear icon",
     "$ref": "9b799da8-2130-417e-b7ee-5e1154a89837",
@@ -481,7 +483,8 @@
     "scope": {
       "component": "action-bar",
       "property": "color",
-      "part": "close-button"
+      "part": "close-button",
+      "attribute": "content"
     },
     "context": "Icon and Clear icon",
     "$ref": "a8c6363c-5297-41e3-ad76-1b6d0d3a3cc9",
@@ -491,7 +494,8 @@
     "scope": {
       "component": "action-bar",
       "property": "color",
-      "part": "close-button"
+      "part": "close-button",
+      "attribute": "content"
     },
     "context": "Icon and Clear icon",
     "$ref": "ac61b090-d356-4f7f-ac6d-b4f20617c9e3",
@@ -501,7 +505,8 @@
     "scope": {
       "component": "action-bar",
       "property": "color",
-      "part": "close-button"
+      "part": "close-button",
+      "attribute": "content"
     },
     "context": "Icon and Clear icon",
     "$ref": "0906f3b2-74a9-4012-9e26-4d8f68f0eba9",
@@ -510,11 +515,12 @@
   {
     "scope": {
       "component": "action-bar",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isSelected": true
       },
-      "part": "close-button"
+      "part": "close-button",
+      "attribute": "content"
     },
     "context": "Control (selected)",
     "contextRole": ["control"],
@@ -525,11 +531,12 @@
   {
     "scope": {
       "component": "action-bar",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isSelected": true
       },
-      "part": "close-button"
+      "part": "close-button",
+      "attribute": "content"
     },
     "context": "Control (selected)",
     "contextRole": ["control"],
@@ -540,11 +547,12 @@
   {
     "scope": {
       "component": "action-bar",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isSelected": true
       },
-      "part": "close-button"
+      "part": "close-button",
+      "attribute": "content"
     },
     "context": "Control (selected)",
     "contextRole": ["control"],
@@ -555,12 +563,13 @@
   {
     "scope": {
       "component": "action-bar",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isEmphasized": true,
         "isSelected": true
       },
-      "part": "close-button"
+      "part": "close-button",
+      "attribute": "content"
     },
     "context": "Control (selected)",
     "contextRole": ["control"],
@@ -571,12 +580,13 @@
   {
     "scope": {
       "component": "action-bar",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isEmphasized": true,
         "isSelected": true
       },
-      "part": "close-button"
+      "part": "close-button",
+      "attribute": "content"
     },
     "context": "Control (selected)",
     "contextRole": ["control"],
@@ -587,12 +597,13 @@
   {
     "scope": {
       "component": "action-bar",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isEmphasized": true,
         "isSelected": true
       },
-      "part": "close-button"
+      "part": "close-button",
+      "attribute": "content"
     },
     "context": "Control (selected)",
     "contextRole": ["control"],
@@ -603,12 +614,13 @@
   {
     "scope": {
       "component": "action-bar",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isEmphasized": true,
         "isSelected": true
       },
-      "part": "close-button"
+      "part": "close-button",
+      "attribute": "content"
     },
     "context": "Control (selected)",
     "contextRole": ["control"],

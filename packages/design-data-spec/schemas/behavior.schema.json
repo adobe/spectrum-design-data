@@ -77,11 +77,15 @@
             "type": "string",
             "pattern": "^[a-z][a-z0-9-]*$",
             "description": "The component whose behavior contract runs as the composed session. It needs a contract and must not compose this contract back."
+          },
+          "when": {
+            "$ref": "#/$defs/guard",
+            "description": "A guard over the host's facets naming the composed session's own lifetime: it lives while the guard holds. Absent: it lives while the facet `open` is `true`."
           }
         },
         "additionalProperties": false
       },
-      "description": "Contracts this one composes, by alias (a popup that is a component of its own, such as the calendar of a date picker). A part of a composed contract is addressed `alias.part` wherever a part is named (`overlay.initialFocus.part`, a relation end, `expect.focus`), a vector step reaches it with `in: alias`, and an expectation with `composed: { alias: ... }`. The composed session lives only while the facet `open` is `true` and resets when it turns `false`; its events reach the host prefixed with the alias."
+      "description": "Contracts this one composes, by alias (a popup that is a component of its own, such as the calendar of a date picker). A part of a composed contract is addressed `alias.part` wherever a part is named (`overlay.initialFocus.part`, a relation end, `expect.focus`), a vector step reaches it with `in: alias`, and an expectation with `composed: { alias: ... }`. The composed session lives while its entry's `when` holds (absent: while the facet `open` is `true`) and resets when that stops holding; its events reach the host prefixed with the alias."
     },
     "overlay": {
       "type": "object",
@@ -760,7 +764,7 @@
             "$ref": "#/$defs/expectation",
             "not": { "required": ["after"] }
           },
-          "description": "A composing contract: per alias (a key of `composes`), what the composed session must show after the step: an expectation of the composed contract without `after`, which may nest its own `composed` for a contract that composes in turn (its facets, aria, focus and the rest, read in that contract). The composed session exists only while the host's `open` is `true`."
+          "description": "A composing contract: per alias (a key of `composes`), what the composed session must show after the step: an expectation of the composed contract without `after`, which may nest its own `composed` for a contract that composes in turn (its facets, aria, focus and the rest, read in that contract). The composed session exists only while its lifetime holds (its `when`, else the host's `open` is `true`)."
         }
       },
       "additionalProperties": false
