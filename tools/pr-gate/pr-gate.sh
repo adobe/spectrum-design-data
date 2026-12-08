@@ -8,8 +8,10 @@
 # merge base with origin/main and HEAD. It then repeats two checks CI runs
 # outside moon: the committed legacy output check (only when design-data:legacy-output
 # is affected; CI always runs it), the changeset linter and check-data-bump,
-# the CLI Cargo version / requires.cli check, and a PR body scan (always;
-# checks.sh, tested by test.sh).
+# the CLI Cargo version / requires.cli check, a PR body scan (internal ids fail, unticked
+# CLA / tests boxes warn) and a PR body freshness check (FAIL when the '### pr-gate <sha>' header is
+# not the PR head or the quoted 'N of M CI targets affected' differs; skipped without a PR or gh).
+# All in checks.sh, tested by test.sh.
 # --list skips the clean-tree check; mode-only changes never count as dirty.
 #
 # Usage: tools/pr-gate/pr-gate.sh [--list] [--base REF] [--render-compare]
@@ -213,6 +215,16 @@ case $rc in
   *) res="skipped: gh unavailable" ;;
 esac
 rows+=("| PR body scan | $res |")
+case "$res" in FAIL*) status=1 ;; esac
+
+# Stale PR-body claims: table header sha and the CI target count (note, not failure, without a PR).
+pr_head=$(pr_head_for_branch "$(git rev-parse --abbrev-ref HEAD)"); rc=$?
+case $rc in
+  0) res=$(body_fresh_result "$pr_body" "$pr_head" "$(echo "$targets" | grep -c .) of $(echo "$ci_list" | grep -c .)") ;;
+  2) res="skipped: no PR yet" ;;
+  *) res="skipped: gh unavailable" ;;
+esac
+rows+=("| PR body freshness | $res |")
 case "$res" in FAIL*) status=1 ;; esac
 
 # Render compare workflow (advisory in CI).

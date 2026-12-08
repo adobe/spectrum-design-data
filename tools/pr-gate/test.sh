@@ -40,6 +40,15 @@ expect body-fp-pkgs PASS "$(body_scan_result "$ok"$'\nspectrum-design-data-explo
 expect body-nocla "WARN: CLA" "$(body_scan_result '- [ ] CLA'$'\n- [x] All new and existing tests passed')"
 expect body-notests "WARN: 'All new" "$(body_scan_result '- [x] CLA'$'\n- [ ] All new and existing tests passed')"
 
+H=0123456789abcdef0123456789abcdef01234567
+tb() { printf '%s\n### pr-gate %s vs 89abcde\n%s\n' "$ok" "$1" "${2:-}"; }
+expect fresh-match PASS "$(body_fresh_result "$(tb 0123456)" $H "3 of 40")"
+expect fresh-stale "FAIL: PR body table is for 1111111" "$(body_fresh_result "$(tb 1111111)" $H "3 of 40")"
+expect fresh-count-mismatch "FAIL: PR body quotes '2 of 40" "$(body_fresh_result "$(tb 0123456 'pr-gate: 2 of 40 CI targets affected:')" $H "3 of 40")"
+expect fresh-count-match PASS "$(body_fresh_result "$(tb 0123456 'pr-gate: 3 of 40 CI targets affected:')" $H "3 of 40")"
+expect fresh-no-pr "skipped: no PR head" "$(body_fresh_result "$(tb 0123456)" "" "3 of 40")"
+expect fresh-no-table "WARN: no '### pr-gate" "$(body_fresh_result "$ok" $H "3 of 40")"
+
 t=$(mktemp -d); mkdir -p "$t/debug" "$t/release"
 expect pick-none "" "$(pick_cli_dir "$t")"
 printf '#!/bin/sh\n' >"$t/debug/design-data"; chmod +x "$t/debug/design-data"
