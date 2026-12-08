@@ -464,14 +464,14 @@
   {
     "scope": {
       "component": "meter",
-      "part": "track",
+      "part": "fill",
       "property": "content-color",
       "options": {
         "staticColor": "black"
       }
     },
-    "context": "Track and indicator",
-    "contextRole": ["track", "control"],
+    "context": "Control",
+    "contextRole": ["control"],
     "$ref": "0599d3b0-4d9e-4a12-ae0e-8f60e3533ab9",
     "uuid": "735baec9-cb2d-554a-b3b7-3c613671814c"
   },
@@ -506,14 +506,14 @@
   {
     "scope": {
       "component": "meter",
-      "part": "track",
+      "part": "fill",
       "property": "content-color",
       "options": {
         "staticColor": "white"
       }
     },
-    "context": "Track and indicator",
-    "contextRole": ["track", "control"],
+    "context": "Control",
+    "contextRole": ["control"],
     "$ref": "a1cbc282-1376-48d1-b8bb-92f10aef7c6f",
     "uuid": "428576e3-2e68-54f2-99f5-5a2696b87f15"
   },
