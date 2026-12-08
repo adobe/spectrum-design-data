@@ -391,7 +391,7 @@
       "component": "coach-mark",
       "part": "title",
       "property": "color",
-      "attribute": "background"
+      "attribute": "content"
     },
     "context": "Color",
     "contextRole": ["background"],
@@ -403,7 +403,7 @@
       "component": "coach-mark",
       "part": "description",
       "property": "color",
-      "attribute": "background"
+      "attribute": "content"
     },
     "context": "Color",
     "contextRole": ["background"],

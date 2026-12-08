@@ -921,7 +921,8 @@
       "property": "color",
       "options": {
         "isError": true
-      }
+      },
+      "attribute": "border"
     },
     "context": "Control",
     "$ref": "0b469d2e-7c66-4188-b6bf-bbc379f75538",
@@ -934,7 +935,8 @@
       "property": "color",
       "options": {
         "isError": true
-      }
+      },
+      "attribute": "border"
     },
     "context": "Control",
     "$ref": "2ea616aa-e08f-47cb-a3b0-3d7a06bd6ec2",

@@ -499,9 +499,10 @@
       "SPEC-076 ./visuals/tree-view.json Recipe for 'tree-view' binds something that resolves on the foundation but not under platform 'ios': width: no token matches {\"anatomy\":\"workflow-icon\",\"property\":\"size\",\"size\":\"l\"}",
       "SPEC-076 ./visuals/tree-view.json Recipe for 'tree-view' binds something that resolves on the foundation but not under platform 'ios': width: no token matches {\"anatomy\":\"workflow-icon\",\"property\":\"size\",\"size\":\"s\"}",
       "SPEC-076 ./visuals/tree-view.json Recipe for 'tree-view' binds something that resolves on the foundation but not under platform 'ios': width: no token matches {\"anatomy\":\"workflow-icon\",\"property\":\"size\",\"size\":\"xl\"}",
-      "SPEC-076 ./visuals/avatar.json Recipe for 'avatar' binds something that resolves on the foundation but not under platform 'ios': color: no relationship 'color' / '{\"attribute\":\"content\"}'",
       "SPEC-076 ./visuals/badge.json Recipe for 'badge' binds something that resolves on the foundation but not under platform 'ios': color: no relationship 'color' / '{\"part\":\"container\",\"attribute\":\"content\"}'",
-      "SPEC-076 ./visuals/tag.json Recipe for 'tag' binds something that resolves on the foundation but not under platform 'ios': avatar: color: no relationship 'color' / '{\"attribute\":\"content\"}'"
+      "SPEC-076 ./visuals/avatar.json Recipe for 'avatar' binds something that resolves on the foundation but not under platform 'ios': color: no relationship 'color' / '{\"part\":\"guest-icon\",\"attribute\":\"content\"}'",
+      "SPEC-076 ./visuals/avatar.json Recipe for 'avatar' binds something that resolves on the foundation but not under platform 'ios': color: no relationship 'color' / '{\"part\":\"initials\",\"attribute\":\"content\"}'",
+      "SPEC-076 ./visuals/tag.json Recipe for 'tag' binds something that resolves on the foundation but not under platform 'ios': avatar: color: no relationship 'color' / '{\"part\":\"initials\",\"attribute\":\"content\"}'"
     ]
   },
   "web-components": {
@@ -1718,9 +1719,10 @@
       "SPEC-076 ./visuals/tree-view.json Recipe for 'tree-view' binds something that resolves on the foundation but not under platform 'react-spectrum': width: no token matches {\"anatomy\":\"workflow-icon\",\"property\":\"size\",\"size\":\"l\"}",
       "SPEC-076 ./visuals/tree-view.json Recipe for 'tree-view' binds something that resolves on the foundation but not under platform 'react-spectrum': width: no token matches {\"anatomy\":\"workflow-icon\",\"property\":\"size\",\"size\":\"s\"}",
       "SPEC-076 ./visuals/tree-view.json Recipe for 'tree-view' binds something that resolves on the foundation but not under platform 'react-spectrum': width: no token matches {\"anatomy\":\"workflow-icon\",\"property\":\"size\",\"size\":\"xl\"}",
-      "SPEC-076 ./visuals/avatar.json Recipe for 'avatar' binds something that resolves on the foundation but not under platform 'react-spectrum': color: no relationship 'color' / '{\"attribute\":\"content\"}'",
       "SPEC-076 ./visuals/badge.json Recipe for 'badge' binds something that resolves on the foundation but not under platform 'react-spectrum': color: no relationship 'color' / '{\"part\":\"container\",\"attribute\":\"content\"}'",
-      "SPEC-076 ./visuals/tag.json Recipe for 'tag' binds something that resolves on the foundation but not under platform 'react-spectrum': avatar: color: no relationship 'color' / '{\"attribute\":\"content\"}'"
+      "SPEC-076 ./visuals/avatar.json Recipe for 'avatar' binds something that resolves on the foundation but not under platform 'react-spectrum': color: no relationship 'color' / '{\"part\":\"guest-icon\",\"attribute\":\"content\"}'",
+      "SPEC-076 ./visuals/avatar.json Recipe for 'avatar' binds something that resolves on the foundation but not under platform 'react-spectrum': color: no relationship 'color' / '{\"part\":\"initials\",\"attribute\":\"content\"}'",
+      "SPEC-076 ./visuals/tag.json Recipe for 'tag' binds something that resolves on the foundation but not under platform 'react-spectrum': avatar: color: no relationship 'color' / '{\"part\":\"initials\",\"attribute\":\"content\"}'"
     ]
   }
 }

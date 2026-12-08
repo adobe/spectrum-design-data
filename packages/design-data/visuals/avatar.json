@@ -211,7 +211,7 @@
           "relationship": {
             "property": "color",
             "attribute": "content",
-            "context": "Label"
+            "part": "initials"
           }
         }
       }
@@ -227,7 +227,7 @@
           "relationship": {
             "property": "color",
             "attribute": "content",
-            "context": "Icon"
+            "part": "guest-icon"
           }
         }
       }
