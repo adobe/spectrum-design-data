@@ -42,6 +42,11 @@
 // Skipped: deprecated records, `legacyKey` records (unless --legacy-key), recipes.
 // Anything the rules cannot settle is reported as judgement and never written.
 //
+// Collisions: the engine's identity (property, attribute, part, between, ordinal, canonical options)
+//   must not gain a key that carries two contexts. --report prints the count now and projected per
+//   family; --write refuses a family that would gain one (a key or context set not present now,
+//   "collision: judgement"): align the contexts, options or parts by hand first. --check prints the
+//   collision report to stderr and exits 1.
 // Usage: node scripts/decompose-fused-properties.mjs [--report|--write|--check]
 //          [--family a,b] [--totals] [--legacy-key] [--hold-color-split] [<design-data dir>]
 // --report (default) prints the old -> new table and totals; --write applies the mechanical
@@ -728,6 +733,75 @@ export function planFile(
   return results;
 }
 
+/** `canon` with arrays read as sets (order and repeats ignored), as canonical_options in status.rs. */
+export const canonUnordered = (v) =>
+  v && typeof v === "object"
+    ? Array.isArray(v)
+      ? `[${[...new Set(v.map(canonUnordered))].sort().join(",")}]`
+      : `{${Object.keys(v)
+          .sort()
+          .map((k) => `${JSON.stringify(k)}:${canonUnordered(v[k])}`)
+          .join(",")}}`
+    : JSON.stringify(v);
+
+/**
+ * The one place that defines the identity `design-data status` counts collisions on (status.rs):
+ * property, attribute, part, between, ordinal and `options` (canonical_options: keys sorted,
+ * arrays as sets, `from` and `to` left out). `between` falls back to `options.from/to`.
+ */
+export function identityKey(scope) {
+  const s = scope ?? {};
+  const o = s.options;
+  const between =
+    s.between ??
+    (o?.from !== undefined || o?.to !== undefined
+      ? `${canon(o.from ?? null)}->${canon(o.to ?? null)}`
+      : null);
+  return canon([
+    s.property ?? "",
+    s.attribute ?? null,
+    s.part ?? null,
+    between,
+    s.ordinal ?? null,
+    canonUnordered(
+      Object.fromEntries(
+        Object.entries(o ?? {}).filter(([k]) => k !== "from" && k !== "to"),
+      ),
+    ),
+  ]);
+}
+
+/**
+ * Collisions over live records with a `$ref`: an identity key that carries more than one distinct
+ * `context`. Returns [{ key, contexts, uuids }].
+ */
+export function identityCollisions(records) {
+  const groups = new Map();
+  for (const r of records) {
+    if (!isLive(r) || r.$ref === undefined) continue;
+    const k = identityKey(r.scope);
+    const g = groups.get(k) ?? { key: k, contexts: new Set(), uuids: [] };
+    g.contexts.add(r.context ?? null);
+    g.uuids.push(r.uuid);
+    groups.set(k, g);
+  }
+  return [...groups.values()]
+    .filter((g) => g.contexts.size > 1)
+    .map((g) => ({ ...g, contexts: [...g.contexts] }));
+}
+
+const collisionSig = (g) => `${g.key}|${canon([...g.contexts].sort())}`;
+
+/** Projected collisions that are not already present: a different key or context set, not a count. */
+export function newCollisions(now, projected) {
+  const seen = new Set(now.map(collisionSig));
+  return projected.filter((g) => !seen.has(collisionSig(g)));
+}
+
+/** The records a plan leaves in the file: replacements for mechanical rows, the rest untouched. */
+export const plannedRecords = (rows) =>
+  rows.flatMap((r) => (r.status === "mechanical" ? r.next : [r.record]));
+
 export function totals(rows) {
   const t = {};
   for (const r of rows) {
@@ -794,6 +868,20 @@ function printColorReport(rows) {
   list("Attribute disagrees with the recipe (not written)", "color role");
 }
 
+/** Projected colliding identities per family, and the groups of those that would be new. */
+function printCollisionReport(collisions, log = console.log) {
+  log("\nColliding identities (now -> projected):");
+  for (const c of collisions)
+    log(
+      `  ${c.name}: ${c.now} -> ${c.projected.length}${c.introduced ? " (collision: judgement, --write refuses this family)" : ""}`,
+    );
+  for (const c of collisions.filter((x) => x.introduced))
+    for (const g of c.added)
+      log(
+        `  ${c.name} ${g.key} contexts ${JSON.stringify(g.contexts)} records ${g.uuids.map((u) => u?.slice(0, 8)).join(" ")}`,
+      );
+}
+
 function main() {
   const args = process.argv.slice(2);
   const flag = (f) => args.includes(f);
@@ -810,6 +898,7 @@ function main() {
   const base = loadContext(dir);
   const all = [];
   let pending = 0;
+  const collisions = [];
   for (const f of base.files) {
     const name = f.slice(0, -5);
     if (family && !family.includes(name)) continue;
@@ -829,10 +918,19 @@ function main() {
     }));
     all.push(...rows);
     pending += rows.filter((r) => r.status === "mechanical").length;
-    if (write && rows.some((r) => r.status === "mechanical")) {
-      const next = rows.flatMap((r) =>
-        r.status === "mechanical" ? r.next : [r.record],
+    const now = identityCollisions(records);
+    const projected = identityCollisions(plannedRecords(rows));
+    const added = newCollisions(now, projected);
+    const introduced = added.length > 0;
+    collisions.push({ name, now: now.length, projected, added, introduced });
+    if (introduced && write && rows.some((r) => r.status === "mechanical")) {
+      console.error(
+        `refused ${name}: ${added.length} new colliding identities (${now.length} now, ${projected.length} projected); the records differ by context`,
       );
+      pending -= rows.filter((r) => r.status === "mechanical").length;
+      process.exitCode = 1;
+    } else if (write && rows.some((r) => r.status === "mechanical")) {
+      const next = plannedRecords(rows);
       writeFileSync(path, `${JSON.stringify(next, null, 2)}\n`);
     }
   }
@@ -864,6 +962,7 @@ function main() {
   for (const [k, v] of Object.entries(totals(all)).sort())
     console.log(`  ${k}: ${v}`);
   if (!check) printColorReport(all);
+  if (!check) printCollisionReport(collisions);
   else {
     const bad = all.filter((r) => r.rule === "color role");
     if (bad.length)
@@ -874,7 +973,13 @@ function main() {
   console.log(
     write ? `wrote ${pending} records` : `${pending} records to change`,
   );
-  if (check && pending) process.exit(1);
+  if (check && collisions.some((c) => c.introduced))
+    printCollisionReport(
+      collisions.filter((c) => c.introduced),
+      console.error,
+    );
+  if (check && (pending || collisions.some((c) => c.introduced)))
+    process.exit(1);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main();
