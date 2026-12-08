@@ -3,13 +3,18 @@
 # Pure check helpers for pr-gate.sh (sourced; tested by test.sh). Each prints
 # one result line: "PASS", "WARN: ...", "FAIL: ...", or "skipped: ...".
 
-# cli_version_result CHANGED VERSION TAGGED REQ_BASE REQ_HEAD VER_BASE LOCK_CHANGED BASE_TAGGED LAYOUT_BASE LAYOUT_HEAD
+# cli_version_result CHANGED VERSION TAGGED REQ_BASE REQ_HEAD VER_BASE LOCK_CHANGED BASE_TAGGED LAYOUT_BASE LAYOUT_HEAD [REQ_TAGGED DS_OTHER]
 # CHANGED = non-test, non-markdown files changed under sdk/ (Cargo.lock aside).
 # A lone generated sdk/core/src/registry_data.rs counts as no CLI change.
 # Rules: .ai/rules/orchestrated-work.md, "Author: CLI version".
+# Release-time raise (exempt from the layoutRevision rule, precedent d32928fd2): REQ_TAGGED=1 (the new
+# requires.cli has a design-data-cli tag), DS_OTHER=0 (dataset.json differs from base only in requires.cli),
+# no sdk/ source change, layoutRevision unchanged, and the new value is higher than the old one.
 cli_version_result() {
-  local changed="$1" version="$2" tagged="$3" req_base="$4" req_head="$5" ver_base="$6" lock_changed="$7" base_tagged="$8" lay_base="$9" lay_head="${10}"
-  if [ "$req_base" != "$req_head" ] && [ "$lay_base" = "$lay_head" ]; then
+  local changed="$1" version="$2" tagged="$3" req_base="$4" req_head="$5" ver_base="$6" lock_changed="$7" base_tagged="$8" lay_base="$9" lay_head="${10}" req_tagged="${11:-0}" ds_other="${12:-1}"
+  if [ "$req_base" != "$req_head" ] && [ "$lay_base" = "$lay_head" ] && ! {
+    [ "$req_tagged" = 1 ] && [ "$ds_other" = 0 ] && [ -z "$changed" ] \
+      && [ "$(printf '%s\n%s\n' "$req_base" "$req_head" | sort -V | tail -n1)" = "$req_head" ]; }; then
     echo "FAIL: requires.cli changed ($req_base -> $req_head) without a layoutRevision bump; per 'Author: CLI version' in orchestrated-work.md it is a release-time step"; return
   fi
   if [ "$version" != "$ver_base" ]; then
@@ -35,7 +40,7 @@ cli_version_result() {
 
 # cli_gate_row MERGE_BASE: gathers the inputs from git and prints the result line.
 cli_gate_row() {
-  local mb="$1" ver ver_base changed tagged=0 base_tagged=0 lock=0 rb rh lb lh
+  local mb="$1" ver ver_base changed tagged=0 base_tagged=0 lock=0 rb rh lb lh req_tagged=0 ds_other=1
   git fetch -q origin 'refs/tags/design-data-cli@*:refs/tags/design-data-cli@*' 2>/dev/null \
     || { echo "skipped: git fetch of design-data-cli tags failed (no network?)"; return; }
   ver=$(sed -n 's/^version = "\(.*\)"/\1/p' sdk/cli/Cargo.toml | head -1)
@@ -49,7 +54,9 @@ cli_gate_row() {
   rh=$(jq -r '.requires.cli // ""' packages/design-data/dataset.json)
   lb=$(git show "$mb:packages/design-data/dataset.json" 2>/dev/null | jq -r '.layoutRevision // ""')
   lh=$(jq -r '.layoutRevision // ""' packages/design-data/dataset.json)
-  cli_version_result "$changed" "$ver" "$tagged" "$rb" "$rh" "$ver_base" "$lock" "$base_tagged" "$lb" "$lh"
+  [ -n "$rh" ] && [ -n "$(git tag -l "design-data-cli@$rh")" ] && req_tagged=1
+  [ "$(git show "$mb:packages/design-data/dataset.json" 2>/dev/null | jq -S 'del(.requires.cli)')" = "$(jq -S 'del(.requires.cli)' packages/design-data/dataset.json)" ] && ds_other=0
+  cli_version_result "$changed" "$ver" "$tagged" "$rb" "$rh" "$ver_base" "$lock" "$base_tagged" "$lb" "$lh" "$req_tagged" "$ds_other"
 }
 
 # body_scan_result BODY: internal ids fail, unticked boxes warn.
