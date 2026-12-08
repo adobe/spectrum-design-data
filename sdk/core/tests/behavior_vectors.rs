@@ -4256,7 +4256,7 @@ fn a_role_suite_vector_naming_no_contract_fails_the_suite() {
     let f = suite_failures_after_renaming("accordion", "accordian");
     assert_eq!(f.len(), 1, "{f:?}");
     assert!(
-        f[0].contains("button.item.json") && f[0].contains("'accordian'"),
+        f[0].contains("button.item.json") && f[0].contains("'accordian', which has no contract"),
         "{f:?}"
     );
 }
