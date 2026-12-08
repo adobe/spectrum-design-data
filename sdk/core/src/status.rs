@@ -394,6 +394,29 @@ mod tests {
         assert_eq!(n(vec![c, d]), 0);
     }
 
+    #[test]
+    fn canonical_options_drops_between_endpoints_and_repeats() {
+        assert_eq!(canonical_options(None), "{}");
+        let plain = json!({"state": "down"});
+        let between = json!({"state": "down", "from": "a", "to": "b"});
+        assert_eq!(
+            canonical_options(Some(&between)),
+            canonical_options(Some(&plain)),
+            "from and to are not part of the options key"
+        );
+        let once = json!({"size": ["m"]});
+        let twice = json!({"size": ["m", "m"]});
+        assert_eq!(
+            canonical_options(Some(&once)),
+            canonical_options(Some(&twice)),
+            "a repeated array value is one value"
+        );
+        assert_ne!(
+            canonical_options(Some(&json!({"size": ["m"]}))),
+            canonical_options(Some(&json!({"size": ["l"]})))
+        );
+    }
+
     fn level(g: &TokenGraph) -> u8 {
         status_report(g)[0].level
     }
