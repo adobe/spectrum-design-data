@@ -48,7 +48,13 @@
 //   "collision: judgement"): align the contexts, options or parts by hand first. --check prints the
 //   collision report to stderr and exits 1.
 // Usage: node scripts/decompose-fused-properties.mjs [--report|--write|--check]
-//          [--family a,b] [--totals] [--legacy-key] [--hold-color-split] [<design-data dir>]
+//          [--family a,b] [--totals] [--legacy-key] [--hold-color-split] [--split] [<design-data dir>]
+// Recipe selectors that still name `content-color`, `background-color` or `border-color` bind
+// only a record of that property. One role other than the name's wins (reported as "recipe
+// changed"); two roles are "multi-role": reported with a proposed split, never written
+// (--split plans it with --report; --split --write is refused: no render-neutral write is proven).
+// The plan is advisory: recipe `when` conditions are ignored (as in color_util.rs, SPEC-129/130), so
+// it over-approximates where a part's roles apply under different conditions.
 // --report (default) prints the old -> new table and totals; --write applies the mechanical
 // changes; --check exits 1 if any mechanical change is pending. Run prettier on written files.
 
@@ -134,7 +140,11 @@ export function recipeBindings(visual) {
       if (!attribute) continue;
       walkObjects(value, (node) => {
         const sel = node.relationship;
-        if (sel && typeof sel === "object" && sel.property === "color")
+        if (
+          sel &&
+          typeof sel === "object" &&
+          (sel.property === "color" || sel.property in COLOR_ATTRIBUTE)
+        )
           out.push({ selector: sel, attribute });
       });
     }
@@ -189,11 +199,18 @@ const ATTRIBUTE_ORDER = [
   "overlay",
 ];
 
-/** The attributes the recipe props that bind `record` need, in a fixed order. */
-export function recipeRoles(record, ctx) {
+/**
+ * The attributes the recipe props that bind `record` need, in a fixed order. A selector that still
+ * names a legacy property (`content-color`) binds only a record of that property (`from`).
+ */
+export function recipeRoles(record, ctx, from = "color") {
   const roles = new Set(
     (ctx.recipes?.get(record.scope?.component) ?? [])
-      .filter((b) => selectorMatches(b.selector, record))
+      .filter(
+        (b) =>
+          (b.selector.property === "color" || b.selector.property === from) &&
+          selectorMatches(b.selector, record),
+      )
       .map((b) => b.attribute),
   );
   return ATTRIBUTE_ORDER.filter((a) => roles.has(a));
@@ -290,16 +307,39 @@ export function plan(record, ctx) {
         `${property} implies ${colorAttribute}, the record says attribute ${scope.attribute}`,
       );
     const renamed = { ...record, scope: { ...scope, property: "color" } };
-    const roles = recipeRoles(renamed, ctx);
-    if (
-      roles.length &&
-      (!roles.includes(colorAttribute) ||
-        (property === "content-color" && roles.length > 1))
-    )
+    const roles = recipeRoles(renamed, ctx, property);
+    const labelWords = contextAttributes(
+      `${record.context ?? ""} ${(record.contextRole ?? []).join(" ")}`.toLowerCase(),
+    );
+    const notes = [];
+    if (roles.length > 1 && !ctx.split)
       return judgement(
-        "color role",
-        `${property} implies ${colorAttribute}, the recipe props that bind it need ${roles.join(" and ")}`,
+        "multi-role",
+        `${property}: the recipe binds it as ${roles.join(" and ")}; proposed split (--split): ${roles.map((a) => `${a} (new record sharing the $ref)`).join(", ")}`,
       );
+    if (roles.length === 1) {
+      if (labelWords.length && !labelWords.includes(roles[0]))
+        return roles[0] === colorAttribute
+          ? judgement(
+              "color cross-check",
+              `the recipe says ${roles[0]}, the context says ${labelWords.join("/")}`,
+            )
+          : judgement(
+              "color role",
+              `${property} implies ${colorAttribute}, the recipe says ${roles[0]}, the context says ${labelWords.join("/")}`,
+            );
+      if (roles[0] !== colorAttribute)
+        notes.push(
+          `recipe changed attribute: ${colorAttribute} -> ${roles[0]}`,
+        );
+    } else if (!roles.length) {
+      if (!ctx.recipes?.has(scope.component)) notes.push("no recipe");
+      if (labelWords.length && !labelWords.includes(colorAttribute))
+        return judgement(
+          "color cross-check",
+          `${property} implies ${colorAttribute}, the context says ${labelWords.join("/")} (no recipe binding)`,
+        );
+    }
     if (roles.length > 1 && ctx.holdColorSplit)
       return judgement(
         "color split",
@@ -320,6 +360,7 @@ export function plan(record, ctx) {
       next.length > 1 ? "color split" : "color attribute",
       [
         `${property} -> color + attribute ${next.map((n) => n.scope.attribute).join(" + ")}`,
+        ...notes,
       ],
       next,
     );
@@ -370,6 +411,7 @@ export function plan(record, ctx) {
 
   if (color) {
     const fromRecipe = recipeRoles(record, ctx);
+    const noRecipe = !ctx.recipes?.has(scope.component);
     const fromContext = contextAttributes(label);
     const kind = ctx.partKinds?.get(scope.component)?.[scope.part];
     const fromPart = ["text", "icon"].includes(kind) ? ["content"] : [];
@@ -437,7 +479,7 @@ export function plan(record, ctx) {
     return out(
       "mechanical",
       more.length ? "color split" : "color attribute",
-      [`from ${source}`],
+      [`from ${source}`, ...(noRecipe ? ["no recipe"] : [])],
       next,
     );
   }
@@ -697,6 +739,7 @@ export function planFile(
   base,
   legacyKey = false,
   holdColorSplit = false,
+  split = false,
 ) {
   const component = base.components.get(name) ?? { name };
   const used = new Set(records.map((r) => r.uuid));
@@ -706,6 +749,7 @@ export function planFile(
     file: `${name}.json`,
     legacyKey,
     holdColorSplit,
+    split,
     used,
   };
   const results = records.map((r) =>
@@ -833,7 +877,9 @@ export function totals(rows) {
 
 /** Per family: how many color records get which attribute; then the split, ambiguous and no-signal lists. */
 function printColorReport(rows) {
-  const color = rows.filter((r) => r.rule.startsWith("color"));
+  const color = rows.filter(
+    (r) => r.rule.startsWith("color") || r.rule === "multi-role",
+  );
   if (!color.length) return;
   const byFamily = new Map();
   for (const r of color.filter((r) => r.status === "mechanical"))
@@ -863,6 +909,19 @@ function printColorReport(rows) {
     console.log(
       `  ${r.name} ${r.record.uuid?.slice(0, 8)} part ${r.record.scope.part ?? "-"} -> ${r.next.map((n) => n.scope.attribute).join(" + ")} (${r.notes.join("; ")})`,
     );
+  const withNote = (p) =>
+    color.filter((r) => r.status === "mechanical" && r.notes.some(p));
+  console.log(
+    `\nRecords whose attribute the recipe changed: ${withNote((n) => n.startsWith("recipe changed")).length}`,
+  );
+  console.log(
+    `Color records of components without a recipe (inferred from the context): ${withNote((n) => n === "no recipe").length}`,
+  );
+  list(
+    "Multi-role (recipe binds two roles; not written, --split plans it)",
+    "multi-role",
+  );
+  list("Context disagrees (not written)", "color cross-check");
   list("Ambiguous", "color ambiguous");
   list("No signal", "color no signal");
   list("Attribute disagrees with the recipe (not written)", "color role");
@@ -894,6 +953,12 @@ function main() {
     )[0] ?? join(here, ".."),
   );
   const write = flag("--write");
+  if (write && flag("--split")) {
+    console.error(
+      "--split is a plan only: no render-neutral write is proven for multi-role records (see the header); use --report --split",
+    );
+    process.exit(2);
+  }
   const check = flag("--check");
   const base = loadContext(dir);
   const all = [];
@@ -910,6 +975,7 @@ function main() {
       base,
       flag("--legacy-key"),
       flag("--hold-color-split"),
+      flag("--split"),
     );
     const rows = results.map((res, i) => ({
       name,
