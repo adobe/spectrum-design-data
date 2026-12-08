@@ -42,7 +42,7 @@
 // Skipped: deprecated records, `legacyKey` records (unless --legacy-key), recipes.
 // Anything the rules cannot settle is reported as judgement and never written.
 //
-// Collisions: the engine's identity (property, attribute, part, between, ordinal; not options)
+// Collisions: the engine's identity (property, attribute, part, between, ordinal, canonical options)
 //   must not gain a key that carries two contexts. --report prints the count now and projected per
 //   family; --write refuses a family that would gain one (a key or context set not present now,
 //   "collision: judgement"): align the contexts, options or parts by hand first. --check prints the
