@@ -1784,7 +1784,8 @@
     "scope": {
       "component": "combo-box",
       "part": "value",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1795,7 +1796,8 @@
     "scope": {
       "component": "combo-box",
       "part": "value",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1806,7 +1808,8 @@
     "scope": {
       "component": "combo-box",
       "part": "value",
-      "property": "content-color",
+      "property": "color",
+      "attribute": "content",
       "options": { "state": ["focus-hover"] }
     },
     "context": "Value",
@@ -1818,7 +1821,8 @@
     "scope": {
       "component": "combo-box",
       "part": "value",
-      "property": "content-color",
+      "property": "color",
+      "attribute": "content",
       "options": { "state": ["focus-not-hover"] }
     },
     "context": "Value",
@@ -1830,7 +1834,8 @@
     "scope": {
       "component": "combo-box",
       "part": "value",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1841,7 +1846,8 @@
     "scope": {
       "component": "combo-box",
       "part": "error-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Alert icon",
     "contextRole": ["icon"],
@@ -1852,7 +1858,8 @@
     "scope": {
       "component": "combo-box",
       "part": "error-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Alert icon",
     "contextRole": ["icon"],
@@ -1863,7 +1870,8 @@
     "scope": {
       "component": "combo-box",
       "part": "error-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Alert icon",
     "contextRole": ["icon"],
@@ -1910,7 +1918,8 @@
     "scope": {
       "component": "combo-box",
       "part": "focus-indicator",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Focus ring",
     "contextRole": ["focus"],
