@@ -30,6 +30,40 @@
           "required": true
         }
       ]
+    },
+    {
+      "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/menu.json",
+      "name": "menu",
+      "displayName": "Menu",
+      "meta": {
+        "category": "navigation",
+        "documentationUrl": "https://spectrum.adobe.com/page/menu/"
+      },
+      "options": {
+        "selectionMode": {
+          "type": "string",
+          "values": [
+            {
+              "value": "single"
+            },
+            {
+              "value": "no selection"
+            }
+          ]
+        },
+        "isSelected": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "slots": [
+        {
+          "name": "default",
+          "part": "menu-item",
+          "collection": "items",
+          "description": "The menu items."
+        }
+      ]
     }
   ],
   "behaviors": [
@@ -168,6 +202,81 @@
           ]
         }
       ]
+    },
+    {
+      "component": "menu",
+      "state": ["selectionMode"],
+      "facets": {
+        "selection": {
+          "from": "selectionMode",
+          "values": {
+            "none": ["no selection", null, false]
+          },
+          "otherwise": "single"
+        }
+      },
+      "parts": {
+        "container": {
+          "role": "menu",
+          "focus": "none",
+          "handles": ["navigate-options", "activate"]
+        }
+      },
+      "transitions": [],
+      "collection": {
+        "slot": "default",
+        "item": {
+          "extends": ["interactive"],
+          "state": ["isSelected"],
+          "facets": {
+            "selected": {
+              "from": "isSelected",
+              "values": {
+                "false": false,
+                "true": true
+              }
+            }
+          },
+          "parts": {
+            "menu-item": {
+              "role": "menuitem",
+              "focus": "roving",
+              "press": "activate"
+            }
+          },
+          "semantics": {
+            "menu-item": {
+              "selected": {
+                "ariaState": "aria-checked",
+                "map": {
+                  "false": "false",
+                  "true": "true"
+                },
+                "when": {
+                  "not": {
+                    "facet": "ghost",
+                    "is": "none"
+                  }
+                }
+              }
+            }
+          },
+          "transitions": [
+            {
+              "on": "activate",
+              "do": {
+                "choose": "isSelected"
+              },
+              "emit": "change"
+            }
+          ]
+        },
+        "choose": {
+          "mode": {
+            "facet": "selection"
+          }
+        }
+      }
     }
   ],
   "behaviorPatterns": [

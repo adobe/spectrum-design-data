@@ -409,6 +409,46 @@ impl ValidationRule for Rule {
             }
         }
         for b in &ctx.graph.behaviors {
+            for (part, key, sem) in b
+                .raw
+                .pointer("/collection/item/semantics")
+                .and_then(Value::as_object)
+                .into_iter()
+                .flatten()
+                .flat_map(|(p, e)| {
+                    e.as_object()
+                        .into_iter()
+                        .flatten()
+                        .map(move |(k, s)| (p, k, s))
+                })
+            {
+                let mut guards = Vec::new();
+                if let Some(w) = sem.get("when") {
+                    guard_facets(w, &mut guards);
+                }
+                for (facet, is) in guards {
+                    let bad = match facet_values(ctx.graph, b, ctx.registry, facet) {
+                        None => Some(format!(
+                            "reads facet '{facet}', which the group contract does not declare"
+                        )),
+                        Some(v) => is.filter(|is| !v.contains(*is)).map(|is| {
+                            format!(
+                                "tests facet '{facet}' for '{is}', which is not one of its values"
+                            )
+                        }),
+                    };
+                    if let Some(bad) = bad {
+                        out.push(warning(
+                            self.id(),
+                            b,
+                            &format!("/collection/item/semantics/{part}/{key}/when"),
+                            format!("Behavior contract of '{}' has an item semantic `{key}` whose `when` {bad}", b.component),
+                        ));
+                    }
+                }
+            }
+        }
+        for b in &ctx.graph.behaviors {
             let state = state_ids(b);
             let range = b.raw.get("range");
             let ranges = b.raw.get("ranges").and_then(Value::as_object);
@@ -941,6 +981,46 @@ mod tests {
             let m = check(edit);
             assert!(m.iter().any(|m| m.contains(why)), "{why}: {m:?}");
         }
+    }
+
+    #[test]
+    fn flags_an_item_semantic_when_that_does_not_resolve() {
+        let with = |when: serde_json::Value| {
+            check(move |c| {
+                c["collection"] = json!({ "slot": "default", "item": { "semantics": { "p": {
+                    "selected": { "ariaState": "aria-checked", "map": {}, "when": when } } } } })
+            })
+        };
+        assert!(with(json!({ "facet": "disabled", "is": "false" })).is_empty());
+        let m = with(json!({ "not": { "facet": "ghost", "is": "true" } }));
+        assert!(
+            m.iter().any(|m| m.contains("`when` reads facet 'ghost'")),
+            "{m:?}"
+        );
+        let m = with(json!({ "facet": "disabled", "is": "maybe" }));
+        assert!(
+            m.iter().any(|m| m.contains("not one of its values")),
+            "{m:?}"
+        );
+        let mut c = good();
+        c["collection"] = json!({ "slot": "default", "item": { "semantics": { "p": {
+            "selected": { "ariaState": "aria-checked", "map": {}, "when": { "facet": "ghost", "is": "x" } } } } } });
+        let g = graph(vec![c]);
+        let exceptions = std::collections::HashSet::new();
+        let ctx = crate::validate::rule::ValidationContext {
+            graph: &g,
+            naming_exceptions: &exceptions,
+            registry: crate::registry::RegistryData::embedded(),
+            manifest: None,
+        };
+        let paths: Vec<_> = crate::validate::rule::ValidationRule::validate(&Rule, &ctx)
+            .into_iter()
+            .filter_map(|d| d.instance_path)
+            .collect();
+        assert!(
+            paths.contains(&"/collection/item/semantics/p/selected/when".to_string()),
+            "{paths:?}"
+        );
     }
 
     #[test]
