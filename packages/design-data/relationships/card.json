@@ -1631,7 +1631,7 @@
     "scope": {
       "component": "card",
       "part": "container",
-      "property": "content-color",
+      "property": "color",
       "attribute": "border",
       "options": {
         "state": ["selected"]
@@ -1833,16 +1833,22 @@
     "context": "Value",
     "contextRole": ["value"],
     "$ref": "43ca4c0d-7803-4e8e-b444-26fe70d5304c",
-    "uuid": "9b11edac-b704-5360-baed-1f7a4537b99b"
+    "uuid": "9b11edac-b704-5360-baed-1f7a4537b99b",
+    "lifecycle": {
+      "deprecatedIn": "15.9.1",
+      "deprecatedComment": "Duplicates the description color record: same neutral content color.",
+      "replacedBy": "c7c628e0-2a3a-5ae5-9f12-954e80fbb04e"
+    }
   },
   {
     "scope": {
       "component": "card",
       "part": "container",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["disabled"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Disabled",
     "contextRole": ["state"],
@@ -1886,7 +1892,10 @@
     "scope": {
       "component": "card",
       "part": "title",
-      "property": "font-size-50"
+      "property": "font-size",
+      "options": {
+        "size": "xs"
+      }
     },
     "context": "Title",
     "contextRole": ["label"],
@@ -1897,7 +1906,10 @@
     "scope": {
       "component": "card",
       "part": "title",
-      "property": "font-size-50"
+      "property": "font-size",
+      "options": {
+        "size": "xs"
+      }
     },
     "context": "Title",
     "contextRole": ["label"],
@@ -1908,7 +1920,10 @@
     "scope": {
       "component": "card",
       "part": "title",
-      "property": "font-size-75"
+      "property": "font-size",
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Title",
     "contextRole": ["label"],
@@ -1919,7 +1934,10 @@
     "scope": {
       "component": "card",
       "part": "title",
-      "property": "font-size-75"
+      "property": "font-size",
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Title",
     "contextRole": ["label"],
@@ -1930,7 +1948,10 @@
     "scope": {
       "component": "card",
       "part": "title",
-      "property": "font-size-100"
+      "property": "font-size",
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Title",
     "contextRole": ["label"],
@@ -1941,7 +1962,10 @@
     "scope": {
       "component": "card",
       "part": "title",
-      "property": "font-size-100"
+      "property": "font-size",
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Title",
     "contextRole": ["label"],
@@ -1952,7 +1976,10 @@
     "scope": {
       "component": "card",
       "part": "title",
-      "property": "font-size-200"
+      "property": "font-size",
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Title",
     "contextRole": ["label"],
@@ -1963,7 +1990,10 @@
     "scope": {
       "component": "card",
       "part": "title",
-      "property": "font-size-200"
+      "property": "font-size",
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Title",
     "contextRole": ["label"],
@@ -1974,7 +2004,10 @@
     "scope": {
       "component": "card",
       "part": "title",
-      "property": "font-size-300"
+      "property": "font-size",
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Title",
     "contextRole": ["label"],
@@ -1985,7 +2018,10 @@
     "scope": {
       "component": "card",
       "part": "title",
-      "property": "font-size-300"
+      "property": "font-size",
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Title",
     "contextRole": ["label"],
@@ -1996,7 +2032,7 @@
     "scope": {
       "component": "card",
       "part": "title",
-      "property": "line-height-100"
+      "property": "line-height"
     },
     "context": "Title",
     "contextRole": ["label"],
@@ -2007,7 +2043,7 @@
     "scope": {
       "component": "card",
       "part": "title",
-      "property": "line-height-100"
+      "property": "line-height"
     },
     "context": "Title",
     "contextRole": ["label"],
@@ -2057,7 +2093,7 @@
         "qualifier": "hero-image"
       }
     },
-    "context": "Height (minimum), hero image variant",
+    "context": "Height (minimum)",
     "$ref": "5f05aab8-29de-4e83-affb-e018cd7570b2",
     "uuid": "93e04c8c-e9e7-57f8-9601-ca7e8edc3513"
   },
@@ -2071,7 +2107,7 @@
         "qualifier": "hero-image"
       }
     },
-    "context": "Height (minimum), hero image variant",
+    "context": "Height (minimum)",
     "$ref": "066afe3c-54d2-491f-a6b9-f206c2e9a21d",
     "uuid": "32dd4c5c-88a1-5863-9156-ade7e4fed3f3"
   },
@@ -2085,7 +2121,7 @@
         "qualifier": "hero-image"
       }
     },
-    "context": "Height (minimum), hero image variant",
+    "context": "Height (minimum)",
     "$ref": "a6626a0d-3592-4ad7-8184-30c39b49a34d",
     "uuid": "c716cab0-d94c-5491-9cbe-a72e0d59ee8d"
   },
@@ -2099,7 +2135,7 @@
         "qualifier": "hero-image"
       }
     },
-    "context": "Height (minimum), hero image variant",
+    "context": "Height (minimum)",
     "$ref": "f933e568-2034-4194-962d-b5af7934d536",
     "uuid": "661c8a94-2d95-5261-a866-067c4f5c5643"
   },
@@ -2113,7 +2149,7 @@
         "qualifier": "hero-image"
       }
     },
-    "context": "Height (minimum), hero image variant",
+    "context": "Height (minimum)",
     "$ref": "6dacb97d-a6c0-4346-8ff4-643456744379",
     "uuid": "d3ad46db-39ff-57a3-a612-977c6077cf7a"
   },
@@ -2144,7 +2180,11 @@
     },
     "context": "Height (minimum), title below variant",
     "$ref": "74459e0f-2b9a-4577-8dde-e05f3ed5ef3e",
-    "uuid": "b5735a6d-c6a2-5353-b9d0-5f24dca71256"
+    "uuid": "b5735a6d-c6a2-5353-b9d0-5f24dca71256",
+    "lifecycle": {
+      "deprecatedIn": "15.9.1",
+      "deprecatedComment": "Duplicates the sized minimum-height records: no option distinguishes title below."
+    }
   },
   {
     "scope": {
@@ -2157,7 +2197,11 @@
     },
     "context": "Height (minimum), title below variant",
     "$ref": "066afe3c-54d2-491f-a6b9-f206c2e9a21d",
-    "uuid": "1e349ce2-dfc9-5b70-b1d3-b1d3d0e009dd"
+    "uuid": "1e349ce2-dfc9-5b70-b1d3-b1d3d0e009dd",
+    "lifecycle": {
+      "deprecatedIn": "15.9.1",
+      "deprecatedComment": "Duplicates the sized minimum-height records: no option distinguishes title below."
+    }
   },
   {
     "scope": {
