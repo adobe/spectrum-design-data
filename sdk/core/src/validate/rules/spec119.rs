@@ -409,13 +409,18 @@ impl ValidationRule for Rule {
             }
         }
         for b in &ctx.graph.behaviors {
-            for (key, sem) in b
+            for (part, key, sem) in b
                 .raw
                 .pointer("/collection/item/semantics")
                 .and_then(Value::as_object)
                 .into_iter()
                 .flatten()
-                .flat_map(|(_, e)| e.as_object().into_iter().flatten())
+                .flat_map(|(p, e)| {
+                    e.as_object()
+                        .into_iter()
+                        .flatten()
+                        .map(move |(k, s)| (p, k, s))
+                })
             {
                 let mut guards = Vec::new();
                 if let Some(w) = sem.get("when") {
@@ -436,7 +441,7 @@ impl ValidationRule for Rule {
                         out.push(warning(
                             self.id(),
                             b,
-                            &format!("/collection/item/semantics/{key}/when"),
+                            &format!("/collection/item/semantics/{part}/{key}/when"),
                             format!("Behavior contract of '{}' has an item semantic `{key}` whose `when` {bad}", b.component),
                         ));
                     }
@@ -996,6 +1001,25 @@ mod tests {
         assert!(
             m.iter().any(|m| m.contains("not one of its values")),
             "{m:?}"
+        );
+        let mut c = good();
+        c["collection"] = json!({ "slot": "default", "item": { "semantics": { "p": {
+            "selected": { "ariaState": "aria-checked", "map": {}, "when": { "facet": "ghost", "is": "x" } } } } } });
+        let g = graph(vec![c]);
+        let exceptions = std::collections::HashSet::new();
+        let ctx = crate::validate::rule::ValidationContext {
+            graph: &g,
+            naming_exceptions: &exceptions,
+            registry: crate::registry::RegistryData::embedded(),
+            manifest: None,
+        };
+        let paths: Vec<_> = crate::validate::rule::ValidationRule::validate(&Rule, &ctx)
+            .into_iter()
+            .filter_map(|d| d.instance_path)
+            .collect();
+        assert!(
+            paths.contains(&"/collection/item/semantics/p/selected/when".to_string()),
+            "{paths:?}"
         );
     }
 
