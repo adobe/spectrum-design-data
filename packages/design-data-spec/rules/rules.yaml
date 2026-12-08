@@ -1991,7 +1991,7 @@ rules:
     note: >
       A live component (no `lifecycle.deprecatedIn`) passes the L2 identity check of `design-data
       status`: no relationship identity (`scope.property`, `attribute`, `part`, `between`,
-      `ordinal`) is shared by records that bind a token (`$ref`) with different authored `context`
+      `ordinal`, plus `scope.options` with `from` and `to` left out) is shared by records that bind a token (`$ref`) with different authored `context`
       strings, and no live record lacks both `scope.part` and `scope.between`. A value-only record
       (no `$ref`) does not collide. A deprecated component is a frozen archive and is skipped, as is every component when the
       dataset is loaded without a component catalog, and a component the catalog does not declare.

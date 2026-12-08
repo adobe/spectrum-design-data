@@ -72,7 +72,7 @@ An endpoint word of a live record is `scope.between.from` or `.to` (each present
 
 ## Identity gate
 
-A live component **MUST** pass the L2 identity check of `design-data status` (rule SPEC-136, error). Two things fail it: an identity (`scope.property`, `attribute`, `part`, `between`, `ordinal`) shared by records that bind a token (`$ref`) with different authored `context` strings, and a live record with neither `scope.part` nor `scope.between`. A value-only record (no `$ref`) is not a collision. A deprecated component (`lifecycle.deprecatedIn`) is a frozen archive and is skipped, as is a component the catalog does not declare, and a dataset loaded without a component catalog is not checked (deprecation is unknown). The diagnostic names the component and both counts.
+A live component **MUST** pass the L2 identity check of `design-data status` (rule SPEC-136, error). Two things fail it: an identity (`scope.property`, `attribute`, `part`, `between`, `ordinal`, plus `scope.options` read as canonical: keys sorted, an array as a set, `from` and `to` excluded) shared by records that bind a token (`$ref`) with different authored `context` strings, and a live record with neither `scope.part` nor `scope.between`. A value-only record (no `$ref`) is not a collision. A deprecated component (`lifecycle.deprecatedIn`) is a frozen archive and is skipped, as is a component the catalog does not declare, and a dataset loaded without a component catalog is not checked (deprecation is unknown). The diagnostic names the component and both counts.
 
 ## Derived item position
 
