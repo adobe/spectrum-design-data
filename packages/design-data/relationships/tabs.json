@@ -319,10 +319,11 @@
     "scope": {
       "component": "tabs",
       "part": "tab-item",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isSelected": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Tab items and selection indicator",
     "contextRole": ["navigation", "control"],
@@ -333,10 +334,26 @@
     "scope": {
       "component": "tabs",
       "part": "tab-item",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isSelected": true
-      }
+      },
+      "attribute": "background"
+    },
+    "context": "Tab items and selection indicator",
+    "contextRole": ["navigation", "control"],
+    "$ref": "43ca4c0d-7803-4e8e-b444-26fe70d5304c",
+    "uuid": "e331c53a-fba0-5b6b-9b5d-93c609302996"
+  },
+  {
+    "scope": {
+      "component": "tabs",
+      "part": "tab-item",
+      "property": "color",
+      "options": {
+        "isSelected": true
+      },
+      "attribute": "content"
     },
     "context": "Tab items and selection indicator",
     "contextRole": ["navigation", "control"],
@@ -347,10 +364,26 @@
     "scope": {
       "component": "tabs",
       "part": "tab-item",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isSelected": true
-      }
+      },
+      "attribute": "background"
+    },
+    "context": "Tab items and selection indicator",
+    "contextRole": ["navigation", "control"],
+    "$ref": "d236bdc5-037b-4838-8401-8a0d5136936c",
+    "uuid": "c6c0361c-e90d-5c35-ac52-e7134b3a5983"
+  },
+  {
+    "scope": {
+      "component": "tabs",
+      "part": "tab-item",
+      "property": "color",
+      "options": {
+        "isSelected": true
+      },
+      "attribute": "content"
     },
     "context": "Tab items and selection indicator",
     "contextRole": ["navigation", "control"],
@@ -361,10 +394,26 @@
     "scope": {
       "component": "tabs",
       "part": "tab-item",
-      "property": "content-color",
+      "property": "color",
+      "options": {
+        "isSelected": true
+      },
+      "attribute": "background"
+    },
+    "context": "Tab items and selection indicator",
+    "contextRole": ["navigation", "control"],
+    "$ref": "c2c538e0-6f8d-4586-953a-b98ef40c9eca",
+    "uuid": "e8cef3ef-08e4-532b-832d-250564a1e217"
+  },
+  {
+    "scope": {
+      "component": "tabs",
+      "part": "tab-item",
+      "property": "color",
       "options": {
         "isSelected": false
-      }
+      },
+      "attribute": "content"
     },
     "context": "Tab items and selection indicator",
     "contextRole": ["navigation", "control"],
@@ -375,10 +424,26 @@
     "scope": {
       "component": "tabs",
       "part": "tab-item",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isSelected": false
-      }
+      },
+      "attribute": "background"
+    },
+    "context": "Tab items and selection indicator",
+    "contextRole": ["navigation", "control"],
+    "$ref": "7a058b23-341c-4dd3-83d8-358917277836",
+    "uuid": "f8157132-55c9-5986-9d54-23c69bc9526e"
+  },
+  {
+    "scope": {
+      "component": "tabs",
+      "part": "tab-item",
+      "property": "color",
+      "options": {
+        "isSelected": false
+      },
+      "attribute": "content"
     },
     "context": "Tab items and selection indicator",
     "contextRole": ["navigation", "control"],
@@ -389,15 +454,46 @@
     "scope": {
       "component": "tabs",
       "part": "tab-item",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isSelected": false
-      }
+      },
+      "attribute": "background"
+    },
+    "context": "Tab items and selection indicator",
+    "contextRole": ["navigation", "control"],
+    "$ref": "a6d8a177-3e5c-4d28-a675-c21c2695d2f6",
+    "uuid": "c4f74ed4-6e26-5227-af20-dfb7ede1f6df"
+  },
+  {
+    "scope": {
+      "component": "tabs",
+      "part": "tab-item",
+      "property": "color",
+      "options": {
+        "isSelected": false
+      },
+      "attribute": "content"
     },
     "context": "Tab items and selection indicator",
     "contextRole": ["navigation", "control"],
     "$ref": "4e79877b-254d-4226-a28f-4c80d2d8b2f3",
     "uuid": "db2235db-d618-5841-8ec4-9c8503641c75"
+  },
+  {
+    "scope": {
+      "component": "tabs",
+      "part": "tab-item",
+      "property": "color",
+      "options": {
+        "isSelected": false
+      },
+      "attribute": "background"
+    },
+    "context": "Tab items and selection indicator",
+    "contextRole": ["navigation", "control"],
+    "$ref": "4e79877b-254d-4226-a28f-4c80d2d8b2f3",
+    "uuid": "7f06c68d-3c25-5fa6-a76f-eedcd0591450"
   },
   {
     "scope": {
@@ -418,10 +514,11 @@
     "scope": {
       "component": "tabs",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Disabled",
     "contextRole": ["state"],
@@ -432,7 +529,8 @@
     "scope": {
       "component": "tabs",
       "part": "focus-indicator",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Focus ring",
     "contextRole": ["focus"],

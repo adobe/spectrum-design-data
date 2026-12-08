@@ -525,8 +525,14 @@ const renamed = (property, part, over = {}) =>
   );
 
 test("background-color and border-color follow the recipe roles instead of writing the name's attribute", () => {
-  assert.equal(renamed("background-color", "label").rule, "color role");
-  assert.equal(renamed("border-color", "box").rule, "color role");
+  assert.equal(
+    renamed("background-color", "label").next[0].scope.attribute,
+    "content",
+  );
+  assert.equal(
+    renamed("border-color", "box").next[0].scope.attribute,
+    "background",
+  );
   assert.equal(
     renamed("background-color", "box").next[0].scope.attribute,
     "background",
@@ -554,6 +560,7 @@ test("a background-color record bound by fill and content splits", () => {
   const r = plan(rec({ property: "background-color", part: "m" }), {
     ...ctx,
     recipes,
+    split: true,
   });
   assert.deepEqual(
     r.next.map((n) => n.scope.attribute),
@@ -563,6 +570,7 @@ test("a background-color record bound by fill and content splits", () => {
   const held = plan(rec({ property: "background-color", part: "m" }), {
     ...ctx,
     recipes,
+    split: true,
     holdColorSplit: true,
   });
   assert.equal(held.status, "judgement");
@@ -690,12 +698,78 @@ test("content-color becomes color + content when the recipe agrees or says nothi
   assert.equal(plan(done, withRecipe).status, "ok");
 });
 
-test("content-color bound by a fill or stroke prop is reported, never written", () => {
-  assert.equal(renamed("content-color", "box").rule, "color role");
-  assert.equal(renamed("content-color", "ring").rule, "color role");
+test("content-color bound by one fill or stroke prop takes the recipe attribute and says so", () => {
+  const box = renamed("content-color", "box");
+  assert.equal(box.next[0].scope.attribute, "background");
+  assert.ok(box.notes.some((n) => n.startsWith("recipe changed attribute")));
+  assert.equal(
+    renamed("content-color", "ring").next[0].scope.attribute,
+    "border",
+  );
+  assert.ok(
+    !renamed("content-color", "label").notes.some((n) =>
+      n.startsWith("recipe changed"),
+    ),
+  );
 });
 
-test("content-color bound by several roles is reported, not split", () => {
+test("the recipe's attribute is not written when the context names another", () => {
+  const r = renamed("content-color", "box", { context: "Border" });
+  assert.equal(r.rule, "color role");
+  assert.equal(r.status, "judgement");
+});
+
+test("a recipe selector that still names content-color binds only a content-color record", () => {
+  const recipes = new Map([
+    [
+      "field",
+      [
+        {
+          selector: { property: "content-color", part: "m" },
+          attribute: "background",
+        },
+      ],
+    ],
+  ]);
+  const c = { ...ctx, recipes };
+  assert.equal(
+    plan(rec({ property: "content-color", part: "m" }), c).next[0].scope
+      .attribute,
+    "background",
+  );
+  assert.equal(
+    plan(rec({ property: "border-color", part: "m" }), c).next[0].scope
+      .attribute,
+    "border",
+    "a border-color record is not bound by a content-color selector",
+  );
+  assert.equal(
+    plan(colorAt("m"), c).rule,
+    "color no signal",
+    "a color record is not bound by a legacy selector",
+  );
+});
+
+test("without a recipe the attribute is inferred, flagged no recipe, and a contradicting contextRole is reported", () => {
+  const r = plan(rec({ property: "content-color", part: "p" }), {
+    ...ctx,
+    recipes: new Map(),
+  });
+  assert.equal(r.next[0].scope.attribute, "content");
+  assert.ok(r.notes.includes("no recipe"));
+  assert.ok(!renamed("content-color", "nowhere").notes.includes("no recipe"));
+  const bad = plan(
+    rec(
+      { property: "content-color", part: "p" },
+      { contextRole: ["background"] },
+    ),
+    { ...ctx, recipes: new Map() },
+  );
+  assert.equal(bad.rule, "color cross-check");
+  assert.equal(bad.status, "judgement");
+});
+
+test("content-color bound by several roles is reported as multi-role with the proposed split, and split with --split", () => {
   const recipes = new Map([
     [
       "field",
@@ -710,7 +784,18 @@ test("content-color bound by several roles is reported, not split", () => {
     recipes,
   });
   assert.equal(r.status, "judgement");
-  assert.equal(r.rule, "color role");
+  assert.equal(r.rule, "multi-role");
+  assert.match(r.notes[0], /background.*content/);
+  const split = plan(rec({ property: "content-color", part: "m" }), {
+    ...ctx,
+    recipes,
+    split: true,
+  });
+  assert.deepEqual(
+    split.next.map((n) => n.scope.attribute),
+    ["background", "content"],
+  );
+  assert.equal(split.next[1].$ref, split.next[0].$ref);
 });
 
 test("content-color with another attribute already set is reported", () => {
@@ -942,6 +1027,68 @@ test("--write refuses a run that moves a collision to another key (1 -> 1)", () 
     const w = run(dir, "--write");
     assert.equal(w.status, 1);
     assert.match(w.stderr, /refused field: 1 new/);
+    assert.equal(readFileSync(file, "utf8"), before);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("recipeBindings reads selectors that still name a legacy color property", () => {
+  const b = recipeBindings({
+    parts: {
+      day: {
+        kind: "box",
+        props: {
+          fill: { relationship: { property: "content-color", part: "day" } },
+        },
+      },
+    },
+  });
+  assert.deepEqual(
+    b.map((x) => x.attribute),
+    ["background"],
+  );
+});
+
+test("the recipe agreeing with the name does not hide a contradicting context", () => {
+  const r = renamed("content-color", "label", {
+    context: "Background and border",
+  });
+  assert.equal(r.status, "judgement");
+  assert.equal(r.rule, "color cross-check");
+});
+
+test("--report --split plans a multi-role split; --split --write is refused and leaves the file untouched", () => {
+  const dir = fixture([
+    fusedRec("1", "Value", { property: "content-color", part: "m" }),
+  ]);
+  try {
+    writeFileSync(
+      join(dir, "registry/attributes.json"),
+      JSON.stringify({
+        values: [{ id: "content" }, { id: "border" }, { id: "background" }],
+      }),
+    );
+    mkdirSync(join(dir, "visuals"));
+    const sel = { relationship: { property: "content-color", part: "m" } };
+    writeFileSync(
+      join(dir, "visuals/field.json"),
+      JSON.stringify({
+        component: "field",
+        parts: { m: { kind: "box", props: { fill: sel, stroke: sel } } },
+      }),
+    );
+    const file = join(dir, "relationships/field.json");
+    const before = readFileSync(file, "utf8");
+    const plain = run(dir, "--report");
+    assert.equal(plain.status, 0);
+    assert.match(plain.stdout, /multi-role/);
+    const planned = run(dir, "--report", "--split");
+    assert.equal(planned.status, 0);
+    assert.match(planned.stdout, /background \+ border/);
+    const w = run(dir, "--write", "--split");
+    assert.equal(w.status, 2);
+    assert.match(w.stderr, /--split is a plan only/);
     assert.equal(readFileSync(file, "utf8"), before);
   } finally {
     rmSync(dir, { recursive: true, force: true });

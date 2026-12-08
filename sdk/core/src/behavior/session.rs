@@ -30,8 +30,8 @@ use serde_json::{json, Map, Value};
 use super::group::Group;
 use super::{
     binding_axis, binding_intents, binds_key, child_of, composed_of, dispatch, flatten, holds,
-    init_options, initial_focus, item_of, norm, part_role, Children, ComposedTrace, Machine, Run,
-    TraceStep, MAX_CLOCK_MS,
+    init_options, initial_focus, item_of, norm, part_role, raises_event, Children, ComposedTrace,
+    Machine, Run, TraceStep, MAX_CLOCK_MS,
 };
 use crate::graph::BehaviorPatternRecord;
 use crate::registry::RegistryData;
@@ -42,7 +42,7 @@ pub struct Model {
     pub(super) machine: Arc<Machine>,
     pub(super) item: Option<Result<Arc<Machine>, String>>,
     pub(super) contract: Arc<Value>,
-    /// The contracts it `composes`, by alias: each runs as its own session while `open` is true.
+    /// The contracts it `composes`, by alias: each runs as its own session while its lifetime holds (its `when`, else `open` is true).
     pub(super) children: Children,
 }
 
@@ -72,6 +72,30 @@ impl<T> std::ops::Deref for Held<'_, T> {
     }
 }
 
+/// Each host transition `on` a bubbled `alias.event` names a composed alias that raises the event.
+pub(super) fn check_bound(machine: &Machine, children: &Children) -> Result<(), String> {
+    for t in &machine.transitions {
+        let Some((alias, event)) = t
+            .get("on")
+            .and_then(Value::as_str)
+            .and_then(|on| on.split_once('.'))
+        else {
+            continue;
+        };
+        let child = child_of(children, alias).ok_or_else(|| {
+            format!(
+                "a transition is on '{alias}.{event}', but the contract does not compose '{alias}'"
+            )
+        })?;
+        if !child.raises(event) {
+            return Err(format!(
+                "a transition is on '{alias}.{event}', but the composed contract never raises '{event}'"
+            ));
+        }
+    }
+    Ok(())
+}
+
 impl Model {
     /// `contracts` are the contracts a `collection`'s named `item` and each `composes` component
     /// are looked up in (an inline `item` needs none). Fails when the contract extends a pattern
@@ -90,12 +114,28 @@ impl Model {
         contracts: &[Value],
         depth: usize,
     ) -> Result<Self, String> {
+        let machine = flatten(contract, patterns)?;
+        let children = composed_of(contract, patterns, contracts, depth)?;
+        check_bound(&machine, &children)?;
         Ok(Model {
-            machine: Arc::new(flatten(contract, patterns)?),
+            machine: Arc::new(machine),
             item: item_of(contract, patterns, contracts).map(|r| r.map(Arc::new)),
             contract: Arc::new(contract.clone()),
-            children: composed_of(contract, patterns, contracts, depth)?,
+            children,
         })
+    }
+
+    /// Whether the contract can raise the event (see [`raises_event`]).
+    pub(super) fn raises(&self, event: &str) -> bool {
+        raises_event(
+            &self.machine,
+            self.contract.get("collection"),
+            self.item
+                .as_ref()
+                .and_then(|i| i.as_ref().ok())
+                .map(|i| &**i),
+            event,
+        )
     }
 
     /// The contract's own `state` list: the options a session may start with.
@@ -249,7 +289,11 @@ impl<'a> Session<'a> {
                 "trigger".into()
             });
         }
-        if !children.is_empty() && !m.facets.contains_key("open") {
+        let open_bound = contract
+            .get("composes")
+            .and_then(Value::as_object)
+            .is_some_and(|c| c.values().any(|e| e.get("when").is_none()));
+        if open_bound && !m.facets.contains_key("open") {
             return Err("the contract `composes`, but declares no facet `open`".into());
         }
         let mut session = Session {
@@ -264,15 +308,37 @@ impl<'a> Session<'a> {
             sessions: Vec::new(),
             composed_start,
         };
-        if session.run.is_open() {
-            session.spawn_composed()?;
-        }
+        session.sync_composed()?;
         Ok(session)
     }
 
-    /// Starts each composed session from its `start.composed` entry (empty when there is none).
-    fn spawn_composed(&mut self) -> Result<(), String> {
+    /// Whether the composed `alias` lives now: its `when` guard over the host's facets, or while
+    /// `open` is true for an entry with no `when`.
+    fn lives(&self, alias: &str) -> Result<bool, String> {
+        let when = self
+            .contract
+            .get("composes")
+            .and_then(|c| c.get(alias))
+            .and_then(|e| e.get("when"));
+        match when {
+            Some(g) => holds(g, &self.run.facets()),
+            None => Ok(self.run.is_open()),
+        }
+    }
+
+    /// Starts each composed session whose lifetime began and discards each whose lifetime ended.
+    /// A new session starts from its `start.composed` entry (empty when there is none).
+    fn sync_composed(&mut self) -> Result<(), String> {
         for (alias, model) in &self.children {
+            let live = self.lives(alias)?;
+            let present = self.sessions.iter().any(|(a, _)| a == alias);
+            if !live {
+                self.sessions.retain(|(a, _)| a != alias);
+                continue;
+            }
+            if present {
+                continue;
+            }
             let child = Session::from_parts(
                 Held::Own(model.machine.clone()),
                 Session::item_of(model),
@@ -289,6 +355,9 @@ impl<'a> Session<'a> {
             .map_err(|e| format!("composed '{alias}': {e}"))?;
             self.sessions.push((alias.clone(), Box::new(child)));
         }
+        let children = &self.children;
+        self.sessions
+            .sort_by_key(|(a, _)| children.iter().position(|(c, _)| c == a));
         Ok(())
     }
 
@@ -297,7 +366,7 @@ impl<'a> Session<'a> {
         child_of(&self.children, alias).is_some()
     }
 
-    /// The live session of a composed contract, `None` while the host is closed.
+    /// The live session of a composed contract, `None` while its lifetime has not begun.
     pub(super) fn composed_session(&self, alias: &str) -> Option<&Session<'a>> {
         self.sessions
             .iter()
@@ -344,7 +413,6 @@ impl<'a> Session<'a> {
 
     /// A step in the host itself.
     fn apply(&mut self, s: &Value, n: Option<usize>) -> Result<Vec<Value>, String> {
-        let open_before = !self.children.is_empty() && self.run.is_open();
         let m = &*self.m;
         let overlay = self.contract.get("overlay");
         let (run, group) = (&mut self.run, &mut self.group);
@@ -545,13 +613,7 @@ impl<'a> Session<'a> {
                 g.focus_virtually().map_err(at_step)?;
             }
         }
-        if !self.children.is_empty() {
-            match (open_before, self.run.is_open()) {
-                (false, true) => self.spawn_composed().map_err(at_step)?,
-                (true, false) => self.sessions.clear(),
-                _ => {}
-            }
-        }
+        self.sync_composed().map_err(at_step)?;
         self.last = (s.clone(), raised.clone());
         Ok(raised)
     }
@@ -571,7 +633,7 @@ impl<'a> Session<'a> {
             .map(|(_, c)| c)
             .ok_or_else(|| {
                 at_step(format!(
-                    "the step is `in` '{alias}', which is not an open composed session (a composed session lives while `open` is true)"
+                    "the step is `in` '{alias}', which is not an open composed session (a composed session lives while its lifetime holds)"
                 ))
             })?;
         let mut raised = child.apply(s, n)?;
@@ -582,6 +644,26 @@ impl<'a> Session<'a> {
                 }
             }
         }
+        // A host transition `on` a bubbled event runs right after it, in the order raised, and
+        // what it raises follows that event.
+        let mut all = Vec::new();
+        for ev in raised {
+            let name = ev.as_object().and_then(|o| o.keys().next().cloned());
+            all.push(ev);
+            // A bound transition that ended this session's lifetime discards it: the rest of
+            // the step's bubbled events are listed but run no host transition.
+            if let Some(name) = name.filter(|name| {
+                self.composed_session(alias).is_some()
+                    && self
+                        .m
+                        .transitions
+                        .iter()
+                        .any(|t| t.get("on").and_then(Value::as_str) == Some(name))
+            }) {
+                all.extend(self.apply(&json!({ "intent": name }), n)?);
+            }
+        }
+        let raised = all;
         self.last = (s.clone(), raised.clone());
         Ok(raised)
     }

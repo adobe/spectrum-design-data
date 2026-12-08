@@ -376,7 +376,8 @@
     "scope": {
       "component": "table",
       "part": "row-checkbox",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Selection indicator",
     "contextRole": ["control"],
@@ -421,7 +422,8 @@
     "scope": {
       "component": "table",
       "part": "column-header",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Column header and row (text)",
     "contextRole": ["layout", "layout"],
@@ -433,7 +435,8 @@
     "scope": {
       "component": "table",
       "part": "row",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Row",
     "$ref": "7a058b23-341c-4dd3-83d8-358917277836",
@@ -443,7 +446,8 @@
     "scope": {
       "component": "table",
       "part": "row",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Row",
     "$ref": "a6d8a177-3e5c-4d28-a675-c21c2695d2f6",
@@ -453,7 +457,8 @@
     "scope": {
       "component": "table",
       "part": "row",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Row",
     "$ref": "4e79877b-254d-4226-a28f-4c80d2d8b2f3",
@@ -463,7 +468,8 @@
     "scope": {
       "component": "table",
       "part": "row",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Row",
     "$ref": "43ca4c0d-7803-4e8e-b444-26fe70d5304c",
@@ -473,7 +479,8 @@
     "scope": {
       "component": "table",
       "part": "row",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Row",
     "$ref": "d236bdc5-037b-4838-8401-8a0d5136936c",
@@ -483,7 +490,8 @@
     "scope": {
       "component": "table",
       "part": "row",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Row",
     "$ref": "cf169d95-e427-4665-a983-c24727dbfa60",
@@ -493,7 +501,8 @@
     "scope": {
       "component": "table",
       "part": "row",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Row",
     "$ref": "c2c538e0-6f8d-4586-953a-b98ef40c9eca",
@@ -503,7 +512,8 @@
     "scope": {
       "component": "table",
       "part": "sort-icon",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Sort UI icon asset",
     "$ref": "8ab4accc-bd95-48e0-ae3a-539740a07cc6",
@@ -801,7 +811,8 @@
     "scope": {
       "component": "table",
       "part": "cell",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Focus indicator (cell)",
     "contextRole": ["focus"],
