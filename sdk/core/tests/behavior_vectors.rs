@@ -4212,3 +4212,61 @@ fn skip_all_is_opt_in_and_each_edit_of_it_fails_a_vector() {
         );
     }
 }
+
+fn copy_dir(from: &std::path::Path, to: &std::path::Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for e in std::fs::read_dir(from).unwrap() {
+        let e = e.unwrap();
+        let dest = to.join(e.file_name());
+        if e.path().is_dir() {
+            copy_dir(&e.path(), &dest);
+        } else {
+            std::fs::copy(e.path(), dest).unwrap();
+        }
+    }
+}
+
+fn suite_failures_after_renaming(from: &str, to: &str) -> Vec<String> {
+    let (b, s) = dirs();
+    let tmp = std::env::temp_dir().join(format!("sdd-unmatched-{}-{}", std::process::id(), to));
+    let _ = std::fs::remove_dir_all(&tmp);
+    copy_dir(&s, &tmp);
+    let file = tmp.join("bindings/web/button.item.json");
+    let text = std::fs::read_to_string(&file).unwrap();
+    let needle = format!("\"component\": \"{from}\"");
+    assert!(text.contains(&needle), "fixture names {from}");
+    std::fs::write(
+        &file,
+        text.replace(&needle, &format!("\"component\": \"{to}\"")),
+    )
+    .unwrap();
+    let results = run_dir(&b, &tmp, None, None, &all_capabilities()).unwrap();
+    let _ = std::fs::remove_dir_all(&tmp);
+    results
+        .iter()
+        .filter_map(|r| match &r.status {
+            Status::Fail(w) if r.name == "(suite)" => Some(w.join("; ")),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn a_role_suite_vector_naming_no_contract_fails_the_suite() {
+    let f = suite_failures_after_renaming("accordion", "accordian");
+    assert_eq!(f.len(), 1, "{f:?}");
+    assert!(
+        f[0].contains("button.item.json") && f[0].contains("'accordian', which has no contract"),
+        "{f:?}"
+    );
+}
+
+#[test]
+fn a_role_suite_vector_naming_a_component_the_role_does_not_reach_fails() {
+    let f = suite_failures_after_renaming("accordion", "checkbox");
+    assert_eq!(f.len(), 1, "{f:?}");
+    assert!(
+        f[0].contains("'checkbox'") && f[0].contains("role 'button'"),
+        "{f:?}"
+    );
+}

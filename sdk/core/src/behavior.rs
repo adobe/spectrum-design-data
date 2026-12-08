@@ -2074,6 +2074,7 @@ fn run_dir_impl(
             let caps = capabilities_of(file, capabilities);
             let on_items = suite.get("item").and_then(Value::as_bool) == Some(true);
             let mut matched = false;
+            let mut reached: HashSet<&str> = HashSet::new();
             for c in &contracts {
                 // An `item` suite is for the role of the collection's item part, not the group's.
                 let carries = if on_items {
@@ -2087,6 +2088,7 @@ fn run_dir_impl(
                     continue;
                 }
                 matched = true;
+                reached.insert(c.component.as_str());
                 // A vector with a `component` runs only on that component's contract.
                 let scoped: Vec<Value> = vectors
                     .iter()
@@ -2113,6 +2115,35 @@ fn run_dir_impl(
                     &label,
                     format!("no contract has a part with role '{role}'"),
                 ));
+            }
+            // A `component` that names no contract, or one the suite does not reach, would run nowhere.
+            let mut named: Vec<&str> = vectors
+                .iter()
+                .filter_map(|v| v.get("component").and_then(Value::as_str))
+                .collect();
+            named.sort_unstable();
+            named.dedup();
+            for n in named {
+                let known = contracts.iter().any(|c| c.component == n);
+                if !known {
+                    out.push(suite_failure(
+                        &label,
+                        format!(
+                            "{}: a vector names component '{n}', which has no contract in {}",
+                            path.display(),
+                            behaviors_dir.display()
+                        ),
+                    ));
+                } else if only.is_none() && !reached.contains(n) {
+                    out.push(suite_failure(
+                        &label,
+                        format!(
+                            "{}: a vector names component '{n}', but no part of its contract has role '{role}'{}",
+                            path.display(),
+                            if on_items { " on an item" } else { "" }
+                        ),
+                    ));
+                }
             }
         }
     }
