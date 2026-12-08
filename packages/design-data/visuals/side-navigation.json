@@ -183,7 +183,8 @@
         "color": [
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "item"
             }
           }
@@ -220,7 +221,8 @@
         "color": [
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "item"
             }
           }
