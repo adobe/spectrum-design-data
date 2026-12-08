@@ -211,10 +211,11 @@
     "scope": {
       "component": "rating",
       "part": "icon",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": false
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -225,11 +226,12 @@
     "scope": {
       "component": "rating",
       "part": "icon",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isEmphasized": true,
         "isDisabled": false
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "$ref": "b14c876e-2930-413b-8688-1e0cf2358185",
@@ -240,12 +242,13 @@
     "scope": {
       "component": "rating",
       "part": "icon",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["hover"],
         "isEmphasized": true,
         "isDisabled": false
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -256,11 +259,12 @@
     "scope": {
       "component": "rating",
       "part": "icon",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["hover"],
         "isDisabled": false
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -271,11 +275,12 @@
     "scope": {
       "component": "rating",
       "part": "icon",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["down"],
         "isDisabled": false
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -286,12 +291,13 @@
     "scope": {
       "component": "rating",
       "part": "icon",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["down"],
         "isEmphasized": true,
         "isDisabled": false
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -302,10 +308,11 @@
     "scope": {
       "component": "rating",
       "part": "icon",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],

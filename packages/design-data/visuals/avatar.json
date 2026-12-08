@@ -209,7 +209,8 @@
         },
         "color": {
           "relationship": {
-            "property": "content-color",
+            "property": "color",
+            "attribute": "content",
             "context": "Label"
           }
         }
@@ -224,7 +225,8 @@
       "props": {
         "color": {
           "relationship": {
-            "property": "content-color",
+            "property": "color",
+            "attribute": "content",
             "context": "Icon"
           }
         }

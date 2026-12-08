@@ -31,14 +31,16 @@
         "color": [
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "icon"
             }
           },
           {
             "when": { "options": { "isDisabled": true } },
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "container"
             }
           }
@@ -56,19 +58,25 @@
         },
         "color": [
           {
-            "relationship": { "property": "content-color", "part": "text" }
+            "relationship": {
+              "property": "color",
+              "attribute": "content",
+              "part": "text"
+            }
           },
           {
             "when": { "options": { "variant": "negative" } },
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "icon"
             }
           },
           {
             "when": { "options": { "isDisabled": true } },
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "container"
             }
           }

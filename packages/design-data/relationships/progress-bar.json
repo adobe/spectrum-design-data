@@ -447,7 +447,8 @@
     "scope": {
       "component": "progress-bar",
       "part": "label",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Text",
     "contextRole": ["label"],
@@ -458,7 +459,8 @@
     "scope": {
       "component": "progress-bar",
       "part": "track",
-      "property": "color"
+      "property": "color",
+      "attribute": "background"
     },
     "context": "Track and indicator",
     "contextRole": ["track", "control"],
@@ -469,7 +471,8 @@
     "scope": {
       "component": "progress-bar",
       "part": "fill",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "background"
     },
     "context": "Track and indicator",
     "contextRole": ["track", "control"],
@@ -480,10 +483,11 @@
     "scope": {
       "component": "progress-bar",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "staticColor": "white"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Text",
     "contextRole": ["label"],
@@ -497,7 +501,8 @@
       "property": "color",
       "options": {
         "staticColor": "white"
-      }
+      },
+      "attribute": "background"
     },
     "context": "Track and indicator",
     "contextRole": ["track", "control"],
@@ -508,10 +513,11 @@
     "scope": {
       "component": "progress-bar",
       "part": "fill",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "staticColor": "white"
-      }
+      },
+      "attribute": "background"
     },
     "context": "Track and indicator",
     "contextRole": ["track", "control"],
@@ -522,10 +528,11 @@
     "scope": {
       "component": "progress-bar",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "staticColor": "black"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Text",
     "contextRole": ["label"],
@@ -539,7 +546,8 @@
       "property": "color",
       "options": {
         "staticColor": "black"
-      }
+      },
+      "attribute": "background"
     },
     "context": "Track and indicator",
     "contextRole": ["track", "control"],
@@ -550,10 +558,11 @@
     "scope": {
       "component": "progress-bar",
       "part": "fill",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "staticColor": "black"
-      }
+      },
+      "attribute": "background"
     },
     "context": "Track and indicator",
     "contextRole": ["track", "control"],

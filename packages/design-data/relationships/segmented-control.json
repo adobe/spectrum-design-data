@@ -435,10 +435,11 @@
     "scope": {
       "component": "segmented-control",
       "part": "item",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "hideTracker": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -449,11 +450,12 @@
     "scope": {
       "component": "segmented-control",
       "part": "item",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "hideTracker": true,
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -464,10 +466,11 @@
     "scope": {
       "component": "segmented-control",
       "part": "item",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "hideTracker": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -478,10 +481,11 @@
     "scope": {
       "component": "segmented-control",
       "part": "item",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "hideTracker": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -492,11 +496,12 @@
     "scope": {
       "component": "segmented-control",
       "part": "item",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "hideTracker": true,
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -555,10 +560,11 @@
     "scope": {
       "component": "segmented-control",
       "part": "item",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "hideTracker": false
-      }
+      },
+      "attribute": "content"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -668,10 +674,11 @@
     "scope": {
       "component": "segmented-control",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Disabled",
     "contextRole": ["state"],
@@ -697,7 +704,8 @@
     "scope": {
       "component": "segmented-control",
       "part": "focus-indicator",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Focus ring",
     "contextRole": ["focus"],

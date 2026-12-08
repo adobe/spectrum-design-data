@@ -101,7 +101,11 @@
               "options": { "isEmphasized": true },
               "facets": { "checked": "checked" }
             },
-            "relationship": { "property": "content-color", "part": "track" }
+            "relationship": {
+              "property": "color",
+              "attribute": "background",
+              "part": "track"
+            }
           },
           {
             "when": { "facets": { "checked": "checked", "disabled": "true" } },
@@ -179,7 +183,11 @@
         },
         "color": [
           {
-            "relationship": { "property": "content-color", "part": "label" }
+            "relationship": {
+              "property": "color",
+              "attribute": "content",
+              "part": "label"
+            }
           }
         ]
       }

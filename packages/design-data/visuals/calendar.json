@@ -127,7 +127,8 @@
         },
         "color": {
           "relationship": {
-            "property": "content-color",
+            "property": "color",
+            "attribute": "content",
             "part": "title"
           }
         },
@@ -266,7 +267,8 @@
         },
         "fill": {
           "relationship": {
-            "property": "content-color",
+            "property": "color",
+            "attribute": "background",
             "part": "day"
           }
         }
@@ -570,7 +572,8 @@
         },
         "color": {
           "relationship": {
-            "property": "content-color",
+            "property": "color",
+            "attribute": "content",
             "part": "day"
           }
         }
@@ -587,7 +590,8 @@
         },
         "color": {
           "relationship": {
-            "property": "content-color",
+            "property": "color",
+            "attribute": "content",
             "part": "weekday-label"
           }
         }

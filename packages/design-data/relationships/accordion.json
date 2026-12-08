@@ -883,7 +883,8 @@
     "scope": {
       "component": "accordion",
       "part": "title",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Section title and chevron",
     "contextRole": ["navigation"],
@@ -894,7 +895,8 @@
     "scope": {
       "component": "accordion",
       "part": "title",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Section title and chevron",
     "contextRole": ["navigation"],
@@ -905,7 +907,8 @@
     "scope": {
       "component": "accordion",
       "part": "title",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Section title and chevron",
     "contextRole": ["navigation"],
@@ -916,7 +919,8 @@
     "scope": {
       "component": "accordion",
       "part": "accordion-item",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Disabled",
     "contextRole": ["state"],
@@ -927,7 +931,8 @@
     "scope": {
       "component": "accordion",
       "part": "focus-indicator",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Focus ring",
     "contextRole": ["focus"],

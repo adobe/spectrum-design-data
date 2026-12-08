@@ -640,7 +640,8 @@
         "color": [
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "item"
             }
           },
@@ -651,7 +652,8 @@
               }
             },
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "label"
             },
             "priority": 10
@@ -729,7 +731,8 @@
         "color": [
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "item"
             }
           },
@@ -740,7 +743,8 @@
               }
             },
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "label"
             },
             "priority": 10

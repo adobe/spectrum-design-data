@@ -970,7 +970,8 @@
     "scope": {
       "component": "badge",
       "part": "container",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Text and icon (semantic)",
     "contextRole": ["label", "icon"],
@@ -982,11 +983,12 @@
     "scope": {
       "component": "badge",
       "part": "container",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "variant": ["celery", "chartreuse", "notice", "orange", "yellow"],
         "style": "bold"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Text and icon (semantic)",
     "contextRole": ["label", "icon"],
@@ -998,11 +1000,12 @@
     "scope": {
       "component": "badge",
       "part": "container",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "variant": ["celery", "chartreuse", "orange", "yellow"],
         "style": "outline"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Text and icon (semantic)",
     "contextRole": ["label", "icon"],
@@ -2214,10 +2217,11 @@
     "scope": {
       "component": "badge",
       "part": "container",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "style": "subtle"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Text and icon (semantic)",
     "contextRole": ["label", "icon"],
@@ -2229,7 +2233,7 @@
     "scope": {
       "component": "badge",
       "part": "container",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "variant": [
           "neutral",
@@ -2240,7 +2244,8 @@
           "notice"
         ],
         "style": "outline"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Text and icon (semantic)",
     "contextRole": ["label", "icon"],
@@ -2252,10 +2257,11 @@
     "scope": {
       "component": "badge",
       "part": "container",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "style": "subtle"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Text and icon (semantic)",
     "contextRole": ["label", "icon"],
@@ -2267,7 +2273,7 @@
     "scope": {
       "component": "badge",
       "part": "container",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "variant": [
           "neutral",
@@ -2278,7 +2284,8 @@
           "notice"
         ],
         "style": "outline"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Text and icon (semantic)",
     "contextRole": ["label", "icon"],
@@ -2290,10 +2297,11 @@
     "scope": {
       "component": "badge",
       "part": "container",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "style": "subtle"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Text and icon (semantic)",
     "contextRole": ["label", "icon"],
@@ -2305,7 +2313,7 @@
     "scope": {
       "component": "badge",
       "part": "container",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "variant": [
           "neutral",
@@ -2316,7 +2324,8 @@
           "notice"
         ],
         "style": "outline"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Text and icon (semantic)",
     "contextRole": ["label", "icon"],

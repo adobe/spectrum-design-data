@@ -67,7 +67,8 @@
         },
         "color": {
           "relationship": {
-            "property": "content-color",
+            "property": "color",
+            "attribute": "content",
             "part": "fill"
           }
         }

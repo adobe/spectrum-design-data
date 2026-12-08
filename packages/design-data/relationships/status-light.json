@@ -1547,7 +1547,8 @@
     "scope": {
       "component": "status-light",
       "part": "label",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1558,7 +1559,8 @@
     "scope": {
       "component": "status-light",
       "part": "label",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1569,7 +1571,8 @@
     "scope": {
       "component": "status-light",
       "part": "label",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1580,7 +1583,8 @@
     "scope": {
       "component": "status-light",
       "part": "label",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
