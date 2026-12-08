@@ -5442,7 +5442,8 @@
     "scope": {
       "component": "button",
       "part": "progress",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Progress",
     "contextRole": ["track"],
@@ -5453,7 +5454,8 @@
     "scope": {
       "component": "button",
       "part": "progress",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Progress",
     "contextRole": ["track"],
@@ -5464,7 +5466,8 @@
     "scope": {
       "component": "button",
       "part": "progress",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Progress",
     "contextRole": ["track"],

@@ -4492,7 +4492,8 @@
     "scope": {
       "component": "action-button",
       "part": "progress",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Progress",
     "contextRole": ["track"],
