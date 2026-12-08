@@ -181,6 +181,26 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.21.0",
+      "version": "2.1.0",
+      "bump": "minor",
+      "date": "2026-12-07",
+      "commit": "97e66201e4fb811e6e91e62b027b5fda991371d8",
+      "commits": [
+        {
+          "commit": "dd53a94b79fe77d2e2880f2bd209d3eb90749eaf",
+          "date": "2026-12-07",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2471,"title":"feat(design-data): add content, footer and actions anatomy parts","url":"https://github.com/adobe/spectrum-design-data/pull/2471"},
+          "entries": [
+            {"id":"dd53a94b-0","kind":"anatomy-part","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"tag-group/anatomy/actions","name":"actions","fields":[],"after":{"name":"actions","description":"Group after the tags that holds the group-level actions. Drawn only when the actionLabel option is set.","contains":["action-button"]}},
+            {"id":"dd53a94b-1","kind":"anatomy-part","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"tag-group/anatomy/action-button","name":"action-button","fields":[{"path":"description","before":"Group-level button after the tags, such as show all or collapse. Drawn only when the actionLabel option is set. A sibling of the tags host, not one of the tags (A138).","after":"Group-level button, such as show all or collapse. Drawn only when the actionLabel option is set. A sibling of the tags host, not one of the tags (A138)."}]},
+            {"id":"dd53a94b-2","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"tag-group/anatomy/container","name":"container","fields":[{"path":"contains","before":["field-label","tags","action-button","help-text"],"after":["field-label","tags","actions","help-text"]}]},
+            {"id":"dd53a94b-3","kind":"component","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"tag-group/anatomyReview","name":"anatomyReview","fields":[{"path":"anatomyReview.notes","before":"Figma S2 Web tag group page and React Spectrum S2 TagGroup. The tags sit in one host part, tags (A142). tag is what the default slot accepts, so it is no longer a part. action-button is a separate part, a sibling of the tags host, shown through the actionLabel option (A138; Design to confirm in 5m92.5.7.1: the Figma Top-label variants put it inside the Tag wrapper next to the tags, React Spectrum renders it in its own actions container). container is explicit and the root.","after":"Figma S2 Web tag group page and React Spectrum S2 TagGroup. The tags sit in one host part, tags (A142). tag is what the default slot accepts, so it is no longer a part. action-button is a separate part, a sibling of the tags host, shown through the actionLabel option (A138; Design to confirm in 5m92.5.7.1: the Figma Top-label variants put it inside the Tag wrapper next to the tags, React Spectrum renders it in its own actions container). container is explicit and the root. The actions group was added around action-button as decided in the December anatomy audit, as accordion does. It is a grouping part with no recipe entry; the slot stays on tags."}]}
+          ]
+        }
+      ]
     }
   ]
 }

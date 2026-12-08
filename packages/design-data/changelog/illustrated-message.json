@@ -334,6 +334,33 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.21.0",
+      "version": "3.0.0",
+      "bump": "major",
+      "date": "2026-12-07",
+      "commit": "97e66201e4fb811e6e91e62b027b5fda991371d8",
+      "commits": [
+        {
+          "commit": "4ce033f661b560ee63fa892d05f772c7802eb38e",
+          "date": "2026-12-07",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2465,"title":"feat(design-data): attribute the unambiguous legacyKey color records","url":"https://github.com/adobe/spectrum-design-data/pull/2465"},
+          "entries": [],
+          "metadata": {"count":2,"fields":["scope.attribute"]}
+        },
+        {
+          "commit": "dac8c864f33757c74751a36ce1ab9725a5189ad6",
+          "date": "2026-12-07",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2477,"title":"fix(design-data): declare typography script option values","url":"https://github.com/adobe/spectrum-design-data/pull/2477"},
+          "entries": [
+            {"id":"dac8c864-0","kind":"option","change":"updated","class":"api","bump":"major","indirect":false,"contexts":[],"record":"illustrated-message/options/script","name":"script","fields":[{"path":"$ref","before":"https://opensource.adobe.com/spectrum-design-data/schemas/types/typography-script.json"},{"path":"default","after":"latin"},{"path":"type","after":"string"}]},
+            {"id":"dac8c864-1","kind":"option","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"illustrated-message/options/script","name":"script","fields":[{"path":"description","after":"Writing system of the text run."}]},
+            {"id":"dac8c864-2","kind":"option-value","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"illustrated-message/options/script/values/cjk","name":"cjk","fields":[],"after":{"value":"cjk"}},
+            {"id":"dac8c864-3","kind":"option-value","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"illustrated-message/options/script/values/latin","name":"latin","fields":[],"after":{"value":"latin"}}
+          ]
+        }
+      ]
     }
   ]
 }

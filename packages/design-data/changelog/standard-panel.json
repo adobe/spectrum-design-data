@@ -157,6 +157,22 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.21.0",
+      "version": "2.1.2",
+      "bump": "patch",
+      "date": "2026-12-07",
+      "commit": "97e66201e4fb811e6e91e62b027b5fda991371d8",
+      "commits": [
+        {
+          "commit": "4ce033f661b560ee63fa892d05f772c7802eb38e",
+          "date": "2026-12-07",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2465,"title":"feat(design-data): attribute the unambiguous legacyKey color records","url":"https://github.com/adobe/spectrum-design-data/pull/2465"},
+          "entries": [],
+          "metadata": {"count":2,"fields":["scope.attribute"]}
+        }
+      ]
     }
   ]
 }

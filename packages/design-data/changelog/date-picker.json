@@ -719,6 +719,32 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.21.0",
+      "version": "3.2.1",
+      "bump": "patch",
+      "date": "2026-12-07",
+      "commit": "97e66201e4fb811e6e91e62b027b5fda991371d8",
+      "commits": [
+        {
+          "commit": "f674be175056a1f9fa6feae45e091ff4c05692c4",
+          "date": "2026-12-07",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2483,"title":"fix(design-data): harmonise date-picker colliding context labels","url":"https://github.com/adobe/spectrum-design-data/pull/2483"},
+          "entries": [
+            {"id":"f674be17-0","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Background"],"scope":{"property":"color","options":{"colorScheme":"light"}},"record":"e90312a0-c68e-5c9e-a9fa-05f9353f327c","name":"color[colorScheme=light]","fields":[{"path":"context","before":"Background and border","after":"Background"}]},
+            {"id":"f674be17-1","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"colorScheme":"light"}},"record":"6169d2f2-2df6-556f-9923-d2e702e5578d","name":"color[colorScheme=light]","fields":[{"path":"context","before":"Background and border","after":"Border"}]},
+            {"id":"f674be17-2","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Background"],"scope":{"property":"color","options":{"colorScheme":"dark"}},"record":"174f38ae-740d-5054-a296-46033618fcf6","name":"color[colorScheme=dark]","fields":[{"path":"context","before":"Background and border","after":"Background"}]},
+            {"id":"f674be17-3","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"colorScheme":"dark"}},"record":"9c004f65-3c3e-50a1-be27-faa2b164f8e1","name":"color[colorScheme=dark]","fields":[{"path":"context","before":"Background and border","after":"Border"}]},
+            {"id":"f674be17-4","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Background"],"scope":{"property":"color","options":{"colorScheme":"wireframe"}},"record":"6b5283b4-bbd4-5cd9-8915-d4da3089d388","name":"color[colorScheme=wireframe]","fields":[{"path":"context","before":"Background and border","after":"Background"}]},
+            {"id":"f674be17-5","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"colorScheme":"wireframe"}},"record":"4024df57-9504-5208-b68b-5ca8b1cff4b3","name":"color[colorScheme=wireframe]","fields":[{"path":"context","before":"Background and border","after":"Border"}]},
+            {"id":"f674be17-6","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Rounding"],"scope":{"property":"corner-radius","options":{"size":"m"}},"record":"f5ec2f42-7618-5386-9503-763a44f82b9c","name":"corner-radius[size=m]","fields":[{"path":"context","before":"Corner rounding","after":"Rounding"}]},
+            {"id":"f674be17-7","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Spacing (start/end edge to value)"],"scope":{"property":"space-between","options":{"size":"m"}},"record":"c8242791-5043-598b-b634-2407184fd54a","name":"space-between[size=m]","fields":[{"path":"context","before":"Spacing (start edge to value)","after":"Spacing (start/end edge to value)"}]},
+            {"id":"f674be17-8","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Spacing (start/end edge to value)"],"scope":{"property":"space-between","options":{"size":"m"}},"record":"b7d51bab-8460-5fe5-ab47-6e791d34568e","name":"space-between[size=m]","fields":[{"path":"context","before":"Spacing (start edge to value)","after":"Spacing (start/end edge to value)"}]}
+          ],
+          "metadata": {"count":8,"fields":["contextQualifier","contextRole"]}
+        }
+      ]
     }
   ]
 }
