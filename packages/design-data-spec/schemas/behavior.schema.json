@@ -228,6 +228,11 @@
       "description": "An anatomy part (`grid`) or a part of a composed contract (`calendar.grid`, `alias.part` over the keys of `composes`)."
     },
     "intent": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "transitionOn": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)?$",
+      "description": "An intent (`activate`) or an event a composed contract raises, bubbled into the host as `alias.event` (`calendar.change`, `alias` over the keys of `composes`)."
+    },
     "capability": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
     "needs": {
       "type": "array",
@@ -615,7 +620,7 @@
       "type": "object",
       "required": ["on", "do"],
       "properties": {
-        "on": { "$ref": "#/$defs/intent" },
+        "on": { "$ref": "#/$defs/transitionOn" },
         "needs": { "$ref": "#/$defs/needs" },
         "via": {
           "enum": ["keyboard", "pointer", "programmatic"],

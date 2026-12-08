@@ -63,3 +63,26 @@ test("the schema rejects a non-object start.composed alias, a non-string in and 
     assert.ok(!validate(doc(v)), JSON.stringify(v));
   }
 });
+
+test("a transition `on` is an intent or one `alias.event` with lowercase dash names", () => {
+  const withOn = (on) => ({
+    ...doc({}),
+    vectors: [],
+    transitions: [{ on, do: {}, emit: "e" }],
+  });
+  for (const on of ["activate", "calendar.change", "a-1.b2"]) {
+    assert.ok(
+      validate(withOn(on)),
+      `${on}: ${JSON.stringify(validate.errors)}`,
+    );
+  }
+  for (const on of [
+    "a.b.c",
+    "Calendar.change",
+    "calendar.",
+    ".change",
+    "1a.b",
+  ]) {
+    assert.ok(!validate(withOn(on)), on);
+  }
+});
