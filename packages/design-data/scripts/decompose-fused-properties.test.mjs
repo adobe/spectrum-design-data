@@ -10,9 +10,24 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { spawnSync } from "node:child_process";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   expectedAttribute,
   hasStructure,
+  canonUnordered,
+  identityCollisions,
+  identityKey,
+  newCollisions,
+  plannedRecords,
   plan,
   planFile,
   ATTRIBUTE_OVERRIDES,
@@ -727,4 +742,208 @@ test("content-color legacyKey records are skipped", () => {
     ).rule,
     "legacyKey",
   );
+});
+
+test("identityCollisions mirrors status.rs: contexts on one key, options separate", () => {
+  const mk = (uuid, context, extra = {}, over = {}) =>
+    rec(
+      { property: "color", attribute: "border", ...extra },
+      { uuid, context, ...over },
+    );
+  // same key and context, different $ref: not a collision
+  assert.deepEqual(
+    identityCollisions([
+      mk("1", "Border"),
+      mk("2", "Border", {}, { $ref: "t-x" }),
+    ]),
+    [],
+  );
+  // different options separate two contexts; the same options (any order) do not
+  assert.deepEqual(
+    identityCollisions([
+      mk("1", "Border"),
+      mk("2", "Disabled", { options: { isDisabled: true } }),
+    ]),
+    [],
+  );
+  const hit = identityCollisions([
+    mk("1", "Border", { options: { state: ["a", "b"] } }),
+    mk("2", "Disabled", { options: { state: ["b", "a", "a"] } }),
+  ]);
+  assert.equal(hit.length, 1);
+  assert.deepEqual(hit[0].contexts, ["Border", "Disabled"]);
+  // another attribute, a deprecated record, and a value-only record never collide
+  assert.deepEqual(
+    identityCollisions([
+      mk("1", "Border"),
+      mk("2", "Disabled", { attribute: "background" }),
+      mk("3", "Other", {}, { lifecycle: { deprecatedIn: "1.0.0" } }),
+      mk("4", "Other", {}, { $ref: undefined, value: 1 }),
+    ]),
+    [],
+  );
+});
+
+test("a fused pair that merges onto one key with two contexts is projected as a collision", () => {
+  const fused = (uuid, context, property) =>
+    rec(
+      {
+        property,
+        part: "value",
+        ...(property === "color" ? { attribute: "content" } : {}),
+      },
+      { uuid, context },
+    );
+  const records = [
+    fused("1", "Value", "content-color"),
+    fused("2", "Label", "color"),
+  ];
+  assert.deepEqual(identityCollisions(records), []);
+  const rows = planFile(records, "field", {
+    components: new Map([["field", component]]),
+    tokens: new Map(),
+    terms: new Set([...terms, "color"]),
+    attributes: new Set([...ctx.attributes, "content"]),
+  }).map((res, i) => ({ record: records[i], ...res }));
+  assert.equal(identityCollisions(plannedRecords(rows)).length, 1);
+});
+
+test("identityKey is the single key: options are canonical, from/to fall back to between", () => {
+  const base = { property: "color", attribute: "border", part: "field" };
+  assert.notEqual(
+    identityKey({ ...base, options: { state: ["hover"] } }),
+    identityKey(base),
+  );
+  // key order, array order and repeats do not matter
+  assert.equal(
+    identityKey({ ...base, options: { b: ["y", "x", "x"], a: 1 } }),
+    identityKey({ ...base, options: { a: 1, b: ["x", "y"] } }),
+  );
+  assert.notEqual(
+    identityKey({ ...base, options: { state: ["hover"] } }),
+    identityKey({ ...base, options: { state: ["focus"] } }),
+  );
+  // from and to are the between endpoints, not options
+  assert.equal(
+    identityKey({
+      ...base,
+      between: "a->b",
+      options: { state: ["hover"], from: "a", to: "b" },
+    }),
+    identityKey({ ...base, between: "a->b", options: { state: ["hover"] } }),
+  );
+  assert.notEqual(
+    identityKey({ ...base, options: { from: "a", to: "b" } }),
+    identityKey(base),
+  );
+});
+
+test("newCollisions compares key and context set, not the count", () => {
+  const g = (key, ...contexts) => ({ key, contexts, uuids: [] });
+  assert.equal(
+    newCollisions([g("k1", "a", "b")], [g("k1", "b", "a")]).length,
+    0,
+  );
+  // one resolved and another added: the count stays 1, the new one is caught
+  assert.deepEqual(
+    newCollisions([g("k1", "a", "b")], [g("k2", "a", "b")]).map((x) => x.key),
+    ["k2"],
+  );
+  // the same key with a different context set is new too
+  assert.equal(
+    newCollisions([g("k1", "a", "b")], [g("k1", "a", "c")]).length,
+    1,
+  );
+});
+
+const SCRIPT = new URL("./decompose-fused-properties.mjs", import.meta.url)
+  .pathname;
+
+function fixture(records) {
+  const dir = mkdtempSync(join(tmpdir(), "decompose-"));
+  const w = (f, v) => {
+    mkdirSync(join(dir, f.split("/")[0]), { recursive: true });
+    writeFileSync(join(dir, f), JSON.stringify(v, null, 2));
+  };
+  w("components/field.json", { name: "field" });
+  w("tokens/t.json", []);
+  w("registry/property-terms.json", { values: [{ id: "color" }] });
+  w("registry/attributes.json", {
+    values: [{ id: "content" }, { id: "border" }],
+  });
+  w("relationships/field.json", records);
+  return dir;
+}
+
+const fusedRec = (uuid, context, extra) => ({
+  scope: { component: "field", part: "value", ...extra },
+  context,
+  $ref: `t-${uuid}`,
+  uuid,
+});
+
+const run = (dir, ...flags) =>
+  spawnSync(process.execPath, [SCRIPT, ...flags, dir], { encoding: "utf8" });
+
+test("--write refuses a family that gains a collision and leaves the file untouched; --check fails with the report", () => {
+  const colliding = [
+    fusedRec("1", "Value", { property: "content-color" }),
+    fusedRec("2", "Label", { property: "color", attribute: "content" }),
+  ];
+  const dir = fixture(colliding);
+  try {
+    const file = join(dir, "relationships/field.json");
+    const before = readFileSync(file, "utf8");
+    const w = run(dir, "--write");
+    assert.equal(w.status, 1);
+    assert.match(w.stderr, /refused field/);
+    assert.equal(readFileSync(file, "utf8"), before);
+    const c = run(dir, "--check");
+    assert.equal(c.status, 1);
+    assert.match(c.stderr, /Colliding identities/);
+    assert.match(c.stderr, /field: 0 -> 1/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("--write converts a family whose records do not collide", () => {
+  const dir = fixture([
+    fusedRec("1", "Value", { property: "content-color" }),
+    fusedRec("2", "Value", { property: "color", attribute: "content" }),
+  ]);
+  try {
+    const w = run(dir, "--write");
+    assert.equal(w.status, 0);
+    const out = JSON.parse(
+      readFileSync(join(dir, "relationships/field.json"), "utf8"),
+    );
+    assert.deepEqual(
+      out.map((r) => [r.scope.property, r.scope.attribute]),
+      [
+        ["color", "content"],
+        ["color", "content"],
+      ],
+    );
+    assert.equal(run(dir, "--check").status, 0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("--write refuses a run that moves a collision to another key (1 -> 1)", () => {
+  const dir = fixture([
+    fusedRec("1", "Icon A", { property: "color" }),
+    fusedRec("2", "Icon B", { property: "color" }),
+  ]);
+  try {
+    const file = join(dir, "relationships/field.json");
+    const before = readFileSync(file, "utf8");
+    const w = run(dir, "--write");
+    assert.equal(w.status, 1);
+    assert.match(w.stderr, /refused field: 1 new/);
+    assert.equal(readFileSync(file, "utf8"), before);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
