@@ -72,6 +72,30 @@ impl<T> std::ops::Deref for Held<'_, T> {
     }
 }
 
+/// Each host transition `on` a bubbled `alias.event` names a composed alias that raises the event.
+pub(super) fn check_bound(machine: &Machine, children: &Children) -> Result<(), String> {
+    for t in &machine.transitions {
+        let Some((alias, event)) = t
+            .get("on")
+            .and_then(Value::as_str)
+            .and_then(|on| on.split_once('.'))
+        else {
+            continue;
+        };
+        let child = child_of(children, alias).ok_or_else(|| {
+            format!(
+                "a transition is on '{alias}.{event}', but the contract does not compose '{alias}'"
+            )
+        })?;
+        if !child.raises(event) {
+            return Err(format!(
+                "a transition is on '{alias}.{event}', but the composed contract never raises '{event}'"
+            ));
+        }
+    }
+    Ok(())
+}
+
 impl Model {
     /// `contracts` are the contracts a `collection`'s named `item` and each `composes` component
     /// are looked up in (an inline `item` needs none). Fails when the contract extends a pattern
@@ -90,12 +114,37 @@ impl Model {
         contracts: &[Value],
         depth: usize,
     ) -> Result<Self, String> {
+        let machine = flatten(contract, patterns)?;
+        let children = composed_of(contract, patterns, contracts, depth)?;
+        check_bound(&machine, &children)?;
         Ok(Model {
-            machine: Arc::new(flatten(contract, patterns)?),
+            machine: Arc::new(machine),
             item: item_of(contract, patterns, contracts).map(|r| r.map(Arc::new)),
             contract: Arc::new(contract.clone()),
-            children: composed_of(contract, patterns, contracts, depth)?,
+            children,
         })
+    }
+
+    /// Whether the contract can raise the event: some `emit` of its transitions, its collection
+    /// (`selectAndClose`, `choose.emitWhenNone`) or its item contract names it.
+    pub(super) fn raises(&self, event: &str) -> bool {
+        fn names(v: &Value, event: &str) -> bool {
+            match v {
+                Value::Object(o) => o.iter().any(|(k, v)| {
+                    (matches!(k.as_str(), "emit" | "emitWhenNone") && v.as_str() == Some(event))
+                        || names(v, event)
+                }),
+                Value::Array(a) => a.iter().any(|v| names(v, event)),
+                _ => false,
+            }
+        }
+        let in_machine = |m: &Machine| m.transitions.iter().any(|t| names(t, event));
+        in_machine(&self.machine)
+            || names(
+                self.contract.get("collection").unwrap_or(&Value::Null),
+                event,
+            )
+            || matches!(&self.item, Some(Ok(i)) if in_machine(i))
     }
 
     /// The contract's own `state` list: the options a session may start with.
@@ -582,6 +631,22 @@ impl<'a> Session<'a> {
                 }
             }
         }
+        // A host transition `on` a bubbled event runs right after it, in the order raised, and
+        // what it raises follows that event.
+        let mut all = Vec::new();
+        for ev in raised {
+            let name = ev.as_object().and_then(|o| o.keys().next().cloned());
+            all.push(ev);
+            if let Some(name) = name.filter(|name| {
+                self.m
+                    .transitions
+                    .iter()
+                    .any(|t| t.get("on").and_then(Value::as_str) == Some(name))
+            }) {
+                all.extend(self.apply(&json!({ "intent": name }), n)?);
+            }
+        }
+        let raised = all;
         self.last = (s.clone(), raised.clone());
         Ok(raised)
     }

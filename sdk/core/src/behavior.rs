@@ -1521,6 +1521,10 @@ fn run_vectors_impl(
     let machine = flatten(contract, patterns);
     let item = item_of(contract, patterns, contracts);
     let children = composed_of(contract, patterns, contracts, 0);
+    let bound = match (&machine, &children) {
+        (Ok(m), Ok(c)) => session::check_bound(m, c),
+        _ => Ok(()),
+    };
     vectors
         .iter()
         .map(|v| {
@@ -1546,6 +1550,9 @@ fn run_vectors_impl(
                     Err(e) => Status::Fail(vec![e.clone()]),
                     Ok(_) if children.is_err() => {
                         Status::Fail(vec![children.as_ref().err().cloned().unwrap_or_default()])
+                    }
+                    Ok(_) if bound.is_err() => {
+                        Status::Fail(vec![bound.clone().err().unwrap_or_default()])
                     }
                     Ok(m) => {
                         match run_vector(

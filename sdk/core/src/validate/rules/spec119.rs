@@ -24,7 +24,8 @@ use crate::behavior::INTERACTION_EVENTS;
 use crate::report::Diagnostic;
 use crate::validate::rule::{ValidationContext, ValidationRule};
 use crate::validate::rules::behavior_util::{
-    collection_item, extends_of, facet_values, facet_values_of, state_ids, warning,
+    collection_item, composed_component, extends_of, facet_values, facet_values_of, state_ids,
+    warning,
 };
 
 pub struct Rule;
@@ -56,6 +57,18 @@ fn guard_facets<'a>(guard: &'a Value, out: &mut Vec<(&'a str, Option<&'a str>)>)
     }
     if let Some(g) = guard.get("not") {
         guard_facets(g, out);
+    }
+}
+
+/// Whether a contract names `event` as an `emit` or `emitWhenNone` anywhere in its body.
+fn emits(v: &Value, event: &str) -> bool {
+    match v {
+        Value::Object(o) => o.iter().any(|(k, v)| {
+            (matches!(k.as_str(), "emit" | "emitWhenNone") && v.as_str() == Some(event))
+                || emits(v, event)
+        }),
+        Value::Array(a) => a.iter().any(|v| emits(v, event)),
+        _ => false,
     }
 }
 
@@ -204,15 +217,31 @@ impl ValidationRule for Rule {
                 if inert(t) {
                     problem(format!("{at}/do"), INERT.to_string());
                 }
-                if let Some(i) = t
-                    .get("on")
-                    .and_then(Value::as_str)
-                    .filter(|i| !ctx.registry.intents().contains(*i))
-                {
-                    problem(
-                        format!("{at}/on"),
-                        format!("has a transition on '{i}', which is not in the intents registry"),
-                    );
+                if let Some(i) = t.get("on").and_then(Value::as_str) {
+                    if let Some((alias, event)) = i.split_once('.') {
+                        match composed_component(b, alias) {
+                            None => problem(
+                                format!("{at}/on"),
+                                format!("has a transition on '{i}', but `composes` does not declare '{alias}'"),
+                            ),
+                            Some(c) => {
+                                let child = ctx.graph.behaviors.iter().find(|x| x.component == c);
+                                if child.is_some_and(|x| !emits(&x.raw, event)) {
+                                    problem(
+                                        format!("{at}/on"),
+                                        format!("has a transition on '{i}', but the contract of '{c}' never raises '{event}'"),
+                                    );
+                                }
+                            }
+                        }
+                    } else if !ctx.registry.intents().contains(i) {
+                        problem(
+                            format!("{at}/on"),
+                            format!(
+                                "has a transition on '{i}', which is not in the intents registry"
+                            ),
+                        );
+                    }
                 }
                 for c in t
                     .get("needs")
@@ -709,6 +738,13 @@ mod tests {
             c["transitions"][0]["needs"] = json!(["pointer-hover"]);
         })
         .is_empty());
+    }
+
+    #[test]
+    fn a_bubbled_event_names_a_declared_alias() {
+        let found = check(|c| c["transitions"][0]["on"] = json!("ghost.change"));
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(found[0].contains("does not declare 'ghost'"), "{found:?}");
     }
 
     fn pattern_graph(edit: impl FnOnce(&mut serde_json::Value)) -> Vec<String> {

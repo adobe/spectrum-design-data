@@ -404,3 +404,51 @@ fn a_nested_composed_failure_names_the_full_alias_path() {
         "{m}"
     );
 }
+
+fn host_on(on: &str) -> Value {
+    let mut h = host();
+    h["transitions"].as_array_mut().unwrap().push(json!(
+        { "on": on, "do": { "set": { "isOpen": false } }, "emit": "change" }
+    ));
+    h
+}
+
+#[test]
+fn a_host_transition_on_a_bubbled_event_runs_after_it_and_can_close_the_host() {
+    passes(
+        &host_on("box.change"),
+        vec![json!({
+            "name": "choose closes the host",
+            "steps": [
+                { "intent": "trigger" },
+                { "intent": "activate", "in": "box" },
+                { "intent": "trigger" },
+                { "intent": "clear", "in": "box" }
+            ],
+            "expect": [
+                { "after": 2, "emit": [{ "box.change": { "isChosen": true } }, { "change": { "isOpen": false } }],
+                  "facets": { "open": "false" } },
+                { "after": 4, "emit": [{ "box.cleared": { "isChosen": false } }], "facets": { "open": "true" } }
+            ]
+        })],
+    );
+}
+
+#[test]
+fn an_unbound_or_unknown_bubbled_event_is_an_error() {
+    for on in ["ghost.change", "box.nothing"] {
+        let msg = fails(
+            &host_on(on),
+            &[child()],
+            json!({ "name": "v", "steps": [{ "intent": "trigger" }], "expect": [] }),
+        );
+        assert!(msg.contains(on.split('.').next().unwrap()), "{msg}");
+    }
+}
+
+#[test]
+fn a_model_rejects_a_transition_on_an_event_the_composed_contract_never_raises() {
+    let err = Model::new(&host_on("box.nothing"), &patterns(), &[child()]).err();
+    assert!(err.is_some_and(|e| e.contains("never raises 'nothing'")));
+    assert!(Model::new(&host_on("box.change"), &patterns(), &[child()]).is_ok());
+}
