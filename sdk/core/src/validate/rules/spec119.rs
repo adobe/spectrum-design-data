@@ -25,8 +25,8 @@ use crate::graph::BehaviorRecord;
 use crate::report::Diagnostic;
 use crate::validate::rule::{ValidationContext, ValidationRule};
 use crate::validate::rules::behavior_util::{
-    collection_item, composed_component, extends_of, facet_values, facet_values_of, state_ids,
-    warning,
+    collection_item, composed_component, extends_of, facet_values, facet_values_of,
+    focus_on_when_alias, state_ids, warning,
 };
 
 pub struct Rule;
@@ -177,6 +177,35 @@ impl ValidationRule for Rule {
                 if modal && outside {
                     problem("/transitions".into(), "has a modal `overlay` and a transition on 'press-outside', which only a non-modal popup may have".into());
                 }
+            }
+            for (alias, spec) in b
+                .raw
+                .get("composes")
+                .and_then(Value::as_object)
+                .into_iter()
+                .flatten()
+            {
+                let at = format!("/composes/{alias}/when");
+                let mut guards = Vec::new();
+                if let Some(g) = spec.get("when") {
+                    guard_facets(g, &mut guards);
+                }
+                for (facet, is) in guards {
+                    match facet_values(ctx.graph, b, ctx.registry, facet) {
+                        None => problem(at.clone(), format!("composes '{alias}' with a `when` reading facet '{facet}', which the contract does not declare")),
+                        Some(values) => {
+                            if let Some(is) = is.filter(|is| !values.contains(*is)) {
+                                problem(at.clone(), format!("composes '{alias}' with a `when` testing facet '{facet}' for '{is}', which is not one of its values"));
+                            }
+                        }
+                    }
+                }
+            }
+            if let Some(alias) = focus_on_when_alias(b) {
+                problem(
+                    "/overlay/initialFocus/part".into(),
+                    format!("has an `initialFocus` in '{alias}', whose composes entry has a `when`: the focus can dangle once the session is discarded"),
+                );
             }
             let raises = |raw: &Value| {
                 raw.get("transitions")
@@ -795,6 +824,46 @@ mod tests {
         let grid = json!({ "component": "calendar", "collection": { "traversal": { "kind": "grid", "columns": 7 } } });
         assert!(bubbled("visible-range-change", grid).is_empty());
         assert_eq!(bubbled("visible-range-change", bare).len(), 1);
+    }
+
+    #[test]
+    fn a_composed_when_reads_declared_facets_and_values() {
+        use crate::validate::rules::behavior_util::test_util::{composing, with_calendar};
+        let check = |when: serde_json::Value| {
+            let mut host = good();
+            composing(&mut host);
+            host["composes"]["calendar"]["when"] = when;
+            run(&Rule, &with_calendar(vec![host]))
+                .into_iter()
+                .filter(|m| !m.contains("can dangle"))
+                .collect::<Vec<_>>()
+        };
+        assert!(check(json!({ "facet": "open", "is": "true" })).is_empty());
+        let m = check(json!({ "not": { "facet": "ghost", "is": "true" } }));
+        assert!(
+            m.iter().any(|m| m.contains("reading facet 'ghost'")),
+            "{m:?}"
+        );
+        let m = check(json!({ "facet": "open", "is": "maybe" }));
+        assert!(m.iter().any(|m| m.contains("for 'maybe'")), "{m:?}");
+    }
+
+    #[test]
+    fn an_initial_focus_in_a_when_session_warns() {
+        use crate::validate::rules::behavior_util::test_util::{composing, with_calendar};
+        let check = |when: bool| {
+            let mut host = good();
+            composing(&mut host);
+            if when {
+                host["composes"]["calendar"]["when"] = json!({ "facet": "open", "is": "true" });
+            }
+            run(&Rule, &with_calendar(vec![host]))
+                .into_iter()
+                .filter(|m| m.contains("can dangle"))
+                .count()
+        };
+        assert_eq!(check(true), 1);
+        assert_eq!(check(false), 0);
     }
 
     fn pattern_graph(edit: impl FnOnce(&mut serde_json::Value)) -> Vec<String> {
