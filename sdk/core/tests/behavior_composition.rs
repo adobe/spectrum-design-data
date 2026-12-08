@@ -522,3 +522,155 @@ fn host_on_child(on: &str) -> Value {
         "transitions": [{ "on": on, "do": {}, "emit": "e" }]
     })
 }
+
+/// A host whose composed `box` lives by its own `when` (the facet `shown`), not by `open`.
+fn host_when() -> Value {
+    let mut h = host();
+    h["state"] = json!(["isOpen", "isShown"]);
+    h["facets"]["shown"] = json!({ "from": "isShown", "values": { "false": false, "true": true } });
+    h["composes"]["box"]["when"] = json!({ "facet": "shown", "is": "true" });
+    h["transitions"].as_array_mut().unwrap().extend([
+        json!({ "on": "show", "do": { "set": { "isShown": true } } }),
+        json!({ "on": "hide", "do": { "set": { "isShown": false } } }),
+        json!({ "on": "box.cleared", "do": { "set": { "isShown": false } }, "emit": "hidden" }),
+    ]);
+    h
+}
+
+fn not_live(m: &str) {
+    assert!(m.contains("not an open composed session"), "{m}");
+}
+
+#[test]
+fn a_composed_session_lives_by_its_own_when_while_the_host_open_is_false() {
+    let h = host_when();
+    passes(
+        &h,
+        vec![json!({
+            "name": "box lives by shown",
+            "steps": [
+                { "intent": "show" },
+                { "intent": "activate", "in": "box" },
+                { "intent": "hide" },
+                { "intent": "show" }
+            ],
+            "expect": [
+                { "after": 1, "facets": { "open": "false", "shown": "true" },
+                  "composed": { "box": { "facets": { "chosen": "false" } } } },
+                { "after": 2, "composed": { "box": { "facets": { "chosen": "true" } } } },
+                { "after": 4, "composed": { "box": { "facets": { "chosen": "false" } } } }
+            ]
+        })],
+    );
+}
+
+#[test]
+fn a_when_replaces_open_as_the_lifetime() {
+    let host = host_when();
+    // open alone does not start it
+    let m = fails(
+        &host,
+        &[child()],
+        json!({ "name": "a", "steps": [{ "intent": "trigger" }, { "intent": "activate", "in": "box" }], "expect": [] }),
+    );
+    not_live(&m);
+    // not live until shown
+    let m = fails(
+        &host,
+        &[child()],
+        json!({ "name": "b", "steps": [{ "intent": "activate", "in": "box" }], "expect": [] }),
+    );
+    not_live(&m);
+    // closing the host does not end it
+    passes(
+        &host,
+        vec![json!({
+            "name": "closing the host keeps it",
+            "start": { "isOpen": true, "isShown": true },
+            "steps": [{ "intent": "activate", "in": "box" }, { "intent": "dismiss" }],
+            "expect": [{ "after": 2, "facets": { "open": "false" }, "composed": { "box": { "facets": { "chosen": "true" } } } }]
+        })],
+    );
+}
+
+#[test]
+fn a_bound_event_that_ends_the_when_discards_the_session_at_once() {
+    let h = host_when();
+    passes(
+        &h,
+        vec![json!({
+            "name": "clear hides it",
+            "start": { "isShown": true },
+            "steps": [{ "intent": "clear", "in": "box" }],
+            "expect": [
+                { "after": 1, "facets": { "shown": "false" },
+                  "emit": [{ "box.cleared": { "isChosen": false } }, { "hidden": { "isShown": false } }] }
+            ]
+        })],
+    );
+    let m = fails(
+        &h,
+        &[child()],
+        json!({ "name": "gone", "start": { "isShown": true },
+            "steps": [{ "intent": "clear", "in": "box" }, { "intent": "activate", "in": "box" }],
+            "expect": [] }),
+    );
+    not_live(&m);
+}
+
+#[test]
+fn an_entry_without_when_keeps_the_open_lifetime_beside_one_with() {
+    let mut h = host_when();
+    h["composes"]["side"] = json!({ "component": "box-fixture" });
+    let s = run(
+        &h,
+        &[child()],
+        vec![json!({
+            "name": "side by open, box by shown",
+            "start": { "isShown": true },
+            "steps": [{ "intent": "activate", "in": "box" }, { "intent": "trigger" }, { "intent": "activate", "in": "side" }],
+            "expect": [
+                { "after": 1, "composed": { "box": { "facets": { "chosen": "true" } } } },
+                { "after": 3, "composed": { "side": { "facets": { "chosen": "true" } } } }
+            ]
+        })],
+    );
+    assert!(s.iter().all(|s| matches!(s, Status::Pass)), "{s:?}");
+    let m = fails(
+        &h,
+        &[child()],
+        json!({ "name": "side is closed", "start": { "isShown": true }, "steps": [{ "intent": "activate", "in": "side" }], "expect": [] }),
+    );
+    not_live(&m);
+}
+
+#[test]
+fn a_when_on_a_facet_the_host_lacks_is_an_error_not_a_closed_session() {
+    let mut h = host_when();
+    h["composes"]["box"]["when"] = json!({ "facet": "ghost", "is": "true" });
+    let msg = fails(
+        &h,
+        &[child()],
+        json!({ "name": "v", "steps": [], "expect": [] }),
+    );
+    assert!(msg.contains("ghost"), "{msg}");
+}
+
+#[test]
+fn a_host_with_only_when_entries_needs_no_open_facet() {
+    let mut h = host_when();
+    h["facets"].as_object_mut().unwrap().remove("open");
+    h["overlay"] = Value::Null;
+    h.as_object_mut().unwrap().remove("overlay");
+    h["state"] = json!(["isShown"]);
+    h["transitions"] = json!([{ "on": "show", "do": { "set": { "isShown": true } } }]);
+    let s = run(
+        &h,
+        &[child()],
+        vec![
+            json!({ "name": "v", "steps": [{ "intent": "show" }, { "intent": "activate", "in": "box" }],
+            "expect": [{ "after": 2, "composed": { "box": { "facets": { "chosen": "true" } } } }] }),
+        ],
+    );
+    assert!(s.iter().all(|s| matches!(s, Status::Pass)), "{s:?}");
+}

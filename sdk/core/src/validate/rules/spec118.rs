@@ -309,10 +309,11 @@ impl ValidationRule for Rule {
                         );
                     }
                 }
-                if facet_values(ctx.graph, b, ctx.registry, "open").is_none() {
+                let open_bound = composes.values().any(|e| e.get("when").is_none());
+                if open_bound && facet_values(ctx.graph, b, ctx.registry, "open").is_none() {
                     problem(
                         "/composes",
-                        "composes contracts but declares no facet `open`, which sets the composed sessions' lifetime".into(),
+                        "composes contracts but declares no facet `open`, which sets the lifetime of each composed session with no `when`".into(),
                     );
                 }
             }
@@ -817,6 +818,21 @@ mod tests {
     #[test]
     fn a_composing_contract_that_resolves_is_clean_now_the_runner_executes_it() {
         let m = compose(|_| {});
+        assert!(m.is_empty(), "{m:?}");
+    }
+
+    #[test]
+    fn a_composed_entry_with_a_when_needs_no_open_facet() {
+        let strip = |c: &mut serde_json::Value| {
+            c["facets"].as_object_mut().unwrap().remove("open");
+            c["overlay"] = json!(null);
+        };
+        let m = compose(|c| {
+            strip(c);
+            c["facets"]["shown"] =
+                json!({ "from": "isSelected", "values": { "false": false, "true": true } });
+            c["composes"]["calendar"]["when"] = json!({ "facet": "shown", "is": "true" });
+        });
         assert!(m.is_empty(), "{m:?}");
     }
 

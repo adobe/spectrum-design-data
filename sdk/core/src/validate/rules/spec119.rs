@@ -178,6 +178,29 @@ impl ValidationRule for Rule {
                     problem("/transitions".into(), "has a modal `overlay` and a transition on 'press-outside', which only a non-modal popup may have".into());
                 }
             }
+            for (alias, spec) in b
+                .raw
+                .get("composes")
+                .and_then(Value::as_object)
+                .into_iter()
+                .flatten()
+            {
+                let at = format!("/composes/{alias}/when");
+                let mut guards = Vec::new();
+                if let Some(g) = spec.get("when") {
+                    guard_facets(g, &mut guards);
+                }
+                for (facet, is) in guards {
+                    match facet_values(ctx.graph, b, ctx.registry, facet) {
+                        None => problem(at.clone(), format!("composes '{alias}' with a `when` reading facet '{facet}', which the contract does not declare")),
+                        Some(values) => {
+                            if let Some(is) = is.filter(|is| !values.contains(*is)) {
+                                problem(at.clone(), format!("composes '{alias}' with a `when` testing facet '{facet}' for '{is}', which is not one of its values"));
+                            }
+                        }
+                    }
+                }
+            }
             let raises = |raw: &Value| {
                 raw.get("transitions")
                     .and_then(Value::as_array)
@@ -795,6 +818,25 @@ mod tests {
         let grid = json!({ "component": "calendar", "collection": { "traversal": { "kind": "grid", "columns": 7 } } });
         assert!(bubbled("visible-range-change", grid).is_empty());
         assert_eq!(bubbled("visible-range-change", bare).len(), 1);
+    }
+
+    #[test]
+    fn a_composed_when_reads_declared_facets_and_values() {
+        use crate::validate::rules::behavior_util::test_util::{composing, with_calendar};
+        let check = |when: serde_json::Value| {
+            let mut host = good();
+            composing(&mut host);
+            host["composes"]["calendar"]["when"] = when;
+            run(&Rule, &with_calendar(vec![host]))
+        };
+        assert!(check(json!({ "facet": "open", "is": "true" })).is_empty());
+        let m = check(json!({ "not": { "facet": "ghost", "is": "true" } }));
+        assert!(
+            m.iter().any(|m| m.contains("reading facet 'ghost'")),
+            "{m:?}"
+        );
+        let m = check(json!({ "facet": "open", "is": "maybe" }));
+        assert!(m.iter().any(|m| m.contains("for 'maybe'")), "{m:?}");
     }
 
     fn pattern_graph(edit: impl FnOnce(&mut serde_json::Value)) -> Vec<String> {
