@@ -14,7 +14,8 @@
 //! `design-data status` (`crate::status::status_report`): no identity shared by records with
 //! different authored contexts, and no live record without both `scope.part` and `scope.between`.
 //! A deprecated component is a frozen archive and is skipped, and a value-only record (no `$ref`)
-//! does not collide.
+//! does not collide. A dataset loaded without a component catalog, and a component the catalog
+//! does not declare, are not checked: whether the component is deprecated is unknown.
 
 use std::path::PathBuf;
 
@@ -35,8 +36,12 @@ impl ValidationRule for Rule {
 
     fn validate(&self, ctx: &ValidationContext<'_>) -> Vec<Diagnostic> {
         let graph = ctx.graph;
+        if graph.components.is_empty() {
+            return vec![]; // no component catalog: deprecation is unknown, so defer
+        }
         status_report(graph)
             .into_iter()
+            .filter(|s| graph.components.iter().any(|c| c.name == s.component))
             .filter(|s| !s.deprecated && (s.colliding_identities > 0 || s.unstructured_records > 0))
             .map(|s| {
                 let file = graph
@@ -161,6 +166,26 @@ mod tests {
             ],
         );
         assert!(d.is_empty());
+    }
+
+    #[test]
+    fn a_dataset_without_a_component_catalog_is_not_checked() {
+        let g = graph(
+            json!({"name": "x", "anatomy": [{"name": "label"}]}),
+            vec![rec(None, "Spacing", true)],
+            vec![],
+            vec![],
+        );
+        let mut g = g;
+        g.components.clear();
+        let exceptions = std::collections::HashSet::new();
+        let ctx = ValidationContext {
+            graph: &g,
+            naming_exceptions: &exceptions,
+            registry: RegistryData::embedded(),
+            manifest: None,
+        };
+        assert!(Rule.validate(&ctx).is_empty());
     }
 
     #[test]
