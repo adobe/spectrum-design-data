@@ -444,12 +444,14 @@
         "trackColor": {
           "relationship": {
             "property": "color",
+            "attribute": "background",
             "part": "progress"
           }
         },
         "color": {
           "relationship": {
-            "property": "content-color",
+            "property": "color",
+            "attribute": "content",
             "part": "progress"
           }
         }
