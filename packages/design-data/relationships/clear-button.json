@@ -249,7 +249,8 @@
     "scope": {
       "component": "clear-button",
       "part": "icon",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
@@ -260,10 +261,11 @@
     "scope": {
       "component": "clear-button",
       "part": "icon",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
@@ -274,10 +276,11 @@
     "scope": {
       "component": "clear-button",
       "part": "icon",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
@@ -288,10 +291,11 @@
     "scope": {
       "component": "clear-button",
       "part": "icon",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
@@ -302,10 +306,11 @@
     "scope": {
       "component": "clear-button",
       "part": "icon",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
@@ -316,7 +321,8 @@
     "scope": {
       "component": "clear-button",
       "part": "focus-indicator",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Focus ring",
     "contextRole": ["focus"],
@@ -330,7 +336,8 @@
       "property": "color",
       "options": {
         "staticColor": "white"
-      }
+      },
+      "attribute": "border"
     },
     "context": "Focus ring",
     "contextRole": ["focus"],
@@ -345,7 +352,8 @@
       "options": {
         "staticColor": "white",
         "isDisabled": false
-      }
+      },
+      "attribute": "content"
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
@@ -356,11 +364,12 @@
     "scope": {
       "component": "clear-button",
       "part": "icon",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "staticColor": "white",
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
