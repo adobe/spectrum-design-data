@@ -64,6 +64,18 @@ fn anatomy_of(graph: &TokenGraph, component: &str) -> Option<HashSet<String>> {
     )
 }
 
+/// The alias of a composes entry with a `when` that the overlay's `initialFocus.part` names
+/// (`alias.part`): the focus can dangle once that session is discarded.
+pub(crate) fn focus_on_when_alias(b: &BehaviorRecord) -> Option<&str> {
+    let (alias, _) = b
+        .raw
+        .pointer("/overlay/initialFocus/part")?
+        .as_str()?
+        .split_once('.')?;
+    b.raw.get("composes")?.get(alias)?.get("when")?;
+    Some(alias)
+}
+
 /// The component an alias of the contract's `composes` names.
 pub(crate) fn composed_component<'a>(b: &'a BehaviorRecord, alias: &str) -> Option<&'a str> {
     b.raw

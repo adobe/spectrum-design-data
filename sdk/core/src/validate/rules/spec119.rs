@@ -25,8 +25,8 @@ use crate::graph::BehaviorRecord;
 use crate::report::Diagnostic;
 use crate::validate::rule::{ValidationContext, ValidationRule};
 use crate::validate::rules::behavior_util::{
-    collection_item, composed_component, extends_of, facet_values, facet_values_of, state_ids,
-    warning,
+    collection_item, composed_component, extends_of, facet_values, facet_values_of,
+    focus_on_when_alias, state_ids, warning,
 };
 
 pub struct Rule;
@@ -200,6 +200,12 @@ impl ValidationRule for Rule {
                         }
                     }
                 }
+            }
+            if let Some(alias) = focus_on_when_alias(b) {
+                problem(
+                    "/overlay/initialFocus/part".into(),
+                    format!("has an `initialFocus` in '{alias}', whose composes entry has a `when`: the focus can dangle once the session is discarded"),
+                );
             }
             let raises = |raw: &Value| {
                 raw.get("transitions")
@@ -828,6 +834,9 @@ mod tests {
             composing(&mut host);
             host["composes"]["calendar"]["when"] = when;
             run(&Rule, &with_calendar(vec![host]))
+                .into_iter()
+                .filter(|m| !m.contains("can dangle"))
+                .collect::<Vec<_>>()
         };
         assert!(check(json!({ "facet": "open", "is": "true" })).is_empty());
         let m = check(json!({ "not": { "facet": "ghost", "is": "true" } }));
@@ -837,6 +846,24 @@ mod tests {
         );
         let m = check(json!({ "facet": "open", "is": "maybe" }));
         assert!(m.iter().any(|m| m.contains("for 'maybe'")), "{m:?}");
+    }
+
+    #[test]
+    fn an_initial_focus_in_a_when_session_warns() {
+        use crate::validate::rules::behavior_util::test_util::{composing, with_calendar};
+        let check = |when: bool| {
+            let mut host = good();
+            composing(&mut host);
+            if when {
+                host["composes"]["calendar"]["when"] = json!({ "facet": "open", "is": "true" });
+            }
+            run(&Rule, &with_calendar(vec![host]))
+                .into_iter()
+                .filter(|m| m.contains("can dangle"))
+                .count()
+        };
+        assert_eq!(check(true), 1);
+        assert_eq!(check(false), 0);
     }
 
     fn pattern_graph(edit: impl FnOnce(&mut serde_json::Value)) -> Vec<String> {

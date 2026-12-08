@@ -42,7 +42,7 @@ pub struct Model {
     pub(super) machine: Arc<Machine>,
     pub(super) item: Option<Result<Arc<Machine>, String>>,
     pub(super) contract: Arc<Value>,
-    /// The contracts it `composes`, by alias: each runs as its own session while `open` is true.
+    /// The contracts it `composes`, by alias: each runs as its own session while its lifetime holds (its `when`, else `open` is true).
     pub(super) children: Children,
 }
 
@@ -315,7 +315,12 @@ impl<'a> Session<'a> {
     /// Whether the composed `alias` lives now: its `when` guard over the host's facets, or while
     /// `open` is true for an entry with no `when`.
     fn lives(&self, alias: &str) -> Result<bool, String> {
-        match self.contract.pointer(&format!("/composes/{alias}/when")) {
+        let when = self
+            .contract
+            .get("composes")
+            .and_then(|c| c.get(alias))
+            .and_then(|e| e.get("when"));
+        match when {
             Some(g) => holds(g, &self.run.facets()),
             None => Ok(self.run.is_open()),
         }
@@ -628,7 +633,7 @@ impl<'a> Session<'a> {
             .map(|(_, c)| c)
             .ok_or_else(|| {
                 at_step(format!(
-                    "the step is `in` '{alias}', which is not an open composed session (a composed session lives while `open` is true)"
+                    "the step is `in` '{alias}', which is not an open composed session (a composed session lives while its lifetime holds)"
                 ))
             })?;
         let mut raised = child.apply(s, n)?;

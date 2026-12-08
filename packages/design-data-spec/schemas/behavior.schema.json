@@ -764,7 +764,7 @@
             "$ref": "#/$defs/expectation",
             "not": { "required": ["after"] }
           },
-          "description": "A composing contract: per alias (a key of `composes`), what the composed session must show after the step: an expectation of the composed contract without `after`, which may nest its own `composed` for a contract that composes in turn (its facets, aria, focus and the rest, read in that contract). The composed session exists only while the host's `open` is `true`."
+          "description": "A composing contract: per alias (a key of `composes`), what the composed session must show after the step: an expectation of the composed contract without `after`, which may nest its own `composed` for a contract that composes in turn (its facets, aria, focus and the rest, read in that contract). The composed session exists only while its lifetime holds (its `when`, else the host's `open` is `true`)."
         }
       },
       "additionalProperties": false

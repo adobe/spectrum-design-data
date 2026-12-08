@@ -837,6 +837,17 @@ mod tests {
     }
 
     #[test]
+    fn a_mixed_composes_host_needs_open_for_its_entry_without_when() {
+        let m = compose(|c| {
+            c["facets"].as_object_mut().unwrap().remove("open");
+            c["overlay"] = json!(null);
+            c["composes"]["calendar"]["when"] = json!({ "facet": "shown", "is": "true" });
+            c["composes"]["other"] = json!({ "component": "calendar" });
+        });
+        assert!(m.iter().any(|m| m.contains("no facet `open`")), "{m:?}");
+    }
+
+    #[test]
     fn flags_each_unresolved_composition() {
         let cases: Vec<Case> = vec![
             (
