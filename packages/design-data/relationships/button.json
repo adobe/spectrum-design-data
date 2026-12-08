@@ -1415,7 +1415,8 @@
     "scope": {
       "component": "button",
       "part": "icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -1528,7 +1529,8 @@
     "scope": {
       "component": "button",
       "part": "icon",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -1539,10 +1541,11 @@
     "scope": {
       "component": "button",
       "part": "icon",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -1553,10 +1556,11 @@
     "scope": {
       "component": "button",
       "part": "icon",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -1567,10 +1571,11 @@
     "scope": {
       "component": "button",
       "part": "icon",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -1611,10 +1616,11 @@
     "scope": {
       "component": "button",
       "part": "icon",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -1625,7 +1631,8 @@
     "scope": {
       "component": "button",
       "part": "focus-indicator",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Focus indicator",
     "contextRole": ["focus"],
@@ -1660,7 +1667,8 @@
     "scope": {
       "component": "button",
       "part": "icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -1723,11 +1731,12 @@
     "scope": {
       "component": "button",
       "part": "container",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true,
         "staticColor": "white"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon and label",
     "contextRole": ["icon", "label"],
@@ -1758,7 +1767,8 @@
       "options": {
         "staticColor": "white",
         "variant": ["primary", "secondary"]
-      }
+      },
+      "attribute": "border"
     },
     "context": "Focus indicator",
     "$ref": "1dd6dc5b-47a2-41eb-80fc-f06293ae8e13",
@@ -1844,11 +1854,12 @@
     "scope": {
       "component": "button",
       "part": "container",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true,
         "staticColor": "black"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon and label",
     "contextRole": ["icon", "label"],
@@ -1879,7 +1890,8 @@
       "options": {
         "staticColor": "black",
         "variant": ["primary", "secondary"]
-      }
+      },
+      "attribute": "border"
     },
     "context": "Focus indicator",
     "$ref": "c6b8275b-f44e-43b4-b763-82dda94d963c",
@@ -3867,7 +3879,8 @@
         "isPending": false,
         "style": ["fill", "outline"],
         "variant": ["accent", "negative"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -3885,7 +3898,8 @@
         "isPending": false,
         "style": "fill",
         "variant": "primary"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -3903,7 +3917,8 @@
         "isPending": false,
         "style": "fill",
         "variant": "primary"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -3921,7 +3936,8 @@
         "isPending": false,
         "style": "fill",
         "variant": "primary"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -3940,7 +3956,8 @@
         "staticColor": "black",
         "style": "fill",
         "variant": "primary"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -3959,7 +3976,8 @@
         "staticColor": "white",
         "style": ["fill", "outline"],
         "variant": "secondary"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -3978,7 +3996,8 @@
         "staticColor": "white",
         "style": "outline",
         "variant": ["primary", "secondary"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -3997,7 +4016,8 @@
         "staticColor": "black",
         "style": ["fill", "outline"],
         "variant": "secondary"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4016,7 +4036,8 @@
         "staticColor": "black",
         "style": "outline",
         "variant": ["primary", "secondary"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4035,7 +4056,8 @@
         "staticColor": "white",
         "style": "fill",
         "variant": "primary"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4053,7 +4075,8 @@
         "isPending": false,
         "style": ["fill", "outline"],
         "variant": "secondary"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4071,7 +4094,8 @@
         "isPending": false,
         "style": ["fill", "outline"],
         "variant": "secondary"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4089,7 +4113,8 @@
         "isPending": false,
         "style": ["fill", "outline"],
         "variant": "secondary"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4108,7 +4133,8 @@
         "style": ["fill", "outline"],
         "variant": "secondary",
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4127,7 +4153,8 @@
         "style": ["fill", "outline"],
         "variant": "secondary",
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4146,7 +4173,8 @@
         "style": ["fill", "outline"],
         "variant": "secondary",
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4165,7 +4193,8 @@
         "style": ["fill", "outline"],
         "variant": "secondary",
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4184,7 +4213,8 @@
         "style": ["fill", "outline"],
         "variant": "secondary",
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4203,7 +4233,8 @@
         "style": ["fill", "outline"],
         "variant": "secondary",
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4222,7 +4253,8 @@
         "style": ["fill", "outline"],
         "variant": "secondary",
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4241,7 +4273,8 @@
         "style": ["fill", "outline"],
         "variant": "secondary",
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4260,7 +4293,8 @@
         "style": ["fill", "outline"],
         "variant": "secondary",
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4278,7 +4312,8 @@
         "isPending": false,
         "style": "outline",
         "variant": ["primary", "secondary"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4296,7 +4331,8 @@
         "isPending": false,
         "style": "outline",
         "variant": ["primary", "secondary"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4314,7 +4350,8 @@
         "isPending": false,
         "style": "outline",
         "variant": ["primary", "secondary"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4333,7 +4370,8 @@
         "style": "outline",
         "variant": ["primary", "secondary"],
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4352,7 +4390,8 @@
         "style": "outline",
         "variant": ["primary", "secondary"],
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4371,7 +4410,8 @@
         "style": "outline",
         "variant": ["primary", "secondary"],
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4390,7 +4430,8 @@
         "style": "outline",
         "variant": ["primary", "secondary"],
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4409,7 +4450,8 @@
         "style": "outline",
         "variant": ["primary", "secondary"],
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4428,7 +4470,8 @@
         "style": "outline",
         "variant": ["primary", "secondary"],
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4447,7 +4490,8 @@
         "style": "outline",
         "variant": ["primary", "secondary"],
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4466,7 +4510,8 @@
         "style": "outline",
         "variant": ["primary", "secondary"],
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4485,7 +4530,8 @@
         "style": "outline",
         "variant": ["primary", "secondary"],
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4503,7 +4549,8 @@
         "isPending": false,
         "style": ["fill", "outline"],
         "variant": ["accent", "negative", "primary", "secondary"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4521,7 +4568,8 @@
         "isPending": false,
         "style": ["fill", "outline"],
         "variant": ["accent", "negative", "primary", "secondary"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4539,7 +4587,8 @@
         "isPending": false,
         "style": ["fill", "outline"],
         "variant": ["accent", "negative", "primary", "secondary"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4558,7 +4607,8 @@
         "staticColor": "black",
         "style": ["fill", "outline"],
         "variant": ["primary", "secondary"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4577,7 +4627,8 @@
         "staticColor": "white",
         "style": ["fill", "outline"],
         "variant": ["primary", "secondary"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4595,7 +4646,8 @@
         "isPending": false,
         "style": ["fill", "outline"],
         "variant": ["accent", "negative"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4613,7 +4665,8 @@
         "isPending": false,
         "style": "fill",
         "variant": "primary"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4631,7 +4684,8 @@
         "isPending": false,
         "style": "fill",
         "variant": "primary"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4649,7 +4703,8 @@
         "isPending": false,
         "style": "fill",
         "variant": "primary"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4668,7 +4723,8 @@
         "staticColor": "black",
         "style": "fill",
         "variant": "primary"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4687,7 +4743,8 @@
         "staticColor": "white",
         "style": ["fill", "outline"],
         "variant": "secondary"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4706,7 +4763,8 @@
         "staticColor": "white",
         "style": "outline",
         "variant": ["primary", "secondary"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4725,7 +4783,8 @@
         "staticColor": "black",
         "style": ["fill", "outline"],
         "variant": "secondary"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4744,7 +4803,8 @@
         "staticColor": "black",
         "style": "outline",
         "variant": ["primary", "secondary"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4763,7 +4823,8 @@
         "staticColor": "white",
         "style": "fill",
         "variant": "primary"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4781,7 +4842,8 @@
         "isPending": false,
         "style": ["fill", "outline"],
         "variant": "secondary"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4799,7 +4861,8 @@
         "isPending": false,
         "style": ["fill", "outline"],
         "variant": "secondary"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4817,7 +4880,8 @@
         "isPending": false,
         "style": ["fill", "outline"],
         "variant": "secondary"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4836,7 +4900,8 @@
         "style": ["fill", "outline"],
         "variant": "secondary",
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4855,7 +4920,8 @@
         "style": ["fill", "outline"],
         "variant": "secondary",
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4874,7 +4940,8 @@
         "style": ["fill", "outline"],
         "variant": "secondary",
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4893,7 +4960,8 @@
         "style": ["fill", "outline"],
         "variant": "secondary",
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4912,7 +4980,8 @@
         "style": ["fill", "outline"],
         "variant": "secondary",
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4931,7 +5000,8 @@
         "style": ["fill", "outline"],
         "variant": "secondary",
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4950,7 +5020,8 @@
         "style": ["fill", "outline"],
         "variant": "secondary",
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4969,7 +5040,8 @@
         "style": ["fill", "outline"],
         "variant": "secondary",
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4988,7 +5060,8 @@
         "style": ["fill", "outline"],
         "variant": "secondary",
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -5006,7 +5079,8 @@
         "isPending": false,
         "style": "outline",
         "variant": ["primary", "secondary"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -5024,7 +5098,8 @@
         "isPending": false,
         "style": "outline",
         "variant": ["primary", "secondary"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -5042,7 +5117,8 @@
         "isPending": false,
         "style": "outline",
         "variant": ["primary", "secondary"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -5061,7 +5137,8 @@
         "style": "outline",
         "variant": ["primary", "secondary"],
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -5080,7 +5157,8 @@
         "style": "outline",
         "variant": ["primary", "secondary"],
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -5099,7 +5177,8 @@
         "style": "outline",
         "variant": ["primary", "secondary"],
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -5118,7 +5197,8 @@
         "style": "outline",
         "variant": ["primary", "secondary"],
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -5137,7 +5217,8 @@
         "style": "outline",
         "variant": ["primary", "secondary"],
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -5156,7 +5237,8 @@
         "style": "outline",
         "variant": ["primary", "secondary"],
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -5175,7 +5257,8 @@
         "style": "outline",
         "variant": ["primary", "secondary"],
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -5194,7 +5277,8 @@
         "style": "outline",
         "variant": ["primary", "secondary"],
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -5213,7 +5297,8 @@
         "style": "outline",
         "variant": ["primary", "secondary"],
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -5231,7 +5316,8 @@
         "isPending": false,
         "style": ["fill", "outline"],
         "variant": ["accent", "negative", "primary", "secondary"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -5249,7 +5335,8 @@
         "isPending": false,
         "style": ["fill", "outline"],
         "variant": ["accent", "negative", "primary", "secondary"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -5267,7 +5354,8 @@
         "isPending": false,
         "style": ["fill", "outline"],
         "variant": ["accent", "negative", "primary", "secondary"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -5286,7 +5374,8 @@
         "staticColor": "black",
         "style": ["fill", "outline"],
         "variant": ["primary", "secondary"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -5305,7 +5394,8 @@
         "staticColor": "white",
         "style": ["fill", "outline"],
         "variant": ["primary", "secondary"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -5316,7 +5406,8 @@
     "scope": {
       "component": "button",
       "part": "progress",
-      "property": "color"
+      "property": "color",
+      "attribute": "background"
     },
     "context": "Progress track",
     "contextRole": ["track"],
@@ -5327,7 +5418,8 @@
     "scope": {
       "component": "button",
       "part": "progress",
-      "property": "color"
+      "property": "color",
+      "attribute": "background"
     },
     "context": "Progress track",
     "contextRole": ["track"],
@@ -5338,7 +5430,8 @@
     "scope": {
       "component": "button",
       "part": "progress",
-      "property": "color"
+      "property": "color",
+      "attribute": "background"
     },
     "context": "Progress track",
     "contextRole": ["track"],
