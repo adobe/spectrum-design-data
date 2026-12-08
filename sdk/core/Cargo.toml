@@ -41,7 +41,7 @@ redb = { version = "2.6", optional = true }
 rmp-serde = { version = "1.3", optional = true }
 
 [features]
-default = ["cache", "schema-resolvers"]
+default = ["cache", "schema-resolvers", "behavior-graph"]
 # Derived embedded-database cache over the canonical JSON files. On by default so
 # the CLI/TUI skip re-parsing JSON on every invocation; library consumers may opt
 # out with `--no-default-features`.
@@ -49,6 +49,9 @@ cache = ["dep:redb", "dep:rmp-serde"]
 # Forward-looking flag for `wasm32` web tools: the cache's in-memory open-from-bytes
 # path (`cache::load_from_bytes`) needs no filesystem and works under this feature.
 wasm = ["cache"]
+# The behavior state graph (`behavior::explore` and its SVG). Native tools (CLI, site, spec sheet) use
+# it; the browser runner (`sdk/wasm-behavior`) leaves it out, and the site draws the graph at build.
+behavior-graph = []
 # Re-enable jsonschema's resolve-http and resolve-file features for native builds.
 # These are not supported on wasm32-unknown-unknown (jsonschema fires a compile_error),
 # so they are excluded from the `wasm` feature set. Included in `default` so native

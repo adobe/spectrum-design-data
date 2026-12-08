@@ -26,6 +26,7 @@ pub mod data_source;
 pub mod derived;
 pub mod diff;
 pub mod discovery;
+pub mod endpoint_words;
 pub mod export;
 pub mod graph;
 pub mod image;
@@ -743,7 +744,7 @@ mod validation_conformance {
             "SPEC-111", "SPEC-112", "SPEC-113", "SPEC-114", "SPEC-115", "SPEC-116", "SPEC-117",
             "SPEC-118", "SPEC-119", "SPEC-120", "SPEC-121", "SPEC-122", "SPEC-123", "SPEC-125",
             "SPEC-126", "SPEC-127", "SPEC-128", "SPEC-129", "SPEC-130", "SPEC-131", "SPEC-132",
-            "SPEC-133", "SPEC-134",
+            "SPEC-133", "SPEC-134", "SPEC-135",
         ] {
             assert!(registered.contains(id), "{id} is not in default_rules()");
         }
@@ -893,8 +894,8 @@ mod validation_conformance {
                 }
             }
             // The relations example is valid for every kind: SPEC-126 must not warn on it.
-            // The derived-context example must not warn under SPEC-134 or SPEC-090.
-            if case == "SPEC-126" || case == "SPEC-134" {
+            // The derived-context example must not warn under SPEC-134 or SPEC-090, and the endpoint example not under SPEC-135.
+            if case == "SPEC-126" || case == "SPEC-134" || case == "SPEC-135" {
                 for d in diagnostics.iter().filter(|d| {
                     d.rule_id.as_deref() == Some(case.as_str())
                         || (case == "SPEC-134" && d.rule_id.as_deref() == Some("SPEC-090"))

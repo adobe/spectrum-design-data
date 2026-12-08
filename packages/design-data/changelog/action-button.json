@@ -1111,6 +1111,30 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.21.0",
+      "version": "3.1.3",
+      "bump": "patch",
+      "date": "2026-12-07",
+      "commit": "97e66201e4fb811e6e91e62b027b5fda991371d8",
+      "commits": [
+        {
+          "commit": "999f989d6c0eb3eb082e6622aa6471f7359f1b78",
+          "date": "2026-12-07",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2486,"title":"fix(design-data): pin staticColor on action-button static label color records","url":"https://github.com/adobe/spectrum-design-data/pull/2486"},
+          "entries": [
+            {"id":"999f989d-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label, icon, and hold icon"],"scope":{"property":"color","options":{"staticColor":"white"}},"record":"6ec7152d-7a57-552b-9172-6c2e12b83b41","name":"color[staticColor=white]","fields":[{"path":"scope.options.staticColor","after":"white"}]},
+            {"id":"999f989d-1","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Label, icon, and hold icon"],"scope":{"property":"color","options":{"staticColor":"white"}},"record":"6ec7152d-7a57-552b-9172-6c2e12b83b41","name":"color[staticColor=white]","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"999f989d-2","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label, icon, and hold icon"],"scope":{"property":"color","options":{"staticColor":"white"}},"record":"42431f18-3c1f-59c6-922f-ba07318494d8","name":"color[staticColor=white]","fields":[{"path":"scope.options.staticColor","after":"white"}]},
+            {"id":"999f989d-3","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Label, icon, and hold icon"],"scope":{"property":"color","options":{"staticColor":"white"}},"record":"42431f18-3c1f-59c6-922f-ba07318494d8","name":"color[staticColor=white]","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"999f989d-4","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label, icon, and hold icon"],"scope":{"property":"color","options":{"staticColor":"black"}},"record":"237b882a-0b0c-5f71-83ac-61276d6a93f3","name":"color[staticColor=black]","fields":[{"path":"scope.options.staticColor","after":"black"}]},
+            {"id":"999f989d-5","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Label, icon, and hold icon"],"scope":{"property":"color","options":{"staticColor":"black"}},"record":"237b882a-0b0c-5f71-83ac-61276d6a93f3","name":"color[staticColor=black]","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"999f989d-6","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label, icon, and hold icon"],"scope":{"property":"color","options":{"staticColor":"black"}},"record":"698c1678-6c37-569b-90d8-6cbbcc63f649","name":"color[staticColor=black]","fields":[{"path":"scope.options.staticColor","after":"black"}]},
+            {"id":"999f989d-7","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Label, icon, and hold icon"],"scope":{"property":"color","options":{"staticColor":"black"}},"record":"698c1678-6c37-569b-90d8-6cbbcc63f649","name":"color[staticColor=black]","fields":[{"path":"scope.attribute","after":"content"}]}
+          ]
+        }
+      ]
     }
   ]
 }

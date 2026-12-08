@@ -1959,3 +1959,26 @@ rules:
     message: "Relationship record {index} has context '{context}', but contextRole and scope.between derive '{derived}' ({kind}); change the context together with any contextQualifier or contextPart that repeats its bracket"
     spec_ref: spec/relationship-format.md#context
     introduced_in: "1.0.0-draft"
+
+  - id: SPEC-135
+    name: relationship-endpoint-is-declared-part
+    severity: warning
+    layer: 2
+    category: relationship
+    note: >
+      An endpoint word is `scope.between.from` or `.to` (each present endpoint is checked) or, for a
+      record with no `scope.between`, a side of an "X to Y" clause in the bracket of the `context`
+      (comma-separated clauses; `header to body, body to footer` names header, body and footer). A
+      word is read lower-cased with spaces as hyphens and resolves when it is a declared anatomy part
+      of the record's component, an axis word or phrase (a position such as `top` or `start-edge`,
+      or `edge`, `side`, `left`, `right`, `row` alone or joined, as in `top/bottom edge`), or a
+      registry alias of a declared part (the lookup SPEC-035 uses). A generic anatomy term the
+      component does not declare does not resolve. A deprecated record (`lifecycle.deprecatedIn`),
+      a record using the legacy `options.from/to` shape, and a record whose component is unknown or
+      declares no anatomy are not checked. Held at a baseline until the words are replaced by parts
+      or the anatomy review adds the parts.
+    assert: >
+      An endpoint word of a live relationship record SHOULD be an anatomy part the component declares.
+    message: "Relationship record {index} names {kind} '{words}' in its {where}, which is not a declared anatomy part of component '{component}'"
+    spec_ref: spec/relationship-format.md#endpoint-words
+    introduced_in: "1.0.0-draft"

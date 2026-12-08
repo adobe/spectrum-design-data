@@ -2591,7 +2591,7 @@
       // ---- live behavior playground -------------------------------------------
       // Drives the real runner (sdk/wasm-behavior, loaded when the tab first opens). This page only
       // turns DOM events into Session steps and draws what each snapshot says; the diagram is the
-      // runner's own graphSvg with highlight classes added.
+      // prebuilt graph SVG (written at site build) with highlight classes added.
       const ENGINE_ID = "__BEHAVIOR_ENGINE_ID__";
       let enginePromise;
       const loadEngine = () =>
@@ -2646,10 +2646,11 @@
         const mine = (playStarting = bhv.file);
         setPlayStatus("Loading the behavior runner…");
         const f = bhv.file;
-        const [mod, patterns, bindings] = await Promise.all([
+        const [mod, patterns, bindings, { graph, svg: graphSvg }] = await Promise.all([
           loadEngine(),
           backend.behaviorShared("patterns"),
           f.keyPlatform ? backend.behaviorShared("bindings") : null,
+          backend.behaviorGraph(f.component),
         ]);
         if (playStarting !== mine) return;
         const behavior = new mod.Behavior(
@@ -2657,7 +2658,6 @@
           JSON.stringify(patterns),
           JSON.stringify(f.runner.items ?? []),
         );
-        const graph = JSON.parse(behavior.graph(200, 12));
         play = {
           file: f,
           behavior,
@@ -2674,9 +2674,9 @@
           held: new Map(),
           pointerDown: false,
         };
-        $("play-diagram").innerHTML = behavior.graphSvg(200, 12);
+        $("play-diagram").innerHTML = graphSvg;
         const svg = $("play-diagram").querySelector("svg");
-        // graphSvg marks nodes by id and edges by index in graph().edges.
+        // The graph SVG marks nodes by id and edges by index in graph.edges.
         const by = (attr) => {
           const m = new Map();
           for (const el of svg.querySelectorAll(`[${attr}]`))

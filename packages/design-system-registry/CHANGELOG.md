@@ -1,5 +1,12 @@
 # @adobe/design-system-registry
 
+## 5.0.109
+
+### Patch Changes
+
+- Updated dependencies [[`999f989`](https://github.com/adobe/spectrum-design-data/commit/999f989d6c0eb3eb082e6622aa6471f7359f1b78), [`dd53a94`](https://github.com/adobe/spectrum-design-data/commit/dd53a94b79fe77d2e2880f2bd209d3eb90749eaf), [`3da74a3`](https://github.com/adobe/spectrum-design-data/commit/3da74a3d42870eb0f5478fca1afa1e5a28011d77), [`27f212b`](https://github.com/adobe/spectrum-design-data/commit/27f212b4080c724142baf82e648d671f4034e0de), [`3bcb695`](https://github.com/adobe/spectrum-design-data/commit/3bcb695f8b03b5048b5ea001645a4874b7e5a960), [`38de31b`](https://github.com/adobe/spectrum-design-data/commit/38de31b5597662cc1fb8ad80d0c54c9bf9602424), [`97e6620`](https://github.com/adobe/spectrum-design-data/commit/97e66201e4fb811e6e91e62b027b5fda991371d8), [`dfddd84`](https://github.com/adobe/spectrum-design-data/commit/dfddd84de960ee8aabd522bb11642bf091c03c18), [`4ce033f`](https://github.com/adobe/spectrum-design-data/commit/4ce033f661b560ee63fa892d05f772c7802eb38e), [`f674be1`](https://github.com/adobe/spectrum-design-data/commit/f674be175056a1f9fa6feae45e091ff4c05692c4), [`6a6a6fa`](https://github.com/adobe/spectrum-design-data/commit/6a6a6fa0916a96063509bde237fd6bb1fda731c8), [`7b60b86`](https://github.com/adobe/spectrum-design-data/commit/7b60b86dd0c7f454fcdc14ca55130b3e916f38ff), [`dac8c86`](https://github.com/adobe/spectrum-design-data/commit/dac8c864f33757c74751a36ce1ab9725a5189ad6)]:
+  - @adobe/spectrum-design-data@4.21.0
+
 ## 5.0.108
 
 ### Patch Changes

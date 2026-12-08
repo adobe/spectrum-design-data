@@ -125,21 +125,11 @@ it("covers the suites of the contracts", () => {
   assert.ok(bySuite.size >= 4, `only ${bySuite.size} suites traced`);
 });
 
-it("graph and svg equal `behavior graph`", () => {
+it("has no state graph: the site build writes it", () => {
   const contract = contracts.find((c) => c.component === "checkbox");
   const model = new Behavior(JSON.stringify(contract), JSON.stringify(patterns), "[]");
-  for (const format of ["json", "svg"]) {
-    const expected = execFileSync(
-      cli,
-      ["behavior", "graph", "checkbox", "--format", format],
-      { cwd: root, encoding: "utf8" },
-    );
-    const got = format === "svg" ? model.graphSvg(200, 12) : model.graph(200, 12);
-    assert.deepEqual(
-      format === "svg" ? got.trim() : JSON.parse(got),
-      format === "svg" ? expected.trim() : JSON.parse(expected),
-    );
-  }
+  assert.equal(model.graph, undefined);
+  assert.equal(model.graphSvg, undefined);
 });
 
 it("reports init and first-step time", () => {

@@ -392,8 +392,8 @@ export const collectionAlt = (name, plan, file, snap, focused = false) => {
 };
 
 // ---- the live diagram: highlight classes only ---------------------------------------------
-// `graphSvg` marks every node (`data-node="<id>"`) and every edge (`data-edge="<index in
-// graph().edges>"`, on the path and its label text); the page finds them by those attributes.
+// The prebuilt graph SVG marks every node (`data-node="<id>"`) and every edge (`data-edge="<index in
+// the graph JSON's edges>"`, on the path and its label text); the page finds them by those attributes.
 
 // The node a snapshot is in: the first whose facet values (and per-item facets) all match.
 export const nodeOf = (graph, snap) => {
