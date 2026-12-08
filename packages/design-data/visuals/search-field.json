@@ -160,7 +160,8 @@
         "color": [
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "value"
             }
           },
@@ -240,7 +241,8 @@
           {
             "relationship": {
               "property": "color",
-              "part": "value"
+              "attribute": "content",
+              "part": "leading-icon"
             }
           },
           {
@@ -280,7 +282,8 @@
           {
             "relationship": {
               "property": "color",
-              "part": "value"
+              "attribute": "content",
+              "part": "placeholder"
             }
           },
           {

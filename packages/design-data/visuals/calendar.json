@@ -266,8 +266,9 @@
         },
         "fill": {
           "relationship": {
-            "property": "content-color",
-            "part": "day"
+            "property": "color",
+            "attribute": "background",
+            "part": "current-day-indicator"
           }
         }
       }
@@ -570,7 +571,8 @@
         },
         "color": {
           "relationship": {
-            "property": "content-color",
+            "property": "color",
+            "attribute": "content",
             "part": "day"
           }
         }
