@@ -15,7 +15,7 @@
 //! 1. **L1 anatomy reviewed**: `anatomyReview.status == "reviewed"`.
 //! 2. **L2 structured identity**: every live relationship record has `scope.part` or
 //!    `scope.between` (`scope.options.from` and `.to` count as a between), no identity
-//!    (component, property, attribute, part, between) is shared by records with different authored
+//!    (component, property, attribute, part, between, ordinal, `scope.options` without `from`/`to`) is shared by records with different authored
 //!    `context`, and no `scope.property` carries structure (`-to-`, a name of one of the
 //!    component's own anatomy parts, or a trailing numeric scale). Deprecated records
 //!    (`lifecycle.deprecatedIn`) are ignored.
@@ -198,7 +198,8 @@ pub fn status_report(graph: &TokenGraph) -> Vec<ComponentStatus> {
             }
             let ordinal = scope.get("ordinal");
             let key = format!(
-                "{property}\u{0}{attribute:?}\u{0}{part:?}\u{0}{between:?}\u{0}{ordinal:?}"
+                "{property}\u{0}{attribute:?}\u{0}{part:?}\u{0}{between:?}\u{0}{ordinal:?}\u{0}{}",
+                canonical_options(options)
             );
             if raw.get("$ref").is_none() {
                 continue;
@@ -232,6 +233,42 @@ pub fn status_report(graph: &TokenGraph) -> Vec<ComponentStatus> {
         out.push(s);
     }
     out
+}
+
+/// `scope.options` as one canonical string: keys sorted, an array read as a set, `from` and `to`
+/// left out (they are the `between` endpoints, keyed separately).
+fn canonical_options(options: Option<&Value>) -> String {
+    fn canon(v: &Value) -> String {
+        match v {
+            Value::Array(a) => {
+                let mut items: Vec<String> = a.iter().map(canon).collect();
+                items.sort();
+                items.dedup();
+                format!("[{}]", items.join(","))
+            }
+            Value::Object(o) => {
+                let mut keys: Vec<&String> = o.keys().collect();
+                keys.sort();
+                let items: Vec<String> = keys
+                    .into_iter()
+                    .map(|k| format!("{k:?}:{}", canon(&o[k])))
+                    .collect();
+                format!("{{{}}}", items.join(","))
+            }
+            other => other.to_string(),
+        }
+    }
+    match options.and_then(Value::as_object) {
+        Some(o) => {
+            let rest: serde_json::Map<String, Value> = o
+                .iter()
+                .filter(|(k, _)| k.as_str() != "from" && k.as_str() != "to")
+                .map(|(k, v)| (k.clone(), v.clone()))
+                .collect();
+            canon(&Value::Object(rest))
+        }
+        None => "{}".into(),
+    }
 }
 
 /// Components whose relationship identities are clean: no identity is shared by records with
@@ -323,6 +360,38 @@ mod tests {
         g.components[0].raw["lifecycle"] = json!({"deprecatedIn": "3.0.0"});
         assert_eq!(status_report(&g)[0].colliding_identities, 0);
         assert!(status_report(&g)[0].deprecated);
+    }
+
+    #[test]
+    fn options_are_part_of_the_identity() {
+        let with = |ctx: &str, opts: Value| {
+            let mut r = rel("gap", Some("label"), ctx, json!(["spacing"]));
+            r["scope"]["options"] = opts;
+            r
+        };
+        let n = |rels: Vec<Value>| {
+            status_report(&graph("reviewed", rels, None))[0].colliding_identities
+        };
+        let plain = rel("gap", Some("label"), "Border", json!(["spacing"]));
+        let disabled = with("Disabled", json!({"isDisabled": true}));
+        assert_eq!(
+            n(vec![plain.clone(), disabled.clone()]),
+            0,
+            "options differ"
+        );
+        let mut other = disabled.clone();
+        other["context"] = json!("Other");
+        assert_eq!(
+            n(vec![disabled.clone(), other]),
+            1,
+            "same options, other context"
+        );
+        let a = with("A", json!({"size": ["m", "l"], "state": "down"}));
+        let b = with("B", json!({"state": "down", "size": ["l", "m"]}));
+        assert_eq!(n(vec![a, b]), 1, "array order and key order do not matter");
+        let c = with("A", json!({"size": ["m"]}));
+        let d = with("B", json!({"size": ["l"]}));
+        assert_eq!(n(vec![c, d]), 0);
     }
 
     fn level(g: &TokenGraph) -> u8 {

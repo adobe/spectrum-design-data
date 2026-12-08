@@ -97,6 +97,8 @@ A record sometimes holds for "this or that": an indeterminate checkbox is drawn 
 
 A relationship is identified, for a recipe, by `(scope.property, scope.attribute, scope.part, scope.between, scope.ordinal)`: the property, the property's sub-quality, the anatomy part that owns the concept, the two endpoints of a gap, and the order among records that differ only by it (the stops of one gradient). A field a record does not carry is empty; a record without `scope.ordinal` has no ordinal, so it is a different identity from every record that has one. `context`, `contextRole` and `contextQualifier` are labels and are not part of the identity. A recipe selector that names these fields (see [component-visuals.md](component-visuals.md)) matches by subset, so records with the same identity but different `scope.options` or `$ref` are one identity that the solver chooses between by option and state.
 
+**NORMATIVE:** The status report's L2 identity check (`collidingIdentities`) keys a record by the five fields above plus `scope.options`, serialized canonically: keys sorted, an array value read as an unordered set, and `from` and `to` left out because they are the `between` endpoints. Records that differ only by an option are different identities there and do not collide through their `context` labels; records with the same key and different `context` still collide. This does not change how a recipe selector matches (by subset, above).
+
 **Root part.** While a component migrates, a record that describes the component as a whole names an explicit root part. Once the component reaches the structured-identity level (computed by the status report), the root part is implicit and omitted. That cut-over is not yet in force.
 
 ## Context
