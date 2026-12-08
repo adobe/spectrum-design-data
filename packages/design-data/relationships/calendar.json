@@ -96,12 +96,11 @@
     "scope": {
       "component": "calendar",
       "part": "day",
-      "property": "color",
+      "property": "content-color",
       "options": {
         "isSelected": true,
         "isDisabled": false
-      },
-      "attribute": "content"
+      }
     },
     "context": "Day values",
     "contextRole": ["value"],
@@ -211,8 +210,7 @@
     "scope": {
       "component": "calendar",
       "part": "day",
-      "property": "color",
-      "attribute": "content"
+      "property": "content-color"
     },
     "context": "Day values",
     "contextRole": ["value"],
@@ -268,11 +266,10 @@
     "scope": {
       "component": "calendar",
       "part": "day",
-      "property": "color",
+      "property": "content-color",
       "options": {
         "isDisabled": true
-      },
-      "attribute": "content"
+      }
     },
     "context": "Day values",
     "contextRole": ["value"],
@@ -283,14 +280,13 @@
     "scope": {
       "component": "calendar",
       "part": "day",
-      "property": "color",
+      "property": "content-color",
       "options": {
         "isSelected": true,
         "selectionMode": "range",
         "isRangeStart": false,
         "isRangeEnd": false
-      },
-      "attribute": "content"
+      }
     },
     "context": "Day values",
     "contextRole": ["value"],

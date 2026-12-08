@@ -760,8 +760,7 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "color",
-      "attribute": "border"
+      "property": "content-color"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -772,11 +771,10 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "color",
+      "property": "content-color",
       "options": {
         "state": ["hover"]
-      },
-      "attribute": "border"
+      }
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -787,11 +785,10 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "color",
+      "property": "content-color",
       "options": {
         "state": ["down"]
-      },
-      "attribute": "border"
+      }
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -802,11 +799,10 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "color",
+      "property": "content-color",
       "options": {
         "state": ["keyboard-focus"]
-      },
-      "attribute": "border"
+      }
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -817,11 +813,10 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "color",
+      "property": "content-color",
       "options": {
         "isDisabled": true
-      },
-      "attribute": "border"
+      }
     },
     "context": "Control",
     "contextRole": ["control"],

@@ -1131,7 +1131,7 @@
         "isSelected": true,
         "isEmphasized": true
       },
-      "attribute": "content"
+      "attribute": "background"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -1147,7 +1147,7 @@
         "isSelected": true,
         "isEmphasized": true
       },
-      "attribute": "content"
+      "attribute": "background"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -1163,7 +1163,7 @@
         "isSelected": true,
         "isEmphasized": true
       },
-      "attribute": "content"
+      "attribute": "background"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -1179,7 +1179,7 @@
         "isSelected": true,
         "isEmphasized": true
       },
-      "attribute": "content"
+      "attribute": "background"
     },
     "context": "Control",
     "contextRole": ["control"],

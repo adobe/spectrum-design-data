@@ -267,8 +267,7 @@
         },
         "fill": {
           "relationship": {
-            "property": "color",
-            "attribute": "background",
+            "property": "content-color",
             "part": "day"
           }
         }
@@ -572,8 +571,7 @@
         },
         "color": {
           "relationship": {
-            "property": "color",
-            "attribute": "content",
+            "property": "content-color",
             "part": "day"
           }
         }
