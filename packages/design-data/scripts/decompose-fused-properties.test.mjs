@@ -13,6 +13,8 @@ import { test } from "node:test";
 import {
   expectedAttribute,
   hasStructure,
+  identityCollisions,
+  plannedRecords,
   plan,
   planFile,
   ATTRIBUTE_OVERRIDES,
@@ -727,4 +729,61 @@ test("content-color legacyKey records are skipped", () => {
     ).rule,
     "legacyKey",
   );
+});
+
+test("identityCollisions mirrors status.rs: contexts on one key, options ignored", () => {
+  const mk = (uuid, context, extra = {}, over = {}) =>
+    rec(
+      { property: "color", attribute: "border", ...extra },
+      { uuid, context, ...over },
+    );
+  // same key, same context, different options and $ref: not a collision
+  assert.deepEqual(
+    identityCollisions([
+      mk("1", "Border"),
+      mk("2", "Border", { options: { state: ["hover"] } }, { $ref: "t-x" }),
+    ]),
+    [],
+  );
+  // same key, two contexts: a collision, and an option pin does not separate it
+  const hit = identityCollisions([
+    mk("1", "Border"),
+    mk("2", "Disabled", { options: { isDisabled: true } }),
+  ]);
+  assert.equal(hit.length, 1);
+  assert.deepEqual(hit[0].contexts, ["Border", "Disabled"]);
+  // another attribute, a deprecated record, and a value-only record never collide
+  assert.deepEqual(
+    identityCollisions([
+      mk("1", "Border"),
+      mk("2", "Disabled", { attribute: "background" }),
+      mk("3", "Other", {}, { lifecycle: { deprecatedIn: "1.0.0" } }),
+      mk("4", "Other", {}, { $ref: undefined, value: 1 }),
+    ]),
+    [],
+  );
+});
+
+test("a fused pair that merges onto one key with two contexts is projected as a collision", () => {
+  const fused = (uuid, context, property) =>
+    rec(
+      {
+        property,
+        part: "value",
+        ...(property === "color" ? { attribute: "content" } : {}),
+      },
+      { uuid, context },
+    );
+  const records = [
+    fused("1", "Value", "content-color"),
+    fused("2", "Label", "color"),
+  ];
+  assert.deepEqual(identityCollisions(records), []);
+  const rows = planFile(records, "field", {
+    components: new Map([["field", component]]),
+    tokens: new Map(),
+    terms: new Set([...terms, "color"]),
+    attributes: new Set([...ctx.attributes, "content"]),
+  }).map((res, i) => ({ record: records[i], ...res }));
+  assert.equal(identityCollisions(plannedRecords(rows)).length, 1);
 });

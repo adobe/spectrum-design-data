@@ -42,6 +42,10 @@
 // Skipped: deprecated records, `legacyKey` records (unless --legacy-key), recipes.
 // Anything the rules cannot settle is reported as judgement and never written.
 //
+// Collisions: the engine's identity (property, attribute, part, between, ordinal; not options)
+//   must not gain a key that carries two contexts. --report prints the count now and projected per
+//   family; --write refuses a family that would gain one ("collision: judgement"), as no option
+//   pin separates them: align the contexts or the parts by hand first.
 // Usage: node scripts/decompose-fused-properties.mjs [--report|--write|--check]
 //          [--family a,b] [--totals] [--legacy-key] [--hold-color-split] [<design-data dir>]
 // --report (default) prints the old -> new table and totals; --write applies the mechanical
@@ -728,6 +732,38 @@ export function planFile(
   return results;
 }
 
+/**
+ * The identity `design-data status` counts collisions on (status.rs): property, attribute, part,
+ * between and ordinal, over live records with a `$ref`. Options are not part of it, so no option
+ * pin separates two records; a key that carries more than one distinct `context` collides.
+ * Returns [{ key, contexts, uuids }].
+ */
+export function identityCollisions(records) {
+  const groups = new Map();
+  for (const r of records) {
+    if (!isLive(r) || r.$ref === undefined) continue;
+    const s = r.scope ?? {};
+    const k = canon([
+      s.property ?? "",
+      s.attribute ?? null,
+      s.part ?? null,
+      s.between ?? null,
+      s.ordinal ?? null,
+    ]);
+    const g = groups.get(k) ?? { key: k, contexts: new Set(), uuids: [] };
+    g.contexts.add(r.context ?? null);
+    g.uuids.push(r.uuid);
+    groups.set(k, g);
+  }
+  return [...groups.values()]
+    .filter((g) => g.contexts.size > 1)
+    .map((g) => ({ ...g, contexts: [...g.contexts] }));
+}
+
+/** The records a plan leaves in the file: replacements for mechanical rows, the rest untouched. */
+export const plannedRecords = (rows) =>
+  rows.flatMap((r) => (r.status === "mechanical" ? r.next : [r.record]));
+
 export function totals(rows) {
   const t = {};
   for (const r of rows) {
@@ -794,6 +830,20 @@ function printColorReport(rows) {
   list("Attribute disagrees with the recipe (not written)", "color role");
 }
 
+/** Projected colliding identities per family, and the groups of those that would be new. */
+function printCollisionReport(collisions) {
+  console.log("\nColliding identities (now -> projected):");
+  for (const c of collisions)
+    console.log(
+      `  ${c.name}: ${c.now} -> ${c.projected.length}${c.introduced ? " (collision: judgement, --write refuses this family)" : ""}`,
+    );
+  for (const c of collisions.filter((x) => x.introduced))
+    for (const g of c.projected)
+      console.log(
+        `  ${c.name} ${g.key} contexts ${JSON.stringify(g.contexts)} records ${g.uuids.map((u) => u?.slice(0, 8)).join(" ")}`,
+      );
+}
+
 function main() {
   const args = process.argv.slice(2);
   const flag = (f) => args.includes(f);
@@ -810,6 +860,7 @@ function main() {
   const base = loadContext(dir);
   const all = [];
   let pending = 0;
+  const collisions = [];
   for (const f of base.files) {
     const name = f.slice(0, -5);
     if (family && !family.includes(name)) continue;
@@ -829,10 +880,18 @@ function main() {
     }));
     all.push(...rows);
     pending += rows.filter((r) => r.status === "mechanical").length;
-    if (write && rows.some((r) => r.status === "mechanical")) {
-      const next = rows.flatMap((r) =>
-        r.status === "mechanical" ? r.next : [r.record],
+    const now = identityCollisions(records);
+    const projected = identityCollisions(plannedRecords(rows));
+    const introduced = projected.length > now.length;
+    collisions.push({ name, now: now.length, projected, introduced });
+    if (introduced && write && rows.some((r) => r.status === "mechanical")) {
+      console.error(
+        `refused ${name}: ${projected.length} colliding identities projected (now ${now.length}); the records differ by context, which no option pin separates`,
       );
+      pending -= rows.filter((r) => r.status === "mechanical").length;
+      process.exitCode = 1;
+    } else if (write && rows.some((r) => r.status === "mechanical")) {
+      const next = plannedRecords(rows);
       writeFileSync(path, `${JSON.stringify(next, null, 2)}\n`);
     }
   }
@@ -864,6 +923,7 @@ function main() {
   for (const [k, v] of Object.entries(totals(all)).sort())
     console.log(`  ${k}: ${v}`);
   if (!check) printColorReport(all);
+  if (!check) printCollisionReport(collisions);
   else {
     const bad = all.filter((r) => r.rule === "color role");
     if (bad.length)
@@ -874,7 +934,8 @@ function main() {
   console.log(
     write ? `wrote ${pending} records` : `${pending} records to change`,
   );
-  if (check && pending) process.exit(1);
+  if (check && (pending || collisions.some((c) => c.introduced)))
+    process.exit(1);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main();
