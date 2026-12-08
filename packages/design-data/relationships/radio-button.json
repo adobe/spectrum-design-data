@@ -1648,9 +1648,10 @@
       },
       "attribute": "background"
     },
-    "context": "Control",
+    "context": "Control (disabled checked fill)",
     "contextRole": ["control"],
     "$ref": "8bf69fd3-1462-49b9-a78a-cc2f03380823",
-    "uuid": "5e1814bf-b0cd-558a-86c0-6915a56cc0a6"
+    "uuid": "5e1814bf-b0cd-558a-86c0-6915a56cc0a6",
+    "contextQualifier": "disabled checked fill"
   }
 ]
