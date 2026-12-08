@@ -1263,7 +1263,6 @@
       "SPEC-076 ./visuals/menu.json Recipe for 'menu' binds something that resolves on the foundation but not under platform 'react-spectrum': width: no relationship 'size' / '{\"part\":\"icon\"}'",
       "SPEC-076 ./visuals/meter.json Recipe for 'meter' binds something that resolves on the foundation but not under platform 'react-spectrum': cornerRadius: no relationship 'corner-radius' / '{\"part\":\"track\"}'",
       "SPEC-076 ./visuals/meter.json Recipe for 'meter' binds something that resolves on the foundation but not under platform 'react-spectrum': fill: no relationship 'color' / '{\"part\":\"track\"}'",
-      "SPEC-076 ./visuals/meter.json Recipe for 'meter' binds something that resolves on the foundation but not under platform 'react-spectrum': fill: no relationship 'content-color' / '{\"part\":\"track\"}'",
       "SPEC-076 ./visuals/meter.json Recipe for 'meter' binds something that resolves on the foundation but not under platform 'react-spectrum': fontWeight: no relationship 'font-weight' / '{\"part\":\"label\"}'",
       "SPEC-076 ./visuals/meter.json Recipe for 'meter' binds something that resolves on the foundation but not under platform 'react-spectrum': gap: no relationship 'gap' / '{\"part\":\"container\"}'",
       "SPEC-076 ./visuals/meter.json Recipe for 'meter' binds something that resolves on the foundation but not under platform 'react-spectrum': gap: no relationship 'spacing' / '{\"part\":\"header\"}'",
