@@ -294,7 +294,8 @@
     "scope": {
       "component": "close-button",
       "part": "icon",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
@@ -305,10 +306,11 @@
     "scope": {
       "component": "close-button",
       "part": "icon",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
@@ -319,10 +321,11 @@
     "scope": {
       "component": "close-button",
       "part": "icon",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
@@ -333,10 +336,11 @@
     "scope": {
       "component": "close-button",
       "part": "icon",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
@@ -347,10 +351,11 @@
     "scope": {
       "component": "close-button",
       "part": "icon",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
@@ -361,7 +366,8 @@
     "scope": {
       "component": "close-button",
       "part": "focus-indicator",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Focus ring",
     "contextRole": ["focus"],
@@ -411,7 +417,8 @@
       "property": "color",
       "options": {
         "staticColor": "white"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
@@ -426,7 +433,8 @@
       "options": {
         "staticColor": "white",
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
@@ -441,7 +449,8 @@
       "options": {
         "staticColor": "white",
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
@@ -456,7 +465,8 @@
       "options": {
         "staticColor": "white",
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
@@ -471,7 +481,8 @@
       "options": {
         "staticColor": "white",
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
@@ -485,7 +496,8 @@
       "property": "color",
       "options": {
         "staticColor": "white"
-      }
+      },
+      "attribute": "border"
     },
     "context": "Focus ring",
     "contextRole": ["focus"],
@@ -514,7 +526,8 @@
       "property": "color",
       "options": {
         "staticColor": "black"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
@@ -529,7 +542,8 @@
       "options": {
         "staticColor": "black",
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
@@ -544,7 +558,8 @@
       "options": {
         "staticColor": "black",
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
@@ -559,7 +574,8 @@
       "options": {
         "staticColor": "black",
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
@@ -574,7 +590,8 @@
       "options": {
         "staticColor": "black",
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Cross icon",
     "contextRole": ["icon"],
@@ -588,7 +605,8 @@
       "property": "color",
       "options": {
         "staticColor": "black"
-      }
+      },
+      "attribute": "border"
     },
     "context": "Focus ring",
     "contextRole": ["focus"],

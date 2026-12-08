@@ -15,6 +15,11 @@
       "rule_id": "SPEC-119",
       "severity": "warning",
       "message_pattern": ".*checkbox.*raising `press` on 'activate'.*not an event intent.*"
+    },
+    {
+      "rule_id": "SPEC-119",
+      "severity": "warning",
+      "message_pattern": ".*menu.*item semantic `selected` whose `when` reads facet 'ghost'.*"
     }
   ]
 }

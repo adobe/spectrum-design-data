@@ -1604,7 +1604,8 @@
     "scope": {
       "component": "action-button",
       "part": "container",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Label, icon, and hold icon",
     "contextRole": ["label", "icon", "icon"],
@@ -1615,10 +1616,11 @@
     "scope": {
       "component": "action-button",
       "part": "container",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label, icon, and hold icon",
     "contextRole": ["label", "icon", "icon"],
@@ -1629,10 +1631,11 @@
     "scope": {
       "component": "action-button",
       "part": "container",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label, icon, and hold icon",
     "contextRole": ["label", "icon", "icon"],
@@ -1643,10 +1646,11 @@
     "scope": {
       "component": "action-button",
       "part": "container",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label, icon, and hold icon",
     "contextRole": ["label", "icon", "icon"],
@@ -1720,7 +1724,8 @@
       "property": "color",
       "options": {
         "isSelected": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label, icon, and hold icon",
     "contextRole": ["label", "icon", "icon"],
@@ -1734,7 +1739,8 @@
       "property": "color",
       "options": {
         "isSelected": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label, icon, and hold icon",
     "contextRole": ["label", "icon", "icon"],
@@ -1748,7 +1754,8 @@
       "property": "color",
       "options": {
         "isSelected": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label, icon, and hold icon",
     "contextRole": ["label", "icon", "icon"],
@@ -1955,7 +1962,8 @@
       "options": {
         "isSelected": true,
         "isEmphasized": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label, icon, and hold icon",
     "contextRole": ["label", "icon", "icon"],
@@ -1981,10 +1989,11 @@
     "scope": {
       "component": "action-button",
       "part": "container",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label, icon, and hold icon",
     "contextRole": ["label", "icon", "icon"],
@@ -1995,7 +2004,8 @@
     "scope": {
       "component": "action-button",
       "part": "focus-indicator",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Focus ring",
     "contextRole": ["focus"],
@@ -2032,7 +2042,9 @@
       "part": "container",
       "property": "color",
       "attribute": "content",
-      "options": { "staticColor": "white" }
+      "options": {
+        "staticColor": "white"
+      }
     },
     "context": "Label, icon, and hold icon",
     "contextRole": ["label", "icon", "icon"],
@@ -2045,7 +2057,9 @@
       "part": "container",
       "property": "color",
       "attribute": "content",
-      "options": { "staticColor": "white" }
+      "options": {
+        "staticColor": "white"
+      }
     },
     "context": "Label, icon, and hold icon",
     "contextRole": ["label", "icon", "icon"],
@@ -2060,7 +2074,8 @@
       "options": {
         "isSelected": true,
         "staticColor": "white"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label, icon, and hold icon",
     "contextRole": ["label", "icon", "icon"],
@@ -2103,11 +2118,12 @@
     "scope": {
       "component": "action-button",
       "part": "container",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true,
         "staticColor": "white"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label, icon, and hold icon",
     "contextRole": ["label", "icon", "icon"],
@@ -2121,7 +2137,8 @@
       "property": "color",
       "options": {
         "staticColor": "white"
-      }
+      },
+      "attribute": "border"
     },
     "context": "Focus ring",
     "contextRole": ["focus"],
@@ -2158,7 +2175,9 @@
       "part": "container",
       "property": "color",
       "attribute": "content",
-      "options": { "staticColor": "black" }
+      "options": {
+        "staticColor": "black"
+      }
     },
     "context": "Label, icon, and hold icon",
     "contextRole": ["label", "icon", "icon"],
@@ -2171,7 +2190,9 @@
       "part": "container",
       "property": "color",
       "attribute": "content",
-      "options": { "staticColor": "black" }
+      "options": {
+        "staticColor": "black"
+      }
     },
     "context": "Label, icon, and hold icon",
     "contextRole": ["label", "icon", "icon"],
@@ -2214,11 +2235,12 @@
     "scope": {
       "component": "action-button",
       "part": "container",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true,
         "staticColor": "black"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label, icon, and hold icon",
     "contextRole": ["label", "icon", "icon"],
@@ -2232,7 +2254,8 @@
       "property": "color",
       "options": {
         "staticColor": "black"
-      }
+      },
+      "attribute": "border"
     },
     "context": "Focus ring",
     "contextRole": ["focus"],
@@ -3757,7 +3780,8 @@
         "isQuiet": [false, true],
         "isSelected": false,
         "staticColor": "black"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -3778,7 +3802,8 @@
         "isQuiet": [false, true],
         "isSelected": [false, true],
         "staticColor": "black"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -3799,7 +3824,8 @@
         "isQuiet": [false, true],
         "isSelected": false,
         "staticColor": "white"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -3820,7 +3846,8 @@
         "isQuiet": [false, true],
         "isSelected": [false, true],
         "staticColor": "white"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -3840,7 +3867,8 @@
         "isPending": false,
         "isQuiet": [false, true],
         "isSelected": false
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -3861,7 +3889,8 @@
         "isQuiet": [false, true],
         "isSelected": false,
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -3882,7 +3911,8 @@
         "isQuiet": [false, true],
         "isSelected": false,
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -3903,7 +3933,8 @@
         "isQuiet": [false, true],
         "isSelected": false,
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -3923,7 +3954,8 @@
         "isPending": false,
         "isQuiet": [false, true],
         "isSelected": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -3943,7 +3975,8 @@
         "isPending": false,
         "isQuiet": [false, true],
         "isSelected": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -3963,7 +3996,8 @@
         "isPending": false,
         "isQuiet": [false, true],
         "isSelected": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -3983,7 +4017,8 @@
         "isPending": false,
         "isQuiet": [false, true],
         "isSelected": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4003,7 +4038,8 @@
         "isPending": false,
         "isQuiet": [false, true],
         "isSelected": [false, true]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -4024,7 +4060,8 @@
         "isQuiet": [false, true],
         "isSelected": false,
         "staticColor": "black"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4045,7 +4082,8 @@
         "isQuiet": [false, true],
         "isSelected": [false, true],
         "staticColor": "black"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4066,7 +4104,8 @@
         "isQuiet": [false, true],
         "isSelected": false,
         "staticColor": "white"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4087,7 +4126,8 @@
         "isQuiet": [false, true],
         "isSelected": [false, true],
         "staticColor": "white"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4107,7 +4147,8 @@
         "isPending": false,
         "isQuiet": [false, true],
         "isSelected": false
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4128,7 +4169,8 @@
         "isQuiet": [false, true],
         "isSelected": false,
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4149,7 +4191,8 @@
         "isQuiet": [false, true],
         "isSelected": false,
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4170,7 +4213,8 @@
         "isQuiet": [false, true],
         "isSelected": false,
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4190,7 +4234,8 @@
         "isPending": false,
         "isQuiet": [false, true],
         "isSelected": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4210,7 +4255,8 @@
         "isPending": false,
         "isQuiet": [false, true],
         "isSelected": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4230,7 +4276,8 @@
         "isPending": false,
         "isQuiet": [false, true],
         "isSelected": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4250,7 +4297,8 @@
         "isPending": false,
         "isQuiet": [false, true],
         "isSelected": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4270,7 +4318,8 @@
         "isPending": false,
         "isQuiet": [false, true],
         "isSelected": [false, true]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -4290,7 +4339,8 @@
         "isPending": false,
         "isQuiet": [false, true],
         "isSelected": false
-      }
+      },
+      "attribute": "content"
     },
     "context": "Hold icon",
     "contextRole": ["icon"],
@@ -4310,7 +4360,8 @@
         "isPending": false,
         "isQuiet": [false, true],
         "isSelected": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Hold icon",
     "contextRole": ["icon"],
@@ -4330,7 +4381,8 @@
         "isPending": false,
         "isQuiet": [false, true],
         "isSelected": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Hold icon",
     "contextRole": ["icon"],
@@ -4350,7 +4402,8 @@
         "isPending": false,
         "isQuiet": [false, true],
         "isSelected": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Hold icon",
     "contextRole": ["icon"],
@@ -4370,7 +4423,8 @@
         "isPending": false,
         "isQuiet": [false, true],
         "isSelected": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Hold icon",
     "contextRole": ["icon"],
@@ -4390,7 +4444,8 @@
         "isPending": false,
         "isQuiet": [false, true],
         "isSelected": [false, true]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Hold icon",
     "contextRole": ["icon"],
@@ -4401,7 +4456,8 @@
     "scope": {
       "component": "action-button",
       "part": "progress",
-      "property": "color"
+      "property": "color",
+      "attribute": "background"
     },
     "context": "Progress track",
     "contextRole": ["track"],
@@ -4412,7 +4468,8 @@
     "scope": {
       "component": "action-button",
       "part": "progress",
-      "property": "color"
+      "property": "color",
+      "attribute": "background"
     },
     "context": "Progress track",
     "contextRole": ["track"],
@@ -4423,7 +4480,8 @@
     "scope": {
       "component": "action-button",
       "part": "progress",
-      "property": "color"
+      "property": "color",
+      "attribute": "background"
     },
     "context": "Progress track",
     "contextRole": ["track"],
@@ -4434,7 +4492,8 @@
     "scope": {
       "component": "action-button",
       "part": "progress",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Progress",
     "contextRole": ["track"],
