@@ -146,7 +146,8 @@
               }
             },
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "background",
               "part": "control"
             },
             "priority": 10
@@ -155,7 +156,8 @@
         "stroke": [
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "border",
               "part": "control"
             }
           }
