@@ -45,7 +45,7 @@
 // Collisions: the engine's identity (property, attribute, part, between, ordinal; not options)
 //   must not gain a key that carries two contexts. --report prints the count now and projected per
 //   family; --write refuses a family that would gain one (a key or context set not present now,
-//   "collision: judgement"): align the contexts or the parts by hand first. --check prints the
+//   "collision: judgement"): align the contexts, options or parts by hand first. --check prints the
 //   collision report to stderr and exits 1.
 // Usage: node scripts/decompose-fused-properties.mjs [--report|--write|--check]
 //          [--family a,b] [--totals] [--legacy-key] [--hold-color-split] [<design-data dir>]
@@ -733,11 +733,11 @@ export function planFile(
   return results;
 }
 
-/** `canon` with array order ignored, for set-valued fields such as `options.state`. */
+/** `canon` with arrays read as sets (order and repeats ignored), as canonical_options in status.rs. */
 export const canonUnordered = (v) =>
   v && typeof v === "object"
     ? Array.isArray(v)
-      ? `[${v.map(canonUnordered).sort().join(",")}]`
+      ? `[${[...new Set(v.map(canonUnordered))].sort().join(",")}]`
       : `{${Object.keys(v)
           .sort()
           .map((k) => `${JSON.stringify(k)}:${canonUnordered(v[k])}`)
@@ -746,9 +746,8 @@ export const canonUnordered = (v) =>
 
 /**
  * The one place that defines the identity `design-data status` counts collisions on (status.rs):
- * property, attribute, part, between and ordinal. `between` falls back to `options.from/to`, as
- * status.rs does. To add `scope.options` to the identity, add `s.options ?? null` to the array
- * and wrap it with canonUnordered; nothing else reads the key.
+ * property, attribute, part, between, ordinal and `options` (canonical_options: keys sorted,
+ * arrays as sets, `from` and `to` left out). `between` falls back to `options.from/to`.
  */
 export function identityKey(scope) {
   const s = scope ?? {};
@@ -764,6 +763,11 @@ export function identityKey(scope) {
     s.part ?? null,
     between,
     s.ordinal ?? null,
+    canonUnordered(
+      Object.fromEntries(
+        Object.entries(o ?? {}).filter(([k]) => k !== "from" && k !== "to"),
+      ),
+    ),
   ]);
 }
 

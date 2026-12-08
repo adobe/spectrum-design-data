@@ -744,24 +744,31 @@ test("content-color legacyKey records are skipped", () => {
   );
 });
 
-test("identityCollisions mirrors status.rs: contexts on one key, options ignored", () => {
+test("identityCollisions mirrors status.rs: contexts on one key, options separate", () => {
   const mk = (uuid, context, extra = {}, over = {}) =>
     rec(
       { property: "color", attribute: "border", ...extra },
       { uuid, context, ...over },
     );
-  // same key, same context, different options and $ref: not a collision
+  // same key and context, different $ref: not a collision
   assert.deepEqual(
     identityCollisions([
       mk("1", "Border"),
-      mk("2", "Border", { options: { state: ["hover"] } }, { $ref: "t-x" }),
+      mk("2", "Border", {}, { $ref: "t-x" }),
     ]),
     [],
   );
-  // same key, two contexts: a collision, and an option pin does not separate it
+  // different options separate two contexts; the same options (any order) do not
+  assert.deepEqual(
+    identityCollisions([
+      mk("1", "Border"),
+      mk("2", "Disabled", { options: { isDisabled: true } }),
+    ]),
+    [],
+  );
   const hit = identityCollisions([
-    mk("1", "Border"),
-    mk("2", "Disabled", { options: { isDisabled: true } }),
+    mk("1", "Border", { options: { state: ["a", "b"] } }),
+    mk("2", "Disabled", { options: { state: ["b", "a", "a"] } }),
   ]);
   assert.equal(hit.length, 1);
   assert.deepEqual(hit[0].contexts, ["Border", "Disabled"]);
@@ -801,19 +808,33 @@ test("a fused pair that merges onto one key with two contexts is projected as a 
   assert.equal(identityCollisions(plannedRecords(rows)).length, 1);
 });
 
-test("identityKey is the single key: between falls back to options.from/to, options are not in it yet", () => {
+test("identityKey is the single key: options are canonical, from/to fall back to between", () => {
   const base = { property: "color", attribute: "border", part: "field" };
-  assert.equal(
+  assert.notEqual(
     identityKey({ ...base, options: { state: ["hover"] } }),
     identityKey(base),
+  );
+  // key order, array order and repeats do not matter
+  assert.equal(
+    identityKey({ ...base, options: { b: ["y", "x", "x"], a: 1 } }),
+    identityKey({ ...base, options: { a: 1, b: ["x", "y"] } }),
+  );
+  assert.notEqual(
+    identityKey({ ...base, options: { state: ["hover"] } }),
+    identityKey({ ...base, options: { state: ["focus"] } }),
+  );
+  // from and to are the between endpoints, not options
+  assert.equal(
+    identityKey({
+      ...base,
+      between: "a->b",
+      options: { state: ["hover"], from: "a", to: "b" },
+    }),
+    identityKey({ ...base, between: "a->b", options: { state: ["hover"] } }),
   );
   assert.notEqual(
     identityKey({ ...base, options: { from: "a", to: "b" } }),
     identityKey(base),
-  );
-  assert.equal(
-    canonUnordered({ b: ["y", "x"], a: 1 }),
-    canonUnordered({ a: 1, b: ["x", "y"] }),
   );
 });
 
