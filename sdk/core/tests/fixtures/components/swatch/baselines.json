@@ -1,7 +1,6 @@
 {
   "contextSelector": 1,
   "lint": {
-    "SPEC-128": 5,
     "SPEC-135": 1
   },
   "samePinSet": 1,
