@@ -1,5 +1,5 @@
 {
-  "contextSelector": 10,
+  "contextSelector": 8,
   "lint": {
     "SPEC-091": 3
   },
