@@ -20,11 +20,13 @@ use std::collections::HashSet;
 
 use serde_json::Value;
 
-use crate::behavior::INTERACTION_EVENTS;
+use crate::behavior::{flatten, raises_event, INTERACTION_EVENTS};
+use crate::graph::BehaviorRecord;
 use crate::report::Diagnostic;
 use crate::validate::rule::{ValidationContext, ValidationRule};
 use crate::validate::rules::behavior_util::{
-    collection_item, extends_of, facet_values, facet_values_of, state_ids, warning,
+    collection_item, composed_component, extends_of, facet_values, facet_values_of, state_ids,
+    warning,
 };
 
 pub struct Rule;
@@ -57,6 +59,16 @@ fn guard_facets<'a>(guard: &'a Value, out: &mut Vec<(&'a str, Option<&'a str>)>)
     if let Some(g) = guard.get("not") {
         guard_facets(g, out);
     }
+}
+
+/// [`raises_event`] over a loaded contract: its patterns flattened and its collection item resolved.
+fn contract_raises(ctx: &ValidationContext<'_>, b: &BehaviorRecord, event: &str) -> bool {
+    let Ok(machine) = flatten(&b.raw, &ctx.graph.behavior_patterns) else {
+        return true;
+    };
+    let item = collection_item(ctx.graph, b)
+        .and_then(|i| flatten(&i.raw, &ctx.graph.behavior_patterns).ok());
+    raises_event(&machine, b.raw.get("collection"), item.as_ref(), event)
 }
 
 impl ValidationRule for Rule {
@@ -204,15 +216,31 @@ impl ValidationRule for Rule {
                 if inert(t) {
                     problem(format!("{at}/do"), INERT.to_string());
                 }
-                if let Some(i) = t
-                    .get("on")
-                    .and_then(Value::as_str)
-                    .filter(|i| !ctx.registry.intents().contains(*i))
-                {
-                    problem(
-                        format!("{at}/on"),
-                        format!("has a transition on '{i}', which is not in the intents registry"),
-                    );
+                if let Some(i) = t.get("on").and_then(Value::as_str) {
+                    if let Some((alias, event)) = i.split_once('.') {
+                        match composed_component(b, alias) {
+                            None => problem(
+                                format!("{at}/on"),
+                                format!("has a transition on '{i}', but `composes` does not declare '{alias}'"),
+                            ),
+                            Some(c) => {
+                                let child = ctx.graph.behaviors.iter().find(|x| x.component == c);
+                                if child.is_some_and(|x| !contract_raises(ctx, x, event)) {
+                                    problem(
+                                        format!("{at}/on"),
+                                        format!("has a transition on '{i}', but the contract of '{c}' never raises '{event}'"),
+                                    );
+                                }
+                            }
+                        }
+                    } else if !ctx.registry.intents().contains(i) {
+                        problem(
+                            format!("{at}/on"),
+                            format!(
+                                "has a transition on '{i}', which is not in the intents registry"
+                            ),
+                        );
+                    }
                 }
                 for c in t
                     .get("needs")
@@ -709,6 +737,64 @@ mod tests {
             c["transitions"][0]["needs"] = json!(["pointer-hover"]);
         })
         .is_empty());
+    }
+
+    #[test]
+    fn a_bubbled_event_names_a_declared_alias() {
+        let found = check(|c| c["transitions"][0]["on"] = json!("ghost.change"));
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(found[0].contains("does not declare 'ghost'"), "{found:?}");
+    }
+
+    /// A host on `calendar.<event>` over a calendar contract the test edits.
+    fn bubbled(event: &str, calendar: serde_json::Value) -> Vec<String> {
+        use crate::graph::{BehaviorPatternRecord, BehaviorRecord};
+        use crate::validate::rules::behavior_util::test_util::{composing, with_calendar};
+        let mut host = good();
+        composing(&mut host);
+        host["transitions"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({ "on": format!("calendar.{event}"), "do": { "toggle": "isSelected" } }));
+        let mut g = with_calendar(vec![host]);
+        g.behavior_patterns.push(BehaviorPatternRecord {
+            pattern: "toggle".into(),
+            file: "behaviors/patterns/toggle.json".into(),
+            raw: json!({ "pattern": "toggle", "transitions": [{ "on": "activate", "do": { "toggle": "isSelected" }, "emit": "change" }] }),
+        });
+        g.behaviors.push(BehaviorRecord {
+            component: "radio-button".into(),
+            file: "behaviors/radio-button.json".into(),
+            raw: json!({ "component": "radio-button", "extends": ["toggle"] }),
+        });
+        g.behaviors
+            .iter_mut()
+            .find(|b| b.component == "calendar")
+            .unwrap()
+            .raw = calendar;
+        run(&Rule, &g)
+            .into_iter()
+            .filter(|m| m.contains("never raises") || m.contains("does not declare"))
+            .collect()
+    }
+
+    #[test]
+    fn a_bubbled_event_must_be_one_the_composed_contract_raises() {
+        let bare = json!({ "component": "calendar" });
+        let found = bubbled("change", bare.clone());
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(found[0].contains("never raises 'change'"), "{found:?}");
+        let own = json!({ "component": "calendar", "transitions": [{ "on": "activate", "do": {}, "emit": "change" }] });
+        assert!(bubbled("change", own).is_empty());
+        // The event comes from an extended pattern, a named item contract and the grid.
+        let from_pattern = json!({ "component": "calendar", "extends": ["toggle"] });
+        assert!(bubbled("change", from_pattern).is_empty());
+        let from_item =
+            json!({ "component": "calendar", "collection": { "item": "radio-button" } });
+        assert!(bubbled("change", from_item).is_empty());
+        let grid = json!({ "component": "calendar", "collection": { "traversal": { "kind": "grid", "columns": 7 } } });
+        assert!(bubbled("visible-range-change", grid).is_empty());
+        assert_eq!(bubbled("visible-range-change", bare).len(), 1);
     }
 
     fn pattern_graph(edit: impl FnOnce(&mut serde_json::Value)) -> Vec<String> {
