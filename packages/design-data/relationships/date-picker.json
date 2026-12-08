@@ -189,10 +189,11 @@
     "scope": {
       "component": "date-picker",
       "part": "in-field-button",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["focus-+-hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "In field button colors",
     "$ref": "a370f375-b3b1-4af8-9628-fa901c0252fb",
@@ -202,10 +203,11 @@
     "scope": {
       "component": "date-picker",
       "part": "in-field-button",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["focus-+-not-hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "In field button colors",
     "$ref": "f218dfd0-23be-4f07-becb-6027cc971c8b",
@@ -215,10 +217,11 @@
     "scope": {
       "component": "date-picker",
       "part": "in-field-button",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "In field button colors",
     "$ref": "c2c538e0-6f8d-4586-953a-b98ef40c9eca",
@@ -682,7 +685,8 @@
       "property": "color",
       "options": {
         "colorScheme": "light"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Alert icon (error) color",
     "$ref": "d1beeda3-a00d-4f8c-8553-0a0f84093b1f",
@@ -695,7 +699,8 @@
       "property": "color",
       "options": {
         "colorScheme": "dark"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Alert icon (error) color",
     "$ref": "70cb0316-5b7a-416c-bf93-7d8885c4fce6",
@@ -708,7 +713,8 @@
       "property": "color",
       "options": {
         "colorScheme": "wireframe"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Alert icon (error) color",
     "$ref": "9211e320-de05-4097-8350-fef2293be6a0",
@@ -1379,7 +1385,8 @@
     "scope": {
       "component": "date-picker",
       "part": "field",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Background and border",
     "contextRole": ["background", "border"],
@@ -1469,7 +1476,8 @@
     "scope": {
       "component": "date-picker",
       "part": "value",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1480,7 +1488,11 @@
     "scope": {
       "component": "date-picker",
       "part": "value",
-      "property": "content-color"
+      "property": "color",
+      "options": {
+        "state": ["hover"]
+      },
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1491,10 +1503,11 @@
     "scope": {
       "component": "date-picker",
       "part": "value",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["focus", "hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1505,10 +1518,11 @@
     "scope": {
       "component": "date-picker",
       "part": "value",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1519,7 +1533,11 @@
     "scope": {
       "component": "date-picker",
       "part": "field",
-      "property": "color"
+      "property": "color",
+      "options": {
+        "isDisabled": true
+      },
+      "attribute": "border"
     },
     "context": "Disabled",
     "contextRole": ["state"],
@@ -1530,10 +1548,11 @@
     "scope": {
       "component": "date-picker",
       "part": "field",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Background and border",
     "contextRole": ["background", "border"],
@@ -1544,7 +1563,8 @@
     "scope": {
       "component": "date-picker",
       "part": "focus-indicator",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Focus ring",
     "contextRole": ["focus"],
