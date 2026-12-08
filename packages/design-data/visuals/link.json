@@ -39,7 +39,11 @@
         },
         "color": [
           {
-            "relationship": { "property": "content-color", "part": "text" }
+            "relationship": {
+              "property": "color",
+              "attribute": "content",
+              "part": "text"
+            }
           },
           {
             "when": { "options": { "staticColor": "white" } },

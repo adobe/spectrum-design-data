@@ -15,13 +15,22 @@
       "kind": "ring",
       "props": {
         "stroke": {
-          "relationship": { "property": "color", "part": "focus-indicator" }
+          "relationship": {
+            "property": "color",
+            "part": "focus-indicator"
+          }
         },
         "strokeWidth": {
-          "relationship": { "property": "thickness", "part": "focus-indicator" }
+          "relationship": {
+            "property": "thickness",
+            "part": "focus-indicator"
+          }
         },
         "gapToParent": {
-          "relationship": { "property": "gap", "part": "focus-indicator" }
+          "relationship": {
+            "property": "gap",
+            "part": "focus-indicator"
+          }
         }
       }
     },
@@ -226,7 +235,8 @@
               }
             },
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "label"
             },
             "priority": 10
@@ -275,7 +285,8 @@
               }
             },
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "label"
             },
             "priority": 10
