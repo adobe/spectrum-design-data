@@ -3165,6 +3165,20 @@ impl Ctx<'_> {
         if most > 0 {
             fit.retain(|c| explicit(c) == most);
         }
+        // Still tied: an explicit non-default `staticColor` pin beats any other pin.
+        let static_pin = |c: &Value| {
+            c.get("options")
+                .and_then(|o| o.get("staticColor"))
+                .is_some_and(|_| {
+                    self.req
+                        .options
+                        .get("staticColor")
+                        .is_some_and(|v| self.option_defaults.get("staticColor") != Some(v))
+                })
+        };
+        if fit.iter().any(|c| static_pin(c)) {
+            fit.retain(|c| static_pin(c));
+        }
         // Per property (state-model.md, Precedence and resolution algorithm): among the
         // candidates whose states are all active, most matched states first, then the highest
         // interaction precedences, then source order. `disabled` drops interaction states.
@@ -8447,6 +8461,33 @@ mod tests {
         ]);
         let (tok, _) = explicit_pin_pick(&[("style", "solid")], list);
         assert_eq!(tok, "blue");
+    }
+
+    #[test]
+    fn a_non_default_static_color_pin_beats_a_non_default_variant_pin() {
+        let list = serde_json::json!([
+            { "value": "v", "token": "secondary", "options": { "variant": "secondary" } },
+            { "value": "v", "token": "white", "options": { "staticColor": "white" } },
+        ]);
+        let set = [("variant", "secondary"), ("staticColor", "white")];
+        assert_eq!(explicit_pin_pick(&set, list.clone()).0, "white");
+        // Order does not matter.
+        let rev: Vec<Value> = list.as_array().unwrap().iter().rev().cloned().collect();
+        assert_eq!(explicit_pin_pick(&set, Value::Array(rev)).0, "white");
+        // A static pin at its default does not win: the variant record keeps its place.
+        let set = [("variant", "secondary"), ("staticColor", "none")];
+        let list = serde_json::json!([
+            { "value": "v", "token": "secondary", "options": { "variant": "secondary" } },
+            { "value": "v", "token": "none", "options": { "staticColor": "none" } },
+        ]);
+        assert_eq!(explicit_pin_pick(&set, list).0, "secondary");
+        // Two non-default variant pins: source order is unchanged.
+        let list = serde_json::json!([
+            { "value": "v", "token": "first", "options": { "variant": "secondary" } },
+            { "value": "v", "token": "second", "options": { "style": "outline" } },
+        ]);
+        let set = [("variant", "secondary"), ("style", "outline")];
+        assert_eq!(explicit_pin_pick(&set, list).0, "first");
     }
 
     #[test]
