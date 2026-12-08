@@ -30,8 +30,8 @@ use serde_json::{json, Map, Value};
 use super::group::Group;
 use super::{
     binding_axis, binding_intents, binds_key, child_of, composed_of, dispatch, flatten, holds,
-    init_options, initial_focus, item_of, norm, part_role, Children, ComposedTrace, Machine, Run,
-    TraceStep, MAX_CLOCK_MS,
+    init_options, initial_focus, item_of, norm, part_role, raises_event, Children, ComposedTrace,
+    Machine, Run, TraceStep, MAX_CLOCK_MS,
 };
 use crate::graph::BehaviorPatternRecord;
 use crate::registry::RegistryData;
@@ -72,6 +72,30 @@ impl<T> std::ops::Deref for Held<'_, T> {
     }
 }
 
+/// Each host transition `on` a bubbled `alias.event` names a composed alias that raises the event.
+pub(super) fn check_bound(machine: &Machine, children: &Children) -> Result<(), String> {
+    for t in &machine.transitions {
+        let Some((alias, event)) = t
+            .get("on")
+            .and_then(Value::as_str)
+            .and_then(|on| on.split_once('.'))
+        else {
+            continue;
+        };
+        let child = child_of(children, alias).ok_or_else(|| {
+            format!(
+                "a transition is on '{alias}.{event}', but the contract does not compose '{alias}'"
+            )
+        })?;
+        if !child.raises(event) {
+            return Err(format!(
+                "a transition is on '{alias}.{event}', but the composed contract never raises '{event}'"
+            ));
+        }
+    }
+    Ok(())
+}
+
 impl Model {
     /// `contracts` are the contracts a `collection`'s named `item` and each `composes` component
     /// are looked up in (an inline `item` needs none). Fails when the contract extends a pattern
@@ -90,12 +114,28 @@ impl Model {
         contracts: &[Value],
         depth: usize,
     ) -> Result<Self, String> {
+        let machine = flatten(contract, patterns)?;
+        let children = composed_of(contract, patterns, contracts, depth)?;
+        check_bound(&machine, &children)?;
         Ok(Model {
-            machine: Arc::new(flatten(contract, patterns)?),
+            machine: Arc::new(machine),
             item: item_of(contract, patterns, contracts).map(|r| r.map(Arc::new)),
             contract: Arc::new(contract.clone()),
-            children: composed_of(contract, patterns, contracts, depth)?,
+            children,
         })
+    }
+
+    /// Whether the contract can raise the event (see [`raises_event`]).
+    pub(super) fn raises(&self, event: &str) -> bool {
+        raises_event(
+            &self.machine,
+            self.contract.get("collection"),
+            self.item
+                .as_ref()
+                .and_then(|i| i.as_ref().ok())
+                .map(|i| &**i),
+            event,
+        )
     }
 
     /// The contract's own `state` list: the options a session may start with.
@@ -582,6 +622,26 @@ impl<'a> Session<'a> {
                 }
             }
         }
+        // A host transition `on` a bubbled event runs right after it, in the order raised, and
+        // what it raises follows that event.
+        let mut all = Vec::new();
+        for ev in raised {
+            let name = ev.as_object().and_then(|o| o.keys().next().cloned());
+            all.push(ev);
+            // A bound transition that closed the host discards the composed sessions: the rest of
+            // the step's bubbled events are listed but run no host transition.
+            if let Some(name) = name.filter(|name| {
+                self.run.is_open()
+                    && self
+                        .m
+                        .transitions
+                        .iter()
+                        .any(|t| t.get("on").and_then(Value::as_str) == Some(name))
+            }) {
+                all.extend(self.apply(&json!({ "intent": name }), n)?);
+            }
+        }
+        let raised = all;
         self.last = (s.clone(), raised.clone());
         Ok(raised)
     }

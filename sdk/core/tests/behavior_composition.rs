@@ -404,3 +404,121 @@ fn a_nested_composed_failure_names_the_full_alias_path() {
         "{m}"
     );
 }
+
+fn host_on(on: &str) -> Value {
+    let mut h = host();
+    h["transitions"].as_array_mut().unwrap().push(json!(
+        { "on": on, "do": { "set": { "isOpen": false } }, "emit": "change" }
+    ));
+    h
+}
+
+#[test]
+fn a_host_transition_on_a_bubbled_event_runs_after_it_and_can_close_the_host() {
+    passes(
+        &host_on("box.change"),
+        vec![json!({
+            "name": "choose closes the host",
+            "steps": [
+                { "intent": "trigger" },
+                { "intent": "activate", "in": "box" },
+                { "intent": "trigger" },
+                { "intent": "clear", "in": "box" }
+            ],
+            "expect": [
+                { "after": 2, "emit": [{ "box.change": { "isChosen": true } }, { "change": { "isOpen": false } }],
+                  "facets": { "open": "false" } },
+                { "after": 4, "emit": [{ "box.cleared": { "isChosen": false } }], "facets": { "open": "true" } }
+            ]
+        })],
+    );
+}
+
+#[test]
+fn an_unbound_or_unknown_bubbled_event_is_an_error() {
+    for on in ["ghost.change", "box.nothing"] {
+        let msg = fails(
+            &host_on(on),
+            &[child()],
+            json!({ "name": "v", "steps": [{ "intent": "trigger" }], "expect": [] }),
+        );
+        assert!(msg.contains(on.split('.').next().unwrap()), "{msg}");
+    }
+}
+
+#[test]
+fn a_model_rejects_a_transition_on_an_event_the_composed_contract_never_raises() {
+    let err = Model::new(&host_on("box.nothing"), &patterns(), &[child()]).err();
+    assert!(err.is_some_and(|e| e.contains("never raises 'nothing'")));
+    assert!(Model::new(&host_on("box.change"), &patterns(), &[child()]).is_ok());
+}
+
+fn two_event_child() -> Value {
+    let mut c = child();
+    c["transitions"].as_array_mut().unwrap().push(json!(
+        { "on": "both", "do": { "raise": "press" }, "emit": "done" }
+    ));
+    c
+}
+
+fn host_with(transitions: Vec<Value>) -> Value {
+    let mut h = host();
+    h["transitions"].as_array_mut().unwrap().extend(transitions);
+    h
+}
+
+fn two_event_vector(expect: Value) -> Value {
+    json!({
+        "name": "two bubbled events",
+        "steps": [{ "intent": "trigger" }, { "intent": "both", "in": "box" }],
+        "expect": [{ "after": 2, "emit": expect }]
+    })
+}
+
+#[test]
+fn bound_transitions_run_interleaved_with_the_events_in_the_order_raised() {
+    let h = host_with(vec![
+        json!({ "on": "box.change", "do": {}, "emit": "first" }),
+        json!({ "on": "box.done", "do": {}, "emit": "second" }),
+    ]);
+    let v = two_event_vector(json!([
+        { "box.change": { "isChosen": true } }, { "first": {} }, { "box.done": {} }, { "second": {} }
+    ]));
+    let s = run(&h, &[two_event_child()], vec![v]);
+    assert!(matches!(s[0], Status::Pass), "{s:?}");
+}
+
+#[test]
+fn once_a_bound_transition_closes_the_host_the_rest_of_the_events_run_no_host_transition() {
+    let h = host_with(vec![
+        json!({ "on": "box.change", "do": { "set": { "isOpen": false } }, "emit": "closed" }),
+        json!({ "on": "box.done", "do": {}, "emit": "second" }),
+    ]);
+    let v = two_event_vector(json!([
+        { "box.change": { "isChosen": true } }, { "closed": { "isOpen": false } }, { "box.done": {} }
+    ]));
+    let s = run(&h, &[two_event_child()], vec![v]);
+    assert!(matches!(s[0], Status::Pass), "{s:?}");
+}
+
+#[test]
+fn a_model_accepts_events_from_extended_patterns_items_and_grids() {
+    let pats = patterns();
+    let ok = |c: Value| Model::new(&host_on_child("x.change"), &pats, &[c]).is_ok();
+    assert!(ok(json!({ "component": "x", "extends": ["toggle"] })));
+    let rg = json!({ "component": "x", "collection": { "item": "rb" } });
+    let rb = json!({ "component": "rb", "extends": ["toggle"] });
+    assert!(Model::new(&host_on_child("x.change"), &pats, &[rg, rb]).is_ok());
+    let grid = json!({ "component": "x", "collection": { "traversal": { "kind": "grid", "columns": 7 } } });
+    let h = host_on_child("x.visible-range-change");
+    assert!(Model::new(&h, &pats, &[grid]).is_ok());
+    assert!(Model::new(&h, &pats, &[json!({ "component": "x" })]).is_err());
+}
+
+fn host_on_child(on: &str) -> Value {
+    json!({
+        "component": "h", "state": ["isOpen"],
+        "composes": { "x": { "component": "x" } },
+        "transitions": [{ "on": on, "do": {}, "emit": "e" }]
+    })
+}
