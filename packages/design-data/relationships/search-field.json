@@ -40,7 +40,9 @@
       "component": "search-field",
       "part": "field",
       "property": "height",
-      "options": { "size": "s" }
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -52,7 +54,9 @@
       "component": "search-field",
       "part": "field",
       "property": "height",
-      "options": { "size": "s" }
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -64,7 +68,9 @@
       "component": "search-field",
       "part": "field",
       "property": "height",
-      "options": { "size": "m" }
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -76,7 +82,9 @@
       "component": "search-field",
       "part": "field",
       "property": "height",
-      "options": { "size": "m" }
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -88,7 +96,9 @@
       "component": "search-field",
       "part": "field",
       "property": "height",
-      "options": { "size": "l" }
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -100,7 +110,9 @@
       "component": "search-field",
       "part": "field",
       "property": "height",
-      "options": { "size": "l" }
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -112,7 +124,9 @@
       "component": "search-field",
       "part": "field",
       "property": "height",
-      "options": { "size": "xl" }
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -124,7 +138,9 @@
       "component": "search-field",
       "part": "field",
       "property": "height",
-      "options": { "size": "xl" }
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -174,7 +190,9 @@
       "component": "search-field",
       "part": "leading-icon",
       "property": "size",
-      "options": { "size": "s" }
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -186,7 +204,9 @@
       "component": "search-field",
       "part": "leading-icon",
       "property": "size",
-      "options": { "size": "s" }
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -198,7 +218,9 @@
       "component": "search-field",
       "part": "leading-icon",
       "property": "size",
-      "options": { "size": "m" }
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -210,7 +232,9 @@
       "component": "search-field",
       "part": "leading-icon",
       "property": "size",
-      "options": { "size": "m" }
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -222,7 +246,9 @@
       "component": "search-field",
       "part": "leading-icon",
       "property": "size",
-      "options": { "size": "l" }
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -234,7 +260,9 @@
       "component": "search-field",
       "part": "leading-icon",
       "property": "size",
-      "options": { "size": "l" }
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -246,7 +274,9 @@
       "component": "search-field",
       "part": "leading-icon",
       "property": "size",
-      "options": { "size": "xl" }
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -258,7 +288,9 @@
       "component": "search-field",
       "part": "leading-icon",
       "property": "size",
-      "options": { "size": "xl" }
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -274,7 +306,9 @@
         "from": "start-edge",
         "to": "value"
       },
-      "options": { "size": "s" }
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -291,7 +325,9 @@
         "from": "value",
         "to": "end-edge"
       },
-      "options": { "size": "s" }
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -308,7 +344,9 @@
         "from": "start-edge",
         "to": "value"
       },
-      "options": { "size": "s" }
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -325,7 +363,9 @@
         "from": "value",
         "to": "end-edge"
       },
-      "options": { "size": "s" }
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -342,7 +382,9 @@
         "from": "start-edge",
         "to": "value"
       },
-      "options": { "size": "m" }
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -359,7 +401,9 @@
         "from": "value",
         "to": "end-edge"
       },
-      "options": { "size": "m" }
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -376,7 +420,9 @@
         "from": "start-edge",
         "to": "value"
       },
-      "options": { "size": "m" }
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -393,7 +439,9 @@
         "from": "value",
         "to": "end-edge"
       },
-      "options": { "size": "m" }
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -410,7 +458,9 @@
         "from": "start-edge",
         "to": "value"
       },
-      "options": { "size": "l" }
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -427,7 +477,9 @@
         "from": "value",
         "to": "end-edge"
       },
-      "options": { "size": "l" }
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -444,7 +496,9 @@
         "from": "start-edge",
         "to": "value"
       },
-      "options": { "size": "l" }
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -461,7 +515,9 @@
         "from": "value",
         "to": "end-edge"
       },
-      "options": { "size": "l" }
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -478,7 +534,9 @@
         "from": "start-edge",
         "to": "value"
       },
-      "options": { "size": "xl" }
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -495,7 +553,9 @@
         "from": "value",
         "to": "end-edge"
       },
-      "options": { "size": "xl" }
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -512,7 +572,9 @@
         "from": "start-edge",
         "to": "value"
       },
-      "options": { "size": "xl" }
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -529,7 +591,9 @@
         "from": "value",
         "to": "end-edge"
       },
-      "options": { "size": "xl" }
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -546,7 +610,9 @@
         "from": "start-edge",
         "to": "leading-icon"
       },
-      "options": { "size": "s" }
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -563,7 +629,9 @@
         "from": "leading-icon",
         "to": "end-edge"
       },
-      "options": { "size": "s" }
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -580,7 +648,9 @@
         "from": "start-edge",
         "to": "leading-icon"
       },
-      "options": { "size": "s" }
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -597,7 +667,9 @@
         "from": "leading-icon",
         "to": "end-edge"
       },
-      "options": { "size": "s" }
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -614,7 +686,9 @@
         "from": "start-edge",
         "to": "leading-icon"
       },
-      "options": { "size": "m" }
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -631,7 +705,9 @@
         "from": "leading-icon",
         "to": "end-edge"
       },
-      "options": { "size": "m" }
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -648,7 +724,9 @@
         "from": "start-edge",
         "to": "leading-icon"
       },
-      "options": { "size": "m" }
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -665,7 +743,9 @@
         "from": "leading-icon",
         "to": "end-edge"
       },
-      "options": { "size": "m" }
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -682,7 +762,9 @@
         "from": "start-edge",
         "to": "leading-icon"
       },
-      "options": { "size": "l" }
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -699,7 +781,9 @@
         "from": "leading-icon",
         "to": "end-edge"
       },
-      "options": { "size": "l" }
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -716,7 +800,9 @@
         "from": "start-edge",
         "to": "leading-icon"
       },
-      "options": { "size": "l" }
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -733,7 +819,9 @@
         "from": "leading-icon",
         "to": "end-edge"
       },
-      "options": { "size": "l" }
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -750,7 +838,9 @@
         "from": "start-edge",
         "to": "leading-icon"
       },
-      "options": { "size": "xl" }
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -767,7 +857,9 @@
         "from": "leading-icon",
         "to": "end-edge"
       },
-      "options": { "size": "xl" }
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -784,7 +876,9 @@
         "from": "start-edge",
         "to": "leading-icon"
       },
-      "options": { "size": "xl" }
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -801,7 +895,9 @@
         "from": "leading-icon",
         "to": "end-edge"
       },
-      "options": { "size": "xl" }
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (start/end edge to text)",
     "contextRole": ["spacing"],
@@ -818,7 +914,9 @@
         "from": "leading-icon",
         "to": "value"
       },
-      "options": { "size": "s" }
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (icon to text)",
     "contextRole": ["spacing"],
@@ -835,7 +933,9 @@
         "from": "leading-icon",
         "to": "value"
       },
-      "options": { "size": "m" }
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (icon to text)",
     "contextRole": ["spacing"],
@@ -852,7 +952,9 @@
         "from": "leading-icon",
         "to": "value"
       },
-      "options": { "size": "l" }
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (icon to text)",
     "contextRole": ["spacing"],
@@ -869,7 +971,9 @@
         "from": "leading-icon",
         "to": "value"
       },
-      "options": { "size": "xl" }
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (icon to text)",
     "contextRole": ["spacing"],
@@ -886,7 +990,9 @@
         "from": "top-edge",
         "to": "leading-icon"
       },
-      "options": { "size": "s" }
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (top edge to icon)",
     "contextRole": ["spacing"],
@@ -903,7 +1009,9 @@
         "from": "leading-icon",
         "to": "bottom-edge"
       },
-      "options": { "size": "s" }
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (top edge to icon)",
     "contextRole": ["spacing"],
@@ -920,7 +1028,9 @@
         "from": "top-edge",
         "to": "leading-icon"
       },
-      "options": { "size": "m" }
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (top edge to icon)",
     "contextRole": ["spacing"],
@@ -937,7 +1047,9 @@
         "from": "leading-icon",
         "to": "bottom-edge"
       },
-      "options": { "size": "m" }
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Spacing (top edge to icon)",
     "contextRole": ["spacing"],
@@ -954,7 +1066,9 @@
         "from": "top-edge",
         "to": "leading-icon"
       },
-      "options": { "size": "l" }
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (top edge to icon)",
     "contextRole": ["spacing"],
@@ -971,7 +1085,9 @@
         "from": "leading-icon",
         "to": "bottom-edge"
       },
-      "options": { "size": "l" }
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Spacing (top edge to icon)",
     "contextRole": ["spacing"],
@@ -988,7 +1104,9 @@
         "from": "top-edge",
         "to": "leading-icon"
       },
-      "options": { "size": "xl" }
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (top edge to icon)",
     "contextRole": ["spacing"],
@@ -1005,7 +1123,9 @@
         "from": "leading-icon",
         "to": "bottom-edge"
       },
-      "options": { "size": "xl" }
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Spacing (top edge to icon)",
     "contextRole": ["spacing"],
@@ -1334,7 +1454,9 @@
       "part": "field",
       "property": "color",
       "attribute": "border",
-      "options": { "state": ["focus", "hover"] }
+      "options": {
+        "state": ["focus", "hover"]
+      }
     },
     "context": "Border",
     "contextRole": ["border"],
@@ -1347,7 +1469,9 @@
       "part": "field",
       "property": "color",
       "attribute": "border",
-      "options": { "state": ["focus", "hover"] }
+      "options": {
+        "state": ["focus", "hover"]
+      }
     },
     "context": "Border",
     "contextRole": ["border"],
@@ -1360,7 +1484,9 @@
       "part": "field",
       "property": "color",
       "attribute": "border",
-      "options": { "state": ["focus", "hover"] }
+      "options": {
+        "state": ["focus", "hover"]
+      }
     },
     "context": "Border",
     "contextRole": ["border"],
@@ -1373,7 +1499,9 @@
       "part": "field",
       "property": "color",
       "attribute": "border",
-      "options": { "state": ["focus"] }
+      "options": {
+        "state": ["focus"]
+      }
     },
     "context": "Border",
     "contextRole": ["border"],
@@ -1386,7 +1514,9 @@
       "part": "field",
       "property": "color",
       "attribute": "border",
-      "options": { "state": ["focus"] }
+      "options": {
+        "state": ["focus"]
+      }
     },
     "context": "Border",
     "contextRole": ["border"],
@@ -1399,7 +1529,9 @@
       "part": "field",
       "property": "color",
       "attribute": "border",
-      "options": { "state": ["focus"] }
+      "options": {
+        "state": ["focus"]
+      }
     },
     "context": "Border",
     "contextRole": ["border"],
