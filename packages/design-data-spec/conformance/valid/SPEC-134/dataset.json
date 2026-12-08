@@ -5,6 +5,9 @@
       "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/accordion.json",
       "name": "accordion",
       "displayName": "Accordion",
+      "lifecycle": {
+        "deprecatedIn": "3.0.0"
+      },
       "meta": {
         "category": "actions"
       }
@@ -21,9 +24,7 @@
         }
       },
       "context": "Spacing (top edge to disclosure icon)",
-      "contextRole": [
-        "spacing"
-      ],
+      "contextRole": ["spacing"],
       "value": "4px",
       "uuid": "aaaaaaaa-0134-4000-8000-000000000101"
     },
@@ -37,9 +38,7 @@
         }
       },
       "context": "Spacing (start/end edges)",
-      "contextRole": [
-        "spacing"
-      ],
+      "contextRole": ["spacing"],
       "value": "4px",
       "uuid": "aaaaaaaa-0134-4000-8000-000000000102",
       "lifecycle": {
