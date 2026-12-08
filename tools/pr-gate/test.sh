@@ -23,6 +23,11 @@ expect cli-nolock "FAIL: sdk/cli version changed" "$(c sdk/cli/src/a.rs 0.63.12 
 expect cli-double-bump "FAIL: main is untagged: do not bump again" "$(c sdk/cli/src/a.rs 0.63.12 0 0.63.10 0.63.10 0.63.11 1 0 5 5)"
 expect cli-requires-fail "FAIL: requires.cli changed" "$(c "" 0.63.11 1 0.63.10 0.63.11 0.63.11 0 1 5 5)"
 expect cli-requires-layout-ok "PASS" "$(c sdk/cli/src/a.rs 0.63.12 0 0.63.10 0.63.12 0.63.11 1 1 5 6)"
+expect cli-requires-release "PASS (no sdk source" "$(c "" 0.63.11 1 0.63.10 0.63.11 0.63.11 0 1 5 5 1 0)"
+expect cli-requires-release-untagged "FAIL: requires.cli changed" "$(c "" 0.63.11 1 0.63.10 0.63.11 0.63.11 0 1 5 5 0 0)"
+expect cli-requires-release-other-data "FAIL: requires.cli changed" "$(c "" 0.63.11 1 0.63.10 0.63.11 0.63.11 0 1 5 5 1 1)"
+expect cli-requires-release-sdk "FAIL: requires.cli changed" "$(c sdk/core/src/a.rs 0.63.11 1 0.63.10 0.63.11 0.63.11 0 1 5 5 1 0)"
+expect cli-requires-lowered "FAIL: requires.cli changed" "$(c "" 0.63.11 1 0.63.11 0.63.10 0.63.11 0 1 5 5 1 0)"
 
 ok=$'- [x] I have signed the CLA\n- [x] All new and existing tests passed.'
 expect body-ok PASS "$(body_scan_result "$ok")"
