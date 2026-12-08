@@ -215,7 +215,8 @@
         "color": [
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "tab-item"
             }
           },
@@ -265,7 +266,8 @@
         "color": [
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "tab-item"
             }
           },
@@ -304,7 +306,8 @@
         "fill": [
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "background",
               "part": "tab-item"
             },
             "when": {

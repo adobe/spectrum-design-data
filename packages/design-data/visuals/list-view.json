@@ -177,7 +177,8 @@
               }
             },
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "border",
               "part": "list-item"
             }
           }

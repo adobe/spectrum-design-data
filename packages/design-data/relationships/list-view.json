@@ -631,10 +631,11 @@
     "scope": {
       "component": "list-view",
       "part": "list-item",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isSelected": true
-      }
+      },
+      "attribute": "border"
     },
     "context": "Border (highlight)",
     "contextRole": ["border"],
