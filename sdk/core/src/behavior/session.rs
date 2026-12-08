@@ -30,8 +30,8 @@ use serde_json::{json, Map, Value};
 use super::group::Group;
 use super::{
     binding_axis, binding_intents, binds_key, child_of, composed_of, dispatch, flatten, holds,
-    init_options, initial_focus, item_of, norm, part_role, Children, ComposedTrace, Machine, Run,
-    TraceStep, MAX_CLOCK_MS,
+    init_options, initial_focus, item_of, norm, part_role, raises_event, Children, ComposedTrace,
+    Machine, Run, TraceStep, MAX_CLOCK_MS,
 };
 use crate::graph::BehaviorPatternRecord;
 use crate::registry::RegistryData;
@@ -125,26 +125,17 @@ impl Model {
         })
     }
 
-    /// Whether the contract can raise the event: some `emit` of its transitions, its collection
-    /// (`selectAndClose`, `choose.emitWhenNone`) or its item contract names it.
+    /// Whether the contract can raise the event (see [`raises_event`]).
     pub(super) fn raises(&self, event: &str) -> bool {
-        fn names(v: &Value, event: &str) -> bool {
-            match v {
-                Value::Object(o) => o.iter().any(|(k, v)| {
-                    (matches!(k.as_str(), "emit" | "emitWhenNone") && v.as_str() == Some(event))
-                        || names(v, event)
-                }),
-                Value::Array(a) => a.iter().any(|v| names(v, event)),
-                _ => false,
-            }
-        }
-        let in_machine = |m: &Machine| m.transitions.iter().any(|t| names(t, event));
-        in_machine(&self.machine)
-            || names(
-                self.contract.get("collection").unwrap_or(&Value::Null),
-                event,
-            )
-            || matches!(&self.item, Some(Ok(i)) if in_machine(i))
+        raises_event(
+            &self.machine,
+            self.contract.get("collection"),
+            self.item
+                .as_ref()
+                .and_then(|i| i.as_ref().ok())
+                .map(|i| &**i),
+            event,
+        )
     }
 
     /// The contract's own `state` list: the options a session may start with.
@@ -637,11 +628,15 @@ impl<'a> Session<'a> {
         for ev in raised {
             let name = ev.as_object().and_then(|o| o.keys().next().cloned());
             all.push(ev);
+            // A bound transition that closed the host discards the composed sessions: the rest of
+            // the step's bubbled events are listed but run no host transition.
             if let Some(name) = name.filter(|name| {
-                self.m
-                    .transitions
-                    .iter()
-                    .any(|t| t.get("on").and_then(Value::as_str) == Some(name))
+                self.run.is_open()
+                    && self
+                        .m
+                        .transitions
+                        .iter()
+                        .any(|t| t.get("on").and_then(Value::as_str) == Some(name))
             }) {
                 all.extend(self.apply(&json!({ "intent": name }), n)?);
             }
