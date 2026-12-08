@@ -237,6 +237,37 @@ fn extends(raw: &Value) -> Vec<String> {
         .collect()
 }
 
+/// Whether a contract can raise `event`: an `emit` or `emitWhenNone` in its flattened transitions,
+/// its `collection` (`selectAndClose`, `choose.emitWhenNone`) or its flattened item contract, or
+/// the `visible-range-change` a grid collection raises. Any such name counts, reachable or not.
+/// The runner (`Model`) and SPEC-119 both ask this, so they cannot disagree.
+pub(crate) fn raises_event(
+    machine: &Machine,
+    collection: Option<&Value>,
+    item: Option<&Machine>,
+    event: &str,
+) -> bool {
+    fn names(v: &Value, event: &str) -> bool {
+        match v {
+            Value::Object(o) => o.iter().any(|(k, v)| {
+                (matches!(k.as_str(), "emit" | "emitWhenNone") && v.as_str() == Some(event))
+                    || names(v, event)
+            }),
+            Value::Array(a) => a.iter().any(|v| names(v, event)),
+            _ => false,
+        }
+    }
+    let in_machine = |m: &Machine| m.transitions.iter().any(|t| names(t, event));
+    let grid = collection.is_some_and(|c| {
+        c.pointer("/traversal/kind") == Some(&Value::from("grid"))
+            && c.pointer("/traversal/columns").is_some()
+    });
+    in_machine(machine)
+        || collection.is_some_and(|c| names(c, event))
+        || item.is_some_and(in_machine)
+        || (grid && event == "visible-range-change")
+}
+
 pub(crate) fn flatten(
     contract: &Value,
     patterns: &[BehaviorPatternRecord],
@@ -1521,6 +1552,10 @@ fn run_vectors_impl(
     let machine = flatten(contract, patterns);
     let item = item_of(contract, patterns, contracts);
     let children = composed_of(contract, patterns, contracts, 0);
+    let bound = match (&machine, &children) {
+        (Ok(m), Ok(c)) => session::check_bound(m, c),
+        _ => Ok(()),
+    };
     vectors
         .iter()
         .map(|v| {
@@ -1546,6 +1581,9 @@ fn run_vectors_impl(
                     Err(e) => Status::Fail(vec![e.clone()]),
                     Ok(_) if children.is_err() => {
                         Status::Fail(vec![children.as_ref().err().cloned().unwrap_or_default()])
+                    }
+                    Ok(_) if bound.is_err() => {
+                        Status::Fail(vec![bound.clone().err().unwrap_or_default()])
                     }
                     Ok(m) => {
                         match run_vector(
