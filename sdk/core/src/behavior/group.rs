@@ -383,6 +383,17 @@ impl<'a> Group<'a> {
         let mut raised = self.items[i].step(intent, via)?;
         let pending = std::mem::take(&mut self.items[i].pending);
         if !pending.is_empty()
+            && resolve(self.col().pointer("/choose/mode"), group_facets).as_deref() == Some("none")
+        {
+            if let Some(name) = self
+                .col()
+                .pointer("/choose/emitWhenNone")
+                .and_then(Value::as_str)
+            {
+                raised.push(json!({ name: { "item": i } }));
+            }
+        }
+        if !pending.is_empty()
             && self.col().get("selectAndClose").is_some()
             && resolve(self.col().pointer("/choose/mode"), group_facets).as_deref()
                 == Some("single")
@@ -680,8 +691,33 @@ impl<'a> Group<'a> {
         self.land(group_facets, target)
     }
 
+    /// The attributes item `r` exposes: its `semantics`, minus the entries whose `when` does not
+    /// hold for the group's facets.
+    fn item_aria(
+        &self,
+        r: &Run,
+        group_facets: &BTreeMap<String, String>,
+    ) -> Result<BTreeMap<String, Option<String>>, String> {
+        let mut aria = aria_state(&self.item_m, &r.options, &r.facets(), None);
+        for sem in self
+            .item_m
+            .semantics
+            .values()
+            .filter_map(Value::as_object)
+            .flat_map(Map::values)
+        {
+            let (Some(when), Some(attr)) = (sem.get("when"), sem["ariaState"].as_str()) else {
+                continue;
+            };
+            if !holds(when, group_facets)? {
+                aria.insert(attr.to_string(), None);
+            }
+        }
+        Ok(aria)
+    }
+
     /// The focused index and each item's state, for a trace.
-    pub(super) fn trace(&self) -> super::GroupTrace {
+    pub(super) fn trace(&self, group_facets: &BTreeMap<String, String>) -> super::GroupTrace {
         super::GroupTrace {
             focused: self.focus,
             active_descendant: self
@@ -693,7 +729,7 @@ impl<'a> Group<'a> {
                 .map(|r| {
                     let facets = r.facets();
                     super::ItemTrace {
-                        aria: aria_state(&self.item_m, &r.options, &facets, None),
+                        aria: self.item_aria(r, group_facets).unwrap_or_default(),
                         options: r.options.clone(),
                         facets,
                     }
@@ -788,7 +824,13 @@ impl<'a> Group<'a> {
                 ));
                 continue;
             };
-            let mut aria = aria_state(&self.item_m, &item.options, &item.facets(), None);
+            let mut aria = match self.item_aria(item, group_facets) {
+                Ok(a) => a,
+                Err(e) => {
+                    failures.push(format!("after step {n}: item {i}: {e}"));
+                    continue;
+                }
+            };
             if let Some(facet) = &self.hierarchy {
                 // An item with no children is not expandable: it exposes no `aria-expanded`.
                 if self.children(i).is_empty() {

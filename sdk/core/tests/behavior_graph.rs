@@ -347,6 +347,19 @@ fn replay(
                     let got = snap.aria.values().find_map(|a| a.get(attr)).cloned();
                     assert_eq!(got.flatten().as_deref(), want.as_str(), "{at}: {attr}");
                 }
+                // A tree's `aria-level`, `aria-expanded` on leaves and the like are computed by the
+                // checker, not part of the trace: skip an item whose expectation names `aria-level`.
+                for (i, want) in e["itemAria"].as_array().into_iter().flatten().enumerate() {
+                    let item = &snap.group.as_ref().unwrap().items[i];
+                    if want.get("aria-level").is_some() {
+                        continue;
+                    }
+                    for (attr, want) in want.as_object().into_iter().flatten() {
+                        if let Some(got) = item.aria.get(attr) {
+                            assert_eq!(got.as_deref(), want.as_str(), "{at}: item {i} {attr}");
+                        }
+                    }
+                }
             }
         }
         n += 1;

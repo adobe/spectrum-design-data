@@ -51,7 +51,8 @@
         "menu-item": {
           "selected": {
             "ariaState": "aria-checked",
-            "map": { "false": "false", "true": "true" }
+            "map": { "false": "false", "true": "true" },
+            "when": { "not": { "facet": "selection", "is": "none" } }
           },
           "disabled": {
             "ariaState": "aria-disabled",
@@ -70,7 +71,8 @@
     },
     "choose": {
       "mode": { "facet": "selection" },
-      "allowsEmpty": { "facet": "allowsEmpty" }
+      "allowsEmpty": { "facet": "allowsEmpty" },
+      "emitWhenNone": "activate"
     },
     "traversal": {
       "skip": { "facet": "disabled", "is": "true" },

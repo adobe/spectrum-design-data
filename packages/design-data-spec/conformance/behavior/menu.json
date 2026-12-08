@@ -183,7 +183,7 @@
       ]
     },
     {
-      "name": "known limit: no selection, choosing an item selects nothing and raises no event",
+      "name": "no selection: activating an item raises activate with its index and selects nothing",
       "start": {
         "selectionMode": "no selection",
         "items": [{}, {}]
@@ -205,12 +205,18 @@
               "selected": false
             }
           ],
-          "emit": []
+          "emit": [
+            {
+              "activate": {
+                "item": 1
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "a menu with no selectionMode chooses nothing, like no selection",
+      "name": "a menu with no selectionMode raises activate and chooses nothing, like no selection",
       "start": {
         "items": [{}, {}]
       },
@@ -231,7 +237,14 @@
               "selected": false
             }
           ],
-          "itemRole": "menuitem"
+          "itemRole": "menuitem",
+          "emit": [
+            {
+              "activate": {
+                "item": 0
+              }
+            }
+          ]
         }
       ]
     },
@@ -318,6 +331,89 @@
             {
               "aria-checked": "false",
               "aria-disabled": "true"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "no selection: an item exposes no aria-checked, only aria-disabled",
+      "start": {
+        "selectionMode": "no selection",
+        "items": [
+          {
+            "isSelected": true
+          },
+          {
+            "isDisabled": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "itemAria": [
+            {
+              "aria-checked": null,
+              "aria-disabled": "false"
+            },
+            {
+              "aria-checked": null,
+              "aria-disabled": "true"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "no selection: a disabled item raises no activate",
+      "start": {
+        "selectionMode": "no selection",
+        "items": [
+          {
+            "isDisabled": true
+          },
+          {}
+        ]
+      },
+      "steps": [
+        {
+          "item": 0,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "single: activating raises change, never activate",
+      "start": {
+        "selectionMode": "single",
+        "items": [{}, {}]
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "isSelected": [1]
+              }
             }
           ]
         }
