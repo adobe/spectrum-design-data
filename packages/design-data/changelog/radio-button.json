@@ -698,6 +698,26 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.21.0",
+      "version": "2.3.0",
+      "bump": "minor",
+      "date": "2026-12-07",
+      "commit": "97e66201e4fb811e6e91e62b027b5fda991371d8",
+      "commits": [
+        {
+          "commit": "6a6a6fa0916a96063509bde237fd6bb1fda731c8",
+          "date": "2026-12-07",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2484,"title":"fix(design-data): pin isError on radio-button negative control colors","url":"https://github.com/adobe/spectrum-design-data/pull/2484"},
+          "entries": [
+            {"id":"6a6a6fa0-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Control"],"scope":{"property":"color","options":{"isError":true}},"record":"eaf9d821-6fa3-5b7f-8fb1-873978555b9d","name":"color[isError=?]","fields":[{"path":"scope.options.isError","after":true}]},
+            {"id":"6a6a6fa0-1","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Control"],"scope":{"property":"color","options":{"isError":true}},"record":"6958ba2b-80e7-5204-a3e6-b1e604c56a19","name":"color[isError=?]","fields":[{"path":"scope.options.isError","after":true}]},
+            {"id":"6a6a6fa0-2","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"radio-button/options/isError","name":"isError","fields":[],"after":{"type":"boolean","default":false}},
+            {"id":"6a6a6fa0-3","kind":"visual","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"radio-button/visual/notVisual","name":"notVisual","fields":[{"path":"notVisual","after":["isError"]}]}
+          ]
+        }
+      ]
     }
   ]
 }

@@ -73,12 +73,15 @@ use crate::graph::{BehaviorPatternRecord, TokenGraph};
 use crate::registry::RegistryData;
 use crate::CoreError;
 
+#[cfg(feature = "behavior-graph")]
 mod explore;
+#[cfg(feature = "behavior-graph")]
 mod graph_svg;
 mod group;
 mod session;
 use group::{Group, NAVIGATION};
 
+#[cfg(feature = "behavior-graph")]
 pub use explore::{explore, Blocked, Edge, Graph, Limits, Node, ITEMS};
 use session::Held;
 pub use session::{Model, Session};

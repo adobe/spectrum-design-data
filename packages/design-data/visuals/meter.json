@@ -167,25 +167,12 @@
           },
           "relativeTo": "height"
         },
-        "fill": [
-          {
-            "relationship": {
-              "property": "content-color",
-              "part": "fill"
-            }
-          },
-          {
-            "when": {
-              "options": {
-                "staticColor": ["white", "black"]
-              }
-            },
-            "relationship": {
-              "property": "content-color",
-              "part": "track"
-            }
+        "fill": {
+          "relationship": {
+            "property": "content-color",
+            "part": "fill"
           }
-        ]
+        }
       }
     },
     "help-text": {

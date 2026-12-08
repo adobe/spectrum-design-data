@@ -29,7 +29,14 @@ fn files(key_platform: Option<&str>, names: &[&str]) -> Vec<(String, Value)> {
     behavior_files(&src, &wanted)
         .unwrap()
         .into_iter()
-        .map(|(f, b)| (f, serde_json::from_str(&b).unwrap()))
+        .map(|(f, b)| {
+            let v = if f.ends_with(".svg") {
+                Value::String(b)
+            } else {
+                serde_json::from_str(&b).unwrap()
+            };
+            (f, v)
+        })
         .collect()
 }
 
@@ -114,4 +121,26 @@ fn the_runner_inputs_are_written_once_and_per_component() {
     let none = files(None, &["checkbox"]);
     assert!(none.iter().all(|(f, _)| f != "behavior/bindings.json"));
     assert!(none[0].1.get("keyPlatform").is_none());
+}
+
+#[test]
+fn each_contract_gets_its_state_graph_at_the_playground_limits() {
+    let out = files(Some("web"), &["checkbox", "radio-group"]);
+    let get = |name: &str| out.iter().find(|(n, _)| n == name).map(|(_, v)| v);
+    let graph = get("behavior/checkbox.graph.json").expect("checkbox graph json");
+    let ids: Vec<&str> = graph["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|n| n["id"].as_str().unwrap())
+        .collect();
+    assert!(ids.contains(&"unchecked") && ids.contains(&"checked"));
+    assert!(!graph["edges"].as_array().unwrap().is_empty());
+    let svg = get("behavior/checkbox.graph.svg")
+        .unwrap()
+        .as_str()
+        .unwrap();
+    assert!(svg.starts_with("<svg") && svg.contains("data-node=\"unchecked\""));
+    assert!(get("behavior/radio-group.graph.json").is_some());
+    assert!(get("behavior/radio-group.graph.svg").is_some());
 }

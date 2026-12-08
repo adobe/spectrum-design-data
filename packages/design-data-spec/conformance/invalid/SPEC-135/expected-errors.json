@@ -1,0 +1,17 @@
+{
+  "layer": 2,
+  "errors": [
+    {
+      "rule_id": "SPEC-135",
+      "severity": "warning",
+      "message_pattern": ".*Relationship record 0 names endpoint 'text' in its scope\\.between, which is not a declared anatomy part of component 'accordion'.*",
+      "instance_path": "/0/scope/between"
+    },
+    {
+      "rule_id": "SPEC-135",
+      "severity": "warning",
+      "message_pattern": ".*Relationship record 1 names endpoint 'header' in its context, which is not a declared anatomy part of component 'accordion'.*",
+      "instance_path": "/1/context"
+    }
+  ]
+}

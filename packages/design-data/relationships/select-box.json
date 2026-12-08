@@ -465,7 +465,8 @@
     "scope": {
       "component": "select-box",
       "part": "illustration",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Illustration color",
     "contextRole": ["illustration"],
@@ -476,7 +477,8 @@
     "scope": {
       "component": "select-box",
       "part": "illustration",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Illustration color",
     "contextRole": ["illustration"],
@@ -487,7 +489,8 @@
     "scope": {
       "component": "select-box",
       "part": "illustration",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Illustration color",
     "contextRole": ["illustration"],
@@ -574,10 +577,11 @@
     "scope": {
       "component": "select-box",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Disabled",
     "contextRole": ["state"],

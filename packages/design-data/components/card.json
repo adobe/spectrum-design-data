@@ -143,7 +143,13 @@
       "name": "container",
       "description": "Card surface: sets the width, minimum height, padding and the gaps between its content.",
       "required": true,
-      "contains": ["preview", "selection", "content", "focus-indicator"]
+      "contains": [
+        "preview",
+        "selection",
+        "content",
+        "footer",
+        "focus-indicator"
+      ]
     },
     {
       "name": "preview",
@@ -157,7 +163,12 @@
       "name": "content",
       "description": "Frame below the preview that holds the title and description. The container's top, side and bottom edge padding is measured to it.",
       "required": true,
-      "contains": ["title", "description"]
+      "contains": ["header", "description"]
+    },
+    {
+      "name": "header",
+      "description": "Row at the top of the content that holds the title. The gap to the description and to the footer is measured from it.",
+      "contains": ["title"]
     },
     {
       "name": "title",
@@ -166,6 +177,15 @@
     {
       "name": "description",
       "description": "Card description text."
+    },
+    {
+      "name": "footer",
+      "description": "Frame at the bottom of a standard card that holds its action button. The gap from the description is measured to it.",
+      "contains": ["action-button"]
+    },
+    {
+      "name": "action-button",
+      "description": "Button in the footer for the card's action. The gap from the title is measured to it."
     },
     {
       "name": "focus-indicator",
@@ -234,6 +254,6 @@
   "anatomyReview": {
     "status": "reviewed",
     "reviewedIn": "1.0.0-draft",
-    "notes": "Owner decision D1a (2026-11-19): card is the one component; the cards records, docs and accessibility moved in and cards was removed. First pass is minimal: horizontal layout, free-form content and the other card kinds are Patterns candidates (5m92.30). The checkbox plate keeps the name selection (D4b); the selected stroke is a container state, not a part. Checked against the Figma Web POC cards (2026-12-03): the container corner radius is 8px at xs and s and 10px at m, l and xl, and the tertiary border is gray-100 at rest and gray-200 on hover and disabled; both are pinned. Owner decision: the first minimum-height set (96/144/192/240/288) is the asset-style card's. It is the closest to Figma's asset minimums (90/135/180/180/300, a source-conflict for Design: Figma large 180 repeats medium). The default set (qualifier default) was removed by owner decision: default is a meaningless qualifier, the unqualified set is the card's default. The hero-image set stays, with hero-image a registered qualifier; it is a card kind and a Pattern candidate (5m92.30.1), like in-field-button's stacked records. The 12 Components visual-size records are the user-card avatar sizes (Figma avatar 32/40/48/56) and belong to that Pattern. The content part was added as decided in the December anatomy audit: the live top, side and bottom edge-to-content spacing records measure to it. It is a frame with no recipe entry of its own."
+    "notes": "Owner decision D1a (2026-11-19): card is the one component; the cards records, docs and accessibility moved in and cards was removed. First pass is minimal: horizontal layout, free-form content and the other card kinds are Patterns candidates (5m92.30). The checkbox plate keeps the name selection (D4b); the selected stroke is a container state, not a part. Checked against the Figma Web POC cards (2026-12-03): the container corner radius is 8px at xs and s and 10px at m, l and xl, and the tertiary border is gray-100 at rest and gray-200 on hover and disabled; both are pinned. Owner decision: the first minimum-height set (96/144/192/240/288) is the asset-style card's. It is the closest to Figma's asset minimums (90/135/180/180/300, a source-conflict for Design: Figma large 180 repeats medium). The default set (qualifier default) was removed by owner decision: default is a meaningless qualifier, the unqualified set is the card's default. The hero-image set stays, with hero-image a registered qualifier; it is a card kind and a Pattern candidate (5m92.30.1), like in-field-button's stacked records. The 12 Components visual-size records are the user-card avatar sizes (Figma avatar 32/40/48/56) and belong to that Pattern. The header, footer and action-button parts were added by owner decision (2026-12-07), which supersedes the first pass that left footer and actions out: the live header-to-footer, description-to-footer and title-to-action-button spacing records name them. The thumbnail endpoint of the thumbnail-to-title record is the existing preview part. The content part was added as decided in the December anatomy audit: the live top, side and bottom edge-to-content spacing records measure to it. It is a frame with no recipe entry of its own."
   }
 }

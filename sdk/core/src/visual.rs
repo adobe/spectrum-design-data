@@ -3120,6 +3120,22 @@ impl Ctx<'_> {
         out
     }
 
+    /// How many of a candidate's pinned options the request set explicitly to a value other
+    /// than the option's default.
+    fn explicit_pins(&self, cand: &Value) -> usize {
+        let Some(opts) = cand.get("options").and_then(Value::as_object) else {
+            return 0;
+        };
+        opts.keys()
+            .filter(|k| {
+                self.req
+                    .options
+                    .get(k.as_str())
+                    .is_some_and(|v| self.option_defaults.get(k.as_str()) != Some(v))
+            })
+            .count()
+    }
+
     /// Choose among a binding's compiled candidates: keep the ones whose pinned options match
     /// the request (the most pinned options win; a candidate pinning none is the default),
     /// then prefer one whose states agree with the request. The state preference only
@@ -3137,11 +3153,18 @@ impl Ctx<'_> {
             .collect();
         let best = scored.iter().map(|(s, _)| *s).max().unwrap_or(0);
         let active = self.active_states();
-        let fit: Vec<&Value> = scored
+        let mut fit: Vec<&Value> = scored
             .into_iter()
             .filter(|(s, _)| *s == best)
             .map(|(_, c)| c)
             .collect();
+        // Tied on pins: a candidate pinning more options the request set to a non-default
+        // value beats one that matches only because an option sits at its default.
+        let explicit = |c: &Value| self.explicit_pins(c);
+        let most = fit.iter().map(|c| explicit(c)).max().unwrap_or(0);
+        if most > 0 {
+            fit.retain(|c| explicit(c) == most);
+        }
         // Per property (state-model.md, Precedence and resolution algorithm): among the
         // candidates whose states are all active, most matched states first, then the highest
         // interaction precedences, then source order. `disabled` drops interaction states.
@@ -8368,6 +8391,72 @@ mod tests {
             v[0].0,
             Some(serde_json::json!({ "size": "m", "itemPosition": "first" }))
         );
+    }
+
+    /// Pick among `variant`-default and `staticColor`-pin candidates, the first listed first.
+    fn explicit_pin_pick(set: &[(&str, &str)], list: Value) -> (String, Vec<String>) {
+        let mut r = req(&[]);
+        for (k, v) in set {
+            r.options.insert((*k).into(), Value::String((*v).into()));
+        }
+        let defaults: HashMap<String, Value> = [
+            ("variant", "informative"),
+            ("staticColor", "none"),
+            ("style", "solid"),
+        ]
+        .iter()
+        .map(|(k, v)| ((*k).to_string(), Value::String((*v).into())))
+        .collect();
+        let mut cx = Ctx {
+            req: &r,
+            option_defaults: &defaults,
+            implies: &Value::Null,
+            position: None,
+            diags: Vec::new(),
+        };
+        let tok = cx
+            .resolve_candidates(&serde_json::json!({ "candidates": list }))
+            .map(|r| r.token)
+            .unwrap_or_default();
+        (tok, cx.diags)
+    }
+
+    fn informative_then_static() -> Value {
+        serde_json::json!([
+            { "value": "v", "token": "blue", "options": { "variant": "informative" } },
+            { "value": "v", "token": "black", "options": { "staticColor": "black" } },
+        ])
+    }
+
+    #[test]
+    fn an_explicit_non_default_pin_beats_a_default_match_on_a_tie() {
+        let (tok, diags) =
+            explicit_pin_pick(&[("staticColor", "black")], informative_then_static());
+        assert_eq!(tok, "black");
+        assert!(diags.is_empty(), "{diags:?}");
+    }
+
+    #[test]
+    fn a_default_match_keeps_its_place_when_the_request_leaves_the_option_unset() {
+        let (tok, _) = explicit_pin_pick(&[], informative_then_static());
+        assert_eq!(tok, "blue");
+        // An explicit value equal to the default is not a non-default pin.
+        let list = serde_json::json!([
+            { "value": "v", "token": "blue", "options": { "variant": "informative" } },
+            { "value": "v", "token": "solid", "options": { "style": "solid" } },
+        ]);
+        let (tok, _) = explicit_pin_pick(&[("style", "solid")], list);
+        assert_eq!(tok, "blue");
+    }
+
+    #[test]
+    fn the_explicit_pin_tie_break_does_not_override_a_higher_score() {
+        let list = serde_json::json!([
+            { "value": "v", "token": "two", "options": { "variant": "informative", "size": "m" } },
+            { "value": "v", "token": "black", "options": { "staticColor": "black" } },
+        ]);
+        let (tok, _) = explicit_pin_pick(&[("staticColor", "black")], list);
+        assert_eq!(tok, "two");
     }
 
     #[test]

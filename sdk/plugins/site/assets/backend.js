@@ -110,6 +110,15 @@ export const backend = {
   // Shared runner inputs: `patterns` (every behavior pattern) and `bindings` (the key
   // platform's key bindings, only when a file's `keyPlatform` names one).
   behaviorShared: (name) => json(`./behavior/${name}.json`),
+  // The state graph of a component written at build: `{ graph, svg }` (200 states, depth 12).
+  behaviorGraph: async (name) => {
+    const [graph, r] = await Promise.all([
+      json(`./behavior/${name}.graph.json`),
+      fetch(url(`./behavior/${name}.graph.svg`)),
+    ]);
+    if (!r.ok) throw new Error(`behavior/${name}.graph.svg: HTTP ${r.status}`);
+    return { graph, svg: await r.text() };
+  },
 
   // `q` holds `name`, `size`, `scheme`, `scale`, `label`, `width`, `state` (or `states`, a list:
   // a replay step can hover and focus at once), `opt.<option>` keys and `slots` (fills that
