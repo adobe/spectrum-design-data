@@ -20,6 +20,11 @@
       "rule_id": "SPEC-119",
       "severity": "warning",
       "message_pattern": ".*menu.*item semantic `selected` whose `when` reads facet 'ghost'.*"
+    },
+    {
+      "rule_id": "SPEC-119",
+      "severity": "warning",
+      "message_pattern": ".*checkbox.*composes 'popup' with a `when` reading facet 'ghost'.*"
     }
   ]
 }

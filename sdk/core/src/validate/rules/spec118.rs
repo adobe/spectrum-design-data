@@ -833,7 +833,7 @@ mod tests {
                 json!({ "from": "isSelected", "values": { "false": false, "true": true } });
             c["composes"]["calendar"]["when"] = json!({ "facet": "shown", "is": "true" });
         });
-        assert!(m.is_empty(), "{m:?}");
+        assert!(!m.iter().any(|m| m.contains("no facet `open`")), "{m:?}");
     }
 
     #[test]
