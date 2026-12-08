@@ -756,7 +756,8 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -767,10 +768,11 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["hover"]
-      }
+      },
+      "attribute": "border"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -781,10 +783,11 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["down"]
-      }
+      },
+      "attribute": "border"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -795,10 +798,11 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "border"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -809,10 +813,11 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "border"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -1631,5 +1636,22 @@
     "contextRole": ["control"],
     "$ref": "0906f3b2-74a9-4012-9e26-4d8f68f0eba9",
     "uuid": "58aef0d3-5318-445b-8a94-91e89c2eb5eb"
+  },
+  {
+    "scope": {
+      "component": "radio-button",
+      "part": "control",
+      "property": "color",
+      "options": {
+        "isDisabled": true,
+        "isSelected": true
+      },
+      "attribute": "background"
+    },
+    "context": "Control (disabled checked fill)",
+    "contextRole": ["control"],
+    "$ref": "8bf69fd3-1462-49b9-a78a-cc2f03380823",
+    "uuid": "5e1814bf-b0cd-558a-86c0-6915a56cc0a6",
+    "contextQualifier": "disabled checked fill"
   }
 ]
