@@ -79,35 +79,30 @@ body_scan_result() {
   if [ -n "$warn" ]; then echo "WARN: $warn"; else echo "PASS"; fi
 }
 
-# body_fresh_result BODY PR_HEAD_SHA COUNTS: stale PR-body claims (lesson L-14).
-# FAIL when the '### pr-gate <sha> vs <base>' header (last one) is not the PR head, or when the body
-# quotes 'N of M CI targets affected' differently from COUNTS ("N of M", as this gate prints it).
-# An empty PR_HEAD_SHA (no PR, gh down) or a body without the table is skipped or WARN, never FAIL.
+# body_fresh_result BODY PR_HEAD_SHA COUNTS LOCAL_HEAD: stale PR-body claims.
+# The newest '### pr-gate <sha> vs <base>' (or old '### pr-gate (head <sha>)') header must be the PR head,
+# and a quoted 'N of M CI targets affected' must equal COUNTS ("N of M", as this gate prints it; empty
+# skips the count). FAIL only when LOCAL_HEAD is the PR head; with unpushed commits it is WARN (a false
+# FAIL is worse than a missed catch). No PR head or no table is a skip or WARN, never FAIL.
 body_fresh_result() {
-  local body="$1" head="$2" counts="$3" sha q
+  local body="$1" head="$2" counts="$3" local_head="${4:-$2}" sha q
   [ -n "$head" ] || { echo "skipped: no PR head sha (no PR yet or gh unavailable)"; return; }
-  sha=$(sed -nE 's/^### pr-gate ([0-9a-f]{7,40}) vs .*/\1/p' <<<"$body" | tail -n1)
+  sha=$(sed -nE 's/^### pr-gate (\(head )?([0-9a-f]{7,40}).*/\2/p' <<<"$body" | tail -n1)
   [ -n "$sha" ] || { echo "WARN: no '### pr-gate <sha> vs <base>' table in the PR body"; return; }
+  if [ "$local_head" != "$head" ]; then echo "WARN: local HEAD is not the PR head (unpushed commits): push first, cannot verify the PR body against the PR"; return; fi
   case "$head" in "$sha"*) ;; *) echo "FAIL: PR body table is for $sha but the PR head is ${head:0:9}: paste a fresh summary"; return ;; esac
-  q=$(sed -nE 's/.*[^0-9]([0-9]+ of [0-9]+) CI targets affected.*/\1/p' <<<"$body" | tail -n1)
-  if [ -n "$q" ] && [ "$q" != "$counts" ]; then echo "FAIL: PR body quotes '$q CI targets affected' but the gate computes '$counts'"; return; fi
+  q=$(sed -nE 's/(^|.*[^0-9])([0-9]+ of [0-9]+) CI targets affected.*/\2/p' <<<"$body" | tail -n1)
+  if [ -n "$counts" ] && [ -n "$q" ] && [ "$q" != "$counts" ]; then echo "FAIL: PR body quotes '$q CI targets affected' but the gate computes '$counts'"; return; fi
   echo "PASS"
 }
 
-# pr_head_for_branch BRANCH: prints the open PR's head sha; rc 1 = gh failed, rc 2 = no PR.
-pr_head_for_branch() {
-  local out
-  out=$(gh pr list --head "$1" --state open --json headRefOid -q '.[0].headRefOid // empty' 2>/dev/null) || return 1
-  [ -n "$out" ] || return 2
-  printf '%s\n' "$out"
-}
-
-# pr_body_for_head BRANCH SHA: prints the PR body; rc 1 = gh failed, rc 2 = no PR found.
-pr_body_for_head() {
-  local out
-  out=$(gh pr list --head "$1" --state open --json body -q '.[0].body // empty') || return 1
+# pr_for_head BRANCH SHA: prints the open PR's head sha on line 1, then its body; found by head ref,
+# then by commit sha. rc 1 = gh failed, rc 2 = no PR found.
+pr_for_head() {
+  local out q='.[0] | select(.) | .headRefOid, (.body // "")'
+  out=$(gh pr list --head "$1" --state open --json headRefOid,body -q "$q") || return 1
   if [ -z "$out" ]; then
-    out=$(gh pr list --search "$2 is:pr is:open" --json body -q '.[0].body // empty') || return 1
+    out=$(gh pr list --search "$2 is:pr is:open" --json headRefOid,body -q "$q") || return 1
   fi
   [ -n "$out" ] || return 2
   printf '%s\n' "$out"

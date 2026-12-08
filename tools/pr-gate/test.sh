@@ -46,8 +46,32 @@ expect fresh-match PASS "$(body_fresh_result "$(tb 0123456)" $H "3 of 40")"
 expect fresh-stale "FAIL: PR body table is for 1111111" "$(body_fresh_result "$(tb 1111111)" $H "3 of 40")"
 expect fresh-count-mismatch "FAIL: PR body quotes '2 of 40" "$(body_fresh_result "$(tb 0123456 'pr-gate: 2 of 40 CI targets affected:')" $H "3 of 40")"
 expect fresh-count-match PASS "$(body_fresh_result "$(tb 0123456 'pr-gate: 3 of 40 CI targets affected:')" $H "3 of 40")"
+expect fresh-count-col0 "FAIL: PR body quotes '2 of 40" "$(body_fresh_result "$(tb 0123456 '2 of 40 CI targets affected')" $H "3 of 40")"
+expect fresh-count-skipped PASS "$(body_fresh_result "$(tb 0123456 '2 of 40 CI targets affected')" $H "")"
 expect fresh-no-pr "skipped: no PR head" "$(body_fresh_result "$(tb 0123456)" "" "3 of 40")"
 expect fresh-no-table "WARN: no '### pr-gate" "$(body_fresh_result "$ok" $H "3 of 40")"
+expect fresh-unpushed "WARN: local HEAD is not the PR head" "$(body_fresh_result "$(tb 1111111)" $H "3 of 40" fedcba9)"
+expect fresh-old-header PASS "$(body_fresh_result "$ok"$'\n### pr-gate (head 0123456)' $H "3 of 40")"
+expect fresh-old-header-stale "FAIL: PR body table is for 1111111" "$(body_fresh_result "$ok"$'\n### pr-gate (head 1111111)' $H "3 of 40")"
+
+# pr_for_head with a fake gh: found by branch, found only by sha, none, failing.
+fb=$(mktemp -d)
+cat >"$fb/gh" <<'G'
+#!/usr/bin/env bash
+case "$*" in
+  *"--head other"*) [ "${FAKE_GH:-}" = fail ] && exit 1; exit 0 ;;
+  *"--head main"*) printf '%s\n%s\n' 0123456789abcdef0123456789abcdef01234567 '### pr-gate 1111111 vs 89abcde' ;;
+  *"--search"*) if [ "${FAKE_GH:-}" = sha ]; then printf '%s\n%s\n' 0123456789abcdef0123456789abcdef01234567 'sha body'; fi ;;
+esac
+G
+chmod +x "$fb/gh"
+out=$(PATH="$fb:$PATH" pr_for_head main abc); expect prfor-branch "0123456789abcdef0123456789abcdef01234567"$'\n### pr-gate 1111111 vs 89abcde' "$out"
+out=$(FAKE_GH=sha PATH="$fb:$PATH" pr_for_head other abc); expect prfor-sha-fallback "0123456789abcdef0123456789abcdef01234567"$'\nsha body' "$out"
+PATH="$fb:$PATH" pr_for_head other abc >/dev/null; expect prfor-none 2 "$?"
+FAKE_GH=fail PATH="$fb:$PATH" pr_for_head other abc >/dev/null; expect prfor-gh-fail 1 "$?"
+info=$(PATH="$fb:$PATH" pr_for_head main abc)
+expect prfor-e2e-fresh "FAIL: PR body table is for" "$(body_fresh_result "$(tail -n +2 <<<"$info")" "$(head -n1 <<<"$info")" "3 of 40" "$(head -n1 <<<"$info")")"
+rm -rf "$fb"
 
 t=$(mktemp -d); mkdir -p "$t/debug" "$t/release"
 expect pick-none "" "$(pick_cli_dir "$t")"

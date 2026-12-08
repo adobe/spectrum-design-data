@@ -60,6 +60,7 @@ affected_list=$(MOON_BASE="$merge_base" MOON_HEAD="$head_sha" \
   moon query tasks --affected 2>/dev/null | jq -r '(.options.affected.tasks // {}) | keys[]' | sort) \
   || fail "moon query failed"
 targets=$(comm -12 <(echo "$affected_list") <(echo "$ci_list"))
+all_count="$(echo "$targets" | grep -c .) of $(echo "$ci_list" | grep -c .)"
 # PR_GATE_ONLY="a:b c:d" narrows the run to those targets (they must be affected).
 if [ -n "${PR_GATE_ONLY:-}" ]; then
   targets=$(comm -12 <(echo "$targets") <(tr ' ' '\n' <<<"$PR_GATE_ONLY" | sort))
@@ -207,25 +208,19 @@ res=$(cli_gate_row "$merge_base")
 rows+=("| CLI version / requires.cli | $res |")
 case "$res" in FAIL*) status=1 ;; esac
 
-# PR body scan; the PR is found by head ref, then by head sha.
-pr_body=$(pr_body_for_head "$(git rev-parse --abbrev-ref HEAD)" "$head_sha"); rc=$?
+# PR body checks; the PR is found by head ref, then by head sha. Its first output line is the PR head sha.
+pr_info=$(pr_for_head "$(git rev-parse --abbrev-ref HEAD)" "$head_sha"); rc=$?
 case $rc in
-  0) res=$(body_scan_result "$pr_body") ;;
-  2) res="skipped: no PR yet" ;;
-  *) res="skipped: gh unavailable" ;;
+  0) pr_head=$(head -n1 <<<"$pr_info"); pr_body=$(tail -n +2 <<<"$pr_info")
+     res=$(body_scan_result "$pr_body")
+     # PR_GATE_ONLY narrows $targets, so the quoted count cannot be compared then.
+     fresh=$(body_fresh_result "$pr_body" "$pr_head" "$([ -n "${PR_GATE_ONLY:-}" ] || echo "$all_count")" "$head_sha") ;;
+  2) res="skipped: no PR yet"; fresh=$res ;;
+  *) res="skipped: gh unavailable"; fresh=$res ;;
 esac
 rows+=("| PR body scan | $res |")
-case "$res" in FAIL*) status=1 ;; esac
-
-# Stale PR-body claims: table header sha and the CI target count (note, not failure, without a PR).
-pr_head=$(pr_head_for_branch "$(git rev-parse --abbrev-ref HEAD)"); rc=$?
-case $rc in
-  0) res=$(body_fresh_result "$pr_body" "$pr_head" "$(echo "$targets" | grep -c .) of $(echo "$ci_list" | grep -c .)") ;;
-  2) res="skipped: no PR yet" ;;
-  *) res="skipped: gh unavailable" ;;
-esac
-rows+=("| PR body freshness | $res |")
-case "$res" in FAIL*) status=1 ;; esac
+rows+=("| PR body freshness | $fresh |")
+case "$res $fresh" in *FAIL*) status=1 ;; esac
 
 # Render compare workflow (advisory in CI).
 if [ "$render_compare" = 1 ]; then
