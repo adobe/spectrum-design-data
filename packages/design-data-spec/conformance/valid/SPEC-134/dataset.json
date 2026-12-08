@@ -24,7 +24,9 @@
         }
       },
       "context": "Spacing (top edge to disclosure icon)",
-      "contextRole": ["spacing"],
+      "contextRole": [
+        "spacing"
+      ],
       "value": "4px",
       "uuid": "aaaaaaaa-0134-4000-8000-000000000101"
     },
@@ -38,7 +40,9 @@
         }
       },
       "context": "Spacing (start/end edges)",
-      "contextRole": ["spacing"],
+      "contextRole": [
+        "spacing"
+      ],
       "value": "4px",
       "uuid": "aaaaaaaa-0134-4000-8000-000000000102",
       "lifecycle": {

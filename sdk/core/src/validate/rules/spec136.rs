@@ -17,8 +17,6 @@
 //! does not collide. A dataset loaded without a component catalog, and a component the catalog
 //! does not declare, are not checked: whether the component is deprecated is unknown.
 
-use std::path::PathBuf;
-
 use crate::report::{Diagnostic, Severity};
 use crate::status::status_report;
 use crate::validate::rule::{ValidationContext, ValidationRule};
@@ -36,30 +34,17 @@ impl ValidationRule for Rule {
 
     fn validate(&self, ctx: &ValidationContext<'_>) -> Vec<Diagnostic> {
         let graph = ctx.graph;
-        if graph.components.is_empty() {
-            return vec![]; // no component catalog: deprecation is unknown, so defer
-        }
         status_report(graph)
             .into_iter()
-            .filter(|s| graph.components.iter().any(|c| c.name == s.component))
             .filter(|s| !s.deprecated && (s.colliding_identities > 0 || s.unstructured_records > 0))
-            .map(|s| {
+            .filter_map(|s| {
                 let file = graph
                     .components
                     .iter()
-                    .find(|c| c.name == s.component)
-                    .map(|c| c.file.clone())
-                    .or_else(|| {
-                        graph
-                            .relationships
-                            .iter()
-                            .find(|r| {
-                                r.raw.pointer("/scope/component").and_then(|v| v.as_str())
-                                    == Some(s.component.as_str())
-                            })
-                            .map(|r| r.file.clone())
-                    })
-                    .unwrap_or_else(PathBuf::new);
+                    .find(|c| c.name == s.component)?
+                    .file
+                    .clone();
+                Some(
                 Diagnostic {
                     file,
                     token: None,
@@ -75,7 +60,7 @@ impl ValidationRule for Rule {
                     ),
                     instance_path: None,
                     schema_path: None,
-                }
+                })
             })
             .collect()
     }
@@ -178,6 +163,32 @@ mod tests {
         );
         let mut g = g;
         g.components.clear();
+        let exceptions = std::collections::HashSet::new();
+        let ctx = ValidationContext {
+            graph: &g,
+            naming_exceptions: &exceptions,
+            registry: RegistryData::embedded(),
+            manifest: None,
+        };
+        assert!(Rule.validate(&ctx).is_empty());
+    }
+
+    #[test]
+    fn an_undeclared_component_is_not_checked() {
+        let mut g = graph(
+            comp(),
+            vec![
+                rec(Some("label"), "Spacing", true),
+                rec(Some("label"), "Width", true),
+                rec(None, "Spacing", true),
+            ],
+            vec![],
+            vec![],
+        );
+        for r in &mut g.relationships {
+            r.raw["scope"]["component"] = json!("ghost");
+        }
+        assert!(!g.components.is_empty());
         let exceptions = std::collections::HashSet::new();
         let ctx = ValidationContext {
             graph: &g,
