@@ -467,7 +467,8 @@
       "part": "fill",
       "property": "content-color",
       "options": {
-        "staticColor": "black"
+        "staticColor": "black",
+        "variant": ["informative", "positive", "notice", "negative"]
       }
     },
     "context": "Control",
@@ -509,7 +510,8 @@
       "part": "fill",
       "property": "content-color",
       "options": {
-        "staticColor": "white"
+        "staticColor": "white",
+        "variant": ["informative", "positive", "notice", "negative"]
       }
     },
     "context": "Control",
