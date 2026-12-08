@@ -44,8 +44,9 @@
 //
 // Collisions: the engine's identity (property, attribute, part, between, ordinal; not options)
 //   must not gain a key that carries two contexts. --report prints the count now and projected per
-//   family; --write refuses a family that would gain one ("collision: judgement"), as no option
-//   pin separates them: align the contexts or the parts by hand first.
+//   family; --write refuses a family that would gain one (a key or context set not present now,
+//   "collision: judgement"): align the contexts or the parts by hand first. --check prints the
+//   collision report to stderr and exits 1.
 // Usage: node scripts/decompose-fused-properties.mjs [--report|--write|--check]
 //          [--family a,b] [--totals] [--legacy-key] [--hold-color-split] [<design-data dir>]
 // --report (default) prints the old -> new table and totals; --write applies the mechanical
@@ -732,24 +733,49 @@ export function planFile(
   return results;
 }
 
+/** `canon` with array order ignored, for set-valued fields such as `options.state`. */
+export const canonUnordered = (v) =>
+  v && typeof v === "object"
+    ? Array.isArray(v)
+      ? `[${v.map(canonUnordered).sort().join(",")}]`
+      : `{${Object.keys(v)
+          .sort()
+          .map((k) => `${JSON.stringify(k)}:${canonUnordered(v[k])}`)
+          .join(",")}}`
+    : JSON.stringify(v);
+
 /**
- * The identity `design-data status` counts collisions on (status.rs): property, attribute, part,
- * between and ordinal, over live records with a `$ref`. Options are not part of it, so no option
- * pin separates two records; a key that carries more than one distinct `context` collides.
- * Returns [{ key, contexts, uuids }].
+ * The one place that defines the identity `design-data status` counts collisions on (status.rs):
+ * property, attribute, part, between and ordinal. `between` falls back to `options.from/to`, as
+ * status.rs does. To add `scope.options` to the identity, add `s.options ?? null` to the array
+ * and wrap it with canonUnordered; nothing else reads the key.
+ */
+export function identityKey(scope) {
+  const s = scope ?? {};
+  const o = s.options;
+  const between =
+    s.between ??
+    (o?.from !== undefined || o?.to !== undefined
+      ? `${canon(o.from ?? null)}->${canon(o.to ?? null)}`
+      : null);
+  return canon([
+    s.property ?? "",
+    s.attribute ?? null,
+    s.part ?? null,
+    between,
+    s.ordinal ?? null,
+  ]);
+}
+
+/**
+ * Collisions over live records with a `$ref`: an identity key that carries more than one distinct
+ * `context`. Returns [{ key, contexts, uuids }].
  */
 export function identityCollisions(records) {
   const groups = new Map();
   for (const r of records) {
     if (!isLive(r) || r.$ref === undefined) continue;
-    const s = r.scope ?? {};
-    const k = canon([
-      s.property ?? "",
-      s.attribute ?? null,
-      s.part ?? null,
-      s.between ?? null,
-      s.ordinal ?? null,
-    ]);
+    const k = identityKey(r.scope);
     const g = groups.get(k) ?? { key: k, contexts: new Set(), uuids: [] };
     g.contexts.add(r.context ?? null);
     g.uuids.push(r.uuid);
@@ -758,6 +784,14 @@ export function identityCollisions(records) {
   return [...groups.values()]
     .filter((g) => g.contexts.size > 1)
     .map((g) => ({ ...g, contexts: [...g.contexts] }));
+}
+
+const collisionSig = (g) => `${g.key}|${canon([...g.contexts].sort())}`;
+
+/** Projected collisions that are not already present: a different key or context set, not a count. */
+export function newCollisions(now, projected) {
+  const seen = new Set(now.map(collisionSig));
+  return projected.filter((g) => !seen.has(collisionSig(g)));
 }
 
 /** The records a plan leaves in the file: replacements for mechanical rows, the rest untouched. */
@@ -831,15 +865,15 @@ function printColorReport(rows) {
 }
 
 /** Projected colliding identities per family, and the groups of those that would be new. */
-function printCollisionReport(collisions) {
-  console.log("\nColliding identities (now -> projected):");
+function printCollisionReport(collisions, log = console.log) {
+  log("\nColliding identities (now -> projected):");
   for (const c of collisions)
-    console.log(
+    log(
       `  ${c.name}: ${c.now} -> ${c.projected.length}${c.introduced ? " (collision: judgement, --write refuses this family)" : ""}`,
     );
   for (const c of collisions.filter((x) => x.introduced))
-    for (const g of c.projected)
-      console.log(
+    for (const g of c.added)
+      log(
         `  ${c.name} ${g.key} contexts ${JSON.stringify(g.contexts)} records ${g.uuids.map((u) => u?.slice(0, 8)).join(" ")}`,
       );
 }
@@ -882,11 +916,12 @@ function main() {
     pending += rows.filter((r) => r.status === "mechanical").length;
     const now = identityCollisions(records);
     const projected = identityCollisions(plannedRecords(rows));
-    const introduced = projected.length > now.length;
-    collisions.push({ name, now: now.length, projected, introduced });
+    const added = newCollisions(now, projected);
+    const introduced = added.length > 0;
+    collisions.push({ name, now: now.length, projected, added, introduced });
     if (introduced && write && rows.some((r) => r.status === "mechanical")) {
       console.error(
-        `refused ${name}: ${projected.length} colliding identities projected (now ${now.length}); the records differ by context, which no option pin separates`,
+        `refused ${name}: ${added.length} new colliding identities (${now.length} now, ${projected.length} projected); the records differ by context`,
       );
       pending -= rows.filter((r) => r.status === "mechanical").length;
       process.exitCode = 1;
@@ -934,6 +969,11 @@ function main() {
   console.log(
     write ? `wrote ${pending} records` : `${pending} records to change`,
   );
+  if (check && collisions.some((c) => c.introduced))
+    printCollisionReport(
+      collisions.filter((c) => c.introduced),
+      console.error,
+    );
   if (check && (pending || collisions.some((c) => c.introduced)))
     process.exit(1);
 }
