@@ -674,3 +674,24 @@ fn a_host_with_only_when_entries_needs_no_open_facet() {
     );
     assert!(s.iter().all(|s| matches!(s, Status::Pass)), "{s:?}");
 }
+
+#[test]
+fn composed_sessions_stay_in_declaration_order_whatever_order_they_start_in() {
+    let mut h = host_when();
+    h["composes"]["side"] = json!({ "component": "box-fixture" });
+    let model = Model::new(&h, &patterns(), &[child()]).unwrap();
+    let caps = all_capabilities();
+    let mut s = Session::new(&model, RegistryData::embedded(), &caps, None, &Map::new()).unwrap();
+    s.step(&json!({ "intent": "trigger" })).unwrap();
+    s.step(&json!({ "intent": "show" })).unwrap();
+    let order = |s: &Session| {
+        let json = serde_json::to_value(s.snapshot()).unwrap();
+        json["composed"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .cloned()
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(order(&s), ["box", "side"]);
+}
