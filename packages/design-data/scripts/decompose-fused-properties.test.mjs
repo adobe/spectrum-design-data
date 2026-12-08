@@ -738,9 +738,10 @@ test("a recipe selector that still names content-color binds only a content-colo
     "background",
   );
   assert.equal(
-    plan(rec({ property: "background-color", part: "m" }), c).next[0].scope
+    plan(rec({ property: "border-color", part: "m" }), c).next[0].scope
       .attribute,
-    "background",
+    "border",
+    "a border-color record is not bound by a content-color selector",
   );
   assert.equal(
     plan(colorAt("m"), c).rule,
@@ -1047,4 +1048,49 @@ test("recipeBindings reads selectors that still name a legacy color property", (
     b.map((x) => x.attribute),
     ["background"],
   );
+});
+
+test("the recipe agreeing with the name does not hide a contradicting context", () => {
+  const r = renamed("content-color", "label", {
+    context: "Background and border",
+  });
+  assert.equal(r.status, "judgement");
+  assert.equal(r.rule, "color cross-check");
+});
+
+test("--report --split plans a multi-role split; --split --write is refused and leaves the file untouched", () => {
+  const dir = fixture([
+    fusedRec("1", "Value", { property: "content-color", part: "m" }),
+  ]);
+  try {
+    writeFileSync(
+      join(dir, "registry/attributes.json"),
+      JSON.stringify({
+        values: [{ id: "content" }, { id: "border" }, { id: "background" }],
+      }),
+    );
+    mkdirSync(join(dir, "visuals"));
+    const sel = { relationship: { property: "content-color", part: "m" } };
+    writeFileSync(
+      join(dir, "visuals/field.json"),
+      JSON.stringify({
+        component: "field",
+        parts: { m: { kind: "box", props: { fill: sel, stroke: sel } } },
+      }),
+    );
+    const file = join(dir, "relationships/field.json");
+    const before = readFileSync(file, "utf8");
+    const plain = run(dir, "--report");
+    assert.equal(plain.status, 0);
+    assert.match(plain.stdout, /multi-role/);
+    const planned = run(dir, "--report", "--split");
+    assert.equal(planned.status, 0);
+    assert.match(planned.stdout, /background \+ border/);
+    const w = run(dir, "--write", "--split");
+    assert.equal(w.status, 2);
+    assert.match(w.stderr, /--split is a plan only/);
+    assert.equal(readFileSync(file, "utf8"), before);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

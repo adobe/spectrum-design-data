@@ -53,6 +53,8 @@
 // only a record of that property. One role other than the name's wins (reported as "recipe
 // changed"); two roles are "multi-role": reported with a proposed split, never written
 // (--split plans it with --report; --split --write is refused: no render-neutral write is proven).
+// The plan is advisory: recipe `when` conditions are ignored (as in color_util.rs, SPEC-129/130), so
+// it over-approximates where a part's roles apply under different conditions.
 // --report (default) prints the old -> new table and totals; --write applies the mechanical
 // changes; --check exits 1 if any mechanical change is pending. Run prettier on written files.
 
@@ -315,13 +317,21 @@ export function plan(record, ctx) {
         "multi-role",
         `${property}: the recipe binds it as ${roles.join(" and ")}; proposed split (--split): ${roles.map((a) => `${a} (new record sharing the $ref)`).join(", ")}`,
       );
-    if (roles.length === 1 && roles[0] !== colorAttribute) {
+    if (roles.length === 1) {
       if (labelWords.length && !labelWords.includes(roles[0]))
-        return judgement(
-          "color role",
-          `${property} implies ${colorAttribute}, the recipe says ${roles[0]}, the context says ${labelWords.join("/")}`,
+        return roles[0] === colorAttribute
+          ? judgement(
+              "color cross-check",
+              `the recipe says ${roles[0]}, the context says ${labelWords.join("/")}`,
+            )
+          : judgement(
+              "color role",
+              `${property} implies ${colorAttribute}, the recipe says ${roles[0]}, the context says ${labelWords.join("/")}`,
+            );
+      if (roles[0] !== colorAttribute)
+        notes.push(
+          `recipe changed attribute: ${colorAttribute} -> ${roles[0]}`,
         );
-      notes.push(`recipe changed attribute: ${colorAttribute} -> ${roles[0]}`);
     } else if (!roles.length) {
       if (!ctx.recipes?.has(scope.component)) notes.push("no recipe");
       if (labelWords.length && !labelWords.includes(colorAttribute))
