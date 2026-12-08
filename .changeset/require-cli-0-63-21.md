@@ -9,4 +9,4 @@ that draws this data correctly.
   Literal icons with `iconRotation` (picker and combo-box icons, the calendar recipe) and
   the picker and combo-box behavior contracts (`selectAndClose`, `virtualFocus`) are in
   the 0.63.21 binary only.
-- `layoutRevision` stays at 8. Existing recipes lay out the same on both CLIs.
+- `layoutRevision` stays at 8. The smoke set renders byte-identical on 0.63.21 and the current CLI.
