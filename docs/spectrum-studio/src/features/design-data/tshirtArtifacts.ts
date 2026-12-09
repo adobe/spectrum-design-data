@@ -603,6 +603,7 @@ function buildTshirtBatch(
   if (
     emitting.some(
       (source) =>
+        source.parentStructureId ||
         structureGeneration(source).nameRef?.categoryId === ELEMENT_CATEGORY_ID,
     )
   ) {
@@ -883,8 +884,11 @@ function buildTshirtBatch(
     const label = structureName(structure, taxonomy);
     const tokenLabel = structureTokenName(structure, taxonomy);
     const structureValue = foundationNameSegment(tokenLabel);
+    // An inner layout is an anatomy part of its owner, never a published Structure.
     const facet =
-      nameRef.categoryId === ELEMENT_CATEGORY_ID ? "element" : "structure";
+      structure.parentStructureId || nameRef.categoryId === ELEMENT_CATEGORY_ID
+        ? "element"
+        : "structure";
     const vocabulary =
       facet === "element"
         ? bundle.vocabulary.elements!
@@ -1050,7 +1054,13 @@ function buildTshirtBatch(
           const token: TshirtTokenRecord = {
             uuid,
             name: {
-              ...namingProjection.flat,
+              ...(facet === "element" && structure.parentStructureId
+                ? Object.fromEntries(
+                    Object.entries(namingProjection.flat).filter(
+                      ([key]) => key !== "structure",
+                    ),
+                  )
+                : namingProjection.flat),
               [facet]: structureValue,
               property: group.property,
               ...(group.orientation && { orientation: group.orientation }),

@@ -190,6 +190,29 @@ const listRows = bundle.semantics.filter((row) =>
     (structure) => structure.conceptId === row.structureId,
   ),
 );
+// Inner layouts publish as anatomy parts of their owner, never as Structures.
+for (const row of listRows.filter(
+  (item) => item.structureId !== listItem.conceptId,
+)) {
+  assert.ok(
+    row.token.name.structure === undefined ||
+      row.token.name.structure === "list",
+  );
+  assert.ok(
+    row.token.name.element || row.token.name.anatomy,
+    `${row.structureId} publishes as an anatomy part.`,
+  );
+}
+const topLevelTerms = new Set(
+  snapshot
+    .structures!.structures.filter((item) => !item.parentStructureId)
+    .map((item) => structureGeneration(item).nameRef?.termId),
+);
+for (const term of bundle.vocabulary.structures)
+  assert.ok(
+    topLevelTerms.has(term.id),
+    `${term.label} is published as a Structure but only names an inner layout.`,
+  );
 const expected = [
   ["list-indent-medium", 16, 20],
   ["list-indent-large", 24, 30],
