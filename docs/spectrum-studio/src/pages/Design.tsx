@@ -162,13 +162,14 @@ export default function Design({
               },
               {
                 id: "permutations",
-                label: "Permutations",
+                // E4: "Grid" is the label; the id stays for saved view state.
+                label: "Grid",
                 icon: <CategoryIcon category="view.permutations" />,
                 content:
                   section === "structures" ? (
                     <Suspense
                       fallback={
-                        <LoadingIndicator aria-label="Loading structure permutations" />
+                        <LoadingIndicator aria-label="Loading structure grid" />
                       }
                     >
                       <StructurePermutations />
@@ -176,13 +177,13 @@ export default function Design({
                   ) : section === "concepts" ? (
                     <Suspense
                       fallback={
-                        <LoadingIndicator aria-label="Loading style permutations" />
+                        <LoadingIndicator aria-label="Loading style grid" />
                       }
                     >
                       <StyleDesignView permutations />
                     </Suspense>
                   ) : (
-                    placeholder("Permutations")
+                    placeholder("Grid")
                   ),
               },
               ...(section === "concepts"

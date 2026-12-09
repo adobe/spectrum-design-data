@@ -16,6 +16,7 @@
 //!   prebuilt `.redb` cache blob embedded in this wasm binary at compile time.
 //! - [`Dataset::from_tokens()`] — builds a `TokenGraph` from token JSON passed in
 //!   from JavaScript (e.g. loaded from `@adobe/spectrum-design-data`).
+//! - [`Dataset::from_source()`] — loads caller-supplied tokens and rendering catalogs.
 
 use std::collections::HashSet;
 #[cfg(feature = "embedded")]
@@ -42,6 +43,7 @@ use crate::types::{
     ResolveResult, RevertedToken, SuggestResult, SuggestResultArray, TokenResult, TokenResultArray,
     UpdatedToken, ValidationResult,
 };
+use crate::DatasetSourceInput;
 
 // ---------------------------------------------------------------------------
 // Embedded cache blob (generated at build time via `moon run sdk-wasm:cache-build`)
@@ -260,6 +262,20 @@ impl Dataset {
         let graph = TokenGraph::from_pairs(pairs);
         Ok(Dataset {
             graph,
+            source: DatasetSource::InMemory,
+            scenes: Default::default(),
+            legacy_keys: Default::default(),
+        })
+    }
+
+    /// Build an independent dataset from canonical-shaped tokens and rendering catalogs.
+    ///
+    /// Omitted catalogs are empty, never filled from embedded Spectrum data. Construct a new
+    /// dataset after source edits; existing instances keep their own graph and scene cache.
+    #[wasm_bindgen(js_name = "fromSource")]
+    pub fn from_source(input: DatasetSourceInput) -> Result<Dataset, JsValue> {
+        Ok(Dataset {
+            graph: input.into_graph().map_err(js_err)?,
             source: DatasetSource::InMemory,
             scenes: Default::default(),
             legacy_keys: Default::default(),

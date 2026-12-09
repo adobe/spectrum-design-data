@@ -1,0 +1,264 @@
+// Copyright 2026 Adobe. All rights reserved.
+// Editor data -> design-data visual recipe (packages/design-data-spec/spec/
+// component-visuals.md). The repository recipe is the base: entries that
+// depend on states (`when.facets`, `when.states`) and part settings the editor
+// does not model yet (icon, placement, derived, sizeScale) pass through
+// unchanged. Entries that depend only on options belong to the editor and are
+// written back in their original positions, so an unedited import projects to
+// the same file.
+import type { OptionProperty } from "../option-groups/model";
+import { layerEntries } from "./composition";
+import type {
+  ComponentEditorData,
+  ComponentLayer,
+  Difference,
+  OptionValue,
+} from "./editorModel";
+import { exceptionsById } from "./differences";
+import type { ComponentRecord, JsonObject, JsonValue } from "./model";
+
+/** Difference field for one recipe prop of a part. */
+export const RECIPE_FIELD_PREFIX = "prop:";
+export const recipeField = (prop: string) => `${RECIPE_FIELD_PREFIX}${prop}`;
+
+const object = (value: unknown): value is JsonObject =>
+  value !== null && typeof value === "object" && !Array.isArray(value);
+export const recipeEntries = (value: JsonValue | undefined): JsonObject[] =>
+  value === undefined
+    ? []
+    : (Array.isArray(value) ? value : [value]).filter(object);
+
+/** Part name for each layer id, from the record's part identities. */
+export function partNames(record: Pick<ComponentRecord, "identities">) {
+  return new Map(
+    Object.entries(record.identities.parts).map(([name, id]) => [id, name]),
+  );
+}
+
+/**
+ * The option conditions of an editor-owned entry, keyed by property id, or
+ * undefined when the entry depends on states or on values the editor cannot
+ * express (lists, unknown options).
+ */
+export function ownedConditions(
+  entry: JsonObject,
+  properties: readonly OptionProperty[],
+): Record<string, OptionValue> | undefined {
+  const when = entry.when;
+  if (when === undefined) return {};
+  if (!object(when) || Object.keys(when).some((key) => key !== "options"))
+    return undefined;
+  if (!object(when.options)) return undefined;
+  const conditions: Record<string, OptionValue> = {};
+  for (const [name, value] of Object.entries(when.options)) {
+    const property = properties.find((candidate) => candidate.name === name);
+    if (!property) return undefined;
+    if (property.kind === "boolean") {
+      if (typeof value !== "boolean") return undefined;
+      conditions[property.id] = value;
+    } else {
+      const option = property.options.find(
+        (candidate) => candidate.name === value,
+      );
+      if (!option) return undefined;
+      conditions[property.id] = option.id;
+    }
+  }
+  return conditions;
+}
+
+function conditionsFor(
+  difference: Difference,
+  editor: ComponentEditorData,
+): Record<string, OptionValue> | undefined {
+  const { target } = difference;
+  if (target.kind === "all") return {};
+  if (target.kind === "option") return { [target.propertyId]: target.value };
+  return exceptionsById(editor).get(target.exceptionId)?.when;
+}
+
+function optionsJson(
+  conditions: Record<string, OptionValue>,
+  properties: readonly OptionProperty[],
+): JsonObject | undefined {
+  const options: JsonObject = {};
+  for (const [propertyId, value] of Object.entries(conditions)) {
+    const property = properties.find(
+      (candidate) => candidate.id === propertyId,
+    );
+    if (!property) return undefined;
+    if (property.kind === "boolean") options[property.name] = value;
+    else {
+      const option = property.options.find(
+        (candidate) => candidate.id === value,
+      );
+      if (!option) return undefined;
+      options[property.name] = option.name;
+    }
+  }
+  return options;
+}
+
+const newPartKind = (layer: ComponentLayer) =>
+  layer.kind === "layout"
+    ? "box"
+    : layer.kind === "text"
+      ? "text"
+      : layer.kind === "workflowIcon" || layer.kind === "uiIcon"
+        ? "icon"
+        : "box";
+
+const kebab = (name: string) =>
+  name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
+
+/** Keeps the key order of the entry being replaced, so unedited entries match. */
+function inOrder(entry: JsonObject, previous: JsonObject): JsonObject {
+  const ordered: JsonObject = {};
+  for (const key of Object.keys(previous))
+    if (key in entry) ordered[key] = entry[key];
+  return Object.assign(ordered, entry);
+}
+
+export interface RecipeProjection {
+  recipe: JsonObject;
+  issues: string[];
+}
+
+export function projectComponentRecipe(
+  record: Pick<ComponentRecord, "identities" | "declaration">,
+  editor: ComponentEditorData,
+  base?: JsonObject,
+): RecipeProjection {
+  const issues: string[] = [];
+  const names = partNames(record);
+  const recipe: JsonObject = base
+    ? structuredClone(base)
+    : { component: record.declaration.name, root: "", parts: {} };
+  const parts = object(recipe.parts) ? recipe.parts : (recipe.parts = {});
+  const entries = layerEntries(editor.layers);
+  const layerPart = new Map<string, string>();
+  for (const { path, layer } of entries) {
+    const name = names.get(layer.id);
+    if (!name) {
+      issues.push(
+        `${layer.name ?? "A layer"} has no part name, so it is not written to the recipe.`,
+      );
+      continue;
+    }
+    if (layer.kind === "structureReference") {
+      issues.push(
+        `${name}: structure layers are not written to the recipe yet.`,
+      );
+      continue;
+    }
+    layerPart.set(path, name);
+  }
+  const kept = new Set(layerPart.values());
+  const identified = new Set(names.values());
+  // A part listed by two parents can only be one layer; the other parent keeps it.
+  const parents = new Map<string, number>();
+  for (const part of Object.values(parts))
+    if (object(part) && Array.isArray(part.children))
+      for (const child of part.children)
+        if (typeof child === "string")
+          parents.set(child, (parents.get(child) ?? 0) + 1);
+  // Parts the editor knows but no longer has a layer for were removed.
+  for (const name of Object.keys(parts))
+    if (identified.has(name) && !kept.has(name)) delete parts[name];
+  for (const { path, layer } of entries) {
+    const name = layerPart.get(path);
+    if (!name) continue;
+    if (!object(parts[name])) {
+      parts[name] = { kind: newPartKind(layer), props: {} };
+      if (layer.kind === "workflowIcon" || layer.kind === "uiIcon")
+        (parts[name] as JsonObject).icon = {
+          set: layer.kind === "uiIcon" ? "ui" : "workflow",
+          name: kebab(layer.glyph ?? ""),
+        };
+    }
+    const part = parts[name] as JsonObject;
+    if (layer.kind === "layout") {
+      const before = Array.isArray(part.children) ? part.children : [];
+      const mine = layer.children.flatMap((child) => {
+        const childName = layerPart.get(`${path}/${child.id}`);
+        return childName ? [childName] : [];
+      });
+      // Children that live elsewhere in the tree (a part shared by two
+      // parents) or are not editor layers keep their original positions.
+      const queue = [...mine];
+      const next = before.flatMap((child) =>
+        typeof child === "string" && mine.includes(child)
+          ? queue.length
+            ? [queue.shift()!]
+            : []
+          : typeof child === "string" &&
+              identified.has(child) &&
+              (!kept.has(child) || (parents.get(child) ?? 0) < 2)
+            ? []
+            : [child],
+      );
+      part.children = [...next, ...queue];
+    }
+  }
+  const top = entries.find(
+    ({ path }) => layerPart.has(path) && path.split("/").length === 2,
+  );
+  if (typeof recipe.root !== "string" || !kept.has(recipe.root)) {
+    if (top) recipe.root = layerPart.get(top.path)!;
+  }
+
+  // Group the editor's differences by part and prop, keeping their order.
+  const grouped = new Map<string, Map<string, JsonObject[]>>();
+  for (const difference of editor.differences) {
+    const name = layerPart.get(difference.layer);
+    if (!name) continue;
+    if (!difference.field.startsWith(RECIPE_FIELD_PREFIX)) {
+      issues.push(
+        `${name}: the ${difference.field} change is not written to the recipe yet.`,
+      );
+      continue;
+    }
+    const conditions = conditionsFor(difference, editor);
+    const options = conditions && optionsJson(conditions, editor.properties);
+    if (!options || !object(difference.value)) {
+      issues.push(
+        `${name}: a change uses an option that no longer exists, so it is not written.`,
+      );
+      continue;
+    }
+    const entry: JsonObject = {
+      ...(Object.keys(options).length && { when: { options } }),
+      ...(difference.priority !== undefined && {
+        priority: difference.priority,
+      }),
+      ...difference.value,
+    };
+    const prop = difference.field.slice(RECIPE_FIELD_PREFIX.length);
+    const props = grouped.get(name) ?? new Map<string, JsonObject[]>();
+    props.set(prop, [...(props.get(prop) ?? []), entry]);
+    grouped.set(name, props);
+  }
+
+  for (const name of kept) {
+    const part = parts[name] as JsonObject;
+    const owned = grouped.get(name) ?? new Map<string, JsonObject[]>();
+    if (!object(part.props) && !owned.size) continue;
+    const props = object(part.props) ? part.props : (part.props = {});
+    for (const prop of new Set([...Object.keys(props), ...owned.keys()])) {
+      const queue = [...(owned.get(prop) ?? [])];
+      const original = props[prop];
+      const next: JsonObject[] = [];
+      for (const entry of recipeEntries(original)) {
+        if (ownedConditions(entry, editor.properties) === undefined)
+          next.push(entry);
+        else if (queue.length) next.push(inOrder(queue.shift()!, entry));
+      }
+      next.push(...queue);
+      if (!next.length) delete props[prop];
+      else
+        props[prop] =
+          next.length === 1 && !Array.isArray(original) ? next[0] : next;
+    }
+  }
+  return { recipe, issues };
+}

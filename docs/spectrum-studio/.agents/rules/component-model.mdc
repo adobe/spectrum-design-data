@@ -1,0 +1,25 @@
+---
+description: Component model invariants for Studio component work.
+globs: src/features/components/**, src/views/components/**, src/panels/components/**
+alwaysApply: false
+---
+
+<!-- Copyright 2026 Adobe. All rights reserved. -->
+
+# Component model
+
+Read the `component-model` skill before changing component data or the
+component editor.
+
+- A component stores structure, style and token ids, never copies of them.
+- Structures own layout; styles own appearance. Structures store no color or
+  decoration.
+- A difference with more than one condition is an exception: named, with a
+  reason, counted, and flagged when unreachable or overlapping.
+- Most specific match wins, then priority, matching design-data `when` and
+  `priority`.
+- Values come from `resolve` or the projection, never from a panel or canvas.
+- Preview selection, state, modes and zoom are never saved.
+- Meanings and names use Registry terms, never labels.
+- Every override is visible, shows its source, and can be reset.
+- Differences from design-data are diagnostics, never load errors.

@@ -482,6 +482,35 @@ assert.throws(
   /indirectly/,
 );
 assert.throws(() => assertStructureGraph([base]), /unavailable/);
+const innerLayout = { ...text, parentStructureId: base.conceptId };
+const innerReference = {
+  id: crypto.randomUUID(),
+  kind: "structureReference" as const,
+  structureId: innerLayout.conceptId,
+};
+assert.doesNotThrow(
+  () =>
+    assertStructureGraph([
+      { ...base, elements: [innerReference] },
+      innerLayout,
+    ]),
+  "A Structure can use its own inner layout",
+);
+assert.throws(
+  () =>
+    assertStructureGraph([
+      base,
+      innerLayout,
+      {
+        ...text,
+        conceptId: crypto.randomUUID(),
+        name: "Outsider",
+        elements: [innerReference],
+      },
+    ]),
+  /layout inside another Structure/,
+  "Another Structure cannot reuse an inner layout",
+);
 assert.throws(
   () => assertStructureGraph([base, text, text]),
   /unique identities/,

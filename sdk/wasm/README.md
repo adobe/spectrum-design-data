@@ -101,6 +101,53 @@ block the browser's main thread.
 
 ## API
 
+### Live component rendering from caller data
+
+`Dataset.fromSource()` loads tokens and the catalogs needed to render editable
+component data. It uses the same Rust resolver and solver as the embedded
+dataset, without adding embedded records to the supplied source.
+
+```js
+import { Dataset } from '@adobe/design-data-wasm';
+
+const dataset = Dataset.fromSource({
+  tokens,
+  modeSets,
+  components,
+  relationships,
+  visuals,
+  icons,
+  behaviors,
+  behaviorPatterns,
+});
+try {
+  const scene = JSON.parse(dataset.renderScene(recipe, request));
+  const svg = dataset.renderSvg(recipe, request);
+  console.log(scene.measurements, scene.diagnostics);
+} finally {
+  dataset.free();
+}
+```
+
+`tokens` is required. Other fields are optional arrays of canonical JSON
+objects; omitted catalogs are empty. Relationships are flattened records,
+not arrays of files. Mode sets contain `name`, `modes`, and `default`.
+Supply behavior contracts and their extended patterns when recipes use facets,
+and icon sets when recipes use icons.
+
+The constructor checks catalog identities, mode declarations, and supported
+relationship scope shapes. It is not a full JSON Schema validator. Render-time
+issues remain scene diagnostics. Unknown metadata in raw records is retained.
+
+Source inputs are copied into an independent dataset. After an edit, construct
+a replacement and free the old dataset when it is no longer in use; JavaScript
+mutations do not update a previously constructed dataset. Reuse an unchanged
+dataset across preview requests. Browser consumers must initialize WASM first
+and should perform rendering in a worker.
+
+The [Studio integration RFC](../../docs/spectrum-studio/docs/rfcs/live-component-rendering.md)
+describes the authoring boundary and remaining editor work.
+
 ### Reusable batch value resolution
 
 `ValueResolver` shares the native CLI's `resolve-values` implementation. It
@@ -152,6 +199,7 @@ console.log(flat['picker-border-width'].value);
 | ------------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Dataset.embedded()`            | `Dataset`                    | Open the canonical embedded Spectrum dataset (prebuilt `.redb` cache — zero config). The full token dataset is compiled into the `.wasm` binary via `include_bytes!`; use `fromTokens()` instead if binary size is a concern. |
 | `Dataset.fromTokens(tokens)`    | `Dataset`                    | Build a dataset from an array of raw token JSON objects                                                                                                                                                                       |
+| `Dataset.fromSource(input)`     | `Dataset`                    | Build an independent rendering dataset from caller-supplied tokens, mode sets, components, relationships, visuals, icons, behaviors, and behavior patterns.                                                                   |
 | `ds.query(filterExpr)`          | `TokenResult[]`              | Filter tokens. Syntax: `key=value` pairs joined with `,` (AND) or `\|` (OR); `!=` negation; `*` wildcard                                                                                                                      |
 | `ds.validate()`                 | `ValidationResult`           | Relational validation. `valid`, `errors[]`, `warnings[]`                                                                                                                                                                      |
 | `ds.resolve(property, context)` | `ResolveResult \| undefined` | Resolve a property in a mode-set context, e.g. `{ colorScheme: 'dark' }`                                                                                                                                                      |

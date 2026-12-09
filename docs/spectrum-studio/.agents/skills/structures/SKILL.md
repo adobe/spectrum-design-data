@@ -5,6 +5,9 @@ description: How Structures work in spectrum-studio. Use when touching Structure
 
 # Structures
 
+Components use structures as layers and choose their settings; see
+`component-model`.
+
 Code: `src/features/structures/`. UI: `src/panels/structures/`, `src/views/structures/`, composed in
 `src/pages/Design.tsx`. Detailed behavior (element bindings table, insertion UX, reusable references,
 naming, verification history) is in `docs/structure-element-templates.md`; read it before changing

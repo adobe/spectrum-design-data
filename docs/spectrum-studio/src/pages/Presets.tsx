@@ -22,6 +22,7 @@ import { PresetCard } from "../components/PresetCard";
 import { presetsDocumentAtom } from "../features/modes/presetDocumentState";
 import { setPresetSizeReferenceAtom } from "../features/modes/presetState";
 import { structuresDocumentAtom } from "../features/structures/documentState";
+import { topLevelStructures } from "../features/structures/children";
 import { editingPresetIdAtom, NEW_PRESET_ID } from "../state/view/presetsView";
 import { PresetEditorLayout } from "./modes/PresetEditorLayout";
 
@@ -51,7 +52,9 @@ const listStyles = style({ display: "flex", flexDirection: "column", gap: 16 });
 /** Admin-only setting: which structure supplies the size steps for every preset. */
 function SizeSettingsButton() {
   const presetsDocument = useAtomValue(presetsDocumentAtom);
-  const structures = useAtomValue(structuresDocumentAtom).structures;
+  const structures = topLevelStructures(
+    useAtomValue(structuresDocumentAtom).structures,
+  );
   const setReference = useSetAtom(setPresetSizeReferenceAtom);
   return (
     <DialogTrigger>

@@ -1,9 +1,6 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { atom } from "jotai";
-import { persistedAtom } from "../../state/persist";
-import { upgradeTypographySizingDocument } from "../foundations/componentSizing";
 import { TYPOGRAPHY_DEFAULTS } from "./defaults";
-import { reconcileFontNames } from "./fontVocabulary";
 import {
   foundationNameSegment,
   kebabCaseNameFormatter,
@@ -15,7 +12,6 @@ import {
 import {
   clampTextZoom,
   isTypographyDocument,
-  TYPOGRAPHY_SCHEMA_VERSION,
   type TypographyDocument,
   type TypographyFont,
   type TypographyLineHeight,
@@ -35,9 +31,6 @@ import { editModeAtom } from "../../state/view/editMode";
 import { rulesAtom } from "../logic/library";
 import { interpolationsAtom, scaleTypesAtom } from "../logic/scaleTypeLibrary";
 import { resolveTypographyDocument } from "./resolution";
-import { withTaxonomyContributions } from "../taxonomy/contributions";
-import { TYPE_SCALE_MAX_POSITION } from "./typographyGeneration";
-import { scaleStepName } from "../scales/generate";
 import {
   assertTypographyNames,
   lineHeightName,
@@ -57,60 +50,10 @@ import { withValidatedAuthoringUpdates } from "../../state/authoringGuards";
 import { iconsDocumentAtom } from "../icons/documentState";
 import { ICONS_DEFAULTS } from "../icons/defaults";
 import { iconLineHeightUses, type IconsDocument } from "../icons/model";
-import { splitTypographyIconography } from "../icons/upgrade";
 import { deferNumericProposal } from "../edit-session/numericProposal";
 export { resolveTypographyDocument } from "./resolution";
-
-const storedTypographyDocumentAtom = persistedAtom<TypographyDocument>({
-  key: "foundations/typography",
-  schemaVersion: TYPOGRAPHY_SCHEMA_VERSION,
-  initialize: () => TYPOGRAPHY_DEFAULTS,
-  validate: isTypographyDocument,
-  migrate: (data) => {
-    const upgraded = splitTypographyIconography(
-      upgradeTypographySizingDocument(data),
-    ).typography;
-    return isTypographyDocument(upgraded) ? upgraded : null;
-  },
-});
-export const typographyDocumentAtom = withTaxonomyContributions(
-  storedTypographyDocumentAtom,
-  (document) => {
-    const below = Math.abs(Math.round(document.smallSizes));
-    const above = Math.min(
-      TYPE_SCALE_MAX_POSITION,
-      Math.max(0, Math.round(document.largeSizes)),
-    );
-    return [
-      ...Array.from({ length: below + above + 1 }, (_, index) => ({
-        field: "scaleIndex",
-        value: scaleStepName(index - below, below),
-      })),
-    ];
-  },
-  isTypographyDocument,
-  "foundations/typography",
-  {
-    resolve: (document) => document,
-    reconcile: (taxonomy, previous, document) => {
-      const named = reconcileFontNames(
-        taxonomy,
-        document.fonts.map((font) => {
-          const before = previous.fonts.find(
-            (candidate) => candidate.id === font.id,
-          );
-          return before && before.name !== font.name
-            ? { ...font, nameReference: undefined }
-            : font;
-        }),
-      );
-      return {
-        document: { ...document, fonts: named.fonts },
-        taxonomy: named.taxonomy,
-      };
-    },
-  },
-);
+import { typographyDocumentAtom } from "./documentState";
+export { typographyDocumentAtom };
 
 export const updateTypographyAtom = atom(
   null,

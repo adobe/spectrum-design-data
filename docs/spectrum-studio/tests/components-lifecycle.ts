@@ -86,7 +86,7 @@ store.set(enterEditModeAtom);
 store.set(revertChangeTopicAtom, "components");
 assert.deepEqual(store.get(componentsDocumentAtom), baseline.components);
 const taxonomy = structuredClone(store.get(taxonomyDocumentAtom));
-const propertyId = baseline.components!.components[0].assignments.find(
+const propertyId = baseline.components!.components[1].assignments.find(
   (row) =>
     taxonomy.terms.find((term) => term.id === row.property.termId)?.value ===
     "opacity",
@@ -149,7 +149,7 @@ assert.equal(
     0,
   ),
 );
-const originalTarget = baseline.components!.components[0].assignments[0].$ref!;
+const originalTarget = baseline.components!.components[1].assignments[0].$ref!;
 const targetBefore = componentTokenCatalog(
   store.get(authoringSnapshotAtom),
 ).find((token) => token.id === originalTarget)!;
@@ -322,31 +322,30 @@ store.set(enterEditModeAtom);
 store.set(applyChangeResetPlanAtom, itemResetPlan(optionChange));
 assert.deepEqual(store.get(componentsDocumentAtom), baseline.components);
 const renamedComponent = structuredClone(baseline.components!);
-renamedComponent.components[0].declaration.displayName = "ActionButton / quiet";
-renamedComponent.components[0].declaration.name = componentKey(
-  "ActionButton / quiet",
-);
+renamedComponent.components[1].declaration.displayName = "Menu / quiet";
+renamedComponent.components[1].declaration.name = componentKey("Menu / quiet");
 store.set(editComponentsAtom, renamedComponent);
 assert.deepEqual(
-  renamedComponent.components[0].identities,
-  baseline.components!.components[0].identities,
+  renamedComponent.components[1].identities,
+  baseline.components!.components[1].identities,
 );
 assert.equal(
-  renamedComponent.components[0].declaration.$id,
-  baseline.components!.components[0].declaration.$id,
+  renamedComponent.components[1].declaration.$id,
+  baseline.components!.components[1].declaration.$id,
 );
 const rows = componentRelationships(
-  renamedComponent.components[0],
+  renamedComponent.components[1],
   baseline.taxonomy!,
 );
-assert(rows.every((row) => row.scope.component === "action-button-quiet"));
+assert(rows.length > 0);
+assert(rows.every((row) => row.scope.component === "menu-quiet"));
 assert.deepEqual(
   rows.map((row) => row.uuid),
-  baseline.components!.components[0].assignments.map((row) => row.id),
+  baseline.components!.components[1].assignments.map((row) => row.id),
 );
 const collision = structuredClone(renamedComponent);
-collision.components[0].declaration.name = componentKey(
-  collision.components[1].declaration.displayName,
+collision.components[1].declaration.name = componentKey(
+  collision.components[0].declaration.displayName,
 );
 assert.throws(() => store.set(editComponentsAtom, collision), /Duplicate/);
 assert.deepEqual(store.get(componentsDocumentAtom), renamedComponent);

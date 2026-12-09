@@ -101,14 +101,24 @@ workload or waiting in a queue. Continue independent work: do not wait, poll,
 retry automatically or start a substitute command.
 
 Incomplete reservations, legacy leases and unconfirmed cleanup block admission.
-An owner's exit does not establish that its descendants exited. There is no
-automatic stale-owner recovery; inspect ownership and surviving work before
-an explicitly approved recovery. Never delete another run's reservation.
+An owner's exit does not establish that its descendants exited. When a run
+cannot confirm cleanup, it records the processes it still saw (by PID and start
+time) in its reservation. Admission removes that reservation automatically once
+the owner and every recorded process have exited; exited-but-unreaped
+("zombie") processes count as exited. A reservation without that list (for
+example, when process accounting failed) still needs inspection and an
+explicitly approved recovery. Never delete another run's reservation.
+
+On macOS, signalling a process group that holds exiting processes can fail with
+`EPERM`. The runner ignores that error and relies on its accounting after the
+check closes, which still fails the run if any owned process remains.
 
 Timeouts, resource cutoffs, cancellation and incomplete cleanup block later
-checks. A normal local assertion failure also stops the selection; comprehensive
-CI can collect independent assertion failures. No run automatically retries.
-Ask before retrying, increasing limits or launching a replacement job.
+checks in that run. A normal local assertion failure also stops the selection;
+comprehensive CI can collect independent assertion failures. No run
+automatically retries. Ask before retrying, increasing limits or launching a
+replacement job; when the user cannot answer, record the evidence as not
+verified and continue independent in-scope work (see `code-verification`).
 
 Each run writes a separate `reports/checks/<run-id>/` directory. Results include
 the selected command, status, cutoff policy and sampled resource peaks.

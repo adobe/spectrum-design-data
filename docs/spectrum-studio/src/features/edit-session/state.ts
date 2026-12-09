@@ -18,6 +18,7 @@ import {
 } from "../styles/state";
 import { upgradeCanonicalTokenIdentities } from "./canonicalIdentityUpgrade";
 import { createScopedStyleCatalog } from "../components/scopedStyleCatalog";
+import { assertComponentVisualSources } from "../components/visualModel";
 import { reconcileStyleSource } from "../styles/artifacts";
 import { tokenIdentity } from "../tokens/canonicalIdentity";
 import {
@@ -719,9 +720,14 @@ export function assertStoredSnapshot(
     );
   }
   assertComponentDocument(value.components, value.taxonomy);
+  assertComponentVisualSources(
+    value.components.components,
+    value.structures.structures,
+    value.styles?.recipes ?? [],
+  );
   if (
     value.components.components.some(
-      (component) => component.assignments.length,
+      (component) => component.assignments.length || component.visual,
     )
   ) {
     assertComponentReferences(
@@ -1195,7 +1201,7 @@ registerAuthoringGuard("component-dependencies", (get, updates) => {
   if (
     !updates.has("components") &&
     !get(componentsDocumentAtom).components.some(
-      (component) => component.assignments.length,
+      (component) => component.assignments.length || component.visual,
     )
   )
     return;
@@ -1226,6 +1232,11 @@ registerAuthoringGuard("component-dependencies", (get, updates) => {
   )
     return;
   const components = candidate.components ?? get(componentsDocumentAtom);
+  assertComponentVisualSources(
+    components.components,
+    candidate.structures?.structures ?? [],
+    candidate.styles?.recipes ?? [],
+  );
   assertComponentDocument(components, candidate.taxonomy);
   assertComponentReferences(
     components,

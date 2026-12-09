@@ -236,9 +236,7 @@ test("Accessory item pairings and group layout match XS through XL in the real s
     ["Accessory workflow item", [10, 12, 14, 16, 18], [2, 2, 3, 5, 7]],
   ] as const) {
     await selectStructure(page, name);
-    await page
-      .getByRole("radio", { name: "Permutations", exact: true })
-      .click();
+    await page.getByRole("radio", { name: "Grid", exact: true }).click();
     for (const [index, size] of sizes.entries()) {
       const region = page.locator(`.structurePermutation[data-size="${size}"]`);
       const root = region.locator(".structurePreview:not([aria-hidden])");
@@ -260,7 +258,7 @@ test("Accessory item pairings and group layout match XS through XL in the real s
     await page.getByRole("radio", { name: "Design", exact: true }).click();
   }
   await selectStructure(page, "Accessory");
-  await page.getByRole("radio", { name: "Permutations", exact: true }).click();
+  await page.getByRole("radio", { name: "Grid", exact: true }).click();
   for (const [index, size] of sizes.entries()) {
     const root = page.locator(
       `.structurePermutation[data-size="${size}"] .structurePreview:not([aria-hidden])`,
@@ -292,9 +290,7 @@ test("Accessory item pairings and group layout match XS through XL in the real s
     });
     if (!(await second.isChecked())) await second.press("Space");
     const stored = await record(page);
-    await page
-      .getByRole("radio", { name: "Permutations", exact: true })
-      .click();
+    await page.getByRole("radio", { name: "Grid", exact: true }).click();
     for (const [index, size] of sizes.entries()) {
       const root = page.locator(
         `.structurePermutation[data-size="${size}"] .structurePreview:not([aria-hidden])`,

@@ -12,6 +12,7 @@ import { BINDABLE_PARAMETER_RANGES } from "../modes/parameters";
 import { RADIUS_DEFAULTS } from "./defaults";
 import { RADIUS_SCHEMA_VERSION } from "./model";
 import { dimensionPublicationUpdates } from "../scales/foundationPublicationState";
+import { modeParameterValuesAtom } from "../modes/parameterValues";
 
 const foundation = createDimensionFoundationState({
   key: "foundations/radius",
@@ -19,6 +20,7 @@ const foundation = createDimensionFoundationState({
   defaults: RADIUS_DEFAULTS,
   tokenPrefix: "radius",
   customIdPrefix: "radius-scale-custom",
+  modeValues: (get) => get(modeParameterValuesAtom),
   related: (get, previous, next, taxonomy) =>
     dimensionPublicationUpdates("radius", get, previous, next, taxonomy),
 });

@@ -5,6 +5,9 @@ description: How spectrum-studio relates to the canonical design-data and specif
 
 # Design-data contract
 
+How components map to recipe `when` and `priority`, relationships and
+declarations is in `component-model` and `docs/component-editor-plan.md`.
+
 Studio lives at `docs/spectrum-studio` in this monorepo. Its reference data and
 specification are `packages/design-data` and `packages/design-data-spec`.
 The [master migration plan](../../../docs/master-migration-plan.md) defines the

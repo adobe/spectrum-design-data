@@ -30,6 +30,36 @@ export interface VariantProperty {
 
 export type OptionProperty = BooleanProperty | VariantProperty;
 
+const plainObject = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === "object" && !Array.isArray(value);
+const classificationShape = (value: unknown) =>
+  plainObject(value) &&
+  Object.values(value).every(
+    (entry) =>
+      typeof entry === "string" ||
+      (Array.isArray(entry) && entry.every((id) => typeof id === "string")),
+  );
+/** Checks the stored shape of a property; meaning is checked by its owner. */
+export const isOptionPropertyShape = (
+  value: unknown,
+): value is OptionProperty =>
+  plainObject(value) &&
+  typeof value.id === "string" &&
+  typeof value.name === "string" &&
+  (value.kind === "boolean"
+    ? typeof value.defaultValue === "boolean"
+    : value.kind === "variant" &&
+      classificationShape(value.classification) &&
+      typeof value.defaultOptionId === "string" &&
+      Array.isArray(value.options) &&
+      value.options.every(
+        (option: unknown) =>
+          plainObject(option) &&
+          typeof option.id === "string" &&
+          typeof option.name === "string" &&
+          classificationShape(option.classification),
+      ));
+
 export function classificationIssues(
   classification: Classification,
   taxonomy: TaxonomyDocument,

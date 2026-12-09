@@ -3,7 +3,7 @@ import { atom, type Getter } from "jotai";
 import { persistedAtom } from "../../state/persist";
 import { rulesAtom } from "../logic/library";
 import { scaleTypesAtom } from "../logic/scaleTypeLibrary";
-import { modeParameterValuesAtom } from "../modes/parameterValues";
+import type { ModeParameterValues } from "../modes/parameterResolution";
 import {
   dimensionScaleSlug,
   generateDimensionScale,
@@ -64,6 +64,12 @@ export interface DimensionFoundationOptions<Version extends number> {
   tokenPrefix: string;
   /** Prefix for ids of scales added by the user. */
   customIdPrefix: string;
+  /**
+   * Reads the active mode parameter values. Passed in by each foundation so
+   * this shared module does not import mode state, which loads presets and
+   * the dimension foundations themselves.
+   */
+  modeValues: (get: Getter) => ModeParameterValues;
   /** Upgrades documents saved under an older schema version. */
   migrate?: (
     data: unknown,
@@ -171,7 +177,7 @@ export function createDimensionFoundationState<Version extends number>(
       ? [...get(rulesAtom), ...document.pendingRules]
       : get(rulesAtom);
     const scaleTypes = get(scaleTypesAtom);
-    const modeValues = get(modeParameterValuesAtom);
+    const modeValues = options.modeValues(get);
     const taxonomy = get(taxonomyDocumentAtom);
     return document.scales.map((scale) => ({
       scale,

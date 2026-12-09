@@ -1,7 +1,12 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { atom } from "jotai";
 
-export const DESCRIBED_PAGES = ["foundations", "structures", "styles"] as const;
+export const DESCRIBED_PAGES = [
+  "foundations",
+  "structures",
+  "styles",
+  "components",
+] as const;
 export type DescribedPage = (typeof DESCRIBED_PAGES)[number];
 
 export interface PageDescriptionsDocument {
@@ -18,6 +23,7 @@ export const PAGE_DESCRIPTION_DEFAULTS: PageDescriptionsDocument = {
       "Reusable layout objects that combine foundations into the shapes components are built from.",
     styles:
       "Named visual treatments, such as color roles and typography styles, that components apply to their parts.",
+    components: "The building blocks for product interfaces",
   },
 };
 

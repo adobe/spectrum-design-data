@@ -534,6 +534,106 @@ try {
     () => process.kill(Number(readFileSync(cleanupPid, "utf8")), 0),
     { code: "ESRCH" },
   );
+
+  // A failed run that listed its survivors clears itself once they exit.
+  const recoveryLease = join(directory, "recovery-lease");
+  const self = processSamples().find((row) => row.pid === process.pid)!;
+  const failed = acquireCheckLease(recoveryLease);
+  failed.release(false, [{ pid: process.pid, started: self.started }]);
+  const failedOwner = join(recoveryLease, "exclusive/owner.json");
+  const recorded = JSON.parse(readFileSync(failedOwner, "utf8"));
+  assert.deepEqual(recorded.survivors, [
+    { pid: process.pid, started: self.started },
+  ]);
+  writeFileSync(
+    failedOwner,
+    JSON.stringify({ ...recorded, started: "previous process identity" }),
+  );
+  assert.throws(
+    () => acquireCheckLease(recoveryLease),
+    /unconfirmed cleanup/,
+    "A survivor that is still running keeps the reservation.",
+  );
+  const survivorGone = {
+    ...recorded,
+    started: "previous process identity",
+    survivors: [
+      { pid: process.pid, started: "exited process" },
+      { pid: 2 ** 30, started: "zombie" },
+    ],
+  };
+  writeFileSync(failedOwner, JSON.stringify(survivorGone));
+  const withZombie = () => [
+    ...processSamples(),
+    {
+      pid: 2 ** 30,
+      parent: 1,
+      group: 2 ** 30,
+      rssBytes: 0,
+      started: "zombie",
+      zombie: true,
+    },
+  ];
+  const recovered = acquireCheckLease(recoveryLease, withZombie);
+  assert.equal(
+    JSON.parse(readFileSync(failedOwner, "utf8")).runId,
+    recovered.runId,
+    "Exited and zombie survivors no longer hold the reservation.",
+  );
+  recovered.release();
+  const unlisted = acquireCheckLease(recoveryLease);
+  unlisted.release(false);
+  const unlistedOwner = join(recoveryLease, "exclusive/owner.json");
+  writeFileSync(
+    unlistedOwner,
+    JSON.stringify({
+      ...JSON.parse(readFileSync(unlistedOwner, "utf8")),
+      started: "previous process identity",
+    }),
+  );
+  assert.throws(
+    () => acquireCheckLease(recoveryLease),
+    /unconfirmed cleanup/,
+    "Without a survivor list the reservation still needs inspection.",
+  );
+  rmSync(join(recoveryLease, "exclusive"), { recursive: true });
+
+  // An exited-but-unreaped process in the check's group is not a survivor.
+  let fixtureRoot: number | undefined;
+  const zombieRun = await runChecks(
+    [node("zombie-fixture", "setTimeout(()=>{},200)")],
+    {
+      cwd: directory,
+      logDirectory: join(directory, "zombie-fixture"),
+      leaseDirectory: recoveryLease,
+      sample: () => {
+        const rows = processSamples();
+        fixtureRoot ??= rows.find(
+          (row) => row.parent === process.pid && row.group === row.pid,
+        )?.pid;
+        return fixtureRoot
+          ? [
+              ...rows,
+              {
+                pid: 2 ** 30,
+                parent: 1,
+                group: fixtureRoot,
+                rssBytes: 0,
+                started: "zombie",
+                zombie: true,
+              },
+            ]
+          : rows;
+      },
+    },
+  );
+  assert(fixtureRoot, "The fixture process was observed.");
+  assert.equal(
+    zombieRun.results[0].status,
+    "passed",
+    zombieRun.results[0].reason,
+  );
+  acquireCheckLease(recoveryLease).release();
   console.log(
     "Admission ownership, conservative resource/log cutoffs, whole-run stopping, normal-exit cleanup and browser policy passed.",
   );

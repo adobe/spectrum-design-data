@@ -131,6 +131,22 @@ tasks:
       - "src/value_resolution.rs"
       - "/sdk/core/src/value_resolution.rs"
 
+  test-source:
+    command: [pnpm, ava, test/source.test.js, test/render.test.js]
+    deps:
+      - build
+    inputs:
+      - "test/source.test.js"
+      - "test/render.test.js"
+      - "src/dataset_source.rs"
+      - "src/dataset.rs"
+      - "/packages/design-data/mode-sets/*.json"
+      - "/packages/design-data/components/action-button.json"
+      - "/packages/design-data/relationships/action-button.json"
+      - "/packages/design-data/visuals/action-button.json"
+      - "/packages/design-data/icons/*.json"
+      - "/packages/design-data/behaviors/**/*.json"
+
   test-build-tool:
     command: [pnpm, ava, test/build-tool.test.js]
     inputs:

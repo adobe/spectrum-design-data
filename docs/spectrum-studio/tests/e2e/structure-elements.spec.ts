@@ -453,7 +453,7 @@ test("Ordered insertion, token binding and five-size previews preserve the compl
     working.structures!.structures[0].elements!.map((element) => element.kind),
   ).toEqual(["workflowIcon", "text", "uiIcon", "visual", "bar"]);
   expect(buildTshirtArtifacts(working)).toEqual(before);
-  await page.getByRole("radio", { name: "Permutations", exact: true }).click();
+  await page.getByRole("radio", { name: "Grid", exact: true }).click();
   for (const sizeName of [
     "Extra small",
     "Small",
@@ -662,7 +662,7 @@ test("A Custom preview-only rule applies without emitted rows and keeps its enab
   expect(current.structures!.structures[0].conceptId).toBe(baseId);
   expect(current.structures!.structures[0].generation!.nameRef).toBeUndefined();
   expect(buildTshirtArtifacts(current).tokens).toHaveLength(0);
-  await page.getByRole("radio", { name: "Permutations", exact: true }).click();
+  await page.getByRole("radio", { name: "Grid", exact: true }).click();
   const small = page
     .getByRole("region", { name: "Small", exact: true })
     .locator('[data-component="StructurePreview"] [data-element-kind="text"]');

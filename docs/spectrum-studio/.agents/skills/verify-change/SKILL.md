@@ -53,8 +53,14 @@ Its cutoffs are provisional safety limits, not performance baselines.
 ## Stop instead of expanding
 
 - Busy returns "not run" immediately. Continue independent work; do not wait,
-  poll or retry. A resource cutoff, timeout, cancellation or incomplete cleanup blocks later
-  work. Report the reason and ask before retrying or increasing scope/limits.
+  poll or retry. A resource cutoff, timeout, cancellation or incomplete cleanup
+  blocks that evidence: do not retry it or increase scope/limits without
+  approval. Mark it not verified and keep doing in-scope work that does not
+  depend on it.
+- When the user cannot answer (for example in autopilot), do not stop at the
+  first approval or blocked check. Batch every pending approval and unverified
+  item into one list in the final report. Stop the task only when all remaining
+  work depends on the blocked evidence or the device is sluggish.
 - Do not launch another job, background agent, duplicate server or repository
   copy to get around a blocked run.
 - A failing check does not authorize an unrelated fix or expensive baseline.

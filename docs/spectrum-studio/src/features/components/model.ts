@@ -2,6 +2,8 @@
 import { v4 as uuid } from "uuid";
 import type { TaxonomyNameReference } from "../taxonomy/naming";
 import { kebabCaseNameFormatter } from "../taxonomy/formatting";
+import type { ComponentVisualData } from "./visualModel";
+import type { ComponentEditorData } from "./editorModel";
 
 export type JsonValue =
   | string
@@ -87,6 +89,9 @@ export type ComponentAssignment = AssignmentFields &
   ({ value: LiteralValue; $ref?: never } | { $ref: string; value?: never });
 export interface ComponentRecord {
   id: string;
+  visual?: ComponentVisualData;
+  /** Layers, structure settings, differences, exceptions and not-allowed rules. */
+  editor?: ComponentEditorData;
   catalogId?: string;
   declaration: ComponentDeclaration;
   identities: {

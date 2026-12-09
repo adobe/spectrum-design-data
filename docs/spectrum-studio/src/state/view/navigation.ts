@@ -4,6 +4,7 @@ import {
   foundationDetailOpenAtom,
   selectedStyleTypeAtom,
   structureDetailOpenAtom,
+  componentDetailOpenAtom,
 } from "./authoringPages";
 
 const currentPageAtom = atom("home");
@@ -19,6 +20,7 @@ export const activePageAtom = atom(
     if (leaving === page) return;
     if (leaving === "foundations") set(foundationDetailOpenAtom, false);
     if (leaving === "structures") set(structureDetailOpenAtom, false);
+    if (leaving === "components") set(componentDetailOpenAtom, false);
     if (leaving === "styles") set(selectedStyleTypeAtom, null);
     set(currentPageAtom, page);
   },

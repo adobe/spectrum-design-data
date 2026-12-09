@@ -5,6 +5,8 @@ description: Choose the right UI component in spectrum-studio before writing any
 
 # Component catalog
 
+The component editor's reuse map is in `docs/component-editor-plan.md`.
+
 Before using a React Spectrum S2 component, check this list. If a project
 component fits, use it. If nothing fits, **ask the user** before creating a new
 component, and ask whether they want a Storybook story (see

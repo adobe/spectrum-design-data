@@ -12,6 +12,7 @@ import { SPACING_SCALE_TYPE_ID } from "../scales/scaleType";
 import { SIZE_DEFAULTS } from "./defaults";
 import { SIZE_SCHEMA_VERSION } from "./model";
 import { dimensionPublicationUpdates } from "../scales/foundationPublicationState";
+import { modeParameterValuesAtom } from "../modes/parameterValues";
 
 const foundation = createDimensionFoundationState({
   key: "foundations/size",
@@ -19,6 +20,7 @@ const foundation = createDimensionFoundationState({
   defaults: SIZE_DEFAULTS,
   tokenPrefix: "size",
   customIdPrefix: "size-scale-custom",
+  modeValues: (get) => get(modeParameterValuesAtom),
   related: (get, previous, next, taxonomy) =>
     dimensionPublicationUpdates("size", get, previous, next, taxonomy),
   migrate: (data, fromVersion) =>

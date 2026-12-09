@@ -145,6 +145,39 @@
           "default": false
         }
       },
+      "anatomy": [
+        {
+          "name": "container",
+          "description": "Rounded background that holds the icon, progress circle, label, and hold icon.",
+          "required": true,
+          "contains": [
+            "icon",
+            "progress",
+            "label",
+            "hold-icon"
+          ]
+        },
+        {
+          "name": "icon",
+          "description": "Workflow icon shown before the label."
+        },
+        {
+          "name": "progress",
+          "description": "Progress indicator shown in place of the icon and label while an action is pending."
+        },
+        {
+          "name": "label",
+          "description": "Text label."
+        },
+        {
+          "name": "hold-icon",
+          "description": "Corner triangle that signals a popover menu opens on hold."
+        },
+        {
+          "name": "focus-indicator",
+          "description": "Outline drawn outside the container for keyboard focus."
+        }
+      ],
       "states": [
         {
           "name": "hover",
@@ -185,79 +218,16 @@
         ]
       }
     },
-    "assignments": [
-      {
-        "id": "cdc540c0-b23e-4d75-9036-97b4a2220dd0",
-        "property": {
-          "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
-          "termId": "b07988e3-0510-4bf5-a531-86ea718b1101"
-        },
-        "description": "App-authored example using Spectrum studio data, not the complete Spectrum relationship matrix.",
-        "$ref": "2a939051-8b8a-4d84-95b8-65350b67122f"
-      },
-      {
-        "id": "a3d26224-1687-409a-a1dc-19d0d0d82e7e",
-        "property": {
-          "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
-          "termId": "b07988e3-0510-4bf5-a531-86ea718b1103"
-        },
-        "description": "App-authored example using Spectrum studio data, not the complete Spectrum relationship matrix.",
-        "$ref": "dde350e7-84b4-4914-85f1-e72c9f299876"
-      },
-      {
-        "id": "b8c8b474-05ca-4901-9c57-faf7dfca3665",
-        "property": {
-          "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
-          "termId": "e809f072-65ad-4189-927c-5348330fc56c"
-        },
-        "description": "App-authored example using Spectrum studio data, not the complete Spectrum relationship matrix.",
-        "$ref": "7c473df4-b44a-410e-9b33-1d13196e7794"
-      },
-      {
-        "id": "edb68386-1441-4b1b-8349-b9706916a4d4",
-        "property": {
-          "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
-          "termId": "31d59200-639b-4c93-8fbf-fc7df5f0ce2a"
-        },
-        "description": "App-authored example using Spectrum studio data, not the complete Spectrum relationship matrix.",
-        "value": 1
-      },
-      {
-        "id": "f46abfed-9d6d-47bb-9450-dee7bb013b0c",
-        "property": {
-          "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
-          "termId": "73d1c87a-7ca9-4f40-9404-8ae65dc26833"
-        },
-        "description": "App-authored example using Spectrum studio data, not the complete Spectrum relationship matrix.",
-        "$ref": "a8c6363c-5297-41e3-ad76-1b6d0d3a3cc9"
-      },
-      {
-        "id": "58ae75d0-f68b-497e-b2ed-78557339b2ba",
-        "property": {
-          "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
-          "termId": "b07988e3-0510-4bf5-a531-86ea718b1101"
-        },
-        "options": {
-          "size": "s"
-        },
-        "description": "App-authored example using Spectrum studio data, not the complete Spectrum relationship matrix.",
-        "value": "24px"
-      },
-      {
-        "id": "f3f81c8e-4c6d-44e4-aff2-61914601473c",
-        "property": {
-          "categoryId": "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a",
-          "termId": "b07988e3-0510-4bf5-a531-86ea718b1101"
-        },
-        "options": {
-          "size": "m"
-        },
-        "description": "App-authored example using Spectrum studio data, not the complete Spectrum relationship matrix.",
-        "value": "32px"
-      }
-    ],
+    "assignments": [],
     "identities": {
-      "parts": {},
+      "parts": {
+        "container": "240e9c96-5648-4c12-bfd2-861f89fe06f7",
+        "icon": "c7de84aa-d468-4802-a009-5c66858bec8a",
+        "progress": "bb145318-2a84-4ac3-9db3-47df667a174e",
+        "label": "9b897a04-5081-4029-99ef-2de6b88344f5",
+        "hold-icon": "157c0400-0009-425c-a4d0-3967286af3d6",
+        "focus-indicator": "45e0965c-7c0b-4b6a-87ef-eee9fd00d7fc"
+      },
       "options": {
         "label": "3559d597-d817-4244-94d0-75e59202619e",
         "hideLabel": "e41314fe-6b74-468a-a35b-583cd5e6ba03",

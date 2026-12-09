@@ -53,6 +53,26 @@ import {
   assertEditorPreviewKind,
   type EditorPreviewKind,
 } from "./editorPreviewKinds";
+import {
+  componentVisualData,
+  emptyComponentPreview,
+} from "../components/visualModel";
+import {
+  projectComponentVisualSample,
+  type ComponentVisualSample,
+} from "../components/visualProjection";
+import type { ComponentVisualRender } from "../components/visualRuntime";
+import {
+  componentEditorData,
+  componentEditorSamples,
+  type ComponentEditorView,
+} from "../components/editorSamples";
+import type { Selection } from "../components/editorModel";
+import type { JsonObject } from "../components/model";
+import { structureCanvasGrid } from "../structures/canvasGrid";
+import { resolveCompositionResult } from "../structures/composition";
+import { styleLibraryArtifactsAtom, stylesDocumentAtom } from "../styles/state";
+import { contextForModes, modeSetDefaultMode } from "../modes/combinations";
 
 export interface EditorPreviewInput {
   kind: EditorPreviewKind;
@@ -60,6 +80,14 @@ export interface EditorPreviewInput {
   selection: ExtractAtomValue<typeof modeSelectionAtom>;
   overrides: PreviewOverrides;
   selectedId: string | null;
+  componentPreview?: { label: string; states: string[]; icon?: string };
+  /** Set by the component editor: draws its editor data instead of the old visual data. */
+  componentEditor?: { view: ComponentEditorView; selection: Selection };
+}
+
+/** Loaded outside the synchronous computation (the worker imports it lazily). */
+export interface EditorPreviewExtras {
+  componentRecipe?: JsonObject;
 }
 
 export interface StructurePreviewReferencesCache {
@@ -70,11 +98,139 @@ export interface StructurePreviewReferencesCache {
 export function computeEditorPreview(
   input: EditorPreviewInput,
   referencesCache?: StructurePreviewReferencesCache,
+  extras: EditorPreviewExtras = {},
 ) {
   assertEditorPreviewKind(input.kind);
   const store = createNumericValidationStore(input.source);
   store.set(modeSelectionAtom, input.selection);
   store.set(previewOverridesAtom, input.overrides);
+  if (input.kind === "components") {
+    const component = input.source.components?.components.find(
+      (entry) => entry.id === input.selectedId,
+    );
+    if (!component) throw new Error("This component is unavailable.");
+    const axes = store.get(modeSetsAtom).filter((axis) => axis.modes.length);
+    const context = contextForModes(
+      axes,
+      axes.map(
+        (axis) =>
+          axis.modes.find((mode) => mode.id === input.selection[axis.id]) ??
+          modeSetDefaultMode(axis)!,
+      ),
+    );
+    const mode = Object.fromEntries(
+      Object.entries(context).map(([key, value]) => [key, String(value)]),
+    );
+    if (input.componentEditor) {
+      const data = componentEditorData(component, extras.componentRecipe);
+      const result = componentEditorSamples(
+        component,
+        data.editor,
+        extras.componentRecipe,
+        input.componentEditor,
+      );
+      return {
+        kind: "components" as const,
+        samples: result.samples as ComponentVisualSample[],
+        references: [] as ExtractAtomValue<typeof primitiveReferencesAtom>,
+        mode,
+        label:
+          input.componentPreview?.label ??
+          component.declaration.displayName ??
+          component.declaration.name,
+        states: input.componentPreview?.states ?? [],
+        icon: input.componentPreview?.icon,
+        components: [component.declaration as unknown as JsonObject],
+        issues: [...data.issues, ...result.issues],
+        renders: null as ComponentVisualRender[] | null,
+      };
+    }
+    const editor = componentVisualData(component);
+    const references = store.get(primitiveReferencesAtom);
+    const catalog = store.get(structuresDocumentAtom).structures;
+    const structureBundles = new Map<
+      string,
+      ExtractAtomValue<typeof focusedTshirtArtifactsAtom>
+    >();
+    const hasStyle = [editor.parts, ...Object.values(editor.differences)].some(
+      (parts) => Object.values(parts).some((part) => part.styleId),
+    );
+    const styles = hasStyle
+      ? store.get(styleLibraryArtifactsAtom)
+      : { rows: [], issues: [] };
+    const samples: ComponentVisualSample[] = structureCanvasGrid(
+      editor.properties,
+      emptyComponentPreview,
+    ).flatMap((column) =>
+      column.cells.map((cell) => ({
+        key: cell.key,
+        column: column.label,
+        label: cell.label,
+        preview: { ...cell.preview, activePropertyId: column.propertyId },
+        ...projectComponentVisualSample(
+          component,
+          { ...cell.preview, activePropertyId: column.propertyId },
+          {
+            references,
+            styles: store.get(stylesDocumentAtom).recipes,
+            styleRows: styles.rows,
+            styleIssues: styles.issues,
+            structure(id, size) {
+              const source = catalog.find((entry) => entry.conceptId === id);
+              if (!source)
+                return {
+                  styles: {},
+                  issues: ["The bound Structure is unavailable."],
+                };
+              if (!structureBundles.has(id)) {
+                store.set(selectedStructureIdAtom, id);
+                structureBundles.set(id, store.get(focusedTshirtArtifactsAtom));
+              }
+              const generation = structureBundles.get(id);
+              const result = resolveCompositionResult(
+                source,
+                catalog,
+                references,
+                store.get(rulesAtom),
+                generation?.status === "ready" ? generation.bundle : undefined,
+                input.selection,
+                size,
+              );
+              return result.status === "ready"
+                ? {
+                    styles: result.value.resolved.styles,
+                    issues: [
+                      ...result.value.issues,
+                      ...result.value.warnings,
+                      ...(result.value.children.length
+                        ? [
+                            "Only this Structure's root layout is bound; its child layers are not inserted.",
+                          ]
+                        : []),
+                      ...Object.values(result.value.resolved.issues).filter(
+                        (issue): issue is string => !!issue,
+                      ),
+                    ],
+                  }
+                : { styles: {}, issues: [result.error] };
+            },
+          },
+        ),
+      })),
+    );
+    return {
+      kind: "components" as const,
+      samples,
+      references,
+      mode,
+      label: input.componentPreview?.label ?? "Action button",
+      states: input.componentPreview?.states ?? [],
+      icon: input.componentPreview?.icon,
+      components: undefined as JsonObject[] | undefined,
+      issues: [] as string[],
+      renders: null as ComponentVisualRender[] | null,
+    };
+  }
   if (
     input.kind === "spacing" ||
     input.kind === "size" ||

@@ -7,6 +7,8 @@ description: How Styles work in spectrum-studio. Use when touching Styles (text,
 
 # Styles
 
+Components apply styles by id; see `component-model`.
+
 Code: `src/features/styles/`. UI: `src/panels/styles/`, `src/views/styles/`, composed in
 `src/pages/Design.tsx`. Structures is the reference editor; follow `editor-experience` for any
 editor change and keep `panels/styles/editorDefinition.ts` current.

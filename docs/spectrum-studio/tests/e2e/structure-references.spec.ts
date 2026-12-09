@@ -306,7 +306,7 @@ test("A source gap edit propagates once, and missing child sizes visibly fall ba
     "gap",
     `${gap.value}px`,
   );
-  await page.getByRole("radio", { name: "Permutations", exact: true }).click();
+  await page.getByRole("radio", { name: "Grid", exact: true }).click();
   const small = page.getByRole("region", { name: "Small", exact: true });
   await expect(small).toContainText("Text: S is unavailable; showing M.");
   await expect(
@@ -364,7 +364,7 @@ test("Nested Hug and Fill constraints use the parent content box in Design and e
     });
   expect(geometry.maximum).toBeCloseTo(geometry.available, 1);
   expect(geometry.minimum).toBeGreaterThan(0);
-  await page.getByRole("radio", { name: "Permutations", exact: true }).click();
+  await page.getByRole("radio", { name: "Grid", exact: true }).click();
   await expect(
     page.locator(".structurePermutationStage .structureModule"),
   ).toHaveCount(5);

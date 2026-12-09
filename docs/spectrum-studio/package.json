@@ -63,6 +63,7 @@
     "test:structure-references": "tsx tests/structure-references.ts",
     "test:structure-padding-icons": "tsx tests/structure-padding-icons.ts",
     "test:home-quick-links": "tsx tests/home-quick-links.ts",
+    "test:component-editor-draft": "tsx tests/component-editor-draft.ts",
     "test:category-icons": "tsx scripts/spectrum-icon-catalog.ts --check && tsx tests/category-icons.ts",
     "check:category-icons": "tsx scripts/check-category-icons.ts",
     "test:structure-elements": "tsx tests/structure-elements.ts",

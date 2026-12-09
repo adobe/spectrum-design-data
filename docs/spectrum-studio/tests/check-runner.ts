@@ -170,7 +170,9 @@ try {
     ["cancelled", "blocked"],
   );
   assert.equal(process.listenerCount("SIGTERM"), previousListeners);
-  const interruptCleanup = setTimeout(() => process.emit("SIGTERM"), 100);
+  // Fire after the 20ms timeout even when process sampling slows setup, while
+  // its 250ms cleanup is still running.
+  const interruptCleanup = setTimeout(() => process.emit("SIGTERM"), 200);
   const interruptedTimeout = await runChecks(
     [
       {

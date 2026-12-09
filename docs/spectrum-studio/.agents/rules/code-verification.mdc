@@ -41,10 +41,16 @@ deadline covers the whole selection. Add `--heavy-approved` and, for broader
 scope, `--scope-approved` only after the corresponding user permission.
 
 Busy means not run: continue independent work without waiting, polling or
-retrying. A timeout, resource cutoff or incomplete cleanup stops work;
-approval is required before retrying or increasing limits. Do not create a
-replacement job or subagent. Native monitoring and optional client hooks do not
-provide an OS-level memory guarantee; see `docs/agent-execution.md`.
+retrying. A timeout, resource cutoff or incomplete cleanup blocks that
+evidence, not the whole task: do not retry it or increase limits without
+approval, and do not create a replacement job or subagent. Record it as not
+verified and continue in-scope work that does not depend on it. If the user
+cannot answer (for example `ask_user` reports them unavailable in autopilot),
+do not stop: collect every pending approval and blocked check in one list in the
+final report. Stop the whole task only when all remaining work depends on the
+blocked evidence or the device is sluggish. Native monitoring and optional
+client hooks do not provide an OS-level memory guarantee; see
+`docs/agent-execution.md`.
 
 ## Search and resource limits
 

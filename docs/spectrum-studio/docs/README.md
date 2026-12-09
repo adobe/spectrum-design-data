@@ -53,6 +53,8 @@ How a built feature works. Read when working in that area.
 | [structure-element-templates.md](structure-element-templates.md)       | Structure element templates                                |
 | [styles.md](styles.md)                                                 | Style recipes, shared rule outputs and semantic tokens     |
 | [component-sizing.md](component-sizing.md)                             | Scale modes and independent sizing baselines               |
+| [component-model.md](component-model.md) | Component model: objects, decisions, value resolution |
+| [component-editor-plan.md](component-editor-plan.md) | Component editor phases, reuse map, performance rules |
 | [token-alignment-workflow.md](token-alignment-workflow.md)             | Reviewed token-family alignment, naming and color baseline |
 
 ## Hashed evidence pin
@@ -72,6 +74,7 @@ Plans that were done are in [archive/](archive/README.md). The gap register and
 | [rfcs/classification-standard-and-migration.md](rfcs/classification-standard-and-migration.md)   | LTAX-011                                                                     |
 | [rfcs/foundation-recipes-and-stable-identity.md](rfcs/foundation-recipes-and-stable-identity.md) | Recipe storage and UUID-preserving migration proposal; DEBT-017 remains open |
 | [rfcs/portable-structures.md](rfcs/portable-structures.md)                                       | LTAX-013; local Structure authoring contract and separate upstream proposal  |
+| [rfcs/live-component-rendering.md](rfcs/live-component-rendering.md)                           | Local SDK input enhancement for live component rendering; Studio integration remains separate |
 | [rfcs/token-tiers-and-category-scope.md](rfcs/token-tiers-and-category-scope.md)                 | LTAX-021; conceptual token tiers and tier-scoped Registry categories         |
 | [rfcs/deletion-and-deprecation.md](rfcs/deletion-and-deprecation.md)                             | LTAX-024; shipped-item deletes, rename/deprecate paths and lifecycle data    |
 | [rfcs/design-data-token-file-layout.md](rfcs/design-data-token-file-layout.md)                   | Local draft; tier/subject token files used by the practice copy in `data/`   |

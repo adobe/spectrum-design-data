@@ -17,6 +17,14 @@ export interface ProcessSample {
   group: number;
   rssBytes: number;
   started: string;
+  /** Exited but not yet reaped: holds no resources and cannot be signalled. */
+  zombie?: boolean;
+}
+
+/** A process that remained after cleanup, identified by PID and start time. */
+export interface CleanupSurvivor {
+  pid: number;
+  started: string;
 }
 
 export function processSamples(): ProcessSample[] {
@@ -45,7 +53,7 @@ export function processSamples(): ProcessSample[] {
       started: String(row.CreationDate),
     }));
   }
-  return execFileSync("ps", ["-axo", "pid=,ppid=,pgid=,rss=,lstart="], {
+  return execFileSync("ps", ["-axo", "pid=,ppid=,pgid=,rss=,stat=,lstart="], {
     encoding: "utf8",
     timeout: 3000,
     maxBuffer: 8 * 1024 * 1024,
@@ -54,14 +62,17 @@ export function processSamples(): ProcessSample[] {
     .trim()
     .split("\n")
     .map((line) => {
-      const match = /^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(.+)$/.exec(line);
+      const match = /^\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(.+)$/.exec(
+        line,
+      );
       if (!match) throw new Error("Cannot read process resource accounting.");
       return {
         pid: Number(match[1]),
         parent: Number(match[2]),
         group: Number(match[3]),
         rssBytes: Number(match[4]) * 1024,
-        started: match[5],
+        started: match[6],
+        ...(match[5].startsWith("Z") && { zombie: true }),
       };
     });
 }
@@ -112,6 +123,22 @@ interface LeaseOwner {
   reservedBytes: number;
   checks: readonly string[];
   cleanupConfirmed?: false;
+  /** Present only when accounting listed what remained after cleanup. */
+  survivors?: readonly CleanupSurvivor[];
+}
+
+function validSurvivors(value: unknown): value is CleanupSurvivor[] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (row) =>
+        row &&
+        Number.isSafeInteger(row.pid) &&
+        row.pid > 0 &&
+        typeof row.started === "string" &&
+        row.started,
+    )
+  );
 }
 
 export type CheckResourceClass = "small" | "heavy" | "build" | "ci";
@@ -135,7 +162,13 @@ export function acquireCheckLease(
     reservedBytes?: number;
     checks?: readonly string[];
   } = {},
-): { runId: string; release: (cleanupConfirmed?: boolean) => void } {
+): {
+  runId: string;
+  release: (
+    cleanupConfirmed?: boolean,
+    survivors?: readonly CleanupSurvivor[],
+  ) => void;
+} {
   const resourceClass = options.resourceClass ?? "heavy";
   const maximum =
     resourceClass === "small"
@@ -241,12 +274,27 @@ export function acquireCheckLease(
         throw new CheckBusyError(
           `Studio checks not run: invalid reservation at ${join(directory, name)}.`,
         );
+      const ownerAlive = samples.some(
+        (row) => row.pid === previous.pid && row.started === previous.started,
+      );
       if (
-        previous.cleanupConfirmed === false ||
-        !samples.some(
-          (row) => row.pid === previous.pid && row.started === previous.started,
+        !ownerAlive &&
+        previous.cleanupConfirmed === false &&
+        validSurvivors(previous.survivors) &&
+        !previous.survivors.some((survivor) =>
+          samples.some(
+            (row) =>
+              row.pid === survivor.pid &&
+              row.started === survivor.started &&
+              !row.zombie,
+          ),
         )
-      )
+      ) {
+        // Every process the failed run listed has since exited.
+        rmSync(join(directory, name), { recursive: true });
+        continue;
+      }
+      if (previous.cleanupConfirmed === false || !ownerAlive)
         throw new CheckBusyError(
           `Studio checks not run: run ${previous.runId} has unconfirmed cleanup at ${join(directory, name)}. Owner exit alone does not prove descendant exit.`,
         );
@@ -281,7 +329,10 @@ export function acquireCheckLease(
   }
   return {
     runId: owner.runId,
-    release: (cleanupConfirmed = true) => {
+    release: (
+      cleanupConfirmed = true,
+      survivors?: readonly CleanupSurvivor[],
+    ) => {
       const ownerPath = join(slot, "owner.json");
       const current: LeaseOwner = JSON.parse(readFileSync(ownerPath, "utf8"));
       if (current.runId !== owner.runId)
@@ -289,7 +340,16 @@ export function acquireCheckLease(
       if (!cleanupConfirmed) {
         writeFileSync(
           ownerPath,
-          JSON.stringify({ ...current, cleanupConfirmed: false }),
+          JSON.stringify({
+            ...current,
+            cleanupConfirmed: false,
+            ...(survivors && {
+              survivors: survivors.map(({ pid, started }) => ({
+                pid,
+                started,
+              })),
+            }),
+          }),
           { mode: 0o600 },
         );
         return;

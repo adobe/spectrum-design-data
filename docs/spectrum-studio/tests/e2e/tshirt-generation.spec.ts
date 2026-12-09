@@ -205,9 +205,7 @@ for (const appearance of ["light", "dark"]) {
     await expect(mediumPreview).toHaveCSS("padding-left", "10px");
     await expect(mediumPreview).toHaveCSS("padding-right", "10px");
     await expect(mediumPreview).toHaveCSS("border-top-left-radius", "8px");
-    await page
-      .getByRole("radio", { name: "Permutations", exact: true })
-      .click();
+    await page.getByRole("radio", { name: "Grid", exact: true }).click();
     for (const size of COMPONENT_SIZES) {
       const rows = expected.semantics.filter(
         (row) =>
@@ -411,7 +409,7 @@ test("Create a reusable rule, stage an application and enable shared size permut
     card(page).getByRole("checkbox", { name: "Large", exact: true }),
   ).toBeChecked();
   await expect.poll(async () => (await cached(page))?.semantics.length).toBe(3);
-  await page.getByRole("radio", { name: "Permutations", exact: true }).click();
+  await page.getByRole("radio", { name: "Grid", exact: true }).click();
   for (const [size, step] of [
     ["s", 400],
     ["m", 500],
@@ -584,7 +582,7 @@ test("Hidden nearest variants preserve exact literals and stable alias transitio
   const expected = buildTshirtArtifacts(snapshot);
   await seed(page, snapshot, "dark", 1100);
   await design(page);
-  await page.getByRole("radio", { name: "Permutations", exact: true }).click();
+  await page.getByRole("radio", { name: "Grid", exact: true }).click();
   await expect(page.locator('[data-size="xs"]')).toContainText(
     "Nearest available targets",
   );

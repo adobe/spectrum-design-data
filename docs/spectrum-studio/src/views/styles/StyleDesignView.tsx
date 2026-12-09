@@ -12,7 +12,7 @@ import {
   TextField,
 } from "@react-spectrum/s2";
 import Delete from "@react-spectrum/s2/icons/Delete";
-import { memo, useCallback, useMemo } from "react";
+import { memo, useCallback, useMemo, useRef } from "react";
 import { useAtom, useAtomValue, useStore } from "jotai";
 import { DesignMetadataPanel } from "../../panels/design/DesignMetadataPanel";
 import {
@@ -87,6 +87,7 @@ import { useCanvasPanZoom } from "../../panels/design/useCanvasPanZoom";
 import "./Styles.css";
 import { useEditorPreview } from "../../features/edit-session/useEditorPreview";
 import { DerivedContentBoundary } from "../../components/DerivedContentBoundary";
+import { ZoomBar } from "../../components/ZoomBar";
 import type { EditorPreviewOutput } from "../../features/edit-session/editorPreviewWork";
 
 export function StyleDesignView({
@@ -297,6 +298,8 @@ const StyleDesignContent = memo(function StyleDesignContent({
       )
       .join(" + ");
   const canvas = useCanvasPanZoom(".stylesSampleButton");
+  const canvasStage = useRef<HTMLDivElement>(null);
+  const canvasContent = useRef<HTMLDivElement>(null);
   const shownOptions = JSON.stringify(selectedOptions);
   const issues = (
     <EditorIssues
@@ -481,17 +484,23 @@ const StyleDesignContent = memo(function StyleDesignContent({
         >
           <div
             className="stylesCanvas"
+            ref={canvasStage}
             data-style-kind={recipe.kind}
             style={surface}
             aria-label={`${name} preview canvas`}
             {...canvas.stageProps}
           >
-            <div className="stylesCanvasViewport" style={canvas.viewportStyle}>
+            <div
+              className="stylesCanvasViewport"
+              ref={canvasContent}
+              style={canvas.viewportStyle}
+            >
               {issues}
               {colors.map((color) => figure(color, false))}
             </div>
           </div>
         </DerivedContentBoundary>
+        <ZoomBar canvas={canvas} stage={canvasStage} content={canvasContent} />
       </div>
       <DesignEditorPanel label="Style properties and appearance">
         <DesignProperties

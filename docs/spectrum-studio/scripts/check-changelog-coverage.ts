@@ -39,7 +39,10 @@ import schema from "../src/data/design-system.schema.json" with { type: "json" }
 // Delete/Undo, Registry term creation and Save/Cancel, with no token output.
 // Pin model shape independently from default values and upstream alignment evidence.
 const reviewedShape =
-  "c1052bd9d012d60e70bb061cceeb44e9a906c6e44da07b3fb59af70ed83d807b";
+  "44810749628420a534abd69963f5aef9f1f30aa9f1cec94c9917cdd6a91c034e";
+// Set from the first approved run of check-changelog-coverage after review.
+const reviewedEditorShape =
+  "4d8c2701d8480e3d6f643bf2ac6efba995238609d8af6191a30a67bde89991a4";
 const schemaMetadata = new Set([
   "title",
   "description",
@@ -59,6 +62,48 @@ function schemaShape(value: unknown): unknown {
     );
   return value;
 }
+function definitionRefs(
+  value: unknown,
+  found = new Set<string>(),
+): Set<string> {
+  if (Array.isArray(value))
+    for (const entry of value) definitionRefs(entry, found);
+  else if (value && typeof value === "object")
+    for (const [key, entry] of Object.entries(value)) {
+      if (
+        key === "$ref" &&
+        typeof entry === "string" &&
+        entry.startsWith("#/definitions/")
+      )
+        found.add(decodeURIComponent(entry.slice("#/definitions/".length)));
+      else definitionRefs(entry, found);
+    }
+  return found;
+}
+/** Definitions reachable from `root` that no other definition reaches. */
+export function editorOnlyDefinitions(
+  definitions: Record<string, object>,
+  root: string,
+) {
+  const closure = (start: Iterable<string>) => {
+    const seen = new Set<string>();
+    const queue = [...start];
+    while (queue.length) {
+      const name = queue.pop()!;
+      if (seen.has(name) || !definitions[name]) continue;
+      seen.add(name);
+      queue.push(...definitionRefs(definitions[name]));
+    }
+    return seen;
+  };
+  const owned = closure([root]);
+  const shared = closure(
+    Object.entries(definitions)
+      .filter(([name]) => !owned.has(name))
+      .flatMap(([, definition]) => [...definitionRefs(definition)]),
+  );
+  return [...owned].filter((name) => !shared.has(name)).sort();
+}
 export function assertChangeSchemaCoverage(value: {
   definitions: Record<string, object>;
 }) {
@@ -74,6 +119,103 @@ export function assertChangeSchemaCoverage(value: {
     );
     return definition.properties;
   };
+  // component-visual-model and component-visual-lifecycle exercise the additive
+  // bindings, stable option targets, field reset, source safety and Save/Cancel.
+  const component = propertiesOf("ComponentRecord");
+  assert.deepEqual(Reflect.get(component, "visual"), {
+    $ref: "#/definitions/ComponentVisualData",
+  });
+  Reflect.deleteProperty(component, "visual");
+  assert.deepEqual(
+    schemaShape(definitions.ComponentVisualData),
+    schemaShape({
+      type: "object",
+      properties: {
+        source: { type: "string", const: "action-button" },
+        properties: {
+          type: "array",
+          items: { $ref: "#/definitions/OptionProperty" },
+        },
+        parts: {
+          type: "object",
+          additionalProperties: { $ref: "#/definitions/ComponentVisualPart" },
+        },
+        differences: {
+          type: "object",
+          additionalProperties: {
+            type: "object",
+            additionalProperties: { $ref: "#/definitions/ComponentVisualPart" },
+          },
+        },
+      },
+      additionalProperties: false,
+      required: ["differences", "parts", "properties", "source"],
+    }),
+  );
+  assert.deepEqual(
+    schemaShape(definitions.ComponentVisualPart),
+    schemaShape({
+      type: "object",
+      properties: {
+        structureId: { type: ["null", "string"] },
+        styleId: { type: ["null", "string"] },
+        styleFamilyId: { type: ["null", "string"] },
+        props: {
+          type: "object",
+          additionalProperties: { $ref: "#/definitions/ComponentVisualValue" },
+        },
+      },
+      additionalProperties: false,
+      required: ["props"],
+    }),
+  );
+  assert.deepEqual(
+    schemaShape(definitions.ComponentVisualValue),
+    schemaShape({
+      anyOf: [
+        {
+          type: "object",
+          properties: { value: { type: ["string", "number"] } },
+          additionalProperties: false,
+          required: ["value"],
+        },
+        {
+          type: "object",
+          properties: { $ref: { type: "string" } },
+          additionalProperties: false,
+          required: ["$ref"],
+        },
+      ],
+    }),
+  );
+  delete definitions.ComponentVisualData;
+  delete definitions.ComponentVisualPart;
+  delete definitions.ComponentVisualValue;
+  // component-editor-model, component-editor-recipe, component-editor-fixtures and
+  // component-editor-lifecycle cover the additive editor field: whole-field Changes,
+  // per-section legacy Changes, field reset, Save/Cancel, reload and unrelated data.
+  assert.deepEqual(schemaShape(Reflect.get(component, "editor")), {
+    $ref: "#/definitions/ComponentEditorData",
+  });
+  Reflect.deleteProperty(component, "editor");
+  const editorOnly = editorOnlyDefinitions(definitions, "ComponentEditorData");
+  const editorShape = createHash("sha256")
+    .update(
+      JSON.stringify(
+        schemaShape(
+          Object.fromEntries(
+            editorOnly.map((name) => [name, definitions[name]]),
+          ),
+        ),
+      ),
+    )
+    .digest("hex");
+  assert.equal(
+    editorShape,
+    reviewedEditorShape,
+    `Component editor fields changed (${editorShape}). Review Changes coverage, reset support and fixtures.`,
+  );
+  for (const name of editorOnly) delete definitions[name];
   assert.deepEqual(
     schemaShape(definitions.TextStyleReference),
     schemaShape({
@@ -119,7 +261,8 @@ export function assertChangeSchemaCoverage(value: {
   ]) {
     assert("anyOf" in color && Array.isArray(color.anyOf));
     const families = color.anyOf.find(
-      (entry) => entry.properties?.kind?.const === "families",
+      (entry: { properties?: { kind?: { const?: string } } }) =>
+        entry.properties?.kind?.const === "families",
     );
     assert(families);
     assert.deepEqual(
@@ -132,6 +275,13 @@ export function assertChangeSchemaCoverage(value: {
           families: {
             type: "object",
             additionalProperties: { type: "string" },
+          },
+          familyValues: {
+            type: "object",
+            additionalProperties: {
+              type: "object",
+              additionalProperties: { type: "number" },
+            },
           },
         },
         additionalProperties: false,
@@ -233,7 +383,7 @@ export function assertChangeSchemaCoverage(value: {
   Reflect.deleteProperty(typography.properties, "fonts");
   assert.deepEqual(Reflect.get(typography.properties, "schemaVersion"), {
     type: "number",
-    const: 11,
+    const: 12,
   });
   Reflect.set(typography.properties, "schemaVersion", {
     type: "number",
@@ -260,14 +410,10 @@ export function assertChangeSchemaCoverage(value: {
       properties: {
         sourceId: { type: "string" },
         conceptId: { type: "string" },
-        name: {
-          type: "object",
-          additionalProperties: { type: ["string", "number"] },
-        },
         rows: { type: "object", additionalProperties: { type: "string" } },
       },
       additionalProperties: false,
-      required: ["conceptId", "name", "rows", "sourceId"],
+      required: ["conceptId", "rows", "sourceId"],
     }),
   );
   const authoring = definitions.TokenAuthoring;

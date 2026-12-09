@@ -42,7 +42,12 @@ const menu = document.components.find(
   (record) => record.declaration.name === "menu",
 )!;
 assert.equal(Object.keys(action.declaration.options!).length, 11);
-assert.equal(action.declaration.anatomy?.length ?? 0, 0);
+assert.equal(action.declaration.anatomy?.length ?? 0, 6);
+assert.equal(
+  action.assignments.length,
+  0,
+  "Imported structures supply the action button's values.",
+);
 assert.equal(Object.keys(menu.declaration.options!).length, 12);
 assert.equal(menu.declaration.anatomy!.length, 11);
 assert.equal(menu.declaration.states!.length, 5);
@@ -85,7 +90,7 @@ cycle.components[1].declaration.anatomy![0].contains = [
 ];
 assert.throws(() => assertComponentDocument(cycle, taxonomy), /cycle/);
 const invalid = structuredClone(document);
-const missingAssignment = invalid.components[0].assignments[0];
+const missingAssignment = invalid.components[1].assignments[0];
 assert.ok(typeof missingAssignment.$ref === "string");
 missingAssignment.$ref = uuid();
 assert.throws(
@@ -119,7 +124,7 @@ assert.equal(
   0,
 );
 const xor = structuredClone(document);
-Object.assign(xor.components[0].assignments[0], { value: "4px" });
+Object.assign(xor.components[1].assignments[0], { value: "4px" });
 assert.throws(() => assertComponentDocument(xor, taxonomy), /invalid/);
 assert(propertyValueIssue("shadow", [{ color: "red" }]));
 assert.equal(
@@ -143,7 +148,7 @@ assert(
   "Preserve and expose the pinned hex-color pattern limitation.",
 );
 const typedReference = structuredClone(document);
-typedReference.components[0].assignments[0].$valueType =
+typedReference.components[1].assignments[0].$valueType =
   "value-types/color.schema.json";
 assert.throws(
   () => assertComponentReferences(typedReference, taxonomy, tokens),

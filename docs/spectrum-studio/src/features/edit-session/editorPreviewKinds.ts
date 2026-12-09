@@ -4,6 +4,7 @@
 export const EDITOR_PREVIEW_KINDS = [
   "styles",
   "structures",
+  "components",
   "spacing",
   "size",
   "radius",

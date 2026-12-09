@@ -100,7 +100,7 @@ test("Design remembers its own compact sections and pasteboard views", async ({
   }
 
   const colors: string[] = [];
-  for (const view of ["Design", "Permutations", "Preview"]) {
+  for (const view of ["Design", "Grid", "Preview"]) {
     const radio = layout.getByRole("radio", { name: view, exact: true });
     await radio.click();
     await expect(radio).toBeChecked();
@@ -117,9 +117,7 @@ test("Design remembers its own compact sections and pasteboard views", async ({
   expect(colors[0]).not.toBe("rgba(0, 0, 0, 0)");
 
   await layout.getByRole("tab", { name: "Elements", exact: true }).click();
-  await layout
-    .getByRole("radio", { name: "Permutations", exact: true })
-    .click();
+  await layout.getByRole("radio", { name: "Grid", exact: true }).click();
   await page
     .getByRole("navigation", { name: "Navigation", exact: true })
     .getByRole("link", { name: "Foundations", exact: true })
@@ -138,7 +136,7 @@ test("Design remembers its own compact sections and pasteboard views", async ({
     layout.getByRole("tab", { name: "Elements", exact: true }),
   ).toHaveAttribute("aria-selected", "true");
   await expect(
-    layout.getByRole("radio", { name: "Permutations", exact: true }),
+    layout.getByRole("radio", { name: "Grid", exact: true }),
   ).toBeChecked();
 
   expect(errors).toEqual([]);

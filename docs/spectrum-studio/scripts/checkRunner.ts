@@ -20,6 +20,7 @@ import {
   processSamples,
   smallCheckBytes,
   type CheckResourceClass,
+  type CleanupSurvivor,
   type ProcessSample,
 } from "./checkResources";
 
@@ -159,6 +160,8 @@ export interface CheckResult {
   peakRssBytes?: number;
   peakProcesses?: number;
   resourceSamples?: number;
+  /** Processes accounting saw after cleanup; absent when accounting failed. */
+  survivors?: CleanupSurvivor[];
 }
 
 export function selectChecks(
@@ -319,7 +322,7 @@ async function executeCheck(
           } else {
             let owned: ProcessSample[];
             try {
-              owned = measure();
+              owned = measure().filter((row) => !row.zombie);
             } catch (failure) {
               // The live ChildProcess still identifies our own process group.
               if (child.exitCode === null && child.signalCode === null)
@@ -342,7 +345,10 @@ async function executeCheck(
           if (
             error instanceof Error &&
             "code" in error &&
-            error.code === "ESRCH"
+            (error.code === "ESRCH" ||
+              // macOS refuses to signal a group holding exiting processes;
+              // the accounting after close still proves whether any remain.
+              (error.code === "EPERM" && process.platform === "darwin"))
           )
             return;
           cleanupFailure = `Child cleanup failed: ${error instanceof Error ? error.message : String(error)}`;
@@ -416,8 +422,10 @@ async function executeCheck(
         if (error) appendLog(`${error.message}\n`);
         cleanUp();
         await cleanup;
+        let survivors: CleanupSurvivor[] | undefined;
         try {
-          const remaining = measure();
+          const remaining = measure().filter((row) => !row.zombie);
+          survivors = remaining.map(({ pid, started }) => ({ pid, started }));
           if (remaining.length)
             cleanupFailure = `Cleanup could not confirm exit of ${remaining.length} owned processes.`;
         } catch (failure) {
@@ -442,6 +450,7 @@ async function executeCheck(
           exitCode: code,
           signal,
           resourceSamples,
+          ...(cleanupFailure && survivors && { survivors }),
           ...(resourceSamples > 0 && { peakRssBytes, peakProcesses }),
           ...(interrupted && { interrupted: true }),
           ...(error || cleanupFailure || resourceFailure || interrupted
@@ -532,6 +541,7 @@ export async function runChecks(
   };
   const deadline = performance.now() + limits.runTimeoutMs;
   let cleanupConfirmed = true;
+  let survivors: CleanupSurvivor[] | undefined;
   try {
     mkdirSync(options.logDirectory, { recursive: true });
     const results: CheckResult[] = [];
@@ -579,8 +589,10 @@ export async function runChecks(
             },
             sample,
           );
-      if (!shouldBlock)
+      if (!shouldBlock) {
         cleanupConfirmed = result.status !== "cleanup-incomplete";
+        survivors = result.survivors;
+      }
       if (result.status === "blocked") writeFileSync(log, `${result.reason}\n`);
       interrupted ||= result.interrupted ?? false;
       if (
@@ -607,6 +619,6 @@ export async function runChecks(
       exitCode: results.some((row) => row.status !== "passed") ? 1 : 0,
     };
   } finally {
-    lease.release(cleanupConfirmed);
+    lease.release(cleanupConfirmed, survivors);
   }
 }

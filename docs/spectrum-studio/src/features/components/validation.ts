@@ -14,6 +14,11 @@ import type {
 } from "./model";
 import { isJsonValue } from "./model";
 import { componentRelationships } from "./projection";
+import {
+  isComponentVisualData,
+  assertComponentVisualProperties,
+} from "./visualModel";
+import { isComponentEditorData } from "./editorModel";
 
 export const COMPONENT_PROFILE = "spectrum-design-data-components-ctr-v1";
 export const COMPONENT_REFERENCE = bundle.metadata.sourceCommit;
@@ -120,7 +125,11 @@ function isRecord(value: unknown): value is ComponentRecord {
         "identities",
         "optionOrder",
         "assignments",
+        "visual",
+        "editor",
       ]) &&
+      (value.visual === undefined || isComponentVisualData(value.visual)) &&
+      (value.editor === undefined || isComponentEditorData(value.editor)) &&
       (value.catalogId === undefined || typeof value.catalogId === "string") &&
       typeof value.id === "string" &&
       idPattern.test(value.id) &&
@@ -190,6 +199,45 @@ export function assertComponentDocument(
     claimed.add(`${kind}:${value}`);
   };
   for (const component of document.components) {
+    if (component.visual) {
+      assertComponentVisualProperties(component.visual);
+      if (taxonomy) {
+        for (const property of component.visual.properties) {
+          if (property.kind !== "variant") continue;
+          if (
+            property.categoryId &&
+            !taxonomy.categories.some(
+              (category) => category.id === property.categoryId,
+            )
+          )
+            throw new Error("A component variant uses this Registry category.");
+          for (const classification of [
+            property.classification,
+            ...property.options.map((option) => option.classification),
+          ])
+            for (const [categoryId, assigned] of Object.entries(
+              classification,
+            )) {
+              const ids = Array.isArray(assigned) ? assigned : [assigned];
+              if (
+                !taxonomy.categories.some(
+                  (category) => category.id === categoryId,
+                ) ||
+                ids.some(
+                  (id) =>
+                    !taxonomy.terms.some(
+                      (term) =>
+                        term.id === id && term.categoryId === categoryId,
+                    ),
+                )
+              )
+                throw new Error(
+                  "A component variant uses this Registry term or category.",
+                );
+            }
+        }
+      }
+    }
     const declaration = component.declaration;
     claim(declaration.name.toLowerCase(), "component name");
     claim(declaration.$id, "document URI");

@@ -1083,9 +1083,7 @@ test("The Panel stays pinned, scrolls at narrow widths and leaves native ComboBo
     ).toBe(true);
     await option.click();
     await field(page, "Default size width").press("Tab");
-    await page
-      .getByRole("radio", { name: "Permutations", exact: true })
-      .click();
+    await page.getByRole("radio", { name: "Grid", exact: true }).click();
     await page.getByRole("radio", { name: "Design", exact: true }).click();
     await expect(panel).toBeVisible();
     await canvas.screenshot({

@@ -11,6 +11,8 @@ import { canonicalJson } from "../design-data/canonicalJson";
 import type { EditSessionSnapshot } from "../edit-session/state";
 import type { Ratio } from "./model";
 import { ratio } from "./summaries";
+import { computeEditorPreview } from "../edit-session/editorPreviewWork";
+import { modeSelections } from "../modes/combinations";
 
 export interface ComponentImpactRow {
   id: string;
@@ -52,6 +54,7 @@ interface Entry {
 function entries(
   document: ComponentsDocument | undefined,
   tokens: ReadonlyMap<string, ComponentToken>,
+  visual?: ReadonlyMap<string, Entry>,
 ) {
   const result = new Map<string, Entry>();
   for (const component of document?.components ?? []) {
@@ -61,6 +64,47 @@ function entries(
         name: component.declaration.displayName,
         value: effectiveValue(row, tokens),
       });
+    }
+  }
+  for (const [key, entry] of visual ?? []) result.set(key, entry);
+  if (!visual && document?.components.some((component) => component.visual))
+    throw new Error(
+      "Component visual impact needs its projected Structure, Style and token values.",
+    );
+  return result;
+}
+
+function visualEntries(
+  snapshot: EditSessionSnapshot,
+): ReadonlyMap<string, Entry> {
+  const result = new Map<string, Entry>();
+  const values = new Map<string, Record<string, unknown>>();
+  for (const component of snapshot.components?.components ?? []) {
+    if (!component.visual) continue;
+    for (const selection of modeSelections(
+      snapshot.modeSets.filter((axis) => axis.modes.length),
+    )) {
+      const output = computeEditorPreview({
+        kind: "components",
+        source: snapshot,
+        selectedId: component.id,
+        selection,
+        overrides: {},
+      });
+      if (output.kind !== "components")
+        throw new Error("Component visual impact projection is unavailable.");
+      for (const sample of output.samples)
+        for (const [binding, value] of Object.entries(sample.effects)) {
+          const key = `${component.id}/visual/${binding}`;
+          const contexts = values.get(key) ?? {};
+          contexts[`${JSON.stringify(selection)}/${sample.key}`] = value;
+          values.set(key, contexts);
+          result.set(key, {
+            component: component.id,
+            name: component.declaration.displayName,
+            value: canonicalJson(contexts),
+          });
+        }
     }
   }
   return result;
@@ -77,9 +121,13 @@ export function summarizeComponentImpact(
   working: ComponentsDocument | undefined,
   shippedTokens: ReadonlyMap<string, ComponentToken>,
   workingTokens: ReadonlyMap<string, ComponentToken>,
+  visual?: {
+    shipped: ReadonlyMap<string, Entry>;
+    working: ReadonlyMap<string, Entry>;
+  },
 ): ComponentImpactSummary {
-  const before = entries(shipped, shippedTokens),
-    after = entries(working, workingTokens);
+  const before = entries(shipped, shippedTokens, visual?.shipped),
+    after = entries(working, workingTokens, visual?.working);
   const rows = new Map<
     string,
     { name: string; affected: number; total: number }
@@ -139,6 +187,7 @@ export function componentImpactForSnapshots(
         working.components,
         catalog(shipped, shipped.components),
         catalog(working, working.components),
+        { shipped: visualEntries(shipped), working: visualEntries(working) },
       ),
     };
   } catch (failure) {

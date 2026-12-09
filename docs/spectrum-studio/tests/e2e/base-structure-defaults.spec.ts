@@ -106,7 +106,7 @@ test("Base size previews match desktop padding and both icon scales", async ({
   await page.goto("/");
   await openBase(page);
   await choose(page, "Icon position", "Both");
-  await page.getByRole("radio", { name: "Permutations", exact: true }).click();
+  await page.getByRole("radio", { name: "Grid", exact: true }).click();
   for (const [index, size] of ["xs", "s", "m", "l", "xl"].entries()) {
     const root = page.locator(
       `.structurePermutation[data-size="${size}"] .structurePreview:not([aria-hidden])`,
@@ -140,7 +140,7 @@ test("Base size previews match desktop padding and both icon scales", async ({
   await page.getByRole("radio", { name: "Design", exact: true }).click();
   await choose(page, "Horizontal padding", "None");
   await choose(page, "Vertical padding", "None");
-  await page.getByRole("radio", { name: "Permutations", exact: true }).click();
+  await page.getByRole("radio", { name: "Grid", exact: true }).click();
   for (const size of ["xs", "s", "m", "l", "xl"]) {
     const root = page.locator(
       `.structurePermutation[data-size="${size}"] .structurePreview:not([aria-hidden])`,

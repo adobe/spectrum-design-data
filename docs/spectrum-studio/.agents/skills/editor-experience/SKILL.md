@@ -7,6 +7,9 @@ description: Evaluate or build a Spectrum Studio Objects editor (Structures, Sty
 
 # Editor experience
 
+The component editor adds criteria C11–C15 (`component-model`) and its own
+procedure (`component-editor`).
+
 Every Objects editor follows one contract and one standard. Structures is the
 reference editor. Do not assume an editor works because it renders: run the
 checks, then review against the standard.

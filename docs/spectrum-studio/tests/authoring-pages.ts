@@ -37,6 +37,7 @@ import {
   foundationDetailOpenAtom,
   selectedStyleTypeAtom,
   structureDetailOpenAtom,
+  componentDetailOpenAtom,
 } from "../src/state/view/authoringPages";
 
 // Leaving a top-level page closes its drill-in page; links into a drill-in still work.
@@ -52,6 +53,10 @@ import {
   store.set(structureDetailOpenAtom, true);
   store.set(activePageAtom, "modes");
   assert.equal(store.get(structureDetailOpenAtom), false);
+  store.set(activePageAtom, "components");
+  store.set(componentDetailOpenAtom, true);
+  store.set(activePageAtom, "foundations");
+  assert.equal(store.get(componentDetailOpenAtom), false);
   store.set(activePageAtom, "styles");
   store.set(selectedStyleTypeAtom, "typography");
   store.set(activePageAtom, "home");

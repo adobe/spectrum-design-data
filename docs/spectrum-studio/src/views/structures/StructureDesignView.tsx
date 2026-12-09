@@ -58,6 +58,7 @@ import {
 } from "../../features/structures/composition";
 import { measureCompositionLayouts } from "./compositionMeasurement";
 import { DerivedContentBoundary } from "../../components/DerivedContentBoundary";
+import { ZoomBar } from "../../components/ZoomBar";
 import { StructureMetadataPanel } from "../../panels/structures/StructureMetadataPanel";
 import { StructureProperties } from "../../panels/structures/StructureProperties";
 import {
@@ -341,6 +342,7 @@ function StructureDesignContent({
     [structure, references, rules, textStyles],
   );
   const stage = useRef<HTMLDivElement>(null);
+  const canvasContent = useRef<HTMLDivElement>(null);
   const natural = useRef<HTMLDivElement>(null);
   const canvas = useCanvasPanZoom(".structurePreview");
   const [layout, setLayout] = useState<PreviewLayoutContext>(UNMEASURED_LAYOUT);
@@ -625,6 +627,7 @@ function StructureDesignContent({
               >
                 <div
                   className="structureDesignViewport"
+                  ref={canvasContent}
                   style={canvas.viewportStyle}
                 >
                   {effective?.issues.length ? (
@@ -817,6 +820,7 @@ function StructureDesignContent({
                 </div>
               </div>
             </DerivedContentBoundary>
+            <ZoomBar canvas={canvas} stage={stage} content={canvasContent} />
           </div>
           <StructurePreview
             name={structure.name}

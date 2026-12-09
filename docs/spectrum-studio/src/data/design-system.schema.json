@@ -1866,6 +1866,13 @@
         "id": {
           "type": "string"
         },
+        "visual": {
+          "$ref": "#/definitions/ComponentVisualData"
+        },
+        "editor": {
+          "description": "Layers, structure settings, differences, exceptions and not-allowed rules.",
+          "$ref": "#/definitions/ComponentEditorData"
+        },
         "catalogId": {
           "type": "string"
         },
@@ -1913,6 +1920,591 @@
         "identities",
         "optionOrder"
       ]
+    },
+    "ComponentVisualData": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "const": "action-button"
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/OptionProperty"
+          }
+        },
+        "parts": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/ComponentVisualPart"
+          }
+        },
+        "differences": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/definitions/ComponentVisualPart"
+            }
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "differences",
+        "parts",
+        "properties",
+        "source"
+      ]
+    },
+    "ComponentVisualPart": {
+      "type": "object",
+      "properties": {
+        "structureId": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "styleId": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "styleFamilyId": {
+          "type": [
+            "null",
+            "string"
+          ]
+        },
+        "props": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/ComponentVisualValue"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "props"
+      ]
+    },
+    "ComponentVisualValue": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": [
+                "string",
+                "number"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "$ref": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "$ref"
+          ]
+        }
+      ]
+    },
+    "ComponentEditorData": {
+      "type": "object",
+      "properties": {
+        "layers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ComponentLayer"
+          }
+        },
+        "properties": {
+          "description": "The component's own properties. Included structure properties are derived.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/OptionProperty"
+          }
+        },
+        "differences": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Difference"
+          }
+        },
+        "exceptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ComponentException"
+          }
+        },
+        "notAllowed": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/NotAllowedRule"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "differences",
+        "exceptions",
+        "layers",
+        "notAllowed",
+        "properties"
+      ]
+    },
+    "ComponentLayer": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/StructureElement"
+        },
+        {
+          "$ref": "#/definitions/StructureLayer"
+        },
+        {
+          "$ref": "#/definitions/LayoutLayer"
+        }
+      ]
+    },
+    "StructureElement": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/definitions/ElementKind"
+        },
+        "termId": {
+          "type": "string"
+        },
+        "bindings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ElementBinding"
+          }
+        },
+        "glyph": {
+          "type": "string"
+        },
+        "orientation": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "textStyle": {
+          "$ref": "#/definitions/TextStyleReference"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "bindings",
+        "id",
+        "kind",
+        "termId"
+      ]
+    },
+    "ElementKind": {
+      "enum": [
+        "bar",
+        "slot",
+        "text",
+        "uiIcon",
+        "visual",
+        "workflowIcon"
+      ],
+      "type": "string"
+    },
+    "ElementBinding": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "slot": {
+              "$ref": "#/definitions/ElementSlot"
+            },
+            "family": {
+              "enum": [
+                "size",
+                "typography"
+              ],
+              "type": "string"
+            },
+            "$ref": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "$ref",
+            "family",
+            "id",
+            "slot"
+          ]
+        },
+        {
+          "additionalProperties": false,
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "slot": {
+              "$ref": "#/definitions/ElementSlot"
+            },
+            "family": {
+              "enum": [
+                "size",
+                "typography"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "$ref": "#/definitions/StructureNumberLiteral"
+            }
+          },
+          "required": [
+            "family",
+            "id",
+            "slot",
+            "value"
+          ]
+        }
+      ]
+    },
+    "ElementSlot": {
+      "enum": [
+        "fontSize",
+        "height",
+        "length",
+        "lineHeight",
+        "maxHeight",
+        "maxWidth",
+        "minHeight",
+        "minWidth",
+        "size",
+        "thickness",
+        "width"
+      ],
+      "type": "string"
+    },
+    "StructureNumberLiteral": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "number"
+        },
+        "value": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "unit": {
+          "enum": [
+            "multiplier",
+            "px"
+          ],
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "unit",
+        "value"
+      ]
+    },
+    "TextStyleReference": {
+      "type": "object",
+      "properties": {
+        "recipeId": {
+          "type": "string"
+        },
+        "options": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "options",
+        "recipeId"
+      ]
+    },
+    "StructureLayer": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "const": "structureReference"
+        },
+        "structureId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "settings": {
+          "$ref": "#/definitions/Record%3Cstring%2CStructureSetting%3E",
+          "description": "Keyed by structure property id. A missing key uses the structure default."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "settings",
+        "structureId"
+      ]
+    },
+    "Record<string,StructureSetting>": {
+      "type": "object",
+      "additionalProperties": false
+    },
+    "LayoutLayer": {
+      "description": "A wrapper that lays out its children, such as the number field's field.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "const": "layout"
+        },
+        "name": {
+          "type": "string"
+        },
+        "direction": {
+          "enum": [
+            "horizontal",
+            "vertical"
+          ],
+          "type": "string"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ComponentLayer"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "children",
+        "direction",
+        "id",
+        "kind",
+        "name"
+      ]
+    },
+    "Difference": {
+      "description": "One authored change to one field of one layer.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/definitions/DifferenceTarget"
+        },
+        "layer": {
+          "description": "Layer ids from the root, joined like `/a/b`.",
+          "type": "string"
+        },
+        "field": {
+          "description": "`slot:<slot>`, `size:<slot>`, `visible:<childId>`, `order`, or\n`prop:<name>` for a design-data recipe prop (value is the entry without\n`when` and `priority`).",
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/definitions/JsonValue"
+        },
+        "priority": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "field",
+        "id",
+        "layer",
+        "target",
+        "value"
+      ]
+    },
+    "DifferenceTarget": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "all"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "option"
+            },
+            "propertyId": {
+              "type": "string"
+            },
+            "value": {
+              "$ref": "#/definitions/OptionValue"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "propertyId",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "exception"
+            },
+            "exceptionId": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "exceptionId",
+            "kind"
+          ]
+        }
+      ]
+    },
+    "OptionValue": {
+      "description": "A boolean property stores `true` or `false`; a variant stores an option id.",
+      "type": [
+        "string",
+        "boolean"
+      ]
+    },
+    "JsonValue": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/JsonValue"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/JsonValue"
+          }
+        },
+        {
+          "type": [
+            "null",
+            "string",
+            "number",
+            "boolean"
+          ]
+        }
+      ]
+    },
+    "ComponentException": {
+      "description": "A named combination that needs its own design.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "when": {
+          "$ref": "#/definitions/Selection"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "reason",
+        "when"
+      ]
+    },
+    "Selection": {
+      "description": "One choice for each property, keyed by property id.",
+      "type": "object",
+      "additionalProperties": false
+    },
+    "NotAllowedRule": {
+      "description": "Matches the design-data `constraints` entry, keyed by property ids.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "when": {
+          "$ref": "#/definitions/Selection"
+        },
+        "require": {
+          "$ref": "#/definitions/Record%3Cstring%2COptionValue%5B%5D%3E"
+        },
+        "severity": {
+          "enum": [
+            "advisory",
+            "error"
+          ],
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "require",
+        "severity",
+        "when"
+      ]
+    },
+    "Record<string,OptionValue[]>": {
+      "type": "object",
+      "additionalProperties": false
     },
     "ComponentDeclaration": {
       "type": "object",
@@ -2021,30 +2613,6 @@
         "displayName",
         "meta",
         "name"
-      ]
-    },
-    "JsonValue": {
-      "anyOf": [
-        {
-          "type": "array",
-          "items": {
-            "$ref": "#/definitions/JsonValue"
-          }
-        },
-        {
-          "type": "object",
-          "additionalProperties": {
-            "$ref": "#/definitions/JsonValue"
-          }
-        },
-        {
-          "type": [
-            "null",
-            "string",
-            "number",
-            "boolean"
-          ]
-        }
       ]
     },
     "ComponentOptions": {
@@ -3522,32 +4090,6 @@
         }
       ]
     },
-    "StructureNumberLiteral": {
-      "type": "object",
-      "properties": {
-        "kind": {
-          "type": "string",
-          "const": "number"
-        },
-        "value": {
-          "minimum": 0,
-          "type": "number"
-        },
-        "unit": {
-          "enum": [
-            "multiplier",
-            "px"
-          ],
-          "type": "string"
-        }
-      },
-      "additionalProperties": false,
-      "required": [
-        "kind",
-        "unit",
-        "value"
-      ]
-    },
     "StructureDerivedLiteral": {
       "description": "Vertical padding that centers a content height (a line height token) inside Min height.",
       "type": "object",
@@ -3634,112 +4176,6 @@
         "id",
         "kind",
         "termId"
-      ]
-    },
-    "ElementKind": {
-      "enum": [
-        "bar",
-        "slot",
-        "text",
-        "uiIcon",
-        "visual",
-        "workflowIcon"
-      ],
-      "type": "string"
-    },
-    "ElementBinding": {
-      "anyOf": [
-        {
-          "additionalProperties": false,
-          "type": "object",
-          "properties": {
-            "id": {
-              "type": "string"
-            },
-            "slot": {
-              "$ref": "#/definitions/ElementSlot"
-            },
-            "family": {
-              "enum": [
-                "size",
-                "typography"
-              ],
-              "type": "string"
-            },
-            "$ref": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "$ref",
-            "family",
-            "id",
-            "slot"
-          ]
-        },
-        {
-          "additionalProperties": false,
-          "type": "object",
-          "properties": {
-            "id": {
-              "type": "string"
-            },
-            "slot": {
-              "$ref": "#/definitions/ElementSlot"
-            },
-            "family": {
-              "enum": [
-                "size",
-                "typography"
-              ],
-              "type": "string"
-            },
-            "value": {
-              "$ref": "#/definitions/StructureNumberLiteral"
-            }
-          },
-          "required": [
-            "family",
-            "id",
-            "slot",
-            "value"
-          ]
-        }
-      ]
-    },
-    "ElementSlot": {
-      "enum": [
-        "fontSize",
-        "height",
-        "length",
-        "lineHeight",
-        "maxHeight",
-        "maxWidth",
-        "minHeight",
-        "minWidth",
-        "size",
-        "thickness",
-        "width"
-      ],
-      "type": "string"
-    },
-    "TextStyleReference": {
-      "type": "object",
-      "properties": {
-        "recipeId": {
-          "type": "string"
-        },
-        "options": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "string"
-          }
-        }
-      },
-      "additionalProperties": false,
-      "required": [
-        "options",
-        "recipeId"
       ]
     },
     "StructureGeneration": {

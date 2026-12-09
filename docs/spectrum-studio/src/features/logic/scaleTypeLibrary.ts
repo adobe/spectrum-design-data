@@ -14,7 +14,7 @@ import {
   TYPOGRAPHY_SCALE_TYPE_ID,
   type ScaleType,
 } from "../scales/scaleType";
-import { typographyDocumentAtom } from "../typography/state";
+import { typographyDocumentAtom } from "../typography/documentState";
 import { iconsDocumentAtom } from "../icons/documentState";
 import { interpolationConsumers } from "./interpolationConsumers";
 import { validateTypographyGeneration } from "../typography/typographyGeneration";

@@ -1,0 +1,248 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+.ced {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr) 320px;
+  gap: 12px;
+  padding: 12px;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  background: var(--spectrum-gray-100);
+}
+
+.cedSide {
+  min-height: 0;
+  overflow: auto;
+}
+
+.cedCenter {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 10px;
+  background: var(--spectrum-gray-50);
+}
+
+.cedBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+}
+
+.cedStage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+  border-radius: 10px;
+}
+
+.cedPopover {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+
+.cedLayersTree {
+  zoom: calc(1 / 1.125);
+  min-width: 0;
+}
+
+.cedLayersTree .cedLayerActions {
+  gap: 0;
+}
+
+.cedStack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cedRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cedHint {
+  color: var(--spectrum-gray-700);
+  font-size: 12px;
+}
+
+[data-blocked] > .cedSampleDrawing {
+  opacity: 0.45;
+}
+
+.cedCanvas {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px;
+}
+
+.cedMain {
+  align-self: center;
+  padding: 24px 40px;
+}
+
+.cedColumns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.cedColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 120px;
+}
+
+.cedColumnLabel {
+  font-weight: 700;
+}
+
+.cedCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.cedCell:hover {
+  background: var(--spectrum-gray-75);
+}
+
+.cedCell[data-selected] {
+  border-color: var(--spectrum-accent-color-900);
+}
+
+.cedTarget {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--spectrum-gray-50);
+}
+
+.cedProperty {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cedPressable {
+  align-items: start;
+  padding: 8px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: var(--spectrum-gray-50);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.cedPressable[data-selected] {
+  border-color: var(--spectrum-accent-color-900);
+}
+
+.componentEditor {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.cedStageFrame {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cedPanStage {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.cedViewport {
+  transform-origin: 0 0;
+  width: max-content;
+}
+
+.cedSampleDrawing {
+  position: relative;
+  display: inline-block;
+}
+
+.cedSampleDrawing img {
+  display: block;
+}
+
+.cedHit {
+  position: absolute;
+  padding: 0;
+  border: 1px dashed transparent;
+  background: transparent;
+  cursor: pointer;
+}
+
+.cedHit:hover,
+.cedHit:focus-visible,
+.cedHit[data-selected] {
+  border-color: var(--studio-focus, #4b75ff);
+}
+
+.cedInsertPoint {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity 120ms;
+}
+
+.cedGridView .cedInsertPoint {
+  position: static;
+  transform: none;
+  opacity: 1;
+}
+
+.cedMain:hover .cedInsertPoint,
+.cedInsertPoint:focus-within {
+  opacity: 1;
+}
+
+.cedListItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: start;
+}
+
+.cedListItem[data-selected] {
+  outline: 2px solid var(--studio-focus, #4b75ff);
+}
+
+.cedEnd {
+  align-items: end;
+}

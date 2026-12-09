@@ -24,6 +24,7 @@
 use wasm_bindgen::prelude::*;
 
 mod dataset;
+mod dataset_source;
 mod error;
 mod fonts;
 mod registry;
@@ -31,6 +32,7 @@ mod types;
 mod value_resolution;
 
 pub use dataset::Dataset;
+pub use dataset_source::DatasetSourceInput;
 pub use fonts::{choose_font, describe_font};
 pub use registry::{find_value, get_active_values, get_default, get_values, has_value};
 pub use value_resolution::ValueResolver;

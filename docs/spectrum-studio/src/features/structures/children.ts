@@ -101,7 +101,17 @@ export function assertStructureGraph(structures: readonly Structure[]) {
     if (complete.has(id)) return;
     active.add(id);
     for (const child of source.elements ?? [])
-      if (!isLeaf(child)) visit(child.structureId);
+      if (!isLeaf(child)) {
+        const target = catalog.get(child.structureId);
+        if (
+          target?.parentStructureId &&
+          target.parentStructureId !== source.conceptId
+        )
+          throw new Error(
+            `${source.name}: ${target.name} is a layout inside another Structure. Make it a Structure of its own to reuse it.`,
+          );
+        visit(child.structureId);
+      }
     active.delete(id);
     complete.add(id);
   };

@@ -35,6 +35,20 @@ export function componentChanges(
       ["Option order", original?.optionOrder, latest?.optionOrder],
       ["States", original?.declaration.states, latest?.declaration.states],
       ["Property assignments", original?.assignments, latest?.assignments],
+      ["Visual editor", original?.visual, latest?.visual],
+      ["Layers", original?.editor?.layers, latest?.editor?.layers],
+      [
+        "Component properties",
+        original?.editor?.properties,
+        latest?.editor?.properties,
+      ],
+      [
+        "Differences",
+        original?.editor?.differences,
+        latest?.editor?.differences,
+      ],
+      ["Exceptions", original?.editor?.exceptions, latest?.editor?.exceptions],
+      ["Not allowed", original?.editor?.notAllowed, latest?.editor?.notAllowed],
     ];
     for (const [key, left, right] of comparisons)
       if (canonicalJson(left) !== canonicalJson(right)) {

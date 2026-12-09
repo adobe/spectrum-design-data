@@ -140,7 +140,7 @@ test("List-item parent controls drive owned layouts, Base content and matching p
   await expect(preview).toHaveCSS("margin-inline-start", "48px");
   await choose(page, "Density", "Spacious");
   await expect(vertical).toHaveCSS("padding-top", "8px");
-  await page.getByRole("radio", { name: "Permutations", exact: true }).click();
+  await page.getByRole("radio", { name: "Grid", exact: true }).click();
   const permutations = page.locator(
     ".structurePermutation[data-size] .structurePreview:not([aria-hidden])",
   );

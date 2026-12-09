@@ -1,0 +1,145 @@
+// Copyright 2026 Adobe. All rights reserved.
+// Structure settings (D6): for each option of a structure a layer uses, the
+// component includes it, fixes it or follows one of its own properties.
+// Included options become component properties; they are derived here and
+// never stored, so a structure change reaches every component that uses it.
+import type { OptionProperty } from "../option-groups/model";
+import { layerEntries } from "./composition";
+import type {
+  ComponentEditorData,
+  OptionValue,
+  Selection,
+  StructureLayer,
+} from "./editorModel";
+
+/** The options a structure offers, or undefined when it no longer exists. */
+export type StructureCatalog = (
+  structureId: string,
+) => readonly OptionProperty[] | undefined;
+
+export const includedPropertyId = (layerId: string, propertyId: string) =>
+  `${layerId}.${propertyId}`;
+
+const defaultValue = (property: OptionProperty): OptionValue =>
+  property.kind === "boolean"
+    ? property.defaultValue
+    : property.defaultOptionId;
+const hasValue = (property: OptionProperty, value: OptionValue) =>
+  property.kind === "boolean"
+    ? typeof value === "boolean"
+    : property.options.some((option) => option.id === value);
+
+const structureLayers = (editor: ComponentEditorData) =>
+  layerEntries(editor.layers).flatMap(({ layer }) =>
+    layer.kind === "structureReference" ? [layer] : [],
+  );
+
+function includedFrom(
+  layer: StructureLayer,
+  property: OptionProperty,
+): OptionProperty | undefined {
+  const setting = layer.settings[property.id];
+  if (setting?.mode !== "include") return undefined;
+  const id = includedPropertyId(layer.id, property.id);
+  const name = layer.name ? `${layer.name} ${property.name}` : property.name;
+  if (property.kind === "boolean") return { ...property, id, name };
+  const options = setting.optionIds
+    ? property.options.filter((option) =>
+        setting.optionIds!.includes(option.id),
+      )
+    : property.options;
+  if (!options.length) return undefined;
+  const defaultOptionId = options.some(
+    (option) => option.id === property.defaultOptionId,
+  )
+    ? property.defaultOptionId
+    : options[0].id;
+  return { ...property, id, name, options, defaultOptionId };
+}
+
+/** Properties the component gets from structures it includes options of. */
+export function includedProperties(
+  editor: ComponentEditorData,
+  catalog: StructureCatalog,
+): OptionProperty[] {
+  return structureLayers(editor).flatMap((layer) =>
+    (catalog(layer.structureId) ?? []).flatMap((property) => {
+      const included = includedFrom(layer, property);
+      return included ? [included] : [];
+    }),
+  );
+}
+
+/** The component's own properties followed by included ones. */
+export const allProperties = (
+  editor: ComponentEditorData,
+  catalog: StructureCatalog,
+) => [...editor.properties, ...includedProperties(editor, catalog)];
+
+/** The structure options one layer uses for a component selection. */
+export function structureSelection(
+  layer: StructureLayer,
+  catalog: StructureCatalog,
+  selection: Selection,
+): Selection {
+  return Object.fromEntries(
+    (catalog(layer.structureId) ?? []).map((property) => {
+      const setting = layer.settings[property.id];
+      const fallback = defaultValue(property);
+      let value: OptionValue | undefined;
+      if (setting?.mode === "include")
+        value = selection[includedPropertyId(layer.id, property.id)];
+      else if (setting?.mode === "fix") value = setting.value;
+      else if (setting?.mode === "follow") {
+        const source = selection[setting.propertyId];
+        value = source === undefined ? undefined : setting.map[String(source)];
+      }
+      return [
+        property.id,
+        value !== undefined && hasValue(property, value) ? value : fallback,
+      ];
+    }),
+  );
+}
+
+/** Settings that point at options or properties that no longer exist. */
+export function settingIssues(
+  editor: ComponentEditorData,
+  catalog: StructureCatalog,
+): string[] {
+  const issues: string[] = [];
+  const own = new Map(
+    editor.properties.map((property) => [property.id, property]),
+  );
+  for (const layer of structureLayers(editor)) {
+    const offered = catalog(layer.structureId);
+    if (!offered) continue;
+    const label = layer.name ?? "A structure layer";
+    const byId = new Map(offered.map((property) => [property.id, property]));
+    for (const [propertyId, setting] of Object.entries(layer.settings)) {
+      const property = byId.get(propertyId);
+      if (!property) {
+        issues.push(`${label} sets an option its structure no longer has.`);
+        continue;
+      }
+      if (setting.mode === "include" && !includedFrom(layer, property))
+        issues.push(`${label} includes none of the ${property.name} options.`);
+      if (setting.mode === "fix" && !hasValue(property, setting.value))
+        issues.push(
+          `${label} fixes ${property.name} to a value it no longer has.`,
+        );
+      if (setting.mode === "follow") {
+        const source = own.get(setting.propertyId);
+        if (!source)
+          issues.push(`${label} follows a property that no longer exists.`);
+        else if (
+          Object.values(setting.map).some((value) => !hasValue(property, value))
+        )
+          issues.push(
+            `${label} maps ${property.name} to a value it no longer has.`,
+          );
+      }
+    }
+  }
+  return issues;
+}
