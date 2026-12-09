@@ -3,9 +3,11 @@
 "@adobe/design-data-wasm": patch
 ---
 
-Convert the combo-box value, alert icon and focus ring colors to property `color` with an attribute.
+Convert the combo-box value, alert icon, focus ring and placeholder colors to property `color` with an attribute.
 
 The five value records (`content-color`), the three alert icon records and the focus ring
 record now carry `color` plus `content` or `border`, and the value recipe selector follows.
-The gray 600 records labeled "Label (populated true/false)" stay as they are. No rendering
-changes (0 SVG and 0 PNG differences) and no legacy output changes.
+The three gray 600 records move to context `Value` and apply when the new `isPopulated`
+option is false (the placeholder, default true): a combo box drawn with `isPopulated: false`
+shows the gray 600 value text, and the spec sheet gains that condition. No other rendering
+changes and no legacy output changes.
