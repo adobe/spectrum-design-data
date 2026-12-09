@@ -2113,7 +2113,8 @@ const PROPERTY_TERMS_JSON: &str = r##"{
     {
       "id": "background-color",
       "label": "Background Color",
-      "description": "Background fill color. Superseded by `color` with `scope.attribute: background`; the `deprecated` flag follows once the live records are migrated.",
+      "description": "Background fill color. Deprecated: use `color` with `scope.attribute: background` in a relationship. A token may keep it in `name.property` while a legacy name needs it.",
+      "deprecated": true,
       "governance": {
         "status": "deprecated",
         "replacedBy": "color"
@@ -2122,7 +2123,8 @@ const PROPERTY_TERMS_JSON: &str = r##"{
     {
       "id": "border-color",
       "label": "Border Color",
-      "description": "Border or outline color. Superseded by `color` with `scope.attribute: border`; the `deprecated` flag follows once the live records are migrated.",
+      "description": "Border or outline color. Deprecated: use `color` with `scope.attribute: border` in a relationship. A token may keep it in `name.property` while a legacy name needs it.",
+      "deprecated": true,
       "governance": {
         "status": "deprecated",
         "replacedBy": "color"
