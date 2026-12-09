@@ -1674,7 +1674,8 @@ rules:
       migrate, contract). Skipped for a component that is not loaded. Schema shape is checked
       by `design-data:validate-behaviors` (AJV), as for recipes.
     assert: >
-      A behavior contract MUST name a declared component. Each `state` entry MUST be an option
+      A behavior contract MUST name a declared component. Each top-level `intents` id MUST be in
+      the intents registry. Each `state` entry MUST be an option
       of the component. Each facet MUST be in the facets registry, derive from options listed in
       `state`, and use only values that registry lists for it. Each `parts` and `semantics` key
       MUST be an anatomy part of the component, and each `semantics` entry MUST name a facet the

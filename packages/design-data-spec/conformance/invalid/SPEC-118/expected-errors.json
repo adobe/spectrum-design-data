@@ -14,6 +14,11 @@
     {
       "rule_id": "SPEC-118",
       "severity": "warning",
+      "message_pattern": ".*checkbox.*intent 'ghost-intent'.*not in the intents registry.*"
+    },
+    {
+      "rule_id": "SPEC-118",
+      "severity": "warning",
       "message_pattern": ".*checked.*`otherwise` 'checked'.*already lists.*"
     },
     {

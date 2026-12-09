@@ -35,6 +35,7 @@
   "behaviors": [
     {
       "component": "checkbox",
+      "intents": ["choose"],
       "extends": ["interactive"],
       "state": ["isSelected", "isIndeterminate", "isDisabled"],
       "facets": {

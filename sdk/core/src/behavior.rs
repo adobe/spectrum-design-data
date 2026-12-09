@@ -2168,6 +2168,8 @@ pub struct AccessibilityView {
     /// Non-event intents the contract acts on: transitions' `on`, then each part's `press` and
     /// `handles`, first occurrence kept.
     pub keyboard_intents: Vec<String>,
+    /// The contract's top-level `intents` labels, empty when it sets none.
+    pub intents: Vec<String>,
     /// The contract's own `wcag` list.
     pub wcag: Vec<Value>,
 }
@@ -2232,6 +2234,13 @@ pub fn accessibility_view(
         role: (roles.len() == 1).then(|| roles[0].to_string()),
         focusable,
         keyboard_intents,
+        intents: contract
+            .get("intents")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|i| i.as_str().map(String::from))
+            .collect(),
         wcag: contract
             .get("wcag")
             .and_then(Value::as_array)
