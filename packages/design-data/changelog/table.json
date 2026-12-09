@@ -637,6 +637,33 @@
           "metadata": {"count":1,"fields":["scope.attribute"]}
         }
       ]
+    },
+    {
+      "release": "4.22.0",
+      "version": "2.1.4",
+      "bump": "patch",
+      "date": "2026-12-09",
+      "commit": "5db242fa9bdb39c4a18aa2a92997af7dbc615d5d",
+      "commits": [
+        {
+          "commit": "2220d70dce0e86141f8d990713afe5a712c1086c",
+          "date": "2026-12-08",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2506,"title":"feat(design-data): split the color attribute for nav and collection families","url":"https://github.com/adobe/spectrum-design-data/pull/2506"},
+          "entries": [
+            {"id":"2220d70d-0","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Selection indicator"],"scope":{"property":"color","options":null},"record":"a52b01f2-c927-56ed-b24b-2f394f17a694","name":"color","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"2220d70d-1","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Column header and row (text)"],"scope":{"property":"color","options":null},"record":"c6666774-15bb-5f72-940f-883e092eec8f","name":"color","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"2220d70d-2","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Row"],"scope":{"property":"color","options":null},"record":"0f3b5b99-58af-500e-8b8a-53c0ceeddae9","name":"color","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"2220d70d-3","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Row"],"scope":{"property":"color","options":null},"record":"091ab5dd-8730-5210-b854-0571a59fa93f","name":"color","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"2220d70d-4","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Row"],"scope":{"property":"color","options":null},"record":"83f9c38b-8953-55f8-b3e8-b489393abecc","name":"color","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"2220d70d-5","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Row"],"scope":{"property":"color","options":null},"record":"23b4cd98-a363-5882-a02b-2f2be5ea40be","name":"color","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"2220d70d-6","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Row"],"scope":{"property":"color","options":null},"record":"0c714170-267c-50df-8973-6f7073239e57","name":"color","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"2220d70d-7","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Row"],"scope":{"property":"color","options":null},"record":"4b5fe68c-e5cf-5ffc-8843-4a1098c94aa7","name":"color","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"2220d70d-8","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Row"],"scope":{"property":"color","options":null},"record":"1ead4997-427b-5002-af66-541377f7e403","name":"color","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"2220d70d-9","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Sort UI icon asset"],"scope":{"property":"color","options":null},"record":"e18a86d2-120b-5a5d-8671-fb483923a113","name":"color","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"2220d70d-10","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Focus indicator (cell)"],"scope":{"property":"color","options":null},"record":"219de6a0-491a-548e-857d-7d9207ba1a8c","name":"color","fields":[{"path":"scope.attribute","after":"border"}]}
+          ]
+        }
+      ]
     }
   ]
 }
