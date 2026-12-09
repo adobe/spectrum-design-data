@@ -4232,13 +4232,8 @@ fn suite_failures_after_renaming(from: &str, to: &str) -> Vec<String> {
 
 fn suite_failures_after_renaming_only(from: &str, to: &str, only: Option<&str>) -> Vec<String> {
     let (b, s) = dirs();
-    let tmp = std::env::temp_dir().join(format!(
-        "sdd-unmatched-{}-{}-{}",
-        std::process::id(),
-        to,
-        only.unwrap_or("all")
-    ));
-    let _ = std::fs::remove_dir_all(&tmp);
+    let guard = tempfile::tempdir().unwrap();
+    let tmp = guard.path().to_path_buf();
     copy_dir(&s, &tmp);
     let file = tmp.join("bindings/web/button.item.json");
     let text = std::fs::read_to_string(&file).unwrap();
@@ -4250,7 +4245,6 @@ fn suite_failures_after_renaming_only(from: &str, to: &str, only: Option<&str>) 
     )
     .unwrap();
     let results = run_dir(&b, &tmp, only, None, &all_capabilities()).unwrap();
-    let _ = std::fs::remove_dir_all(&tmp);
     results
         .iter()
         .filter_map(|r| match &r.status {
