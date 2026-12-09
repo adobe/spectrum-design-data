@@ -3,14 +3,15 @@
 "@adobe/design-data-wasm": patch
 ---
 
-Draw the radio-button error state as a negative control border.
+Draw the radio-button error state in negative red.
 
-The two `isError` control color records now carry the `border` attribute. The negative 900
-record is the default error border; the negative 1000 record is pinned to the `hover` and
-`down` states (one record per state, so the pins match the plain border records). Both pin
-`isDisabled` false so a disabled radio keeps its disabled border. `isError` leaves `notVisual`.
-Only `isError: true` renders change (border and the selected thick border);
-every other option and state combination is byte-identical.
+The two `isError` control color records now carry the `border` attribute, and three new
+`background` records (selected plus error) draw the selected control's thick border in the
+same reds. The negative 900 record is the default; the negative 1000 record is pinned to
+`hover` and `down`, one record per state. All carry `isDisabled` false, so a disabled radio
+keeps its disabled color, and an invalid selected radio overrides the emphasized accent.
+`isError` leaves `notVisual`. Only `isError: true` renders change; every other option and
+state combination is byte-identical.
 
 Source conflict, not confirmed by Design: React Spectrum S2 turns the radio border negative
 when invalid, while the Spectrum Web Components gen 2 radio draws no error border (invalid is
