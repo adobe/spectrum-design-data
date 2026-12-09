@@ -115,7 +115,8 @@
     "scope": {
       "component": "in-field-progress-circle",
       "part": "track",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Track and fill",
     "contextRole": ["track", "track"],
@@ -126,7 +127,8 @@
     "scope": {
       "component": "in-field-progress-circle",
       "part": "track",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Track and fill",
     "contextRole": ["track", "track"],
@@ -137,7 +139,8 @@
     "scope": {
       "component": "in-field-progress-circle",
       "part": "track",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Track and fill",
     "contextRole": ["track", "track"],
@@ -148,7 +151,8 @@
     "scope": {
       "component": "in-field-progress-circle",
       "part": "fill",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Track and fill",
     "contextRole": ["track", "track"],
@@ -162,7 +166,8 @@
       "property": "color",
       "options": {
         "staticColor": "white"
-      }
+      },
+      "attribute": "border"
     },
     "context": "Track and fill",
     "contextRole": ["track", "track"],
@@ -173,10 +178,11 @@
     "scope": {
       "component": "in-field-progress-circle",
       "part": "fill",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "staticColor": "white"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Track and fill",
     "contextRole": ["track", "track"],
@@ -190,7 +196,8 @@
       "property": "color",
       "options": {
         "staticColor": "black"
-      }
+      },
+      "attribute": "border"
     },
     "context": "Track and fill",
     "contextRole": ["track", "track"],
@@ -201,10 +208,11 @@
     "scope": {
       "component": "in-field-progress-circle",
       "part": "fill",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "staticColor": "black"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Track and fill",
     "contextRole": ["track", "track"],

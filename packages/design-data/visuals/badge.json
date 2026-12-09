@@ -222,7 +222,8 @@
         },
         "color": {
           "relationship": {
-            "property": "content-color",
+            "property": "color",
+            "attribute": "content",
             "part": "container"
           }
         }
@@ -254,7 +255,8 @@
         },
         "color": {
           "relationship": {
-            "property": "content-color",
+            "property": "color",
+            "attribute": "content",
             "part": "container"
           }
         }

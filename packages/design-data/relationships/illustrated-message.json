@@ -439,7 +439,8 @@
     "scope": {
       "component": "illustrated-message",
       "part": "illustration",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Illustration color",
     "contextRole": ["illustration"],
@@ -450,7 +451,8 @@
     "scope": {
       "component": "illustrated-message",
       "part": "title",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Heading color",
     "contextRole": ["label"],
@@ -461,7 +463,8 @@
     "scope": {
       "component": "illustrated-message",
       "part": "description",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Description color",
     "contextRole": ["label"],

@@ -289,7 +289,8 @@
       "property": "color",
       "options": {
         "colorScheme": "light"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Text",
     "contextRole": ["label"],
@@ -303,7 +304,8 @@
       "property": "color",
       "options": {
         "colorScheme": "dark"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Text",
     "contextRole": ["label"],
@@ -317,7 +319,8 @@
       "property": "color",
       "options": {
         "colorScheme": "wireframe"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Text",
     "contextRole": ["label"],

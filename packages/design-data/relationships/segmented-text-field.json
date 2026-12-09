@@ -30,7 +30,8 @@
     "scope": {
       "component": "segmented-text-field",
       "part": "value",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -41,7 +42,8 @@
     "scope": {
       "component": "segmented-text-field",
       "part": "value",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -52,10 +54,11 @@
     "scope": {
       "component": "segmented-text-field",
       "part": "value",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["focus", "hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -66,10 +69,11 @@
     "scope": {
       "component": "segmented-text-field",
       "part": "value",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -168,11 +172,12 @@
     "scope": {
       "component": "segmented-text-field",
       "part": "value",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isPlaceholder": true,
         "isDisabled": false
-      }
+      },
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -183,10 +188,11 @@
     "scope": {
       "component": "segmented-text-field",
       "part": "value",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],

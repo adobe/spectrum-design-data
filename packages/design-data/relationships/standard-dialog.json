@@ -172,7 +172,8 @@
     "scope": {
       "component": "standard-dialog",
       "part": "overlay",
-      "property": "color"
+      "property": "color",
+      "attribute": "overlay"
     },
     "context": "Overlay",
     "contextRole": ["layout"],
@@ -297,7 +298,8 @@
     "scope": {
       "component": "standard-dialog",
       "part": "title",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Title",
     "contextRole": ["label"],
@@ -380,7 +382,8 @@
     "scope": {
       "component": "standard-dialog",
       "part": "description",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Description",
     "contextRole": ["label"],

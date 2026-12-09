@@ -1632,10 +1632,11 @@
     "scope": {
       "component": "search-field",
       "part": "field",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Background and border",
     "contextRole": ["background", "border"],
@@ -1661,7 +1662,8 @@
     "scope": {
       "component": "search-field",
       "part": "focus-indicator",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Focus ring",
     "contextRole": ["focus"],

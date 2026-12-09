@@ -726,7 +726,8 @@
     "scope": {
       "component": "checkbox",
       "part": "label",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -737,10 +738,11 @@
     "scope": {
       "component": "checkbox",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -751,10 +753,11 @@
     "scope": {
       "component": "checkbox",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -765,10 +768,11 @@
     "scope": {
       "component": "checkbox",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -827,7 +831,8 @@
     "scope": {
       "component": "checkbox",
       "part": "box",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -838,10 +843,11 @@
     "scope": {
       "component": "checkbox",
       "part": "box",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["hover"]
-      }
+      },
+      "attribute": "border"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -852,10 +858,11 @@
     "scope": {
       "component": "checkbox",
       "part": "box",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["down"]
-      }
+      },
+      "attribute": "border"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -866,10 +873,11 @@
     "scope": {
       "component": "checkbox",
       "part": "box",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "border"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -880,10 +888,11 @@
     "scope": {
       "component": "checkbox",
       "part": "box",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "border"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -1017,10 +1026,11 @@
     "scope": {
       "component": "checkbox",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1031,7 +1041,8 @@
     "scope": {
       "component": "checkbox",
       "part": "focus-indicator",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Focus ring",
     "contextRole": ["focus"],
@@ -1042,11 +1053,12 @@
     "scope": {
       "component": "checkbox",
       "part": "box",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isError": true,
         "isDisabled": false
-      }
+      },
+      "attribute": "border"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -1057,11 +1069,12 @@
     "scope": {
       "component": "checkbox",
       "part": "box",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isError": true,
         "isDisabled": false
-      }
+      },
+      "attribute": "border"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -1072,11 +1085,12 @@
     "scope": {
       "component": "checkbox",
       "part": "box",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isError": true,
         "isDisabled": false
-      }
+      },
+      "attribute": "border"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -1087,11 +1101,12 @@
     "scope": {
       "component": "checkbox",
       "part": "box",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isError": true,
         "isDisabled": false
-      }
+      },
+      "attribute": "border"
     },
     "context": "Control",
     "contextRole": ["control"],

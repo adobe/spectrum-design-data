@@ -1226,7 +1226,8 @@
     "scope": {
       "component": "slider",
       "part": "value",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1282,7 +1283,8 @@
     "scope": {
       "component": "slider",
       "part": "fill",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "background"
     },
     "context": "Track",
     "contextRole": ["track"],
@@ -1443,7 +1445,8 @@
     "scope": {
       "component": "slider",
       "part": "focus-indicator",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Focus ring",
     "contextRole": ["focus"],
@@ -1454,10 +1457,11 @@
     "scope": {
       "component": "slider",
       "part": "value",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],

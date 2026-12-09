@@ -147,10 +147,11 @@
     "scope": {
       "component": "color-slider",
       "part": "value",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Disabled",
     "contextRole": ["state"],

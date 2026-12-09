@@ -1,6 +1,6 @@
 {
   "lint": {
-    "SPEC-128": 6,
+    "SPEC-128": 3,
     "SPEC-134": 1
   },
   "samePinSet": 1,

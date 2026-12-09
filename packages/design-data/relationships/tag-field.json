@@ -1028,7 +1028,8 @@
     "scope": {
       "component": "tag-field",
       "part": "error-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Alert icon",
     "contextRole": ["icon"],
@@ -1039,7 +1040,8 @@
     "scope": {
       "component": "tag-field",
       "part": "error-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Alert icon",
     "contextRole": ["icon"],
@@ -1050,7 +1052,8 @@
     "scope": {
       "component": "tag-field",
       "part": "error-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Alert icon",
     "contextRole": ["icon"],
@@ -1076,7 +1079,8 @@
     "scope": {
       "component": "tag-field",
       "part": "focus-indicator",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Focus ring",
     "contextRole": ["focus"],

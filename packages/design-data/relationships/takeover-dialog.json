@@ -116,7 +116,8 @@
     "scope": {
       "component": "takeover-dialog",
       "part": "overlay",
-      "property": "color"
+      "property": "color",
+      "attribute": "overlay"
     },
     "context": "Overlay",
     "contextRole": ["layout"],
@@ -169,7 +170,8 @@
     "scope": {
       "component": "takeover-dialog",
       "part": "title",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Title",
     "contextRole": ["label"],

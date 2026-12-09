@@ -172,7 +172,8 @@
     "scope": {
       "component": "calendar",
       "part": "title",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Day values",
     "contextRole": ["value"],
@@ -183,7 +184,8 @@
     "scope": {
       "component": "calendar",
       "part": "weekday-label",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Day values",
     "contextRole": ["value"],
@@ -194,10 +196,11 @@
     "scope": {
       "component": "calendar",
       "part": "weekday-label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Day values",
     "contextRole": ["value"],

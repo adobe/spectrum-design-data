@@ -132,7 +132,11 @@
           }
         },
         "stroke": {
-          "relationship": { "property": "content-color", "part": "box" }
+          "relationship": {
+            "property": "color",
+            "attribute": "border",
+            "part": "box"
+          }
         }
       }
     },
@@ -326,7 +330,11 @@
           "relationship": { "property": "font-weight", "part": "label" }
         },
         "color": {
-          "relationship": { "property": "content-color", "part": "label" }
+          "relationship": {
+            "property": "color",
+            "attribute": "content",
+            "part": "label"
+          }
         }
       }
     },

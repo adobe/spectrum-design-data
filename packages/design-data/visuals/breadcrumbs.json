@@ -128,13 +128,15 @@
         "color": [
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "breadcrumb-item"
             }
           },
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "breadcrumb-title"
             },
             "when": {
@@ -146,7 +148,8 @@
           },
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "breadcrumb-item"
             },
             "when": {
@@ -171,7 +174,8 @@
       "props": {
         "color": {
           "relationship": {
-            "property": "content-color",
+            "property": "color",
+            "attribute": "content",
             "part": "breadcrumb-item"
           }
         }

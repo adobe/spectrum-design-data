@@ -667,10 +667,11 @@
     "scope": {
       "component": "stack-item",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["default"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -682,10 +683,11 @@
     "scope": {
       "component": "stack-item",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -697,10 +699,11 @@
     "scope": {
       "component": "stack-item",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -712,10 +715,11 @@
     "scope": {
       "component": "stack-item",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -727,10 +731,11 @@
     "scope": {
       "component": "stack-item",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["selected", "default"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -742,10 +747,11 @@
     "scope": {
       "component": "stack-item",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["selected", "hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -757,10 +763,11 @@
     "scope": {
       "component": "stack-item",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["selected", "down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -772,10 +779,11 @@
     "scope": {
       "component": "stack-item",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["selected", "keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -787,10 +795,11 @@
     "scope": {
       "component": "stack-item",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],

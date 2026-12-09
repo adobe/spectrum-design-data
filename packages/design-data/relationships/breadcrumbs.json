@@ -387,7 +387,8 @@
     "scope": {
       "component": "breadcrumbs",
       "part": "breadcrumb-item",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Breadcrumb item and title",
     "contextRole": ["breadcrumb-item", "label"],
@@ -398,7 +399,8 @@
     "scope": {
       "component": "breadcrumbs",
       "part": "breadcrumb-title",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Breadcrumb item and title",
     "contextRole": ["breadcrumb-item", "label"],
@@ -409,10 +411,11 @@
     "scope": {
       "component": "breadcrumbs",
       "part": "breadcrumb-item",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Breadcrumb item and title",
     "contextRole": ["breadcrumb-item", "label"],
@@ -423,7 +426,8 @@
     "scope": {
       "component": "breadcrumbs",
       "part": "focus-indicator",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Focus indicator",
     "contextRole": ["focus"],

@@ -76,7 +76,8 @@
         },
         "color": {
           "relationship": {
-            "property": "content-color",
+            "property": "color",
+            "attribute": "content",
             "part": "label"
           }
         },
@@ -108,7 +109,8 @@
         },
         "color": {
           "relationship": {
-            "property": "content-color",
+            "property": "color",
+            "attribute": "content",
             "part": "label"
           }
         }
@@ -193,7 +195,8 @@
         },
         "fill": {
           "relationship": {
-            "property": "content-color",
+            "property": "color",
+            "attribute": "background",
             "part": "fill"
           }
         }
