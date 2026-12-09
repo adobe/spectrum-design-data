@@ -1,0 +1,15 @@
+{
+  "layer": 2,
+  "errors": [
+    {
+      "rule_id": "SPEC-136",
+      "severity": "error",
+      "message_pattern": ".*Component 'alpha' fails the L2 identity check: 1 identity shared by records with different contexts, 0 records with no scope\\.part.*"
+    },
+    {
+      "rule_id": "SPEC-136",
+      "severity": "error",
+      "message_pattern": ".*Component 'beta' fails the L2 identity check: 0 identities shared by records with different contexts, 1 record with no scope\\.part.*"
+    }
+  ]
+}

@@ -442,6 +442,30 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.22.0",
+      "version": "2.0.7",
+      "bump": "patch",
+      "date": "2026-12-09",
+      "commit": "5db242fa9bdb39c4a18aa2a92997af7dbc615d5d",
+      "commits": [
+        {
+          "commit": "7d2196185165f640d97e10980789c71ea087f96f",
+          "date": "2026-12-08",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2498,"title":"fix(design-data): move meter static indicator colors to the fill part","url":"https://github.com/adobe/spectrum-design-data/pull/2498"},
+          "entries": [
+            {"id":"7d219618-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Control"],"scope":{"property":"content-color","options":{"staticColor":"black","variant":["informative","positive","notice","negative"]}},"record":"735baec9-cb2d-554a-b3b7-3c613671814c","name":"content-color[staticColor=black,variant=?]","fields":[{"path":"scope.options.variant","after":["informative","positive","notice","negative"]}]},
+            {"id":"7d219618-1","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Control"],"scope":{"property":"content-color","options":{"staticColor":"black","variant":["informative","positive","notice","negative"]}},"record":"735baec9-cb2d-554a-b3b7-3c613671814c","name":"content-color[staticColor=black,variant=?]","fields":[{"path":"context","before":"Track and indicator","after":"Control"}]},
+            {"id":"7d219618-2","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Control"],"scope":{"property":"content-color","options":{"staticColor":"black","variant":["informative","positive","notice","negative"]}},"record":"735baec9-cb2d-554a-b3b7-3c613671814c","name":"content-color[staticColor=black,variant=?]","fields":[{"path":"scope.part","before":"track","after":"fill"}]},
+            {"id":"7d219618-3","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Control"],"scope":{"property":"content-color","options":{"staticColor":"white","variant":["informative","positive","notice","negative"]}},"record":"428576e3-2e68-54f2-99f5-5a2696b87f15","name":"content-color[staticColor=white,variant=?]","fields":[{"path":"scope.options.variant","after":["informative","positive","notice","negative"]}]},
+            {"id":"7d219618-4","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Control"],"scope":{"property":"content-color","options":{"staticColor":"white","variant":["informative","positive","notice","negative"]}},"record":"428576e3-2e68-54f2-99f5-5a2696b87f15","name":"content-color[staticColor=white,variant=?]","fields":[{"path":"context","before":"Track and indicator","after":"Control"}]},
+            {"id":"7d219618-5","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Control"],"scope":{"property":"content-color","options":{"staticColor":"white","variant":["informative","positive","notice","negative"]}},"record":"428576e3-2e68-54f2-99f5-5a2696b87f15","name":"content-color[staticColor=white,variant=?]","fields":[{"path":"scope.part","before":"track","after":"fill"}]},
+            {"id":"7d219618-6","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"meter/visual/parts/fill","name":"fill","fields":[{"path":"props.fill","before":[{"relationship":{"property":"content-color","part":"fill"}},{"when":{"options":{"staticColor":["white","black"]}},"relationship":{"property":"content-color","part":"track"}}],"after":{"relationship":{"property":"content-color","part":"fill"}}}]}
+          ],
+          "metadata": {"count":2,"fields":["contextRole"]}
+        }
+      ]
     }
   ]
 }
