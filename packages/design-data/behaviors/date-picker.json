@@ -165,10 +165,6 @@
       ]
     },
     "traversal": {
-      "skipAll": {
-        "facet": "disabled",
-        "is": "true"
-      },
       "wrap": false,
       "first": false,
       "last": false

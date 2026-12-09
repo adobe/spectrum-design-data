@@ -912,6 +912,222 @@
           ]
         }
       ]
+    },
+    {
+      "name": "a press outside a closed date picker changes nothing",
+      "start": {
+        "composed": {
+          "calendar": {
+            "items": [
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {}
+            ],
+            "focused": 8
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "press-outside"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false"
+          },
+          "focus": "trigger",
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "clear empties a filled segment",
+      "start": {
+        "items": [
+          {
+            "value": 5,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "clear",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "clear does nothing on an empty segment",
+      "start": {
+        "items": [
+          {
+            "value": null,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "clear",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [],
+          "items": [
+            {
+              "hasValue": "false"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a disabled date picker with the popover forced open keeps the calendar navigable (disabled does not reach the composed session)",
+      "start": {
+        "isDisabled": true,
+        "isOpen": true,
+        "composed": {
+          "calendar": {
+            "items": [
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {}
+            ],
+            "focused": 8
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "navigate-next",
+          "axis": "column",
+          "in": "calendar"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "disabled": "true",
+            "open": "true"
+          },
+          "composed": {
+            "calendar": {
+              "focused": 9
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "clear does nothing on a disabled segment",
+      "start": {
+        "items": [
+          {
+            "value": 5,
+            "minValue": 1,
+            "maxValue": 12,
+            "isDisabled": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "clear",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ]
     }
   ]
 }
