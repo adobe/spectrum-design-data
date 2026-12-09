@@ -611,6 +611,28 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.23.0",
+      "version": "1.5.1",
+      "bump": "patch",
+      "date": "2026-12-09",
+      "commit": "263b3215d9094330b3db39944aa4dff2dca3608f",
+      "commits": [
+        {
+          "commit": "908b3061492fb317ab2d07d057bb74f4e7b2589b",
+          "date": "2026-12-09",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2508,"title":"feat(design-data): split color attributes on the remaining component families","url":"https://github.com/adobe/spectrum-design-data/pull/2508"},
+          "entries": [
+            {"id":"908b3061-0","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Title"],"scope":{"property":"color","options":{"style":"outline"}},"record":"35cb93bc-d3ca-5a58-ac5f-6a1c22198bcf","name":"color[style=outline]","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"908b3061-1","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Description"],"scope":{"property":"color","options":{"style":"outline"}},"record":"2e68c14e-4abc-5e88-a48d-53c7b463372f","name":"color[style=outline]","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"908b3061-2","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Title"],"scope":{"property":"color","options":{"style":"bold"}},"record":"c5f3c769-d7a0-571f-bdf3-a8168a6c7560","name":"color[style=bold]","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"908b3061-3","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Description"],"scope":{"property":"color","options":{"style":"bold"}},"record":"0936fc2c-bf43-591b-abbd-be20ec08aa61","name":"color[style=bold]","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"908b3061-4","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Title"],"scope":{"property":"color","options":{"variant":"notice","style":"bold"}},"record":"d94905b9-042d-5054-9a44-f77a42e4a7bd","name":"color[style=bold,variant=notice]","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"908b3061-5","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Description"],"scope":{"property":"color","options":{"variant":"notice","style":"bold"}},"record":"fadccf03-a3d8-5135-8eb2-ea19a7af4c7b","name":"color[style=bold,variant=notice]","fields":[{"path":"scope.attribute","after":"content"}]}
+          ]
+        }
+      ]
     }
   ]
 }

@@ -407,6 +407,26 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.23.0",
+      "version": "3.0.4",
+      "bump": "patch",
+      "date": "2026-12-09",
+      "commit": "263b3215d9094330b3db39944aa4dff2dca3608f",
+      "commits": [
+        {
+          "commit": "908b3061492fb317ab2d07d057bb74f4e7b2589b",
+          "date": "2026-12-09",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2508,"title":"feat(design-data): split color attributes on the remaining component families","url":"https://github.com/adobe/spectrum-design-data/pull/2508"},
+          "entries": [
+            {"id":"908b3061-0","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Label and asterisk icon"],"scope":{"property":"color","options":null},"record":"ae6e16af-713c-5721-8ad9-f89201283537","name":"color","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-1","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Label and asterisk icon"],"scope":{"property":"color","options":{"isDisabled":true}},"record":"f929df3a-fcfc-5e73-b7d7-aea32fe08f4a","name":"color[isDisabled=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-2","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"field-label/visual/parts/label","name":"label","fields":[{"path":"props.color.relationship.attribute","after":"content"},{"path":"props.color.relationship.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-3","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"field-label/visual/parts/necessity-indicator","name":"necessity-indicator","fields":[{"path":"props.color.relationship.attribute","after":"content"},{"path":"props.color.relationship.property","before":"content-color","after":"color"}]}
+          ]
+        }
+      ]
     }
   ]
 }

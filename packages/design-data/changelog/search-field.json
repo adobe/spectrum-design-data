@@ -837,6 +837,27 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.23.0",
+      "version": "2.1.1",
+      "bump": "patch",
+      "date": "2026-12-09",
+      "commit": "263b3215d9094330b3db39944aa4dff2dca3608f",
+      "commits": [
+        {
+          "commit": "908b3061492fb317ab2d07d057bb74f4e7b2589b",
+          "date": "2026-12-09",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2508,"title":"feat(design-data): split color attributes on the remaining component families","url":"https://github.com/adobe/spectrum-design-data/pull/2508"},
+          "entries": [
+            {"id":"908b3061-0","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Background and border"],"scope":{"property":"color","options":{"isDisabled":true}},"record":"9988e1ee-b1cc-5647-bdd4-501535d37c1c","name":"color[isDisabled=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-1","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Focus ring"],"scope":{"property":"color","options":null},"record":"b55e63ef-abeb-586c-ab9b-0f58560dca41","name":"color","fields":[{"path":"scope.attribute","after":"border"}]},
+            {"id":"908b3061-2","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"search-field/visual/parts/leading-icon","name":"leading-icon","fields":[{"path":"props.color","before":[{"relationship":{"property":"color","attribute":"content","part":"leading-icon"}},{"when":{"options":{"isDisabled":true}},"priority":10,"relationship":{"property":"content-color","part":"field"}}],"after":[{"relationship":{"property":"color","attribute":"content","part":"leading-icon"}},{"when":{"options":{"isDisabled":true}},"priority":10,"relationship":{"property":"color","attribute":"content","part":"field"}}]}]},
+            {"id":"908b3061-3","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"search-field/visual/parts/placeholder","name":"placeholder","fields":[{"path":"props.color","before":[{"relationship":{"property":"color","attribute":"content","part":"placeholder"}},{"when":{"options":{"isDisabled":true}},"priority":10,"relationship":{"property":"content-color","part":"field"}}],"after":[{"relationship":{"property":"color","attribute":"content","part":"placeholder"}},{"when":{"options":{"isDisabled":true}},"priority":10,"relationship":{"property":"color","attribute":"content","part":"field"}}]}]},
+            {"id":"908b3061-4","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"search-field/visual/parts/value","name":"value","fields":[{"path":"props.color","before":[{"relationship":{"property":"color","attribute":"content","part":"value"}},{"when":{"options":{"isDisabled":true}},"priority":10,"relationship":{"property":"content-color","part":"field"}}],"after":[{"relationship":{"property":"color","attribute":"content","part":"value"}},{"when":{"options":{"isDisabled":true}},"priority":10,"relationship":{"property":"color","attribute":"content","part":"field"}}]}]}
+          ]
+        }
+      ]
     }
   ]
 }

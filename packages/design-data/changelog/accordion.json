@@ -939,6 +939,27 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.23.0",
+      "version": "5.2.1",
+      "bump": "patch",
+      "date": "2026-12-09",
+      "commit": "263b3215d9094330b3db39944aa4dff2dca3608f",
+      "commits": [
+        {
+          "commit": "908b3061492fb317ab2d07d057bb74f4e7b2589b",
+          "date": "2026-12-09",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2508,"title":"feat(design-data): split color attributes on the remaining component families","url":"https://github.com/adobe/spectrum-design-data/pull/2508"},
+          "entries": [
+            {"id":"908b3061-0","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Section title and chevron"],"scope":{"property":"color","options":null},"record":"80986156-47b0-5afe-9d15-93388b729b74","name":"color","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"908b3061-1","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Section title and chevron"],"scope":{"property":"color","options":null},"record":"89112539-0da9-5e4d-b235-c7752ee62bef","name":"color","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"908b3061-2","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Section title and chevron"],"scope":{"property":"color","options":null},"record":"27929001-d071-597f-9b7e-b7537a6fd809","name":"color","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"908b3061-3","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Disabled"],"scope":{"property":"color","options":null},"record":"b264247d-4fce-579c-8025-b70e9ed61712","name":"color","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"908b3061-4","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Focus ring"],"scope":{"property":"color","options":null},"record":"962820e9-2f41-51b1-a6c1-09562d27dccd","name":"color","fields":[{"path":"scope.attribute","after":"border"}]}
+          ]
+        }
+      ]
     }
   ]
 }

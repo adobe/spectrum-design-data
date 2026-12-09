@@ -1003,6 +1003,33 @@
           "metadata": {"count":162,"fields":["contextQualifier","scope.part"]}
         }
       ]
+    },
+    {
+      "release": "4.23.0",
+      "version": "3.0.6",
+      "bump": "patch",
+      "date": "2026-12-09",
+      "commit": "263b3215d9094330b3db39944aa4dff2dca3608f",
+      "commits": [
+        {
+          "commit": "908b3061492fb317ab2d07d057bb74f4e7b2589b",
+          "date": "2026-12-09",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2508,"title":"feat(design-data): split color attributes on the remaining component families","url":"https://github.com/adobe/spectrum-design-data/pull/2508"},
+          "entries": [
+            {"id":"908b3061-0","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Text and icon (semantic)"],"scope":{"property":"color","options":null},"record":"e7824b7d-297e-5aca-b9f5-0445b6e49dca","name":"color","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-1","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Text and icon (semantic)"],"scope":{"property":"color","options":{"variant":["celery","chartreuse","notice","orange","yellow"],"style":"bold"}},"record":"a2ff2730-ae65-5055-b38e-71daaf70a9e9","name":"color[style=bold,variant=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-2","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Text and icon (semantic)"],"scope":{"property":"color","options":{"variant":["celery","chartreuse","orange","yellow"],"style":"outline"}},"record":"a804d37f-ef8f-50c4-b336-95aa933585c5","name":"color[style=outline,variant=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-3","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Text and icon (semantic)"],"scope":{"property":"color","options":{"style":"subtle"}},"record":"e3d48d44-8b55-5918-bc4c-1f24c968796e","name":"color[style=subtle]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-4","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Text and icon (semantic)"],"scope":{"property":"color","options":{"variant":["neutral","informative","positive","negative","accent","notice"],"style":"outline"}},"record":"28911657-483a-5943-90d0-b7a343321f6e","name":"color[style=outline,variant=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-5","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Text and icon (semantic)"],"scope":{"property":"color","options":{"style":"subtle"}},"record":"bce52ad2-7489-543e-beae-afc38d1ca66d","name":"color[style=subtle]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-6","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Text and icon (semantic)"],"scope":{"property":"color","options":{"variant":["neutral","informative","positive","negative","accent","notice"],"style":"outline"}},"record":"195cea6f-f4e1-5a5c-9ee8-ed570a5edc98","name":"color[style=outline,variant=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-7","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Text and icon (semantic)"],"scope":{"property":"color","options":{"style":"subtle"}},"record":"401d0f06-a77c-5cda-9d92-511481e643af","name":"color[style=subtle]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-8","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Text and icon (semantic)"],"scope":{"property":"color","options":{"variant":["neutral","informative","positive","negative","accent","notice"],"style":"outline"}},"record":"be8a2a08-b31f-5a23-a521-f3e1f28793de","name":"color[style=outline,variant=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-9","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"badge/visual/parts/icon","name":"icon","fields":[{"path":"props.color.relationship.attribute","after":"content"},{"path":"props.color.relationship.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-10","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"badge/visual/parts/label","name":"label","fields":[{"path":"props.color.relationship.attribute","after":"content"},{"path":"props.color.relationship.property","before":"content-color","after":"color"}]}
+          ]
+        }
+      ]
     }
   ]
 }

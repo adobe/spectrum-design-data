@@ -1,5 +1,63 @@
 # @adobe/design-data-wasm
 
+## 0.48.1
+
+### Patch Changes
+
+- [#2518](https://github.com/adobe/spectrum-design-data/pull/2518) [`e0b03e6`](https://github.com/adobe/spectrum-design-data/commit/e0b03e61379f5b28323edf6a436d40c7646802de) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the coach-mark action menu behavior.
+
+  The `coach-mark` contract gains an `isMenuOpen` state, an `expanded` facet and an
+  `action-button` trigger (`press: activate`, `aria-expanded`, constant
+  `aria-haspopup="menu"`, toggled by `activate` while open). It composes the `menu`
+  contract with `when` open and expanded, so the menu lives only inside the open coach mark.
+  `dismiss`, and Escape inside the menu, close an open menu first and keep the coach
+  mark. Twelve new vectors pin the trigger, the menu session, the reset on reopen and the
+  prefixed `menu.change` event. Closing the menu from a chosen item is left to the adapter.
+  No rendering changes; the spec sheet's states section and `activate` keyboard row gain
+  the menu.
+
+- [#2513](https://github.com/adobe/spectrum-design-data/pull/2513) [`7da0abe`](https://github.com/adobe/spectrum-design-data/commit/7da0abec11c80e0d741444b098ff82bd257e6332) Thanks [@GarthDB](https://github.com/GarthDB)! - Convert the combo-box value, icon, focus ring and placeholder colors to `color` plus an attribute.
+
+  The five value records (`content-color`), the three alert icon records and the focus ring
+  record now carry `color` plus `content` or `border`, and the value recipe selector follows.
+  The three gray 600 records move to context `Value` and apply when the new `isPopulated`
+  option is false (the placeholder, default true): a combo box drawn with `isPopulated: false`
+  shows the gray 600 value text, and the spec sheet gains that condition. No other rendering
+  changes and no legacy output changes.
+
+- [#2522](https://github.com/adobe/spectrum-design-data/pull/2522) [`8e2a2cc`](https://github.com/adobe/spectrum-design-data/commit/8e2a2cc974c3485edc5c6e896b5b9d2c4527b9e9) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a top-level `intents` field to behavior contracts.
+
+  `behavior.schema.json` gains `intents`, a list of ids from `registry/intents.json` that
+  label what a component is for (`trigger`, `choose`). SPEC-118 warns on an id that is not
+  registered. The spec sheet's accessibility section reads the contract's `intents` first
+  and falls back to the `accessibility` block when the contract sets none, and its Source
+  column then says "Behavior contract". No contract sets `intents` yet, so specs and sheets
+  are unchanged. Adds a valid and an invalid conformance fixture.
+
+- [#2519](https://github.com/adobe/spectrum-design-data/pull/2519) [`07c8446`](https://github.com/adobe/spectrum-design-data/commit/07c8446a7ca0954fe390da9c0e8e4186ddc50670) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the date picker behavior contract and its `isOpen` option.
+
+  `behaviors/date-picker.json` holds the date-field segments as its own collection and composes
+  the `calendar` contract in the popover. The in-field button toggles `isOpen`, focus moves to
+  `calendar.day-grid` on open and returns to the button on close, and a day chosen in the
+  calendar raises `calendar.change`, which closes the popover. Escape and a press outside
+  also close it. A new conformance suite covers open, close, focus, day choice, Escape and the
+  arrow keys in the grid.
+
+  The `date-picker` component gains the `isOpen` option (default false). The popover margin
+  record now pins `isOpen: true` instead of naming it in its context, and the recipe lists
+  `isOpen` in `notVisual`. Rendering and legacy output do not change.
+
+- [#2508](https://github.com/adobe/spectrum-design-data/pull/2508) [`908b306`](https://github.com/adobe/spectrum-design-data/commit/908b3061492fb317ab2d07d057bb74f4e7b2589b) Thanks [@GarthDB](https://github.com/GarthDB)! - Split the color attribute on the relationship records of 35 more component families.
+
+  207 records now use property `color` with an attribute (`content`, `border`, `background` or
+  `overlay`) instead of a bare `color` or `content-color`. The attribute comes from the recipe props
+  that bind each record, then the record context. Where a `content-color` record fed a fill or
+  stroke in the recipe (checkbox, meter, progress-bar, slider, switch), it takes the recipe
+  attribute (`border` or `background`), and the visuals selectors follow. The coach-mark and
+  contextual-help title and description records move from `background` to `content`. The
+  field-label static colors keep their bare `color` for now, because attributed they would join the
+  default record. No rendering changes and no legacy output changes.
+
 ## 0.48.0
 
 ### Minor Changes
