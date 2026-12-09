@@ -18,7 +18,7 @@
       "component": "title",
       "part": "text",
       "property": "color",
-      "attribute": "background"
+      "attribute": "content"
     },
     "context": "Color",
     "contextRole": ["background"],
