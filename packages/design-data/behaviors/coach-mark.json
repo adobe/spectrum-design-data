@@ -2,11 +2,89 @@
   "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
   "component": "coach-mark",
   "extends": ["dialog"],
-  "state": ["isOpen"],
-  "overlay": { "modal": false, "initialFocus": "container", "restoreFocus": false },
-  "parts": {
-    "container": { "role": "dialog", "focus": "none", "handles": ["dismiss"] },
-    "action-button": { "role": "button", "focus": "tab-stop" }
+  "state": ["isOpen", "isMenuOpen"],
+  "facets": {
+    "menuOpen": {
+      "from": "isMenuOpen",
+      "values": {
+        "false": false,
+        "true": true
+      }
+    }
   },
-  "wcag": [{"criterion":"2.4.3","level":"A","title":"Focus Order"},{"criterion":"4.1.2","level":"A","title":"Name, Role, Value"}]
+  "composes": {
+    "menu": {
+      "component": "menu",
+      "when": {
+        "facet": "menuOpen",
+        "is": "true"
+      }
+    }
+  },
+  "overlay": {
+    "modal": false,
+    "initialFocus": "container",
+    "restoreFocus": false
+  },
+  "parts": {
+    "container": {
+      "role": "dialog",
+      "focus": "none",
+      "handles": ["dismiss"]
+    },
+    "action-button": {
+      "role": "button",
+      "focus": "tab-stop",
+      "press": "activate"
+    }
+  },
+  "semantics": {
+    "action-button": {
+      "menuOpen": {
+        "ariaState": "aria-expanded",
+        "map": {
+          "false": "false",
+          "true": "true"
+        }
+      },
+      "haspopup": {
+        "ariaState": "aria-haspopup",
+        "value": "menu"
+      }
+    }
+  },
+  "transitions": [
+    {
+      "on": "activate",
+      "do": {
+        "toggle": "isMenuOpen"
+      },
+      "emit": "change"
+    },
+    {
+      "on": "dismiss",
+      "guard": {
+        "facet": "menuOpen",
+        "is": "true"
+      },
+      "do": {
+        "set": {
+          "isMenuOpen": false
+        }
+      },
+      "emit": "change"
+    }
+  ],
+  "wcag": [
+    {
+      "criterion": "2.4.3",
+      "level": "A",
+      "title": "Focus Order"
+    },
+    {
+      "criterion": "4.1.2",
+      "level": "A",
+      "title": "Name, Role, Value"
+    }
+  ]
 }

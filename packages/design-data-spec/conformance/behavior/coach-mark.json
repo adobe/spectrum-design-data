@@ -2,9 +2,7 @@
   "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
   "component": "coach-mark",
   "pins": {
-    "state": [
-      "isOpen"
-    ],
+    "state": ["isOpen", "isMenuOpen"],
     "wcag": [
       {
         "criterion": "2.4.3",
@@ -21,13 +19,12 @@
       "container": {
         "role": "dialog",
         "focus": "none",
-        "handles": [
-          "dismiss"
-        ]
+        "handles": ["dismiss"]
       },
       "action-button": {
         "role": "button",
-        "focus": "tab-stop"
+        "focus": "tab-stop",
+        "press": "activate"
       }
     }
   },
@@ -134,6 +131,351 @@
           },
           "emit": [],
           "after": 1
+        }
+      ]
+    },
+    {
+      "name": "activating the action button opens the menu inside the open coach mark and the coach mark stays open",
+      "start": {
+        "isOpen": true,
+        "composed": {
+          "menu": {
+            "selectionMode": "none",
+            "items": [
+              {},
+              {},
+              {
+                "isDisabled": true
+              }
+            ],
+            "focused": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "true",
+            "menuOpen": "true"
+          },
+          "aria": {
+            "aria-expanded": "true"
+          },
+          "emit": [
+            {
+              "change": {
+                "isMenuOpen": true
+              }
+            }
+          ],
+          "composed": {
+            "menu": {
+              "focused": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "activating the action button again closes the menu",
+      "start": {
+        "isOpen": true,
+        "isMenuOpen": true,
+        "composed": {
+          "menu": {
+            "selectionMode": "none",
+            "items": [
+              {},
+              {},
+              {
+                "isDisabled": true
+              }
+            ],
+            "focused": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "true",
+            "menuOpen": "false"
+          },
+          "aria": {
+            "aria-expanded": "false"
+          },
+          "emit": [
+            {
+              "change": {
+                "isMenuOpen": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "aria-haspopup is the constant menu, open or closed",
+      "start": {
+        "isOpen": true
+      },
+      "steps": [
+        {
+          "intent": "pointer-enter"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "aria": {
+            "aria-haspopup": "menu",
+            "aria-expanded": "false"
+          }
+        }
+      ]
+    },
+    {
+      "name": "dismiss with the menu open closes the menu and keeps the coach mark",
+      "start": {
+        "isOpen": true,
+        "isMenuOpen": true,
+        "composed": {
+          "menu": {
+            "selectionMode": "none",
+            "items": [
+              {},
+              {},
+              {
+                "isDisabled": true
+              }
+            ],
+            "focused": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "true",
+            "menuOpen": "false"
+          },
+          "emit": [
+            {
+              "change": {
+                "isMenuOpen": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the open menu navigates its own items and skips a disabled one",
+      "start": {
+        "isOpen": true,
+        "isMenuOpen": true,
+        "composed": {
+          "menu": {
+            "selectionMode": "none",
+            "items": [
+              {},
+              {},
+              {
+                "isDisabled": true
+              }
+            ],
+            "focused": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "navigate-next",
+          "in": "menu"
+        },
+        {
+          "intent": "navigate-next",
+          "in": "menu"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "composed": {
+            "menu": {
+              "focused": 1
+            }
+          }
+        },
+        {
+          "after": 2,
+          "composed": {
+            "menu": {
+              "focused": 1
+            }
+          },
+          "facets": {
+            "open": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "choosing a menu item raises the prefixed menu.change to the coach mark and runs no host transition",
+      "start": {
+        "isOpen": true,
+        "isMenuOpen": true,
+        "composed": {
+          "menu": {
+            "selectionMode": "single",
+            "items": [{}, {}],
+            "focused": 1
+          }
+        }
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "activate",
+          "in": "menu"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "menu.change": {
+                "isSelected": [1]
+              }
+            }
+          ],
+          "facets": {
+            "open": "true",
+            "menuOpen": "true"
+          },
+          "composed": {
+            "menu": {
+              "items": [
+                {
+                  "selected": false
+                },
+                {
+                  "selected": true
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "reopening the menu starts it fresh at its first item",
+      "start": {
+        "isOpen": true,
+        "composed": {
+          "menu": {
+            "selectionMode": "none",
+            "items": [
+              {},
+              {},
+              {
+                "isDisabled": true
+              }
+            ],
+            "focused": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        },
+        {
+          "intent": "navigate-next",
+          "in": "menu"
+        },
+        {
+          "intent": "dismiss"
+        },
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "composed": {
+            "menu": {
+              "focused": 1
+            }
+          }
+        },
+        {
+          "after": 4,
+          "composed": {
+            "menu": {
+              "focused": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "dismiss with a closed menu closes the coach mark, not a menu",
+      "start": {
+        "isOpen": true,
+        "composed": {
+          "menu": {
+            "selectionMode": "none",
+            "items": [
+              {},
+              {},
+              {
+                "isDisabled": true
+              }
+            ],
+            "focused": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false",
+            "menuOpen": "false"
+          },
+          "emit": [
+            {
+              "change": {
+                "isOpen": false
+              }
+            }
+          ]
         }
       ]
     }
