@@ -39,20 +39,26 @@
         },
         "color": [
           {
-            "relationship": { "property": "content-color", "part": "text" }
+            "relationship": {
+              "property": "color",
+              "part": "text",
+              "attribute": "content"
+            }
           },
           {
             "when": { "options": { "staticColor": "white" } },
             "relationship": {
               "property": "color",
-              "part": "text"
+              "part": "text",
+              "attribute": "content"
             }
           },
           {
             "when": { "options": { "staticColor": "black" } },
             "relationship": {
               "property": "color",
-              "part": "text"
+              "part": "text",
+              "attribute": "content"
             }
           }
         ],
