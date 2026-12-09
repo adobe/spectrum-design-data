@@ -2,7 +2,7 @@
   "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
   "component": "button-group",
   "pins": {
-    "state": ["orientation", "isDisabled"],
+    "state": ["isDisabled", "isMenuOpen", "orientation", "overflowMode"],
     "wcag": [
       {
         "criterion": "4.1.2",
@@ -14,6 +14,11 @@
       "container": {
         "role": "group",
         "focus": "none"
+      },
+      "overflow-menu": {
+        "role": "button",
+        "focus": "tab-stop",
+        "press": "activate"
       }
     }
   },
@@ -139,6 +144,371 @@
         {
           "after": 5,
           "emit": []
+        }
+      ]
+    },
+    {
+      "name": "in collapse mode activating the overflow-menu opens the menu and the menu starts at its first item",
+      "start": {
+        "overflowMode": "collapse",
+        "composed": {
+          "menu": {
+            "selectionMode": "none",
+            "items": [
+              {},
+              {},
+              {
+                "isDisabled": true
+              }
+            ],
+            "focused": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "overflow": "collapse",
+            "expanded": "expanded"
+          },
+          "aria": {
+            "aria-expanded": "true"
+          },
+          "emit": [
+            {
+              "change": {
+                "isMenuOpen": true
+              }
+            }
+          ],
+          "composed": {
+            "menu": {
+              "focused": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "activating the overflow-menu again closes the menu",
+      "start": {
+        "overflowMode": "collapse",
+        "isMenuOpen": true,
+        "composed": {
+          "menu": {
+            "selectionMode": "none",
+            "items": [
+              {},
+              {},
+              {
+                "isDisabled": true
+              }
+            ],
+            "focused": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "expanded": "collapsed"
+          },
+          "aria": {
+            "aria-expanded": "false"
+          },
+          "emit": [
+            {
+              "change": {
+                "isMenuOpen": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "in wrap mode there is no overflow menu: activate raises nothing and the menu stays closed",
+      "start": {
+        "overflowMode": "wrap"
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "overflow": "wrap",
+            "expanded": "collapsed"
+          },
+          "aria": {
+            "aria-expanded": "false"
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "overflowMode defaults to wrap when unset",
+      "start": {},
+      "steps": [
+        {
+          "intent": "pointer-enter"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "overflow": "wrap"
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "aria-haspopup is the constant menu, open or closed",
+      "start": {
+        "overflowMode": "collapse"
+      },
+      "steps": [
+        {
+          "intent": "pointer-enter"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "aria": {
+            "aria-haspopup": "menu",
+            "aria-expanded": "false"
+          }
+        }
+      ]
+    },
+    {
+      "name": "dismiss closes an open overflow menu",
+      "start": {
+        "overflowMode": "collapse",
+        "isMenuOpen": true,
+        "composed": {
+          "menu": {
+            "selectionMode": "none",
+            "items": [
+              {},
+              {},
+              {
+                "isDisabled": true
+              }
+            ],
+            "focused": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "expanded": "collapsed"
+          },
+          "emit": [
+            {
+              "change": {
+                "isMenuOpen": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dismiss with the menu closed does nothing",
+      "start": {
+        "overflowMode": "collapse"
+      },
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "expanded": "collapsed"
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "dismiss does nothing in wrap mode even when isMenuOpen is set",
+      "start": {
+        "overflowMode": "wrap",
+        "isMenuOpen": true
+      },
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "overflow": "wrap"
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "Escape inside the open menu closes the menu",
+      "start": {
+        "overflowMode": "collapse",
+        "isMenuOpen": true,
+        "composed": {
+          "menu": {
+            "selectionMode": "none",
+            "items": [
+              {},
+              {},
+              {
+                "isDisabled": true
+              }
+            ],
+            "focused": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "dismiss",
+          "in": "menu"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "expanded": "collapsed"
+          },
+          "aria": {
+            "aria-expanded": "false"
+          },
+          "emit": [
+            {
+              "menu.dismiss": {}
+            },
+            {
+              "change": {
+                "isMenuOpen": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the open menu navigates its own items and skips a disabled one",
+      "start": {
+        "overflowMode": "collapse",
+        "isMenuOpen": true,
+        "composed": {
+          "menu": {
+            "selectionMode": "none",
+            "items": [
+              {},
+              {},
+              {
+                "isDisabled": true
+              }
+            ],
+            "focused": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "navigate-next",
+          "in": "menu"
+        },
+        {
+          "intent": "navigate-next",
+          "in": "menu"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "composed": {
+            "menu": {
+              "focused": 1
+            }
+          }
+        },
+        {
+          "after": 2,
+          "composed": {
+            "menu": {
+              "focused": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "known limit (pinned, hd0g.6.13): choosing a plain action menu item raises the menu's activate, prefixed, and the group keeps the menu open",
+      "start": {
+        "overflowMode": "collapse",
+        "isMenuOpen": true,
+        "composed": {
+          "menu": {
+            "selectionMode": "none",
+            "items": [{}, {}],
+            "focused": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "item": 1,
+          "intent": "activate",
+          "in": "menu"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "expanded": "expanded"
+          },
+          "emit": [
+            {
+              "menu.activate": {
+                "item": 1
+              }
+            }
+          ]
         }
       ]
     }
