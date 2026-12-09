@@ -2,7 +2,7 @@
 "@adobe/spectrum-design-data": minor
 ---
 
-Add the overflow menu to the behavior contracts of `button-group` and `action-group`.
+Add the overflow menu to the behavior contract of `action-group`.
 
 - With `overflowMode` `collapse` the group has an `overflow-menu` button part. Activating it
   toggles `isMenuOpen` and raises `change`; it exposes `aria-expanded` and `aria-haspopup` `menu`.

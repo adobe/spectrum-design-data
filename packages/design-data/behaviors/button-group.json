@@ -1,7 +1,7 @@
 {
   "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
   "component": "button-group",
-  "state": ["orientation", "isDisabled", "overflowMode", "isMenuOpen"],
+  "state": ["orientation", "isDisabled"],
   "facets": {
     "orientation": {
       "from": "orientation",
@@ -16,31 +16,12 @@
         "false": false,
         "true": true
       }
-    },
-    "overflow": {
-      "from": "overflowMode",
-      "values": {
-        "collapse": "collapse"
-      },
-      "otherwise": "wrap"
-    },
-    "expanded": {
-      "from": "isMenuOpen",
-      "values": {
-        "collapsed": false,
-        "expanded": true
-      }
     }
   },
   "parts": {
     "container": {
       "role": "group",
       "focus": "none"
-    },
-    "overflow-menu": {
-      "role": "button",
-      "focus": "tab-stop",
-      "press": "activate"
     }
   },
   "wcag": [
@@ -48,93 +29,6 @@
       "criterion": "4.1.2",
       "level": "A",
       "title": "Name, Role, Value"
-    }
-  ],
-  "composes": {
-    "menu": {
-      "component": "menu",
-      "when": {
-        "all": [
-          {
-            "facet": "overflow",
-            "is": "collapse"
-          },
-          {
-            "facet": "expanded",
-            "is": "expanded"
-          }
-        ]
-      }
-    }
-  },
-  "semantics": {
-    "overflow-menu": {
-      "expanded": {
-        "ariaState": "aria-expanded",
-        "map": {
-          "collapsed": "false",
-          "expanded": "true"
-        }
-      },
-      "haspopup": {
-        "ariaState": "aria-haspopup",
-        "value": "menu"
-      }
-    }
-  },
-  "transitions": [
-    {
-      "on": "activate",
-      "guard": {
-        "facet": "overflow",
-        "is": "collapse"
-      },
-      "do": {
-        "toggle": "isMenuOpen"
-      },
-      "emit": "change"
-    },
-    {
-      "on": "dismiss",
-      "guard": {
-        "all": [
-          {
-            "facet": "overflow",
-            "is": "collapse"
-          },
-          {
-            "facet": "expanded",
-            "is": "expanded"
-          }
-        ]
-      },
-      "do": {
-        "set": {
-          "isMenuOpen": false
-        }
-      },
-      "emit": "change"
-    },
-    {
-      "on": "menu.dismiss",
-      "guard": {
-        "all": [
-          {
-            "facet": "overflow",
-            "is": "collapse"
-          },
-          {
-            "facet": "expanded",
-            "is": "expanded"
-          }
-        ]
-      },
-      "do": {
-        "set": {
-          "isMenuOpen": false
-        }
-      },
-      "emit": "change"
     }
   ]
 }
