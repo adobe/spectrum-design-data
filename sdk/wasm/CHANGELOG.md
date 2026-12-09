@@ -1,5 +1,92 @@
 # @adobe/design-data-wasm
 
+## 0.48.0
+
+### Minor Changes
+
+- [#2510](https://github.com/adobe/spectrum-design-data/pull/2510) [`22447a6`](https://github.com/adobe/spectrum-design-data/commit/22447a63be076fe64a597493368384fbccbb36e2) Thanks [@GarthDB](https://github.com/GarthDB)! - A `composes` entry can name its own lifetime with `when`.
+  - `when` is a guard over the host's facets (the grammar of a transition `guard`). The composed
+    session lives while it holds: it starts when the guard turns true and is discarded when it
+    turns false. A composed session can now outlive the host's `open`.
+  - An entry with no `when` behaves as before: it lives while the host's facet `open` is `true`.
+    A host needs the facet `open` only when an entry has no `when`.
+  - SPEC-119 warns when a `when` reads a facet the contract does not declare, or tests a value the
+    facet does not have.
+
+- [#2488](https://github.com/adobe/spectrum-design-data/pull/2488) [`094ee55`](https://github.com/adobe/spectrum-design-data/commit/094ee55092bbf80de3157780c2f1cc7e9c2b6aef) Thanks [@GarthDB](https://github.com/GarthDB)! - A collection can raise a group event when nothing is chosen, and item semantics can depend
+  on a group facet.
+  - `collection.choose.emitWhenNone` names an event. While `choose.mode` is `none`, activating
+    an enabled item raises `{ <name>: { item: <index> } }` and changes no state. Menu binds it
+    to `activate`, so a menu of plain actions now reports which item was activated.
+  - An inline item's `semantics` entry may carry `when`, a guard over the group's facets. While
+    it does not hold the attribute is absent. Menu items expose `aria-checked` only when the
+    menu has a selection mode, as `aria-checked` is not valid on `menuitem`.
+  - SPEC-119 checks that a `when` reads a declared group facet and a value it has.
+  - Menu conformance: the "known limit" vector now expects `activate` with the item index, and
+    a menu without a `selectionMode` does the same; three vectors are new.
+
+- [#2504](https://github.com/adobe/spectrum-design-data/pull/2504) [`f072923`](https://github.com/adobe/spectrum-design-data/commit/f0729239c4586400ac4ed88e438f7c02ec33b954) Thanks [@GarthDB](https://github.com/GarthDB)! - A host transition can bind an event a composed contract raises.
+  - A transition's `on` may be `alias.event` (`calendar.change`). When the composed session
+    raises the event, the host runs the transition right after it, in the order raised, and the
+    events it raises follow the bubbled one.
+  - The alias must be a key of `composes` and the composed contract must raise the event, or the
+    contract fails to load; SPEC-119 warns of the same.
+  - A bubbled event no host transition binds changes nothing, as before.
+
+### Patch Changes
+
+- [#2512](https://github.com/adobe/spectrum-design-data/pull/2512) [`95ea17d`](https://github.com/adobe/spectrum-design-data/commit/95ea17db5d22c8fedb70c547970124465526a83e) Thanks [@GarthDB](https://github.com/GarthDB)! - A role-suite vector whose `component` names no contract now fails the suite.
+  - The runner reports a `(suite)` failure naming the suite file and the component, instead of
+    skipping the vector, so a typo in a component name no longer passes silently.
+  - A `component` that names a contract the suite's role does not reach fails the same way (not
+    checked when the run is limited to one component).
+  - No existing vector changes; every trace is unchanged.
+
+- [#2500](https://github.com/adobe/spectrum-design-data/pull/2500) [`2eae79c`](https://github.com/adobe/spectrum-design-data/commit/2eae79cc3b83b25277e78dc42dbe3dfd13d30440) Thanks [@GarthDB](https://github.com/GarthDB)! - Split the color attribute on the button, action-button, close-button and clear-button records.
+
+  174 relationship records now use property `color` with an attribute (`content`, `border` or
+  `background`) instead of a bare `color`, `content-color` or `background-color`. The attribute
+  comes from the recipe props that bind each record. The close-button and clear-button icon
+  selectors and the button and action-button progress selectors in the visuals follow.
+  No rendering changes and no legacy output changes.
+
+- [#2511](https://github.com/adobe/spectrum-design-data/pull/2511) [`995095a`](https://github.com/adobe/spectrum-design-data/commit/995095ab7f655b85808da2db14a9b935b1201e1c) Thanks [@GarthDB](https://github.com/GarthDB)! - Split the colors that two recipe roles bind on calendar, radio-button and search-field.
+
+  The calendar day colors (4), the radio-button control colors (5) and the search-field value
+  colors (7) now use property `color` with an attribute. The calendar current-day indicator and
+  the radio-button disabled checked fill get their own `background` records (a part or option
+  pin keeps them apart from the text and ring records); the search-field placeholder and
+  leading icon get a record each. The matching selectors in the visuals follow. No rendering
+  changes (0 SVG and 0 PNG differences) and no legacy output changes.
+
+- [#2494](https://github.com/adobe/spectrum-design-data/pull/2494) [`e20c31b`](https://github.com/adobe/spectrum-design-data/commit/e20c31b325d47e77e6e25fd58e054aca0b550e82) Thanks [@GarthDB](https://github.com/GarthDB)! - Decompose the card title typography and content-color records.
+
+  The 12 card title `font-size-*` records now use property `font-size` pinned by `size`
+  (xs 50, s 75, m 100, l 200, xl 300), and the two title `line-height-100` records use
+  `line-height`. The three `content-color` records (selected border, description, disabled)
+  use property `color` with an attribute. The description `content-color` record, a duplicate
+  of the description `color` record, and the two unqualified title-below minimum-height records,
+  which duplicate the sized ones, are deprecated. The hero-image minimum-height records share the
+  `Height (minimum)` context and stay pinned by their qualifier. `card` reaches level 2: no fused
+  property names and no identity collisions. No rendering changes and no legacy output changes.
+
+- [#2498](https://github.com/adobe/spectrum-design-data/pull/2498) [`7d21961`](https://github.com/adobe/spectrum-design-data/commit/7d2196185165f640d97e10980789c71ea087f96f) Thanks [@GarthDB](https://github.com/GarthDB)! - Move meter's static-black and static-white indicator content-color
+  relationships from the track part to the fill part and file them under the
+  "Control" context, and bind the fill color with a single selector. No token
+  value or name changes.
+
+- [#2496](https://github.com/adobe/spectrum-design-data/pull/2496) [`34f7ba6`](https://github.com/adobe/spectrum-design-data/commit/34f7ba6cfe49befa973c1c75d0fd0a8a53a58e08) Thanks [@GarthDB](https://github.com/GarthDB)! - Break candidate ties in the visual recipe resolver by explicit pins.
+
+  When two candidates match the same number of pinned options, the one that pins more options
+  the request set to a non-default value now wins over one that matches only because an option
+  sits at its default. A request that leaves an option unset keeps today's order. No data
+  changes: every component renders as before. This lets a record pinned to `staticColor` sit
+  beside the `variant` default records of the same part.
+
+- [#2502](https://github.com/adobe/spectrum-design-data/pull/2502) [`72d46ef`](https://github.com/adobe/spectrum-design-data/commit/72d46ef16d499c6b2490e7e6a6495e251d61f883) Thanks [@GarthDB](https://github.com/GarthDB)! - The status report's structured identity (`collidingIdentities`, L2) now includes
+  `scope.options`. Records that differ only by an option no longer collide through
+  their `context` labels. Recipe selector matching is unchanged.
+
 ## 0.47.0
 
 ### Minor Changes

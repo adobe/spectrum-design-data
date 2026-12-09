@@ -18,6 +18,7 @@ import { randomUUID } from "node:crypto";
 import {
   createDesignDataTools,
   fontSummary,
+  statesView,
 } from "../src/tools/design-data.js";
 
 // These tests call the real design-data-primer handler, which does a
@@ -1174,4 +1175,65 @@ test("design-data-query filters by purpose fields and sorts by specificity", asy
     counts,
     [...counts].sort((a, b) => b - a),
   );
+});
+
+const stateBinding = (when, token, extra = {}) => ({
+  context: "Icon",
+  part: "icon",
+  property: "color",
+  token,
+  value: token,
+  ...(when ? { when } : {}),
+  ...extra,
+});
+
+test("statesView: an unpinned state record is not a state of a pinned default", (t) => {
+  const pins = { variant: "primary", style: "fill" };
+  const rows = statesView(
+    [
+      stateBinding(pins, "white"),
+      stateBinding({ isDisabled: true, ...pins }, "gray-400"),
+      stateBinding({ state: ["hover"] }, "dark-hover"),
+      stateBinding({ state: ["down"] }, "dark-down"),
+      stateBinding({ state: ["keyboard-focus"] }, "dark-focus"),
+    ],
+    {},
+  );
+  t.is(rows.length, 1);
+  t.is(rows[0].default, "white: white");
+  t.is(rows[0].disabled, "gray-400: gray-400");
+  t.is(rows[0].hover, undefined);
+  t.is(rows[0].down, undefined);
+  t.is(rows[0]["keyboard-focus"], undefined);
+});
+
+test("statesView: a state record that pins the same options as the default applies", (t) => {
+  const pins = { variant: "primary", style: "fill" };
+  const [row] = statesView(
+    [
+      stateBinding(pins, "white"),
+      stateBinding({ ...pins, state: ["hover"] }, "hover-white"),
+    ],
+    {},
+  );
+  t.is(row.hover, "hover-white: hover-white");
+});
+
+test("statesView: with no pinned default the unpinned state records apply", (t) => {
+  const [row] = statesView(
+    [
+      stateBinding(null, "dark"),
+      stateBinding({ state: ["hover"] }, "dark-hover"),
+    ],
+    {},
+  );
+  t.is(row.hover, "dark-hover: dark-hover");
+  const [mode] = statesView(
+    [
+      stateBinding({ colorScheme: "light" }, "base"),
+      stateBinding({ state: ["hover"] }, "hov"),
+    ],
+    {},
+  );
+  t.is(mode.hover, "hov: hov", "a mode pin is not a layer");
 });

@@ -180,9 +180,12 @@ test("bindings: whole view, one state, and a component with no binding file", (t
     t.truthy(row.context);
     t.truthy(row.part);
   }
-  const icon = hover.rows.find((r) => r.context === "Icon");
-  t.is(icon.part, "icon");
-  t.is(icon.property, "content-color");
+  const background = hover.rows.find((r) => r.context === "Background");
+  t.is(background.part, "container");
+  t.false(
+    hover.rows.some((r) => r.context === "Icon"),
+    "the white icon default has no hover of its own: the unpinned dark hover is another layer",
+  );
   const none = ok(t, "bindings", "button", "no-such-state");
   t.is(none.total, 0);
   t.regex(none.note, /States with bindings/);

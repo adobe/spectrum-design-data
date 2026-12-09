@@ -299,6 +299,11 @@ fn fixed_options(name: &str) -> Vec<(String, Value)> {
         // its own color binding (disabled grey when `isDisabled`), so it is part of every snapshot.
         return vec![("content".into(), Value::String("Content text".into()))];
     }
+    if name == "combo-box" {
+        // The value part draws only when `value` is set, so without it no snapshot would show
+        // the value color (or the isPopulated placeholder color).
+        return vec![("value".into(), Value::String("Value".into()))];
+    }
     if name == "illustrated-message" {
         // The text parts draw nothing without copy, so every snapshot carries both.
         return vec![

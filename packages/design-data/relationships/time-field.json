@@ -725,7 +725,8 @@
     "scope": {
       "component": "time-field",
       "part": "field",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Background and border",
     "contextRole": ["background", "border"],
@@ -815,7 +816,8 @@
     "scope": {
       "component": "time-field",
       "part": "value",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -826,7 +828,11 @@
     "scope": {
       "component": "time-field",
       "part": "value",
-      "property": "content-color"
+      "property": "color",
+      "options": {
+        "state": ["hover"]
+      },
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -837,10 +843,11 @@
     "scope": {
       "component": "time-field",
       "part": "value",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["focus", "hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -851,10 +858,11 @@
     "scope": {
       "component": "time-field",
       "part": "value",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -865,7 +873,11 @@
     "scope": {
       "component": "time-field",
       "part": "field",
-      "property": "color"
+      "property": "color",
+      "options": {
+        "isDisabled": true
+      },
+      "attribute": "border"
     },
     "context": "Disabled",
     "contextRole": ["state"],
@@ -876,10 +888,11 @@
     "scope": {
       "component": "time-field",
       "part": "field",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Background and border",
     "contextRole": ["background", "border"],
@@ -890,7 +903,8 @@
     "scope": {
       "component": "time-field",
       "part": "focus-indicator",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Focus ring",
     "contextRole": ["focus"],

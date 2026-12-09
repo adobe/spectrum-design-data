@@ -339,6 +339,25 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.22.0",
+      "version": "2.0.4",
+      "bump": "patch",
+      "date": "2026-12-09",
+      "commit": "5db242fa9bdb39c4a18aa2a92997af7dbc615d5d",
+      "commits": [
+        {
+          "commit": "2220d70dce0e86141f8d990713afe5a712c1086c",
+          "date": "2026-12-08",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2506,"title":"feat(design-data): split the color attribute for nav and collection families","url":"https://github.com/adobe/spectrum-design-data/pull/2506"},
+          "entries": [
+            {"id":"2220d70d-0","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Focus ring"],"scope":{"property":"color","options":null},"record":"f1857445-3e5e-5fb1-8e4b-4e831ab85abf","name":"color","fields":[{"path":"scope.attribute","after":"border"}]},
+            {"id":"2220d70d-1","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Focus ring"],"scope":{"property":"color","options":{"staticColor":"white"}},"record":"eae738c4-7236-5bd9-ba94-8e63affa588c","name":"color[staticColor=white]","fields":[{"path":"scope.attribute","after":"border"}]},
+            {"id":"2220d70d-2","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Focus ring"],"scope":{"property":"color","options":{"staticColor":"black"}},"record":"955df4be-a044-5e00-a8dd-18b2533aea32","name":"color[staticColor=black]","fields":[{"path":"scope.attribute","after":"border"}]}
+          ]
+        }
+      ]
     }
   ]
 }
