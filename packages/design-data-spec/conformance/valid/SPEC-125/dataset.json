@@ -36,6 +36,9 @@
       "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/list-view.json",
       "name": "list-view",
       "displayName": "List view",
+      "lifecycle": {
+        "deprecatedIn": "3.0.0"
+      },
       "meta": {
         "category": "collections"
       },

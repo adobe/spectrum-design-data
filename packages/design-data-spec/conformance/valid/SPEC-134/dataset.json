@@ -5,6 +5,9 @@
       "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/accordion.json",
       "name": "accordion",
       "displayName": "Accordion",
+      "lifecycle": {
+        "deprecatedIn": "3.0.0"
+      },
       "meta": {
         "category": "actions"
       }
