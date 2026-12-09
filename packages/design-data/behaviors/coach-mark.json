@@ -16,8 +16,16 @@
     "menu": {
       "component": "menu",
       "when": {
-        "facet": "menuOpen",
-        "is": "true"
+        "all": [
+          {
+            "facet": "open",
+            "is": "true"
+          },
+          {
+            "facet": "menuOpen",
+            "is": "true"
+          }
+        ]
       }
     }
   },

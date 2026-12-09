@@ -497,6 +497,40 @@
           "emit": []
         }
       ]
+    },
+    {
+      "name": "a closed coach mark with isMenuOpen set has no live menu session",
+      "start": {
+        "isMenuOpen": true,
+        "composed": {
+          "menu": {
+            "selectionMode": "none",
+            "items": [
+              {},
+              {},
+              {
+                "isDisabled": true
+              }
+            ],
+            "focused": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false",
+            "menuOpen": "true"
+          },
+          "emit": []
+        }
+      ]
     }
   ]
 }
