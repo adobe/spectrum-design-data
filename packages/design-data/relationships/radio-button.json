@@ -925,8 +925,10 @@
       "part": "control",
       "property": "color",
       "options": {
+        "isDisabled": false,
         "isError": true
-      }
+      },
+      "attribute": "border"
     },
     "context": "Control",
     "$ref": "0b469d2e-7c66-4188-b6bf-bbc379f75538",
@@ -938,12 +940,31 @@
       "part": "control",
       "property": "color",
       "options": {
-        "isError": true
-      }
+        "isDisabled": false,
+        "isError": true,
+        "state": ["hover"]
+      },
+      "attribute": "border"
     },
     "context": "Control",
     "$ref": "2ea616aa-e08f-47cb-a3b0-3d7a06bd6ec2",
     "uuid": "6958ba2b-80e7-5204-a3e6-b1e604c56a19"
+  },
+  {
+    "scope": {
+      "component": "radio-button",
+      "part": "control",
+      "property": "color",
+      "options": {
+        "isDisabled": false,
+        "isError": true,
+        "state": ["down"]
+      },
+      "attribute": "border"
+    },
+    "context": "Control",
+    "$ref": "2ea616aa-e08f-47cb-a3b0-3d7a06bd6ec2",
+    "uuid": "4dcaf38d-f68b-5fd9-8c82-d42336884338"
   },
   {
     "scope": {
