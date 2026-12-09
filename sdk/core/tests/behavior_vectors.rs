@@ -4227,9 +4227,13 @@ fn copy_dir(from: &std::path::Path, to: &std::path::Path) {
 }
 
 fn suite_failures_after_renaming(from: &str, to: &str) -> Vec<String> {
+    suite_failures_after_renaming_only(from, to, None)
+}
+
+fn suite_failures_after_renaming_only(from: &str, to: &str, only: Option<&str>) -> Vec<String> {
     let (b, s) = dirs();
-    let tmp = std::env::temp_dir().join(format!("sdd-unmatched-{}-{}", std::process::id(), to));
-    let _ = std::fs::remove_dir_all(&tmp);
+    let guard = tempfile::tempdir().unwrap();
+    let tmp = guard.path().to_path_buf();
     copy_dir(&s, &tmp);
     let file = tmp.join("bindings/web/button.item.json");
     let text = std::fs::read_to_string(&file).unwrap();
@@ -4240,8 +4244,7 @@ fn suite_failures_after_renaming(from: &str, to: &str) -> Vec<String> {
         text.replace(&needle, &format!("\"component\": \"{to}\"")),
     )
     .unwrap();
-    let results = run_dir(&b, &tmp, None, None, &all_capabilities()).unwrap();
-    let _ = std::fs::remove_dir_all(&tmp);
+    let results = run_dir(&b, &tmp, only, None, &all_capabilities()).unwrap();
     results
         .iter()
         .filter_map(|r| match &r.status {
@@ -4264,6 +4267,22 @@ fn a_role_suite_vector_naming_no_contract_fails_the_suite() {
 #[test]
 fn a_role_suite_vector_naming_a_component_the_role_does_not_reach_fails() {
     let f = suite_failures_after_renaming("accordion", "checkbox");
+    assert_eq!(f.len(), 1, "{f:?}");
+    assert!(
+        f[0].contains("'checkbox'") && f[0].contains("role 'button'"),
+        "{f:?}"
+    );
+}
+
+#[test]
+fn only_another_component_skips_the_unreached_component_check() {
+    let f = suite_failures_after_renaming_only("accordion", "checkbox", Some("switch"));
+    assert!(f.is_empty(), "{f:?}");
+}
+
+#[test]
+fn only_the_named_component_still_runs_the_unreached_component_check() {
+    let f = suite_failures_after_renaming_only("accordion", "checkbox", Some("checkbox"));
     assert_eq!(f.len(), 1, "{f:?}");
     assert!(
         f[0].contains("'checkbox'") && f[0].contains("role 'button'"),
