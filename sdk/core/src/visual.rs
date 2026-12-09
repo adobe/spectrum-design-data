@@ -8491,6 +8491,19 @@ mod tests {
     }
 
     #[test]
+    fn a_static_color_pin_at_its_default_or_unset_keeps_source_order() {
+        let list = serde_json::json!([
+            { "value": "v", "token": "solid", "options": { "style": "solid" } },
+            { "value": "v", "token": "none", "options": { "staticColor": "none" } },
+        ]);
+        assert_eq!(explicit_pin_pick(&[], list.clone()).0, "solid");
+        assert_eq!(
+            explicit_pin_pick(&[("staticColor", "none")], list).0,
+            "solid"
+        );
+    }
+
+    #[test]
     fn the_explicit_pin_tie_break_does_not_override_a_higher_score() {
         let list = serde_json::json!([
             { "value": "v", "token": "two", "options": { "variant": "informative", "size": "m" } },
