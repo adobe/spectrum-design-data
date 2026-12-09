@@ -44,13 +44,15 @@
     "design-data:legacy-output",
     "design-data-glue:ci",
     "demo:ci",
+    "design-data-skill:test",
+    "s2-docs-mcp:test",
+    "token-naming-audit:ci"
+  ],
+  "rustIntegration": [
     "design-data-mcp:test",
     "spectrum-design-data-mcp:test",
     "design-data-mcp-eval:test",
     "design-data-agent-mcp:test",
-    "design-data-skill:test",
-    "s2-docs-mcp:test",
-    "token-naming-audit:ci",
     "root:validate-platform-recipes",
     "root:test-platform-recipes-e2e",
     "root:test-swc-manifest-tokens",
