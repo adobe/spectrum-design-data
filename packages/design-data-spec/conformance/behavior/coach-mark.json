@@ -5,6 +5,11 @@
     "state": ["isOpen", "isMenuOpen"],
     "wcag": [
       {
+        "criterion": "2.1.1",
+        "level": "A",
+        "title": "Keyboard"
+      },
+      {
         "criterion": "2.4.3",
         "level": "A",
         "title": "Focus Order"
@@ -162,7 +167,7 @@
           "after": 1,
           "facets": {
             "open": "true",
-            "menuOpen": "true"
+            "expanded": "expanded"
           },
           "aria": {
             "aria-expanded": "true"
@@ -211,7 +216,7 @@
           "after": 1,
           "facets": {
             "open": "true",
-            "menuOpen": "false"
+            "expanded": "collapsed"
           },
           "aria": {
             "aria-expanded": "false"
@@ -275,7 +280,7 @@
           "after": 1,
           "facets": {
             "open": "true",
-            "menuOpen": "false"
+            "expanded": "collapsed"
           },
           "emit": [
             {
@@ -370,7 +375,7 @@
           ],
           "facets": {
             "open": "true",
-            "menuOpen": "true"
+            "expanded": "expanded"
           },
           "composed": {
             "menu": {
@@ -467,7 +472,7 @@
           "after": 1,
           "facets": {
             "open": "false",
-            "menuOpen": "false"
+            "expanded": "collapsed"
           },
           "emit": [
             {
@@ -492,14 +497,14 @@
           "after": 1,
           "facets": {
             "open": "false",
-            "menuOpen": "false"
+            "expanded": "collapsed"
           },
           "emit": []
         }
       ]
     },
     {
-      "name": "a closed coach mark with isMenuOpen set has no live menu session",
+      "name": "activate on a closed coach mark with isMenuOpen set does nothing",
       "start": {
         "isMenuOpen": true,
         "composed": {
@@ -526,9 +531,72 @@
           "after": 1,
           "facets": {
             "open": "false",
-            "menuOpen": "true"
+            "expanded": "expanded"
           },
           "emit": []
+        }
+      ]
+    },
+    {
+      "name": "dismiss on a closed coach mark with a stale isMenuOpen does nothing",
+      "start": {
+        "isMenuOpen": true
+      },
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false",
+            "expanded": "expanded"
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "Escape inside the open menu closes only the menu",
+      "start": {
+        "isOpen": true,
+        "isMenuOpen": true,
+        "composed": {
+          "menu": {
+            "selectionMode": "none",
+            "items": [{}, {}],
+            "focused": 0
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "dismiss",
+          "in": "menu"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "true",
+            "expanded": "collapsed"
+          },
+          "aria": {
+            "aria-expanded": "false"
+          },
+          "emit": [
+            {
+              "menu.dismiss": {}
+            },
+            {
+              "change": {
+                "isMenuOpen": false
+              }
+            }
+          ]
         }
       ]
     }

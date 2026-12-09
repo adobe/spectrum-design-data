@@ -4,11 +4,11 @@
   "extends": ["dialog"],
   "state": ["isOpen", "isMenuOpen"],
   "facets": {
-    "menuOpen": {
+    "expanded": {
       "from": "isMenuOpen",
       "values": {
-        "false": false,
-        "true": true
+        "collapsed": false,
+        "expanded": true
       }
     }
   },
@@ -22,8 +22,8 @@
             "is": "true"
           },
           {
-            "facet": "menuOpen",
-            "is": "true"
+            "facet": "expanded",
+            "is": "expanded"
           }
         ]
       }
@@ -48,11 +48,11 @@
   },
   "semantics": {
     "action-button": {
-      "menuOpen": {
+      "expanded": {
         "ariaState": "aria-expanded",
         "map": {
-          "false": "false",
-          "true": "true"
+          "collapsed": "false",
+          "expanded": "true"
         }
       },
       "haspopup": {
@@ -76,8 +76,37 @@
     {
       "on": "dismiss",
       "guard": {
-        "facet": "menuOpen",
-        "is": "true"
+        "all": [
+          {
+            "facet": "open",
+            "is": "true"
+          },
+          {
+            "facet": "expanded",
+            "is": "expanded"
+          }
+        ]
+      },
+      "do": {
+        "set": {
+          "isMenuOpen": false
+        }
+      },
+      "emit": "change"
+    },
+    {
+      "on": "menu.dismiss",
+      "guard": {
+        "all": [
+          {
+            "facet": "open",
+            "is": "true"
+          },
+          {
+            "facet": "expanded",
+            "is": "expanded"
+          }
+        ]
       },
       "do": {
         "set": {
@@ -88,6 +117,11 @@
     }
   ],
   "wcag": [
+    {
+      "criterion": "2.1.1",
+      "level": "A",
+      "title": "Keyboard"
+    },
     {
       "criterion": "2.4.3",
       "level": "A",
