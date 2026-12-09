@@ -419,6 +419,34 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.22.0",
+      "version": "3.0.6",
+      "bump": "patch",
+      "date": "2026-12-09",
+      "commit": "5db242fa9bdb39c4a18aa2a92997af7dbc615d5d",
+      "commits": [
+        {
+          "commit": "2220d70dce0e86141f8d990713afe5a712c1086c",
+          "date": "2026-12-08",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2506,"title":"feat(design-data): split the color attribute for nav and collection families","url":"https://github.com/adobe/spectrum-design-data/pull/2506"},
+          "entries": [
+            {"id":"2220d70d-0","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Background"],"scope":{"property":"color","options":{"isEmphasized":true}},"record":"fe4a3714-2b9c-5630-a3db-67f310657803","name":"color[isEmphasized=?]","fields":[{"path":"scope.attribute","after":"background"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"2220d70d-1","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Icon and Clear icon"],"scope":{"property":"color","options":null},"record":"9671a11f-031d-5e3e-ae97-1f7042e227b9","name":"color","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"2220d70d-2","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Icon and Clear icon"],"scope":{"property":"color","options":null},"record":"87766600-e206-5574-a495-24e61ba9c532","name":"color","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"2220d70d-3","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Icon and Clear icon"],"scope":{"property":"color","options":null},"record":"8e182c76-038d-5ea2-a9d7-c1da7e01726a","name":"color","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"2220d70d-4","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Icon and Clear icon"],"scope":{"property":"color","options":null},"record":"78f12c15-04e9-59cf-ac06-fd179efe50e3","name":"color","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"2220d70d-5","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Control (selected)"],"scope":{"property":"color","options":{"isSelected":true}},"record":"118c5be9-e4f1-5a09-b76e-9a681c1ae30e","name":"color[isSelected=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"2220d70d-6","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Control (selected)"],"scope":{"property":"color","options":{"isSelected":true}},"record":"80a0ae3e-219f-5216-bd8c-d3f6287eab37","name":"color[isSelected=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"2220d70d-7","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Control (selected)"],"scope":{"property":"color","options":{"isSelected":true}},"record":"7f0c0238-b081-572f-8f97-139eb989e766","name":"color[isSelected=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"2220d70d-8","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Control (selected)"],"scope":{"property":"color","options":{"isEmphasized":true,"isSelected":true}},"record":"6095dcb4-02e3-5e29-97e5-92e58b2ffcf4","name":"color[isEmphasized=?,isSelected=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"2220d70d-9","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Control (selected)"],"scope":{"property":"color","options":{"isEmphasized":true,"isSelected":true}},"record":"e57055a1-a322-5c10-8790-c65b863d2b38","name":"color[isEmphasized=?,isSelected=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"2220d70d-10","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Control (selected)"],"scope":{"property":"color","options":{"isEmphasized":true,"isSelected":true}},"record":"9787caf6-3e38-5cd0-b4ea-4a6f78f6fab6","name":"color[isEmphasized=?,isSelected=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"2220d70d-11","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Control (selected)"],"scope":{"property":"color","options":{"isEmphasized":true,"isSelected":true}},"record":"a28f0359-65bc-5bd4-b8fb-6498e4cfd58d","name":"color[isEmphasized=?,isSelected=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]}
+          ]
+        }
+      ]
     }
   ]
 }
