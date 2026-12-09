@@ -23,7 +23,7 @@
     },
     "intents": {
       "type": "array",
-      "items": { "$ref": "#/$defs/name" },
+      "items": { "$ref": "#/$defs/intent" },
       "uniqueItems": true,
       "description": "Labels for what the component is for (`trigger`, `choose`): ids registered in `registry/intents.json` (SPEC-118). Read by the spec sheet before the `accessibility` block's `intents`."
     },

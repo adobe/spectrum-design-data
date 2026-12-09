@@ -816,29 +816,28 @@ mod tests {
         }
     }
 
-    /// The contract's `intents` win over the block's; without them the block's stay.
+    /// The contract's `intents` win over the block's, with no merge; without them the block's stay.
     #[test]
     fn contract_intents_are_read_before_the_block() {
         let mut g = graph(true);
-        let rows = |g: &TokenGraph| {
+        let row = |g: &TokenGraph| {
             let raw = component_raw(g, "switch").unwrap();
-            serde_json::to_string(&accessibility(g, raw, "switch")).unwrap()
+            accessibility(g, raw, "switch").unwrap()[0]["rows"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|r| r[0] == "Intents")
+                .cloned()
+                .unwrap()
         };
-        let block = rows(&g);
-        assert!(block.contains("Component data"), "{block}");
+        assert_eq!(row(&g), json!(["Intents", "choose", "Component data"]));
         let c = g
             .behaviors
             .iter_mut()
             .find(|b| b.component == "switch")
             .unwrap();
         c.raw["intents"] = json!(["zzintent"]);
-        let from_contract = rows(&g);
-        assert!(from_contract.contains("zzintent"), "{from_contract}");
-        assert!(
-            from_contract.contains("Behavior contract"),
-            "{from_contract}"
-        );
-        assert!(!block.contains("zzintent"));
+        assert_eq!(row(&g), json!(["Intents", "zzintent", "Behavior contract"]));
     }
 
     /// Mutation guard: a contract that disagrees with the block changes the section.
