@@ -1,0 +1,917 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "date-picker",
+  "pins": {
+    "state": ["isDisabled", "isOpen"],
+    "wcag": [
+      {
+        "criterion": "2.1.1",
+        "level": "A",
+        "title": "Keyboard"
+      },
+      {
+        "criterion": "2.4.3",
+        "level": "A",
+        "title": "Focus Order"
+      },
+      {
+        "criterion": "4.1.2",
+        "level": "A",
+        "title": "Name, Role, Value"
+      }
+    ],
+    "parts": {
+      "container": {
+        "role": "group",
+        "focus": "none"
+      },
+      "in-field-button": {
+        "role": "button",
+        "focus": "tab-stop",
+        "press": "activate"
+      },
+      "popover": {
+        "role": "dialog",
+        "focus": "none",
+        "handles": ["dismiss", "press-outside"]
+      }
+    }
+  },
+  "vectors": [
+    {
+      "name": "pressing the in-field button opens the popover and moves the focus into the calendar grid",
+      "start": {
+        "composed": {
+          "calendar": {
+            "items": [
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {}
+            ],
+            "focused": 8
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "true"
+          },
+          "focus": "calendar.day-grid",
+          "aria": {
+            "aria-expanded": "true"
+          },
+          "emit": [
+            {
+              "change": {
+                "isOpen": true
+              }
+            }
+          ],
+          "composed": {
+            "calendar": {
+              "focused": 8
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "pressing the in-field button again closes the popover and restores the focus to the button",
+      "start": {
+        "isOpen": true,
+        "composed": {
+          "calendar": {
+            "items": [
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {}
+            ],
+            "focused": 8
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false"
+          },
+          "focus": "trigger",
+          "aria": {
+            "aria-expanded": "false"
+          },
+          "emit": [
+            {
+              "change": {
+                "isOpen": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a date picker that starts open has the focus in the calendar grid",
+      "start": {
+        "isOpen": true,
+        "composed": {
+          "calendar": {
+            "items": [
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {}
+            ],
+            "focused": 8
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "pointer-enter"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "calendar.day-grid",
+          "facets": {
+            "open": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a closed date picker keeps the focus on the trigger and exposes aria-haspopup dialog",
+      "start": {},
+      "steps": [
+        {
+          "intent": "pointer-enter"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "focus": "trigger",
+          "facets": {
+            "open": "false"
+          },
+          "aria": {
+            "aria-expanded": "false",
+            "aria-haspopup": "dialog"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a disabled date picker does not open",
+      "start": {
+        "isDisabled": true
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false",
+            "disabled": "true"
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "choosing a day raises the calendar's change event, prefixed, then closes the popover and restores the focus",
+      "start": {
+        "isOpen": true,
+        "composed": {
+          "calendar": {
+            "items": [
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {}
+            ],
+            "focused": 8
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "activate",
+          "in": "calendar",
+          "item": 10
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false"
+          },
+          "focus": "trigger",
+          "aria": {
+            "aria-expanded": "false"
+          },
+          "emit": [
+            {
+              "calendar.change": {
+                "isSelected": [10]
+              }
+            },
+            {
+              "change": {
+                "isOpen": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the in-field button alone opens and closes the popover",
+      "start": {
+        "composed": {
+          "calendar": {
+            "items": [
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {}
+            ],
+            "focused": 8
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        },
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "true"
+          }
+        },
+        {
+          "after": 2,
+          "facets": {
+            "open": "false"
+          },
+          "focus": "trigger"
+        }
+      ]
+    },
+    {
+      "name": "Escape (dismiss) closes the open popover and restores the focus to the button",
+      "start": {
+        "isOpen": true,
+        "composed": {
+          "calendar": {
+            "items": [
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {}
+            ],
+            "focused": 8
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false"
+          },
+          "focus": "trigger",
+          "emit": [
+            {
+              "change": {
+                "isOpen": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dismiss on a closed date picker does nothing",
+      "start": {},
+      "steps": [
+        {
+          "intent": "dismiss"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false"
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "a press outside closes the open popover",
+      "start": {
+        "isOpen": true,
+        "composed": {
+          "calendar": {
+            "items": [
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {}
+            ],
+            "focused": 8
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "press-outside"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false"
+          },
+          "focus": "trigger",
+          "emit": [
+            {
+              "change": {
+                "isOpen": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the arrow keys move the calendar's focused day by one day and one week",
+      "start": {
+        "isOpen": true,
+        "composed": {
+          "calendar": {
+            "items": [
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {}
+            ],
+            "focused": 8
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "navigate-next",
+          "axis": "column",
+          "in": "calendar"
+        },
+        {
+          "intent": "navigate-next",
+          "axis": "row",
+          "in": "calendar"
+        },
+        {
+          "intent": "navigate-previous",
+          "axis": "column",
+          "in": "calendar"
+        },
+        {
+          "intent": "navigate-previous",
+          "axis": "row",
+          "in": "calendar"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "composed": {
+            "calendar": {
+              "focused": 9
+            }
+          }
+        },
+        {
+          "after": 2,
+          "composed": {
+            "calendar": {
+              "focused": 16
+            }
+          }
+        },
+        {
+          "after": 3,
+          "composed": {
+            "calendar": {
+              "focused": 15
+            }
+          }
+        },
+        {
+          "after": 4,
+          "composed": {
+            "calendar": {
+              "focused": 8
+            }
+          },
+          "focus": "calendar.day-grid",
+          "facets": {
+            "open": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "moving the calendar focus does not close the popover or raise an event",
+      "start": {
+        "isOpen": true,
+        "composed": {
+          "calendar": {
+            "items": [
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {}
+            ],
+            "focused": 8
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "navigate-next",
+          "axis": "column",
+          "in": "calendar"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "true"
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "reopening starts the calendar fresh at its starting day",
+      "start": {
+        "composed": {
+          "calendar": {
+            "items": [
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {},
+              {}
+            ],
+            "focused": 8
+          }
+        }
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        },
+        {
+          "intent": "navigate-next",
+          "axis": "column",
+          "in": "calendar"
+        },
+        {
+          "intent": "dismiss"
+        },
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 2,
+          "composed": {
+            "calendar": {
+              "focused": 9
+            }
+          }
+        },
+        {
+          "after": 4,
+          "composed": {
+            "calendar": {
+              "focused": 8
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a segment steps its own value and leaves the popover closed",
+      "start": {
+        "items": [
+          {
+            "value": 12,
+            "minValue": 1,
+            "maxValue": 12
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "increment",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": [
+            {
+              "change": {
+                "value": 1
+              }
+            }
+          ],
+          "facets": {
+            "open": "false"
+          }
+        }
+      ]
+    },
+    {
+      "name": "an empty segment reads hasValue false and a filled one true",
+      "start": {
+        "items": [
+          {
+            "value": null
+          },
+          {
+            "value": 1
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "blur"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "items": [
+            {
+              "hasValue": "false"
+            },
+            {
+              "hasValue": "true"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

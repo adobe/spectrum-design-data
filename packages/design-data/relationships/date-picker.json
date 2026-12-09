@@ -3,11 +3,13 @@
     "scope": {
       "component": "date-picker",
       "part": "popover",
-      "property": "margin"
+      "property": "margin",
+      "options": {
+        "isOpen": true
+      }
     },
-    "context": "Spacing (open)",
+    "context": "Spacing",
     "contextRole": ["spacing"],
-    "contextQualifier": "open",
     "$ref": "6bae40ba-3b57-4e4b-a8a7-4044cd729068",
     "uuid": "1dbe58ed-f7ed-5f7a-aa12-14a4c67402b0"
   },
