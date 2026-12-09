@@ -241,16 +241,85 @@ fn all_writes_full_and_table_only_sheets_and_an_index() {
     );
 }
 
-fn all_sheets() -> Vec<Value> {
-    let dir = tempfile::tempdir().unwrap();
+fn run_spec_sheet_all(out: &std::path::Path) {
     Command::cargo_bin("design-data")
         .unwrap()
         .current_dir(repo_root())
         .args(["spec-sheet", "--all", "-o"])
-        .arg(dir.path())
+        .arg(out)
         .assert()
         .success();
-    std::fs::read_dir(dir.path())
+}
+
+/// Removes the build lock when the builder finishes or panics, so a waiter takes over (and
+/// fails with the real cause) and a nextest retry can build again.
+struct Lock(PathBuf);
+
+impl Drop for Lock {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir(&self.0);
+    }
+}
+
+/// nextest runs every test in its own process, so one `spec-sheet --all` run is shared through
+/// a temp dir keyed by `NEXTEST_RUN_ID`: the first test builds it, the others wait for it. Under
+/// plain `cargo test` (one process) a `OnceLock` shares it instead. Only helps within one
+/// nextest run, so one shard's tests, not across shards.
+fn all_sheets() -> Vec<Value> {
+    let Ok(key) = std::env::var("NEXTEST_RUN_ID") else {
+        static SHEETS: std::sync::OnceLock<Vec<Value>> = std::sync::OnceLock::new();
+        return SHEETS
+            .get_or_init(|| {
+                let dir = tempfile::tempdir().unwrap();
+                run_spec_sheet_all(dir.path());
+                read_sheets(dir.path())
+            })
+            .clone();
+    };
+    let tmp = std::env::temp_dir();
+    let done = tmp.join(format!("sdd-spec-all-{key}"));
+    let lock = done.with_extension("lock");
+    let start = std::time::Instant::now();
+    while !done.exists() {
+        if std::fs::create_dir(&lock).is_ok() {
+            let _guard = Lock(lock.clone());
+            // A peer may have finished between our `exists` check and taking the lock.
+            if done.exists() {
+                break;
+            }
+            sweep_old_runs(&tmp);
+            let scratch = done.with_extension("tmp");
+            let _ = std::fs::remove_dir_all(&scratch);
+            run_spec_sheet_all(&scratch);
+            std::fs::rename(&scratch, &done).unwrap();
+        } else if start.elapsed() > std::time::Duration::from_secs(300) {
+            panic!("shared spec-sheet --all run did not finish");
+        } else {
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+    }
+    read_sheets(&done)
+}
+
+/// Best effort: drop earlier runs' shared dirs left in the temp dir.
+fn sweep_old_runs(tmp: &std::path::Path) {
+    let old = std::time::Duration::from_secs(6 * 3600);
+    for e in std::fs::read_dir(tmp).into_iter().flatten().flatten() {
+        let name = e.file_name();
+        if name.to_string_lossy().starts_with("sdd-spec-all-")
+            && e.metadata()
+                .and_then(|m| m.modified())
+                .ok()
+                .and_then(|t| t.elapsed().ok())
+                .is_some_and(|age| age > old)
+        {
+            let _ = std::fs::remove_dir_all(e.path());
+        }
+    }
+}
+
+fn read_sheets(dir: &std::path::Path) -> Vec<Value> {
+    std::fs::read_dir(dir)
         .unwrap()
         .map(|e| e.unwrap().path())
         .filter(|p| !p.ends_with("index.json"))
