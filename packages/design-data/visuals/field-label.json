@@ -4,7 +4,7 @@
   "component": "field-label",
   "root": "container",
   "sizeScale": { "s": 75, "m": 100, "l": 200, "xl": 300 },
-  "notVisual": ["labelPosition", "staticColor"],
+  "notVisual": ["labelPosition"],
   "parts": {
     "container": {
       "kind": "box",
@@ -36,13 +36,31 @@
         "lineHeight": {
           "relationship": { "property": "line-height", "part": "label" }
         },
-        "color": {
-          "relationship": {
-            "property": "color",
-            "attribute": "content",
-            "part": "container"
+        "color": [
+          {
+            "relationship": {
+              "property": "color",
+              "attribute": "content",
+              "part": "container"
+            }
+          },
+          {
+            "when": { "options": { "staticColor": "white" } },
+            "relationship": {
+              "property": "color",
+              "attribute": "content",
+              "part": "container"
+            }
+          },
+          {
+            "when": { "options": { "staticColor": "black" } },
+            "relationship": {
+              "property": "color",
+              "attribute": "content",
+              "part": "container"
+            }
           }
-        }
+        ]
       }
     },
     "necessity-indicator": {
@@ -68,13 +86,31 @@
             }
           }
         ],
-        "color": {
-          "relationship": {
-            "property": "color",
-            "attribute": "content",
-            "part": "container"
+        "color": [
+          {
+            "relationship": {
+              "property": "color",
+              "attribute": "content",
+              "part": "container"
+            }
+          },
+          {
+            "when": { "options": { "staticColor": "white" } },
+            "relationship": {
+              "property": "color",
+              "attribute": "content",
+              "part": "container"
+            }
+          },
+          {
+            "when": { "options": { "staticColor": "black" } },
+            "relationship": {
+              "property": "color",
+              "attribute": "content",
+              "part": "container"
+            }
           }
-        }
+        ]
       }
     }
   }
