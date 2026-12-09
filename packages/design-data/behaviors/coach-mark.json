@@ -59,7 +59,11 @@
       "do": {
         "toggle": "isMenuOpen"
       },
-      "emit": "change"
+      "emit": "change",
+      "guard": {
+        "facet": "open",
+        "is": "true"
+      }
     },
     {
       "on": "dismiss",

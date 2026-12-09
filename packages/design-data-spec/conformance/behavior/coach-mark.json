@@ -478,6 +478,25 @@
           ]
         }
       ]
+    },
+    {
+      "name": "activate on a closed coach mark opens no menu",
+      "start": {},
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false",
+            "menuOpen": "false"
+          },
+          "emit": []
+        }
+      ]
     }
   ]
 }
