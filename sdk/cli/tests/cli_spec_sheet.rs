@@ -241,16 +241,36 @@ fn all_writes_full_and_table_only_sheets_and_an_index() {
     );
 }
 
+/// nextest runs every test in its own process, so one `spec-sheet --all` run is shared through a
+/// directory keyed by the nextest run id: the first test builds it, the others wait for it.
 fn all_sheets() -> Vec<Value> {
-    let dir = tempfile::tempdir().unwrap();
-    Command::cargo_bin("design-data")
-        .unwrap()
-        .current_dir(repo_root())
-        .args(["spec-sheet", "--all", "-o"])
-        .arg(dir.path())
-        .assert()
-        .success();
-    std::fs::read_dir(dir.path())
+    let key = std::env::var("NEXTEST_RUN_ID").unwrap_or_else(|_| std::process::id().to_string());
+    let done = std::env::temp_dir().join(format!("sdd-spec-all-{key}"));
+    let building = done.with_extension("lock");
+    if !done.exists() {
+        if std::fs::create_dir(&building).is_ok() {
+            let scratch = done.with_extension("tmp");
+            let _ = std::fs::remove_dir_all(&scratch);
+            Command::cargo_bin("design-data")
+                .unwrap()
+                .current_dir(repo_root())
+                .args(["spec-sheet", "--all", "-o"])
+                .arg(&scratch)
+                .assert()
+                .success();
+            std::fs::rename(&scratch, &done).unwrap();
+        } else {
+            // A peer is building it; if it never finishes, fail instead of hanging.
+            for _ in 0..1800 {
+                if done.exists() {
+                    break;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(100));
+            }
+            assert!(done.exists(), "shared spec-sheet --all run did not finish");
+        }
+    }
+    std::fs::read_dir(&done)
         .unwrap()
         .map(|e| e.unwrap().path())
         .filter(|p| !p.ends_with("index.json"))
