@@ -341,12 +341,13 @@ const PART_ROLES: [(&str, &str, &str); 1] = [("accordion", "header", "button")];
 
 /// The accessibility section. When the component has a behavior contract (A499), role, focus,
 /// keyboard intents and WCAG criteria come from it and the `accessibility` block fills only what
-/// the contract cannot say; the component-level `intents` labels have no contract field yet, so
-/// they still come from the block. A field the contract cannot answer exactly keeps the block's.
+/// the contract cannot say; the component-level `intents` labels come from the contract's
+/// `intents` when it sets any, else from the block. A field the contract cannot answer exactly keeps the block's.
 fn accessibility(graph: &TokenGraph, component: &Value, name: &str) -> Option<Vec<Value>> {
     let a = component.get("accessibility").and_then(Value::as_object)?;
     let mut a = Value::Object(a.clone());
     let mut contract_roles: Vec<String> = Vec::new();
+    let mut intents_source = "Component data";
     if let Some(c) = graph.behaviors.iter().find(|b| b.component == name) {
         let v = design_data_core::behavior::accessibility_view(&c.raw, &graph.behavior_patterns);
         let obj = a.as_object_mut()?;
@@ -373,6 +374,10 @@ fn accessibility(graph: &TokenGraph, component: &Value, name: &str) -> Option<Ve
         }
         if let Some(f) = v.focusable {
             obj.insert("focusable".into(), json!(f));
+        }
+        if !v.intents.is_empty() {
+            obj.insert("intents".into(), json!(v.intents));
+            intents_source = "Behavior contract";
         }
         if !v.keyboard_intents.is_empty() {
             obj.insert("keyboardIntents".into(), json!(v.keyboard_intents));
@@ -404,7 +409,7 @@ fn accessibility(graph: &TokenGraph, component: &Value, name: &str) -> Option<Ve
     rows.push(vec![
         "Intents".into(),
         list("intents").join(", "),
-        "Component data".into(),
+        intents_source.into(),
     ]);
     if let Some(f) = a.get("focusable").and_then(Value::as_bool) {
         rows.push(vec![
@@ -808,6 +813,31 @@ mod tests {
                 "{name} section"
             );
         }
+    }
+
+    /// The contract's `intents` win over the block's; without them the block's stay.
+    #[test]
+    fn contract_intents_are_read_before_the_block() {
+        let mut g = graph(true);
+        let rows = |g: &TokenGraph| {
+            let raw = component_raw(g, "switch").unwrap();
+            serde_json::to_string(&accessibility(g, raw, "switch")).unwrap()
+        };
+        let block = rows(&g);
+        assert!(block.contains("Component data"), "{block}");
+        let c = g
+            .behaviors
+            .iter_mut()
+            .find(|b| b.component == "switch")
+            .unwrap();
+        c.raw["intents"] = json!(["zzintent"]);
+        let from_contract = rows(&g);
+        assert!(from_contract.contains("zzintent"), "{from_contract}");
+        assert!(
+            from_contract.contains("Behavior contract"),
+            "{from_contract}"
+        );
+        assert!(!block.contains("zzintent"));
     }
 
     /// Mutation guard: a contract that disagrees with the block changes the section.

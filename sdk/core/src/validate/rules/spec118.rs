@@ -204,6 +204,20 @@ impl ValidationRule for Rule {
                     }
                 }
             }
+            for i in b
+                .raw
+                .get("intents")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .filter(|i| !ctx.registry.intents().contains(*i))
+            {
+                problem(
+                    "/intents",
+                    format!("lists intent '{i}', which is not in the intents registry"),
+                );
+            }
             if let Some(col) = b.raw.get("collection") {
                 check_collection(ctx, b, col, &mut problem);
             }
@@ -558,6 +572,11 @@ mod tests {
     }
 
     #[test]
+    fn registered_intents_are_clean() {
+        assert!(check(|c| c["intents"] = json!(["choose", "trigger"])).is_empty());
+    }
+
+    #[test]
     fn no_behaviors_directory_is_clean() {
         assert!(run(&Rule, &graph(vec![])).is_empty());
     }
@@ -566,6 +585,10 @@ mod tests {
     fn flags_each_unresolved_reference() {
         let cases: Vec<Case> = vec![
             (Box::new(|c| c["component"] = json!("nope")), "not declared"),
+            (
+                Box::new(|c| c["intents"] = json!(["choose", "ghost"])),
+                "intent 'ghost'",
+            ),
             (
                 Box::new(|c| c["extends"] = json!(["interactive", "ghost"])),
                 "not a pattern",
