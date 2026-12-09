@@ -342,7 +342,8 @@ const PART_ROLES: [(&str, &str, &str); 1] = [("accordion", "header", "button")];
 /// The accessibility section. When the component has a behavior contract (A499), role, focus,
 /// keyboard intents and WCAG criteria come from it and the `accessibility` block fills only what
 /// the contract cannot say; the component-level `intents` labels come from the contract's
-/// `intents` when it sets any, else from the block. A field the contract cannot answer exactly keeps the block's.
+/// `intents` when it sets any, else from the block. A field the contract cannot answer exactly
+/// keeps the block's.
 fn accessibility(graph: &TokenGraph, component: &Value, name: &str) -> Option<Vec<Value>> {
     let a = component.get("accessibility").and_then(Value::as_object)?;
     let mut a = Value::Object(a.clone());

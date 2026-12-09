@@ -86,3 +86,12 @@ test("a transition `on` is an intent or one `alias.event` with lowercase dash na
     assert.ok(!validate(withOn(on)), on);
   }
 });
+
+test("the top-level `intents` list takes unique names and nothing else", () => {
+  const withIntents = (intents) => ({ component: "switch", intents });
+  assert.equal(validate(withIntents(["choose"])), true);
+  assert.equal(validate(withIntents([])), true);
+  for (const bad of [["choose", "choose"], "choose", ["not a name"], [1]]) {
+    assert.equal(validate(withIntents(bad)), false, JSON.stringify(bad));
+  }
+});
