@@ -335,6 +335,125 @@ fn keyboard_rows(intents: &[&str], roles: &[String], bindings: Option<&Value>) -
         .collect()
 }
 
+/// What the collection item adds to a contract's accessibility view, for a component with no
+/// `accessibility` block: a role and a roving or tab-stop focus the item parts declare, the
+/// keyboard intents of the item's transitions and parts, and `navigate-items` when the
+/// collection has a traversal over item parts and no part handles `navigate-options`.
+struct ItemView {
+    role: Option<String>,
+    focusable: Option<bool>,
+    item_part: Option<(String, String)>,
+    navigates: bool,
+    item_intents: Vec<String>,
+}
+
+impl ItemView {
+    fn keyboard(&self, own: &[String]) -> Vec<String> {
+        let mut out: Vec<String> = Vec::new();
+        if self.navigates && !own.iter().any(|i| i == "navigate-options") {
+            out.push("navigate-items".into());
+        }
+        for i in own.iter().chain(&self.item_intents) {
+            if !out.contains(i) {
+                out.push(i.clone());
+            }
+        }
+        out
+    }
+}
+
+fn item_view(contract: &Value, virtual_focus: bool) -> ItemView {
+    use design_data_core::behavior::INTERACTION_EVENTS;
+    let collection = contract.get("collection").filter(|c| c.is_object());
+    let item = collection
+        .and_then(|c| c.get("item"))
+        .filter(|_| !virtual_focus);
+    let mut item_intents: Vec<String> = Vec::new();
+    let mut add = |i: &str| {
+        if !INTERACTION_EVENTS.contains(&i) && !item_intents.iter().any(|k| k == i) {
+            item_intents.push(i.to_string());
+        }
+    };
+    for t in item
+        .and_then(|i| i.get("transitions"))
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        t.get("on").and_then(Value::as_str).map(&mut add);
+    }
+    let parts: Vec<(&String, &Value)> = item
+        .and_then(|i| i.get("parts"))
+        .and_then(Value::as_object)
+        .map(|m| m.iter().collect())
+        .unwrap_or_default();
+    for (_, p) in &parts {
+        p.get("press").and_then(Value::as_str).map(&mut add);
+        for h in p
+            .get("handles")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+        {
+            add(h);
+        }
+    }
+    let roles: Vec<(&String, &str)> = parts
+        .iter()
+        .filter_map(|(n, p)| p.get("role").and_then(Value::as_str).map(|r| (*n, r)))
+        .collect();
+    // A multi-role contract names its component role by the root part (`container`) when users
+    // focus it (a `tag` is a `listitem`); an unfocusable root (a `dialog` with a button) does not.
+    let root = contract.pointer("/parts/container").filter(|p| {
+        matches!(
+            p.get("focus").and_then(Value::as_str),
+            Some("roving" | "tab-stop")
+        )
+    });
+    let root = root
+        .and_then(|p| p.get("role"))
+        .and_then(Value::as_str)
+        .map(String::from);
+    let top_focus: Vec<&str> = contract
+        .get("parts")
+        .and_then(Value::as_object)
+        .into_iter()
+        .flat_map(|m| m.values())
+        .filter_map(|p| p.get("focus").and_then(Value::as_str))
+        .collect();
+    let focuses = |f: &str| f == "roving" || f == "tab-stop";
+    // Items count only when no top part declares a focus: a `none` container over roving items
+    // stays unfocusable, as the sheet reads it today.
+    let focusable = if top_focus.iter().any(|f| focuses(f)) {
+        Some(true)
+    } else if top_focus.is_empty() {
+        parts
+            .iter()
+            .filter_map(|(_, p)| p.get("focus").and_then(Value::as_str))
+            .any(focuses)
+            .then_some(true)
+    } else {
+        None
+    };
+    ItemView {
+        role: root,
+        focusable,
+        item_part: match roles.as_slice() {
+            [(n, r)]
+                if contract
+                    .get("parts")
+                    .is_none_or(|p| p.as_object().is_some_and(|m| m.is_empty())) =>
+            {
+                Some((n.to_string(), r.to_string()))
+            }
+            _ => None,
+        },
+        navigates: !parts.is_empty() && collection.is_some_and(|c| c.get("traversal").is_some()),
+        item_intents,
+    }
+}
+
 /// Per-part roles the data cannot carry yet (RFC discussions/1995): (component, part, role).
 // shortcut: hard-coded annotation, replace when anatomy parts carry `accessibility`.
 const PART_ROLES: [(&str, &str, &str); 1] = [("accordion", "header", "button")];
@@ -346,7 +465,19 @@ const PART_ROLES: [(&str, &str, &str); 1] = [("accordion", "header", "button")];
 /// keeps the block's.
 fn accessibility(graph: &TokenGraph, component: &Value, name: &str) -> Option<Vec<Value>> {
     let a = component.get("accessibility").and_then(Value::as_object)?;
-    let mut a = Value::Object(a.clone());
+    accessibility_from(graph, a.clone(), name)
+}
+
+/// The section for `block` (the component's `accessibility` block, empty when it has none) and
+/// the contract of `name`.
+fn accessibility_from(
+    graph: &TokenGraph,
+    block: serde_json::Map<String, Value>,
+    name: &str,
+) -> Option<Vec<Value>> {
+    let blockless = block.is_empty();
+    let mut a = Value::Object(block);
+    let mut item_part: Option<(String, String)> = None;
     let mut contract_roles: Vec<String> = Vec::new();
     let mut intents_source = "Component data";
     if let Some(c) = graph.behaviors.iter().find(|b| b.component == name) {
@@ -370,19 +501,29 @@ fn accessibility(graph: &TokenGraph, component: &Value, name: &str) -> Option<Ve
                 contract_roles.push(r.to_string());
             }
         }
-        if let Some(role) = v.role {
+        let ext = blockless.then(|| item_view(&c.raw, virtual_focus));
+        if let Some(role) = v
+            .role
+            .clone()
+            .or_else(|| ext.as_ref().and_then(|e| e.role.clone()))
+        {
             obj.insert("role".into(), json!(role));
         }
-        if let Some(f) = v.focusable {
+        if let Some(f) = ext.as_ref().and_then(|e| e.focusable).or(v.focusable) {
             obj.insert("focusable".into(), json!(f));
         }
         if !v.intents.is_empty() {
             obj.insert("intents".into(), json!(v.intents));
             intents_source = "Behavior contract";
         }
-        if !v.keyboard_intents.is_empty() {
-            obj.insert("keyboardIntents".into(), json!(v.keyboard_intents));
+        let keyboard = ext.as_ref().map_or_else(
+            || v.keyboard_intents.clone(),
+            |e| e.keyboard(&v.keyboard_intents),
+        );
+        if !keyboard.is_empty() {
+            obj.insert("keyboardIntents".into(), json!(keyboard));
         }
+        item_part = ext.and_then(|e| e.item_part);
         if !v.wcag.is_empty() {
             obj.insert("wcag".into(), Value::Array(v.wcag));
         }
@@ -399,13 +540,20 @@ fn accessibility(graph: &TokenGraph, component: &Value, name: &str) -> Option<Ve
         "Component data".into(),
     ]];
     for (c, part, role) in PART_ROLES {
-        if c == name && s(&a, "role").is_none() {
+        if c == name && !blockless && s(&a, "role").is_none() {
             rows.push(vec![
                 format!("Role ({part} part)"),
                 role.into(),
                 "Annotation, not in component data (no per-part field yet)".into(),
             ]);
         }
+    }
+    if let Some((part, role)) = item_part.filter(|_| s(&a, "role").is_none()) {
+        rows.push(vec![
+            format!("Role ({part} part)"),
+            role,
+            "Behavior contract".into(),
+        ]);
     }
     rows.push(vec![
         "Intents".into(),
@@ -817,6 +965,142 @@ mod tests {
     }
 
     /// The contract's `intents` win over the block's, with no merge; without them the block's stay.
+    /// The parts of an accessibility section that differ, as tags: a summary row by its label
+    /// (`Intents`, `Role`, `Focusable`, `Role (header part)`), then `keyboard` and `wcag`.
+    fn section_diff(a: &Option<Vec<Value>>, b: &Option<Vec<Value>>) -> Vec<String> {
+        let blocks = |x: &Option<Vec<Value>>| -> std::collections::BTreeMap<String, Value> {
+            x.iter()
+                .flatten()
+                .flat_map(|t| {
+                    let id = t["id"].as_str().unwrap_or("").to_string();
+                    if id.ends_with("--summary") {
+                        t["rows"]
+                            .as_array()
+                            .into_iter()
+                            .flatten()
+                            .map(|r| (r[0].as_str().unwrap_or("").to_string(), r.clone()))
+                            .collect::<Vec<_>>()
+                    } else {
+                        vec![(
+                            id.trim_start_matches("accessibility--").to_string(),
+                            t.clone(),
+                        )]
+                    }
+                })
+                .collect()
+        };
+        let (x, y) = (blocks(a), blocks(b));
+        let mut keys: Vec<&String> = x.keys().chain(y.keys()).collect();
+        keys.sort();
+        keys.dedup();
+        keys.into_iter()
+            .filter(|k| x.get(*k) != y.get(*k))
+            .cloned()
+            .collect()
+    }
+
+    /// E2: a component's accessibility section built from its contract alone (the `accessibility`
+    /// block stripped) equals the block-backed one. `RATCHET` lists what still differs and why:
+    /// each entry fails when it no longer differs, so the list only shrinks. Most of it is data
+    /// the contract does not carry yet: its `intents` labels, a `wcag` list or a keyboard intent
+    /// the block has and the contract lacks, or a block that disagrees with the contract.
+    #[test]
+    fn section_from_the_contract_alone_equals_the_block_backed_one() {
+        let g = graph(true);
+        let mut found: Vec<(String, Vec<String>)> = Vec::new();
+        let mut checked = 0;
+        for c in &g.behaviors {
+            let name = c.component.as_str();
+            let Some(raw) = component_raw(&g, name) else {
+                continue;
+            };
+            if raw.get("accessibility").is_none() {
+                continue;
+            }
+            checked += 1;
+            let d = section_diff(
+                &accessibility(&g, raw, name),
+                &accessibility_from(&g, Default::default(), name),
+            );
+            if !d.is_empty() {
+                found.push((name.to_string(), d));
+            }
+        }
+        assert!(
+            checked >= 58,
+            "only {checked} contracted components with a block"
+        );
+        let want: Vec<(String, Vec<String>)> = RATCHET
+            .iter()
+            .map(|(n, d)| (n.to_string(), d.iter().map(|x| x.to_string()).collect()))
+            .collect();
+        assert_eq!(found, want, "the ratchet list is out of date");
+    }
+
+    // Reasons, by tag. `Intents`: no contract sets `intents` yet (a migrate step). `Role`: the
+    // block says `slider` where the contract has no role on color-area and color-wheel (data).
+    // `keyboard`: the block lists an intent the contract lacks (expand, collapse, select-all) or
+    // the contract adds one the block omits (a pattern's `dismiss`, tabs' `activate`), and
+    // side-navigation and tag-group have no traversal over item parts. `Role (<part> part)`:
+    // the block-backed sheet draws accordion's row from an annotation, the contract draws one
+    // for every component whose only role is on an item part (needs a decision).
+    const RATCHET: &[(&str, &[&str])] = &[
+        ("accordion", &["Intents", "Role (header part)", "keyboard"]),
+        ("action-bar", &["Intents"]),
+        ("action-button", &["Intents"]),
+        ("action-group", &["Intents"]),
+        ("alert-dialog", &["Intents"]),
+        ("breadcrumbs", &["Intents", "keyboard"]),
+        ("button-group", &["Intents"]),
+        ("button", &["Intents"]),
+        ("calendar", &["Intents"]),
+        ("checkbox-group", &["Intents"]),
+        ("checkbox", &["Intents"]),
+        ("clear-button", &["Intents"]),
+        ("close-button", &["Intents"]),
+        ("coach-mark", &["Intents"]),
+        ("color-area", &["Intents", "Role"]),
+        ("color-slider", &["Intents"]),
+        ("color-wheel", &["Intents", "Role"]),
+        ("combo-box", &["Intents"]),
+        ("contextual-help", &["Intents"]),
+        ("date-picker", &["Intents", "keyboard"]),
+        ("drop-zone", &["Intents"]),
+        ("link", &["Intents"]),
+        ("list-view", &["Intents", "keyboard"]),
+        ("menu", &["Intents"]),
+        ("number-field", &["Intents"]),
+        ("picker", &["Intents"]),
+        ("popover", &["Intents"]),
+        ("radio-button", &["Intents"]),
+        ("radio-group", &["Intents"]),
+        ("rating", &["Intents"]),
+        ("search-field", &["Intents"]),
+        ("segmented-control", &["Intents"]),
+        ("select-box-group", &["Intents"]),
+        ("select-box", &["Intents"]),
+        (
+            "side-navigation",
+            &["Intents", "Role (row part)", "keyboard"],
+        ),
+        ("slider", &["Intents"]),
+        ("standard-dialog", &["Intents"]),
+        ("steplist", &["Intents", "Role (step part)"]),
+        ("swatch-group", &["Intents"]),
+        ("swatch", &["Intents"]),
+        ("switch", &["Intents"]),
+        ("table", &["Intents", "keyboard"]),
+        ("tabs", &["Intents", "keyboard"]),
+        ("tag-field", &["Intents"]),
+        ("tag-group", &["Intents", "keyboard"]),
+        ("tag", &["Intents"]),
+        ("takeover-dialog", &["Intents"]),
+        ("text-area", &["Intents"]),
+        ("text-field", &["Intents"]),
+        ("toast", &["Intents"]),
+        ("tree-view", &["Intents"]),
+    ];
+
     #[test]
     fn contract_intents_are_read_before_the_block() {
         let mut g = graph(true);

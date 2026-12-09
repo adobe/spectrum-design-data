@@ -948,7 +948,7 @@ function leafDiff(a, b) {
     : d;
 }
 
-const NEUTRAL_SECTIONS = new Set(["accessibility", "usage", "decision-log"]);
+const NEUTRAL_SECTIONS = new Set(["usage", "decision-log"]);
 /** Keys of the sections that differ between two `sections` lists (added or removed ones included). */
 function sectionKeysChanged(a, b) {
   const by = (l) =>
