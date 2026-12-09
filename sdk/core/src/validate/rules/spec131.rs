@@ -117,7 +117,9 @@ mod tests {
     }
 
     #[test]
-    fn the_shipped_registry_flags_no_term_yet() {
-        assert_eq!(count(RegistryData::embedded(), "background-color"), 0);
+    fn the_shipped_registry_flags_the_color_property_terms() {
+        assert_eq!(count(RegistryData::embedded(), "background-color"), 1);
+        assert_eq!(count(RegistryData::embedded(), "border-color"), 1);
+        assert_eq!(count(RegistryData::embedded(), "color"), 0);
     }
 }
