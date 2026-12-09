@@ -1,0 +1,7 @@
+# Copyright 2026 Adobe. All rights reserved.
+# CI profile: run every test in a shard even after a failure, emit JUnit.
+[profile.ci]
+fail-fast = false
+
+[profile.ci.junit]
+path = "junit.xml"

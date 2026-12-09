@@ -61,7 +61,9 @@ jobs:
           echo "MOON_BASE=${{ github.event.merge_group.base_sha }}" >> "$GITHUB_ENV"
           echo "MOON_HEAD=${{ github.event.merge_group.head_sha }}" >> "$GITHUB_ENV"
       - name: Run Node CI tasks
-        run: moon ci $(jq -r '.node[]' .github/ci-targets.json | tr '\n' ' ')
+        run: |
+          # shellcheck disable=SC2046
+          moon ci $(jq -r '.node[]' .github/ci-targets.json | tr '\n' ' ')
       - uses: moonrepo/run-report-action@v1
         if: success() || failure()
         with:
@@ -75,9 +77,11 @@ jobs:
   # Target lists live in .github/ci-targets.json (single source of truth).
   # Edit that file to add/remove targets; the ci-targets-guard job enforces
   # that every runInCI moon task is accounted for.
-  rust:
-    name: Rust
+  rust-build:
+    name: Rust (build, lint, tools)
     runs-on: ubuntu-latest
+    # Measured 4-8 min warm; 45 leaves room for a cold cache without the 360 min default.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
         with:
@@ -131,7 +135,10 @@ jobs:
       - name: Run Rust CI tasks
         env:
           WASM_NO_OPT: "1"
-        run: moon ci $(jq -r '.rust[]' .github/ci-targets.json | tr '\n' ' ')
+        # sdk:test runs sharded in the rust-test job.
+        run: |
+          # shellcheck disable=SC2046
+          moon ci $(jq -r '.rust[] | select(. != "sdk:test")' .github/ci-targets.json | tr '\n' ' ')
       # design-data:legacy-output rewrites packages/tokens/src in place, so the
       # in-run legacy-verify/roundtrip tasks compare the output with itself and
       # always pass. A dirty tree here means the committed legacy output drifted.
@@ -147,6 +154,81 @@ jobs:
         if: success() || failure()
         with:
           access-token: ${{ secrets.GITHUB_TOKEN }}
+
+  # sdk:test split into 4 nextest hash partitions. Always runs (no moon
+  # affected check) to keep it simple; moon's task cache is empty in CI anyway.
+  rust-test:
+    name: Rust test (shard ${{ matrix.shard }}/4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      # Install Rust 1.88.0 + wasm32 target + clippy + rustfmt before moon/proto runs,
+      # so proto uses the system-installed toolchain rather than re-downloading.
+      # Aligned with sdk/rust-toolchain.toml and .moon/toolchains.yml.
+      - uses: dtolnay/rust-toolchain@1.88.0
+        with:
+          targets: wasm32-unknown-unknown
+      # lld links noticeably faster than the default bfd linker, applied via
+      # sdk/.cargo/config.toml (scoped to x86_64-unknown-linux-gnu only).
+      - name: Install lld
+        run: sudo apt-get update && sudo apt-get install -y lld
+      # cargo-nextest runs sdk:test — schedules all tests across one pool
+      # instead of one binary at a time (~27 integration-test binaries).
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest@0.9.114
+      # Persist the Cargo build cache (sdk/target/) across PR runs.
+      # On a warm hit this turns a full 455-crate recompile into an incremental
+      # build — the single biggest CI speedup in this repo.
+      # Only main saves the cache (rust-cache-warm.yml); PRs restore it.
+      # The key hashes sdk/Cargo.toml: rust-cache ignores the workspace root manifest, so a
+      # profile change there (opt-level) would otherwise reuse a cache built with the old one.
+      # The workspace is sdk/, so its target dir is "target" relative to it.
+      - name: Cache Cargo build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: sdk
+          shared-key: rust-ci-${{ hashFiles('sdk/Cargo.toml') }}
+          save-if: false
+      # wasm-pack is pinned in .prototools and installed by setup-toolchain below.
+      - uses: moonrepo/setup-toolchain@v0
+        with:
+          auto-install: true
+      - name: Cache pnpm store
+        uses: ./.github/actions/cache-pnpm-store
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Run sdk tests (partition ${{ matrix.shard }}/4)
+        run: moon run sdk:test -- --profile ci --partition hash:${{ matrix.shard }}/4
+      - name: Upload JUnit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-shard-${{ matrix.shard }}
+          path: sdk/target/nextest/ci/junit.xml
+          if-no-files-found: ignore
+
+  # Required check. Fails unless every Rust job succeeded (a failed, skipped
+  # or cancelled shard all count as failure).
+  rust:
+    name: Rust
+    needs: [rust-build, rust-test]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: All Rust jobs must succeed
+        run: |
+          echo "rust-build: ${{ needs.rust-build.result }}"
+          echo "rust-test: ${{ needs.rust-test.result }}"
+          [ "${{ needs.rust-build.result }}" = success ] && [ "${{ needs.rust-test.result }}" = success ]
 
   # Validates that every moon task with runInCI enabled is listed in
   # .github/ci-targets.json (node or rust) or explicitly excluded.
