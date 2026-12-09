@@ -283,6 +283,10 @@ fn all_sheets() -> Vec<Value> {
     while !done.exists() {
         if std::fs::create_dir(&lock).is_ok() {
             let _guard = Lock(lock.clone());
+            // A peer may have finished between our `exists` check and taking the lock.
+            if done.exists() {
+                break;
+            }
             sweep_old_runs(&tmp);
             let scratch = done.with_extension("tmp");
             let _ = std::fs::remove_dir_all(&scratch);
