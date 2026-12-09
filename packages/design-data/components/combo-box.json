@@ -152,6 +152,11 @@
     },
     "isError": { "type": "boolean", "default": false },
     "isDisabled": { "type": "boolean", "default": false },
+    "isPopulated": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether the field holds a value. An unpopulated field shows the placeholder text. Defaults to true so a field drawn with a value keeps the value color."
+    },
     "isReadOnly": { "type": "boolean", "default": false },
     "description": { "type": "string" },
     "errorMessage": { "type": "string" },
