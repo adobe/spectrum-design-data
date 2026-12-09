@@ -3,7 +3,7 @@
 "@adobe/design-data-wasm": patch
 ---
 
-Convert the combo-box value, alert icon, focus ring and placeholder colors to `color` plus an attribute.
+Convert the combo-box value, icon, focus ring and placeholder colors to `color` plus an attribute.
 
 The five value records (`content-color`), the three alert icon records and the focus ring
 record now carry `color` plus `content` or `border`, and the value recipe selector follows.
