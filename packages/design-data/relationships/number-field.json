@@ -1858,7 +1858,8 @@
     "scope": {
       "component": "number-field",
       "part": "value",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1869,7 +1870,11 @@
     "scope": {
       "component": "number-field",
       "part": "value",
-      "property": "content-color"
+      "property": "color",
+      "options": {
+        "state": ["hover"]
+      },
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1880,8 +1885,11 @@
     "scope": {
       "component": "number-field",
       "part": "value",
-      "property": "content-color",
-      "options": { "state": ["focus", "hover"] }
+      "property": "color",
+      "options": {
+        "state": ["focus", "hover"]
+      },
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1892,8 +1900,11 @@
     "scope": {
       "component": "number-field",
       "part": "value",
-      "property": "content-color",
-      "options": { "state": ["focus"] }
+      "property": "color",
+      "options": {
+        "state": ["focus"]
+      },
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1904,7 +1915,8 @@
     "scope": {
       "component": "number-field",
       "part": "error-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Alert icon",
     "contextRole": ["icon"],
@@ -1915,7 +1927,8 @@
     "scope": {
       "component": "number-field",
       "part": "error-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Alert icon",
     "contextRole": ["icon"],
@@ -1926,7 +1939,8 @@
     "scope": {
       "component": "number-field",
       "part": "error-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Alert icon",
     "contextRole": ["icon"],
@@ -1937,7 +1951,11 @@
     "scope": {
       "component": "number-field",
       "part": "field",
-      "property": "content-color"
+      "property": "color",
+      "options": {
+        "isDisabled": true
+      },
+      "attribute": "content"
     },
     "context": "Disabled",
     "contextRole": ["state"],
@@ -1948,7 +1966,11 @@
     "scope": {
       "component": "number-field",
       "part": "field",
-      "property": "color"
+      "property": "color",
+      "options": {
+        "isDisabled": true
+      },
+      "attribute": "border"
     },
     "context": "Disabled",
     "contextRole": ["state"],
@@ -1959,7 +1981,11 @@
     "scope": {
       "component": "number-field",
       "part": "field",
-      "property": "color"
+      "property": "color",
+      "options": {
+        "isDisabled": true
+      },
+      "attribute": "background"
     },
     "context": "Disabled",
     "contextRole": ["state"],
@@ -1970,7 +1996,8 @@
     "scope": {
       "component": "number-field",
       "part": "focus-indicator",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Focus ring",
     "contextRole": ["focus"],
@@ -1981,7 +2008,8 @@
     "scope": {
       "component": "number-field",
       "part": "leading-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Leading icon",
     "contextRole": ["icon"],
@@ -1992,7 +2020,8 @@
     "scope": {
       "component": "number-field",
       "part": "leading-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Leading icon",
     "contextRole": ["icon"],
@@ -2003,7 +2032,8 @@
     "scope": {
       "component": "number-field",
       "part": "leading-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Leading icon",
     "contextRole": ["icon"],
