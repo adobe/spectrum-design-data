@@ -10,6 +10,7 @@
     "xl": 300
   },
   "notVisual": [
+    "isOpen",
     "labelPosition",
     "hideLabel",
     "isReadOnly",
