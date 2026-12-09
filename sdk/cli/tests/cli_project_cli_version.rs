@@ -121,10 +121,16 @@ fn a_range_that_is_not_semver_is_a_config_error_for_every_command() {
     let show: &[&str] = &["platform", "show", "fixture"];
     let list: &[&str] = &["platform", "list"];
     for args in [RENDER, QUERY, show, list] {
-        run(p.path(), args)
-            .failure()
-            .stderr(contains("`cli_version` is 'latest'"))
-            .stderr(contains("not a semver range"));
+        let out = run(p.path(), args).code(2).get_output().stderr.clone();
+        // miette wraps long config paths and prefixes each wrapped line with a gutter, so drop
+        // the gutter characters and collapse whitespace before matching.
+        let text = String::from_utf8_lossy(&out)
+            .replace(['│', '╰', '─', '·', '×'], " ")
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ");
+        assert!(text.contains("`cli_version` is 'latest'"), "{text}");
+        assert!(text.contains("not a semver range"), "{text}");
     }
 }
 
