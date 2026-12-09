@@ -1,0 +1,116 @@
+{
+  "tokens": [
+    {
+      "name": {
+        "property": "component-gap-100"
+      },
+      "uuid": "aaaaaaaa-0136-4000-8000-0000000000ff",
+      "value": "4px"
+    }
+  ],
+  "components": [
+    {
+      "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/clean.json",
+      "name": "clean",
+      "displayName": "clean",
+      "meta": {
+        "category": "actions"
+      },
+      "anatomy": [
+        {
+          "name": "container"
+        },
+        {
+          "name": "label"
+        }
+      ]
+    },
+    {
+      "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/old.json",
+      "name": "old",
+      "displayName": "old",
+      "meta": {
+        "category": "actions"
+      },
+      "anatomy": [
+        {
+          "name": "container"
+        },
+        {
+          "name": "label"
+        }
+      ],
+      "lifecycle": {
+        "deprecatedIn": "3.0.0"
+      }
+    },
+    {
+      "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/valueonly.json",
+      "name": "valueonly",
+      "displayName": "valueonly",
+      "meta": {
+        "category": "actions"
+      },
+      "anatomy": [
+        {
+          "name": "container"
+        },
+        {
+          "name": "label"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "scope": {
+        "component": "clean",
+        "property": "gap",
+        "part": "label"
+      },
+      "context": "Spacing",
+      "uuid": "aaaaaaaa-0136-4000-8000-000000000011",
+      "$ref": "aaaaaaaa-0136-4000-8000-0000000000ff"
+    },
+    {
+      "scope": {
+        "component": "old",
+        "property": "gap",
+        "part": "label"
+      },
+      "context": "Spacing",
+      "uuid": "aaaaaaaa-0136-4000-8000-000000000012",
+      "$ref": "aaaaaaaa-0136-4000-8000-0000000000ff"
+    },
+    {
+      "scope": {
+        "component": "old",
+        "property": "gap",
+        "part": "label"
+      },
+      "context": "Width",
+      "uuid": "aaaaaaaa-0136-4000-8000-000000000013",
+      "$ref": "aaaaaaaa-0136-4000-8000-0000000000ff"
+    },
+    {
+      "scope": {
+        "component": "valueonly",
+        "property": "gap",
+        "part": "label"
+      },
+      "context": "Spacing",
+      "uuid": "aaaaaaaa-0136-4000-8000-000000000014",
+      "$ref": "aaaaaaaa-0136-4000-8000-0000000000ff"
+    },
+    {
+      "scope": {
+        "component": "valueonly",
+        "property": "gap",
+        "part": "label"
+      },
+      "context": "Width",
+      "uuid": "aaaaaaaa-0136-4000-8000-000000000015",
+      "value": "4px"
+    }
+  ]
+}

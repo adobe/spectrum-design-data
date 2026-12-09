@@ -79,6 +79,9 @@
       "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/text-field.json",
       "name": "text-field",
       "displayName": "Text field",
+      "lifecycle": {
+        "deprecatedIn": "3.0.0"
+      },
       "meta": {
         "category": "inputs"
       },

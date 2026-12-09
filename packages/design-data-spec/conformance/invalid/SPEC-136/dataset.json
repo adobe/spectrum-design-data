@@ -1,0 +1,76 @@
+{
+  "tokens": [
+    {
+      "name": {
+        "property": "component-gap-100"
+      },
+      "uuid": "aaaaaaaa-0136-4000-8000-0000000000ff",
+      "value": "4px"
+    }
+  ],
+  "components": [
+    {
+      "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/alpha.json",
+      "name": "alpha",
+      "displayName": "alpha",
+      "meta": {
+        "category": "actions"
+      },
+      "anatomy": [
+        {
+          "name": "container"
+        },
+        {
+          "name": "label"
+        }
+      ]
+    },
+    {
+      "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/beta.json",
+      "name": "beta",
+      "displayName": "beta",
+      "meta": {
+        "category": "actions"
+      },
+      "anatomy": [
+        {
+          "name": "container"
+        },
+        {
+          "name": "label"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "scope": {
+        "component": "alpha",
+        "property": "gap",
+        "part": "label"
+      },
+      "context": "Spacing",
+      "uuid": "aaaaaaaa-0136-4000-8000-000000000001",
+      "$ref": "aaaaaaaa-0136-4000-8000-0000000000ff"
+    },
+    {
+      "scope": {
+        "component": "alpha",
+        "property": "gap",
+        "part": "label"
+      },
+      "context": "Width",
+      "uuid": "aaaaaaaa-0136-4000-8000-000000000002",
+      "$ref": "aaaaaaaa-0136-4000-8000-0000000000ff"
+    },
+    {
+      "scope": {
+        "component": "beta",
+        "property": "gap"
+      },
+      "context": "Spacing",
+      "uuid": "aaaaaaaa-0136-4000-8000-000000000003",
+      "$ref": "aaaaaaaa-0136-4000-8000-0000000000ff"
+    }
+  ]
+}
