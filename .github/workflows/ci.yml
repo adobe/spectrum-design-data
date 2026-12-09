@@ -155,6 +155,73 @@ jobs:
         with:
           access-token: ${{ secrets.GITHUB_TOKEN }}
 
+  # Rust-dependent node/wasm tests, split out so they run beside rust-build.
+  rust-integration:
+    name: Rust (integration tests)
+    runs-on: ubuntu-latest
+    # Measured 4-8 min warm; 45 leaves room for a cold cache without the 360 min default.
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      # Install Rust 1.88.0 + wasm32 target + clippy + rustfmt before moon/proto runs,
+      # so proto uses the system-installed toolchain rather than re-downloading.
+      # Aligned with sdk/rust-toolchain.toml and .moon/toolchains.yml.
+      - uses: dtolnay/rust-toolchain@1.88.0
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy, rustfmt
+      # lld links noticeably faster than the default bfd linker, applied via
+      # sdk/.cargo/config.toml (scoped to x86_64-unknown-linux-gnu only).
+      - name: Install lld
+        run: sudo apt-get update && sudo apt-get install -y lld
+      # cargo-nextest runs sdk:test — schedules all tests across one pool
+      # instead of one binary at a time (~27 integration-test binaries).
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-nextest@0.9.114
+      # Persist the Cargo build cache (sdk/target/) across PR runs.
+      # On a warm hit this turns a full 455-crate recompile into an incremental
+      # build — the single biggest CI speedup in this repo.
+      # Only main saves the cache (rust-cache-warm.yml); PRs restore it.
+      # The key hashes sdk/Cargo.toml: rust-cache ignores the workspace root manifest, so a
+      # profile change there (opt-level) would otherwise reuse a cache built with the old one.
+      # The workspace is sdk/, so its target dir is "target" relative to it.
+      - name: Cache Cargo build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: sdk
+          shared-key: rust-ci-${{ hashFiles('sdk/Cargo.toml') }}
+          save-if: false
+      # wasm-pack is pinned in .prototools and installed by setup-toolchain below.
+      - uses: moonrepo/setup-toolchain@v0
+        with:
+          auto-install: true
+      - name: Cache pnpm store
+        uses: ./.github/actions/cache-pnpm-store
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      # moon ci finds its affected base from the PR event; a merge group has no
+      # PR, so point it at the queue's base and head explicitly.
+      - name: Set moon base and head for merge queue
+        if: github.event_name == 'merge_group'
+        run: |
+          echo "MOON_BASE=${{ github.event.merge_group.base_sha }}" >> "$GITHUB_ENV"
+          echo "MOON_HEAD=${{ github.event.merge_group.head_sha }}" >> "$GITHUB_ENV"
+      # PRs only test the wasm output, so skip wasm-opt (about 2 minutes). Releases still run it.
+      - name: Run Rust CI tasks
+        env:
+          WASM_NO_OPT: "1"
+        run: |
+          # shellcheck disable=SC2046
+          moon ci $(jq -r '.rustIntegration[]' .github/ci-targets.json | tr '\n' ' ')
+      - uses: moonrepo/run-report-action@v1
+        if: success() || failure()
+        with:
+          access-token: ${{ secrets.GITHUB_TOKEN }}
+
   # sdk:test split into 4 nextest hash partitions. Always runs (no moon
   # affected check) to keep it simple; moon's task cache is empty in CI anyway.
   rust-test:
@@ -220,15 +287,16 @@ jobs:
   # or cancelled shard all count as failure).
   rust:
     name: Rust
-    needs: [rust-build, rust-test]
+    needs: [rust-build, rust-integration, rust-test]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: All Rust jobs must succeed
         run: |
           echo "rust-build: ${{ needs.rust-build.result }}"
+          echo "rust-integration: ${{ needs.rust-integration.result }}"
           echo "rust-test: ${{ needs.rust-test.result }}"
-          [ "${{ needs.rust-build.result }}" = success ] && [ "${{ needs.rust-test.result }}" = success ]
+          [ "${{ needs.rust-build.result }}" = success ] && [ "${{ needs.rust-integration.result }}" = success ] && [ "${{ needs.rust-test.result }}" = success ]
 
   # Validates that every moon task with runInCI enabled is listed in
   # .github/ci-targets.json (node or rust) or explicitly excluded.
