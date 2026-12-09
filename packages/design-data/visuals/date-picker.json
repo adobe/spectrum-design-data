@@ -287,8 +287,9 @@
         "color": [
           {
             "relationship": {
-              "property": "content-color",
-              "part": "value"
+              "property": "color",
+              "part": "value",
+              "attribute": "content"
             }
           },
           {
@@ -298,8 +299,9 @@
               }
             },
             "relationship": {
-              "property": "content-color",
-              "part": "field"
+              "property": "color",
+              "part": "field",
+              "attribute": "content"
             }
           },
           {
@@ -310,8 +312,9 @@
             },
             "priority": 10,
             "relationship": {
-              "property": "content-color",
-              "part": "field"
+              "property": "color",
+              "part": "field",
+              "attribute": "content"
             }
           }
         ]

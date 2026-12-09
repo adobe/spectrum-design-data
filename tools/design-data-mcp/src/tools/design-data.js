@@ -476,6 +476,12 @@ const pinnedDisabledOnly = (b) => {
 const optionPins = (b) =>
   Object.keys(b.when ?? {}).filter((k) => k !== "state").length;
 
+/** Pinned options that make a layer: not `state`, and not a mode (colorScheme, scale, contrast). */
+const layerPins = (b) =>
+  Object.keys(b.when ?? {}).filter(
+    (k) => k !== "state" && !MODE_FIELDS.includes(k),
+  ).length;
+
 const hasValue = (b) => b.value !== undefined || b.values !== undefined;
 
 const cellText = (b) => {
@@ -493,7 +499,7 @@ const cellText = (b) => {
  * over fewer. A state whose cell equals the default is left out, and `disabled` comes from the
  * bindings pinned to isDisabled true.
  */
-function statesView(bindings, modes) {
+export function statesView(bindings, modes) {
   const groups = new Map();
   for (const b of bindings) {
     if (!hasValue(b)) continue;
@@ -518,6 +524,9 @@ function statesView(bindings, modes) {
     for (const state of ["hover", "down", "keyboard-focus"]) {
       const b = pick(state);
       if (!b || b === base) continue;
+      // The engine ranks candidates by pinned options: a state record that pins fewer options than
+      // the default is a layer beneath it, not that default's state.
+      if (base && layerPins(b) < layerPins(base)) continue;
       const text = cellText(pickMode(b, modes));
       if (text !== row.default) row[state] = text;
     }

@@ -404,3 +404,395 @@ fn a_nested_composed_failure_names_the_full_alias_path() {
         "{m}"
     );
 }
+
+fn host_on(on: &str) -> Value {
+    let mut h = host();
+    h["transitions"].as_array_mut().unwrap().push(json!(
+        { "on": on, "do": { "set": { "isOpen": false } }, "emit": "change" }
+    ));
+    h
+}
+
+#[test]
+fn a_host_transition_on_a_bubbled_event_runs_after_it_and_can_close_the_host() {
+    passes(
+        &host_on("box.change"),
+        vec![json!({
+            "name": "choose closes the host",
+            "steps": [
+                { "intent": "trigger" },
+                { "intent": "activate", "in": "box" },
+                { "intent": "trigger" },
+                { "intent": "clear", "in": "box" }
+            ],
+            "expect": [
+                { "after": 2, "emit": [{ "box.change": { "isChosen": true } }, { "change": { "isOpen": false } }],
+                  "facets": { "open": "false" } },
+                { "after": 4, "emit": [{ "box.cleared": { "isChosen": false } }], "facets": { "open": "true" } }
+            ]
+        })],
+    );
+}
+
+#[test]
+fn an_unbound_or_unknown_bubbled_event_is_an_error() {
+    for on in ["ghost.change", "box.nothing"] {
+        let msg = fails(
+            &host_on(on),
+            &[child()],
+            json!({ "name": "v", "steps": [{ "intent": "trigger" }], "expect": [] }),
+        );
+        assert!(msg.contains(on.split('.').next().unwrap()), "{msg}");
+    }
+}
+
+#[test]
+fn a_model_rejects_a_transition_on_an_event_the_composed_contract_never_raises() {
+    let err = Model::new(&host_on("box.nothing"), &patterns(), &[child()]).err();
+    assert!(err.is_some_and(|e| e.contains("never raises 'nothing'")));
+    assert!(Model::new(&host_on("box.change"), &patterns(), &[child()]).is_ok());
+}
+
+fn two_event_child() -> Value {
+    let mut c = child();
+    c["transitions"].as_array_mut().unwrap().push(json!(
+        { "on": "both", "do": { "raise": "press" }, "emit": "done" }
+    ));
+    c
+}
+
+fn host_with(transitions: Vec<Value>) -> Value {
+    let mut h = host();
+    h["transitions"].as_array_mut().unwrap().extend(transitions);
+    h
+}
+
+fn two_event_vector(expect: Value) -> Value {
+    json!({
+        "name": "two bubbled events",
+        "steps": [{ "intent": "trigger" }, { "intent": "both", "in": "box" }],
+        "expect": [{ "after": 2, "emit": expect }]
+    })
+}
+
+#[test]
+fn bound_transitions_run_interleaved_with_the_events_in_the_order_raised() {
+    let h = host_with(vec![
+        json!({ "on": "box.change", "do": {}, "emit": "first" }),
+        json!({ "on": "box.done", "do": {}, "emit": "second" }),
+    ]);
+    let v = two_event_vector(json!([
+        { "box.change": { "isChosen": true } }, { "first": {} }, { "box.done": {} }, { "second": {} }
+    ]));
+    let s = run(&h, &[two_event_child()], vec![v]);
+    assert!(matches!(s[0], Status::Pass), "{s:?}");
+}
+
+#[test]
+fn once_a_bound_transition_closes_the_host_the_rest_of_the_events_run_no_host_transition() {
+    let h = host_with(vec![
+        json!({ "on": "box.change", "do": { "set": { "isOpen": false } }, "emit": "closed" }),
+        json!({ "on": "box.done", "do": {}, "emit": "second" }),
+    ]);
+    let v = two_event_vector(json!([
+        { "box.change": { "isChosen": true } }, { "closed": { "isOpen": false } }, { "box.done": {} }
+    ]));
+    let s = run(&h, &[two_event_child()], vec![v]);
+    assert!(matches!(s[0], Status::Pass), "{s:?}");
+}
+
+#[test]
+fn a_model_accepts_events_from_extended_patterns_items_and_grids() {
+    let pats = patterns();
+    let ok = |c: Value| Model::new(&host_on_child("x.change"), &pats, &[c]).is_ok();
+    assert!(ok(json!({ "component": "x", "extends": ["toggle"] })));
+    let rg = json!({ "component": "x", "collection": { "item": "rb" } });
+    let rb = json!({ "component": "rb", "extends": ["toggle"] });
+    assert!(Model::new(&host_on_child("x.change"), &pats, &[rg, rb]).is_ok());
+    let grid = json!({ "component": "x", "collection": { "traversal": { "kind": "grid", "columns": 7 } } });
+    let h = host_on_child("x.visible-range-change");
+    assert!(Model::new(&h, &pats, &[grid]).is_ok());
+    assert!(Model::new(&h, &pats, &[json!({ "component": "x" })]).is_err());
+}
+
+fn host_on_child(on: &str) -> Value {
+    json!({
+        "component": "h", "state": ["isOpen"],
+        "composes": { "x": { "component": "x" } },
+        "transitions": [{ "on": on, "do": {}, "emit": "e" }]
+    })
+}
+
+/// A host whose composed `box` lives by its own `when` (the facet `shown`), not by `open`.
+fn host_when() -> Value {
+    let mut h = host();
+    h["state"] = json!(["isOpen", "isShown"]);
+    h["facets"]["shown"] = json!({ "from": "isShown", "values": { "false": false, "true": true } });
+    h["composes"]["box"]["when"] = json!({ "facet": "shown", "is": "true" });
+    h["transitions"].as_array_mut().unwrap().extend([
+        json!({ "on": "show", "do": { "set": { "isShown": true } } }),
+        json!({ "on": "hide", "do": { "set": { "isShown": false } } }),
+        json!({ "on": "box.cleared", "do": { "set": { "isShown": false } }, "emit": "hidden" }),
+    ]);
+    h
+}
+
+fn not_live(m: &str) {
+    assert!(m.contains("not an open composed session"), "{m}");
+}
+
+#[test]
+fn a_composed_session_lives_by_its_own_when_while_the_host_open_is_false() {
+    let h = host_when();
+    passes(
+        &h,
+        vec![json!({
+            "name": "box lives by shown",
+            "steps": [
+                { "intent": "show" },
+                { "intent": "activate", "in": "box" },
+                { "intent": "hide" },
+                { "intent": "show" }
+            ],
+            "expect": [
+                { "after": 1, "facets": { "open": "false", "shown": "true" },
+                  "composed": { "box": { "facets": { "chosen": "false" } } } },
+                { "after": 2, "composed": { "box": { "facets": { "chosen": "true" } } } },
+                { "after": 4, "composed": { "box": { "facets": { "chosen": "false" } } } }
+            ]
+        })],
+    );
+}
+
+#[test]
+fn a_when_replaces_open_as_the_lifetime() {
+    let host = host_when();
+    // open alone does not start it
+    let m = fails(
+        &host,
+        &[child()],
+        json!({ "name": "a", "steps": [{ "intent": "trigger" }, { "intent": "activate", "in": "box" }], "expect": [] }),
+    );
+    not_live(&m);
+    // not live until shown
+    let m = fails(
+        &host,
+        &[child()],
+        json!({ "name": "b", "steps": [{ "intent": "activate", "in": "box" }], "expect": [] }),
+    );
+    not_live(&m);
+    // closing the host does not end it
+    passes(
+        &host,
+        vec![json!({
+            "name": "closing the host keeps it",
+            "start": { "isOpen": true, "isShown": true },
+            "steps": [{ "intent": "activate", "in": "box" }, { "intent": "dismiss" }],
+            "expect": [{ "after": 2, "facets": { "open": "false" }, "composed": { "box": { "facets": { "chosen": "true" } } } }]
+        })],
+    );
+}
+
+#[test]
+fn a_bound_event_that_ends_the_when_discards_the_session_at_once() {
+    let h = host_when();
+    passes(
+        &h,
+        vec![json!({
+            "name": "clear hides it",
+            "start": { "isShown": true },
+            "steps": [{ "intent": "clear", "in": "box" }],
+            "expect": [
+                { "after": 1, "facets": { "shown": "false" },
+                  "emit": [{ "box.cleared": { "isChosen": false } }, { "hidden": { "isShown": false } }] }
+            ]
+        })],
+    );
+    let m = fails(
+        &h,
+        &[child()],
+        json!({ "name": "gone", "start": { "isShown": true },
+            "steps": [{ "intent": "clear", "in": "box" }, { "intent": "activate", "in": "box" }],
+            "expect": [] }),
+    );
+    not_live(&m);
+}
+
+#[test]
+fn an_entry_without_when_keeps_the_open_lifetime_beside_one_with() {
+    let mut h = host_when();
+    h["composes"]["side"] = json!({ "component": "box-fixture" });
+    let s = run(
+        &h,
+        &[child()],
+        vec![json!({
+            "name": "side by open, box by shown",
+            "start": { "isShown": true },
+            "steps": [{ "intent": "activate", "in": "box" }, { "intent": "trigger" }, { "intent": "activate", "in": "side" }],
+            "expect": [
+                { "after": 1, "composed": { "box": { "facets": { "chosen": "true" } } } },
+                { "after": 3, "composed": { "side": { "facets": { "chosen": "true" } } } }
+            ]
+        })],
+    );
+    assert!(s.iter().all(|s| matches!(s, Status::Pass)), "{s:?}");
+    let m = fails(
+        &h,
+        &[child()],
+        json!({ "name": "side is closed", "start": { "isShown": true }, "steps": [{ "intent": "activate", "in": "side" }], "expect": [] }),
+    );
+    not_live(&m);
+}
+
+#[test]
+fn a_when_on_a_facet_the_host_lacks_is_an_error_not_a_closed_session() {
+    let mut h = host_when();
+    h["composes"]["box"]["when"] = json!({ "facet": "ghost", "is": "true" });
+    let msg = fails(
+        &h,
+        &[child()],
+        json!({ "name": "v", "steps": [], "expect": [] }),
+    );
+    assert!(msg.contains("ghost"), "{msg}");
+}
+
+#[test]
+fn a_host_with_only_when_entries_needs_no_open_facet() {
+    let mut h = host_when();
+    h["facets"].as_object_mut().unwrap().remove("open");
+    h["overlay"] = Value::Null;
+    h.as_object_mut().unwrap().remove("overlay");
+    h["state"] = json!(["isShown"]);
+    h["transitions"] = json!([{ "on": "show", "do": { "set": { "isShown": true } } }]);
+    let s = run(
+        &h,
+        &[child()],
+        vec![
+            json!({ "name": "v", "steps": [{ "intent": "show" }, { "intent": "activate", "in": "box" }],
+            "expect": [{ "after": 2, "composed": { "box": { "facets": { "chosen": "true" } } } }] }),
+        ],
+    );
+    assert!(s.iter().all(|s| matches!(s, Status::Pass)), "{s:?}");
+}
+
+#[test]
+fn composed_sessions_stay_in_declaration_order_whatever_order_they_start_in() {
+    let mut h = host_when();
+    h["composes"]["side"] = json!({ "component": "box-fixture" });
+    let model = Model::new(&h, &patterns(), &[child()]).unwrap();
+    let caps = all_capabilities();
+    let mut s = Session::new(&model, RegistryData::embedded(), &caps, None, &Map::new()).unwrap();
+    s.step(&json!({ "intent": "trigger" })).unwrap();
+    s.step(&json!({ "intent": "show" })).unwrap();
+    let order = |s: &Session| {
+        let json = serde_json::to_value(s.snapshot()).unwrap();
+        json["composed"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .cloned()
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(order(&s), ["box", "side"]);
+}
+
+#[test]
+fn a_second_bound_event_runs_no_host_transition_once_the_first_ended_the_when() {
+    let mut h = host_when();
+    h["transitions"].as_array_mut().unwrap().extend([
+        json!({ "on": "box.change", "do": { "set": { "isShown": false } }, "emit": "first" }),
+        json!({ "on": "box.done", "do": {}, "emit": "second" }),
+    ]);
+    let v = json!({
+        "name": "when ends mid-step",
+        "start": { "isShown": true },
+        "steps": [{ "intent": "both", "in": "box" }],
+        "expect": [{ "after": 1, "emit": [
+            { "box.change": { "isChosen": true } }, { "first": { "isShown": false } }, { "box.done": {} }
+        ] }]
+    });
+    let s = run(&h, &[two_event_child()], vec![v]);
+    assert!(matches!(s[0], Status::Pass), "{s:?}");
+}
+
+#[test]
+fn a_host_with_a_when_entry_and_an_open_entry_must_declare_open() {
+    let mut h = host_when();
+    h["composes"]["side"] = json!({ "component": "box-fixture" });
+    h["facets"].as_object_mut().unwrap().remove("open");
+    h.as_object_mut().unwrap().remove("overlay");
+    let m = fails(
+        &h,
+        &[child()],
+        json!({ "name": "v", "steps": [], "expect": [] }),
+    );
+    assert!(m.contains("declares no facet `open`"), "{m}");
+}
+
+#[test]
+fn a_when_session_starts_again_from_start_composed_after_a_discard() {
+    passes(
+        &host_when(),
+        vec![json!({
+            "name": "restart",
+            "start": { "isShown": true, "composed": { "box": { "isChosen": true } } },
+            "steps": [{ "intent": "clear", "in": "box" }, { "intent": "show" }],
+            "expect": [
+                { "after": 1, "facets": { "shown": "false" } },
+                { "after": 2, "composed": { "box": { "facets": { "chosen": "true" } } } }
+            ]
+        })],
+    );
+}
+
+#[test]
+fn discarding_one_when_session_leaves_another_alias_alone() {
+    let mut h = host_when();
+    h["state"] = json!(["isOpen", "isShown", "isAlso"]);
+    h["facets"]["also"] = json!({ "from": "isAlso", "values": { "false": false, "true": true } });
+    h["composes"]["side"] =
+        json!({ "component": "box-fixture", "when": { "facet": "also", "is": "true" } });
+    passes(
+        &h,
+        vec![json!({
+            "name": "cross alias",
+            "start": { "isShown": true, "isAlso": true },
+            "steps": [{ "intent": "activate", "in": "side" }, { "intent": "hide" }, { "intent": "activate", "in": "side" }],
+            "expect": [
+                { "after": 2, "composed": { "side": { "facets": { "chosen": "true" } } } },
+                { "after": 3, "composed": { "side": { "facets": { "chosen": "true" } } } }
+            ]
+        })],
+    );
+    let m = fails(
+        &h,
+        &[child()],
+        json!({ "name": "box is gone", "start": { "isShown": true, "isAlso": true },
+            "steps": [{ "intent": "hide" }, { "intent": "activate", "in": "box" }], "expect": [] }),
+    );
+    not_live(&m);
+}
+
+#[test]
+fn a_nested_when_gates_the_inner_session_by_the_middle_contracts_facets() {
+    let mut mid = child();
+    mid["component"] = json!("mid-fixture");
+    mid["composes"] = json!({ "inner": { "component": "box-fixture", "when": { "facet": "chosen", "is": "true" } } });
+    let mut h = host_when();
+    h["composes"]["box"]["component"] = json!("mid-fixture");
+    passes_with(
+        &h,
+        &[child(), mid],
+        vec![json!({
+            "name": "nested",
+            "start": { "isShown": true },
+            "steps": [{ "intent": "activate", "in": "box" }],
+            "expect": [{ "after": 1, "composed": { "box": { "composed": { "inner": { "facets": { "chosen": "false" } } } } } }]
+        })],
+    );
+}
+
+fn passes_with(contract: &Value, contracts: &[Value], vectors: Vec<Value>) {
+    let s = run(contract, contracts, vectors);
+    assert!(s.iter().all(|s| matches!(s, Status::Pass)), "{s:?}");
+}

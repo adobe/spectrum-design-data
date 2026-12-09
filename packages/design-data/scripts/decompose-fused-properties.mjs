@@ -42,8 +42,19 @@
 // Skipped: deprecated records, `legacyKey` records (unless --legacy-key), recipes.
 // Anything the rules cannot settle is reported as judgement and never written.
 //
+// Collisions: the engine's identity (property, attribute, part, between, ordinal, canonical options)
+//   must not gain a key that carries two contexts. --report prints the count now and projected per
+//   family; --write refuses a family that would gain one (a key or context set not present now,
+//   "collision: judgement"): align the contexts, options or parts by hand first. --check prints the
+//   collision report to stderr and exits 1.
 // Usage: node scripts/decompose-fused-properties.mjs [--report|--write|--check]
-//          [--family a,b] [--totals] [--legacy-key] [--hold-color-split] [<design-data dir>]
+//          [--family a,b] [--totals] [--legacy-key] [--hold-color-split] [--split] [<design-data dir>]
+// Recipe selectors that still name `content-color`, `background-color` or `border-color` bind
+// only a record of that property. One role other than the name's wins (reported as "recipe
+// changed"); two roles are "multi-role": reported with a proposed split, never written
+// (--split plans it with --report; --split --write is refused: no render-neutral write is proven).
+// The plan is advisory: recipe `when` conditions are ignored (as in color_util.rs, SPEC-129/130), so
+// it over-approximates where a part's roles apply under different conditions.
 // --report (default) prints the old -> new table and totals; --write applies the mechanical
 // changes; --check exits 1 if any mechanical change is pending. Run prettier on written files.
 
@@ -129,7 +140,11 @@ export function recipeBindings(visual) {
       if (!attribute) continue;
       walkObjects(value, (node) => {
         const sel = node.relationship;
-        if (sel && typeof sel === "object" && sel.property === "color")
+        if (
+          sel &&
+          typeof sel === "object" &&
+          (sel.property === "color" || sel.property in COLOR_ATTRIBUTE)
+        )
           out.push({ selector: sel, attribute });
       });
     }
@@ -184,11 +199,18 @@ const ATTRIBUTE_ORDER = [
   "overlay",
 ];
 
-/** The attributes the recipe props that bind `record` need, in a fixed order. */
-export function recipeRoles(record, ctx) {
+/**
+ * The attributes the recipe props that bind `record` need, in a fixed order. A selector that still
+ * names a legacy property (`content-color`) binds only a record of that property (`from`).
+ */
+export function recipeRoles(record, ctx, from = "color") {
   const roles = new Set(
     (ctx.recipes?.get(record.scope?.component) ?? [])
-      .filter((b) => selectorMatches(b.selector, record))
+      .filter(
+        (b) =>
+          (b.selector.property === "color" || b.selector.property === from) &&
+          selectorMatches(b.selector, record),
+      )
       .map((b) => b.attribute),
   );
   return ATTRIBUTE_ORDER.filter((a) => roles.has(a));
@@ -285,16 +307,39 @@ export function plan(record, ctx) {
         `${property} implies ${colorAttribute}, the record says attribute ${scope.attribute}`,
       );
     const renamed = { ...record, scope: { ...scope, property: "color" } };
-    const roles = recipeRoles(renamed, ctx);
-    if (
-      roles.length &&
-      (!roles.includes(colorAttribute) ||
-        (property === "content-color" && roles.length > 1))
-    )
+    const roles = recipeRoles(renamed, ctx, property);
+    const labelWords = contextAttributes(
+      `${record.context ?? ""} ${(record.contextRole ?? []).join(" ")}`.toLowerCase(),
+    );
+    const notes = [];
+    if (roles.length > 1 && !ctx.split)
       return judgement(
-        "color role",
-        `${property} implies ${colorAttribute}, the recipe props that bind it need ${roles.join(" and ")}`,
+        "multi-role",
+        `${property}: the recipe binds it as ${roles.join(" and ")}; proposed split (--split): ${roles.map((a) => `${a} (new record sharing the $ref)`).join(", ")}`,
       );
+    if (roles.length === 1) {
+      if (labelWords.length && !labelWords.includes(roles[0]))
+        return roles[0] === colorAttribute
+          ? judgement(
+              "color cross-check",
+              `the recipe says ${roles[0]}, the context says ${labelWords.join("/")}`,
+            )
+          : judgement(
+              "color role",
+              `${property} implies ${colorAttribute}, the recipe says ${roles[0]}, the context says ${labelWords.join("/")}`,
+            );
+      if (roles[0] !== colorAttribute)
+        notes.push(
+          `recipe changed attribute: ${colorAttribute} -> ${roles[0]}`,
+        );
+    } else if (!roles.length) {
+      if (!ctx.recipes?.has(scope.component)) notes.push("no recipe");
+      if (labelWords.length && !labelWords.includes(colorAttribute))
+        return judgement(
+          "color cross-check",
+          `${property} implies ${colorAttribute}, the context says ${labelWords.join("/")} (no recipe binding)`,
+        );
+    }
     if (roles.length > 1 && ctx.holdColorSplit)
       return judgement(
         "color split",
@@ -315,6 +360,7 @@ export function plan(record, ctx) {
       next.length > 1 ? "color split" : "color attribute",
       [
         `${property} -> color + attribute ${next.map((n) => n.scope.attribute).join(" + ")}`,
+        ...notes,
       ],
       next,
     );
@@ -365,6 +411,7 @@ export function plan(record, ctx) {
 
   if (color) {
     const fromRecipe = recipeRoles(record, ctx);
+    const noRecipe = !ctx.recipes?.has(scope.component);
     const fromContext = contextAttributes(label);
     const kind = ctx.partKinds?.get(scope.component)?.[scope.part];
     const fromPart = ["text", "icon"].includes(kind) ? ["content"] : [];
@@ -432,7 +479,7 @@ export function plan(record, ctx) {
     return out(
       "mechanical",
       more.length ? "color split" : "color attribute",
-      [`from ${source}`],
+      [`from ${source}`, ...(noRecipe ? ["no recipe"] : [])],
       next,
     );
   }
@@ -692,6 +739,7 @@ export function planFile(
   base,
   legacyKey = false,
   holdColorSplit = false,
+  split = false,
 ) {
   const component = base.components.get(name) ?? { name };
   const used = new Set(records.map((r) => r.uuid));
@@ -701,6 +749,7 @@ export function planFile(
     file: `${name}.json`,
     legacyKey,
     holdColorSplit,
+    split,
     used,
   };
   const results = records.map((r) =>
@@ -727,6 +776,75 @@ export function planFile(
   }
   return results;
 }
+
+/** `canon` with arrays read as sets (order and repeats ignored), as canonical_options in status.rs. */
+export const canonUnordered = (v) =>
+  v && typeof v === "object"
+    ? Array.isArray(v)
+      ? `[${[...new Set(v.map(canonUnordered))].sort().join(",")}]`
+      : `{${Object.keys(v)
+          .sort()
+          .map((k) => `${JSON.stringify(k)}:${canonUnordered(v[k])}`)
+          .join(",")}}`
+    : JSON.stringify(v);
+
+/**
+ * The one place that defines the identity `design-data status` counts collisions on (status.rs):
+ * property, attribute, part, between, ordinal and `options` (canonical_options: keys sorted,
+ * arrays as sets, `from` and `to` left out). `between` falls back to `options.from/to`.
+ */
+export function identityKey(scope) {
+  const s = scope ?? {};
+  const o = s.options;
+  const between =
+    s.between ??
+    (o?.from !== undefined || o?.to !== undefined
+      ? `${canon(o.from ?? null)}->${canon(o.to ?? null)}`
+      : null);
+  return canon([
+    s.property ?? "",
+    s.attribute ?? null,
+    s.part ?? null,
+    between,
+    s.ordinal ?? null,
+    canonUnordered(
+      Object.fromEntries(
+        Object.entries(o ?? {}).filter(([k]) => k !== "from" && k !== "to"),
+      ),
+    ),
+  ]);
+}
+
+/**
+ * Collisions over live records with a `$ref`: an identity key that carries more than one distinct
+ * `context`. Returns [{ key, contexts, uuids }].
+ */
+export function identityCollisions(records) {
+  const groups = new Map();
+  for (const r of records) {
+    if (!isLive(r) || r.$ref === undefined) continue;
+    const k = identityKey(r.scope);
+    const g = groups.get(k) ?? { key: k, contexts: new Set(), uuids: [] };
+    g.contexts.add(r.context ?? null);
+    g.uuids.push(r.uuid);
+    groups.set(k, g);
+  }
+  return [...groups.values()]
+    .filter((g) => g.contexts.size > 1)
+    .map((g) => ({ ...g, contexts: [...g.contexts] }));
+}
+
+const collisionSig = (g) => `${g.key}|${canon([...g.contexts].sort())}`;
+
+/** Projected collisions that are not already present: a different key or context set, not a count. */
+export function newCollisions(now, projected) {
+  const seen = new Set(now.map(collisionSig));
+  return projected.filter((g) => !seen.has(collisionSig(g)));
+}
+
+/** The records a plan leaves in the file: replacements for mechanical rows, the rest untouched. */
+export const plannedRecords = (rows) =>
+  rows.flatMap((r) => (r.status === "mechanical" ? r.next : [r.record]));
 
 export function totals(rows) {
   const t = {};
@@ -759,7 +877,9 @@ export function totals(rows) {
 
 /** Per family: how many color records get which attribute; then the split, ambiguous and no-signal lists. */
 function printColorReport(rows) {
-  const color = rows.filter((r) => r.rule.startsWith("color"));
+  const color = rows.filter(
+    (r) => r.rule.startsWith("color") || r.rule === "multi-role",
+  );
   if (!color.length) return;
   const byFamily = new Map();
   for (const r of color.filter((r) => r.status === "mechanical"))
@@ -789,9 +909,36 @@ function printColorReport(rows) {
     console.log(
       `  ${r.name} ${r.record.uuid?.slice(0, 8)} part ${r.record.scope.part ?? "-"} -> ${r.next.map((n) => n.scope.attribute).join(" + ")} (${r.notes.join("; ")})`,
     );
+  const withNote = (p) =>
+    color.filter((r) => r.status === "mechanical" && r.notes.some(p));
+  console.log(
+    `\nRecords whose attribute the recipe changed: ${withNote((n) => n.startsWith("recipe changed")).length}`,
+  );
+  console.log(
+    `Color records of components without a recipe (inferred from the context): ${withNote((n) => n === "no recipe").length}`,
+  );
+  list(
+    "Multi-role (recipe binds two roles; not written, --split plans it)",
+    "multi-role",
+  );
+  list("Context disagrees (not written)", "color cross-check");
   list("Ambiguous", "color ambiguous");
   list("No signal", "color no signal");
   list("Attribute disagrees with the recipe (not written)", "color role");
+}
+
+/** Projected colliding identities per family, and the groups of those that would be new. */
+function printCollisionReport(collisions, log = console.log) {
+  log("\nColliding identities (now -> projected):");
+  for (const c of collisions)
+    log(
+      `  ${c.name}: ${c.now} -> ${c.projected.length}${c.introduced ? " (collision: judgement, --write refuses this family)" : ""}`,
+    );
+  for (const c of collisions.filter((x) => x.introduced))
+    for (const g of c.added)
+      log(
+        `  ${c.name} ${g.key} contexts ${JSON.stringify(g.contexts)} records ${g.uuids.map((u) => u?.slice(0, 8)).join(" ")}`,
+      );
 }
 
 function main() {
@@ -806,10 +953,17 @@ function main() {
     )[0] ?? join(here, ".."),
   );
   const write = flag("--write");
+  if (write && flag("--split")) {
+    console.error(
+      "--split is a plan only: no render-neutral write is proven for multi-role records (see the header); use --report --split",
+    );
+    process.exit(2);
+  }
   const check = flag("--check");
   const base = loadContext(dir);
   const all = [];
   let pending = 0;
+  const collisions = [];
   for (const f of base.files) {
     const name = f.slice(0, -5);
     if (family && !family.includes(name)) continue;
@@ -821,6 +975,7 @@ function main() {
       base,
       flag("--legacy-key"),
       flag("--hold-color-split"),
+      flag("--split"),
     );
     const rows = results.map((res, i) => ({
       name,
@@ -829,10 +984,19 @@ function main() {
     }));
     all.push(...rows);
     pending += rows.filter((r) => r.status === "mechanical").length;
-    if (write && rows.some((r) => r.status === "mechanical")) {
-      const next = rows.flatMap((r) =>
-        r.status === "mechanical" ? r.next : [r.record],
+    const now = identityCollisions(records);
+    const projected = identityCollisions(plannedRecords(rows));
+    const added = newCollisions(now, projected);
+    const introduced = added.length > 0;
+    collisions.push({ name, now: now.length, projected, added, introduced });
+    if (introduced && write && rows.some((r) => r.status === "mechanical")) {
+      console.error(
+        `refused ${name}: ${added.length} new colliding identities (${now.length} now, ${projected.length} projected); the records differ by context`,
       );
+      pending -= rows.filter((r) => r.status === "mechanical").length;
+      process.exitCode = 1;
+    } else if (write && rows.some((r) => r.status === "mechanical")) {
+      const next = plannedRecords(rows);
       writeFileSync(path, `${JSON.stringify(next, null, 2)}\n`);
     }
   }
@@ -864,6 +1028,7 @@ function main() {
   for (const [k, v] of Object.entries(totals(all)).sort())
     console.log(`  ${k}: ${v}`);
   if (!check) printColorReport(all);
+  if (!check) printCollisionReport(collisions);
   else {
     const bad = all.filter((r) => r.rule === "color role");
     if (bad.length)
@@ -874,7 +1039,13 @@ function main() {
   console.log(
     write ? `wrote ${pending} records` : `${pending} records to change`,
   );
-  if (check && pending) process.exit(1);
+  if (check && collisions.some((c) => c.introduced))
+    printCollisionReport(
+      collisions.filter((c) => c.introduced),
+      console.error,
+    );
+  if (check && (pending || collisions.some((c) => c.introduced)))
+    process.exit(1);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main();

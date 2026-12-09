@@ -718,6 +718,29 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.22.0",
+      "version": "2.4.0",
+      "bump": "minor",
+      "date": "2026-12-09",
+      "commit": "5db242fa9bdb39c4a18aa2a92997af7dbc615d5d",
+      "commits": [
+        {
+          "commit": "995095ab7f655b85808da2db14a9b935b1201e1c",
+          "date": "2026-12-08",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2511,"title":"feat(design-data): split calendar, radio-button and search-field multi-role color records","url":"https://github.com/adobe/spectrum-design-data/pull/2511"},
+          "entries": [
+            {"id":"995095ab-0","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Control"],"scope":{"property":"color","options":null},"record":"bc34c404-2767-5310-afa8-798b58a1b292","name":"color","fields":[{"path":"scope.attribute","after":"border"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"995095ab-1","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Control"],"scope":{"property":"color","options":{"state":["hover"]}},"record":"c1c71bdf-a65f-511f-ab6f-6666a527c641","name":"color[state=?]","fields":[{"path":"scope.attribute","after":"border"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"995095ab-2","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Control"],"scope":{"property":"color","options":{"state":["down"]}},"record":"bb114335-f68e-5baa-9c37-43c98368805c","name":"color[state=?]","fields":[{"path":"scope.attribute","after":"border"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"995095ab-3","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Control"],"scope":{"property":"color","options":{"state":["keyboard-focus"]}},"record":"7a21f75d-169a-5ee6-9d5c-614923434c09","name":"color[state=?]","fields":[{"path":"scope.attribute","after":"border"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"995095ab-4","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Control"],"scope":{"property":"color","options":{"isDisabled":true}},"record":"fa8b03c5-a144-515f-96e3-ce6f36320cc8","name":"color[isDisabled=?]","fields":[{"path":"scope.attribute","after":"border"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"995095ab-5","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Control (disabled checked fill)"],"scope":{"property":"color","options":{"isDisabled":true,"isSelected":true}},"record":"5e1814bf-b0cd-558a-86c0-6915a56cc0a6","name":"color[isDisabled=?,isSelected=?]","fields":[],"after":"8bf69fd3-1462-49b9-a78a-cc2f03380823"},
+            {"id":"995095ab-6","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"radio-button/visual/parts/control","name":"control","fields":[{"path":"props.fill","before":[{"relationship":{"property":"color","attribute":"background","part":"control"}},{"when":{"facets":{"checked":"checked","disabled":"true"}},"relationship":{"property":"content-color","part":"control"},"priority":10}],"after":[{"relationship":{"property":"color","attribute":"background","part":"control"}},{"when":{"facets":{"checked":"checked","disabled":"true"}},"relationship":{"property":"color","attribute":"background","part":"control"},"priority":10}]},{"path":"props.stroke","before":[{"relationship":{"property":"content-color","part":"control"}}],"after":[{"relationship":{"property":"color","attribute":"border","part":"control"}}]}]}
+          ]
+        }
+      ]
     }
   ]
 }

@@ -625,7 +625,10 @@
     "scope": {
       "component": "picker",
       "part": "field",
-      "property": "component-size-difference"
+      "property": "component-size-difference",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Component size (down)",
     "contextRole": ["size"],
@@ -637,7 +640,10 @@
     "scope": {
       "component": "picker",
       "part": "field",
-      "property": "component-size-width-ratio"
+      "property": "component-size-width-ratio",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Component size (down)",
     "contextRole": ["size"],
@@ -649,7 +655,10 @@
     "scope": {
       "component": "picker",
       "part": "field",
-      "property": "component-size-minimum-perspective"
+      "property": "component-size-minimum-perspective",
+      "options": {
+        "state": ["down"]
+      }
     },
     "context": "Component size (down)",
     "contextRole": ["size"],
@@ -1993,7 +2002,9 @@
       "part": "field",
       "property": "color",
       "attribute": "background",
-      "options": { "state": ["hover"] }
+      "options": {
+        "state": ["hover"]
+      }
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -2006,7 +2017,9 @@
       "part": "field",
       "property": "color",
       "attribute": "background",
-      "options": { "state": ["hover"] }
+      "options": {
+        "state": ["hover"]
+      }
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -2019,7 +2032,9 @@
       "part": "field",
       "property": "color",
       "attribute": "background",
-      "options": { "state": ["hover"] }
+      "options": {
+        "state": ["hover"]
+      }
     },
     "context": "Background",
     "contextRole": ["background"],
@@ -2064,7 +2079,8 @@
       "property": "color",
       "attribute": "border",
       "options": {
-        "isError": true
+        "isError": true,
+        "state": ["down"]
       }
     },
     "context": "Border",
@@ -2108,7 +2124,8 @@
     "scope": {
       "component": "picker",
       "part": "value",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -2119,7 +2136,11 @@
     "scope": {
       "component": "picker",
       "part": "value",
-      "property": "content-color"
+      "property": "color",
+      "options": {
+        "state": ["hover"]
+      },
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -2130,7 +2151,11 @@
     "scope": {
       "component": "picker",
       "part": "value",
-      "property": "content-color"
+      "property": "color",
+      "options": {
+        "state": ["down"]
+      },
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -2141,8 +2166,11 @@
     "scope": {
       "component": "picker",
       "part": "value",
-      "property": "content-color",
-      "options": { "state": ["focus", "hover"] }
+      "property": "color",
+      "options": {
+        "state": ["focus", "hover"]
+      },
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -2153,8 +2181,11 @@
     "scope": {
       "component": "picker",
       "part": "value",
-      "property": "content-color",
-      "options": { "state": ["focus"] }
+      "property": "color",
+      "options": {
+        "state": ["focus"]
+      },
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -2165,7 +2196,8 @@
     "scope": {
       "component": "picker",
       "part": "placeholder",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -2176,7 +2208,8 @@
     "scope": {
       "component": "picker",
       "part": "error-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Alert icon",
     "contextRole": ["icon"],
@@ -2187,7 +2220,8 @@
     "scope": {
       "component": "picker",
       "part": "error-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Alert icon",
     "contextRole": ["icon"],
@@ -2198,7 +2232,8 @@
     "scope": {
       "component": "picker",
       "part": "error-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Alert icon",
     "contextRole": ["icon"],
@@ -2209,7 +2244,11 @@
     "scope": {
       "component": "picker",
       "part": "field",
-      "property": "color"
+      "property": "color",
+      "options": {
+        "isDisabled": true
+      },
+      "attribute": "background"
     },
     "context": "Disabled",
     "contextRole": ["state"],
@@ -2220,7 +2259,11 @@
     "scope": {
       "component": "picker",
       "part": "field",
-      "property": "content-color"
+      "property": "color",
+      "options": {
+        "isDisabled": true
+      },
+      "attribute": "content"
     },
     "context": "Disabled",
     "contextRole": ["state"],
@@ -2231,7 +2274,8 @@
     "scope": {
       "component": "picker",
       "part": "focus-indicator",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Focus ring",
     "contextRole": ["focus"],
@@ -2242,7 +2286,8 @@
     "scope": {
       "component": "picker",
       "part": "prefix",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Prefix",
     "contextRole": ["prefix"],
@@ -2253,7 +2298,8 @@
     "scope": {
       "component": "picker",
       "part": "prefix",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Prefix",
     "contextRole": ["prefix"],
@@ -2264,7 +2310,8 @@
     "scope": {
       "component": "picker",
       "part": "prefix",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Prefix",
     "contextRole": ["prefix"],

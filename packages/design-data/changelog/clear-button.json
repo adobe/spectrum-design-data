@@ -178,6 +178,32 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.22.0",
+      "version": "1.0.4",
+      "bump": "patch",
+      "date": "2026-12-09",
+      "commit": "5db242fa9bdb39c4a18aa2a92997af7dbc615d5d",
+      "commits": [
+        {
+          "commit": "2eae79cc3b83b25277e78dc42dbe3dfd13d30440",
+          "date": "2026-12-08",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2500,"title":"feat(design-data): split color attributes on button, action-button, close-button, clear-button","url":"https://github.com/adobe/spectrum-design-data/pull/2500"},
+          "entries": [
+            {"id":"2eae79cc-0","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Cross icon"],"scope":{"property":"color","options":null},"record":"7a4ff5ec-0f1c-51a4-a373-060640655dca","name":"color","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"2eae79cc-1","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Cross icon"],"scope":{"property":"color","options":{"state":["hover"]}},"record":"d751175e-0cf0-5bd5-9149-ba21465271a8","name":"color[state=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"2eae79cc-2","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Cross icon"],"scope":{"property":"color","options":{"state":["down"]}},"record":"1b9f2af7-596a-5e40-a78a-70e6c69699d7","name":"color[state=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"2eae79cc-3","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Cross icon"],"scope":{"property":"color","options":{"state":["keyboard-focus"]}},"record":"0efc4828-96b8-5077-b416-503fa11ad661","name":"color[state=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"2eae79cc-4","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Cross icon"],"scope":{"property":"color","options":{"isDisabled":true}},"record":"4d045a56-084a-5462-97a0-a55419353136","name":"color[isDisabled=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"2eae79cc-5","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Focus ring"],"scope":{"property":"color","options":null},"record":"463d2b3d-139b-572c-9b86-995cf3e95036","name":"color","fields":[{"path":"scope.attribute","after":"border"}]},
+            {"id":"2eae79cc-6","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Focus ring"],"scope":{"property":"color","options":{"staticColor":"white"}},"record":"75c78e64-0379-5188-bbeb-ef3a89d289a9","name":"color[staticColor=white]","fields":[{"path":"scope.attribute","after":"border"}]},
+            {"id":"2eae79cc-7","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Cross icon"],"scope":{"property":"color","options":{"staticColor":"white","isDisabled":false}},"record":"8fe0a00c-f676-553f-92e0-923d64831886","name":"color[isDisabled=?,staticColor=white]","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"2eae79cc-8","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Cross icon"],"scope":{"property":"color","options":{"staticColor":"white","isDisabled":true}},"record":"83e3984b-4cf4-5775-a00d-306bdce1b650","name":"color[isDisabled=?,staticColor=white]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"2eae79cc-9","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"clear-button/visual/parts/icon","name":"icon","fields":[{"path":"props.color","before":[{"relationship":{"property":"content-color","part":"icon"}},{"when":{"options":{"staticColor":"white"}},"relationship":{"property":"color","part":"icon"}},{"when":{"options":{"staticColor":"white"},"facets":{"disabled":"true"}},"relationship":{"property":"content-color","part":"icon"}}],"after":[{"relationship":{"property":"color","attribute":"content","part":"icon"}},{"when":{"options":{"staticColor":"white"}},"relationship":{"property":"color","attribute":"content","part":"icon"}},{"when":{"options":{"staticColor":"white"},"facets":{"disabled":"true"}},"relationship":{"property":"color","attribute":"content","part":"icon"}}]}]}
+          ]
+        }
+      ]
     }
   ]
 }

@@ -745,6 +745,39 @@
           "metadata": {"count":8,"fields":["contextQualifier","contextRole"]}
         }
       ]
+    },
+    {
+      "release": "4.22.0",
+      "version": "3.2.2",
+      "bump": "patch",
+      "date": "2026-12-09",
+      "commit": "5db242fa9bdb39c4a18aa2a92997af7dbc615d5d",
+      "commits": [
+        {
+          "commit": "7e8aad9714a65dc6359db4be1b8138b6a19cb5f7",
+          "date": "2026-12-09",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2505,"title":"feat(design-data): split the color attribute on form-field relationship records","url":"https://github.com/adobe/spectrum-design-data/pull/2505"},
+          "entries": [
+            {"id":"7e8aad97-0","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["In field button colors"],"scope":{"property":"color","options":{"state":["focus-+-hover"]}},"record":"c667cfef-fb8e-584d-8923-bd2dccfc7bdc","name":"color[state=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"7e8aad97-1","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["In field button colors"],"scope":{"property":"color","options":{"state":["focus-+-not-hover"]}},"record":"4b829786-ed0b-5da5-8b65-cc877bc0232d","name":"color[state=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"7e8aad97-2","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["In field button colors"],"scope":{"property":"color","options":{"state":["keyboard-focus"]}},"record":"0449c585-9b3c-5cc8-9868-d7ac9565fa9f","name":"color[state=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"7e8aad97-3","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Alert icon (error) color"],"scope":{"property":"color","options":{"colorScheme":"light"}},"record":"388c2a51-6e19-54de-8f68-70f9eaedf3ea","name":"color[colorScheme=light]","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"7e8aad97-4","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Alert icon (error) color"],"scope":{"property":"color","options":{"colorScheme":"dark"}},"record":"0e3c7d0d-9afc-509f-a978-e1a65f7fb7f6","name":"color[colorScheme=dark]","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"7e8aad97-5","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Alert icon (error) color"],"scope":{"property":"color","options":{"colorScheme":"wireframe"}},"record":"3aeae239-b3dc-563d-b457-f964378b8b72","name":"color[colorScheme=wireframe]","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"7e8aad97-6","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Background and border"],"scope":{"property":"color","options":null},"record":"77df787c-241c-5cae-ba23-65f6aa58de22","name":"color","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"7e8aad97-7","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Value"],"scope":{"property":"color","options":null},"record":"6e486b5e-a8ed-5cf9-ba17-aa196626819d","name":"color","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"7e8aad97-8","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Value"],"scope":{"property":"color","options":{"state":["hover"]}},"record":"1f07928a-91b4-5bdd-b833-917ba811ded3","name":"color[state=?]","fields":[{"path":"scope.options.state","after":["hover"]}]},
+            {"id":"7e8aad97-9","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Value"],"scope":{"property":"color","options":{"state":["hover"]}},"record":"1f07928a-91b4-5bdd-b833-917ba811ded3","name":"color[state=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"7e8aad97-10","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Value"],"scope":{"property":"color","options":{"state":["focus","hover"]}},"record":"78186bf9-d25d-52ee-affb-cfcb888b9754","name":"color[state=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"7e8aad97-11","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Value"],"scope":{"property":"color","options":{"state":["focus"]}},"record":"a85012f5-4540-5d4b-b18f-e0dcfa1f5a05","name":"color[state=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"7e8aad97-12","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Disabled"],"scope":{"property":"color","options":{"isDisabled":true}},"record":"5cabfe24-7e58-57d5-b003-ca20bd7d7862","name":"color[isDisabled=?]","fields":[{"path":"scope.options.isDisabled","after":true}]},
+            {"id":"7e8aad97-13","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Disabled"],"scope":{"property":"color","options":{"isDisabled":true}},"record":"5cabfe24-7e58-57d5-b003-ca20bd7d7862","name":"color[isDisabled=?]","fields":[{"path":"scope.attribute","after":"border"}]},
+            {"id":"7e8aad97-14","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Background and border"],"scope":{"property":"color","options":{"isDisabled":true}},"record":"fa770266-7aa3-52c0-beeb-8425eca9fde2","name":"color[isDisabled=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"7e8aad97-15","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Focus ring"],"scope":{"property":"color","options":null},"record":"358ee86d-554f-530d-93a4-52cb8b53ffe0","name":"color","fields":[{"path":"scope.attribute","after":"border"}]},
+            {"id":"7e8aad97-16","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"date-picker/visual/parts/value","name":"value","fields":[{"path":"props.color","before":[{"relationship":{"property":"content-color","part":"value"}},{"when":{"options":{"isPlaceholder":true}},"relationship":{"property":"content-color","part":"field"}},{"when":{"options":{"isDisabled":true}},"priority":10,"relationship":{"property":"content-color","part":"field"}}],"after":[{"relationship":{"property":"color","part":"value","attribute":"content"}},{"when":{"options":{"isPlaceholder":true}},"relationship":{"property":"color","part":"field","attribute":"content"}},{"when":{"options":{"isDisabled":true}},"priority":10,"relationship":{"property":"color","part":"field","attribute":"content"}}]}]}
+          ]
+        }
+      ]
     }
   ]
 }

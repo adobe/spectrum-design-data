@@ -20,11 +20,13 @@ use std::collections::HashSet;
 
 use serde_json::Value;
 
-use crate::behavior::INTERACTION_EVENTS;
+use crate::behavior::{flatten, raises_event, INTERACTION_EVENTS};
+use crate::graph::BehaviorRecord;
 use crate::report::Diagnostic;
 use crate::validate::rule::{ValidationContext, ValidationRule};
 use crate::validate::rules::behavior_util::{
-    collection_item, extends_of, facet_values, facet_values_of, state_ids, warning,
+    collection_item, composed_component, extends_of, facet_values, facet_values_of,
+    focus_on_when_alias, state_ids, warning,
 };
 
 pub struct Rule;
@@ -57,6 +59,16 @@ fn guard_facets<'a>(guard: &'a Value, out: &mut Vec<(&'a str, Option<&'a str>)>)
     if let Some(g) = guard.get("not") {
         guard_facets(g, out);
     }
+}
+
+/// [`raises_event`] over a loaded contract: its patterns flattened and its collection item resolved.
+fn contract_raises(ctx: &ValidationContext<'_>, b: &BehaviorRecord, event: &str) -> bool {
+    let Ok(machine) = flatten(&b.raw, &ctx.graph.behavior_patterns) else {
+        return true;
+    };
+    let item = collection_item(ctx.graph, b)
+        .and_then(|i| flatten(&i.raw, &ctx.graph.behavior_patterns).ok());
+    raises_event(&machine, b.raw.get("collection"), item.as_ref(), event)
 }
 
 impl ValidationRule for Rule {
@@ -166,6 +178,35 @@ impl ValidationRule for Rule {
                     problem("/transitions".into(), "has a modal `overlay` and a transition on 'press-outside', which only a non-modal popup may have".into());
                 }
             }
+            for (alias, spec) in b
+                .raw
+                .get("composes")
+                .and_then(Value::as_object)
+                .into_iter()
+                .flatten()
+            {
+                let at = format!("/composes/{alias}/when");
+                let mut guards = Vec::new();
+                if let Some(g) = spec.get("when") {
+                    guard_facets(g, &mut guards);
+                }
+                for (facet, is) in guards {
+                    match facet_values(ctx.graph, b, ctx.registry, facet) {
+                        None => problem(at.clone(), format!("composes '{alias}' with a `when` reading facet '{facet}', which the contract does not declare")),
+                        Some(values) => {
+                            if let Some(is) = is.filter(|is| !values.contains(*is)) {
+                                problem(at.clone(), format!("composes '{alias}' with a `when` testing facet '{facet}' for '{is}', which is not one of its values"));
+                            }
+                        }
+                    }
+                }
+            }
+            if let Some(alias) = focus_on_when_alias(b) {
+                problem(
+                    "/overlay/initialFocus/part".into(),
+                    format!("has an `initialFocus` in '{alias}', whose composes entry has a `when`: the focus can dangle once the session is discarded"),
+                );
+            }
             let raises = |raw: &Value| {
                 raw.get("transitions")
                     .and_then(Value::as_array)
@@ -204,15 +245,31 @@ impl ValidationRule for Rule {
                 if inert(t) {
                     problem(format!("{at}/do"), INERT.to_string());
                 }
-                if let Some(i) = t
-                    .get("on")
-                    .and_then(Value::as_str)
-                    .filter(|i| !ctx.registry.intents().contains(*i))
-                {
-                    problem(
-                        format!("{at}/on"),
-                        format!("has a transition on '{i}', which is not in the intents registry"),
-                    );
+                if let Some(i) = t.get("on").and_then(Value::as_str) {
+                    if let Some((alias, event)) = i.split_once('.') {
+                        match composed_component(b, alias) {
+                            None => problem(
+                                format!("{at}/on"),
+                                format!("has a transition on '{i}', but `composes` does not declare '{alias}'"),
+                            ),
+                            Some(c) => {
+                                let child = ctx.graph.behaviors.iter().find(|x| x.component == c);
+                                if child.is_some_and(|x| !contract_raises(ctx, x, event)) {
+                                    problem(
+                                        format!("{at}/on"),
+                                        format!("has a transition on '{i}', but the contract of '{c}' never raises '{event}'"),
+                                    );
+                                }
+                            }
+                        }
+                    } else if !ctx.registry.intents().contains(i) {
+                        problem(
+                            format!("{at}/on"),
+                            format!(
+                                "has a transition on '{i}', which is not in the intents registry"
+                            ),
+                        );
+                    }
                 }
                 for c in t
                     .get("needs")
@@ -403,6 +460,46 @@ impl ValidationRule for Rule {
                             b,
                             at,
                             format!("Behavior contract of '{}' has a traversal `hierarchy`, but its item contract has no transition on '{intent}'", b.component),
+                        ));
+                    }
+                }
+            }
+        }
+        for b in &ctx.graph.behaviors {
+            for (part, key, sem) in b
+                .raw
+                .pointer("/collection/item/semantics")
+                .and_then(Value::as_object)
+                .into_iter()
+                .flatten()
+                .flat_map(|(p, e)| {
+                    e.as_object()
+                        .into_iter()
+                        .flatten()
+                        .map(move |(k, s)| (p, k, s))
+                })
+            {
+                let mut guards = Vec::new();
+                if let Some(w) = sem.get("when") {
+                    guard_facets(w, &mut guards);
+                }
+                for (facet, is) in guards {
+                    let bad = match facet_values(ctx.graph, b, ctx.registry, facet) {
+                        None => Some(format!(
+                            "reads facet '{facet}', which the group contract does not declare"
+                        )),
+                        Some(v) => is.filter(|is| !v.contains(*is)).map(|is| {
+                            format!(
+                                "tests facet '{facet}' for '{is}', which is not one of its values"
+                            )
+                        }),
+                    };
+                    if let Some(bad) = bad {
+                        out.push(warning(
+                            self.id(),
+                            b,
+                            &format!("/collection/item/semantics/{part}/{key}/when"),
+                            format!("Behavior contract of '{}' has an item semantic `{key}` whose `when` {bad}", b.component),
                         ));
                     }
                 }
@@ -669,6 +766,104 @@ mod tests {
             c["transitions"][0]["needs"] = json!(["pointer-hover"]);
         })
         .is_empty());
+    }
+
+    #[test]
+    fn a_bubbled_event_names_a_declared_alias() {
+        let found = check(|c| c["transitions"][0]["on"] = json!("ghost.change"));
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(found[0].contains("does not declare 'ghost'"), "{found:?}");
+    }
+
+    /// A host on `calendar.<event>` over a calendar contract the test edits.
+    fn bubbled(event: &str, calendar: serde_json::Value) -> Vec<String> {
+        use crate::graph::{BehaviorPatternRecord, BehaviorRecord};
+        use crate::validate::rules::behavior_util::test_util::{composing, with_calendar};
+        let mut host = good();
+        composing(&mut host);
+        host["transitions"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({ "on": format!("calendar.{event}"), "do": { "toggle": "isSelected" } }));
+        let mut g = with_calendar(vec![host]);
+        g.behavior_patterns.push(BehaviorPatternRecord {
+            pattern: "toggle".into(),
+            file: "behaviors/patterns/toggle.json".into(),
+            raw: json!({ "pattern": "toggle", "transitions": [{ "on": "activate", "do": { "toggle": "isSelected" }, "emit": "change" }] }),
+        });
+        g.behaviors.push(BehaviorRecord {
+            component: "radio-button".into(),
+            file: "behaviors/radio-button.json".into(),
+            raw: json!({ "component": "radio-button", "extends": ["toggle"] }),
+        });
+        g.behaviors
+            .iter_mut()
+            .find(|b| b.component == "calendar")
+            .unwrap()
+            .raw = calendar;
+        run(&Rule, &g)
+            .into_iter()
+            .filter(|m| m.contains("never raises") || m.contains("does not declare"))
+            .collect()
+    }
+
+    #[test]
+    fn a_bubbled_event_must_be_one_the_composed_contract_raises() {
+        let bare = json!({ "component": "calendar" });
+        let found = bubbled("change", bare.clone());
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(found[0].contains("never raises 'change'"), "{found:?}");
+        let own = json!({ "component": "calendar", "transitions": [{ "on": "activate", "do": {}, "emit": "change" }] });
+        assert!(bubbled("change", own).is_empty());
+        // The event comes from an extended pattern, a named item contract and the grid.
+        let from_pattern = json!({ "component": "calendar", "extends": ["toggle"] });
+        assert!(bubbled("change", from_pattern).is_empty());
+        let from_item =
+            json!({ "component": "calendar", "collection": { "item": "radio-button" } });
+        assert!(bubbled("change", from_item).is_empty());
+        let grid = json!({ "component": "calendar", "collection": { "traversal": { "kind": "grid", "columns": 7 } } });
+        assert!(bubbled("visible-range-change", grid).is_empty());
+        assert_eq!(bubbled("visible-range-change", bare).len(), 1);
+    }
+
+    #[test]
+    fn a_composed_when_reads_declared_facets_and_values() {
+        use crate::validate::rules::behavior_util::test_util::{composing, with_calendar};
+        let check = |when: serde_json::Value| {
+            let mut host = good();
+            composing(&mut host);
+            host["composes"]["calendar"]["when"] = when;
+            run(&Rule, &with_calendar(vec![host]))
+                .into_iter()
+                .filter(|m| !m.contains("can dangle"))
+                .collect::<Vec<_>>()
+        };
+        assert!(check(json!({ "facet": "open", "is": "true" })).is_empty());
+        let m = check(json!({ "not": { "facet": "ghost", "is": "true" } }));
+        assert!(
+            m.iter().any(|m| m.contains("reading facet 'ghost'")),
+            "{m:?}"
+        );
+        let m = check(json!({ "facet": "open", "is": "maybe" }));
+        assert!(m.iter().any(|m| m.contains("for 'maybe'")), "{m:?}");
+    }
+
+    #[test]
+    fn an_initial_focus_in_a_when_session_warns() {
+        use crate::validate::rules::behavior_util::test_util::{composing, with_calendar};
+        let check = |when: bool| {
+            let mut host = good();
+            composing(&mut host);
+            if when {
+                host["composes"]["calendar"]["when"] = json!({ "facet": "open", "is": "true" });
+            }
+            run(&Rule, &with_calendar(vec![host]))
+                .into_iter()
+                .filter(|m| m.contains("can dangle"))
+                .count()
+        };
+        assert_eq!(check(true), 1);
+        assert_eq!(check(false), 0);
     }
 
     fn pattern_graph(edit: impl FnOnce(&mut serde_json::Value)) -> Vec<String> {
@@ -941,6 +1136,46 @@ mod tests {
             let m = check(edit);
             assert!(m.iter().any(|m| m.contains(why)), "{why}: {m:?}");
         }
+    }
+
+    #[test]
+    fn flags_an_item_semantic_when_that_does_not_resolve() {
+        let with = |when: serde_json::Value| {
+            check(move |c| {
+                c["collection"] = json!({ "slot": "default", "item": { "semantics": { "p": {
+                    "selected": { "ariaState": "aria-checked", "map": {}, "when": when } } } } })
+            })
+        };
+        assert!(with(json!({ "facet": "disabled", "is": "false" })).is_empty());
+        let m = with(json!({ "not": { "facet": "ghost", "is": "true" } }));
+        assert!(
+            m.iter().any(|m| m.contains("`when` reads facet 'ghost'")),
+            "{m:?}"
+        );
+        let m = with(json!({ "facet": "disabled", "is": "maybe" }));
+        assert!(
+            m.iter().any(|m| m.contains("not one of its values")),
+            "{m:?}"
+        );
+        let mut c = good();
+        c["collection"] = json!({ "slot": "default", "item": { "semantics": { "p": {
+            "selected": { "ariaState": "aria-checked", "map": {}, "when": { "facet": "ghost", "is": "x" } } } } } });
+        let g = graph(vec![c]);
+        let exceptions = std::collections::HashSet::new();
+        let ctx = crate::validate::rule::ValidationContext {
+            graph: &g,
+            naming_exceptions: &exceptions,
+            registry: crate::registry::RegistryData::embedded(),
+            manifest: None,
+        };
+        let paths: Vec<_> = crate::validate::rule::ValidationRule::validate(&Rule, &ctx)
+            .into_iter()
+            .filter_map(|d| d.instance_path)
+            .collect();
+        assert!(
+            paths.contains(&"/collection/item/semantics/p/selected/when".to_string()),
+            "{paths:?}"
+        );
     }
 
     #[test]
