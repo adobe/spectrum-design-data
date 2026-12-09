@@ -1594,6 +1594,31 @@
           ]
         }
       ]
+    },
+    {
+      "name": "a disabled collapsed group does not open its overflow menu: activate raises nothing",
+      "start": {
+        "overflowMode": "collapse",
+        "isDisabled": true
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "overflow": "collapse",
+            "expanded": "collapsed"
+          },
+          "aria": {
+            "aria-expanded": "false"
+          },
+          "emit": []
+        }
+      ]
     }
   ]
 }

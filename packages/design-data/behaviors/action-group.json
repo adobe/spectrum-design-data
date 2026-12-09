@@ -14,61 +14,51 @@
   "facets": {
     "orientation": {
       "from": "orientation",
-      "values": {
-        "horizontal": "horizontal",
-        "vertical": "vertical"
-      }
+      "values": { "horizontal": "horizontal", "vertical": "vertical" }
     },
     "arrowOrder": {
       "from": ["orientation", "direction"],
       "values": {
-        "mirrored": {
-          "orientation": "horizontal",
-          "direction": "rtl"
-        },
+        "mirrored": { "orientation": "horizontal", "direction": "rtl" },
         "natural": {}
       },
       "order": "first match wins"
     },
     "disabled": {
       "from": "isDisabled",
-      "values": {
-        "false": false,
-        "true": true
-      }
+      "values": { "false": false, "true": true }
     },
     "selection": {
       "from": ["enableSelection", "selectionMode"],
       "values": {
-        "none": {
-          "enableSelection": false
-        },
-        "multiple": {
-          "selectionMode": "multiple"
-        },
+        "none": { "enableSelection": false },
+        "multiple": { "selectionMode": "multiple" },
         "single": {}
       },
       "order": "first match wins"
     },
     "allowsEmpty": {
       "from": "allowsEmptySelection",
-      "values": {
-        "false": false,
-        "true": true
-      }
+      "values": { "false": false, "true": true }
     },
     "overflow": {
       "from": "overflowMode",
-      "values": {
-        "collapse": "collapse"
-      },
+      "values": { "collapse": "collapse" },
       "otherwise": "wrap"
     },
     "expanded": {
       "from": "isMenuOpen",
-      "values": {
-        "collapsed": false,
-        "expanded": true
+      "values": { "collapsed": false, "expanded": true }
+    }
+  },
+  "composes": {
+    "menu": {
+      "component": "menu",
+      "when": {
+        "all": [
+          { "facet": "overflow", "is": "collapse" },
+          { "facet": "expanded", "is": "expanded" }
+        ]
       }
     }
   },
@@ -88,133 +78,69 @@
     "slot": "default",
     "item": "action-button",
     "choose": {
-      "mode": {
-        "facet": "selection"
-      },
-      "allowsEmpty": {
-        "facet": "allowsEmpty"
-      }
+      "mode": { "facet": "selection" },
+      "allowsEmpty": { "facet": "allowsEmpty" }
     },
     "traversal": {
       "wrap": false,
-      "skip": {
-        "facet": "disabled",
-        "is": "true"
-      },
+      "skip": { "facet": "disabled", "is": "true" },
       "selectOnMove": false,
-      "mirror": {
-        "facet": "arrowOrder",
-        "is": "mirrored"
-      },
+      "mirror": { "facet": "arrowOrder", "is": "mirrored" },
       "focus": "roving"
-    }
-  },
-  "semantics": {
-    "container": {
-      "orientation": {
-        "ariaState": "aria-orientation",
-        "map": {
-          "horizontal": "horizontal",
-          "vertical": "vertical"
-        }
-      }
-    },
-    "overflow-menu": {
-      "expanded": {
-        "ariaState": "aria-expanded",
-        "map": {
-          "collapsed": "false",
-          "expanded": "true"
-        }
-      },
-      "haspopup": {
-        "ariaState": "aria-haspopup",
-        "value": "menu"
-      }
-    }
-  },
-  "wcag": [
-    {
-      "criterion": "2.1.1",
-      "level": "A",
-      "title": "Keyboard"
-    },
-    {
-      "criterion": "4.1.2",
-      "level": "A",
-      "title": "Name, Role, Value"
-    }
-  ],
-  "composes": {
-    "menu": {
-      "component": "menu",
-      "when": {
-        "all": [
-          {
-            "facet": "overflow",
-            "is": "collapse"
-          },
-          {
-            "facet": "expanded",
-            "is": "expanded"
-          }
-        ]
-      }
     }
   },
   "transitions": [
     {
       "on": "activate",
       "guard": {
-        "facet": "overflow",
-        "is": "collapse"
+        "all": [
+          { "facet": "overflow", "is": "collapse" },
+          { "facet": "disabled", "is": "false" }
+        ]
       },
-      "do": {
-        "toggle": "isMenuOpen"
-      },
+      "do": { "toggle": "isMenuOpen" },
       "emit": "change"
     },
     {
       "on": "dismiss",
       "guard": {
         "all": [
-          {
-            "facet": "overflow",
-            "is": "collapse"
-          },
-          {
-            "facet": "expanded",
-            "is": "expanded"
-          }
+          { "facet": "overflow", "is": "collapse" },
+          { "facet": "expanded", "is": "expanded" }
         ]
       },
-      "do": {
-        "set": {
-          "isMenuOpen": false
-        }
-      },
+      "do": { "set": { "isMenuOpen": false } },
       "emit": "change"
     },
     {
       "on": "menu.dismiss",
       "guard": {
         "all": [
-          {
-            "facet": "overflow",
-            "is": "collapse"
-          },
-          {
-            "facet": "expanded",
-            "is": "expanded"
-          }
+          { "facet": "overflow", "is": "collapse" },
+          { "facet": "expanded", "is": "expanded" }
         ]
       },
-      "do": {
-        "set": {
-          "isMenuOpen": false
-        }
-      },
+      "do": { "set": { "isMenuOpen": false } },
       "emit": "change"
     }
+  ],
+  "semantics": {
+    "overflow-menu": {
+      "expanded": {
+        "ariaState": "aria-expanded",
+        "map": { "collapsed": "false", "expanded": "true" }
+      },
+      "haspopup": { "ariaState": "aria-haspopup", "value": "menu" }
+    },
+    "container": {
+      "orientation": {
+        "ariaState": "aria-orientation",
+        "map": { "horizontal": "horizontal", "vertical": "vertical" }
+      }
+    }
+  },
+  "wcag": [
+    { "criterion": "2.1.1", "level": "A", "title": "Keyboard" },
+    { "criterion": "4.1.2", "level": "A", "title": "Name, Role, Value" }
   ]
 }
