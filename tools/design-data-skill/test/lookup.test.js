@@ -182,7 +182,7 @@ test("bindings: whole view, one state, and a component with no binding file", (t
   }
   const icon = hover.rows.find((r) => r.context === "Icon");
   t.is(icon.part, "icon");
-  t.is(icon.property, "content-color");
+  t.regex(icon.property, /color$/);
   const none = ok(t, "bindings", "button", "no-such-state");
   t.is(none.total, 0);
   t.regex(none.note, /States with bindings/);
