@@ -57,6 +57,7 @@ expect fresh-two-headings "FAIL: PR body '### pr-gate 0123456' heading has no ta
 expect fresh-separator-only "FAIL: PR body '### pr-gate 0123456' heading has no table rows" "$(body_fresh_result "$ok"$'\n### pr-gate 0123456 vs 89abcde\n|---|:--:|\n' $H "3 of 40")"
 expect fresh-header-sep-only "FAIL: PR body '### pr-gate 0123456' heading has no table rows" "$(body_fresh_result "$ok"$'\n### pr-gate 0123456 vs 89abcde\n| Check | Result |\n|---|---|\n' $H "3 of 40")"
 expect fresh-unpushed-heading-only "WARN: local HEAD is not the PR head" "$(body_fresh_result "$ok"$'\n### pr-gate 0123456 vs 89abcde\n' $H "3 of 40" fedcba9)"
+expect fresh-two-headings-header-only "FAIL: PR body '### pr-gate 0123456' heading has no table rows" "$(body_fresh_result "$ok"$'\n### pr-gate 1111111 vs 89abcde\n| c | r |\n|---|---|\n| r | PASS |\n### pr-gate 0123456 vs 89abcde\n| c | r |\n' $H "3 of 40")"
 expect fresh-no-table "WARN: no '### pr-gate" "$(body_fresh_result "$ok" $H "3 of 40")"
 expect fresh-unpushed "WARN: local HEAD is not the PR head" "$(body_fresh_result "$(tb 1111111)" $H "3 of 40" fedcba9)"
 expect fresh-old-header PASS "$(body_fresh_result "$ok"$'\n### pr-gate (head 0123456)\n| c | r |\n|---|---|\n| r | PASS |' $H "3 of 40")"
