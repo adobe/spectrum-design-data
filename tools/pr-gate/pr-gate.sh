@@ -55,7 +55,7 @@ merge_base=$(git merge-base "$base_ref" HEAD) || fail "no merge base with $base_
 head_sha=$(git rev-parse HEAD)
 
 # Affected CI targets = moon's affected tasks that are also in ci-targets.json.
-ci_list=$(jq -r '.node[], .rust[], .rustIntegration[]' .github/ci-targets.json | sort)
+ci_list=$(jq -r '.node[], .rust[], .rustIntegration[], .rustStudio[]' .github/ci-targets.json | sort)
 affected_list=$(MOON_BASE="$merge_base" MOON_HEAD="$head_sha" \
   moon query tasks --affected 2>/dev/null | jq -r '(.options.affected.tasks // {}) | keys[]' | sort) \
   || fail "moon query failed"
@@ -256,6 +256,7 @@ for t in "${failed_targets[@]+"${failed_targets[@]}"}"; do
   echo '```'
   job=Node; case "$t" in sdk:*) job=Rust ;; esac
   jq -e --arg t "$t" '.rustIntegration | index($t)' .github/ci-targets.json >/dev/null && job="Rust integration"
+  jq -e --arg t "$t" '.rustStudio | index($t)' .github/ci-targets.json >/dev/null && job="Rust (Studio)"
   echo "CI job: $job (\`moon ci $t\`); reproduce with \`moon run $t\`, full log: \`gh run view <run> --log-failed\`."
   echo
 done
