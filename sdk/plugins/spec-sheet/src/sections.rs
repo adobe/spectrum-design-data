@@ -897,8 +897,8 @@ mod tests {
 
     /// A499: for each component with a contract, the accessibility section built from the contract
     /// equals the one built from the `accessibility` block, and the contract answers every field
-    /// itself (no fallback to the block) except the component-level `intents` labels and a roving
-    /// focus model (`focusable` is not derivable from it).
+    /// itself (no fallback to the block) except the component-level `intents` labels. A roving
+    /// focus model is not in `accessibility_view` (the plugin's `item_view` reads it).
     #[test]
     fn contract_derived_accessibility_equals_the_block() {
         let (legacy, derived) = (graph(false), graph(true));
@@ -933,10 +933,10 @@ mod tests {
             let v = accessibility_view(&contract.raw, &derived.behavior_patterns);
             let a = &raw["accessibility"];
             assert_eq!(v.role.as_deref(), a["role"].as_str(), "{name} role");
-            // Radio button: roving focus is not derivable. Accordion: its header is a part of the
+            // Radio button: `accessibility_view` does not read roving focus. Accordion: its header is a part of the
             // inline item contract, which the view does not read.
             if name == "radio-button" || name == "accordion" {
-                assert_eq!(v.focusable, None, "{name}: focus is not derivable");
+                assert_eq!(v.focusable, None, "{name}: not in accessibility_view");
             } else {
                 assert_eq!(v.focusable, a["focusable"].as_bool(), "{name} focusable");
             }
@@ -964,7 +964,6 @@ mod tests {
         }
     }
 
-    /// The contract's `intents` win over the block's, with no merge; without them the block's stay.
     /// The parts of an accessibility section that differ, as tags: a summary row by its label
     /// (`Intents`, `Role`, `Focusable`, `Role (header part)`), then `keyboard` and `wcag`.
     fn section_diff(a: &Option<Vec<Value>>, b: &Option<Vec<Value>>) -> Vec<String> {
@@ -1026,6 +1025,11 @@ mod tests {
                 found.push((name.to_string(), d));
             }
         }
+        eprintln!(
+            "ratchet: {checked} with a block, {} equal, {} on the ratchet",
+            checked - found.len(),
+            found.len()
+        );
         assert!(
             checked >= 58,
             "only {checked} contracted components with a block"
@@ -1102,6 +1106,25 @@ mod tests {
         ("toast", &["Intents"]),
         ("tree-view", &["Intents"]),
     ];
+
+    /// The contract's `intents` win over the block's, with no merge; without them the block's stay.
+    #[test]
+    fn a_multi_role_contract_takes_its_role_from_a_focused_root() {
+        let contract = |focus: &str| {
+            json!({"parts": {
+                "container": {"role": "listitem", "focus": focus},
+                "clear-button": {"role": "button", "focus": "none"}}})
+        };
+        for (focus, role, focusable) in [
+            ("roving", Some("listitem"), Some(true)),
+            ("tab-stop", Some("listitem"), Some(true)),
+            ("none", None, None),
+        ] {
+            let v = item_view(&contract(focus), false);
+            assert_eq!(v.role.as_deref(), role, "{focus} role");
+            assert_eq!(v.focusable, focusable, "{focus} focusable");
+        }
+    }
 
     #[test]
     fn contract_intents_are_read_before_the_block() {
