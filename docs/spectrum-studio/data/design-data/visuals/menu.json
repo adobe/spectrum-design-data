@@ -185,7 +185,8 @@
       "props": {
         "color": {
           "relationship": {
-            "property": "content-color",
+            "property": "color",
+            "attribute": "content",
             "part": "checkmark"
           }
         },
@@ -349,13 +350,15 @@
         "color": [
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "menu-item"
             }
           },
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "menu-item"
             },
             "when": {
@@ -453,13 +456,15 @@
         "color": [
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "menu-item"
             }
           },
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "menu-item"
             },
             "when": {
@@ -502,13 +507,15 @@
         "color": [
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "description"
             }
           },
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "menu-item"
             },
             "when": {

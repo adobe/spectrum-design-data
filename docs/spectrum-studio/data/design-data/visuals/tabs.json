@@ -11,6 +11,20 @@
     "xl": 300
   },
   "parts": {
+    "focus-indicator": {
+      "kind": "ring",
+      "props": {
+        "stroke": {
+          "relationship": { "property": "color", "part": "focus-indicator" }
+        },
+        "strokeWidth": {
+          "relationship": { "property": "thickness", "part": "focus-indicator" }
+        },
+        "gapToParent": {
+          "relationship": { "property": "gap", "part": "focus-indicator" }
+        }
+      }
+    },
     "container": {
       "kind": "box",
       "children": ["tab-item"],
@@ -75,7 +89,7 @@
     },
     "tab-item": {
       "kind": "box",
-      "children": ["row", "selection-indicator"],
+      "children": ["row", "selection-indicator", "focus-indicator"],
       "props": {
         "direction": {
           "value": "stack"
@@ -201,7 +215,8 @@
         "color": [
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "tab-item"
             }
           },
@@ -212,7 +227,8 @@
               }
             },
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "label"
             },
             "priority": 10
@@ -250,7 +266,8 @@
         "color": [
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "tab-item"
             }
           },
@@ -261,7 +278,8 @@
               }
             },
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "label"
             },
             "priority": 10
@@ -288,7 +306,8 @@
         "fill": [
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "background",
               "part": "tab-item"
             },
             "when": {

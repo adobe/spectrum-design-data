@@ -153,6 +153,11 @@
       "type": "boolean",
       "default": false
     },
+    "description": {
+      "type": "string",
+      "default": null,
+      "description": "Help text or error message drawn below the first month. Drawn only when set; isError makes it a negative message."
+    },
     "minValue": {
       "type": "string",
       "description": "The minimum allowed date that a user may select (ISO format string)."
@@ -239,22 +244,29 @@
   "anatomy": [
     {
       "name": "container",
-      "description": "Root of the calendar: holds the previous and next buttons, the months and the help text, and owns the 24 gap between months. It draws no surface of its own; the popover that holds a calendar is part of the component that opens it (date-picker nests a popover part).",
+      "description": "Root of the calendar: holds the months and owns the 24 gap between months. It draws no surface of its own; the popover that holds a calendar is part of the component that opens it (date-picker nests a popover part).",
       "required": true,
-      "contains": ["previous-button", "next-button", "month", "help-text"]
+      "contains": ["month"]
     },
     {
       "name": "previous-button",
-      "description": "Quiet action-button (component action-button with isQuiet true) that moves to the previous month. Drawn on the first visible month."
+      "component": "in-field-button",
+      "description": "In-field button (component in-field-button, drawn with its gray fill) with a chevron that moves to the previous month. Drawn on the first visible month."
     },
     {
       "name": "next-button",
-      "description": "Quiet action-button (component action-button with isQuiet true) that moves to the next month. Drawn on the last visible month."
+      "component": "in-field-button",
+      "description": "In-field button (component in-field-button, drawn with its gray fill) with a chevron that moves to the next month. Drawn on the last visible month."
     },
     {
       "name": "month",
       "description": "One visible month: its title, its weekday grid and its day grid. Repeated once per entry of the months option.",
-      "contains": ["title", "weekday-grid", "day-grid"]
+      "contains": ["month-header", "weekday-grid", "day-grid", "help-text"]
+    },
+    {
+      "name": "month-header",
+      "description": "Row above a month's grids: the previous button (first month), the title and the next button (last month).",
+      "contains": ["previous-button", "title", "next-button"]
     },
     {
       "name": "title",
@@ -320,7 +332,10 @@
     {
       "name": "help-text",
       "component": "help-text",
-      "description": "Component part: the help-text component, shown with an error message below the calendar when isError is true."
+      "description": "Component part: the help-text component, drawn under the first month when the description option is set; negative when isError is true.",
+      "presentWhen": {
+        "options": { "description": true }
+      }
     },
     {
       "name": "focus-indicator",
@@ -333,7 +348,7 @@
   "anatomyReview": {
     "status": "reviewed",
     "reviewedIn": "1.0.0-draft",
-    "notes": "A9 (2026-11-21), owner decisions C2, C3, C4, C8, C10 to C15. calendar is the only anatomy; single-, double- and triple-calendar are frozen legacy holders and visibleMonths 1|2|3 replaces them. It draws no popover (date-picker nests the popover). Months are the repeated month part (months collection slot); each holds a title, a weekday-grid and a day-grid, each grid a collection slot. Nested components (action-button, help-text) are described, not declared: the anatomy component field is not built. range-fill is described as visible for selectionMode range because presentIn takes states, not options. Figma has no Calendar page (Date picker page only); RSP S2 Calendar."
+    "notes": "A9 (2026-11-21), owner decisions C2, C3, C4, C8, C10 to C15. calendar is the only anatomy; single-, double- and triple-calendar are frozen legacy holders and visibleMonths 1|2|3 replaces them. It draws no popover (date-picker nests the popover). Months are the repeated month part (months collection slot); each holds a month-header (previous-button on the first month, title, next-button on the last), a weekday-grid and a day-grid, each grid a collection slot, and the first month holds the help-text. Nested components (action-button, help-text) are declared with the anatomy component field. range-fill is described as visible for selectionMode range because presentIn takes states, not options. Figma has no Calendar page (Date picker page only); RSP S2 Calendar."
   },
   "states": [
     {

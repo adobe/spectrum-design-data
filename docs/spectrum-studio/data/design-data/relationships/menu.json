@@ -2184,8 +2184,9 @@
   {
     "scope": {
       "component": "menu",
-      "property": "content-color",
-      "part": "menu-item"
+      "property": "color",
+      "part": "menu-item",
+      "attribute": "content"
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -2195,11 +2196,12 @@
   {
     "scope": {
       "component": "menu",
-      "property": "content-color",
+      "property": "color",
       "part": "menu-item",
       "options": {
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -2209,11 +2211,12 @@
   {
     "scope": {
       "component": "menu",
-      "property": "content-color",
+      "property": "color",
       "part": "menu-item",
       "options": {
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -2223,11 +2226,12 @@
   {
     "scope": {
       "component": "menu",
-      "property": "content-color",
+      "property": "color",
       "part": "menu-item",
       "options": {
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -2237,8 +2241,9 @@
   {
     "scope": {
       "component": "menu",
-      "property": "content-color",
-      "part": "menu-item"
+      "property": "color",
+      "part": "menu-item",
+      "attribute": "content"
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -2248,8 +2253,9 @@
   {
     "scope": {
       "component": "menu",
-      "property": "content-color",
-      "part": "description"
+      "property": "color",
+      "part": "description",
+      "attribute": "content"
     },
     "context": "Description",
     "contextRole": ["label"],
@@ -2259,11 +2265,12 @@
   {
     "scope": {
       "component": "menu",
-      "property": "content-color",
+      "property": "color",
       "part": "description",
       "options": {
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Description",
     "contextRole": ["label"],
@@ -2273,11 +2280,12 @@
   {
     "scope": {
       "component": "menu",
-      "property": "content-color",
+      "property": "color",
       "part": "description",
       "options": {
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Description",
     "contextRole": ["label"],
@@ -2287,11 +2295,12 @@
   {
     "scope": {
       "component": "menu",
-      "property": "content-color",
+      "property": "color",
       "part": "description",
       "options": {
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Description",
     "contextRole": ["label"],
@@ -2301,8 +2310,9 @@
   {
     "scope": {
       "component": "menu",
-      "property": "content-color",
-      "part": "checkmark"
+      "property": "color",
+      "part": "checkmark",
+      "attribute": "content"
     },
     "context": "Checkmark icon",
     "contextRole": ["icon"],
@@ -2312,11 +2322,12 @@
   {
     "scope": {
       "component": "menu",
-      "property": "content-color",
+      "property": "color",
       "part": "checkmark",
       "options": {
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Checkmark icon",
     "contextRole": ["icon"],
@@ -2326,11 +2337,12 @@
   {
     "scope": {
       "component": "menu",
-      "property": "content-color",
+      "property": "color",
       "part": "checkmark",
       "options": {
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Checkmark icon",
     "contextRole": ["icon"],
@@ -2340,11 +2352,12 @@
   {
     "scope": {
       "component": "menu",
-      "property": "content-color",
+      "property": "color",
       "part": "checkmark",
       "options": {
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Checkmark icon",
     "contextRole": ["icon"],
@@ -2355,7 +2368,8 @@
     "scope": {
       "component": "menu",
       "property": "color",
-      "part": "focus-indicator"
+      "part": "focus-indicator",
+      "attribute": "border"
     },
     "context": "Focus indicator",
     "contextRole": ["focus"],
@@ -2576,10 +2590,9 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
-        "state": ["default"],
-        "colorScheme": "light",
-        "object": "background"
+        "colorScheme": "light"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2594,10 +2607,9 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
-        "state": ["default"],
-        "colorScheme": "dark",
-        "object": "background"
+        "colorScheme": "dark"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2612,10 +2624,9 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
-        "state": ["default"],
-        "colorScheme": "wireframe",
-        "object": "background"
+        "colorScheme": "wireframe"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2630,10 +2641,10 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
         "state": ["disabled"],
-        "colorScheme": "light",
-        "object": "background"
+        "colorScheme": "light"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2648,10 +2659,10 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
         "state": ["disabled"],
-        "colorScheme": "dark",
-        "object": "background"
+        "colorScheme": "dark"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2666,10 +2677,10 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
         "state": ["disabled"],
-        "colorScheme": "wireframe",
-        "object": "background"
+        "colorScheme": "wireframe"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2684,10 +2695,10 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
         "state": ["down"],
-        "colorScheme": "light",
-        "object": "background"
+        "colorScheme": "light"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2702,10 +2713,10 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
         "state": ["down"],
-        "colorScheme": "dark",
-        "object": "background"
+        "colorScheme": "dark"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2720,10 +2731,10 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
         "state": ["down"],
-        "colorScheme": "wireframe",
-        "object": "background"
+        "colorScheme": "wireframe"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2738,10 +2749,10 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
         "state": ["hover"],
-        "colorScheme": "light",
-        "object": "background"
+        "colorScheme": "light"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2756,10 +2767,10 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
         "state": ["hover"],
-        "colorScheme": "dark",
-        "object": "background"
+        "colorScheme": "dark"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2774,10 +2785,10 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
         "state": ["hover"],
-        "colorScheme": "wireframe",
-        "object": "background"
+        "colorScheme": "wireframe"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2792,10 +2803,10 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
         "state": ["keyboard-focus"],
-        "colorScheme": "light",
-        "object": "background"
+        "colorScheme": "light"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2810,10 +2821,10 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
         "state": ["keyboard-focus"],
-        "colorScheme": "dark",
-        "object": "background"
+        "colorScheme": "dark"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2828,10 +2839,10 @@
       "component": "menu",
       "part": "menu-item",
       "property": "color",
+      "object": "background",
       "options": {
         "state": ["keyboard-focus"],
-        "colorScheme": "wireframe",
-        "object": "background"
+        "colorScheme": "wireframe"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
@@ -2846,9 +2857,7 @@
       "component": "menu",
       "part": "menu-item",
       "property": "opacity",
-      "options": {
-        "object": "background"
-      }
+      "object": "background"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/opacity.json",
     "value": "0",

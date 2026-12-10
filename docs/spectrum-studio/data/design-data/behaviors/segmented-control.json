@@ -1,0 +1,142 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "segmented-control",
+  "state": ["orientation", "direction", "keyboardActivation"],
+  "facets": {
+    "orientation": {
+      "from": "orientation",
+      "values": {
+        "horizontal": "horizontal",
+        "vertical": "vertical"
+      }
+    },
+    "arrowOrder": {
+      "from": ["orientation", "direction"],
+      "values": {
+        "mirrored": {
+          "orientation": "horizontal",
+          "direction": "rtl"
+        },
+        "natural": {}
+      },
+      "order": "first match wins"
+    },
+    "followsFocus": {
+      "from": "keyboardActivation",
+      "values": {
+        "true": "automatic"
+      },
+      "otherwise": "false"
+    }
+  },
+  "parts": {
+    "container": {
+      "role": "radiogroup",
+      "focus": "none"
+    }
+  },
+  "collection": {
+    "slot": "default",
+    "item": {
+      "extends": ["interactive"],
+      "state": ["isSelected", "isDisabled"],
+      "facets": {
+        "checked": {
+          "from": "isSelected",
+          "values": {
+            "unchecked": false,
+            "checked": true
+          }
+        },
+        "disabled": {
+          "from": "isDisabled",
+          "values": {
+            "false": false,
+            "true": true
+          }
+        }
+      },
+      "parts": {
+        "radio": {
+          "role": "radio",
+          "focus": "roving",
+          "press": "activate"
+        }
+      },
+      "semantics": {
+        "radio": {
+          "checked": {
+            "ariaState": "aria-checked",
+            "map": {
+              "unchecked": "false",
+              "checked": "true"
+            }
+          }
+        }
+      },
+      "transitions": [
+        {
+          "on": "activate",
+          "guard": {
+            "all": [
+              {
+                "facet": "disabled",
+                "is": "false"
+              },
+              {
+                "facet": "checked",
+                "is": "unchecked"
+              }
+            ]
+          },
+          "do": {
+            "choose": "isSelected"
+          },
+          "emit": "change"
+        }
+      ]
+    },
+    "choose": {
+      "mode": "single",
+      "allowsEmpty": false
+    },
+    "traversal": {
+      "wrap": false,
+      "skip": {
+        "facet": "disabled",
+        "is": "true"
+      },
+      "selectOnMove": {
+        "facet": "followsFocus"
+      },
+      "mirror": {
+        "facet": "arrowOrder",
+        "is": "mirrored"
+      },
+      "focus": "roving"
+    }
+  },
+  "semantics": {
+    "container": {
+      "orientation": {
+        "ariaState": "aria-orientation",
+        "map": {
+          "horizontal": "horizontal",
+          "vertical": "vertical"
+        }
+      }
+    }
+  },
+  "wcag": [
+    {
+      "criterion": "2.1.1",
+      "level": "A",
+      "title": "Keyboard"
+    },
+    {
+      "criterion": "4.1.2",
+      "level": "A",
+      "title": "Name, Role, Value"
+    }
+  ]
+}

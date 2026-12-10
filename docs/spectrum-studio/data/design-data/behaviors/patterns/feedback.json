@@ -1,0 +1,21 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior-pattern.schema.json",
+  "pattern": "feedback",
+  "description": "The shared base of a message the system shows without being asked (Alert banner, In-line alert, Toast). It reads the `variant` option as two facets: `politeness` (`assertive` for the `negative` variant, `polite` for every other) and `liveRole` (`alert` for `negative`, `status` otherwise). The extending contract lists `variant` in its `state` and exposes them on its container as `aria-live` and `role` through `semantics`, because a pattern has no `semantics` and one facet exposes one attribute. `aria-atomic` is not listed: both roles imply it. The message takes no input of its own.",
+  "facets": {
+    "politeness": {
+      "from": "variant",
+      "values": {
+        "assertive": "negative"
+      },
+      "otherwise": "polite"
+    },
+    "liveRole": {
+      "from": "variant",
+      "values": {
+        "alert": "negative"
+      },
+      "otherwise": "status"
+    }
+  }
+}

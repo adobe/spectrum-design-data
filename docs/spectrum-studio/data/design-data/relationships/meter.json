@@ -415,7 +415,8 @@
     "scope": {
       "component": "meter",
       "part": "label",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Text",
     "contextRole": ["label"],
@@ -426,7 +427,8 @@
     "scope": {
       "component": "meter",
       "part": "track",
-      "property": "color"
+      "property": "color",
+      "attribute": "background"
     },
     "context": "Track and indicator",
     "contextRole": ["track", "control"],
@@ -437,10 +439,11 @@
     "scope": {
       "component": "meter",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "staticColor": "black"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Text",
     "contextRole": ["label"],
@@ -454,7 +457,8 @@
       "property": "color",
       "options": {
         "staticColor": "black"
-      }
+      },
+      "attribute": "background"
     },
     "context": "Track and indicator",
     "contextRole": ["track", "control"],
@@ -464,14 +468,16 @@
   {
     "scope": {
       "component": "meter",
-      "part": "track",
-      "property": "content-color",
+      "part": "fill",
+      "property": "color",
       "options": {
-        "staticColor": "black"
-      }
+        "staticColor": "black",
+        "variant": ["informative", "positive", "notice", "negative"]
+      },
+      "attribute": "background"
     },
-    "context": "Track and indicator",
-    "contextRole": ["track", "control"],
+    "context": "Control",
+    "contextRole": ["control"],
     "$ref": "0599d3b0-4d9e-4a12-ae0e-8f60e3533ab9",
     "uuid": "735baec9-cb2d-554a-b3b7-3c613671814c"
   },
@@ -479,10 +485,11 @@
     "scope": {
       "component": "meter",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "staticColor": "white"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Text",
     "contextRole": ["label"],
@@ -496,7 +503,8 @@
       "property": "color",
       "options": {
         "staticColor": "white"
-      }
+      },
+      "attribute": "background"
     },
     "context": "Track and indicator",
     "contextRole": ["track", "control"],
@@ -506,14 +514,16 @@
   {
     "scope": {
       "component": "meter",
-      "part": "track",
-      "property": "content-color",
+      "part": "fill",
+      "property": "color",
       "options": {
-        "staticColor": "white"
-      }
+        "staticColor": "white",
+        "variant": ["informative", "positive", "notice", "negative"]
+      },
+      "attribute": "background"
     },
-    "context": "Track and indicator",
-    "contextRole": ["track", "control"],
+    "context": "Control",
+    "contextRole": ["control"],
     "$ref": "a1cbc282-1376-48d1-b8bb-92f10aef7c6f",
     "uuid": "428576e3-2e68-54f2-99f5-5a2696b87f15"
   },
@@ -824,10 +834,11 @@
     "scope": {
       "component": "meter",
       "part": "fill",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "variant": "informative"
-      }
+      },
+      "attribute": "background"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -838,10 +849,11 @@
     "scope": {
       "component": "meter",
       "part": "fill",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "variant": "informative"
-      }
+      },
+      "attribute": "background"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -852,10 +864,11 @@
     "scope": {
       "component": "meter",
       "part": "fill",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "variant": "informative"
-      }
+      },
+      "attribute": "background"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -866,10 +879,11 @@
     "scope": {
       "component": "meter",
       "part": "fill",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "variant": "positive"
-      }
+      },
+      "attribute": "background"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -880,10 +894,11 @@
     "scope": {
       "component": "meter",
       "part": "fill",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "variant": "positive"
-      }
+      },
+      "attribute": "background"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -894,10 +909,11 @@
     "scope": {
       "component": "meter",
       "part": "fill",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "variant": "positive"
-      }
+      },
+      "attribute": "background"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -908,10 +924,11 @@
     "scope": {
       "component": "meter",
       "part": "fill",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "variant": "notice"
-      }
+      },
+      "attribute": "background"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -922,10 +939,11 @@
     "scope": {
       "component": "meter",
       "part": "fill",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "variant": "notice"
-      }
+      },
+      "attribute": "background"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -936,10 +954,11 @@
     "scope": {
       "component": "meter",
       "part": "fill",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "variant": "notice"
-      }
+      },
+      "attribute": "background"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -950,10 +969,11 @@
     "scope": {
       "component": "meter",
       "part": "fill",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "variant": "negative"
-      }
+      },
+      "attribute": "background"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -964,10 +984,11 @@
     "scope": {
       "component": "meter",
       "part": "fill",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "variant": "negative"
-      }
+      },
+      "attribute": "background"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -978,10 +999,11 @@
     "scope": {
       "component": "meter",
       "part": "fill",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "variant": "negative"
-      }
+      },
+      "attribute": "background"
     },
     "context": "Control",
     "contextRole": ["control"],

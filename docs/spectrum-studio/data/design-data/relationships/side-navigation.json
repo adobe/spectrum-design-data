@@ -665,7 +665,8 @@
     "scope": {
       "component": "side-navigation",
       "part": "item",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -676,10 +677,11 @@
     "scope": {
       "component": "side-navigation",
       "part": "item",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -690,10 +692,11 @@
     "scope": {
       "component": "side-navigation",
       "part": "item",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -704,10 +707,11 @@
     "scope": {
       "component": "side-navigation",
       "part": "item",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -718,11 +722,12 @@
     "scope": {
       "component": "side-navigation",
       "part": "item",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isSelected": true,
         "isDisabled": false
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -733,11 +738,12 @@
     "scope": {
       "component": "side-navigation",
       "part": "item",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isSelected": true,
         "isDisabled": false
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -748,11 +754,12 @@
     "scope": {
       "component": "side-navigation",
       "part": "item",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isSelected": true,
         "isDisabled": false
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -763,11 +770,12 @@
     "scope": {
       "component": "side-navigation",
       "part": "item",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isSelected": true,
         "isDisabled": false
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -781,7 +789,8 @@
       "property": "color",
       "options": {
         "colorScheme": "light"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Side navigation title",
     "contextRole": ["label"],
@@ -795,7 +804,8 @@
       "property": "color",
       "options": {
         "colorScheme": "dark"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Side navigation title",
     "contextRole": ["label"],
@@ -809,7 +819,8 @@
       "property": "color",
       "options": {
         "colorScheme": "wireframe"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Side navigation title",
     "contextRole": ["label"],
@@ -820,10 +831,11 @@
     "scope": {
       "component": "side-navigation",
       "part": "item",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "contextRole": ["label", "icon"],
@@ -834,7 +846,8 @@
     "scope": {
       "component": "side-navigation",
       "part": "focus-indicator",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Focus indicator",
     "contextRole": ["focus"],

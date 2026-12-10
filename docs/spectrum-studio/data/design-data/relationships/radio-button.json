@@ -613,7 +613,8 @@
     "scope": {
       "component": "radio-button",
       "part": "label",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -624,10 +625,11 @@
     "scope": {
       "component": "radio-button",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -638,10 +640,11 @@
     "scope": {
       "component": "radio-button",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -652,10 +655,11 @@
     "scope": {
       "component": "radio-button",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -666,7 +670,11 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "color"
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isSelected": false
+      }
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -677,7 +685,11 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "color"
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isSelected": false
+      }
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -688,7 +700,11 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "color"
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isSelected": false
+      }
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -699,7 +715,8 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "background-color",
+      "property": "color",
+      "attribute": "background",
       "options": {
         "isSelected": true
       }
@@ -713,7 +730,8 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "background-color",
+      "property": "color",
+      "attribute": "background",
       "options": {
         "isSelected": true
       }
@@ -727,7 +745,8 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "background-color",
+      "property": "color",
+      "attribute": "background",
       "options": {
         "isSelected": true
       }
@@ -741,7 +760,8 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -752,10 +772,11 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["hover"]
-      }
+      },
+      "attribute": "border"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -766,10 +787,11 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["down"]
-      }
+      },
+      "attribute": "border"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -780,10 +802,11 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "border"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -794,10 +817,11 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "border"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -808,7 +832,8 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "background-color",
+      "property": "color",
+      "attribute": "background",
       "options": {
         "isSelected": true,
         "isEmphasized": true
@@ -823,7 +848,8 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "background-color",
+      "property": "color",
+      "attribute": "background",
       "options": {
         "isSelected": true,
         "isEmphasized": true
@@ -838,7 +864,8 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "background-color",
+      "property": "color",
+      "attribute": "background",
       "options": {
         "isSelected": true,
         "isEmphasized": true
@@ -853,7 +880,8 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "background-color",
+      "property": "color",
+      "attribute": "background",
       "options": {
         "isSelected": true,
         "isEmphasized": true
@@ -868,10 +896,11 @@
     "scope": {
       "component": "radio-button",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -882,7 +911,8 @@
     "scope": {
       "component": "radio-button",
       "part": "focus-indicator",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Focus ring",
     "contextRole": ["focus"],
@@ -893,21 +923,104 @@
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "color"
+      "property": "color",
+      "options": {
+        "isDisabled": false,
+        "isError": true
+      },
+      "attribute": "border"
     },
     "context": "Control",
-    "$ref": "0b469d2e-7c66-4188-b6bf-bbc379f75538",
+    "contextRole": ["control"],
+    "$ref": "2a1b0c71-c3a4-4f4c-a625-346e026853e5",
     "uuid": "eaf9d821-6fa3-5b7f-8fb1-873978555b9d"
   },
   {
     "scope": {
       "component": "radio-button",
       "part": "control",
-      "property": "color"
+      "property": "color",
+      "options": {
+        "isDisabled": false,
+        "isError": true,
+        "state": ["hover"]
+      },
+      "attribute": "border"
     },
     "context": "Control",
-    "$ref": "2ea616aa-e08f-47cb-a3b0-3d7a06bd6ec2",
+    "contextRole": ["control"],
+    "$ref": "ff90152d-86bf-4a34-9a7e-ede61966bda0",
     "uuid": "6958ba2b-80e7-5204-a3e6-b1e604c56a19"
+  },
+  {
+    "scope": {
+      "component": "radio-button",
+      "part": "control",
+      "property": "color",
+      "options": {
+        "isDisabled": false,
+        "isError": true,
+        "state": ["down"]
+      },
+      "attribute": "border"
+    },
+    "context": "Control",
+    "contextRole": ["control"],
+    "$ref": "f760cc99-ebec-4d34-931e-5621aef995a0",
+    "uuid": "4dcaf38d-f68b-5fd9-8c82-d42336884338"
+  },
+  {
+    "scope": {
+      "component": "radio-button",
+      "part": "control",
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isDisabled": false,
+        "isError": true,
+        "isSelected": true
+      }
+    },
+    "context": "Control",
+    "contextRole": ["control"],
+    "$ref": "2a1b0c71-c3a4-4f4c-a625-346e026853e5",
+    "uuid": "a16072f5-a0f2-5921-a964-59617030ea50"
+  },
+  {
+    "scope": {
+      "component": "radio-button",
+      "part": "control",
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isDisabled": false,
+        "isError": true,
+        "isSelected": true,
+        "state": ["hover"]
+      }
+    },
+    "context": "Control",
+    "contextRole": ["control"],
+    "$ref": "ff90152d-86bf-4a34-9a7e-ede61966bda0",
+    "uuid": "5be90489-c398-5155-8348-822e0e444473"
+  },
+  {
+    "scope": {
+      "component": "radio-button",
+      "part": "control",
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isDisabled": false,
+        "isError": true,
+        "isSelected": true,
+        "state": ["down"]
+      }
+    },
+    "context": "Control",
+    "contextRole": ["control"],
+    "$ref": "f760cc99-ebec-4d34-931e-5621aef995a0",
+    "uuid": "ac89b28f-3920-5135-a986-9361595f2bf2"
   },
   {
     "scope": {
@@ -1570,5 +1683,58 @@
     "contextRole": ["label"],
     "$ref": "80beb678-586c-4277-9db0-1ab373ec8f80",
     "uuid": "88f55aae-e836-5150-9a73-87ab32b1cf03"
+  },
+  {
+    "scope": {
+      "component": "radio-button",
+      "part": "selection-indicator",
+      "property": "color",
+      "attribute": "background"
+    },
+    "context": "Selection indicator",
+    "contextRole": ["control"],
+    "$ref": "a8c6363c-5297-41e3-ad76-1b6d0d3a3cc9",
+    "uuid": "2d2eaaf8-c916-40c7-89b6-bf27696a7a73"
+  },
+  {
+    "scope": {
+      "component": "radio-button",
+      "part": "selection-indicator",
+      "property": "color",
+      "attribute": "background"
+    },
+    "context": "Selection indicator",
+    "contextRole": ["control"],
+    "$ref": "ac61b090-d356-4f7f-ac6d-b4f20617c9e3",
+    "uuid": "3a2d973e-0994-43ba-90a2-c393621012ed"
+  },
+  {
+    "scope": {
+      "component": "radio-button",
+      "part": "selection-indicator",
+      "property": "color",
+      "attribute": "background"
+    },
+    "context": "Selection indicator",
+    "contextRole": ["control"],
+    "$ref": "0906f3b2-74a9-4012-9e26-4d8f68f0eba9",
+    "uuid": "58aef0d3-5318-445b-8a94-91e89c2eb5eb"
+  },
+  {
+    "scope": {
+      "component": "radio-button",
+      "part": "control",
+      "property": "color",
+      "options": {
+        "isDisabled": true,
+        "isSelected": true
+      },
+      "attribute": "background"
+    },
+    "context": "Control (disabled checked fill)",
+    "contextRole": ["control"],
+    "$ref": "8bf69fd3-1462-49b9-a78a-cc2f03380823",
+    "uuid": "5e1814bf-b0cd-558a-86c0-6915a56cc0a6",
+    "contextQualifier": "disabled checked fill"
   }
 ]

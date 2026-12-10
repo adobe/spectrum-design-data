@@ -154,9 +154,10 @@
   {
     "scope": {
       "component": "help-text",
-      "property": "content-color",
+      "property": "color",
       "options": { "variant": "neutral" },
-      "part": "text"
+      "part": "text",
+      "attribute": "content"
     },
     "context": "Text",
     "contextRole": ["label"],
@@ -166,9 +167,10 @@
   {
     "scope": {
       "component": "help-text",
-      "property": "content-color",
+      "property": "color",
       "options": { "isDisabled": true },
-      "part": "container"
+      "part": "container",
+      "attribute": "content"
     },
     "context": "Text and alert icon",
     "contextRole": ["label", "icon"],
@@ -178,9 +180,10 @@
   {
     "scope": {
       "component": "help-text",
-      "property": "content-color",
+      "property": "color",
       "options": { "variant": "negative" },
-      "part": "icon"
+      "part": "icon",
+      "attribute": "content"
     },
     "context": "Text and alert icon (warning)",
     "contextRole": ["label", "icon"],

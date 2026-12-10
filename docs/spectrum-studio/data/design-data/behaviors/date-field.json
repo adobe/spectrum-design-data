@@ -1,0 +1,159 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "date-field",
+  "state": ["isDisabled"],
+  "facets": {
+    "disabled": {
+      "from": "isDisabled",
+      "values": {
+        "false": false,
+        "true": true
+      }
+    }
+  },
+  "parts": {
+    "container": {
+      "role": "group",
+      "focus": "none"
+    }
+  },
+  "collection": {
+    "slot": "default",
+    "item": {
+      "extends": ["range"],
+      "state": ["isDisabled", "isReadOnly", "value", "minValue", "maxValue"],
+      "facets": {
+        "hasValue": {
+          "from": "value",
+          "values": {
+            "false": [null]
+          },
+          "otherwise": "true"
+        },
+        "readOnly": {
+          "from": "isReadOnly",
+          "values": {
+            "false": false,
+            "true": true
+          }
+        }
+      },
+      "parts": {
+        "segment": {
+          "role": "spinbutton",
+          "focus": "tab-stop"
+        }
+      },
+      "range": {
+        "value": "value",
+        "min": "minValue",
+        "max": "maxValue",
+        "wrap": "inclusive"
+      },
+      "transitions": [
+        {
+          "on": "increment",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": { "set": {} }
+        },
+        {
+          "on": "decrement",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": { "set": {} }
+        },
+        {
+          "on": "increment-page",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": { "set": {} }
+        },
+        {
+          "on": "decrement-page",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": { "set": {} }
+        },
+        {
+          "on": "set-min",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": { "set": {} }
+        },
+        {
+          "on": "set-max",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": { "set": {} }
+        },
+        {
+          "on": "move",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": { "set": {} }
+        },
+        {
+          "on": "clear",
+          "guard": {
+            "all": [
+              {
+                "facet": "disabled",
+                "is": "false"
+              },
+              {
+                "facet": "readOnly",
+                "is": "false"
+              },
+              {
+                "facet": "hasValue",
+                "is": "true"
+              }
+            ]
+          },
+          "do": {
+            "set": {
+              "value": null
+            }
+          },
+          "emit": "change"
+        }
+      ]
+    },
+    "traversal": {
+      "skipAll": {
+        "facet": "disabled",
+        "is": "true"
+      },
+      "wrap": false,
+      "first": false,
+      "last": false
+    }
+  },
+  "wcag": [
+    {
+      "criterion": "2.1.1",
+      "level": "A",
+      "title": "Keyboard"
+    },
+    {
+      "criterion": "4.1.2",
+      "level": "A",
+      "title": "Name, Role, Value"
+    }
+  ]
+}

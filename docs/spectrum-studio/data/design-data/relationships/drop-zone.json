@@ -454,7 +454,8 @@
     "scope": {
       "component": "drop-zone",
       "part": "illustration",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Illustration color",
     "contextRole": ["illustration"],
@@ -465,7 +466,8 @@
     "scope": {
       "component": "drop-zone",
       "part": "title",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Title and body color",
     "$ref": "60300cd2-9b30-4ee3-b7a1-b8dae00270d9",
@@ -475,7 +477,8 @@
     "scope": {
       "component": "drop-zone",
       "part": "description",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Title and body color",
     "$ref": "a7218010-91c1-4f20-8072-7b1801593014",
@@ -567,9 +570,7 @@
       "component": "drop-zone",
       "part": "container",
       "property": "color",
-      "options": {
-        "object": "background"
-      }
+      "object": "background"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "d7414fe1-8b85-45d9-952e-ab6c4c7b7620",
@@ -581,9 +582,7 @@
       "component": "drop-zone",
       "part": "container",
       "property": "opacity",
-      "options": {
-        "object": "background"
-      }
+      "attribute": "background"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/opacity.json",
     "value": "0.1",
@@ -596,8 +595,8 @@
       "component": "drop-zone",
       "part": "banner",
       "property": "opacity",
+      "object": "background",
       "options": {
-        "object": "background",
         "isFilled": true
       }
     },

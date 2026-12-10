@@ -6,17 +6,27 @@
     {
       "id": "color",
       "label": "Color",
-      "description": "Text or foreground color"
+      "description": "Color of a paint. A relationship with this property names where the paint goes in `scope.attribute`: background, border, content, shadow or overlay"
     },
     {
       "id": "background-color",
       "label": "Background Color",
-      "description": "Background fill color"
+      "description": "Background fill color. Deprecated: use `color` with `scope.attribute: background` in a relationship. A token may keep it in `name.property` while a legacy name needs it.",
+      "deprecated": true,
+      "governance": {
+        "status": "deprecated",
+        "replacedBy": "color"
+      }
     },
     {
       "id": "border-color",
       "label": "Border Color",
-      "description": "Border or outline color"
+      "description": "Border or outline color. Deprecated: use `color` with `scope.attribute: border` in a relationship. A token may keep it in `name.property` while a legacy name needs it.",
+      "deprecated": true,
+      "governance": {
+        "status": "deprecated",
+        "replacedBy": "color"
+      }
     },
     {
       "id": "fill-color",

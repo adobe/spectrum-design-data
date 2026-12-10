@@ -94,6 +94,12 @@
       "usedAs": ["keyboardIntents"]
     },
     {
+      "id": "sort",
+      "label": "Sort",
+      "description": "Activating a sortable column header requests a sort by that column. The behavior runner sorts nothing; the adapter sorts the data.",
+      "usedAs": ["intents"]
+    },
+    {
       "id": "set-min",
       "label": "Set min",
       "description": "Sets a ranged value to its minimum",
@@ -175,6 +181,12 @@
       "id": "timeout",
       "label": "Timeout",
       "description": "Time has passed. The behavior vector runner raises it when a `tick` step advances its clock; a platform adapter raises it when its own timer ends. What it does is contract data.",
+      "category": "event"
+    },
+    {
+      "id": "typeahead",
+      "label": "Typeahead",
+      "description": "A printable character typed on a collection. The behavior vector runner raises it for a `type` step; a platform adapter raises it for a printable key. A collection with `typeahead` moves its focus to the first item whose label starts with the characters typed since the buffer last reset; no match keeps the focus.",
       "category": "event"
     },
     {

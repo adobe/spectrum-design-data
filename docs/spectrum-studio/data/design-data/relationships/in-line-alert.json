@@ -211,7 +211,8 @@
       "property": "color",
       "options": {
         "style": "outline"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Title",
     "$ref": "60300cd2-9b30-4ee3-b7a1-b8dae00270d9",
@@ -225,7 +226,8 @@
       "property": "color",
       "options": {
         "style": "outline"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Description",
     "$ref": "a7218010-91c1-4f20-8072-7b1801593014",
@@ -1196,7 +1198,8 @@
       "property": "color",
       "options": {
         "style": "bold"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Title",
     "$ref": "2b2717e1-3479-4dab-9609-0d694993a1af",
@@ -1210,7 +1213,8 @@
       "property": "color",
       "options": {
         "style": "bold"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Description",
     "$ref": "2b2717e1-3479-4dab-9609-0d694993a1af",
@@ -1225,7 +1229,8 @@
       "options": {
         "variant": "notice",
         "style": "bold"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Title",
     "$ref": "86a162cc-9e91-494c-9fee-207721eb4e88",
@@ -1240,7 +1245,8 @@
       "options": {
         "variant": "notice",
         "style": "bold"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Description",
     "$ref": "86a162cc-9e91-494c-9fee-207721eb4e88",

@@ -361,10 +361,11 @@
     "scope": {
       "component": "steplist",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "stepState": ["completed default", "incomplete default"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Step text",
     "contextRole": ["label"],
@@ -375,10 +376,11 @@
     "scope": {
       "component": "steplist",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "stepState": "completed hover"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Step text",
     "contextRole": ["label"],
@@ -389,7 +391,8 @@
     "scope": {
       "component": "steplist",
       "part": "label",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Step text",
     "contextRole": ["label"],
@@ -400,11 +403,12 @@
     "scope": {
       "component": "steplist",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "stepState": "current default",
         "variant": "default"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Step text",
     "contextRole": ["label"],
@@ -415,7 +419,8 @@
     "scope": {
       "component": "steplist",
       "part": "label",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Step text",
     "contextRole": ["label"],
@@ -426,11 +431,12 @@
     "scope": {
       "component": "steplist",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "variant": "emphasized",
         "stepState": "current default"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Step text",
     "contextRole": ["label"],
@@ -441,7 +447,8 @@
     "scope": {
       "component": "steplist",
       "part": "label",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Step text",
     "contextRole": ["label"],
@@ -822,7 +829,8 @@
       "property": "color",
       "options": {
         "colorScheme": "light"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Step visual text",
     "contextRole": ["step"],
@@ -836,7 +844,8 @@
       "property": "color",
       "options": {
         "colorScheme": "dark"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Step visual text",
     "contextRole": ["step"],
@@ -850,7 +859,8 @@
       "property": "color",
       "options": {
         "colorScheme": "wireframe"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Step visual text",
     "contextRole": ["step"],
@@ -861,7 +871,8 @@
     "scope": {
       "component": "steplist",
       "part": "visual",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Step visual text",
     "contextRole": ["step"],
@@ -1022,7 +1033,7 @@
     "scope": {
       "component": "steplist",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true,
         "stepState": [
@@ -1032,7 +1043,8 @@
           "incomplete default"
         ],
         "variant": ["default", "emphasized"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Step text",
     "contextRole": ["label"],
@@ -1519,9 +1531,9 @@
       "component": "steplist",
       "part": "visual",
       "property": "size",
+      "object": "visual",
       "options": {
-        "size": "xl",
-        "object": "visual"
+        "size": "xl"
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
@@ -1536,8 +1548,8 @@
       "component": "steplist",
       "part": "visual",
       "property": "size",
+      "object": "visual",
       "options": {
-        "object": "visual",
         "size": "l"
       }
     },
@@ -1553,8 +1565,8 @@
       "component": "steplist",
       "part": "visual",
       "property": "size",
+      "object": "visual",
       "options": {
-        "object": "visual",
         "size": "m"
       }
     },
@@ -1570,8 +1582,8 @@
       "component": "steplist",
       "part": "visual",
       "property": "size",
+      "object": "visual",
       "options": {
-        "object": "visual",
         "size": "s"
       }
     },

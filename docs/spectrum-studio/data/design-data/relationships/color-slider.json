@@ -147,10 +147,11 @@
     "scope": {
       "component": "color-slider",
       "part": "value",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Disabled",
     "contextRole": ["state"],
@@ -178,9 +179,7 @@
       "part": "track",
       "property": "color",
       "attribute": "border",
-      "options": {
-        "object": "border"
-      }
+      "object": "border"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "dbe6ded6-404a-4011-9a64-d2375eca73d3",
@@ -194,9 +193,7 @@
       "component": "color-slider",
       "part": "track",
       "property": "opacity",
-      "options": {
-        "object": "border"
-      }
+      "object": "border"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/opacity.json",
     "value": "0.1",

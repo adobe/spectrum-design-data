@@ -1,0 +1,173 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "breadcrumbs",
+  "extends": ["interactive"],
+  "state": ["isOpen"],
+  "facets": {
+    "open": {
+      "from": "isOpen",
+      "values": {
+        "false": false,
+        "true": true
+      }
+    }
+  },
+  "composes": {
+    "menu": {
+      "component": "menu"
+    }
+  },
+  "parts": {
+    "container": {
+      "role": "navigation",
+      "focus": "none"
+    },
+    "truncated-menu": {
+      "role": "button",
+      "focus": "tab-stop",
+      "press": "activate"
+    }
+  },
+  "semantics": {
+    "truncated-menu": {
+      "open": {
+        "ariaState": "aria-expanded",
+        "map": {
+          "false": "false",
+          "true": "true"
+        }
+      },
+      "haspopup": {
+        "ariaState": "aria-haspopup",
+        "value": "menu"
+      }
+    }
+  },
+  "transitions": [
+    {
+      "on": "activate",
+      "do": {
+        "toggle": "isOpen"
+      },
+      "emit": "change"
+    },
+    {
+      "on": "dismiss",
+      "guard": {
+        "facet": "open",
+        "is": "true"
+      },
+      "do": {
+        "set": {
+          "isOpen": false
+        }
+      },
+      "emit": "change"
+    },
+    {
+      "on": "menu.dismiss",
+      "guard": {
+        "facet": "open",
+        "is": "true"
+      },
+      "do": {
+        "set": {
+          "isOpen": false
+        }
+      },
+      "emit": "change"
+    }
+  ],
+  "collection": {
+    "slot": "default",
+    "item": {
+      "extends": ["interactive"],
+      "state": ["isCurrent", "isDisabled"],
+      "facets": {
+        "current": {
+          "from": "isCurrent",
+          "values": {
+            "false": false,
+            "true": true
+          }
+        },
+        "disabled": {
+          "from": "isDisabled",
+          "values": {
+            "false": false,
+            "true": true
+          }
+        }
+      },
+      "parts": {
+        "breadcrumb-item": {
+          "role": "link",
+          "focus": "tab-stop",
+          "press": "activate"
+        }
+      },
+      "semantics": {
+        "breadcrumb-item": {
+          "current": {
+            "ariaState": "aria-current",
+            "map": {
+              "false": "false",
+              "true": "page"
+            }
+          }
+        }
+      },
+      "transitions": [
+        {
+          "on": "activate",
+          "guard": {
+            "facet": "disabled",
+            "is": "false"
+          },
+          "do": {
+            "set": {}
+          },
+          "emit": "press"
+        }
+      ]
+    },
+    "traversal": {
+      "wrap": false,
+      "skip": {
+        "facet": "disabled",
+        "is": "true"
+      },
+      "first": true,
+      "last": true,
+      "selectOnMove": false,
+      "focus": "roving"
+    }
+  },
+  "wcag": [
+    {
+      "criterion": "2.1.1",
+      "level": "A",
+      "title": "Keyboard"
+    },
+    {
+      "criterion": "4.1.2",
+      "level": "A",
+      "title": "Name, Role, Value"
+    }
+  ],
+  "relations": [
+    {
+      "from": {
+        "part": "truncated-menu"
+      },
+      "kind": "controls",
+      "to": {
+        "part": "menu.container"
+      },
+      "when": {
+        "facet": "open",
+        "is": "true"
+      }
+    }
+  ]
+}

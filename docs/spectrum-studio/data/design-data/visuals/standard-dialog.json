@@ -10,7 +10,6 @@
   },
   "notVisual": [
     "isOpen",
-    "showImage",
     "footerContent",
     "primaryActionLabel",
     "secondaryActionLabel",
@@ -20,7 +19,7 @@
   "parts": {
     "container": {
       "kind": "box",
-      "children": ["header", "body", "footer"],
+      "children": ["cover-image", "header", "body", "footer"],
       "props": {
         "direction": {
           "value": "column"
@@ -62,12 +61,22 @@
             "attribute": "background"
           }
         },
-        "paddingBlockStart": {
-          "relationship": {
-            "property": "padding",
-            "part": "container"
+        "paddingBlockStart": [
+          {
+            "when": {
+              "options": {
+                "showImage": true
+              }
+            },
+            "value": 0
+          },
+          {
+            "relationship": {
+              "property": "padding",
+              "part": "container"
+            }
           }
-        },
+        ],
         "paddingBlockEnd": {
           "relationship": {
             "property": "padding",
@@ -254,6 +263,32 @@
           "token": {
             "property": "spacing",
             "scaleIndex": 400
+          }
+        }
+      }
+    },
+    "cover-image": {
+      "kind": "box",
+      "image": {
+        "fit": "cover"
+      },
+      "props": {
+        "fullBleed": {
+          "value": true
+        },
+        "height": {
+          "value": 140
+        },
+        "cornerRadiusStartStart": {
+          "relationship": {
+            "property": "corner-radius",
+            "part": "container"
+          }
+        },
+        "cornerRadiusStartEnd": {
+          "relationship": {
+            "property": "corner-radius",
+            "part": "container"
           }
         }
       }

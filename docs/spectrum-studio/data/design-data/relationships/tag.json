@@ -171,7 +171,11 @@
     "scope": {
       "component": "tag",
       "part": "container",
-      "property": "minimum-width"
+      "property": "minimum-width",
+      "options": {
+        "scale": "desktop",
+        "size": "s"
+      }
     },
     "context": "Minimum width (with label)",
     "contextRole": ["width"],
@@ -183,7 +187,11 @@
     "scope": {
       "component": "tag",
       "part": "container",
-      "property": "minimum-width"
+      "property": "minimum-width",
+      "options": {
+        "scale": "mobile",
+        "size": "s"
+      }
     },
     "context": "Minimum width (with label)",
     "contextRole": ["width"],
@@ -195,7 +203,11 @@
     "scope": {
       "component": "tag",
       "part": "container",
-      "property": "minimum-width"
+      "property": "minimum-width",
+      "options": {
+        "scale": "desktop",
+        "size": "m"
+      }
     },
     "context": "Minimum width (with label)",
     "contextRole": ["width"],
@@ -207,7 +219,11 @@
     "scope": {
       "component": "tag",
       "part": "container",
-      "property": "minimum-width"
+      "property": "minimum-width",
+      "options": {
+        "scale": "mobile",
+        "size": "m"
+      }
     },
     "context": "Minimum width (with label)",
     "contextRole": ["width"],
@@ -219,7 +235,11 @@
     "scope": {
       "component": "tag",
       "part": "container",
-      "property": "minimum-width"
+      "property": "minimum-width",
+      "options": {
+        "scale": "desktop",
+        "size": "l"
+      }
     },
     "context": "Minimum width (with label)",
     "contextRole": ["width"],
@@ -231,7 +251,11 @@
     "scope": {
       "component": "tag",
       "part": "container",
-      "property": "minimum-width"
+      "property": "minimum-width",
+      "options": {
+        "scale": "mobile",
+        "size": "l"
+      }
     },
     "context": "Minimum width (with label)",
     "contextRole": ["width"],
@@ -1580,12 +1604,13 @@
     "scope": {
       "component": "tag",
       "part": "container",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isSelected": true,
         "isEmphasized": true,
         "isDisabled": false
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "$ref": "2b2717e1-3479-4dab-9609-0d694993a1af",
@@ -1666,12 +1691,13 @@
     "scope": {
       "component": "tag",
       "part": "container",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isSelected": true,
         "isEmphasized": false,
         "isDisabled": false
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "$ref": "a8c6363c-5297-41e3-ad76-1b6d0d3a3cc9",
@@ -1681,12 +1707,13 @@
     "scope": {
       "component": "tag",
       "part": "container",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isSelected": true,
         "isEmphasized": false,
         "isDisabled": false
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "$ref": "ac61b090-d356-4f7f-ac6d-b4f20617c9e3",
@@ -1696,12 +1723,13 @@
     "scope": {
       "component": "tag",
       "part": "container",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isSelected": true,
         "isEmphasized": false,
         "isDisabled": false
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "$ref": "0906f3b2-74a9-4012-9e26-4d8f68f0eba9",
@@ -1861,11 +1889,12 @@
     "scope": {
       "component": "tag",
       "part": "container",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isSelected": false,
         "isDisabled": false
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "$ref": "43ca4c0d-7803-4e8e-b444-26fe70d5304c",
@@ -1875,12 +1904,13 @@
     "scope": {
       "component": "tag",
       "part": "container",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isSelected": false,
         "isDisabled": false,
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "$ref": "d236bdc5-037b-4838-8401-8a0d5136936c",
@@ -1890,12 +1920,13 @@
     "scope": {
       "component": "tag",
       "part": "container",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isSelected": false,
         "isDisabled": false,
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "$ref": "cf169d95-e427-4665-a983-c24727dbfa60",
@@ -1905,12 +1936,13 @@
     "scope": {
       "component": "tag",
       "part": "container",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isSelected": false,
         "isDisabled": false,
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "$ref": "c2c538e0-6f8d-4586-953a-b98ef40c9eca",
@@ -1935,10 +1967,11 @@
     "scope": {
       "component": "tag",
       "part": "container",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label and icon",
     "$ref": "8bf69fd3-1462-49b9-a78a-cc2f03380823",
@@ -1948,7 +1981,8 @@
     "scope": {
       "component": "tag",
       "part": "focus-indicator",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Focus indicator",
     "contextRole": ["focus"],

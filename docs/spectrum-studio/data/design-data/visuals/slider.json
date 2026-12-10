@@ -114,13 +114,15 @@
         "color": [
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "value"
             }
           },
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "content",
               "part": "value"
             },
             "when": {
@@ -257,7 +259,8 @@
           },
           {
             "relationship": {
-              "property": "content-color",
+              "property": "color",
+              "attribute": "background",
               "part": "fill"
             },
             "when": {

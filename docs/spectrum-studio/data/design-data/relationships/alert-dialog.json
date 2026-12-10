@@ -75,7 +75,8 @@
     "scope": {
       "component": "alert-dialog",
       "part": "title",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Title",
     "contextRole": ["label"],
@@ -158,7 +159,8 @@
     "scope": {
       "component": "alert-dialog",
       "part": "description",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Description",
     "contextRole": ["label"],
@@ -337,7 +339,8 @@
     "scope": {
       "component": "alert-dialog",
       "part": "overlay",
-      "property": "color"
+      "property": "color",
+      "attribute": "overlay"
     },
     "context": "Overlay",
     "contextRole": ["layout"],
@@ -394,7 +397,8 @@
       "options": {
         "variant": "warning",
         "colorScheme": "light"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -409,7 +413,8 @@
       "options": {
         "variant": "warning",
         "colorScheme": "dark"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -424,7 +429,8 @@
       "options": {
         "variant": "warning",
         "colorScheme": "wireframe"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -439,7 +445,8 @@
       "options": {
         "variant": "error",
         "colorScheme": "light"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -454,7 +461,8 @@
       "options": {
         "variant": "error",
         "colorScheme": "dark"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],
@@ -469,7 +477,8 @@
       "options": {
         "variant": "error",
         "colorScheme": "wireframe"
-      }
+      },
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],

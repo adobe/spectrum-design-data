@@ -1636,10 +1636,11 @@
     "scope": {
       "component": "text-area",
       "part": "field",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Text",
+    "contextRole": ["label"],
     "$ref": "7a058b23-341c-4dd3-83d8-358917277836",
     "uuid": "eb193267-bc52-579e-88f8-91d0dd1ed999"
   },
@@ -1726,7 +1727,8 @@
     "scope": {
       "component": "text-area",
       "part": "value",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1737,7 +1739,11 @@
     "scope": {
       "component": "text-area",
       "part": "value",
-      "property": "content-color"
+      "property": "color",
+      "options": {
+        "state": ["hover"]
+      },
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1748,8 +1754,11 @@
     "scope": {
       "component": "text-area",
       "part": "value",
-      "property": "content-color",
-      "options": { "state": ["focus", "hover"] }
+      "property": "color",
+      "options": {
+        "state": ["focus", "hover"]
+      },
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1760,8 +1769,11 @@
     "scope": {
       "component": "text-area",
       "part": "value",
-      "property": "content-color",
-      "options": { "state": ["focus"] }
+      "property": "color",
+      "options": {
+        "state": ["focus"]
+      },
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1772,7 +1784,8 @@
     "scope": {
       "component": "text-area",
       "part": "error-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Alert icon",
     "contextRole": ["icon"],
@@ -1783,7 +1796,8 @@
     "scope": {
       "component": "text-area",
       "part": "error-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Alert icon",
     "contextRole": ["icon"],
@@ -1794,7 +1808,8 @@
     "scope": {
       "component": "text-area",
       "part": "error-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Alert icon",
     "contextRole": ["icon"],
@@ -1805,7 +1820,8 @@
     "scope": {
       "component": "text-area",
       "part": "validation-marker",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Positive icon",
     "contextRole": ["icon"],
@@ -1816,7 +1832,8 @@
     "scope": {
       "component": "text-area",
       "part": "validation-marker",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Positive icon",
     "contextRole": ["icon"],
@@ -1827,7 +1844,8 @@
     "scope": {
       "component": "text-area",
       "part": "validation-marker",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Positive icon",
     "contextRole": ["icon"],
@@ -1838,7 +1856,11 @@
     "scope": {
       "component": "text-area",
       "part": "field",
-      "property": "color"
+      "property": "color",
+      "options": {
+        "isDisabled": true
+      },
+      "attribute": "border"
     },
     "context": "Disabled",
     "contextRole": ["state"],
@@ -1849,13 +1871,14 @@
     "scope": {
       "component": "text-area",
       "part": "field",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Text",
+    "contextRole": ["label"],
     "$ref": "8bf69fd3-1462-49b9-a78a-cc2f03380823",
     "uuid": "faeb428a-a33c-53d8-885c-33fdb2438342"
   },
@@ -1863,7 +1886,8 @@
     "scope": {
       "component": "text-area",
       "part": "focus-indicator",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Focus ring",
     "contextRole": ["focus"],
@@ -1874,7 +1898,8 @@
     "scope": {
       "component": "text-area",
       "part": "leading-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Leading icon",
     "contextRole": ["icon"],
@@ -1885,7 +1910,8 @@
     "scope": {
       "component": "text-area",
       "part": "leading-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Leading icon",
     "contextRole": ["icon"],
@@ -1896,7 +1922,8 @@
     "scope": {
       "component": "text-area",
       "part": "leading-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Leading icon",
     "contextRole": ["icon"],
@@ -2407,7 +2434,9 @@
       "component": "text-area",
       "part": "field",
       "property": "minimum-height",
-      "options": { "size": "s" }
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -2419,7 +2448,9 @@
       "component": "text-area",
       "part": "field",
       "property": "minimum-height",
-      "options": { "size": "s" }
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -2431,7 +2462,9 @@
       "component": "text-area",
       "part": "field",
       "property": "minimum-height",
-      "options": { "size": "m" }
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -2443,7 +2476,9 @@
       "component": "text-area",
       "part": "field",
       "property": "minimum-height",
-      "options": { "size": "m" }
+      "options": {
+        "size": "m"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -2455,7 +2490,9 @@
       "component": "text-area",
       "part": "field",
       "property": "minimum-height",
-      "options": { "size": "l" }
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -2467,7 +2504,9 @@
       "component": "text-area",
       "part": "field",
       "property": "minimum-height",
-      "options": { "size": "l" }
+      "options": {
+        "size": "l"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -2479,7 +2518,9 @@
       "component": "text-area",
       "part": "field",
       "property": "minimum-height",
-      "options": { "size": "xl" }
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -2491,7 +2532,9 @@
       "component": "text-area",
       "part": "field",
       "property": "minimum-height",
-      "options": { "size": "xl" }
+      "options": {
+        "size": "xl"
+      }
     },
     "context": "Height",
     "contextRole": ["height"],
@@ -2503,8 +2546,13 @@
       "component": "text-area",
       "part": "field",
       "property": "space-between",
-      "between": { "from": "top-edge", "to": "value" },
-      "options": { "size": "s" }
+      "between": {
+        "from": "top-edge",
+        "to": "value"
+      },
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (top/bottom edge to text)",
     "contextRole": ["spacing"],
@@ -2517,8 +2565,13 @@
       "component": "text-area",
       "part": "field",
       "property": "space-between",
-      "between": { "from": "value", "to": "bottom-edge" },
-      "options": { "size": "s" }
+      "between": {
+        "from": "value",
+        "to": "bottom-edge"
+      },
+      "options": {
+        "size": "s"
+      }
     },
     "context": "Spacing (top/bottom edge to text)",
     "contextRole": ["spacing"],
@@ -2530,12 +2583,37 @@
     "scope": {
       "component": "text-area",
       "part": "placeholder",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
-    "$ref": "7a058b23-341c-4dd3-83d8-358917277836",
+    "$ref": "e6a41088-a188-483c-b197-63ed3c70463d",
     "uuid": "cc1e00f3-3fb9-554e-9856-e8495946ab1f"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "placeholder",
+      "property": "color",
+      "attribute": "content"
+    },
+    "context": "Label",
+    "contextRole": ["label"],
+    "$ref": "8880b8f1-7850-49ef-a7ab-fd4e16cb37a6",
+    "uuid": "6ec94544-260f-5bb8-ba8e-8d738d7111e6"
+  },
+  {
+    "scope": {
+      "component": "text-area",
+      "part": "placeholder",
+      "property": "color",
+      "attribute": "content"
+    },
+    "context": "Label",
+    "contextRole": ["label"],
+    "$ref": "3ab25385-aece-42c4-af86-01ea97ed2455",
+    "uuid": "7101e4e2-2187-53b8-88e3-3d9af5d4e293"
   },
   {
     "scope": {

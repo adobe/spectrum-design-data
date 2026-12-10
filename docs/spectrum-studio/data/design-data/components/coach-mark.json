@@ -156,12 +156,14 @@
         "keyboard-shortcut",
         "action-button",
         "description",
+        "footer",
         "pagination",
         "button-group"
       ]
     },
     {
       "name": "cover-image",
+      "presentWhen": { "options": { "showImage": true } },
       "description": "Optional image at the top, 16:9 or 4:3. Shown with showImage."
     },
     {
@@ -181,6 +183,10 @@
     {
       "name": "description",
       "description": "Explanatory text."
+    },
+    {
+      "name": "footer",
+      "description": "Row at the bottom of the card that holds the step count and the buttons. The gap from the body to it is a container spacing."
     },
     {
       "name": "pagination",
@@ -214,6 +220,6 @@
   "anatomyReview": {
     "status": "reviewed",
     "reviewedIn": "1.0.0-draft",
-    "notes": "Figma S2 Web coach mark (cover image, card content with header, description and footer; the elevated shadow on the root) and React Spectrum S2 CoachMark (popover surface, image, title, keyboard, description, menu, steps, footer buttons). Decisions (Garth, 2026-11-20 and defaults): C5 description; C6 cover-image (renamed from media); C4 button-group. pagination-text is deleted: it duplicates pagination and the legacy records use pagination. No tip: Figma draws none (RSP has an arrow when anchored). The container is now explicit. keyboard-shortcut is a plain part (no component yet)."
+    "notes": "Figma S2 Web coach mark (cover image, card content with header, description and footer; the elevated shadow on the root) and React Spectrum S2 CoachMark (popover surface, image, title, keyboard, description, menu, steps, footer buttons). Decisions (Garth, 2026-11-20 and defaults): C5 description; C6 cover-image (renamed from media); C4 button-group. pagination-text is deleted: it duplicates pagination and the legacy records use pagination. No tip: Figma draws none (RSP has an arrow when anchored). The container is now explicit. keyboard-shortcut is a plain part (no component yet). The footer part was added as decided in the December anatomy audit: the live body-to-footer spacing record names it. It is a frame with no recipe entry of its own: the recipe draws the buttons directly in the container, so pagination and button-group stay in the container's contains list."
   }
 }

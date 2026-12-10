@@ -1,0 +1,136 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "coach-mark",
+  "extends": ["dialog"],
+  "state": ["isOpen", "isMenuOpen"],
+  "facets": {
+    "expanded": {
+      "from": "isMenuOpen",
+      "values": {
+        "collapsed": false,
+        "expanded": true
+      }
+    }
+  },
+  "composes": {
+    "menu": {
+      "component": "menu",
+      "when": {
+        "all": [
+          {
+            "facet": "open",
+            "is": "true"
+          },
+          {
+            "facet": "expanded",
+            "is": "expanded"
+          }
+        ]
+      }
+    }
+  },
+  "overlay": {
+    "modal": false,
+    "initialFocus": "container",
+    "restoreFocus": false
+  },
+  "parts": {
+    "container": {
+      "role": "dialog",
+      "focus": "none",
+      "handles": ["dismiss"]
+    },
+    "action-button": {
+      "role": "button",
+      "focus": "tab-stop",
+      "press": "activate"
+    }
+  },
+  "semantics": {
+    "action-button": {
+      "expanded": {
+        "ariaState": "aria-expanded",
+        "map": {
+          "collapsed": "false",
+          "expanded": "true"
+        }
+      },
+      "haspopup": {
+        "ariaState": "aria-haspopup",
+        "value": "menu"
+      }
+    }
+  },
+  "transitions": [
+    {
+      "on": "activate",
+      "do": {
+        "toggle": "isMenuOpen"
+      },
+      "emit": "change",
+      "guard": {
+        "facet": "open",
+        "is": "true"
+      }
+    },
+    {
+      "on": "dismiss",
+      "guard": {
+        "all": [
+          {
+            "facet": "open",
+            "is": "true"
+          },
+          {
+            "facet": "expanded",
+            "is": "expanded"
+          }
+        ]
+      },
+      "do": {
+        "set": {
+          "isMenuOpen": false
+        }
+      },
+      "emit": "change"
+    },
+    {
+      "on": "menu.dismiss",
+      "guard": {
+        "all": [
+          {
+            "facet": "open",
+            "is": "true"
+          },
+          {
+            "facet": "expanded",
+            "is": "expanded"
+          }
+        ]
+      },
+      "do": {
+        "set": {
+          "isMenuOpen": false
+        }
+      },
+      "emit": "change"
+    }
+  ],
+  "wcag": [
+    {
+      "criterion": "2.1.1",
+      "level": "A",
+      "title": "Keyboard"
+    },
+    {
+      "criterion": "2.4.3",
+      "level": "A",
+      "title": "Focus Order"
+    },
+    {
+      "criterion": "4.1.2",
+      "level": "A",
+      "title": "Name, Role, Value"
+    }
+  ]
+}

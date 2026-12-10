@@ -523,16 +523,16 @@
       "component": "switch",
       "property": "space-between",
       "between": {
-        "from": "control",
+        "from": "track",
         "to": "label"
       },
       "options": {
         "size": "s"
       }
     },
-    "context": "Spacing (control to label)",
+    "context": "Spacing (track to label)",
     "contextRole": ["spacing"],
-    "contextQualifier": "control to label",
+    "contextQualifier": "track to label",
     "$ref": "1247c1ab-9e31-482a-832c-d32911a1e698",
     "uuid": "306fab76-b29b-54e5-bef5-453b814fa537"
   },
@@ -541,16 +541,16 @@
       "component": "switch",
       "property": "space-between",
       "between": {
-        "from": "control",
+        "from": "track",
         "to": "label"
       },
       "options": {
         "size": "m"
       }
     },
-    "context": "Spacing (control to label)",
+    "context": "Spacing (track to label)",
     "contextRole": ["spacing"],
-    "contextQualifier": "control to label",
+    "contextQualifier": "track to label",
     "$ref": "9898011f-a47c-4d5d-a74e-70b5f8d0b91c",
     "uuid": "fc5cb192-731b-53b4-b61b-3bd2fda53478"
   },
@@ -559,16 +559,16 @@
       "component": "switch",
       "property": "space-between",
       "between": {
-        "from": "control",
+        "from": "track",
         "to": "label"
       },
       "options": {
         "size": "l"
       }
     },
-    "context": "Spacing (control to label)",
+    "context": "Spacing (track to label)",
     "contextRole": ["spacing"],
-    "contextQualifier": "control to label",
+    "contextQualifier": "track to label",
     "$ref": "2f10fab2-66e0-4007-9c01-9643d472ba3b",
     "uuid": "cae39fb2-3c03-5cef-93f4-78d2454ed304"
   },
@@ -577,16 +577,16 @@
       "component": "switch",
       "property": "space-between",
       "between": {
-        "from": "control",
+        "from": "track",
         "to": "label"
       },
       "options": {
         "size": "xl"
       }
     },
-    "context": "Spacing (control to label)",
+    "context": "Spacing (track to label)",
     "contextRole": ["spacing"],
-    "contextQualifier": "control to label",
+    "contextQualifier": "track to label",
     "$ref": "42da5f00-7ba7-4a9a-8ab4-6f3552e22fdd",
     "uuid": "ea736184-e4b6-56eb-84fa-f2171fca321f"
   },
@@ -596,15 +596,15 @@
       "property": "space-between",
       "between": {
         "from": "top",
-        "to": "control"
+        "to": "track"
       },
       "options": {
         "size": "s"
       }
     },
-    "context": "Spacing (top edge to control)",
+    "context": "Spacing (top edge to track)",
     "contextRole": ["spacing"],
-    "contextQualifier": "top edge to control",
+    "contextQualifier": "top edge to track",
     "$ref": "80b4ea6a-2f97-4d23-9256-61e30ed07f4d",
     "uuid": "0d60087e-b64c-524f-ae0b-84b067a2296a"
   },
@@ -614,15 +614,15 @@
       "property": "space-between",
       "between": {
         "from": "top",
-        "to": "control"
+        "to": "track"
       },
       "options": {
         "size": "m"
       }
     },
-    "context": "Spacing (top edge to control)",
+    "context": "Spacing (top edge to track)",
     "contextRole": ["spacing"],
-    "contextQualifier": "top edge to control",
+    "contextQualifier": "top edge to track",
     "$ref": "5741f832-f012-45bc-9e87-6e07ab2cb87f",
     "uuid": "b5aee3e4-4f1d-5c22-a000-051d56c6d891"
   },
@@ -632,15 +632,15 @@
       "property": "space-between",
       "between": {
         "from": "top",
-        "to": "control"
+        "to": "track"
       },
       "options": {
         "size": "l"
       }
     },
-    "context": "Spacing (top edge to control)",
+    "context": "Spacing (top edge to track)",
     "contextRole": ["spacing"],
-    "contextQualifier": "top edge to control",
+    "contextQualifier": "top edge to track",
     "$ref": "cc707192-e70f-4965-8582-55fa97d02184",
     "uuid": "c4fb2bac-b945-5fed-88bc-12750330dda5"
   },
@@ -650,15 +650,15 @@
       "property": "space-between",
       "between": {
         "from": "top",
-        "to": "control"
+        "to": "track"
       },
       "options": {
         "size": "xl"
       }
     },
-    "context": "Spacing (top edge to control)",
+    "context": "Spacing (top edge to track)",
     "contextRole": ["spacing"],
-    "contextQualifier": "top edge to control",
+    "contextQualifier": "top edge to track",
     "$ref": "62ea5f0e-3cb5-4535-8cd1-a7f30ba932fc",
     "uuid": "7d29fae2-3b6c-5c38-adef-cf995a874b1a"
   },
@@ -1033,7 +1033,8 @@
     "scope": {
       "component": "switch",
       "part": "label",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1044,10 +1045,11 @@
     "scope": {
       "component": "switch",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["hover"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1058,10 +1060,11 @@
     "scope": {
       "component": "switch",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["down"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1072,10 +1075,11 @@
     "scope": {
       "component": "switch",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1086,10 +1090,11 @@
     "scope": {
       "component": "switch",
       "part": "track",
-      "property": "color"
+      "property": "color",
+      "attribute": "background"
     },
-    "context": "Control",
-    "contextRole": ["control"],
+    "context": "Track",
+    "contextRole": ["track"],
     "$ref": "a8c6363c-5297-41e3-ad76-1b6d0d3a3cc9",
     "uuid": "f9024a00-9ee0-558e-9dd7-4ae0899fdd89"
   },
@@ -1097,10 +1102,11 @@
     "scope": {
       "component": "switch",
       "part": "track",
-      "property": "color"
+      "property": "color",
+      "attribute": "background"
     },
-    "context": "Control",
-    "contextRole": ["control"],
+    "context": "Track",
+    "contextRole": ["track"],
     "$ref": "ac61b090-d356-4f7f-ac6d-b4f20617c9e3",
     "uuid": "b9e3e4b5-edab-586c-8d38-2e0563e680bc"
   },
@@ -1108,10 +1114,11 @@
     "scope": {
       "component": "switch",
       "part": "track",
-      "property": "color"
+      "property": "color",
+      "attribute": "background"
     },
-    "context": "Control",
-    "contextRole": ["control"],
+    "context": "Track",
+    "contextRole": ["track"],
     "$ref": "0906f3b2-74a9-4012-9e26-4d8f68f0eba9",
     "uuid": "ebb2db71-644b-5be1-8cb2-05445fc4ec46"
   },
@@ -1119,11 +1126,12 @@
     "scope": {
       "component": "switch",
       "part": "track",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isSelected": true,
         "isEmphasized": true
-      }
+      },
+      "attribute": "background"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -1134,11 +1142,12 @@
     "scope": {
       "component": "switch",
       "part": "track",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isSelected": true,
         "isEmphasized": true
-      }
+      },
+      "attribute": "background"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -1149,11 +1158,12 @@
     "scope": {
       "component": "switch",
       "part": "track",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isSelected": true,
         "isEmphasized": true
-      }
+      },
+      "attribute": "background"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -1164,11 +1174,12 @@
     "scope": {
       "component": "switch",
       "part": "track",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isSelected": true,
         "isEmphasized": true
-      }
+      },
+      "attribute": "background"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -1179,10 +1190,11 @@
     "scope": {
       "component": "switch",
       "part": "label",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1193,7 +1205,8 @@
     "scope": {
       "component": "switch",
       "part": "focus-indicator",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Focus indicator",
     "contextRole": ["focus"],
@@ -1831,7 +1844,7 @@
       "options": {
         "scale": "desktop",
         "from": "top",
-        "to": "control",
+        "to": "track",
         "size": "xl"
       }
     },
@@ -1854,7 +1867,7 @@
       "options": {
         "scale": "mobile",
         "from": "top",
-        "to": "control",
+        "to": "track",
         "size": "xl"
       }
     },
@@ -1877,7 +1890,7 @@
       "options": {
         "scale": "desktop",
         "from": "top",
-        "to": "control",
+        "to": "track",
         "size": "l"
       }
     },
@@ -1900,7 +1913,7 @@
       "options": {
         "scale": "mobile",
         "from": "top",
-        "to": "control",
+        "to": "track",
         "size": "l"
       }
     },
@@ -1923,7 +1936,7 @@
       "options": {
         "scale": "desktop",
         "from": "top",
-        "to": "control",
+        "to": "track",
         "size": "m"
       }
     },
@@ -1946,7 +1959,7 @@
       "options": {
         "scale": "mobile",
         "from": "top",
-        "to": "control",
+        "to": "track",
         "size": "m"
       }
     },
@@ -1969,7 +1982,7 @@
       "options": {
         "scale": "desktop",
         "from": "top",
-        "to": "control",
+        "to": "track",
         "size": "s"
       }
     },
@@ -1992,7 +2005,7 @@
       "options": {
         "scale": "mobile",
         "from": "top",
-        "to": "control",
+        "to": "track",
         "size": "s"
       }
     },
@@ -2012,11 +2025,12 @@
     "scope": {
       "component": "switch",
       "part": "track",
-      "property": "background-color",
+      "property": "color",
       "options": {
         "isSelected": true,
         "isEmphasized": false
-      }
+      },
+      "attribute": "background"
     },
     "context": "Track",
     "contextRole": ["track"],
@@ -2027,11 +2041,12 @@
     "scope": {
       "component": "switch",
       "part": "track",
-      "property": "background-color",
+      "property": "color",
       "options": {
         "isSelected": true,
         "isEmphasized": false
-      }
+      },
+      "attribute": "background"
     },
     "context": "Track",
     "contextRole": ["track"],
@@ -2042,11 +2057,12 @@
     "scope": {
       "component": "switch",
       "part": "track",
-      "property": "background-color",
+      "property": "color",
       "options": {
         "isSelected": true,
         "isEmphasized": false
-      }
+      },
+      "attribute": "background"
     },
     "context": "Track",
     "contextRole": ["track"],
@@ -2057,11 +2073,12 @@
     "scope": {
       "component": "switch",
       "part": "track",
-      "property": "background-color",
+      "property": "color",
       "options": {
         "isSelected": true,
         "isEmphasized": false
-      }
+      },
+      "attribute": "background"
     },
     "context": "Track",
     "contextRole": ["track"],
@@ -2072,7 +2089,8 @@
     "scope": {
       "component": "switch",
       "part": "track",
-      "property": "border-color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -2083,10 +2101,11 @@
     "scope": {
       "component": "switch",
       "part": "track",
-      "property": "border-color",
+      "property": "color",
       "options": {
         "state": ["hover"]
-      }
+      },
+      "attribute": "border"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -2097,10 +2116,11 @@
     "scope": {
       "component": "switch",
       "part": "track",
-      "property": "border-color",
+      "property": "color",
       "options": {
         "state": ["down"]
-      }
+      },
+      "attribute": "border"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -2111,10 +2131,11 @@
     "scope": {
       "component": "switch",
       "part": "track",
-      "property": "border-color",
+      "property": "color",
       "options": {
         "state": ["keyboard-focus"]
-      }
+      },
+      "attribute": "border"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -2125,10 +2146,11 @@
     "scope": {
       "component": "switch",
       "part": "track",
-      "property": "border-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "border"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -2139,11 +2161,12 @@
     "scope": {
       "component": "switch",
       "part": "track",
-      "property": "background-color",
+      "property": "color",
       "options": {
         "isDisabled": true,
         "isSelected": true
-      }
+      },
+      "attribute": "background"
     },
     "context": "Track",
     "contextRole": ["track"],
@@ -2154,12 +2177,13 @@
     "scope": {
       "component": "switch",
       "part": "track",
-      "property": "background-color",
+      "property": "color",
       "options": {
         "isDisabled": true,
         "isSelected": true,
         "isEmphasized": false
-      }
+      },
+      "attribute": "background"
     },
     "context": "Track",
     "contextRole": ["track"],
@@ -2170,7 +2194,11 @@
     "scope": {
       "component": "switch",
       "part": "handle",
-      "property": "background-color"
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isSelected": false
+      }
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -2181,10 +2209,12 @@
     "scope": {
       "component": "switch",
       "part": "handle",
-      "property": "background-color",
+      "property": "color",
       "options": {
-        "state": ["hover"]
-      }
+        "state": ["hover"],
+        "isSelected": false
+      },
+      "attribute": "background"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -2195,10 +2225,12 @@
     "scope": {
       "component": "switch",
       "part": "handle",
-      "property": "background-color",
+      "property": "color",
       "options": {
-        "state": ["down"]
-      }
+        "state": ["down"],
+        "isSelected": false
+      },
+      "attribute": "background"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -2209,10 +2241,12 @@
     "scope": {
       "component": "switch",
       "part": "handle",
-      "property": "background-color",
+      "property": "color",
       "options": {
-        "state": ["keyboard-focus"]
-      }
+        "state": ["keyboard-focus"],
+        "isSelected": false
+      },
+      "attribute": "background"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -2223,10 +2257,12 @@
     "scope": {
       "component": "switch",
       "part": "handle",
-      "property": "background-color",
+      "property": "color",
       "options": {
-        "isDisabled": true
-      }
+        "isDisabled": true,
+        "isSelected": false
+      },
+      "attribute": "background"
     },
     "context": "Control",
     "contextRole": ["control"],
@@ -2344,5 +2380,50 @@
     "contextRole": ["label"],
     "$ref": "80beb678-586c-4277-9db0-1ab373ec8f80",
     "uuid": "56252d9a-2549-55af-92d9-24336ec4dde5"
+  },
+  {
+    "scope": {
+      "component": "switch",
+      "part": "handle",
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isSelected": true
+      }
+    },
+    "context": "Control",
+    "contextRole": ["control"],
+    "$ref": "a8c6363c-5297-41e3-ad76-1b6d0d3a3cc9",
+    "uuid": "3dd854a4-fef1-480a-8886-1a751f21c6a9"
+  },
+  {
+    "scope": {
+      "component": "switch",
+      "part": "handle",
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isSelected": true
+      }
+    },
+    "context": "Control",
+    "contextRole": ["control"],
+    "$ref": "ac61b090-d356-4f7f-ac6d-b4f20617c9e3",
+    "uuid": "e977ada1-c7a4-487f-b8e0-694bd47d6bbf"
+  },
+  {
+    "scope": {
+      "component": "switch",
+      "part": "handle",
+      "property": "color",
+      "attribute": "background",
+      "options": {
+        "isSelected": true
+      }
+    },
+    "context": "Control",
+    "contextRole": ["control"],
+    "$ref": "0906f3b2-74a9-4012-9e26-4d8f68f0eba9",
+    "uuid": "9ea25e66-abec-475a-a7bd-e9628d32c72d"
   }
 ]

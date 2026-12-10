@@ -1,0 +1,49 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "action-button",
+  "extends": ["press"],
+  "state": ["isDisabled", "isSelected", "isPending"],
+  "value": "isSelected",
+  "facets": {
+    "selected": {
+      "from": "isSelected",
+      "values": { "unselected": false, "selected": true }
+    },
+    "pending": {
+      "from": "isPending",
+      "values": { "false": false, "true": true }
+    }
+  },
+  "parts": {
+    "container": {
+      "role": "button",
+      "focus": "tab-stop",
+      "press": "activate"
+    }
+  },
+  "transitions": [
+    {
+      "on": "activate",
+      "guard": { "facet": "pending", "is": "true" },
+      "do": { "set": {} }
+    },
+    {
+      "on": "activate",
+      "guard": { "facet": "disabled", "is": "false" },
+      "do": { "choose": "isSelected" },
+      "emit": "press"
+    }
+  ],
+  "semantics": {
+    "container": {
+      "selected": {
+        "ariaState": "aria-pressed",
+        "map": { "unselected": "false", "selected": "true" }
+      }
+    }
+  },
+  "wcag": [
+    { "criterion": "2.1.1", "level": "A", "title": "Keyboard" },
+    { "criterion": "4.1.2", "level": "A", "title": "Name, Role, Value" }
+  ]
+}

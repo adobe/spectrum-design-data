@@ -151,7 +151,7 @@
       "component": "contextual-help",
       "part": "title",
       "property": "color",
-      "attribute": "background"
+      "attribute": "content"
     },
     "context": "Color",
     "contextRole": ["background"],
@@ -163,7 +163,7 @@
       "component": "contextual-help",
       "part": "description",
       "property": "color",
-      "attribute": "background"
+      "attribute": "content"
     },
     "context": "Color",
     "contextRole": ["background"],

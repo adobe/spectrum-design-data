@@ -92,7 +92,8 @@
       "property": "color",
       "options": {
         "size": ["s", "m"]
-      }
+      },
+      "attribute": "background"
     },
     "context": "Fill",
     "contextRole": ["track"],
@@ -106,7 +107,8 @@
       "property": "color",
       "options": {
         "size": ["s", "m"]
-      }
+      },
+      "attribute": "background"
     },
     "context": "Fill",
     "contextRole": ["track"],
@@ -120,7 +122,8 @@
       "property": "color",
       "options": {
         "size": ["s", "m"]
-      }
+      },
+      "attribute": "background"
     },
     "context": "Fill",
     "contextRole": ["track"],
@@ -134,7 +137,8 @@
       "property": "color",
       "options": {
         "size": "l"
-      }
+      },
+      "attribute": "background"
     },
     "context": "Fill",
     "contextRole": ["track"],
@@ -148,7 +152,8 @@
       "property": "color",
       "options": {
         "size": "l"
-      }
+      },
+      "attribute": "background"
     },
     "context": "Fill",
     "contextRole": ["track"],
@@ -162,7 +167,8 @@
       "property": "color",
       "options": {
         "size": "l"
-      }
+      },
+      "attribute": "background"
     },
     "context": "Fill",
     "contextRole": ["track"],
@@ -177,7 +183,8 @@
       "options": {
         "staticColor": "white",
         "size": ["s", "m"]
-      }
+      },
+      "attribute": "background"
     },
     "context": "Fill",
     "contextRole": ["track"],
@@ -192,7 +199,8 @@
       "options": {
         "staticColor": "white",
         "size": "l"
-      }
+      },
+      "attribute": "background"
     },
     "context": "Fill",
     "contextRole": ["track"],
@@ -207,7 +215,8 @@
       "options": {
         "staticColor": "black",
         "size": ["s", "m"]
-      }
+      },
+      "attribute": "background"
     },
     "context": "Fill",
     "contextRole": ["track"],
@@ -222,7 +231,8 @@
       "options": {
         "staticColor": "black",
         "size": "l"
-      }
+      },
+      "attribute": "background"
     },
     "context": "Fill",
     "contextRole": ["track"],

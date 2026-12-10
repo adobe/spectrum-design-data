@@ -59,6 +59,11 @@
     }
   ],
   "options": {
+    "isOpen": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the calendar popover is showing. Pressing the in-field button toggles it; Escape and a press outside close it, and choosing a day closes it. The recipe still reads the prop state `open`."
+    },
     "label": {
       "type": "string"
     },

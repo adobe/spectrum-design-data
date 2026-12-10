@@ -97,7 +97,7 @@
       "name": "container",
       "description": "Column holding the field label, the tags, the action button and the help text. It is the root.",
       "required": true,
-      "contains": ["field-label", "tags", "action-button", "help-text"]
+      "contains": ["field-label", "tags", "actions", "help-text"]
     },
     {
       "name": "field-label",
@@ -110,9 +110,14 @@
       "required": true
     },
     {
+      "name": "actions",
+      "description": "Group after the tags that holds the group-level actions. Drawn only when the actionLabel option is set.",
+      "contains": ["action-button"]
+    },
+    {
       "name": "action-button",
       "component": "action-button",
-      "description": "Group-level button after the tags, such as show all or collapse. Drawn only when the actionLabel option is set. A sibling of the tags host, not one of the tags (A138)."
+      "description": "Group-level button, such as show all or collapse. Drawn only when the actionLabel option is set. A sibling of the tags host, not one of the tags (A138)."
     },
     {
       "name": "help-text",
@@ -132,7 +137,7 @@
   "anatomyReview": {
     "status": "reviewed",
     "reviewedIn": "1.0.0-draft",
-    "notes": "Figma S2 Web tag group page and React Spectrum S2 TagGroup. The tags sit in one host part, tags (A142). tag is what the default slot accepts, so it is no longer a part. action-button is a separate part, a sibling of the tags host, shown through the actionLabel option (A138; Design to confirm in 5m92.5.7.1: the Figma Top-label variants put it inside the Tag wrapper next to the tags, React Spectrum renders it in its own actions container). container is explicit and the root."
+    "notes": "Figma S2 Web tag group page and React Spectrum S2 TagGroup. The tags sit in one host part, tags (A142). tag is what the default slot accepts, so it is no longer a part. action-button is a separate part, a sibling of the tags host, shown through the actionLabel option (A138; Design to confirm in 5m92.5.7.1: the Figma Top-label variants put it inside the Tag wrapper next to the tags, React Spectrum renders it in its own actions container). container is explicit and the root. The actions group was added around action-button as decided in the December anatomy audit, as accordion does. It is a grouping part with no recipe entry; the slot stays on tags."
   },
   "lifecycle": {
     "introduced": "1.0.0-draft"

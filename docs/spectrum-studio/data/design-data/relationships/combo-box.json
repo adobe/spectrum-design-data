@@ -1678,10 +1678,11 @@
     "scope": {
       "component": "combo-box",
       "part": "field",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Text",
+    "contextRole": ["label"],
     "$ref": "7a058b23-341c-4dd3-83d8-358917277836",
     "uuid": "2022c35c-f614-5857-9eb8-8b8c16fdc590"
   },
@@ -1784,7 +1785,8 @@
     "scope": {
       "component": "combo-box",
       "part": "value",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1795,7 +1797,8 @@
     "scope": {
       "component": "combo-box",
       "part": "value",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1806,7 +1809,8 @@
     "scope": {
       "component": "combo-box",
       "part": "value",
-      "property": "content-color",
+      "property": "color",
+      "attribute": "content",
       "options": { "state": ["focus-hover"] }
     },
     "context": "Value",
@@ -1818,7 +1822,8 @@
     "scope": {
       "component": "combo-box",
       "part": "value",
-      "property": "content-color",
+      "property": "color",
+      "attribute": "content",
       "options": { "state": ["focus-not-hover"] }
     },
     "context": "Value",
@@ -1830,7 +1835,8 @@
     "scope": {
       "component": "combo-box",
       "part": "value",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1841,7 +1847,8 @@
     "scope": {
       "component": "combo-box",
       "part": "error-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Alert icon",
     "contextRole": ["icon"],
@@ -1852,7 +1859,8 @@
     "scope": {
       "component": "combo-box",
       "part": "error-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Alert icon",
     "contextRole": ["icon"],
@@ -1863,7 +1871,8 @@
     "scope": {
       "component": "combo-box",
       "part": "error-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Alert icon",
     "contextRole": ["icon"],
@@ -1874,13 +1883,14 @@
     "scope": {
       "component": "combo-box",
       "part": "field",
-      "property": "content-color",
+      "property": "color",
+      "attribute": "content",
       "options": {
         "isDisabled": true
       }
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Text",
+    "contextRole": ["label"],
     "$ref": "8bf69fd3-1462-49b9-a78a-cc2f03380823",
     "uuid": "09815126-53aa-5b09-98ae-dde9adc6e2f7"
   },
@@ -1910,7 +1920,8 @@
     "scope": {
       "component": "combo-box",
       "part": "focus-indicator",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Focus ring",
     "contextRole": ["focus"],
@@ -2152,37 +2163,40 @@
     "scope": {
       "component": "combo-box",
       "part": "value",
-      "property": "color"
+      "property": "color",
+      "attribute": "content",
+      "options": { "isPopulated": false }
     },
-    "context": "Label (populated true/false)",
-    "contextRole": ["label"],
-    "contextQualifier": "populated true/false",
+    "context": "Value",
+    "contextRole": ["value"],
     "$ref": "e6a41088-a188-483c-b197-63ed3c70463d",
-    "uuid": "d212f5f1-d851-54ca-b877-6b6bc8193c79"
+    "uuid": "dd0a1d27-647b-5621-8ceb-51152d95a470"
   },
   {
     "scope": {
       "component": "combo-box",
       "part": "value",
-      "property": "color"
+      "property": "color",
+      "attribute": "content",
+      "options": { "isPopulated": false }
     },
-    "context": "Label (populated true/false)",
-    "contextRole": ["label"],
-    "contextQualifier": "populated true/false",
+    "context": "Value",
+    "contextRole": ["value"],
     "$ref": "8880b8f1-7850-49ef-a7ab-fd4e16cb37a6",
-    "uuid": "d5f1923f-d222-5051-9d6e-76256ce4d60a"
+    "uuid": "88728f96-c639-5752-9ce8-3c449ca0dd5b"
   },
   {
     "scope": {
       "component": "combo-box",
       "part": "value",
-      "property": "color"
+      "property": "color",
+      "attribute": "content",
+      "options": { "isPopulated": false }
     },
-    "context": "Label (populated true/false)",
-    "contextRole": ["label"],
-    "contextQualifier": "populated true/false",
+    "context": "Value",
+    "contextRole": ["value"],
     "$ref": "3ab25385-aece-42c4-af86-01ea97ed2455",
-    "uuid": "235e22e0-e6bd-505f-a869-cc2c57d1d02d"
+    "uuid": "8222204b-6e12-5ed5-84c1-222307fcc85f"
   },
   {
     "scope": {

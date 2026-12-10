@@ -574,7 +574,8 @@
     "scope": {
       "component": "heading",
       "part": "text",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "e0eaa59c-81ad-4632-a61d-ab0bee53af4a",
