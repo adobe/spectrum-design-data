@@ -40,6 +40,7 @@ const pages: Record<string, ComponentType> = {
   design: lazy(() => import("./Design")),
   formulas: lazy(() => import("./Formulas")),
   rules: lazy(() => import("./Rules")),
+  formatting: lazy(() => import("./Formatting")),
   tokens: lazy(() => import("./Tokens")),
   platforms: lazy(() => import("./Platforms")),
   themes: lazy(() => import("./Themes")),
@@ -48,6 +49,7 @@ const pages: Record<string, ComponentType> = {
   skills: lazy(() => import("./Skills")),
   components: lazy(() => import("./Components")),
   settings: lazy(() => import("./Settings")),
+  "model-guide": lazy(() => import("./ModelGuide")),
 };
 
 const PageContent = memo(function PageContent({ page }: { page: string }) {

@@ -160,10 +160,12 @@ export const Sections: Story = {
     const sectionNames = ["Design", "Logic", "Data", "Analysis"];
     const names = [
       "Foundations",
-      "Objects",
+      "Structures",
+      "Styles",
+      "Rules",
       "Components",
       "Formulas",
-      "Rules",
+      "Formatting",
       "Modes",
       "Presets",
       "Tokens",
@@ -193,6 +195,8 @@ export const Sections: Story = {
       "aria-current",
       "page",
     );
+    await userEvent.click(nav.getByRole("link", { name: /^Formatting\b/ }));
+    await expect(args.onPageChange).toHaveBeenLastCalledWith("formatting");
     await userEvent.click(nav.getByRole("button", { name: "Collapse" }));
     await waitFor(() => {
       for (const label of sectionNames) {

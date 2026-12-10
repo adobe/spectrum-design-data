@@ -4,10 +4,12 @@ import { PREFERENCES_STORAGE_KEY } from "../../src/features/edit-session/storage
 
 const pages = [
   "Foundations",
-  "Objects",
+  "Structures",
+  "Styles",
+  "Rules",
   "Components",
   "Formulas",
-  "Rules",
+  "Formatting",
   "Modes",
   "Tokens",
   "Registry",

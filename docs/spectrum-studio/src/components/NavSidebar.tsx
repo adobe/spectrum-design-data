@@ -77,6 +77,11 @@ const navItems: readonly (NavSidebarItem | NavSidebarSection)[] = [
         statusVariant: "informative",
       },
       {
+        id: "rules",
+        label: "Rules",
+        Icon: getCategoryIcon("rules"),
+      },
+      {
         id: "components",
         label: "Components",
         Icon: getCategoryIcon("components"),
@@ -95,9 +100,9 @@ const navItems: readonly (NavSidebarItem | NavSidebarSection)[] = [
         Icon: getCategoryIcon("formulas"),
       },
       {
-        id: "rules",
-        label: "Rules",
-        Icon: getCategoryIcon("rules"),
+        id: "formatting",
+        label: "Formatting",
+        Icon: getCategoryIcon("formatting"),
       },
       { id: "modes", label: "Modes", Icon: getCategoryIcon("modes") },
       {
@@ -167,6 +172,11 @@ const navItems: readonly (NavSidebarItem | NavSidebarSection)[] = [
     Icon: getCategoryIcon("settings"),
     status: "TBD",
     statusVariant: "notice",
+  },
+  {
+    id: "model-guide",
+    label: "Model guide",
+    Icon: getCategoryIcon("model-guide"),
   },
 ];
 

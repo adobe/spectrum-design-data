@@ -1,0 +1,430 @@
+<!doctype html>
+<!-- Copyright 2026 Adobe. All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spectrum Studio component model, explained</title>
+<style>
+  :root {
+    --bg: #f8f8f8; --panel: #fff; --ink: #222; --muted: #6d6d6d; --line: #dadada;
+    --blue: #3b63fb; --blue-soft: #e5edff; --green: #05834e; --green-soft: #dcf5e8;
+    --orange: #cb5d00; --orange-soft: #ffeedd; --purple: #7e3bd0; --purple-soft: #f1e6ff;
+    --red: #d31510; --red-soft: #ffebe8; --cyan: #0b7a91; --cyan-soft: #ddf5fa;
+    --magenta: #c0177a; --magenta-soft: #ffe7f3;
+    font-family: "Adobe Clean", "Source Sans 3", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.45; }
+  header { padding: 24px 32px 8px; }
+  header h1 { margin: 0 0 4px; font-size: 26px; }
+  header p { margin: 0; color: var(--muted); max-width: 900px; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 16px 32px; position: sticky; top: 0; background: var(--bg); z-index: 5; border-bottom: 1px solid var(--line); }
+  nav button { border: 1px solid var(--line); background: var(--panel); border-radius: 16px; padding: 6px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+  nav button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  main { padding: 20px 32px 60px; max-width: 1240px; }
+  section[hidden] { display: none; }
+  h2 { margin: 0 0 6px; font-size: 22px; }
+  .lede { color: var(--muted); margin: 0 0 18px; max-width: 900px; }
+  .grid { display: grid; gap: 16px; }
+  .cols-2 { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+  .cols-2e { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 900px) { .cols-2, .cols-2e { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .card h3 { margin: 0 0 10px; font-size: 15px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .today { border-left: 4px solid var(--red); }
+  .ideal { border-left: 4px solid var(--green); }
+  .tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 10px; font-weight: 600; }
+  .t-found { background: var(--orange-soft); color: var(--orange); }
+  .t-struct { background: var(--blue-soft); color: var(--blue); }
+  .t-style { background: var(--purple-soft); color: var(--purple); }
+  .t-rule { background: var(--cyan-soft); color: var(--cyan); }
+  .t-comp { background: var(--magenta-soft); color: var(--magenta); }
+  .t-reg { background: #eee; color: #444; }
+  .t-out { background: var(--green-soft); color: var(--green); }
+  .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; margin-bottom: 12px; }
+  .controls label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+  select, input[type="number"] { font: inherit; font-size: 14px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; background: #fff; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; border-right: 1px solid var(--line); }
+  .seg button:last-child { border-right: 0; }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .toggle { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; color: var(--ink) !important; cursor: pointer; }
+  code, pre { font-family: "Source Code Pro", ui-monospace, monospace; font-size: 12.5px; }
+  pre { background: #1e1e1e; color: #e6e6e6; padding: 12px; border-radius: 8px; overflow: auto; max-height: 340px; margin: 0; }
+  pre .hl { background: #6b2a1a; color: #fff; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; color: var(--muted); letter-spacing: .04em; }
+  .note { font-size: 13px; color: var(--muted); }
+  svg text { font-family: inherit; }
+  .node { cursor: pointer; }
+  .node rect { transition: stroke-width .15s, opacity .15s; }
+  .node.dim, .edge.dim { opacity: .2; }
+  .node.sel rect { stroke-width: 3; }
+  .edge { transition: opacity .15s; }
+  .mini { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start; }
+  .mini figure { margin: 0; display: grid; gap: 6px; justify-items: start; }
+  .mini figcaption { font-size: 12px; color: var(--muted); }
+  .cmp { display: inline-flex; align-items: center; border: 2px solid #8f8f8f; background: #fff; font-size: 14px; transition: all .25s; white-space: nowrap; }
+  .cmp .ic { width: 16px; height: 16px; border-radius: 3px; background: currentColor; opacity: .75; flex: none; }
+  .stale { outline: 2px dashed var(--red); outline-offset: 4px; }
+  .badge { font-size: 11px; font-weight: 700; color: var(--red); }
+  .badge.ok { color: var(--green); }
+  .opt-row { display: grid; grid-template-columns: 120px auto 1fr; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 12px; background: #f1f1f1; font-size: 13px; margin: 2px 4px 2px 0; }
+  .pill.on { background: var(--magenta-soft); color: var(--magenta); font-weight: 600; }
+  .bars { display: flex; align-items: flex-end; gap: 10px; height: 180px; padding: 8px 4px 0; border-bottom: 1px solid var(--line); }
+  .bar { flex: 1; display: grid; justify-items: center; gap: 4px; font-size: 12px; }
+  .bar div.b { width: 100%; background: var(--blue-soft); border: 1px solid var(--blue); border-radius: 4px 4px 0 0; transition: height .25s; }
+  .bar.hit div.b { background: var(--blue); }
+  .bar span { color: var(--muted); }
+  .scale { display: flex; gap: 2px; margin: 8px 0; }
+  .scale div { flex: 1; height: 38px; border-radius: 4px; position: relative; font-size: 10px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 2px; }
+  .scale div.mark-bg { outline: 3px solid var(--blue); outline-offset: 1px; }
+  .scale div.mark-tx { box-shadow: inset 0 0 0 3px var(--orange); }
+  .trace li { margin-bottom: 4px; }
+  .won { color: var(--green); font-weight: 700; }
+  .lost { color: var(--muted); text-decoration: line-through; }
+  .skip { color: #aaa; }
+  .stack { display: grid; gap: 6px; }
+  .step { display: grid; grid-template-columns: 28px 1fr 1fr 1fr; gap: 8px; align-items: start; padding: 8px; border-radius: 8px; background: #f5f5f5; font-size: 13.5px; }
+  .step .n { font-weight: 800; color: var(--muted); }
+  .step.active { background: var(--green-soft); }
+  .hbar { display: grid; grid-template-columns: 230px 1fr 60px; gap: 10px; align-items: center; margin: 8px 0; font-size: 14px; }
+  .hbar .track { background: #f1f1f1; border-radius: 4px; height: 18px; }
+  .hbar .fill { background: var(--red); height: 100%; border-radius: 4px; }
+  .hbar .fill.g { background: var(--green); }
+</style>
+</head>
+<body>
+<header>
+  <h1>The component model</h1>
+  <p>Built from shared parts, not drawn per combination.</p>
+</header>
+<nav role="tablist" id="tabs"></nav>
+<main>
+
+<!-- 1. Pipeline -->
+<section data-tab="Pipeline">
+  <h2>Pipeline</h2>
+  <p class="lede">Click a layer.</p>
+  <div class="grid cols-2">
+    <div class="card"><svg id="pipe" viewBox="0 0 720 420" width="100%"></svg></div>
+    <div class="card" id="pipeInfo"></div>
+  </div>
+</section>
+
+<!-- 2. Structures -->
+<section data-tab="Structures" hidden>
+  <h2>Change once, everything follows</h2>
+  <p class="lede">Change a binding on the <span class="tag t-struct">Base structure</span>. Then try "Today".</p>
+  <div class="controls">
+    <span class="seg" id="sWorld"><button data-v="ideal" aria-pressed="true">Studio</button><button data-v="today">Today</button></span>
+    <label>Padding<select id="sPad"><option value="8">spacing-100 (8)</option><option value="12" selected>spacing-200 (12)</option><option value="16">spacing-300 (16)</option></select></label>
+    <label>Corner radius<select id="sRad"><option value="4">corner-radius-small (4)</option><option value="8" selected>corner-radius-medium (8)</option><option value="16">corner-radius-large (16)</option></select></label>
+    <label>Gap<select id="sGap"><option value="4">spacing-75 (4)</option><option value="8" selected>spacing-100 (8)</option><option value="12">spacing-200 (12)</option></select></label>
+  </div>
+  <div class="grid cols-2">
+    <div class="card"><h3>Uses Base structure</h3><div class="mini" id="sMini"></div><p class="note" id="sNote"></p><button id="sFix" hidden>Fix next copy by hand</button></div>
+    <div class="card"><h3>Edits per change</h3><div id="sCount"></div><p class="note">Button fixes Rounding to Full.</p></div>
+  </div>
+</section>
+
+<!-- 3. Component -->
+<section data-tab="Using a structure" hidden>
+  <h2>Reference, don't copy</h2>
+  <p class="lede">Include, fix or follow each structure option.</p>
+  <div class="grid cols-2">
+    <div class="card"><h3>Action button → Base structure</h3><div id="cOpts"></div>
+      <h3 style="margin-top:16px">Slots</h3><div id="cSlots"></div></div>
+    <div class="card"><h3>Component properties</h3><div id="cProps"></div>
+      <h3 style="margin-top:16px">Saved</h3><pre id="cSaved"></pre></div>
+  </div>
+</section>
+
+<!-- 4. Sizing -->
+<section data-tab="Size generators" hidden>
+  <h2>Sizes are generated</h2>
+  <p class="lede">base × ratio<sup>offset</sup></p>
+  <div class="controls">
+    <label>Base (M)<input type="number" id="gBase" value="32" min="8" max="80"></label>
+    <label>Ratio<select id="gRatio"><option>1.125</option><option selected>1.2</option><option>1.25</option><option>1.333</option></select></label>
+    <label>Size<span class="seg" id="gSize"></span></label>
+    <label>Density<span class="seg" id="gDen"><button data-v="-1">Compact −1</button><button data-v="0" aria-pressed="true">Regular 0</button><button data-v="1">Spacious +1</button></span></label>
+  </div>
+  <div class="grid cols-2">
+    <div class="card"><h3>Height</h3><div class="bars" id="gBars"></div></div>
+    <div class="card"><h3>Trace</h3><ol class="trace" id="gTrace"></ol>
+      <div class="card today" style="padding:10px;margin-top:12px"><strong>Today:</strong> one hand-typed token per size per component.</div></div>
+  </div>
+</section>
+
+<!-- 5. Colors -->
+<section data-tab="Interaction colors" hidden>
+  <h2>Rules move colors</h2>
+  <p class="lede"><span class="tag t-style">Style</span> sets the anchor. <span class="tag t-rule">Rules</span> offset it.</p>
+  <div class="controls">
+    <label>Interaction<span class="seg" id="iInt"><button data-v="default" aria-pressed="true">Default</button><button data-v="hover">Hover</button><button data-v="focus">Focus</button><button data-v="down">Down</button></span></label>
+    <label class="toggle"><input type="checkbox" id="iSel"> Selected</label>
+    <label class="toggle"><input type="checkbox" id="iDis"> Disabled</label>
+    <label class="toggle"><input type="checkbox" id="iQuiet"> Quiet</label>
+  </div>
+  <div class="grid cols-2">
+    <div class="card"><h3>Result</h3>
+      <div style="display:flex;gap:24px;align-items:center;margin-bottom:10px"><div id="iBtn" class="cmp" style="border:0;border-radius:8px;padding:8px 14px;gap:8px"><span class="ic"></span><span>Edit</span></div><div class="note" id="iSum"></div></div>
+      <div class="note"><span style="color:var(--blue)">■</span> background <span style="color:var(--orange)">■</span> text</div>
+      <div class="scale" id="iScale"></div>
+      <ol class="trace" id="iTrace"></ol></div>
+    <div class="card today"><h3>Today: action button background</h3>
+      <p class="note">9 conditions, 1 typed priority, off-Registry words highlighted.</p>
+      <pre id="iToday"></pre></div>
+  </div>
+</section>
+
+<!-- 6. Resolution -->
+<section data-tab="Resolving a value" hidden>
+  <h2>Resolving a value</h2>
+  <p class="lede">Top to bottom. Later wins.</p>
+  <div class="controls">
+    <label class="toggle"><input type="checkbox" id="rIcon"> Icon only</label>
+    <label class="toggle"><input type="checkbox" id="rQuiet" checked> Quiet</label>
+    <label class="toggle"><input type="checkbox" id="rSel" checked> Selected</label>
+    <label>Density<select id="rDen"><option value="-1">Compact</option><option value="0" selected>Regular</option><option value="1">Spacious</option></select></label>
+  </div>
+  <div class="card"><div class="step" style="background:none;font-weight:700;font-size:12px;color:var(--muted)"><span>#</span><span>Step</span><span>Padding</span><span>Background</span></div><div class="stack" id="rStack"></div></div>
+</section>
+
+<!-- 7. Gaps -->
+<section data-tab="Today vs ideal" hidden>
+  <h2>Today vs ideal</h2>
+  <p class="lede">Hand-maintained in <code>packages/design-data</code> (counted Dec 2026). Ideal: 0.</p>
+  <div class="grid cols-2e">
+    <div class="card"><h3>Workarounds</h3><div id="gapBars"></div></div>
+    <div class="card"><h3>Word drift</h3><table><thead><tr><th>Recipe</th><th>Registry</th><th>Group</th></tr></thead><tbody id="vocab"></tbody></table></div>
+  </div>
+  <div class="card" style="margin-top:16px"><table><thead><tr><th></th><th>Today</th><th>Studio</th></tr></thead><tbody id="side"></tbody></table></div>
+</section>
+</main>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, attrs = {}, html = "") => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); n.innerHTML = html; return n; };
+const seg = (id, on) => { const g = $(id); g.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; g.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); on(b.dataset.v); }); };
+const segVal = (id) => $(id + ' [aria-pressed="true"]').dataset.v;
+
+// Tabs
+const sections = [...document.querySelectorAll("main > section")];
+sections.forEach((s, i) => {
+  const b = el("button", { role: "tab", "aria-selected": i === 0 }, s.dataset.tab);
+  b.onclick = () => { sections.forEach((x) => (x.hidden = x !== s)); $("#tabs").querySelectorAll("button").forEach((x) => x.setAttribute("aria-selected", x === b)); };
+  $("#tabs").append(b);
+});
+
+// 1. Pipeline
+const P = {
+  reg: { x: 20, y: 20, w: 680, h: 50, t: "Registry: the shared words", c: "t-reg", col: "#666", owns: "Terms and groups", never: "Values, layout, color", page: "Registry", today: "Recipes use local words" },
+  found: { x: 20, y: 110, w: 680, h: 56, t: "Foundations: tokens and scales", c: "t-found", col: "#cb5d00", owns: "Values and scales", never: "Where a value is used", page: "Foundations, Formulas, Modes", today: "242 tokens tied to one component" },
+  struct: { x: 20, y: 210, w: 210, h: 70, t: "Structures", s: "shape", c: "t-struct", col: "#3b63fb", owns: "Layout, bindings, options, slots", never: "Color", page: "Structures", today: "Don't exist; each recipe binds its own" },
+  style: { x: 255, y: 210, w: 210, h: 70, t: "Styles", s: "look", c: "t-style", col: "#7e3bd0", owns: "Reusable appearances", never: "When they apply", page: "Styles", today: "Repeated token picks per recipe" },
+  rule: { x: 490, y: 210, w: 210, h: 70, t: "Rules", s: "when + how far", c: "t-rule", col: "#0b7a91", owns: "Conditions, generators, order", never: "Shape", page: "Rules", today: "Per-component <code>when</code> blocks, 56 typed priorities" },
+  comp: { x: 140, y: 320, w: 440, h: 50, t: "Components: an assembly", c: "t-comp", col: "#c0177a", owns: "Structure choices, slot fills, own properties, exceptions", never: "Copies of bindings or rules", page: "Components", today: "Everything in one recipe" },
+  out: { x: 190, y: 385, w: 340, h: 30, t: "Output: tokens + recipes", c: "t-out", col: "#05834e", owns: "Generated recipes, tokens, legacy names", never: "Hand edits", page: "Tokens", today: "Hand-authored; 588 pins, 275 exceptions" },
+};
+const E = [["reg", "found"], ["found", "struct"], ["found", "style"], ["found", "rule"], ["reg", "rule"], ["style", "rule"], ["struct", "comp"], ["rule", "comp"], ["reg", "comp"], ["comp", "out"]];
+const svg = $("#pipe");
+svg.innerHTML = `<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#999"/></marker></defs>`;
+const mid = (n) => [n.x + n.w / 2, n.y + n.h / 2];
+for (const [a, b] of E) {
+  const A = P[a], B = P[b];
+  let [x1] = mid(A), y1 = A.y + A.h, [x2] = mid(B), y2 = B.y;
+  if (a === "style" && b === "rule") { x1 = A.x + A.w; y1 = A.y + A.h / 2; x2 = B.x; y2 = B.y + B.h / 2; }
+  if (a === "reg" && b === "rule") { x1 = 640; x2 = 640; y2 = B.y; }
+  if (a === "reg" && b === "comp") { x1 = 60; x2 = B.x; y1 = A.y + A.h; y2 = B.y + B.h / 2; }
+  if (a === "found" && b === "struct" || a === "found" && b === "style" || a === "found" && b === "rule") x1 = x2;
+  if (a === "reg" && b === "found") { x1 = x2 = 360; }
+  const p = a === "reg" && b === "comp" ? `M${x1} ${y1} L${x1} ${y2} L${x2} ${y2}` : `M${x1} ${y1} L${x2} ${y2}`;
+  svg.insertAdjacentHTML("beforeend", `<path class="edge" data-a="${a}" data-b="${b}" d="${p}" stroke="#999" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>`);
+}
+for (const [k, n] of Object.entries(P)) {
+  svg.insertAdjacentHTML("beforeend", `<g class="node" data-k="${k}"><rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="10" fill="#fff" stroke="${n.col}" stroke-width="1.6"/><text x="${n.x + n.w / 2}" y="${n.y + (n.s ? n.h / 2 - 2 : n.h / 2 + 5)}" text-anchor="middle" font-weight="700" font-size="15" fill="${n.col}">${n.t}</text>${n.s ? `<text x="${n.x + n.w / 2}" y="${n.y + n.h / 2 + 17}" text-anchor="middle" font-size="13" fill="#6d6d6d">${n.s}</text>` : ""}</g>`);
+}
+function pick(k) {
+  const n = P[k]; const linked = new Set([k]);
+  E.forEach(([a, b]) => { if (a === k || b === k) { linked.add(a); linked.add(b); } });
+  svg.querySelectorAll(".node").forEach((g) => { g.classList.toggle("sel", g.dataset.k === k); g.classList.toggle("dim", !linked.has(g.dataset.k)); });
+  svg.querySelectorAll(".edge").forEach((p) => p.classList.toggle("dim", !(p.dataset.a === k || p.dataset.b === k)));
+  $("#pipeInfo").innerHTML = `<span class="tag ${n.c}">${n.t}</span><table style="margin-top:10px"><tr><th>Owns</th><td>${n.owns}</td></tr><tr><th>Never</th><td>${n.never}</td></tr><tr><th>Page</th><td>${n.page}</td></tr><tr><th style="color:var(--red)">Today</th><td>${n.today}</td></tr></table>`;
+}
+svg.addEventListener("click", (e) => { const g = e.target.closest(".node"); if (g) pick(g.dataset.k); });
+pick("comp");
+
+// 2. Structures
+const comps = [
+  { id: "button", name: "Button", label: "Save", fixRound: true },
+  { id: "field", name: "Text field", label: "Enter text…", field: true },
+  { id: "picker", name: "Picker", label: "Choose one", field: true, chevron: true },
+];
+let copies = { button: null, field: null, picker: null };
+const sState = () => ({ pad: +$("#sPad").value, rad: +$("#sRad").value, gap: +$("#sGap").value });
+let applied = sState();
+function drawStructures() {
+  const world = segVal("#sWorld"), base = sState();
+  if (world === "ideal") comps.forEach((c) => (copies[c.id] = base));
+  const mini = $("#sMini"); mini.innerHTML = "";
+  let stale = 0;
+  for (const c of comps) {
+    const v = copies[c.id] ?? applied;
+    const isStale = world === "today" && JSON.stringify(v) !== JSON.stringify(base);
+    if (isStale) stale++;
+    const r = c.fixRound ? 999 : v.rad;
+    const box = el("div", { class: "cmp" + (isStale ? " stale" : "") });
+    box.style.cssText = `padding:0 ${v.pad}px;gap:${v.gap}px;height:32px;border-radius:${r}px;${c.field ? "min-width:180px;justify-content:space-between;color:#6d6d6d" : "background:#3b63fb;color:#fff;border-color:#3b63fb"}`;
+    box.innerHTML = c.field ? `<span>${c.label}</span>${c.chevron ? "<span>⌄</span>" : ""}` : `<span class="ic"></span><span>${c.label}</span>`;
+    const f = el("figure"); f.append(box, el("figcaption", {}, `${c.name} ${isStale ? '<span class="badge">stale</span>' : '<span class="badge ok">✓</span>'}`));
+    mini.append(f);
+  }
+  const perComp = 5 * 3; // 5 sizes × 3 bindings
+  $("#sNote").innerHTML = world === "ideal" ? "" : `${stale} stale`;
+  $("#sFix").hidden = world === "ideal" || stale === 0;
+  $("#sCount").innerHTML = `<div class="hbar"><span>Studio</span><div class="track"><div class="fill g" style="width:2%"></div></div><strong>1</strong></div><div class="hbar"><span>Today <span class="note">3 × 5 sizes × 3</span></span><div class="track"><div class="fill" style="width:100%"></div></div><strong>${comps.length * perComp}</strong></div>`;
+}
+seg("#sWorld", (v) => { if (v === "today") { applied = sState(); comps.forEach((c) => (copies[c.id] = applied)); } drawStructures(); });
+["#sPad", "#sRad", "#sGap"].forEach((id) => $(id).addEventListener("change", drawStructures));
+$("#sFix").onclick = () => { const b = sState(); const c = comps.find((x) => JSON.stringify(copies[x.id]) !== JSON.stringify(b)); if (c) copies[c.id] = b; drawStructures(); };
+drawStructures();
+
+// 3. Using a structure
+const sOpts = [
+  { id: "size", name: "Size", values: ["XS", "S", "M", "L", "XL"], mode: "follow", follow: "Size" },
+  { id: "rounding", name: "Rounding", values: ["Default", "Full"], mode: "include" },
+  { id: "padding", name: "Padding", values: ["Default", "Uniform", "None"], mode: "fix", fix: "Default", when: "Uniform when Icon only" },
+  { id: "density", name: "Density", values: ["Compact", "Regular", "Spacious"], mode: "include" },
+];
+const MODES = { include: "Include: becomes a property", fix: "Fix: locked", follow: "Follow: driven by a property" };
+function drawComp() {
+  const box = $("#cOpts"); box.innerHTML = "";
+  for (const o of sOpts) {
+    const row = el("div", { class: "opt-row" });
+    row.append(el("strong", {}, o.name));
+    const s = el("select"); Object.entries(MODES).forEach(([k, v]) => s.append(new Option(v.split(":")[0], k, false, o.mode === k))); s.onchange = () => { o.mode = s.value; drawComp(); };
+    row.append(s);
+    let d = MODES[o.mode].split(": ")[1];
+    if (o.mode === "fix") { const f = el("select"); o.values.forEach((v) => f.append(new Option(v, v, false, o.fix === v))); f.onchange = () => { o.fix = f.value; drawComp(); }; const w = el("span"); w.append(f, el("span", { class: "note" }, o.when && o.fix === "Default" ? ` · ${o.when}` : "")); row.append(w); }
+    else row.append(el("span", { class: "note" }, o.mode === "follow" ? `← Size` : d));
+    box.append(row);
+  }
+  $("#cSlots").innerHTML = `<div class="opt-row"><strong>Icon</strong><span class="pill on">Exposed</span><span></span></div><div class="opt-row"><strong>Label</strong><span class="pill on">Exposed</span><span></span></div><div class="opt-row"><strong>Hold icon</strong><span class="pill">Local</span><span></span></div>`;
+  const props = [];
+  sOpts.forEach((o) => { if (o.mode === "include") props.push(`<span class="tag t-struct">structure</span> ${o.name}`); });
+  if (sOpts[0].mode === "follow") props.push("<span class='tag t-comp'>own</span> Size");
+  props.push("<span class='tag t-comp'>own</span> Quiet", "<span class='tag t-comp'>own</span> Static color", "<span class='tag t-comp'>slot</span> Icon, Label", "<span class='tag t-rule'>meaning</span> Selectable");
+  $("#cProps").innerHTML = props.map((p) => `<div class="opt-row" style="grid-template-columns:1fr">${p}</div>`).join("");
+  const saved = { layers: [{ kind: "structure", structure: "base", settings: Object.fromEntries(sOpts.map((o) => [o.id, o.mode === "fix" ? { mode: "fix", value: o.fix.toLowerCase() } : o.mode === "follow" ? { mode: "follow", property: "size" } : { mode: "include" }])) }], properties: ["size", "quiet", "static-color"], differences: ["when quiet: /base background → none"], exceptions: [], notAllowed: [] };
+  $("#cSaved").textContent = JSON.stringify(saved, null, 2);
+}
+drawComp();
+
+// 4. Size generators
+const SIZES = [["XS", -2], ["S", -1], ["M", 0], ["L", 1], ["XL", 2], ["XXL", 3]];
+$("#gSize").innerHTML = SIZES.slice(0, 5).map(([s, o]) => `<button data-v="${o}" ${s === "M" ? 'aria-pressed="true"' : ""}>${s}</button>`).join("");
+function drawGen() {
+  const base = +$("#gBase").value || 32, ratio = +$("#gRatio").value, size = +segVal("#gSize"), den = +segVal("#gDen");
+  const steps = []; for (let o = -3; o <= 4; o++) steps.push([o, Math.round(base * ratio ** o)]);
+  const target = size + den, max = Math.max(...steps.map((s) => s[1]));
+  $("#gBars").innerHTML = steps.map(([o, v]) => `<div class="bar ${o === target ? "hit" : ""}"><strong>${v}</strong><div class="b" style="height:${(v / max) * 130}px"></div><span>${o > 0 ? "+" : ""}${o}</span></div>`).join("");
+  const sizeName = SIZES.find((s) => s[1] === size)[0], val = Math.round(base * ratio ** target);
+  $("#gTrace").innerHTML = `<li><span class="tag t-found">Foundation</span> ${base} × ${ratio}</li><li><span class="tag t-rule">Generator</span> ${sizeName} → ${size}</li><li><span class="tag t-rule">Density</span> ${den > 0 ? "+" : ""}${den}</li><li class="won">${val}px</li>`;
+}
+seg("#gSize", drawGen); seg("#gDen", drawGen);
+["#gBase", "#gRatio"].forEach((id) => $(id).addEventListener("input", drawGen));
+drawGen();
+
+// 5. Interaction colors
+const GRAY = [["25", "#ffffff"], ["50", "#f8f8f8"], ["75", "#f3f3f3"], ["100", "#e9e9e9"], ["200", "#e1e1e1"], ["300", "#dadada"], ["400", "#c6c6c6"], ["500", "#8f8f8f"], ["600", "#717171"], ["700", "#505050"], ["800", "#292929"], ["900", "#131313"]];
+const idx = (n) => GRAY.findIndex((g) => g[0] === n);
+const INT_OFF = { default: 0, hover: 1, focus: 1, down: 2 };
+function drawColor() {
+  const it = segVal("#iInt"), sel = $("#iSel").checked, dis = $("#iDis").checked, quiet = $("#iQuiet").checked;
+  const tr = [];
+  let bgStyle = quiet ? { name: "Quiet background", anchor: null } : { name: "Neutral background", anchor: "100" };
+  let txStyle = { name: "Neutral text", anchor: "800" };
+  tr.push(`<span class="tag t-style">Style</span> ${bgStyle.anchor ? `gray-${bgStyle.anchor}` : "transparent"} / gray-800`);
+  if (sel && !dis) { bgStyle = { name: "Selected background", anchor: "800" }; txStyle = { name: "Selected text", anchor: "25" }; tr.push(`<span class="tag t-rule">Selected</span> swap styles`); }
+  else if (sel && dis) tr.push(`<span class="lost">Selected</span>`);
+  let bg = bgStyle.anchor ? idx(bgStyle.anchor) : -1, tx = idx(txStyle.anchor);
+  if (dis) { bg = quiet ? -1 : idx("100"); tx = idx("400"); tr.push(`<span class="tag t-rule">Disabled</span> wins`); if (it !== "default") tr.push(`<span class="lost">${it}</span>`); }
+  else {
+    const off = INT_OFF[it];
+    if (bg === -1 && off) { bg = idx("100") + off - 1; tr.push(`<span class="tag t-rule">${it}</span> gray-100 +${off - 1}`); }
+    else if (off) { bg = Math.min(bg + off, GRAY.length - 1); tr.push(`<span class="tag t-rule">${it}</span> +${off}`); }
+  }
+  const bgHex = bg === -1 ? "transparent" : GRAY[bg][1], txHex = GRAY[tx][1];
+  const b = $("#iBtn"); b.style.background = bgHex; b.style.color = txHex; b.style.boxShadow = it === "focus" && !dis ? "0 0 0 2px #fff, 0 0 0 4px #3b63fb" : "none";
+  $("#iSum").innerHTML = `${bg === -1 ? "transparent" : "gray-" + GRAY[bg][0]} / gray-${GRAY[tx][0]}`;
+  $("#iScale").innerHTML = GRAY.map(([n, h], i) => `<div class="${i === bg ? "mark-bg" : ""} ${i === tx ? "mark-tx" : ""}" style="background:${h};color:${i > 6 ? "#fff" : "#333"}">${n}</div>`).join("");
+  $("#iTrace").innerHTML = tr.map((t) => `<li>${t}</li>`).join("");
+}
+["#iSel", "#iDis", "#iQuiet"].forEach((id) => $(id).addEventListener("change", drawColor));
+seg("#iInt", drawColor); drawColor();
+const todaySnippet = `"fill": [
+  { "when": { "options": { "isQuiet": true } }, "value": "transparent" },
+  { "when": { "options": { "isQuiet": true }, "facets": { "disabled": "true" } },
+    "priority": 11, "value": "transparent" },
+  { "when": { "options": { "isQuiet": false } }, "relationship": {…background} },
+  { "when": { "options": { "staticColor": ["black","white"] },
+              "facets": { "disabled": "false" } }, "relationship": {…} },
+  { "when": { "facets": { "disabled": "false", "selected": "selected" } }, … },
+  { "when": { "facets": { "disabled": "false", "pending": "true" } }, … },
+  { "when": { "options": { "isQuiet": true }, "facets": { "disabled": "false",
+      "selected": "unselected", "pending": "false", "hovered": "true" } }, … },
+  { … "pressed": "true" … },
+  { … "focusVisible": "true" … }
+]`;
+$("#iToday").innerHTML = todaySnippet.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/("priority": 11|"pending"|"hovered"|"pressed"|"focusVisible"|"selected": "unselected"|"facets")/g, '<span class="hl">$1</span>');
+
+// 6. Resolution
+function drawRes() {
+  const icon = $("#rIcon").checked, quiet = $("#rQuiet").checked, sel = $("#rSel").checked, den = +$("#rDen").value;
+  const padScale = [4, 8, 12, 16, 20], padName = ["spacing-75", "spacing-100", "spacing-200", "spacing-300", "spacing-400"];
+  let p = 2; // spacing-200
+  const rows = [];
+  const add = (name, pad, bgv, active) => rows.push({ name, pad, bgv, active });
+  const S = "<span class='skip'>—</span>";
+  add("Structure", `${padName[p]}`, S, true);
+  if (icon) { p = 1; add("Structure option", `<span class="won">Uniform → ${padName[p]}</span>`, S, true); }
+  else add("Structure option", S, S, false);
+  add("Component default", S, S, false);
+  add("Option differences", S, S, false);
+  add("Exceptions", S, S, false);
+  const before = p; p = Math.max(0, Math.min(4, p + den));
+  add("Density", den ? `<span class="won">${padName[p]}</span> <span class="lost">${padName[before]}</span>` : S, S, !!den);
+  let bgCell;
+  if (sel && quiet) bgCell = `<span class="won">Selected</span> <span class="lost">Quiet</span>`;
+  else if (sel) bgCell = `<span class="won">Selected</span> <span class="lost">Neutral</span>`;
+  else if (quiet) bgCell = `<span class="won">Quiet</span> <span class="lost">Neutral</span>`;
+  else bgCell = `<span class="won">Neutral</span>`;
+  add("Appearance rules", S, bgCell, true);
+  $("#rStack").innerHTML = rows.map((r, i) => `<div class="step ${r.active ? "active" : ""}"><span class="n">${i + 1}</span><span>${r.name}</span><span>${r.pad}</span><span>${r.bgv}</span></div>`).join("");
+}
+["#rIcon", "#rQuiet", "#rSel", "#rDen"].forEach((id) => $(id).addEventListener("change", drawRes));
+drawRes();
+
+// 7. Gaps
+const gaps = [["legacyKey pins", 588], ["Naming exceptions", 275], ["Component layout tokens", 242], ["Typed priorities", 56]];
+const gmax = Math.max(...gaps.map((g) => g[1]));
+$("#gapBars").innerHTML = gaps.map(([n, v]) => `<div class="hbar"><span>${n}</span><div class="track"><div class="fill" style="width:${(v / gmax) * 100}%"></div></div><strong>${v}</strong></div>`).join("");
+$("#vocab").innerHTML = [["hovered", "hover", "Interaction"], ["pressed", "down", "Interaction"], ["focusVisible", "focus", "Interaction"], ["pending", "loading", "Interactive context"], ["selected: selected / unselected", "selected (on or off)", "Interactive context"], ["disabled: \"true\" / \"false\"", "disabled", "Interactive context"], ["fill", "background color", "property"]].map((r) => `<tr><td><code>${r[0]}</code></td><td><strong>${r[1]}</strong></td><td>${r[2]}</td></tr>`).join("");
+$("#side").innerHTML = [
+  ["Padding source", "Each recipe", "One structure binding"],
+  ["Change all padding", "Edit every recipe", "Edit once"],
+  ["Hover color", "Repeated per component", "One rule"],
+  ["Tie-breaks", "Typed priority", "Rule order"],
+  ["Sizes", "Token per size", "Generator"],
+  ["Booleans", "Visibility only", "Any difference"],
+  ["Odd combos", "Mixed into conditions", "Named exceptions"],
+  ["Names", "Pins + exceptions", "Generated"],
+].map((r) => `<tr><td><strong>${r[0]}</strong></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("");
+</script>
+</body>
+</html>
