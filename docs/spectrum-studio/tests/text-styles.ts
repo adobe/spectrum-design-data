@@ -109,7 +109,7 @@ for (const [name, weight, color, metric] of definitions) {
     `${metric}-unitlessLineHeight`,
   );
   const colorBinding = recipe.appearance.color;
-  assert(colorBinding.kind === "single");
+  assert(colorBinding?.kind === "single");
   const referenceId = colorBinding.binding.$ref;
   assert(typeof referenceId === "string");
   assert.equal(

@@ -133,8 +133,8 @@ reviewField(
 reviewField(
   "Removed token",
   (snapshot) => {
-    const [id, edit] = Object.entries(snapshot.browserTokenEdits)[0];
-    snapshot.browserTokenEdits[id] = { ...edit, removed: true };
+    const [id, edit] = Object.entries(snapshot.browserTokenEdits!)[0];
+    snapshot.browserTokenEdits![id] = { ...edit, removed: true };
   },
   (field) => field.address?.path.at(-1) === "removed",
 );
@@ -438,9 +438,9 @@ assert.equal(
 const lifecycleProjection = structuredClone(withDeprecations);
 lifecycleProjection.taxonomy!.categories[0].lifecycle = { deprecated: true };
 const [removedId, removedEdit] = Object.entries(
-  lifecycleProjection.browserTokenEdits,
+  lifecycleProjection.browserTokenEdits!,
 )[0];
-lifecycleProjection.browserTokenEdits[removedId] = {
+lifecycleProjection.browserTokenEdits![removedId] = {
   ...removedEdit,
   removed: true,
 };

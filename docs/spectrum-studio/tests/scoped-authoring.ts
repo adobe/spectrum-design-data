@@ -455,7 +455,7 @@ const editedStyle = {
   appearance: {
     ...selected.appearance,
     color:
-      selected.appearance.color.kind === "families"
+      selected.appearance.color?.kind === "families"
         ? { ...selected.appearance.color, scaleIndex: 400 }
         : { kind: "single" as const, binding: { value: "#456789" } },
   },
