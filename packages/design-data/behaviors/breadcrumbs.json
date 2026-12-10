@@ -63,6 +63,19 @@
         }
       },
       "emit": "change"
+    },
+    {
+      "on": "menu.dismiss",
+      "guard": {
+        "facet": "open",
+        "is": "true"
+      },
+      "do": {
+        "set": {
+          "isOpen": false
+        }
+      },
+      "emit": "change"
     }
   ],
   "collection": {

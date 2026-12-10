@@ -519,6 +519,28 @@
       ]
     },
     {
+      "name": "Escape inside the open menu closes only the menu",
+      "start": {
+        "isOpen": true,
+        "composed": {
+          "menu": {
+            "selectionMode": "none",
+            "items": [{}, {}, { "isDisabled": true }],
+            "focused": 0
+          }
+        }
+      },
+      "steps": [{ "intent": "dismiss", "in": "menu" }],
+      "expect": [
+        {
+          "after": 1,
+          "facets": { "open": "false" },
+          "aria": { "aria-expanded": "false" },
+          "emit": [{ "menu.dismiss": {} }, { "change": { "isOpen": false } }]
+        }
+      ]
+    },
+    {
       "name": "the open menu navigates its own items and skips a disabled one",
       "start": {
         "isOpen": true,

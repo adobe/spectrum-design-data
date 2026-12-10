@@ -136,20 +136,6 @@
               "attribute": "background",
               "part": "control"
             }
-          },
-          {
-            "when": {
-              "facets": {
-                "checked": "checked",
-                "disabled": "true"
-              }
-            },
-            "relationship": {
-              "property": "color",
-              "attribute": "background",
-              "part": "control"
-            },
-            "priority": 10
           }
         ],
         "stroke": [
