@@ -547,9 +547,6 @@
       "component": "swatch",
       "part": "icon",
       "property": "color",
-      "options": {
-        "isDisabled": true
-      },
       "attribute": "content"
     },
     "context": "Disabled icon",
@@ -608,7 +605,8 @@
       "part": "icon",
       "property": "color",
       "options": {
-        "value": "mixed"
+        "value": "mixed",
+        "isDisabled": false
       },
       "attribute": "content"
     },
