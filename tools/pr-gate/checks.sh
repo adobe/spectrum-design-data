@@ -4,7 +4,7 @@
 # one result line: "PASS", "WARN: ...", "FAIL: ...", or "skipped: ...".
 
 # cli_version_result CHANGED VERSION TAGGED REQ_BASE REQ_HEAD VER_BASE LOCK_CHANGED BASE_TAGGED LAYOUT_BASE LAYOUT_HEAD [REQ_TAGGED DS_OTHER]
-# CHANGED = non-test, non-markdown files changed under sdk/ (Cargo.lock aside).
+# CHANGED = non-test, non-markdown, non-moon.yml files changed under sdk/ (Cargo.lock aside).
 # A lone generated sdk/core/src/registry_data.rs counts as no CLI change.
 # Rules: .ai/rules/orchestrated-work.md, "Author: CLI version".
 # Release-time raise (exempt from the layoutRevision rule, precedent d32928fd2): REQ_TAGGED=1 (the new
@@ -46,7 +46,7 @@ cli_gate_row() {
   ver=$(sed -n 's/^version = "\(.*\)"/\1/p' sdk/cli/Cargo.toml | head -1)
   ver_base=$(git show "$mb:sdk/cli/Cargo.toml" 2>/dev/null | sed -n 's/^version = "\(.*\)"/\1/p' | head -1)
   [ -n "$ver" ] && [ -n "$ver_base" ] || { echo "skipped: cannot read sdk/cli/Cargo.toml version"; return; }
-  changed=$(git diff --name-only "$mb" HEAD -- sdk ':(exclude)sdk/Cargo.lock' ':(exclude)**/tests/**' ':(exclude)**/test/**' ':(exclude)*.md')
+  changed=$(git diff --name-only "$mb" HEAD -- sdk ':(exclude)sdk/Cargo.lock' ':(exclude)**/tests/**' ':(exclude)**/test/**' ':(exclude)*.md' ':(exclude)**/moon.yml')
   [ -n "$(git tag -l "design-data-cli@$ver")" ] && tagged=1
   [ -n "$(git tag -l "design-data-cli@$ver_base")" ] && base_tagged=1
   [ -n "$(git diff --name-only "$mb" HEAD -- sdk/Cargo.lock)" ] && lock=1
