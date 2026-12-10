@@ -31,8 +31,7 @@ import {
   selectedStyleIdAtom,
 } from "../../features/styles/state";
 import { selectedStructureIdAtom } from "../../features/structures/documentState";
-import { rulesTabAtom } from "../../state/view/logicView";
-import { rulePresentation } from "../../features/logic/rulePresentation";
+import { showRuleTypeAtom } from "../../state/view/logicView";
 import {
   subPanelTabSelectionAtom,
   SECTIONS_SUBPANEL_TABS_STATE_KEY,
@@ -90,7 +89,7 @@ export function TaxonomyView() {
   const setStyleType = useSetAtom(selectedStyleTypeAtom);
   const setStyle = useSetAtom(selectedStyleIdAtom);
   const setStructure = useSetAtom(selectedStructureIdAtom);
-  const setRulesTab = useSetAtom(rulesTabAtom);
+  const showRuleType = useSetAtom(showRuleTypeAtom);
   const setFoundation = useSetAtom(subPanelTabSelectionAtom);
   const store = useStore();
   const notify = useNotify();
@@ -149,8 +148,10 @@ export function TaxonomyView() {
       setStructure(reference.structureId ?? null);
       setStructureDetail(Boolean(reference.structureId));
     }
-    if (reference.ruleType)
-      setRulesTab(rulePresentation(reference.ruleType).type);
+    if (reference.ruleType) {
+      showRuleType(reference.ruleType);
+      return;
+    }
     setPage(destination);
   }
   function remove(base: TaxonomyDocument, categoryId: string, termId?: string) {

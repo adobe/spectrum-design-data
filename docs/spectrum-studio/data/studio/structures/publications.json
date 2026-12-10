@@ -5982,9 +5982,7 @@
   {
     "target": {
       "structureId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1001",
-      "path": [
-        "e00f9ed1-95c7-4a81-b8a7-b2600e0a1301"
-      ]
+      "path": []
     },
     "identities": {
       "e00f9ed1-95c7-4a81-b8a7-b2600e0a1403": {

@@ -1,5 +1,6 @@
 // Copyright 2026 Adobe. All rights reserved.
 import assert from "node:assert/strict";
+import { isDeepStrictEqual } from "node:util";
 import { createStore } from "jotai";
 import {
   authoringSnapshotAtom,
@@ -12,6 +13,7 @@ import {
 } from "../src/features/edit-session/state";
 import {
   createElement,
+  elementBindingId,
   elementLabel,
   isStructureElement,
 } from "../src/features/structures/elements";
@@ -44,6 +46,31 @@ import {
 const slot = createElement("slot");
 assert.equal(slot.name, "Slot");
 assert.equal(isStructureElement(slot), true);
+assert.deepEqual(
+  Object.keys(ELEMENT_TYPES).sort(),
+  ["bar", "slot", "text", "uiIcon", "visual", "workflowIcon"],
+  "Structures offer only the generic element kinds; a named part is a slot.",
+);
+assert.equal(
+  isStructureElement({ ...slot, kind: "switch" }),
+  false,
+  "Custom element kinds are rejected.",
+);
+assert.equal(
+  isStructureElement({
+    ...slot,
+    bindings: [
+      {
+        id: elementBindingId(slot.id, "width" as never),
+        slot: "width",
+        family: "size",
+        value: { kind: "number", value: 24, unit: "px" },
+      },
+    ],
+  }),
+  false,
+  "Slots have no size of their own; their fill owns it.",
+);
 assert.equal(isStructureElement({ ...slot, name: "" }), false);
 assert.equal(isStructureElement({ ...slot, name: " " }), false);
 assert.equal(isStructureElement({ ...slot, glyph: "Home" }), false);
@@ -106,6 +133,12 @@ assert.equal(
 );
 const store = createStore();
 const baseline = createDefaultSnapshot();
+for (const structure of baseline.structures!.structures)
+  for (const child of structure.elements ?? [])
+    assert.ok(
+      child.kind === "structureReference" || isStructureElement(child),
+      `${structure.name} has a custom or invalid element (${child.kind}); named parts must be slots.`,
+    );
 const ownerId = baseline.structures!.structures[0].conceptId;
 const before = buildTshirtArtifacts(baseline, "shipped");
 assert.throws(
@@ -198,7 +231,10 @@ assert.ok(
 );
 const reset = restorePath(renamed, edited, nameField.address);
 store.set(restoreAuthoringSnapshotAtom, reset);
-assert.deepEqual(store.get(authoringSnapshotAtom), edited);
+assert.ok(
+  isDeepStrictEqual(store.get(authoringSnapshotAtom), edited),
+  "Resetting the Slot name restores the edited snapshot.",
+);
 store.set(cancelEditAtom);
 assert.ok(
   current() && "name" in current() && current().name === "Selection indicator",
@@ -259,4 +295,7 @@ assert.deepEqual(
   buildTshirtArtifacts(legacySnapshot, "shipped").semantics,
 );
 existingDesign.set(cancelEditAtom);
-assert.deepEqual(existingDesign.get(authoringSnapshotAtom), legacySnapshot);
+assert.ok(
+  isDeepStrictEqual(existingDesign.get(authoringSnapshotAtom), legacySnapshot),
+  "Cancel restores the pre-slot snapshot.",
+);

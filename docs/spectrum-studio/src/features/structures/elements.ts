@@ -44,14 +44,8 @@ export const ELEMENT_TYPES = {
   slot: {
     termId: "cdd2a370-4d10-43ee-b902-7129bedb243e",
     label: "Slot",
-    slots: [
-      "width",
-      "height",
-      "minWidth",
-      "minHeight",
-      "maxWidth",
-      "maxHeight",
-    ],
+    // A slot is a named placeholder; whatever fills it owns its size.
+    slots: [],
   },
 } as const;
 export type ElementKind = keyof typeof ELEMENT_TYPES;

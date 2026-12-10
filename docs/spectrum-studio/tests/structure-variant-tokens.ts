@@ -546,6 +546,8 @@ for (const item of thumbnailCatalog.filter((item) => !item.parentStructureId)) {
   );
   assert(composition.status === "ready", `${item.name} resolves its default.`);
   assert.deepEqual(composition.value.issues, []);
+  // Spacer-only structures (such as Indentation) author no content to show.
+  if (item.elements.length === 0) continue;
   assert(
     composition.value.children.length > 0,
     `${item.name} retains visible default-variation content in its thumbnail.`,

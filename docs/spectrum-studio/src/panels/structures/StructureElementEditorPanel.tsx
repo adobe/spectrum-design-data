@@ -184,11 +184,26 @@ export function StructureElementEditorPanel({
             ),
         )}
       </>
-    ) : element.kind === "slot" ||
-      element.kind === "workflowIcon" ||
-      element.kind === "uiIcon" ? (
-      <>
-        {element.kind === "slot" && (
+    ) : element.kind === "workflowIcon" || element.kind === "uiIcon" ? (
+      <IconSamplePicker
+        selectedIcon={element.glyph as SpectrumIconName}
+        allowedIcons={element.kind === "uiIcon" ? UI_GLYPHS : undefined}
+        isDisabled={isReadOnly}
+        isCompact
+        size="S"
+        onChange={(glyph) => commit(() => onChange({ glyph }))}
+      />
+    ) : undefined;
+  const errorMessage = error && (
+    <div className="structureAppearanceLoose">
+      <EditorIssues heading="Check this element" issues={[error]} />
+    </div>
+  );
+  // A slot is only a named placeholder, so its name is its only setting.
+  const content =
+    element.kind === "slot" ? (
+      <div className="designAppearance">
+        <div className="structureAppearanceLoose structureEditorFields">
           <EditableTextField
             size="S"
             label="Slot name"
@@ -200,66 +215,54 @@ export function StructureElementEditorPanel({
                 commit(() => onChange({ name: slotName }));
             }}
           />
-        )}
-        {(element.kind === "workflowIcon" || element.kind === "uiIcon") && (
-          <IconSamplePicker
-            selectedIcon={element.glyph as SpectrumIconName}
-            allowedIcons={element.kind === "uiIcon" ? UI_GLYPHS : undefined}
-            isDisabled={isReadOnly}
-            isCompact
-            size="S"
-            onChange={(glyph) => commit(() => onChange({ glyph }))}
-          />
-        )}
-      </>
-    ) : undefined;
-  const content = (
-    <div className="designAppearance">
-      <AppearanceControls
-        fields={fields}
-        sizingLayout="individual"
-        isReadOnly={isReadOnly}
-        header={header}
-        layoutControls={
-          element.kind === "bar" ? (
-            <Picker
-              size="S"
-              label="Orientation"
-              selectedKey={element.orientation}
-              isDisabled={isReadOnly}
-              onSelectionChange={(key) => {
-                if (typeof key === "string")
-                  commit(() => onChange({ orientation: key }));
-              }}
-            >
-              <PickerItem id={STRUCTURE_TERM_IDS.horizontal}>
-                Horizontal
-              </PickerItem>
-              <PickerItem id={STRUCTURE_TERM_IDS.vertical}>Vertical</PickerItem>
-            </Picker>
-          ) : undefined
-        }
-        onChange={(changes) => {
-          for (const slot of elementSlots(element.kind)) {
-            const value = changes[slot];
-            if (value === undefined) continue;
-            commit(() =>
-              onChange(
-                typeof value === "string" || value === null
-                  ? { slot, referenceId: value }
-                  : { slot, value },
-              ),
-            );
-          }
-        }}
-      />
-      {error && (
-        <div className="structureAppearanceLoose">
-          <EditorIssues heading="Check this element" issues={[error]} />
         </div>
-      )}
-    </div>
-  );
+        {errorMessage}
+      </div>
+    ) : (
+      <div className="designAppearance">
+        <AppearanceControls
+          fields={fields}
+          sizingLayout="individual"
+          isReadOnly={isReadOnly}
+          header={header}
+          layoutControls={
+            element.kind === "bar" ? (
+              <Picker
+                size="S"
+                label="Orientation"
+                selectedKey={element.orientation}
+                isDisabled={isReadOnly}
+                onSelectionChange={(key) => {
+                  if (typeof key === "string")
+                    commit(() => onChange({ orientation: key }));
+                }}
+              >
+                <PickerItem id={STRUCTURE_TERM_IDS.horizontal}>
+                  Horizontal
+                </PickerItem>
+                <PickerItem id={STRUCTURE_TERM_IDS.vertical}>
+                  Vertical
+                </PickerItem>
+              </Picker>
+            ) : undefined
+          }
+          onChange={(changes) => {
+            for (const slot of elementSlots(element.kind)) {
+              const value = changes[slot];
+              if (value === undefined) continue;
+              commit(() =>
+                onChange(
+                  typeof value === "string" || value === null
+                    ? { slot, referenceId: value }
+                    : { slot, value },
+                ),
+              );
+            }
+          }}
+        />
+        {errorMessage}
+      </div>
+    );
   return embedded ? (
     content
   ) : (

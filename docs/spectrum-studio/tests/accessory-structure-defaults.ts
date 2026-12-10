@@ -81,7 +81,7 @@ const workflow = catalog.find(
   (structure) => structure.name === "Accessory workflow item",
 )!;
 assert.ok(accessory && item && workflow);
-assert.equal(topLevelStructures(catalog).length, 4);
+assert.equal(topLevelStructures(catalog).length, 5);
 assert.equal(item.parentStructureId, accessory.conceptId);
 assert.equal(workflow.parentStructureId, accessory.conceptId);
 const editor = structureEditor(accessory);

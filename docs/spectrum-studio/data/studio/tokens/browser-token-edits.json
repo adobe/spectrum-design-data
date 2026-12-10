@@ -11497,5 +11497,89 @@
         }
       }
     }
+  },
+  "af403c5f-9873-4dbf-a3fb-86dcee71b922": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "ae546274-8920-84b4-9ae0-8bc3d62562ea",
+        "conceptId": "af403c5f-9873-4dbf-a3fb-86dcee71b922",
+        "rows": {
+          "[]": "e8f43182-8b32-4b7b-8cf4-1538ca380a4e",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "db5dbec7-e8c3-4861-bbf5-477c5a89c0b2"
+        }
+      }
+    }
+  },
+  "07179725-d85a-4e05-bf93-da8ce15eeb41": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "7579c6be-2ffe-8d1e-bf80-2598c85f0797",
+        "conceptId": "07179725-d85a-4e05-bf93-da8ce15eeb41",
+        "rows": {
+          "[]": "f77a0cc2-5fd1-46b2-8e9a-b40b736fb259",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "3f3314f2-da06-41ad-ba0e-c66fd0ef5a6a"
+        }
+      }
+    }
+  },
+  "fa5cef65-7c7a-4cde-afd4-9c1d709d5288": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "ea9649d6-ef74-8bb0-9408-8b78dfe42f8c",
+        "conceptId": "fa5cef65-7c7a-4cde-afd4-9c1d709d5288",
+        "rows": {
+          "[]": "0f5d97f1-5f9d-41c9-b21f-829e87777a28",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "e61e3492-fdc5-4619-9ad2-d64f93c21815"
+        }
+      }
+    }
+  },
+  "9235af3f-467b-4e75-bccb-d8dff5a5142d": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "8d0a401e-4a93-8480-979e-871dc329b5a4",
+        "conceptId": "9235af3f-467b-4e75-bccb-d8dff5a5142d",
+        "rows": {
+          "[]": "632fab8c-21c8-4796-964c-9c7b579694aa",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "a0d45b1b-1590-412c-8ba5-e889d9b90a34"
+        }
+      }
+    }
+  },
+  "be99fcd9-34a6-4623-8c1a-d189942edbca": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "eb365ef8-2d02-898f-8929-76f97729dda5",
+        "conceptId": "be99fcd9-34a6-4623-8c1a-d189942edbca",
+        "rows": {
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "7904d5b8-0538-4843-860c-018a1de8ece9",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "f4fb1c9e-49c5-47b2-81f7-ef8c881236a5"
+        }
+      }
+    }
+  },
+  "4b858670-e3e1-4e4f-9f4c-3d06e3289e96": {
+    "values": {},
+    "authoring": {
+      "assignments": {},
+      "identity": {
+        "sourceId": "49741314-9fb2-8934-b4e5-fac4fcfadda8",
+        "conceptId": "4b858670-e3e1-4e4f-9f4c-3d06e3289e96",
+        "rows": {
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "7e0d1a08-2e43-4663-a7dd-f7f4687378c1",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "3bdcd3fd-5cb0-4924-9a9d-6e64ac3bd919"
+        }
+      }
+    }
   }
 }

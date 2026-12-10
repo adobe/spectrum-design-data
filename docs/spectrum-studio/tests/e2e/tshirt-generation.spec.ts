@@ -304,7 +304,7 @@ test("Create a reusable rule, stage an application and enable shared size permut
   await navigate(page, "Rules");
   await page.getByRole("tab", { name: "Generators", exact: true }).click();
   await page.getByRole("button", { name: "Add rule", exact: true }).click();
-  let dialog = page.getByRole("dialog");
+  let dialog = page.getByRole("region", { name: "Rule details", exact: true });
   await dialog
     .getByRole("textbox", { name: "Name", exact: true })
     .fill("Adjacent sizes");
@@ -505,15 +505,13 @@ test("Saved semantics share inspection, pinned export, cache and source-directed
     .toBe(medium.token.uuid);
   await navigate(page, "Rules");
   await page.getByRole("tab", { name: "Generators", exact: true }).click();
+  await page.getByRole("row", { name: "Adjacent sizes", exact: true }).click();
   await page
-    .getByRole("button", { name: "Edit rule Adjacent sizes", exact: true })
-    .click();
-  await page
-    .getByRole("dialog")
+    .getByRole("region", { name: "Rule details", exact: true })
     .getByRole("textbox", { name: /^Large token offset(?: |$)/ })
     .fill("2");
   await page
-    .getByRole("dialog")
+    .getByRole("region", { name: "Rule details", exact: true })
     .getByRole("button", { name: "Save", exact: true })
     .click();
   const large = exported.semantics.find((item) => item.size === "l")!;

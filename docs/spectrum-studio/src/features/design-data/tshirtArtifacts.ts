@@ -78,6 +78,42 @@ import {
 } from "./tshirtProfile";
 import type { TshirtArtifactBundle, TshirtSemanticRow } from "./tshirtTypes";
 import { ELEMENT_CATEGORY_ID } from "../structures/elements";
+import { structureEditor } from "../structures/variants";
+import { hasVariantTokenNaming } from "../option-groups/model";
+import { structureBinding } from "../structures/model";
+
+// A variant property named by a Registry category (such as Density) names its
+// default option, but only on the tokens its other options change.
+export function defaultOptionClassification(
+  structure: Structure,
+  bindingIds: readonly string[],
+) {
+  const editor = structureEditor(structure);
+  let result: Record<string, string | string[]> = {};
+  for (const property of editor.properties) {
+    if (property.kind !== "variant" || !property.categoryId) continue;
+    const fallback = property.options.find(
+      (option) => option.id === property.defaultOptionId,
+    );
+    if (!fallback || !hasVariantTokenNaming(property, fallback)) continue;
+    const varies = property.options.some(
+      (option) =>
+        option.id !== fallback.id &&
+        Object.keys(editor.overrides[option.id]?.slots ?? {}).some((slot) =>
+          bindingIds.includes(
+            structureBinding(structure, slot as StructureSlot)?.id ?? "",
+          ),
+        ),
+    );
+    if (varies)
+      result = {
+        ...result,
+        ...property.classification,
+        ...fallback.classification,
+      };
+  }
+  return result;
+}
 import {
   ELEMENT_NAMING_FIELD,
   TSHIRT_COMPOSITION_PROFILE,
@@ -901,6 +937,19 @@ function buildTshirtBatch(
       });
     for (const group of groupsByStructure.get(structure.conceptId)!) {
       const lead = group.bindings[0].binding;
+      const optionNaming = defaultOptionClassification(
+        structure,
+        group.bindings.map((item) => item.binding.id),
+      );
+      const groupProjection = Object.keys(optionNaming).length
+        ? projectClassification(
+            taxonomy,
+            { ...structureNameClassification(structure), ...optionNaming },
+            "structures",
+          )
+        : namingProjection;
+      if (groupProjection.issues.length)
+        throw new Error(groupProjection.issues.join(" "));
       const runs: {
         context: SourceContext;
         mappings: TshirtVariantMapping[];
@@ -1038,6 +1087,7 @@ function buildTshirtBatch(
           const classification = {
             ...group.classification,
             ...structureNameClassification(structure),
+            ...optionNaming,
             [VARIANT_CATEGORY_IDS.size]: mapping.termId,
           };
           const conceptId = tokenUuid(
@@ -1056,11 +1106,11 @@ function buildTshirtBatch(
             name: {
               ...(facet === "element" && structure.parentStructureId
                 ? Object.fromEntries(
-                    Object.entries(namingProjection.flat).filter(
+                    Object.entries(groupProjection.flat).filter(
                       ([key]) => key !== "structure",
                     ),
                   )
-                : namingProjection.flat),
+                : groupProjection.flat),
               [facet]: structureValue,
               property: group.property,
               ...(group.orientation && { orientation: group.orientation }),
@@ -1205,8 +1255,13 @@ function buildTshirtBatch(
     ),
   );
   for (const token of bundle.tokens) {
-    if (Object.keys(token.name).some((key) => !declared.has(key)))
-      throw new Error("Generated output uses an undeclared name field.");
+    const undeclared = Object.keys(token.name).filter(
+      (key) => !declared.has(key),
+    );
+    if (undeclared.length)
+      throw new Error(
+        `Generated output uses an undeclared name field: ${undeclared.join(", ")}.`,
+      );
     if (
       token.name.structure &&
       !bundle.vocabulary.structures.some(

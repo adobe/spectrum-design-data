@@ -1567,26 +1567,36 @@
         }
       },
       {
-        "id": "20881a2d-02ff-89b3-8acd-fa5c73903a0b",
+        "id": "6726f6a2-f613-847c-8b40-b4f15de34e88",
         "classification": {
-          "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a": "995ee216-3c2a-4269-bd5c-a3a9b474ead7"
+          "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a": "b07988e3-0510-4bf5-a531-86ea718b1103",
+          "b07988e3-0510-4bf5-a531-86ea718b1000": "b07988e3-0510-4bf5-a531-86ea718b1203"
         },
-        "$ref": "9a6ac9cd-6487-83eb-b395-b5bb3044537c"
+        "$ref": "8f8c380e-aed9-8c8e-bf16-5c321838ada3"
+      },
+      {
+        "id": "3a0d4b6d-6c64-890b-a11e-ee2b8bd99868",
+        "classification": {
+          "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a": "b07988e3-0510-4bf5-a531-86ea718b1103",
+          "b07988e3-0510-4bf5-a531-86ea718b1000": "b07988e3-0510-4bf5-a531-86ea718b1205"
+        },
+        "$ref": "8f8c380e-aed9-8c8e-bf16-5c321838ada3"
       }
     ],
     "generation": {
       "sizeTermIds": [
-        "b07988e3-0510-4bf5-a531-86ea718b1502",
-        "b07988e3-0510-4bf5-a531-86ea718b1503"
+        "b07988e3-0510-4bf5-a531-86ea718b1501",
+        "b07988e3-0510-4bf5-a531-86ea718b1502"
       ],
       "applications": [
         {
-          "id": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1204",
-          "ruleId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1103",
+          "id": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1203",
+          "ruleId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1102",
           "targets": {
             "kind": "custom",
             "bindingIds": [
-              "20881a2d-02ff-89b3-8acd-fa5c73903a0b"
+              "6726f6a2-f613-847c-8b40-b4f15de34e88",
+              "3a0d4b6d-6c64-890b-a11e-ee2b8bd99868"
             ]
           }
         }
@@ -1595,15 +1605,21 @@
         "categoryId": "b07988e3-0510-4bf5-a531-86ea718b1003",
         "termId": "8de84d9d-f5b9-41fb-a714-1a64e970aca1",
         "classification": {
+          "9e71a9cf-5039-4c1e-b61c-0dcf20b452a6": "e1285972-6697-4aa3-8dcb-fb2f3dd9aaae",
           "b07988e3-0510-4bf5-a531-86ea718b1003": "8de84d9d-f5b9-41fb-a714-1a64e970aca1"
         }
       }
     },
     "elements": [
       {
+        "id": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1305",
+        "kind": "structureReference",
+        "structureId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1006"
+      },
+      {
         "id": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1301",
         "kind": "structureReference",
-        "structureId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1002"
+        "structureId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1003"
       }
     ],
     "options": [
@@ -1687,31 +1703,6 @@
         ]
       },
       {
-        "id": "2a81053c-455c-4e42-8e82-1f51b069c921",
-        "kind": "variant",
-        "name": {
-          "name": "Indentation distance"
-        },
-        "classification": {},
-        "defaultOptionId": "f060b498-a51a-4bbb-bb95-bef5748119f1",
-        "values": [
-          {
-            "id": "f060b498-a51a-4bbb-bb95-bef5748119f1",
-            "name": {
-              "name": "Medium"
-            },
-            "classification": {}
-          },
-          {
-            "id": "852cdaab-8192-46f4-a9cc-4ad99aece1fd",
-            "name": {
-              "name": "Large"
-            },
-            "classification": {}
-          }
-        ]
-      },
-      {
         "id": "f12bf875-d06d-49c2-9134-676fb88ab8e7",
         "kind": "boolean",
         "name": "Drag handle",
@@ -1754,10 +1745,16 @@
           "structureId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1001",
           "path": []
         },
+        "when": {
+          "optionId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1401",
+          "valueId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1403"
+        },
         "effect": {
-          "kind": "size",
-          "bindingId": "20881a2d-02ff-89b3-8acd-fa5c73903a0b",
-          "termId": "b07988e3-0510-4bf5-a531-86ea718b1502"
+          "kind": "binding",
+          "bindingId": "6726f6a2-f613-847c-8b40-b4f15de34e88",
+          "selection": {
+            "$ref": "7b3ba018-fae6-8c33-adde-4c99bb2d484c"
+          }
         }
       },
       {
@@ -1766,29 +1763,12 @@
           "path": []
         },
         "when": {
-          "optionId": "2a81053c-455c-4e42-8e82-1f51b069c921",
-          "valueId": "852cdaab-8192-46f4-a9cc-4ad99aece1fd"
-        },
-        "effect": {
-          "kind": "size",
-          "bindingId": "20881a2d-02ff-89b3-8acd-fa5c73903a0b",
-          "termId": "b07988e3-0510-4bf5-a531-86ea718b1503"
-        }
-      },
-      {
-        "target": {
-          "structureId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1001",
-          "path": [
-            "e00f9ed1-95c7-4a81-b8a7-b2600e0a1301"
-          ]
-        },
-        "when": {
           "optionId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1401",
           "valueId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1403"
         },
         "effect": {
           "kind": "binding",
-          "bindingId": "b585507f-27a9-8f33-9e5c-f532c1636fd8",
+          "bindingId": "3a0d4b6d-6c64-890b-a11e-ee2b8bd99868",
           "selection": {
             "$ref": "7b3ba018-fae6-8c33-adde-4c99bb2d484c"
           }
@@ -1797,28 +1777,7 @@
       {
         "target": {
           "structureId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1001",
-          "path": [
-            "e00f9ed1-95c7-4a81-b8a7-b2600e0a1301"
-          ]
-        },
-        "when": {
-          "optionId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1401",
-          "valueId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1403"
-        },
-        "effect": {
-          "kind": "binding",
-          "bindingId": "f0010a53-4cba-859c-979d-b8b52119adbf",
-          "selection": {
-            "$ref": "7b3ba018-fae6-8c33-adde-4c99bb2d484c"
-          }
-        }
-      },
-      {
-        "target": {
-          "structureId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1001",
-          "path": [
-            "e00f9ed1-95c7-4a81-b8a7-b2600e0a1301"
-          ]
+          "path": []
         },
         "when": {
           "optionId": "4b966739-2941-4903-b641-a66a4d2b65c6",
@@ -1826,7 +1785,22 @@
         },
         "effect": {
           "kind": "binding",
-          "bindingId": "b585507f-27a9-8f33-9e5c-f532c1636fd8",
+          "bindingId": "6726f6a2-f613-847c-8b40-b4f15de34e88",
+          "selection": null
+        }
+      },
+      {
+        "target": {
+          "structureId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1001",
+          "path": []
+        },
+        "when": {
+          "optionId": "4b966739-2941-4903-b641-a66a4d2b65c6",
+          "valueId": "a9c07331-86bf-47e7-a301-64e169ddd9a4"
+        },
+        "effect": {
+          "kind": "binding",
+          "bindingId": "3a0d4b6d-6c64-890b-a11e-ee2b8bd99868",
           "selection": null
         }
       },
@@ -1835,24 +1809,6 @@
           "structureId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1001",
           "path": [
             "e00f9ed1-95c7-4a81-b8a7-b2600e0a1301"
-          ]
-        },
-        "when": {
-          "optionId": "4b966739-2941-4903-b641-a66a4d2b65c6",
-          "valueId": "a9c07331-86bf-47e7-a301-64e169ddd9a4"
-        },
-        "effect": {
-          "kind": "binding",
-          "bindingId": "f0010a53-4cba-859c-979d-b8b52119adbf",
-          "selection": null
-        }
-      },
-      {
-        "target": {
-          "structureId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1001",
-          "path": [
-            "e00f9ed1-95c7-4a81-b8a7-b2600e0a1301",
-            "e00f9ed1-95c7-4a81-b8a7-b2600e0a1304"
           ]
         },
         "when": {
@@ -1869,8 +1825,7 @@
         "target": {
           "structureId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1001",
           "path": [
-            "e00f9ed1-95c7-4a81-b8a7-b2600e0a1301",
-            "e00f9ed1-95c7-4a81-b8a7-b2600e0a1304"
+            "e00f9ed1-95c7-4a81-b8a7-b2600e0a1301"
           ]
         },
         "when": {
@@ -1888,7 +1843,6 @@
           "structureId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1001",
           "path": [
             "e00f9ed1-95c7-4a81-b8a7-b2600e0a1301",
-            "e00f9ed1-95c7-4a81-b8a7-b2600e0a1304",
             "e00f9ed1-95c7-4a81-b8a7-b2600e0a1302"
           ]
         },
@@ -1904,7 +1858,6 @@
           "structureId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1001",
           "path": [
             "e00f9ed1-95c7-4a81-b8a7-b2600e0a1301",
-            "e00f9ed1-95c7-4a81-b8a7-b2600e0a1304",
             "e00f9ed1-95c7-4a81-b8a7-b2600e0a1302"
           ]
         },
@@ -1920,7 +1873,6 @@
           "structureId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1001",
           "path": [
             "e00f9ed1-95c7-4a81-b8a7-b2600e0a1301",
-            "e00f9ed1-95c7-4a81-b8a7-b2600e0a1304",
             "e00f9ed1-95c7-4a81-b8a7-b2600e0a1303"
           ]
         },
@@ -1936,7 +1888,6 @@
           "structureId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1001",
           "path": [
             "e00f9ed1-95c7-4a81-b8a7-b2600e0a1301",
-            "e00f9ed1-95c7-4a81-b8a7-b2600e0a1304",
             "e00f9ed1-95c7-4a81-b8a7-b2600e0a1303"
           ]
         },
@@ -1952,7 +1903,6 @@
           "structureId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1001",
           "path": [
             "e00f9ed1-95c7-4a81-b8a7-b2600e0a1301",
-            "e00f9ed1-95c7-4a81-b8a7-b2600e0a1304",
             "e00f9ed1-95c7-4a81-b8a7-b2600e0a1303"
           ]
         },
@@ -1968,7 +1918,6 @@
           "structureId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1001",
           "path": [
             "e00f9ed1-95c7-4a81-b8a7-b2600e0a1301",
-            "e00f9ed1-95c7-4a81-b8a7-b2600e0a1304",
             "e00f9ed1-95c7-4a81-b8a7-b2600e0a1303"
           ]
         },
@@ -1982,11 +1931,14 @@
     ]
   },
   {
-    "conceptId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1002",
-    "name": "Vertical padding",
+    "conceptId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1006",
+    "name": {
+      "categoryId": "b07988e3-0510-4bf5-a531-86ea718b1003",
+      "termId": "5d0c6a51-7e2b-4c8e-9f3a-2b1d4e6f8a90"
+    },
     "bindings": [
       {
-        "id": "9dab4ed4-821e-8372-b273-9d6209fec686",
+        "id": "f92301cd-fa9d-8324-aa47-d2415d8609b8",
         "classification": {
           "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a": "b07988e3-0510-4bf5-a531-86ea718b1100"
         },
@@ -1996,7 +1948,7 @@
         }
       },
       {
-        "id": "8319d70e-8252-8856-b580-025f6cb9f4a7",
+        "id": "a678cea9-05b5-8891-9fdb-e4123662679d",
         "classification": {
           "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a": "b07988e3-0510-4bf5-a531-86ea718b1101"
         },
@@ -2006,7 +1958,7 @@
         }
       },
       {
-        "id": "95a66bae-51f8-8f17-a3e1-6b086772be2f",
+        "id": "016c7454-2df2-83d6-997e-d842f31c25aa",
         "classification": {
           "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a": "b07988e3-0510-4bf5-a531-86ea718b1104",
           "b07988e3-0510-4bf5-a531-86ea718b1002": "b07988e3-0510-4bf5-a531-86ea718b1400"
@@ -2017,7 +1969,7 @@
         }
       },
       {
-        "id": "90167f72-3460-8460-80fc-c846212614bf",
+        "id": "beea3508-c05f-899a-bd3a-34ec42c7241e",
         "classification": {
           "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a": "b07988e3-0510-4bf5-a531-86ea718b1104",
           "b07988e3-0510-4bf5-a531-86ea718b1002": "b07988e3-0510-4bf5-a531-86ea718b1401"
@@ -2028,7 +1980,7 @@
         }
       },
       {
-        "id": "89ed2265-8132-8341-9a73-7d7bf0f03fa1",
+        "id": "43eade7f-df9e-8f8e-9bcb-d9ede8e5602f",
         "classification": {
           "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a": "b07988e3-0510-4bf5-a531-86ea718b1105"
         },
@@ -2038,37 +1990,26 @@
         }
       },
       {
-        "id": "b585507f-27a9-8f33-9e5c-f532c1636fd8",
+        "id": "3679caf3-a0a0-8555-9260-14665f5dfe76",
         "classification": {
-          "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a": "b07988e3-0510-4bf5-a531-86ea718b1103",
-          "b07988e3-0510-4bf5-a531-86ea718b1000": "b07988e3-0510-4bf5-a531-86ea718b1203"
+          "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a": "995ee216-3c2a-4269-bd5c-a3a9b474ead7"
         },
-        "$ref": "8f8c380e-aed9-8c8e-bf16-5c321838ada3"
-      },
-      {
-        "id": "f0010a53-4cba-859c-979d-b8b52119adbf",
-        "classification": {
-          "0bb57816-c2eb-4d6c-bfb1-ac5d7520e88a": "b07988e3-0510-4bf5-a531-86ea718b1103",
-          "b07988e3-0510-4bf5-a531-86ea718b1000": "b07988e3-0510-4bf5-a531-86ea718b1205"
-        },
-        "$ref": "8f8c380e-aed9-8c8e-bf16-5c321838ada3"
+        "$ref": "9a6ac9cd-6487-83eb-b395-b5bb3044537c"
       }
     ],
-    "parentStructureId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1001",
     "generation": {
       "sizeTermIds": [
-        "b07988e3-0510-4bf5-a531-86ea718b1501",
-        "b07988e3-0510-4bf5-a531-86ea718b1502"
+        "b07988e3-0510-4bf5-a531-86ea718b1502",
+        "b07988e3-0510-4bf5-a531-86ea718b1503"
       ],
       "applications": [
         {
-          "id": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1203",
-          "ruleId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1102",
+          "id": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1206",
+          "ruleId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1103",
           "targets": {
             "kind": "custom",
             "bindingIds": [
-              "b585507f-27a9-8f33-9e5c-f532c1636fd8",
-              "f0010a53-4cba-859c-979d-b8b52119adbf"
+              "3679caf3-a0a0-8555-9260-14665f5dfe76"
             ]
           }
         }
@@ -2077,21 +2018,68 @@
         "categoryId": "b07988e3-0510-4bf5-a531-86ea718b1003",
         "termId": "8de84d9d-f5b9-41fb-a714-1a64e970aca1",
         "classification": {
-          "9e71a9cf-5039-4c1e-b61c-0dcf20b452a6": "e1285972-6697-4aa3-8dcb-fb2f3dd9aaae",
-          "f65fecd0-3e68-4531-927d-cd52c203c0de": "b9e315d9-ad01-46e4-8371-fa51af88fe53",
           "b07988e3-0510-4bf5-a531-86ea718b1003": "8de84d9d-f5b9-41fb-a714-1a64e970aca1"
         }
       }
     },
-    "elements": [
+    "elements": [],
+    "options": [
       {
-        "id": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1304",
-        "kind": "structureReference",
-        "structureId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1003"
+        "id": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1406",
+        "kind": "variant",
+        "name": {
+          "categoryId": "f65fecd0-3e68-4531-927d-cd52c203c0de"
+        },
+        "classification": {},
+        "defaultOptionId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1407",
+        "values": [
+          {
+            "id": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1407",
+            "name": {
+              "categoryId": "f65fecd0-3e68-4531-927d-cd52c203c0de",
+              "termId": "b9e315d9-ad01-46e4-8371-fa51af88fe53"
+            },
+            "classification": {}
+          },
+          {
+            "id": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1408",
+            "name": {
+              "categoryId": "f65fecd0-3e68-4531-927d-cd52c203c0de",
+              "termId": "6bc36b92-e824-4946-8340-147d5cc95cc5"
+            },
+            "classification": {}
+          }
+        ]
       }
     ],
-    "options": [],
-    "configuration": []
+    "configuration": [
+      {
+        "target": {
+          "structureId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1006",
+          "path": []
+        },
+        "effect": {
+          "kind": "size",
+          "bindingId": "3679caf3-a0a0-8555-9260-14665f5dfe76",
+          "termId": "b07988e3-0510-4bf5-a531-86ea718b1502"
+        }
+      },
+      {
+        "target": {
+          "structureId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1006",
+          "path": []
+        },
+        "when": {
+          "optionId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1406",
+          "valueId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1408"
+        },
+        "effect": {
+          "kind": "size",
+          "bindingId": "3679caf3-a0a0-8555-9260-14665f5dfe76",
+          "termId": "b07988e3-0510-4bf5-a531-86ea718b1503"
+        }
+      }
+    ]
   },
   {
     "conceptId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1003",
@@ -2173,7 +2161,7 @@
         "$ref": "e73426d7-81a5-8985-8502-c00ba3c34475"
       }
     ],
-    "parentStructureId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1002",
+    "parentStructureId": "e00f9ed1-95c7-4a81-b8a7-b2600e0a1001",
     "generation": {
       "sizeTermIds": [
         "b07988e3-0510-4bf5-a531-86ea718b1501",

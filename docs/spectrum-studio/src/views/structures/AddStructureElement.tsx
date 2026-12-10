@@ -1,6 +1,7 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { termLabel } from "../../features/taxonomy/termPresentation";
 import {
+  ActionButton,
   Button,
   Menu,
   MenuItem,
@@ -25,6 +26,8 @@ export interface AddStructureElementProps {
   structures?: readonly Structure[];
   onInsertStructure?: (id: string, index: number) => void;
   onInsertLayout?: (index: number) => void;
+  /** Renders a quiet action button for an accordion header, with this label. */
+  headerLabel?: string;
 }
 export function AddStructureElement({
   index,
@@ -35,6 +38,7 @@ export function AddStructureElement({
   structures = [],
   onInsertStructure,
   onInsertLayout,
+  headerLabel,
 }: AddStructureElementProps) {
   const choices = (
     Object.entries(ELEMENT_TYPES) as [
@@ -49,14 +53,25 @@ export function AddStructureElement({
   });
   return (
     <MenuTrigger isOpen={isOpen} onOpenChange={onOpenChange}>
-      <Button
-        variant="accent"
-        size="S"
-        aria-label={`Add element at position ${index + 1}`}
-        isDisabled={!choices.length && !structures.length}
-      >
-        <Add />
-      </Button>
+      {headerLabel ? (
+        <ActionButton
+          size="S"
+          isQuiet
+          aria-label={headerLabel}
+          isDisabled={!choices.length && !structures.length && !onInsertLayout}
+        >
+          <Add />
+        </ActionButton>
+      ) : (
+        <Button
+          variant="accent"
+          size="S"
+          aria-label={`Add element at position ${index + 1}`}
+          isDisabled={!choices.length && !structures.length}
+        >
+          <Add />
+        </Button>
+      )}
       <Menu
         aria-label="Add element"
         onAction={(key) => {

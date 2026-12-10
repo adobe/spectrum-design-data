@@ -34,9 +34,6 @@ const structures = snapshot.structures!.structures;
 const listItem = structures.find(
   (structure) => structure.name === "List-item",
 )!;
-const verticalPadding = structures.find(
-  (structure) => structure.name === "Vertical padding",
-)!;
 const contentLayout = structures.find(
   (structure) => structure.name === "Content layout",
 )!;
@@ -46,23 +43,30 @@ const contentStart = structures.find(
 const contentEnd = structures.find(
   (structure) => structure.name === "Content end",
 )!;
+const indentationStructure = structures.find(
+  (structure) => structure.name === "Indentation",
+)!;
 assert.ok(
-  listItem && verticalPadding && contentLayout && contentStart && contentEnd,
+  listItem &&
+    contentLayout &&
+    contentStart &&
+    contentEnd &&
+    indentationStructure,
 );
 assert.equal(structures.length, 10);
+// Indentation is its own reusable Structure, independent of List-item options.
+assert.equal(indentationStructure.parentStructureId, undefined);
+// List-item owns its padding directly; there is no "Vertical padding" wrapper.
+assert.ok(
+  !structures.some((structure) => structure.name === "Vertical padding"),
+);
 assert.deepEqual(
   [
-    verticalPadding.parentStructureId,
     contentLayout.parentStructureId,
     contentStart.parentStructureId,
     contentEnd.parentStructureId,
   ],
-  [
-    listItem.conceptId,
-    verticalPadding.conceptId,
-    contentLayout.conceptId,
-    contentLayout.conceptId,
-  ],
+  [listItem.conceptId, contentLayout.conceptId, contentLayout.conceptId],
 );
 assert.ok(
   topLevelStructures(structures).some(
@@ -70,7 +74,7 @@ assert.ok(
   ),
 );
 assert.ok(
-  [verticalPadding, contentLayout, contentStart, contentEnd].every(
+  [contentLayout, contentStart, contentEnd].every(
     (layout) =>
       !topLevelStructures(structures).some(
         (structure) => structure.conceptId === layout.conceptId,
@@ -98,19 +102,41 @@ assert.throws(
     ),
   /containing Structure is unavailable/,
 );
-assert.deepEqual(structureSelection(listItem, "indent"), {
+assert.equal(structureSelection(listItem, "indent"), null);
+assert.deepEqual(structureSelection(indentationStructure, "indent"), {
   $ref: "9a6ac9cd-6487-83eb-b395-b5bb3044537c",
 });
 assert.deepEqual(structureGeneration(listItem).sizeTermIds, [
+  "b07988e3-0510-4bf5-a531-86ea718b1501",
   "b07988e3-0510-4bf5-a531-86ea718b1502",
-  "b07988e3-0510-4bf5-a531-86ea718b1503",
 ]);
 assert.deepEqual(
   listItem.elements?.map((element) => element.kind),
-  ["structureReference"],
+  ["structureReference", "structureReference"],
 );
 assert.ok(isStructureInstance(listItem.elements![0]));
-assert.equal(listItem.elements![0].structureId, verticalPadding.conceptId);
+assert.ok(isStructureInstance(listItem.elements![1]));
+assert.equal(listItem.elements![0].structureId, indentationStructure.conceptId);
+assert.equal(listItem.elements![1].structureId, contentLayout.conceptId);
+assert.deepEqual(
+  structureEditor(indentationStructure).properties.map((property) =>
+    property.kind === "variant"
+      ? [property.name, property.options.map((option) => option.name)]
+      : [property.name],
+  ),
+  [["Density", ["Regular", "Spacious"]]],
+);
+assert.deepEqual(
+  listItem.properties
+    .filter(
+      (binding) => binding.$ref === "8f8c380e-aed9-8c8e-bf16-5c321838ada3",
+    )
+    .map((binding) => binding.id),
+  [
+    "6726f6a2-f613-847c-8b40-b4f15de34e88",
+    "3a0d4b6d-6c64-890b-a11e-ee2b8bd99868",
+  ],
+);
 
 const density = structureEditor(listItem).properties.find(
   (property) => property.kind === "variant" && property.name === "Density",
@@ -121,20 +147,16 @@ assert.deepEqual(
   ["Regular", "Spacious"],
 );
 assert.equal(density.defaultOptionId, density.options[0].id);
-const verticalPath = `/${listItem.elements![0].id}`;
 const spaciousPadding =
-  listItem.editor?.layouts?.[verticalPath].overrides?.[density.options[1].id]
-    ?.slots?.paddingTop;
+  listItem.editor?.overrides?.[density.options[1].id]?.slots?.paddingTop;
 assert.ok(spaciousPadding && "$ref" in spaciousPadding);
 assert.equal(spaciousPadding.$ref, "7b3ba018-fae6-8c33-adde-4c99bb2d484c");
-assert.equal(verticalPadding.editor, undefined);
 assert.deepEqual(
   structureEditor(listItem).properties.map((property) => property.name),
   [
     "Density",
     "Horizontal padding",
     "Vertical padding",
-    "Indentation distance",
     "Drag handle",
     "Selection indicator",
     "Buttons",
@@ -186,13 +208,13 @@ assertTshirtGraph(
   bundle.modeSets,
 );
 const listRows = bundle.semantics.filter((row) =>
-  [listItem, verticalPadding, contentLayout].some(
+  [listItem, contentLayout, indentationStructure].some(
     (structure) => structure.conceptId === row.structureId,
   ),
 );
 // Inner layouts publish as anatomy parts of their owner, never as Structures.
 for (const row of listRows.filter(
-  (item) => item.structureId !== listItem.conceptId,
+  (item) => item.structureId === contentLayout.conceptId,
 )) {
   assert.ok(
     row.token.name.structure === undefined ||
@@ -224,8 +246,8 @@ const expected = [
   ["list-item-padding-vertical-medium-regular", 4, 5],
   ["list-item-padding-vertical-small-spacious", 8, 10],
   ["list-item-padding-vertical-medium-spacious", 8, 10],
-  ["list-ui-icon-size-medium", 10, 13],
-  ["list-ui-icon-size-large", 10, 13],
+  ["list-ui-icon-item-size-small", 10, 13],
+  ["list-ui-icon-item-size-medium", 10, 13],
 ] as const;
 const scaleAxis = snapshot.modeSets.find((axis) => axis.key === "scale");
 assert.ok(scaleAxis);
@@ -273,7 +295,7 @@ for (const [scale, column] of [
 const references = createStore().get(primitiveReferencesAtom);
 const indentation = ([0, 1, 2] as const).map(
   (level) =>
-    resolveStructure(listItem, references, undefined, level).styles
+    resolveStructure(indentationStructure, references, undefined, level).styles
       .marginInlineStart,
 );
 assert.deepEqual(indentation, [0, 16, 32]);
@@ -286,7 +308,7 @@ assert.deepEqual(
 const layoutStore = createStore();
 layoutStore.set(enterEditModeAtom);
 const removed = layoutStore.set(removeStructureAtom, listItem.conceptId);
-assert.equal(removed.nestedStructures?.length, 4);
+assert.equal(removed.nestedStructures?.length, 3);
 assert.ok(
   layoutStore
     .get(structuresDocumentAtom)
