@@ -11,5 +11,5 @@ Align the popover trigger `controls` relation and model read-only in the field c
 * date-picker, date-field and time-field segments: while `isReadOnly`, `clear`,
   `increment`, `decrement`, the page variants, `set-min`, `set-max` and `move` change
   nothing and emit nothing.
-* 28 conformance vectors cover the new behavior, one per blocked intent. `aria-readonly` is not mapped yet.
+* 28 conformance vectors cover the new behavior. `aria-readonly` is not mapped yet.
 * Text-field is unchanged: its component data declares no `isReadOnly` option.
