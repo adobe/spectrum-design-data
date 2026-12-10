@@ -1639,8 +1639,8 @@
       "property": "color",
       "attribute": "content"
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Text",
+    "contextRole": ["label"],
     "$ref": "7a058b23-341c-4dd3-83d8-358917277836",
     "uuid": "eb193267-bc52-579e-88f8-91d0dd1ed999"
   },
@@ -1877,8 +1877,8 @@
       },
       "attribute": "content"
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Text",
+    "contextRole": ["label"],
     "$ref": "8bf69fd3-1462-49b9-a78a-cc2f03380823",
     "uuid": "faeb428a-a33c-53d8-885c-33fdb2438342"
   },
