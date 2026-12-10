@@ -95,10 +95,10 @@ body_fresh_result() {
   [ -n "$head" ] || { echo "skipped: no PR head sha (no PR yet or gh unavailable)"; return; }
   sha=$(sed -nE 's/^### pr-gate (\(head )?([0-9a-f]{7,40}).*/\2/p' <<<"$body" | tail -n1)
   [ -n "$sha" ] || { echo "WARN: no '### pr-gate <sha> vs <base>' table in the PR body"; return; }
-  awk '/^### pr-gate (\(head )?[0-9a-f]{7,40}/{r=0;in_=1;next} /^###/{in_=0} /^\|/&&in_{r=1} END{exit !r}' <<<"$body" ||
-    { echo "FAIL: PR body '### pr-gate $sha' heading has no table rows beneath it: paste the summary table"; return; }
   if [ "$local_head" != "$head" ]; then echo "WARN: local HEAD is not the PR head (unpushed commits): push first, cannot verify the PR body against the PR"; return; fi
   case "$head" in "$sha"*) ;; *) echo "FAIL: PR body table is for $sha but the PR head is ${head:0:9}: paste a fresh summary"; return ;; esac
+  awk '/^### pr-gate (\(head )?[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]/{r=0;sep=0;in_=1;next} /^#+[[:space:]]/{in_=0} in_&&/^\|[-|:[:space:]]*$/{sep=1;next} in_&&sep&&/^\|/{r=1} END{exit !r}' <<<"$body" ||
+    { echo "FAIL: PR body '### pr-gate $sha' heading has no table rows beneath it: paste the summary table"; return; }
   q=$(sed -nE 's/(^|.*[^0-9])([0-9]+ of [0-9]+) CI targets affected.*/\2/p' <<<"$body" | tail -n1)
   if [ -n "$counts" ] && [ -n "$q" ] && [ "$q" != "$counts" ]; then echo "FAIL: PR body quotes '$q CI targets affected' but the gate computes '$counts'"; return; fi
   echo "PASS"
