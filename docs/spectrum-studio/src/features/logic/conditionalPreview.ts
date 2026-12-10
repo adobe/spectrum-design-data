@@ -6,7 +6,32 @@ import { generateColorTokensForScale } from "../tokens/generation";
 import { tokenDisplayName } from "../tokens/model";
 import type { ModeSet } from "../modes/model";
 import type { Rule } from "./model";
-import type { OffsetToken } from "./conditional";
+import {
+  offsetAvailableToken,
+  type ConditionalEvaluation,
+  type OffsetToken,
+} from "./conditional";
+
+/** The token a matched conditional result points to, from a default color; one path for the editor and the cards. */
+export function conditionalResultToken(
+  evaluation: Extract<ConditionalEvaluation, { status: "ready" }>,
+  anchorId: string,
+  tokens: readonly OffsetToken[],
+): { token: OffsetToken; warning?: string } {
+  if (!evaluation.step)
+    return offsetAvailableToken(anchorId, tokens, evaluation.offset);
+  const step = evaluation.step;
+  const sourceId =
+    step.familyId ?? tokens.find((token) => token.id === anchorId)?.sourceId;
+  const token = tokens.find(
+    (candidate) =>
+      candidate.sourceId === sourceId &&
+      candidate.name.endsWith(`-${step.index}`),
+  );
+  if (!token)
+    throw new Error(`Step ${step.index} is not available in this color.`);
+  return { token };
+}
 
 export function conditionalColorTokens(
   document: ColorSystemDocument,

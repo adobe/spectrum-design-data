@@ -5,8 +5,7 @@ import { useAtomValue, useSetAtom } from "jotai";
 import type { ComponentProps } from "react";
 import { EditablePicker } from "../editable";
 import { rulesAtom } from "../../features/logic/library";
-import { activePageAtom } from "../../state/view/navigation";
-import { rulesTabAtom } from "../../state/view/logicView";
+import { showRuleTypeAtom } from "../../state/view/logicView";
 import { Picker } from "../fields/Picker";
 import { useIsReadOnly } from "../editable";
 import {
@@ -41,8 +40,7 @@ export function RoundingRulePicker({
   const rules = useAtomValue(rulesAtom).filter(
     (rule) => rule.type === "rounding" && (rule.id === ruleId || applies(rule)),
   );
-  const setActivePage = useSetAtom(activePageAtom);
-  const setRulesTab = useSetAtom(rulesTabAtom);
+  const showRuleType = useSetAtom(showRuleTypeAtom);
   const selectedRule = rules.find((rule) => rule.id === ruleId) ?? rules[0];
   const isReadOnly = useIsReadOnly();
   const pickerProps = {
@@ -79,11 +77,8 @@ export function RoundingRulePicker({
       )}
       <ActionButton
         isQuiet
-        aria-label={`Edit ${label} in Rules`}
-        onPress={() => {
-          setRulesTab("rounding");
-          setActivePage("rules");
-        }}
+        aria-label={`Edit ${label} in Formatting`}
+        onPress={() => showRuleType("rounding")}
       >
         <Edit />
       </ActionButton>

@@ -77,10 +77,7 @@ test("Logic cards share type colors across rules, formulas and interpolations", 
     },
   );
   await page.goto("/");
-  await page
-    .getByRole("navigation", { name: "Navigation", exact: true })
-    .getByRole("link", { name: /^Rules\b/ })
-    .click();
+  const pageFor = ["Formatting", "Formatting", "Rules", "Rules"];
   const labels = [
     "Rounding rules",
     "Naming rules",
@@ -89,6 +86,10 @@ test("Logic cards share type colors across rules, formulas and interpolations", 
   ];
   const colors: string[] = [];
   for (const [index, label] of labels.entries()) {
+    await page
+      .getByRole("navigation", { name: "Navigation", exact: true })
+      .getByRole("link", { name: new RegExp(`^${pageFor[index]}\\b`) })
+      .click();
     await page
       .getByRole("tab", {
         name: ["Rounding", "Naming", "Generators", "Conditions"][index],

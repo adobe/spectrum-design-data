@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { enableEditMode } from "./editMode";
 import { AUTHORING_STORAGE_KEY } from "../../src/features/edit-session/storage";
 
-test("conditional rule row transactions, dialog Save/Cancel and reload", async ({
+test("conditional rule row transactions, detail page Save/Cancel and reload", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -15,28 +15,30 @@ test("conditional rule row transactions, dialog Save/Cancel and reload", async (
     .getByRole("link", { name: /^Rules\b/ })
     .click();
   await page.getByRole("tab", { name: "Conditions", exact: true }).click();
-  const card = page.getByRole("article", {
+  const card = page.getByRole("row", {
     name: "Interaction state colors",
     exact: true,
   });
-  await card
-    .getByRole("button", { name: "Edit rule Interaction state colors" })
-    .click();
-  let dialog = page.getByRole("dialog");
+  const ruleDetails = () =>
+    page.getByRole("region", { name: "Rule details", exact: true });
+  await card.click();
+  let dialog = ruleDetails();
   await dialog.getByRole("button", { name: "Edit otherwise offset" }).click();
   let editor = dialog.getByRole("group", { name: "Edit statement" });
   await expect(
-    dialog.getByRole("button", { name: "Save", exact: true }).last(),
+    dialog.getByRole("button", { name: "Save", exact: true }).first(),
   ).toBeDisabled();
   await editor
     .getByRole("textbox", { name: "Token offset", exact: true })
     .fill("2");
   await editor.getByRole("button", { name: "Save", exact: true }).click();
   await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
-  await card
-    .getByRole("button", { name: "Edit rule Interaction state colors" })
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Discard", exact: true })
     .click();
-  dialog = page.getByRole("dialog");
+  await card.click();
+  dialog = ruleDetails();
   await expect(
     dialog.getByText("Otherwise", { exact: true }).locator(".."),
   ).toContainText("+1");
@@ -92,13 +94,10 @@ test("conditional rule row transactions, dialog Save/Cancel and reload", async (
     .click();
   await page.getByRole("tab", { name: "Conditions", exact: true }).click();
   await page
-    .getByRole("button", { name: "Edit rule Interaction state colors" })
+    .getByRole("row", { name: "Interaction state colors", exact: true })
     .click();
   await expect(
-    page
-      .getByRole("dialog")
-      .getByText("Otherwise", { exact: true })
-      .locator(".."),
+    ruleDetails().getByText("Otherwise", { exact: true }).locator(".."),
   ).toContainText("+2");
   expect(errors).toEqual([]);
 });

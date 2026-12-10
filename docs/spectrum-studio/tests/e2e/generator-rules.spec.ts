@@ -11,6 +11,14 @@ async function openRules(page: Page) {
   await page.getByRole("tab", { name: "Generators", exact: true }).click();
 }
 
+async function openFormatting(page: Page) {
+  await page
+    .getByRole("navigation", { name: "Navigation", exact: true })
+    .getByRole("link", { name: /^Formatting\b/ })
+    .click();
+  await page.getByRole("tab", { name: "Rounding", exact: true }).click();
+}
+
 test("Generator options, default rebasing, Cancel and reload keep Registry edits together", async ({
   page,
 }) => {
@@ -19,12 +27,14 @@ test("Generator options, default rebasing, Cancel and reload keep Registry edits
   await enableEditMode(page);
   await page.goto("/");
   await openRules(page);
-  const edit = page.getByRole("button", {
-    name: "Edit rule T-shirt sizing",
+  const edit = page.getByRole("row", {
+    name: "T-shirt sizing",
     exact: true,
   });
+  const ruleDetails = () =>
+    page.getByRole("region", { name: "Rule details", exact: true });
   await edit.click();
-  let dialog = page.getByRole("dialog");
+  let dialog = ruleDetails();
   await expect(
     dialog.getByRole("button", { name: "Delete option Medium" }),
   ).toBeDisabled();
@@ -35,8 +45,12 @@ test("Generator options, default rebasing, Cancel and reload keep Registry edits
     .last()
     .fill("Jumbo size");
   await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Discard", exact: true })
+    .click();
   await edit.click();
-  dialog = page.getByRole("dialog");
+  dialog = ruleDetails();
   await expect(
     dialog.getByRole("textbox", { name: "Name", exact: true }),
   ).toHaveCount(6);
@@ -68,7 +82,7 @@ test("Generator options, default rebasing, Cancel and reload keep Registry edits
   await page.reload();
   await openRules(page);
   await edit.click();
-  dialog = page.getByRole("dialog");
+  dialog = ruleDetails();
   await expect(
     dialog.getByRole("textbox", { name: "Name", exact: true }).last(),
   ).toHaveValue("Jumbo size");
@@ -85,7 +99,7 @@ test("Rounding sentence edits stay local until the dialog is saved", async ({
   page.on("pageerror", (error) => errors.push(error.message));
   await enableEditMode(page);
   await page.goto("/");
-  await openRules(page);
+  await openFormatting(page);
   const edit = page.getByRole("button", {
     name: "Edit rule Spacing rounding",
     exact: true,

@@ -4,7 +4,10 @@ import { enableEditMode } from "./editMode";
 import { AUTHORING_STORAGE_KEY } from "../../src/features/edit-session/storage";
 import { expectFixedChartSizing } from "./chartSizing";
 
-async function openLibrary(page: Page, name: "Rules" | "Formulas" = "Rules") {
+async function openLibrary(
+  page: Page,
+  name: "Rules" | "Formatting" | "Formulas" = "Formatting",
+) {
   await page.goto("/");
   await page
     .getByRole("navigation", { name: "Navigation", exact: true })
@@ -155,20 +158,31 @@ test("author a custom formula and an interpolation on the Formulas page", async 
   expect(errors).toEqual([]);
 });
 
-test("Rules and Formulas pages hold their own libraries", async ({ page }) => {
+test("Rules, Formatting and Formulas pages hold their own libraries", async ({
+  page,
+}) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await openLibrary(page);
+  await openLibrary(page, "Rules");
 
+  await expect(
+    page.getByRole("tablist", { name: "Rule types" }).getByRole("tab"),
+  ).toHaveText(["Generators", "Conditions"]);
+  await expect(
+    page.getByRole("tab", { name: "Generators", exact: true }),
+  ).toHaveAttribute("aria-selected", "true");
+  await expect(
+    page.getByRole("article", { name: "Spacing rounding", exact: true }),
+  ).toHaveCount(0);
+
+  await page
+    .getByRole("navigation", { name: "Navigation", exact: true })
+    .getByRole("link", { name: /^Formatting\b/ })
+    .click();
   const tabs = page
-    .getByRole("tablist", { name: "Rule types" })
+    .getByRole("tablist", { name: "Formatting types" })
     .getByRole("tab");
-  await expect(tabs).toHaveText([
-    "Rounding",
-    "Naming",
-    "Generators",
-    "Conditions",
-  ]);
+  await expect(tabs).toHaveText(["Rounding", "Naming"]);
   await expect(
     page.getByRole("tab", { name: "Rounding", exact: true }),
   ).toHaveAttribute("aria-selected", "true");

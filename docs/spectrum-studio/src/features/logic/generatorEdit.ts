@@ -11,7 +11,7 @@ import {
   structureGeneration,
   type StructuresDocument,
 } from "../structures/model";
-import { isRule, type TshirtSizingRule } from "./model";
+import { isRule, type Rule, type TshirtSizingRule } from "./model";
 import type { TshirtArtifactBundle } from "../design-data/tshirtTypes";
 import type { ComponentsDocument } from "../components/model";
 import { canonicalJson } from "../design-data/canonicalJson";
@@ -24,6 +24,19 @@ export const emptyGeneratorEdit = (): GeneratorEdit => ({
   terms: [],
   replacements: {},
 });
+
+/** Whether a rule editor holds changes that leaving would discard. */
+export function isRuleDraftDirty(
+  initial: Rule,
+  draft: Rule,
+  edit: GeneratorEdit,
+) {
+  return (
+    canonicalJson(initial) !== canonicalJson(draft) ||
+    edit.terms.length > 0 ||
+    Object.keys(edit.replacements).length > 0
+  );
+}
 
 export function prepareGeneratorEdit(
   rule: TshirtSizingRule,

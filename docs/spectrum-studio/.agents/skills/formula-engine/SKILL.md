@@ -20,6 +20,9 @@ binding semantics are in the `modes` skill; token output is in `tokens`.
 - **Interpolation**: a reusable named shape (a method or an expression). It replaces the old word
   "curve". `InterpolationMethod` is `linear`, `cosine` or `exponential`.
 - **Rule**: a reusable policy referenced by id: `rounding`, `scale-naming`, `generator` or `conditional`. `tshirt-sizing` remains a legacy discriminator.
+  Which page shows each type is owned by `RULE_SECTIONS` in `features/logic/rulePresentation.ts`: the
+  **Rules** page (Design section) shows generators and conditions; the **Formatting** page (Logic
+  section) shows rounding and naming. Navigate with `showRuleTypeAtom`, never by setting a page and tab by hand.
 - **Binding**: the link from a formula part to a mode parameter. **Dimension scale**: a formula plus
   the range, overrides and bindings of one scale in spacing, size or radius.
 

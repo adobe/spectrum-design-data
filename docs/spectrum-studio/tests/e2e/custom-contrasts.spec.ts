@@ -536,7 +536,7 @@ test("editable naming rules reach custom colors and reject invalid consumer rang
   await page.goto("/");
   await page
     .getByRole("navigation", { name: "Navigation", exact: true })
-    .getByRole("link", { name: /^Rules\b/ })
+    .getByRole("link", { name: /^Formatting\b/ })
     .click();
   await page.getByRole("tab", { name: "Naming", exact: true }).click();
   await page.getByRole("button", { name: "Add rule" }).click();
@@ -554,7 +554,7 @@ test("editable naming rules reach custom colors and reject invalid consumer rang
   await closeGray(page);
   await page
     .getByRole("navigation", { name: "Navigation", exact: true })
-    .getByRole("link", { name: /^Rules\b/ })
+    .getByRole("link", { name: /^Formatting\b/ })
     .click();
   await page.getByRole("button", { name: "Edit rule Gray naming" }).click();
   await expect(dialog).toContainText("Gray");

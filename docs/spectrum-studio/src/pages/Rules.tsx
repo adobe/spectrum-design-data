@@ -18,9 +18,9 @@ export default function Rules() {
       <div className={`${pageStyles} ${PAGE_BODY_CLASS}`}>
         <PageHeader
           title="Rules"
-          description="Reusable rules that foundations and components reference."
+          description="System logic and rationale for how styles, sizes, and other design concepts should apply to components."
         />
-        <RulesView />
+        <RulesView page="rules" />
       </div>
     </div>
   );

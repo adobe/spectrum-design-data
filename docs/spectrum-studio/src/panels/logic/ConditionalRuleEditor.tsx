@@ -21,10 +21,12 @@ import { ModeSetPicker } from "../../components/ModeSetControl";
 import {
   conditionalIssues,
   evaluateConditionalRule,
-  offsetAvailableToken,
   type ConditionSource,
 } from "../../features/logic/conditional";
-import { conditionalColorTokens } from "../../features/logic/conditionalPreview";
+import {
+  conditionalColorTokens,
+  conditionalResultToken,
+} from "../../features/logic/conditionalPreview";
 import type {
   ConditionalRule,
   Rule,
@@ -128,23 +130,9 @@ export function ConditionalRuleEditor({
   const preview = (() => {
     if (!anchorId || tokens.error || evaluation.status !== "ready") return null;
     try {
-      if (evaluation.step) {
-        const sourceId =
-          evaluation.step.familyId ??
-          tokens.values.find((token) => token.id === anchorId)?.sourceId;
-        const token = tokens.values.find(
-          (candidate) =>
-            candidate.sourceId === sourceId &&
-            candidate.name.endsWith(`-${evaluation.step!.index}`),
-        );
-        if (!token)
-          throw new Error(
-            `Step ${evaluation.step.index} is not available in this color.`,
-          );
-        return { token, warning: undefined, error: "" };
-      }
       return {
-        ...offsetAvailableToken(anchorId, tokens.values, evaluation.offset),
+        warning: undefined,
+        ...conditionalResultToken(evaluation, anchorId, tokens.values),
         error: "",
       };
     } catch (failure) {

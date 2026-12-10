@@ -382,7 +382,7 @@ test("Analysis separates defaults, saved, and working state through editing and 
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   await page
     .getByRole("navigation", { name: "Navigation", exact: true })
-    .getByRole("link", { name: /^Rules\b/ })
+    .getByRole("link", { name: /^Formatting\b/ })
     .click();
   await page.getByRole("button", { name: "Add rule", exact: true }).click();
   const dialog = page.getByRole("dialog");
@@ -429,7 +429,7 @@ test("Analysis separates defaults, saved, and working state through editing and 
   );
   await page
     .getByRole("navigation", { name: "Navigation", exact: true })
-    .getByRole("link", { name: /^Rules\b/ })
+    .getByRole("link", { name: /^Formatting\b/ })
     .click();
   await page.getByRole("button", { name: "Add rule", exact: true }).click();
   await dialog
