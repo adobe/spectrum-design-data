@@ -104,7 +104,7 @@ literal, or several color families at one shared **Scale index**. Its searchable
 combo box allows only registered Scale index values, not custom numbers.
 The adjacent **Modes** button uses the Structure breakout layout and enables
 one mode set. While enabled, the shared field is disabled and each mode has a
-side-labelled combo box; modes without an explicit index use the shared index.
+side-labeled combo box; modes without an explicit index use the shared index.
 Turning Modes off removes the overrides and restores the original shared index.
 This changes which primitive is
 referenced, not the foundation's adaptive color generation. Text can

@@ -161,7 +161,7 @@ for (const value of [NaN, 800.5, "900", null]) {
     single.familyIds[0],
   );
 }
-// Transparent color scales are color sources, labelled like their primitives.
+// Transparent color scales are color sources, labeled like their primitives.
 {
   const sources = styleColorSources(
     [],

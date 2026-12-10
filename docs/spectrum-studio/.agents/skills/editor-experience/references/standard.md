@@ -72,7 +72,7 @@ in the change, `St` = a Storybook story, `A` = agent or human review.
 | ID   | Criterion | Verify |
 | ---- | --------- | ------ |
 | TE-1 | Every token field uses the shared `TokenComboBox` contract. No local forks, sentinels or key handlers. | A |
-| TE-2 | Pickers list foundation primitives only. Unpublished primitives are labelled, not filtered. | check `editor-picker-sources` |
+| TE-2 | Pickers list foundation primitives only. Unpublished primitives are labeled, not filtered. | check `editor-picker-sources` |
 | TE-3 | Generated semantics are never picker options in any editor. | check `editor-picker-sources` |
 | TE-4 | Generated outputs are viewable read-only from their owner (preview, Permutations, Tokens browser). | St + A |
 | TE-5 | Each field shows its source binding; the Tokens/Values toggle changes only the label. | St |

@@ -6,6 +6,7 @@
 // Fails on British spellings. Only listed forms are flagged, so `cancelled`,
 // `grey-300` token ids, `minimist` and ARIA `labelledby` pass. Generated release
 // history (packages/design-data/changelog/*.json) is skipped: it quotes old before/after text verbatim.
+// Studio's component-profile bundle is skipped: it lists the real icon name `Organisations`.
 // Usage: node scripts/check-us-spelling.mjs [files...]
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -15,12 +16,16 @@ const BRITISH = new RegExp(
     "|(?:initial|normal|serial|recogn|general|stabil|organ|material|custom|optim|summar|util|visual|categor|priorit|local|capital|standard|author|final)is(?:e|ed|es|ing|ation|ations|able))\\w*\\b",
   "i",
 );
-const SKIP = /(^|\/)(packages\/design-data\/changelog\/[^/]+\.json|pnpm-lock\.yaml|Cargo\.lock|CHANGELOG\.md|node_modules\/|scripts\/check-us-spelling\.mjs$)/;
+const SKIP =
+  /(^|\/)(docs\/spectrum-studio\/src\/data\/design-data-component-profile\/bundle\.json|packages\/design-data\/changelog\/[^/]+\.json|pnpm-lock\.yaml|Cargo\.lock|CHANGELOG\.md|node_modules\/|scripts\/check-us-spelling\.mjs$)/;
 
 const files = (
   process.argv.length > 2
     ? process.argv.slice(2)
-    : execFileSync("git", ["ls-files"], { encoding: "utf8", maxBuffer: 1 << 28 }).split("\n")
+    : execFileSync("git", ["ls-files"], {
+        encoding: "utf8",
+        maxBuffer: 1 << 28,
+      }).split("\n")
 ).filter((f) => f && !SKIP.test(f));
 
 let bad = 0;
@@ -41,6 +46,8 @@ for (const file of files) {
   });
 }
 if (bad) {
-  console.error(`\n${bad} British spelling(s) found. Use US English (color, behavior, center, license, ...).`);
+  console.error(
+    `\n${bad} British spelling(s) found. Use US English (color, behavior, center, license, ...).`,
+  );
   process.exit(1);
 }
