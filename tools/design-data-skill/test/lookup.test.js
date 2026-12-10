@@ -195,6 +195,19 @@ test("bindings: whole view, one state, and a component with no binding file", (t
   t.is(ok(t, "bindings", "button", "--limit", "1").rows.length, 1);
 });
 
+test("bindings: attribute is not a state and survives a state query (radio-button)", (t) => {
+  const all = ok(t, "bindings", "radio-button");
+  t.false(all.states.includes("attribute"));
+  const control = all.rows.filter(
+    (r) => r.context === "Control" && r.attribute,
+  );
+  t.deepEqual(control.map((r) => r.attribute).sort(), ["background", "border"]);
+  t.is(ok(t, "bindings", "radio-button", "attribute").total, 0);
+  const hover = ok(t, "bindings", "radio-button", "hover");
+  const row = hover.rows.find((r) => r.context === "Control");
+  t.is(row.attribute, "border");
+});
+
 test("guideline list and guideline <slug>: public links kept, non-public ones withheld", (t) => {
   const index = JSON.parse(
     readFileSync(join(refs, "guidelines", "index.json"), "utf-8"),

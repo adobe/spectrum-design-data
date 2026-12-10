@@ -1297,3 +1297,25 @@ test("statesView: an attribute row keeps its own default and has no disabled of 
   t.is(background.default, "gray-25: gray-25");
   t.is(background.disabled, undefined);
 });
+
+test("design-data-component-tokens view states splits radio-button Control by attribute", async (t) => {
+  const tool = byName()["design-data-component-tokens"];
+  const view = await tool.handler({
+    component: "radio-button",
+    view: "states",
+    colorScheme: "light",
+    scale: "desktop",
+  });
+  const control = view.rows.filter(
+    (r) => r.context === "Control" && r.part === "control",
+  );
+  t.deepEqual(control.map((r) => r.attribute).sort(), ["background", "border"]);
+  const background = control.find((r) => r.attribute === "background");
+  const border = control.find((r) => r.attribute === "border");
+  t.regex(background.default, /^gray-25:/);
+  t.is(background.disabled, undefined);
+  t.regex(border.default, /^neutral-content-color-default:/);
+  t.regex(border.disabled, /^disabled-content-color:/);
+  t.is(background.property, undefined);
+  t.is(border.property, undefined);
+});

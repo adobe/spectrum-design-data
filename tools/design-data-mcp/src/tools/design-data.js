@@ -381,7 +381,7 @@ function appliesInState(pin, state) {
 
 /**
  * A component's relationship records as bindings: which token it uses for what (`context`,
- * `property`, `part`), under which options (`when`), with the token's final value. Records
+ * `property`, `part`, `attribute`), under which options (`when`), with the token's final value. Records
  * that differ only by the mode row they point at are one binding.
  */
 function componentBindings(ds, component) {
@@ -496,7 +496,7 @@ const cellText = (b) => {
 };
 
 /**
- * One row per context and part, with a value for each state: the binding a renderer would pick.
+ * One row per context, part and attribute, with a value for each state: the binding a renderer would pick.
  * Within a row, a state with a binding of its own wins over the default; more pinned options win
  * over fewer. A state whose cell equals the default is left out, and `disabled` comes from the
  * bindings pinned to isDisabled true.
@@ -539,7 +539,7 @@ export function statesView(bindings, modes) {
     const bare = 2 + (row.part ? 1 : 0) + (row.attribute ? 1 : 0);
     if (Object.keys(row).length > bare) rows.push(row);
   }
-  // A property only helps tell apart rows that share a context and part.
+  // A property only helps tell apart rows that share a context, part and attribute.
   const seen = new Map();
   for (const r of rows) {
     const k = `${r.context}|${r.part ?? ""}|${r.attribute ?? ""}`;
@@ -872,7 +872,7 @@ export function createDesignDataTools() {
       },
       description:
         "Which tokens a component uses for what. Returns the component's relationship records as " +
-        "bindings: `context` (e.g. Background, Border, Label), `property`, `part`, `when` (the " +
+        "bindings: `context` (e.g. Background, Border, Label), `property`, `part`, `attribute` (a sub-quality such as border or background), `when` (the " +
         "options and `state` the binding applies under), the `token` and its `tier`, and its " +
         "final value (`values` by mode when it differs). Use this to answer 'what does X use for " +
         "its border in the hover state' in one call, instead of querying tokens by component, " +
@@ -914,7 +914,7 @@ export function createDesignDataTools() {
             type: "string",
             enum: ["bindings", "states"],
             description:
-              'Output shape. "bindings" (default) lists every binding. "states" returns one row per context and part with the token and value for default, hover, down, keyboard-focus and disabled, for the requested `options`, `colorScheme` and `scale`; sizes are collapsed to `options.size`. Much smaller.',
+              'Output shape. "bindings" (default) lists every binding. "states" returns one row per context, part and attribute with the token and value for default, hover, down, keyboard-focus and disabled, for the requested `options`, `colorScheme` and `scale`; sizes are collapsed to `options.size`. Much smaller.',
           },
           options: {
             type: "object",

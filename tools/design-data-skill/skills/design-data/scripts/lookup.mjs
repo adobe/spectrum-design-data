@@ -422,7 +422,14 @@ function bindingsCommand(positional, flags) {
       rows.flatMap((r) =>
         Object.keys(r).filter(
           (k) =>
-            !["context", "part", "property", "default", "disabled"].includes(k),
+            ![
+              "context",
+              "part",
+              "attribute",
+              "property",
+              "default",
+              "disabled",
+            ].includes(k),
         ),
       ),
     ),
@@ -443,9 +450,10 @@ function bindingsCommand(positional, flags) {
     }
     rows = rows
       .filter((r) => r[state] !== undefined)
-      .map(({ context, part, property, [state]: value }) => ({
+      .map(({ context, part, attribute, property, [state]: value }) => ({
         context,
         ...(part !== undefined && { part }),
+        ...(attribute !== undefined && { attribute }),
         ...(property !== undefined && { property }),
         [state]: value,
       }));
