@@ -158,7 +158,7 @@ if [ -n "$targets" ]; then
       echo "$targets" | grep -qx "$t" || continue
       case "$st" in
         passed|cached|skipped|"")
-          if [ "$t" = sdk-wasm-visual:test ]; then rows+=("| $t | $st (CI latency budget, CI=1 for this task) |"); else rows+=("| $t | $st |"); fi ;;
+          if [ "$t" = sdk-wasm-visual:test ]; then rows+=("| $t | $(wasm_visual_pass_row "$st") |"); else rows+=("| $t | $st |"); fi ;;
         *)
           if [ "$t" = sdk-wasm-visual:test ]; then
             plain=$(sed $'s/\x1b\\[[0-9;]*m//g' "$moon_log")

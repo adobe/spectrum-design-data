@@ -154,6 +154,14 @@ wasm_visual_latency_row() {
   fi
 }
 
+# wasm_visual_pass_row STATUS: the table row for a non-failed sdk-wasm-visual:test. Only a real run used the CI budget.
+wasm_visual_pass_row() {
+  case "$1" in
+    passed) echo "passed (CI latency budget, CI=1 for this task)" ;;
+    *) echo "$1 (task did not run: inputs unchanged or cached)" ;;
+  esac
+}
+
 # moon_exit_code RC FLAKED NFAILED: moon's exit code is overridden to 0 only when a latency flake
 # is the sole failure (no other requested target failed).
 moon_exit_code() {

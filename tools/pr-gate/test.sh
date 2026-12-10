@@ -133,6 +133,8 @@ otherrun() { echo "$oth"; return 1; }
 expect lat-other-second "FAIL" "$(PR_GATE_LOAD=20 wasm_visual_latency_row "$lat" otherrun)"
 expect lat-no-test-line "FAIL" "$(PR_GATE_LOAD=20 wasm_visual_latency_row 'error: cargo build failed' pass)"
 # CI latency budget: pr-gate sets PR_GATE_CI_BUDGET only for moon, and the wasm-visual test task maps it to CI=1.
+expect lat-row-passed "passed (CI latency budget" "$(wasm_visual_pass_row passed)"
+expect lat-row-cached "cached (task did not run" "$(wasm_visual_pass_row cached)"
 expect lat-ci-env-in-gate 2 "$(grep -c 'PR_GATE_CI_BUDGET=1' "$root/tools/pr-gate/pr-gate.sh")"
 expect lat-ci-env-in-task 1 "$(grep -c 'PR_GATE_CI_BUDGET.*export CI=1' "$root/sdk/wasm-visual/moon.yml")"
 expect lat-ci-env-not-global 0 "$(grep -c '^export PR_GATE_CI_BUDGET\|^export CI' "$root/tools/pr-gate/pr-gate.sh")"
