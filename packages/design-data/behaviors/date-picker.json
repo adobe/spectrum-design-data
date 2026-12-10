@@ -169,7 +169,7 @@
             "facet": "readOnly",
             "is": "true"
           },
-          "do": { "set": { "isReadOnly": true } }
+          "do": { "set": {} }
         },
         {
           "on": "decrement",
@@ -177,7 +177,7 @@
             "facet": "readOnly",
             "is": "true"
           },
-          "do": { "set": { "isReadOnly": true } }
+          "do": { "set": {} }
         },
         {
           "on": "increment-page",
@@ -185,7 +185,7 @@
             "facet": "readOnly",
             "is": "true"
           },
-          "do": { "set": { "isReadOnly": true } }
+          "do": { "set": {} }
         },
         {
           "on": "decrement-page",
@@ -193,7 +193,7 @@
             "facet": "readOnly",
             "is": "true"
           },
-          "do": { "set": { "isReadOnly": true } }
+          "do": { "set": {} }
         },
         {
           "on": "set-min",
@@ -201,7 +201,7 @@
             "facet": "readOnly",
             "is": "true"
           },
-          "do": { "set": { "isReadOnly": true } }
+          "do": { "set": {} }
         },
         {
           "on": "set-max",
@@ -209,7 +209,7 @@
             "facet": "readOnly",
             "is": "true"
           },
-          "do": { "set": { "isReadOnly": true } }
+          "do": { "set": {} }
         },
         {
           "on": "move",
@@ -217,7 +217,7 @@
             "facet": "readOnly",
             "is": "true"
           },
-          "do": { "set": { "isReadOnly": true } }
+          "do": { "set": {} }
         },
         {
           "on": "clear",
