@@ -69,7 +69,7 @@ cat >"$fb/gh" <<'G'
 #!/usr/bin/env bash
 case "$*" in
   *"--head other"*) [ "${FAKE_GH:-}" = fail ] && exit 1; exit 0 ;;
-  *"--head main"*) printf '%s\n%s\n%s\n' 0123456789abcdef0123456789abcdef01234567 '### pr-gate 1111111 vs 89abcde' '| c | r |\n|---|---|\n| r | PASS |' ;;
+  *"--head main"*) printf '%s\n%s\n%b\n' 0123456789abcdef0123456789abcdef01234567 '### pr-gate 1111111 vs 89abcde' '| c | r |\n|---|---|\n| r | PASS |' ;;
   *"--search"*) if [ "${FAKE_GH:-}" = sha ]; then printf '%s\n%s\n' 0123456789abcdef0123456789abcdef01234567 'sha body'; fi ;;
 esac
 G
