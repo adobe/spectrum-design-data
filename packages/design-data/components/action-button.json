@@ -164,15 +164,5 @@
     { "name": "down", "trigger": "interaction" },
     { "name": "keyboard-focus", "trigger": "interaction" }
   ],
-  "lifecycle": { "introduced": "1.0.0-draft" },
-  "accessibility": {
-    "role": "button",
-    "intents": ["trigger"],
-    "focusable": true,
-    "keyboardIntents": ["activate"],
-    "wcag": [
-      { "criterion": "2.1.1", "level": "A", "title": "Keyboard" },
-      { "criterion": "4.1.2", "level": "A", "title": "Name, Role, Value" }
-    ]
-  }
+  "lifecycle": { "introduced": "1.0.0-draft" }
 }

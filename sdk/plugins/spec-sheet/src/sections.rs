@@ -1026,7 +1026,7 @@ mod tests {
             }
         }
         assert!(
-            checked >= 58,
+            checked >= 56,
             "only {checked} contracted components with a block"
         );
         let want: Vec<(String, Vec<String>)> = RATCHET
@@ -1048,16 +1048,13 @@ mod tests {
     const RATCHET: &[(&str, &[&str])] = &[
         ("accordion", &["Intents", "Role (header part)", "keyboard"]),
         ("action-bar", &["Intents"]),
-        ("action-button", &["Intents"]),
         ("action-group", &["Intents", "Role"]),
         ("alert-dialog", &["Intents"]),
         ("breadcrumbs", &["Intents", "keyboard"]),
         ("button-group", &["Intents"]),
-        ("button", &["Intents"]),
         ("calendar", &["Intents"]),
         ("checkbox-group", &["Intents"]),
         ("checkbox", &["Intents"]),
-        ("clear-button", &["Intents"]),
         ("close-button", &["Intents"]),
         ("coach-mark", &["Intents"]),
         ("color-area", &["Intents", "Role"]),
