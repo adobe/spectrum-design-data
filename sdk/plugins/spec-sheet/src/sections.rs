@@ -1038,7 +1038,9 @@ mod tests {
     }
 
     // Reasons, by tag. `Intents`: no contract sets `intents` yet (a migrate step). `Role`: the
-    // block says `slider` where the contract has no role on color-area and color-wheel (data).
+    // block says `slider` where the contract has no role on color-area and color-wheel (data), and
+    // `toolbar` on action-group, whose contract now has an unfocused `toolbar` root plus an
+    // overflow-menu `button`, so no part names the component role (needs a decision).
     // `keyboard`: the block lists an intent the contract lacks (expand, collapse, select-all) or
     // the contract adds one the block omits (a pattern's `dismiss`, tabs' `activate`), and
     // side-navigation and tag-group have no traversal over item parts. `Role (<part> part)`:
@@ -1048,7 +1050,7 @@ mod tests {
         ("accordion", &["Intents", "Role (header part)", "keyboard"]),
         ("action-bar", &["Intents"]),
         ("action-button", &["Intents"]),
-        ("action-group", &["Intents"]),
+        ("action-group", &["Intents", "Role"]),
         ("alert-dialog", &["Intents"]),
         ("breadcrumbs", &["Intents", "keyboard"]),
         ("button-group", &["Intents"]),
