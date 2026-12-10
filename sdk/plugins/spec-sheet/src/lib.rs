@@ -1570,6 +1570,65 @@ pub fn components_with_relationships(graph: &TokenGraph) -> Vec<String> {
     names.into_iter().collect()
 }
 
+/// Whether a selector `property`, which may hold `{size}` style templates, can name `prop`.
+fn property_fits(template: &str, prop: &str) -> bool {
+    template
+        .find('{')
+        .map_or(template == prop, |i| prop.starts_with(&template[..i]))
+}
+
+/// A copy of `recipe` with each structured relationship selector (no `context`) given the
+/// `context` of a record it names, so blocks, which are one context each, map to bindings.
+///
+/// Like `visual::with_context_selectors`, with one rule added: a selector that names no
+/// `ordinal` skips records that pin `scope.ordinal` while any record without one matches. An
+/// ordinal record (a gradient stop) is the target of the selector that names its ordinal, so
+/// the shared (part, attribute) identity must not send the plain selector to its block. A
+/// selector that names an ordinal, or whose only matches pin one, takes the first match.
+fn lower_selectors(recipe: &Value, graph: &TokenGraph, component: &str) -> Value {
+    fn walk(v: &mut Value, graph: &TokenGraph, component: &str) {
+        match v {
+            Value::Array(a) => a.iter_mut().for_each(|x| walk(x, graph, component)),
+            Value::Object(o) => {
+                if let Some(Value::Object(sel)) = o.get_mut("relationship") {
+                    if !sel.contains_key("context") {
+                        let probe = Value::Object(sel.clone());
+                        let template = sel.get("property").and_then(Value::as_str).unwrap_or("");
+                        let named_ordinal = sel.contains_key("ordinal");
+                        let matches: Vec<&Value> = graph
+                            .relationships
+                            .iter()
+                            .map(|r| &r.raw)
+                            .filter(|r| {
+                                let prop = r.pointer("/scope/property").and_then(Value::as_str);
+                                r.pointer("/scope/component").and_then(Value::as_str)
+                                    == Some(component)
+                                    && prop.is_some_and(|p| property_fits(template, p))
+                                    && design_data_core::scope::selector_identity_matches(&probe, r)
+                                    && r.get("context").and_then(Value::as_str).is_some()
+                            })
+                            .collect();
+                        let plain = |r: &&&Value| r.pointer("/scope/ordinal").is_none();
+                        let pick = if named_ordinal {
+                            matches.first()
+                        } else {
+                            matches.iter().find(plain).or(matches.first())
+                        };
+                        if let Some(c) = pick.and_then(|r| r["context"].as_str()) {
+                            sel.insert("context".to_string(), Value::String(c.trim().to_string()));
+                        }
+                    }
+                }
+                o.values_mut().for_each(|x| walk(x, graph, component));
+            }
+            _ => {}
+        }
+    }
+    let mut out = recipe.clone();
+    walk(&mut out, graph, component);
+    out
+}
+
 /// The sheet for one component: full when it has a visual recipe, else table-only.
 pub fn build_sheet(
     graph: &TokenGraph,
@@ -1583,7 +1642,7 @@ pub fn build_sheet(
     let component = graph.canonical_component(component).to_string();
     let lowered = graph
         .visual_recipe(&component)
-        .map(|r| design_data_core::visual::with_context_selectors(&r.raw, graph, &component));
+        .map(|r| lower_selectors(&r.raw, graph, &component));
     let recipe = lowered.as_ref();
     let ctx = Ctx {
         graph,
@@ -1797,6 +1856,68 @@ mod tests {
         let moved = row_conditions(&obj(json!({"object": "border", "options": {"size": "m"}})));
         let unmoved = row_conditions(&obj(json!({"options": {"size": "m", "object": "border"}})));
         assert_eq!(row_key(&moved), row_key(&unmoved));
+    }
+
+    #[test]
+    fn a_selector_without_an_ordinal_highlights_the_record_without_one() {
+        let rec = |context: &str, extra: Value| {
+            let mut scope = json!({"component": "widget", "property": "color",
+                "part": "box", "attribute": "background"});
+            scope
+                .as_object_mut()
+                .unwrap()
+                .extend(extra.as_object().unwrap().clone());
+            json!({"scope": scope, "context": context, "value": "#fff"})
+        };
+        let mut graph = TokenGraph::default();
+        for (index, raw) in [
+            rec("Stop 1", json!({"ordinal": 1})),
+            rec("Background", json!({})),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            graph
+                .relationships
+                .push(design_data_core::graph::RelationshipRecord {
+                    file: "x.json".into(),
+                    index,
+                    uuid: None,
+                    raw,
+                });
+        }
+        let sel = json!({"property": "color", "part": "box", "attribute": "background"});
+        graph.visuals.push(design_data_core::graph::VisualRecord {
+            component: "widget".into(),
+            file: "widget.json".into(),
+            layer: Default::default(),
+            raw: json!({"component": "widget", "root": "box", "sizeScale": {"m": 100},
+            "parts": {"box": {"kind": "box", "props": {
+                "fill": {"relationship": sel},
+                "stroke": {"relationship": {"property": "color", "part": "box",
+                    "attribute": "background", "ordinal": 1}}
+            }}}}),
+        });
+        let sheet =
+            build_sheet(&graph, Path::new("none"), "widget", "m", None, None, false).unwrap();
+        let highlight = |title: &str| {
+            sheet["pages"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .flat_map(|p| p["blocks"].as_array().unwrap())
+                .find(|b| b["title"] == title)
+                .map(|b| b["render"]["highlight"].clone())
+                .unwrap_or_else(|| panic!("no block {title}: {sheet}"))
+        };
+        assert_eq!(
+            highlight("Background"),
+            json!([{"part": "box", "prop": "fill"}])
+        );
+        assert_eq!(
+            highlight("Stop 1"),
+            json!([{"part": "box", "prop": "stroke"}])
+        );
     }
 
     fn sheet_of(scopes: &[Value]) -> Value {
