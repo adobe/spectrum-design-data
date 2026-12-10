@@ -171,7 +171,11 @@
     "scope": {
       "component": "tag",
       "part": "container",
-      "property": "minimum-width"
+      "property": "minimum-width",
+      "options": {
+        "scale": "desktop",
+        "size": "s"
+      }
     },
     "context": "Minimum width (with label)",
     "contextRole": ["width"],
@@ -183,7 +187,11 @@
     "scope": {
       "component": "tag",
       "part": "container",
-      "property": "minimum-width"
+      "property": "minimum-width",
+      "options": {
+        "scale": "mobile",
+        "size": "s"
+      }
     },
     "context": "Minimum width (with label)",
     "contextRole": ["width"],
@@ -195,7 +203,11 @@
     "scope": {
       "component": "tag",
       "part": "container",
-      "property": "minimum-width"
+      "property": "minimum-width",
+      "options": {
+        "scale": "desktop",
+        "size": "m"
+      }
     },
     "context": "Minimum width (with label)",
     "contextRole": ["width"],
@@ -207,7 +219,11 @@
     "scope": {
       "component": "tag",
       "part": "container",
-      "property": "minimum-width"
+      "property": "minimum-width",
+      "options": {
+        "scale": "mobile",
+        "size": "m"
+      }
     },
     "context": "Minimum width (with label)",
     "contextRole": ["width"],
@@ -219,7 +235,11 @@
     "scope": {
       "component": "tag",
       "part": "container",
-      "property": "minimum-width"
+      "property": "minimum-width",
+      "options": {
+        "scale": "desktop",
+        "size": "l"
+      }
     },
     "context": "Minimum width (with label)",
     "contextRole": ["width"],
@@ -231,7 +251,11 @@
     "scope": {
       "component": "tag",
       "part": "container",
-      "property": "minimum-width"
+      "property": "minimum-width",
+      "options": {
+        "scale": "mobile",
+        "size": "l"
+      }
     },
     "context": "Minimum width (with label)",
     "contextRole": ["width"],
