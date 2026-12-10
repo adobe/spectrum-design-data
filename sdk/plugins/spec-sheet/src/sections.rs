@@ -1025,11 +1025,6 @@ mod tests {
                 found.push((name.to_string(), d));
             }
         }
-        eprintln!(
-            "ratchet: {checked} with a block, {} equal, {} on the ratchet",
-            checked - found.len(),
-            found.len()
-        );
         assert!(
             checked >= 58,
             "only {checked} contracted components with a block"
