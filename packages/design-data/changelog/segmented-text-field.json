@@ -121,6 +121,29 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.23.0",
+      "version": "1.2.3",
+      "bump": "patch",
+      "date": "2026-12-09",
+      "commit": "263b3215d9094330b3db39944aa4dff2dca3608f",
+      "commits": [
+        {
+          "commit": "908b3061492fb317ab2d07d057bb74f4e7b2589b",
+          "date": "2026-12-09",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2508,"title":"feat(design-data): split color attributes on the remaining component families","url":"https://github.com/adobe/spectrum-design-data/pull/2508"},
+          "entries": [
+            {"id":"908b3061-0","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Value"],"scope":{"property":"color","options":null},"record":"43d53b38-1ff2-5c51-a219-48bea661b4b4","name":"color","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-1","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Value"],"scope":{"property":"color","options":null},"record":"a9da0483-eff9-5618-ae5e-59d53201142a","name":"color","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-2","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Value"],"scope":{"property":"color","options":{"state":["focus","hover"]}},"record":"182d280b-1c49-5831-9871-3f7e062df89b","name":"color[state=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-3","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Value"],"scope":{"property":"color","options":{"state":["focus"]}},"record":"9c654af1-0ff3-5571-83ad-476ff3ef27c9","name":"color[state=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-4","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Value"],"scope":{"property":"color","options":{"isPlaceholder":true,"isDisabled":false}},"record":"0a83ef10-af97-5de1-90d2-9a2007122194","name":"color[isDisabled=?,isPlaceholder=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-5","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Value"],"scope":{"property":"color","options":{"isDisabled":true}},"record":"620c9ee8-5ba9-5990-9d57-349fa1013087","name":"color[isDisabled=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-6","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"segmented-text-field/visual/parts/value","name":"value","fields":[{"path":"props.color","before":[{"relationship":{"property":"content-color","part":"value"}}],"after":[{"relationship":{"property":"color","attribute":"content","part":"value"}}]}]}
+          ]
+        }
+      ]
     }
   ]
 }

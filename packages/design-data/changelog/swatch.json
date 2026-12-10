@@ -522,6 +522,28 @@
           "metadata": {"count":4,"fields":["scope.object","scope.options.object"]}
         }
       ]
+    },
+    {
+      "release": "4.23.0",
+      "version": "2.1.5",
+      "bump": "patch",
+      "date": "2026-12-09",
+      "commit": "263b3215d9094330b3db39944aa4dff2dca3608f",
+      "commits": [
+        {
+          "commit": "908b3061492fb317ab2d07d057bb74f4e7b2589b",
+          "date": "2026-12-09",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2508,"title":"feat(design-data): split color attributes on the remaining component families","url":"https://github.com/adobe/spectrum-design-data/pull/2508"},
+          "entries": [
+            {"id":"908b3061-0","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Disabled icon"],"scope":{"property":"color","options":null},"record":"d3d98538-ffd8-51a1-b514-472f8753880a","name":"color","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"908b3061-1","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Slash"],"scope":{"property":"color","options":{"colorScheme":"light"}},"record":"a4714b00-3b9c-58d9-bf9b-39cc90bfbe34","name":"color[colorScheme=light]","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"908b3061-2","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Slash"],"scope":{"property":"color","options":{"colorScheme":"dark"}},"record":"2bfb91be-1dda-5e00-ba80-4c6e85b81de2","name":"color[colorScheme=dark]","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"908b3061-3","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Slash"],"scope":{"property":"color","options":{"colorScheme":"wireframe"}},"record":"acaedd36-1c0b-5e54-9a4e-a7bea0faa64f","name":"color[colorScheme=wireframe]","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"908b3061-4","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Dash UI icon"],"scope":{"property":"color","options":{"value":"mixed"}},"record":"bf68f340-e597-5477-852c-740458abe3da","name":"color[value=mixed]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-5","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Focus ring"],"scope":{"property":"color","options":null},"record":"1ff128ea-c810-5581-95f9-307ab64ae7b3","name":"color","fields":[{"path":"scope.attribute","after":"border"}]}
+          ]
+        }
+      ]
     }
   ]
 }

@@ -566,6 +566,26 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.23.0",
+      "version": "3.1.2",
+      "bump": "patch",
+      "date": "2026-12-09",
+      "commit": "263b3215d9094330b3db39944aa4dff2dca3608f",
+      "commits": [
+        {
+          "commit": "908b3061492fb317ab2d07d057bb74f4e7b2589b",
+          "date": "2026-12-09",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2508,"title":"feat(design-data): split color attributes on the remaining component families","url":"https://github.com/adobe/spectrum-design-data/pull/2508"},
+          "entries": [
+            {"id":"908b3061-0","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Alert icon"],"scope":{"property":"color","options":null},"record":"b4994f33-f8be-5cbe-a2f4-0f199879f861","name":"color","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"908b3061-1","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Alert icon"],"scope":{"property":"color","options":null},"record":"171b7c7b-15e2-5f81-ace4-43efb50efd77","name":"color","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"908b3061-2","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Alert icon"],"scope":{"property":"color","options":null},"record":"edb10db0-bb0c-5982-ab11-e10d395d1829","name":"color","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"908b3061-3","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Focus ring"],"scope":{"property":"color","options":null},"record":"2b1970e8-0892-5824-8069-ea370a89c242","name":"color","fields":[{"path":"scope.attribute","after":"border"}]}
+          ]
+        }
+      ]
     }
   ]
 }
