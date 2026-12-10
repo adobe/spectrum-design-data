@@ -2,9 +2,7 @@
   "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
   "component": "contextual-help",
   "pins": {
-    "state": [
-      "isOpen"
-    ],
+    "state": ["isOpen"],
     "wcag": [
       {
         "criterion": "2.1.1",
@@ -26,10 +24,7 @@
       "popover": {
         "role": "dialog",
         "focus": "none",
-        "handles": [
-          "dismiss",
-          "press-outside"
-        ]
+        "handles": ["dismiss", "press-outside"]
       },
       "action-button": {
         "role": "button",
@@ -231,6 +226,34 @@
           "focus": "popover",
           "emit": [],
           "after": 1
+        }
+      ]
+    },
+    {
+      "name": "opening shows the action button controlling the popover",
+      "start": {},
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "true"
+          },
+          "relations": [
+            {
+              "from": {
+                "part": "action-button"
+              },
+              "kind": "controls",
+              "to": {
+                "part": "popover"
+              }
+            }
+          ]
         }
       ]
     }

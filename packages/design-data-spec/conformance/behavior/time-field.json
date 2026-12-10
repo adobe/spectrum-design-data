@@ -407,6 +407,31 @@
           "emit": []
         }
       ]
+    },
+    {
+      "name": "clear does nothing on a read-only segment",
+      "start": {
+        "items": [
+          {
+            "value": 5,
+            "minValue": 1,
+            "maxValue": 12,
+            "isReadOnly": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "clear",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ]
     }
   ]
 }

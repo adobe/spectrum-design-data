@@ -1,13 +1,8 @@
 {
   "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
   "component": "contextual-help",
-  "extends": [
-    "dialog",
-    "interactive"
-  ],
-  "state": [
-    "isOpen"
-  ],
+  "extends": ["dialog", "interactive"],
+  "state": ["isOpen"],
   "overlay": {
     "modal": false,
     "initialFocus": {
@@ -19,10 +14,7 @@
     "popover": {
       "role": "dialog",
       "focus": "none",
-      "handles": [
-        "dismiss",
-        "press-outside"
-      ]
+      "handles": ["dismiss", "press-outside"]
     },
     "action-button": {
       "role": "button",
@@ -82,6 +74,21 @@
       "criterion": "4.1.2",
       "level": "A",
       "title": "Name, Role, Value"
+    }
+  ],
+  "relations": [
+    {
+      "from": {
+        "part": "action-button"
+      },
+      "kind": "controls",
+      "to": {
+        "part": "popover"
+      },
+      "when": {
+        "facet": "open",
+        "is": "true"
+      }
     }
   ]
 }

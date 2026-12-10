@@ -21,7 +21,7 @@
     "slot": "default",
     "item": {
       "extends": ["range"],
-      "state": ["isDisabled", "value", "minValue", "maxValue"],
+      "state": ["isDisabled", "isReadOnly", "value", "minValue", "maxValue"],
       "facets": {
         "hasValue": {
           "from": "value",
@@ -29,6 +29,13 @@
             "false": [null]
           },
           "otherwise": "true"
+        },
+        "readOnly": {
+          "from": "isReadOnly",
+          "values": {
+            "false": false,
+            "true": true
+          }
         }
       },
       "parts": {
@@ -50,6 +57,10 @@
             "all": [
               {
                 "facet": "disabled",
+                "is": "false"
+              },
+              {
+                "facet": "readOnly",
                 "is": "false"
               },
               {

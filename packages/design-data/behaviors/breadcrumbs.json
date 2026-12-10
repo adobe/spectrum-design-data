@@ -154,5 +154,20 @@
       "level": "A",
       "title": "Name, Role, Value"
     }
+  ],
+  "relations": [
+    {
+      "from": {
+        "part": "truncated-menu"
+      },
+      "kind": "controls",
+      "to": {
+        "part": "menu"
+      },
+      "when": {
+        "facet": "open",
+        "is": "true"
+      }
+    }
   ]
 }
