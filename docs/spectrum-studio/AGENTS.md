@@ -35,6 +35,14 @@ limits, hook activation and coverage gaps. Native supervision is not a hard OS
 memory boundary and does not contain the desktop runtime or built-in indexing.
 Do not claim automatic enforcement unless the installed client passes the probe.
 
+Before you finish, run `pnpm check:focused --only app-types` and the `test-types-NN` shard
+listed by `pnpm check:list` for any test you edited. If you touched dependencies, workflows,
+`.github/ci-targets.json`, docs or code files, also run `pnpm install --frozen-lockfile`,
+`node .github/scripts/check-ci-coverage.mjs` and `node scripts/check-us-spelling.mjs` from the
+repo root. After `pnpm data:snapshot`, run `design-data-snapshot` and
+`design-data validate-dataset docs/spectrum-studio/data/design-data`. Report any of these you
+skipped. These are quick checks; they do not replace the CI profile.
+
 ## Monorepo context
 
 This package lives at `docs/spectrum-studio` in the `adobe/spectrum-design-data` monorepo. It is private (`@adobe/spectrum-studio`, never published) and is ignored by changesets. The root `AGENTS.md` rules apply here (pnpm only, moon for tasks, conventional commits, a `Copyright YYYY Adobe. All rights reserved.` header on new files). These package-level exceptions are deliberate:
