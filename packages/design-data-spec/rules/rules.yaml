@@ -765,6 +765,8 @@ rules:
       `{sizeIndex}` expands over the `sizeScale` values, `{size}` over its keys and `{option}`
       over the option's declared values before resolving. Relationship `context` is compared trimmed. Token selectors match name-object
       fields the way the visual runtime does, including the property + `scaleIndex` fallback.
+      A structured selector that does not pin `ordinal` and matches a record without `scope.ordinal` leaves
+      out the ordinal records, as the runtime does (spec/component-visuals.md, Ordinal).
     assert: >
       Every `{relationship: {property, context}}` selector in a visual recipe MUST resolve to
       a relationship record whose `scope.component` is the recipe's component and whose

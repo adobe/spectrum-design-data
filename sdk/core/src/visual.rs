@@ -1684,13 +1684,15 @@ impl<'a> CompileCx<'a> {
                 let mut sel = rel.clone();
                 sel["property"] = Value::String(property.clone());
                 let comp = self.req.component.as_str();
-                (0..self.graph.relationships.len())
+                let all: Vec<usize> = (0..self.graph.relationships.len())
                     .filter(|&i| {
                         let r = &self.graph.relationships[i].raw;
                         r.pointer("/scope/component").and_then(Value::as_str) == Some(comp)
                             && crate::scope::selector_matches(&sel, r)
                     })
-                    .collect()
+                    .collect();
+                let rels = &self.graph.relationships;
+                crate::scope::prefer_unordinaled(&sel, all, |&i| &rels[i].raw)
             };
             // A record pinned to the stroke position the selector asks for replaces an unpinned
             // record with the same other pins; a record pinned to the other position is not
@@ -3841,14 +3843,20 @@ pub fn with_context_selectors(recipe: &Value, graph: &TokenGraph, component: &st
                     if !sel.contains_key("context") {
                         let probe = Value::Object(sel.clone());
                         let template = sel.get("property").and_then(Value::as_str).unwrap_or("");
-                        let ctx = graph.relationships.iter().find_map(|r| {
-                            let prop = r.raw.pointer("/scope/property").and_then(Value::as_str)?;
-                            let ok = r.raw.pointer("/scope/component").and_then(Value::as_str)
-                                == Some(component)
-                                && property_fits(template, prop)
-                                && crate::scope::selector_identity_matches(&probe, &r.raw);
-                            ok.then(|| r.raw.get("context").and_then(Value::as_str))?
-                        });
+                        let named: Vec<_> = graph
+                            .relationships
+                            .iter()
+                            .filter(|r| {
+                                let prop = r.raw.pointer("/scope/property").and_then(Value::as_str);
+                                r.raw.pointer("/scope/component").and_then(Value::as_str)
+                                    == Some(component)
+                                    && prop.is_some_and(|p| property_fits(template, p))
+                                    && crate::scope::selector_identity_matches(&probe, &r.raw)
+                            })
+                            .collect();
+                        let ctx = crate::scope::prefer_unordinaled(&probe, named, |r| &r.raw)
+                            .iter()
+                            .find_map(|r| r.raw.get("context").and_then(Value::as_str));
                         if let Some(c) = ctx {
                             sel.insert("context".to_string(), Value::String(c.trim().to_string()));
                         }
@@ -11236,6 +11244,45 @@ mod tests {
         assert!(cands
             .iter()
             .all(|c| c.get("anyOf").is_none() && c["options"].get("anyOf").is_none()));
+    }
+
+    #[test]
+    fn an_unordinaled_selector_resolves_to_the_record_without_an_ordinal_in_any_file_order() {
+        let mut g = any_of_graph(serde_json::json!({}), serde_json::json!({}));
+        let rel = |index: usize, rf: &str, ordinal: Option<u64>| {
+            let mut raw = serde_json::json!({"$ref": rf, "context": format!("c{index}"),
+                "scope": {"component": "gadget", "property": "color", "part": "box"}});
+            if let Some(n) = ordinal {
+                raw["scope"]["ordinal"] = serde_json::json!(n);
+            }
+            crate::graph::RelationshipRecord {
+                file: PathBuf::from("relationships/gadget.json"),
+                index,
+                uuid: Some(format!("rel-{index}")),
+                raw,
+            }
+        };
+        let recipe = serde_json::json!({
+            "component": "gadget", "root": "box", "sizeScale": {"m": 100},
+            "parts": {"box": {"kind": "box", "props": {
+                "fill": {"relationship": {"property": "color", "part": "box"}}}}}
+        });
+        let fill = |g: &TokenGraph| {
+            let r = RenderRequest {
+                component: "gadget".into(),
+                size: "m".into(),
+                ..Default::default()
+            };
+            let scene = build_scene(g, &recipe, &r).unwrap();
+            assert!(scene.diagnostics.is_empty(), "{:?}", scene.diagnostics);
+            scene.nodes[0].fill.clone().unwrap()
+        };
+        let stops = [rel(0, "checked", Some(1)), rel(1, "checked", Some(2))];
+        let base = rel(2, "plain", None);
+        g.relationships = vec![stops[0].clone(), stops[1].clone(), base.clone()];
+        assert_eq!(fill(&g), "#111111", "stops listed before the base");
+        g.relationships = vec![base, stops[0].clone(), stops[1].clone()];
+        assert_eq!(fill(&g), "#111111", "stops listed after the base");
     }
 
     #[test]

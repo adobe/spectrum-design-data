@@ -36,7 +36,7 @@ fn relationship_exists(graph: &TokenGraph, component: &str, sel: &Value) -> bool
 
 /// The distinct identities of the records a structured selector names that bind a token.
 fn identities(graph: &TokenGraph, component: &str, sel: &Value) -> Vec<String> {
-    let mut out: Vec<String> = graph
+    let matched: Vec<_> = graph
         .relationships
         .iter()
         .filter(|r| {
@@ -44,6 +44,9 @@ fn identities(graph: &TokenGraph, component: &str, sel: &Value) -> Vec<String> {
                 && r.raw.pointer("/scope/component").and_then(Value::as_str) == Some(component)
                 && crate::scope::selector_matches(sel, &r.raw)
         })
+        .collect();
+    let mut out: Vec<String> = crate::scope::prefer_unordinaled(sel, matched, |r| &r.raw)
+        .iter()
         .map(|r| crate::scope::relationship_identity(&r.raw))
         .collect();
     out.sort();
@@ -410,5 +413,29 @@ mod tests {
             vec![with(Some("background")), with(Some("border"))],
         );
         assert_eq!(none.len(), 1, "{none:?}");
+    }
+
+    #[test]
+    fn an_unordinaled_selector_is_one_identity_beside_ordinal_records() {
+        let with = |ordinal: Option<u64>| {
+            let mut r = bound("color", Some("box"));
+            if let Some(n) = ordinal {
+                r.raw["scope"]["ordinal"] = json!(n);
+            }
+            r
+        };
+        let sel = || structured(json!({"property": "color", "part": "box"}));
+        // The stops are listed before the base, and the order does not matter.
+        let stops_first = vec![with(Some(1)), with(Some(2)), with(None)];
+        let stops_last = vec![with(None), with(Some(1)), with(Some(2))];
+        assert!(run_with(sel(), stops_first).is_empty());
+        assert!(run_with(sel(), stops_last).is_empty());
+        // Records that are all ordinal leave the selector a tie it cannot decide.
+        let tie = run_with(sel(), vec![with(Some(1)), with(Some(2))]);
+        assert_eq!(tie.len(), 1, "{tie:?}");
+        assert!(tie[0].message.contains("#1") && tie[0].message.contains("#2"));
+        // A selector that pins one ordinal names it, with or without a base record.
+        let pinned = structured(json!({"property": "color", "part": "box", "ordinal": 2}));
+        assert!(run_with(pinned, vec![with(Some(1)), with(Some(2)), with(None)]).is_empty());
     }
 }

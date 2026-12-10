@@ -497,6 +497,24 @@ pub fn selector_identity_matches(sel: &Value, rec: &Value) -> bool {
     })
 }
 
+/// The records an unordinaled structured selector resolves to among `matched` (the records it
+/// matches): a selector that does not pin `ordinal` prefers the records without `scope.ordinal`
+/// when any matched record has none, so the base record is not tied with the ordinal records
+/// (the stops of a gradient) that share its other fields. With no unordinaled record, or with
+/// `ordinal` pinned, `matched` is returned as it is. The resolver and SPEC-062 both call this, so
+/// the lint and the render agree on what a selector names.
+pub fn prefer_unordinaled<'r, T>(
+    sel: &Value,
+    matched: Vec<T>,
+    rec: impl Fn(&T) -> &'r Value,
+) -> Vec<T> {
+    let plain = |m: &T| rec(m).pointer("/scope/ordinal").is_none_or(Value::is_null);
+    if sel.get("ordinal").is_some() || !matched.iter().any(plain) {
+        return matched;
+    }
+    matched.into_iter().filter(plain).collect()
+}
+
 /// The stroke position a `border` record pins with `scope.options.position`: `inner` or `outer`.
 /// A record of another attribute, or any other value (a type-style `top`, a list) is a different option and `None`.
 pub fn stroke_position(rec: &Value) -> Option<&str> {
@@ -631,6 +649,28 @@ mod tests {
         assert!(!sel(
             json!({"property": "space-between", "between": {"from": "a", "to": "c"}})
         ));
+    }
+
+    #[test]
+    fn an_unordinaled_selector_prefers_the_records_without_an_ordinal() {
+        let rec = |o: Option<u64>| {
+            let mut r = json!({"scope": {"component": "c", "property": "p", "part": "x"}});
+            if let Some(n) = o {
+                r["scope"]["ordinal"] = json!(n);
+            }
+            r
+        };
+        let pick = |sel: Value, recs: Vec<Value>| {
+            prefer_unordinaled(&sel, recs.iter().collect(), |r| *r).len()
+        };
+        let sel = json!({"property": "p", "part": "x"});
+        assert_eq!(
+            pick(sel.clone(), vec![rec(Some(1)), rec(None), rec(Some(2))]),
+            1
+        );
+        assert_eq!(pick(sel.clone(), vec![rec(Some(1)), rec(Some(2))]), 2);
+        let pinned = json!({"property": "p", "part": "x", "ordinal": 1});
+        assert_eq!(pick(pinned, vec![rec(Some(1)), rec(None)]), 2);
     }
 
     #[test]
