@@ -118,12 +118,13 @@ flowchart LR
 | D17 | A component can **leave a slot open** (no generated data; documented in the spec) or **add its own slots**. |
 | D18 | A component can be **built on another component** (Text field builds on Field). |
 | D19 | **States** are matched by rules like meanings. Studio's component states supply trigger and built-in precedence. |
-| D20 | Meanings and states live in the **Registry**. Named conditions live on the **Logic page**. |
+| D20 | Meanings and states live in the **Registry**. Named conditions live on the **Rules page** (Design section). |
 | D21 | Color modes are handled by styles. A rule matches a mode only when the treatment changes. |
 | D22 | Two kinds of rule: **appearance rules** and **scale rules** (density is a structure option driven by a scale rule). |
-| D23 | Rule ties are settled by **drag order** on the Logic page; priority numbers are generated, never typed. |
+| D23 | Rule ties are settled by **drag order** on the Rules page; priority numbers are generated, never typed. |
 | D24 | Promoting a local detail to shared switches the original with no visible change; other components are only **suggested** to adopt it. |
 | D25 | **Exceptions have no hard cap.** Each needs a reason; the header shows the count; above 3 Studio nudges. |
+| D26 | **Rules is a design step.** The Design section reads Foundations, Structures, Styles, Rules, Components. The Rules page holds design rules (Generators, Conditions). Rounding and naming rules shape output values, so they live on the **Formatting** page in the Logic section, after Formulas. `rulePresentation.ts` is the single owner of which page shows each rule type. |
 
 ### Editor decisions
 
@@ -229,6 +230,7 @@ From general Spectrum 2 knowledge; not yet checked against the data.
 | Structure ↔ component options | No mapping. | Include, fix, follow. |
 | Slots and roles | Untyped elements; no roles. | Typed slots (RFC #1801); structures declare roles. |
 | Rules (`features/logic/model.ts`) | Work on tokens and styles. | Match meanings and states; style roles. |
+| Rule pages (`features/logic/rulePresentation.ts`) | Each rule type maps to one page: Rules (generators, conditions) or Formatting (rounding, naming). Saved data is one rule list. | New rule kinds (appearance, scale, named conditions) go on the Rules page; new output-shaping kinds go on Formatting. Add the page in `RULE_SECTIONS`, not in the views. |
 | Canvas | Edits happen on selected grid cells. | One editable sample; Grid for review. |
 
 ## 11. Designing the model to be changed

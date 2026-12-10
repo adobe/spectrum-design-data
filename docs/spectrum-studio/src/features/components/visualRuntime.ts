@@ -136,14 +136,14 @@ export function createComponentVisualRenderer(
           `Repository ${axis.name} values do not support "${selected}"; unbound fields use "${axis.default}". Studio-bound values retain the selected mode.`,
         ];
       });
-      return input.samples.map(({ recipe, ...sample }) => {
+      return input.samples.map(({ recipe, states, ...sample }) => {
         const request = {
           component: names[0],
           size: sample.size,
           options: sample.options,
           mode,
           label: input.label,
-          states: input.states,
+          states: states.length ? states : input.states,
           ...(input.icon && {
             icon:
               input.icon === "none"
@@ -166,6 +166,7 @@ export function createComponentVisualRenderer(
           throw new Error("The component renderer returned an invalid scene.");
         return {
           ...sample,
+          states,
           nodes: nodes.map(visualObject),
           measurements: measurements.map(visualObject),
           diagnostics: [...sample.issues, ...modeIssues, ...diagnostics],

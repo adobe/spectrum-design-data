@@ -1,6 +1,6 @@
 ---
 name: component-model
-description: The Spectrum Studio component model. Use for any work on components, the component editor, structure settings used by components, component properties, differences, exceptions, Not allowed combinations, slots, or how components map to design-data recipes, relationships and declarations. Covers the objects, decisions D1–D25 and E1–E13, value resolution, the checkable standard (C1–C15) and the current gaps.
+description: The Spectrum Studio component model. Use for any work on components, the component editor, structure settings used by components, component properties, differences, exceptions, Not allowed combinations, slots, importing a design-data component (including classification conflicts with the Registry), or how components map to design-data recipes, relationships and declarations. Covers the objects, decisions D1–D26 and E1–E13, value resolution, the checkable standard (C1–C15) and the current gaps.
 ---
 
 <!-- Copyright 2026 Adobe. All rights reserved. -->
@@ -47,6 +47,37 @@ wins, then `priority` (D2). This matches design-data recipe `when` and
 - Differences from design-data are diagnostics, never load errors.
 - Add a decision tag (`// D2`, `// E6`) to code and tests that implement a
   decision.
+
+## Importing a design-data component
+
+Use these steps to bring a design-data component (`packages/design-data/components/<id>.json`
+and `visuals/<id>.json`) into Studio. Studio never edits design-data.
+
+1. Read the component's declaration (`options`, `states`, `anatomy`,
+   `constraints`) and its visual recipe.
+2. **Match every option, `states` entry and part to the Registry by meaning,
+   not by the key.** Look up each one in the Registry terms
+   (`taxonomy-vocabulary`). The Registry is the classification standard:
+   mutually exclusive categories, one term per concept, no one-off words.
+   Use its category names exactly. For example, what people loosely call
+   "states" are two separate categories: **Interactive context** (selected,
+   disabled, loading) and **Interaction** (default, hover, focus, down, drag).
+   Never merge them or call them "state" in data, code or UI.
+3. **Required: classification conflicts.** If an option exists in visual
+   recipe data that has the same name as a different concept in Studio (a
+   different Registry category, or a non-Registry word for a Registry term),
+   such as the option `isSelected` when the Registry has "selected" in
+   Interactive context, or "pending" when the Registry term is "loading", then:
+   - stop and ask the user whether to change the recipe's classification to
+     match the Registry. Never decide this yourself;
+   - if they agree, classify it the Registry way in Studio, and add a `CRA-###`
+     entry to [`docs/rfcs/component-recipe-alignment.md`](../../../docs/rfcs/component-recipe-alignment.md)
+     saying what changes on `main`: in the visual recipe, or in its source
+     component data elsewhere in design-data;
+   - if they decline, keep the recipe's classification and note why in the RFC.
+4. Build layers from structures (by reference), never by copying the recipe's
+   values. Replace any data Studio previously shipped for that component.
+5. Record differences from design-data as diagnostics, never load errors.
 
 ## References
 

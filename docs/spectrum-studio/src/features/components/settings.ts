@@ -4,12 +4,13 @@
 // Included options become component properties; they are derived here and
 // never stored, so a structure change reaches every component that uses it.
 import type { OptionProperty } from "../option-groups/model";
-import { layerEntries } from "./composition";
+import { findLayer, layerEntries } from "./composition";
 import type {
   ComponentEditorData,
   OptionValue,
   Selection,
   StructureLayer,
+  StructureSetting,
 } from "./editorModel";
 
 /** The options a structure offers, or undefined when it no longer exists. */
@@ -55,6 +56,38 @@ function includedFrom(
     ? property.defaultOptionId
     : options[0].id;
   return { ...property, id, name, options, defaultOptionId };
+}
+
+/** Sets (or, with undefined, clears) how a structure layer uses one option. */
+export function setStructureSetting(
+  editor: ComponentEditorData,
+  path: string,
+  propertyId: string,
+  setting: StructureSetting | undefined,
+): ComponentEditorData {
+  const ids = path.split("/").filter(Boolean);
+  const update = (
+    layers: ComponentEditorData["layers"],
+    depth: number,
+  ): ComponentEditorData["layers"] =>
+    layers.map((layer) => {
+      if (layer.id !== ids[depth]) return layer;
+      if (depth < ids.length - 1)
+        return layer.kind === "layout"
+          ? { ...layer, children: update(layer.children, depth + 1) }
+          : layer;
+      if (layer.kind !== "structureReference")
+        throw new Error("Only a structure layer has structure options.");
+      const { [propertyId]: _previous, ...rest } = layer.settings;
+      void _previous;
+      return {
+        ...layer,
+        settings: setting ? { ...rest, [propertyId]: setting } : rest,
+      };
+    });
+  if (!findLayer(editor.layers, path))
+    throw new Error("This layer is no longer available.");
+  return { ...editor, layers: update(editor.layers, 0) };
 }
 
 /** Properties the component gets from structures it includes options of. */

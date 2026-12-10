@@ -18,6 +18,11 @@ import { importComponent } from "./importer";
 import type { ComponentRecord, JsonObject } from "./model";
 import { projectComponentRecipe } from "./recipeProjection";
 import type { ComponentVisualSample } from "./visualProjection";
+import {
+  isStateAxisProperty,
+  selectionToLegacyOptions,
+  selectionToRenderStates,
+} from "./interactionAxes";
 
 export type ComponentEditorView = "design" | "grid";
 /** The Grid draws at most this many combinations. */
@@ -98,6 +103,9 @@ export function componentEditorSamples(
 ): EditorSamples {
   const { recipe, issues } = projectComponentRecipe(record, editor, base);
   const properties = editor.properties;
+  const componentProperties = properties.filter(
+    (property) => !isStateAxisProperty(property),
+  );
   const shown = { ...defaultSelection(properties), ...request.selection };
   const sizes =
     recipe.sizeScale &&
@@ -112,9 +120,10 @@ export function componentEditorSamples(
     selection: Selection,
   ): EditorSample => {
     const options: Record<string, string | boolean> = {};
-    for (const property of properties)
+    for (const property of componentProperties)
       if (property.id in selection)
         options[property.name] = valueName(property, selection[property.id]);
+    Object.assign(options, selectionToLegacyOptions(selection));
     const requested = typeof options.size === "string" ? options.size : "m";
     const size = !sizes.length || sizes.includes(requested) ? requested : "m";
     const allowed = isAllowed(editor.notAllowed, selection);
@@ -140,6 +149,7 @@ export function componentEditorSamples(
       },
       recipe,
       options,
+      states: selectionToRenderStates(selection),
       size,
       issues: [
         ...(size !== requested
@@ -155,7 +165,7 @@ export function componentEditorSamples(
   };
   if (request.view === "design") {
     const samples = [sample("main", "", "Design", shown)];
-    for (const property of properties)
+    for (const property of componentProperties)
       for (const value of propertyValues(property))
         samples.push(
           sample(
@@ -167,7 +177,7 @@ export function componentEditorSamples(
         );
     return { samples, issues };
   }
-  const all = combinations(properties);
+  const all = combinations(componentProperties);
   if (all.length > GRID_LIMIT)
     issues.push(
       `The Grid shows the first ${GRID_LIMIT} of ${all.length} combinations.`,

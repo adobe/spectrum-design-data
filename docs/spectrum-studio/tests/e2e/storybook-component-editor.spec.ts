@@ -21,6 +21,7 @@ for (const story of [
   "views-component-editor--editing",
   "views-component-editor--grid",
   "views-component-editor--add-menu",
+  "views-component-editor--zoomed",
   "views-component-editor--read-only",
 ]) {
   test(`${story} completes its interaction`, async ({ page }) => {

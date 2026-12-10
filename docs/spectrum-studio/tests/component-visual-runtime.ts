@@ -74,6 +74,7 @@ const input: ComponentVisualRenderInput = {
       preview: emptyComponentPreview,
       recipe,
       options: {},
+      states: [],
       size: "m",
       sources: {},
       issues: ["Projection diagnostic"],

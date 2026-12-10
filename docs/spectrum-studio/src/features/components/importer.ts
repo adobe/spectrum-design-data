@@ -20,6 +20,14 @@ import type {
 } from "./editorModel";
 import type { ComponentRecord, JsonObject } from "./model";
 import {
+  hasLegacyInteractiveContextOptions,
+  INTERACTION_PROPERTY,
+  INTERACTIVE_CONTEXT_PROPERTY,
+  LEGACY_DISABLED_OPTION,
+  LEGACY_LOADING_OPTION,
+  LEGACY_SELECTED_OPTION,
+} from "./interactionAxes";
+import {
   ownedConditions,
   recipeEntries,
   recipeField,
@@ -46,10 +54,16 @@ function importProperties(
   const names = new Map(
     Object.entries(record.identities.options).map(([name, id]) => [id, name]),
   );
-  return record.optionOrder.flatMap((id): OptionProperty[] => {
+  const properties = record.optionOrder.flatMap((id): OptionProperty[] => {
     const name = names.get(id);
     const option = name ? options[name] : undefined;
     if (!name || !option) return [];
+    if (
+      name === LEGACY_SELECTED_OPTION ||
+      name === LEGACY_DISABLED_OPTION ||
+      name === LEGACY_LOADING_OPTION
+    )
+      return [];
     if (option.type === "boolean")
       return [
         { id, kind: "boolean", name, defaultValue: option.default === true },
@@ -74,6 +88,11 @@ function importProperties(
       },
     ];
   });
+  if (hasLegacyInteractiveContextOptions(options))
+    properties.push(structuredClone(INTERACTIVE_CONTEXT_PROPERTY));
+  if ((record.declaration.states?.length ?? 0) > 0)
+    properties.push(structuredClone(INTERACTION_PROPERTY));
+  return properties;
 }
 
 function elementFor(

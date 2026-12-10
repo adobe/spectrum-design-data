@@ -79,10 +79,22 @@ export function editorTargets(
   ];
 }
 
+// Recipe prop names shown in the project's vocabulary (Styles use these words).
+const FIELD_LABELS: Record<string, string> = {
+  fill: "Background color",
+  stroke: "Border color",
+  strokeWidth: "Border width",
+  strokeOpacity: "Border opacity",
+  color: "Content color",
+  typeStyle: "Text style",
+  cornerRadius: "Corner radius",
+};
+
 export function fieldLabel(field: string) {
   const name = field.startsWith(RECIPE_FIELD_PREFIX)
     ? field.slice(RECIPE_FIELD_PREFIX.length)
     : field;
+  if (FIELD_LABELS[name]) return FIELD_LABELS[name];
   const words = name
     .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
     .replace(/[-_:]/g, " ")
@@ -90,7 +102,7 @@ export function fieldLabel(field: string) {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-const plain = (value: JsonValue) => {
+export const plainValue = (value: JsonValue) => {
   if (value && typeof value === "object" && !Array.isArray(value)) {
     const keys = Object.keys(value);
     if (keys.length === 1 && keys[0] === "value") {
@@ -102,7 +114,7 @@ const plain = (value: JsonValue) => {
 };
 
 export function valueText(value: JsonValue): string {
-  const direct = plain(value);
+  const direct = plainValue(value);
   if (direct !== undefined) return String(direct);
   if (value && typeof value === "object" && !Array.isArray(value)) {
     const link = value.relationship;
@@ -120,14 +132,61 @@ export function valueText(value: JsonValue): string {
   return JSON.stringify(value);
 }
 
+/**
+ * Reads fields of one layer: the chosen target's own value, or else the value
+ * the previewed combination resolves to, and the target it comes from.
+ */
+export function fieldReader(
+  editor: ComponentEditorData,
+  layer: string,
+  target: DifferenceTarget,
+  selection: Selection,
+) {
+  const resolved = resolveDifferences(editor, selection).fields;
+  const byId = new Map(editor.differences.map((item) => [item.id, item]));
+  return (field: string) => {
+    const winner = resolved.get(fieldKey(layer, field));
+    const from = winner?.differenceId
+      ? byId.get(winner.differenceId)
+      : undefined;
+    const own = editor.differences.find(
+      (item) =>
+        item.layer === layer &&
+        item.field === field &&
+        sameTarget(item.target, target),
+    );
+    return {
+      value: own?.value ?? winner?.value,
+      own: !!own,
+      source: own
+        ? targetLabel(editor, target)
+        : from
+          ? targetLabel(editor, from.target)
+          : "Not set",
+    };
+  };
+}
+
+/** Distinct values this layer's field has anywhere, in first-use order. */
+export function fieldValues(
+  editor: ComponentEditorData,
+  layer: string,
+  fields: readonly string[],
+): JsonValue[] {
+  const seen = new Map<string, JsonValue>();
+  for (const item of editor.differences)
+    if (item.layer === layer && fields.includes(item.field))
+      seen.set(JSON.stringify(item.value), item.value);
+  return [...seen.values()];
+}
+
 export function layerFieldRows(
   editor: ComponentEditorData,
   layer: string,
   target: DifferenceTarget,
   selection: Selection,
 ): FieldRow[] {
-  const resolved = resolveDifferences(editor, selection).fields;
-  const byId = new Map(editor.differences.map((item) => [item.id, item]));
+  const read = fieldReader(editor, layer, target, selection);
   const fields = [
     ...new Set(
       editor.differences
@@ -137,17 +196,7 @@ export function layerFieldRows(
   ].filter((field) => field.startsWith(RECIPE_FIELD_PREFIX));
   return fields
     .map((field) => {
-      const winner = resolved.get(fieldKey(layer, field));
-      const from = winner?.differenceId
-        ? byId.get(winner.differenceId)
-        : undefined;
-      const own = editor.differences.find(
-        (item) =>
-          item.layer === layer &&
-          item.field === field &&
-          sameTarget(item.target, target),
-      );
-      const shown = own?.value ?? winner?.value;
+      const { value: shown, own, source } = read(field);
       return {
         field,
         label: fieldLabel(field),
@@ -155,13 +204,9 @@ export function layerFieldRows(
           ? ("layout" as const)
           : ("appearance" as const),
         text: shown === undefined ? "Not set" : valueText(shown),
-        source: own
-          ? targetLabel(editor, target)
-          : from
-            ? targetLabel(editor, from.target)
-            : "Not set",
-        own: !!own,
-        editable: shown === undefined ? undefined : plain(shown),
+        source,
+        own,
+        editable: shown === undefined ? undefined : plainValue(shown),
       };
     })
     .sort((a, b) => a.label.localeCompare(b.label));

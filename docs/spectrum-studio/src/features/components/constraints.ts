@@ -66,6 +66,50 @@ export function isAllowed(
   };
 }
 
+/** What the Not allowed form collects: one condition and one limited property. */
+export interface NotAllowedDraft {
+  whenPropertyId: string;
+  whenValue: OptionValue;
+  requirePropertyId: string;
+  allowed: OptionValue[];
+  severity: NotAllowedRule["severity"];
+  description: string;
+}
+
+/** True when the form can show and edit the rule without hiding any part of it. */
+export const isSimpleRule = (rule: NotAllowedRule) =>
+  Object.keys(rule.when).length === 1 && Object.keys(rule.require).length === 1;
+
+/** Builds a rule from the form, or throws a message the form can show. */
+export function notAllowedRule(
+  properties: readonly OptionProperty[],
+  draft: NotAllowedDraft,
+  id: string,
+): NotAllowedRule {
+  const when = properties.find((item) => item.id === draft.whenPropertyId);
+  const limited = properties.find(
+    (item) => item.id === draft.requirePropertyId,
+  );
+  if (!when || !propertyValues(when).includes(draft.whenValue))
+    throw new Error("Choose the option that starts the rule.");
+  if (!limited) throw new Error("Choose the property the rule limits.");
+  if (limited.id === when.id)
+    throw new Error("The rule must limit a different property.");
+  const values = propertyValues(limited);
+  const allowed = values.filter((value) => draft.allowed.includes(value));
+  if (!allowed.length) throw new Error("Allow at least one option.");
+  if (allowed.length === values.length)
+    throw new Error("Leave out at least one option, or the rule does nothing.");
+  const description = draft.description.trim();
+  return {
+    id,
+    when: { [when.id]: draft.whenValue },
+    require: { [limited.id]: allowed },
+    severity: draft.severity,
+    ...(description && { description }),
+  };
+}
+
 /** Rules that name properties or values that no longer exist. */
 export function notAllowedIssues(
   rules: readonly NotAllowedRule[],

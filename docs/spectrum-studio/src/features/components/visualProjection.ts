@@ -101,6 +101,7 @@ export interface ComponentVisualSample {
   preview: DesignPropertyPreview;
   recipe: JsonObject;
   options: Record<string, string | boolean>;
+  states: string[];
   size: string;
   issues: string[];
   sources: Record<string, string[]>;

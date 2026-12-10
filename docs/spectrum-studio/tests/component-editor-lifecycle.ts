@@ -15,7 +15,10 @@ import {
   createNumericValidationStore,
 } from "../src/features/edit-session/state";
 import { componentsDocumentAtom } from "../src/features/components/documentState";
-import { setComponentEditorAtom } from "../src/features/components/editorState";
+import {
+  setComponentEditorAtom,
+  setComponentMetadataAtom,
+} from "../src/features/components/editorState";
 import { importComponent } from "../src/features/components/importer";
 import { type JsonObject } from "../src/features/components/model";
 import { componentChanges } from "../src/features/components/changes";
@@ -138,6 +141,45 @@ assert.equal(
     .editor,
   undefined,
 );
+
+// Metadata: the name is required; name and description reach Changes and reset.
+assert.throws(
+  () =>
+    store.set(setComponentMetadataAtom, {
+      id: action.id,
+      displayName: "  ",
+      description: "",
+    }),
+  /name/,
+);
+store.set(setComponentMetadataAtom, {
+  id: action.id,
+  displayName: "Action button (renamed)",
+  description: "Edited description",
+});
+const described = store.get(authoringSnapshotAtom);
+assertStoredSnapshot(described);
+const metadataFields = compareAuthoring(removed, described)
+  .groups.flatMap((group) => group.items)
+  .flatMap((item) => item.fields)
+  .filter((field) =>
+    ["displayName", "description"].some((key) =>
+      field.address?.path.includes(key),
+    ),
+  );
+assert.equal(metadataFields.length, 2, "Name and description reach Changes.");
+for (const field of metadataFields) {
+  const restored: typeof described = restorePath(
+    described,
+    removed,
+    field.address!,
+  );
+  assertStoredSnapshot(restored);
+  assert.deepEqual(
+    readPath(restored, field.address!.path),
+    readPath(removed, field.address!.path),
+  );
+}
 console.log(
-  "Component editor lifecycle: Edit mode, unrelated data, Changes, reset, Cancel, Save/reload and removal passed.",
+  "Component editor lifecycle: Edit mode, unrelated data, Changes, reset, Cancel, Save/reload, removal and metadata passed.",
 );

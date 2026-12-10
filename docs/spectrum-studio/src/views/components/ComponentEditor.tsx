@@ -6,27 +6,31 @@
 import {
   Accordion,
   AccordionItem,
+  AccordionItemHeader,
   AccordionItemPanel,
   AccordionItemTitle,
   ActionButton,
-  ActionButtonGroup,
+  ActionMenu,
   Badge,
   Button,
   DialogTrigger,
   IconContext,
   type IconContextValue,
+  MenuItem,
   PickerItem,
   Popover,
   SegmentedControl,
   SegmentedControlItem,
   Switch,
   Text,
+  TextArea,
   TextField,
   TreeView,
   TreeViewItem,
   TreeViewItemContent,
 } from "@react-spectrum/s2";
-import Delete from "@react-spectrum/s2/icons/Delete";
+import Checkmark from "@react-spectrum/s2/icons/Checkmark";
+import Close from "@react-spectrum/s2/icons/Close";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Dialog, useContextProps } from "react-aria-components";
@@ -50,10 +54,13 @@ import { defaultSelection } from "../../features/components/constraints";
 import { loadComponentRecipe } from "../../features/components/designDataRecipes";
 import {
   editorTargets,
+  fieldValues,
   layerFieldRows,
+  plainValue,
   resetField,
   setFieldValue,
   targetLabel,
+  valueText,
   withStoredIds,
   type FieldRow,
 } from "../../features/components/editorFields";
@@ -61,7 +68,10 @@ import type {
   ComponentEditorData,
   ComponentLayer,
   DifferenceTarget,
+  OptionValue,
   Selection,
+  StructureLayer,
+  StructureSetting,
 } from "../../features/components/editorModel";
 import {
   componentEditorData,
@@ -70,11 +80,36 @@ import {
   type ComponentEditorView,
   type EditorSample,
 } from "../../features/components/editorSamples";
-import { setComponentEditorAtom } from "../../features/components/editorState";
+import { setStructureSetting } from "../../features/components/settings";
+import { TokenComboBox } from "../../components/fields/TokenComboBox";
+import { AppearanceControls } from "../../panels/design/AppearanceControls";
+import {
+  applyLayerControlChanges,
+  CONTROLLED_FIELDS,
+  layerControlFields,
+  layerSlots,
+  ownControlledFields,
+} from "./layerControls";
+import {
+  setComponentEditorAtom,
+  setComponentMetadataAtom,
+} from "../../features/components/editorState";
+import { componentPropertyOperations } from "../../features/components/propertyOperations";
+import type { TaxonomyDocument } from "../../features/taxonomy/model";
+import { EditableTextField } from "../../components/editable";
+import { DesignProperties } from "../../panels/design/DesignProperties";
+import { ComponentRules } from "./ComponentRules";
+import {
+  INTERACTION_PROPERTY_ID,
+  INTERACTIVE_CONTEXT_PROPERTY_ID,
+  isStateAxisProperty,
+} from "../../features/components/interactionAxes";
 import type {
   ComponentRecord,
   JsonObject,
+  JsonValue,
 } from "../../features/components/model";
+import { svgSize, zoomBox } from "../../features/components/canvasGeometry";
 import { partNames } from "../../features/components/recipeProjection";
 import type { ComponentVisualRender } from "../../features/components/visualRuntime";
 import { componentPreviewContentAtom } from "../../features/components/visualState";
@@ -158,13 +193,14 @@ export function ComponentEditor({
 
   const save = (
     change: (current: ComponentEditorData) => ComponentEditorData,
+    taxonomy?: TaxonomyDocument,
   ) => {
     try {
       const next = change(editor);
       const stored = data.imported
         ? withStoredIds(next, () => crypto.randomUUID())
         : { editor: next, ids: new Map<string, string>() };
-      setEditor({ id: component.id, editor: stored.editor });
+      setEditor({ id: component.id, editor: stored.editor, taxonomy });
       if (target.kind === "exception" && stored.ids.has(target.exceptionId))
         setTarget({
           kind: "exception",
@@ -218,6 +254,8 @@ export function ComponentEditor({
     target,
     onTarget: chooseTarget,
     selection,
+    onPick: (choice: Selection) =>
+      setPicked((current) => ({ ...current, ...choice })),
     save,
     layerName,
     insert,
@@ -248,7 +286,6 @@ export function ComponentEditor({
                 </SegmentedControlItem>
               </SegmentedControl>
               <PreviewChoices
-                component={component}
                 editor={editor}
                 selection={selection}
                 onSelection={setPicked}
@@ -291,12 +328,16 @@ interface EditorContext {
   target: DifferenceTarget;
   onTarget: (target: DifferenceTarget) => void;
   selection: Selection;
-  save: (change: (current: ComponentEditorData) => ComponentEditorData) => void;
+  onPick: (choice: Selection) => void;
+  save: (
+    change: (current: ComponentEditorData) => ComponentEditorData,
+    taxonomy?: TaxonomyDocument,
+  ) => void;
   layerName: (layer: ComponentLayer) => string;
   insert: (parent: string | null, index: number, layer: ComponentLayer) => void;
 }
 
-/** Adds an element, layout or structure at one position, with the structure editor's menu. */
+/** Adds an element, layout or structure from the Layers header, with the structure editor's menu. */
 function AddLayer({
   parent,
   index,
@@ -308,6 +349,7 @@ function AddLayer({
   );
   return (
     <AddStructureElement
+      headerLabel="Add layer"
       index={index}
       taxonomy={taxonomy}
       structures={structures}
@@ -345,37 +387,68 @@ function addTarget(editor: ComponentEditorData, layerPath: string | null) {
 }
 
 function ComponentPanel(props: EditorContext) {
-  const { component, editor, readOnly, onTarget, target } = props;
+  const { component, editor, readOnly } = props;
+  const taxonomy = useAtomValue(taxonomyDocumentAtom);
+  const notify = useNotify();
+  const [activePropertyId, setActivePropertyId] = useState<string | null>(null);
+  const [renaming, setRenaming] = useState<string | null>(null);
   const add = addTarget(editor, props.layerPath);
+  const report = (error: unknown) =>
+    notify.error(error instanceof Error ? error : new Error(String(error)));
+  // Interaction and Interactive context come from the Registry, not from
+  // the component, so the Properties panel edits only the component's own.
+  const listed = {
+    ...editor,
+    properties: editor.properties.filter(
+      (property) => !isStateAxisProperty(property),
+    ),
+  };
+  const withAxes = (next: ComponentEditorData): ComponentEditorData => {
+    const properties = [...next.properties];
+    editor.properties.forEach((property, index) => {
+      if (isStateAxisProperty(property))
+        properties.splice(Math.min(index, properties.length), 0, property);
+    });
+    return { ...next, properties };
+  };
+  const preview = {
+    activePropertyId,
+    options: Object.fromEntries(
+      Object.entries(props.selection).filter(
+        (entry): entry is [string, string] => typeof entry[1] === "string",
+      ),
+    ),
+    booleans: Object.fromEntries(
+      Object.entries(props.selection).filter(
+        (entry): entry is [string, boolean] => typeof entry[1] === "boolean",
+      ),
+    ),
+    indentationLevel: 0 as const,
+  };
+  const renamingLayer = renaming
+    ? findLayer(editor.layers, renaming)
+    : undefined;
   return (
-    <Accordion
-      size="S"
-      density="spacious"
-      allowsMultipleExpanded
-      defaultExpandedKeys={["component", "layers", "properties", "exceptions"]}
-    >
-      <AccordionItem id="component">
-        <AccordionItemTitle>Component</AccordionItemTitle>
-        <AccordionItemPanel>
-          <div className="cedStack">
-            <Text>{component.declaration.displayName}</Text>
-            {component.declaration.description && (
-              <Text UNSAFE_className="cedHint">
-                {component.declaration.description}
-              </Text>
-            )}
-          </div>
-        </AccordionItemPanel>
-      </AccordionItem>
-      <AccordionItem id="layers">
-        <AccordionItemTitle>Layers</AccordionItemTitle>
-        <AccordionItemPanel>
-          <div className="cedStack">
-            {editor.layers.length ? (
-              <LayerTree {...props} />
-            ) : (
-              <Text UNSAFE_className="cedHint">No layers yet.</Text>
-            )}
+    <>
+      <Accordion
+        size="S"
+        density="spacious"
+        allowsMultipleExpanded
+        defaultExpandedKeys={["metadata", "layers"]}
+      >
+        <AccordionItem id="metadata">
+          <AccordionItemTitle>Metadata</AccordionItemTitle>
+          <AccordionItemPanel>
+            <ComponentMetadata
+              component={component}
+              readOnly={readOnly}
+              report={report}
+            />
+          </AccordionItemPanel>
+        </AccordionItem>
+        <AccordionItem id="layers">
+          <AccordionItemHeader>
+            <AccordionItemTitle>Layers</AccordionItemTitle>
             {!readOnly && (
               <AddLayer
                 parent={add.parent}
@@ -383,90 +456,158 @@ function ComponentPanel(props: EditorContext) {
                 insert={props.insert}
               />
             )}
-          </div>
-        </AccordionItemPanel>
-      </AccordionItem>
-      <AccordionItem id="properties">
-        <AccordionItemTitle>Properties</AccordionItemTitle>
-        <AccordionItemPanel>
-          <div className="cedStack">
-            {editor.properties.length === 0 && (
-              <Text UNSAFE_className="cedHint">No properties.</Text>
-            )}
-            {editor.properties.map((property) => (
-              <div key={property.id} className="cedProperty">
-                <Text>{property.name}</Text>
-                <Text UNSAFE_className="cedHint">
-                  {(property.kind === "boolean"
-                    ? [true, false]
-                    : property.options.map((option) => option.id)
-                  )
-                    .map((value) => valueLabel(property, value))
-                    .join(", ")}
-                </Text>
-              </div>
-            ))}
-          </div>
-        </AccordionItemPanel>
-      </AccordionItem>
-      <AccordionItem id="exceptions">
-        <AccordionItemTitle>Exceptions</AccordionItemTitle>
-        <AccordionItemPanel>
-          <div className="cedStack">
-            {editor.exceptions.length === 0 && (
-              <Text UNSAFE_className="cedHint">
-                No exceptions. Make one from the Grid.
-              </Text>
-            )}
-            {editor.exceptions.map((exception) => {
-              const own: DifferenceTarget = {
-                kind: "exception",
-                exceptionId: exception.id,
-              };
-              return (
-                <button
-                  key={exception.id}
-                  type="button"
-                  className="cedPressable cedListItem"
-                  data-selected={
-                    targetKey(target) === targetKey(own) || undefined
-                  }
-                  onClick={() => onTarget(own)}
-                >
-                  <Text>{exception.name}</Text>
-                  {exception.reason && (
-                    <Text UNSAFE_className="cedHint">{exception.reason}</Text>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </AccordionItemPanel>
-      </AccordionItem>
-      <AccordionItem id="not-allowed">
-        <AccordionItemTitle>Not allowed</AccordionItemTitle>
-        <AccordionItemPanel>
-          <div className="cedStack">
-            {editor.notAllowed.length === 0 && (
-              <Text UNSAFE_className="cedHint">
-                Every combination is allowed.
-              </Text>
-            )}
-            {editor.notAllowed.map((rule) => (
-              <div key={rule.id} className="cedListItem">
-                <Text>
-                  {rule.description ??
-                    selectionLabel(editor.properties, rule.when)}
-                </Text>
-                <Text UNSAFE_className="cedHint">
-                  {rule.severity === "error" ? "Blocked" : "Advice"}
-                </Text>
-              </div>
-            ))}
-          </div>
-        </AccordionItemPanel>
-      </AccordionItem>
-    </Accordion>
+          </AccordionItemHeader>
+          <AccordionItemPanel>
+            <div className="cedStack">
+              {renaming && renamingLayer && (
+                <LayerNameEditor
+                  key={renaming}
+                  initial={props.layerName(renamingLayer)}
+                  onCancel={() => setRenaming(null)}
+                  onSave={(name) => {
+                    props.save((current) =>
+                      renameLayer(current, renaming, name),
+                    );
+                    setRenaming(null);
+                  }}
+                />
+              )}
+              {editor.layers.length ? (
+                <LayerTree {...props} onRename={setRenaming} />
+              ) : (
+                <Text UNSAFE_className="cedHint">No layers yet.</Text>
+              )}
+            </div>
+          </AccordionItemPanel>
+        </AccordionItem>
+      </Accordion>
+      <DesignProperties
+        editor={listed}
+        taxonomy={taxonomy}
+        preview={preview}
+        operations={componentPropertyOperations}
+        isReadOnly={readOnly}
+        onChange={(next, nextTaxonomy) =>
+          props.save(() => withAxes(next), nextTaxonomy)
+        }
+        onPreview={(change) => {
+          if (change.activePropertyId !== undefined)
+            setActivePropertyId(change.activePropertyId);
+          if (change.options || change.booleans)
+            props.onPick({ ...change.options, ...change.booleans });
+        }}
+        report={report}
+      />
+      <ComponentRules
+        editor={editor}
+        readOnly={readOnly}
+        selection={props.selection}
+        target={props.target}
+        onTarget={props.onTarget}
+        save={props.save}
+      />
+    </>
+  );
+}
+
+/** Name and description, saved on blur like other Studio metadata panels. */
+function ComponentMetadata({
+  component,
+  readOnly,
+  report,
+}: {
+  component: ComponentRecord;
+  readOnly: boolean;
+  report: (error: unknown) => void;
+}) {
+  const setMetadata = useSetAtom(setComponentMetadataAtom);
+  const { displayName, description = "" } = component.declaration;
+  const [name, setName] = useState(displayName);
+  const [about, setAbout] = useState(description);
+  useEffect(() => setName(displayName), [displayName]);
+  useEffect(() => setAbout(description), [description]);
+  const commit = (next: { displayName: string; description: string }) => {
+    try {
+      setMetadata({ id: component.id, ...next });
+    } catch (failure) {
+      setName(displayName);
+      setAbout(description);
+      report(failure);
+    }
+  };
+  return (
+    <div className="structureEditorFields">
+      <EditableTextField
+        size="S"
+        label="Name"
+        isRequired
+        value={name}
+        onChange={setName}
+        isReadOnly={readOnly}
+        onBlur={() => {
+          if (!readOnly && name !== displayName)
+            commit({ displayName: name, description });
+        }}
+      />
+      <TextArea
+        size="S"
+        label="Description"
+        value={about}
+        onChange={setAbout}
+        isReadOnly={readOnly}
+        onBlur={() => {
+          if (!readOnly && about !== description)
+            commit({ displayName, description: about });
+        }}
+      />
+    </div>
+  );
+}
+
+/** Renames a layer above the tree, so typing never triggers tree navigation. */
+function LayerNameEditor({
+  initial,
+  onSave,
+  onCancel,
+}: {
+  initial: string;
+  onSave: (name: string) => void;
+  onCancel: () => void;
+}) {
+  const [name, setName] = useState(initial);
+  const field = useRef<HTMLInputElement>(null);
+  useEffect(() => field.current?.select(), []);
+  return (
+    <div className="cedRename">
+      <TextField
+        ref={field as never}
+        size="S"
+        aria-label="Layer name"
+        value={name}
+        onChange={setName}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") onSave(name);
+          if (event.key === "Escape") onCancel();
+        }}
+        UNSAFE_style={{ flexGrow: 1, minWidth: 0 }}
+      />
+      <ActionButton
+        size="S"
+        isQuiet
+        aria-label="Save name"
+        onPress={() => onSave(name)}
+      >
+        <Checkmark />
+      </ActionButton>
+      <ActionButton
+        size="S"
+        isQuiet
+        aria-label="Cancel rename"
+        onPress={onCancel}
+      >
+        <Close />
+      </ActionButton>
+    </div>
   );
 }
 
@@ -499,7 +640,8 @@ function LayerTree({
   onLayer,
   save,
   layerName,
-}: EditorContext) {
+  onRename,
+}: EditorContext & { onRename: (path: string) => void }) {
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const entries = layerEntries(editor.layers);
   const paths = entries.map((entry) => entry.path);
@@ -510,25 +652,28 @@ function LayerTree({
         <TreeViewItemContent>
           <LayerIcon category={layerCategory(item)} />
           <Text>
-            <span title={name}>{name}</span>
+            <span
+              title={name}
+              onDoubleClick={readOnly ? undefined : () => onRename(path)}
+            >
+              {name}
+            </span>
           </Text>
           {!readOnly && (
-            <ActionButtonGroup
-              size="M"
-              isQuiet
-              UNSAFE_className="cedLayerActions"
+            <ActionMenu
               aria-label={`${name} layer actions`}
+              onAction={(key) => {
+                if (key === "rename") {
+                  onRename(path);
+                  return;
+                }
+                save((current) => removeLayer(current, path));
+                if (layerPath?.startsWith(path)) onLayer(null);
+              }}
             >
-              <ActionButton
-                aria-label={`Delete ${name}`}
-                onPress={() => {
-                  save((current) => removeLayer(current, path));
-                  if (layerPath?.startsWith(path)) onLayer(null);
-                }}
-              >
-                <Delete />
-              </ActionButton>
-            </ActionButtonGroup>
+              <MenuItem id="rename">Rename</MenuItem>
+              <MenuItem id="delete">Delete</MenuItem>
+            </ActionMenu>
           )}
         </TreeViewItemContent>
         {item.kind === "layout" &&
@@ -564,19 +709,25 @@ function LayerTree({
 
 /** Preview-only choices: they change what the canvas shows, never the design. */
 function PreviewChoices({
-  component,
   editor,
   selection,
   onSelection,
 }: {
-  component: ComponentRecord;
   editor: ComponentEditorData;
   selection: Selection;
   onSelection: (selection: Selection) => void;
 }) {
   const colorScheme = useAtomValue(appColorSchemeAtom);
   const [content, setContent] = useAtom(componentPreviewContentAtom);
-  const states = component.declaration.states ?? [];
+  const contextProperty = editor.properties.find(
+    (property) => property.id === INTERACTIVE_CONTEXT_PROPERTY_ID,
+  );
+  const interactionProperty = editor.properties.find(
+    (property) => property.id === INTERACTION_PROPERTY_ID,
+  );
+  const optionProperties = editor.properties.filter(
+    (property) => !isStateAxisProperty(property),
+  );
   return (
     <DialogTrigger>
       <ActionButton>
@@ -590,7 +741,7 @@ function PreviewChoices({
           <Text UNSAFE_className="cedHint">
             Only changes what you see. The design stays the same.
           </Text>
-          {editor.properties.map((property) =>
+          {optionProperties.map((property) =>
             property.kind === "boolean" ? (
               <Switch
                 key={property.id}
@@ -621,22 +772,42 @@ function PreviewChoices({
               </Picker>
             ),
           )}
-          {states.length > 0 && (
+          {contextProperty?.kind === "variant" && (
             <Picker
               size="S"
-              label="State"
-              selectedKey={content.states[0] ?? "rest"}
+              label="Interactive context"
+              selectedKey={String(selection[contextProperty.id])}
               onSelectionChange={(key) =>
                 key !== null &&
-                setContent({
-                  ...content,
-                  states: key === "rest" ? [] : [String(key)],
+                onSelection({
+                  ...selection,
+                  [contextProperty.id]: String(key),
                 })
               }
             >
-              {[{ name: "rest" }, ...states].map((state) => (
-                <PickerItem key={state.name} id={state.name}>
-                  {state.name === "rest" ? "Rest" : state.name}
+              {contextProperty.options.map((option) => (
+                <PickerItem key={option.id} id={option.id}>
+                  {option.name}
+                </PickerItem>
+              ))}
+            </Picker>
+          )}
+          {interactionProperty?.kind === "variant" && (
+            <Picker
+              size="S"
+              label="Interaction"
+              selectedKey={String(selection[interactionProperty.id])}
+              onSelectionChange={(key) =>
+                key !== null &&
+                onSelection({
+                  ...selection,
+                  [interactionProperty.id]: String(key),
+                })
+              }
+            >
+              {interactionProperty.options.map((option) => (
+                <PickerItem key={option.id} id={option.id}>
+                  {option.name}
                 </PickerItem>
               ))}
             </Picker>
@@ -653,17 +824,28 @@ function PreviewChoices({
   );
 }
 
+/** Only the drawing follows the zoom; it is resized as a vector, so it stays sharp. */
 function Drawing({
   sample,
   label,
+  zoom,
   children,
 }: {
   sample: Render;
   label: string;
+  zoom: number;
   children?: ReactNode;
 }) {
+  const size = svgSize(sample.svg);
   return (
-    <div className="cedSampleDrawing">
+    <div
+      className="cedSampleDrawing"
+      style={
+        size
+          ? { width: size.width * zoom, height: size.height * zoom }
+          : undefined
+      }
+    >
       <img alt={label} src={svgSource(sample.svg)} />
       {children}
     </div>
@@ -679,6 +861,12 @@ const boxes = (sample: Render) =>
       typeof node.w === "number" &&
       typeof node.h === "number",
   );
+const nodeBox = (node: Render["nodes"][number]) => ({
+  x: Number(node.x),
+  y: Number(node.y),
+  w: Number(node.w),
+  h: Number(node.h),
+});
 
 function Stage(
   props: EditorContext & {
@@ -695,7 +883,7 @@ function Stage(
   const frame = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
-  const canvas = useCanvasPanZoom(".cedCell, .cedInsertPoint");
+  const canvas = useCanvasPanZoom(".cedCell:not(.cedMain), .cedInsertPoint");
   return (
     <div className="cedStageFrame" ref={frame}>
       <DerivedContentBoundary
@@ -717,12 +905,14 @@ function Stage(
           <div
             ref={viewport}
             className="cedViewport"
-            style={canvas.viewportStyle}
+            style={{
+              transform: `translate3d(${canvas.pan.x}px, ${canvas.pan.y}px, 0)`,
+            }}
           >
             {view === "design" ? (
-              <DesignView {...props} />
+              <DesignView {...props} zoom={canvas.zoom} />
             ) : (
-              <GridView {...props} />
+              <GridView {...props} zoom={canvas.zoom} />
             )}
           </div>
         </div>
@@ -749,7 +939,12 @@ function DesignView({
   layerPath,
   onPart,
   insert,
-}: EditorContext & { renders: Render[]; onPart: (part: unknown) => void }) {
+  zoom,
+}: EditorContext & {
+  renders: Render[];
+  onPart: (part: unknown) => void;
+  zoom: number;
+}) {
   const main = renders.find((item) => item.key === "main");
   const columns = [
     ...new Set(
@@ -771,15 +966,9 @@ function DesignView({
       const node = part
         ? boxes(main).find((item) => item.part === part)
         : undefined;
-      return node
-        ? [
-            {
-              index,
-              x: Number(node.x),
-              end: Number(node.x) + Number(node.w),
-              y: Number(node.y) + Number(node.h) / 2,
-            },
-          ]
+      const box = node && zoomBox(nodeBox(node), zoom);
+      return box
+        ? [{ index, x: box.x, end: box.x + box.w, y: box.y + box.h / 2 }]
         : [];
     });
     const last = placed.at(-1);
@@ -811,23 +1000,26 @@ function DesignView({
           <ActionButton size="S" isQuiet onPress={() => onTarget(ALL)}>
             Edit all variations
           </ActionButton>
-          <Drawing sample={main} label={`${name}, design`}>
-            {boxes(main).map((node, index) => (
-              <button
-                key={index}
-                type="button"
-                className="cedHit"
-                aria-label={`Select ${String(node.part)}`}
-                data-selected={node.part === chosenPart || undefined}
-                style={{
-                  left: Number(node.x),
-                  top: Number(node.y),
-                  width: Number(node.w),
-                  height: Number(node.h),
-                }}
-                onClick={() => onPart(node.part)}
-              />
-            ))}
+          <Drawing sample={main} label={`${name}, design`} zoom={zoom}>
+            {boxes(main).map((node, index) => {
+              const box = zoomBox(nodeBox(node), zoom);
+              return (
+                <button
+                  key={index}
+                  type="button"
+                  className="cedHit"
+                  aria-label={`Select ${String(node.part)}`}
+                  data-selected={node.part === chosenPart || undefined}
+                  style={{
+                    left: box.x,
+                    top: box.y,
+                    width: box.w,
+                    height: box.h,
+                  }}
+                  onClick={() => onPart(node.part)}
+                />
+              );
+            })}
             {insertPoints()}
           </Drawing>
           {main.blocked && (
@@ -865,6 +1057,7 @@ function DesignView({
                     <Drawing
                       sample={item}
                       label={`${name}, ${column}: ${item.label}`}
+                      zoom={zoom}
                     />
                     <Text UNSAFE_className="cedHint">{item.label}</Text>
                     {item.blocked && (
@@ -890,7 +1083,8 @@ function GridView({
   renders,
   save,
   onTarget,
-}: EditorContext & { renders: Render[] }) {
+  zoom,
+}: EditorContext & { renders: Render[]; zoom: number }) {
   const [picked, setPicked] = useState<Selection | null>(null);
   const existing =
     picked &&
@@ -960,6 +1154,7 @@ function GridView({
               <Drawing
                 sample={item}
                 label={`${component.declaration.displayName}, ${item.label}`}
+                zoom={zoom}
               />
               <Text UNSAFE_className="cedHint">{item.label}</Text>
               {exception && (
@@ -980,147 +1175,171 @@ function GridView({
   );
 }
 
+/**
+ * The chosen layer's settings for the chosen target. Layout reuses the shared
+ * Structures controls; every edit is a difference for that target only, so a
+ * shared structure is never changed from here.
+ */
 function Settings(props: EditorContext) {
-  const {
+  const { editor, layerPath, target, onTarget, selection, readOnly, save } =
+    props;
+  const chosen = layerPath ? findLayer(editor.layers, layerPath) : undefined;
+  const targets = editorTargets(editor.properties, editor);
+  const newId = () => crypto.randomUUID();
+  const targetPicker = (
+    <Picker
+      size="S"
+      label="Apply changes to"
+      selectedKey={targetKey(target)}
+      onSelectionChange={(key) => {
+        const next = targets.find((item) => targetKey(item) === key);
+        if (next) onTarget(next);
+      }}
+    >
+      {targets.map((item) => (
+        <PickerItem key={targetKey(item)} id={targetKey(item)}>
+          {targetLabel(editor, item)}
+        </PickerItem>
+      ))}
+    </Picker>
+  );
+  if (!chosen || !layerPath)
+    return (
+      <div className="cedStack">
+        {targetPicker}
+        <EditorEmptyState heading="Choose a layer to see its settings" />
+      </div>
+    );
+  const slots = layerSlots(editor, layerPath, chosen);
+  const ownLayout = ownControlledFields(editor, layerPath, target);
+  const appearance = layerFieldRows(
     editor,
     layerPath,
     target,
-    onTarget,
     selection,
-    readOnly,
-    save,
-    layerName,
-  } = props;
-  const chosen = layerPath ? findLayer(editor.layers, layerPath) : undefined;
-  const targets = editorTargets(editor.properties, editor);
-  const rows =
-    chosen && layerPath
-      ? layerFieldRows(editor, layerPath, target, selection)
-      : [];
+  ).filter((row) => !CONTROLLED_FIELDS.has(row.field));
   return (
     <div className="cedStack">
-      <div className="cedTarget">
-        <Text>{`Changes apply to: ${targetLabel(editor, target)}`}</Text>
-        {target.kind !== "all" && (
-          <ActionButton size="S" isQuiet onPress={() => onTarget(ALL)}>
-            All variations
-          </ActionButton>
-        )}
-      </div>
-      <Picker
-        size="S"
-        label="Apply changes to"
-        selectedKey={targetKey(target)}
-        onSelectionChange={(key) => {
-          const next = targets.find((item) => targetKey(item) === key);
-          if (next) onTarget(next);
-        }}
-      >
-        {targets.map((item) => (
-          <PickerItem key={targetKey(item)} id={targetKey(item)}>
-            {targetLabel(editor, item)}
-          </PickerItem>
-        ))}
-      </Picker>
-      {!chosen || !layerPath ? (
-        <Text UNSAFE_className="cedHint">
-          Choose a layer to see its settings.
-        </Text>
-      ) : (
-        <>
-          <TextField
-            key={`name:${layerPath}`}
-            size="S"
-            label="Name"
-            defaultValue={layerName(chosen)}
-            isReadOnly={readOnly}
-            onBlur={(event) => {
-              const name = (event.target as HTMLInputElement).value;
-              if (name !== layerName(chosen))
-                save((current) => renameLayer(current, layerPath, name));
-            }}
-          />
-          {rows.length === 0 && (
-            <Text UNSAFE_className="cedHint">
-              This layer has no settings yet.
-            </Text>
-          )}
-          <Accordion
-            size="S"
-            density="spacious"
-            allowsMultipleExpanded
-            defaultExpandedKeys={["layout", "appearance"]}
-          >
-            {(["layout", "appearance"] as const).map((group) => {
-              const shown = rows.filter((row) => row.group === group);
-              return shown.length ? (
-                <AccordionItem key={group} id={group}>
-                  <AccordionItemTitle>
-                    {group === "layout" ? "Layout" : "Appearance"}
-                  </AccordionItemTitle>
-                  <AccordionItemPanel>
-                    <div className="cedStack">
-                      {shown.map((row) => (
-                        <FieldSetting
-                          key={`${layerPath}:${row.field}:${targetKey(target)}`}
-                          row={row}
-                          {...props}
-                          layerPath={layerPath}
-                        />
-                      ))}
-                    </div>
-                  </AccordionItemPanel>
-                </AccordionItem>
-              ) : null;
-            })}
-          </Accordion>
-        </>
+      {chosen.kind === "structureReference" && (
+        <StructureOptions {...props} layer={chosen} layerPath={layerPath} />
+      )}
+      <AppearanceControls
+        key={`${layerPath}:${targetKey(target)}`}
+        header={targetPicker}
+        fields={layerControlFields(editor, layerPath, slots, target, selection)}
+        sizingLayout={chosen.kind === "layout" ? "paired" : "individual"}
+        isReadOnly={readOnly}
+        layoutControls={
+          ownLayout.length > 0 && !readOnly ? (
+            <ActionButton
+              size="S"
+              isQuiet
+              onPress={() =>
+                save((current) =>
+                  ownLayout.reduce(
+                    (next, field) =>
+                      resetField(next, { layer: layerPath, field, target }),
+                    current,
+                  ),
+                )
+              }
+            >
+              Reset layout for {targetLabel(editor, target)}
+            </ActionButton>
+          ) : undefined
+        }
+        onChange={(changes) =>
+          save((current) =>
+            applyLayerControlChanges(
+              current,
+              layerPath,
+              target,
+              changes,
+              newId,
+            ),
+          )
+        }
+      />
+      {appearance.length > 0 && (
+        <Accordion
+          size="S"
+          density="spacious"
+          defaultExpandedKeys={["appearance"]}
+        >
+          <AccordionItem id="appearance">
+            <AccordionItemTitle>Appearance</AccordionItemTitle>
+            <AccordionItemPanel>
+              <div className="cedStack">
+                {appearance.map((row) => (
+                  <FieldSetting
+                    key={`${layerPath}:${row.field}:${targetKey(target)}`}
+                    row={row}
+                    {...props}
+                    layerPath={layerPath}
+                  />
+                ))}
+              </div>
+            </AccordionItemPanel>
+          </AccordionItem>
+        </Accordion>
       )}
     </div>
   );
 }
 
+/** One appearance field, picked from the values this layer already uses. */
 function FieldSetting({
   row,
   layerPath,
   target,
+  editor,
   readOnly,
   save,
 }: EditorContext & { row: FieldRow; layerPath: string }) {
   const change = { layer: layerPath, field: row.field, target };
-  const description = `From: ${row.source}`;
-  const commit = (text: string) => {
-    if (text === String(row.editable)) return;
-    const number = Number(text);
-    const value =
-      typeof row.editable === "number" &&
-      text.trim() !== "" &&
-      Number.isFinite(number)
-        ? number
-        : text;
+  const options = fieldValues(editor, layerPath, [row.field]).map((value) => ({
+    id: JSON.stringify(value),
+    kind:
+      plainValue(value) === undefined
+        ? ("token" as const)
+        : ("preset" as const),
+    name: valueText(value),
+    displayValue: valueText(value),
+  }));
+  const selectedKey =
+    options.find((option) => option.name === row.text)?.id ?? null;
+  const set = (value: JsonValue) =>
     save((current) =>
-      setFieldValue(current, { ...change, value: { value } }, () =>
-        crypto.randomUUID(),
-      ),
+      setFieldValue(current, { ...change, value }, () => crypto.randomUUID()),
     );
-  };
   return (
     <div className="cedRow cedEnd">
-      {row.editable !== undefined && !readOnly ? (
-        <TextField
-          size="S"
-          label={row.label}
-          description={description}
-          defaultValue={String(row.editable)}
-          onBlur={(event) => commit((event.target as HTMLInputElement).value)}
-        />
-      ) : (
-        <div className="cedListItem">
-          <Text>{row.label}</Text>
-          <Text>{row.text}</Text>
-          <Text UNSAFE_className="cedHint">{description}</Text>
-        </div>
-      )}
+      <TokenComboBox
+        size="S"
+        label={row.label}
+        placeholder="Not set"
+        description={`From: ${row.source}`}
+        options={options}
+        selectedKey={selectedKey}
+        isDisabled={readOnly}
+        customValue={
+          typeof row.editable === "number"
+            ? {
+                displayValue: String(row.editable),
+                onAccept: (text) => {
+                  const number = Number(text);
+                  if (text.trim() !== "" && Number.isFinite(number))
+                    set({ value: number });
+                },
+              }
+            : undefined
+        }
+        onChange={(id) =>
+          id === null
+            ? save((current) => resetField(current, change))
+            : set(JSON.parse(id) as JsonValue)
+        }
+      />
       {row.own && !readOnly && (
         <ActionButton
           size="S"
@@ -1131,5 +1350,106 @@ function FieldSetting({
         </ActionButton>
       )}
     </div>
+  );
+}
+
+const INCLUDE = "include";
+const fixKey = (value: OptionValue) => `fix:${JSON.stringify(value)}`;
+
+/**
+ * How this component uses each option of the structure a layer references:
+ * each variation chooses it, or it is always one value.
+ */
+function StructureOptions({
+  layer,
+  layerPath,
+  readOnly,
+  save,
+}: EditorContext & { layer: StructureLayer; layerPath: string }) {
+  const structure = useAtomValue(structuresDocumentAtom).structures.find(
+    (item) => item.conceptId === layer.structureId,
+  );
+  const properties = structure?.editor?.properties ?? [];
+  if (!structure)
+    return (
+      <EditorIssues
+        heading="Structure"
+        issues={["This layer uses a structure that no longer exists."]}
+      />
+    );
+  if (!properties.length) return null;
+  return (
+    <Accordion size="S" density="spacious" defaultExpandedKeys={["options"]}>
+      <AccordionItem id="options">
+        <AccordionItemTitle>{`${structure.name} options`}</AccordionItemTitle>
+        <AccordionItemPanel>
+          <div className="cedStack">
+            {properties.map((property) => {
+              const setting = layer.settings[property.id];
+              const values: OptionValue[] =
+                property.kind === "boolean"
+                  ? [true, false]
+                  : property.options.map((option) => option.id);
+              const selected =
+                setting?.mode === "include"
+                  ? INCLUDE
+                  : setting?.mode === "fix"
+                    ? fixKey(setting.value)
+                    : setting?.mode === "follow"
+                      ? "follow"
+                      : null;
+              return (
+                <Picker
+                  key={property.id}
+                  size="S"
+                  label={property.name}
+                  placeholder="Structure default"
+                  isDisabled={readOnly}
+                  selectedKey={selected}
+                  onSelectionChange={(key) => {
+                    if (key === null || key === "follow") return;
+                    const next: StructureSetting =
+                      key === INCLUDE
+                        ? { mode: "include" }
+                        : {
+                            mode: "fix",
+                            value: values.find(
+                              (value) => fixKey(value) === key,
+                            )!,
+                          };
+                    save((current) =>
+                      setStructureSetting(
+                        current,
+                        layerPath,
+                        property.id,
+                        next,
+                      ),
+                    );
+                  }}
+                >
+                  {[
+                    <PickerItem key={INCLUDE} id={INCLUDE}>
+                      Let each variation choose
+                    </PickerItem>,
+                    ...values.map((value) => (
+                      <PickerItem key={fixKey(value)} id={fixKey(value)}>
+                        {`Always ${valueLabel(property, value)}`}
+                      </PickerItem>
+                    )),
+                    ...(setting?.mode === "follow"
+                      ? [
+                          <PickerItem key="follow" id="follow">
+                            Follows a component property
+                          </PickerItem>,
+                        ]
+                      : []),
+                  ]}
+                </Picker>
+              );
+            })}
+          </div>
+        </AccordionItemPanel>
+      </AccordionItem>
+    </Accordion>
   );
 }

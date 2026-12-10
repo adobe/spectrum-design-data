@@ -1,7 +1,7 @@
 // Copyright 2026 Adobe. All rights reserved.
 // Editor data -> design-data visual recipe (packages/design-data-spec/spec/
 // component-visuals.md). The repository recipe is the base: entries that
-// depend on states (`when.facets`, `when.states`) and part settings the editor
+// depend on unsupported state/facet combinations and part settings the editor
 // does not model yet (icon, placement, derived, sizeScale) pass through
 // unchanged. Entries that depend only on options belong to the editor and are
 // written back in their original positions, so an unedited import projects to
@@ -16,6 +16,15 @@ import type {
 } from "./editorModel";
 import { exceptionsById } from "./differences";
 import type { ComponentRecord, JsonObject, JsonValue } from "./model";
+import {
+  INTERACTION_PROPERTY_ID,
+  INTERACTIVE_CONTEXT_PROPERTY_ID,
+  LEGACY_DISABLED_OPTION,
+  LEGACY_LOADING_OPTION,
+  LEGACY_SELECTED_OPTION,
+  selectionFromRecipeWhen,
+  whenFromStateSelection,
+} from "./interactionAxes";
 
 /** Difference field for one recipe prop of a part. */
 export const RECIPE_FIELD_PREFIX = "prop:";
@@ -37,7 +46,8 @@ export function partNames(record: Pick<ComponentRecord, "identities">) {
 
 /**
  * The option conditions of an editor-owned entry, keyed by property id, or
- * undefined when the entry depends on states or on values the editor cannot
+ * undefined when the entry depends on unsupported state combinations or values
+ * the editor cannot
  * express (lists, unknown options).
  */
 export function ownedConditions(
@@ -46,13 +56,27 @@ export function ownedConditions(
 ): Record<string, OptionValue> | undefined {
   const when = entry.when;
   if (when === undefined) return {};
-  if (!object(when) || Object.keys(when).some((key) => key !== "options"))
+  if (
+    !object(when) ||
+    Object.keys(when).some((key) => key !== "options" && key !== "states")
+  )
     return undefined;
+  const mapped = selectionFromRecipeWhen(when);
+  if (mapped === undefined) return undefined;
+  if (when.options === undefined) return mapped;
   if (!object(when.options)) return undefined;
   const conditions: Record<string, OptionValue> = {};
   for (const [name, value] of Object.entries(when.options)) {
     const property = properties.find((candidate) => candidate.name === name);
-    if (!property) return undefined;
+    if (!property) {
+      if (
+        name === LEGACY_SELECTED_OPTION ||
+        name === LEGACY_DISABLED_OPTION ||
+        name === LEGACY_LOADING_OPTION
+      )
+        continue;
+      return undefined;
+    }
     if (property.kind === "boolean") {
       if (typeof value !== "boolean") return undefined;
       conditions[property.id] = value;
@@ -64,7 +88,7 @@ export function ownedConditions(
       conditions[property.id] = option.id;
     }
   }
-  return conditions;
+  return { ...conditions, ...mapped };
 }
 
 function conditionsFor(
@@ -80,14 +104,20 @@ function conditionsFor(
 function optionsJson(
   conditions: Record<string, OptionValue>,
   properties: readonly OptionProperty[],
-): JsonObject | undefined {
+): { options?: JsonObject; states?: string[] } | undefined {
   const options: JsonObject = {};
+  const stateAxes: Record<string, OptionValue> = {};
   for (const [propertyId, value] of Object.entries(conditions)) {
     const property = properties.find(
       (candidate) => candidate.id === propertyId,
     );
     if (!property) return undefined;
-    if (property.kind === "boolean") options[property.name] = value;
+    if (
+      property.id === INTERACTIVE_CONTEXT_PROPERTY_ID ||
+      property.id === INTERACTION_PROPERTY_ID
+    )
+      stateAxes[propertyId] = value;
+    else if (property.kind === "boolean") options[property.name] = value;
     else {
       const option = property.options.find(
         (candidate) => candidate.id === value,
@@ -96,7 +126,12 @@ function optionsJson(
       options[property.name] = option.name;
     }
   }
-  return options;
+  const mapped = whenFromStateSelection(stateAxes);
+  return {
+    ...(Object.keys(options).length > 0 && { options }),
+    ...(mapped.options && { options: { ...options, ...mapped.options } }),
+    ...(mapped.states && { states: mapped.states }),
+  };
 }
 
 const newPartKind = (layer: ComponentLayer) =>
@@ -219,15 +254,15 @@ export function projectComponentRecipe(
       continue;
     }
     const conditions = conditionsFor(difference, editor);
-    const options = conditions && optionsJson(conditions, editor.properties);
-    if (!options || !object(difference.value)) {
+    const when = conditions && optionsJson(conditions, editor.properties);
+    if (!when || !object(difference.value)) {
       issues.push(
         `${name}: a change uses an option that no longer exists, so it is not written.`,
       );
       continue;
     }
     const entry: JsonObject = {
-      ...(Object.keys(options).length && { when: { options } }),
+      ...(Object.keys(when).length && { when }),
       ...(difference.priority !== undefined && {
         priority: difference.priority,
       }),

@@ -167,6 +167,7 @@ export function computeEditorPreview(
         column: column.label,
         label: cell.label,
         preview: { ...cell.preview, activePropertyId: column.propertyId },
+        states: input.componentPreview?.states ?? [],
         ...projectComponentVisualSample(
           component,
           { ...cell.preview, activePropertyId: column.propertyId },
