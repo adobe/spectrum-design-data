@@ -2103,22 +2103,6 @@
       "component": "action-button",
       "part": "container",
       "property": "color",
-      "attribute": "background",
-      "options": {
-        "isDisabled": true,
-        "staticColor": "white"
-      }
-    },
-    "context": "Background",
-    "contextRole": ["background"],
-    "$ref": "fbd40c55-bb12-43ff-9fa6-c93884befc89",
-    "uuid": "10d31dc6-f8ae-5d92-9e37-ff0ae62910a8"
-  },
-  {
-    "scope": {
-      "component": "action-button",
-      "part": "container",
-      "property": "color",
       "options": {
         "isDisabled": true,
         "staticColor": "white"
@@ -2214,22 +2198,6 @@
     "contextRole": ["background"],
     "$ref": "579e401c-de49-41af-a8c7-a0a070c31979",
     "uuid": "5d1cd537-c5d8-596b-9fd4-521a8e13e592"
-  },
-  {
-    "scope": {
-      "component": "action-button",
-      "part": "container",
-      "property": "color",
-      "attribute": "background",
-      "options": {
-        "isDisabled": true,
-        "staticColor": "black"
-      }
-    },
-    "context": "Background",
-    "contextRole": ["background"],
-    "$ref": "579e401c-de49-41af-a8c7-a0a070c31979",
-    "uuid": "675735f7-0c99-5692-ab39-ffd93579c46f"
   },
   {
     "scope": {
