@@ -744,7 +744,7 @@
               },
               "kind": "controls",
               "to": {
-                "part": "menu"
+                "part": "menu.container"
               }
             }
           ]

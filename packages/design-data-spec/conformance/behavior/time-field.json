@@ -432,6 +432,182 @@
           "emit": []
         }
       ]
+    },
+    {
+      "name": "increment does nothing on a read-only segment",
+      "start": {
+        "items": [
+          {
+            "value": 5,
+            "minValue": 1,
+            "maxValue": 12,
+            "isReadOnly": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "increment",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "decrement does nothing on a read-only segment",
+      "start": {
+        "items": [
+          {
+            "value": 5,
+            "minValue": 1,
+            "maxValue": 12,
+            "isReadOnly": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "decrement",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "increment-page does nothing on a read-only segment",
+      "start": {
+        "items": [
+          {
+            "value": 5,
+            "minValue": 1,
+            "maxValue": 12,
+            "isReadOnly": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "increment-page",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "decrement-page does nothing on a read-only segment",
+      "start": {
+        "items": [
+          {
+            "value": 5,
+            "minValue": 1,
+            "maxValue": 12,
+            "isReadOnly": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "decrement-page",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "set-min does nothing on a read-only segment",
+      "start": {
+        "items": [
+          {
+            "value": 5,
+            "minValue": 1,
+            "maxValue": 12,
+            "isReadOnly": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "set-min",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "set-max does nothing on a read-only segment",
+      "start": {
+        "items": [
+          {
+            "value": 5,
+            "minValue": 1,
+            "maxValue": 12,
+            "isReadOnly": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "set-max",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "move does nothing on a read-only segment",
+      "start": {
+        "items": [
+          {
+            "value": 5,
+            "minValue": 1,
+            "maxValue": 12,
+            "isReadOnly": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "move",
+          "item": 0,
+          "position": 0.5
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ]
     }
   ]
 }

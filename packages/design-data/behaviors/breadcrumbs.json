@@ -162,7 +162,7 @@
       },
       "kind": "controls",
       "to": {
-        "part": "menu"
+        "part": "menu.container"
       },
       "when": {
         "facet": "open",

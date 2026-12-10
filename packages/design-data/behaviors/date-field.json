@@ -52,6 +52,62 @@
       },
       "transitions": [
         {
+          "on": "increment",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": {}
+        },
+        {
+          "on": "decrement",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": {}
+        },
+        {
+          "on": "increment-page",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": {}
+        },
+        {
+          "on": "decrement-page",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": {}
+        },
+        {
+          "on": "set-min",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": {}
+        },
+        {
+          "on": "set-max",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": {}
+        },
+        {
+          "on": "move",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": {}
+        },
+        {
           "on": "clear",
           "guard": {
             "all": [
