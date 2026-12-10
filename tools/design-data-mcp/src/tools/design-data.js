@@ -381,18 +381,19 @@ function appliesInState(pin, state) {
 
 /**
  * A component's relationship records as bindings: which token it uses for what (`context`,
- * `property`, `part`), under which options (`when`), with the token's final value. Records
+ * `property`, `part`, `attribute`), under which options (`when`), with the token's final value. Records
  * that differ only by the mode row they point at are one binding.
  */
 function componentBindings(ds, component) {
   const bindings = new Map();
   for (const record of ds.componentRelationships(component)) {
-    const { part, property, options } = record.scope ?? {};
+    const { part, property, attribute, options } = record.scope ?? {};
     const rows = record.$ref ? refRows(ds, record.$ref) : [];
     const token = rows[0] ? tokenLabel(rows[0]) : record.legacyKey;
     const key = JSON.stringify([
       record.context,
       property,
+      attribute,
       part,
       options,
       token,
@@ -400,6 +401,7 @@ function componentBindings(ds, component) {
     if (bindings.has(key)) continue;
     const binding = { context: record.context, property };
     if (part) binding.part = part;
+    if (attribute) binding.attribute = attribute;
     if (options && Object.keys(options).length) binding.when = options;
     if (token) binding.token = token;
     if (rows[0]) binding.tier = rows[0].tier;
@@ -494,7 +496,7 @@ const cellText = (b) => {
 };
 
 /**
- * One row per context and part, with a value for each state: the binding a renderer would pick.
+ * One row per context, part and attribute, with a value for each state: the binding a renderer would pick.
  * Within a row, a state with a binding of its own wins over the default; more pinned options win
  * over fewer. A state whose cell equals the default is left out, and `disabled` comes from the
  * bindings pinned to isDisabled true.
@@ -503,7 +505,7 @@ export function statesView(bindings, modes) {
   const groups = new Map();
   for (const b of bindings) {
     if (!hasValue(b)) continue;
-    const key = JSON.stringify([b.context, b.part, b.property]);
+    const key = JSON.stringify([b.context, b.part, b.property, b.attribute]);
     groups.set(key, [...(groups.get(key) ?? []), b]);
   }
   const best = (list) => list.sort((a, b) => optionPins(b) - optionPins(a))[0];
@@ -520,6 +522,7 @@ export function statesView(bindings, modes) {
     const base = best(enabled.filter((b) => !b.when?.state));
     const row = { context: group[0].context };
     if (group[0].part) row.part = group[0].part;
+    if (group[0].attribute) row.attribute = group[0].attribute;
     if (base) row.default = cellText(pickMode(base, modes));
     for (const state of ["hover", "down", "keyboard-focus"]) {
       const b = pick(state);
@@ -533,16 +536,18 @@ export function statesView(bindings, modes) {
     const disabled = best(group.filter(pinnedDisabledOnly));
     if (disabled) row.disabled = cellText(pickMode(disabled, modes));
     row.property = group[0].property;
-    if (Object.keys(row).length > (row.part ? 3 : 2)) rows.push(row);
+    const bare = 2 + (row.part ? 1 : 0) + (row.attribute ? 1 : 0);
+    if (Object.keys(row).length > bare) rows.push(row);
   }
-  // A property only helps tell apart rows that share a context and part.
+  // A property only helps tell apart rows that share a context, part and attribute.
   const seen = new Map();
   for (const r of rows) {
-    const k = `${r.context}|${r.part ?? ""}`;
+    const k = `${r.context}|${r.part ?? ""}|${r.attribute ?? ""}`;
     seen.set(k, (seen.get(k) ?? 0) + 1);
   }
   for (const r of rows) {
-    if (seen.get(`${r.context}|${r.part ?? ""}`) === 1) delete r.property;
+    if (seen.get(`${r.context}|${r.part ?? ""}|${r.attribute ?? ""}`) === 1)
+      delete r.property;
   }
   return rows;
 }
@@ -867,7 +872,7 @@ export function createDesignDataTools() {
       },
       description:
         "Which tokens a component uses for what. Returns the component's relationship records as " +
-        "bindings: `context` (e.g. Background, Border, Label), `property`, `part`, `when` (the " +
+        "bindings: `context` (e.g. Background, Border, Label), `property`, `part`, `attribute` (a sub-quality such as border or background), `when` (the " +
         "options and `state` the binding applies under), the `token` and its `tier`, and its " +
         "final value (`values` by mode when it differs). Use this to answer 'what does X use for " +
         "its border in the hover state' in one call, instead of querying tokens by component, " +
@@ -909,7 +914,7 @@ export function createDesignDataTools() {
             type: "string",
             enum: ["bindings", "states"],
             description:
-              'Output shape. "bindings" (default) lists every binding. "states" returns one row per context and part with the token and value for default, hover, down, keyboard-focus and disabled, for the requested `options`, `colorScheme` and `scale`; sizes are collapsed to `options.size`. Much smaller.',
+              'Output shape. "bindings" (default) lists every binding. "states" returns one row per context, part and attribute with the token and value for default, hover, down, keyboard-focus and disabled, for the requested `options`, `colorScheme` and `scale`; sizes are collapsed to `options.size`. Much smaller.',
           },
           options: {
             type: "object",

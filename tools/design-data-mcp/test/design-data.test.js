@@ -1237,3 +1237,85 @@ test("statesView: with no pinned default the unpinned state records apply", (t) 
   );
   t.is(mode.hover, "hov: hov", "a mode pin is not a layer");
 });
+
+test("statesView: rows that differ only by attribute stay apart (radio-button-like)", (t) => {
+  const rows = statesView(
+    [
+      {
+        ...stateBinding(null, "gray-25"),
+        part: "control",
+        attribute: "background",
+      },
+      {
+        ...stateBinding(null, "gray-800"),
+        part: "control",
+        attribute: "border",
+      },
+      {
+        ...stateBinding({ isDisabled: true }, "disabled-content-color"),
+        part: "control",
+        attribute: "border",
+      },
+    ],
+    {},
+  );
+  const background = rows.find((r) => r.attribute === "background");
+  const border = rows.find((r) => r.attribute === "border");
+  t.is(background.default, "gray-25: gray-25");
+  t.is(background.disabled, undefined);
+  t.is(border.default, "gray-800: gray-800");
+  t.is(border.disabled, "disabled-content-color: disabled-content-color");
+});
+
+test("statesView: an attribute row keeps its own default and has no disabled of another attribute", (t) => {
+  const rows = statesView(
+    [
+      {
+        ...stateBinding(null, "gray-25"),
+        part: "control",
+        attribute: "background",
+      },
+      {
+        ...stateBinding({ state: ["hover"] }, "gray-50"),
+        part: "control",
+        attribute: "background",
+      },
+      {
+        ...stateBinding(null, "gray-800"),
+        part: "control",
+        attribute: "border",
+      },
+      {
+        ...stateBinding({ isDisabled: true }, "disabled-content-color"),
+        part: "control",
+        attribute: "border",
+      },
+    ],
+    {},
+  );
+  const background = rows.find((r) => r.attribute === "background");
+  t.is(background.default, "gray-25: gray-25");
+  t.is(background.disabled, undefined);
+});
+
+test("design-data-component-tokens view states splits radio-button Control by attribute", async (t) => {
+  const tool = byName()["design-data-component-tokens"];
+  const view = await tool.handler({
+    component: "radio-button",
+    view: "states",
+    colorScheme: "light",
+    scale: "desktop",
+  });
+  const control = view.rows.filter(
+    (r) => r.context === "Control" && r.part === "control",
+  );
+  t.deepEqual(control.map((r) => r.attribute).sort(), ["background", "border"]);
+  const background = control.find((r) => r.attribute === "background");
+  const border = control.find((r) => r.attribute === "border");
+  t.regex(background.default, /^gray-25:/);
+  t.is(background.disabled, undefined);
+  t.regex(border.default, /^neutral-content-color-default:/);
+  t.regex(border.disabled, /^disabled-content-color:/);
+  t.is(background.property, undefined);
+  t.is(border.property, undefined);
+});

@@ -59,7 +59,7 @@ Output is JSON; errors go to stderr with a non-zero exit. Results are capped (`-
 | `token <name\|prefix\|filter>`       | `design-data-query`, `design-data-resolve`            | Active tokens only. Name (exact, then prefix, then substring), a `*` glob, or `name=…,colorScheme=dark,scale=…,contrast=…,state=…,property=…`. `--colorScheme/--scale/--contrast/--mode` pick a mode. Returns `{ total, shown, matchedBy, tokens }` with `name`, `value` or `values` by mode, and the modes the name pins. |
 | `component <id>`                     | `design-data-component`                               | Declaration without `documentBlocks`. `date-range-picker` and `toolbar` are in the primer but have no declaration: the answer says so.                                                                                                                                                                                     |
 | `component search <query>`           | `design-data-component-search`                        | Matches name and description only (no doc text), so it can return fewer hits. `--category`, `--limit`.                                                                                                                                                                                                                     |
-| `bindings <component> [state]`       | `design-data-component-tokens`, `view: "states"`      | The light/desktop, default-options view: one row per context and part, with the token and value per state; all sizes listed. With a state, only rows that have it. No `options`, `context`, `property`, `colorScheme` or `scale` inputs.                                                                                   |
+| `bindings <component> [state]`       | `design-data-component-tokens`, `view: "states"`      | The light/desktop, default-options view: one row per context, part and attribute, with the token and value per state; all sizes listed. With a state, only rows that have it. No `options`, `context`, `property`, `colorScheme` or `scale` inputs.                                                                        |
 | `guideline list`, `guideline <slug>` | `design-data-guideline-list`, `design-data-guideline` | `list` has `slug`, `title`, `url` (no category or status). `<slug>` returns the title and the spectrum.adobe.com `url`; there is no page content. Give the user the link only when `url` is present (non-public sources have `public: false` and no link).                                                                 |
 
 Token answers:
@@ -161,7 +161,7 @@ Which tokens a component uses for what. Required: `component` (kebab-case ID). O
 `context` (text the binding's context contains, e.g. `border`), `property`, `state`, `options`
 (option values, e.g. `{"variant":"accent","style":"fill","size":"m"}`), `colorScheme`, `scale`
 and `limit` (default 40). Prefer `view: "states"` with `options`, `colorScheme` and `scale`: one
-row per context and part with the token and value for default, hover, down, keyboard-focus and
+row per context, part and attribute with the token and value for default, hover, down, keyboard-focus and
 disabled, for one size, in about 3-5K characters instead of 15-45K. Returns `{ component, total, shown, bindings }`. Each binding has `context`
 (Background, Border, Label, ...), `property`, `part`, `when` (the options and `state` it applies
 under), `token`, `tier` and its value (`values` by mode when it differs). A binding without
