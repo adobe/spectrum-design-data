@@ -1684,15 +1684,13 @@ impl<'a> CompileCx<'a> {
                 let mut sel = rel.clone();
                 sel["property"] = Value::String(property.clone());
                 let comp = self.req.component.as_str();
-                let all: Vec<usize> = (0..self.graph.relationships.len())
+                (0..self.graph.relationships.len())
                     .filter(|&i| {
                         let r = &self.graph.relationships[i].raw;
                         r.pointer("/scope/component").and_then(Value::as_str) == Some(comp)
                             && crate::scope::selector_matches(&sel, r)
                     })
-                    .collect();
-                let rels = &self.graph.relationships;
-                crate::scope::prefer_unordinaled(&sel, all, |&i| &rels[i].raw)
+                    .collect()
             };
             // A record pinned to the stroke position the selector asks for replaces an unpinned
             // record with the same other pins; a record pinned to the other position is not
@@ -1708,6 +1706,12 @@ impl<'a> CompileCx<'a> {
                     .and_then(Value::as_str)
                     .is_none_or(|s| scale.is_empty() || s == scale)
             });
+            // An unordinaled selector leaves out the ordinal records that a base record serves
+            // in every option combination; only the records still in play count.
+            if by_context.is_none() {
+                let rels = &self.graph.relationships;
+                matched = crate::scope::prefer_unordinaled(rel, matched, |&i| &rels[i].raw);
+            }
             let other_pins = |raw: &Value| {
                 let mut o = raw
                     .pointer("/scope/options")
@@ -3801,22 +3805,24 @@ pub fn recipe_options_in(
         .and_then(Value::as_object)
         .map(|o| o.keys().map(String::as_str).collect())
         .unwrap_or_default();
-    for r in &graph.relationships {
-        let comp = r.raw.pointer("/scope/component").and_then(Value::as_str);
-        if comp != Some(component)
-            || !selectors
-                .iter()
-                .any(|s| crate::scope::selector_identity_matches(s, &r.raw))
-        {
-            continue;
-        }
-        let Some(opts) = r.raw.pointer("/scope/options").and_then(Value::as_object) else {
-            continue;
-        };
-        for key in crate::scope::option_names(opts) {
-            let reserved = RELATIONSHIP_RESERVED_OPTIONS.contains(&key.as_str());
-            if !reserved && declared.contains(&key.as_str()) && !used.contains(&key) {
-                used.push(key);
+    for s in &selectors {
+        let named: Vec<_> = graph
+            .relationships
+            .iter()
+            .filter(|r| {
+                r.raw.pointer("/scope/component").and_then(Value::as_str) == Some(component)
+                    && crate::scope::selector_identity_matches(s, &r.raw)
+            })
+            .collect();
+        for r in crate::scope::prefer_unordinaled(s, named, |r| &r.raw) {
+            let Some(opts) = r.raw.pointer("/scope/options").and_then(Value::as_object) else {
+                continue;
+            };
+            for key in crate::scope::option_names(opts) {
+                let reserved = RELATIONSHIP_RESERVED_OPTIONS.contains(&key.as_str());
+                if !reserved && declared.contains(&key.as_str()) && !used.contains(&key) {
+                    used.push(key);
+                }
             }
         }
     }
@@ -11283,6 +11289,118 @@ mod tests {
         assert_eq!(fill(&g), "#111111", "stops listed before the base");
         g.relationships = vec![base, stops[0].clone(), stops[1].clone()];
         assert_eq!(fill(&g), "#111111", "stops listed after the base");
+    }
+
+    #[test]
+    fn an_ordinal_record_stays_unless_a_base_record_serves_its_options() {
+        let rel = |index: usize, rf: Option<&str>, ordinal: Option<u64>, options: Value| {
+            let mut raw = serde_json::json!({"context": format!("c{index}"),
+                "scope": {"component": "gadget", "property": "color", "part": "box",
+                    "options": options}});
+            if let Some(rf) = rf {
+                raw["$ref"] = serde_json::json!(rf);
+            }
+            if let Some(n) = ordinal {
+                raw["scope"]["ordinal"] = serde_json::json!(n);
+            }
+            crate::graph::RelationshipRecord {
+                file: PathBuf::from("relationships/gadget.json"),
+                index,
+                uuid: Some(format!("rel-{index}")),
+                raw,
+            }
+        };
+        let recipe = serde_json::json!({
+            "component": "gadget", "root": "box", "sizeScale": {"m": 100},
+            "parts": {"box": {"kind": "box", "props": {
+                "fill": {"relationship": {"property": "color", "part": "box"}}}}}
+        });
+        let fill = |records: Vec<crate::graph::RelationshipRecord>| {
+            let mut g = any_of_graph(serde_json::json!({}), serde_json::json!({}));
+            g.relationships = records;
+            let r = RenderRequest {
+                component: "gadget".into(),
+                size: "m".into(),
+                ..Default::default()
+            };
+            let scene = build_scene(&g, &recipe, &r).unwrap();
+            scene.nodes[0].fill.clone()
+        };
+        let none = || serde_json::json!({});
+        let stop = || rel(0, Some("checked"), Some(1), none());
+        // A value-only base record binds no token, so the stop stays the candidate.
+        let valueless = || rel(1, None, None, none());
+        assert_eq!(fill(vec![stop(), valueless()]).as_deref(), Some("#0000ff"));
+        assert_eq!(fill(vec![valueless(), stop()]).as_deref(), Some("#0000ff"));
+        // A base record pinned to an option value the request does not hold serves nothing here.
+        let pinned = || {
+            rel(
+                1,
+                Some("plain"),
+                None,
+                serde_json::json!({"isSelected": true}),
+            )
+        };
+        assert_eq!(fill(vec![stop(), pinned()]).as_deref(), Some("#0000ff"));
+        assert_eq!(fill(vec![pinned(), stop()]).as_deref(), Some("#0000ff"));
+        // A base record that serves every option the stop serves takes its place.
+        let base = || rel(1, Some("plain"), None, none());
+        assert_eq!(fill(vec![stop(), base()]).as_deref(), Some("#111111"));
+        assert_eq!(fill(vec![base(), stop()]).as_deref(), Some("#111111"));
+    }
+
+    #[test]
+    fn a_structured_selector_takes_the_context_of_the_base_record() {
+        let mut g = any_of_graph(serde_json::json!({}), serde_json::json!({}));
+        let rec = |index: usize, ordinal: Option<u64>| {
+            let mut raw = serde_json::json!({"$ref": "plain", "context": format!("c{index}"),
+                "scope": {"component": "gadget", "property": "color", "part": "box"}});
+            if let Some(n) = ordinal {
+                raw["scope"]["ordinal"] = serde_json::json!(n);
+            }
+            crate::graph::RelationshipRecord {
+                file: PathBuf::from("relationships/gadget.json"),
+                index,
+                uuid: None,
+                raw,
+            }
+        };
+        g.relationships = vec![rec(0, Some(1)), rec(1, None)];
+        let recipe = serde_json::json!({"parts": {"box": {"props": {
+            "fill": {"relationship": {"property": "color", "part": "box"}}}}}});
+        let out = with_context_selectors(&recipe, &g, "gadget");
+        assert_eq!(
+            out["parts"]["box"]["props"]["fill"]["relationship"]["context"],
+            "c1"
+        );
+    }
+
+    #[test]
+    fn an_option_pinned_only_on_a_hidden_stop_is_not_a_used_option() {
+        let mut g = any_of_graph(serde_json::json!({}), serde_json::json!({}));
+        let rec = |index: usize, ordinal: Option<u64>, options: Value| {
+            let mut raw = serde_json::json!({"$ref": "plain", "context": format!("c{index}"),
+                "scope": {"component": "gadget", "property": "color", "part": "box",
+                    "options": options}});
+            if let Some(n) = ordinal {
+                raw["scope"]["ordinal"] = serde_json::json!(n);
+            }
+            crate::graph::RelationshipRecord {
+                file: PathBuf::from("relationships/gadget.json"),
+                index,
+                uuid: None,
+                raw,
+            }
+        };
+        let stop = rec(0, Some(1), serde_json::json!({"isIndeterminate": true}));
+        let base = rec(1, None, serde_json::json!({}));
+        let recipe = serde_json::json!({"parts": {"box": {"props": {
+            "fill": {"relationship": {"property": "color", "part": "box"}}}}}});
+        for records in [vec![stop.clone(), base.clone()], vec![base, stop]] {
+            g.relationships = records;
+            let (used, _) = recipe_options_in(&g, &recipe, "gadget");
+            assert!(!used.contains(&"isIndeterminate".to_string()), "{used:?}");
+        }
     }
 
     #[test]

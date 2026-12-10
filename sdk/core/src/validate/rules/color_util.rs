@@ -91,10 +91,16 @@ pub(crate) fn recipe_roles(graph: &TokenGraph) -> HashMap<usize, BTreeSet<&'stat
                         return;
                     };
                     for e in expand_selector(sel, &sizes, &options) {
-                        for &i in candidates {
-                            if crate::scope::selector_matches(&e, &graph.relationships[i].raw) {
-                                roles.entry(i).or_default().insert(expected);
-                            }
+                        let named: Vec<usize> = candidates
+                            .iter()
+                            .copied()
+                            .filter(|&i| {
+                                crate::scope::selector_matches(&e, &graph.relationships[i].raw)
+                            })
+                            .collect();
+                        let rels = &graph.relationships;
+                        for i in crate::scope::prefer_unordinaled(&e, named, |&i| &rels[i].raw) {
+                            roles.entry(i).or_default().insert(expected);
                         }
                     }
                 });
@@ -166,5 +172,40 @@ pub(crate) mod test_util {
             vec![("x", recipe)],
         );
         run(rule, &g).len()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::recipe_roles;
+    use crate::validate::rules::visual_util::test_util::{graph, token};
+
+    #[test]
+    fn a_base_record_hides_the_ordinal_stops_from_an_unordinaled_selector() {
+        let rec = |ordinal: Option<u64>| {
+            let mut r = json!({"scope": {"component": "switch", "property": "color", "part": "r",
+                "attribute": "background"}, "$ref": "t1"});
+            if let Some(n) = ordinal {
+                r["scope"]["ordinal"] = json!(n);
+            }
+            r
+        };
+        let g = graph(
+            json!({"name": "switch"}),
+            vec![rec(Some(1)), rec(None)],
+            vec![token("t1", json!({"property": "color"}), None)],
+            vec![(
+                "switch",
+                json!({"component": "switch", "root": "r", "parts": {"r": {"kind": "box", "props": {"fill":
+                    {"relationship": {"property": "color", "part": "r", "attribute": "background"}}}}}}),
+            )],
+        );
+        let roles = recipe_roles(&g);
+        assert!(
+            roles.contains_key(&1) && !roles.contains_key(&0),
+            "{roles:?}"
+        );
     }
 }

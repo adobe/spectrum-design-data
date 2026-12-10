@@ -438,4 +438,45 @@ mod tests {
         let pinned = structured(json!({"property": "color", "part": "box", "ordinal": 2}));
         assert!(run_with(pinned, vec![with(Some(1)), with(Some(2)), with(None)]).is_empty());
     }
+
+    #[test]
+    fn a_base_record_that_does_not_serve_the_stops_leaves_the_tie() {
+        let with = |ordinal: Option<u64>, rf: bool, options: Value| {
+            let mut r = bound("color", Some("box"));
+            r.raw["scope"]["options"] = options;
+            if !rf {
+                r.raw.as_object_mut().unwrap().remove("$ref");
+            }
+            if let Some(n) = ordinal {
+                r.raw["scope"]["ordinal"] = json!(n);
+            }
+            r
+        };
+        let sel = || structured(json!({"property": "color", "part": "box"}));
+        let stops = || {
+            vec![
+                with(Some(1), true, json!({"image": "gradient"})),
+                with(Some(2), true, json!({"image": "gradient"})),
+            ]
+        };
+        for base in [
+            with(None, true, json!({"image": "user"})),
+            with(None, false, json!({})),
+        ] {
+            for order in [false, true] {
+                let mut recs = stops();
+                if order {
+                    recs.insert(0, base.clone());
+                } else {
+                    recs.push(base.clone());
+                }
+                let d = run_with(sel(), recs);
+                assert_eq!(d.len(), 1, "{d:?}");
+            }
+        }
+        let covering = with(None, true, json!({"image": ["gradient", "user"]}));
+        let mut recs = stops();
+        recs.push(covering);
+        assert!(run_with(sel(), recs).is_empty());
+    }
 }

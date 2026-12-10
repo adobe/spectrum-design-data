@@ -112,11 +112,13 @@ fn used_by(ctx: &ValidationContext<'_>, v: &VisualRecord) -> Used {
         if let Some(sel) = node.get("relationship").filter(|r| r.is_object()) {
             used.options.extend(option_template_names(sel));
             for e in expand_selector(sel, &sizes, &options) {
-                for r in &rels {
-                    if crate::scope::selector_matches(&e, r.record) {
-                        used.states.extend(r.states.iter().cloned());
-                        used.options.extend(r.options.iter().cloned());
-                    }
+                let named: Vec<_> = rels
+                    .iter()
+                    .filter(|r| crate::scope::selector_matches(&e, r.record))
+                    .collect();
+                for r in crate::scope::prefer_unordinaled(&e, named, |r| r.record) {
+                    used.states.extend(r.states.iter().cloned());
+                    used.options.extend(r.options.iter().cloned());
                 }
             }
         }
@@ -357,7 +359,25 @@ mod tests {
         recipe: serde_json::Value,
         component: serde_json::Value,
     ) -> Vec<crate::report::Diagnostic> {
+        run_with(recipe, component, vec![])
+    }
+
+    fn run_with(
+        recipe: serde_json::Value,
+        component: serde_json::Value,
+        rels: Vec<serde_json::Value>,
+    ) -> Vec<crate::report::Diagnostic> {
         let mut g = TokenGraph::default();
+        g.relationships = rels
+            .into_iter()
+            .enumerate()
+            .map(|(index, raw)| crate::graph::RelationshipRecord {
+                file: PathBuf::from("relationships/switch.json"),
+                index,
+                uuid: None,
+                raw,
+            })
+            .collect();
         g.components.push(ComponentRecord {
             name: "switch".into(),
             file: PathBuf::from("dataset.json"),
@@ -525,5 +545,32 @@ mod tests {
             diags.iter().all(|d| !d.message.contains("'style'")),
             "{diags:?}"
         );
+    }
+
+    #[test]
+    fn an_option_pinned_only_on_a_hidden_ordinal_stop_is_not_used() {
+        let rec = |ordinal: Option<u64>, options: serde_json::Value| {
+            let mut r = json!({"$ref": "t", "scope": {"component": "switch", "property": "color",
+                "part": "track", "options": options}});
+            if let Some(n) = ordinal {
+                r["scope"]["ordinal"] = json!(n);
+            }
+            r
+        };
+        let rec_stop = rec(Some(1), json!({"isReadOnly": true}));
+        let rec_base = rec(None, json!({}));
+        let recipe = json!({"component": "switch", "root": "track", "parts": {"track": {"kind": "box",
+            "props": {"fill": {"relationship": {"property": "color", "part": "track"}},
+                "opacity": {"when": {"options": {"isSelected": true}, "states": ["hover"]}, "value": 1}}}}});
+        for rels in [
+            vec![rec_stop.clone(), rec_base.clone()],
+            vec![rec_base, rec_stop],
+        ] {
+            let diags = run_with(recipe.clone(), component(), rels);
+            assert!(
+                diags.iter().any(|d| d.message.contains("'isReadOnly'")),
+                "{diags:?}"
+            );
+        }
     }
 }

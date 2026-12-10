@@ -497,22 +497,70 @@ pub fn selector_identity_matches(sel: &Value, rec: &Value) -> bool {
     })
 }
 
+/// Whether the option pins of `base` admit every combination `stop` admits: each option `base`
+/// pins, `stop` pins too, to the same value or to some of the values `base` allows. A pin that is
+/// not a plain value or list (an any-of, a state set) must be equal. Conservative: `false` when
+/// unsure.
+fn options_cover(base: &Value, stop: &Value) -> bool {
+    let (Some(b), s) = (
+        base.pointer("/scope/options").and_then(Value::as_object),
+        stop.pointer("/scope/options").and_then(Value::as_object),
+    ) else {
+        return true;
+    };
+    let values = |v: &Value| -> Option<Vec<Value>> {
+        match v {
+            Value::Array(a) if a.iter().all(|x| !x.is_object()) => Some(a.clone()),
+            Value::Object(_) => None,
+            one => Some(vec![one.clone()]),
+        }
+    };
+    b.iter().all(|(k, bv)| match s.and_then(|s| s.get(k)) {
+        None => false,
+        Some(sv) if sv == bv => true,
+        Some(sv) => match (values(bv), values(sv)) {
+            (Some(allowed), Some(held)) => held.iter().all(|h| allowed.contains(h)),
+            _ => false,
+        },
+    })
+}
+
 /// The records an unordinaled structured selector resolves to among `matched` (the records it
-/// matches): a selector that does not pin `ordinal` prefers the records without `scope.ordinal`
-/// when any matched record has none, so the base record is not tied with the ordinal records
-/// (the stops of a gradient) that share its other fields. With no unordinaled record, or with
-/// `ordinal` pinned, `matched` is returned as it is. The resolver and SPEC-062 both call this, so
-/// the lint and the render agree on what a selector names.
+/// matches). A selector that does not pin `ordinal` leaves out an ordinal record (a stop of a
+/// gradient) when a record without `scope.ordinal` that binds a token (`$ref`) is certain to
+/// serve every option combination the ordinal record serves; the base record is then not tied
+/// with the stops that share its other fields. A base record pinned to other option values, or
+/// without a `$ref`, does not cover a stop, which stays a candidate. With `ordinal` pinned,
+/// `matched` is returned as it is. The resolver and every lint that follows a recipe selector
+/// call this, so the lint and the render agree on what a selector names. The check is static and
+/// conservative: the answer does not depend on the order of the records.
 pub fn prefer_unordinaled<'r, T>(
     sel: &Value,
     matched: Vec<T>,
     rec: impl Fn(&T) -> &'r Value,
 ) -> Vec<T> {
-    let plain = |m: &T| rec(m).pointer("/scope/ordinal").is_none_or(Value::is_null);
-    if sel.get("ordinal").is_some() || !matched.iter().any(plain) {
+    let ordinal = |m: &T| !rec(m).pointer("/scope/ordinal").is_none_or(Value::is_null);
+    if sel.get("ordinal").is_some() || !matched.iter().any(ordinal) {
         return matched;
     }
-    matched.into_iter().filter(plain).collect()
+    let covers = |stop: &Value| {
+        matched.iter().any(|b| {
+            let b = rec(b);
+            b.get("$ref").is_some()
+                && b.pointer("/scope/ordinal").is_none_or(Value::is_null)
+                && b.pointer("/scope/property") == stop.pointer("/scope/property")
+                && options_cover(b, stop)
+        })
+    };
+    let keep: Vec<bool> = matched
+        .iter()
+        .map(|m| !ordinal(m) || !covers(rec(m)))
+        .collect();
+    let mut keep = keep.into_iter();
+    matched
+        .into_iter()
+        .filter(|_| keep.next().unwrap())
+        .collect()
 }
 
 /// The stroke position a `border` record pins with `scope.options.position`: `inner` or `outer`.
@@ -654,7 +702,8 @@ mod tests {
     #[test]
     fn an_unordinaled_selector_prefers_the_records_without_an_ordinal() {
         let rec = |o: Option<u64>| {
-            let mut r = json!({"scope": {"component": "c", "property": "p", "part": "x"}});
+            let mut r =
+                json!({"$ref": "t", "scope": {"component": "c", "property": "p", "part": "x"}});
             if let Some(n) = o {
                 r["scope"]["ordinal"] = json!(n);
             }
@@ -671,6 +720,50 @@ mod tests {
         assert_eq!(pick(sel.clone(), vec![rec(Some(1)), rec(Some(2))]), 2);
         let pinned = json!({"property": "p", "part": "x", "ordinal": 1});
         assert_eq!(pick(pinned, vec![rec(Some(1)), rec(None)]), 2);
+    }
+
+    #[test]
+    fn a_base_record_hides_a_stop_only_where_it_serves_every_option_of_the_stop() {
+        let rec = |rf: bool, ordinal: Option<u64>, options: Value| {
+            let mut r = json!({"scope": {"component": "c", "property": "p", "part": "x",
+                "options": options}});
+            if rf {
+                r["$ref"] = json!("t");
+            }
+            if let Some(n) = ordinal {
+                r["scope"]["ordinal"] = json!(n);
+            }
+            r
+        };
+        let sel = json!({"property": "p", "part": "x"});
+        let left = |recs: Vec<Value>| prefer_unordinaled(&sel, recs.iter().collect(), |r| *r).len();
+        let stop = || rec(true, Some(1), json!({"image": ["a", "b"]}));
+        for order in [false, true] {
+            let ordered = |a: Value, b: Value| if order { vec![b, a] } else { vec![a, b] };
+            // The base lists every value the stop holds: the stop goes.
+            assert_eq!(
+                left(ordered(
+                    stop(),
+                    rec(true, None, json!({"image": ["a", "b", "c"]}))
+                )),
+                1
+            );
+            // The base has another value: the stop stays.
+            assert_eq!(
+                left(ordered(stop(), rec(true, None, json!({"image": "c"})))),
+                2
+            );
+            // The base pins an option the stop leaves open: the stop stays.
+            assert_eq!(
+                left(ordered(
+                    stop(),
+                    rec(true, None, json!({"image": ["a", "b"], "size": "m"}))
+                )),
+                2
+            );
+            // The base binds no token: the stop stays.
+            assert_eq!(left(ordered(stop(), rec(false, None, json!({})))), 2);
+        }
     }
 
     #[test]

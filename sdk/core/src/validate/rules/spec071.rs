@@ -51,10 +51,11 @@ impl ValidationRule for Rule {
             walk_objects(parts, "/parts", &mut |_, node| {
                 if let Some(sel) = node.get("relationship").filter(|r| r.is_object()) {
                     for e in expand_selector(sel, &sizes, &options) {
-                        for r in rels
+                        let named: Vec<_> = rels
                             .iter()
                             .filter(|r| crate::scope::selector_matches(&e, r.record))
-                        {
+                            .collect();
+                        for r in crate::scope::prefer_unordinaled(&e, named, |r| r.record) {
                             used.extend(r.context.clone());
                         }
                     }
@@ -115,5 +116,28 @@ mod tests {
         assert_eq!(d.len(), 1);
         assert_eq!(d[0].severity, Severity::Info);
         assert!(d[0].message.starts_with("1 of 2"));
+    }
+
+    #[test]
+    fn an_ordinal_stop_a_base_record_hides_is_not_bound() {
+        let rec = |ctx: &str, ordinal: Option<u64>| {
+            let mut r = json!({"scope": {"component": "switch", "property": "color", "part": "r"}, "context": ctx, "$ref": "t1"});
+            if let Some(n) = ordinal {
+                r["scope"]["ordinal"] = json!(n);
+            }
+            r
+        };
+        let g = graph(
+            json!({"name": "switch"}),
+            vec![rec("Stop", Some(1)), rec("Base", None)],
+            vec![token("t1", json!({"property": "color"}), None)],
+            vec![(
+                "switch",
+                json!({"component": "switch", "root": "r", "parts": {"r": {"kind": "box", "props": {"fill": {"relationship": {"property": "color", "part": "r"}}}}}}),
+            )],
+        );
+        let d = run(&Rule, &g);
+        assert_eq!(d.len(), 1, "{d:?}");
+        assert!(d[0].message.starts_with("1 of 2") && d[0].message.contains("'Stop'"));
     }
 }
