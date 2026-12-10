@@ -36,31 +36,13 @@
         "lineHeight": {
           "relationship": { "property": "line-height", "part": "label" }
         },
-        "color": [
-          {
-            "relationship": {
-              "property": "color",
-              "attribute": "content",
-              "part": "container"
-            }
-          },
-          {
-            "when": { "options": { "staticColor": "white" } },
-            "relationship": {
-              "property": "color",
-              "attribute": "content",
-              "part": "container"
-            }
-          },
-          {
-            "when": { "options": { "staticColor": "black" } },
-            "relationship": {
-              "property": "color",
-              "attribute": "content",
-              "part": "container"
-            }
+        "color": {
+          "relationship": {
+            "property": "color",
+            "attribute": "content",
+            "part": "container"
           }
-        ]
+        }
       }
     },
     "necessity-indicator": {
@@ -86,31 +68,13 @@
             }
           }
         ],
-        "color": [
-          {
-            "relationship": {
-              "property": "color",
-              "attribute": "content",
-              "part": "container"
-            }
-          },
-          {
-            "when": { "options": { "staticColor": "white" } },
-            "relationship": {
-              "property": "color",
-              "attribute": "content",
-              "part": "container"
-            }
-          },
-          {
-            "when": { "options": { "staticColor": "black" } },
-            "relationship": {
-              "property": "color",
-              "attribute": "content",
-              "part": "container"
-            }
+        "color": {
+          "relationship": {
+            "property": "color",
+            "attribute": "content",
+            "part": "container"
           }
-        ]
+        }
       }
     }
   }
