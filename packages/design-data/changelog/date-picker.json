@@ -778,6 +778,27 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.23.0",
+      "version": "3.3.0",
+      "bump": "minor",
+      "date": "2026-12-09",
+      "commit": "263b3215d9094330b3db39944aa4dff2dca3608f",
+      "commits": [
+        {
+          "commit": "07c8446a7ca0954fe390da9c0e8e4186ddc50670",
+          "date": "2026-12-09",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2519,"title":"feat(design-data): add the date-picker behavior contract and isOpen option","url":"https://github.com/adobe/spectrum-design-data/pull/2519"},
+          "entries": [
+            {"id":"07c8446a-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Spacing"],"scope":{"property":"margin","options":{"isOpen":true}},"record":"1dbe58ed-f7ed-5f7a-aa12-14a4c67402b0","name":"margin[isOpen=?]","fields":[{"path":"scope.options.isOpen","after":true}]},
+            {"id":"07c8446a-1","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Spacing"],"scope":{"property":"margin","options":{"isOpen":true}},"record":"1dbe58ed-f7ed-5f7a-aa12-14a4c67402b0","name":"margin[isOpen=?]","fields":[{"path":"context","before":"Spacing (open)","after":"Spacing"}]},
+            {"id":"07c8446a-2","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"date-picker/options/isOpen","name":"isOpen","fields":[],"after":{"type":"boolean","default":false,"description":"Whether the calendar popover is showing. Pressing the in-field button toggles it; Escape and a press outside close it, and choosing a day closes it. The recipe still reads the prop state `open`."}},
+            {"id":"07c8446a-3","kind":"visual","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"date-picker/visual/notVisual","name":"notVisual","fields":[{"path":"notVisual","before":["labelPosition","hideLabel","isReadOnly","errorMessage","value","selectedDate","selectedRange","selectionMode","visibleMonths","granularity","hourCycle","hideTimeZone","minValue","maxValue","currentMonth","currentYear"],"after":["isOpen","labelPosition","hideLabel","isReadOnly","errorMessage","value","selectedDate","selectedRange","selectionMode","visibleMonths","granularity","hourCycle","hideTimeZone","minValue","maxValue","currentMonth","currentYear"]}]}
+          ],
+          "metadata": {"count":1,"fields":["contextQualifier"]}
+        }
+      ]
     }
   ]
 }

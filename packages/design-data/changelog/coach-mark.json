@@ -425,6 +425,26 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.23.0",
+      "version": "3.3.1",
+      "bump": "patch",
+      "date": "2026-12-09",
+      "commit": "263b3215d9094330b3db39944aa4dff2dca3608f",
+      "commits": [
+        {
+          "commit": "908b3061492fb317ab2d07d057bb74f4e7b2589b",
+          "date": "2026-12-09",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2508,"title":"feat(design-data): split color attributes on the remaining component families","url":"https://github.com/adobe/spectrum-design-data/pull/2508"},
+          "entries": [
+            {"id":"908b3061-0","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Color"],"scope":{"property":"color","options":null},"record":"9217690b-1582-56c8-bb16-1bd862bbdd20","name":"color","fields":[{"path":"scope.attribute","before":"background","after":"content"}]},
+            {"id":"908b3061-1","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Color"],"scope":{"property":"color","options":null},"record":"acd03366-c68b-5bf5-a98d-4dfabb580223","name":"color","fields":[{"path":"scope.attribute","before":"background","after":"content"}]},
+            {"id":"908b3061-2","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"coach-mark/visual/parts/description","name":"description","fields":[{"path":"props.color.relationship.attribute","before":"background","after":"content"}]},
+            {"id":"908b3061-3","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"coach-mark/visual/parts/title","name":"title","fields":[{"path":"props.color.relationship.attribute","before":"background","after":"content"}]}
+          ]
+        }
+      ]
     }
   ]
 }

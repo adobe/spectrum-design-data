@@ -226,6 +226,32 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.23.0",
+      "version": "2.1.3",
+      "bump": "patch",
+      "date": "2026-12-09",
+      "commit": "263b3215d9094330b3db39944aa4dff2dca3608f",
+      "commits": [
+        {
+          "commit": "908b3061492fb317ab2d07d057bb74f4e7b2589b",
+          "date": "2026-12-09",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2508,"title":"feat(design-data): split color attributes on the remaining component families","url":"https://github.com/adobe/spectrum-design-data/pull/2508"},
+          "entries": [
+            {"id":"908b3061-0","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Fill"],"scope":{"property":"color","options":{"size":["s","m"]}},"record":"8ef04489-1055-529c-97f0-e99e021e65a1","name":"color[size=?]","fields":[{"path":"scope.attribute","after":"background"}]},
+            {"id":"908b3061-1","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Fill"],"scope":{"property":"color","options":{"size":["s","m"]}},"record":"a0602ed7-19c1-581d-9352-2322a151259c","name":"color[size=?]","fields":[{"path":"scope.attribute","after":"background"}]},
+            {"id":"908b3061-2","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Fill"],"scope":{"property":"color","options":{"size":["s","m"]}},"record":"cdfc8ff2-432c-5ed9-9637-652b6ef2850c","name":"color[size=?]","fields":[{"path":"scope.attribute","after":"background"}]},
+            {"id":"908b3061-3","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Fill"],"scope":{"property":"color","options":{"size":"l"}},"record":"35dc6ac0-d029-5ad8-8338-c21ef8e14036","name":"color[size=l]","fields":[{"path":"scope.attribute","after":"background"}]},
+            {"id":"908b3061-4","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Fill"],"scope":{"property":"color","options":{"size":"l"}},"record":"c898681f-9ad5-507a-81f5-25564876827b","name":"color[size=l]","fields":[{"path":"scope.attribute","after":"background"}]},
+            {"id":"908b3061-5","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Fill"],"scope":{"property":"color","options":{"size":"l"}},"record":"85fe3937-9664-5515-a28d-cae0eefd5c17","name":"color[size=l]","fields":[{"path":"scope.attribute","after":"background"}]},
+            {"id":"908b3061-6","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Fill"],"scope":{"property":"color","options":{"staticColor":"white","size":["s","m"]}},"record":"69b1bf02-069c-5aa2-b0b9-b6913423dc13","name":"color[size=?,staticColor=white]","fields":[{"path":"scope.attribute","after":"background"}]},
+            {"id":"908b3061-7","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Fill"],"scope":{"property":"color","options":{"staticColor":"white","size":"l"}},"record":"7929d31a-ef63-5090-9831-25732039c423","name":"color[size=l,staticColor=white]","fields":[{"path":"scope.attribute","after":"background"}]},
+            {"id":"908b3061-8","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Fill"],"scope":{"property":"color","options":{"staticColor":"black","size":["s","m"]}},"record":"30db5612-bc47-5d49-8750-d0738fa52daa","name":"color[size=?,staticColor=black]","fields":[{"path":"scope.attribute","after":"background"}]},
+            {"id":"908b3061-9","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Fill"],"scope":{"property":"color","options":{"staticColor":"black","size":"l"}},"record":"76c4c311-af54-5f84-a48b-d3813f63838a","name":"color[size=l,staticColor=black]","fields":[{"path":"scope.attribute","after":"background"}]}
+          ]
+        }
+      ]
     }
   ]
 }

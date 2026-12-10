@@ -637,6 +637,27 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.23.0",
+      "version": "5.0.2",
+      "bump": "patch",
+      "date": "2026-12-09",
+      "commit": "263b3215d9094330b3db39944aa4dff2dca3608f",
+      "commits": [
+        {
+          "commit": "908b3061492fb317ab2d07d057bb74f4e7b2589b",
+          "date": "2026-12-09",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2508,"title":"feat(design-data): split color attributes on the remaining component families","url":"https://github.com/adobe/spectrum-design-data/pull/2508"},
+          "entries": [
+            {"id":"908b3061-0","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"color","options":null},"record":"59cfd8d4-0e26-54f5-a4fa-74da8b3327e4","name":"color","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"908b3061-1","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"color","options":null},"record":"1ee71385-8737-5dd7-aa1c-8e16b6012f3e","name":"color","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"908b3061-2","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"color","options":null},"record":"dbce12f7-825f-50b6-9e01-934e3cd2b491","name":"color","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"908b3061-3","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"color","options":null},"record":"4f416ded-8335-59dd-bb30-029784a1b352","name":"color","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-4","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"status-light/visual/parts/label","name":"label","fields":[{"path":"props.color.relationship.attribute","after":"content"},{"path":"props.color.relationship.property","before":"content-color","after":"color"}]}
+          ]
+        }
+      ]
     }
   ]
 }
