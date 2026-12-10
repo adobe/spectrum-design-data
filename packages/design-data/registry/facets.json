@@ -245,6 +245,14 @@
       "source": "state-group",
       "values": ["input", "focus", "manual"],
       "from": ["menuTrigger"]
+    },
+    {
+      "id": "overflow",
+      "label": "Overflow",
+      "description": "How a group handles more items than fit: `wrap` lays them out on further lines, `collapse` moves the extra ones into an overflow menu. Derived from `overflowMode`; anything but `collapse` reads as `wrap`.",
+      "source": "state-group",
+      "values": ["wrap", "collapse"],
+      "from": ["overflowMode"]
     }
   ]
 }

@@ -4,7 +4,7 @@
 # one result line: "PASS", "WARN: ...", "FAIL: ...", or "skipped: ...".
 
 # cli_version_result CHANGED VERSION TAGGED REQ_BASE REQ_HEAD VER_BASE LOCK_CHANGED BASE_TAGGED LAYOUT_BASE LAYOUT_HEAD [REQ_TAGGED DS_OTHER]
-# CHANGED = non-test, non-markdown files changed under sdk/ (Cargo.lock aside).
+# CHANGED = non-test, non-markdown, non-moon.yml files changed under sdk/ (Cargo.lock aside).
 # A lone generated sdk/core/src/registry_data.rs counts as no CLI change.
 # Rules: .ai/rules/orchestrated-work.md, "Author: CLI version".
 # Release-time raise (exempt from the layoutRevision rule, precedent d32928fd2): REQ_TAGGED=1 (the new
@@ -39,6 +39,12 @@ cli_version_result() {
 }
 
 # cli_gate_row MERGE_BASE: gathers the inputs from git and prints the result line.
+# cli_changed_files MB: sdk files changed since MB that can alter CLI behavior. sdk/wasm-visual/moon.yml
+# only wires the latency-budget env for pr-gate; any other moon.yml may change a CLI-visible task.
+cli_changed_files() {
+  git diff --name-only "$1" HEAD -- sdk ':(exclude)sdk/Cargo.lock' ':(exclude)**/tests/**' ':(exclude)**/test/**' ':(exclude)*.md' ':(exclude)sdk/wasm-visual/moon.yml'
+}
+
 cli_gate_row() {
   local mb="$1" ver ver_base changed tagged=0 base_tagged=0 lock=0 rb rh lb lh req_tagged=0 ds_other=1
   git fetch -q origin 'refs/tags/design-data-cli@*:refs/tags/design-data-cli@*' 2>/dev/null \
@@ -46,7 +52,7 @@ cli_gate_row() {
   ver=$(sed -n 's/^version = "\(.*\)"/\1/p' sdk/cli/Cargo.toml | head -1)
   ver_base=$(git show "$mb:sdk/cli/Cargo.toml" 2>/dev/null | sed -n 's/^version = "\(.*\)"/\1/p' | head -1)
   [ -n "$ver" ] && [ -n "$ver_base" ] || { echo "skipped: cannot read sdk/cli/Cargo.toml version"; return; }
-  changed=$(git diff --name-only "$mb" HEAD -- sdk ':(exclude)sdk/Cargo.lock' ':(exclude)**/tests/**' ':(exclude)**/test/**' ':(exclude)*.md')
+  changed=$(cli_changed_files "$mb")
   [ -n "$(git tag -l "design-data-cli@$ver")" ] && tagged=1
   [ -n "$(git tag -l "design-data-cli@$ver_base")" ] && base_tagged=1
   [ -n "$(git diff --name-only "$mb" HEAD -- sdk/Cargo.lock)" ] && lock=1
@@ -152,6 +158,14 @@ wasm_visual_latency_row() {
   else
     echo "FAIL: latency budget missed twice at load $load"
   fi
+}
+
+# wasm_visual_pass_row STATUS: the table row for a non-failed sdk-wasm-visual:test. Only a real run used the CI budget.
+wasm_visual_pass_row() {
+  case "$1" in
+    passed) echo "passed (CI latency budget, CI=1 for this task)" ;;
+    *) echo "$1 (task did not run: inputs unchanged or cached)" ;;
+  esac
 }
 
 # moon_exit_code RC FLAKED NFAILED: moon's exit code is overridden to 0 only when a latency flake

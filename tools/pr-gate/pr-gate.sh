@@ -55,7 +55,7 @@ merge_base=$(git merge-base "$base_ref" HEAD) || fail "no merge base with $base_
 head_sha=$(git rev-parse HEAD)
 
 # Affected CI targets = moon's affected tasks that are also in ci-targets.json.
-ci_list=$(jq -r '.node[], .rust[]' .github/ci-targets.json | sort)
+ci_list=$(jq -r '.node[], .rust[], .rustIntegration[]' .github/ci-targets.json | sort)
 affected_list=$(MOON_BASE="$merge_base" MOON_HEAD="$head_sha" \
   moon query tasks --affected 2>/dev/null | jq -r '(.options.affected.tasks // {}) | keys[]' | sort) \
   || fail "moon query failed"
@@ -146,7 +146,8 @@ if [ -n "$targets" ]; then
   start=$(date +%s)
   moon_log=$(mktemp)
   # shellcheck disable=SC2086
-  WASM_NO_OPT=1 moon ci $targets --base "$merge_base" --head "$head_sha" 2>&1 | tee "$moon_log"
+  # sdk-wasm-visual:test turns this into CI=1 for its own process only (CI's 4 ms scene budget).
+  PR_GATE_CI_BUDGET=1 WASM_NO_OPT=1 moon ci $targets --base "$merge_base" --head "$head_sha" 2>&1 | tee "$moon_log"
   moon_rc=${PIPESTATUS[0]}
   mins=$(( ($(date +%s) - start) / 60 ))
   # One row per requested target, from moon's report (labels look like RunTask(a:b)).
@@ -156,12 +157,13 @@ if [ -n "$targets" ]; then
     while IFS=$'\t' read -r t st; do
       echo "$targets" | grep -qx "$t" || continue
       case "$st" in
-        passed|cached|skipped|"") rows+=("| $t | $st |") ;;
+        passed|cached|skipped|"")
+          if [ "$t" = sdk-wasm-visual:test ]; then rows+=("| $t | $(wasm_visual_pass_row "$st") |"); else rows+=("| $t | $st |"); fi ;;
         *)
           if [ "$t" = sdk-wasm-visual:test ]; then
             plain=$(sed $'s/\x1b\\[[0-9;]*m//g' "$moon_log")
             block=$(awk -v t="$t" 'index($1,"▮") == 1 && $2 == t && $3 ~ /^\(/ {n++; next} n == 1 {print}' <<<"$plain")
-            res=$(wasm_visual_latency_row "$block" moon run "$t")
+            res=$(PR_GATE_CI_BUDGET=1 wasm_visual_latency_row "$block" moon run "$t")
             rows+=("| $t | $res |")
             case "$res" in FAIL*) ;; *) flaked=1; continue ;; esac
           else
@@ -253,6 +255,7 @@ for t in "${failed_targets[@]+"${failed_targets[@]}"}"; do
   echo "$errs"
   echo '```'
   job=Node; case "$t" in sdk:*) job=Rust ;; esac
+  jq -e --arg t "$t" '.rustIntegration | index($t)' .github/ci-targets.json >/dev/null && job="Rust integration"
   echo "CI job: $job (\`moon ci $t\`); reproduce with \`moon run $t\`, full log: \`gh run view <run> --log-failed\`."
   echo
 done

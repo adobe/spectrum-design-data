@@ -7,7 +7,9 @@
     "isDisabled",
     "enableSelection",
     "selectionMode",
-    "allowsEmptySelection"
+    "allowsEmptySelection",
+    "overflowMode",
+    "isMenuOpen"
   ],
   "facets": {
     "orientation": {
@@ -38,6 +40,26 @@
     "allowsEmpty": {
       "from": "allowsEmptySelection",
       "values": { "false": false, "true": true }
+    },
+    "overflow": {
+      "from": "overflowMode",
+      "values": { "collapse": "collapse" },
+      "otherwise": "wrap"
+    },
+    "expanded": {
+      "from": "isMenuOpen",
+      "values": { "collapsed": false, "expanded": true }
+    }
+  },
+  "composes": {
+    "menu": {
+      "component": "menu",
+      "when": {
+        "all": [
+          { "facet": "overflow", "is": "collapse" },
+          { "facet": "expanded", "is": "expanded" }
+        ]
+      }
     }
   },
   "parts": {
@@ -45,6 +67,11 @@
       "role": "toolbar",
       "focus": "none",
       "handles": ["clear-selection"]
+    },
+    "overflow-menu": {
+      "role": "button",
+      "focus": "tab-stop",
+      "press": "activate"
     }
   },
   "collection": {
@@ -62,7 +89,49 @@
       "focus": "roving"
     }
   },
+  "transitions": [
+    {
+      "on": "activate",
+      "guard": {
+        "all": [
+          { "facet": "overflow", "is": "collapse" },
+          { "facet": "disabled", "is": "false" }
+        ]
+      },
+      "do": { "toggle": "isMenuOpen" },
+      "emit": "change"
+    },
+    {
+      "on": "dismiss",
+      "guard": {
+        "all": [
+          { "facet": "overflow", "is": "collapse" },
+          { "facet": "expanded", "is": "expanded" }
+        ]
+      },
+      "do": { "set": { "isMenuOpen": false } },
+      "emit": "change"
+    },
+    {
+      "on": "menu.dismiss",
+      "guard": {
+        "all": [
+          { "facet": "overflow", "is": "collapse" },
+          { "facet": "expanded", "is": "expanded" }
+        ]
+      },
+      "do": { "set": { "isMenuOpen": false } },
+      "emit": "change"
+    }
+  ],
   "semantics": {
+    "overflow-menu": {
+      "expanded": {
+        "ariaState": "aria-expanded",
+        "map": { "collapsed": "false", "expanded": "true" }
+      },
+      "haspopup": { "ariaState": "aria-haspopup", "value": "menu" }
+    },
     "container": {
       "orientation": {
         "ariaState": "aria-orientation",

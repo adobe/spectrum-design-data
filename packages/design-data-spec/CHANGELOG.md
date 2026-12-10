@@ -1,5 +1,62 @@
 # @adobe/design-data-spec
 
+## 7.21.0
+
+### Minor Changes
+
+- [#2522](https://github.com/adobe/spectrum-design-data/pull/2522) [`8e2a2cc`](https://github.com/adobe/spectrum-design-data/commit/8e2a2cc974c3485edc5c6e896b5b9d2c4527b9e9) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a top-level `intents` field to behavior contracts.
+
+  `behavior.schema.json` gains `intents`, a list of ids from `registry/intents.json` that
+  label what a component is for (`trigger`, `choose`). SPEC-118 warns on an id that is not
+  registered. The spec sheet's accessibility section reads the contract's `intents` first
+  and falls back to the `accessibility` block when the contract sets none, and its Source
+  column then says "Behavior contract". No contract sets `intents` yet, so specs and sheets
+  are unchanged. Adds a valid and an invalid conformance fixture.
+
+- [#2501](https://github.com/adobe/spectrum-design-data/pull/2501) [`85fd249`](https://github.com/adobe/spectrum-design-data/commit/85fd24997f98c80679f6a91741477be84dc4e9aa) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the error SPEC-136: a live component must pass the L2 identity check of `design-data status`.
+
+  A component fails when an identity is shared by token-binding records with different `context`
+  strings, or when a live record has neither `scope.part` nor `scope.between`. The identity is
+  `scope.property`, `attribute`, `part`, `between` and `ordinal`, plus `scope.options` (canonical,
+  with `from` and `to` excluded). The diagnostic names the component and both counts.
+  A deprecated component is skipped and a value-only record is not a collision. The rule reads the
+  same computation as `design-data status`. Every live component in the foundation data already
+  passes, so no data changes.
+
+### Patch Changes
+
+- [#2529](https://github.com/adobe/spectrum-design-data/pull/2529) [`d4c8d6a`](https://github.com/adobe/spectrum-design-data/commit/d4c8d6a685b7ea19a2038714ae078f7e414ff8ae) Thanks [@GarthDB](https://github.com/GarthDB)! - Document that an adapter must reset a host state read by a composes `when`
+  guard (such as the coach mark's `isMenuOpen`, behind the `expanded` facet) when
+  the host closes. An entry guarded only by `open`, or with no `when`, needs no reset.
+
+- [#2519](https://github.com/adobe/spectrum-design-data/pull/2519) [`07c8446`](https://github.com/adobe/spectrum-design-data/commit/07c8446a7ca0954fe390da9c0e8e4186ddc50670) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the date picker behavior contract and its `isOpen` option.
+
+  `behaviors/date-picker.json` holds the date-field segments as its own collection and composes
+  the `calendar` contract in the popover. The in-field button toggles `isOpen`, focus moves to
+  `calendar.day-grid` on open and returns to the button on close, and a day chosen in the
+  calendar raises `calendar.change`, which closes the popover. Escape and a press outside
+  also close it. A new conformance suite covers open, close, focus, day choice, Escape and the
+  arrow keys in the grid.
+
+  The `date-picker` component gains the `isOpen` option (default false). The popover margin
+  record now pins `isOpen: true` instead of naming it in its context, and the recipe lists
+  `isOpen` in `notVisual`. Rendering and legacy output do not change.
+
+- [#2521](https://github.com/adobe/spectrum-design-data/pull/2521) [`4e67895`](https://github.com/adobe/spectrum-design-data/commit/4e67895976f841f39b56f84a8dbe36234f71090f) Thanks [@GarthDB](https://github.com/GarthDB)! - Flag the property terms `background-color` and `border-color` as `deprecated` in the registry.
+
+  SPEC-131 now warns when a relationship's `scope.property` is one of them; use `color` with
+  `scope.attribute: background` or `border`. Tokens may keep the terms in `name.property` while a
+  legacy name needs it, and the terms stay in the registry. No live relationship record uses them.
+
+- [#2532](https://github.com/adobe/spectrum-design-data/pull/2532) [`249a550`](https://github.com/adobe/spectrum-design-data/commit/249a55036c819c17af69e6e333adb8ec4f65bbc6) Thanks [@GarthDB](https://github.com/GarthDB)! - `design-data behavior test <component>` now still reports a role-suite vector that
+  names that component when no part of its contract has the suite's role.
+  Selecting another component still skips the check. The behavior contract spec
+  now says so.
+
+- [#2523](https://github.com/adobe/spectrum-design-data/pull/2523) [`614cb7c`](https://github.com/adobe/spectrum-design-data/commit/614cb7c552f3744e85c2625192def625e68fb182) Thanks [@GarthDB](https://github.com/GarthDB)! - The recipe candidate tie-break now lets an explicit non-default `staticColor` pin beat a pin on
+  another option, such as a non-default `variant`, when candidates tie on matched pins.
+  Renders are unchanged.
+
 ## 7.20.0
 
 ### Minor Changes

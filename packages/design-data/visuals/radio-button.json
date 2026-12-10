@@ -3,7 +3,6 @@
   "specVersion": "1.0.0-draft",
   "component": "radio-button",
   "root": "container",
-  "notVisual": ["isError"],
   "sizeScale": {
     "s": 75,
     "m": 100,

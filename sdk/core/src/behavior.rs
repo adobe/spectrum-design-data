@@ -2134,7 +2134,7 @@ fn run_dir_impl(
                             behaviors_dir.display()
                         ),
                     ));
-                } else if only.is_none() && !reached.contains(n) {
+                } else if only.is_none_or(|o| o == n) && !reached.contains(n) {
                     out.push(suite_failure(
                         &label,
                         format!(

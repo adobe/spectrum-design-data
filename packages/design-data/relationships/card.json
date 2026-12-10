@@ -44,7 +44,8 @@
       "options": {
         "colorScheme": "light",
         "object": "background"
-      }
+      },
+      "attribute": "background"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "b24431ee-5c72-4a73-8733-746c6f5d77c0",
@@ -64,7 +65,8 @@
       "options": {
         "colorScheme": "dark",
         "object": "background"
-      }
+      },
+      "attribute": "background"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "199e19a5-bf7d-4933-8425-d7d5881e4cf5",
@@ -84,7 +86,8 @@
       "options": {
         "colorScheme": "wireframe",
         "object": "background"
-      }
+      },
+      "attribute": "background"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "199e19a5-bf7d-4933-8425-d7d5881e4cf5",
@@ -101,9 +104,7 @@
       "component": "card",
       "part": "selection",
       "property": "opacity",
-      "options": {
-        "object": "background"
-      }
+      "attribute": "background"
     },
     "context": "Selection checkbox",
     "contextRole": ["control"],
