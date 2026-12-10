@@ -51,6 +51,7 @@ expect fresh-count-skipped PASS "$(body_fresh_result "$(tb 0123456 '2 of 40 CI t
 expect fresh-no-pr "skipped: no PR head" "$(body_fresh_result "$(tb 0123456)" "" "3 of 40")"
 expect fresh-heading-only "FAIL: PR body '### pr-gate 0123456' heading has no table rows" "$(body_fresh_result "$ok"$'\n### pr-gate 0123456 vs 89abcde\n' $H "3 of 40")"
 expect fresh-heading-only-old "FAIL: PR body '### pr-gate 0123456' heading has no table rows" "$(body_fresh_result "$ok"$'\n### pr-gate (head 0123456)' $H "3 of 40")"
+expect fresh-row-in-later-section "FAIL: PR body '### pr-gate 0123456' heading has no table rows" "$(body_fresh_result "$ok"$'\n### pr-gate 0123456 vs 89abcde\n\n### Other\n| a | b |' $H "3 of 40")"
 expect fresh-no-table "WARN: no '### pr-gate" "$(body_fresh_result "$ok" $H "3 of 40")"
 expect fresh-unpushed "WARN: local HEAD is not the PR head" "$(body_fresh_result "$(tb 1111111)" $H "3 of 40" fedcba9)"
 expect fresh-old-header PASS "$(body_fresh_result "$ok"$'\n### pr-gate (head 0123456)\n| r | PASS |' $H "3 of 40")"
