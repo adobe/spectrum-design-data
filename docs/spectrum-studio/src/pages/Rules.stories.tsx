@@ -59,19 +59,15 @@ export const Types: Story = {
       ["Generators", "generator"],
       ["Conditions", "conditional"],
     ]) {
-      await userEvent.click(
-        canvas.getByRole("tab", { name: tab, exact: true }),
-      );
+      await userEvent.click(canvas.getByRole("tab", { name: tab }));
       await expect(
         canvas.getByRole("article", {
           name: `Example ${type}`,
-          exact: true,
         }),
       ).toBeVisible();
       await expect(
         canvas.queryByRole("article", {
           name: `Example ${type === "rounding" ? "conditional" : "rounding"}`,
-          exact: true,
         }),
       ).toBeNull();
       if (type === "generator") {
@@ -93,9 +89,7 @@ export const Types: Story = {
               ? "Generator"
               : "Conditional",
       );
-      await userEvent.click(
-        dialog.getByRole("button", { name: "Cancel", exact: true }),
-      );
+      await userEvent.click(dialog.getByRole("button", { name: "Cancel" }));
     }
     canvasElement.dataset.playComplete = "true";
   },
@@ -108,20 +102,14 @@ export const ChangedType: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Add rule" }));
     const body = within(canvasElement.ownerDocument.body);
     const dialog = within(body.getByRole("dialog"));
-    await userEvent.clear(
-      dialog.getByRole("textbox", { name: "Name", exact: true }),
-    );
+    await userEvent.clear(dialog.getByRole("textbox", { name: "Name" }));
     await userEvent.type(
-      dialog.getByRole("textbox", { name: "Name", exact: true }),
+      dialog.getByRole("textbox", { name: "Name" }),
       "New rounding",
     );
     await userEvent.click(dialog.getByRole("button", { name: /Type/ }));
-    await userEvent.click(
-      body.getByRole("option", { name: "Rounding", exact: true }),
-    );
-    await userEvent.click(
-      dialog.getByRole("button", { name: "Save", exact: true }),
-    );
+    await userEvent.click(body.getByRole("option", { name: "Rounding" }));
+    await userEvent.click(dialog.getByRole("button", { name: "Save" }));
     await expect(canvas.getByRole("tab", { name: "Rounding" })).toHaveAttribute(
       "aria-selected",
       "true",

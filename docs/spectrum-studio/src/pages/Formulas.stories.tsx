@@ -55,16 +55,12 @@ export const Libraries: Story = {
       canvas.getByRole("button", { name: "Add interpolation" }),
     ).toBeVisible();
     await userEvent.click(canvas.getByRole("tab", { name: "Progressions" }));
-    await userEvent.click(
-      canvas.getByRole("button", { name: "Add formula", exact: true }),
-    );
+    await userEvent.click(canvas.getByRole("button", { name: "Add formula" }));
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(
       body.getByRole("menuitem", { name: "Custom expression" }),
     );
-    await expect(
-      canvas.getByRole("textbox", { name: "Name", exact: true }),
-    ).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: "Name" })).toBeVisible();
     await userEvent.click(
       canvas.getByRole("button", { name: "Back to library" }),
     );

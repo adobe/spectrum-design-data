@@ -98,7 +98,7 @@ export const inspectorModeKey = canonicalTokenModeKey({
 export function inspectorRows(
   edits: BrowserTokenEdits = {},
   taxonomy = inspectorTaxonomy,
-  classificationScope?: "styles" | "structures",
+  classificationScope?: "styles",
 ): CanonicalAliasRow[] {
   return inspectorModeSets[0].modes.flatMap((scheme) =>
     inspectorModeSets[1].modes.flatMap((contrast) => {
