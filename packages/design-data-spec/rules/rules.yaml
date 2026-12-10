@@ -767,7 +767,8 @@ rules:
       fields the way the visual runtime does, including the property + `scaleIndex` fallback.
       A structured selector that does not pin `ordinal` leaves out an ordinal record that a record
       without `scope.ordinal` stands in for (same identity and option space), as the runtime does
-      (spec/component-visuals.md, Ordinal).
+      (spec/component-visuals.md, Ordinal). A selector with none of `context`, `part` and
+      `between` is an error ("names neither part nor between"), as the visual schema requires.
     assert: >
       Every `{relationship: {property, context}}` selector in a visual recipe MUST resolve to
       a relationship record whose `scope.component` is the recipe's component and whose
@@ -1180,14 +1181,14 @@ rules:
 
   - id: SPEC-090
     name: relationship-context-fields-agree
-    severity: warning
+    severity: error
     layer: 2
     category: relationship
     note: >
       `contextRole`, `contextPart` and `contextQualifier` are generated from, and checked
       against, the `context` string, which stays the identity key a recipe binds on. The derived
       label is the role labels joined (`A`, `A and b`, `A, b, and c`) plus an optional
-      parenthesised detail. A record with `context` and no structured fields is not checked.
+      parenthesised detail. A record with `context` and no structured fields is not checked. A deprecated record (`lifecycle.deprecatedIn`) is skipped.
     assert: >
       When a relationship carries `contextRole`, `contextPart` or `contextQualifier`: every
       `contextRole` id MUST be in registry/relationship-contexts.json, a part or qualifier MUST

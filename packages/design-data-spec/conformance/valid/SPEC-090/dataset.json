@@ -79,6 +79,19 @@
       "contextQualifier": "hover",
       "$ref": "aaaaaaaa-0090-4000-8000-000000000001",
       "uuid": "aaaaaaaa-0090-4000-8000-000000000206"
+    },
+    {
+      "scope": {
+        "component": "accordion",
+        "property": "gap"
+      },
+      "context": "Spacing",
+      "contextRole": ["background"],
+      "lifecycle": {
+        "deprecatedIn": "1.0.0"
+      },
+      "$ref": "aaaaaaaa-0090-4000-8000-000000000001",
+      "uuid": "aaaaaaaa-0090-4000-8000-000000000290"
     }
   ],
   "components": [

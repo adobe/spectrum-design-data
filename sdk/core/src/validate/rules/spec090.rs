@@ -17,12 +17,13 @@
 //! (`RegistryData::context_agrees`). Also flags a part or qualifier with no role, both
 //! of them together, and a role id that is not in the registry.
 //!
-//! Warning: starts as a warning so existing data passes.
+//! Error. A deprecated record (`lifecycle.deprecatedIn`) is skipped, as SPEC-134 skips it.
 
 use serde_json::Value;
 
 use crate::report::{Diagnostic, Severity};
 use crate::validate::rule::{ValidationContext, ValidationRule};
+use crate::validate::rules::color_util::is_deprecated;
 
 pub struct Rule;
 
@@ -37,7 +38,7 @@ impl ValidationRule for Rule {
 
     fn validate(&self, ctx: &ValidationContext<'_>) -> Vec<Diagnostic> {
         let mut out = Vec::new();
-        for rel in &ctx.graph.relationships {
+        for rel in ctx.graph.relationships.iter().filter(|r| !is_deprecated(r)) {
             let raw = &rel.raw;
             let s = |k: &str| raw.get(k).and_then(Value::as_str);
             let roles: Vec<&str> = raw
@@ -79,7 +80,7 @@ impl ValidationRule for Rule {
                     file: rel.file.clone(),
                     token: None,
                     rule_id: Some(self.id().to_string()),
-                    severity: Severity::Warning,
+                    severity: Severity::Error,
                     message: format!(
                         "Relationship {}: {message}",
                         raw.get("scope").map(Value::to_string).unwrap_or_default()
@@ -238,6 +239,15 @@ mod tests {
             1
         );
         assert_eq!(run(json!({"contextRole": ["not-a-role"]})), 1);
+    }
+
+    #[test]
+    fn a_deprecated_record_is_skipped() {
+        let bad = json!({"context": "Spacing", "contextRole": ["background"]});
+        assert_eq!(run(bad.clone()), 1);
+        let mut dep = bad;
+        dep["lifecycle"] = json!({"deprecatedIn": "1.0.0"});
+        assert_eq!(run(dep), 0);
     }
 
     #[test]
