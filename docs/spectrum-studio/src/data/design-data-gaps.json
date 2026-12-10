@@ -1351,7 +1351,7 @@
           "date": "2026-10-12",
           "event": "Added user-directed shipped Base and an editable adjacent-token sizing rule with XS through XL enabled. Exact native UUID bindings use Hug dimensions without constraints, left/top alignment, Base Gap, horizontal-only Base padding and uniform radius; unspecified top/bottom padding and elevation remain absent. The shipped/fresh saved semantic baseline increases from zero to 15 concepts and 15 actual unbound values: ten live hidden-spacing literals and five published-radius aliases to real emitted rows. Fresh startup, Reset all, Changes, saved impact and Structure/Logic reverts share the shipped defaults instead of an empty-library assumption. Existing saved designs are not merged with Base. Focused native and light/dark application checks cover exact references, all size geometry, refresh and preserved empty saved designs with empty page-error lists. An explicit before/after native dataset comparison retains every existing primitive source/value/identity/context and evaluation-sample count; historical review hashes are not re-pinned. This default addition does not establish fresh reference-content coverage, SDK/cascade execution, manual architecture or RFC acceptance, and does not add product-default fields.",
           "evidence": [
-            "src/data/design-system.defaults.json",
+            "src/data/defaults.ts",
             "tests/base-structure-defaults.ts",
             "tests/e2e/tshirt-generation.spec.ts",
             "tests/tshirt-integration.ts",
@@ -1535,7 +1535,7 @@
           "date": "2026-10-13",
           "event": "Added the user-requested shipped Fire sequential scale with five exact Static colors at evenly spaced positions and a retained independent-key Adaptive recipe. Fresh/reset defaults include Fire without merging it into existing saved designs. Foundation impact now compares actual shipped data vis parameters, including removed sources, and item Revert restores a shipped recipe rather than always deleting it. Existing comparison owners verify clean fresh baselines, exact colors across modes/contrast, identical UI/token output and concept/mode-value denominators, source-closed runtime parity, and reset/revert behavior. Fire adds authored continuous inputs, not primitive concepts or manual token assignments. Local evidence is scoped to LTAX-010-C1/C3/C6; direction, owner, profile/revision, blockers, manual criteria, unassessed alignment and needed RFC remain unchanged. No historical fingerprint is repinned.",
           "evidence": [
-            "src/data/design-system.defaults.json",
+            "src/data/defaults.ts",
             "tests/fire-defaults.ts",
             "tests/data-vis-contracts.ts",
             "tests/data-vis-integration.ts",
@@ -1547,7 +1547,7 @@
           "date": "2026-10-13",
           "event": "Implemented the superseding user-approved defaults-only catalog: Fire, Meadow, Seahawks, Rose, Sunset and Ice each have five ordered exact primitive-token points. Sources were chosen once by CIEDE2000 against all published Light-mode primitive outputs at normal contrast and shipped default modes, including Palette and Wireframe; stable IDs break ties and remain fixed through later edits and modes. Fire retains its identities but no longer ships Static colors. Existing saved/working designs, including captured Fire, remain unchanged until confirmed Reset all. Native checks verify all 30 nearest IDs and initial values, exact final-token resolution without a second contrast adjustment, live mode/contrast and Palette edit/rename propagation, source protection, shared runtime/export parity, clean shipped baselines and item Revert. Continuous inputs add no token concepts or mode-value denominator rows and do not create manual token assignments. Scoped evidence/check owners are LTAX-010-C1/C3/C4/C6 and the sequential-defaults, data-vis, token, change-log and impact checks; browser evidence is recorded separately. Historical Static-Fire evidence, direction, owner, pinned profile/revision, blockers, manual criteria, unassessed alignment and needed RFC are unchanged. No manual acceptance or upstream conformance is inferred.",
           "evidence": [
-            "src/data/design-system.defaults.json",
+            "src/data/defaults.ts",
             "tests/fixtures/sequentialDefaults.ts",
             "tests/fire-defaults.ts",
             "tests/data-vis-contracts.ts",

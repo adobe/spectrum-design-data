@@ -54,7 +54,10 @@ const app = input(
       conceptId: "app-color",
       context: { colorScheme: "dark" },
     }),
-    row("native-only", { conceptId: "other-app-color" }),
+    row("native-only", {
+      conceptId: "other-app-color",
+      structuredName: { property: "app-only" },
+    }),
     row("empty-overrides", {
       category: "authoring/tokenOverrides",
       value: {},
