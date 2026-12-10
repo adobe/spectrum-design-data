@@ -35,17 +35,20 @@ expect() { # expect <exit> <label> <command...>
   echo "ok: $label"
 }
 
-# spec-sheet sections: only the accessibility, usage and decision-log sections are neutral (behavior contracts and
-# authored docs); every other sections change, any other key outside rows, a row, a stderr or exit-code diff still fails.
+# spec-sheet sections: only the usage and decision-log sections are neutral (authored docs; accessibility is not: its
+# sheet must stay identical while its source moves from the block to the contract); every other sections change, any other key outside rows, a row, a stderr or exit-code diff still fails.
 # The PR CLI is a shim: it runs the real CLI, then edits the badge sheet (spec-sheet) or adds stderr/exit code (render).
 sections_cases() {
 shim() { # shim <jq filter for the badge sheet> [shell run after a render]
   printf '#!/usr/bin/env bash\n"%s" "$@"; rc=$?; [ $rc = 0 ] || exit $rc\ncase "$1" in render) %s;; spec-sheet) while [ $# -gt 0 ]; do [ "$1" = -o ] && o="$2"; shift; done\n  f="$o/badge.json"; jq %q "$f" >"$f.t" && mv "$f.t" "$f";; esac\n' "$CLI" "${2:-:}" "$1" >"$w/shim.sh"; chmod +x "$w/shim.sh"; }
 sc() { node "$HERE/render-compare.mjs" --base-root "$w/a" --pr-root "$w/a" --base-cli "$CLI" --pr-cli "$w/shim.sh" --components badge --sample 2 --png-sample 0 "$@"; }
 addblock() { echo "(.sections[] | select(.key==\"$1\")).blocks += [{\"id\":\"$2\",\"kind\":\"table\",\"rows\":[[\"probe\"]]}]"; }
-shim "$(addblock accessibility accessibility--keyboard)"
-expect 0 "an accessibility sections-only change is neutral" sc
+shim "$(addblock usage usage--probe)"
+expect 0 "a usage sections-only change is neutral" sc
 grep -q "^spec-sheet sections changed (neutral): 1 component(s): badge" "$w/out.txt" && grep -q "^    +.*probe" "$w/out.txt" && grep -q "render-compare: PASS" "$w/out.txt" || { cat "$w/out.txt" >&2; echo "FAIL: neutral line or section diff missing" >&2; exit 1; }
+shim "$(addblock accessibility accessibility--keyboard)"
+expect 1 "an accessibility sections change fails" sc
+grep -q "outside-rows diff: badge (sections\[accessibility\])" "$w/out.txt" || { cat "$w/out.txt" >&2; echo "FAIL: accessibility sections not reported" >&2; exit 1; }
 shim "$(addblock anatomy anatomy--tokens)"
 expect 1 "a tokens-table sections change fails" sc
 grep -q "outside-rows diff: badge (sections\[anatomy\])" "$w/out.txt" || { cat "$w/out.txt" >&2; echo "FAIL: anatomy sections not reported" >&2; exit 1; }

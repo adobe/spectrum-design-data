@@ -2163,7 +2163,7 @@ pub fn all_capabilities() -> HashSet<String> {
 pub struct AccessibilityView {
     /// The role of the only part that has one.
     pub role: Option<String>,
-    /// `tab-stop` on any part is `true`; every part `none` is `false`; `roving` is not derivable.
+    /// `tab-stop` on any part is `true`; every part `none` is `false`; `roving` is not read here: the spec-sheet plugin reads it (and item parts) itself.
     pub focusable: Option<bool>,
     /// Non-event intents the contract acts on: transitions' `on`, then each part's `press` and
     /// `handles`, first occurrence kept.
