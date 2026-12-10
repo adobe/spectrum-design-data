@@ -2523,8 +2523,32 @@
     },
     "context": "Label",
     "contextRole": ["label"],
-    "$ref": "7a058b23-341c-4dd3-83d8-358917277836",
+    "$ref": "e6a41088-a188-483c-b197-63ed3c70463d",
     "uuid": "8fefe0f0-3972-5eee-bbfd-f828d9c7f906"
+  },
+  {
+    "scope": {
+      "component": "text-field",
+      "part": "placeholder",
+      "property": "color",
+      "attribute": "content"
+    },
+    "context": "Label",
+    "contextRole": ["label"],
+    "$ref": "8880b8f1-7850-49ef-a7ab-fd4e16cb37a6",
+    "uuid": "caf6f83b-fb7f-54d2-967e-f046e28e5790"
+  },
+  {
+    "scope": {
+      "component": "text-field",
+      "part": "placeholder",
+      "property": "color",
+      "attribute": "content"
+    },
+    "context": "Label",
+    "contextRole": ["label"],
+    "$ref": "3ab25385-aece-42c4-af86-01ea97ed2455",
+    "uuid": "0d6d3bb8-040d-5ac4-b029-e9fb4cbf75d7"
   },
   {
     "scope": {
