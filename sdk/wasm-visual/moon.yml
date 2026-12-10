@@ -102,7 +102,7 @@ tasks:
     command: bash
     args:
       - -c
-      - 'export PATH="$HOME/.cargo/bin:$PATH" && cargo build -q -p design-data-cli --manifest-path ../Cargo.toml && node --test test/*.mjs'
+      - 'export PATH="$HOME/.cargo/bin:$PATH" && { [ -z "$PR_GATE_CI_BUDGET" ] || export CI=1; } && cargo build -q -p design-data-cli --manifest-path ../Cargo.toml && node --test test/*.mjs'
     inputs:
       - "@globs(renderer)"
       - "test/**/*.mjs"
