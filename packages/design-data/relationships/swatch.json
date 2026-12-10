@@ -605,7 +605,8 @@
       "part": "icon",
       "property": "color",
       "options": {
-        "value": "mixed"
+        "value": "mixed",
+        "isDisabled": false
       },
       "attribute": "content"
     },
