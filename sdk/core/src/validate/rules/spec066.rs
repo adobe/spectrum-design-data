@@ -548,7 +548,7 @@ mod tests {
     }
 
     #[test]
-    fn an_option_pinned_only_on_a_hidden_ordinal_stop_is_not_used() {
+    fn an_option_pinned_on_a_stop_with_another_option_space_than_the_base_is_still_used() {
         let rec = |ordinal: Option<u64>, options: serde_json::Value| {
             let mut r = json!({"$ref": "t", "scope": {"component": "switch", "property": "color",
                 "part": "track", "options": options}});
@@ -568,7 +568,7 @@ mod tests {
         ] {
             let diags = run_with(recipe.clone(), component(), rels);
             assert!(
-                diags.iter().any(|d| d.message.contains("'isReadOnly'")),
+                !diags.iter().any(|d| d.message.contains("'isReadOnly'")),
                 "{diags:?}"
             );
         }

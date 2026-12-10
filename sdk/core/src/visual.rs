@@ -11376,7 +11376,7 @@ mod tests {
     }
 
     #[test]
-    fn an_option_pinned_only_on_a_hidden_stop_is_not_a_used_option() {
+    fn an_option_pinned_on_a_stop_the_base_does_not_stand_in_for_is_a_used_option() {
         let mut g = any_of_graph(serde_json::json!({}), serde_json::json!({}));
         let rec = |index: usize, ordinal: Option<u64>, options: Value| {
             let mut raw = serde_json::json!({"$ref": "plain", "context": format!("c{index}"),
@@ -11399,8 +11399,142 @@ mod tests {
         for records in [vec![stop.clone(), base.clone()], vec![base, stop]] {
             g.relationships = records;
             let (used, _) = recipe_options_in(&g, &recipe, "gadget");
-            assert!(!used.contains(&"isIndeterminate".to_string()), "{used:?}");
+            assert!(used.contains(&"isIndeterminate".to_string()), "{used:?}");
         }
+    }
+
+    /// The property behind `scope::covers_stop`: wherever a stop can be selected (it matches the
+    /// request's option pins and its states are active), the base that stands in for it can be
+    /// selected too, with the same pin score. Checked on the resolver's own matching over every
+    /// combination of option values, states and item positions, for each base and stop pair.
+    #[test]
+    fn a_base_that_stands_in_for_a_stop_is_selectable_wherever_the_stop_is() {
+        let scopes = [
+            serde_json::json!({}),
+            serde_json::json!({"options": {"k": "a"}}),
+            serde_json::json!({"options": {"k": "b"}}),
+            serde_json::json!({"options": {"k": ["a", "b"]}}),
+            serde_json::json!({"options": {"k": "a", "tone": "x"}}),
+            serde_json::json!({"options": {"state": ["hover"]}}),
+            serde_json::json!({"options": {"state": ["selected", "hover"]}}),
+            serde_json::json!({"options": {"state": ["hover", "selected"], "k": "a"}}),
+            serde_json::json!({"options": {"anyOf": [{"k": "a"}, {"k": "b"}]}}),
+            serde_json::json!({"itemPosition": "first"}),
+            serde_json::json!({"itemPosition": "last"}),
+            serde_json::json!({"itemPosition": "first", "options": {"k": "a"}}),
+        ];
+        let candidates = |scope: &Value| {
+            let full = serde_json::json!({"component": "c", "property": "p", "part": "x"});
+            let mut scope = scope.clone();
+            for (k, v) in full.as_object().unwrap() {
+                scope[k] = v.clone();
+            }
+            let list: Vec<Value> = scope_variants(Some(&scope), &["k", "tone"], &[])
+                .into_iter()
+                .map(|(options, states)| {
+                    let mut c = serde_json::json!({"value": "v", "token": "t", "states": states});
+                    if let Some(o) = options {
+                        c["options"] = o;
+                    }
+                    c
+                })
+                .collect();
+            list
+        };
+        let record = |scope: &Value, ordinal: Option<u64>| {
+            let mut r = serde_json::json!({"$ref": "t", "scope": scope});
+            r["scope"]["component"] = "c".into();
+            r["scope"]["property"] = "p".into();
+            r["scope"]["part"] = "x".into();
+            if let Some(n) = ordinal {
+                r["scope"]["ordinal"] = serde_json::json!(n);
+            }
+            r
+        };
+        let mut covering = 0;
+        for base in &scopes {
+            for stop in &scopes {
+                if !crate::scope::covers_stop(&record(base, None), &record(stop, Some(1))) {
+                    continue;
+                }
+                covering += 1;
+                let (bc, sc) = (candidates(base), candidates(stop));
+                for k in [None, Some("a"), Some("b"), Some("c")] {
+                    for tone in [None, Some("x"), Some("y")] {
+                        for states in [
+                            vec![],
+                            vec!["hover"],
+                            vec!["selected"],
+                            vec!["hover", "selected"],
+                        ] {
+                            for position in [None, Some("first"), Some("last")] {
+                                let mut r = req(&states);
+                                for (n, v) in [("k", k), ("tone", tone)] {
+                                    if let Some(v) = v {
+                                        r.options.insert(n.into(), Value::String(v.into()));
+                                    }
+                                }
+                                let defaults = HashMap::new();
+                                let mut cx = Ctx {
+                                    req: &r,
+                                    option_defaults: &defaults,
+                                    implies: &Value::Null,
+                                    position,
+                                    diags: Vec::new(),
+                                };
+                                let active = cx.active_states();
+                                let reachable = |cx: &Ctx, list: &[Value]| {
+                                    list.iter().any(|c| {
+                                        let when = c
+                                            .get("options")
+                                            .map(|o| serde_json::json!({"options": o}));
+                                        cx.when_score(when.as_ref()).is_some()
+                                            && c["states"].as_array().unwrap().iter().all(|s| {
+                                                active
+                                                    .iter()
+                                                    .any(|a| Some(a.as_str()) == s.as_str())
+                                            })
+                                    })
+                                };
+                                let score = |cx: &Ctx, list: &[Value]| -> Vec<usize> {
+                                    let mut v: Vec<usize> = list
+                                        .iter()
+                                        .filter_map(|c| {
+                                            let when = c
+                                                .get("options")
+                                                .map(|o| serde_json::json!({"options": o}));
+                                            cx.when_score(when.as_ref())
+                                        })
+                                        .collect();
+                                    v.sort();
+                                    v
+                                };
+                                let ctx = format!(
+                                    "{base} / {stop} at {k:?} {tone:?} {states:?} {position:?}"
+                                );
+                                if reachable(&cx, &sc) {
+                                    assert!(reachable(&cx, &bc), "stop reachable, base not: {ctx}");
+                                }
+                                let (bs, ss) = (score(&cx, &bc), score(&cx, &sc));
+                                assert!(ss.iter().all(|x| bs.contains(x)), "pin scores: {ctx}");
+                                // The resolver agrees: a stop that matches, and a base that matches.
+                                let one = |cx: &mut Ctx, list: &[Value]| {
+                                    cx.resolve_candidates(&serde_json::json!({"candidates": list}))
+                                        .is_some()
+                                };
+                                if one(&mut cx, &sc) {
+                                    assert!(one(&mut cx, &bc), "resolver: {ctx}");
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert!(
+            covering > scopes.len(),
+            "the table must contain covering pairs: {covering}"
+        );
     }
 
     #[test]

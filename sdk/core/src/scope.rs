@@ -497,43 +497,58 @@ pub fn selector_identity_matches(sel: &Value, rec: &Value) -> bool {
     })
 }
 
-/// Whether the option pins of `base` admit every combination `stop` admits: each option `base`
-/// pins, `stop` pins too, to the same value or to some of the values `base` allows. A pin that is
-/// not a plain value or list (an any-of, a state set) must be equal. Conservative: `false` when
-/// unsure.
-fn options_cover(base: &Value, stop: &Value) -> bool {
-    let (Some(b), s) = (
-        base.pointer("/scope/options").and_then(Value::as_object),
-        stop.pointer("/scope/options").and_then(Value::as_object),
-    ) else {
-        return true;
-    };
-    let values = |v: &Value| -> Option<Vec<Value>> {
-        match v {
-            Value::Array(a) if a.iter().all(|x| !x.is_object()) => Some(a.clone()),
-            Value::Object(_) => None,
-            one => Some(vec![one.clone()]),
+/// The option space a record's scope stands for: one entry per variant (see [`variants`]), the
+/// pins (`itemPosition` is the pin the resolver compiles it to) and the sorted states.
+fn option_space(rec: &Value) -> Vec<(Map<String, Value>, Vec<String>)> {
+    let empty = Map::new();
+    let options = rec
+        .pointer("/scope/options")
+        .and_then(Value::as_object)
+        .unwrap_or(&empty);
+    variants(options)
+        .into_iter()
+        .map(|mut v| {
+            if let Some(p) = rec.pointer("/scope/itemPosition") {
+                v.options.insert("itemPosition".into(), p.clone());
+            }
+            v.states.sort();
+            (v.options, v.states)
+        })
+        .collect()
+}
+
+/// Whether `base`, a record without `scope.ordinal` that binds a token, stands in for the ordinal
+/// record `stop`: the two have the same identity apart from the ordinal (every `scope` field
+/// except `options`, `itemPosition` and `ordinal` is equal) and the same option space (each
+/// variant of `stop` has a variant of `base` with the same pins and the same states).
+/// Identical pins and states are the same condition to any option matcher, so `base` is then a
+/// candidate, and ranks the same, in every request where `stop` is: dropping `stop` cannot
+/// leave a request without a record, and `base` is never less specific than `stop`.
+pub fn covers_stop(base: &Value, stop: &Value) -> bool {
+    let identity = |r: &Value| -> Option<Map<String, Value>> {
+        let mut scope = r.get("scope")?.as_object()?.clone();
+        for k in ["options", "itemPosition", "ordinal"] {
+            scope.remove(k);
         }
+        Some(scope)
     };
-    b.iter().all(|(k, bv)| match s.and_then(|s| s.get(k)) {
-        None => false,
-        Some(sv) if sv == bv => true,
-        Some(sv) => match (values(bv), values(sv)) {
-            (Some(allowed), Some(held)) => held.iter().all(|h| allowed.contains(h)),
-            _ => false,
-        },
-    })
+    let plain = base.pointer("/scope/ordinal").is_none_or(Value::is_null);
+    let space = option_space(base);
+    plain
+        && base.get("$ref").is_some()
+        && identity(base).is_some()
+        && identity(base) == identity(stop)
+        && option_space(stop).iter().all(|v| space.contains(v))
 }
 
 /// The records an unordinaled structured selector resolves to among `matched` (the records it
 /// matches). A selector that does not pin `ordinal` leaves out an ordinal record (a stop of a
-/// gradient) when a record without `scope.ordinal` that binds a token (`$ref`) is certain to
-/// serve every option combination the ordinal record serves; the base record is then not tied
-/// with the stops that share its other fields. A base record pinned to other option values, or
-/// without a `$ref`, does not cover a stop, which stays a candidate. With `ordinal` pinned,
-/// `matched` is returned as it is. The resolver and every lint that follows a recipe selector
-/// call this, so the lint and the render agree on what a selector names. The check is static and
-/// conservative: the answer does not depend on the order of the records.
+/// gradient) that a record without `scope.ordinal` stands in for ([`covers_stop`]): the base
+/// record is then not tied with the stops that share its identity and options. A stop no base
+/// stands in for (another option space, another part or attribute, no `$ref`) stays a
+/// candidate. With `ordinal` pinned, `matched` is returned as it is. The resolver and every
+/// lint that follows a recipe selector call this, so the lint and the render agree on what a
+/// selector names, whatever the order of the records.
 pub fn prefer_unordinaled<'r, T>(
     sel: &Value,
     matched: Vec<T>,
@@ -543,18 +558,9 @@ pub fn prefer_unordinaled<'r, T>(
     if sel.get("ordinal").is_some() || !matched.iter().any(ordinal) {
         return matched;
     }
-    let covers = |stop: &Value| {
-        matched.iter().any(|b| {
-            let b = rec(b);
-            b.get("$ref").is_some()
-                && b.pointer("/scope/ordinal").is_none_or(Value::is_null)
-                && b.pointer("/scope/property") == stop.pointer("/scope/property")
-                && options_cover(b, stop)
-        })
-    };
     let keep: Vec<bool> = matched
         .iter()
-        .map(|m| !ordinal(m) || !covers(rec(m)))
+        .map(|m| !ordinal(m) || !matched.iter().any(|b| covers_stop(rec(b), rec(m))))
         .collect();
     let mut keep = keep.into_iter();
     matched
@@ -722,48 +728,176 @@ mod tests {
         assert_eq!(pick(pinned, vec![rec(Some(1)), rec(None)]), 2);
     }
 
-    #[test]
-    fn a_base_record_hides_a_stop_only_where_it_serves_every_option_of_the_stop() {
-        let rec = |rf: bool, ordinal: Option<u64>, options: Value| {
-            let mut r = json!({"scope": {"component": "c", "property": "p", "part": "x",
-                "options": options}});
-            if rf {
-                r["$ref"] = json!("t");
-            }
-            if let Some(n) = ordinal {
-                r["scope"]["ordinal"] = json!(n);
-            }
-            r
-        };
-        let sel = json!({"property": "p", "part": "x"});
-        let left = |recs: Vec<Value>| prefer_unordinaled(&sel, recs.iter().collect(), |r| *r).len();
-        let stop = || rec(true, Some(1), json!({"image": ["a", "b"]}));
-        for order in [false, true] {
-            let ordered = |a: Value, b: Value| if order { vec![b, a] } else { vec![a, b] };
-            // The base lists every value the stop holds: the stop goes.
-            assert_eq!(
-                left(ordered(
-                    stop(),
-                    rec(true, None, json!({"image": ["a", "b", "c"]}))
-                )),
-                1
-            );
-            // The base has another value: the stop stays.
-            assert_eq!(
-                left(ordered(stop(), rec(true, None, json!({"image": "c"})))),
-                2
-            );
-            // The base pins an option the stop leaves open: the stop stays.
-            assert_eq!(
-                left(ordered(
-                    stop(),
-                    rec(true, None, json!({"image": ["a", "b"], "size": "m"}))
-                )),
-                2
-            );
-            // The base binds no token: the stop stays.
-            assert_eq!(left(ordered(stop(), rec(false, None, json!({})))), 2);
+    fn scoped(scope: Value, rf: bool) -> Value {
+        let mut r = json!({"scope": {"component": "c", "property": "p", "part": "x"}});
+        for (k, v) in scope.as_object().unwrap() {
+            r["scope"][k] = v.clone();
         }
+        if rf {
+            r["$ref"] = json!("t");
+        }
+        r
+    }
+
+    /// Every case is a base scope and a stop scope (the stop gets `ordinal: 1`); `covers` is
+    /// whether the base stands in for the stop. A scope field that tells the records apart, or an
+    /// option space that differs in either direction, must not cover.
+    #[test]
+    fn a_base_stands_in_for_a_stop_only_with_the_same_identity_and_option_space() {
+        let cases: Vec<(&str, Value, Value, bool)> = vec![
+            ("same", json!({}), json!({}), true),
+            (
+                "same pins",
+                json!({"options": {"k": "a"}}),
+                json!({"options": {"k": "a"}}),
+                true,
+            ),
+            (
+                "same set pin",
+                json!({"options": {"k": ["a", "b"]}}),
+                json!({"options": {"k": ["a", "b"]}}),
+                true,
+            ),
+            (
+                "stop has more pins",
+                json!({}),
+                json!({"options": {"k": "a"}}),
+                false,
+            ),
+            (
+                "base has more pins",
+                json!({"options": {"k": "a"}}),
+                json!({}),
+                false,
+            ),
+            (
+                "other pin value",
+                json!({"options": {"k": "a"}}),
+                json!({"options": {"k": "b"}}),
+                false,
+            ),
+            (
+                "base value list is wider",
+                json!({"options": {"k": ["a", "b"]}}),
+                json!({"options": {"k": ["a"]}}),
+                false,
+            ),
+            (
+                "same states",
+                json!({"options": {"state": ["selected", "hover"]}}),
+                json!({"options": {"state": ["hover", "selected"]}}),
+                true,
+            ),
+            (
+                "base needs more states",
+                json!({"options": {"state": ["selected", "hover"]}}),
+                json!({"options": {"state": ["hover"]}}),
+                false,
+            ),
+            (
+                "stop needs more states",
+                json!({"options": {"state": ["hover"]}}),
+                json!({"options": {"state": ["selected", "hover"]}}),
+                false,
+            ),
+            (
+                "empty state against a state",
+                json!({}),
+                json!({"options": {"state": ["hover"]}}),
+                false,
+            ),
+            (
+                "state against empty state",
+                json!({"options": {"state": ["hover"]}}),
+                json!({}),
+                false,
+            ),
+            (
+                "scale pin differs",
+                json!({"options": {"scale": "desktop"}}),
+                json!({"options": {"scale": "mobile"}}),
+                false,
+            ),
+            (
+                "scale pin only on base",
+                json!({"options": {"scale": "desktop"}}),
+                json!({}),
+                false,
+            ),
+            (
+                "item position on the base",
+                json!({"itemPosition": "first"}),
+                json!({}),
+                false,
+            ),
+            (
+                "item position on the stop",
+                json!({}),
+                json!({"itemPosition": "first"}),
+                false,
+            ),
+            (
+                "item position differs",
+                json!({"itemPosition": "first"}),
+                json!({"itemPosition": "last"}),
+                false,
+            ),
+            (
+                "item position equal",
+                json!({"itemPosition": "first"}),
+                json!({"itemPosition": "first"}),
+                true,
+            ),
+            (
+                "any-of expands to the same variants",
+                json!({"options": {"anyOf": [{"k": "a"}, {"k": "b"}]}}),
+                json!({"options": {"k": "a"}}),
+                true,
+            ),
+            (
+                "a stop variant the base lacks",
+                json!({"options": {"k": "a"}}),
+                json!({"options": {"anyOf": [{"k": "a"}, {"k": "b"}]}}),
+                false,
+            ),
+        ];
+        for (name, base, stop, want) in cases {
+            let mut stop = scoped(stop, true);
+            stop["scope"]["ordinal"] = json!(1);
+            assert_eq!(covers_stop(&scoped(base, true), &stop), want, "{name}");
+        }
+        // One scope field of the identity differs at a time: no cover, whichever field it is.
+        let fields = [
+            ("component", json!("d")),
+            ("property", json!("q")),
+            ("part", json!("y")),
+            ("attribute", json!("border")),
+            ("between", json!({"from": "a", "to": "b"})),
+            ("object", json!("o")),
+            ("position", json!("top")),
+            ("structure", json!("s")),
+            ("qualifier", json!("q")),
+            ("icon", json!("i")),
+        ];
+        for (field, other) in fields {
+            let mut stop = scoped(json!({}), true);
+            stop["scope"]["ordinal"] = json!(1);
+            let mut base = scoped(json!({}), true);
+            assert!(covers_stop(&base, &stop), "control");
+            base["scope"][field] = other.clone();
+            assert!(!covers_stop(&base, &stop), "base differs by {field}");
+            let mut stop2 = stop.clone();
+            stop2["scope"][field] = other;
+            assert!(
+                !covers_stop(&scoped(json!({}), true), &stop2),
+                "stop differs by {field}"
+            );
+        }
+        // A base that binds no token, or has an ordinal itself, is no stand-in.
+        let mut stop = scoped(json!({}), true);
+        stop["scope"]["ordinal"] = json!(1);
+        assert!(!covers_stop(&scoped(json!({}), false), &stop));
+        assert!(!covers_stop(&stop, &stop));
     }
 
     #[test]

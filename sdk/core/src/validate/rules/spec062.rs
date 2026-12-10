@@ -440,7 +440,7 @@ mod tests {
     }
 
     #[test]
-    fn a_base_record_that_does_not_serve_the_stops_leaves_the_tie() {
+    fn a_base_record_that_does_not_stand_in_for_the_stops_leaves_the_tie() {
         let with = |ordinal: Option<u64>, rf: bool, options: Value| {
             let mut r = bound("color", Some("box"));
             r.raw["scope"]["options"] = options;
@@ -459,9 +459,16 @@ mod tests {
                 with(Some(2), true, json!({"image": "gradient"})),
             ]
         };
+        let mut other_attribute = with(None, true, json!({"image": "gradient"}));
+        other_attribute.raw["scope"]["attribute"] = json!("border");
+        let mut other_item = with(None, true, json!({"image": "gradient"}));
+        other_item.raw["scope"]["itemPosition"] = json!("first");
         for base in [
             with(None, true, json!({"image": "user"})),
-            with(None, false, json!({})),
+            with(None, true, json!({"image": "gradient", "tone": "a"})),
+            with(None, true, json!({"image": "gradient", "state": ["hover"]})),
+            with(None, false, json!({"image": "gradient"})),
+            other_item,
         ] {
             for order in [false, true] {
                 let mut recs = stops();
@@ -474,9 +481,46 @@ mod tests {
                 assert_eq!(d.len(), 1, "{d:?}");
             }
         }
-        let covering = with(None, true, json!({"image": ["gradient", "user"]}));
-        let mut recs = stops();
-        recs.push(covering);
+        // A base on another attribute is not matched by a selector that names its own.
+        let named =
+            structured(json!({"property": "color", "part": "box", "attribute": "background"}));
+        let mut stops = stops();
+        stops
+            .iter_mut()
+            .for_each(|r| r.raw["scope"]["attribute"] = json!("background"));
+        stops.push(other_attribute);
+        let d = run_with(named, stops);
+        assert_eq!(d.len(), 1, "{d:?}");
+        // A base on another attribute or part is another identity: it hides no stop.
+        for (field, value) in [("attribute", "border"), ("between", "other")] {
+            let mut stops = self::stops_for_cover();
+            stops
+                .iter_mut()
+                .for_each(|r| r.raw["scope"]["attribute"] = json!("background"));
+            let mut base = with(None, true, json!({"image": "gradient"}));
+            base.raw["scope"]["attribute"] = json!("background");
+            base.raw["scope"][field] = json!(value);
+            stops.push(base);
+            let d = run_with(
+                structured(json!({"property": "color", "part": "box"})),
+                stops,
+            );
+            assert_eq!(d.len(), 1, "{field}: {d:?}");
+        }
+        // The same option space stands in.
+        let mut recs = self::stops_for_cover();
+        recs.push(with(None, true, json!({"image": "gradient"})));
         assert!(run_with(sel(), recs).is_empty());
+    }
+
+    fn stops_for_cover() -> Vec<RelationshipRecord> {
+        (1..=2)
+            .map(|n| {
+                let mut r = bound("color", Some("box"));
+                r.raw["scope"]["options"] = json!({"image": "gradient"});
+                r.raw["scope"]["ordinal"] = json!(n);
+                r
+            })
+            .collect()
     }
 }
