@@ -668,7 +668,7 @@
     "scope": {
       "component": "tree-view",
       "part": "row",
-      "property": "content-color",
+      "property": "color",
       "attribute": "border",
       "options": {
         "selectionStyle": "highlight",
