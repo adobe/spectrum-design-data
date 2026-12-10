@@ -2413,7 +2413,7 @@
       "property": "color",
       "attribute": "background",
       "options": {
-        "isDisabled": [false, true],
+        "isDisabled": false,
         "isLabelHidden": [false, true],
         "isPending": [false, true],
         "staticColor": "black",
@@ -2493,7 +2493,7 @@
       "property": "color",
       "attribute": "background",
       "options": {
-        "isDisabled": [false, true],
+        "isDisabled": false,
         "isLabelHidden": [false, true],
         "isPending": [false, true],
         "staticColor": "white",
@@ -3244,7 +3244,7 @@
       "property": "color",
       "attribute": "border",
       "options": {
-        "isDisabled": [false, true],
+        "isDisabled": false,
         "isLabelHidden": [false, true],
         "isPending": [false, true],
         "staticColor": "black",
@@ -3304,7 +3304,7 @@
       "property": "color",
       "attribute": "border",
       "options": {
-        "isDisabled": [false, true],
+        "isDisabled": false,
         "isLabelHidden": [false, true],
         "isPending": [false, true],
         "staticColor": "white",
