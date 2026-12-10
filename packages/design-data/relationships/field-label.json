@@ -413,7 +413,8 @@
       "component": "field-label",
       "part": "container",
       "property": "color",
-      "options": { "staticColor": "white" }
+      "options": { "isDisabled": false, "staticColor": "white" },
+      "attribute": "content"
     },
     "context": "Label and asterisk icon",
     "$ref": "9b799da8-2130-417e-b7ee-5e1154a89837",
@@ -424,7 +425,8 @@
       "component": "field-label",
       "part": "container",
       "property": "color",
-      "options": { "staticColor": "black" }
+      "options": { "isDisabled": false, "staticColor": "black" },
+      "attribute": "content"
     },
     "context": "Label and asterisk icon",
     "$ref": "28dea8b0-4e9a-46f9-babb-c8910e6ae783",

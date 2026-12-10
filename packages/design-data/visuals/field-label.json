@@ -4,7 +4,7 @@
   "component": "field-label",
   "root": "container",
   "sizeScale": { "s": 75, "m": 100, "l": 200, "xl": 300 },
-  "notVisual": ["labelPosition", "staticColor"],
+  "notVisual": ["labelPosition"],
   "parts": {
     "container": {
       "kind": "box",
