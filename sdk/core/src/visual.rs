@@ -8491,6 +8491,23 @@ mod tests {
     }
 
     #[test]
+    fn more_explicit_pins_beat_a_static_color_pin() {
+        let list = serde_json::json!([
+            { "value": "v", "token": "static", "options": { "staticColor": "white", "style": "solid" } },
+            { "value": "v", "token": "pair", "options": { "variant": "secondary", "emphasis": "high" } },
+        ]);
+        let set = [
+            ("staticColor", "white"),
+            ("style", "solid"),
+            ("variant", "secondary"),
+            ("emphasis", "high"),
+        ];
+        assert_eq!(explicit_pin_pick(&set, list.clone()).0, "pair");
+        let rev: Vec<Value> = list.as_array().unwrap().iter().rev().cloned().collect();
+        assert_eq!(explicit_pin_pick(&set, Value::Array(rev)).0, "pair");
+    }
+
+    #[test]
     fn a_static_color_pin_at_its_default_or_unset_keeps_source_order() {
         let list = serde_json::json!([
             { "value": "v", "token": "solid", "options": { "style": "solid" } },

@@ -387,12 +387,13 @@ function appliesInState(pin, state) {
 function componentBindings(ds, component) {
   const bindings = new Map();
   for (const record of ds.componentRelationships(component)) {
-    const { part, property, options } = record.scope ?? {};
+    const { part, property, attribute, options } = record.scope ?? {};
     const rows = record.$ref ? refRows(ds, record.$ref) : [];
     const token = rows[0] ? tokenLabel(rows[0]) : record.legacyKey;
     const key = JSON.stringify([
       record.context,
       property,
+      attribute,
       part,
       options,
       token,
@@ -400,6 +401,7 @@ function componentBindings(ds, component) {
     if (bindings.has(key)) continue;
     const binding = { context: record.context, property };
     if (part) binding.part = part;
+    if (attribute) binding.attribute = attribute;
     if (options && Object.keys(options).length) binding.when = options;
     if (token) binding.token = token;
     if (rows[0]) binding.tier = rows[0].tier;
@@ -503,7 +505,7 @@ export function statesView(bindings, modes) {
   const groups = new Map();
   for (const b of bindings) {
     if (!hasValue(b)) continue;
-    const key = JSON.stringify([b.context, b.part, b.property]);
+    const key = JSON.stringify([b.context, b.part, b.property, b.attribute]);
     groups.set(key, [...(groups.get(key) ?? []), b]);
   }
   const best = (list) => list.sort((a, b) => optionPins(b) - optionPins(a))[0];
@@ -520,6 +522,7 @@ export function statesView(bindings, modes) {
     const base = best(enabled.filter((b) => !b.when?.state));
     const row = { context: group[0].context };
     if (group[0].part) row.part = group[0].part;
+    if (group[0].attribute) row.attribute = group[0].attribute;
     if (base) row.default = cellText(pickMode(base, modes));
     for (const state of ["hover", "down", "keyboard-focus"]) {
       const b = pick(state);
@@ -533,16 +536,18 @@ export function statesView(bindings, modes) {
     const disabled = best(group.filter(pinnedDisabledOnly));
     if (disabled) row.disabled = cellText(pickMode(disabled, modes));
     row.property = group[0].property;
-    if (Object.keys(row).length > (row.part ? 3 : 2)) rows.push(row);
+    const bare = 2 + (row.part ? 1 : 0) + (row.attribute ? 1 : 0);
+    if (Object.keys(row).length > bare) rows.push(row);
   }
   // A property only helps tell apart rows that share a context and part.
   const seen = new Map();
   for (const r of rows) {
-    const k = `${r.context}|${r.part ?? ""}`;
+    const k = `${r.context}|${r.part ?? ""}|${r.attribute ?? ""}`;
     seen.set(k, (seen.get(k) ?? 0) + 1);
   }
   for (const r of rows) {
-    if (seen.get(`${r.context}|${r.part ?? ""}`) === 1) delete r.property;
+    if (seen.get(`${r.context}|${r.part ?? ""}|${r.attribute ?? ""}`) === 1)
+      delete r.property;
   }
   return rows;
 }
