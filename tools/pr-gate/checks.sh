@@ -39,6 +39,12 @@ cli_version_result() {
 }
 
 # cli_gate_row MERGE_BASE: gathers the inputs from git and prints the result line.
+# cli_changed_files MB: sdk files changed since MB that can alter CLI behavior. sdk/wasm-visual/moon.yml
+# only wires the latency-budget env for pr-gate; any other moon.yml may change a CLI-visible task.
+cli_changed_files() {
+  git diff --name-only "$1" HEAD -- sdk ':(exclude)sdk/Cargo.lock' ':(exclude)**/tests/**' ':(exclude)**/test/**' ':(exclude)*.md' ':(exclude)sdk/wasm-visual/moon.yml'
+}
+
 cli_gate_row() {
   local mb="$1" ver ver_base changed tagged=0 base_tagged=0 lock=0 rb rh lb lh req_tagged=0 ds_other=1
   git fetch -q origin 'refs/tags/design-data-cli@*:refs/tags/design-data-cli@*' 2>/dev/null \
@@ -46,7 +52,7 @@ cli_gate_row() {
   ver=$(sed -n 's/^version = "\(.*\)"/\1/p' sdk/cli/Cargo.toml | head -1)
   ver_base=$(git show "$mb:sdk/cli/Cargo.toml" 2>/dev/null | sed -n 's/^version = "\(.*\)"/\1/p' | head -1)
   [ -n "$ver" ] && [ -n "$ver_base" ] || { echo "skipped: cannot read sdk/cli/Cargo.toml version"; return; }
-  changed=$(git diff --name-only "$mb" HEAD -- sdk ':(exclude)sdk/Cargo.lock' ':(exclude)**/tests/**' ':(exclude)**/test/**' ':(exclude)*.md' ':(exclude)**/moon.yml')
+  changed=$(cli_changed_files "$mb")
   [ -n "$(git tag -l "design-data-cli@$ver")" ] && tagged=1
   [ -n "$(git tag -l "design-data-cli@$ver_base")" ] && base_tagged=1
   [ -n "$(git diff --name-only "$mb" HEAD -- sdk/Cargo.lock)" ] && lock=1

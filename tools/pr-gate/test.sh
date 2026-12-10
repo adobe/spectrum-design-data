@@ -136,7 +136,21 @@ expect lat-no-test-line "FAIL" "$(PR_GATE_LOAD=20 wasm_visual_latency_row 'error
 expect lat-row-passed "passed (CI latency budget" "$(wasm_visual_pass_row passed)"
 expect lat-row-cached "cached (task did not run" "$(wasm_visual_pass_row cached)"
 expect lat-ci-env-in-gate 2 "$(grep -c 'PR_GATE_CI_BUDGET=1' "$root/tools/pr-gate/pr-gate.sh")"
-expect lat-ci-env-in-task 1 "$(grep -c 'PR_GATE_CI_BUDGET.*export CI=1' "$root/sdk/wasm-visual/moon.yml")"
-expect lat-ci-env-not-global 0 "$(grep -c '^export PR_GATE_CI_BUDGET\|^export CI' "$root/tools/pr-gate/pr-gate.sh")"
+# The moon task's own shell: PR_GATE_CI_BUDGET sets CI for that process only.
+tcmd=$(sed -n "s/^      - '\(export PATH=.*\)'\$/\1/p" "$root/sdk/wasm-visual/moon.yml" | grep 'node --test' | head -1)
+tcmd="${tcmd%% && cargo build*}; echo CI=\${CI:-unset}"
+expect lat-ci-task-with "CI=1" "$(env -u CI PR_GATE_CI_BUDGET=1 bash -c "$tcmd" | tail -1)"
+expect lat-ci-task-without "CI=unset" "$(env -u CI -u PR_GATE_CI_BUDGET bash -c "$tcmd" | tail -1)"
+# CLI-version exclusion: exactly sdk/wasm-visual/moon.yml, nothing wider.
+t=$(mktemp -d); cd "$t" || exit 1; g() { git -c user.email=a@b -c user.name=t "$@"; }
+g init -q . ; mkdir -p sdk/wasm-visual sdk/cli sdk/other/wasm-visual; : >sdk/a; g add -A; g commit -qm base; mb=$(g rev-parse HEAD)
+echo 1 >sdk/wasm-visual/moon.yml; g add -A; g commit -qm c1
+expect cli-excl-wasm-visual-moon "empty" "$(x=$(cli_changed_files "$mb"); [ -z "$x" ] && echo empty || echo "$x")"
+echo 1 >sdk/cli/moon.yml; g add -A; g commit -qm c2
+expect cli-excl-other-moon "sdk/cli/moon.yml" "$(cli_changed_files "$mb")"
+echo 1 >sdk/other/wasm-visual/moon.yml; g add -A; g commit -qm c3
+expect cli-excl-nested-moon "sdk/cli/moon.yml
+sdk/other/wasm-visual/moon.yml" "$(cli_changed_files "$mb")"
+cd "$root" || exit 1; rm -rf "$t"
 echo "pr-gate selftest: $((n-bad))/$n passed"
 [ "$bad" = 0 ]
