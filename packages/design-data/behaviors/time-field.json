@@ -21,7 +21,7 @@
     "slot": "default",
     "item": {
       "extends": ["range"],
-      "state": ["isDisabled", "value", "minValue", "maxValue"],
+      "state": ["isDisabled", "isReadOnly", "value", "minValue", "maxValue"],
       "facets": {
         "hasValue": {
           "from": "value",
@@ -29,6 +29,13 @@
             "false": [null]
           },
           "otherwise": "true"
+        },
+        "readOnly": {
+          "from": "isReadOnly",
+          "values": {
+            "false": false,
+            "true": true
+          }
         }
       },
       "parts": {
@@ -45,11 +52,71 @@
       },
       "transitions": [
         {
+          "on": "increment",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": { "set": {} }
+        },
+        {
+          "on": "decrement",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": { "set": {} }
+        },
+        {
+          "on": "increment-page",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": { "set": {} }
+        },
+        {
+          "on": "decrement-page",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": { "set": {} }
+        },
+        {
+          "on": "set-min",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": { "set": {} }
+        },
+        {
+          "on": "set-max",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": { "set": {} }
+        },
+        {
+          "on": "move",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": { "set": {} }
+        },
+        {
           "on": "clear",
           "guard": {
             "all": [
               {
                 "facet": "disabled",
+                "is": "false"
+              },
+              {
+                "facet": "readOnly",
                 "is": "false"
               },
               {

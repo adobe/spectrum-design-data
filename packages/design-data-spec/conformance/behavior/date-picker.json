@@ -2,7 +2,7 @@
   "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
   "component": "date-picker",
   "pins": {
-    "state": ["isDisabled", "isOpen"],
+    "state": ["isDisabled", "isReadOnly", "isOpen"],
     "wcag": [
       {
         "criterion": "2.1.1",
@@ -1120,6 +1120,256 @@
         {
           "intent": "clear",
           "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "a read-only date picker does not open",
+      "start": {
+        "isReadOnly": true
+      },
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "false",
+            "readOnly": "true"
+          },
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "opening shows the in-field button controlling the popover",
+      "start": {},
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "true"
+          },
+          "relations": [
+            {
+              "from": {
+                "part": "in-field-button"
+              },
+              "kind": "controls",
+              "to": {
+                "part": "popover"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "clear does nothing on a read-only segment",
+      "start": {
+        "items": [
+          {
+            "value": 5,
+            "minValue": 1,
+            "maxValue": 12,
+            "isReadOnly": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "clear",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "increment does nothing on a read-only segment",
+      "start": {
+        "items": [
+          {
+            "value": 5,
+            "minValue": 1,
+            "maxValue": 12,
+            "isReadOnly": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "increment",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "decrement does nothing on a read-only segment",
+      "start": {
+        "items": [
+          {
+            "value": 5,
+            "minValue": 1,
+            "maxValue": 12,
+            "isReadOnly": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "decrement",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "increment-page does nothing on a read-only segment",
+      "start": {
+        "items": [
+          {
+            "value": 5,
+            "minValue": 1,
+            "maxValue": 12,
+            "isReadOnly": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "increment-page",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "decrement-page does nothing on a read-only segment",
+      "start": {
+        "items": [
+          {
+            "value": 5,
+            "minValue": 1,
+            "maxValue": 12,
+            "isReadOnly": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "decrement-page",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "set-min does nothing on a read-only segment",
+      "start": {
+        "items": [
+          {
+            "value": 5,
+            "minValue": 1,
+            "maxValue": 12,
+            "isReadOnly": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "set-min",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "set-max does nothing on a read-only segment",
+      "start": {
+        "items": [
+          {
+            "value": 5,
+            "minValue": 1,
+            "maxValue": 12,
+            "isReadOnly": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "set-max",
+          "item": 0
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "emit": []
+        }
+      ]
+    },
+    {
+      "name": "move does nothing on a read-only segment",
+      "start": {
+        "items": [
+          {
+            "value": 5,
+            "minValue": 1,
+            "maxValue": 12,
+            "isReadOnly": true
+          }
+        ]
+      },
+      "steps": [
+        {
+          "intent": "move",
+          "item": 0,
+          "position": 0.5
         }
       ],
       "expect": [

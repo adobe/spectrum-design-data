@@ -722,6 +722,34 @@
           }
         }
       ]
+    },
+    {
+      "name": "opening shows the truncated-menu button controlling the menu",
+      "start": {},
+      "steps": [
+        {
+          "intent": "activate"
+        }
+      ],
+      "expect": [
+        {
+          "after": 1,
+          "facets": {
+            "open": "true"
+          },
+          "relations": [
+            {
+              "from": {
+                "part": "truncated-menu"
+              },
+              "kind": "controls",
+              "to": {
+                "part": "menu.container"
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }
