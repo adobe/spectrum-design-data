@@ -56,6 +56,7 @@ Read this when an orchestrator assigns you a slice as an author or a reviewer. P
 * New or changed validation rule: register it in `default_rules()` (guard list in `sdk/core/src/lib.rs`) and add a test that fails when the rule is disabled.
 * wasm-visual size budget: 528,000 raw and 201,100 gzip bytes, enforced by `sdk/wasm-visual/test/budget.test.mjs`. Never raise it.
 * Mutation check for every new behavior or binding: revert, zero or swap it in a scratch copy and show which test or golden fails. "No new rule" is not an excuse for recipes. A binding or option whose mutation survives is dead or a duplicate: remove it, or explain why it is an equivalent mutant.
+* A new behavior step or field is added to the schema, the spec text and the runner together. Add a validate-behaviors vector that uses it and a rejection vector for a malformed value. Run `node packages/design-data/scripts/validate-behaviors.js` for any `behaviors/**` or behavior schema change and report its exit code: the moon validate task does not take `behaviors/**` as an input, so CI can pass schema-invalid behavior JSON.
 * Each new runner assertion or validation branch gets a failing fixture or tmp-suite test; removing the call or ignoring one field must fail a test.
 * When the task names a precedent PR or component, diff your recipe against it before you report and explain every structural difference.
 * Before you add or rename an anatomy part, read the `anatomyReview` notes in `packages/design-data/components/<name>.json`. If a reviewed decision covers the part, follow it or ask.
