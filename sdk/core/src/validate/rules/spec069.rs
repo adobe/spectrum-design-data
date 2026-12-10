@@ -58,10 +58,12 @@ impl ValidationRule for Rule {
                     at = format!("{path}/token");
                 } else if let Some(sel) = node.get("relationship").filter(|r| r.is_object()) {
                     for e in expand_selector(sel, &sizes, &options) {
-                        for r in &rels {
-                            if crate::scope::selector_matches(&e, r.record) {
-                                tokens.extend(r.token);
-                            }
+                        let named: Vec<_> = rels
+                            .iter()
+                            .filter(|r| crate::scope::selector_matches(&e, r.record))
+                            .collect();
+                        for r in crate::scope::prefer_unordinaled(&e, named, |r| r.record) {
+                            tokens.extend(r.token);
                         }
                     }
                     what = format!("Relationship selector {sel}");
@@ -168,5 +170,35 @@ mod tests {
             json!({"token": {"property": "size", "anatomy": "handle"}})
         )
         .is_empty());
+    }
+
+    #[test]
+    fn a_base_record_hides_the_ordinal_stops_from_an_unordinaled_selector() {
+        let base = json!({"scope": {"component": "switch", "property": "size", "part": "handle"}, "$ref": "t1"});
+        let stop = json!({"scope": {"component": "switch", "property": "size", "part": "handle", "ordinal": 1}, "$ref": "t2"});
+        for rels in [vec![stop.clone(), base.clone()], vec![base, stop]] {
+            let g = graph(
+                json!({"name": "switch"}),
+                rels,
+                vec![
+                    token(
+                        "t1",
+                        json!({"property": "size", "anatomy": "handle"}),
+                        Some(json!({"deprecatedIn": "14.5.0"})),
+                    ),
+                    token("t2", json!({"property": "size", "anatomy": "stop"}), None),
+                ],
+                vec![(
+                    "switch",
+                    json!({"component": "switch", "root": "r", "parts": {"r": {"kind": "box", "props": {"width":
+                        {"relationship": {"property": "size", "part": "handle"}}}}}}),
+                )],
+            );
+            assert_eq!(
+                run(&Rule, &g).len(),
+                1,
+                "the base token is the only one bound"
+            );
+        }
     }
 }
