@@ -53,6 +53,14 @@ At the start of Studio work in each new session, perform the [Studio startup che
 
 Before planned or unplanned work, read the [master migration plan's agent core](docs/master-migration-plan.md#agent-core-apply-to-every-task). It defines the package-wide destination and exact reproduction required before repository cutover; the roadmap still owns epic status and the gap register owns alignment evidence. Use its [work-alignment protocol](docs/master-migration-plan.md#work-alignment-protocol) in the existing plan/reasoning, then load only relevant roadmap sections and skills. Strategic alignment never authorizes additional scope. Pure styling work only needs to confirm unchanged system/data behavior.
 
+**Upstream proposal checkpoint:** when planning exposes a concrete missing shared
+capability in design-data, or a feature's established behavior provides evidence
+for one, use [studio-upstream-proposal](../../.ai/skills/studio-upstream-proposal/SKILL.md).
+Check existing capabilities and discussions first; do not turn unfinished Studio
+work into an upstream requirement. Draft automatically, with a human overview,
+relevant relationship diagrams and technical context for agents. Ask before
+publishing any discussion or reply. Beads access for this workflow is read-only.
+
 **Domain map** (where to look, and which skill to read first):
 
 | Area                                              | Code                                                                            | Skill                                        |
