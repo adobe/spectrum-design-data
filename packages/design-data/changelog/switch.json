@@ -752,6 +752,34 @@
           "metadata": {"count":16,"fields":["contextQualifier","scope.options.to"]}
         }
       ]
+    },
+    {
+      "release": "4.23.0",
+      "version": "1.5.2",
+      "bump": "patch",
+      "date": "2026-12-09",
+      "commit": "263b3215d9094330b3db39944aa4dff2dca3608f",
+      "commits": [
+        {
+          "commit": "908b3061492fb317ab2d07d057bb74f4e7b2589b",
+          "date": "2026-12-09",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2508,"title":"feat(design-data): split color attributes on the remaining component families","url":"https://github.com/adobe/spectrum-design-data/pull/2508"},
+          "entries": [
+            {"id":"908b3061-0","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"color","options":null},"record":"6fd07afa-6bd7-5154-b5ce-34d141c000e3","name":"color","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-1","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"color","options":{"state":["hover"]}},"record":"abe4091f-de19-5afd-9eea-c83f9708537b","name":"color[state=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-2","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"color","options":{"state":["down"]}},"record":"b9284221-3802-58b4-82d8-5fe3dc30a6c2","name":"color[state=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-3","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"color","options":{"state":["keyboard-focus"]}},"record":"f88d2f5a-09c0-5f8a-b6a9-5262419c0aa5","name":"color[state=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-4","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Control"],"scope":{"property":"color","options":{"isSelected":true,"isEmphasized":true}},"record":"87bc748f-a434-5b6e-9183-f6d9407401bd","name":"color[isEmphasized=?,isSelected=?]","fields":[{"path":"scope.attribute","after":"background"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-5","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Control"],"scope":{"property":"color","options":{"isSelected":true,"isEmphasized":true}},"record":"64def50c-75fa-50b6-8607-b6ceaea11d76","name":"color[isEmphasized=?,isSelected=?]","fields":[{"path":"scope.attribute","after":"background"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-6","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Control"],"scope":{"property":"color","options":{"isSelected":true,"isEmphasized":true}},"record":"143e1daa-8a2d-5aed-ab60-dc8d22f81912","name":"color[isEmphasized=?,isSelected=?]","fields":[{"path":"scope.attribute","after":"background"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-7","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Control"],"scope":{"property":"color","options":{"isSelected":true,"isEmphasized":true}},"record":"2ca8e89f-fc26-53bc-b3a8-be4c3396aa97","name":"color[isEmphasized=?,isSelected=?]","fields":[{"path":"scope.attribute","after":"background"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-8","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"color","options":{"isDisabled":true}},"record":"b360eaec-6c9e-50de-905d-7f88cd5a7231","name":"color[isDisabled=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-9","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Focus indicator"],"scope":{"property":"color","options":null},"record":"2ad70949-4427-55fc-bc9f-f4a96c9cfdc5","name":"color","fields":[{"path":"scope.attribute","after":"border"}]},
+            {"id":"908b3061-10","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"switch/visual/parts/label","name":"label","fields":[{"path":"props.color","before":[{"relationship":{"property":"content-color","part":"label"}}],"after":[{"relationship":{"property":"color","attribute":"content","part":"label"}}]}]},
+            {"id":"908b3061-11","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"switch/visual/parts/track","name":"track","fields":[{"path":"props.fill","before":[{"relationship":{"property":"color","attribute":"background","part":"track"}},{"when":{"options":{"isEmphasized":true},"facets":{"checked":"checked"}},"relationship":{"property":"content-color","part":"track"}},{"when":{"facets":{"checked":"checked","disabled":"true"}},"relationship":{"property":"color","attribute":"background","part":"track"},"priority":10}],"after":[{"relationship":{"property":"color","attribute":"background","part":"track"}},{"when":{"options":{"isEmphasized":true},"facets":{"checked":"checked"}},"relationship":{"property":"color","attribute":"background","part":"track"}},{"when":{"facets":{"checked":"checked","disabled":"true"}},"relationship":{"property":"color","attribute":"background","part":"track"},"priority":10}]}]}
+          ]
+        }
+      ]
     }
   ]
 }

@@ -361,6 +361,25 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.23.0",
+      "version": "3.0.1",
+      "bump": "patch",
+      "date": "2026-12-09",
+      "commit": "263b3215d9094330b3db39944aa4dff2dca3608f",
+      "commits": [
+        {
+          "commit": "908b3061492fb317ab2d07d057bb74f4e7b2589b",
+          "date": "2026-12-09",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2508,"title":"feat(design-data): split color attributes on the remaining component families","url":"https://github.com/adobe/spectrum-design-data/pull/2508"},
+          "entries": [
+            {"id":"908b3061-0","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Illustration color"],"scope":{"property":"color","options":null},"record":"cd1cc305-82df-58e6-b627-482c1d053310","name":"color","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-1","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Heading color"],"scope":{"property":"color","options":null},"record":"54d06e7a-21d1-5dc9-8983-6ec4242d1116","name":"color","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"908b3061-2","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Description color"],"scope":{"property":"color","options":null},"record":"630b9f18-b08c-59c5-a186-47c503ca5c5c","name":"color","fields":[{"path":"scope.attribute","after":"content"}]}
+          ]
+        }
+      ]
     }
   ]
 }

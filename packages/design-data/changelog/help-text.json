@@ -389,6 +389,27 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.23.0",
+      "version": "4.0.3",
+      "bump": "patch",
+      "date": "2026-12-09",
+      "commit": "263b3215d9094330b3db39944aa4dff2dca3608f",
+      "commits": [
+        {
+          "commit": "908b3061492fb317ab2d07d057bb74f4e7b2589b",
+          "date": "2026-12-09",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2508,"title":"feat(design-data): split color attributes on the remaining component families","url":"https://github.com/adobe/spectrum-design-data/pull/2508"},
+          "entries": [
+            {"id":"908b3061-0","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"color","options":{"variant":"neutral"}},"record":"77f45388-8db4-5e06-88ed-7b2e0a64c553","name":"color[variant=neutral]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-1","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Text and alert icon"],"scope":{"property":"color","options":{"isDisabled":true}},"record":"8d2c38c3-1443-5d44-be50-38485e76d106","name":"color[isDisabled=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-2","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Text and alert icon (warning)"],"scope":{"property":"color","options":{"variant":"negative"}},"record":"98dac8dd-bbd0-5731-9adc-c22e01b9d4e7","name":"color[variant=negative]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-3","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"help-text/visual/parts/icon","name":"icon","fields":[{"path":"props.color","before":[{"relationship":{"property":"content-color","part":"icon"}},{"when":{"options":{"isDisabled":true}},"relationship":{"property":"content-color","part":"container"}}],"after":[{"relationship":{"property":"color","attribute":"content","part":"icon"}},{"when":{"options":{"isDisabled":true}},"relationship":{"property":"color","attribute":"content","part":"container"}}]}]},
+            {"id":"908b3061-4","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"help-text/visual/parts/text","name":"text","fields":[{"path":"props.color","before":[{"relationship":{"property":"content-color","part":"text"}},{"when":{"options":{"variant":"negative"}},"relationship":{"property":"content-color","part":"icon"}},{"when":{"options":{"isDisabled":true}},"relationship":{"property":"content-color","part":"container"}}],"after":[{"relationship":{"property":"color","attribute":"content","part":"text"}},{"when":{"options":{"variant":"negative"}},"relationship":{"property":"color","attribute":"content","part":"icon"}},{"when":{"options":{"isDisabled":true}},"relationship":{"property":"color","attribute":"content","part":"container"}}]}]}
+          ]
+        }
+      ]
     }
   ]
 }

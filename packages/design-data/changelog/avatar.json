@@ -464,6 +464,26 @@
           "metadata": {"count":1,"fields":["scope.object","scope.options.object"]}
         }
       ]
+    },
+    {
+      "release": "4.23.0",
+      "version": "2.2.3",
+      "bump": "patch",
+      "date": "2026-12-09",
+      "commit": "263b3215d9094330b3db39944aa4dff2dca3608f",
+      "commits": [
+        {
+          "commit": "908b3061492fb317ab2d07d057bb74f4e7b2589b",
+          "date": "2026-12-09",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2508,"title":"feat(design-data): split color attributes on the remaining component families","url":"https://github.com/adobe/spectrum-design-data/pull/2508"},
+          "entries": [
+            {"id":"908b3061-0","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"color","options":{"image":"initials"}},"record":"5764670f-8a33-52f4-bf35-74cd49338903","name":"color[image=initials]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-1","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Icon"],"scope":{"property":"color","options":{"image":"guest"}},"record":"632782ba-e8c8-5491-9c2c-d47d8809e056","name":"color[image=guest]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-2","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"avatar/visual/parts/guest-icon","name":"guest-icon","fields":[{"path":"props.color.relationship.attribute","after":"content"},{"path":"props.color.relationship.context","before":"Icon"},{"path":"props.color.relationship.part","after":"guest-icon"},{"path":"props.color.relationship.property","before":"content-color","after":"color"}]},
+            {"id":"908b3061-3","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"avatar/visual/parts/initials","name":"initials","fields":[{"path":"props.color.relationship.attribute","after":"content"},{"path":"props.color.relationship.context","before":"Label"},{"path":"props.color.relationship.part","after":"initials"},{"path":"props.color.relationship.property","before":"content-color","after":"color"}]}
+          ]
+        }
+      ]
     }
   ]
 }
