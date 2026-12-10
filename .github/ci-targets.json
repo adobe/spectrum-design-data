@@ -62,9 +62,7 @@
     "sdk-wasm-visual:test",
     "sdk-wasm-behavior:test"
   ],
-  "rustStudio": [
-    "spectrum-studio:test"
-  ],
+  "rustStudio": ["spectrum-studio:test"],
   "excludedFromCI": [
     "sdk-wasm-visual:build",
     "sdk-wasm-behavior:build",
