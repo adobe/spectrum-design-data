@@ -178,7 +178,7 @@ resetStore.set(spacingDocumentAtom, {
   ),
 });
 const editedInput = resetStore.get(comparisonRequestAtom);
-const edited = computeComparison(editedInput);
+const edited = computeComparison(editedInput, () => {});
 if (edited.tokens.status !== "ready") throw new Error(edited.tokens.error);
 const editedTokens = edited.tokens.comparison;
 assert(editedTokens.items.length, "The spacing edit changes generated tokens.");
@@ -188,16 +188,20 @@ resetStore.set(comparisonPublicationAtom, {
   value: edited,
 });
 resetStore.set(retryComparisonAtom);
+const pendingGroups = () => {
+  const state = resetStore.get(asyncComparisonAtom);
+  return state.status === "pending" ? state.partial?.groups : undefined;
+};
 const retriedAuthored = publishRecalculating();
 assert.deepEqual(
-  resetStore.get(asyncComparisonAtom).partial?.groups,
+  pendingGroups(),
   mergeChangeGroups(retriedAuthored, editedTokens),
   "While Changes recalculates after an edit, it keeps the last token list to avoid flicker.",
 );
 resetStore.set(resetAllAuthoringAtom);
 const resetAuthored = publishRecalculating();
 assert.deepEqual(
-  resetStore.get(asyncComparisonAtom).partial?.groups,
+  pendingGroups(),
   mergeChangeGroups(resetAuthored),
   "After Reset all, Changes must not show the token list from before the reset.",
 );

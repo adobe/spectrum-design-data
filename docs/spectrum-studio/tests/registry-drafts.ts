@@ -191,6 +191,7 @@ assert.throws(
     ["semantic", "component"],
   );
 }
+const classification = { [categoryId]: termId, [secondId]: otherTermId };
 assert.equal(
   projectClassification(base, classification, "colors").name,
   "base-color",

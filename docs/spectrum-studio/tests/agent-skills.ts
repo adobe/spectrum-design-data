@@ -98,7 +98,7 @@ if (sample !== colorSkill.markdown) {
 }
 assert.match(
   section(colorSkill.markdown, "Color roles"),
-  /\*\*Accent\*\*: .+ Uses the .+ scale, steps [\d, ]+\. Token names follow `accent-\{step\}`\./,
+  /\*\*Accent\*\*: .+ Uses the .+ scale, steps [\d, ]+\. Token names follow `accent-color-\{step\}`\./,
 );
 assert.match(
   section(colorSkill.markdown, "Interaction states"),
