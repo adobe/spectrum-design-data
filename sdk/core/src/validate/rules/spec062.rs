@@ -94,10 +94,16 @@ impl ValidationRule for Rule {
                             "Selector uses a size template but the recipe has no sizeScale".into(),
                         ));
                     }
-                    if ["context", "part", "between"]
-                        .iter()
-                        .all(|k| rel.get(k).is_none())
-                    {
+                    if rel.get("context").is_some() {
+                        out.push(error(
+                            self.id(),
+                            v,
+                            &rpath,
+                            format!("Selector {rel}: context selectors are retired; name `part` or `between`"),
+                        ));
+                        return;
+                    }
+                    if ["part", "between"].iter().all(|k| rel.get(k).is_none()) {
                         out.push(error(
                             self.id(),
                             v,
@@ -115,19 +121,12 @@ impl ValidationRule for Rule {
                         seen.push(key);
                         if !relationship_exists(graph, &v.component, &e) {
                             let property = e.get("property").and_then(Value::as_str).unwrap_or("");
-                            let message = match e.get("context").and_then(Value::as_str) {
-                                Some(c) => format!(
-                                    "No relationship for '{}' with property '{property}' and context '{}'",
-                                    v.component,
-                                    c.trim()
-                                ),
-                                None => format!(
-                                    "No relationship for '{}' with property '{property}' and the structured identity in selector {e}",
-                                    v.component
-                                ),
-                            };
+                            let message = format!(
+                                "No relationship for '{}' with property '{property}' and the structured identity in selector {e}",
+                                v.component
+                            );
                             out.push(error(self.id(), v, &rpath, message));
-                        } else if e.get("context").is_none() {
+                        } else {
                             let found = identities(graph, &v.component, &e);
                             if found.len() > 1 {
                                 // An error where the component's identities are clean; a
@@ -201,7 +200,7 @@ mod tests {
             file: PathBuf::from("relationships/button.json"),
             index: 0,
             uuid: None,
-            raw: json!({"scope": {"component": component, "property": property}, "context": context}),
+            raw: json!({"scope": {"component": component, "property": property, "part": context.trim()}, "context": context}),
         }
     }
 
@@ -258,7 +257,15 @@ mod tests {
 
     fn height(property: &str, context: &str) -> Value {
         json!({"container": {"props": {"height": {"relationship": {
-            "property": property, "context": context}}}}})
+            "property": property, "part": context}}}}})
+    }
+
+    #[test]
+    fn context_selector_is_retired() {
+        let d = run(json!({"c": {"props": {"h": {"relationship": {
+            "property": "component-height-100", "context": "Minimum height"}}}}}));
+        assert_eq!(d.len(), 1);
+        assert!(d[0].message.contains("context selectors are retired"));
     }
 
     #[test]
@@ -270,7 +277,7 @@ mod tests {
     fn missing_relationship_for_a_size_errors() {
         let mut g_parts = height("component-height-{sizeIndex}", "Minimum height");
         g_parts["container"]["props"]["x"] = json!({"relationship": {
-            "property": "component-height-300", "context": "Minimum height"}});
+            "property": "component-height-300", "part": "Minimum height"}});
         let d = run(g_parts);
         assert_eq!(d.len(), 1);
         assert_eq!(d[0].rule_id.as_deref(), Some("SPEC-062"));
