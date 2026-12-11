@@ -763,20 +763,21 @@ rules:
     category: reference-integrity
     note: >
       `{sizeIndex}` expands over the `sizeScale` values, `{size}` over its keys and `{option}`
-      over the option's declared values before resolving. Relationship `context` is compared trimmed. Token selectors match name-object
+      over the option's declared values before resolving. Token selectors match name-object
       fields the way the visual runtime does, including the property + `scaleIndex` fallback.
       A structured selector that does not pin `ordinal` leaves out an ordinal record that a record
       without `scope.ordinal` stands in for (same identity and option space), as the runtime does
-      (spec/component-visuals.md, Ordinal). A selector with none of `context`, `part` and
-      `between` is an error ("names neither part nor between"), as the visual schema requires.
+      (spec/component-visuals.md, Ordinal). A selector naming `context` is an error ("context selectors are
+      retired"), and so is one with neither `part` nor `between` ("names neither part nor
+      between"), as the visual schema requires.
     assert: >
-      Every `{relationship: {...}}` selector in a visual recipe MUST name `context`, `part` or
+      Every `{relationship: {...}}` selector in a visual recipe NOT name `context`, MUST name `part` or
       `between`, and MUST resolve to a relationship record whose `scope.component` is the recipe's
-      component and whose `scope.property` and `context` (or structured identity: `attribute`,
-      `part`, `between`) match. A structured selector that does not pin `ordinal` prefers records
+      component and whose `scope.property` and structured identity (`attribute`,
+      `part`, `between`) match. A selector naming `context`, or neither `part` nor `between`, is an error. A structured selector that does not pin `ordinal` prefers records
       without `scope.ordinal`, and MUST name exactly one relationship identity. Every
       `{token: {...}}` selector MUST match at least one token.
-    message: "No relationship for '{component}' with property '{property}' and context '{context}'"
+    message: "No relationship for '{component}' with property '{property}' and the structured identity in the selector"
     spec_ref: spec/component-visuals.md#validation
     introduced_in: "1.0.0-draft"
 
@@ -1188,7 +1189,7 @@ rules:
     category: relationship
     note: >
       `contextRole`, `contextPart` and `contextQualifier` are generated from, and checked
-      against, the `context` string, which stays the identity key a recipe binds on. The derived
+      against, the `context` string, a label no recipe binds on. The derived
       label is the role labels joined (`A`, `A and b`, `A, b, and c`) plus an optional
       parenthesised detail. A record with `context` and no structured fields is not checked. A
       deprecated record (`lifecycle.deprecatedIn`) is skipped.
