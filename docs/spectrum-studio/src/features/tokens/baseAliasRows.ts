@@ -21,6 +21,7 @@ import {
 import { resolveElevationDocument } from "../elevation/resolution";
 import {
   blockingProjectionIssues,
+  withTaxonomyProjection,
   type TaxonomyDocument,
 } from "../taxonomy/model";
 import type { ModeSet } from "../modes/model";
@@ -161,6 +162,15 @@ export function completeAliasSource(
 
 /** Stable source coordinates and owning axes, not preview names or Cartesian sample counts. */
 export function canonicalBaseAliasRows(
+  ...args: Parameters<typeof buildCanonicalBaseAliasRows>
+): CanonicalAliasRow[] {
+  // Validate and index the taxonomy once per batch instead of once per token.
+  return withTaxonomyProjection(args[0].taxonomy, () =>
+    buildCanonicalBaseAliasRows(...args),
+  );
+}
+
+function buildCanonicalBaseAliasRows(
   source: AliasAuthoringSource,
   semantics?: TshirtArtifactBundle,
   projectionPolicy: "strict" | "preserve-for-review" = "strict",

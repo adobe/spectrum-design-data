@@ -51,7 +51,7 @@ final report; never start a parallel job to get around it.
 | An export is removed or renamed                                                                                                 | Search `tests/` for its name, find each file's shard in `pnpm check:list --only test-types-01,test-types-02,...` (shards are alphabetical, 16 files each), then `pnpm check:focused --only test-types-NN --scope-approved --heavy-approved` | Tests still importing the old name                                                                                          |
 | After `pnpm data:snapshot` or `design-data-snapshot-write`                                                                      | `pnpm check:focused --only design-data-snapshot --scope-approved --heavy-approved` (needs the SDK CLI built)                          | Copy drift, `Refresh available` when behind main, SDK validation errors, and SDK warnings summarized by rule                |
 | `package.json`, `pnpm-lock.yaml` or `pnpm-workspace.yaml` changes                                                               | From the repo root: `pnpm install --frozen-lockfile`                                                                                    | Lockfile entries that break CI installs                                                                                     |
-| `.github/workflows/**`, `.github/ci-targets.json` or any `moon.yml` changes                                                     | From the repo root: `node .github/scripts/check-ci-coverage.mjs` (needs moon 2.3.3 from `.prototools`; install it with `proto install moon`) | Tasks in the wrong CI list, unsupported moon flags                                                                          |
+| `.github/workflows/**`, `.github/ci-targets.json` or any `moon.yml` changes                                                     | From the repo root: `PATH="$HOME/.proto/tools/moon/2.3.3:$PATH" node .github/scripts/check-ci-coverage.mjs` (needs moon 2.3.3 from `.prototools`: `proto install moon 2.3.3`) | Tasks in the wrong CI list, unsupported moon flags                                                                          |
 | Any docs or code text changes                                                                                                   | From the repo root: `node scripts/check-us-spelling.mjs`                                                                                | British spellings, such as the UK forms of "labeled" and "color"                                                                            |
 
 The last three are repository guards from CI's Node and guard jobs. They run
@@ -62,8 +62,11 @@ snapshot check as findings; they are diagnostics, not failures. These checks
 do not replace CI's complete profile.
 
 If `check-ci-coverage.mjs` fails with a JSON parse error, the older moon
-(1.x) from `node_modules` ran instead of moon 2.3.3. Report the check as not
-run because of the tool version, not as passed or failed.
+(1.x) from `node_modules` ran instead of moon 2.3.3. Put only moon's own
+directory first in `PATH`, as shown above, not `~/.proto/shims`: the shims
+also replace `node` and ask for Node 22.22.0. If moon 2.3.3 is not installed,
+report the check as not run because of the tool version, not as passed or
+failed.
 
 ## Browser checks
 

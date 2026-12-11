@@ -343,6 +343,7 @@ export function buildStyleArtifacts(
   };
   const roleContexts = withColorRoleReferences(document, taxonomy, contexts);
   const emittedColorless = new Set<string>();
+  const sources = conditionSources(taxonomy, modeSets);
   return withTaxonomyProjection(taxonomy, () => {
     for (const recipe of document.recipes) {
       if (recipe.options.some((property) => property.kind === "boolean")) {
@@ -626,7 +627,7 @@ export function buildStyleArtifacts(
                         },
                         modes: context.selection,
                       },
-                      conditionSources(taxonomy, modeSets),
+                      sources,
                     );
                     if (evaluation.status === "unavailable") {
                       evaluation.issues.forEach((issue) =>

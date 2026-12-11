@@ -13,6 +13,7 @@ import { projectBrowserTokens, resolveBrowserTokens } from "./browserModel";
 import { tokenIdentity } from "./canonicalIdentity";
 import { buildCascadeTokenInventory } from "./cascadeExport";
 import { dialogRowsForMode } from "./dialogModel";
+import { withTaxonomyProjection } from "../taxonomy/model";
 
 export {
   completeAliasSource,
@@ -37,30 +38,32 @@ export function canonicalAliasRows(
   } = {},
 ): CanonicalAliasRow[] {
   const options = { excludeColors, includeUnpublished, selections };
-  const baseRows = canonicalBaseAliasRows(
-    source,
-    semantics,
-    projectionPolicy,
-    options,
-  );
-  if (
-    excludeStyles ||
-    (!source.styles?.recipes.length && !source.styles?.colorRoles.length)
-  )
-    return baseRows;
-  const output = buildStylesForSource(source, selections);
-  const foundationRows = excludeColors
-    ? canonicalBaseAliasRows(source, semantics, projectionPolicy, {
-        includeUnpublished,
-        selections,
-      })
-    : baseRows;
-  const rows = new Map(
-    baseRows.map((row) => [JSON.stringify([row.id, row.context]), row]),
-  );
-  for (const row of canonicalStyleAliasRows(source, foundationRows, output))
-    rows.set(JSON.stringify([row.id, row.context]), row);
-  return [...rows.values()];
+  return withTaxonomyProjection(source.taxonomy, () => {
+    const baseRows = canonicalBaseAliasRows(
+      source,
+      semantics,
+      projectionPolicy,
+      options,
+    );
+    if (
+      excludeStyles ||
+      (!source.styles?.recipes.length && !source.styles?.colorRoles.length)
+    )
+      return baseRows;
+    const output = buildStylesForSource(source, selections);
+    const foundationRows = excludeColors
+      ? canonicalBaseAliasRows(source, semantics, projectionPolicy, {
+          includeUnpublished,
+          selections,
+        })
+      : baseRows;
+    const rows = new Map(
+      baseRows.map((row) => [JSON.stringify([row.id, row.context]), row]),
+    );
+    for (const row of canonicalStyleAliasRows(source, foundationRows, output))
+      rows.set(JSON.stringify([row.id, row.context]), row);
+    return [...rows.values()];
+  });
 }
 
 export function canonicalStyleAliasRows(
@@ -116,6 +119,15 @@ export function canonicalStyleAliasRows(
 
 /** Validates source identities without claiming unavailable color values were emitted. */
 export function canonicalAliasSourceTargets(
+  source: AliasAuthoringSource,
+  semantics?: TshirtArtifactBundle,
+): AliasTarget[] {
+  return withTaxonomyProjection(source.taxonomy, () =>
+    buildAliasSourceTargets(source, semantics),
+  );
+}
+
+function buildAliasSourceTargets(
   source: AliasAuthoringSource,
   semantics?: TshirtArtifactBundle,
 ): AliasTarget[] {

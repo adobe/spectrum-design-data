@@ -1,5 +1,5 @@
 // Copyright 2026 Adobe. All rights reserved.
-import { decodeAuthoringStorage } from "../src/features/edit-session/authoringStorageCodec";
+// Saved deletion and corrupt-data recovery live in tests/aliases-persistence-recovery.ts.
 import assert from "node:assert/strict";
 import { createStore } from "jotai";
 
@@ -36,15 +36,13 @@ const {
   saveEditAtom,
   authoringSnapshotAtom,
   editSessionSnapshotAtom,
-  resetAllAuthoringAtom,
 } = await import("../src/features/edit-session/state");
 const { aliasesAtom, deleteAliasAtom } =
   await import("../src/features/tokens/aliasState");
 const { taxonomyDocumentAtom } = await import("../src/features/taxonomy/state");
 const { AUTHORING_STORAGE_KEY } =
   await import("../src/features/edit-session/storage");
-const { flushPersistedState, persistenceIssuesAtom } =
-  await import("../src/state/persist");
+const { flushPersistedState } = await import("../src/state/persist");
 const { editModeAtom } = await import("../src/state/view/editMode");
 const first = createStore();
 let dispose = initializeAuthoringPersistence(first);
@@ -88,38 +86,8 @@ localStorage.failWrites = true;
 assert.throws(() => unsaved.set(saveEditAtom), /quota/);
 assert.deepEqual(unsaved.get(editSessionSnapshotAtom), saved);
 assert.equal(localStorage.getItem(AUTHORING_STORAGE_KEY), bytes);
-localStorage.failWrites = false;
-unsaved.set(saveEditAtom);
-dispose();
-const confirmed = createStore();
-dispose = initializeAuthoringPersistence(confirmed);
-assert(
-  !confirmed.get(aliasesAtom).tokens.some((token) => token.id === alias.id),
-);
-confirmed.set(saveEditAtom);
-assert(
-  !confirmed.get(aliasesAtom).tokens.some((token) => token.id === alias.id),
-);
-const corrupt = JSON.parse(
-  decodeAuthoringStorage(localStorage.getItem(AUTHORING_STORAGE_KEY)!),
-);
-corrupt.saved.aliases.tokens[0].$ref = crypto.randomUUID();
-const corruptedBytes = JSON.stringify(corrupt);
-dispose();
-localStorage.data.set(AUTHORING_STORAGE_KEY, corruptedBytes);
-const invalid = createStore();
-dispose = initializeAuthoringPersistence(invalid);
-assert(
-  invalid
-    .get(persistenceIssuesAtom)
-    .some((issue) => issue.includes("unavailable canonical target")),
-);
-assert.equal(localStorage.getItem(AUTHORING_STORAGE_KEY), corruptedBytes);
-assert.throws(() => invalid.set(saveEditAtom), /Reset all/);
-invalid.set(resetAllAuthoringAtom);
-assert.deepEqual(invalid.get(aliasesAtom).tokens, []);
 dispose();
 Reflect.deleteProperty(globalThis, "window");
 console.log(
-  "Alias working/saved reload, read-only deletion, Cancel, quota atomicity, saved deletion and corrupt-target recovery passed.",
+  "Alias working/saved reload, read-only deletion, Cancel and quota atomicity passed.",
 );

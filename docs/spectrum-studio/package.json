@@ -134,7 +134,7 @@
     "test:taxonomy-sources": "tsx tests/taxonomy-sources.ts",
     "test:canonical-names": "tsx tests/canonical-names.ts",
     "test:taxonomy-order": "tsx tests/taxonomy-value-domains.ts && tsx tests/taxonomy-ordered-vocabulary.ts && tsx tests/taxonomy-foundation-names.ts && tsx tests/taxonomy-outputs.ts",
-    "test:token-aliases": "tsx tests/token-aliases.ts && tsx tests/taxonomy-alias-integration.ts && tsx tests/aliases-persistence.ts",
+    "test:token-aliases": "tsx tests/token-aliases.ts && tsx tests/taxonomy-alias-integration.ts && tsx tests/aliases-persistence.ts && tsx tests/aliases-persistence-recovery.ts",
     "test:persistence": "tsx tests/persistence.ts",
     "test:authoring-storage-quota": "tsx tests/authoring-storage-quota.ts",
     "test:design-data-gaps": "tsx tests/design-data-gaps.ts",
