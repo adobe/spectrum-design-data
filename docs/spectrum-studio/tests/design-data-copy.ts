@@ -16,6 +16,7 @@ import {
   designDataCopyPaths,
   exportDifferences,
   practiceCopySummary,
+  sdkValidationFindings,
   serializeTokenFile,
   topLevelArrayItems,
 } from "../scripts/designDataCopy";
@@ -153,5 +154,41 @@ assert.match(
   practiceCopyMessage({ status: "missing", changedFiles: 0 }) ?? "",
   /was not found/,
 );
+
+// SDK validation: errors fail the check; warnings appear as notes, by rule.
+const sdkFile = (name: string) => join("/copy", name);
+assert.deepEqual(
+  sdkValidationFindings(
+    JSON.stringify({
+      valid: false,
+      errors: [
+        { file: sdkFile("a.json"), message: "bad", instance_path: "/x" },
+      ],
+      warnings: [
+        { file: sdkFile("c.json"), message: "no behavior", rule_id: "SPEC-2" },
+        { file: sdkFile("d.json"), message: "no behavior", rule_id: "SPEC-2" },
+        { file: sdkFile("b.json"), message: "odd", rule_id: "SPEC-1" },
+      ],
+    }),
+    "",
+    "/copy",
+  ),
+  {
+    errors: ["SDK validation: a.json/x: bad"],
+    notes: [
+      "SDK validation warnings: 3.",
+      "  SPEC-1: 1, such as b.json: odd",
+      "  SPEC-2: 2, such as c.json: no behavior",
+    ],
+  },
+);
+assert.deepEqual(
+  sdkValidationFindings('{"valid": true, "errors": []}', "", "/copy"),
+  { errors: [], notes: [] },
+);
+assert.deepEqual(sdkValidationFindings("oops", " no cli ", "/copy"), {
+  errors: ["SDK validation did not return a report: no cli"],
+  notes: [],
+});
 
 console.log("Design-data practice copy keeps token text and tracks freshness.");

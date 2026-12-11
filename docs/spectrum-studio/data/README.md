@@ -34,7 +34,9 @@ A frozen, validated copy of `packages/design-data` at the commit in
   text. See [the layout RFC](../docs/rfcs/design-data-token-file-layout.md).
 - `changelog/` is left out because it is generated from git history.
 
-Run `pnpm data:snapshot` to refresh it after design-data changes. The
-`design-data-snapshot` check proves the copy holds the same tokens and
-resolved values as the package. The Analysis view says when a refresh is
-available; it is information only.
+Run `pnpm data:snapshot` to refresh it after design-data changes, then run
+`pnpm check:focused --only design-data-snapshot --scope-approved --heavy-approved`
+(it needs the SDK CLI built). The check proves the copy holds the same tokens
+and resolved values as the package, prints `Refresh available` when the copy
+is behind, and lists SDK validation warnings by rule. The Analysis view says
+when a refresh is available; it is information only.

@@ -591,24 +591,65 @@ export function checkDesignDataCopy(paths: DesignDataCopyPaths): {
     "--spec-schemas",
     paths.schemas,
   ]);
-  try {
-    const report = JSON.parse(validation.stdout) as {
-      valid: boolean;
-      errors: { file: string; message: string; instance_path?: string }[];
-    };
-    for (const error of report.errors)
-      errors.push(
-        `SDK validation: ${relative(paths.copy, error.file)}${error.instance_path ?? ""}: ${error.message}`,
-      );
-    if (!report.valid && !report.errors.length)
-      errors.push("SDK validation failed without diagnostics.");
-  } catch {
-    errors.push(
-      `SDK validation did not return a report: ${validation.stderr.trim()}`,
-    );
-  }
+  const findings = sdkValidationFindings(
+    validation.stdout,
+    validation.stderr,
+    paths.copy,
+  );
+  errors.push(...findings.errors);
+  notes.push(...findings.notes);
   notes.push(
     `${copyRows.length} token rows in ${new Set(copyRows.map((row) => row.file)).size} files; tiers ${TOKEN_TIERS.map((tier) => `${tier} ${record.tokens.tiers[tier]}`).join(", ")}.`,
   );
+  return { errors, notes };
+}
+
+type SdkDiagnostic = {
+  file: string;
+  message: string;
+  rule_id?: string | null;
+  instance_path?: string | null;
+};
+
+/** Errors fail the check; warnings are summarized by rule as notes. */
+export function sdkValidationFindings(
+  stdout: string,
+  stderr: string,
+  copyRoot: string,
+): { errors: string[]; notes: string[] } {
+  let report: {
+    valid: boolean;
+    errors: SdkDiagnostic[];
+    warnings?: SdkDiagnostic[];
+  };
+  try {
+    report = JSON.parse(stdout);
+  } catch {
+    return {
+      errors: [`SDK validation did not return a report: ${stderr.trim()}`],
+      notes: [],
+    };
+  }
+  const where = (item: SdkDiagnostic) =>
+    `${relative(copyRoot, item.file)}${item.instance_path ?? ""}`;
+  const errors = report.errors.map(
+    (error) => `SDK validation: ${where(error)}: ${error.message}`,
+  );
+  if (!report.valid && !errors.length)
+    errors.push("SDK validation failed without diagnostics.");
+  const warnings = report.warnings ?? [];
+  if (!warnings.length) return { errors, notes: [] };
+  const byRule = new Map<string, SdkDiagnostic[]>();
+  for (const warning of warnings) {
+    const rule = warning.rule_id ?? "structural";
+    byRule.set(rule, [...(byRule.get(rule) ?? []), warning]);
+  }
+  const notes = [`SDK validation warnings: ${warnings.length}.`];
+  for (const [rule, items] of [...byRule].sort(([a], [b]) =>
+    a.localeCompare(b, "en"),
+  ))
+    notes.push(
+      `  ${rule}: ${items.length}, such as ${where(items[0]!)}: ${items[0]!.message}`,
+    );
   return { errors, notes };
 }

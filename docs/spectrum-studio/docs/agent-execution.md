@@ -34,6 +34,9 @@ dependency closure or prove whole-app typing.
 Integration/project scope requires an explicit user request, recorded with
 `--scope-approved`. Heavy work requires approval for the named selection,
 recorded with `--heavy-approved`. Changing `--profile` alone grants nothing.
+The user has given standing approval for the standard checks listed in the
+`verify-change` skill (`app-types`, test-type shards, `design-data-snapshot`
+and the repository guards), so agents add those flags for them without asking.
 For example, after receiving approval for runner-only typing:
 
 ```sh

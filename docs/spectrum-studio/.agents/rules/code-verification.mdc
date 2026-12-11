@@ -15,7 +15,10 @@ checks. The short version:
 1. **While working:** inspect `pnpm check:list`, then run named covering IDs
    through `pnpm check:focused --only <id,...>`. Check the declared scope/cost
    and prerequisite expansion, not just the filename. Use file-targeted typing
-   and linting for changed inputs; do not expand grouped test aliases.
+   and linting for changed inputs; do not expand grouped test aliases. Also run
+   the skill's **Standard checks** (`app-types`, test shards, snapshot check,
+   repository guards) as soon as their triggers happen; they have standing
+   approval.
 2. **When a feature is complete:** add only the lint/build checks needed by
    changed inputs. CI owns the complete inventory, not another local sweep.
 3. **Browser checks:** prefer non-browser tests. UI or story changes do not
