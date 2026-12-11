@@ -229,6 +229,60 @@ pub fn run(id: Option<String>, latest: bool, format: OutputFormat) -> miette::Re
         )),
     }
 
+    // MANIFEST-008/010/011/012: the manifest's canonical form, against the foundation as it is.
+    checks.push(match (&foundation, &manifest_json) {
+        (Ok((graph, _, _)), Some(m)) => {
+            let found =
+                design_data_core::validate::rules::manifest_canonical::canonical_diagnostics(
+                    graph, m,
+                );
+            let lines = |severity: design_data_core::report::Severity| -> Vec<String> {
+                found
+                    .iter()
+                    .filter(|d| d.severity == severity)
+                    .map(|d| {
+                        format!(
+                            "{}: {}",
+                            d.rule_id.as_deref().unwrap_or("MANIFEST"),
+                            d.message
+                        )
+                    })
+                    .collect()
+            };
+            let errors = lines(design_data_core::report::Severity::Error);
+            let warnings = lines(design_data_core::report::Severity::Warning);
+            if !errors.is_empty() {
+                check(
+                    "canonical",
+                    Status::Error,
+                    format!("{} canonical-form error(s)", errors.len()),
+                )
+                .with(errors.into_iter().chain(warnings).collect())
+            } else if !warnings.is_empty() {
+                check(
+                    "canonical",
+                    Status::Warn,
+                    format!(
+                        "{} entr(ies) redundant, drifted or duplicated (MANIFEST-010, MANIFEST-011, MANIFEST-012)",
+                        warnings.len()
+                    ),
+                )
+                .with(warnings)
+            } else {
+                check(
+                    "canonical",
+                    Status::Ok,
+                    "every entry is in canonical form: no collision, redundancy, drift or duplicate",
+                )
+            }
+        }
+        _ => check(
+            "canonical",
+            Status::Skipped,
+            "the foundation or the manifest could not be read",
+        ),
+    });
+
     // MANIFEST-002: the pin is written twice and the two must name the same release.
     let pin = crate::check_project_pin(manifest_pin.as_deref(), &manifest_path, project.as_ref());
     checks.push(match &pin {

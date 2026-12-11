@@ -1,0 +1,15 @@
+{
+  "specVersion": "1.0.0-draft",
+  "foundationVersion": "1.0.0",
+  "platform": "fixture",
+  "overrides": [
+    {
+      "target": "u-btn-bg",
+      "value": "#bbb",
+      "basis": {
+        "value": "#999"
+      },
+      "reason": "decided when the foundation value was #999"
+    }
+  ]
+}

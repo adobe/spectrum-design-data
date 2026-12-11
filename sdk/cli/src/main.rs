@@ -3586,6 +3586,36 @@ fn run_validate_manifest(
                 })
                 .unwrap_or_default();
             messages.extend(extension_problems.iter().map(|p| p.message.clone()));
+            // MANIFEST-008/010/011/012: canonical form, read against the foundation with no
+            // manifest applied. Errors fail the manifest; warnings are listed and never change
+            // the exit code.
+            let mut canonical_warnings: Vec<String> = Vec::new();
+            if let Some(m) = manifest::load_configured_manifest(&resolved).into_diagnostic()? {
+                let mut foundation_source = resolve_data_source(CliPathOverrides {
+                    tokens_root: explicit_path.map(Path::to_path_buf),
+                    platform_manifest: Some(manifest_path.clone()),
+                    ..Default::default()
+                })?;
+                foundation_source.platform_manifest = None;
+                let (foundation, _, _) = load_visual_graph(&foundation_source, None, true)?;
+                for d in
+                    design_data_core::validate::rules::manifest_canonical::canonical_diagnostics(
+                        &foundation,
+                        &m,
+                    )
+                {
+                    let line = format!(
+                        "{} (validate-manifest): {}",
+                        d.rule_id.as_deref().unwrap_or("MANIFEST"),
+                        d.message
+                    );
+                    if d.severity == design_data_core::report::Severity::Error {
+                        messages.push(line);
+                    } else {
+                        canonical_warnings.push(line);
+                    }
+                }
+            }
             if !messages.is_empty() {
                 match format {
                     OutputFormat::Json => println!(
@@ -3597,6 +3627,7 @@ fn run_validate_manifest(
                             "pin": pin,
                             "bindings": unresolved,
                             "extensions": extension_problems,
+                            "warnings": canonical_warnings,
                         })
                     ),
                     OutputFormat::Pretty => {
@@ -3606,6 +3637,9 @@ fn run_validate_manifest(
                         );
                         for m in &messages {
                             eprintln!("{m}");
+                        }
+                        for w in &canonical_warnings {
+                            eprintln!("warning: {w}");
                         }
                     }
                 }
@@ -3630,6 +3664,7 @@ fn run_validate_manifest(
                             "valid": true,
                             "manifest": manifest_path.display().to_string(),
                             "warning": identity_warning,
+                            "warnings": canonical_warnings,
                             "pin": pin,
                         })
                     );
@@ -3641,6 +3676,9 @@ fn run_validate_manifest(
                     }
                     if let manifest::PinCheck::Unverifiable { reason } = &pin {
                         eprintln!("design-data: warning: foundation pin not verified: {reason}");
+                    }
+                    for w in &canonical_warnings {
+                        eprintln!("design-data: warning: {w}");
                     }
                 }
             }

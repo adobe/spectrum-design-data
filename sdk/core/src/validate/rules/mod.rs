@@ -57,6 +57,7 @@ mod behavior_util;
 pub(crate) mod color_util;
 mod deviation_util;
 pub mod manifest_bindings;
+pub mod manifest_canonical;
 pub mod manifest_extensions;
 mod spec045;
 mod spec046;
@@ -376,6 +377,10 @@ pub fn default_rules() -> Vec<Box<dyn ValidationRule>> {
         Box::new(spec131::Rule),
         Box::new(spec132::Rule),
         Box::new(spec133::Rule),
+        Box::new(manifest_canonical::Rule008),
+        Box::new(manifest_canonical::Rule010),
+        Box::new(manifest_canonical::Rule011),
+        Box::new(manifest_canonical::Rule012),
         Box::new(spec134::Rule),
         Box::new(spec135::Rule),
         Box::new(spec136::Rule),

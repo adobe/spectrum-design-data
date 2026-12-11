@@ -1,0 +1,17 @@
+{
+  "specVersion": "1.0.0-draft",
+  "foundationVersion": "1.0.0",
+  "platform": "fixture",
+  "overrides": [
+    {
+      "target": "u-btn-bg",
+      "value": "#bbb",
+      "reason": "first"
+    },
+    {
+      "target": "btn-bg",
+      "value": "#ccc",
+      "reason": "same token by its legacy name"
+    }
+  ]
+}

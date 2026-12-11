@@ -2011,3 +2011,70 @@ rules:
     message: "Component '{component}' fails the L2 identity check: {collidingIdentities} identities shared by records with different contexts, {unstructuredRecords} records with no scope.part and no scope.between"
     spec_ref: spec/relationship-format.md#identity-gate
     introduced_in: "1.0.0-draft"
+
+  - id: MANIFEST-008
+    name: manifest-owned-record-id-is-new
+    severity: error
+    layer: 2
+    category: manifest
+    note: >
+      Runs only when a platform manifest is in scope, against the foundation as it is before the
+      manifest applies. A record the manifest owns (an `extensions/tokens` token, or a plain-add
+      `extensions/relationships` record) keeps one identity from the source that created it. If its
+      `uuid` already names a foundation record, the foundation record wins and the manifest record is
+      silently ignored (tokens) or doubled (relationships). To change a foundation record, write a
+      divergence entry (`overrides[]` for a token, `op: override` for a relationship).
+    assert: >
+      The `uuid` of a token or relationship the manifest owns MUST NOT equal the `uuid` of a
+      foundation token or relationship.
+    message: "manifest token uuid {uuid} already exists in the foundation"
+    spec_ref: spec/manifest.md#ids-and-collisions
+    introduced_in: "1.0.0-draft"
+
+  - id: MANIFEST-010
+    name: manifest-override-is-not-redundant
+    severity: warning
+    layer: 2
+    category: manifest
+    note: >
+      An `overrides[]` entry whose `value` or `$ref` equals what its foundation target already has
+      changes nothing, so it is a decision the foundation has since made itself (or never needed).
+      Reported by `validate-manifest` and `platform doctor`.
+    assert: >
+      An `overrides[]` entry SHOULD set a value or `$ref` that differs from its foundation target.
+    message: "overrides[{index}] for target '{target}' sets the {field} the foundation already has"
+    spec_ref: spec/manifest.md#deriving-a-delta
+    introduced_in: "1.0.0-draft"
+
+  - id: MANIFEST-011
+    name: manifest-basis-matches-foundation
+    severity: warning
+    layer: 2
+    category: manifest
+    note: >
+      `basis` records the foundation values an entry replaced. When the pinned foundation no longer
+      has them, the foundation moved after the decision was made, and the entry may no longer say
+      what its `reason` says. Reported, never merged silently, by `validate-manifest` and
+      `platform doctor`.
+    assert: >
+      Every field in an entry's `basis` SHOULD equal the foundation's current value for that field.
+    message: "overrides[{index}] for target '{target}' was decided against a foundation {field} that has since changed"
+    spec_ref: spec/manifest.md#deriving-a-delta
+    introduced_in: "1.0.0-draft"
+
+  - id: MANIFEST-012
+    name: manifest-one-entry-per-target
+    severity: warning
+    layer: 2
+    category: manifest
+    note: >
+      A manifest states an end state, so two entries for one target make the result depend on file
+      order (the last override wins today). A warning while `specVersion` is below 1.0.0 and an
+      error from 1.0.0. The target's identity is the record it resolves to, so a uuid and a legacy
+      name for the same token count as one target. Covers `overrides[]` and relationship
+      `override`/`remove` ops.
+    assert: >
+      A manifest MUST NOT hold two entries for the same target.
+    message: "overrides[{index}] and overrides[{first}] both change '{target}'"
+    spec_ref: spec/manifest.md#canonical-form
+    introduced_in: "1.0.0-draft"

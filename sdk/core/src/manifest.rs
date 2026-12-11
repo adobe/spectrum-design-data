@@ -777,7 +777,11 @@ fn load_and_concat(
 /// against `schema_path`, returning a [`CoreError::ParseError`] naming `file`
 /// and every schema violation when invalid.
 fn check_fragment(file: &Path, value: &Value, schema_path: &Path) -> Result<(), CoreError> {
-    let errors = SchemaRegistry::validate_value_against_schema_file(value, schema_path)?;
+    let (stripped, mut errors) = without_entry_notes(value);
+    errors.extend(SchemaRegistry::validate_value_against_schema_file(
+        &stripped,
+        schema_path,
+    )?);
     if errors.is_empty() {
         return Ok(());
     }
@@ -790,6 +794,38 @@ fn check_fragment(file: &Path, value: &Value, schema_path: &Path) -> Result<(), 
         ),
         errors.join("\n  ")
     )))
+}
+
+/// `reason` and `basis` belong to the manifest's entry, not to the record it holds (the record
+/// keeps the foundation schema), so they are checked here and dropped before the record is
+/// validated. Returns the record without them, and a message for each one of the wrong type.
+fn without_entry_notes(value: &Value) -> (Value, Vec<String>) {
+    let mut errors = Vec::new();
+    let mut strip = |obj: &mut Map<String, Value>, at: &str| {
+        if let Some(r) = obj.remove("reason") {
+            if !r.as_str().is_some_and(|s| !s.is_empty()) {
+                errors.push(format!("{at}reason must be a non-empty string"));
+            }
+        }
+        if let Some(b) = obj.remove("basis") {
+            if !b.is_object() {
+                errors.push(format!("{at}basis must be an object"));
+            }
+        }
+    };
+    let mut v = value.clone();
+    match &mut v {
+        Value::Object(o) => strip(o, ""),
+        Value::Array(items) => {
+            for (i, item) in items.iter_mut().enumerate() {
+                if let Value::Object(o) = item {
+                    strip(o, &format!("[{i}] "));
+                }
+            }
+        }
+        _ => {}
+    }
+    (v, errors)
 }
 
 /// Component and guideline catalogs after the configured platform manifest

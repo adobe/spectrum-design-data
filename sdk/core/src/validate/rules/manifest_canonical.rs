@@ -1,0 +1,490 @@
+// Copyright 2026 Adobe. All rights reserved.
+// This file is licensed to you under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License. You may obtain a copy
+// of the License at http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software distributed under
+// the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+// OF ANY KIND, either express or implied. See the License for the specific language
+// governing permissions and limitations under the License.
+
+//! The canonical-form checks of a platform manifest (`spec/manifest.md#canonical-form`).
+//!
+//! Each runs on the **foundation** graph (no manifest applied) plus the merged manifest
+//! document (`load_configured_manifest`), so it sees the foundation as it was before the
+//! manifest changed it:
+//!
+//! * `MANIFEST-008`: a manifest-owned token or relationship whose `uuid` already exists in the
+//!   foundation. Error.
+//! * `MANIFEST-010`: an `overrides[]` entry that sets what the foundation already has. Warning.
+//! * `MANIFEST-011`: an `overrides[]` entry whose `basis` no longer matches the foundation.
+//!   Warning.
+//! * `MANIFEST-012`: two entries for one target in one manifest. Warning, an error from spec
+//!   1.0.0.
+
+use std::path::PathBuf;
+
+use serde_json::Value;
+
+use crate::graph::TokenGraph;
+use crate::report::{Diagnostic, Severity};
+use crate::validate::rule::{ValidationContext, ValidationRule};
+
+fn diag(rule: &str, severity: Severity, path: String, message: String) -> Diagnostic {
+    Diagnostic {
+        file: PathBuf::from("manifest.json"),
+        token: None,
+        rule_id: Some(rule.to_string()),
+        severity,
+        message,
+        instance_path: Some(path),
+        schema_path: None,
+    }
+}
+
+/// `Error` once the manifest's `specVersion` is 1.0.0 or later (a pre-release such as
+/// `1.0.0-draft` is earlier), else `Warning`.
+fn severity_from_1_0(manifest: &Value) -> Severity {
+    let released = manifest
+        .get("specVersion")
+        .and_then(Value::as_str)
+        .and_then(|v| semver::Version::parse(v).ok())
+        .is_some_and(|v| v >= semver::Version::new(1, 0, 0));
+    if released {
+        Severity::Error
+    } else {
+        Severity::Warning
+    }
+}
+
+fn entries<'a>(manifest: &'a Value, pointer: &str) -> &'a [Value] {
+    manifest
+        .pointer(pointer)
+        .and_then(Value::as_array)
+        .map_or(&[], Vec::as_slice)
+}
+
+/// What an override sets on its target: the literal `value`, or the `$ref`.
+fn set_by(entry: &Value) -> Option<(&'static str, &Value)> {
+    entry
+        .get("value")
+        .map(|v| ("value", v))
+        .or_else(|| entry.get("$ref").map(|v| ("$ref", v)))
+}
+
+pub struct Rule008;
+
+impl ValidationRule for Rule008 {
+    fn id(&self) -> &'static str {
+        "MANIFEST-008"
+    }
+
+    fn name(&self) -> &'static str {
+        "manifest-owned-record-id-is-new"
+    }
+
+    fn validate(&self, ctx: &ValidationContext<'_>) -> Vec<Diagnostic> {
+        let Some(manifest) = ctx.manifest else {
+            return vec![];
+        };
+        let mut out = Vec::new();
+        for (i, token) in entries(manifest, "/extensions/tokens").iter().enumerate() {
+            let Some(uuid) = token.get("uuid").and_then(Value::as_str) else {
+                continue;
+            };
+            if let Some(existing) = ctx.graph.token_by_uuid(uuid) {
+                out.push(diag(
+                    self.id(),
+                    Severity::Error,
+                    format!("/extensions/tokens/{i}/uuid"),
+                    format!(
+                        "manifest token uuid {uuid} already exists in the foundation (token '{}'); \
+                         the foundation record wins and this one is ignored. To change it, write an \
+                         overrides[] entry",
+                        existing.name
+                    ),
+                ));
+            }
+        }
+        for (i, rel) in entries(manifest, "/extensions/relationships")
+            .iter()
+            .enumerate()
+        {
+            if rel.get("op").is_some() {
+                continue;
+            }
+            let Some(uuid) = rel.get("uuid").and_then(Value::as_str) else {
+                continue;
+            };
+            if ctx
+                .graph
+                .relationships
+                .iter()
+                .any(|r| r.uuid.as_deref() == Some(uuid))
+            {
+                out.push(diag(
+                    self.id(),
+                    Severity::Error,
+                    format!("/extensions/relationships/{i}/uuid"),
+                    format!(
+                        "manifest relationship uuid {uuid} already exists in the foundation; the \
+                         record is added as a second one with the same uuid. To change the \
+                         foundation record, write an `op: override` entry"
+                    ),
+                ));
+            }
+        }
+        out
+    }
+}
+
+pub struct Rule010;
+
+impl ValidationRule for Rule010 {
+    fn id(&self) -> &'static str {
+        "MANIFEST-010"
+    }
+
+    fn name(&self) -> &'static str {
+        "manifest-override-is-not-redundant"
+    }
+
+    fn validate(&self, ctx: &ValidationContext<'_>) -> Vec<Diagnostic> {
+        let Some(manifest) = ctx.manifest else {
+            return vec![];
+        };
+        let mut out = Vec::new();
+        for (i, entry) in entries(manifest, "/overrides").iter().enumerate() {
+            let (Some(target), Some((field, new))) =
+                (entry.get("target").and_then(Value::as_str), set_by(entry))
+            else {
+                continue;
+            };
+            let Ok(records) = ctx.graph.manifest_override_records(target) else {
+                continue;
+            };
+            if !records.is_empty() && records.iter().all(|r| r.raw.get(field) == Some(new)) {
+                out.push(diag(
+                    self.id(),
+                    Severity::Warning,
+                    format!("/overrides/{i}"),
+                    format!(
+                        "overrides[{i}] for target '{target}' sets the {field} the foundation \
+                         already has; the entry is redundant"
+                    ),
+                ));
+            }
+        }
+        out
+    }
+}
+
+pub struct Rule011;
+
+/// The first field of `basis` that no longer matches `record`.
+fn stale_basis_field(basis: &Value, raw: &Value) -> Option<String> {
+    let basis = basis.as_object()?;
+    for (key, expected) in basis {
+        let actual = raw.get(key);
+        let matches = match (key.as_str(), expected, actual) {
+            // A name basis may list only the fields that changed.
+            ("name", Value::Object(want), Some(Value::Object(have))) => {
+                want.iter().all(|(k, v)| have.get(k) == Some(v))
+            }
+            _ => actual == Some(expected),
+        };
+        if !matches {
+            return Some(key.clone());
+        }
+    }
+    None
+}
+
+impl ValidationRule for Rule011 {
+    fn id(&self) -> &'static str {
+        "MANIFEST-011"
+    }
+
+    fn name(&self) -> &'static str {
+        "manifest-basis-matches-foundation"
+    }
+
+    fn validate(&self, ctx: &ValidationContext<'_>) -> Vec<Diagnostic> {
+        let Some(manifest) = ctx.manifest else {
+            return vec![];
+        };
+        let mut out = Vec::new();
+        for (i, entry) in entries(manifest, "/overrides").iter().enumerate() {
+            let (Some(target), Some(basis)) = (
+                entry.get("target").and_then(Value::as_str),
+                entry.get("basis"),
+            ) else {
+                continue;
+            };
+            let Ok(records) = ctx.graph.manifest_override_records(target) else {
+                continue;
+            };
+            if let Some(field) = records
+                .iter()
+                .find_map(|r| stale_basis_field(basis, &r.raw))
+            {
+                out.push(diag(
+                    self.id(),
+                    Severity::Warning,
+                    format!("/overrides/{i}/basis/{field}"),
+                    format!(
+                        "overrides[{i}] for target '{target}' was decided against a foundation \
+                         {field} that has since changed (drift); review the entry against the \
+                         pinned foundation and update its basis"
+                    ),
+                ));
+            }
+        }
+        out
+    }
+}
+
+pub struct Rule012;
+
+impl ValidationRule for Rule012 {
+    fn id(&self) -> &'static str {
+        "MANIFEST-012"
+    }
+
+    fn name(&self) -> &'static str {
+        "manifest-one-entry-per-target"
+    }
+
+    fn validate(&self, ctx: &ValidationContext<'_>) -> Vec<Diagnostic> {
+        let Some(manifest) = ctx.manifest else {
+            return vec![];
+        };
+        let severity = severity_from_1_0(manifest);
+        let mut out = Vec::new();
+
+        // Token overrides: the same record, however each entry names it (uuid, legacy name).
+        let overrides = entries(manifest, "/overrides");
+        let identity = |entry: &Value| -> Option<(String, Vec<String>)> {
+            let target = entry.get("target")?.as_str()?;
+            let keys = ctx
+                .graph
+                .manifest_override_records(target)
+                .map(|rs| rs.iter().map(|r| r.name.clone()).collect())
+                .unwrap_or_default();
+            Some((target.to_string(), keys))
+        };
+        let ids: Vec<Option<(String, Vec<String>)>> = overrides.iter().map(identity).collect();
+        for j in 1..ids.len() {
+            let Some((target, keys)) = &ids[j] else {
+                continue;
+            };
+            let first = ids[..j].iter().position(|prev| {
+                prev.as_ref()
+                    .is_some_and(|(t, ks)| t == target || ks.iter().any(|k| keys.contains(k)))
+            });
+            if let Some(i) = first {
+                out.push(diag(
+                    self.id(),
+                    severity.clone(),
+                    format!("/overrides/{j}"),
+                    format!(
+                        "overrides[{j}] and overrides[{i}] both change '{target}'; a manifest \
+                         states an end state, so keep one entry per target"
+                    ),
+                ));
+            }
+        }
+
+        // Relationship override/remove ops: one per uuid.
+        let mut seen: Vec<(&str, usize)> = Vec::new();
+        for (j, rel) in entries(manifest, "/extensions/relationships")
+            .iter()
+            .enumerate()
+        {
+            if !matches!(
+                rel.get("op").and_then(Value::as_str),
+                Some("override" | "remove")
+            ) {
+                continue;
+            }
+            let Some(uuid) = rel.get("uuid").and_then(Value::as_str) else {
+                continue;
+            };
+            if let Some((_, i)) = seen.iter().find(|(u, _)| *u == uuid) {
+                out.push(diag(
+                    self.id(),
+                    severity.clone(),
+                    format!("/extensions/relationships/{j}"),
+                    format!(
+                        "relationship entries {j} and {i} both change uuid {uuid}; keep one \
+                         entry per target"
+                    ),
+                ));
+            } else {
+                seen.push((uuid, j));
+            }
+        }
+        out
+    }
+}
+
+/// The four canonical-form checks, as problems for `validate-manifest` and `platform doctor`.
+/// `foundation` must be the graph with no manifest applied.
+pub fn canonical_diagnostics(foundation: &TokenGraph, manifest: &Value) -> Vec<Diagnostic> {
+    let exceptions = std::collections::HashSet::new();
+    let ctx = ValidationContext {
+        graph: foundation,
+        naming_exceptions: &exceptions,
+        registry: super::embedded_registry(),
+        manifest: Some(manifest),
+    };
+    let rules: [&dyn ValidationRule; 4] = [&Rule008, &Rule010, &Rule011, &Rule012];
+    rules.iter().flat_map(|r| r.validate(&ctx)).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashSet;
+    use std::path::{Path, PathBuf};
+
+    use serde_json::{json, Value};
+
+    use super::canonical_diagnostics;
+    use crate::data_source::{Provenance, ResolvedData};
+    use crate::report::Severity;
+    use crate::validate::rules::{default_rules, run_rules};
+
+    fn root() -> PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../packages/design-data-spec/conformance/manifest-canonical")
+    }
+
+    fn dirs(kind: &str) -> Vec<PathBuf> {
+        let mut v: Vec<PathBuf> = std::fs::read_dir(root().join(kind))
+            .unwrap()
+            .flatten()
+            .map(|e| e.path())
+            .filter(|p| p.is_dir())
+            .collect();
+        v.sort();
+        v
+    }
+
+    /// The case's merged manifest and the foundation it applies to.
+    fn load(dir: &Path) -> (crate::graph::TokenGraph, Value) {
+        let graph = crate::manifest_extensions_conformance::foundation_case(dir).unwrap();
+        let resolved = ResolvedData {
+            tokens_root: PathBuf::from("tokens"),
+            schemas_root: Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../packages/design-data-spec/schemas"),
+            mode_sets: None,
+            components: None,
+            fields: None,
+            guidelines: None,
+            relationships: None,
+            icons: None,
+            exceptions: None,
+            platform_manifest: Some(dir.join("manifest.json")),
+            provenance: Provenance::InRepo,
+        };
+        let manifest = crate::manifest::load_configured_manifest(&resolved)
+            .unwrap()
+            .unwrap();
+        (graph, manifest)
+    }
+
+    fn found(dir: &Path) -> Vec<(String, String)> {
+        // Not a loader error: the manifest applies, and the finding is the rule's.
+        crate::manifest_extensions_conformance::apply_case(dir)
+            .unwrap_or_else(|e| panic!("{}: {e}", dir.display()));
+        let (g, m) = load(dir);
+        canonical_diagnostics(&g, &m)
+            .into_iter()
+            .map(|d| (d.rule_id.unwrap(), format!("{:?}", d.severity)))
+            .collect()
+    }
+
+    #[test]
+    fn invalid_cases_raise_exactly_the_expected_diagnostics() {
+        let cases = dirs("invalid");
+        assert!(cases.len() >= 5);
+        for dir in cases {
+            let expected: Value =
+                serde_json::from_str(&std::fs::read_to_string(dir.join("expected.json")).unwrap())
+                    .unwrap();
+            let want: Vec<(String, String)> = expected["diagnostics"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|d| {
+                    (
+                        d["rule_id"].as_str().unwrap().to_string(),
+                        d["severity"].as_str().unwrap().to_string(),
+                    )
+                })
+                .collect();
+            assert_eq!(found(&dir), want, "{}", dir.display());
+        }
+    }
+
+    #[test]
+    fn valid_cases_raise_nothing() {
+        let cases = dirs("valid");
+        assert!(cases.len() >= 2);
+        for dir in cases {
+            assert_eq!(found(&dir), vec![], "{}", dir.display());
+        }
+    }
+
+    #[test]
+    fn every_rule_is_registered_and_disabling_it_silences_its_fixture() {
+        for id in [
+            "MANIFEST-008",
+            "MANIFEST-010",
+            "MANIFEST-011",
+            "MANIFEST-012",
+        ] {
+            assert!(
+                default_rules().iter().any(|r| r.id() == id),
+                "{id} is not in default_rules()"
+            );
+            let mut hit = 0;
+            for dir in dirs("invalid") {
+                let (g, m) = load(&dir);
+                let all = run_rules(&g, &HashSet::new(), Some(&m));
+                if all.iter().any(|d| d.rule_id.as_deref() == Some(id)) {
+                    hit += 1;
+                    // The registered run is the one `validate` makes: without the rule, no id.
+                    let without: Vec<_> = default_rules()
+                        .into_iter()
+                        .filter(|r| r.id() != id)
+                        .collect();
+                    let ctx = crate::validate::rule::ValidationContext {
+                        graph: &g,
+                        naming_exceptions: &HashSet::new(),
+                        registry: crate::validate::rules::embedded_registry(),
+                        manifest: Some(&m),
+                    };
+                    assert!(without
+                        .iter()
+                        .flat_map(|r| r.validate(&ctx))
+                        .all(|d| d.rule_id.as_deref() != Some(id)));
+                }
+            }
+            assert!(hit > 0, "no invalid fixture raises {id} through run_rules");
+        }
+    }
+
+    #[test]
+    fn duplicate_target_is_an_error_from_spec_1_0_0() {
+        let (g, mut m) = load(&root().join("invalid/duplicate-target"));
+        assert_eq!(canonical_diagnostics(&g, &m)[0].severity, Severity::Warning);
+        m["specVersion"] = json!("1.0.0");
+        let d = canonical_diagnostics(&g, &m);
+        assert!(
+            d.iter()
+                .any(|d| d.rule_id.as_deref() == Some("MANIFEST-012")
+                    && d.severity == Severity::Error)
+        );
+    }
+}

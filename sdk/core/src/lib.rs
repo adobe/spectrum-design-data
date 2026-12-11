@@ -1095,17 +1095,23 @@ mod manifest_extensions_conformance {
     /// "components": [...]}`) into a [`TokenGraph`] via
     /// [`TokenGraph::from_pairs`], using each token's `key` field as the graph
     /// key, plus any foundation-layer `components`.
-    fn base_graph() -> TokenGraph {
+    fn base_graph(extra_tokens: Option<&Path>) -> TokenGraph {
         let path = family_root().join("base/dataset.json");
         let dataset: Value = serde_json::from_str(
             &std::fs::read_to_string(&path)
                 .unwrap_or_else(|e| panic!("failed to read {}: {e}", path.display())),
         )
         .unwrap_or_else(|e| panic!("invalid {}: {e}", path.display()));
+        // A case's `foundation-tokens.json` adds foundation tokens (each with a `key`).
+        let extra: Vec<Value> = extra_tokens
+            .filter(|p| p.is_file())
+            .map(|p| serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap())
+            .unwrap_or_default();
         let pairs = dataset["tokens"]
             .as_array()
             .expect("base dataset.json has a top-level \"tokens\" array")
             .iter()
+            .chain(extra.iter())
             .map(|t| {
                 let key = t["key"]
                     .as_str()
@@ -1136,7 +1142,7 @@ mod manifest_extensions_conformance {
     /// via `apply_configured`, returning the resulting graph on success.
     /// The base graph plus the case's optional `foundation-relationships/`.
     pub(crate) fn foundation_case(dir: &Path) -> Result<TokenGraph, CoreError> {
-        let graph = base_graph();
+        let graph = base_graph(Some(&dir.join("foundation-tokens.json")));
         let rel_dir = dir.join("foundation-relationships");
         if rel_dir.is_dir() {
             return Ok(graph.with_relationships(TokenGraph::load_spec_relationships(&rel_dir)?));
