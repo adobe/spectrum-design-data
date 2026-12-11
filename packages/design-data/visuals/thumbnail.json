@@ -25,13 +25,13 @@
         "width": {
           "relationship": {
             "property": "size",
-            "context": "Size"
+            "part": "container"
           }
         },
         "height": {
           "relationship": {
             "property": "size",
-            "context": "Size"
+            "part": "container"
           }
         },
         "opacity": {
@@ -42,31 +42,34 @@
           },
           "relationship": {
             "property": "opacity",
-            "context": "Disabled"
+            "part": "container",
+            "attribute": null
           }
         },
         "cornerRadius": {
           "relationship": {
             "property": "corner-radius",
-            "context": "Rounding"
+            "part": "container"
           }
         },
         "stroke": {
           "relationship": {
             "property": "color",
-            "context": "Border"
+            "part": "container",
+            "attribute": "border"
           }
         },
         "strokeOpacity": {
           "relationship": {
             "property": "opacity",
-            "context": "Border"
+            "part": "container",
+            "attribute": "border"
           }
         },
         "strokeWidth": {
           "relationship": {
             "property": "border-width",
-            "context": "Border"
+            "part": "container"
           }
         },
         "strokeOver": {
