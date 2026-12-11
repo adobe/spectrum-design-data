@@ -770,10 +770,12 @@ rules:
       (spec/component-visuals.md, Ordinal). A selector with none of `context`, `part` and
       `between` is an error ("names neither part nor between"), as the visual schema requires.
     assert: >
-      Every `{relationship: {property, context}}` selector in a visual recipe MUST resolve to
-      a relationship record whose `scope.component` is the recipe's component and whose
-      `scope.property` and `context` match. Every `{token: {...}}` selector MUST match at
-      least one token.
+      Every `{relationship: {...}}` selector in a visual recipe MUST name `context`, `part` or
+      `between`, and MUST resolve to a relationship record whose `scope.component` is the recipe's
+      component and whose `scope.property` and `context` (or structured identity: `attribute`,
+      `part`, `between`) match. A structured selector that does not pin `ordinal` prefers records
+      without `scope.ordinal`, and MUST name exactly one relationship identity. Every
+      `{token: {...}}` selector MUST match at least one token.
     message: "No relationship for '{component}' with property '{property}' and context '{context}'"
     spec_ref: spec/component-visuals.md#validation
     introduced_in: "1.0.0-draft"
@@ -1188,7 +1190,8 @@ rules:
       `contextRole`, `contextPart` and `contextQualifier` are generated from, and checked
       against, the `context` string, which stays the identity key a recipe binds on. The derived
       label is the role labels joined (`A`, `A and b`, `A, b, and c`) plus an optional
-      parenthesised detail. A record with `context` and no structured fields is not checked. A deprecated record (`lifecycle.deprecatedIn`) is skipped.
+      parenthesised detail. A record with `context` and no structured fields is not checked. A
+      deprecated record (`lifecycle.deprecatedIn`) is skipped.
     assert: >
       When a relationship carries `contextRole`, `contextPart` or `contextQualifier`: every
       `contextRole` id MUST be in registry/relationship-contexts.json, a part or qualifier MUST

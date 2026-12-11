@@ -195,7 +195,7 @@ mod tests {
     }
 
     #[test]
-    fn an_alias_of_a_different_term_still_warns() {
+    fn an_alias_of_a_different_term_still_errors() {
         assert_eq!(run(json!({"context": "Text", "contextRole": ["icon"]})), 1);
         assert_eq!(
             run(json!({"context": "Tab items", "contextRole": ["tab-item"]})),
@@ -214,7 +214,7 @@ mod tests {
     }
 
     #[test]
-    fn a_string_that_differs_from_the_fields_warns() {
+    fn a_string_that_differs_from_the_fields_errors() {
         assert_eq!(
             run(json!({"context": "Spacing", "contextRole": ["background"]})),
             1
@@ -232,7 +232,7 @@ mod tests {
     }
 
     #[test]
-    fn malformed_field_combinations_warn() {
+    fn malformed_field_combinations_error() {
         assert_eq!(run(json!({"contextPart": "dot"})), 1);
         assert_eq!(
             run(json!({"contextRole": ["spacing"], "contextPart": "a", "contextQualifier": "b"})),
