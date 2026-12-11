@@ -208,8 +208,18 @@ fn by_context(r: &Value, context: &str) -> String {
 /// the records' contexts. A structured selector carries no context, so it matches every record of
 /// that identity, and records of different contexts can tie. A border record pinned to a stroke
 /// position is grouped apart, as `scope::position_fits` does.
+///
+/// Modeling limit, shared with `group_context`: an `outer` record and an unpinned one are split
+/// here, although `position_fits` lets both serve an `outer` selector and they can compete when
+/// their other pins differ. That pair is not counted. It is acceptable because a pinned border
+/// record is written to replace the unpinned one for its stroke (the solver lets it), not to
+/// tie with it, and no such pair exists in the data today.
 fn by_structured_identity(r: &Value, _context: &str) -> String {
-    let id = design_data_core::scope::relationship_identity(r);
+    // The group label is `{property} / {this}`, and the identity starts with the property.
+    let full = design_data_core::scope::relationship_identity(r);
+    let id = full
+        .split_once(" / ")
+        .map_or(full.clone(), |(_, rest)| rest.to_string());
     match design_data_core::scope::stroke_position(r) {
         Some(p) => format!("{id} stroke={p}"),
         None => id,
