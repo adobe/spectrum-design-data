@@ -34,7 +34,8 @@
     {
       "scope": {
         "component": "switch",
-        "property": "size"
+        "property": "size",
+        "part": "track"
       },
       "context": "Track",
       "$ref": "aaaaaaaa-0069-4000-8000-000000000001",
@@ -52,7 +53,7 @@
             "width": {
               "relationship": {
                 "property": "size",
-                "context": "Track"
+                "part": "track"
               }
             }
           }
