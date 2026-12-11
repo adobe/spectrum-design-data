@@ -91,7 +91,7 @@ authorize retries.
 
 In CI (`CI=true` with the CI profile), the existing comprehensive budget remains
 240 seconds per check, 3,600 seconds per selection, 48 processes and the smaller
-of 2 GiB or 15% of physical memory. Selecting the CI profile locally does not
+of 4 GiB or 25% of physical memory. Selecting the CI profile locally does not
 raise the local budget.
 These are safety cutoffs, not measured performance targets or completion estimates.
 

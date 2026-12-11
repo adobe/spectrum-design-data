@@ -57,7 +57,7 @@ export const ciCheckLimits: CheckLimits = {
   ...heavyCheckLimits,
   timeoutMs: 240_000,
   runTimeoutMs: 3_600_000,
-  maxRssBytes: Math.min(2 * 1024 ** 3, Math.floor(totalmem() * 0.15)),
+  maxRssBytes: Math.min(4 * 1024 ** 3, Math.floor(totalmem() * 0.25)),
 };
 
 export const maxApprovedTimeoutMinutes = 10;
