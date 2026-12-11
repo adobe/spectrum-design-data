@@ -13,8 +13,8 @@ import { useDeferredValue, useState } from "react";
 import {
   IconSamplePicker,
   LazySpectrumIcon,
-  surfaceIconTone,
 } from "../components/fields/IconSamplePicker";
+import { surfaceIconTone } from "../components/fields/surfaceIconTone";
 import {
   filterSpectrumIcons,
   SPECTRUM_ICON_OPTIONS,

@@ -72,6 +72,7 @@ export function EditablePageDescription({
           label={`${title} description`}
           value={draft}
           onChange={setDraft}
+          // eslint-disable-next-line jsx-a11y/no-autofocus -- focus follows the user's explicit Edit action
           autoFocus
           styles={style({ width: "full" })}
         />

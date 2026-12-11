@@ -16,8 +16,8 @@ import {
   AnalyzeSettings,
   AnalyzeValuesTable,
   ChartCard,
-  analyzeNoteStyles,
 } from "../analyze/AnalyzeLayout";
+import { analyzeNoteStyles } from "../analyze/analyzeStyles";
 import "../chartLayout.css";
 import {
   type ElevationComparisonInput,

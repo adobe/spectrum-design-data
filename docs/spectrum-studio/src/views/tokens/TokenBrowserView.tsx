@@ -136,11 +136,13 @@ export function TokenBrowserView(props: TokenBrowserViewProps) {
         <Cell>{token && showValue && <div className={style({ display: "flex", alignItems: "center", gap: 8 })}>
           <span className="tokenValue">{tokenValueText(token)}</span>
           {token.contrastWarning && <TooltipTrigger>
+            {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- React Spectrum Focusable tooltip trigger */}
             <Focusable><span tabIndex={0} aria-label={overrideContrastMessage(token.contrastWarning)} className={style({ color: "negative", display: "flex" })}><AlertTriangle /></span></Focusable>
             <Tooltip>{overrideContrastMessage(token.contrastWarning)}</Tooltip>
           </TooltipTrigger>}
         </div>}</Cell>
         <Cell>{token && showValue && token.valueOverridden && <TooltipTrigger>
+          {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- React Spectrum Focusable tooltip trigger */}
           <Focusable><span tabIndex={0} className={style({ width: "fit" })}><Badge variant="notice" fillStyle="subtle" styles={style({ width: "fit" })}>Override</Badge></span></Focusable>
           <Tooltip>This value is an override to the original generated value</Tooltip>
         </TooltipTrigger>}</Cell>

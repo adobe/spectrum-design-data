@@ -32,10 +32,8 @@ import { editReferencedTaxonomyAtom } from "../../features/taxonomy/editing";
 import { ORDERED_CATEGORY_IDS } from "../../features/taxonomy/orderedVocabulary";
 import { termLabel } from "../../features/taxonomy/termPresentation";
 import { resolvedColorSystemDocumentAtom } from "../../features/color-system/state";
-import {
-  ColorScalePicker,
-  colorScaleGradient,
-} from "../../components/color-picker/ColorScalePicker";
+import { ColorScalePicker } from "../../components/color-picker/ColorScalePicker";
+import { colorScaleGradient } from "../../components/color-picker/colorScaleGradient";
 import { editModeAtom } from "../../state/view/editMode";
 import { useNotify } from "../../components/notifications/notificationContext";
 import { popoverDialogStyles } from "../../components/popoverLayout";
@@ -231,6 +229,7 @@ export function ColorRolesView({
             const scale = scales.get(roleDraft?.scaleId ?? role.scaleId);
             const meaning = term?.description;
             return (
+              // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- catches Escape bubbling from the inline editor fields
               <div
                 key={role.id}
                 role="listitem"
@@ -261,6 +260,7 @@ export function ColorRolesView({
                       <TextField
                         label="Name"
                         value={roleDraft.name}
+                        // eslint-disable-next-line jsx-a11y/no-autofocus -- focus follows the user's explicit Edit action
                         autoFocus
                         isRequired
                         styles={fieldStyles}

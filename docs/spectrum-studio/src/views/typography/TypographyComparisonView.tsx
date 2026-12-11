@@ -25,12 +25,14 @@ import {
   AnalyzeCardGrid,
   AnalyzeSettings,
   ChartCard,
+} from "../analyze/AnalyzeLayout";
+import {
   analyzeNoteStyles as noteStyle,
   analyzeTableCellStyles as cellStyle,
   analyzeTableHeaderStyles as headerStyle,
   analyzeTableScrollStyles as tableWrapperStyle,
   analyzeTableStyles as tableStyle,
-} from "../analyze/AnalyzeLayout";
+} from "../analyze/analyzeStyles";
 import "./TypographyComparisonView.css";
 
 const viewStyle = style({

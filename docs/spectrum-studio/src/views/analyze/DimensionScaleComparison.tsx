@@ -20,16 +20,14 @@ import {
   type DimensionComparisonInput,
   type DimensionComparisons,
 } from "../../features/scales/dimensionComparisons";
+import { AnalyzeCardGrid, AnalyzeSettings, ChartCard } from "./AnalyzeLayout";
 import {
-  AnalyzeCardGrid,
-  AnalyzeSettings,
-  ChartCard,
   analyzeNoteStyles as noteStyle,
   analyzeTableCellStyles as cellStyle,
   analyzeTableHeaderStyles as headerStyle,
   analyzeTableScrollStyles as tableScrollStyle,
   analyzeTableStyles as tableStyle,
-} from "./AnalyzeLayout";
+} from "./analyzeStyles";
 import { formatAnalyzeNumber } from "./format";
 import { usePreviewWorker } from "../../features/derived-work/usePreviewWorker";
 import { DerivedContentBoundary } from "../../components/DerivedContentBoundary";

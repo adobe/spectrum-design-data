@@ -14,9 +14,9 @@ import {
   AnalyzePage,
   AnalyzeValuesTable,
   ChartCard,
-  analyzeNoteStyles,
-  usePreviewData,
 } from "../analyze/AnalyzeLayout";
+import { analyzeNoteStyles } from "../analyze/analyzeStyles";
+import { usePreviewData } from "../analyze/usePreviewData";
 import { ContrastRamp } from "../color-system/ContrastRamp";
 import {
   formatOpacityPercent,

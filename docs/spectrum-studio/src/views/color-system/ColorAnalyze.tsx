@@ -6,7 +6,7 @@ import {
   previewRulesAtom,
 } from "../../features/edit-session/previewSources";
 import { overriddenTokenCountAtom } from "../../features/tokens/state";
-import { usePreviewData } from "../analyze/AnalyzeLayout";
+import { usePreviewData } from "../analyze/usePreviewData";
 import {
   colorAnalysisPreferencesAtom,
   rampSurfaceIdAtom,

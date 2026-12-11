@@ -3,23 +3,9 @@ import { Provider } from "@react-spectrum/s2";
 import type { Preview } from "@storybook/react";
 import "../src/index.css";
 import "../src/components/color-picker/color-picker.css";
-import type { ReactNode } from "react";
 import { PreviewSurfaceProvider } from "../src/components/PreviewSurfaceProvider";
-import {
-  providerTextStyles,
-  useBodyTextStyles,
-} from "../src/utils/spectrumChrome";
-
-function BodyTextStyles({
-  colorScheme,
-  children,
-}: {
-  colorScheme: "light" | "dark";
-  children: ReactNode;
-}) {
-  useBodyTextStyles(colorScheme);
-  return children;
-}
+import { providerTextStyles } from "../src/utils/spectrumChrome";
+import { BodyTextStyles } from "./BodyTextStyles";
 
 const preview: Preview = {
   parameters: {

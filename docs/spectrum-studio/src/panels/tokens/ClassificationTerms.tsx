@@ -232,6 +232,7 @@ export function ClassificationTerms({
               <SearchField
                 aria-label={editing ? `Search ${editing.name}` : "Search terms"}
                 placeholder="Search"
+                // eslint-disable-next-line jsx-a11y/no-autofocus -- focus follows the user opening this menu
                 autoFocus
                 styles={menuStyles.field}
               />

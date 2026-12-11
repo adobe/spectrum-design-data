@@ -56,8 +56,8 @@ import {
   AnalyzeSettings,
   AnalyzeValuesTable,
   ChartCard,
-  analyzeNoteStyles,
 } from "../analyze/AnalyzeLayout";
+import { analyzeNoteStyles } from "../analyze/analyzeStyles";
 import { ContrastRamp } from "./ContrastRamp";
 import "../chartLayout.css";
 import "./ColorAnalyze.css";

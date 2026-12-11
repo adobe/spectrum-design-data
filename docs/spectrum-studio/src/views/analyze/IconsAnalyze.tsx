@@ -31,8 +31,8 @@ import {
   AnalyzeSettings,
   AnalyzeValuesTable,
   ChartCard,
-  analyzeNoteStyles as noteStyle,
 } from "./AnalyzeLayout";
+import { analyzeNoteStyles as noteStyle } from "./analyzeStyles";
 import { useNumericRuntime } from "../../features/edit-session/numericContext";
 import { useEditorPreview } from "../../features/edit-session/useEditorPreview";
 import { DerivedContentBoundary } from "../../components/DerivedContentBoundary";

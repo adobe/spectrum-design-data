@@ -34,11 +34,6 @@ const toneStyles = {
   black: spectrumIconStyle({ color: "black" }),
 };
 
-/** White or black icon color for a preview surface, matching its text color. */
-export function surfaceIconTone(textColor: string | undefined) {
-  return textColor?.toLowerCase() === "#ffffff" ? "white" : "black";
-}
-
 /** A Spectrum icon that loads only once it scrolls into view. */
 export function LazySpectrumIcon({
   name,

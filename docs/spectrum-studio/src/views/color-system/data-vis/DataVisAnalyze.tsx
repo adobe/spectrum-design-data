@@ -24,9 +24,9 @@ import {
   AnalyzeSettings,
   AnalyzeValuesTable,
   ChartCard,
-  analyzeNoteStyles,
-  usePreviewData,
 } from "../../analyze/AnalyzeLayout";
+import { analyzeNoteStyles } from "../../analyze/analyzeStyles";
+import { usePreviewData } from "../../analyze/usePreviewData";
 import { DerivedContentBoundary } from "../../../components/DerivedContentBoundary";
 import { usePreviewWorker } from "../../../features/derived-work/usePreviewWorker";
 import type {

@@ -75,7 +75,7 @@ const controls = style({
 const nameField = style({ width: "full", minWidth: 0 });
 const note = style({ font: "body-sm", color: "neutral-subdued", margin: 0 });
 
-export const ICON_SIZE_SOURCE_LABELS: Record<IconSizeSource, string> = {
+const ICON_SIZE_SOURCE_LABELS: Record<IconSizeSource, string> = {
   "follow-typography": "Follow Typography",
   formula: "Formula",
   "line-height": "Line height",

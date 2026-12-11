@@ -13,12 +13,8 @@ import { foundationDocumentsAtom } from "../../features/modes/foundationDocument
 import { modeParameterValuesAtom } from "../../features/modes/parameterValues";
 import { modeSetsAtom } from "../../features/modes/state";
 import { dimensionComparisonParameters } from "../../features/scales/dimensionComparisons";
-import {
-  AnalyzeCardGrid,
-  AnalyzePage,
-  AnalyzeSettings,
-  usePreviewData,
-} from "./AnalyzeLayout";
+import { AnalyzeCardGrid, AnalyzePage, AnalyzeSettings } from "./AnalyzeLayout";
+import { usePreviewData } from "./usePreviewData";
 import { DimensionScaleComparison } from "./DimensionScaleComparison";
 import type { DimensionValuePolicy } from "../../features/scales/issues";
 import { useNumericRuntime } from "../../features/edit-session/numericContext";
