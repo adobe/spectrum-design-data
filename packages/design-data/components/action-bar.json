@@ -60,17 +60,36 @@
     }
   ],
   "options": {
+    "text": {
+      "type": "string",
+      "default": "2 selected"
+    },
     "isEmphasized": {
       "type": "boolean",
       "default": false
     }
   },
+  "slots": [
+    {
+      "name": "action-group",
+      "part": "action-group",
+      "accepts": ["action-button"],
+      "min": 1,
+      "description": "The actions for the selection. Temporary: a slot of action buttons stands in for a nested action-group, because nested slot fills inside a slot-hosting component are not solved yet."
+    }
+  ],
   "anatomy": [
     {
       "name": "container",
       "description": "Floating bar that holds the close button, the item counter and the action group. It is the root and carries the width, height, rounding, background, border and shadow.",
       "required": true,
-      "contains": ["close-button", "item-counter", "action-group"]
+      "contains": ["content", "action-group"]
+    },
+    {
+      "name": "content",
+      "description": "Leading group (the Figma frame Close button + item counter) that keeps the close button and the item counter 4px apart while the container spaces it from the action group.",
+      "required": true,
+      "contains": ["close-button", "item-counter"]
     },
     {
       "name": "close-button",
