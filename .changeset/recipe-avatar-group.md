@@ -1,15 +1,15 @@
 ---
 "@adobe/spectrum-design-data": minor
+"@adobe/design-data-wasm": patch
 ---
 
 Add the visual recipe for avatar-group.
 
 - The avatars slot draws each avatar through the avatar recipe, with a
-  stroke, overlapping by a quarter of the avatar size (4 to 10px).
+  stroke, side by side. Figma overlaps them by a quarter of the avatar
+  size; that is not drawn yet (no overlap token, and a numeric size
+  condition does not match in the engine).
 - The label is an optional part (`presentWhen` the `label` option is
   set); with it off the group draws no label and no gap.
-- The overlap is a literal per size: the avatar-to-avatar spacing tokens
-  are positive gaps (4 to 8px), and Figma shows a -10px overlap at size
-  500. Only size 500 is confirmed against Figma.
 - Add a four-avatar demo, goldens and snapshots; avatar-group moves from
   L2 to L3.

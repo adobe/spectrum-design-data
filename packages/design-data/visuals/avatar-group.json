@@ -61,65 +61,7 @@
         },
         "align": {
           "value": "center"
-        },
-        "gap": [
-          {
-            "when": {
-              "options": {
-                "size": "50"
-              }
-            },
-            "value": -4
-          },
-          {
-            "when": {
-              "options": {
-                "size": "75"
-              }
-            },
-            "value": -5
-          },
-          {
-            "when": {
-              "options": {
-                "size": "100"
-              }
-            },
-            "value": -6
-          },
-          {
-            "when": {
-              "options": {
-                "size": "200"
-              }
-            },
-            "value": -7
-          },
-          {
-            "when": {
-              "options": {
-                "size": "300"
-              }
-            },
-            "value": -8
-          },
-          {
-            "when": {
-              "options": {
-                "size": "400"
-              }
-            },
-            "value": -9
-          },
-          {
-            "when": {
-              "options": {
-                "size": "500"
-              }
-            },
-            "value": -10
-          }
-        ]
+        }
       }
     },
     "label": {
