@@ -1,0 +1,310 @@
+[
+  {
+    "name": "fills",
+    "options": {
+      "label": "145 members"
+    },
+    "slots": {
+      "default": [
+        {
+          "component": "avatar",
+          "options": {
+            "image": "initials",
+            "label": "A"
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "gradient image",
+            "label": ""
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "initials",
+            "label": "C"
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "gradient image",
+            "label": ""
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "initials",
+            "label": "E"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "label-off",
+    "options": {
+      "label": false
+    },
+    "slots": {
+      "default": [
+        {
+          "component": "avatar",
+          "options": {
+            "image": "initials",
+            "label": "A"
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "gradient image",
+            "label": ""
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "initials",
+            "label": "C"
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "gradient image",
+            "label": ""
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "initials",
+            "label": "E"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "size-50",
+    "size": "50",
+    "options": {
+      "label": "145 members"
+    },
+    "slots": {
+      "default": [
+        {
+          "component": "avatar",
+          "options": {
+            "image": "initials",
+            "label": "A"
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "gradient image",
+            "label": ""
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "initials",
+            "label": "C"
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "gradient image",
+            "label": ""
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "initials",
+            "label": "E"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "size-200-dark-mobile",
+    "size": "200",
+    "colorScheme": "dark",
+    "scale": "mobile",
+    "options": {
+      "label": "145 members"
+    },
+    "slots": {
+      "default": [
+        {
+          "component": "avatar",
+          "options": {
+            "image": "initials",
+            "label": "A"
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "gradient image",
+            "label": ""
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "initials",
+            "label": "C"
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "gradient image",
+            "label": ""
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "initials",
+            "label": "E"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "size-300-wireframe",
+    "size": "300",
+    "colorScheme": "wireframe",
+    "options": {
+      "label": "145 members"
+    },
+    "slots": {
+      "default": [
+        {
+          "component": "avatar",
+          "options": {
+            "image": "initials",
+            "label": "A"
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "gradient image",
+            "label": ""
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "initials",
+            "label": "C"
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "gradient image",
+            "label": ""
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "initials",
+            "label": "E"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "one-avatar",
+    "options": {
+      "label": "1 member"
+    },
+    "slots": {
+      "default": [
+        {
+          "component": "avatar",
+          "options": {
+            "image": "initials",
+            "label": "A"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "seven-avatars-size-75",
+    "size": "75",
+    "options": {
+      "label": false
+    },
+    "slots": {
+      "default": [
+        {
+          "component": "avatar",
+          "options": {
+            "image": "initials",
+            "label": "A"
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "gradient image",
+            "label": ""
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "initials",
+            "label": "C"
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "gradient image",
+            "label": ""
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "initials",
+            "label": "E"
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "initials",
+            "label": "A"
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "gradient image",
+            "label": ""
+          }
+        }
+      ]
+    }
+  }
+]
