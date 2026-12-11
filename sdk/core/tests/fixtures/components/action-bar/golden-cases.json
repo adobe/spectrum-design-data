@@ -1,0 +1,37 @@
+[
+  {
+    "name": "default",
+    "options": { "text": "2 selected" },
+    "slots": {
+      "action-group": [
+        { "component": "action-button", "options": { "label": "Edit" } },
+        { "component": "action-button", "options": { "label": "Copy" } }
+      ]
+    }
+  },
+  {
+    "name": "dark-three-actions",
+    "colorScheme": "dark",
+    "options": { "text": "128 selected" },
+    "slots": {
+      "action-group": [
+        { "component": "action-button", "options": { "label": "Edit" } },
+        { "component": "action-button", "options": { "label": "Copy" } },
+        {
+          "component": "action-button",
+          "options": { "label": "Delete", "isDisabled": true }
+        }
+      ]
+    }
+  },
+  {
+    "name": "mobile-single-action",
+    "scale": "mobile",
+    "options": { "text": "1 selected" },
+    "slots": {
+      "action-group": [
+        { "component": "action-button", "options": { "label": "Share" } }
+      ]
+    }
+  }
+]
