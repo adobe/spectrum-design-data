@@ -410,6 +410,18 @@ fn parse_standalone_scope_ids(json_str: &str) -> HashSet<String> {
 // Regenerate with: moon run sdk:codegen
 include!("registry_data.rs");
 
+/// A registry's text from `src`, or the embedded copy when `src` has none.
+fn reg_text(
+    src: &dyn Fn(&str) -> Option<String>,
+    stem: &str,
+    embedded: &'static str,
+) -> std::borrow::Cow<'static, str> {
+    match src(stem) {
+        Some(t) => std::borrow::Cow::Owned(t),
+        None => std::borrow::Cow::Borrowed(embedded),
+    }
+}
+
 impl RegistryData {
     /// Return registry data from the embedded JSON constants in `registry_data.rs`.
     ///
@@ -422,28 +434,128 @@ impl RegistryData {
     /// `build_registry_map` run only on the first call per process.
     pub fn embedded() -> &'static Self {
         static INSTANCE: OnceLock<RegistryData> = OnceLock::new();
-        INSTANCE.get_or_init(|| {
-            let (context_labels, context_words) =
-                parse_relationship_contexts(RELATIONSHIP_CONTEXTS_JSON);
-            let (anatomy_ids, anatomy_aliases) = parse_anatomy_terms(ANATOMY_TERMS_JSON);
-            let mut registries = build_registry_map();
-            for key in ["anatomy", "anatomy-terms"] {
-                registries.insert(key.to_string(), anatomy_ids.clone());
-            }
-            Self {
-                anatomy_aliases,
-                context_labels,
-                context_words,
-                registries,
-                facets: parse_facets(FACETS_JSON),
-                environment: parse_environment(ENVIRONMENT_JSON),
-                behavior_exemptions: parse_behavior_exemptions(BEHAVIOR_EXEMPTIONS_JSON),
-                token_names: build_token_name_map(),
-                anatomy_standalone_scope: parse_standalone_scope_ids(ANATOMY_TERMS_JSON),
-                state_precedence: parse_state_precedence(STATES_JSON),
-                deprecated_properties: parse_deprecated(PROPERTY_TERMS_JSON),
-            }
-        })
+        INSTANCE.get_or_init(|| Self::from_sources(&|_| None))
+    }
+
+    /// Build registry data from named text sources. `src` is asked for each registry by file
+    /// stem (`"components"`, `"states"`, see [`RegistryData::source_names`]) and returns its
+    /// JSON text, or `None` to use the embedded copy of that registry. Panics on invalid JSON,
+    /// like [`RegistryData::embedded`].
+    pub fn from_sources(src: &dyn Fn(&str) -> Option<String>) -> Self {
+        let (context_labels, context_words) = parse_relationship_contexts(&reg_text(
+            src,
+            "relationship-contexts",
+            RELATIONSHIP_CONTEXTS_JSON,
+        ));
+        let anatomy_text = reg_text(src, "anatomy-terms", ANATOMY_TERMS_JSON);
+        let (anatomy_ids, anatomy_aliases) = parse_anatomy_terms(&anatomy_text);
+        let mut registries = build_registry_map(src);
+        for key in ["anatomy", "anatomy-terms"] {
+            registries.insert(key.to_string(), anatomy_ids.clone());
+        }
+        Self {
+            anatomy_aliases,
+            context_labels,
+            context_words,
+            registries,
+            facets: parse_facets(&reg_text(src, "facets", FACETS_JSON)),
+            environment: parse_environment(&reg_text(src, "environment", ENVIRONMENT_JSON)),
+            behavior_exemptions: parse_behavior_exemptions(&reg_text(
+                src,
+                "behavior-exemptions",
+                BEHAVIOR_EXEMPTIONS_JSON,
+            )),
+            token_names: build_token_name_map(src),
+            anatomy_standalone_scope: parse_standalone_scope_ids(&anatomy_text),
+            state_precedence: parse_state_precedence(&reg_text(src, "states", STATES_JSON)),
+            deprecated_properties: parse_deprecated(&reg_text(
+                src,
+                "property-terms",
+                PROPERTY_TERMS_JSON,
+            )),
+        }
+    }
+
+    /// Stable text dump of all fields, sorted, one line per entry. Drift guard for tests.
+    #[doc(hidden)]
+    pub fn golden_dump(&self) -> String {
+        use std::collections::BTreeMap;
+        fn set(s: &HashSet<String>) -> String {
+            let mut v: Vec<&str> = s.iter().map(String::as_str).collect();
+            v.sort_unstable();
+            v.join(",")
+        }
+        fn map<V>(m: &HashMap<String, V>, f: impl Fn(&V) -> String) -> BTreeMap<String, String> {
+            m.iter().map(|(k, v)| (k.clone(), f(v))).collect()
+        }
+        let mut out = String::new();
+        let mut line = |field: &str, key: &str, val: String| {
+            out.push_str(&format!("{field}\t{key}\t{val}\n"));
+        };
+        for (k, v) in map(&self.registries, set) {
+            line("registries", &k, v);
+        }
+        for (k, inner) in self.token_names.iter().collect::<BTreeMap<_, _>>() {
+            let m: BTreeMap<_, _> = inner.iter().collect();
+            line("token_names", k, format!("{m:?}"));
+        }
+        line(
+            "anatomy_standalone_scope",
+            "",
+            set(&self.anatomy_standalone_scope),
+        );
+        for (k, v) in self.anatomy_aliases.iter().collect::<BTreeMap<_, _>>() {
+            line("anatomy_aliases", k, v.clone());
+        }
+        for (k, v) in self.state_precedence.iter().collect::<BTreeMap<_, _>>() {
+            line("state_precedence", k, v.to_string());
+        }
+        for (k, v) in self.context_labels.iter().collect::<BTreeMap<_, _>>() {
+            line("context_labels", k, v.clone());
+        }
+        for (k, v) in self.context_words.iter().collect::<BTreeMap<_, _>>() {
+            line("context_words", k, v.clone());
+        }
+        for (k, f) in self.facets.iter().collect::<BTreeMap<_, _>>() {
+            let v = format!(
+                "interaction={} values=[{}] blocks=[{}] state_name={:?}",
+                f.interaction,
+                set(&f.values),
+                set(&f.blocks_interaction),
+                f.state_name
+            );
+            line("facets", k, v);
+        }
+        for (k, e) in self.environment.iter().collect::<BTreeMap<_, _>>() {
+            line(
+                "environment",
+                k,
+                format!("values=[{}] initial={}", set(&e.values), e.initial),
+            );
+        }
+        for (k, v) in self.behavior_exemptions.iter().collect::<BTreeMap<_, _>>() {
+            line("behavior_exemptions", k, v.clone());
+        }
+        line(
+            "deprecated_properties",
+            "",
+            set(&self.deprecated_properties),
+        );
+        out
+    }
+
+    /// Registry file stems [`RegistryData::from_sources`] asks its source for.
+    pub fn source_names() -> &'static [&'static str] {
+        REGISTRY_SOURCE_STEMS
+    }
+
+    /// The stems from [`RegistryData::source_names`] that `src` supplies text for.
+    pub fn supplied_sources(src: &dyn Fn(&str) -> Option<String>) -> Vec<&'static str> {
+        REGISTRY_SOURCE_STEMS
+            .iter()
+            .copied()
+            .filter(|s| src(s).is_some())
+            .collect()
     }
 
     /// The registries the behavior runner reads: `facets`, `environment` and `capabilities`.
