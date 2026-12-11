@@ -41,6 +41,7 @@ tasks:
       - scripts/generate-registry-data.js
     inputs:
       - "/packages/design-data/registry/*.json"
+      - "/packages/design-data/fields/*.json"
     outputs:
       - "core/src/registry_data.rs"
   codegen-check:
@@ -50,6 +51,7 @@ tasks:
       - --check
     inputs:
       - "/packages/design-data/registry/*.json"
+      - "/packages/design-data/fields/*.json"
       - "core/src/registry_data.rs"
   build:
     command: cargo
