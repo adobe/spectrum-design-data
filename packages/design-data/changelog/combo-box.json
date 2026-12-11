@@ -1065,6 +1065,28 @@
           "metadata": {"count":3,"fields":["contextQualifier","contextRole","uuid"]}
         }
       ]
+    },
+    {
+      "release": "4.24.0",
+      "version": "5.2.1",
+      "bump": "patch",
+      "date": "2026-12-10",
+      "commit": "5dce15c49e3b11555088e46e4b0c3505f3d850bd",
+      "commits": [
+        {
+          "commit": "3d26f6d50c7bd5f1d792667a3c454e8da2a763d3",
+          "date": "2026-12-10",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2543,"title":"fix(design-data): convert leftover text-color records to color with attribute","url":"https://github.com/adobe/spectrum-design-data/pull/2543"},
+          "entries": [
+            {"id":"3d26f6d5-0","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"color","options":null},"record":"2022c35c-f614-5857-9eb8-8b8c16fdc590","name":"color","fields":[{"path":"context","before":"Background and border","after":"Text"}]},
+            {"id":"3d26f6d5-1","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"color","options":null},"record":"2022c35c-f614-5857-9eb8-8b8c16fdc590","name":"color","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"3d26f6d5-2","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"color","options":{"isDisabled":true}},"record":"09815126-53aa-5b09-98ae-dde9adc6e2f7","name":"color[isDisabled=?]","fields":[{"path":"context","before":"Background and border","after":"Text"}]},
+            {"id":"3d26f6d5-3","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"color","options":{"isDisabled":true}},"record":"09815126-53aa-5b09-98ae-dde9adc6e2f7","name":"color[isDisabled=?]","fields":[{"path":"scope.attribute","after":"content"},{"path":"scope.property","before":"content-color","after":"color"}]},
+            {"id":"3d26f6d5-4","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"combo-box/visual/parts/value","name":"value","fields":[{"path":"props.color","before":[{"relationship":{"property":"color","attribute":"content","part":"value"}},{"when":{"options":{"isDisabled":true}},"priority":10,"relationship":{"property":"content-color","part":"field"}}],"after":[{"relationship":{"property":"color","attribute":"content","part":"value"}},{"when":{"options":{"isDisabled":true}},"priority":10,"relationship":{"property":"color","attribute":"content","part":"field"}}]}]}
+          ],
+          "metadata": {"count":2,"fields":["contextRole"]}
+        }
+      ]
     }
   ]
 }

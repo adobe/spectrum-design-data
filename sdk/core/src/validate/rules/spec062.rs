@@ -94,6 +94,18 @@ impl ValidationRule for Rule {
                             "Selector uses a size template but the recipe has no sizeScale".into(),
                         ));
                     }
+                    if ["context", "part", "between"]
+                        .iter()
+                        .all(|k| rel.get(k).is_none())
+                    {
+                        out.push(error(
+                            self.id(),
+                            v,
+                            &rpath,
+                            format!("Selector {rel} names neither part nor between"),
+                        ));
+                        return;
+                    }
                     let mut seen = Vec::new();
                     for e in expand_selector(rel, &sizes, &options) {
                         let key = e.to_string();
@@ -323,14 +335,25 @@ mod tests {
             rels(),
         );
         assert!(ok.is_empty(), "{ok:?}");
-        let both = run_with(structured(json!({"property": "color"})), rels());
+        let attributed = |a: &str| {
+            let mut r = bound("color", Some("handle"));
+            r.raw["scope"]["attribute"] = json!(a);
+            r
+        };
+        let both = run_with(
+            structured(json!({"property": "color", "part": "handle"})),
+            vec![attributed("background"), attributed("border")],
+        );
         assert_eq!(both.len(), 1);
         assert!(
             both[0].message.contains("2 relationship identities"),
             "{}",
             both[0].message
         );
-        assert!(both[0].message.contains("color / - / track / -"));
+        assert!(both[0].message.contains("color / border / handle / -"));
+        let bare = run_with(structured(json!({"property": "color"})), rels());
+        assert_eq!(bare.len(), 1);
+        assert!(bare[0].message.contains("names neither part nor between"));
         let none = run_with(
             structured(json!({"property": "color", "part": "nope"})),
             rels(),

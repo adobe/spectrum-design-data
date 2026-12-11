@@ -1,7 +1,8 @@
 {
   "lint": {
+    "SPEC-067": 4,
     "SPEC-128": 3,
     "SPEC-134": 2
   },
-  "status": 2
+  "status": 3
 }
