@@ -2,7 +2,7 @@
 
 # Writing Spectrum Studio edits as a platform manifest
 
-A guide for the Studio editor (`docs/spectrum-studio`) to write its edits as a platform manifest at `platforms/studio/`. It is non-normative: the [manifest spec](../packages/design-data-spec/spec/manifest.md) is the authority. Every "works today" claim below was run with a CLI built from this repo (`design-data 0.63.26`).
+A guide for the Studio editor (`docs/spectrum-studio` on the editor branch, not yet on main) to write its edits as a platform manifest at `platforms/studio/`. It is non-normative: the [manifest spec](../packages/design-data-spec/spec/manifest.md) is the authority. Every "works today" claim below was run with a CLI built from this repo (`design-data 0.63.26`).
 
 **Model.** A manifest is the authored source of truth for an intentional divergence from the foundation, not a stored delta. Studio's divergence is a platform (`platforms/studio/`), not a new manifest kind. Studio keeps its generator inputs (foundations, formulas, rules, styles) in `data/studio/`; the manifest holds what it publishes that differs from `packages/design-data`.
 
@@ -21,12 +21,14 @@ A guide for the Studio editor (`docs/spectrum-studio`) to write its edits as a p
 | Component record                                                                              | a, c   | `extensions/components/<name>.json` (full record)                                                                                                       | works now; no removal of foundation components      |
 | Assignment (relationship)                                                                     | a      | `extensions/relationships/<component>.json`, uuid = assignment id; `op: override` / `op: remove` by uuid                                                | works now                                           |
 | Registry term or category                                                                     | c      | Not possible: registry terms are compiled into the CLI; `extensions/fields/` can only name a compiled-in registry                                       | phase 2                                             |
-| Foundations, formulas, interpolations, rules, styles, structures, color roles, taxonomy order | b      | Stay in `data/studio/` as input. Only generated outputs that differ from the foundation become token entries                                            | n/a                                                 |
+| Foundations, formulas, interpolations, rules, styles, structures, color roles, taxonomy order | b      | Stay in `data/studio/` (on the editor branch, not yet on main) as input. Only generated outputs that differ from the foundation become token entries    | n/a                                                 |
 | Guidelines                                                                                    | none   | No Studio editor; `extensions/guidelines/` exists                                                                                                       | n/a                                                 |
 | Schemas                                                                                       | none   | Not editable; manifests never change schemas                                                                                                            | n/a                                                 |
 | Editor-only state (layers, icon ids, generator provenance)                                    | e      | Nowhere to store it                                                                                                                                     | phase 4 (`$extensions`); keep a side map until then |
 | Reason / why for an entry                                                                     | e      | Rejected today (see section 4)                                                                                                                          | phase 1                                             |
 | Rename a component, mode set, mode or term                                                    | c      | Not possible (name-keyed); add-new plus remove-old loses identity                                                                                       | phase 3 (optional `uuid`)                           |
+
+`includeNames` narrows the platform to an allowlist, so deleting a token by omission works. An override aimed at a token that `exclude` or `includeNames` removed has no effect and gets a SPEC-132 warning.
 
 ## 2. Worked example (validated)
 
@@ -101,7 +103,10 @@ It shows a value override, `exclude`, a new token and an alias, a new mode set u
   "name": "rating-studio",
   "displayName": "Rating (Studio)",
   "description": "Prototype rating control authored in Studio.",
-  "meta": { "category": "inputs", "documentationUrl": "https://spectrum.adobe.com/" },
+  "meta": {
+    "category": "inputs",
+    "documentationUrl": "https://spectrum.adobe.com/"
+  },
   "options": { "isDisabled": { "type": "boolean", "default": false } },
   "lifecycle": { "introduced": "1.0.0-draft" }
 }
@@ -112,7 +117,11 @@ It shows a value override, `exclude`, a new token and an alias, a new mode set u
 ```json
 [
   {
-    "scope": { "component": "rating-studio", "part": "container", "property": "border-radius" },
+    "scope": {
+      "component": "rating-studio",
+      "part": "container",
+      "property": "border-radius"
+    },
     "context": "Corner radius",
     "contextRole": ["corner-radius"],
     "$ref": "869fc4b0-9c6d-43dd-98dd-db4533770811",
@@ -143,20 +152,20 @@ Gotchas found while building it:
 4. **Sorted output.** Files merge in sorted path order and arrays are written in a stable order, so exporting twice gives identical bytes.
 5. **Deleted in Studio means deleted on disk.** Remove the file or entry; do not leave a stale one.
 6. **Read back the applied dataset** (foundation plus manifest) rather than the manifest alone, to display and diff what a consumer gets. Today that is `design-data query --platform studio ... --format json`; `platform apply` and `diff` arrive in phase 5.
-7. **Keep your own ids.** Studio's concept ids, term ids and editor-only state have no place in the manifest until `$extensions` (phase 4). Keep a side map (Studio id to manifest uuid or name) in `data/studio/`.
+7. **Keep your own ids.** Studio's concept ids, term ids and editor-only state have no place in the manifest until `$extensions` (phase 4). Keep a side map (Studio id to manifest uuid or name) in `data/studio/` on the editor branch.
 8. **Validate on every export** with `validate-manifest` in CI; Studio's own validators do not replace it.
 
 ## 4. Phases
 
-| Phase | What changes for Studio                                                                                                                                                                             |
-| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Now   | Value and `$ref` overrides, new tokens and aliases, `exclude`, new mode sets and ops, new components, relationships. `validate-manifest` and `platform doctor` run.                                 |
-| 1     | Optional `reason` and `basis` on entries; reason expected on new entries. Checks for a manifest-owned uuid that already exists in the foundation, duplicate targets, redundant and drifted entries. |
-| 1b    | Token rename on the same uuid (`overrides[].name`).                                                                                                                                                 |
-| 2     | Registry terms and categories as manifest data; four hard-coded vocabularies open up. New CLI release likely.                                                                                       |
-| 3     | Optional `uuid` on components, mode sets, modes, fields and terms; `op: rename` and `op: replace`.                                                                                                  |
-| 4     | `$extensions` slot for Studio's ids and editor state.                                                                                                                                               |
-| 5     | `design-data platform apply`, `promote`, `demote`, `diff`.                                                                                                                                          |
+| Phase | What changes for Studio                                                                                                                                                                                                                                                                                         |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Now   | Value and `$ref` overrides, new tokens and aliases, `exclude`, new mode sets and ops, new components, relationships. `validate-manifest` and `platform doctor` run.                                                                                                                                             |
+| 1     | Optional `reason` and `basis` on entries; `reason` required on new entries (existing entries stay valid without it). Checks for a manifest-owned uuid that already exists in the foundation, duplicate targets in one manifest (a warning now, an error at manifest spec 1.0.0), redundant and drifted entries. |
+| 1b    | Token rename on the same uuid (`overrides[].name`).                                                                                                                                                                                                                                                             |
+| 2     | Registry terms and categories as manifest data; four hard-coded vocabularies open up. New CLI release likely.                                                                                                                                                                                                   |
+| 3     | Optional `uuid` on components, mode sets, modes, fields and terms; `op: rename`, and `op: replace` makes a same-name component replace explicit.                                                                                                                                                                |
+| 4     | `$extensions` slot for Studio's ids and editor state.                                                                                                                                                                                                                                                           |
+| 5     | `design-data platform apply`, `promote`, `demote`, `diff`.                                                                                                                                                                                                                                                      |
 
 ## 5. Open limits (verified today)
 
