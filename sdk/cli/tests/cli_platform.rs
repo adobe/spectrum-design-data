@@ -740,13 +740,11 @@ fn validate_manifest_reports_a_platform_recipe_binding_a_missing_context() {
         .stdout(contains("is valid"));
 
     // An attribute it does not have fails.
-    for missing in ["bogus-attribute"] {
-        write_recipe(missing);
-        design_data(project.path(), &["validate-manifest"])
-            .code(1)
-            .stderr(contains("MANIFEST-001 (validate-manifest)"))
-            .stderr(contains(missing));
-    }
+    write_recipe("bogus-attribute");
+    design_data(project.path(), &["validate-manifest"])
+        .code(1)
+        .stderr(contains("MANIFEST-001 (validate-manifest)"))
+        .stderr(contains("bogus-attribute"));
     let out = design_data(project.path(), &["validate-manifest", "--format", "json"])
         .code(1)
         .get_output()
