@@ -20,6 +20,19 @@ import { stylesDocumentAtom } from "../src/features/styles/state";
 import { taxonomyContributionsEnabledAtom } from "../src/features/taxonomy/contributions";
 import { assertAuthoringUpdates } from "../src/state/authoringGuards";
 import { editModeAtom } from "../src/state/view/editMode";
+import { componentTokenCatalog } from "../src/features/components/references";
+
+{
+  const store = createStore();
+  const colors = componentTokenCatalog(captureSnapshot(store.get)).filter(
+    (token) => token.kind === "primitive" && token.name === "gray-25",
+  );
+  assert.ok(colors.length > 0);
+  assert.ok(
+    colors.every((token) => token.property === "color"),
+    "Governed scale colors keep their color property in the component catalog.",
+  );
+}
 
 for (const count of [10, 1000]) {
   const store = createStore();

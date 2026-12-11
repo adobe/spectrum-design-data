@@ -303,7 +303,8 @@ function buildComponentColorTokens(
         ...(reusableAliases &&
           references.has(token.uuid) && { outputError: undefined }),
         name: colorName(token),
-        property: String(token.name.property),
+        // Governed color names hold family and step only; contrast-ratio rows name their property.
+        property: String(token.name.property ?? "color"),
         value: token.value,
         displayValue: String(token.value),
         ownerId: token.conceptId,
