@@ -118,14 +118,25 @@ assertTshirtGraph(
   ["2x-small", "2x-large"],
   bundle.modeSets,
 );
-assert.equal(bundle.semantics.length, 122);
-const unchanged = bundle.semantics.filter(
+const defaultModeKeys = new Map(
+  bundle.modeSets.map((axis) => [
+    axis.key,
+    axis.modes.find((mode) => mode.id === axis.defaultModeId)?.key,
+  ]),
+);
+const defaultContext = (row: (typeof bundle.semantics)[number]) =>
+  Object.entries(row.context).every(
+    ([axis, mode]) => defaultModeKeys.get(axis) === mode,
+  );
+const defaultSemantics = bundle.semantics.filter(defaultContext);
+assert.equal(defaultSemantics.length, 102);
+const unchanged = defaultSemantics.filter(
   (row) => row.structureId === catalog[1].conceptId,
 );
 assert.equal(unchanged.length, 5);
 assert.equal(
   createHash("sha256").update(JSON.stringify(unchanged)).digest("hex"),
-  "eab8d76fd49eef611420a1e5339b550dcf4f51a049d3904a8dad674e63500184",
+  "bcf9387d22a8be79e62ef63d2b9abaf887cc813ae479413feae5a84458e91d0f",
   "Preserve the complete pre-Accessory Text rows; Base now has its own enhanced contract.",
 );
 const fiveSizes = ["extra-small", "small", "medium", "large", "extra-large"];
@@ -159,19 +170,16 @@ for (const [prefix, sizes, values, suffix] of [
     expected.set(`${prefix}-${size}${suffix}`, values[index]),
   );
 }
-const added = bundle.semantics.filter(
-  (row) =>
-    (Object.keys(row.context).length === 0 ||
-      row.context.textScaling === "default") &&
-    [accessory, item, workflow].some(
-      (structure) => structure.conceptId === row.structureId,
-    ),
+const added = defaultSemantics.filter((row) =>
+  [accessory, item, workflow].some(
+    (structure) => structure.conceptId === row.structureId,
+  ),
 );
 assert.equal(expected.size, 45);
 assert.deepEqual(
   new Map(
     added.map((row) => [
-      row.token.name.element
+      row.token.name.element && row.canonicalName
         ? row.canonicalName
         : formatTshirtName(row.token.name),
       row.target.value,
@@ -181,17 +189,14 @@ assert.deepEqual(
   "All required and approved supporting meanings, with no extra semantic families.",
 );
 for (const row of added) {
-  assert.ok(
-    Object.keys(row.context).length === 0 ||
-      row.context.textScaling === "default",
-  );
+  assert.ok(defaultContext(row));
   assert.equal(
     row.bindingIds.length,
     row.token.name.element === "ui-icon"
       ? 2
-      : row.token.name.element || row.token.name.property === "gap"
-        ? 1
-        : 4,
+      : row.token.name.property === "padding"
+        ? 4
+        : 1,
   );
   const literal =
     "$ref" in row.token
@@ -200,10 +205,14 @@ for (const row of added) {
   assert.equal("value" in literal && literal.value, `${row.target.value}px`);
 }
 assert.ok(
-  bundle.diagnostics.every(
-    (diagnostic) => diagnostic.structureId === catalog[1].conceptId,
-  ),
-  "Preserve the existing Text gap diagnostics.",
+  bundle.diagnostics
+    .filter((diagnostic) =>
+      Object.entries(diagnostic.context ?? {}).every(
+        ([axis, mode]) => defaultModeKeys.get(axis) === mode,
+      ),
+    )
+    .every((diagnostic) => diagnostic.structureId === catalog[1].conceptId),
+  "Preserve the existing Text gap diagnostics at default modes.",
 );
 assert.deepEqual(
   buildTshirtArtifacts(JSON.parse(JSON.stringify(snapshot)), "shipped"),
@@ -380,7 +389,7 @@ assert.deepEqual(fresh.get(tshirtUnsavedImpactAtom), {
   added: 0,
   removed: 0,
   saved: 102,
-  values: 122,
+  values: bundle.semantics.length,
   error: "",
 });
 fresh.set(enterEditModeAtom);

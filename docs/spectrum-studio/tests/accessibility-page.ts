@@ -1,9 +1,6 @@
 // Copyright 2026 Adobe. All rights reserved.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import Accessibility from "../src/pages/Accessibility";
 import { resolveCategoryIcon } from "../src/features/icons/categoryIcons";
 
 assert.deepEqual(resolveCategoryIcon("accessibility"), {
@@ -25,9 +22,14 @@ const pageRoutes = readFileSync(
 );
 assert.match(pageRoutes, /import Accessibility from "\.\/Accessibility"/);
 assert.match(pageRoutes, /accessibility:\s*Accessibility,/);
+const page = readFileSync(
+  new URL("../src/pages/Accessibility.tsx", import.meta.url),
+  "utf8",
+);
+assert.match(page, /<PageHeader title="Accessibility" \/>/);
 assert.equal(
-  renderToStaticMarkup(createElement(Accessibility)),
-  "",
-  "The registered Accessibility page renders no placeholder content.",
+  page.match(/<[A-Z][A-Za-z]*/g)?.join(","),
+  "<PageHeader",
+  "The registered Accessibility page shows only its header, no placeholder content.",
 );
 console.log("Accessibility page, navigation badge and category icon pass.");
