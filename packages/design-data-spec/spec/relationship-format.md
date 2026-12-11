@@ -107,7 +107,7 @@ A relationship is identified, for a recipe, by `(scope.property, scope.attribute
 
 ## Context
 
-`context` is not only a description. so the string was once the identity key for recipes. Recipes no longer bind on it: a selector naming `context` is retired (SPEC-062). It remains a label (rules SPEC-067, SPEC-087 `derived` entries) and groups blocks in the spec sheet.
+`context` is not only a description: the string was once the identity key for recipes. Recipes no longer bind on it, and a selector naming `context` is retired (SPEC-062). It remains a label (rules SPEC-067, SPEC-087 `derived` entries) and groups blocks in the spec sheet.
 
 **Grammar.** A context is a *main word* with an optional parenthesised detail: `Spacing`, `Width (minimum)`, `Spacing (icon to label)`, `Non-semantic (Dot)`. The main word names the role of the value and **SHOULD** be a label or alias in [`registry/relationship-contexts.json`](../../design-data/registry/relationship-contexts.json) (rule SPEC-091, matched ignoring case and stray whitespace). A compound main word joins registered words with `and` or commas (`Background and border`, `Label, icon, and hold icon`). The detail is either an anatomy part (`Dot`, `icon to label`) or a qualifier (`semantic`, `minimum`). Text after the closing parenthesis is tolerated but is not part of the grammar.
 

@@ -703,7 +703,7 @@ fn catalog_export_platform_recipe_replaces_foundation_recipe() {
 /// h890.36.8 (GH #1866): `validate-manifest` reports a platform-owned recipe that binds a
 /// relationship the data does not have (MANIFEST-001), where it used to print "is valid".
 #[test]
-fn validate_manifest_reports_a_platform_recipe_binding_a_missing_context() {
+fn validate_manifest_reports_a_platform_recipe_binding_a_missing_attribute() {
     let project = tempfile::tempdir().expect("temp project dir");
     fs::write(
         project.path().join("manifest.json"),
@@ -827,6 +827,39 @@ fn validate_manifest_reports_a_nested_part_the_anatomy_does_not_link() {
         .code(1)
         .stderr(contains("MANIFEST-001 (validate-manifest)"))
         .stderr(contains("has no anatomy part 'item' with a `component`"));
+}
+
+/// A selector with neither `part` nor `between` is refused by the visual schema (its `anyOf`).
+#[test]
+fn an_extension_selector_naming_neither_part_nor_between_fails_schema_validation() {
+    let project = tempfile::tempdir().expect("temp project dir");
+    fs::write(
+        project.path().join("manifest.json"),
+        json!({"specVersion": "1.0.0-draft", "foundationVersion": "1.0.0", "platform": "fixture"})
+            .to_string(),
+    )
+    .unwrap();
+    fs::write(
+        project.path().join(".design-data.toml"),
+        format!(
+            "manifest = \"manifest.json\"\n[source]\ntype = \"path\"\nroot = \"{}\"\n",
+            repo_root().display()
+        ),
+    )
+    .unwrap();
+    let dir = project.path().join("extensions/visuals");
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(
+        dir.join("action-button.json"),
+        json!({"component": "action-button", "root": "container", "sizeScale": {"m": 100},
+            "parts": {"container": {"kind": "box", "props": {
+                "fill": {"relationship": {"property": "color", "attribute": "background"}}}}}})
+        .to_string(),
+    )
+    .unwrap();
+    design_data(project.path(), &["validate-manifest"])
+        .failure()
+        .stderr(contains("failed schema validation"));
 }
 
 /// `platform impact` still refuses a range that is not ordered. Context selectors in an

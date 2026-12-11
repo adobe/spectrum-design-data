@@ -771,7 +771,7 @@ rules:
       retired"), and so is one with neither `part` nor `between` ("names neither part nor
       between"), as the visual schema requires.
     assert: >
-      Every `{relationship: {...}}` selector in a visual recipe NOT name `context`, MUST name `part` or
+      Every `{relationship: {...}}` selector in a visual recipe MUST NOT name `context`, MUST name `part` or
       `between`, and MUST resolve to a relationship record whose `scope.component` is the recipe's
       component and whose `scope.property` and structured identity (`attribute`,
       `part`, `between`) match. A selector naming `context`, or neither `part` nor `between`, is an error. A structured selector that does not pin `ordinal` prefers records
