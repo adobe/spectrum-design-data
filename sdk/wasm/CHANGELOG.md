@@ -1,5 +1,38 @@
 # @adobe/design-data-wasm
 
+## 0.48.2
+
+### Patch Changes
+
+- [#2534](https://github.com/adobe/spectrum-design-data/pull/2534) [`c1eda60`](https://github.com/adobe/spectrum-design-data/commit/c1eda6013b91e2a7371e7c1c3b74b86a763db1fd) Thanks [@GarthDB](https://github.com/GarthDB)! - Draw the field-label static color.
+
+  The two `staticColor` label color records (white, black) now carry the `content` attribute and
+  pin `isDisabled` false, so the recipe picks the default neutral-subdued record unless
+  `staticColor` is set, and a disabled label keeps its disabled color. The recipe binding is
+  unchanged. `staticColor` leaves `notVisual`, because the recipe now reads it through those
+  records. Only `staticColor` white and black renders change (label and asterisk color); every
+  other option and state combination is byte-identical.
+
+  Source conflict, not confirmed by Design: React Spectrum S2 draws one
+  `transparent-overlay-1000` token for the static color, while these records still bind the
+  deprecated palette white and black. Spectrum Web Components gen 2 has no field-label static
+  color support.
+
+- [#2531](https://github.com/adobe/spectrum-design-data/pull/2531) [`a497e06`](https://github.com/adobe/spectrum-design-data/commit/a497e06405db4189b49b665fe73cb3a408b66a3f) Thanks [@GarthDB](https://github.com/GarthDB)! - Draw the radio-button error state in negative red.
+
+  The `isError` control color records now carry the `border` attribute and bind the semantic
+  negative tokens checkbox uses (`negative-content-color-default`, `-hover`, `-down`); three
+  new `background` records (selected plus error) draw the selected control's thick border in the
+  same reds. Default is negative 900; hover and down are negative 1000, one record per state.
+  All carry `isDisabled` false, so a disabled radio keeps its disabled color, and an invalid
+  selected radio overrides the emphasized accent.
+  `isError` leaves `notVisual`. Only `isError: true` renders change; every other option and
+  state combination is byte-identical.
+
+  Source conflict, not confirmed by Design: React Spectrum S2 turns the radio border negative
+  when invalid, while the Spectrum Web Components gen 2 radio draws no error border (invalid is
+  group level there). Keyboard focus keeps negative 900 here, while checkbox uses 1000.
+
 ## 0.48.1
 
 ### Patch Changes

@@ -427,6 +427,27 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.24.0",
+      "version": "3.0.5",
+      "bump": "patch",
+      "date": "2026-12-10",
+      "commit": "5dce15c49e3b11555088e46e4b0c3505f3d850bd",
+      "commits": [
+        {
+          "commit": "c1eda6013b91e2a7371e7c1c3b74b86a763db1fd",
+          "date": "2026-12-10",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2534,"title":"feat(design-data): draw the field-label static color","url":"https://github.com/adobe/spectrum-design-data/pull/2534"},
+          "entries": [
+            {"id":"c1eda601-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label and asterisk icon"],"scope":{"property":"color","options":{"isDisabled":false,"staticColor":"white"}},"record":"e686bf3e-019a-5e6f-bded-3682cec385e0","name":"color[isDisabled=?,staticColor=white]","fields":[{"path":"scope.options.isDisabled","after":false}]},
+            {"id":"c1eda601-1","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Label and asterisk icon"],"scope":{"property":"color","options":{"isDisabled":false,"staticColor":"white"}},"record":"e686bf3e-019a-5e6f-bded-3682cec385e0","name":"color[isDisabled=?,staticColor=white]","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"c1eda601-2","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label and asterisk icon"],"scope":{"property":"color","options":{"isDisabled":false,"staticColor":"black"}},"record":"2c96c59c-d7e0-5078-a80e-086be8626cfd","name":"color[isDisabled=?,staticColor=black]","fields":[{"path":"scope.options.isDisabled","after":false}]},
+            {"id":"c1eda601-3","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Label and asterisk icon"],"scope":{"property":"color","options":{"isDisabled":false,"staticColor":"black"}},"record":"2c96c59c-d7e0-5078-a80e-086be8626cfd","name":"color[isDisabled=?,staticColor=black]","fields":[{"path":"scope.attribute","after":"content"}]},
+            {"id":"c1eda601-4","kind":"visual","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"field-label/visual/notVisual","name":"notVisual","fields":[{"path":"notVisual","before":["labelPosition","staticColor"],"after":["labelPosition"]}]}
+          ]
+        }
+      ]
     }
   ]
 }
