@@ -11,7 +11,7 @@ globs: .changeset/*.md
 
 * Bump level: `patch` for a bug fix or packaging fix, `minor` for additive or validation-behavior changes, `major` for breaking changes.
 
-* The body is at most 20 lines: one intro sentence plus one bullet per changed artifact. Put rationale in the PR description.
+* The body is at most 20 lines: one intro sentence plus one bullet per changed artifact. Put rationale in the PR description. The pre-commit hook wraps changesets to 100 columns; the 20-line limit still needs trimming by hand.
 
 * Format:
 
