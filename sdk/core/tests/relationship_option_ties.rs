@@ -870,6 +870,31 @@ mod tests {
         );
     }
 
+    /// A record pinned to a stroke position serves only the selector with that position, so it
+    /// is not grouped with an unpinned record of the same identity.
+    #[test]
+    fn a_stroke_position_pin_separates_structured_groups() {
+        let r = |options: serde_json::Value, rf: &str| {
+            json!({"scope": {"property": "color", "attribute": "border", "part": "field",
+                "options": options}, "context": "Border", "$ref": rf})
+        };
+        let pinned = vec![
+            r(json!({"position": "inner", "isSelected": true}), "a"),
+            r(json!({"isDisabled": true}), "b"),
+        ];
+        let by = |rs: &[serde_json::Value]| {
+            super::tied_groups_by(&comp(), rs, super::by_structured_identity)
+                .0
+                .len()
+        };
+        assert_eq!(by(&pinned), 0);
+        let unpinned = vec![
+            r(json!({"isSelected": true}), "a"),
+            r(json!({"isDisabled": true}), "b"),
+        ];
+        assert_eq!(by(&unpinned), 1);
+    }
+
     #[test]
     fn selected_versus_disabled_with_different_tokens_ties() {
         let rs = vec![
