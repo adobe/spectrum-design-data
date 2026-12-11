@@ -803,7 +803,7 @@ fn without_entry_notes(value: &Value) -> (Value, Vec<String>) {
     let mut errors = Vec::new();
     let mut strip = |obj: &mut Map<String, Value>, at: &str| {
         if let Some(r) = obj.remove("reason") {
-            if !r.as_str().is_some_and(|s| !s.is_empty()) {
+            if r.as_str().is_none_or(str::is_empty) {
                 errors.push(format!("{at}reason must be a non-empty string"));
             }
         }

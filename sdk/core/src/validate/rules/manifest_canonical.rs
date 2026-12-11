@@ -285,7 +285,7 @@ impl ValidationRule for Rule012 {
             if let Some(i) = first {
                 out.push(diag(
                     self.id(),
-                    severity.clone(),
+                    severity,
                     format!("/overrides/{j}"),
                     format!(
                         "overrides[{j}] and overrides[{i}] both change '{target}'; a manifest \
@@ -313,7 +313,7 @@ impl ValidationRule for Rule012 {
             if let Some((_, i)) = seen.iter().find(|(u, _)| *u == uuid) {
                 out.push(diag(
                     self.id(),
-                    severity.clone(),
+                    severity,
                     format!("/extensions/relationships/{j}"),
                     format!(
                         "relationship entries {j} and {i} both change uuid {uuid}; keep one \
