@@ -1,5 +1,18 @@
 # @adobe/design-data-skill
 
+## 2.3.8
+
+### Patch Changes
+
+- [#2546](https://github.com/adobe/spectrum-design-data/pull/2546) [`b69def2`](https://github.com/adobe/spectrum-design-data/commit/b69def2ef90020be194f2a85fd616224a59b68a0) Thanks [@GarthDB](https://github.com/GarthDB)! - `design-data-component-tokens` now carries a relationship's `scope.attribute` into each
+  binding and keeps rows that differ only by attribute apart in the states view. Before,
+  a component's background and border rows merged, so one inherited the other's disabled
+  color. Rows and bindings gain an `attribute` field where the record has one. The skill's
+  `bindings` command keeps `attribute` on rows, no longer reads it as a state, and its
+  bundled snapshot is regenerated.
+- Updated dependencies [[`b69def2`](https://github.com/adobe/spectrum-design-data/commit/b69def2ef90020be194f2a85fd616224a59b68a0)]:
+  - @adobe/design-data-mcp@1.20.8
+
 ## 2.3.7
 
 ### Patch Changes

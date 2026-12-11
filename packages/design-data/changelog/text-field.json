@@ -1043,6 +1043,35 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.24.0",
+      "version": "4.3.0",
+      "bump": "minor",
+      "date": "2026-12-10",
+      "commit": "5dce15c49e3b11555088e46e4b0c3505f3d850bd",
+      "commits": [
+        {
+          "commit": "fe98f01a55c782df3217a082a11d059d6f79748d",
+          "date": "2026-12-10",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2540,"title":"fix(design-data): draw text-field and text-area placeholder in gray-600","url":"https://github.com/adobe/spectrum-design-data/pull/2540"},
+          "entries": [
+            {"id":"fe98f01a-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Label"],"scope":{"property":"color","options":null},"record":"8fefe0f0-3972-5eee-bbfd-f828d9c7f906","name":"color","fields":[{"path":"$ref","before":"7a058b23-341c-4dd3-83d8-358917277836","after":"e6a41088-a188-483c-b197-63ed3c70463d"}]},
+            {"id":"fe98f01a-1","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Label"],"scope":{"property":"color","options":null},"record":"caf6f83b-fb7f-54d2-967e-f046e28e5790","name":"color","fields":[],"after":"8880b8f1-7850-49ef-a7ab-fd4e16cb37a6"},
+            {"id":"fe98f01a-2","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Label"],"scope":{"property":"color","options":null},"record":"0d6d3bb8-040d-5ac4-b029-e9fb4cbf75d7","name":"color","fields":[],"after":"3ab25385-aece-42c4-af86-01ea97ed2455"}
+          ]
+        },
+        {
+          "commit": "3d26f6d50c7bd5f1d792667a3c454e8da2a763d3",
+          "date": "2026-12-10",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2543,"title":"fix(design-data): convert leftover text-color records to color with attribute","url":"https://github.com/adobe/spectrum-design-data/pull/2543"},
+          "entries": [
+            {"id":"3d26f6d5-0","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"color","options":null},"record":"d5f5d83c-5fca-5fb7-bdcc-fbd7ba07274c","name":"color","fields":[{"path":"context","before":"Background and border","after":"Text"}]},
+            {"id":"3d26f6d5-1","kind":"relationship","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":["Text"],"scope":{"property":"color","options":{"isDisabled":true}},"record":"4daa2663-9650-5da1-b12c-c3ddb16324cf","name":"color[isDisabled=?]","fields":[{"path":"context","before":"Background and border","after":"Text"}]}
+          ],
+          "metadata": {"count":2,"fields":["contextRole"]}
+        }
+      ]
     }
   ]
 }

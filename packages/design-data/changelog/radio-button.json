@@ -764,6 +764,40 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.24.0",
+      "version": "2.5.0",
+      "bump": "minor",
+      "date": "2026-12-10",
+      "commit": "5dce15c49e3b11555088e46e4b0c3505f3d850bd",
+      "commits": [
+        {
+          "commit": "a497e06405db4189b49b665fe73cb3a408b66a3f",
+          "date": "2026-12-10",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2531,"title":"feat(design-data): draw the radio-button error state as a negative control border","url":"https://github.com/adobe/spectrum-design-data/pull/2531"},
+          "entries": [
+            {"id":"a497e064-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Control"],"scope":{"property":"color","options":{"isDisabled":false,"isError":true}},"record":"eaf9d821-6fa3-5b7f-8fb1-873978555b9d","name":"color[isDisabled=?,isError=?]","fields":[{"path":"$ref","before":"0b469d2e-7c66-4188-b6bf-bbc379f75538","after":"2a1b0c71-c3a4-4f4c-a625-346e026853e5"},{"path":"scope.options.isDisabled","after":false}]},
+            {"id":"a497e064-1","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Control"],"scope":{"property":"color","options":{"isDisabled":false,"isError":true}},"record":"eaf9d821-6fa3-5b7f-8fb1-873978555b9d","name":"color[isDisabled=?,isError=?]","fields":[{"path":"scope.attribute","after":"border"}]},
+            {"id":"a497e064-2","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Control"],"scope":{"property":"color","options":{"isDisabled":false,"isError":true,"state":["hover"]}},"record":"6958ba2b-80e7-5204-a3e6-b1e604c56a19","name":"color[isDisabled=?,isError=?,state=?]","fields":[{"path":"$ref","before":"2ea616aa-e08f-47cb-a3b0-3d7a06bd6ec2","after":"ff90152d-86bf-4a34-9a7e-ede61966bda0"},{"path":"scope.options.isDisabled","after":false},{"path":"scope.options.state","after":["hover"]}]},
+            {"id":"a497e064-3","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Control"],"scope":{"property":"color","options":{"isDisabled":false,"isError":true,"state":["hover"]}},"record":"6958ba2b-80e7-5204-a3e6-b1e604c56a19","name":"color[isDisabled=?,isError=?,state=?]","fields":[{"path":"scope.attribute","after":"border"}]},
+            {"id":"a497e064-4","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Control"],"scope":{"property":"color","options":{"isDisabled":false,"isError":true,"state":["down"]}},"record":"4dcaf38d-f68b-5fd9-8c82-d42336884338","name":"color[isDisabled=?,isError=?,state=?]","fields":[],"after":"f760cc99-ebec-4d34-931e-5621aef995a0"},
+            {"id":"a497e064-5","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Control"],"scope":{"property":"color","options":{"isDisabled":false,"isError":true,"isSelected":true}},"record":"a16072f5-a0f2-5921-a964-59617030ea50","name":"color[isDisabled=?,isError=?,isSelected=?]","fields":[],"after":"2a1b0c71-c3a4-4f4c-a625-346e026853e5"},
+            {"id":"a497e064-6","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Control"],"scope":{"property":"color","options":{"isDisabled":false,"isError":true,"isSelected":true,"state":["hover"]}},"record":"5be90489-c398-5155-8348-822e0e444473","name":"color[isDisabled=?,isError=?,isSelected=?,state=?]","fields":[],"after":"ff90152d-86bf-4a34-9a7e-ede61966bda0"},
+            {"id":"a497e064-7","kind":"relationship","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":["Control"],"scope":{"property":"color","options":{"isDisabled":false,"isError":true,"isSelected":true,"state":["down"]}},"record":"ac89b28f-3920-5135-a986-9361595f2bf2","name":"color[isDisabled=?,isError=?,isSelected=?,state=?]","fields":[],"after":"f760cc99-ebec-4d34-931e-5621aef995a0"},
+            {"id":"a497e064-8","kind":"visual","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"radio-button/visual/notVisual","name":"notVisual","fields":[{"path":"notVisual","before":["isError"]}]}
+          ],
+          "metadata": {"count":2,"fields":["contextRole"]}
+        },
+        {
+          "commit": "83a6d2985f6ae0313fe2a7df965e5047632ac9b3",
+          "date": "2026-12-10",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2547,"title":"fix(design-data): remove duplicate radio-button disabled checked fill arm","url":"https://github.com/adobe/spectrum-design-data/pull/2547"},
+          "entries": [
+            {"id":"83a6d298-0","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"radio-button/visual/parts/control","name":"control","fields":[{"path":"props.fill","before":[{"relationship":{"property":"color","attribute":"background","part":"control"}},{"when":{"facets":{"checked":"checked","disabled":"true"}},"relationship":{"property":"color","attribute":"background","part":"control"},"priority":10}],"after":[{"relationship":{"property":"color","attribute":"background","part":"control"}}]}]}
+          ]
+        }
+      ]
     }
   ]
 }
