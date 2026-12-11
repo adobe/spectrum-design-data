@@ -6,11 +6,11 @@
   "sizeScale": {
     "m": 100
   },
-  "notVisual": ["actions", "isOpen", "showImage"],
+  "notVisual": ["actions", "isOpen"],
   "parts": {
     "container": {
       "kind": "box",
-      "children": ["title", "description", "button-group"],
+      "children": ["cover-image", "title", "description", "button-group"],
       "props": {
         "direction": {
           "value": "column"
@@ -36,12 +36,22 @@
             "part": "container"
           }
         },
-        "paddingBlockStart": {
-          "relationship": {
-            "property": "padding",
-            "part": "container"
+        "paddingBlockStart": [
+          {
+            "when": {
+              "options": {
+                "showImage": true
+              }
+            },
+            "value": 0
+          },
+          {
+            "relationship": {
+              "property": "padding",
+              "part": "container"
+            }
           }
-        },
+        ],
         "paddingBlockEnd": {
           "relationship": {
             "property": "padding",
@@ -156,7 +166,7 @@
           "relationship": {
             "property": "color",
             "part": "title",
-            "attribute": "background"
+            "attribute": "content"
           }
         },
         "overflow": {
@@ -198,7 +208,7 @@
           "relationship": {
             "property": "color",
             "part": "description",
-            "attribute": "background"
+            "attribute": "content"
           }
         },
         "overflow": {
@@ -220,6 +230,37 @@
             "property": "gap",
             "structure": "container",
             "size": "s"
+          }
+        }
+      }
+    },
+    "cover-image": {
+      "kind": "box",
+      "image": {
+        "fit": "cover"
+      },
+      "props": {
+        "fullBleed": {
+          "value": true
+        },
+        "height": {
+          "relationship": {
+            "property": "minimum-height",
+            "part": "cover-image"
+          }
+        },
+        "cornerRadiusStartStart": {
+          "token": {
+            "property": "corner-radius",
+            "state": "default",
+            "size": "l"
+          }
+        },
+        "cornerRadiusStartEnd": {
+          "token": {
+            "property": "corner-radius",
+            "state": "default",
+            "size": "l"
           }
         }
       }

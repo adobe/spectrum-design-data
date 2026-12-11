@@ -201,6 +201,11 @@
       "type": "boolean",
       "default": false,
       "description": "Whether the rendered item is disabled. Per-item in a data-driven component is items[].isDisabled."
+    },
+    "isFocusVisible": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the item shows the keyboard focus ring. Per item it is items[].state set to keyboard-focus."
     }
   },
   "slots": [
@@ -250,7 +255,9 @@
       "name": "focus-indicator",
       "description": "Outline drawn around the focused tab.",
       "presentWhen": {
-        "states": ["keyboard-focus"]
+        "options": {
+          "isFocusVisible": true
+        }
       }
     }
   ],

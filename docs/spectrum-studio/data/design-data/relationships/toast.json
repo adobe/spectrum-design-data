@@ -370,7 +370,8 @@
     "scope": {
       "component": "toast",
       "part": "text",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Text and icon",
     "contextRole": ["label", "icon"],
@@ -381,7 +382,8 @@
     "scope": {
       "component": "toast",
       "part": "icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Text and icon",
     "contextRole": ["label", "icon"],

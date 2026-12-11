@@ -129,7 +129,9 @@ assert.deepEqual(
 assert.deepEqual(
   listItem.properties
     .filter(
-      (binding) => binding.$ref === "8f8c380e-aed9-8c8e-bf16-5c321838ada3",
+      (binding) =>
+        "$ref" in binding &&
+        binding.$ref === "8f8c380e-aed9-8c8e-bf16-5c321838ada3",
     )
     .map((binding) => binding.id),
   [

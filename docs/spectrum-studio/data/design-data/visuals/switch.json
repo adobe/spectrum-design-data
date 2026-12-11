@@ -7,7 +7,7 @@
   "notVisual": ["isReadOnly"],
   "derived": [
     {
-      "context": "Spacing (top edge to control)",
+      "context": "Spacing (top edge to track)",
       "property": "space-between",
       "part": "track",
       "from": "(height - label.lineHeight) / 2"
@@ -38,7 +38,7 @@
         "gap": {
           "relationship": {
             "property": "space-between",
-            "between": { "from": "control", "to": "label" }
+            "between": { "from": "track", "to": "label" }
           }
         },
         "pressDifference": {
@@ -78,49 +78,52 @@
           "relationship": { "property": "corner-radius", "part": "track" },
           "relativeTo": "height"
         },
-        "strokeWidth": {
-          "relationship": { "property": "border-width", "part": "track" }
-        },
-        "fill": [
+        "strokeWidth": [
           {
-            "relationship": { "property": "color", "part": "track" }
+            "relationship": { "property": "border-width", "part": "track" }
           },
           {
             "when": { "facets": { "checked": "checked" } },
-            "relationship": { "property": "background-color", "part": "track" }
+            "value": 0,
+            "priority": 1
+          }
+        ],
+        "fill": [
+          {
+            "relationship": {
+              "property": "color",
+              "attribute": "background",
+              "part": "track"
+            }
           },
           {
             "when": {
               "options": { "isEmphasized": true },
               "facets": { "checked": "checked" }
             },
-            "relationship": { "property": "content-color", "part": "track" }
+            "relationship": {
+              "property": "color",
+              "attribute": "background",
+              "part": "track"
+            }
           },
           {
             "when": { "facets": { "checked": "checked", "disabled": "true" } },
-            "relationship": { "property": "background-color", "part": "track" },
+            "relationship": {
+              "property": "color",
+              "attribute": "background",
+              "part": "track"
+            },
             "priority": 10
           }
         ],
         "stroke": [
           {
-            "relationship": { "property": "border-color", "part": "track" }
-          },
-          {
-            "when": { "facets": { "checked": "checked" } },
-            "relationship": { "property": "background-color", "part": "track" }
-          },
-          {
-            "when": {
-              "options": { "isEmphasized": true },
-              "facets": { "checked": "checked" }
-            },
-            "relationship": { "property": "content-color", "part": "track" }
-          },
-          {
-            "when": { "facets": { "checked": "checked", "disabled": "true" } },
-            "relationship": { "property": "background-color", "part": "track" },
-            "priority": 11
+            "relationship": {
+              "property": "color",
+              "attribute": "border",
+              "part": "track"
+            }
           }
         ]
       }
@@ -148,16 +151,11 @@
         ],
         "fill": [
           {
-            "relationship": { "property": "background-color", "part": "handle" }
-          },
-          {
-            "when": { "facets": { "checked": "checked" } },
-            "relationship": { "property": "color", "part": "track" }
-          },
-          {
-            "when": { "facets": { "checked": "checked", "disabled": "true" } },
-            "relationship": { "property": "color", "part": "track" },
-            "priority": 11
+            "relationship": {
+              "property": "color",
+              "attribute": "background",
+              "part": "handle"
+            }
           }
         ]
       }
@@ -185,7 +183,11 @@
         },
         "color": [
           {
-            "relationship": { "property": "content-color", "part": "label" }
+            "relationship": {
+              "property": "color",
+              "attribute": "content",
+              "part": "label"
+            }
           }
         ]
       }

@@ -26,6 +26,7 @@ const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const COPIED_ENTRIES = [
   "dataset.json",
   "naming-exceptions.json",
+  "behaviors",
   "components",
   "fields",
   "guidelines",

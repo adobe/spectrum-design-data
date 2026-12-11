@@ -1790,10 +1790,11 @@
     "scope": {
       "component": "text-field",
       "part": "field",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Text",
+    "contextRole": ["label"],
     "$ref": "7a058b23-341c-4dd3-83d8-358917277836",
     "uuid": "d5f5d83c-5fca-5fb7-bdcc-fbd7ba07274c"
   },
@@ -1880,7 +1881,8 @@
     "scope": {
       "component": "text-field",
       "part": "value",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1891,7 +1893,11 @@
     "scope": {
       "component": "text-field",
       "part": "value",
-      "property": "content-color"
+      "property": "color",
+      "options": {
+        "state": ["hover"]
+      },
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1902,8 +1908,11 @@
     "scope": {
       "component": "text-field",
       "part": "value",
-      "property": "content-color",
-      "options": { "state": ["focus", "hover"] }
+      "property": "color",
+      "options": {
+        "state": ["focus", "hover"]
+      },
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1914,8 +1923,11 @@
     "scope": {
       "component": "text-field",
       "part": "value",
-      "property": "content-color",
-      "options": { "state": ["focus"] }
+      "property": "color",
+      "options": {
+        "state": ["focus"]
+      },
+      "attribute": "content"
     },
     "context": "Value",
     "contextRole": ["value"],
@@ -1926,7 +1938,8 @@
     "scope": {
       "component": "text-field",
       "part": "error-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Alert icon",
     "contextRole": ["icon"],
@@ -1937,7 +1950,8 @@
     "scope": {
       "component": "text-field",
       "part": "error-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Alert icon",
     "contextRole": ["icon"],
@@ -1948,7 +1962,8 @@
     "scope": {
       "component": "text-field",
       "part": "error-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Alert icon",
     "contextRole": ["icon"],
@@ -1959,7 +1974,8 @@
     "scope": {
       "component": "text-field",
       "part": "validation-marker",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Positive icon",
     "contextRole": ["icon"],
@@ -1970,7 +1986,8 @@
     "scope": {
       "component": "text-field",
       "part": "validation-marker",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Positive icon",
     "contextRole": ["icon"],
@@ -1981,7 +1998,8 @@
     "scope": {
       "component": "text-field",
       "part": "validation-marker",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Positive icon",
     "contextRole": ["icon"],
@@ -1992,7 +2010,11 @@
     "scope": {
       "component": "text-field",
       "part": "field",
-      "property": "color"
+      "property": "color",
+      "options": {
+        "isDisabled": true
+      },
+      "attribute": "border"
     },
     "context": "Disabled",
     "contextRole": ["state"],
@@ -2003,13 +2025,14 @@
     "scope": {
       "component": "text-field",
       "part": "field",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "isDisabled": true
-      }
+      },
+      "attribute": "content"
     },
-    "context": "Background and border",
-    "contextRole": ["background", "border"],
+    "context": "Text",
+    "contextRole": ["label"],
     "$ref": "8bf69fd3-1462-49b9-a78a-cc2f03380823",
     "uuid": "4daa2663-9650-5da1-b12c-c3ddb16324cf"
   },
@@ -2017,7 +2040,8 @@
     "scope": {
       "component": "text-field",
       "part": "focus-indicator",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Focus ring",
     "contextRole": ["focus"],
@@ -2028,7 +2052,8 @@
     "scope": {
       "component": "text-field",
       "part": "leading-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Leading icon",
     "contextRole": ["icon"],
@@ -2039,7 +2064,8 @@
     "scope": {
       "component": "text-field",
       "part": "leading-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Leading icon",
     "contextRole": ["icon"],
@@ -2050,7 +2076,8 @@
     "scope": {
       "component": "text-field",
       "part": "leading-icon",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Leading icon",
     "contextRole": ["icon"],
@@ -2491,12 +2518,37 @@
     "scope": {
       "component": "text-field",
       "part": "placeholder",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
-    "$ref": "7a058b23-341c-4dd3-83d8-358917277836",
+    "$ref": "e6a41088-a188-483c-b197-63ed3c70463d",
     "uuid": "8fefe0f0-3972-5eee-bbfd-f828d9c7f906"
+  },
+  {
+    "scope": {
+      "component": "text-field",
+      "part": "placeholder",
+      "property": "color",
+      "attribute": "content"
+    },
+    "context": "Label",
+    "contextRole": ["label"],
+    "$ref": "8880b8f1-7850-49ef-a7ab-fd4e16cb37a6",
+    "uuid": "caf6f83b-fb7f-54d2-967e-f046e28e5790"
+  },
+  {
+    "scope": {
+      "component": "text-field",
+      "part": "placeholder",
+      "property": "color",
+      "attribute": "content"
+    },
+    "context": "Label",
+    "contextRole": ["label"],
+    "$ref": "3ab25385-aece-42c4-af86-01ea97ed2455",
+    "uuid": "0d6d3bb8-040d-5ac4-b029-e9fb4cbf75d7"
   },
   {
     "scope": {

@@ -665,9 +665,7 @@
       "part": "container",
       "property": "color",
       "attribute": "border",
-      "options": {
-        "object": "border"
-      }
+      "object": "border"
     },
     "context": "Border",
     "contextRole": ["border"],
@@ -1807,11 +1805,12 @@
   {
     "scope": {
       "component": "avatar",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "image": "initials"
       },
-      "part": "initials"
+      "part": "initials",
+      "attribute": "content"
     },
     "context": "Label",
     "contextRole": ["label"],
@@ -1821,11 +1820,12 @@
   {
     "scope": {
       "component": "avatar",
-      "property": "content-color",
+      "property": "color",
       "options": {
         "image": "guest"
       },
-      "part": "guest-icon"
+      "part": "guest-icon",
+      "attribute": "content"
     },
     "context": "Icon",
     "contextRole": ["icon"],

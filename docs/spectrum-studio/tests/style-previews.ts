@@ -632,7 +632,7 @@ const registeredIndices = original.taxonomy!.terms.filter((term) =>
 );
 for (const mode of indexAxis.modes) {
   const field = indexFields.get(mode.name)!;
-  assert(field, `There is a field labelled only ${mode.name}.`);
+  assert(field, `There is a field labeled only ${mode.name}.`);
   assert.equal(field.label, undefined);
   assert.equal(field.isDisabled, false);
   assert.equal(field.isRequired, true);

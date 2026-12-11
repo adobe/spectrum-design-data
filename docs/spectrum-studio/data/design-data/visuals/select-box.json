@@ -291,8 +291,9 @@
             }
           },
           "relationship": {
-            "property": "content-color",
-            "part": "label"
+            "property": "color",
+            "part": "label",
+            "attribute": "content"
           }
         }
       }

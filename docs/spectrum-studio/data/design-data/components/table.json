@@ -144,6 +144,26 @@
       "default": false,
       "description": "If true, table columns can be sorted."
     },
+    "sortDirection": {
+      "type": "string",
+      "default": "none",
+      "description": "The direction a sorted column is sorted in. Maps to aria-sort.",
+      "values": [
+        { "value": "ascending" },
+        { "value": "descending" },
+        { "value": "none" }
+      ]
+    },
+    "selectionMode": {
+      "type": "string",
+      "default": "none",
+      "description": "Defines how many items can be selected at once.",
+      "values": [
+        { "value": "none" },
+        { "value": "single" },
+        { "value": "multiple" }
+      ]
+    },
     "columns": {
       "type": "array",
       "description": "An array of column definitions for the table.",

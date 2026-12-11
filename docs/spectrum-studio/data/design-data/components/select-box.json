@@ -118,7 +118,18 @@
       "name": "container",
       "description": "Bordered card that holds the content.",
       "required": true,
-      "contains": ["illustration", "label", "description", "checkbox"]
+      "contains": [
+        "content",
+        "illustration",
+        "label",
+        "description",
+        "checkbox"
+      ]
+    },
+    {
+      "name": "content",
+      "description": "Content frame (Figma Content frame, Text frame) inside the container. The container's edge padding is measured to it.",
+      "required": true
     },
     {
       "name": "illustration",
@@ -147,7 +158,7 @@
   "anatomyReview": {
     "status": "reviewed",
     "reviewedIn": "1.0.0-draft",
-    "notes": "Figma S2 Web (Content frame, Text frame; checkbox is a property) and React Spectrum S2 SelectBox. Hover is a visual state, not a part. The state selected is dropped: the option isSelected covers it (A8 local call). multiple belongs to a select-box-group component that does not exist yet (gap bead), so the option stays here until it does."
+    "notes": "Figma S2 Web (Content frame, Text frame; checkbox is a property) and React Spectrum S2 SelectBox. Hover is a visual state, not a part. The state selected is dropped: the option isSelected covers it (A8 local call). multiple belongs to a select-box-group component that does not exist yet (gap bead), so the option stays here until it does. The content part (Figma Content frame, Text frame) was added as decided in the December anatomy audit: the live edge-to-content spacing records measure to it. It is a frame with no recipe entry of its own: the recipe draws the children directly in the container, so they stay in the container's contains list."
   },
   "states": [
     {

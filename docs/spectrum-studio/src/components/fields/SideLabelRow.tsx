@@ -17,14 +17,14 @@ export interface SideLabelRowProps {
   /** Receives the label's id so the control can use `aria-labelledby`. */
   children: (labelId: string) => ReactNode;
   size?: FieldLabelSize;
-  /** Same options as side-labelled fields; defaults to equal columns. */
+  /** Same options as side-labeled fields; defaults to equal columns. */
   labelWidth?: LabelWidth;
   isDisabled?: boolean;
 }
 
 /**
  * Side label for controls without a built-in label (button groups), laid out
- * with the same grid as side-labelled Pickers and fields.
+ * with the same grid as side-labeled Pickers and fields.
  */
 export function SideLabelRow({
   label,

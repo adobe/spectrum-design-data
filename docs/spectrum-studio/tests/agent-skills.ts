@@ -21,6 +21,7 @@ import {
 import {
   INTERACTION_COLORS_RULE_ID,
   type ConditionalRule,
+  type TokenOffsetOutcome,
 } from "../src/features/logic/model";
 import { availableSwitcherView } from "../src/state/view/viewSwitcher";
 import { editModeAtom } from "../src/state/view/editMode";
@@ -136,7 +137,7 @@ assert.deepEqual(generate(reordered), baseline);
 
 // Changing a rule changes only the states guidance.
 const offset = createDefaultSnapshot();
-interactionRule(offset).branches[0].then.offset = -2;
+(interactionRule(offset).branches[0].then as TokenOffsetOutcome).offset = -2;
 const offsetSkill = color(generate(offset));
 assert.notEqual(offsetSkill.fingerprint, colorSkill.fingerprint);
 assert.match(

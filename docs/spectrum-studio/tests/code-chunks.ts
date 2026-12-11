@@ -46,6 +46,7 @@ const balanced = (html: string) => {
   assert.equal(depth, 0);
 };
 const fixtures: Record<CodeLanguage, string> = {
+  markdown: `${"# Heading with <script>&\n\n- item `code`\n".repeat(110)}`,
   css: `/* ${"multiline comment\n".repeat(110)} */\n:root { --value: "<script>&"; }\n`,
   javascript: `const text = \`${"template line\n".repeat(110)}\`;\nconsole.log(text < "z" && true);\n`,
   typescript: `${"interface Value { name: string; }\n".repeat(110)}const x: Value = { name: "<img>" };\n`,

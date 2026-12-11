@@ -12,7 +12,6 @@
     "component-options-editor:test",
     "component-options-editor:build",
     "component-options-editor:validate",
-    "spectrum-studio:test",
     "root:test",
     "root:ai-check",
     "root:check-us-spelling",
@@ -63,6 +62,7 @@
     "sdk-wasm-visual:test",
     "sdk-wasm-behavior:test"
   ],
+  "rustStudio": ["spectrum-studio:test"],
   "excludedFromCI": [
     "sdk-wasm-visual:build",
     "sdk-wasm-behavior:build",
@@ -109,6 +109,10 @@
     "viewer:resolve",
     "visualizer:build",
     "visualizer:typescript",
-    "sdk:shadcn-registry"
+    "sdk:shadcn-registry",
+    "sdk:value-resolution-test",
+    "sdk-wasm:test-resolution",
+    "sdk-wasm:test-source",
+    "sdk-wasm:test-build-tool"
   ]
 }

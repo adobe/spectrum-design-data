@@ -307,6 +307,8 @@ try {
     for (const target of [
       ...ciTargets.node,
       ...ciTargets.rust,
+      ...ciTargets.rustIntegration,
+      ...ciTargets.rustStudio,
       ...ciTargets.excludedFromCI,
     ]) {
       const [project, task] = target.split(":");
@@ -317,7 +319,7 @@ try {
     }
     writeFileSync(
       join(bin, "moon"),
-      `#!/usr/bin/env node\n// Copyright 2026 Adobe. All rights reserved.\nif(JSON.stringify(process.argv.slice(2))!==JSON.stringify(['query','tasks','--json']))process.exit(64);\nconsole.log(${JSON.stringify(JSON.stringify({ tasks }))});\n`,
+      `#!/usr/bin/env node\n// Copyright 2026 Adobe. All rights reserved.\nif(JSON.stringify(process.argv.slice(2))!==JSON.stringify(['query','tasks']))process.exit(64);\nconsole.log(${JSON.stringify(JSON.stringify({ tasks }))});\n`,
       { mode: 0o700 },
     );
     const guard = spawnSync(
@@ -332,7 +334,8 @@ try {
     );
     assert.equal(guard.status, 0, guard.stdout + guard.stderr);
   }
-  assert(ciTargets.node.includes("spectrum-studio:test"));
+  assert(ciTargets.rustStudio.includes("spectrum-studio:test"));
+  assert(!ciTargets.node.includes("spectrum-studio:test"));
   for (const duplicate of ["typecheck", "lint", "build"])
     assert(!ciTargets.node.includes(`spectrum-studio:${duplicate}`));
   for (const id of [
@@ -359,7 +362,9 @@ try {
           check.args.includes(`tests/${file}`) &&
           !check.id.startsWith("test-types-") &&
           !check.env?.COLOR_OPACITY_SDK_TESTS &&
-          !check.args.includes("--sizing-only"),
+          !check.args.includes("--sizing-only") &&
+          !check.args.includes("--reference") &&
+          !check.args.includes("--wasm"),
       ).length,
       1,
       `${file} has exactly one ordinary execution.`,

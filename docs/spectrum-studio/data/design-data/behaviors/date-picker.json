@@ -1,0 +1,287 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "date-picker",
+  "extends": ["interactive"],
+  "state": ["isDisabled", "isReadOnly", "isOpen"],
+  "facets": {
+    "disabled": {
+      "from": "isDisabled",
+      "values": {
+        "false": false,
+        "true": true
+      }
+    },
+    "open": {
+      "from": "isOpen",
+      "values": {
+        "false": false,
+        "true": true
+      }
+    },
+    "readOnly": {
+      "from": "isReadOnly",
+      "values": {
+        "false": false,
+        "true": true
+      }
+    }
+  },
+  "composes": {
+    "calendar": {
+      "component": "calendar"
+    }
+  },
+  "overlay": {
+    "modal": false,
+    "initialFocus": {
+      "part": "calendar.day-grid"
+    },
+    "restoreFocus": true
+  },
+  "parts": {
+    "container": {
+      "role": "group",
+      "focus": "none"
+    },
+    "in-field-button": {
+      "role": "button",
+      "focus": "tab-stop",
+      "press": "activate"
+    },
+    "popover": {
+      "role": "dialog",
+      "focus": "none",
+      "handles": ["dismiss", "press-outside"]
+    }
+  },
+  "semantics": {
+    "in-field-button": {
+      "open": {
+        "ariaState": "aria-expanded",
+        "map": {
+          "false": "false",
+          "true": "true"
+        }
+      },
+      "haspopup": {
+        "ariaState": "aria-haspopup",
+        "value": "dialog"
+      }
+    }
+  },
+  "transitions": [
+    {
+      "on": "activate",
+      "guard": {
+        "all": [
+          {
+            "facet": "disabled",
+            "is": "false"
+          },
+          {
+            "facet": "readOnly",
+            "is": "false"
+          }
+        ]
+      },
+      "do": {
+        "toggle": "isOpen"
+      },
+      "emit": "change"
+    },
+    {
+      "on": "dismiss",
+      "guard": {
+        "facet": "open",
+        "is": "true"
+      },
+      "do": {
+        "set": {
+          "isOpen": false
+        }
+      },
+      "emit": "change"
+    },
+    {
+      "on": "press-outside",
+      "guard": {
+        "facet": "open",
+        "is": "true"
+      },
+      "do": {
+        "set": {
+          "isOpen": false
+        }
+      },
+      "emit": "change"
+    },
+    {
+      "on": "calendar.change",
+      "guard": {
+        "facet": "open",
+        "is": "true"
+      },
+      "do": {
+        "set": {
+          "isOpen": false
+        }
+      },
+      "emit": "change"
+    }
+  ],
+  "collection": {
+    "slot": "default",
+    "item": {
+      "extends": ["range"],
+      "state": ["isDisabled", "isReadOnly", "value", "minValue", "maxValue"],
+      "facets": {
+        "hasValue": {
+          "from": "value",
+          "values": {
+            "false": [null]
+          },
+          "otherwise": "true"
+        },
+        "readOnly": {
+          "from": "isReadOnly",
+          "values": {
+            "false": false,
+            "true": true
+          }
+        }
+      },
+      "parts": {
+        "segment": {
+          "role": "spinbutton",
+          "focus": "tab-stop"
+        }
+      },
+      "range": {
+        "value": "value",
+        "min": "minValue",
+        "max": "maxValue",
+        "wrap": "inclusive"
+      },
+      "transitions": [
+        {
+          "on": "increment",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": { "set": {} }
+        },
+        {
+          "on": "decrement",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": { "set": {} }
+        },
+        {
+          "on": "increment-page",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": { "set": {} }
+        },
+        {
+          "on": "decrement-page",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": { "set": {} }
+        },
+        {
+          "on": "set-min",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": { "set": {} }
+        },
+        {
+          "on": "set-max",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": { "set": {} }
+        },
+        {
+          "on": "move",
+          "guard": {
+            "facet": "readOnly",
+            "is": "true"
+          },
+          "do": { "set": {} }
+        },
+        {
+          "on": "clear",
+          "guard": {
+            "all": [
+              {
+                "facet": "disabled",
+                "is": "false"
+              },
+              {
+                "facet": "readOnly",
+                "is": "false"
+              },
+              {
+                "facet": "hasValue",
+                "is": "true"
+              }
+            ]
+          },
+          "do": {
+            "set": {
+              "value": null
+            }
+          },
+          "emit": "change"
+        }
+      ]
+    },
+    "traversal": {
+      "wrap": false,
+      "first": false,
+      "last": false
+    }
+  },
+  "wcag": [
+    {
+      "criterion": "2.1.1",
+      "level": "A",
+      "title": "Keyboard"
+    },
+    {
+      "criterion": "2.4.3",
+      "level": "A",
+      "title": "Focus Order"
+    },
+    {
+      "criterion": "4.1.2",
+      "level": "A",
+      "title": "Name, Role, Value"
+    }
+  ],
+  "relations": [
+    {
+      "from": {
+        "part": "in-field-button"
+      },
+      "kind": "controls",
+      "to": {
+        "part": "popover"
+      },
+      "when": {
+        "facet": "open",
+        "is": "true"
+      }
+    }
+  ]
+}

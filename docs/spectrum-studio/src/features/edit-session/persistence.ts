@@ -145,7 +145,8 @@ export function initializeAuthoringPersistence(
           version === 29 ||
           version === 30 ||
           version === 31 ||
-          version === 32
+          version === 32 ||
+          version === 33
         )
           return value;
         if (version === 18) {

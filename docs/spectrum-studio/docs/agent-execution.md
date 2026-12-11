@@ -52,8 +52,8 @@ Full graph refresh requires separate explicit approval.
 types, lint, tests, SDK/analysis checks and builds. It is not a local default.
 Moon's CI test task runs this inventory once instead of separately repeating
 Studio's type-check, lint and build tasks.
-The Node CI execution step has a 90-minute outer timeout so the supervised
-profile can stop and report before the CI host terminates the job.
+The dedicated `Rust (Studio)` CI job has a 90-minute outer timeout so the
+supervised profile can stop and report before the CI host terminates the job.
 
 `pnpm typecheck`, `pnpm lint` and `pnpm build` also use the runner and need explicit
 local scope/heavy approval. Local typing no longer builds the SDK first, and
@@ -94,7 +94,7 @@ authorize retries.
 
 In CI (`CI=true` with the CI profile), the existing comprehensive budget remains
 240 seconds per check, 3,600 seconds per selection, 48 processes and the smaller
-of 2 GiB or 15% of physical memory. Selecting the CI profile locally does not
+of 4 GiB or 25% of physical memory. Selecting the CI profile locally does not
 raise the local budget.
 These are safety cutoffs, not measured performance targets or completion estimates.
 

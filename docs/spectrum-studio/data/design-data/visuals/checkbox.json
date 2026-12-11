@@ -13,7 +13,7 @@
   "impliesState": { "isIndeterminate": "selected" },
   "derived": [
     {
-      "context": "Spacing (top edge to control)",
+      "context": "Spacing (top edge to box)",
       "property": "space-between",
       "part": "box",
       "from": "(height - label.lineHeight) / 2"
@@ -49,7 +49,7 @@
         "gap": {
           "relationship": {
             "property": "space-between",
-            "between": { "from": "control", "to": "label" }
+            "between": { "from": "box", "to": "label" }
           }
         },
         "pressDifference": {
@@ -124,29 +124,19 @@
             "priority": 1
           }
         ],
-        "fill": [
-          {
-            "relationship": { "property": "color", "part": "box" }
-          },
-          {
-            "when": {
-              "options": {
-                "isSelected": true
-              }
-            },
-            "relationship": { "property": "background-color", "part": "box" }
-          },
-          {
-            "when": {
-              "facets": {
-                "checked": "indeterminate"
-              }
-            },
-            "relationship": { "property": "background-color", "part": "box" }
+        "fill": {
+          "relationship": {
+            "property": "color",
+            "attribute": "background",
+            "part": "box"
           }
-        ],
+        },
         "stroke": {
-          "relationship": { "property": "content-color", "part": "box" }
+          "relationship": {
+            "property": "color",
+            "attribute": "border",
+            "part": "box"
+          }
         }
       }
     },
@@ -226,7 +216,11 @@
           }
         ],
         "color": {
-          "relationship": { "property": "color", "part": "box" }
+          "relationship": {
+            "property": "color",
+            "attribute": "content",
+            "part": "checkmark"
+          }
         }
       }
     },
@@ -306,7 +300,11 @@
           }
         ],
         "color": {
-          "relationship": { "property": "color", "part": "box" }
+          "relationship": {
+            "property": "color",
+            "attribute": "content",
+            "part": "dash"
+          }
         }
       }
     },
@@ -332,7 +330,11 @@
           "relationship": { "property": "font-weight", "part": "label" }
         },
         "color": {
-          "relationship": { "property": "content-color", "part": "label" }
+          "relationship": {
+            "property": "color",
+            "attribute": "content",
+            "part": "label"
+          }
         }
       }
     },

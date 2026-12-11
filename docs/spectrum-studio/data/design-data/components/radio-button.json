@@ -38,6 +38,7 @@
   "options": {
     "isSelected": { "type": "boolean", "default": false },
     "isEmphasized": { "type": "boolean", "default": false },
+    "isError": { "type": "boolean", "default": false },
     "isDisabled": { "type": "boolean", "default": false },
     "size": {
       "type": "string",

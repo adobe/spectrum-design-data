@@ -59,9 +59,7 @@ export const HomeNavigation: Story = {
     const nav = within(canvas.getByRole("navigation", { name: "Navigation" }));
     const currentPage = canvas.getByTestId("active-page");
     await expect(currentPage).toHaveTextContent("rules");
-    await expect(
-      nav.queryByRole("link", { name: "Home", exact: true }),
-    ).toBeNull();
+    await expect(nav.queryByRole("link", { name: "Home" })).toBeNull();
     await userEvent.click(home);
     await expect(currentPage).toHaveTextContent("home");
     await expect(nav.queryByRole("link", { current: "page" })).toBeNull();

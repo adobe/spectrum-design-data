@@ -196,7 +196,7 @@
           "relationship": {
             "property": "color",
             "part": "title",
-            "attribute": "background"
+            "attribute": "content"
           }
         },
         "overflow": {
@@ -238,7 +238,7 @@
           "relationship": {
             "property": "color",
             "part": "description",
-            "attribute": "background"
+            "attribute": "content"
           }
         },
         "overflow": {

@@ -169,7 +169,8 @@
     "scope": {
       "component": "code",
       "part": "text",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Text",
     "contextRole": ["label"],

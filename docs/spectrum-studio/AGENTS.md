@@ -35,6 +35,11 @@ limits, hook activation and coverage gaps. Native supervision is not a hard OS
 memory boundary and does not contain the desktop runtime or built-in indexing.
 Do not claim automatic enforcement unless the installed client passes the probe.
 
+Before you finish, confirm every standard check your changes triggered has run (Working
+rule 3 and the `verify-change` skill's "Standard checks" table own the commands; the
+`design-data-snapshot` check already runs `design-data validate-dataset` on the copy). Report
+any you skipped. These are quick checks; they do not replace the CI profile.
+
 ## Monorepo context
 
 This package lives at `docs/spectrum-studio` in the `adobe/spectrum-design-data` monorepo. It is private (`@adobe/spectrum-studio`, never published) and is ignored by changesets. The root `AGENTS.md` rules apply here (pnpm only, moon for tasks, conventional commits, a `Copyright YYYY Adobe. All rights reserved.` header on new files). These package-level exceptions are deliberate:

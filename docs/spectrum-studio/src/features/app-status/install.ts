@@ -61,7 +61,7 @@ export interface InstallEnvironment {
     matches: boolean;
     addEventListener?: (type: "change", listener: () => void) => void;
   };
-  navigator: { standalone?: boolean };
+  navigator: Partial<Navigator> & { standalone?: boolean };
   location: Pick<Location, "hash" | "pathname" | "search">;
   history: Pick<History, "replaceState" | "state">;
 }

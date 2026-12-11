@@ -72,7 +72,7 @@ function CardFixture({
         }
         onPublishingChange={(hideFromPublishing) => {
           patch({ hideFromPublishing });
-          args.onPublishingChange(hideFromPublishing);
+          args.onPublishingChange?.(hideFromPublishing);
         }}
         nameField={
           <TextField

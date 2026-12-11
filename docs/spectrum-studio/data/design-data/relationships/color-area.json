@@ -177,9 +177,7 @@
       "part": "container",
       "property": "color",
       "attribute": "border",
-      "options": {
-        "object": "border"
-      }
+      "object": "border"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/alias.json",
     "$ref": "dbe6ded6-404a-4011-9a64-d2375eca73d3",
@@ -193,9 +191,7 @@
       "component": "color-area",
       "part": "container",
       "property": "opacity",
-      "options": {
-        "object": "border"
-      }
+      "object": "border"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/opacity.json",
     "value": "0.1",

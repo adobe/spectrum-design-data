@@ -19,6 +19,7 @@
     "formulas": "ChartTrend",
     "rules": "Prototyping",
     "formatting": "Ruler",
+    "pages": "FileText",
     "modes": "Filters",
     "presets": "ColorHarmony",
     "registry": "NamingOrder",
@@ -106,6 +107,8 @@
     "source.token": "tokens",
     "source.semantic-token": "tokens",
     "source.compatibility-alias": "tokens",
-    "source.component": "components"
+    "source.component": "components",
+    "source.icons-scale": "icons",
+    "source.page-description": "pages"
   }
 }

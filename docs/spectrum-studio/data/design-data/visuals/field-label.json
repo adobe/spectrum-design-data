@@ -4,7 +4,7 @@
   "component": "field-label",
   "root": "container",
   "sizeScale": { "s": 75, "m": 100, "l": 200, "xl": 300 },
-  "notVisual": ["labelPosition", "staticColor"],
+  "notVisual": ["labelPosition"],
   "parts": {
     "container": {
       "kind": "box",
@@ -38,7 +38,8 @@
         },
         "color": {
           "relationship": {
-            "property": "content-color",
+            "property": "color",
+            "attribute": "content",
             "part": "container"
           }
         }
@@ -69,7 +70,8 @@
         ],
         "color": {
           "relationship": {
-            "property": "content-color",
+            "property": "color",
+            "attribute": "content",
             "part": "container"
           }
         }

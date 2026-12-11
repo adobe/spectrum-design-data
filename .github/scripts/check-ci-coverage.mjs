@@ -28,11 +28,11 @@ const root = resolve(__dirname, '../..');
 // ── Load target lists ────────────────────────────────────────────────────────
 
 const targetsPath = resolve(__dirname, '../ci-targets.json');
-const { node: nodeTargets, rust: rustBuildTargets, rustIntegration = [], excludedFromCI } = JSON.parse(
+const { node: nodeTargets, rust: rustBuildTargets, rustIntegration = [], rustStudio = [], excludedFromCI } = JSON.parse(
   readFileSync(targetsPath, 'utf8'),
 );
 
-const rustTargets = [...rustBuildTargets, ...rustIntegration];
+const rustTargets = [...rustBuildTargets, ...rustIntegration, ...rustStudio];
 const entryTargets = new Set([...nodeTargets, ...rustTargets]);
 const excluded = new Set(excludedFromCI);
 
@@ -40,12 +40,9 @@ const excluded = new Set(excludedFromCI);
 
 let moonOutput;
 try {
-  moonOutput = execSync('moon query tasks --json', {
-    cwd: root,
-    encoding: 'utf8',
-  });
+  moonOutput = execSync('moon query tasks', { cwd: root, encoding: 'utf8' });
 } catch (err) {
-  console.error('Failed to run `moon query tasks --json`:', err.message);
+  console.error('Failed to run `moon query tasks`:', err.message);
   process.exit(1);
 }
 

@@ -71,7 +71,7 @@ try {
   working.platforms[0].name = "Keep my unsaved edit";
   working.styles!.recipes[0].appearance.fontWeight = { value: 500 };
   const source = {
-    version: AUTHORING_RECORD_VERSION,
+    version: AUTHORING_RECORD_VERSION as typeof AUTHORING_RECORD_VERSION,
     working,
     saved,
     isEditing: true,

@@ -937,7 +937,7 @@ importers:
     devDependencies:
       ava:
         specifier: ^6.1.1
-        version: 6.4.0(@ava/typescript@6.0.0)(rollup@4.44.1)
+        version: 6.4.0(@ava/typescript@6.0.0)(rollup@4.69.3)
       prettier:
         specifier: ^3.5.3
         version: 3.7.4

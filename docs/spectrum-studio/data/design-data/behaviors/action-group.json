@@ -1,0 +1,146 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "action-group",
+  "state": [
+    "orientation",
+    "direction",
+    "isDisabled",
+    "enableSelection",
+    "selectionMode",
+    "allowsEmptySelection",
+    "overflowMode",
+    "isMenuOpen"
+  ],
+  "facets": {
+    "orientation": {
+      "from": "orientation",
+      "values": { "horizontal": "horizontal", "vertical": "vertical" }
+    },
+    "arrowOrder": {
+      "from": ["orientation", "direction"],
+      "values": {
+        "mirrored": { "orientation": "horizontal", "direction": "rtl" },
+        "natural": {}
+      },
+      "order": "first match wins"
+    },
+    "disabled": {
+      "from": "isDisabled",
+      "values": { "false": false, "true": true }
+    },
+    "selection": {
+      "from": ["enableSelection", "selectionMode"],
+      "values": {
+        "none": { "enableSelection": false },
+        "multiple": { "selectionMode": "multiple" },
+        "single": {}
+      },
+      "order": "first match wins"
+    },
+    "allowsEmpty": {
+      "from": "allowsEmptySelection",
+      "values": { "false": false, "true": true }
+    },
+    "overflow": {
+      "from": "overflowMode",
+      "values": { "collapse": "collapse" },
+      "otherwise": "wrap"
+    },
+    "expanded": {
+      "from": "isMenuOpen",
+      "values": { "collapsed": false, "expanded": true }
+    }
+  },
+  "composes": {
+    "menu": {
+      "component": "menu",
+      "when": {
+        "all": [
+          { "facet": "overflow", "is": "collapse" },
+          { "facet": "expanded", "is": "expanded" }
+        ]
+      }
+    }
+  },
+  "parts": {
+    "container": {
+      "role": "toolbar",
+      "focus": "none",
+      "handles": ["clear-selection"]
+    },
+    "overflow-menu": {
+      "role": "button",
+      "focus": "tab-stop",
+      "press": "activate"
+    }
+  },
+  "collection": {
+    "slot": "default",
+    "item": "action-button",
+    "choose": {
+      "mode": { "facet": "selection" },
+      "allowsEmpty": { "facet": "allowsEmpty" }
+    },
+    "traversal": {
+      "wrap": false,
+      "skip": { "facet": "disabled", "is": "true" },
+      "selectOnMove": false,
+      "mirror": { "facet": "arrowOrder", "is": "mirrored" },
+      "focus": "roving"
+    }
+  },
+  "transitions": [
+    {
+      "on": "activate",
+      "guard": {
+        "all": [
+          { "facet": "overflow", "is": "collapse" },
+          { "facet": "disabled", "is": "false" }
+        ]
+      },
+      "do": { "toggle": "isMenuOpen" },
+      "emit": "change"
+    },
+    {
+      "on": "dismiss",
+      "guard": {
+        "all": [
+          { "facet": "overflow", "is": "collapse" },
+          { "facet": "expanded", "is": "expanded" }
+        ]
+      },
+      "do": { "set": { "isMenuOpen": false } },
+      "emit": "change"
+    },
+    {
+      "on": "menu.dismiss",
+      "guard": {
+        "all": [
+          { "facet": "overflow", "is": "collapse" },
+          { "facet": "expanded", "is": "expanded" }
+        ]
+      },
+      "do": { "set": { "isMenuOpen": false } },
+      "emit": "change"
+    }
+  ],
+  "semantics": {
+    "overflow-menu": {
+      "expanded": {
+        "ariaState": "aria-expanded",
+        "map": { "collapsed": "false", "expanded": "true" }
+      },
+      "haspopup": { "ariaState": "aria-haspopup", "value": "menu" }
+    },
+    "container": {
+      "orientation": {
+        "ariaState": "aria-orientation",
+        "map": { "horizontal": "horizontal", "vertical": "vertical" }
+      }
+    }
+  },
+  "wcag": [
+    { "criterion": "2.1.1", "level": "A", "title": "Keyboard" },
+    { "criterion": "4.1.2", "level": "A", "title": "Name, Role, Value" }
+  ]
+}

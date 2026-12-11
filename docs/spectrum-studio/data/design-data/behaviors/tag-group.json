@@ -1,0 +1,40 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/behavior.schema.json",
+  "component": "tag-group",
+  "parts": {
+    "container": {
+      "role": "list",
+      "focus": "none"
+    }
+  },
+  "collection": {
+    "slot": "default",
+    "item": "tag",
+    "choose": {
+      "mode": "none"
+    },
+    "traversal": {
+      "wrap": false,
+      "skip": {
+        "facet": "disabled",
+        "is": "true"
+      },
+      "first": true,
+      "last": true,
+      "selectOnMove": false,
+      "focus": "roving"
+    }
+  },
+  "wcag": [
+    {
+      "criterion": "2.1.1",
+      "level": "A",
+      "title": "Keyboard"
+    },
+    {
+      "criterion": "4.1.2",
+      "level": "A",
+      "title": "Name, Role, Value"
+    }
+  ]
+}

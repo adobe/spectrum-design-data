@@ -213,10 +213,8 @@
       "component": "in-field-button",
       "part": "container",
       "property": "corner-radius",
-      "options": {
-        "qualifier": "stacked",
-        "position": "inner"
-      }
+      "qualifier": "stacked",
+      "position": "inner"
     },
     "context": "Rounding (stacked, inner)",
     "contextRole": ["rounding"],
@@ -365,8 +363,8 @@
       "component": "in-field-button",
       "part": "container",
       "property": "width",
+      "qualifier": "stacked",
       "options": {
-        "qualifier": "stacked",
         "size": "xl"
       }
     },
@@ -383,8 +381,8 @@
       "component": "in-field-button",
       "part": "container",
       "property": "width",
+      "qualifier": "stacked",
       "options": {
-        "qualifier": "stacked",
         "size": "l"
       }
     },
@@ -401,8 +399,8 @@
       "component": "in-field-button",
       "part": "container",
       "property": "width",
+      "qualifier": "stacked",
       "options": {
-        "qualifier": "stacked",
         "size": "m"
       }
     },
@@ -419,8 +417,8 @@
       "component": "in-field-button",
       "part": "container",
       "property": "width",
+      "qualifier": "stacked",
       "options": {
-        "qualifier": "stacked",
         "size": "s"
       }
     },

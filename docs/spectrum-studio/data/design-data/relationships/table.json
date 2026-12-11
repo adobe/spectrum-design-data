@@ -376,7 +376,8 @@
     "scope": {
       "component": "table",
       "part": "row-checkbox",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Selection indicator",
     "contextRole": ["control"],
@@ -421,7 +422,8 @@
     "scope": {
       "component": "table",
       "part": "column-header",
-      "property": "color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Column header and row (text)",
     "contextRole": ["layout", "layout"],
@@ -433,7 +435,8 @@
     "scope": {
       "component": "table",
       "part": "row",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Row",
     "$ref": "7a058b23-341c-4dd3-83d8-358917277836",
@@ -443,7 +446,8 @@
     "scope": {
       "component": "table",
       "part": "row",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Row",
     "$ref": "a6d8a177-3e5c-4d28-a675-c21c2695d2f6",
@@ -453,7 +457,8 @@
     "scope": {
       "component": "table",
       "part": "row",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Row",
     "$ref": "4e79877b-254d-4226-a28f-4c80d2d8b2f3",
@@ -463,7 +468,8 @@
     "scope": {
       "component": "table",
       "part": "row",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Row",
     "$ref": "43ca4c0d-7803-4e8e-b444-26fe70d5304c",
@@ -473,7 +479,8 @@
     "scope": {
       "component": "table",
       "part": "row",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Row",
     "$ref": "d236bdc5-037b-4838-8401-8a0d5136936c",
@@ -483,7 +490,8 @@
     "scope": {
       "component": "table",
       "part": "row",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Row",
     "$ref": "cf169d95-e427-4665-a983-c24727dbfa60",
@@ -493,7 +501,8 @@
     "scope": {
       "component": "table",
       "part": "row",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Row",
     "$ref": "c2c538e0-6f8d-4586-953a-b98ef40c9eca",
@@ -503,7 +512,8 @@
     "scope": {
       "component": "table",
       "part": "sort-icon",
-      "property": "content-color"
+      "property": "color",
+      "attribute": "content"
     },
     "context": "Sort UI icon asset",
     "$ref": "8ab4accc-bd95-48e0-ae3a-539740a07cc6",
@@ -517,7 +527,11 @@
     },
     "context": "Note: change applies to both desktop and mobile.",
     "$ref": "a8c6363c-5297-41e3-ad76-1b6d0d3a3cc9",
-    "uuid": "6bae62f5-1726-5910-9f32-98353daac84f"
+    "uuid": "6bae62f5-1726-5910-9f32-98353daac84f",
+    "lifecycle": {
+      "deprecatedIn": "15.9.1",
+      "deprecatedComment": "A designer note, not a color: it carries no paint."
+    }
   },
   {
     "scope": {
@@ -527,7 +541,11 @@
     },
     "context": "Note: change applies to both desktop and mobile.",
     "$ref": "ac61b090-d356-4f7f-ac6d-b4f20617c9e3",
-    "uuid": "f85a2724-ffc6-52c9-8e91-969671abbb6e"
+    "uuid": "f85a2724-ffc6-52c9-8e91-969671abbb6e",
+    "lifecycle": {
+      "deprecatedIn": "15.9.1",
+      "deprecatedComment": "A designer note, not a color: it carries no paint."
+    }
   },
   {
     "scope": {
@@ -537,7 +555,11 @@
     },
     "context": "Note: change applies to both desktop and mobile.",
     "$ref": "0906f3b2-74a9-4012-9e26-4d8f68f0eba9",
-    "uuid": "e3bf30e4-3076-55ea-9370-fadaa06c13d6"
+    "uuid": "e3bf30e4-3076-55ea-9370-fadaa06c13d6",
+    "lifecycle": {
+      "deprecatedIn": "15.9.1",
+      "deprecatedComment": "A designer note, not a color: it carries no paint."
+    }
   },
   {
     "scope": {
@@ -789,7 +811,8 @@
     "scope": {
       "component": "table",
       "part": "cell",
-      "property": "color"
+      "property": "color",
+      "attribute": "border"
     },
     "context": "Focus indicator (cell)",
     "contextRole": ["focus"],
@@ -1008,9 +1031,9 @@
       "component": "table",
       "part": "row",
       "property": "color",
+      "object": "background",
       "options": {
-        "state": ["selected"],
-        "object": "background"
+        "state": ["selected"]
       },
       "attribute": "background"
     },
@@ -1026,10 +1049,10 @@
       "component": "table",
       "part": "row",
       "property": "color",
+      "object": "background",
       "options": {
         "state": ["selected"],
-        "emphasis": "non-emphasized",
-        "object": "background"
+        "emphasis": "non-emphasized"
       },
       "attribute": "background"
     },
@@ -1045,9 +1068,9 @@
       "component": "table",
       "part": "row",
       "property": "opacity",
+      "object": "background",
       "options": {
-        "state": ["selected"],
-        "object": "background"
+        "state": ["selected"]
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/opacity.json",
@@ -1061,9 +1084,9 @@
       "component": "table",
       "part": "row",
       "property": "opacity",
+      "object": "background",
       "options": {
-        "state": ["selected", "hover"],
-        "object": "background"
+        "state": ["selected", "hover"]
       }
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/opacity.json",
@@ -1077,9 +1100,9 @@
       "component": "table",
       "part": "row",
       "property": "opacity",
+      "object": "background",
       "options": {
         "state": ["selected"],
-        "object": "background",
         "emphasis": "non-emphasized"
       }
     },
@@ -1095,9 +1118,9 @@
       "component": "table",
       "part": "row",
       "property": "opacity",
+      "object": "background",
       "options": {
         "state": ["selected", "hover"],
-        "object": "background",
         "emphasis": "non-emphasized"
       }
     },
@@ -1113,9 +1136,7 @@
       "component": "table",
       "part": "container",
       "property": "width",
-      "options": {
-        "object": "border"
-      }
+      "object": "border"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "value": "1px",
