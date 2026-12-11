@@ -1,7 +1,6 @@
 {
-  "contextSelector": 8,
   "lint": {
     "SPEC-091": 3
   },
-  "status": 2
+  "status": 3
 }

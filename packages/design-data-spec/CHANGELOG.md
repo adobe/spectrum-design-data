@@ -1,5 +1,18 @@
 # @adobe/design-data-spec
 
+## 7.21.1
+
+### Patch Changes
+
+- [#2552](https://github.com/adobe/spectrum-design-data/pull/2552) [`5dce15c`](https://github.com/adobe/spectrum-design-data/commit/5dce15c49e3b11555088e46e4b0c3505f3d850bd) Thanks [@GarthDB](https://github.com/GarthDB)! - A structured relationship selector that does not pin `ordinal` now leaves out an ordinal record
+  (a gradient stop) when a record without `scope.ordinal` stands in for it: the base record binds a
+  token, has the same identity (every `scope` field except `options`, `itemPosition` and `ordinal`)
+  and the same option space (the same pins and states). The renderer and SPEC-062 apply this
+  through one shared function, so SPEC-062 no longer reports such a selector as several identities
+  and the render takes the base record whatever the order of the records. A stop no base stands in
+  for stays a candidate, and SPEC-062 still reports a selector that names it. No dataset syntax
+  changes and no current dataset changes its render.
+
 ## 7.21.0
 
 ### Minor Changes

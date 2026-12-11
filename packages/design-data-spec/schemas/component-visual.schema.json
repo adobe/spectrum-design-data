@@ -850,10 +850,6 @@
           "type": "string",
           "minLength": 1
         },
-        "context": {
-          "type": "string",
-          "minLength": 1
-        },
         "attribute": {
           "type": ["string", "null"],
           "minLength": 1,
@@ -883,21 +879,8 @@
         }
       },
       "additionalProperties": false,
-      "if": { "required": ["context"] },
-      "then": {
-        "not": {
-          "anyOf": [
-            { "required": ["attribute"] },
-            { "required": ["part"] },
-            { "required": ["between"] },
-            { "required": ["ordinal"] }
-          ]
-        }
-      },
-      "else": {
-        "anyOf": [{ "required": ["part"] }, { "required": ["between"] }]
-      },
-      "description": "Names a relationship by `property` and either its `context` label or its structured identity: `attribute` (the record's `scope.attribute`, or `null` for a record with no attribute), `part` (its `scope.part`) and `between` (its `scope.between`) and `ordinal` (its `scope.ordinal`). A structured selector names at least one of `part` and `between`, matches every record whose given fields are equal, and a field it leaves out is not compared. SPEC-062 rejects a selector that then names more than one identity. `context` cannot be combined with them, except `position`."
+      "anyOf": [{ "required": ["part"] }, { "required": ["between"] }],
+      "description": "Names a relationship by `property` and its structured identity: `attribute` (the record's `scope.attribute`, or `null` for a record with no attribute), `part` (its `scope.part`) and `between` (its `scope.between`) and `ordinal` (its `scope.ordinal`). A structured selector names at least one of `part` and `between`, matches every record whose given fields are equal, and a field it leaves out is not compared. SPEC-062 rejects a selector that then names more than one identity. A selector cannot name `context`: context selectors are retired."
     }
   }
 }

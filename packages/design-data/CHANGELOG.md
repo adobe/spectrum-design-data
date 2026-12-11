@@ -1,5 +1,115 @@
 # @adobe/spectrum-design-data
 
+## 4.24.0
+
+### Minor Changes
+
+- [#2534](https://github.com/adobe/spectrum-design-data/pull/2534) [`c1eda60`](https://github.com/adobe/spectrum-design-data/commit/c1eda6013b91e2a7371e7c1c3b74b86a763db1fd) Thanks [@GarthDB](https://github.com/GarthDB)! - Draw the field-label static color.
+
+  The two `staticColor` label color records (white, black) now carry the `content` attribute and
+  pin `isDisabled` false, so the recipe picks the default neutral-subdued record unless
+  `staticColor` is set, and a disabled label keeps its disabled color. The recipe binding is
+  unchanged. `staticColor` leaves `notVisual`, because the recipe now reads it through those
+  records. Only `staticColor` white and black renders change (label and asterisk color); every
+  other option and state combination is byte-identical.
+
+  Source conflict, not confirmed by Design: React Spectrum S2 draws one
+  `transparent-overlay-1000` token for the static color, while these records still bind the
+  deprecated palette white and black. Spectrum Web Components gen 2 has no field-label static
+  color support.
+
+- [#2528](https://github.com/adobe/spectrum-design-data/pull/2528) [`75e8884`](https://github.com/adobe/spectrum-design-data/commit/75e888424376016bc268484cbbd669eda018c206) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the overflow menu to the behavior contract of `action-group`.
+  - With `overflowMode` `collapse` the group has an `overflow-menu` button part. Activating it
+    toggles `isMenuOpen` and raises `change`; it exposes `aria-expanded` and `aria-haspopup` `menu`.
+  - The menu is the composed `menu` contract, alive while the group is collapsed and `isMenuOpen`.
+    `dismiss` (and Escape inside the menu) closes it.
+  - In `wrap` mode (the default) the menu does not exist: activate and dismiss do nothing.
+  - `breadcrumbs` (truncated menu) and `coach-mark` (action button menu) already carry their menu.
+  - Left out: typeahead. Choosing an item in a plain action menu raises only the menu's own
+    `activate`, prefixed, and does not close the menu.
+
+- [#2531](https://github.com/adobe/spectrum-design-data/pull/2531) [`a497e06`](https://github.com/adobe/spectrum-design-data/commit/a497e06405db4189b49b665fe73cb3a408b66a3f) Thanks [@GarthDB](https://github.com/GarthDB)! - Draw the radio-button error state in negative red.
+
+  The `isError` control color records now carry the `border` attribute and bind the semantic
+  negative tokens checkbox uses (`negative-content-color-default`, `-hover`, `-down`); three
+  new `background` records (selected plus error) draw the selected control's thick border in the
+  same reds. Default is negative 900; hover and down are negative 1000, one record per state.
+  All carry `isDisabled` false, so a disabled radio keeps its disabled color, and an invalid
+  selected radio overrides the emphasized accent.
+  `isError` leaves `notVisual`. Only `isError: true` renders change; every other option and
+  state combination is byte-identical.
+
+  Source conflict, not confirmed by Design: React Spectrum S2 turns the radio border negative
+  when invalid, while the Spectrum Web Components gen 2 radio draws no error border (invalid is
+  group level there). Keyboard focus keeps negative 900 here, while checkbox uses 1000.
+
+### Patch Changes
+
+- [#2545](https://github.com/adobe/spectrum-design-data/pull/2545) [`eea5835`](https://github.com/adobe/spectrum-design-data/commit/eea583586194d2a858ae92b1985f41446c2e6ec0) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a `menu.dismiss` transition to the breadcrumbs behavior contract. Escape inside the
+  composed truncated menu now closes the breadcrumbs (`isOpen` becomes false), matching the
+  coach-mark contract. One conformance vector covers the open case.
+
+- [#2539](https://github.com/adobe/spectrum-design-data/pull/2539) [`5d0f9ea`](https://github.com/adobe/spectrum-design-data/commit/5d0f9eadc7d5b6bcc6446509ffd69e024a683932) Thanks [@GarthDB](https://github.com/GarthDB)! - Mark the card selection background colors (light, dark, wireframe) and the card
+  selection and drop-zone background opacity records with `scope.attribute: background`.
+  Values and token names are unchanged. The opacity records drop `object` for `attribute`.
+  Three SPEC-128 warnings drop.
+
+- [#2543](https://github.com/adobe/spectrum-design-data/pull/2543) [`3d26f6d`](https://github.com/adobe/spectrum-design-data/commit/3d26f6d50c7bd5f1d792667a3c454e8da2a763d3) Thanks [@GarthDB](https://github.com/GarthDB)! - Convert the remaining unconverted text-color records. The combo-box, text-field and
+  text-area field text colors (default and disabled) move from the `content-color`
+  property or the "Background and border" context to `color` with `attribute: content`
+  and the "Text" context. The tree-view selected row border record moves from
+  `content-color` to `color` with `attribute: border`. The combo-box disabled value
+  binding follows. Values, uuids and renders are unchanged.
+  The six field records also change `contextRole` from background and border to label.
+
+- [#2548](https://github.com/adobe/spectrum-design-data/pull/2548) [`ea73418`](https://github.com/adobe/spectrum-design-data/commit/ea73418880d86564bdc8c730a20abd199e0c7cf1) Thanks [@GarthDB](https://github.com/GarthDB)! - Align the popover trigger `controls` relation and model read-only in the field contracts.
+  - date-picker, contextual-help and breadcrumbs now declare the trigger `controls`
+    popover (or `menu.container` for breadcrumbs) relation while open, as picker and
+    combo-box already do.
+  - date-picker: a read-only picker does not open.
+  - date-picker, date-field and time-field segments: while `isReadOnly`, `clear`,
+    `increment`, `decrement`, the page variants, `set-min`, `set-max` and `move` change
+    nothing and emit nothing.
+  - 28 conformance vectors cover the new behavior. `aria-readonly` is not mapped yet.
+  - Text-field is unchanged: its component data declares no `isReadOnly` option.
+
+- [#2540](https://github.com/adobe/spectrum-design-data/pull/2540) [`fe98f01`](https://github.com/adobe/spectrum-design-data/commit/fe98f01a55c782df3217a082a11d059d6f79748d) Thanks [@GarthDB](https://github.com/GarthDB)! - Draw the text-field and text-area placeholder in gray-600 (light and dark)
+  instead of neutral-subdued-content-color-default (gray-700).
+
+- [#2547](https://github.com/adobe/spectrum-design-data/pull/2547) [`83a6d29`](https://github.com/adobe/spectrum-design-data/commit/83a6d2985f6ae0313fe2a7df965e5047632ac9b3) Thanks [@GarthDB](https://github.com/GarthDB)! - Remove the radio-button fill selector arm for checked and disabled. It repeated the
+  default fill relationship, which already resolves the disabled checked fill through
+  the "Control (disabled checked fill)" relationship. Renders and spec sheets are unchanged.
+
+- [#2537](https://github.com/adobe/spectrum-design-data/pull/2537) [`b353334`](https://github.com/adobe/spectrum-design-data/commit/b35333407360068cf6b2542107df7bdcb4287fed) Thanks [@GarthDB](https://github.com/GarthDB)! - Button, action button and close button: static-color relationship records no
+  longer bind the deprecated `transparent-white-*` / `transparent-black-*` tokens.
+  They now use each token's `replacedBy` target (for example `transparent-white-200`
+  0.14 becomes `transparent-static-white-300` 0.16, and `transparent-black-900` 0.93
+  becomes `transparent-static-black-950` 0.96). Static disabled backgrounds, content
+  and borders that bound a raw transparent token now bind the matching
+  `disabled-static-white|black-*` token. Only static-color renders change.
+
+- [#2551](https://github.com/adobe/spectrum-design-data/pull/2551) [`aef0de6`](https://github.com/adobe/spectrum-design-data/commit/aef0de6e76dd3a2e4b907d9b73951707d5c30d5e) Thanks [@GarthDB](https://github.com/GarthDB)! - Swatch: the icon color now selects its relationship by part and attribute
+  (`{part: icon, attribute: content}`) instead of the "Disabled icon" context
+  string, which takes swatch to L3. The Dash UI icon relationship gets
+  `isDisabled: false`, so a disabled mixed swatch keeps the disabled icon color
+  with and without an interaction state. `value` leaves `notVisual` because the
+  recipe now reads it. Rendered output is identical on every swatch option and
+  state combination checked. The Dash UI icon spec-sheet row now carries
+  `isDisabled: false` in its conditions.
+
+- [#2538](https://github.com/adobe/spectrum-design-data/pull/2538) [`b526755`](https://github.com/adobe/spectrum-design-data/commit/b526755ecc5a7aeccb45fce41e26fd6c4492f32c) Thanks [@GarthDB](https://github.com/GarthDB)! - fix(tag): pin the six `minimum-width` relationships to the size and scale
+  of the token each one aliases.
+
+  They had no size or scale in scope, so the renderer reported an ambiguous
+  match and drew 33px for every tag, and the spec sheet could disagree with
+  the render.
+  - Size S: 21px desktop, 25px mobile.
+  - Size M: 27px desktop, 34px mobile.
+  - Size L: 33px desktop, 42px mobile.
+
+- [#2550](https://github.com/adobe/spectrum-design-data/pull/2550) [`2ed3162`](https://github.com/adobe/spectrum-design-data/commit/2ed31620ef5eb1b4278243a407868412b0a16a0f) Thanks [@GarthDB](https://github.com/GarthDB)! - Convert the seven remaining `context` selectors in the thumbnail visuals to
+  structured selectors. Rendering is unchanged; thumbnail moves from L2 to L4.
+
 ## 4.23.0
 
 ### Minor Changes

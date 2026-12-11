@@ -464,8 +464,12 @@ const PART_ROLES: [(&str, &str, &str); 1] = [("accordion", "header", "button")];
 /// `intents` when it sets any, else from the block. A field the contract cannot answer exactly
 /// keeps the block's.
 fn accessibility(graph: &TokenGraph, component: &Value, name: &str) -> Option<Vec<Value>> {
-    let a = component.get("accessibility").and_then(Value::as_object)?;
-    accessibility_from(graph, a.clone(), name)
+    let block = match component.get("accessibility").and_then(Value::as_object) {
+        Some(a) => a.clone(),
+        None if graph.behaviors.iter().any(|b| b.component == name) => Default::default(),
+        None => return None,
+    };
+    accessibility_from(graph, block, name)
 }
 
 /// The section for `block` (the component's `accessibility` block, empty when it has none) and
@@ -1473,5 +1477,31 @@ mod tests {
         assert!(blocks
             .iter()
             .any(|b| b["kind"] == "placeholder" && b["hint"].as_str().unwrap().contains("Manual")));
+    }
+
+    /// A contracted component without an `accessibility` block gets a section from the contract
+    /// alone; a component with neither block nor contract gets none.
+    #[test]
+    fn blockless_contracted_component_gets_a_section() {
+        let g = graph(true);
+        let mut blockless = 0;
+        for c in &g.behaviors {
+            let name = c.component.as_str();
+            let Some(raw) = component_raw(&g, name) else {
+                continue;
+            };
+            if raw.get("accessibility").is_none() {
+                blockless += 1;
+                assert!(accessibility(&g, raw, name).is_some(), "{name} section");
+            }
+        }
+        assert!(blockless >= 1, "no block-less contracted component left");
+        let raw = component_raw(&g, "switch").unwrap();
+        assert!(accessibility(&graph(false), raw, "switch").is_some());
+        let mut bare = raw.clone();
+        bare.as_object_mut().unwrap().remove("accessibility");
+        assert!(accessibility(&g, &bare, "no-such-contract").is_none());
+        assert!(accessibility(&graph(false), &bare, "switch").is_none());
+        assert!(accessibility(&g, &bare, "switch").is_some());
     }
 }

@@ -20,7 +20,8 @@
 //!    component's own anatomy parts, or a trailing numeric scale). Deprecated records
 //!    (`lifecycle.deprecatedIn`) are ignored.
 //! 3. **L3 structured recipe**: the component has a visual recipe with no
-//!    `relationship.context` selectors. Not applicable (and so passed, shown as `n/a`) when
+//!    `relationship.context` selectors (the schema now forbids them; the check stays for older
+//!    datasets). Not applicable (and so passed, shown as `n/a`) when
 //!    the component declares exactly one anatomy part, named `text`, and has no visual recipe: a recipe
 //!    there would have no context selectors to structure.
 //! 4. **L4 clean labels**: no `contextPart`, `contextQualifier` or anatomy-word

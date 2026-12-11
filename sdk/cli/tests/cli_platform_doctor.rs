@@ -65,16 +65,16 @@ fn doctor(p: &Path, extra: &[&str]) -> assert_cmd::assert::Assert {
         .assert()
 }
 
-/// An action-button recipe that binds `color` / `context`.
-fn recipe(context: &str) -> serde_json::Value {
+/// An action-button recipe that binds `color` / `background` by attribute.
+fn recipe(attribute: &str) -> serde_json::Value {
     json!({"component": "action-button", "root": "container", "sizeScale": {"m": 100},
         "parts": {"container": {"kind": "box", "props": {
-            "fill": {"relationship": {"property": "color", "context": context}}}}}})
+            "fill": {"relationship": {"property": "color", "part": "container", "attribute": attribute}}}}}})
 }
 
 #[test]
 fn a_healthy_platform_passes_every_check() {
-    let p = project("ios", "", Some(("action-button", recipe("Background"))));
+    let p = project("ios", "", Some(("action-button", recipe("background"))));
     doctor(p.path(), &[])
         .success()
         .stdout(contains("ok   manifest"))
@@ -89,12 +89,16 @@ fn a_healthy_platform_passes_every_check() {
 
 #[test]
 fn a_binding_the_data_lacks_fails_but_the_other_checks_still_run() {
-    let p = project("ios", "", Some(("action-button", recipe("BogusContext"))));
+    let p = project(
+        "ios",
+        "",
+        Some(("action-button", recipe("bogus-attribute"))),
+    );
     doctor(p.path(), &[])
         .code(1)
         .stdout(contains("FAIL bindings"))
         .stdout(contains("MANIFEST-001"))
-        .stdout(contains("BogusContext"))
+        .stdout(contains("bogus-attribute"))
         .stdout(contains("ok   manifest"))
         .stdout(contains("ok   registry"))
         .stdout(contains("1 error(s)"));
@@ -138,7 +142,11 @@ fn an_extension_that_replaces_a_foundation_artifact_is_a_note() {
 
 #[test]
 fn json_output_lists_every_check_with_a_status() {
-    let p = project("ios", "", Some(("action-button", recipe("BogusContext"))));
+    let p = project(
+        "ios",
+        "",
+        Some(("action-button", recipe("bogus-attribute"))),
+    );
     let out = doctor(p.path(), &["--format", "json"])
         .code(1)
         .get_output()

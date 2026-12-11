@@ -82,7 +82,12 @@
     },
     {
       "name": "label",
-      "description": "Text label next to the stack, such as the member count; optional via the label option."
+      "description": "Text label next to the stack, such as the member count; drawn only when the label option is set.",
+      "presentWhen": {
+        "options": {
+          "label": true
+        }
+      }
     }
   ],
   "slots": [
@@ -91,7 +96,37 @@
       "part": "avatars",
       "accepts": ["avatar"],
       "min": 1,
-      "description": "The avatars in the stack."
+      "description": "The avatars in the stack.",
+      "demo": [
+        {
+          "component": "avatar",
+          "options": {
+            "image": "initials",
+            "label": "A"
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "gradient image",
+            "label": ""
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "initials",
+            "label": "C"
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "gradient image",
+            "label": ""
+          }
+        }
+      ]
     }
   ],
   "anatomyReview": {
