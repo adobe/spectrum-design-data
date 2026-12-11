@@ -1,0 +1,158 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component-visual.schema.json",
+  "specVersion": "1.0.0-draft",
+  "component": "avatar-group",
+  "root": "container",
+  "sizeScale": {
+    "50": 50,
+    "75": 75,
+    "100": 100,
+    "200": 200,
+    "300": 300,
+    "400": 400,
+    "500": 500
+  },
+  "parts": {
+    "container": {
+      "kind": "box",
+      "children": ["avatars", "label"],
+      "props": {
+        "direction": {
+          "value": "row"
+        },
+        "align": {
+          "value": "center"
+        },
+        "gap": [
+          {
+            "when": {
+              "options": {
+                "label": true
+              }
+            },
+            "relationship": {
+              "property": "space-between",
+              "between": {
+                "from": "avatars",
+                "to": "label"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "avatars": {
+      "kind": "slot",
+      "sizeMap": {
+        "50": "50",
+        "75": "75",
+        "100": "100",
+        "200": "200",
+        "300": "300",
+        "400": "400",
+        "500": "500"
+      },
+      "with": {
+        "showStroke": true
+      },
+      "props": {
+        "direction": {
+          "value": "row"
+        },
+        "align": {
+          "value": "center"
+        },
+        "gap": [
+          {
+            "when": {
+              "options": {
+                "size": "50"
+              }
+            },
+            "value": -4
+          },
+          {
+            "when": {
+              "options": {
+                "size": "75"
+              }
+            },
+            "value": -5
+          },
+          {
+            "when": {
+              "options": {
+                "size": "100"
+              }
+            },
+            "value": -6
+          },
+          {
+            "when": {
+              "options": {
+                "size": "200"
+              }
+            },
+            "value": -7
+          },
+          {
+            "when": {
+              "options": {
+                "size": "300"
+              }
+            },
+            "value": -8
+          },
+          {
+            "when": {
+              "options": {
+                "size": "400"
+              }
+            },
+            "value": -9
+          },
+          {
+            "when": {
+              "options": {
+                "size": "500"
+              }
+            },
+            "value": -10
+          }
+        ]
+      }
+    },
+    "label": {
+      "kind": "text",
+      "props": {
+        "fontFamily": {
+          "relationship": {
+            "property": "font-family",
+            "part": "label"
+          }
+        },
+        "fontSize": {
+          "relationship": {
+            "property": "font-size",
+            "part": "label"
+          }
+        },
+        "fontWeight": {
+          "relationship": {
+            "property": "font-weight",
+            "part": "label"
+          }
+        },
+        "lineHeight": {
+          "relationship": {
+            "property": "line-height",
+            "part": "label"
+          }
+        }
+      },
+      "text": {
+        "option": "label"
+      }
+    }
+  }
+}
