@@ -1743,7 +1743,10 @@
       "SPEC-076 ./visuals/avatar.json Recipe for 'avatar' binds something that resolves on the foundation but not under platform 'react-spectrum': stroke: no relationship 'color' / '{\"attribute\":\"border\",\"part\":\"container\"}'",
       "SPEC-076 ./visuals/avatar.json Recipe for 'avatar' binds something that resolves on the foundation but not under platform 'react-spectrum': strokeWidth: no relationship 'border-width' / '{\"part\":\"container\"}'",
       "SPEC-076 ./visuals/tag.json Recipe for 'tag' binds something that resolves on the foundation but not under platform 'react-spectrum': avatar: fontFamily: no relationship 'font-family' / '{\"part\":\"initials\"}'",
-      "SPEC-076 ./visuals/tag.json Recipe for 'tag' binds something that resolves on the foundation but not under platform 'react-spectrum': avatar: lineHeight: no relationship 'line-height' / '{\"part\":\"initials\"}'"
+      "SPEC-076 ./visuals/tag.json Recipe for 'tag' binds something that resolves on the foundation but not under platform 'react-spectrum': avatar: lineHeight: no relationship 'line-height' / '{\"part\":\"initials\"}'",
+      "SPEC-076 ./visuals/avatar-group.json Recipe for 'avatar-group' binds something that resolves on the foundation but not under platform 'react-spectrum': fontFamily: no relationship 'font-family' / '{\"part\":\"label\"}'",
+      "SPEC-076 ./visuals/avatar-group.json Recipe for 'avatar-group' binds something that resolves on the foundation but not under platform 'react-spectrum': fontWeight: no relationship 'font-weight' / '{\"part\":\"label\"}'",
+      "SPEC-076 ./visuals/avatar-group.json Recipe for 'avatar-group' binds something that resolves on the foundation but not under platform 'react-spectrum': gap: no relationship 'space-between' / '{\"between\":{\"from\":\"avatars\",\"to\":\"label\"}}'"
     ]
   }
 }
