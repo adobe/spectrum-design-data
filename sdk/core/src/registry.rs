@@ -441,7 +441,17 @@ impl RegistryData {
     /// stem (`"components"`, `"states"`, see [`RegistryData::source_names`]) and returns its
     /// JSON text, or `None` to use the embedded copy of that registry. Panics on invalid JSON,
     /// like [`RegistryData::embedded`].
-    pub fn from_sources(src: &dyn Fn(&str) -> Option<String>) -> Self {
+    pub fn from_sources(raw: &dyn Fn(&str) -> Option<String>) -> Self {
+        let cache = std::cell::RefCell::new(HashMap::<String, Option<String>>::new());
+        let memo = |stem: &str| -> Option<String> {
+            if let Some(hit) = cache.borrow().get(stem) {
+                return hit.clone();
+            }
+            let text = raw(stem);
+            cache.borrow_mut().insert(stem.to_string(), text.clone());
+            text
+        };
+        let src: &dyn Fn(&str) -> Option<String> = &memo;
         let (context_labels, context_words) = parse_relationship_contexts(&reg_text(
             src,
             "relationship-contexts",
@@ -480,6 +490,19 @@ impl RegistryData {
     #[doc(hidden)]
     pub fn golden_dump(&self) -> String {
         use std::collections::BTreeMap;
+        let Self {
+            anatomy_aliases,
+            context_labels,
+            context_words,
+            registries,
+            facets,
+            environment,
+            behavior_exemptions,
+            token_names,
+            anatomy_standalone_scope,
+            state_precedence,
+            deprecated_properties,
+        } = self;
         fn set(s: &HashSet<String>) -> String {
             let mut v: Vec<&str> = s.iter().map(String::as_str).collect();
             v.sort_unstable();
@@ -492,31 +515,31 @@ impl RegistryData {
         let mut line = |field: &str, key: &str, val: String| {
             out.push_str(&format!("{field}\t{key}\t{val}\n"));
         };
-        for (k, v) in map(&self.registries, set) {
+        for (k, v) in map(registries, set) {
             line("registries", &k, v);
         }
-        for (k, inner) in self.token_names.iter().collect::<BTreeMap<_, _>>() {
+        for (k, inner) in token_names.iter().collect::<BTreeMap<_, _>>() {
             let m: BTreeMap<_, _> = inner.iter().collect();
             line("token_names", k, format!("{m:?}"));
         }
         line(
             "anatomy_standalone_scope",
             "",
-            set(&self.anatomy_standalone_scope),
+            set(anatomy_standalone_scope),
         );
-        for (k, v) in self.anatomy_aliases.iter().collect::<BTreeMap<_, _>>() {
+        for (k, v) in anatomy_aliases.iter().collect::<BTreeMap<_, _>>() {
             line("anatomy_aliases", k, v.clone());
         }
-        for (k, v) in self.state_precedence.iter().collect::<BTreeMap<_, _>>() {
+        for (k, v) in state_precedence.iter().collect::<BTreeMap<_, _>>() {
             line("state_precedence", k, v.to_string());
         }
-        for (k, v) in self.context_labels.iter().collect::<BTreeMap<_, _>>() {
+        for (k, v) in context_labels.iter().collect::<BTreeMap<_, _>>() {
             line("context_labels", k, v.clone());
         }
-        for (k, v) in self.context_words.iter().collect::<BTreeMap<_, _>>() {
+        for (k, v) in context_words.iter().collect::<BTreeMap<_, _>>() {
             line("context_words", k, v.clone());
         }
-        for (k, f) in self.facets.iter().collect::<BTreeMap<_, _>>() {
+        for (k, f) in facets.iter().collect::<BTreeMap<_, _>>() {
             let v = format!(
                 "interaction={} values=[{}] blocks=[{}] state_name={:?}",
                 f.interaction,
@@ -526,21 +549,17 @@ impl RegistryData {
             );
             line("facets", k, v);
         }
-        for (k, e) in self.environment.iter().collect::<BTreeMap<_, _>>() {
+        for (k, e) in environment.iter().collect::<BTreeMap<_, _>>() {
             line(
                 "environment",
                 k,
                 format!("values=[{}] initial={}", set(&e.values), e.initial),
             );
         }
-        for (k, v) in self.behavior_exemptions.iter().collect::<BTreeMap<_, _>>() {
+        for (k, v) in behavior_exemptions.iter().collect::<BTreeMap<_, _>>() {
             line("behavior_exemptions", k, v.clone());
         }
-        line(
-            "deprecated_properties",
-            "",
-            set(&self.deprecated_properties),
-        );
+        line("deprecated_properties", "", set(deprecated_properties));
         out
     }
 
