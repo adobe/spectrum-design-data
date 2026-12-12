@@ -304,6 +304,26 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.25.0",
+      "version": "2.1.0",
+      "bump": "minor",
+      "date": "2026-12-12",
+      "commit": "de4a696fd41e2960453c328e14503ce09cce17aa",
+      "commits": [
+        {
+          "commit": "fc790ade0df4eabc26330129d249f05c863750c1",
+          "date": "2026-12-11",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2564,"title":"feat(design-data): avatar-group visual recipe","url":"https://github.com/adobe/spectrum-design-data/pull/2564"},
+          "entries": [
+            {"id":"fc790ade-0","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"avatar-group/anatomy/label","name":"label","fields":[{"path":"presentWhen.options.label","after":true}]},
+            {"id":"fc790ade-1","kind":"anatomy-part","change":"updated","class":"documentation","bump":"patch","indirect":false,"contexts":[],"record":"avatar-group/anatomy/label","name":"label","fields":[{"path":"description","before":"Text label next to the stack, such as the member count; optional via the label option.","after":"Text label next to the stack, such as the member count; drawn only when the label option is set."}]},
+            {"id":"fc790ade-2","kind":"slot","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"avatar-group/slots/default","name":"default","fields":[{"path":"demo","after":[{"component":"avatar","options":{"image":"initials","label":"A"}},{"component":"avatar","options":{"image":"gradient image","label":""}},{"component":"avatar","options":{"image":"initials","label":"C"}},{"component":"avatar","options":{"image":"gradient image","label":""}}]}]},
+            {"id":"fc790ade-3","kind":"visual-recipe","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":[],"record":"avatar-group/visual","name":"avatar-group","fields":[]}
+          ]
+        }
+      ]
     }
   ]
 }
