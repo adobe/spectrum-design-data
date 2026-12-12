@@ -2268,7 +2268,7 @@ pub fn facet_match(
         .iter()
         .find(|b| b.component == component || b.component == canonical)
         .ok_or_else(|| format!("'{component}' has no behavior contract"))?;
-    let registry = RegistryData::embedded();
+    let registry = graph.registry();
     let entry = registry
         .facet(facet)
         .ok_or_else(|| format!("facet '{facet}' is not in the facets registry"))?;
