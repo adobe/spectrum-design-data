@@ -562,7 +562,7 @@ pub struct Quality {
 /// Run the tiers over every record that already has a context, hiding it, and count how
 /// often each tier agrees with the human string. A record's own context is never used.
 pub fn quality(graph: &TokenGraph) -> Quality {
-    let idx = Index::new(graph, RegistryData::embedded());
+    let idx = Index::new(graph, graph.registry());
     quality_of(&idx)
 }
 
@@ -649,7 +649,7 @@ pub struct ReviewFile {
 /// Build the review file for the records SPEC-092 flags, limited to `components` when given
 /// and without the typography components when `skip_typography`.
 pub fn review(graph: &TokenGraph, components: &[String], skip_typography: bool) -> ReviewFile {
-    let idx = Index::new(graph, RegistryData::embedded());
+    let idx = Index::new(graph, graph.registry());
     let q = quality_of(&idx);
     let mut groups: BTreeMap<String, Vec<Entry>> = BTreeMap::new();
     let mut summary = Summary {
