@@ -52,6 +52,10 @@ with an error naming the option and component.
 | `valid/injects-component`                                    | A `components/` fragment is injected as a Platform-layer component.                                                             |
 | `valid/injects-platform-extension`                           | A `platform-extensions/` fragment is injected.                                                                                  |
 | `valid/injects-component-option-extension`                   | String value aliases and a boolean option name alias without `values` are injected via `componentOptions`.                      |
+| `valid/extensions-slot`                                      | A namespaced `$extensions` object on a token, relationship, component, mode-set and field applies cleanly.                      |
+| `invalid/extensions-key-not-namespaced`                      | A mode-set `$extensions` key that is not a reverse-DNS namespace (`studio`) fails schema validation.                            |
+| `invalid/extensions-token-key-not-namespaced`                | The same for a token (`Studio`).                                                                                                |
+| `invalid/extensions-not-object`                              | A field `$extensions` that is not an object fails schema validation.                                                            |
 | `valid/injects-field`                                        | A `fields/` fragment is injected.                                                                                               |
 | `valid/injects-guideline`                                    | A `guidelines/` fragment is injected.                                                                                           |
 | `valid/injects-mode-set`                                     | A `mode-sets/` fragment is injected (declare-or-replace by name).                                                               |
