@@ -37,10 +37,11 @@ use wasm_bindgen::prelude::*;
 
 use crate::error::{js_err, to_js_error};
 use crate::types::{
-    AddedToken, DeletedToken, DeprecatedToken, DiffResult, PropertyChange, RefinementsResult,
-    RenamedToken, ResolutionContext as WasmContext, ResolveAlternative, ResolveNarrowing,
-    ResolveResult, RevertedToken, SuggestResult, SuggestResultArray, TokenResult, TokenResultArray,
-    UpdatedToken, ValidationResult,
+    AddedToken, DeletedToken, DeprecatedToken, DiffResult, ManifestDiagnosticArray,
+    PlatformApplyResult, PropertyChange, RefinementsResult, RenamedToken,
+    ResolutionContext as WasmContext, ResolveAlternative, ResolveNarrowing, ResolveResult,
+    RevertedToken, SuggestResult, SuggestResultArray, TokenResult, TokenResultArray, UpdatedToken,
+    ValidationResult,
 };
 
 // ---------------------------------------------------------------------------
@@ -269,6 +270,71 @@ impl Dataset {
     // -----------------------------------------------------------------------
     // Visual rendering
     // -----------------------------------------------------------------------
+
+    // -----------------------------------------------------------------------
+    // Manifest diagnostics (block kept separate from the methods around it)
+    // -----------------------------------------------------------------------
+
+    /// Check a platform manifest against this dataset and return every finding as structured
+    /// data: `{ code, severity, message, target?, entry? }[]` (MANIFEST-001..013, SPEC-082,
+    /// SPEC-132, `shadows`). Nothing is thrown for a bad manifest: a manifest that cannot be
+    /// applied yields one error entry. The dataset is not modified.
+    ///
+    /// `manifest` must arrive with its `extensions/` directory already merged into an inline
+    /// `extensions` object, exactly as `applyPlatform` expects. `pin` is the release the
+    /// project's source pins (for the `foundationVersion` check, MANIFEST-002); omit it to skip
+    /// that check. Call it on a dataset with no platform applied.
+    #[wasm_bindgen(js_name = "diagnoseManifest")]
+    pub fn diagnose_manifest(
+        &self,
+        manifest: JsValue,
+        pin: Option<String>,
+    ) -> Result<ManifestDiagnosticArray, JsValue> {
+        let manifest: serde_json::Value =
+            serde_wasm_bindgen::from_value(manifest).map_err(js_err)?;
+        let report = self.manifest_report(&manifest, pin.as_deref());
+        Ok(ManifestDiagnosticArray(
+            report.diagnostics.iter().map(Into::into).collect(),
+        ))
+    }
+
+    /// Like `applyPlatform`, but a failure is returned instead of thrown:
+    /// `{ modeSetRestrictions, diagnostics, error? }`. `diagnostics` is what `diagnoseManifest`
+    /// reports; when the manifest cannot be applied `error` is set and the dataset is unchanged.
+    #[wasm_bindgen(js_name = "applyPlatformChecked")]
+    pub fn apply_platform_checked(
+        &mut self,
+        manifest: JsValue,
+        pin: Option<String>,
+    ) -> Result<PlatformApplyResult, JsValue> {
+        let manifest: serde_json::Value =
+            serde_wasm_bindgen::from_value(manifest).map_err(js_err)?;
+        let report = self.manifest_report(&manifest, pin.as_deref());
+        let diagnostics: Vec<_> = report.diagnostics.iter().map(Into::into).collect();
+        if !report.applied {
+            let error = report.diagnostics.first().map(|d| d.message.clone());
+            return Ok(PlatformApplyResult {
+                mode_set_restrictions: Default::default(),
+                diagnostics,
+                error,
+            });
+        }
+        match self.graph.apply_platform_manifest(&manifest) {
+            Ok(outcome) => {
+                self.scenes = Default::default();
+                Ok(PlatformApplyResult {
+                    mode_set_restrictions: outcome.mode_set_restrictions,
+                    diagnostics,
+                    error: None,
+                })
+            }
+            Err(e) => Ok(PlatformApplyResult {
+                mode_set_restrictions: Default::default(),
+                diagnostics,
+                error: Some(e.to_string()),
+            }),
+        }
+    }
 
     /// Apply a Layer 2 platform manifest (Foundation→Platform cascade) to this dataset,
     /// so later `renderScene` / `renderSvg` calls render through that platform.
@@ -937,6 +1003,26 @@ impl Dataset {
             .legacy_keys
             .get_or_init(|| design_data_core::cascade::legacy_keys(&self.graph));
         design_data_core::cascade::resolve_reference_in(&self.graph, token_ref, ctx, Some(index))
+    }
+}
+
+impl Dataset {
+    fn manifest_report(
+        &self,
+        manifest: &serde_json::Value,
+        pin: Option<&str>,
+    ) -> design_data_core::manifest::ManifestReport {
+        use design_data_core::data_source::SourceConfig;
+        use design_data_core::manifest::{check_foundation_pin, diagnose_manifest};
+        let source = pin.map(|version| SourceConfig::Npm {
+            package: None,
+            version: version.to_string(),
+        });
+        let pin_check = check_foundation_pin(
+            manifest.get("foundationVersion").and_then(|v| v.as_str()),
+            source.as_ref(),
+        );
+        diagnose_manifest(&self.graph, manifest, &pin_check)
     }
 }
 
