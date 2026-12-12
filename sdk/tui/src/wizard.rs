@@ -210,8 +210,11 @@ impl WizardState {
         }
         // Refresh registry-driven suggestions and catalog diagnostics on Screen 2.
         if matches!(self.screen, WizardScreen::Classification) {
-            self.classification
-                .refresh(&ctx.token_index, self.schema_url.as_deref());
+            self.classification.refresh(
+                &ctx.token_index,
+                ctx.graph.registry(),
+                self.schema_url.as_deref(),
+            );
         }
         event
     }
@@ -270,7 +273,7 @@ impl WizardState {
         // Pre-populate registry suggestions for the focused field (property, focused_field==1).
         let index = design_data_core::query::TokenIndex::build(graph);
         self.classification
-            .refresh(&index, self.schema_url.as_deref());
+            .refresh(&index, graph.registry(), self.schema_url.as_deref());
         // Pre-populate property from the intent hint.
         let intent = self.intent.value().to_string();
         if !intent.is_empty() && self.classification.property.value().is_empty() {

@@ -19,7 +19,6 @@ use std::collections::HashMap;
 
 use crossterm::event::{KeyCode, KeyEvent};
 use design_data_core::graph::{Layer, TokenGraph};
-use design_data_core::registry::RegistryData;
 use design_data_core::{query, suggest};
 use tui_input::backend::crossterm::EventHandler;
 use tui_input::Input;
@@ -267,7 +266,7 @@ impl FindWizardState {
         let universe: Vec<(String, usize)> = {
             let from_index = index.field_value_counts(field_key);
             if from_index.is_empty() {
-                if let Some(terms) = RegistryData::embedded().for_field(field_key) {
+                if let Some(terms) = graph.registry().for_field(field_key) {
                     terms.iter().map(|t| (t.clone(), 0usize)).collect()
                 } else {
                     Vec::new()

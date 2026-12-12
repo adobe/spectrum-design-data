@@ -63,13 +63,14 @@ pub fn field_suggestions(
     field_key: &str,
     typed: &str,
     index: &TokenIndex,
+    registry: &RegistryData,
     constrained: Option<&HashMap<String, usize>>,
 ) -> Vec<FacetOption> {
     // 1. Candidate universe — live corpus counts, or static registry fallback.
     let from_index = index.field_value_counts(field_key);
     let candidates: Vec<(String, usize)> = if from_index.is_empty() {
         // No corpus entries for this field: fall back to the static registry vocabulary.
-        RegistryData::embedded()
+        registry
             .for_field(field_key)
             .map(|vocab| vocab.iter().map(|v| (v.clone(), 0)).collect())
             .unwrap_or_default()

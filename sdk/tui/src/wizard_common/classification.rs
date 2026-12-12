@@ -74,20 +74,26 @@ impl ClassificationDraft {
     ///
     /// `schema_url` is forwarded to `validate_classification` for SPEC-042
     /// domain-scope checks; pass `None` if not yet set.
-    pub fn refresh(&mut self, index: &TokenIndex, schema_url: Option<&str>) {
+    pub fn refresh(
+        &mut self,
+        index: &TokenIndex,
+        registry: &RegistryData,
+        schema_url: Option<&str>,
+    ) {
         // — Suggestions for the focused field —
         match self.focused_field {
             0 => {} // layer selector — no text completion
             1 => {
                 let typed = self.property.value().trim().to_lowercase();
-                self.property_suggestions = field_suggestions("property", &typed, index, None);
+                self.property_suggestions =
+                    field_suggestions("property", &typed, index, registry, None);
             }
             n => {
                 let i = n - 2;
                 if let Some(nf) = self.name_fields.get_mut(i) {
                     let typed = nf.value.value().trim().to_lowercase();
                     let key = nf.key.clone();
-                    nf.suggestions = field_suggestions(&key, &typed, index, None);
+                    nf.suggestions = field_suggestions(&key, &typed, index, registry, None);
                 }
             }
         }
@@ -105,7 +111,7 @@ impl ClassificationDraft {
             &name_fields,
             schema_url,
             FieldCatalog::embedded(),
-            RegistryData::embedded(),
+            registry,
         ) {
             Ok(diags) => diags,
             // Strict violations come back as Err — surface as a single error diagnostic.
