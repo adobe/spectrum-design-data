@@ -231,6 +231,9 @@
         "lifecycle": {
           "$ref": "#/$defs/lifecycle"
         },
+        "$extensions": {
+          "$ref": "token.schema.json#/$defs/extensions"
+        },
         "private": {
           "type": "boolean"
         },
@@ -310,6 +313,9 @@
         },
         "lifecycle": {
           "$ref": "#/$defs/lifecycle"
+        },
+        "$extensions": {
+          "$ref": "token.schema.json#/$defs/extensions"
         },
         "private": {
           "type": "boolean"

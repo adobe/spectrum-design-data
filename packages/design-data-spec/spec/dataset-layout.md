@@ -72,6 +72,14 @@ A `dataset.json` **MAY** carry `requires.cli`, the oldest design-data CLI that c
 
 **RECOMMENDED:** Validators implementing `SPEC-044` **SHOULD** emit a **warning** when a registered optional directory is present but contains no conformant `*.json` file. See `rules/rules.yaml` for the full rule definition.
 
+## Record extensions
+
+**NORMATIVE:** A token, relationship, component, mode-set, field or registry-value record **MAY** carry an `$extensions` object (the DTCG convention) for vendor or tool state, such as editor-only data that must survive a round trip.
+
+* Every key **MUST** be a reverse-DNS namespace (`com.adobe.spectrum-studio`), matching `^[a-z][a-z0-9-]*(\.[a-z0-9-]+)+$`. Values are any JSON. The schemas enforce the key shape; there is no validation rule.
+* Validators, renderers, resolvers and exporters **MUST NOT** read or interpret it. It is not part of record identity.
+* Tools **MUST** preserve it untouched when they move, promote or apply a record, and a manifest copies it with the record (state, not history).
+
 ## References
 
 * [#1114 — Define normative dataset-directory layout and add SPEC-044 structural pre-check](https://github.com/adobe/spectrum-design-data/issues/1114)

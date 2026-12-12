@@ -1,0 +1,6 @@
+{
+  "name": "interfaceLevel",
+  "modes": ["base"],
+  "default": "base",
+  "$extensions": { "studio": { "layer": "chrome" } }
+}
