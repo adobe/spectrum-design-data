@@ -129,7 +129,7 @@ fn label_clean(raw: &Value, reg: &RegistryData, anatomy: &HashSet<String>) -> bo
 /// platform extensions add are included like any other; run on the foundation graph for a
 /// foundation report.
 pub fn status_report(graph: &TokenGraph) -> Vec<ComponentStatus> {
-    let reg = RegistryData::embedded();
+    let reg = graph.registry();
     let anatomy = reg.for_field("anatomy-terms").cloned().unwrap_or_default();
 
     let mut names: BTreeSet<String> = graph.components.iter().map(|c| c.name.clone()).collect();
