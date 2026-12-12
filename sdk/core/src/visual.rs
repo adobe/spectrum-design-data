@@ -1910,7 +1910,7 @@ impl<'a> CompileCx<'a> {
             .find(|c| c.name == self.req.component)
             .and_then(|c| c.raw.get("states"))
             .and_then(Value::as_array);
-        let registry = crate::registry::RegistryData::embedded();
+        let registry = self.graph.registry();
         let mut out: Vec<u32> = states
             .iter()
             .filter_map(|id| {
