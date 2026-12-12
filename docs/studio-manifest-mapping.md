@@ -136,7 +136,7 @@ Validated from the repo root with:
 design-data validate-manifest --manifest platforms/studio/manifest.json
 ```
 
-Result: `manifest.json is valid` (exit 0). The only message is an advisory warning that `studio` is not in `registry/platform-implementations.json`; it does not fail validation. `design-data platform doctor` on the same manifest reports `ok` for manifest, bindings, extensions and cli. To read the applied dataset back, register the manifest in `.design-data.toml` under `[platforms]` and run `design-data query --platform studio --filter "property=studio-accent-radius" --format json`; it returned the new token with the minted uuid.
+Result: `manifest.json is valid` (exit 0), with no warnings: `studio` is registered in `registry/platform-implementations.json`. `design-data platform doctor` on the same manifest reports `ok` for manifest, bindings, extensions and cli. To read the applied dataset back, register the manifest in `.design-data.toml` under `[platforms]` and run `design-data query --platform studio --filter "property=studio-accent-radius" --format json`; it returned the new token with the minted uuid.
 
 Gotchas found while building it:
 
@@ -178,4 +178,4 @@ Gotchas found while building it:
 | No new registry terms           | Not expressible; use existing terms only (phase 2).                                                                                                                              |
 | Unknown mode value not caught   | A token with `"interfaceLevel": "nope"` validated clean.                                                                                                                         |
 | Same-name component not flagged | Two component files with one name validated clean (later file wins).                                                                                                             |
-| Platform id not registered      | `studio` is not in the platform-implementations registry: warning only.                                                                                                          |
+| Platform id not registered      | An unregistered `platform` id is warning only. `studio` is registered.                                                                                                           |
