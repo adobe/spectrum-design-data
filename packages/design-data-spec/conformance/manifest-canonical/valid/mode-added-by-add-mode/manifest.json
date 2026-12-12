@@ -1,0 +1,20 @@
+{
+  "specVersion": "1.0.0-draft",
+  "foundationVersion": "1.0.0",
+  "platform": "fixture",
+  "modeSetRestrictions": {
+    "interfaceLevel": {
+      "allowed": ["base", "tablet"]
+    }
+  },
+  "overrides": [
+    {
+      "target": "u-btn-bg",
+      "name": {
+        "property": "background-color",
+        "component": "button",
+        "interfaceLevel": "tablet"
+      }
+    }
+  ]
+}

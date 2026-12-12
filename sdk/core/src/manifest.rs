@@ -981,7 +981,7 @@ pub struct Shadow {
 /// One finding about a manifest, with the stable id of the check that raised it.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct ManifestDiagnostic {
-    /// `MANIFEST-001` to `MANIFEST-013`, `SPEC-082` (the manifest does not apply), `SPEC-132`
+    /// `MANIFEST-001` to `MANIFEST-014`, `SPEC-082` (the manifest does not apply), `SPEC-132`
     /// (an override that matches no token), or `shadows` (an extension reusing a foundation name).
     pub code: &'static str,
     pub severity: crate::report::Severity,
@@ -1031,7 +1031,7 @@ impl ManifestReport {
 }
 
 /// Every check a manifest has, as structured diagnostics: it applies, MANIFEST-001 to
-/// MANIFEST-006 and MANIFEST-008 to MANIFEST-012, the foundation pin, overrides that match
+/// MANIFEST-006 and MANIFEST-008 to MANIFEST-012 and MANIFEST-014, the foundation pin, overrides that match
 /// nothing, and extensions that shadow a foundation name.
 ///
 /// Pure: no file or network access, so it runs wherever a [`TokenGraph`] does. `foundation` is the
@@ -1133,11 +1133,12 @@ pub fn diagnose_manifest(
         );
     }
 
-    for d in manifest_canonical::canonical_diagnostics(foundation, manifest) {
+    for d in manifest_canonical::canonical_diagnostics_with(foundation, Some(&applied), manifest) {
         let code = match d.rule_id.as_deref() {
             Some("MANIFEST-008") => "MANIFEST-008",
             Some("MANIFEST-010") => "MANIFEST-010",
             Some("MANIFEST-011") => "MANIFEST-011",
+            Some("MANIFEST-014") => "MANIFEST-014",
             _ => "MANIFEST-012",
         };
         push(

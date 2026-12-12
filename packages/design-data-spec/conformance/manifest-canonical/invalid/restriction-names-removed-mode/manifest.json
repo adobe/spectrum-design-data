@@ -1,0 +1,10 @@
+{
+  "specVersion": "1.0.0-draft",
+  "foundationVersion": "1.0.0",
+  "platform": "fixture",
+  "modeSetRestrictions": {
+    "interfaceLevel": {
+      "allowed": ["base", "wireframe"]
+    }
+  }
+}

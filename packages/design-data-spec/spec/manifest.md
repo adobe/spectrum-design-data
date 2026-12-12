@@ -366,6 +366,12 @@ with `extensions/relationships/`'s override/remove ops above. `default ∈ modes
 concern for the resolved graph as a whole, enforced by SPEC-005 against whichever mode sets end up
 there, foundation or platform-declared alike.
 
+##### Mode values
+
+A token carries a mode as a name-object key that is a mode set (`"interfaceLevel": "elevated"`). A manifest names a mode value in three places: an `extensions/tokens` token's `name`, an `overrides[]` rename's `name`, and a `modeSetRestrictions` `allowed` list. The mode-set ops (`addMode`, `removeMode`, `setDefault`, `remove`) already reject a mode that is not in the set at apply time, so those never reach a token.
+
+**NORMATIVE:** A mode value in those three places **SHOULD** be a mode of the set it names, judged against the set as the manifest leaves it: after every `addMode`, `removeMode`, `setDefault`, `remove` and whole-set replace, whatever the file order. A value outside the set is reported as `MANIFEST-014` (warning). The manifest still applies, because cascade matching compares a token's mode with the context's and never with the set's `modes`, so the value is kept and only a context that names it selects it; for every mode of the set the token never applies. A reader **MUST NOT** treat the warning as the engine having dropped the value.
+
 Contrast with `modeSetRestrictions` ([Mode Sets — Platform restrictions](mode-sets.md#platform-restrictions)), a top-level manifest field that only *narrows* the allowed values of an
 existing mode set at resolution time — it cannot add, remove, or retarget a mode value, or declare
 a new axis.
@@ -528,7 +534,7 @@ dataset (`packages/design-data/*`), not a pre-cascade legacy release predating t
 `name` object, mode sets, and UUIDs — a manifest cascaded against a pre-cascade pin is not
 meaningful. Report a pre-cascade pin as an error per product policy.
 
-**RECOMMENDED:** The reference CLI's `validate-manifest` and `platform doctor` also report these manifest diagnostics. `MANIFEST-001` to `MANIFEST-007` are not registry rules, so `validate` does not run them. `MANIFEST-008` and `MANIFEST-010` to `MANIFEST-013` are registry rules (`rules/rules.yaml`), so `validate` runs them when a manifest is in scope; `validate-manifest` and `platform doctor` report them too. Warnings never change `validate-manifest`'s exit code. The reference SDK runs all of them, and the foundation pin check, through one pure function over a loaded graph (`design_data_core::manifest::diagnose_manifest`) that returns structured findings (code, severity, message, target, entry), so a non-CLI host such as a browser tool can call it.
+**RECOMMENDED:** The reference CLI's `validate-manifest` and `platform doctor` also report these manifest diagnostics. `MANIFEST-001` to `MANIFEST-007` are not registry rules, so `validate` does not run them. `MANIFEST-008` and `MANIFEST-010` to `MANIFEST-014` are registry rules (`rules/rules.yaml`), so `validate` runs them when a manifest is in scope; `validate-manifest` and `platform doctor` report them too. Warnings never change `validate-manifest`'s exit code. The reference SDK runs all of them, and the foundation pin check, through one pure function over a loaded graph (`design_data_core::manifest::diagnose_manifest`) that returns structured findings (code, severity, message, target, entry), so a non-CLI host such as a browser tool can call it.
 
 | Id             | Reports                                                                                                                                                               |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -544,6 +550,7 @@ meaningful. Report a pre-cascade pin as an error per product policy.
 | `MANIFEST-011` | An `overrides[]` entry whose `basis` no longer matches the foundation (drift). Warning.                                                                               |
 | `MANIFEST-012` | Two entries for one target in one manifest. Warning below `specVersion` 1.0.0, error from 1.0.0. See [Canonical form](#canonical-form).                               |
 | `MANIFEST-013` | An `overrides[]` rename that targets more than one token, or takes a name another token has. Error. See [Renaming a token](#renaming-a-token).                        |
+| `MANIFEST-014` | A mode value in a manifest-owned token, a rename or a `modeSetRestrictions` list that is not a mode of its set. Warning. See [Mode values](#mode-values).             |
 
 `MANIFEST-009` (the same `uuid` or id in two manifests with different content) is reserved for the manifest-to-manifest move and is not yet specified.
 

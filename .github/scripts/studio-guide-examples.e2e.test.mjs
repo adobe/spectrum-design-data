@@ -187,9 +187,9 @@ const probes = [
     },
   },
   {
-    limit: "Unknown mode value not caught",
+    limit: "Unknown mode value warns",
     fails: false,
-    text: "is valid",
+    text: "MANIFEST-014",
     mutate: (f) => {
       f[T][1].name.interfaceLevel = "nope";
     },
