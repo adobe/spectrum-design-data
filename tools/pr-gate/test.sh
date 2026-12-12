@@ -89,6 +89,14 @@ expect pick-debug "$t/debug" "$(pick_cli_dir "$t")"
 cp "$t/debug/design-data" "$t/release/design-data"; touch -t 203001010000 "$t/release/design-data"
 expect pick-newer "$t/release" "$(pick_cli_dir "$t")"
 
+expect miss-stops "FAIL: platform-capture:test needs the repo CLI 0.63.21" "$(cli_missing_result $'a:b\nplatform-capture:test' /x/design-data 'design-data 0.63.16' 0.63.21)"
+expect miss-none "FAIL: platform-capture:test needs" "$(cli_missing_result platform-capture:test "" "" 0.63.21)"
+expect miss-ok "" "$(cli_missing_result platform-capture:test /x/design-data 'design-data 0.63.21' 0.63.21)"
+expect miss-unaffected "" "$(cli_missing_result a:b /x/design-data 'design-data 0.63.16' 0.63.21)"
+# Built CLI wins over an older one earlier on PATH once its dir is prepended (as pr-gate does).
+mkdir -p "$t/old"; printf '#!/bin/sh\necho old\n' >"$t/old/design-data"; printf '#!/bin/sh\necho new\n' >"$t/release/design-data"; chmod +x "$t/old/design-data" "$t/release/design-data"; touch -t 203001010000 "$t/release/design-data"
+expect built-wins "new" "$(PATH="$(pick_cli_dir "$t"):$t/old:$PATH" design-data)"
+
 # Glue: cli_gate_row and check-data-bump against a throwaway repo with a local origin.
 g() { git -c user.email=t@t -c user.name=t -c commit.gpgsign=false "$@"; }
 git init -q --bare "$t/origin.git"

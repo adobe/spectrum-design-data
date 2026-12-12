@@ -127,6 +127,14 @@ pick_cli_dir() {
   return 0
 }
 
+# cli_missing_result TARGETS PATH_CLI PATH_VER REPO_VER: print a FAIL line when platform-capture:test is
+# affected, no built CLI exists and the PATH one is absent or not the repo version; else nothing.
+cli_missing_result() {
+  grep -qx 'platform-capture:test' <<<"$1" || return 0
+  [ -n "$2" ] && [[ "$3" == *"$4"* ]] && return 0
+  echo "FAIL: platform-capture:test needs the repo CLI $4 and no built CLI is in the target dir; PATH has ${2:-none} ${3:-}: cargo build -p design-data-cli"
+}
+
 # sdk-wasm-visual:test latency flake. The test is "a scene solves within its latency budget"
 # (sdk/wasm-visual/test/budget.test.mjs); it fails under local load and passes in CI.
 LATENCY_TEST='a scene solves within its latency budget'

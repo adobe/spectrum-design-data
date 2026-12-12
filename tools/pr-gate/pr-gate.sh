@@ -135,11 +135,20 @@ status=0
 cli_dir=$(pick_cli_dir "${CARGO_TARGET_DIR:-$root/sdk/target}")
 if [ -n "$cli_dir" ]; then
   PATH="$cli_dir:$PATH"; export PATH
-  rows+=("| design-data CLI | $cli_dir/design-data ($("$cli_dir/design-data" --version 2>&1 | head -1)) |")
+  cli_desc="$cli_dir/design-data ($("$cli_dir/design-data" --version 2>&1 | head -1))"
+  echo "pr-gate: design-data CLI $cli_desc"
+  rows+=("| design-data CLI | $cli_desc |")
 else
   path_cli=$(command -v design-data || true)
+  path_ver=""; [ -n "$path_cli" ] && path_ver=$("$path_cli" --version 2>&1 | head -1)
   repo_ver=$(sed -n 's/^version = "\(.*\)"/\1/p' sdk/cli/Cargo.toml | head -1)
-  rows+=("| design-data CLI | WARN: no built CLI in target dir; PATH binary ${path_cli:-none} ($([ -n "$path_cli" ] && "$path_cli" --version 2>&1 | head -1)) vs repo CLI $repo_ver: build one (cargo build -p design-data-cli) |")
+  echo "pr-gate: design-data CLI ${path_cli:-none} ($path_ver), no built CLI in target dir; repo CLI $repo_ver"
+  missing=$(cli_missing_result "$targets" "$path_cli" "$path_ver" "$repo_ver")
+  if [ -n "$missing" ]; then
+    echo "| design-data CLI | $missing |"
+    exit 1
+  fi
+  rows+=("| design-data CLI | WARN: no built CLI in target dir; PATH binary ${path_cli:-none} ($path_ver) vs repo CLI $repo_ver: build one (cargo build -p design-data-cli) |")
 fi
 
 if [ -n "$targets" ]; then
