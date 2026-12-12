@@ -2012,6 +2012,21 @@ rules:
     spec_ref: spec/relationship-format.md#identity-gate
     introduced_in: "1.0.0-draft"
 
+  - id: SPEC-137
+    name: scale-index-integer
+    severity: error
+    layer: 1
+    category: type-safety
+    note: >
+      `scaleIndex` in a token name object is a JSON integer, never text (`"100"`) or a fraction.
+      The token schema checks this for `extensions/` fragments; this rule also covers the
+      foundation tokens, which the schema never sees.
+    assert: >
+      A token name object's `scaleIndex`, when present, MUST be an integer.
+    message: "name.scaleIndex must be an integer, found {value}"
+    spec_ref: spec/manifest.md#renaming-a-token
+    introduced_in: "1.0.0-draft"
+
   - id: MANIFEST-008
     name: manifest-owned-record-id-is-new
     severity: error
