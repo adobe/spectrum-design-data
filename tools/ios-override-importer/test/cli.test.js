@@ -84,7 +84,7 @@ test("writes an extensions/tokens/ fragment when the run produces extension toke
       name: {
         property: "color",
         colorFamily: "blue",
-        scaleIndex: "100",
+        scaleIndex: 100,
         colorScheme: "light",
       },
       $valueType: "value-types/color.schema.json",

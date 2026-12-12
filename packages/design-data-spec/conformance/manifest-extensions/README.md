@@ -85,6 +85,8 @@ with an error naming the option and component.
 | `invalid/component-option-extension-unknown-option`          | A `componentOptions[]` entry referencing an option that doesn't exist on an existing component fails loudly.                    |
 | `invalid/component-option-extension-unknown-canonical-value` | A `componentOptions[].values[]` entry must reference a value declared by the canonical component option.                        |
 | `invalid/token-invalid-uuid`                                 | A `tokens/*.tokens.json` fragment with a malformed `uuid` fails schema validation.                                              |
+| `invalid/token-scale-index-string`                           | A `scaleIndex` written as text (`"100"`) fails schema validation: it is an integer.                                             |
+| `valid/token-scale-index-integer`                            | A `scaleIndex` written as an integer (`100`) applies cleanly.                                                                   |
 | `invalid/token-unknown-type-schema`                          | A `tokens/` entry whose `$schema` is not a `token-types/*.json` URL fails schema validation.                                    |
 | `invalid/relationship-missing-scope`                         | A `relationships/` plain-add fragment missing `scope` fails schema validation.                                                  |
 | `invalid/extensions-dir-parent-traversal`                    | `extensionsDir` containing a `..` component is rejected.                                                                        |

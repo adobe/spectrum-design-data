@@ -17,7 +17,7 @@ test("matchPaletteSlug recognizes a known family + numeric index", (t) => {
   t.deepEqual(matchPaletteSlug("blue-1000", FAMILIES), {
     property: "color",
     colorFamily: "blue",
-    scaleIndex: "1000",
+    scaleIndex: 1000,
   });
 });
 
@@ -52,7 +52,7 @@ test("resolveTarget falls back through the Aliases chain in order", (t) => {
   // decompose() returns null, so it falls through to "blue-1000".
   t.deepEqual(result, {
     slug: "blue-1000",
-    name: { property: "color", colorFamily: "blue", scaleIndex: "1000" },
+    name: { property: "color", colorFamily: "blue", scaleIndex: 1000 },
   });
 });
 
@@ -78,4 +78,9 @@ test("resolveTarget reports unresolved candidates when nothing matches", (t) => 
   );
   t.is(result.slug, null);
   t.deepEqual(result.candidates, ["totally-unknown-slug", "also-unknown"]);
+});
+
+test("matchPaletteSlug rejects a non-integer index", (t) => {
+  t.is(matchPaletteSlug("blue-100.5", FAMILIES), null);
+  t.is(matchPaletteSlug("blue-abc", FAMILIES), null);
 });

@@ -60,6 +60,12 @@ test.before(async () => {
   ajv.addSchema(
     await readJSON(resolve(specPkgDir, "schemas/accessibility.schema.json")),
   );
+  // component.schema.json refs token.schema.json#/$defs/extensions, which refs the value types.
+  const tokenFiles = [
+    resolve(specPkgDir, "schemas/token.schema.json"),
+    ...(await glob(`${specPkgDir}/schemas/value-types/*.json`)),
+  ];
+  for (const file of tokenFiles) ajv.addSchema(await readJSON(file));
 });
 
 test("all component files should validate against component.schema.json", async (t) => {

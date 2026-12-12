@@ -138,6 +138,10 @@
           "type": "string",
           "description": "Mode set: platform density scale (e.g. desktop, mobile)."
         },
+        "scaleIndex": {
+          "type": "integer",
+          "description": "Semantic: numeric scale index appended at the end of the serialized name (e.g. 100, 200, 900). An integer, never its decimal text."
+        },
         "contrast": {
           "type": "string",
           "description": "Mode set: contrast level (e.g. regular, high)."
