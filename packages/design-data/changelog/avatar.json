@@ -484,6 +484,24 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.25.0",
+      "version": "2.2.4",
+      "bump": "patch",
+      "date": "2026-12-12",
+      "commit": "de4a696fd41e2960453c328e14503ce09cce17aa",
+      "commits": [
+        {
+          "commit": "5b720ea347d6b5e3cc2fff0b0978aba4814a3429",
+          "date": "2026-12-11",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2556,"title":"fix(design-data): use structured selectors in avatar visuals","url":"https://github.com/adobe/spectrum-design-data/pull/2556"},
+          "entries": [
+            {"id":"5b720ea3-0","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"avatar/visual/parts/container","name":"container","fields":[{"path":"props.fill","before":[{"relationship":{"property":"color","context":"Background (image)"}},{"when":{"options":{"image":["gradient image","initials","guest"]}},"gradient":{"from":[0.132,0.161],"to":[0.843,0.871],"stops":[{"color":{"relationship":{"property":"color","attribute":"background","part":"container","ordinal":1}},"offset":{"relationship":{"property":"gradient-stop","part":"container","ordinal":1}}},{"color":{"relationship":{"property":"color","attribute":"background","part":"container","ordinal":2}},"offset":{"relationship":{"property":"gradient-stop","part":"container","ordinal":2}}},{"color":{"relationship":{"property":"color","attribute":"background","part":"container","ordinal":3}},"offset":{"relationship":{"property":"gradient-stop","part":"container","ordinal":3}}}]}}],"after":[{"relationship":{"property":"color","part":"container","attribute":"background"}},{"when":{"options":{"image":["gradient image","initials","guest"]}},"gradient":{"from":[0.132,0.161],"to":[0.843,0.871],"stops":[{"color":{"relationship":{"property":"color","attribute":"background","part":"container","ordinal":1}},"offset":{"relationship":{"property":"gradient-stop","part":"container","ordinal":1}}},{"color":{"relationship":{"property":"color","attribute":"background","part":"container","ordinal":2}},"offset":{"relationship":{"property":"gradient-stop","part":"container","ordinal":2}}},{"color":{"relationship":{"property":"color","attribute":"background","part":"container","ordinal":3}},"offset":{"relationship":{"property":"gradient-stop","part":"container","ordinal":3}}}]}}]},{"path":"props.opacity.relationship.attribute","after":null},{"path":"props.opacity.relationship.context","before":"Disabled"},{"path":"props.opacity.relationship.part","after":"container"},{"path":"props.stroke.relationship.attribute","after":"border"},{"path":"props.stroke.relationship.context","before":"Border"},{"path":"props.stroke.relationship.part","after":"container"},{"path":"props.strokeWidth.relationship.context","before":"Border"},{"path":"props.strokeWidth.relationship.part","after":"container"}]},
+            {"id":"5b720ea3-1","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"avatar/visual/parts/initials","name":"initials","fields":[{"path":"props.fontFamily.relationship.context","before":"Text"},{"path":"props.fontFamily.relationship.part","after":"initials"},{"path":"props.fontSize.relationship.context","before":"Text"},{"path":"props.fontSize.relationship.part","after":"initials"},{"path":"props.fontWeight.relationship.context","before":"Text"},{"path":"props.fontWeight.relationship.part","after":"initials"},{"path":"props.lineHeight.relationship.context","before":"Text"},{"path":"props.lineHeight.relationship.part","after":"initials"}]}
+          ]
+        }
+      ]
     }
   ]
 }
