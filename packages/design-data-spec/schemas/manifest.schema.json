@@ -77,7 +77,16 @@
                 "type": "string",
                 "minLength": 1
               },
-              "value": true
+              "value": true,
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Why the platform diverges from the foundation here. Required on every entry a writer adds (see spec/manifest.md#canonical-form); optional in the schema so manifests written before it existed stay valid."
+              },
+              "basis": {
+                "type": "object",
+                "description": "The foundation values this entry replaced (`value`, `$ref`, `name`), so a foundation that has moved since is reported as drift (MANIFEST-011)."
+              }
             },
             "additionalProperties": false
           },
@@ -92,6 +101,15 @@
               "$ref": {
                 "type": "string",
                 "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Why the platform diverges from the foundation here. Required on every entry a writer adds (see spec/manifest.md#canonical-form); optional in the schema so manifests written before it existed stay valid."
+              },
+              "basis": {
+                "type": "object",
+                "description": "The foundation values this entry replaced (`value`, `$ref`, `name`), so a foundation that has moved since is reported as drift (MANIFEST-011)."
               }
             },
             "additionalProperties": false

@@ -1823,6 +1823,23 @@ impl TokenGraph {
         Ok(Vec::new())
     }
 
+    /// The foundation token whose `uuid` is `uuid`, if any.
+    pub fn token_by_uuid(&self, uuid: &str) -> Option<&TokenRecord> {
+        self.uuid_index.get(uuid).and_then(|k| self.tokens.get(k))
+    }
+
+    /// The foundation records an `overrides[]` target names, as `apply_platform_manifest` would
+    /// resolve it (a query expression, then uuid, graph key or legacy name). Empty when it
+    /// names nothing. Used by the MANIFEST-010 to MANIFEST-012 checks.
+    pub fn manifest_override_records(&self, target: &str) -> Result<Vec<&TokenRecord>, CoreError> {
+        let known_keys = query::manifest_query_keys(self);
+        Ok(self
+            .resolve_override_targets(target, &known_keys)?
+            .into_iter()
+            .filter_map(|(key, ..)| self.tokens.get(&key))
+            .collect())
+    }
+
     /// Rebuild `uuid_index` and `concept_id_index` from the current `tokens` map
     /// (after filtering or cache reload).
     ///

@@ -104,7 +104,7 @@ A platform that ships a small part of the foundation can list what it ships inst
 
 ### `overrides`
 
-Each override object **MUST** include enough information to identify a target token and supply a replacement **value** or **$ref** compatible with the target’s type.
+Each override object **MUST** include enough information to identify a target token and supply a replacement **value** or **$ref** compatible with the target’s type. It **MAY** also carry [`reason` and `basis`](#canonical-form).
 
 **NORMATIVE:** Overrides **MUST NOT** change the resolved type of the token (aligns with [Cascade — type safety](cascade.md)).
 
@@ -118,12 +118,86 @@ An override **replaces** the foundation record for that platform's graph: the re
 
 **Provenance.** A replaced record carries two in-memory markers so tooling can tell where it came from:
 
-| Field            | Value                                                                                                                                                                                                                                    |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `overriddenBy`   | `{ "platform": "<manifest platform>" }` when the manifest sets `platform`; otherwise `{ "manifest": "manifest.json" }` (the literal file name; the manifest's real path is not recorded).                                                |
-| `overriddenFrom` | `{ "value": <foundation value> }` or `{ "$ref": <foundation $ref> }`. The first override's history is kept, so it is always the foundation value, even when a token is overridden more than once (the last override wins for the value). |
+| Field            | Value                                                                                                                                                                                                                                                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `overriddenBy`   | `{ "platform": "<manifest platform>" }` when the manifest sets `platform`; otherwise `{ "manifest": "manifest.json" }` (the literal file name; the manifest's real path is not recorded).                                                                                                                           |
+| `overriddenFrom` | `{ "value": <foundation value> }` or `{ "$ref": <foundation $ref> }`. The first override's history is kept, so it is always the foundation value, even when a token is overridden more than once (in a manifest that breaks the [one-entry-per-target rule](#canonical-form) the last override wins for the value). |
 
 These markers exist only on the platform's in-memory records. They are not written to token files and are **not** serialized in legacy output.
+
+### Canonical form
+
+Three sources hold design data: the **foundation** (`packages/design-data`), a **platform manifest** (`platforms/<id>/`), and a **new dataset** (a product, or an authoring tool such as Studio, which is a platform and writes a manifest like any other). Each stores only what it owns. Everything else is derived: applied datasets, deltas, promotion PRs.
+
+#### Canonical form of a divergence
+
+| What the manifest holds                                                                | Canonical form                                                                                                                                                             |
+| -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A record the manifest **owns** (a new token, component, relationship, mode set, field) | **The full record**, in the foundation's own schema, one file per artifact under `extensions/<kind>/`. Moving it to another source is a file move with no translation.     |
+| A change to a **foundation-owned** record (a value, a `$ref`)                          | **One entry per target** in `overrides[]`, keyed by the target's identity, holding only the changed fields, plus `basis` (the foundation values it replaced) and `reason`. |
+| Taking something **out**                                                               | An op: `exclude` / `includeNames` for tokens, `op: remove` for relationships, mode sets and modes. There is no record to hold.                                             |
+
+Mode-set ops that change a foundation set (`addMode`, `setDefault`) are field-level divergence entries and stay as they are. A whole set the manifest owns is a full record.
+
+**`reason` and `basis`.** Every `overrides[]` entry and every `extensions/*` entry **MAY** carry:
+
+| Field    | Type   | Meaning                                                                                                                                                                                                |
+| -------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `reason` | string | Why the platform diverges here, in a sentence. Non-empty when present.                                                                                                                                 |
+| `basis`  | object | On an `overrides[]` entry: the foundation values the entry replaced, as `{ "value": ... }` or `{ "$ref": ... }`. It is the persisted form of the in-memory `overriddenFrom`. Not set on a full record. |
+
+On an `extensions/*` file, `reason` and `basis` belong to the manifest's entry, not to the record: a loader validates the record against the foundation schema with those two fields removed, so a record moves between sources without translation.
+
+**NORMATIVE:** A tool that **writes** a manifest (an authoring tool, a promote or demote command) **MUST** emit `reason` on every entry it adds, and `basis` on every `overrides[]` entry. A validator **MUST NOT** fail a manifest only because an existing entry has no `reason`: manifests written before this form existed stay valid. The schema keeps `reason` optional for that reason; the requirement is on writers, and it becomes a validator error when `specVersion` reaches 1.0.0.
+
+**NORMATIVE:** A manifest states an **end state**, not a history. Applying the same manifest twice gives the same dataset, and file order does not change the result. An entry's identity is **(kind, target identity)**: a token by `uuid`, a relationship by `uuid`, other records by name. Two entries for one target in one manifest are reported as `MANIFEST-012`: a warning while `specVersion` is below 1.0.0, an error from 1.0.0. Two entries are for one target when they name the same target string, or when each resolves to the same single record (a `uuid` and a legacy name for the same token). A query that matches many tokens plus a more specific entry inside it are two decisions, not a duplicate.
+
+Example: an entry that changes a foundation token, and a manifest-owned record.
+
+```json
+{
+  "target": "bf24d15e-ad86-4b6a-a9e0-e8fd49a5ae30",
+  "value": "8px",
+  "basis": { "value": "4px" },
+  "reason": "iOS control radius"
+}
+```
+
+```json
+{
+  "name": { "property": "elevation", "component": "card-studio" },
+  "value": "4px",
+  "uuid": "9c858f9c-1d90-4f1a-8c1a-1f1a1f1a1f22",
+  "reason": "prototype from Studio"
+}
+```
+
+#### Ids and collisions
+
+**NORMATIVE:** An id is minted once, in the source that creates the record, and is never minted again. Export, apply, promote and demote copy ids. A move between sources keeps identity, which is why only records identified by a `uuid` move cleanly; a record identified by a name (a component, mode set, mode, term, field) is identified by a string a rename changes.
+
+| Case                                                                                 | Result                                                                                                                                                                       |
+| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A manifest-owned token or relationship whose `uuid` already exists in the foundation | Error `MANIFEST-008`. The foundation record wins and the manifest's is ignored (tokens) or doubled (relationships). To change a foundation record, write a divergence entry. |
+| Two entries for one target in one manifest                                           | `MANIFEST-012`, above.                                                                                                                                                       |
+| A full record with a foundation **name** and no explicit replace                     | Not yet checked beyond the `platform doctor` `shadows` note; an explicit `op: replace` is future work.                                                                       |
+| The same `uuid` or id in two manifests                                               | Future work: identical content is promotion evidence, different content blocks a move.                                                                                       |
+
+#### Deriving a delta
+
+The rules below constrain a validator; the commands that use them (`promote`, `demote`, a manifest-to-manifest diff) are not yet specified.
+
+1. **Normalize.** Apply each manifest to the foundation it pins. To compare against the foundation itself, apply nothing.
+2. **Match by identity**: `uuid` for tokens and relationships, name for the rest. **MUST NOT** match by label or value.
+3. **Classify** each identity: only in A, only in B, in both and different (list the changed fields), or in both and equal.
+4. **Attribute** each difference to the entry that caused it, so a delta row names the entry to move.
+
+`validate-manifest` and `platform doctor` apply the same comparison to the foundation:
+
+* an `overrides[]` entry whose `value` or `$ref` equals the foundation's is **redundant** (`MANIFEST-010`, warning);
+* an entry whose `basis` no longer matches the foundation has **drifted** (`MANIFEST-011`, warning). Drift is reported and never merged silently.
+
+Both compare against the foundation the data source resolves to; whether that matches `foundationVersion` is the separate `MANIFEST-002` check.
 
 ### Identity fields
 
@@ -426,7 +500,7 @@ dataset (`packages/design-data/*`), not a pre-cascade legacy release predating t
 `name` object, mode sets, and UUIDs — a manifest cascaded against a pre-cascade pin is not
 meaningful. Report a pre-cascade pin as an error per product policy.
 
-**RECOMMENDED:** The reference CLI's `validate-manifest` and `platform doctor` also report these manifest diagnostics. They are not registry rules, so `validate` does not run them.
+**RECOMMENDED:** The reference CLI's `validate-manifest` and `platform doctor` also report these manifest diagnostics. `MANIFEST-001` to `MANIFEST-007` are not registry rules, so `validate` does not run them. `MANIFEST-008` and `MANIFEST-010` to `MANIFEST-012` are registry rules (`rules/rules.yaml`), so `validate` runs them when a manifest is in scope; `validate-manifest` and `platform doctor` report them too. Warnings never change `validate-manifest`'s exit code. The reference SDK runs all of them, and the foundation pin check, through one pure function over a loaded graph (`design_data_core::manifest::diagnose_manifest`) that returns structured findings (code, severity, message, target, entry), so a non-CLI host such as a browser tool can call it.
 
 | Id             | Reports                                                                                                                                                               |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -437,6 +511,12 @@ meaningful. Report a pre-cascade pin as an error per product policy.
 | `MANIFEST-005` | An `extensions/implementations` entry naming a component that does not exist, or an `op: "remove"` that matches none of the platform's rows.                          |
 | `MANIFEST-006` | A `componentAliases` entry SPEC-081 rejects, or whose target component is deprecated.                                                                                 |
 | `MANIFEST-007` | A deviation whose component, part, state or option no longer resolves (not yet implemented; see [`extensions/deviations/`](#extensionsdeviations)).                   |
+| `MANIFEST-008` | A manifest-owned token or relationship whose `uuid` already exists in the foundation. Error. See [Ids and collisions](#ids-and-collisions).                           |
+| `MANIFEST-010` | An `overrides[]` entry that sets the value or `$ref` the foundation already has (redundant). Warning. See [Deriving a delta](#deriving-a-delta).                      |
+| `MANIFEST-011` | An `overrides[]` entry whose `basis` no longer matches the foundation (drift). Warning.                                                                               |
+| `MANIFEST-012` | Two entries for one target in one manifest. Warning below `specVersion` 1.0.0, error from 1.0.0. See [Canonical form](#canonical-form).                               |
+
+`MANIFEST-009` (the same `uuid` or id in two manifests with different content) is reserved for the manifest-to-manifest move and is not yet specified.
 
 ## Automated upgrades
 

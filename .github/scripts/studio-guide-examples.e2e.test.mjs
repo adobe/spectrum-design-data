@@ -113,9 +113,9 @@ const C = "extensions/components/rating-studio.json";
 // `fails` true means a non-zero exit whose output contains `text`; false means exit 0 with `text`.
 const probes = [
   {
-    limit: "No collision check",
-    fails: false,
-    text: "is valid",
+    limit: "Collision is an error",
+    fails: true,
+    text: "MANIFEST-008",
     mutate: (f) => {
       f[T].push({
         ...f[T][0],
@@ -125,9 +125,9 @@ const probes = [
     },
   },
   {
-    limit: "No duplicate-target check",
+    limit: "Duplicate target warns",
     fails: false,
-    text: "is valid",
+    text: "MANIFEST-012",
     mutate: (f) => {
       f["manifest.json"].overrides.push({
         target: FOUNDATION_UUID,
@@ -136,9 +136,9 @@ const probes = [
     },
   },
   {
-    limit: "No `reason` anywhere",
-    fails: true,
-    text: "reason",
+    limit: "`reason` is accepted",
+    fails: false,
+    text: "is valid",
     variants: [
       (f) => {
         f["manifest.json"].overrides[0].reason = "why";

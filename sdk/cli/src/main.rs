@@ -3527,147 +3527,125 @@ fn run_validate_manifest(
         return Ok(ExitCode::from(2));
     };
 
-    let path = &resolved.tokens_root;
-    let (mut graph, _index) = TokenGraph::open_cached_with_index_with_catalogs(
-        path,
-        resolved.mode_sets.as_deref(),
-        resolved.components.as_deref(),
-    )
-    .into_diagnostic()
-    .wrap_err_with(|| format!("failed to load tokens from {}", path.display()))?;
-
-    match manifest::apply_configured(&mut graph, &resolved) {
-        Ok(_) => {
-            // MANIFEST-001: a platform-owned recipe binding the data does not have. Not a
-            // registry rule, so `validate` is unchanged; SPEC-076/079 stay warnings.
-            // The cached graph above has no foundation recipes or icons, so a platform recipe
-            // that nests a foundation component (radio-group -> radio-button) could not be
-            // compiled. Check on the graph `render` uses: everything loaded, manifest applied.
-            let (full_graph, _, _) = load_visual_graph(&resolved, None, true)?;
-            let unresolved =
-                design_data_core::validate::rules::manifest_bindings::unresolved_platform_bindings(
-                    &full_graph,
-                );
-            // MANIFEST-002: the pin is written twice (the manifest's `foundationVersion` and the
-            // project's `[source]`); they must name the same release (GH #1741). A positional
-            // PATH replaces the source, so there is nothing to compare then.
-            let manifest_pin = std::fs::read_to_string(&manifest_path)
-                .ok()
-                .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
-                .and_then(|m| m.get("foundationVersion")?.as_str().map(String::from));
-            let pin = if explicit_path.is_some() {
-                manifest::PinCheck::Skipped {
-                    reason: "a positional PATH replaces the `[source]`".into(),
-                }
-            } else {
-                check_project_pin(
-                    manifest_pin.as_deref(),
-                    &manifest_path,
-                    project_config()?.as_ref(),
-                )
-            };
-            let mut messages: Vec<String> = Vec::new();
-            if let manifest::PinCheck::Mismatch { manifest, source } = &pin {
-                messages.push(format!(
-                    "MANIFEST-002 (validate-manifest): foundationVersion '{manifest}' does not match the `[source]` pin '{source}' in `.design-data.toml`; both must name the same release"
-                ));
-            }
-            messages.extend(unresolved.iter().map(|b| b.message()));
-            // MANIFEST-003/006: platform relationships and componentAliases that do not
-            // resolve. MANIFEST-004/005 (override/remove targets, implementations) fail in
-            // `apply_configured` above.
-            let extension_problems = manifest::load_configured_manifest(&resolved)
-                .into_diagnostic()?
-                .map(|m| {
-                    design_data_core::validate::rules::manifest_extensions::extension_problems(
-                        &full_graph,
-                        &m,
-                    )
+    // The manifest, merged with its extensions and schema-checked; everything else is judged in
+    // core by `diagnose_manifest`, against the foundation with no manifest applied.
+    let fail = |message: &str| -> ExitCode {
+        match format {
+            OutputFormat::Json => println!(
+                "{}",
+                serde_json::json!({
+                    "valid": false,
+                    "manifest": manifest_path.display().to_string(),
+                    "error": message,
                 })
-                .unwrap_or_default();
-            messages.extend(extension_problems.iter().map(|p| p.message.clone()));
-            if !messages.is_empty() {
-                match format {
-                    OutputFormat::Json => println!(
-                        "{}",
-                        serde_json::json!({
-                            "valid": false,
-                            "manifest": manifest_path.display().to_string(),
-                            "error": messages.join("\n"),
-                            "pin": pin,
-                            "bindings": unresolved,
-                            "extensions": extension_problems,
-                        })
-                    ),
-                    OutputFormat::Pretty => {
-                        eprintln!(
-                            "design-data: error: {} failed validation:",
-                            manifest_path.display()
-                        );
-                        for m in &messages {
-                            eprintln!("{m}");
-                        }
-                    }
-                }
-                return Ok(ExitCode::from(1));
-            }
-            // Advisory-only: does the manifest's optional `platform` identity field
-            // (h890.27.1) match a known id in the platform-implementations registry?
-            // Never affects the exit code — `platform` is a SHOULD, not a MUST.
-            let identity_warning = std::fs::read_to_string(&manifest_path)
-                .ok()
-                .and_then(|text| serde_json::from_str(&text).ok())
-                .and_then(|manifest_json| {
-                    manifest::check_platform_identity(&manifest_json, &resolved.schemas_root)
-                        .ok()
-                        .flatten()
-                });
-            match format {
-                OutputFormat::Json => {
-                    println!(
-                        "{}",
-                        serde_json::json!({
-                            "valid": true,
-                            "manifest": manifest_path.display().to_string(),
-                            "warning": identity_warning,
-                            "pin": pin,
-                        })
-                    );
-                }
-                OutputFormat::Pretty => {
-                    println!("design-data: {} is valid", manifest_path.display());
-                    if let Some(warning) = &identity_warning {
-                        eprintln!("design-data: warning: {warning}");
-                    }
-                    if let manifest::PinCheck::Unverifiable { reason } = &pin {
-                        eprintln!("design-data: warning: foundation pin not verified: {reason}");
-                    }
-                }
-            }
-            Ok(ExitCode::SUCCESS)
+            ),
+            OutputFormat::Pretty => eprintln!(
+                "design-data: error: {} failed validation:\n{message}",
+                manifest_path.display()
+            ),
         }
-        Err(e) => {
-            match format {
-                OutputFormat::Json => {
-                    println!(
-                        "{}",
-                        serde_json::json!({
-                            "valid": false,
-                            "manifest": manifest_path.display().to_string(),
-                            "error": e.to_string(),
-                        })
-                    );
+        ExitCode::from(1)
+    };
+    let manifest_doc = match manifest::load_configured_manifest(&resolved) {
+        Ok(Some(m)) => m,
+        Ok(None) => return Ok(fail("no platform manifest configured")),
+        Err(e) => return Ok(fail(&e.to_string())),
+    };
+    let mut foundation_source = resolve_data_source(CliPathOverrides {
+        tokens_root: explicit_path.map(Path::to_path_buf),
+        platform_manifest: Some(manifest_path.clone()),
+        ..Default::default()
+    })?;
+    foundation_source.platform_manifest = None;
+    let (foundation, _, _) = load_visual_graph(&foundation_source, None, true)?;
+    // MANIFEST-002: the pin is written twice (the manifest's `foundationVersion` and the
+    // project's `[source]`); they must name the same release (GH #1741). A positional PATH
+    // replaces the source, so there is nothing to compare then.
+    let manifest_pin = manifest_doc
+        .get("foundationVersion")
+        .and_then(|v| v.as_str())
+        .map(String::from);
+    let pin = if explicit_path.is_some() {
+        manifest::PinCheck::Skipped {
+            reason: "a positional PATH replaces the `[source]`".into(),
+        }
+    } else {
+        check_project_pin(
+            manifest_pin.as_deref(),
+            &manifest_path,
+            project_config()?.as_ref(),
+        )
+    };
+    let report = manifest::diagnose_manifest(&foundation, &manifest_doc, &pin);
+    if !report.applied {
+        return Ok(fail(&report.diagnostics[0].message));
+    }
+    use design_data_core::report::Severity;
+    let messages: Vec<String> = report
+        .with_severity(Severity::Error)
+        .map(|d| d.message.clone())
+        .collect();
+    let warnings: Vec<String> = report
+        .with_severity(Severity::Warning)
+        .map(|d| d.message.clone())
+        .collect();
+    if !messages.is_empty() {
+        match format {
+            OutputFormat::Json => println!(
+                "{}",
+                serde_json::json!({
+                    "valid": false,
+                    "manifest": manifest_path.display().to_string(),
+                    "error": messages.join("\n"),
+                    "pin": report.pin,
+                    "bindings": report.bindings,
+                    "extensions": report.extensions,
+                    "warnings": warnings,
+                })
+            ),
+            OutputFormat::Pretty => {
+                eprintln!(
+                    "design-data: error: {} failed validation:",
+                    manifest_path.display()
+                );
+                for m in &messages {
+                    eprintln!("{m}");
                 }
-                OutputFormat::Pretty => {
-                    eprintln!(
-                        "design-data: error: {} failed validation:\n{e}",
-                        manifest_path.display()
-                    );
+                for w in &warnings {
+                    eprintln!("warning: {w}");
                 }
             }
-            Ok(ExitCode::from(1))
+        }
+        return Ok(ExitCode::from(1));
+    }
+    // Advisory-only: does the manifest's optional `platform` identity field
+    // (h890.27.1) match a known id in the platform-implementations registry?
+    // Never affects the exit code — `platform` is a SHOULD, not a MUST.
+    let identity_warning = manifest::check_platform_identity(&manifest_doc, &resolved.schemas_root)
+        .ok()
+        .flatten();
+    match format {
+        OutputFormat::Json => println!(
+            "{}",
+            serde_json::json!({
+                "valid": true,
+                "manifest": manifest_path.display().to_string(),
+                "warning": identity_warning,
+                "warnings": warnings,
+                "pin": report.pin,
+            })
+        ),
+        OutputFormat::Pretty => {
+            println!("design-data: {} is valid", manifest_path.display());
+            if let Some(warning) = &identity_warning {
+                eprintln!("design-data: warning: {warning}");
+            }
+            for w in &warnings {
+                eprintln!("design-data: warning: {w}");
+            }
         }
     }
+    Ok(ExitCode::SUCCESS)
 }
 
 fn run_migrate_verify(

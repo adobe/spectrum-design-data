@@ -1,0 +1,17 @@
+{
+  "specVersion": "1.0.0-draft",
+  "foundationVersion": "1.0.0",
+  "platform": "fixture",
+  "overrides": [
+    {
+      "target": "u-btn-bg",
+      "value": "#bbb",
+      "basis": {
+        "name": {
+          "property": "border-color"
+        }
+      },
+      "reason": "the property was renamed since"
+    }
+  ]
+}
