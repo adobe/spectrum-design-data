@@ -338,7 +338,7 @@ fn demo_slots_draw_every_fill_they_declare() {
             }
         }
     }
-    assert_eq!(hosts, 16);
+    assert_eq!(hosts, 17);
 }
 
 /// A collection slot's demo reaches the request as the array option: the repeated part is
