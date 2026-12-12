@@ -94,3 +94,7 @@ with an error naming the option and component.
 | `invalid/implementations-remove-no-match`                    | An `op: "remove"` matching no owned row fails loudly.                                                                           |
 | `invalid/implementations-row-missing-reference`              | A row with neither `package` nor `importPath` fails schema validation.                                                          |
 | `invalid/implementations-unknown-op`                         | An `op` other than `"remove"` fails schema validation.                                                                          |
+| `valid/rename-token`                                         | An `overrides[]` entry with `name` renames a token on the same `uuid`.                                                          |
+| `invalid/rename-collision`                                   | A rename to a name another token has is MANIFEST-013.                                                                           |
+| `invalid/rename-many-targets`                                | A rename whose target is a query matching several tokens is MANIFEST-013.                                                       |
+| `invalid/rename-name-malformed`                              | A `name` that is not a name object fails schema validation.                                                                     |

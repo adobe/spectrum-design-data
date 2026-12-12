@@ -2037,7 +2037,7 @@ rules:
     layer: 2
     category: manifest
     note: >
-      An `overrides[]` entry whose `value` or `$ref` equals what its foundation target already has
+      An `overrides[]` entry whose `value`, `$ref` and `name` all equal what its foundation target already has
       changes nothing, so it is a decision the foundation has since made itself (or never needed).
       Reported by `validate-manifest` and `platform doctor`.
     assert: >
@@ -2078,4 +2078,20 @@ rules:
       A manifest MUST NOT hold two entries for the same target.
     message: "overrides[{index}] and overrides[{first}] both change '{target}'"
     spec_ref: spec/manifest.md#canonical-form
+    introduced_in: "1.0.0-draft"
+
+  - id: MANIFEST-013
+    name: manifest-rename-is-applicable
+    severity: error
+    layer: 2
+    category: manifest
+    note: >
+      An `overrides[]` entry with a `name` renames the token it targets on the same `uuid`. One new
+      name cannot go to two tokens, and a name another token already has would leave two tokens
+      with one identity in the applied graph, so the manifest does not apply. A name is a whole
+      name object; the same legacy key in the same `scale` and `colorScheme` counts as taken.
+    assert: >
+      A rename MUST target exactly one token and MUST NOT take a name another token has.
+    message: "overrides[{index}] renames '{target}' to a name that another token already has"
+    spec_ref: spec/manifest.md#renaming-a-token
     introduced_in: "1.0.0-draft"

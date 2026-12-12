@@ -15,6 +15,7 @@ The manifest supports a fixed, enumerated set of operations against the foundati
 | Include by name (ship only what is listed)                | Yes                                                          | `includeNames`                    | Tokens and relationships                     |
 | Override value (type-preserving)                          | Yes                                                          | `overrides[].value`               | Tokens only                                  |
 | Override → re-alias                                       | Yes                                                          | `overrides[].$ref`                | Tokens only                                  |
+| Rename a token (same `uuid`)                              | Yes                                                          | `overrides[].name`                | Tokens only                                  |
 | Add new tokens (may alias via `$ref`)                     | Yes                                                          | `extensions/tokens/`              | Tokens                                       |
 | Add / replace components                                  | Yes                                                          | `extensions/components/`          | Components                                   |
 | Add / replace field declarations                          | Yes                                                          | `extensions/fields/`              | Fields                                       |
@@ -104,26 +105,51 @@ A platform that ships a small part of the foundation can list what it ships inst
 
 ### `overrides`
 
-Each override object **MUST** include enough information to identify a target token and supply a replacement **value** or **$ref** compatible with the target’s type. It **MAY** also carry [`reason` and `basis`](#canonical-form).
+Each override object **MUST** include enough information to identify a target token and supply a replacement **value**, a replacement **$ref** compatible with the target’s type, a new **name** ([renaming a token](#renaming-a-token)), or a rename together with one of the other two. An entry **MUST NOT** carry both `value` and `$ref`. It **MAY** also carry [`reason` and `basis`](#canonical-form).
 
 **NORMATIVE:** Overrides **MUST NOT** change the resolved type of the token (aligns with [Cascade — type safety](cascade.md)).
 
 #### Application order
 
-**NORMATIVE:** An implementation **MUST** apply a manifest in this order: `include`, then `includeNames`, then `exclude`, then `overrides`, then `extensions` tokens. Overrides therefore see only tokens that survived `include`, `includeNames` and `exclude`, and a token removed by `exclude` is not restored by an override that targets it.
+**NORMATIVE:** An implementation **MUST** apply a manifest in this order: `include`, then `includeNames`, then `exclude`, then `overrides` (an entry's `value`, `$ref` and `name` together, entries in file order), then `extensions` tokens. Overrides apply before the other `extensions` and the platform records that follow them: components, implementations, visuals, platform extensions, relationships and deviations. Overrides therefore see only tokens that survived `include`, `includeNames` and `exclude`, and a token removed by `exclude` is not restored by an override that targets it.
 
 **NORMATIVE:** An `overrides` entry whose target matches no token at that point has no effect. A validator **SHOULD** report it as a warning (SPEC-132 `manifest-override-matches-a-token`), most often a target that `exclude` or `includeNames` removed.
 
-An override **replaces** the foundation record for that platform's graph: the replacement keeps the target's key and `uuid`, sits at the **platform** layer, and keeps every other field of the original record (`$schema`, `$valueType`, `lifecycle`, `description`, `conceptId`, and so on). Only `value` or `$ref` changes; an override that supplies `$ref` removes `value`, and one that supplies `value` removes `$ref`. The foundation package on disk is untouched. [Query](query.md) returns one record per token, and [`resolve` / `resolve_property`](cascade.md) still apply `Foundation < Platform < Product` precedence, so a platform override beats the foundation value and a product override beats both.
+An override **replaces** the foundation record for that platform's graph: the replacement keeps the target's key and `uuid`, sits at the **platform** layer, and keeps every other field of the original record (`$schema`, `$valueType`, `lifecycle`, `description`, `conceptId`, and so on). Only `value`, `$ref` and `name` change; an override that supplies `$ref` removes `value`, and one that supplies `value` removes `$ref`. The foundation package on disk is untouched. [Query](query.md) returns one record per token, and [`resolve` / `resolve_property`](cascade.md) still apply `Foundation < Platform < Product` precedence, so a platform override beats the foundation value and a product override beats both.
 
 **Provenance.** A replaced record carries two in-memory markers so tooling can tell where it came from:
 
-| Field            | Value                                                                                                                                                                                                                                                                                                               |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `overriddenBy`   | `{ "platform": "<manifest platform>" }` when the manifest sets `platform`; otherwise `{ "manifest": "manifest.json" }` (the literal file name; the manifest's real path is not recorded).                                                                                                                           |
-| `overriddenFrom` | `{ "value": <foundation value> }` or `{ "$ref": <foundation $ref> }`. The first override's history is kept, so it is always the foundation value, even when a token is overridden more than once (in a manifest that breaks the [one-entry-per-target rule](#canonical-form) the last override wins for the value). |
+| Field            | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `overriddenBy`   | `{ "platform": "<manifest platform>" }` when the manifest sets `platform`; otherwise `{ "manifest": "manifest.json" }` (the literal file name; the manifest's real path is not recorded).                                                                                                                                                                                                                                                                    |
+| `overriddenFrom` | `{ "value": <foundation value> }` or `{ "$ref": <foundation $ref> }`, plus `"name": <foundation name object>` when the entry renames the token (and only that key when it renames without changing the value). The first override's history is kept, so it is always the foundation value, even when a token is overridden more than once (in a manifest that breaks the [one-entry-per-target rule](#canonical-form) the last override wins for the value). |
 
 These markers exist only on the platform's in-memory records. They are not written to token files and are **not** serialized in legacy output.
+
+#### Renaming a token
+
+An `overrides[]` entry with a `name` renames the token it targets. `name` is a complete [name object](token-format.md) and replaces the foundation's whole name object; it is not a patch. The entry targets the token **by `uuid`**, which is the identity a rename keeps.
+
+```json
+{
+  "target": "bf24d15e-ad86-4b6a-a9e0-e8fd49a5ae30",
+  "name": { "property": "corner-radius", "shape": "pill" },
+  "basis": { "name": { "property": "corner-radius", "scaleIndex": 100 } },
+  "reason": "iOS calls this the pill radius"
+}
+```
+
+**NORMATIVE:** `name` **MAY** be combined with `value` or `$ref` in one entry; one entry still covers one target ([`MANIFEST-012`](#canonical-form)). The type-preservation rule applies to the value the entry sets, not to the name.
+
+**NORMATIVE:** In the applied graph the token keeps its `uuid`, its value (unless the entry also sets one) and every other field, and holds the new `name`. Its `legacyKey`, and any other key derived from the name, is derived from the new name. A reference **by `uuid`** (a `$ref`, a relationship) still resolves to the token. The old name **MUST NOT** resolve: a lookup by the old legacy name, or by a query on the old name fields, finds no token. A `$ref` or relationship that names the token by its old name is therefore unresolved, and a validator reports it where it reports any unresolved reference (`MANIFEST-003` for a platform relationship).
+
+**NORMATIVE:** An implementation **MUST** apply a rename before it resolves later `overrides[]` entries. A later entry that still targets the token by its old name matches nothing (SPEC-132, a warning), and one that targets it by `uuid` still matches. `include`, `includeNames` and `exclude` run before overrides and see the foundation names.
+
+**NORMATIVE:** A rename **MUST** target exactly one token: a `uuid`, or a query or name that matches exactly one token. A `target` that is a query matching several tokens, or a legacy name or set-level id shared by several tokens (the members of a `scale` or `colorScheme` set), with a `name`, is an error: lookup would pick one member and leave the others, so a rename of a set names each member by `uuid`. A rename whose new name is already held by another token (the same name object, or the same legacy key in the same `scale` and `colorScheme`) is an error. Both are reported as `MANIFEST-013` and the manifest does not apply. The collision check is made at that point in the file order, against the names the earlier entries left. A swap of two names is therefore refused (each new name is still held by the other token) and needs a temporary name, which takes a rename in an earlier foundation release or manifest, since one manifest holds one entry per target.
+
+**NORMATIVE:** A tool that writes a rename **SHOULD** record the old name object in `basis.name` (it MAY list only the fields that differ). `basis.name` is checked like any other `basis` field (`MANIFEST-011`), so a foundation that renamed the token since is reported as drift.
+
+**Promoting a rename (not yet specified).** A rename is a divergence on the name, keyed by `uuid`. Promoting it into the foundation renames that foundation record in place, which changes its `legacyKey` and therefore the legacy output: a breaking change under [Evolution](evolution.md), to be made with its deprecation window. The promote command is future work and **MUST NOT** rewrite names silently.
 
 ### Canonical form
 
@@ -131,20 +157,20 @@ Three sources hold design data: the **foundation** (`packages/design-data`), a *
 
 #### Canonical form of a divergence
 
-| What the manifest holds                                                                | Canonical form                                                                                                                                                             |
-| -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A record the manifest **owns** (a new token, component, relationship, mode set, field) | **The full record**, in the foundation's own schema, one file per artifact under `extensions/<kind>/`. Moving it to another source is a file move with no translation.     |
-| A change to a **foundation-owned** record (a value, a `$ref`)                          | **One entry per target** in `overrides[]`, keyed by the target's identity, holding only the changed fields, plus `basis` (the foundation values it replaced) and `reason`. |
-| Taking something **out**                                                               | An op: `exclude` / `includeNames` for tokens, `op: remove` for relationships, mode sets and modes. There is no record to hold.                                             |
+| What the manifest holds                                                                | Canonical form                                                                                                                                                                              |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A record the manifest **owns** (a new token, component, relationship, mode set, field) | **The full record**, in the foundation's own schema, one file per artifact under `extensions/<kind>/`. Moving it to another source is a file move with no translation.                      |
+| A change to a **foundation-owned** record (a value, a `$ref`)                          | **One entry per target** in `overrides[]`, keyed by the target's identity, holding only the changed fields, plus `basis` (the foundation values it replaced, a name included) and `reason`. |
+| Taking something **out**                                                               | An op: `exclude` / `includeNames` for tokens, `op: remove` for relationships, mode sets and modes. There is no record to hold.                                                              |
 
 Mode-set ops that change a foundation set (`addMode`, `setDefault`) are field-level divergence entries and stay as they are. A whole set the manifest owns is a full record.
 
 **`reason` and `basis`.** Every `overrides[]` entry and every `extensions/*` entry **MAY** carry:
 
-| Field    | Type   | Meaning                                                                                                                                                                                                |
-| -------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `reason` | string | Why the platform diverges here, in a sentence. Non-empty when present.                                                                                                                                 |
-| `basis`  | object | On an `overrides[]` entry: the foundation values the entry replaced, as `{ "value": ... }` or `{ "$ref": ... }`. It is the persisted form of the in-memory `overriddenFrom`. Not set on a full record. |
+| Field    | Type   | Meaning                                                                                                                                                                                                                                                |
+| -------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `reason` | string | Why the platform diverges here, in a sentence. Non-empty when present.                                                                                                                                                                                 |
+| `basis`  | object | On an `overrides[]` entry: the foundation values the entry replaced, as `{ "value": ... }`, `{ "$ref": ... }` and, for a rename, `"name"` (the old name object). It is the persisted form of the in-memory `overriddenFrom`. Not set on a full record. |
 
 On an `extensions/*` file, `reason` and `basis` belong to the manifest's entry, not to the record: a loader validates the record against the foundation schema with those two fields removed, so a record moves between sources without translation.
 
@@ -194,7 +220,7 @@ The rules below constrain a validator; the commands that use them (`promote`, `d
 
 `validate-manifest` and `platform doctor` apply the same comparison to the foundation:
 
-* an `overrides[]` entry whose `value` or `$ref` equals the foundation's is **redundant** (`MANIFEST-010`, warning);
+* an `overrides[]` entry whose `value`, `$ref` and `name` all equal the foundation's is **redundant** (`MANIFEST-010`, warning);
 * an entry whose `basis` no longer matches the foundation has **drifted** (`MANIFEST-011`, warning). Drift is reported and never merged silently.
 
 Both compare against the foundation the data source resolves to; whether that matches `foundationVersion` is the separate `MANIFEST-002` check.
@@ -500,7 +526,7 @@ dataset (`packages/design-data/*`), not a pre-cascade legacy release predating t
 `name` object, mode sets, and UUIDs — a manifest cascaded against a pre-cascade pin is not
 meaningful. Report a pre-cascade pin as an error per product policy.
 
-**RECOMMENDED:** The reference CLI's `validate-manifest` and `platform doctor` also report these manifest diagnostics. `MANIFEST-001` to `MANIFEST-007` are not registry rules, so `validate` does not run them. `MANIFEST-008` and `MANIFEST-010` to `MANIFEST-012` are registry rules (`rules/rules.yaml`), so `validate` runs them when a manifest is in scope; `validate-manifest` and `platform doctor` report them too. Warnings never change `validate-manifest`'s exit code. The reference SDK runs all of them, and the foundation pin check, through one pure function over a loaded graph (`design_data_core::manifest::diagnose_manifest`) that returns structured findings (code, severity, message, target, entry), so a non-CLI host such as a browser tool can call it.
+**RECOMMENDED:** The reference CLI's `validate-manifest` and `platform doctor` also report these manifest diagnostics. `MANIFEST-001` to `MANIFEST-007` are not registry rules, so `validate` does not run them. `MANIFEST-008` and `MANIFEST-010` to `MANIFEST-013` are registry rules (`rules/rules.yaml`), so `validate` runs them when a manifest is in scope; `validate-manifest` and `platform doctor` report them too. Warnings never change `validate-manifest`'s exit code. The reference SDK runs all of them, and the foundation pin check, through one pure function over a loaded graph (`design_data_core::manifest::diagnose_manifest`) that returns structured findings (code, severity, message, target, entry), so a non-CLI host such as a browser tool can call it.
 
 | Id             | Reports                                                                                                                                                               |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -512,9 +538,10 @@ meaningful. Report a pre-cascade pin as an error per product policy.
 | `MANIFEST-006` | A `componentAliases` entry SPEC-081 rejects, or whose target component is deprecated.                                                                                 |
 | `MANIFEST-007` | A deviation whose component, part, state or option no longer resolves (not yet implemented; see [`extensions/deviations/`](#extensionsdeviations)).                   |
 | `MANIFEST-008` | A manifest-owned token or relationship whose `uuid` already exists in the foundation. Error. See [Ids and collisions](#ids-and-collisions).                           |
-| `MANIFEST-010` | An `overrides[]` entry that sets the value or `$ref` the foundation already has (redundant). Warning. See [Deriving a delta](#deriving-a-delta).                      |
+| `MANIFEST-010` | An `overrides[]` entry that sets the value, `$ref` and name the foundation already has (redundant). Warning. See [Deriving a delta](#deriving-a-delta).               |
 | `MANIFEST-011` | An `overrides[]` entry whose `basis` no longer matches the foundation (drift). Warning.                                                                               |
 | `MANIFEST-012` | Two entries for one target in one manifest. Warning below `specVersion` 1.0.0, error from 1.0.0. See [Canonical form](#canonical-form).                               |
+| `MANIFEST-013` | An `overrides[]` rename that targets more than one token, or takes a name another token has. Error. See [Renaming a token](#renaming-a-token).                        |
 
 `MANIFEST-009` (the same `uuid` or id in two manifests with different content) is reserved for the manifest-to-manifest move and is not yet specified.
 
