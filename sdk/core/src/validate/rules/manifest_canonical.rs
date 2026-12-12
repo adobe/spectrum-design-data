@@ -416,7 +416,7 @@ pub fn canonical_diagnostics(foundation: &TokenGraph, manifest: &Value) -> Vec<D
     let ctx = ValidationContext {
         graph: foundation,
         naming_exceptions: &exceptions,
-        registry: super::embedded_registry(),
+        registry: foundation.registry(),
         manifest: Some(manifest),
     };
     let rules: [&dyn ValidationRule; 4] = [&Rule008, &Rule010, &Rule011, &Rule012];

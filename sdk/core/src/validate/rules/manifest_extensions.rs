@@ -25,7 +25,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use super::{embedded_registry, spec051, spec052, spec053, spec054, spec055, spec081};
+use super::{spec051, spec052, spec053, spec054, spec055, spec081};
 use crate::graph::TokenGraph;
 use crate::validate::rule::{ValidationContext, ValidationRule};
 
@@ -43,7 +43,7 @@ pub fn extension_problems(graph: &TokenGraph, manifest: &Value) -> Vec<Extension
     let ctx = ValidationContext {
         graph,
         naming_exceptions: &exceptions,
-        registry: embedded_registry(),
+        registry: graph.registry(),
         manifest: Some(manifest),
     };
     let mut out = Vec::new();

@@ -234,7 +234,8 @@ use crate::registry::RegistryData;
 use crate::report::Diagnostic;
 use crate::validate::rule::{ValidationContext, ValidationRule};
 
-/// Lazily initialized embedded registry data (parsed once, reused).
+/// The embedded registry data, for tests that build a context by hand.
+#[cfg(test)]
 fn embedded_registry() -> &'static RegistryData {
     RegistryData::embedded()
 }
