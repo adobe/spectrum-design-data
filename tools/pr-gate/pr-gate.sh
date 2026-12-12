@@ -45,6 +45,20 @@ cd "$root" || exit 2
 
 fail() { echo "pr-gate: $*" >&2; exit 2; }
 
+# Prefer the freshly built CLI over a stale installed one (brew design-data breaks platform-capture:test).
+cli_dir=$(pick_cli_dir "${CARGO_TARGET_DIR:-$root/sdk/target}")
+if [ -n "$cli_dir" ]; then
+  PATH="$cli_dir:$PATH"; export PATH
+  cli_row="$cli_dir/design-data ($("$cli_dir/design-data" --version 2>&1 | head -1))"
+  echo "pr-gate: design-data CLI $cli_row"
+else
+  path_cli=$(command -v design-data || true)
+  path_ver=""; [ -n "$path_cli" ] && path_ver=$("$path_cli" --version 2>&1 | head -1)
+  repo_ver=$(sed -n 's/^version = "\(.*\)"/\1/p' sdk/cli/Cargo.toml | head -1)
+  echo "pr-gate: design-data CLI ${path_cli:-none} ($path_ver), no built CLI in target dir; repo CLI $repo_ver"
+  cli_row="WARN: no built CLI in target dir; PATH binary ${path_cli:-none} ($path_ver) vs repo CLI $repo_ver: build one (cargo build -p design-data-cli)"
+fi
+
 if [ "$list_only" = 0 ]; then
   [ -z "$(git -c core.fileMode=false status --porcelain --untracked-files=no)" ] \
     || fail "uncommitted changes: commit them first (moon only sees commits)."
@@ -70,6 +84,7 @@ echo "pr-gate: base $(git rev-parse --short "$merge_base") ($base_ref), head $(g
 echo "pr-gate: $(echo "$targets" | grep -c .) of $(echo "$ci_list" | grep -c .) CI targets affected:"
 echo "$targets" | sed 's/^/  /'
 [ "$list_only" = 1 ] && exit 0
+[ -z "$cli_dir" ] && missing=$(cli_missing_result "$targets" "$path_cli" "$path_ver" "$repo_ver")
 
 # moon tasks call ../../sdk/target/debug/design-data. When CARGO_TARGET_DIR
 # points elsewhere, link sdk/target to it, or those tasks run a missing or stale binary.
@@ -131,24 +146,10 @@ declare -a rows
 declare -a failed_targets
 status=0
 
-# Prefer the freshly built CLI over a stale installed one (brew design-data breaks platform-capture:test).
-cli_dir=$(pick_cli_dir "${CARGO_TARGET_DIR:-$root/sdk/target}")
-if [ -n "$cli_dir" ]; then
-  PATH="$cli_dir:$PATH"; export PATH
-  cli_desc="$cli_dir/design-data ($("$cli_dir/design-data" --version 2>&1 | head -1))"
-  echo "pr-gate: design-data CLI $cli_desc"
-  rows+=("| design-data CLI | $cli_desc |")
-else
-  path_cli=$(command -v design-data || true)
-  path_ver=""; [ -n "$path_cli" ] && path_ver=$("$path_cli" --version 2>&1 | head -1)
-  repo_ver=$(sed -n 's/^version = "\(.*\)"/\1/p' sdk/cli/Cargo.toml | head -1)
-  echo "pr-gate: design-data CLI ${path_cli:-none} ($path_ver), no built CLI in target dir; repo CLI $repo_ver"
-  missing=$(cli_missing_result "$targets" "$path_cli" "$path_ver" "$repo_ver")
-  if [ -n "$missing" ]; then
-    echo "| design-data CLI | $missing |"
-    exit 1
-  fi
-  rows+=("| design-data CLI | WARN: no built CLI in target dir; PATH binary ${path_cli:-none} ($path_ver) vs repo CLI $repo_ver: build one (cargo build -p design-data-cli) |")
+rows+=("| design-data CLI | $cli_row |")
+if [ -n "${missing:-}" ]; then
+  printf '| Check | Result |\n|---|---|\n| design-data CLI | %s |\n' "$missing"
+  exit 1
 fi
 
 if [ -n "$targets" ]; then

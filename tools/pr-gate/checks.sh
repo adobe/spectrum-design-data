@@ -131,7 +131,7 @@ pick_cli_dir() {
 # affected, no built CLI exists and the PATH one is absent or not the repo version; else nothing.
 cli_missing_result() {
   grep -qx 'platform-capture:test' <<<"$1" || return 0
-  [ -n "$2" ] && [[ "$3" == *"$4"* ]] && return 0
+  [ -n "$2" ] && [ "${3##* }" = "$4" ] && return 0
   echo "FAIL: platform-capture:test needs the repo CLI $4 and no built CLI is in the target dir; PATH has ${2:-none} ${3:-}: cargo build -p design-data-cli"
 }
 

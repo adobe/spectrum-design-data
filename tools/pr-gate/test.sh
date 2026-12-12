@@ -93,9 +93,31 @@ expect miss-stops "FAIL: platform-capture:test needs the repo CLI 0.63.21" "$(cl
 expect miss-none "FAIL: platform-capture:test needs" "$(cli_missing_result platform-capture:test "" "" 0.63.21)"
 expect miss-ok "" "$(cli_missing_result platform-capture:test /x/design-data 'design-data 0.63.21' 0.63.21)"
 expect miss-unaffected "" "$(cli_missing_result a:b /x/design-data 'design-data 0.63.16' 0.63.21)"
+expect miss-prefix "FAIL: platform-capture:test needs" "$(cli_missing_result platform-capture:test /x/design-data 'design-data 0.63.26' 0.63.2)"
+expect miss-prerelease "FAIL: platform-capture:test needs" "$(cli_missing_result platform-capture:test /x/design-data 'design-data 0.63.26-beta.1' 0.63.26)"
+expect miss-longer "FAIL: platform-capture:test needs" "$(cli_missing_result platform-capture:test /x/design-data 'design-data 0.63.260' 0.63.26)"
 # Built CLI wins over an older one earlier on PATH once its dir is prepended (as pr-gate does).
 mkdir -p "$t/old"; printf '#!/bin/sh\necho old\n' >"$t/old/design-data"; printf '#!/bin/sh\necho new\n' >"$t/release/design-data"; chmod +x "$t/old/design-data" "$t/release/design-data"; touch -t 203001010000 "$t/release/design-data"
 expect built-wins "new" "$(PATH="$(pick_cli_dir "$t"):$t/old:$PATH" design-data)"
+
+# pr-gate.sh itself: throwaway repo, fake moon reporting platform-capture:test affected, fake design-data.
+gate=$(mktemp -d); mkdir -p "$gate/repo/tools/pr-gate" "$gate/repo/.github" "$gate/repo/sdk/cli" "$gate/bin" "$gate/old" "$gate/repo/node_modules"
+cp "$here/pr-gate.sh" "$here/checks.sh" "$gate/repo/tools/pr-gate/"
+echo '{"node":["platform-capture:test"],"rust":[],"rustIntegration":[]}' >"$gate/repo/.github/ci-targets.json"
+printf '[package]\nversion = "0.63.26"\n' >"$gate/repo/sdk/cli/Cargo.toml"
+printf '#!/bin/sh\n[ "$1" = ci ] && exit 0\necho "{\\"options\\":{\\"affected\\":{\\"tasks\\":{\\"platform-capture:test\\":1}}}}"\n' >"$gate/bin/moon"
+printf '#!/bin/sh\necho "design-data 0.63.16"\n' >"$gate/old/design-data"; chmod +x "$gate/bin/moon" "$gate/old/design-data"
+gg() { git -c user.email=t@t -c user.name=t -c commit.gpgsign=false "$@"; }
+( cd "$gate/repo" && gg init -q -b main && gg add -A && gg commit -qm a && echo x >x && gg add x && gg commit -qm b ) >/dev/null
+gate_run() { ( cd "$gate/repo" && PATH="$gate/old:$gate/bin:$PATH" CARGO_TARGET_DIR="$gate/ctd" tools/pr-gate/pr-gate.sh --base HEAD~1 2>&1; echo "rc=$?" ); }
+out=$(gate_run)
+has() { case "$2" in *$1*) echo ok ;; *) echo "missing: $1 in: $2" ;; esac; }
+expect gate-cli-line ok "$(has "pr-gate: design-data CLI $gate/old/design-data (design-data 0.63.16)" "$out")"
+expect gate-table-header ok "$(has "| Check | Result |" "$out")"
+expect gate-missing-fail ok "$(has "FAIL: platform-capture:test needs the repo CLI 0.63.26" "$out")"
+expect gate-exit ok "$(has "rc=1" "$out")"
+case "$out" in *"changeset linter"*) expect gate-stops ok "continued past the FAIL row" ;; *) expect gate-stops ok ok ;; esac
+rm -rf "$gate"
 
 # Glue: cli_gate_row and check-data-bump against a throwaway repo with a local origin.
 g() { git -c user.email=t@t -c user.name=t -c commit.gpgsign=false "$@"; }
