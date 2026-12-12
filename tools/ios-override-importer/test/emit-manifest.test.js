@@ -258,7 +258,7 @@ test("emitManifest merges rows and sorts output deterministically", (t) => {
   });
   t.deepEqual(
     result.extensionTokens.map((t) => t.name.scaleIndex),
-    ["100", "200"],
+    [100, 200],
   );
   t.deepEqual(result.unresolved, []);
 });

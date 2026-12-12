@@ -66,7 +66,7 @@ It shows a value override, `exclude`, a new token and an alias, a new mode set u
 ```json
 [
   {
-    "name": { "property": "studio-accent-radius", "scaleIndex": "100" },
+    "name": { "property": "studio-accent-radius", "scaleIndex": 100 },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
     "value": "10px",
     "uuid": "869fc4b0-9c6d-43dd-98dd-db4533770811"
@@ -140,7 +140,7 @@ Result: `manifest.json is valid` (exit 0), with no warnings: `studio` is registe
 
 Gotchas found while building it:
 
-* Name-object fields are strings: `"scaleIndex": "100"`, not `100`.
+* Name-object fields are strings, except `scaleIndex`, which is an integer: `"scaleIndex": 100`, not `"100"`.
 * A token with `$ref` needs `$schema` `.../token-types/alias.json`; a literal needs its real type schema.
 * `--manifest <file>` is a `validate-manifest` option; `query` and `platform doctor` take `--platform <id>`.
 
