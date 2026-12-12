@@ -447,6 +447,35 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.25.0",
+      "version": "3.1.0",
+      "bump": "minor",
+      "date": "2026-12-12",
+      "commit": "de4a696fd41e2960453c328e14503ce09cce17aa",
+      "commits": [
+        {
+          "commit": "deee912a6b9418264c2e0f4c03409a73239f924f",
+          "date": "2026-12-11",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2563,"title":"feat(design-data): action-bar visual recipe","url":"https://github.com/adobe/spectrum-design-data/pull/2563"},
+          "entries": [
+            {"id":"deee912a-0","kind":"option","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"action-bar/options/text","name":"text","fields":[],"after":{"type":"string","default":"2 selected"}},
+            {"id":"deee912a-1","kind":"anatomy-part","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"action-bar/anatomy/content","name":"content","fields":[],"after":{"name":"content","description":"Leading group (the Figma frame Close button + item counter) that keeps the close button and the item counter 4px apart while the container spaces it from the action group.","required":true,"contains":["close-button","item-counter"]}},
+            {"id":"deee912a-2","kind":"anatomy-part","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"action-bar/anatomy/container","name":"container","fields":[{"path":"contains","before":["close-button","item-counter","action-group"],"after":["content","action-group"]}]},
+            {"id":"deee912a-3","kind":"slot","change":"added","class":"api","bump":"minor","indirect":false,"contexts":[],"record":"action-bar/slots/action-group","name":"action-group","fields":[],"after":{"name":"action-group","part":"action-group","accepts":["action-button"],"min":1,"description":"The actions for the selection. Temporary: a slot of action buttons stands in for a nested action-group, because nested slot fills inside a slot-hosting component are not solved yet."}},
+            {"id":"deee912a-4","kind":"visual-recipe","change":"added","class":"visual","bump":"minor","indirect":false,"contexts":[],"record":"action-bar/visual","name":"action-bar","fields":[]}
+          ]
+        },
+        {
+          "commit": "fd7b902cef56a6943f129816ddfa500e78574c8e",
+          "date": "2026-12-12",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2574,"title":"fix(design-data): add a demo to the action-bar action-group slot","url":"https://github.com/adobe/spectrum-design-data/pull/2574"},
+          "entries": [
+            {"id":"fd7b902c-0","kind":"slot","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"action-bar/slots/action-group","name":"action-group","fields":[{"path":"demo","after":[{"component":"action-button","options":{"label":"Label"}},{"component":"action-button","options":{"label":"Label"}},{"component":"action-button","options":{"label":"Label"}}]}]}
+          ]
+        }
+      ]
     }
   ]
 }

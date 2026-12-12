@@ -1,5 +1,67 @@
 # @adobe/design-data-spec
 
+## 8.0.0
+
+### Major Changes
+
+- [#2565](https://github.com/adobe/spectrum-design-data/pull/2565) [`840f13e`](https://github.com/adobe/spectrum-design-data/commit/840f13e15b84c9c636ddfb4825a49b395face287) Thanks [@GarthDB](https://github.com/GarthDB)! - Retire `context` selectors in visual recipes. The `relationshipSelector` schema no
+  longer accepts `context`, and SPEC-062 reports a selector that names it or that
+  names neither `part` nor `between`. A selector names `property` and its structured
+  identity (`attribute`, `part`, `between`). A relationship record keeps `context` as
+  a label only; the spec sheet still groups by it and SPEC-087 `derived` entries still
+  name it. Existing datasets still load and render; `validate-dataset` now reports
+  their context selectors as errors.
+
+### Minor Changes
+
+- [#2576](https://github.com/adobe/spectrum-design-data/pull/2576) [`8554758`](https://github.com/adobe/spectrum-design-data/commit/85547584403f59564c924d5beb2c0ea8007e5da0) Thanks [@GarthDB](https://github.com/GarthDB)! - Add an optional `$extensions` object to token, relationship, component, mode-set, field and
+  registry-value records. Keys must be reverse-DNS namespaces such as `com.adobe.spectrum-studio`.
+  Validators, renderers, resolvers and exporters ignore it, and tools preserve it when a record moves,
+  promotes or applies. See spec/dataset-layout.md#record-extensions.
+
+- [#2569](https://github.com/adobe/spectrum-design-data/pull/2569) [`7611122`](https://github.com/adobe/spectrum-design-data/commit/76111222dc31a06a86e89c3c585ac2b0c5b78ec4) Thanks [@GarthDB](https://github.com/GarthDB)! - Specify the canonical form of a platform manifest and check it.
+  - **spec/manifest.md**: new Canonical form, Ids and collisions and Deriving a delta
+    sections; MANIFEST-008 and MANIFEST-010 to MANIFEST-012 in the diagnostics table.
+  - **schemas/manifest.schema.json**: `overrides[]` entries take optional `reason` and
+    `basis`. Extension fragments take them too; the loader drops them before it checks
+    the record against its own schema.
+  - **rules/rules.yaml**: MANIFEST-008 (a manifest-owned token or relationship reuses a
+    foundation `uuid`, error), MANIFEST-010 (redundant override), MANIFEST-011 (stale
+    `basis`), MANIFEST-012 (two entries for one target; warning, error from spec 1.0.0).
+  - **conformance/manifest-canonical**: valid and invalid cases for each rule.
+  - **CLI**: `validate-manifest` and `platform doctor` report the four checks, through
+    one core entry point, `diagnose_manifest`, that also holds MANIFEST-001 to 006, the
+    pin check and the shadow list. The platform manifests here produce no new finding.
+
+- [#2579](https://github.com/adobe/spectrum-design-data/pull/2579) [`14a5bb0`](https://github.com/adobe/spectrum-design-data/commit/14a5bb0a60e480e59be44a29115b5ef06f3222fe) Thanks [@GarthDB](https://github.com/GarthDB)! - A platform manifest can rename a foundation token.
+  - **spec/manifest.md**: new Renaming a token section. An `overrides[]` entry with `name` (a whole
+    name object) targets a token by `uuid` and renames it: the applied graph keeps the `uuid` and
+    holds the new name, and the old name no longer resolves. `name` can sit in one entry with `value`
+    or `$ref`. `basis.name` records the old name. Promoting a rename is a breaking output change under
+    Evolution and is documented, not implemented.
+  - **schemas/manifest.schema.json**: `overrides[]` entries take `name`; the one-of becomes "at least
+    one of `value`, `$ref`, `name`, and not both `value` and `$ref`".
+  - **rules/rules.yaml**: MANIFEST-013 (a rename that targets several tokens or takes a name another
+    token has, error); MANIFEST-010 also compares the name.
+  - **conformance/manifest-extensions**: `valid/rename-token`, `invalid/rename-collision`,
+    `invalid/rename-name-malformed`, `invalid/rename-many-targets`.
+  - **CLI**: `validate-manifest` and `platform doctor` report MANIFEST-013; no new command.
+
+- [#2555](https://github.com/adobe/spectrum-design-data/pull/2555) [`2eb425c`](https://github.com/adobe/spectrum-design-data/commit/2eb425c8144760d412f573ec42b3303c0bd86d2d) Thanks [@GarthDB](https://github.com/GarthDB)! - SPEC-090 (relationship context fields agree with the `context` string) is now an error, not a
+  warning. A deprecated record (`lifecycle.deprecatedIn`) is skipped, as SPEC-134 skips it. SPEC-062
+  now also reports a recipe `relationship` selector that names none of `context`, `part` and
+  `between` ("names neither part nor between"), matching the visual schema; `validate-dataset` never
+  schema-checks base visuals, so the Rust rule needs the check. The conformance suite gains
+  `invalid/SPEC-062-bare` and a deprecated mismatched record in `valid/SPEC-090`. No current dataset
+  changes: both checks report 0 on the shipped data.
+
+- [#2566](https://github.com/adobe/spectrum-design-data/pull/2566) [`288d03c`](https://github.com/adobe/spectrum-design-data/commit/288d03c7d2a84d95ce98e6fce99f1a4863366107) Thanks [@GarthDB](https://github.com/GarthDB)! - A recipe root can bind `direction: "wrap"`, a row that breaks into lines. Children flow along a
+  line and a child that would end past the root's inner width starts the next line; `gap` spaces
+  children and lines, `justify` places each line and `align` a child in its line. With no fixed
+  width the row hugs on one line. The engine, the spec (Wrapping row) and a conformance recipe
+  (`valid/wrap-direction`) are added; no existing recipe binds `wrap`, so current renders are
+  unchanged.
+
 ## 7.21.1
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # [**@adobe/spectrum-component-api-schemas**](https://github.com/adobe/spectrum-component-api-schemas)
 
+## 7.1.25
+
+### Patch Changes
+
+- Updated dependencies [[`fd7b902`](https://github.com/adobe/spectrum-design-data/commit/fd7b902cef56a6943f129816ddfa500e78574c8e), [`5b720ea`](https://github.com/adobe/spectrum-design-data/commit/5b720ea347d6b5e3cc2fff0b0978aba4814a3429), [`deee912`](https://github.com/adobe/spectrum-design-data/commit/deee912a6b9418264c2e0f4c03409a73239f924f), [`fc790ad`](https://github.com/adobe/spectrum-design-data/commit/fc790ade0df4eabc26330129d249f05c863750c1), [`437bb0c`](https://github.com/adobe/spectrum-design-data/commit/437bb0c90ea767c8c1d3dab8f3ff52a310b310e9), [`f67f8ce`](https://github.com/adobe/spectrum-design-data/commit/f67f8cefc916df1a45cc583ebf168c5f2afb2a69)]:
+  - @adobe/spectrum-design-data@4.25.0
+
 ## 7.1.24
 
 ### Patch Changes
