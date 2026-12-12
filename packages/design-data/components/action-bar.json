@@ -75,7 +75,12 @@
       "part": "action-group",
       "accepts": ["action-button"],
       "min": 1,
-      "description": "The actions for the selection. Temporary: a slot of action buttons stands in for a nested action-group, because nested slot fills inside a slot-hosting component are not solved yet."
+      "description": "The actions for the selection. Temporary: a slot of action buttons stands in for a nested action-group, because nested slot fills inside a slot-hosting component are not solved yet.",
+      "demo": [
+        { "component": "action-button", "options": { "label": "Label" } },
+        { "component": "action-button", "options": { "label": "Label" } },
+        { "component": "action-button", "options": { "label": "Label" } }
+      ]
     }
   ],
   "anatomy": [

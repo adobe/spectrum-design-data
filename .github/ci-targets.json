@@ -55,6 +55,7 @@
     "design-data-agent-mcp:test",
     "root:validate-platform-recipes",
     "root:test-platform-recipes-e2e",
+    "root:test-studio-guide-examples",
     "root:test-swc-manifest-tokens",
     "root:test-ios-manifest-tokens",
     "root:test-react-spectrum-manifest-tokens",
