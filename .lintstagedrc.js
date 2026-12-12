@@ -48,12 +48,18 @@ export default {
     // Only run changeset linter on actual changeset files, not README.md
     const changesetFiles = files.filter((file) => !file.endsWith("README.md"));
     if (changesetFiles.length === 0) return [];
+    // Wrap to 100 columns first: lint-staged runs this array in order, so the
+    // linter then checks the wrapped file. Prettier is a root devDependency.
+    const quoted = changesetFiles.map((file) => JSON.stringify(file)).join(" ");
     // Use `node` + CLI path so pre-commit does not invoke `pnpm` (avoids Corepack
     // signature/download failures when `pnpm` triggers a tarball download).
     // lint-staged function tasks must return string | string[] (not argv tuples).
-    return changesetFiles.map(
-      (file) =>
-        `node tools/changeset-linter/src/cli.js check-file ${JSON.stringify(file)}`,
-    );
+    return [
+      `prettier --parser markdown --prose-wrap always --print-width 100 --write ${quoted}`,
+      ...changesetFiles.map(
+        (file) =>
+          `node tools/changeset-linter/src/cli.js check-file ${JSON.stringify(file)}`,
+      ),
+    ];
   },
 };
