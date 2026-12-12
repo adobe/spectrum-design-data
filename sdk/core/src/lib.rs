@@ -1463,6 +1463,164 @@ mod manifest_extensions_conformance {
         }
         assert!(failures.is_empty(), "{}", failures.join("\n"));
     }
+
+    fn applied(manifest: Value) -> Result<TokenGraph, CoreError> {
+        let tmp = tempfile::tempdir().unwrap();
+        std::fs::write(tmp.path().join("manifest.json"), manifest.to_string()).unwrap();
+        apply_case(tmp.path())
+    }
+
+    fn rename_manifest(extra: Value) -> Value {
+        let mut entry = serde_json::json!({
+            "target": "u-btn-bg",
+            "name": { "property": "background-color", "component": "button", "variant": "accent" },
+            "reason": "test"
+        });
+        for (k, v) in extra.as_object().unwrap() {
+            entry[k] = v.clone();
+        }
+        serde_json::json!({
+            "specVersion": "1.0.0-draft", "foundationVersion": "1.0.0", "platform": "p",
+            "overrides": [entry]
+        })
+    }
+
+    /// A rename keeps the uuid and the value, gives the token the new name, and the old name
+    /// resolves no more (by legacy name; the graph key is an internal id and stays).
+    #[test]
+    fn a_rename_keeps_the_uuid_and_the_old_name_stops_resolving() {
+        let g = applied(rename_manifest(serde_json::json!({}))).unwrap();
+        let t = g.token_by_uuid("u-btn-bg").expect("uuid still resolves");
+        assert_eq!(t.raw["name"]["variant"], "accent");
+        assert_eq!(t.raw["value"], "#aaa");
+        assert_eq!(t.uuid.as_deref(), Some("u-btn-bg"));
+        assert_eq!(
+            t.raw["overriddenFrom"]["name"]["property"],
+            "background-color"
+        );
+        assert!(t.raw["overriddenFrom"]["name"].get("variant").is_none());
+        let by_new = g.resolve_alias_key("accent-button-background-color");
+        assert_eq!(by_new.map(|r| r.name.as_str()), Some("btn-bg"));
+        assert!(g.resolve_alias_key("button-background-color").is_none());
+        // The other tokens are untouched.
+        assert!(g.resolve_alias_key("button-color").is_some());
+    }
+
+    #[test]
+    fn a_rename_combines_with_a_value_in_one_entry() {
+        let g = applied(rename_manifest(serde_json::json!({ "value": "#fff" }))).unwrap();
+        let t = g.token_by_uuid("u-btn-bg").unwrap();
+        assert_eq!(t.raw["value"], "#fff");
+        assert_eq!(t.raw["name"]["variant"], "accent");
+        assert_eq!(t.raw["overriddenFrom"]["value"], "#aaa");
+        assert_eq!(
+            t.raw["overriddenFrom"]["name"]["property"],
+            "background-color"
+        );
+        // A wrong value type is still refused when it comes with a rename.
+        assert!(applied(rename_manifest(serde_json::json!({ "value": 1 }))).is_err());
+    }
+
+    /// An object-format token is keyed by its own name: the rename moves the key, so the old
+    /// name does not resolve by direct key lookup either.
+    #[test]
+    fn a_rename_moves_the_key_of_an_object_format_token() {
+        let mut g = TokenGraph::from_pairs(vec![(
+            "button-background-color".to_string(),
+            PathBuf::from("t.json"),
+            serde_json::json!({
+                "name": { "property": "background-color", "component": "button" },
+                "value": "#aaa", "uuid": "u1"
+            }),
+        )]);
+        let m = rename_manifest(serde_json::json!({ "target": "u1" }));
+        g.apply_platform_manifest(&m).unwrap();
+        assert!(g.resolve_alias_key("button-background-color").is_none());
+        assert_eq!(
+            g.resolve_alias_key("u1").map(|r| r.name.as_str()),
+            Some("accent-button-background-color")
+        );
+        assert!(g.tokens.contains_key("accent-button-background-color"));
+    }
+
+    #[test]
+    fn a_rename_to_a_name_another_token_has_is_manifest_013() {
+        let e = applied(rename_manifest(serde_json::json!({
+            "name": { "property": "color", "component": "button" }
+        })))
+        .unwrap_err()
+        .to_string();
+        assert!(e.contains("MANIFEST-013") && e.contains("btn-fg"), "{e}");
+    }
+
+    /// A number and its decimal text are one name part: `scaleIndex` 200 is taken by "200".
+    #[test]
+    fn a_rename_collision_ignores_number_versus_text() {
+        let tok = |i: i64, uuid: &str| {
+            (
+                format!("t{i}"),
+                PathBuf::from("t.json"),
+                serde_json::json!({
+                    "name": { "property": "corner-radius", "scaleIndex": i },
+                    "value": "1px", "uuid": uuid
+                }),
+            )
+        };
+        let mut g = TokenGraph::from_pairs(vec![tok(100, "u100"), tok(200, "u200")]);
+        let mut m = rename_manifest(serde_json::json!({ "target": "u100" }));
+        m["overrides"][0]["name"] =
+            serde_json::json!({ "property": "corner-radius", "scaleIndex": "200" });
+        let e = g.apply_platform_manifest(&m).unwrap_err().to_string();
+        assert!(e.contains("MANIFEST-013") && e.contains("t200"), "{e}");
+    }
+
+    /// The rename is applied before later entries resolve: an entry that still names the token
+    /// by its old legacy name matches nothing (SPEC-132), a uuid still matches.
+    #[test]
+    fn entries_after_a_rename_see_the_new_name() {
+        let mut m = rename_manifest(serde_json::json!({}));
+        m["overrides"]
+            .as_array_mut()
+            .unwrap()
+            .push(serde_json::json!(
+                { "target": "button-background-color", "value": "#000" }
+            ));
+        let mut g = foundation_case(&family_root().join("valid/rename-token")).unwrap();
+        let out = g.apply_platform_manifest(&m).unwrap();
+        assert_eq!(out.unmatched_overrides.len(), 1);
+        assert_eq!(out.unmatched_overrides[0].index, 1);
+        assert_eq!(g.token_by_uuid("u-btn-bg").unwrap().raw["value"], "#aaa");
+    }
+
+    /// A platform relationship that names the token by uuid resolves after the rename; one that
+    /// names it by its old name is reported as MANIFEST-003 (an unresolved `$ref`).
+    #[test]
+    fn a_relationship_by_uuid_resolves_and_by_the_old_name_is_reported() {
+        use crate::manifest::{diagnose_manifest, PinCheck};
+        let skipped = PinCheck::Skipped { reason: "t".into() };
+        let foundation = foundation_case(&family_root().join("valid/rename-token")).unwrap();
+        let with_ref = |r: &str| {
+            let mut m = rename_manifest(serde_json::json!({}));
+            m["extensions"] = serde_json::json!({ "relationships": [{
+                "uuid": "00000000-0000-4000-8000-000000000001",
+                "scope": { "component": "button" },
+                "context": "x", "$ref": r
+            }] });
+            m
+        };
+        let ok = diagnose_manifest(&foundation, &with_ref("u-btn-bg"), &skipped);
+        assert!(
+            ok.applied && ok.extensions.is_empty(),
+            "{:?}",
+            ok.diagnostics
+        );
+        let old = diagnose_manifest(&foundation, &with_ref("button-background-color"), &skipped);
+        assert!(
+            old.extensions.iter().any(|p| p.id == "MANIFEST-003"),
+            "{:?}",
+            old.diagnostics
+        );
+    }
 }
 
 /// Manifest extensions behavior harness — asserts `expected.json` predicates

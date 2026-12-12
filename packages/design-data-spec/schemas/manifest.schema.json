@@ -68,53 +68,39 @@
     "overrides": {
       "type": "array",
       "items": {
-        "oneOf": [
-          {
-            "type": "object",
-            "required": ["target", "value"],
-            "properties": {
-              "target": {
-                "type": "string",
-                "minLength": 1
-              },
-              "value": true,
-              "reason": {
-                "type": "string",
-                "minLength": 1,
-                "description": "Why the platform diverges from the foundation here. Required on every entry a writer adds (see spec/manifest.md#canonical-form); optional in the schema so manifests written before it existed stay valid."
-              },
-              "basis": {
-                "type": "object",
-                "description": "The foundation values this entry replaced (`value`, `$ref`, `name`), so a foundation that has moved since is reported as drift (MANIFEST-011)."
-              }
-            },
-            "additionalProperties": false
+        "type": "object",
+        "required": ["target"],
+        "properties": {
+          "target": {
+            "type": "string",
+            "minLength": 1
           },
-          {
+          "value": true,
+          "$ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "$ref": "token.schema.json#/$defs/nameObject",
+            "description": "Renames the target token: the applied graph holds the same `uuid` under this name. The whole name object replaces the foundation's. Combinable with `value` or `$ref` in one entry (spec/manifest.md#renaming-a-token)."
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why the platform diverges from the foundation here. Required on every entry a writer adds (see spec/manifest.md#canonical-form); optional in the schema so manifests written before it existed stay valid."
+          },
+          "basis": {
             "type": "object",
-            "required": ["target", "$ref"],
-            "properties": {
-              "target": {
-                "type": "string",
-                "minLength": 1
-              },
-              "$ref": {
-                "type": "string",
-                "minLength": 1
-              },
-              "reason": {
-                "type": "string",
-                "minLength": 1,
-                "description": "Why the platform diverges from the foundation here. Required on every entry a writer adds (see spec/manifest.md#canonical-form); optional in the schema so manifests written before it existed stay valid."
-              },
-              "basis": {
-                "type": "object",
-                "description": "The foundation values this entry replaced (`value`, `$ref`, `name`), so a foundation that has moved since is reported as drift (MANIFEST-011)."
-              }
-            },
-            "additionalProperties": false
+            "description": "The foundation values this entry replaced (`value`, `$ref`, `name`), so a foundation that has moved since is reported as drift (MANIFEST-011)."
           }
-        ]
+        },
+        "anyOf": [
+          { "required": ["value"] },
+          { "required": ["$ref"] },
+          { "required": ["name"] }
+        ],
+        "not": { "required": ["value", "$ref"] },
+        "additionalProperties": false
       }
     },
     "modeSetRestrictions": {

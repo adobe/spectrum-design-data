@@ -21,7 +21,7 @@ into the manifest before it's applied to the graph.
   {
     "relationships": {
       "byUuid": { "<uuid>": { "count": 1, "value": "8px" } },
-      "absent": ["<uuid>"],
+      "absent": ["<uuid>"]
     },
     "components": { "present": ["tab-bar-ios"] },
     "fields": { "present": ["hapticStyle"] },
@@ -31,8 +31,8 @@ into the manifest before it's applied to the graph.
     "implementations": {
       "<component>": [
         /* exact merged rows */
-      ],
-    },
+      ]
+    }
   }
   ```
   A case that only needs to prove "loads clean" uses `{}`.
@@ -94,3 +94,7 @@ with an error naming the option and component.
 | `invalid/implementations-remove-no-match`                    | An `op: "remove"` matching no owned row fails loudly.                                                                           |
 | `invalid/implementations-row-missing-reference`              | A row with neither `package` nor `importPath` fails schema validation.                                                          |
 | `invalid/implementations-unknown-op`                         | An `op` other than `"remove"` fails schema validation.                                                                          |
+| `valid/rename-token`                                         | An `overrides[]` entry with `name` renames a token on the same `uuid`.                                                          |
+| `invalid/rename-collision`                                   | A rename to a name another token has is MANIFEST-013.                                                                           |
+| `invalid/rename-many-targets`                                | A rename whose target is a query matching several tokens is MANIFEST-013.                                                       |
+| `invalid/rename-name-malformed`                              | A `name` that is not a name object fails schema validation.                                                                     |
