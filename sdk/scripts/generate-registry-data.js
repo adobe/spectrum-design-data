@@ -144,15 +144,39 @@ generated += `\npub(crate) const FIELD_ADVISORY_FIELDS: &[&str] = &[${advisoryFi
 
 // Generate build_registry_map() — includes ALL registry-backed fields (advisory
 // and strict) so for_field() works for any field with a vocabulary.
+// Registry stems (file basenames) the generated maps read, for RegistryData::source_names().
+const stemOf = (constName) =>
+  [...uniqueRegistries.keys(), ...extraConsts.map(([c]) => c)].includes(constName)
+    ? (extraConsts.find(([c]) => c === constName)?.[1] ??
+      basename(uniqueRegistries.get(constName), ".json"))
+    : null;
+const extraConsts = [
+  ["CATEGORIES_JSON", "categories"],
+  ["RELATIONSHIP_CONTEXTS_JSON", "relationship-contexts"],
+  ["ATTRIBUTES_JSON", "attributes"],
+  ...behaviorRegistries,
+];
+const allStems = [
+  ...new Set([
+    ...[...uniqueRegistries.values()].map((p) => basename(p, ".json")),
+    ...extraConsts.map(([, stem]) => stem),
+  ]),
+].sort();
+generated += `\npub(crate) const REGISTRY_SOURCE_STEMS: &[&str] = &[${allStems.map((x) => `"${x}"`).join(", ")}];\n`;
+const reg = (constName) =>
+  `parse_registry(&reg_text(src, "${stemOf(constName)}", ${constName}))`;
+const tn = (constName) =>
+  `parse_token_name_map(&reg_text(src, "${stemOf(constName)}", ${constName}))`;
 generated += `
 pub(crate) fn build_registry_map(
+    src: &dyn Fn(&str) -> Option<String>,
 ) -> std::collections::HashMap<String, std::collections::HashSet<String>> {
     let mut map = std::collections::HashMap::new();
 `;
 const fieldNames = new Set(registryFields.map((d) => d.name));
 for (const decl of registryFields) {
   const constName = registryPathToConstName(decl.registry);
-  generated += `    map.insert("${decl.name}".to_string(), parse_registry(${constName}));\n`;
+  generated += `    map.insert("${decl.name}".to_string(), ${reg(constName)});\n`;
   // Also key by the registry file's own basename (e.g. "states" for the
   // "state" field), so callers that only know the registry name — like a
   // platform manifest's `extensions.platformExtensions[].extends` — resolve
@@ -160,16 +184,16 @@ for (const decl of registryFields) {
   // clash with an actual field name.
   const registryBasename = basename(decl.registry, ".json");
   if (registryBasename !== decl.name && !fieldNames.has(registryBasename)) {
-    generated += `    map.insert("${registryBasename}".to_string(), parse_registry(${constName}));\n`;
+    generated += `    map.insert("${registryBasename}".to_string(), ${reg(constName)});\n`;
   }
 }
-generated += `    map.insert("categories".to_string(), parse_registry(CATEGORIES_JSON));\n`;
+generated += `    map.insert("categories".to_string(), ${reg("CATEGORIES_JSON")});\n`;
 for (const [constName, stem] of behaviorRegistries) {
-  generated += `    map.insert("${stem}".to_string(), parse_registry(${constName}));\n`;
+  generated += `    map.insert("${stem}".to_string(), ${reg(constName)});\n`;
 }
-generated += `    map.insert("relationship-contexts".to_string(), parse_registry(RELATIONSHIP_CONTEXTS_JSON));\n`;
+generated += `    map.insert("relationship-contexts".to_string(), ${reg("RELATIONSHIP_CONTEXTS_JSON")});\n`;
 if (!attributesEmbedded) {
-  generated += `    map.insert("attribute".to_string(), parse_registry(ATTRIBUTES_JSON));\n`;
+  generated += `    map.insert("attribute".to_string(), ${reg("ATTRIBUTES_JSON")});\n`;
 }
 generated += `    map\n}\n`;
 
@@ -177,12 +201,13 @@ generated += `    map\n}\n`;
 // Used by extract_legacy_key to expand short ids to long-form aliases (e.g. size:"xl" → "extra-large").
 generated += `
 pub(crate) fn build_token_name_map(
+    src: &dyn Fn(&str) -> Option<String>,
 ) -> std::collections::HashMap<String, std::collections::HashMap<String, String>> {
     let mut map = std::collections::HashMap::new();
 `;
 for (const decl of registryFields) {
   const constName = registryPathToConstName(decl.registry);
-  generated += `    map.insert("${decl.name}".to_string(), parse_token_name_map(${constName}));\n`;
+  generated += `    map.insert("${decl.name}".to_string(), ${tn(constName)});\n`;
 }
 generated += `    map\n}\n`;
 

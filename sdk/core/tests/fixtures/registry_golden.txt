@@ -1,0 +1,420 @@
+registries	alignment	center,end,start
+registries	alignments	center,end,start
+registries	anatomy	accordion,accordion-item,action,action-button,action-group,action-menu,actions,area,avatar,avatars,back-button,badge,banner,bar,body,body-area,box,breadcrumb-item,breadcrumb-title,button,button-group,calendar,cancel-action,cell,character-count,checkbox,checkmark,chevron,clear-button,close-button,color-area,color-handle,color-loupe,column-divider,column-header,column-header-row,container,container-divider,content,content-area,context-area,control,counter,cover-image,current-day-indicator,dark-tile,dash,date-field,day,day-fill,day-grid,description,disclosure,disclosure-button,disclosure-icon,disclosure-indicator,disclosure-triangle,divider,dot,drag-handle,drill-in-chevron,error-icon,field,field-label,fill,focus-indicator,footer,footer-area,footer-content,guest-icon,handle,header,header-area,header-content,header-row-checkbox,heading,help-text,hold-icon,icon,illustration,image,in-field-button,in-field-progress-circle,in-field-stepper,indicator,initials,input,item,item-counter,keyboard-shortcut,label,leading-icon,light-tile,line,link,link-out-icon,list-item,media,menu-container,menu-item,metadata,month,month-header,navigation,necessity-indicator,next-button,number-field,opacity-checkerboard,options,overlay,pagination,picker,pill,placeholder,popover,prefix,preview,preview-well,previous-button,primary-action,progress-bar,range-fill,ring,row,row-checkbox,row-divider,secondary-action,section-description,section-divider,section-header,segment,segmented-control-item,selection,selection-indicator,separator,slash,sort-icon,square,step,swatch,switch,tab-item,tag,tags,text,text-area,thumb,thumbnail,time-field,tip,tip-bottom,tip-end,tip-start,tip-top,title,tooltip,track,trailing-accessory-area,tree-view-item,truncated-menu,ui-icon,unavailable-indicator,user-image,validation-marker,value,visual,weekday-grid,weekday-label,well,workflow-icon
+registries	anatomy-terms	accordion,accordion-item,action,action-button,action-group,action-menu,actions,area,avatar,avatars,back-button,badge,banner,bar,body,body-area,box,breadcrumb-item,breadcrumb-title,button,button-group,calendar,cancel-action,cell,character-count,checkbox,checkmark,chevron,clear-button,close-button,color-area,color-handle,color-loupe,column-divider,column-header,column-header-row,container,container-divider,content,content-area,context-area,control,counter,cover-image,current-day-indicator,dark-tile,dash,date-field,day,day-fill,day-grid,description,disclosure,disclosure-button,disclosure-icon,disclosure-indicator,disclosure-triangle,divider,dot,drag-handle,drill-in-chevron,error-icon,field,field-label,fill,focus-indicator,footer,footer-area,footer-content,guest-icon,handle,header,header-area,header-content,header-row-checkbox,heading,help-text,hold-icon,icon,illustration,image,in-field-button,in-field-progress-circle,in-field-stepper,indicator,initials,input,item,item-counter,keyboard-shortcut,label,leading-icon,light-tile,line,link,link-out-icon,list-item,media,menu-container,menu-item,metadata,month,month-header,navigation,necessity-indicator,next-button,number-field,opacity-checkerboard,options,overlay,pagination,picker,pill,placeholder,popover,prefix,preview,preview-well,previous-button,primary-action,progress-bar,range-fill,ring,row,row-checkbox,row-divider,secondary-action,section-description,section-divider,section-header,segment,segmented-control-item,selection,selection-indicator,separator,slash,sort-icon,square,step,swatch,switch,tab-item,tag,tags,text,text-area,thumb,thumbnail,time-field,tip,tip-bottom,tip-end,tip-start,tip-top,title,tooltip,track,trailing-accessory-area,tree-view-item,truncated-menu,ui-icon,unavailable-indicator,user-image,validation-marker,value,visual,weekday-grid,weekday-label,well,workflow-icon
+registries	attribute	background,border,content,corner,dash,gradient,overlay,shadow
+registries	behavior-exemptions	avatar,badge,bar-panel,body,bottom-navigation-android,card,card-horizontal,coach-indicator,code,collection-card,color-control,color-handle,color-loupe,detail,divider,double-calendar,field,field-label,form-item,heading,help-text,illustrated-message,opacity-checkerboard,scroll-zoom-bar,single-calendar,stack-item,standard-panel,status-light,thumbnail,title,tray,triple-calendar,user-card
+registries	capabilities	assistive-activation,keyboard,pointer-hover
+registries	categories	actions,containers,data-visualization,feedback,inputs,navigation,status,typography
+registries	color-families	black,blue,brown,celery,chartreuse,cinnamon,cyan,fuchsia,gray,green,indigo,magenta,orange,pink,purple,red,seafoam,silver,static-blue,static-chartreuse,static-cyan,static-fuchsia,static-green,static-indigo,static-magenta,static-orange,static-purple,static-red,static-turquoise,transparent-black,transparent-neutral,transparent-neutral-inverse,transparent-static-black,transparent-static-white,transparent-white,turquoise,white,yellow
+registries	color-roles	accent,background,informative,negative,neutral,notice,positive,primary
+registries	colorFamily	black,blue,brown,celery,chartreuse,cinnamon,cyan,fuchsia,gray,green,indigo,magenta,orange,pink,purple,red,seafoam,silver,static-blue,static-chartreuse,static-cyan,static-fuchsia,static-green,static-indigo,static-magenta,static-orange,static-purple,static-red,static-turquoise,transparent-black,transparent-neutral,transparent-neutral-inverse,transparent-static-black,transparent-static-white,transparent-white,turquoise,white,yellow
+registries	colorRole	accent,background,informative,negative,neutral,notice,positive,primary
+registries	component	accordion,action-bar,action-button,action-group,alert-banner,alert-dialog,avatar,avatar-group,badge,bar-panel,body,breadcrumbs,button,button-group,calendar,card,card-horizontal,checkbox,checkbox-group,close-button,coach-indicator,coach-mark,code,collection-card,color-area,color-control,color-handle,color-loupe,color-slider,color-wheel,combo-box,contextual-help,date-field,date-picker,date-range-picker,detail,divider,double-calendar,drop-zone,field,field-label,floating-action-button,form-item,heading,help-text,illustrated-message,in-field-button,in-field-progress-circle,in-line-alert,link,list-view,menu,meter,number-field,opacity-checkerboard,picker,popover,progress-bar,progress-circle,radio-button,radio-group,rating,search-field,segmented-control,segmented-text-field,select-box,select-box-group,side-navigation,single-calendar,slider,stack-item,standard-dialog,standard-panel,status-light,steplist,swatch,swatch-group,switch,table,tabs,tag,tag-field,tag-group,takeover-dialog,text-area,text-field,thumbnail,time-field,title,toast,toolbar,tooltip,tray,tree-view,triple-calendar,user-card
+registries	components	accordion,action-bar,action-button,action-group,alert-banner,alert-dialog,avatar,avatar-group,badge,bar-panel,body,breadcrumbs,button,button-group,calendar,card,card-horizontal,checkbox,checkbox-group,close-button,coach-indicator,coach-mark,code,collection-card,color-area,color-control,color-handle,color-loupe,color-slider,color-wheel,combo-box,contextual-help,date-field,date-picker,date-range-picker,detail,divider,double-calendar,drop-zone,field,field-label,floating-action-button,form-item,heading,help-text,illustrated-message,in-field-button,in-field-progress-circle,in-line-alert,link,list-view,menu,meter,number-field,opacity-checkerboard,picker,popover,progress-bar,progress-circle,radio-button,radio-group,rating,search-field,segmented-control,segmented-text-field,select-box,select-box-group,side-navigation,single-calendar,slider,stack-item,standard-dialog,standard-panel,status-light,steplist,swatch,swatch-group,switch,table,tabs,tag,tag-field,tag-group,takeover-dialog,text-area,text-field,thumbnail,time-field,title,toast,toolbar,tooltip,tray,tree-view,triple-calendar,user-card
+registries	densities	compact,spacious
+registries	density	compact,spacious
+registries	easing	accelerate,decelerate,ease-in,ease-in-out,ease-out,linear,standard
+registries	easing-curves	accelerate,decelerate,ease-in,ease-in-out,ease-out,linear,standard
+registries	emphasis	emphasized,heavy,light,non-emphasized,strong
+registries	environment	direction
+registries	exemption-reasons	container,decorative,deprecated,static-display,static-text,sub-part
+registries	facets	allowsEmpty,arrowOrder,autoDismissible,checked,current,disabled,dismissible,expanded,expansion,focusVisible,followsFocus,hasErrorMessage,hasHelpText,hasSelection,hasValue,hovered,invalid,liveRole,menuTrigger,open,orientation,overflow,pending,politeness,pressed,readOnly,removable,selected,selection,sortDirection,stepState
+registries	family	code,sans-serif,serif
+registries	icon	add,alert,arrow,asterisk,checkmark,chevron,cross,dash,drag-handle,gripper,icon,link-out,ui,validation
+registries	icon-terms	add,alert,arrow,asterisk,checkmark,chevron,cross,dash,drag-handle,gripper,icon,link-out,ui,validation
+registries	intents	activate,blur,choose,clear,clear-selection,collapse,decrement,decrement-page,dismiss,expand,focus,increment,increment-page,input,move,navigate,navigate-first,navigate-in,navigate-items,navigate-last,navigate-next,navigate-options,navigate-out,navigate-page-next,navigate-page-previous,navigate-previous,navigate-year-next,navigate-year-previous,pointer-enter,pointer-leave,press-cancel,press-end,press-outside,press-start,select,select-all,set-max,set-min,sort,submit,timeout,trigger,typeahead
+registries	motion-roles	emphasis,enter,exit,loading,transition
+registries	motionRole	emphasis,enter,exit,loading,transition
+registries	object	background,border,content,edge,visual
+registries	orientation	horizontal,vertical
+registries	orientations	horizontal,vertical
+registries	position	affixed,below,bottom,bottom-edge,edge,end,end-edge,inner,outer,start,start-edge,top,top-edge
+registries	positions	affixed,below,bottom,bottom-edge,edge,end,end-edge,inner,outer,start,start-edge,top,top-edge
+registries	property	aspect-ratio,background-color,blur,border-color,border-opacity,border-width,color,component-size-difference,component-size-maximum-perspective,component-size-minimum-perspective,component-size-width-ratio,content-color,corner-radius,default-width,duration,easing,fill-color,font-family,font-size,font-style,font-weight,gap,height,icon-color,indent,letter-spacing,line-height,line-height-multiplier,margin,margin-bottom,margin-bottom-multiplier,margin-multiplier,margin-top,margin-top-multiplier,max-height,max-width,maximum-width,maximum-width-multiplier,min-height,min-width,minimum,minimum-height,minimum-padding-vertical,minimum-width,minimum-width-multiplier,opacity,outline-color,outline-width,padding,padding-horizontal,padding-vertical,rounding-increment,shadow,shadow-color,size,space-between,spacing,square-dark,square-light,text-align,text-transform,thickness,type-style,typography,visual-color,width,width-multiplier,x,y
+registries	property-terms	aspect-ratio,background-color,blur,border-color,border-opacity,border-width,color,component-size-difference,component-size-maximum-perspective,component-size-minimum-perspective,component-size-width-ratio,content-color,corner-radius,default-width,duration,easing,fill-color,font-family,font-size,font-style,font-weight,gap,height,icon-color,indent,letter-spacing,line-height,line-height-multiplier,margin,margin-bottom,margin-bottom-multiplier,margin-multiplier,margin-top,margin-top-multiplier,max-height,max-width,maximum-width,maximum-width-multiplier,min-height,min-width,minimum,minimum-height,minimum-padding-vertical,minimum-width,minimum-width-multiplier,opacity,outline-color,outline-width,padding,padding-horizontal,padding-vertical,rounding-increment,shadow,shadow-color,size,space-between,spacing,square-dark,square-light,text-align,text-transform,thickness,type-style,typography,visual-color,width,width-multiplier,x,y
+registries	qualifier	collapsed,drag,expanded,has-stepper,hero-image,highlight,multiline,precision,stacked
+registries	qualifiers	collapsed,drag,expanded,has-stepper,hero-image,highlight,multiline,precision,stacked
+registries	relation-roles	description,item,label,owner,trigger
+registries	relationship-contexts	add “button” background,alert icon,alert icon size,asterisk ui icon asset,background,body,body area,border,border and inner border,border color,border radius,border width,breadcrumb items,breadcrumb-item,button size,checkbox group spacing,checkerboard colors,checkmark icon,checkmark ui icon asset,chevron,chevron/disclosure icon,clear icon,color,column header,column header row height,component height,component height and width,component minimum width,component size,component width,components,container padding,content,content width,control,corner radius,corner rounding,counter,cross icon,cross icon size,current day,dash ui icon,day values,default,description,description color,descriptions,disabled,disabled icon,disabled icon asset,dot size,down,down state,dragged shadow,drop shadow,error message,expanded,fill,focus,focus indicator,focus ring,focused value rounding,font size,gripper,handle,header,header icons,heading color,height,height & width,height small,help text,help text color,hold icon,horizontal,hover,icon,icon asset,icon size,icon spacing,illustration,illustration color,indicator,individual value spacing,inner border,item rounding,keyboard focus indicator,label,layout,leading icon,length,list-view-item,loading,margin to color area,margins,maximum width,media,menu-item,meter,minimum height,minimum spacing,minimum title area height,minimum width,navigation,navigation-item,non-semantic,opacity checkerboard,outline,overlay,padding,paddings,pagination,popover minimum height,popover minimum width,positive icon,prefix,prefix min-width,preview,progress,progress track,radio group spacing,range fill color,ring,rounding,row,row height,s1 row,s1 shadows,s1 spacing,s1 thickness,section header row height,section header title,section title and chevron,section-header,segmented control items,segmented-control-item,selection,selection border,selection checkbox,selection indicator,semantic,shadow,shadows,side navigation indicator,side navigation title,size,slash,slash thickness,sort ui icon asset,spacing,spacing between values,square,square size,state,static black – focus indicator,static white – focus indicator,step,step text,step visual,step visual text,steplist track,steplist track thickness,stroke width,summary row,tab items,tab-item,text,text adjustment,text area,thickness,thumb,thumbnail,tip,title,title area,track,track width,tree-view-item,validation icon,value,vertical,visual border,visual size,well,width,width small
+registries	role	container,control
+registries	roles	container,control
+registries	script	cjk
+registries	scripts	cjk
+registries	shape	full,none,rectangle,uniform
+registries	shapes	full,none,rectangle,uniform
+registries	size	2x-large,2x-small,3x-large,3x-small,4x-large,extra-large,extra-small,l,large,m,medium,s,small,xl,xs,xxl,xxs,xxxl,xxxs,xxxxl
+registries	sizes	2x-large,2x-small,3x-large,3x-small,4x-large,extra-large,extra-small,l,large,m,medium,s,small,xl,xs,xxl,xxs,xxxl,xxxs,xxxxl
+registries	state	active,collapsed,default,disabled,down,drag and drop,drag-and-drop,expanded,focus,hover,key-focus,keyboard focus,keyboard-focus,pending,pressed,selected
+registries	states	active,collapsed,default,disabled,down,drag and drop,drag-and-drop,expanded,focus,hover,key-focus,keyboard focus,keyboard-focus,pending,pressed,selected
+registries	structure	accessory,banner,base,body,container,drop-shadow,drop-target,group,list,table
+registries	structures	accessory,banner,base,body,container,drop-shadow,drop-target,group,list,table
+registries	style	italic,normal,oblique
+registries	substructure	item
+registries	substructures	item
+registries	token-objects	background,border,content,edge,visual
+registries	typography-emphasis	emphasized,heavy,light,non-emphasized,strong
+registries	typography-families	code,sans-serif,serif
+registries	typography-styles	italic,normal,oblique
+registries	typography-weights	black,bold,extra-bold,light,medium,regular
+registries	variant	accent,ambient,base,black,blue,body,brown,celery,chartreuse,cinnamon,component,confirmation,cyan,destructive,dragged,dragged-key,elevated,elevated-key,emphasized,error,fuchsia,gray,green,hero,indigo,info,information,informative,inverse,layer,magenta,negative,neutral,notice,orange,over background,over-background,pasteboard,pink,positive,primary,purple,quiet,red,seafoam,secondary,silver,static,subdued,subtle,title,turquoise,warning,white,yellow
+registries	variants	accent,ambient,base,black,blue,body,brown,celery,chartreuse,cinnamon,component,confirmation,cyan,destructive,dragged,dragged-key,elevated,elevated-key,emphasized,error,fuchsia,gray,green,hero,indigo,info,information,informative,inverse,layer,magenta,negative,neutral,notice,orange,over background,over-background,pasteboard,pink,positive,primary,purple,quiet,red,seafoam,secondary,silver,static,subdued,subtle,title,turquoise,warning,white,yellow
+registries	weight	black,bold,extra-bold,light,medium,regular
+token_names	alignment	{}
+token_names	anatomy	{}
+token_names	colorFamily	{}
+token_names	colorRole	{}
+token_names	component	{}
+token_names	density	{}
+token_names	easing	{}
+token_names	emphasis	{}
+token_names	family	{}
+token_names	icon	{"add": "add-icon", "alert": "alert-icon", "arrow": "arrow-icon", "asterisk": "asterisk-icon", "checkmark": "checkmark-icon", "chevron": "chevron-icon", "cross": "cross-icon", "dash": "dash-icon", "drag-handle": "drag-handle-icon", "gripper": "gripper-icon", "link-out": "link-out-icon", "ui": "ui-icon", "validation": "validation-icon"}
+token_names	motionRole	{}
+token_names	object	{}
+token_names	orientation	{}
+token_names	position	{}
+token_names	property	{}
+token_names	qualifier	{}
+token_names	role	{}
+token_names	script	{}
+token_names	shape	{}
+token_names	size	{"l": "large", "m": "medium", "s": "small", "xl": "extra-large", "xs": "extra-small", "xxl": "2x-large", "xxs": "2x-small", "xxxl": "3x-large", "xxxs": "3x-small", "xxxxl": "4x-large"}
+token_names	state	{}
+token_names	structure	{}
+token_names	style	{}
+token_names	substructure	{}
+token_names	variant	{}
+token_names	weight	{}
+anatomy_standalone_scope		bar,control,field,focus-indicator,icon,indicator,line,list-item,overlay,text,track,visual,workflow-icon
+anatomy_aliases	DateSegment	segment
+anatomy_aliases	Drop info	banner
+anatomy_aliases	Placeholder cell	segment
+anatomy_aliases	actions	button-group
+anatomy_aliases	alert-icon	icon
+anatomy_aliases	arrow	tip
+anatomy_aliases	calendar-grid	month
+anatomy_aliases	calendar-grid-body	day-grid
+anatomy_aliases	calendar-grid-header	weekday-grid
+anatomy_aliases	calendar-heading	title
+anatomy_aliases	calendar-popover	calendar
+anatomy_aliases	day-background	day-fill
+anatomy_aliases	day-circle	day-fill
+anatomy_aliases	direct-actions	actions
+anatomy_aliases	gripper	drag-handle
+anatomy_aliases	highlight-fill	range-fill
+anatomy_aliases	indicator	selection-indicator
+anatomy_aliases	light	dot
+anatomy_aliases	modal-overlay	overlay
+anatomy_aliases	month-and-year	title
+anatomy_aliases	popover-content	container
+anatomy_aliases	popover-tip	tip
+anatomy_aliases	range-calendar	calendar
+anatomy_aliases	replace message	banner
+anatomy_aliases	required-asterisk	necessity-indicator
+anatomy_aliases	required-text	necessity-indicator
+anatomy_aliases	selection	selection-indicator
+anatomy_aliases	selection-background	range-fill
+anatomy_aliases	selection-bar	selection-indicator
+anatomy_aliases	small-divider	divider
+anatomy_aliases	stepper	in-field-stepper
+anatomy_aliases	strikethrough	unavailable-indicator
+anatomy_aliases	tab	tab-item
+anatomy_aliases	underlay	overlay
+anatomy_aliases	underline	selection-indicator
+anatomy_aliases	validation-icon	validation-marker
+state_precedence	active	70
+state_precedence	down	70
+state_precedence	focus	60
+state_precedence	hover	50
+state_precedence	key-focus	60
+state_precedence	keyboard focus	60
+state_precedence	keyboard-focus	60
+state_precedence	pressed	70
+context_labels	background	Background
+context_labels	border	Border
+context_labels	breadcrumb-item	Breadcrumb item
+context_labels	control	Control
+context_labels	focus	Focus
+context_labels	gripper	Gripper
+context_labels	height	Height
+context_labels	icon	Icon
+context_labels	illustration	Illustration
+context_labels	label	Label
+context_labels	layout	Layout
+context_labels	list-view-item	List view item
+context_labels	menu-item	Menu item
+context_labels	navigation	Navigation
+context_labels	navigation-item	Navigation item
+context_labels	pagination	Pagination
+context_labels	prefix	Prefix
+context_labels	preview	Preview
+context_labels	rounding	Rounding
+context_labels	section-header	Section header
+context_labels	segmented-control-item	Segmented control item
+context_labels	selection	Selection
+context_labels	shadow	Shadow
+context_labels	size	Size
+context_labels	slash	Slash
+context_labels	spacing	Spacing
+context_labels	square	Square
+context_labels	state	State
+context_labels	step	Step
+context_labels	tab-item	Tab item
+context_labels	thickness	Thickness
+context_labels	track	Track
+context_labels	tree-view-item	Tree view item
+context_labels	value	Value
+context_labels	width	Width
+context_words	add “button” background	background
+context_words	alert icon	icon
+context_words	alert icon size	size
+context_words	asterisk ui icon asset	icon
+context_words	background	background
+context_words	body	label
+context_words	body area	label
+context_words	border	border
+context_words	border and inner border	border
+context_words	border color	border
+context_words	border radius	rounding
+context_words	border width	border
+context_words	breadcrumb item	breadcrumb-item
+context_words	breadcrumb items	pagination
+context_words	button size	size
+context_words	checkbox group spacing	spacing
+context_words	checkerboard colors	illustration
+context_words	checkmark icon	icon
+context_words	checkmark ui icon asset	icon
+context_words	chevron	icon
+context_words	chevron/disclosure icon	icon
+context_words	clear icon	icon
+context_words	color	background
+context_words	column header	layout
+context_words	column header row height	height
+context_words	component height	height
+context_words	component height and width	size
+context_words	component minimum width	width
+context_words	component size	size
+context_words	component width	width
+context_words	components	layout
+context_words	container padding	spacing
+context_words	content	layout
+context_words	content width	width
+context_words	control	control
+context_words	corner radius	rounding
+context_words	corner rounding	rounding
+context_words	counter	value
+context_words	cross icon	icon
+context_words	cross icon size	size
+context_words	current day	value
+context_words	dash ui icon	icon
+context_words	day values	value
+context_words	default	state
+context_words	description	label
+context_words	description color	label
+context_words	descriptions	label
+context_words	disabled	state
+context_words	disabled icon	icon
+context_words	disabled icon asset	icon
+context_words	dot size	size
+context_words	down	state
+context_words	down state	state
+context_words	dragged shadow	shadow
+context_words	drop shadow	shadow
+context_words	error message	label
+context_words	expanded	state
+context_words	fill	track
+context_words	focus	focus
+context_words	focus indicator	focus
+context_words	focus ring	focus
+context_words	focused value rounding	rounding
+context_words	font size	size
+context_words	gripper	gripper
+context_words	handle	control
+context_words	header	layout
+context_words	header icons	icon
+context_words	heading color	label
+context_words	height	height
+context_words	height & width	size
+context_words	height small	height
+context_words	help text	label
+context_words	help text color	label
+context_words	hold icon	icon
+context_words	horizontal	layout
+context_words	hover	state
+context_words	icon	icon
+context_words	icon asset	icon
+context_words	icon size	size
+context_words	icon spacing	spacing
+context_words	illustration	illustration
+context_words	illustration color	illustration
+context_words	indicator	control
+context_words	individual value spacing	spacing
+context_words	inner border	border
+context_words	item rounding	rounding
+context_words	keyboard focus indicator	focus
+context_words	label	label
+context_words	layout	layout
+context_words	leading icon	icon
+context_words	length	size
+context_words	list view item	list-view-item
+context_words	loading	state
+context_words	margin to color area	spacing
+context_words	margins	spacing
+context_words	maximum width	width
+context_words	media	layout
+context_words	menu item	menu-item
+context_words	meter	track
+context_words	minimum height	height
+context_words	minimum spacing	spacing
+context_words	minimum title area height	height
+context_words	minimum width	width
+context_words	navigation	navigation
+context_words	navigation item	navigation-item
+context_words	non-semantic	background
+context_words	opacity checkerboard	illustration
+context_words	outline	border
+context_words	overlay	layout
+context_words	padding	spacing
+context_words	paddings	spacing
+context_words	pagination	pagination
+context_words	popover minimum height	height
+context_words	popover minimum width	width
+context_words	positive icon	icon
+context_words	prefix	prefix
+context_words	prefix min-width	width
+context_words	preview	preview
+context_words	progress	track
+context_words	progress track	track
+context_words	radio group spacing	spacing
+context_words	range fill color	track
+context_words	ring	focus
+context_words	rounding	rounding
+context_words	row	layout
+context_words	row height	height
+context_words	s1 row	layout
+context_words	s1 shadows	shadow
+context_words	s1 spacing	spacing
+context_words	s1 thickness	thickness
+context_words	section header	section-header
+context_words	section header row height	height
+context_words	section header title	label
+context_words	section title and chevron	navigation
+context_words	segmented control item	segmented-control-item
+context_words	segmented control items	control
+context_words	selection	selection
+context_words	selection border	border
+context_words	selection checkbox	control
+context_words	selection indicator	control
+context_words	semantic	background
+context_words	shadow	shadow
+context_words	shadows	shadow
+context_words	side navigation indicator	navigation
+context_words	side navigation title	label
+context_words	size	size
+context_words	slash	slash
+context_words	slash thickness	thickness
+context_words	sort ui icon asset	icon
+context_words	spacing	spacing
+context_words	spacing between values	spacing
+context_words	square	square
+context_words	square size	size
+context_words	state	state
+context_words	static black – focus indicator	focus
+context_words	static white – focus indicator	focus
+context_words	step	step
+context_words	step text	label
+context_words	step visual	step
+context_words	step visual text	step
+context_words	steplist track	track
+context_words	steplist track thickness	thickness
+context_words	stroke width	border
+context_words	summary row	layout
+context_words	tab item	tab-item
+context_words	tab items	navigation
+context_words	text	label
+context_words	text adjustment	label
+context_words	text area	label
+context_words	thickness	thickness
+context_words	thumb	control
+context_words	thumbnail	control
+context_words	tip	layout
+context_words	title	label
+context_words	title area	label
+context_words	track	track
+context_words	track width	width
+context_words	tree view item	tree-view-item
+context_words	validation icon	icon
+context_words	value	value
+context_words	vertical	layout
+context_words	visual border	border
+context_words	visual size	size
+context_words	well	layout
+context_words	width	width
+context_words	width small	width
+facets	allowsEmpty	interaction=false values=[false,true] blocks=[] state_name=None
+facets	arrowOrder	interaction=false values=[mirrored,natural] blocks=[] state_name=None
+facets	autoDismissible	interaction=false values=[false,true] blocks=[] state_name=None
+facets	checked	interaction=false values=[checked,indeterminate,unchecked] blocks=[] state_name=None
+facets	current	interaction=false values=[false,true] blocks=[] state_name=None
+facets	disabled	interaction=false values=[false,true] blocks=[focus,pointer-enter,press-start] state_name=None
+facets	dismissible	interaction=false values=[false,true] blocks=[] state_name=None
+facets	expanded	interaction=false values=[collapsed,expanded] blocks=[] state_name=None
+facets	expansion	interaction=false values=[multiple,single] blocks=[] state_name=None
+facets	focusVisible	interaction=true values=[false,true] blocks=[] state_name=Some("keyboard-focus")
+facets	followsFocus	interaction=false values=[false,true] blocks=[] state_name=None
+facets	hasErrorMessage	interaction=false values=[false,true] blocks=[] state_name=None
+facets	hasHelpText	interaction=false values=[false,true] blocks=[] state_name=None
+facets	hasSelection	interaction=false values=[false,true] blocks=[] state_name=None
+facets	hasValue	interaction=false values=[false,true] blocks=[] state_name=None
+facets	hovered	interaction=true values=[false,true] blocks=[] state_name=Some("hover")
+facets	invalid	interaction=false values=[false,true] blocks=[] state_name=None
+facets	liveRole	interaction=false values=[alert,status] blocks=[] state_name=None
+facets	menuTrigger	interaction=false values=[focus,input,manual] blocks=[] state_name=None
+facets	open	interaction=false values=[false,true] blocks=[] state_name=None
+facets	orientation	interaction=false values=[horizontal,vertical] blocks=[] state_name=None
+facets	overflow	interaction=false values=[collapse,wrap] blocks=[] state_name=None
+facets	pending	interaction=false values=[false,true] blocks=[] state_name=None
+facets	politeness	interaction=false values=[assertive,polite] blocks=[] state_name=None
+facets	pressed	interaction=true values=[false,true] blocks=[] state_name=Some("down")
+facets	readOnly	interaction=false values=[false,true] blocks=[] state_name=None
+facets	removable	interaction=false values=[false,true] blocks=[] state_name=None
+facets	selected	interaction=false values=[selected,unselected] blocks=[] state_name=None
+facets	selection	interaction=false values=[multiple,none,single] blocks=[] state_name=None
+facets	sortDirection	interaction=false values=[ascending,descending,none] blocks=[] state_name=None
+facets	stepState	interaction=false values=[completed,current,incomplete] blocks=[] state_name=None
+environment	direction	values=[ltr,rtl] initial=ltr
+behavior_exemptions	avatar	static-display
+behavior_exemptions	badge	static-display
+behavior_exemptions	bar-panel	container
+behavior_exemptions	body	static-text
+behavior_exemptions	bottom-navigation-android	deprecated
+behavior_exemptions	card	container
+behavior_exemptions	card-horizontal	container
+behavior_exemptions	coach-indicator	decorative
+behavior_exemptions	code	static-text
+behavior_exemptions	collection-card	container
+behavior_exemptions	color-control	sub-part
+behavior_exemptions	color-handle	sub-part
+behavior_exemptions	color-loupe	static-display
+behavior_exemptions	detail	static-text
+behavior_exemptions	divider	static-display
+behavior_exemptions	double-calendar	deprecated
+behavior_exemptions	field	container
+behavior_exemptions	field-label	static-text
+behavior_exemptions	form-item	container
+behavior_exemptions	heading	static-text
+behavior_exemptions	help-text	static-text
+behavior_exemptions	illustrated-message	static-display
+behavior_exemptions	opacity-checkerboard	decorative
+behavior_exemptions	scroll-zoom-bar	deprecated
+behavior_exemptions	single-calendar	deprecated
+behavior_exemptions	stack-item	container
+behavior_exemptions	standard-panel	container
+behavior_exemptions	status-light	static-display
+behavior_exemptions	thumbnail	static-display
+behavior_exemptions	title	static-text
+behavior_exemptions	tray	deprecated
+behavior_exemptions	triple-calendar	deprecated
+behavior_exemptions	user-card	container
+deprecated_properties		background-color,border-color
