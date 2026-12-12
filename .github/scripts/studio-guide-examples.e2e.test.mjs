@@ -39,10 +39,21 @@ const FOUNDATION_UUID = "bf24d15e-ad86-4b6a-a9e0-e8fd49a5ae30";
 
 // A backticked path on its own line, then the fenced json block right below it.
 const examples = {};
+const layoutHint =
+  "docs/studio-manifest-mapping.md section 2: each example must be a backticked file name on its own line, a blank line, then a ```json fenced block";
 for (const m of guide.matchAll(
   /^`([^`\n]+\.json)`\n\n```json\n([\s\S]*?)\n```/gm,
 )) {
-  examples[m[1]] = JSON.parse(m[2]);
+  try {
+    examples[m[1]] = JSON.parse(m[2]);
+  } catch (e) {
+    throw new Error(
+      `${layoutHint}. The block for ${m[1]} is not valid JSON: ${e.message}`,
+    );
+  }
+}
+if (Object.keys(examples).length === 0) {
+  throw new Error(`No example blocks found in ${layoutHint}.`);
 }
 
 // First cell of each row of the "5. Open limits" table.
@@ -127,10 +138,24 @@ const probes = [
   {
     limit: "No `reason` anywhere",
     fails: true,
-    text: "oneOf",
-    mutate: (f) => {
-      f["manifest.json"].overrides[0].reason = "why";
-    },
+    text: "reason",
+    variants: [
+      (f) => {
+        f["manifest.json"].overrides[0].reason = "why";
+      },
+      (f) => {
+        f[T][0].reason = "why";
+      },
+      (f) => {
+        f["extensions/relationships/rating-studio.json"][0].reason = "why";
+      },
+      (f) => {
+        f[C].reason = "why";
+      },
+      (f) => {
+        f["extensions/mode-sets/interface-level.json"].reason = "why";
+      },
+    ],
   },
   {
     limit: "No rename",
@@ -211,17 +236,20 @@ describe("studio mapping guide", { concurrency: true }, () => {
   });
 
   for (const p of probes) {
-    test(`limit: ${p.limit}`, async () => {
-      const root = makeTree(p.mutate);
-      try {
-        const r = await validate(root);
-        const got = `exit ${r.status}: ${r.out.trim().slice(0, 600)}`;
-        const guidance = `Limit "${p.limit}" changed (expected ${p.fails ? "failure" : "valid"} containing "${p.text}", got ${got}). Update docs/studio-manifest-mapping.md section 5 and this probe.`;
-        assert.equal(r.status !== 0, p.fails, guidance);
-        assert.ok(r.out.includes(p.text), guidance);
-      } finally {
-        rmSync(root, { recursive: true, force: true });
-      }
-    });
+    const variants = p.variants ?? [p.mutate];
+    variants.forEach((mutate, i) =>
+      test(`limit: ${p.limit}${variants.length > 1 ? ` (variant ${i + 1})` : ""}`, async () => {
+        const root = makeTree(mutate);
+        try {
+          const r = await validate(root);
+          const got = `exit ${r.status}: ${r.out.trim().slice(0, 600)}`;
+          const guidance = `Limit "${p.limit}" changed (expected ${p.fails ? "failure" : "valid"} containing "${p.text}", got ${got}). Update docs/studio-manifest-mapping.md section 5 and this probe.`;
+          assert.equal(r.status !== 0, p.fails, guidance);
+          assert.ok(r.out.includes(p.text), guidance);
+        } finally {
+          rmSync(root, { recursive: true, force: true });
+        }
+      }),
+    );
   }
 });

@@ -160,7 +160,7 @@ tasks:
       - ".github/scripts/validate-platform-recipes.e2e.test.mjs"
       - ".github/scripts/platform-recipe-gaps-baseline.json"
   # Makes docs/studio-manifest-mapping.md executable: the worked example validates and every row of its
-  # open-limits table has a probe asserting today's outcome (wbj5).
+  # open-limits table has a probe asserting today's outcome.
   test-studio-guide-examples:
     command:
       - node
