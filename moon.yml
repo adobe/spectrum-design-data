@@ -159,6 +159,20 @@ tasks:
       - ".github/scripts/validate-platform-recipes.mjs"
       - ".github/scripts/validate-platform-recipes.e2e.test.mjs"
       - ".github/scripts/platform-recipe-gaps-baseline.json"
+  # Makes docs/studio-manifest-mapping.md executable: the worked example validates and every row of its
+  # open-limits table has a probe asserting today's outcome (wbj5).
+  test-studio-guide-examples:
+    command:
+      - node
+      - --test
+      - .github/scripts/studio-guide-examples.e2e.test.mjs
+    deps:
+      - sdk:build
+    inputs:
+      - "/docs/studio-manifest-mapping.md"
+      - "/packages/design-data/**/*"
+      - "/packages/design-data-spec/schemas/**/*"
+      - ".github/scripts/studio-guide-examples.e2e.test.mjs"
   # Fails when tooling references the generated legacy token package outside
   # scripts/legacy-consumers.allowlist.json (xqln.12).
   check-legacy-consumers:
