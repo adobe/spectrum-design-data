@@ -3,7 +3,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -14,7 +14,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -25,7 +25,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -36,7 +36,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -47,7 +47,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -58,7 +58,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -69,7 +69,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -80,7 +80,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -91,7 +91,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -102,7 +102,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -113,7 +113,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -124,7 +124,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -135,7 +135,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -146,7 +146,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -157,7 +157,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -168,7 +168,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -179,7 +179,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -190,7 +190,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -201,7 +201,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -212,7 +212,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -223,7 +223,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -234,7 +234,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -245,7 +245,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -256,7 +256,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -267,7 +267,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -278,7 +278,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -289,7 +289,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -300,7 +300,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "dark"
     },
     "value": "rgba(64, 105, 253, 1)",
@@ -310,7 +310,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -321,7 +321,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -332,7 +332,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -343,7 +343,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "light"
     },
     "value": "rgba(75, 117, 255, 1)",
@@ -353,7 +353,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -364,7 +364,7 @@
     "name": {
       "property": "color",
       "colorFamily": "blue",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -375,7 +375,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -386,7 +386,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -397,7 +397,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -408,7 +408,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -419,7 +419,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -430,7 +430,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -441,7 +441,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -452,7 +452,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -463,7 +463,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -474,7 +474,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -485,7 +485,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -496,7 +496,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -507,7 +507,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -518,7 +518,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -529,7 +529,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -540,7 +540,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -551,7 +551,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -562,7 +562,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -573,7 +573,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -584,7 +584,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -595,7 +595,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -606,7 +606,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -617,7 +617,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -628,7 +628,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -639,7 +639,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -650,7 +650,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -661,7 +661,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -672,7 +672,7 @@
     "name": {
       "property": "color",
       "colorFamily": "brown",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -683,7 +683,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -694,7 +694,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -705,7 +705,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -716,7 +716,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -727,7 +727,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -738,7 +738,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -749,7 +749,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -760,7 +760,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -771,7 +771,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -782,7 +782,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -793,7 +793,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -804,7 +804,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -815,7 +815,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -826,7 +826,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -837,7 +837,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -848,7 +848,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -859,7 +859,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -870,7 +870,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -881,7 +881,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -892,7 +892,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -903,7 +903,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -914,7 +914,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -925,7 +925,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -936,7 +936,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -947,7 +947,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -958,7 +958,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -969,7 +969,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -980,7 +980,7 @@
     "name": {
       "property": "color",
       "colorFamily": "celery",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -991,7 +991,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1002,7 +1002,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1013,7 +1013,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1024,7 +1024,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1035,7 +1035,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1046,7 +1046,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1057,7 +1057,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1068,7 +1068,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1079,7 +1079,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1090,7 +1090,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1101,7 +1101,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1112,7 +1112,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1123,7 +1123,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1134,7 +1134,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1145,7 +1145,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1156,7 +1156,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1167,7 +1167,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1178,7 +1178,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1189,7 +1189,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1200,7 +1200,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1211,7 +1211,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1222,7 +1222,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1233,7 +1233,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1244,7 +1244,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1255,7 +1255,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1266,7 +1266,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1277,7 +1277,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1288,7 +1288,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cinnamon",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1299,7 +1299,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1310,7 +1310,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1321,7 +1321,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1332,7 +1332,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1343,7 +1343,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1354,7 +1354,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1365,7 +1365,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1376,7 +1376,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1387,7 +1387,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1398,7 +1398,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1409,7 +1409,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1420,7 +1420,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1431,7 +1431,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1442,7 +1442,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1453,7 +1453,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1464,7 +1464,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1475,7 +1475,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1486,7 +1486,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1497,7 +1497,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1508,7 +1508,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1519,7 +1519,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1530,7 +1530,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1541,7 +1541,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1552,7 +1552,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1563,7 +1563,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1574,7 +1574,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1585,7 +1585,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1596,7 +1596,7 @@
     "name": {
       "property": "color",
       "colorFamily": "cyan",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1607,7 +1607,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1618,7 +1618,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1629,7 +1629,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1640,7 +1640,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1651,7 +1651,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1662,7 +1662,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1673,7 +1673,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1684,7 +1684,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1695,7 +1695,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1706,7 +1706,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1717,7 +1717,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1728,7 +1728,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1739,7 +1739,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1750,7 +1750,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1761,7 +1761,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1772,7 +1772,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1783,7 +1783,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1794,7 +1794,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1805,7 +1805,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1816,7 +1816,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1827,7 +1827,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1838,7 +1838,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1849,7 +1849,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1860,7 +1860,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1871,7 +1871,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1882,7 +1882,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1893,7 +1893,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1904,7 +1904,7 @@
     "name": {
       "property": "color",
       "colorFamily": "fuchsia",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1915,7 +1915,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1926,7 +1926,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1937,7 +1937,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1948,7 +1948,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1959,7 +1959,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1970,7 +1970,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -1981,7 +1981,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -1992,7 +1992,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2003,7 +2003,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2014,7 +2014,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2025,7 +2025,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2036,7 +2036,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2047,7 +2047,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2058,7 +2058,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2069,7 +2069,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "50",
+      "scaleIndex": 50,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2080,7 +2080,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "50",
+      "scaleIndex": 50,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2091,7 +2091,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "50",
+      "scaleIndex": 50,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2102,7 +2102,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "50",
+      "scaleIndex": 50,
       "colorScheme": "dark"
     },
     "value": "rgba(27, 27, 27, 1)",
@@ -2112,7 +2112,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "50",
+      "scaleIndex": 50,
       "colorScheme": "dark"
     },
     "value": "rgba(27, 27, 27, 1)",
@@ -2122,7 +2122,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "50",
+      "scaleIndex": 50,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2133,7 +2133,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "50",
+      "scaleIndex": 50,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2144,7 +2144,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "50",
+      "scaleIndex": 50,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2155,7 +2155,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "50",
+      "scaleIndex": 50,
       "colorScheme": "light"
     },
     "value": "rgba(248, 248, 248, 1)",
@@ -2165,7 +2165,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "50",
+      "scaleIndex": 50,
       "colorScheme": "light"
     },
     "value": "rgba(248, 248, 248, 1)",
@@ -2175,7 +2175,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2186,7 +2186,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2197,7 +2197,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2208,7 +2208,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2219,7 +2219,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2230,7 +2230,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2241,7 +2241,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "75",
+      "scaleIndex": 75,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2252,7 +2252,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "75",
+      "scaleIndex": 75,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2263,7 +2263,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2274,7 +2274,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2285,7 +2285,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2296,7 +2296,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2307,7 +2307,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2318,7 +2318,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2329,7 +2329,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2340,7 +2340,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2351,7 +2351,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2362,7 +2362,7 @@
     "name": {
       "property": "color",
       "colorFamily": "gray",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2373,7 +2373,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2384,7 +2384,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2395,7 +2395,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2406,7 +2406,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2417,7 +2417,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2428,7 +2428,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2439,7 +2439,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2450,7 +2450,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2461,7 +2461,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2472,7 +2472,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2483,7 +2483,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2494,7 +2494,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2505,7 +2505,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2516,7 +2516,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2527,7 +2527,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2538,7 +2538,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2549,7 +2549,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2560,7 +2560,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2571,7 +2571,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2582,7 +2582,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2593,7 +2593,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2604,7 +2604,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2615,7 +2615,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2626,7 +2626,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2637,7 +2637,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2648,7 +2648,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2659,7 +2659,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2670,7 +2670,7 @@
     "name": {
       "property": "color",
       "colorFamily": "green",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2681,7 +2681,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2692,7 +2692,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2703,7 +2703,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2714,7 +2714,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2725,7 +2725,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2736,7 +2736,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2747,7 +2747,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2758,7 +2758,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2769,7 +2769,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2780,7 +2780,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2791,7 +2791,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2802,7 +2802,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2813,7 +2813,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2824,7 +2824,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2835,7 +2835,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2846,7 +2846,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2857,7 +2857,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2868,7 +2868,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2879,7 +2879,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2890,7 +2890,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2901,7 +2901,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2912,7 +2912,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2923,7 +2923,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2934,7 +2934,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2945,7 +2945,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2956,7 +2956,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2967,7 +2967,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -2978,7 +2978,7 @@
     "name": {
       "property": "color",
       "colorFamily": "indigo",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -2989,7 +2989,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3000,7 +3000,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3011,7 +3011,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3022,7 +3022,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3033,7 +3033,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3044,7 +3044,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3055,7 +3055,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3066,7 +3066,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3077,7 +3077,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3088,7 +3088,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3099,7 +3099,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3110,7 +3110,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3121,7 +3121,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3132,7 +3132,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3143,7 +3143,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3154,7 +3154,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3165,7 +3165,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3176,7 +3176,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3187,7 +3187,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3198,7 +3198,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3209,7 +3209,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3220,7 +3220,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3231,7 +3231,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3242,7 +3242,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3253,7 +3253,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3264,7 +3264,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3275,7 +3275,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3286,7 +3286,7 @@
     "name": {
       "property": "color",
       "colorFamily": "magenta",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3297,7 +3297,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3308,7 +3308,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3319,7 +3319,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3330,7 +3330,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3341,7 +3341,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3352,7 +3352,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3363,7 +3363,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3374,7 +3374,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3385,7 +3385,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3396,7 +3396,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3407,7 +3407,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3418,7 +3418,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3429,7 +3429,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3440,7 +3440,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3451,7 +3451,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3462,7 +3462,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3473,7 +3473,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3484,7 +3484,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3495,7 +3495,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3506,7 +3506,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3517,7 +3517,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3528,7 +3528,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3539,7 +3539,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3550,7 +3550,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3561,7 +3561,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3572,7 +3572,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3583,7 +3583,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3594,7 +3594,7 @@
     "name": {
       "property": "color",
       "colorFamily": "orange",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3605,7 +3605,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3616,7 +3616,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3627,7 +3627,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3638,7 +3638,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3649,7 +3649,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3660,7 +3660,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3671,7 +3671,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3682,7 +3682,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3693,7 +3693,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3704,7 +3704,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3715,7 +3715,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3726,7 +3726,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3737,7 +3737,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3748,7 +3748,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3759,7 +3759,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3770,7 +3770,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3781,7 +3781,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3792,7 +3792,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3803,7 +3803,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3814,7 +3814,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3825,7 +3825,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3836,7 +3836,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3847,7 +3847,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3858,7 +3858,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3869,7 +3869,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3880,7 +3880,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3891,7 +3891,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3902,7 +3902,7 @@
     "name": {
       "property": "color",
       "colorFamily": "pink",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3913,7 +3913,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3924,7 +3924,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3935,7 +3935,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3946,7 +3946,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3957,7 +3957,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3968,7 +3968,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -3979,7 +3979,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -3990,7 +3990,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4001,7 +4001,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4012,7 +4012,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4023,7 +4023,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4034,7 +4034,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4045,7 +4045,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4056,7 +4056,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4067,7 +4067,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4078,7 +4078,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4089,7 +4089,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4100,7 +4100,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4111,7 +4111,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4122,7 +4122,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4133,7 +4133,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4144,7 +4144,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4155,7 +4155,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4166,7 +4166,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4177,7 +4177,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4188,7 +4188,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4199,7 +4199,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4210,7 +4210,7 @@
     "name": {
       "property": "color",
       "colorFamily": "purple",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4221,7 +4221,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4232,7 +4232,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4243,7 +4243,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4254,7 +4254,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4265,7 +4265,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4276,7 +4276,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4287,7 +4287,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4298,7 +4298,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4309,7 +4309,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4320,7 +4320,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4331,7 +4331,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4342,7 +4342,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4353,7 +4353,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4364,7 +4364,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4375,7 +4375,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4386,7 +4386,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4397,7 +4397,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4408,7 +4408,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4419,7 +4419,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4430,7 +4430,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4441,7 +4441,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4452,7 +4452,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4463,7 +4463,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4474,7 +4474,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4485,7 +4485,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4496,7 +4496,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4507,7 +4507,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4518,7 +4518,7 @@
     "name": {
       "property": "color",
       "colorFamily": "red",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4529,7 +4529,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4540,7 +4540,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4551,7 +4551,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4562,7 +4562,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4573,7 +4573,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4584,7 +4584,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4595,7 +4595,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4606,7 +4606,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4617,7 +4617,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4628,7 +4628,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4639,7 +4639,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4650,7 +4650,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4661,7 +4661,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4672,7 +4672,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4683,7 +4683,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4694,7 +4694,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4705,7 +4705,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4716,7 +4716,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4727,7 +4727,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4738,7 +4738,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4749,7 +4749,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4760,7 +4760,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4771,7 +4771,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4782,7 +4782,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4793,7 +4793,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4804,7 +4804,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4815,7 +4815,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4826,7 +4826,7 @@
     "name": {
       "property": "color",
       "colorFamily": "seafoam",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4837,7 +4837,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4848,7 +4848,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4859,7 +4859,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4870,7 +4870,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4881,7 +4881,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4892,7 +4892,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4903,7 +4903,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4914,7 +4914,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4925,7 +4925,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4936,7 +4936,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4947,7 +4947,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4958,7 +4958,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4969,7 +4969,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -4980,7 +4980,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -4991,7 +4991,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5002,7 +5002,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -5013,7 +5013,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5024,7 +5024,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -5035,7 +5035,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5046,7 +5046,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -5057,7 +5057,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5068,7 +5068,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -5079,7 +5079,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5090,7 +5090,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -5101,7 +5101,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5112,7 +5112,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -5123,7 +5123,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5134,7 +5134,7 @@
     "name": {
       "property": "color",
       "colorFamily": "silver",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -5145,7 +5145,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5156,7 +5156,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5167,7 +5167,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "colorScheme": "dark"
     },
     "value": "rgba(0, 0, 0, 0.09)",
@@ -5177,7 +5177,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "colorScheme": "dark"
     },
     "value": "rgba(0, 0, 0, 0.09)",
@@ -5187,7 +5187,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -5198,7 +5198,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -5209,7 +5209,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "colorScheme": "light"
     },
     "value": "rgba(0, 0, 0, 0.09)",
@@ -5219,7 +5219,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "colorScheme": "light"
     },
     "value": "rgba(0, 0, 0, 0.09)",
@@ -5229,7 +5229,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5240,7 +5240,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "dark"
     },
     "value": "rgba(0, 0, 0, 0.12)",
@@ -5250,7 +5250,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -5261,7 +5261,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "light"
     },
     "value": "rgba(0, 0, 0, 0.12)",
@@ -5271,7 +5271,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5282,7 +5282,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5293,7 +5293,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "dark"
     },
     "value": "rgba(0, 0, 0, 0.15)",
@@ -5303,7 +5303,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "dark"
     },
     "value": "rgba(0, 0, 0, 0.15)",
@@ -5313,7 +5313,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -5324,7 +5324,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -5335,7 +5335,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "light"
     },
     "value": "rgba(0, 0, 0, 0.15)",
@@ -5345,7 +5345,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "light"
     },
     "value": "rgba(0, 0, 0, 0.15)",
@@ -5355,7 +5355,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5366,7 +5366,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5377,7 +5377,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "dark"
     },
     "value": "rgba(0, 0, 0, 0.22)",
@@ -5387,7 +5387,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "dark"
     },
     "value": "rgba(0, 0, 0, 0.22)",
@@ -5397,7 +5397,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -5408,7 +5408,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -5419,7 +5419,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "light"
     },
     "value": "rgba(0, 0, 0, 0.22)",
@@ -5429,7 +5429,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "light"
     },
     "value": "rgba(0, 0, 0, 0.22)",
@@ -5439,7 +5439,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "50",
+      "scaleIndex": 50,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5450,7 +5450,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "50",
+      "scaleIndex": 50,
       "colorScheme": "dark"
     },
     "value": "rgba(0, 0, 0, 0.03)",
@@ -5460,7 +5460,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "50",
+      "scaleIndex": 50,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -5471,7 +5471,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "50",
+      "scaleIndex": 50,
       "colorScheme": "light"
     },
     "value": "rgba(0, 0, 0, 0.03)",
@@ -5481,7 +5481,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5492,7 +5492,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "dark"
     },
     "value": "rgba(0, 0, 0, 0.44)",
@@ -5502,7 +5502,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -5513,7 +5513,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "light"
     },
     "value": "rgba(0, 0, 0, 0.44)",
@@ -5523,7 +5523,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5534,7 +5534,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "dark"
     },
     "value": "rgba(0, 0, 0, 0.56)",
@@ -5544,7 +5544,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -5555,7 +5555,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "light"
     },
     "value": "rgba(0, 0, 0, 0.56)",
@@ -5565,7 +5565,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5576,7 +5576,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "dark"
     },
     "value": "rgba(0, 0, 0, 0.69)",
@@ -5586,7 +5586,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -5597,7 +5597,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "light"
     },
     "value": "rgba(0, 0, 0, 0.69)",
@@ -5607,7 +5607,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "75",
+      "scaleIndex": 75,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5618,7 +5618,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "75",
+      "scaleIndex": 75,
       "colorScheme": "dark"
     },
     "value": "rgba(0, 0, 0, 0.05)",
@@ -5628,7 +5628,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "75",
+      "scaleIndex": 75,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -5639,7 +5639,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "75",
+      "scaleIndex": 75,
       "colorScheme": "light"
     },
     "value": "rgba(0, 0, 0, 0.05)",
@@ -5649,7 +5649,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5660,7 +5660,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "dark"
     },
     "value": "rgba(0, 0, 0, 0.84)",
@@ -5670,7 +5670,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -5681,7 +5681,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "light"
     },
     "value": "rgba(0, 0, 0, 0.84)",
@@ -5691,7 +5691,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5702,7 +5702,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "dark"
     },
     "value": "rgba(0, 0, 0, 0.93)",
@@ -5712,7 +5712,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -5723,7 +5723,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-black",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "light"
     },
     "value": "rgba(0, 0, 0, 0.93)",
@@ -5733,7 +5733,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5744,7 +5744,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5755,7 +5755,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "colorScheme": "dark"
     },
     "value": "rgba(255, 255, 255, 0.11)",
@@ -5765,7 +5765,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "colorScheme": "dark"
     },
     "value": "rgba(255, 255, 255, 0.11)",
@@ -5775,7 +5775,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -5786,7 +5786,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -5797,7 +5797,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "colorScheme": "light"
     },
     "value": "rgba(255, 255, 255, 0.11)",
@@ -5807,7 +5807,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "colorScheme": "light"
     },
     "value": "rgba(255, 255, 255, 0.11)",
@@ -5817,7 +5817,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5828,7 +5828,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "dark"
     },
     "value": "rgba(255, 255, 255, 0.14)",
@@ -5838,7 +5838,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -5849,7 +5849,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "light"
     },
     "value": "rgba(255, 255, 255, 0.14)",
@@ -5859,7 +5859,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5870,7 +5870,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5881,7 +5881,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "dark"
     },
     "value": "rgba(255, 255, 255, 0.17)",
@@ -5891,7 +5891,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "dark"
     },
     "value": "rgba(255, 255, 255, 0.17)",
@@ -5901,7 +5901,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -5912,7 +5912,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -5923,7 +5923,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "light"
     },
     "value": "rgba(255, 255, 255, 0.17)",
@@ -5933,7 +5933,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "light"
     },
     "value": "rgba(255, 255, 255, 0.17)",
@@ -5943,7 +5943,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5954,7 +5954,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -5965,7 +5965,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "dark"
     },
     "value": "rgba(255, 255, 255, 0.21)",
@@ -5975,7 +5975,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "dark"
     },
     "value": "rgba(255, 255, 255, 0.21)",
@@ -5985,7 +5985,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -5996,7 +5996,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6007,7 +6007,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "light"
     },
     "value": "rgba(255, 255, 255, 0.21)",
@@ -6017,7 +6017,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "light"
     },
     "value": "rgba(255, 255, 255, 0.21)",
@@ -6027,7 +6027,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "50",
+      "scaleIndex": 50,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6038,7 +6038,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "50",
+      "scaleIndex": 50,
       "colorScheme": "dark"
     },
     "value": "rgba(255, 255, 255, 0.04)",
@@ -6048,7 +6048,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "50",
+      "scaleIndex": 50,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6059,7 +6059,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "50",
+      "scaleIndex": 50,
       "colorScheme": "light"
     },
     "value": "rgba(255, 255, 255, 0.04)",
@@ -6069,7 +6069,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6080,7 +6080,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "dark"
     },
     "value": "rgba(255, 255, 255, 0.39)",
@@ -6090,7 +6090,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6101,7 +6101,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "light"
     },
     "value": "rgba(255, 255, 255, 0.39)",
@@ -6111,7 +6111,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "75",
+      "scaleIndex": 75,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6122,7 +6122,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "75",
+      "scaleIndex": 75,
       "colorScheme": "dark"
     },
     "value": "rgba(255, 255, 255, 0.07)",
@@ -6132,7 +6132,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "75",
+      "scaleIndex": 75,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6143,7 +6143,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "75",
+      "scaleIndex": 75,
       "colorScheme": "light"
     },
     "value": "rgba(255, 255, 255, 0.07)",
@@ -6153,7 +6153,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6164,7 +6164,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "dark"
     },
     "value": "rgba(255, 255, 255, 0.94)",
@@ -6174,7 +6174,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6185,7 +6185,7 @@
     "name": {
       "property": "color",
       "colorFamily": "transparent-white",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "light"
     },
     "value": "rgba(255, 255, 255, 0.94)",
@@ -6195,7 +6195,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6206,7 +6206,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6217,7 +6217,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6228,7 +6228,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6239,7 +6239,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6250,7 +6250,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6261,7 +6261,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6272,7 +6272,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6283,7 +6283,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6294,7 +6294,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6305,7 +6305,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6316,7 +6316,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6327,7 +6327,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6338,7 +6338,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6349,7 +6349,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6360,7 +6360,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6371,7 +6371,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6382,7 +6382,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6393,7 +6393,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6404,7 +6404,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6415,7 +6415,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6426,7 +6426,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6437,7 +6437,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6448,7 +6448,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6459,7 +6459,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6470,7 +6470,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6481,7 +6481,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6492,7 +6492,7 @@
     "name": {
       "property": "color",
       "colorFamily": "turquoise",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6503,7 +6503,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6514,7 +6514,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "1000",
+      "scaleIndex": 1000,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6525,7 +6525,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6536,7 +6536,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "1100",
+      "scaleIndex": 1100,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6547,7 +6547,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6558,7 +6558,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "1200",
+      "scaleIndex": 1200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6569,7 +6569,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6580,7 +6580,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "1300",
+      "scaleIndex": 1300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6591,7 +6591,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6602,7 +6602,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "1400",
+      "scaleIndex": 1400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6613,7 +6613,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6624,7 +6624,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "1500",
+      "scaleIndex": 1500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6635,7 +6635,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6646,7 +6646,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6657,7 +6657,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6668,7 +6668,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6679,7 +6679,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6690,7 +6690,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "400",
+      "scaleIndex": 400,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6701,7 +6701,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6712,7 +6712,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "500",
+      "scaleIndex": 500,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6723,7 +6723,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6734,7 +6734,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "600",
+      "scaleIndex": 600,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6745,7 +6745,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6756,7 +6756,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "700",
+      "scaleIndex": 700,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6767,7 +6767,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6778,7 +6778,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "800",
+      "scaleIndex": 800,
       "colorScheme": "light",
       "contrast": "high"
     },
@@ -6789,7 +6789,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "dark",
       "contrast": "high"
     },
@@ -6800,7 +6800,7 @@
     "name": {
       "property": "color",
       "colorFamily": "yellow",
-      "scaleIndex": "900",
+      "scaleIndex": 900,
       "colorScheme": "light",
       "contrast": "high"
     },

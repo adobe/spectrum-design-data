@@ -3642,7 +3642,7 @@
     "name": {
       "property": "blur",
       "structure": "drop-shadow",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "legacyKey": "drop-shadow-blur-100"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
@@ -3654,7 +3654,7 @@
     "name": {
       "property": "blur",
       "structure": "drop-shadow",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "legacyKey": "drop-shadow-blur-200"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
@@ -3666,7 +3666,7 @@
     "name": {
       "property": "blur",
       "structure": "drop-shadow",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "legacyKey": "drop-shadow-blur-300"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
@@ -3842,7 +3842,7 @@
     "name": {
       "property": "x",
       "structure": "drop-shadow",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "legacyKey": "drop-shadow-x-100"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
@@ -3854,7 +3854,7 @@
     "name": {
       "property": "x",
       "structure": "drop-shadow",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "legacyKey": "drop-shadow-x-200"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
@@ -3866,7 +3866,7 @@
     "name": {
       "property": "x",
       "structure": "drop-shadow",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "legacyKey": "drop-shadow-x-300"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
@@ -3892,7 +3892,7 @@
     "name": {
       "property": "y",
       "structure": "drop-shadow",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "legacyKey": "drop-shadow-y-100"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
@@ -3904,7 +3904,7 @@
     "name": {
       "property": "y",
       "structure": "drop-shadow",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "legacyKey": "drop-shadow-y-200"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
@@ -3916,7 +3916,7 @@
     "name": {
       "property": "y",
       "structure": "drop-shadow",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "legacyKey": "drop-shadow-y-300"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",

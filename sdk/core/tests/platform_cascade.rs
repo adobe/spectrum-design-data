@@ -24,7 +24,7 @@ fn color(family: &str, scheme: &str, value: &str, uuid: &str) -> (String, PathBu
         uuid.to_string(),
         PathBuf::from("tokens.json"),
         json!({
-            "name": {"property": "color", "colorFamily": family, "scaleIndex": "800", "colorScheme": scheme},
+            "name": {"property": "color", "colorFamily": family, "scaleIndex": 800, "colorScheme": scheme},
             "$schema": "https://example.test/token.json",
             "$valueType": "color",
             "description": "fixture color",
@@ -59,7 +59,7 @@ fn foundation() -> TokenGraph {
         (
             "u-size".into(),
             PathBuf::from("tokens.json"),
-            json!({"name": {"property": "size", "scaleIndex": "100"}, "value": "4px", "uuid": "u-size"}),
+            json!({"name": {"property": "size", "scaleIndex": 100}, "value": "4px", "uuid": "u-size"}),
         ),
     ]);
     g.relationships = vec![

@@ -1,0 +1,6 @@
+{
+  "errors": [
+    { "message_pattern": "scaled\\.tokens\\.json" },
+    { "message_pattern": "scaleIndex" }
+  ]
+}

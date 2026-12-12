@@ -1474,7 +1474,7 @@
       "property": "color",
       "colorScheme": "light",
       "structure": "drop-shadow",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "legacyKey": "drop-shadow-color-100"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
@@ -1488,7 +1488,7 @@
       "property": "color",
       "colorScheme": "dark",
       "structure": "drop-shadow",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "legacyKey": "drop-shadow-color-100"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
@@ -1502,7 +1502,7 @@
       "property": "color",
       "colorScheme": "wireframe",
       "structure": "drop-shadow",
-      "scaleIndex": "100",
+      "scaleIndex": 100,
       "legacyKey": "drop-shadow-color-100"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
@@ -1516,7 +1516,7 @@
       "property": "color",
       "colorScheme": "light",
       "structure": "drop-shadow",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "legacyKey": "drop-shadow-color-200"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
@@ -1530,7 +1530,7 @@
       "property": "color",
       "colorScheme": "dark",
       "structure": "drop-shadow",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "legacyKey": "drop-shadow-color-200"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
@@ -1544,7 +1544,7 @@
       "property": "color",
       "colorScheme": "wireframe",
       "structure": "drop-shadow",
-      "scaleIndex": "200",
+      "scaleIndex": 200,
       "legacyKey": "drop-shadow-color-200"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
@@ -1558,7 +1558,7 @@
       "property": "color",
       "colorScheme": "light",
       "structure": "drop-shadow",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "legacyKey": "drop-shadow-color-300"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
@@ -1572,7 +1572,7 @@
       "property": "color",
       "colorScheme": "dark",
       "structure": "drop-shadow",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "legacyKey": "drop-shadow-color-300"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",
@@ -1586,7 +1586,7 @@
       "property": "color",
       "colorScheme": "wireframe",
       "structure": "drop-shadow",
-      "scaleIndex": "300",
+      "scaleIndex": 300,
       "legacyKey": "drop-shadow-color-300"
     },
     "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/color.json",

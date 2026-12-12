@@ -182,7 +182,7 @@ const probes = [
     mutate: (f) => {
       f["manifest.json"].overrides[0].name = {
         property: "corner-radius",
-        scaleIndex: "200",
+        scaleIndex: 200,
       };
     },
   },
