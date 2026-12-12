@@ -203,3 +203,22 @@ test("applyPlatformChecked applies a good manifest and reports its warnings", (t
     ds.free();
   }
 });
+
+test("after applyPlatformChecked, query returns the applied records with provenance", (t) => {
+  const ds = foundation();
+  try {
+    ds.applyPlatformChecked(
+      manifest({
+        overrides: [{ target: "u-btn-bg", value: "#bbb", reason: "r" }],
+      }),
+    );
+    const { raw } = ds
+      .query("component=button")
+      .find((x) => x.raw.uuid === "u-btn-bg");
+    t.is(raw.value, "#bbb");
+    t.deepEqual(raw.overriddenFrom, { value: "#aaa" });
+    t.truthy(raw.overriddenBy.manifest);
+  } finally {
+    ds.free();
+  }
+});
