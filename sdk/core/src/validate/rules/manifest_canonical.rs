@@ -288,9 +288,12 @@ impl ValidationRule for Rule012 {
             let Some((target, keys)) = &ids[j] else {
                 continue;
             };
+            // The same target string, or the same single record: a broad query with a specific
+            // exception inside it is two decisions, not a duplicate.
             let first = ids[..j].iter().position(|prev| {
-                prev.as_ref()
-                    .is_some_and(|(t, ks)| t == target || ks.iter().any(|k| keys.contains(k)))
+                prev.as_ref().is_some_and(|(t, ks)| {
+                    t == target || (ks.len() == 1 && keys.len() == 1 && ks == keys)
+                })
             });
             if let Some(i) = first {
                 out.push(diag(

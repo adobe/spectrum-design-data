@@ -2070,8 +2070,9 @@ rules:
     note: >
       A manifest states an end state, so two entries for one target make the result depend on file
       order (the last override wins today). A warning while `specVersion` is below 1.0.0 and an
-      error from 1.0.0. The target's identity is the record it resolves to, so a uuid and a legacy
-      name for the same token count as one target. Covers `overrides[]` and relationship
+      error from 1.0.0. Two entries share a target when they name the same target string or each
+      resolves to the same single record (a uuid and a legacy name); a broad query plus a more
+      specific entry inside it is not a duplicate. Covers `overrides[]` and relationship
       `override`/`remove` ops.
     assert: >
       A manifest MUST NOT hold two entries for the same target.
