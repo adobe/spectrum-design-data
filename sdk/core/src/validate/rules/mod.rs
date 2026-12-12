@@ -397,7 +397,7 @@ pub fn run_rules(
     naming_exceptions: &HashSet<String>,
     manifest: Option<&serde_json::Value>,
 ) -> Vec<Diagnostic> {
-    let registry = embedded_registry();
+    let registry = graph.registry();
     let ctx = ValidationContext {
         graph,
         naming_exceptions,

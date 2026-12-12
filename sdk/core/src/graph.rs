@@ -214,9 +214,22 @@ pub struct TokenRecord {
     pub layer: Layer,
 }
 
+/// Shared registry vocabulary carried on a [`TokenGraph`]; defaults to the embedded copy.
+#[derive(Debug, Clone)]
+pub struct RegistryHandle(std::sync::Arc<RegistryData>);
+
+impl Default for RegistryHandle {
+    fn default() -> Self {
+        Self(RegistryData::embedded_arc().clone())
+    }
+}
+
 /// Token graph across files.
 #[derive(Debug, Clone, Default)]
 pub struct TokenGraph {
+    /// Registry vocabulary the validation rules and the crosswalk check read. Read through
+    /// [`Self::registry`], replaced through [`Self::set_registry`].
+    registry: RegistryHandle,
     pub tokens: HashMap<String, TokenRecord>,
     pub mode_sets: Vec<ModeSetRecord>,
     pub components: Vec<ComponentRecord>,
@@ -303,6 +316,16 @@ pub struct TokenGraph {
 }
 
 impl TokenGraph {
+    /// The registry vocabulary this graph validates against (the embedded copy by default).
+    pub fn registry(&self) -> &RegistryData {
+        &self.registry.0
+    }
+
+    /// Replace the registry vocabulary.
+    pub fn set_registry(&mut self, registry: std::sync::Arc<RegistryData>) {
+        self.registry = RegistryHandle(registry);
+    }
+
     /// Load sidecar name maps from a directory of `*.json` files.
     ///
     /// Each file is `{ "<token-slug>": { <name-object> }, … }`.  All files are
@@ -685,6 +708,7 @@ impl TokenGraph {
             );
         }
         Self {
+            registry: RegistryHandle::default(),
             tokens,
             mode_sets: Vec::new(),
             components: Vec::new(),
@@ -734,6 +758,7 @@ impl TokenGraph {
             tokens.insert(record.name.clone(), record);
         }
         let mut graph = Self {
+            registry: RegistryHandle::default(),
             tokens,
             mode_sets: Vec::new(),
             components: Vec::new(),
@@ -1653,7 +1678,7 @@ impl TokenGraph {
 
         // Crosswalks must reference the active catalog, including this manifest's
         // mode-set additions/removals and crosswalks inherited from earlier layers.
-        let registries = RegistryData::embedded();
+        let registries = self.registry.0.clone();
         for record in &self.platform_extensions {
             let extends = &record.extends;
             // Preserve both field ("state") and registry-basename ("states") keys.
