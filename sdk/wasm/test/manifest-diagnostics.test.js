@@ -217,7 +217,7 @@ test("after applyPlatformChecked, query returns the applied records with provena
       .find((x) => x.raw.uuid === "u-btn-bg");
     t.is(raw.value, "#bbb");
     t.deepEqual(raw.overriddenFrom, { value: "#aaa" });
-    t.truthy(raw.overriddenBy.manifest);
+    t.deepEqual(raw.overriddenBy, { platform: "fixture" });
   } finally {
     ds.free();
   }
