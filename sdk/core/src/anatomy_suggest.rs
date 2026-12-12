@@ -25,7 +25,6 @@ use serde::Serialize;
 use serde_json::Value;
 
 use crate::graph::TokenGraph;
-use crate::registry::RegistryData;
 
 /// A proposed anatomy part with the evidence for it and what a reviewer must check.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -176,7 +175,7 @@ fn add(seen: &mut BTreeMap<String, Seen>, name: &str, evidence: String, spacing:
 /// Suggest candidate parts for one component. `None` when the component is unknown.
 pub fn suggest_component(graph: &TokenGraph, component: &str) -> Option<Suggestion> {
     let comp = graph.components.iter().find(|c| c.name == component)?;
-    let registry = RegistryData::embedded().for_field("anatomy");
+    let registry = graph.registry().for_field("anatomy");
     let in_registry = |n: &str| registry.is_some_and(|r| r.contains(n));
 
     let mut seen: BTreeMap<String, Seen> = BTreeMap::new();
