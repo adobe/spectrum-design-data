@@ -921,7 +921,10 @@ impl TokenGraph {
     ///    (`spec/cascade.md` type safety / SPEC-006); a type change is a
     ///    [`CoreError::ParseError`]. The replaced record keeps every original field
     ///    and gains `overriddenBy` (`{platform}` or `{manifest}`) and `overriddenFrom`
-    ///    (the first, foundation `value` or `$ref`).
+    ///    (the first, foundation `value` or `$ref`). An entry with a `name` object also
+    ///    renames the token: same `uuid`, new `name`, the old name resolves no more, and
+    ///    `overriddenFrom` gains the old `name`. A rename that targets several tokens, or
+    ///    that takes a name another token has, is [`CoreError::ParseError`] (`MANIFEST-013`).
     /// 3. `extensions.tokens` — net-new platform tokens inserted at
     ///    [`Layer::Platform`].
     /// 4. `modeSetRestrictions` — returned so the caller can seed a
@@ -1013,6 +1016,7 @@ impl TokenGraph {
                     continue;
                 };
                 let matches = self.resolve_override_targets(target, &known_keys)?;
+                let matches_len = matches.len();
                 if matches.is_empty() {
                     unmatched_overrides.push(UnmatchedOverride {
                         index: idx,
@@ -1030,11 +1034,44 @@ impl TokenGraph {
                             m
                         }
                     };
-                    let previous = if let Some(v) = synthetic.get("value") {
+                    let renames = entry.get("name");
+                    let sets_value = entry.get("value").is_some() || entry.get("$ref").is_some();
+                    let mut previous = if !sets_value && renames.is_some() {
+                        serde_json::json!({})
+                    } else if let Some(v) = synthetic.get("value") {
                         serde_json::json!({ "value": v })
                     } else {
                         serde_json::json!({ "$ref": synthetic.get("$ref") })
                     };
+                    let mut renamed_from: Option<String> = None;
+                    if let Some(new_name) = renames {
+                        let named = self.tokens_named_by(target).max(matches_len);
+                        if named > 1 {
+                            return Err(CoreError::ParseError(format!(
+                                "MANIFEST-013: manifest overrides[{idx}] for target {target:?} \
+                                 renames {named} tokens; a rename targets one token (use a uuid)"
+                            )));
+                        }
+                        if !new_name.is_object() {
+                            return Err(CoreError::ParseError(format!(
+                                "MANIFEST-013: manifest overrides[{idx}] name must be a name object"
+                            )));
+                        }
+                        let old_legacy = synthetic.get("name").and_then(extract_legacy_key);
+                        if let Some(other) = self.rename_collision(&shadowed_key, new_name) {
+                            return Err(CoreError::ParseError(format!(
+                                "MANIFEST-013: manifest overrides[{idx}] renames {target:?} to a name \
+                                 that token '{other}' already has"
+                            )));
+                        }
+                        if let (Some(old), Some(map)) =
+                            (synthetic.get("name").cloned(), previous.as_object_mut())
+                        {
+                            map.insert("name".to_string(), old);
+                        }
+                        synthetic.insert("name".to_string(), new_name.clone());
+                        renamed_from = old_legacy;
+                    }
                     if let Some(new_value) = entry.get("value") {
                         if let Some(orig) = &orig_value {
                             if json_kind(orig) != json_kind(new_value) {
@@ -1051,7 +1088,7 @@ impl TokenGraph {
                     } else if let Some(ref_val) = entry.get("$ref") {
                         synthetic.remove("value");
                         synthetic.insert("$ref".to_string(), ref_val.clone());
-                    } else {
+                    } else if renames.is_none() {
                         continue;
                     }
                     if let Some(u) = &uuid {
@@ -1071,7 +1108,17 @@ impl TokenGraph {
                     // the Foundation-layer entry in place, rather than shadowing it
                     // under a synthetic key — leaving no stale duplicate behind for
                     // callers to accidentally see (spectrum-design-data-h890.10).
-                    let key = shadowed_key;
+                    let mut key = shadowed_key.clone();
+                    // An object-format token is keyed by its own legacy name: a rename moves the
+                    // key too, so the old name stops resolving by direct key lookup.
+                    if let Some(old) = &renamed_from {
+                        if *old == key {
+                            if let Some(new_key) = raw.get("name").and_then(extract_legacy_key) {
+                                self.tokens.remove(&key);
+                                key = new_key;
+                            }
+                        }
+                    }
                     if let Some(u) = &uuid {
                         self.uuid_index.insert(u.clone(), key.clone());
                     }
@@ -1088,6 +1135,11 @@ impl TokenGraph {
                             layer: Layer::Platform,
                         },
                     );
+                    if renames.is_some() {
+                        // The old name must stop resolving and the new one start to.
+                        self.rebuild_uuid_index();
+                        self.rebuild_legacy_name_index();
+                    }
                 }
             }
         }
@@ -1821,6 +1873,68 @@ impl TokenGraph {
             }
         }
         Ok(Vec::new())
+    }
+
+    /// How many tokens a non-query `target` names: a set-level id or a legacy name shared by the
+    /// members of a scale or colorScheme set names all of them, though lookup picks one.
+    fn tokens_named_by(&self, target: &str) -> usize {
+        if target.contains('=') {
+            return 0;
+        }
+        if let Some(children) = self.concept_id_index.get(target) {
+            return children.len();
+        }
+        if self.uuid_index.contains_key(target) || self.tokens.contains_key(target) {
+            return 1;
+        }
+        self.tokens
+            .values()
+            .filter(|r| r.raw.get("name").and_then(extract_legacy_key).as_deref() == Some(target))
+            .count()
+    }
+
+    /// The key of another token that already has the name `new_name` (the whole name object, or
+    /// the same legacy key in the same `scale` and `colorScheme` mode), if any. `own_key` is the
+    /// token being renamed.
+    fn rename_collision(&self, own_key: &str, new_name: &Value) -> Option<String> {
+        let axes = |n: &Value| {
+            (
+                n.get("scale").and_then(Value::as_str).map(str::to_string),
+                n.get("colorScheme")
+                    .and_then(Value::as_str)
+                    .map(str::to_string),
+            )
+        };
+        // A number and its decimal text name the same thing (`scaleIndex` 200 and "200").
+        let text = |v: &Value| match v {
+            Value::String(s) => s.clone(),
+            other => other.to_string(),
+        };
+        let same_name = |a: &Value, b: &Value| match (a.as_object(), b.as_object()) {
+            (Some(a), Some(b)) => {
+                a.len() == b.len()
+                    && a.iter()
+                        .all(|(k, v)| b.get(k).is_some_and(|w| text(v) == text(w)))
+            }
+            _ => a == b,
+        };
+        let new_legacy = extract_legacy_key(new_name);
+        let mut hits: Vec<&String> = self
+            .tokens
+            .iter()
+            .filter(|(k, _)| k.as_str() != own_key)
+            .filter(|(_, r)| {
+                r.raw.get("name").is_some_and(|n| {
+                    same_name(n, new_name)
+                        || (new_legacy.is_some()
+                            && extract_legacy_key(n) == new_legacy
+                            && axes(n) == axes(new_name))
+                })
+            })
+            .map(|(k, _)| k)
+            .collect();
+        hits.sort();
+        hits.first().map(|k| (*k).clone())
     }
 
     /// The foundation token whose `uuid` is `uuid`, if any.

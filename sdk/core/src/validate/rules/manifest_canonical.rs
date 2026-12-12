@@ -21,6 +21,8 @@
 //!   Warning.
 //! * `MANIFEST-012`: two entries for one target in one manifest. Warning, an error from spec
 //!   1.0.0.
+//! * `MANIFEST-013`: an `overrides[]` rename (`name`) that the manifest cannot apply: it targets
+//!   more than one token, or takes a name another token has. Error.
 
 use std::path::PathBuf;
 
@@ -163,15 +165,31 @@ impl ValidationRule for Rule010 {
         };
         let mut out = Vec::new();
         for (i, entry) in entries(manifest, "/overrides").iter().enumerate() {
-            let (Some(target), Some((field, new))) =
-                (entry.get("target").and_then(Value::as_str), set_by(entry))
-            else {
+            let Some(target) = entry.get("target").and_then(Value::as_str) else {
                 continue;
             };
+            // Everything the entry sets: the value or `$ref`, and a rename. It is redundant only
+            // when the foundation has all of it already.
+            let sets: Vec<(&str, &Value)> = set_by(entry)
+                .into_iter()
+                .chain(entry.get("name").map(|n| ("name", n)))
+                .collect();
+            if sets.is_empty() {
+                continue;
+            }
+            let field = sets
+                .iter()
+                .map(|(f, _)| *f)
+                .collect::<Vec<_>>()
+                .join(" and ");
             let Ok(records) = ctx.graph.manifest_override_records(target) else {
                 continue;
             };
-            if !records.is_empty() && records.iter().all(|r| r.raw.get(field) == Some(new)) {
+            if !records.is_empty()
+                && records
+                    .iter()
+                    .all(|r| sets.iter().all(|(f, v)| r.raw.get(*f) == Some(*v)))
+            {
                 out.push(diag(
                     self.id(),
                     Severity::Warning,
@@ -343,6 +361,54 @@ impl ValidationRule for Rule012 {
     }
 }
 
+pub struct Rule013;
+
+impl ValidationRule for Rule013 {
+    fn id(&self) -> &'static str {
+        "MANIFEST-013"
+    }
+
+    fn name(&self) -> &'static str {
+        "manifest-rename-is-applicable"
+    }
+
+    fn validate(&self, ctx: &ValidationContext<'_>) -> Vec<Diagnostic> {
+        let Some(manifest) = ctx.manifest else {
+            return vec![];
+        };
+        let renames = entries(manifest, "/overrides")
+            .iter()
+            .any(|e| e.get("name").is_some());
+        if !renames {
+            return vec![];
+        }
+        // The apply step is the one place a rename is resolved, so ask it.
+        let Err(e) = ctx.graph.clone().apply_platform_manifest(manifest) else {
+            return vec![];
+        };
+        let message = e.to_string();
+        if !message.contains("MANIFEST-013") {
+            return vec![];
+        }
+        let index = message
+            .split("overrides[")
+            .nth(1)
+            .and_then(|r| r.split(']').next())
+            .and_then(|i| i.parse::<usize>().ok());
+        let target = index
+            .and_then(|i| entries(manifest, "/overrides").get(i))
+            .and_then(|e| e.get("target"))
+            .and_then(Value::as_str);
+        vec![diag(
+            self.id(),
+            Severity::Error,
+            index.map_or_else(|| "/overrides".into(), |i| format!("/overrides/{i}/name")),
+            target,
+            message,
+        )]
+    }
+}
+
 /// The four canonical-form checks, as problems for `validate-manifest` and `platform doctor`.
 /// `foundation` must be the graph with no manifest applied.
 pub fn canonical_diagnostics(foundation: &TokenGraph, manifest: &Value) -> Vec<Diagnostic> {
@@ -488,6 +554,54 @@ mod tests {
             }
             assert!(hit > 0, "no invalid fixture raises {id} through run_rules");
         }
+    }
+
+    /// MANIFEST-013 needs a manifest that cannot apply, so its fixtures live with the
+    /// extensions family (`invalid/rename-*`), not in `invalid/` here.
+    #[test]
+    fn manifest_013_is_registered_and_disabling_it_silences_its_fixture() {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join(
+            "../../packages/design-data-spec/conformance/manifest-extensions/invalid/rename-collision",
+        );
+        let graph = crate::manifest_extensions_conformance::foundation_case(&dir).unwrap();
+        let manifest: Value =
+            serde_json::from_str(&std::fs::read_to_string(dir.join("manifest.json")).unwrap())
+                .unwrap();
+        assert!(default_rules().iter().any(|r| r.id() == "MANIFEST-013"));
+        let all = run_rules(&graph, &HashSet::new(), Some(&manifest));
+        let hit: Vec<_> = all
+            .iter()
+            .filter(|d| d.rule_id.as_deref() == Some("MANIFEST-013"))
+            .collect();
+        assert_eq!(hit.len(), 1, "{all:?}");
+        assert_eq!(hit[0].instance_path.as_deref(), Some("/overrides/0/name"));
+        assert_eq!(hit[0].severity, Severity::Error);
+        let without: Vec<_> = default_rules()
+            .into_iter()
+            .filter(|r| r.id() != "MANIFEST-013")
+            .collect();
+        let ctx = crate::validate::rule::ValidationContext {
+            graph: &graph,
+            naming_exceptions: &HashSet::new(),
+            registry: crate::validate::rules::embedded_registry(),
+            manifest: Some(&manifest),
+        };
+        assert!(without
+            .iter()
+            .flat_map(|r| r.validate(&ctx))
+            .all(|d| d.rule_id.as_deref() != Some("MANIFEST-013")));
+
+        // A rename that applies raises nothing.
+        let ok = Path::new(env!("CARGO_MANIFEST_DIR")).join(
+            "../../packages/design-data-spec/conformance/manifest-extensions/valid/rename-token",
+        );
+        let g = crate::manifest_extensions_conformance::foundation_case(&ok).unwrap();
+        let m: Value =
+            serde_json::from_str(&std::fs::read_to_string(ok.join("manifest.json")).unwrap())
+                .unwrap();
+        assert!(run_rules(&g, &HashSet::new(), Some(&m))
+            .iter()
+            .all(|d| d.rule_id.as_deref() != Some("MANIFEST-013")));
     }
 
     #[test]

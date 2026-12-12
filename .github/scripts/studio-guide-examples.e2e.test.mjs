@@ -158,11 +158,32 @@ const probes = [
     ],
   },
   {
-    limit: "No rename",
+    limit: "Rename is accepted",
+    fails: false,
+    text: "is valid",
+    variants: [
+      (f) => {
+        f["manifest.json"].overrides[0].name = {
+          property: "corner-radius",
+          shape: "studio-pill",
+        };
+      },
+      (f) => {
+        const o = f["manifest.json"].overrides[0];
+        o.name = { property: "corner-radius", shape: "studio-pill" };
+        o.value = "9px";
+      },
+    ],
+  },
+  {
+    limit: "Rename to a taken name is an error",
     fails: true,
-    text: "oneOf",
+    text: "MANIFEST-013",
     mutate: (f) => {
-      f["manifest.json"].overrides[0].name = { property: "x" };
+      f["manifest.json"].overrides[0].name = {
+        property: "corner-radius",
+        scaleIndex: "200",
+      };
     },
   },
   {

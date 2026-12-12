@@ -981,7 +981,7 @@ pub struct Shadow {
 /// One finding about a manifest, with the stable id of the check that raised it.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct ManifestDiagnostic {
-    /// `MANIFEST-001` to `MANIFEST-012`, `SPEC-082` (the manifest does not apply), `SPEC-132`
+    /// `MANIFEST-001` to `MANIFEST-013`, `SPEC-082` (the manifest does not apply), `SPEC-132`
     /// (an override that matches no token), or `shadows` (an extension reusing a foundation name).
     pub code: &'static str,
     pub severity: crate::report::Severity,
@@ -1077,7 +1077,7 @@ pub fn diagnose_manifest(
         Ok(o) => o,
         Err(e) => {
             let message = e.to_string();
-            let code = ["MANIFEST-004", "MANIFEST-005", "SPEC-133"]
+            let code = ["MANIFEST-004", "MANIFEST-005", "MANIFEST-013", "SPEC-133"]
                 .into_iter()
                 .find(|c| message.contains(c))
                 .unwrap_or("SPEC-082");

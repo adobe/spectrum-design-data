@@ -1,0 +1,6 @@
+{
+  "errors": [
+    { "message_pattern": "MANIFEST-013" },
+    { "message_pattern": "renames 2 tokens" }
+  ]
+}
