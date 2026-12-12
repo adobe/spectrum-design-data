@@ -1,6 +1,7 @@
 ---
 "@adobe/design-data-spec": major
 "@adobe/spectrum-design-data": minor
+"@adobe/design-data-wasm": patch
 ---
 
 `scaleIndex` in a token name object is now an integer only. The token schema declares it `integer`,
