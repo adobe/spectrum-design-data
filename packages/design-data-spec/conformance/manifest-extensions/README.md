@@ -21,7 +21,7 @@ into the manifest before it's applied to the graph.
   {
     "relationships": {
       "byUuid": { "<uuid>": { "count": 1, "value": "8px" } },
-      "absent": ["<uuid>"]
+      "absent": ["<uuid>"],
     },
     "components": { "present": ["tab-bar-ios"] },
     "fields": { "present": ["hapticStyle"] },
@@ -31,8 +31,8 @@ into the manifest before it's applied to the graph.
     "implementations": {
       "<component>": [
         /* exact merged rows */
-      ]
-    }
+      ],
+    },
   }
   ```
   A case that only needs to prove "loads clean" uses `{}`.

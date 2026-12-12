@@ -1574,6 +1574,142 @@ mod manifest_extensions_conformance {
         assert!(e.contains("MANIFEST-013") && e.contains("t200"), "{e}");
     }
 
+    fn set_graph() -> TokenGraph {
+        let tok = |key: &str, scale: &str, uuid: &str| {
+            (
+                key.to_string(),
+                PathBuf::from("t.json"),
+                serde_json::json!({
+                    "name": { "property": "gap", "component": "button", "scale": scale },
+                    "value": "1px", "uuid": uuid
+                }),
+            )
+        };
+        TokenGraph::from_pairs(vec![
+            tok("gap:0", "desktop", "u-desktop"),
+            tok("gap:1", "mobile", "u-mobile"),
+        ])
+    }
+
+    /// A legacy name shared by the members of a scale set names several tokens; renaming it would
+    /// move only the representative member, so it is an error. A uuid names one.
+    #[test]
+    fn a_rename_by_a_name_shared_by_a_set_is_manifest_013() {
+        let new = serde_json::json!({ "property": "gap", "component": "button", "variant": "x",
+            "scale": "desktop" });
+        let mut m = rename_manifest(serde_json::json!({ "target": "button-gap", "name": new }));
+        let e = set_graph()
+            .apply_platform_manifest(&m)
+            .unwrap_err()
+            .to_string();
+        assert!(
+            e.contains("MANIFEST-013") && e.contains("renames 2 tokens"),
+            "{e}"
+        );
+        m["overrides"][0]["target"] = "u-desktop".into();
+        let mut g = set_graph();
+        g.apply_platform_manifest(&m).unwrap();
+        assert_eq!(
+            g.token_by_uuid("u-desktop").unwrap().raw["name"]["variant"],
+            "x"
+        );
+        assert!(g.token_by_uuid("u-mobile").unwrap().raw["name"]
+            .get("variant")
+            .is_none());
+    }
+
+    /// The same legacy key in the same scale and colorScheme is taken even when the name objects
+    /// differ; in another scale it is free.
+    #[test]
+    fn a_rename_collides_on_a_shared_legacy_key_and_axes() {
+        let tok = |key: &str, name: Value, uuid: &str| {
+            (
+                key.to_string(),
+                PathBuf::from("t.json"),
+                serde_json::json!({ "name": name, "value": "1px", "uuid": uuid }),
+            )
+        };
+        let graph = || {
+            TokenGraph::from_pairs(vec![
+                tok(
+                    "a",
+                    serde_json::json!({ "property": "x", "component": "c", "legacyKey": "pinned" }),
+                    "ua",
+                ),
+                tok(
+                    "b",
+                    serde_json::json!({ "property": "y", "component": "c" }),
+                    "ub",
+                ),
+            ])
+        };
+        let rename = |scale: Option<&str>| {
+            let mut name = serde_json::json!({ "property": "z", "component": "c",
+                "legacyKey": "pinned" });
+            if let Some(s) = scale {
+                name["scale"] = s.into();
+            }
+            rename_manifest(serde_json::json!({ "target": "ub", "name": name }))
+        };
+        let e = graph().apply_platform_manifest(&rename(None)).unwrap_err();
+        assert!(e.to_string().contains("MANIFEST-013"), "{e}");
+        graph()
+            .apply_platform_manifest(&rename(Some("mobile")))
+            .unwrap();
+    }
+
+    /// MANIFEST-010 compares the name too: an equal value with a new name is not redundant, and
+    /// a name the token already has is.
+    #[test]
+    fn manifest_010_compares_the_name() {
+        use crate::validate::rules::manifest_canonical::canonical_diagnostics;
+        let foundation = foundation_case(&family_root().join("valid/rename-token")).unwrap();
+        let count = |extra: Value| {
+            canonical_diagnostics(&foundation, &rename_manifest(extra))
+                .iter()
+                .filter(|d| d.rule_id.as_deref() == Some("MANIFEST-010"))
+                .count()
+        };
+        assert_eq!(count(serde_json::json!({ "value": "#aaa" })), 0);
+        let same = serde_json::json!({ "property": "background-color", "component": "button" });
+        assert_eq!(count(serde_json::json!({ "name": same })), 1);
+        assert_eq!(
+            count(serde_json::json!({ "name": same, "value": "#aaa" })),
+            1
+        );
+        assert_eq!(
+            count(serde_json::json!({ "name": same, "value": "#bbb" })),
+            0
+        );
+    }
+
+    /// `diagnose_manifest` names a failed rename MANIFEST-013, not the generic SPEC-082.
+    #[test]
+    fn diagnose_manifest_reports_a_failed_rename_as_manifest_013() {
+        use crate::manifest::{diagnose_manifest, PinCheck};
+        let foundation = foundation_case(&family_root().join("valid/rename-token")).unwrap();
+        let m = rename_manifest(serde_json::json!({
+            "name": { "property": "color", "component": "button" }
+        }));
+        let r = diagnose_manifest(&foundation, &m, &PinCheck::Skipped { reason: "t".into() });
+        assert!(!r.applied);
+        assert_eq!(r.diagnostics.len(), 1);
+        assert_eq!(r.diagnostics[0].code, "MANIFEST-013");
+    }
+
+    /// The loader checks the schema first; the apply step still refuses a name that is not an
+    /// object when it is called on a manifest that skipped it.
+    #[test]
+    fn a_name_that_is_not_an_object_is_refused_by_the_apply_step() {
+        let mut g = foundation_case(&family_root().join("valid/rename-token")).unwrap();
+        let m = rename_manifest(serde_json::json!({ "name": "button-accent" }));
+        let e = g.apply_platform_manifest(&m).unwrap_err().to_string();
+        assert!(
+            e.contains("MANIFEST-013") && e.contains("name object"),
+            "{e}"
+        );
+    }
+
     /// The rename is applied before later entries resolve: an entry that still names the token
     /// by its old legacy name matches nothing (SPEC-132), a uuid still matches.
     #[test]

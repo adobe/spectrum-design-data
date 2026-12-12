@@ -33,7 +33,7 @@ const cli =
   process.env.DESIGN_DATA_CLI || join(repo, "sdk/target/debug/design-data");
 const guide = readFileSync(
   join(repo, "docs/studio-manifest-mapping.md"),
-  "utf8"
+  "utf8",
 );
 const FOUNDATION_UUID = "bf24d15e-ad86-4b6a-a9e0-e8fd49a5ae30";
 
@@ -42,13 +42,13 @@ const examples = {};
 const layoutHint =
   "docs/studio-manifest-mapping.md section 2: each example must be a backticked file name on its own line, a blank line, then a ```json fenced block";
 for (const m of guide.matchAll(
-  /^`([^`\n]+\.json)`\n\n```json\n([\s\S]*?)\n```/gm
+  /^`([^`\n]+\.json)`\n\n```json\n([\s\S]*?)\n```/gm,
 )) {
   try {
     examples[m[1]] = JSON.parse(m[2]);
   } catch (e) {
     throw new Error(
-      `${layoutHint}. The block for ${m[1]} is not valid JSON: ${e.message}`
+      `${layoutHint}. The block for ${m[1]} is not valid JSON: ${e.message}`,
     );
   }
 }
@@ -70,7 +70,7 @@ const run = (args, cwd) =>
       args,
       { cwd, encoding: "utf8", maxBuffer: 1 << 28 },
       (error, stdout, stderr) =>
-        resolve({ status: error ? error.code : 0, out: stdout + stderr })
+        resolve({ status: error ? error.code : 0, out: stdout + stderr }),
     );
   });
 
@@ -80,16 +80,16 @@ function makeTree(mutate = () => {}) {
   cpSync(
     join(repo, "packages/design-data"),
     join(root, "packages/design-data"),
-    { recursive: true }
+    { recursive: true },
   );
   cpSync(
     join(repo, "packages/design-data-spec/schemas"),
     join(root, "packages/design-data-spec/schemas"),
-    { recursive: true }
+    { recursive: true },
   );
   writeFileSync(
     join(root, ".design-data.toml"),
-    '[platforms]\nstudio = "platforms/studio/manifest.json"\n'
+    '[platforms]\nstudio = "platforms/studio/manifest.json"\n',
   );
   const files = structuredClone(examples);
   mutate(files);
@@ -104,7 +104,7 @@ function makeTree(mutate = () => {}) {
 const validate = (root) =>
   run(
     ["validate-manifest", "--manifest", "platforms/studio/manifest.json"],
-    root
+    root,
   );
 const T = "extensions/tokens/studio-new.tokens.json";
 const C = "extensions/components/rating-studio.json";
@@ -239,7 +239,7 @@ describe("studio mapping guide", { concurrency: true }, () => {
           "--format",
           "json",
         ],
-        root
+        root,
       );
       assert.equal(q.status, 0, q.out);
       assert.ok(q.out.includes(examples[T][0].uuid), q.out);
@@ -254,31 +254,25 @@ describe("studio mapping guide", { concurrency: true }, () => {
     assert.deepEqual(
       [...covered, ...notProbed].sort(),
       [...limitRows].sort(),
-      "section 5 of docs/studio-manifest-mapping.md and the probes in this file disagree: add or remove the probe for the changed row"
+      "section 5 of docs/studio-manifest-mapping.md and the probes in this file disagree: add or remove the probe for the changed row",
     );
   });
 
   for (const p of probes) {
     const variants = p.variants ?? [p.mutate];
     variants.forEach((mutate, i) =>
-      test(`limit: ${p.limit}${
-        variants.length > 1 ? ` (variant ${i + 1})` : ""
-      }`, async () => {
+      test(`limit: ${p.limit}${variants.length > 1 ? ` (variant ${i + 1})` : ""}`, async () => {
         const root = makeTree(mutate);
         try {
           const r = await validate(root);
           const got = `exit ${r.status}: ${r.out.trim().slice(0, 600)}`;
-          const guidance = `Limit "${p.limit}" changed (expected ${
-            p.fails ? "failure" : "valid"
-          } containing "${
-            p.text
-          }", got ${got}). Update docs/studio-manifest-mapping.md section 5 and this probe.`;
+          const guidance = `Limit "${p.limit}" changed (expected ${p.fails ? "failure" : "valid"} containing "${p.text}", got ${got}). Update docs/studio-manifest-mapping.md section 5 and this probe.`;
           assert.equal(r.status !== 0, p.fails, guidance);
           assert.ok(r.out.includes(p.text), guidance);
         } finally {
           rmSync(root, { recursive: true, force: true });
         }
-      })
+      }),
     );
   }
 });

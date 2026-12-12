@@ -1045,10 +1045,11 @@ impl TokenGraph {
                     };
                     let mut renamed_from: Option<String> = None;
                     if let Some(new_name) = renames {
-                        if matches_len > 1 {
+                        let named = self.tokens_named_by(target).max(matches_len);
+                        if named > 1 {
                             return Err(CoreError::ParseError(format!(
                                 "MANIFEST-013: manifest overrides[{idx}] for target {target:?} \
-                                 renames {matches_len} tokens; a rename targets one token"
+                                 renames {named} tokens; a rename targets one token (use a uuid)"
                             )));
                         }
                         if !new_name.is_object() {
@@ -1872,6 +1873,24 @@ impl TokenGraph {
             }
         }
         Ok(Vec::new())
+    }
+
+    /// How many tokens a non-query `target` names: a set-level id or a legacy name shared by the
+    /// members of a scale or colorScheme set names all of them, though lookup picks one.
+    fn tokens_named_by(&self, target: &str) -> usize {
+        if target.contains('=') {
+            return 0;
+        }
+        if let Some(children) = self.concept_id_index.get(target) {
+            return children.len();
+        }
+        if self.uuid_index.contains_key(target) || self.tokens.contains_key(target) {
+            return 1;
+        }
+        self.tokens
+            .values()
+            .filter(|r| r.raw.get("name").and_then(extract_legacy_key).as_deref() == Some(target))
+            .count()
     }
 
     /// The key of another token that already has the name `new_name` (the whole name object, or
