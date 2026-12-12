@@ -978,6 +978,204 @@ pub struct Shadow {
     pub name: String,
 }
 
+/// One finding about a manifest, with the stable id of the check that raised it.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct ManifestDiagnostic {
+    /// `MANIFEST-001` to `MANIFEST-012`, `SPEC-082` (the manifest does not apply), `SPEC-132`
+    /// (an override that matches no token), or `shadows` (an extension reusing a foundation name).
+    pub code: &'static str,
+    pub severity: crate::report::Severity,
+    /// The text a CLI prints: the id and `(validate-manifest)` are part of it where the check has
+    /// always printed them.
+    pub message: String,
+    /// The target the finding is about: a token or relationship uuid, an `overrides[]` target, or
+    /// an artifact name.
+    pub target: Option<String>,
+    /// JSON pointer to the manifest entry, when the finding is about one.
+    pub entry: Option<String>,
+}
+
+/// What [`diagnose_manifest`] found.
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct ManifestReport {
+    /// Every finding, errors in the order the CLI has always listed them.
+    pub diagnostics: Vec<ManifestDiagnostic>,
+    /// False when the manifest could not be applied to the foundation; then `diagnostics` holds
+    /// the one error and no other check ran.
+    pub applied: bool,
+    /// The MANIFEST-001 findings, for callers that print them structurally.
+    pub bindings: Vec<crate::validate::rules::manifest_bindings::UnresolvedBinding>,
+    /// The MANIFEST-003 and MANIFEST-006 findings.
+    pub extensions: Vec<crate::validate::rules::manifest_extensions::ExtensionProblem>,
+    pub pin: PinCheck,
+}
+
+impl ManifestReport {
+    pub fn with_severity(
+        &self,
+        severity: crate::report::Severity,
+    ) -> impl Iterator<Item = &ManifestDiagnostic> {
+        self.diagnostics
+            .iter()
+            .filter(move |d| d.severity == severity)
+    }
+
+    pub fn with_code<'a>(
+        &'a self,
+        codes: &'a [&str],
+    ) -> impl Iterator<Item = &'a ManifestDiagnostic> {
+        self.diagnostics
+            .iter()
+            .filter(move |d| codes.contains(&d.code))
+    }
+}
+
+/// Every check a manifest has, as structured diagnostics: it applies, MANIFEST-001 to
+/// MANIFEST-006 and MANIFEST-008 to MANIFEST-012, the foundation pin, overrides that match
+/// nothing, and extensions that shadow a foundation name.
+///
+/// Pure: no file or network access, so it runs wherever a [`TokenGraph`] does. `foundation` is the
+/// graph with every catalog loaded (relationships, recipes) and **no manifest applied**; `manifest`
+/// is the merged document [`load_configured_manifest`] returns; `pin` is the result of comparing
+/// the manifest's `foundationVersion` with the project's source (the caller reads the project).
+pub fn diagnose_manifest(
+    foundation: &TokenGraph,
+    manifest: &Value,
+    pin: &PinCheck,
+) -> ManifestReport {
+    use crate::report::Severity;
+    use crate::validate::rules::{manifest_bindings, manifest_canonical, manifest_extensions};
+
+    let mut report = ManifestReport {
+        diagnostics: Vec::new(),
+        applied: false,
+        bindings: Vec::new(),
+        extensions: Vec::new(),
+        pin: pin.clone(),
+    };
+    let push = |r: &mut ManifestReport,
+                code: &'static str,
+                severity: Severity,
+                message: String,
+                target: Option<String>,
+                entry: Option<String>| {
+        r.diagnostics.push(ManifestDiagnostic {
+            code,
+            severity,
+            message,
+            target,
+            entry,
+        });
+    };
+
+    let mut applied = foundation.clone();
+    let outcome = match unsupported_manifest_relationship(manifest) {
+        Some(why) => Err(CoreError::ParseError(format!("platform manifest: {why}"))),
+        None => applied.apply_platform_manifest(manifest),
+    };
+    let outcome = match outcome {
+        Ok(o) => o,
+        Err(e) => {
+            let message = e.to_string();
+            let code = ["MANIFEST-004", "MANIFEST-005", "SPEC-133"]
+                .into_iter()
+                .find(|c| message.contains(c))
+                .unwrap_or("SPEC-082");
+            push(&mut report, code, Severity::Error, message, None, None);
+            return report;
+        }
+    };
+    report.applied = true;
+
+    if let PinCheck::Mismatch { manifest, source } = pin {
+        push(
+            &mut report,
+            "MANIFEST-002",
+            Severity::Error,
+            format!(
+                "MANIFEST-002 (validate-manifest): foundationVersion '{manifest}' does not match the `[source]` pin '{source}' in `.design-data.toml`; both must name the same release"
+            ),
+            Some(manifest.clone()),
+            Some("/foundationVersion".into()),
+        );
+    }
+    if let PinCheck::Unverifiable { reason } = pin {
+        push(
+            &mut report,
+            "MANIFEST-002",
+            Severity::Warning,
+            format!("foundation pin not verified: {reason}"),
+            None,
+            Some("/foundationVersion".into()),
+        );
+    }
+
+    report.bindings = manifest_bindings::unresolved_platform_bindings(&applied);
+    for b in &report.bindings.clone() {
+        push(
+            &mut report,
+            manifest_bindings::RULE_ID,
+            Severity::Error,
+            b.message(),
+            Some(b.component.clone()),
+            Some(b.path.clone()),
+        );
+    }
+    report.extensions = manifest_extensions::extension_problems(&applied, manifest);
+    for p in &report.extensions.clone() {
+        push(
+            &mut report,
+            p.id,
+            Severity::Error,
+            p.message.clone(),
+            None,
+            None,
+        );
+    }
+
+    for d in manifest_canonical::canonical_diagnostics(foundation, manifest) {
+        let code = match d.rule_id.as_deref() {
+            Some("MANIFEST-008") => "MANIFEST-008",
+            Some("MANIFEST-010") => "MANIFEST-010",
+            Some("MANIFEST-011") => "MANIFEST-011",
+            _ => "MANIFEST-012",
+        };
+        push(
+            &mut report,
+            code,
+            d.severity,
+            format!("{code} (validate-manifest): {}", d.message),
+            d.token,
+            d.instance_path,
+        );
+    }
+
+    for u in &outcome.unmatched_overrides {
+        push(
+            &mut report,
+            "SPEC-132",
+            Severity::Warning,
+            format!(
+                "SPEC-132: overrides[{}] target '{}' matches no token after include and exclude",
+                u.index, u.target
+            ),
+            Some(u.target.clone()),
+            Some(format!("/overrides/{}", u.index)),
+        );
+    }
+    for sh in shadowed_artifacts(foundation, manifest) {
+        push(
+            &mut report,
+            "shadows",
+            Severity::Info,
+            format!("{}: {}", sh.category, sh.name),
+            Some(sh.name),
+            Some(format!("/extensions/{}", sh.category)),
+        );
+    }
+    report
+}
+
 /// The extension entries in `manifest` whose name is already in `foundation` (the graph loaded
 /// without the manifest applied).
 pub fn shadowed_artifacts(foundation: &TokenGraph, manifest: &Value) -> Vec<Shadow> {

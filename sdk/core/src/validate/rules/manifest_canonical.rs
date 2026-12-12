@@ -30,10 +30,16 @@ use crate::graph::TokenGraph;
 use crate::report::{Diagnostic, Severity};
 use crate::validate::rule::{ValidationContext, ValidationRule};
 
-fn diag(rule: &str, severity: Severity, path: String, message: String) -> Diagnostic {
+fn diag(
+    rule: &str,
+    severity: Severity,
+    path: String,
+    target: Option<&str>,
+    message: String,
+) -> Diagnostic {
     Diagnostic {
         file: PathBuf::from("manifest.json"),
-        token: None,
+        token: target.map(str::to_string),
         rule_id: Some(rule.to_string()),
         severity,
         message,
@@ -97,6 +103,7 @@ impl ValidationRule for Rule008 {
                     self.id(),
                     Severity::Error,
                     format!("/extensions/tokens/{i}/uuid"),
+                    Some(uuid),
                     format!(
                         "manifest token uuid {uuid} already exists in the foundation (token '{}'); \
                          the foundation record wins and this one is ignored. To change it, write an \
@@ -126,6 +133,7 @@ impl ValidationRule for Rule008 {
                     self.id(),
                     Severity::Error,
                     format!("/extensions/relationships/{i}/uuid"),
+                    Some(uuid),
                     format!(
                         "manifest relationship uuid {uuid} already exists in the foundation; the \
                          record is added as a second one with the same uuid. To change the \
@@ -168,6 +176,7 @@ impl ValidationRule for Rule010 {
                     self.id(),
                     Severity::Warning,
                     format!("/overrides/{i}"),
+                    Some(target),
                     format!(
                         "overrides[{i}] for target '{target}' sets the {field} the foundation \
                          already has; the entry is redundant"
@@ -232,6 +241,7 @@ impl ValidationRule for Rule011 {
                     self.id(),
                     Severity::Warning,
                     format!("/overrides/{i}/basis/{field}"),
+                    Some(target),
                     format!(
                         "overrides[{i}] for target '{target}' was decided against a foundation \
                          {field} that has since changed (drift); review the entry against the \
@@ -287,6 +297,7 @@ impl ValidationRule for Rule012 {
                     self.id(),
                     severity,
                     format!("/overrides/{j}"),
+                    Some(target),
                     format!(
                         "overrides[{j}] and overrides[{i}] both change '{target}'; a manifest \
                          states an end state, so keep one entry per target"
@@ -315,6 +326,7 @@ impl ValidationRule for Rule012 {
                     self.id(),
                     severity,
                     format!("/extensions/relationships/{j}"),
+                    Some(uuid),
                     format!(
                         "relationship entries {j} and {i} both change uuid {uuid}; keep one \
                          entry per target"
@@ -473,6 +485,96 @@ mod tests {
             }
             assert!(hit > 0, "no invalid fixture raises {id} through run_rules");
         }
+    }
+
+    #[test]
+    fn diagnose_manifest_is_pure_and_names_code_target_and_entry() {
+        use crate::manifest::{diagnose_manifest, PinCheck};
+        let skipped = PinCheck::Skipped { reason: "t".into() };
+        for dir in dirs("invalid") {
+            let (g, m) = load(&dir);
+            let r = diagnose_manifest(&g, &m, &skipped);
+            assert!(r.applied, "{}", dir.display());
+            let expected: Value =
+                serde_json::from_str(&std::fs::read_to_string(dir.join("expected.json")).unwrap())
+                    .unwrap();
+            for want in expected["diagnostics"].as_array().unwrap() {
+                let d = r
+                    .diagnostics
+                    .iter()
+                    .find(|d| d.code == want["rule_id"].as_str().unwrap())
+                    .unwrap_or_else(|| panic!("{}: {:?}", dir.display(), r.diagnostics));
+                assert!(d.target.is_some() && d.entry.is_some(), "{d:?}");
+                assert!(d.message.contains("(validate-manifest)"), "{d:?}");
+            }
+        }
+        for dir in dirs("valid") {
+            let (g, m) = load(&dir);
+            let r = diagnose_manifest(&g, &m, &skipped);
+            assert!(r.applied && r.diagnostics.is_empty(), "{:?}", r.diagnostics);
+        }
+    }
+
+    #[test]
+    fn diagnose_manifest_covers_apply_pin_unmatched_and_shadows() {
+        use crate::manifest::{diagnose_manifest, PinCheck};
+        let (g, _) = load(&root().join("valid/canonical-override"));
+        let base = |extra: Value| {
+            let mut m = json!({"specVersion": "1.0.0-draft", "foundationVersion": "1.0.0"});
+            m.as_object_mut()
+                .unwrap()
+                .extend(extra.as_object().unwrap().clone());
+            m
+        };
+        let skipped = PinCheck::Skipped { reason: "t".into() };
+
+        let r = diagnose_manifest(
+            &g,
+            &base(json!({"extensions": {"relationships": [{"op": "remove", "uuid": "nope"}]}})),
+            &skipped,
+        );
+        assert!(!r.applied);
+        assert_eq!(r.diagnostics[0].code, "MANIFEST-004");
+        assert_eq!(r.diagnostics[0].severity, Severity::Error);
+
+        let mismatch = PinCheck::Mismatch {
+            manifest: "1".into(),
+            source: "2".into(),
+        };
+        let r = diagnose_manifest(&g, &base(json!({})), &mismatch);
+        assert!(r
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "MANIFEST-002" && d.severity == Severity::Error));
+        let unverifiable = PinCheck::Unverifiable {
+            reason: "a sha".into(),
+        };
+        let r = diagnose_manifest(&g, &base(json!({})), &unverifiable);
+        assert_eq!(
+            r.diagnostics[0].message,
+            "foundation pin not verified: a sha"
+        );
+
+        let r = diagnose_manifest(
+            &g,
+            &base(json!({"overrides": [{"target": "no-such-token", "value": "1px"}]})),
+            &skipped,
+        );
+        assert!(r
+            .diagnostics
+            .iter()
+            .any(|d| d.code == "SPEC-132" && d.severity == Severity::Warning));
+
+        let comp = json!({"$id": "https://example.com/components/button", "name": "button",
+            "displayName": "B", "meta": {"category": "actions", "documentationUrl": "https://example.com"}});
+        let r = diagnose_manifest(
+            &g,
+            &base(json!({"extensions": {"components": [comp]}})),
+            &skipped,
+        );
+        let shadow = r.diagnostics.iter().find(|d| d.code == "shadows").unwrap();
+        assert_eq!(shadow.severity, Severity::Info);
+        assert_eq!(shadow.target.as_deref(), Some("button"));
     }
 
     #[test]

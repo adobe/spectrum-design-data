@@ -13,5 +13,6 @@ Specify the canonical form of a platform manifest and check it.
   foundation `uuid`, error), MANIFEST-010 (redundant override), MANIFEST-011 (stale
   `basis`), MANIFEST-012 (two entries for one target; warning, error from spec 1.0.0).
 - **conformance/manifest-canonical**: valid and invalid cases for each rule.
-- **CLI**: `validate-manifest` and `platform doctor` report the four checks. The
-  platform manifests in this repo produce none of them.
+- **CLI**: `validate-manifest` and `platform doctor` report the four checks, through
+  one core entry point, `diagnose_manifest`, that also holds MANIFEST-001 to 006, the
+  pin check and the shadow list. The platform manifests here produce no new finding.
