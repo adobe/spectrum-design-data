@@ -33,6 +33,9 @@
     "description": {
       "type": "string"
     },
+    "$extensions": {
+      "$ref": "token.schema.json#/$defs/extensions"
+    },
     "coverage": {
       "type": "object",
       "description": "Optional machine-readable coverage hints (interpreted by Layer 2).",

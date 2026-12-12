@@ -31,6 +31,11 @@
       "id": "android",
       "label": "Spectrum Android",
       "description": "Adobe's Android implementation of Spectrum. No platform manifest exists yet (see epic h890.22.6, follow-up to the iOS work)."
+    },
+    {
+      "id": "studio",
+      "label": "Spectrum Studio",
+      "description": "Spectrum Studio editor's platform manifest, planned at platforms/studio/ (editor branch, not yet on main). See docs/studio-manifest-mapping.md."
     }
   ]
 }

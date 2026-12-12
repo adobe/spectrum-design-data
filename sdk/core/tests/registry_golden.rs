@@ -70,3 +70,16 @@ fn changed_source_changes_the_dump() {
     });
     assert!(mutated.golden_dump() != RegistryData::embedded().golden_dump());
 }
+
+#[test]
+fn from_sources_asks_each_stem_once() {
+    let calls = std::cell::Cell::new(0usize);
+    let seen = std::cell::RefCell::new(std::collections::HashSet::new());
+    let built = RegistryData::from_sources(&|stem| {
+        calls.set(calls.get() + 1);
+        seen.borrow_mut().insert(stem.to_string());
+        None
+    });
+    assert!(calls.get() <= seen.borrow().len());
+    assert_eq!(built.golden_dump(), RegistryData::embedded().golden_dump());
+}

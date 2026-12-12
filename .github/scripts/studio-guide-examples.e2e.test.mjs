@@ -185,7 +185,9 @@ const probes = [
     limit: "Platform id not registered",
     fails: false,
     text: "platform-implementations",
-    mutate: () => {},
+    mutate: (f) => {
+      f["manifest.json"].platform = "unregistered-x";
+    },
   },
 ];
 

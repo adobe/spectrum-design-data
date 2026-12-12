@@ -97,6 +97,9 @@
     "lifecycle": {
       "$ref": "#/$defs/lifecycle"
     },
+    "$extensions": {
+      "$ref": "token.schema.json#/$defs/extensions"
+    },
     "documentBlocks": {
       "type": "array",
       "items": { "$ref": "document-block.schema.json" },

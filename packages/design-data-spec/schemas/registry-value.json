@@ -225,6 +225,13 @@
             }
           }
         },
+        "$extensions": {
+          "type": "object",
+          "description": "Optional namespaced vendor data (DTCG $extensions convention). Keys are reverse-DNS namespaces. Validators, renderers, resolvers and exporters ignore it; it round-trips untouched.",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)+$"
+          }
+        },
         "relatedTerms": {
           "type": "array",
           "description": "Related or cross-referenced terms",
