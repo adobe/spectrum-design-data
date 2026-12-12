@@ -79,3 +79,8 @@ test("resolveTarget reports unresolved candidates when nothing matches", (t) => 
   t.is(result.slug, null);
   t.deepEqual(result.candidates, ["totally-unknown-slug", "also-unknown"]);
 });
+
+test("matchPaletteSlug rejects a non-integer index", (t) => {
+  t.is(matchPaletteSlug("blue-100.5", FAMILIES), null);
+  t.is(matchPaletteSlug("blue-abc", FAMILIES), null);
+});
