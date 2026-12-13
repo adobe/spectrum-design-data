@@ -46,6 +46,7 @@ Read this when an orchestrator assigns you a slice as an author or a reviewer. P
 * Edit the PR body only before your last push, or batch every body change into one `gh pr edit --body-file` call: each body edit re-runs the Render compare workflow (it reruns on edited events when the body changed, because the body carries the Expected diffs) and cancels the run in progress, and an engine PR's run takes 14 to 22 minutes.
 * Every change to a `*-baseline.json` gets one line in the PR body: the rule, the old and new count, and why the change is expected (for a raise: why it is not a real error).
 * Every number or "no new X" claim in the PR body is pasted from a command run on the final head, before and after. Re-check after merging main. Update `anatomyReview.notes` when the data reverses them.
+* Before the final push, run `git diff origin/main --stat` and confirm it lists only files your slice needs. Revert formatter reflows and lockfile changes (a `pnpm install` can add a `deprecated:` line to pnpm-lock.yaml) that are not part of the change.
 * New files start with `Copyright YYYY Adobe. All rights reserved.`
 
 ## Author: gates by change type
@@ -60,6 +61,7 @@ Read this when an orchestrator assigns you a slice as an author or a reviewer. P
 * Mutation check for every new behavior or binding: revert, zero or swap it in a scratch copy and show which test or golden fails. "No new rule" is not an excuse for recipes. A binding or option whose mutation survives is dead or a duplicate: remove it, or explain why it is an equivalent mutant.
 * A new behavior step or field is added to the schema, the spec text and the runner together. Add a validate-behaviors vector that uses it and a rejection vector for a malformed value. Run `node packages/design-data/scripts/validate-behaviors.js` for any `behaviors/**` or behavior schema change and report its exit code: the moon validate task does not take `behaviors/**` as an input, so CI can pass schema-invalid behavior JSON.
 * Each new runner assertion or validation branch gets a failing fixture or tmp-suite test; removing the call or ignoring one field must fail a test.
+* After rewording a normative clause in `rules.yaml` or a spec doc, read each MUST and MUST NOT back against the code and the conformance fixture before you push. A spec sentence that claims a behavior the engine does not implement (for example an exact comparison the code does by text) is a defect.
 * When the task names a precedent PR or component, diff your recipe against it before you report and explain every structural difference.
 * Before you add or rename an anatomy part, read the `anatomyReview` notes in `packages/design-data/components/<name>.json`. If a reviewed decision covers the part, follow it or ask.
 * Design-data tokens are the contract. If Figma or React Spectrum S2 differ, report a source-conflict gap (one flat bead proposal each, labels `comp:`, `layer:`, `kind:source-conflict`, `disp:needs-design`). Never edit data or invent a literal to match Figma.
