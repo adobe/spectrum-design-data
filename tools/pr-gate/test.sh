@@ -191,5 +191,14 @@ echo 1 >sdk/other/wasm-visual/moon.yml; g add -A; g commit -qm c3
 expect cli-excl-nested-moon "sdk/cli/moon.yml
 sdk/other/wasm-visual/moon.yml" "$(cli_changed_files "$mb")"
 cd "$root" || exit 1; rm -rf "$t"
+# wasm crates are not linked by the CLI: wasm-only diffs are not CLI-visible, mixed ones are.
+t=$(mktemp -d); cd "$t" || exit 1
+g init -q . ; mkdir -p sdk/wasm/src sdk/wasm-behavior sdk/wasm-visual sdk/core/src; : >sdk/a; g add -A; g commit -qm base; mb=$(g rev-parse HEAD)
+echo 1 >sdk/wasm/src/lib.rs; echo 1 >sdk/wasm-behavior/x.rs; echo 1 >sdk/wasm-visual/y.js; g add -A; g commit -qm w
+expect cli-excl-wasm-only "empty" "$(x=$(cli_changed_files "$mb"); [ -z "$x" ] && echo empty || echo "$x")"
+expect cli-wasm-only-no-fail "PASS (no sdk source" "$(c "$(cli_changed_files "$mb")" 0.63.11 1 0.63.10 0.63.10 0.63.11 0 1 5 5)"
+echo 1 >sdk/core/src/lib.rs; g add -A; g commit -qm k
+expect cli-core-fails "FAIL: sdk/ source changed and" "$(c "$(cli_changed_files "$mb")" 0.63.11 1 0.63.10 0.63.10 0.63.11 0 1 5 5)"
+cd "$root" || exit 1; rm -rf "$t"
 echo "pr-gate selftest: $((n-bad))/$n passed"
 [ "$bad" = 0 ]
