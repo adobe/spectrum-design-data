@@ -708,7 +708,7 @@ mod tests {
         let meta: VariablesMeta = serde_json::from_value(json!({
             "variableCollections": {
                 "c1": {"id": "c1", "name": "Layout", "key": "k", "modes": [{"modeId": "a", "name": "A"}], "defaultModeId": "a", "variableIds": ["v1"]},
-                "c2": {"id": "c2", "name": ".Platform scale", "key": "k2", "modes": [{"modeId": "m2", "name": "Desktop"}], "defaultModeId": "m2", "variableIds": ["h1"], "hiddenFromPublishing": true}
+                "c2": {"id": "c2", "name": ".Platform scale", "key": "k2", "modes": [{"modeId": "m2", "name": "Desktop"}], "defaultModeId": "m2", "variableIds": ["h1", "h2"], "hiddenFromPublishing": true}
             },
             "variables": {
                 "v1": {"id": "v1", "name": "X", "key": "pk", "variableCollectionId": "c1", "resolvedType": "FLOAT", "valuesByMode": {"a": {"type": "VARIABLE_ALIAS", "id": "h1"}}},
@@ -809,7 +809,8 @@ mod tests {
             },
             "variables": {
                 "v1": {"id": "v1", "name": "Base/Padding/Horizontal/Zz size long", "key": "pubkey", "variableCollectionId": "c1", "resolvedType": "FLOAT", "valuesByMode": {"m": {"type": "VARIABLE_ALIAS", "id": "h1"}}},
-                "h1": {"id": "h1", "name": "platformScale/base-padding-horizontal-zz-sz", "key": "hk1", "variableCollectionId": "c2", "resolvedType": "FLOAT", "valuesByMode": {"m2": 8}, "hiddenFromPublishing": true}
+                "h1": {"id": "h1", "name": "platformScale/base-padding-horizontal-zz-sz", "key": "hk1", "variableCollectionId": "c2", "resolvedType": "FLOAT", "valuesByMode": {"m2": 8}, "hiddenFromPublishing": true},
+                "h2": {"id": "h2", "name": "platformScale/base-padding-vertical-zz-sz", "key": "hk2", "variableCollectionId": "c2", "resolvedType": "FLOAT", "valuesByMode": {"m2": 4}, "hiddenFromPublishing": true}
             }
         }))
         .unwrap();
@@ -824,8 +825,27 @@ mod tests {
                 ),
             ),
         );
+        sources.insert(
+            "base-padding-vertical-zz-sz".to_string(),
+            (
+                SourceKind::Token,
+                "u2".to_string(),
+                fields(
+                    json!({"structure": "base", "property": "padding-vertical", "size": "zz-sz"}),
+                ),
+            ),
+        );
         let with = report(&meta, &sources, &dataset);
         let without = report(&meta, &sources, RegistryData::embedded());
+        assert_eq!(
+            with.hidden_only[0].generated_name.as_deref(),
+            Some("Base/Padding/Vertical/Zz size long"),
+            "the hidden-variable (new alias) name reads the registry too"
+        );
+        assert_ne!(
+            with.hidden_only[0].generated_name,
+            without.hidden_only[0].generated_name
+        );
         assert_ne!(with.rows[0].class, without.rows[0].class);
         assert_eq!(
             with.rows[0].generated_name.as_deref(),

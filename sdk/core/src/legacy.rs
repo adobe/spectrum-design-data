@@ -2133,6 +2133,38 @@ mod tests {
         }
 
         #[test]
+        fn convert_dir_reads_the_dataset_registry_next_to_tokens() {
+            let tmp = tempfile::tempdir().unwrap();
+            let tokens = tmp.path().join("tokens");
+            let reg = tmp.path().join("registry");
+            std::fs::create_dir_all(&tokens).unwrap();
+            std::fs::create_dir_all(&reg).unwrap();
+            let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../packages/design-data/registry");
+            for e in std::fs::read_dir(repo).unwrap() {
+                let e = e.unwrap();
+                std::fs::copy(e.path(), reg.join(e.file_name())).unwrap();
+            }
+            let p = reg.join("icon-terms.json");
+            let mut v: serde_json::Value =
+                serde_json::from_str(&std::fs::read_to_string(&p).unwrap()).unwrap();
+            v["values"]
+                .as_array_mut()
+                .unwrap()
+                .push(serde_json::json!({"id": "zz-ic", "tokenName": "zz-icon-long"}));
+            std::fs::write(&p, serde_json::to_string(&v).unwrap()).unwrap();
+            std::fs::write(
+                tokens.join("t.tokens.json"),
+                r#"[{"name":{"icon":"zz-ic","property":"size-100"},"value":"1px","uuid":"11111111-1111-4111-8111-111111111111"}]"#,
+            )
+            .unwrap();
+            let out = tmp.path().join("out");
+            super::convert_dir(&tokens, &out).unwrap();
+            let text = std::fs::read_to_string(out.join("t.json")).unwrap();
+            assert!(text.contains("zz-icon-long-size-100"), "{text}");
+        }
+
+        #[test]
         fn graph_output_keys_read_the_graph_registry() {
             let (map, _) = super::convert_graph(&icon_graph()).unwrap();
             assert!(
