@@ -1024,6 +1024,27 @@ impl TokenGraph {
         &mut self,
         manifest: &Value,
     ) -> Result<PlatformManifest, CoreError> {
+        // 0. extensions.registry — terms the manifest adds to a registry. First, so every
+        // later step and the validation rules read the vocabulary the manifest completes.
+        if let Some(by_registry) = manifest
+            .get("extensions")
+            .and_then(|e| e.get("registry"))
+            .and_then(Value::as_object)
+        {
+            let mut merged: Option<RegistryData> = None;
+            for (name, terms) in by_registry {
+                let terms = terms.as_array().map_or(&[][..], Vec::as_slice);
+                let base = merged.as_ref().unwrap_or_else(|| self.registry());
+                merged = Some(base.with_extra_terms(name, terms).map_err(|why| {
+                    CoreError::ParseError(format!(
+                        "platform manifest extensions.registry/{name}: {why}"
+                    ))
+                })?);
+            }
+            if let Some(registry) = merged {
+                self.set_registry(std::sync::Arc::new(registry));
+            }
+        }
         // Name keys a query may use, taken before include and exclude prune the graph.
         let known_keys = query::manifest_query_keys(self);
         // includeNames are checked against the foundation set, before any filter.

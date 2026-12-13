@@ -1147,4 +1147,19 @@ mod index_tests {
         let r = ds.resolve_indexed("{delta}", &ctx()).expect("new token");
         assert_eq!(r.value, Some(json!("4")));
     }
+
+    #[test]
+    fn apply_platform_rejects_inline_terms_for_a_registry_with_unread_data() {
+        let mut ds = dataset();
+        let e = ds
+            .apply_manifest(&json!({"platform": "p", "extensions": {"registry": {
+                "facets": [{"id": "x", "label": "X"}]
+            }}}))
+            .unwrap_err();
+        assert!(format!("{e}").contains("registry \"facets\" does not accept manifest terms yet"));
+        ds.apply_manifest(&json!({"platform": "p", "extensions": {"registry": {
+            "states": [{"id": "x-new", "label": "X"}]
+        }}}))
+        .unwrap();
+    }
 }
