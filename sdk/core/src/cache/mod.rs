@@ -488,8 +488,11 @@ fn load_from_disk(
         return Ok(None);
     }
 
+    // The cache stores no registry: rebuild it from the dataset's `registry/` folder.
+    let mut graph = hydrate(&rtx)?;
+    graph.load_dataset_registry(tokens_root);
     Ok(Some(CachedDataset {
-        graph: hydrate(&rtx)?,
+        graph,
         index: read_index(&rtx)?,
     }))
 }

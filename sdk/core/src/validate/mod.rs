@@ -168,6 +168,9 @@ pub fn validate_all_with_platform(
         mode_sets_path,
         components_path,
     )?;
+    for warning in &graph.registry_warnings {
+        eprintln!("warning: {warning}");
+    }
     if let Some(dir) = guidelines_path {
         if dir.is_dir() {
             graph.guidelines = TokenGraph::load_spec_guidelines(dir)?;
