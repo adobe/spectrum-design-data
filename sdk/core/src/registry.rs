@@ -442,6 +442,17 @@ fn registry_text_problem(text: &str) -> Option<&'static str> {
     (!entries_ok).then_some("has an entry without a string `id`")
 }
 
+/// Registries a manifest may not add terms to yet. Their records carry data (facet values,
+/// environment values and `initial`, context labels and words, exemption reasons) that
+/// [`RegistryData::with_extra_terms`] does not read, so an added term would be a valid id with an
+/// empty record. A later release carries that data and removes the name from this list.
+pub const MANIFEST_TERMS_REJECTED: &[&str] = &[
+    "facets",
+    "environment",
+    "relationship-contexts",
+    "behavior-exemptions",
+];
+
 impl RegistryData {
     /// Return registry data from the embedded JSON constants in `registry_data.rs`.
     ///
@@ -812,6 +823,93 @@ impl RegistryData {
         r
     }
 
+    /// A copy of this vocabulary with `terms` (full registry value records, see
+    /// `registry-value.json` `$defs/value`) added to the registry `registry`, named by registry
+    /// file stem (`"states"`) or field name (`"state"`). Both spellings of the registry gain the
+    /// term. Beyond ids and aliases the copy carries `tokenName`, state `precedence`, anatomy
+    /// `standaloneScope` and aliases, and `deprecated` for property terms.
+    ///
+    /// A term any of whose names (id or alias) the registry already holds, from the foundation
+    /// or from an earlier term of `terms`, is skipped whole: the first record wins and nothing of
+    /// the duplicate is applied. An unknown registry name, a registry in
+    /// [`MANIFEST_TERMS_REJECTED`], or a term without a string `id`, is an error.
+    pub fn with_extra_terms(&self, registry: &str, terms: &[Value]) -> Result<Self, String> {
+        if MANIFEST_TERMS_REJECTED.contains(&registry) {
+            return Err(format!(
+                "registry \"{registry}\" does not accept manifest terms yet (it carries data \
+                 this release cannot apply)"
+            ));
+        }
+        let Some(base) = self.registries.get(registry) else {
+            return Err(format!("unknown registry \"{registry}\""));
+        };
+        let keys: Vec<String> = self
+            .registries
+            .iter()
+            .filter(|(_, set)| *set == base)
+            .map(|(k, _)| k.clone())
+            .collect();
+        let mut out = self.clone();
+        for term in terms {
+            let Some(id) = term.get("id").and_then(Value::as_str) else {
+                return Err(format!(
+                    "a term for registry \"{registry}\" has no string `id`"
+                ));
+            };
+            let aliases: Vec<&str> = term
+                .get("aliases")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .collect();
+            let anatomy = keys.iter().any(|k| k == "anatomy-terms");
+            // First record wins: a term is skipped whole when any of its names (id or alias)
+            // is already held by the foundation or by an earlier term of this call.
+            let held = |n: &str| {
+                out.registries.get(registry).is_some_and(|s| s.contains(n))
+                    || (anatomy && out.anatomy_aliases.contains_key(n))
+            };
+            if std::iter::once(id).chain(aliases.iter().copied()).any(held) {
+                continue;
+            }
+            for key in &keys {
+                let set = out.registries.entry(key.clone()).or_default();
+                set.insert(id.to_string());
+                if !anatomy {
+                    set.extend(aliases.iter().map(|a| (*a).to_string()));
+                }
+                if let Some(name) = term.get("tokenName").and_then(Value::as_str) {
+                    out.token_names
+                        .entry(key.clone())
+                        .or_default()
+                        .insert(id.to_string(), name.to_string());
+                }
+            }
+            if anatomy {
+                for a in &aliases {
+                    out.anatomy_aliases.insert((*a).to_string(), id.to_string());
+                }
+                if term.get("standaloneScope").and_then(Value::as_bool) == Some(true) {
+                    out.anatomy_standalone_scope.insert(id.to_string());
+                }
+            }
+            if let Some(p) = term.get("precedence").and_then(Value::as_u64) {
+                if keys.iter().any(|k| k == "states") {
+                    for name in std::iter::once(id).chain(aliases.iter().copied()) {
+                        out.state_precedence.insert(name.to_string(), p as u32);
+                    }
+                }
+            }
+            if term.get("deprecated").and_then(Value::as_bool) == Some(true)
+                && keys.iter().any(|k| k == "property-terms")
+            {
+                out.deprecated_properties.insert(id.to_string());
+            }
+        }
+        Ok(out)
+    }
+
     /// Look up the vocabulary set for a name-object field.
     /// Returns `None` for fields without a registry (e.g. mode-set fields).
     pub fn for_field(&self, field: &str) -> Option<&HashSet<String>> {
@@ -1060,5 +1158,153 @@ mod tests {
         assert!(!fields.contains(&"colorScheme"));
         assert!(!fields.contains(&"scale"));
         assert!(!fields.contains(&"contrast"));
+    }
+
+    #[test]
+    fn with_extra_terms_adds_both_spellings_aliases_and_precedence() {
+        let terms = [serde_json::json!(
+            {"id": "long-pressed", "label": "L", "aliases": ["held"], "precedence": 77}
+        )];
+        let r = RegistryData::embedded()
+            .with_extra_terms("states", &terms)
+            .unwrap();
+        for key in ["states", "state"] {
+            let set = r.for_field(key).unwrap();
+            assert!(set.contains("long-pressed") && set.contains("held"));
+        }
+        assert_eq!(r.state_precedence("held"), Some(77));
+        assert!(!RegistryData::embedded()
+            .for_field("state")
+            .unwrap()
+            .contains("held"));
+    }
+
+    #[test]
+    fn with_extra_terms_rejects_unknown_registry_and_keeps_foundation_duplicates() {
+        let e = RegistryData::embedded()
+            .with_extra_terms("nope", &[])
+            .unwrap_err();
+        assert!(e.contains("unknown registry \"nope\""));
+        let dup = [serde_json::json!({"id": "hover", "label": "H", "precedence": 1})];
+        let r = RegistryData::embedded()
+            .with_extra_terms("states", &dup)
+            .unwrap();
+        assert_eq!(
+            r.state_precedence("hover"),
+            RegistryData::embedded().state_precedence("hover")
+        );
+    }
+
+    fn extra(registry: &str, terms: Vec<Value>) -> RegistryData {
+        RegistryData::embedded()
+            .with_extra_terms(registry, &terms)
+            .unwrap()
+    }
+
+    #[test]
+    fn a_term_whose_alias_is_a_foundation_id_or_alias_is_skipped_whole() {
+        let hover = RegistryData::embedded().state_precedence("hover");
+        let r = extra(
+            "states",
+            vec![
+                serde_json::json!({"id": "x-a", "label": "A", "aliases": ["hover"], "precedence": 5}),
+                serde_json::json!({"id": "x-b", "label": "B", "aliases": ["pressed"], "precedence": 6}),
+            ],
+        );
+        let states = r.for_field("states").unwrap();
+        assert!(!states.contains("x-a") && !states.contains("x-b"));
+        assert_eq!(r.state_precedence("hover"), hover);
+        assert_eq!(
+            r.state_precedence("pressed"),
+            RegistryData::embedded().state_precedence("pressed")
+        );
+    }
+
+    #[test]
+    fn the_first_of_two_manifest_terms_wins_on_id_or_alias() {
+        let r = extra(
+            "states",
+            vec![
+                serde_json::json!({"id": "x-a", "label": "A", "aliases": ["x-alt"], "precedence": 5}),
+                serde_json::json!({"id": "x-a", "label": "A2", "precedence": 6}),
+                serde_json::json!({"id": "x-c", "label": "C", "aliases": ["x-alt"], "precedence": 7}),
+            ],
+        );
+        let states = r.for_field("states").unwrap();
+        assert!(states.contains("x-a") && !states.contains("x-c"));
+        assert_eq!(r.state_precedence("x-a"), Some(5));
+        assert_eq!(r.state_precedence("x-alt"), Some(5));
+    }
+
+    #[test]
+    fn anatomy_terms_carry_standalone_scope_and_keep_aliases_out_of_the_ids() {
+        let r = extra(
+            "anatomy-terms",
+            vec![serde_json::json!(
+                {"id": "x-ring", "label": "R", "aliases": ["x-halo"], "standaloneScope": true}
+            )],
+        );
+        assert!(r.anatomy_standalone_scope_terms().contains("x-ring"));
+        assert_eq!(r.anatomy_alias("x-halo"), Some("x-ring"));
+        let ids = r.for_field("anatomy").unwrap();
+        assert!(ids.contains("x-ring") && !ids.contains("x-halo"));
+        let dup = extra(
+            "anatomy-terms",
+            vec![serde_json::json!({"id": "x-d", "label": "D", "aliases": ["alert-icon"]})],
+        );
+        assert!(!dup.for_field("anatomy").unwrap().contains("x-d"));
+    }
+
+    #[test]
+    fn token_name_and_deprecated_property_carry_over() {
+        let r = extra(
+            "sizes",
+            vec![serde_json::json!({"id": "x-big", "label": "B", "tokenName": "extra-big"})],
+        );
+        assert_eq!(r.token_name("size", "x-big"), Some("extra-big"));
+        let p = extra(
+            "property-terms",
+            vec![serde_json::json!({"id": "x-old", "label": "O", "deprecated": true})],
+        );
+        assert!(p.is_deprecated_property("x-old"));
+        assert!(!p.is_deprecated_property("color"));
+    }
+
+    #[test]
+    fn anatomy_aliases_only_block_anatomy_terms() {
+        let r = extra(
+            "states",
+            vec![
+                serde_json::json!({"id": "alert-icon", "label": "A"}),
+                serde_json::json!({"id": "x-s", "label": "S", "aliases": ["small-divider"]}),
+            ],
+        );
+        let states = r.for_field("states").unwrap();
+        assert!(states.contains("alert-icon") && states.contains("x-s"));
+        let a = extra(
+            "anatomy-terms",
+            vec![serde_json::json!({"id": "alert-icon", "label": "A"})],
+        );
+        assert_eq!(a.anatomy_alias("alert-icon"), Some("icon"));
+        assert!(!a.for_field("anatomy").unwrap().contains("alert-icon"));
+    }
+
+    #[test]
+    fn registries_with_unread_data_reject_manifest_terms() {
+        for name in MANIFEST_TERMS_REJECTED {
+            let e = RegistryData::embedded()
+                .with_extra_terms(name, &[serde_json::json!({"id": "x", "label": "X"})])
+                .unwrap_err();
+            assert_eq!(
+                e,
+                format!(
+                    "registry \"{name}\" does not accept manifest terms yet (it carries data \
+                     this release cannot apply)"
+                )
+            );
+        }
+        assert!(RegistryData::embedded()
+            .with_extra_terms("states", &[serde_json::json!({"id": "x", "label": "X"})])
+            .is_ok());
     }
 }

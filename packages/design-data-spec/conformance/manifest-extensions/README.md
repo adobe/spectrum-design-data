@@ -5,7 +5,7 @@ Exercises the Layer 2 platform manifest's `extensions/` **directory** loader
 `extensions/` tree (or a custom name via the manifest's `extensionsDir` field)
 whose category subdirectories (`tokens/`, `components/`, `fields/`,
 `guidelines/`, `mode-sets/`, `platform-extensions/`, `relationships/`,
-`implementations/`) are discovered,
+`implementations/`, `registry/`) are discovered,
 glob+merged in sorted path order, per-fragment schema-validated, and spliced
 into the manifest before it's applied to the graph.
 
@@ -56,6 +56,10 @@ with an error naming the option and component.
 | `invalid/extensions-key-not-namespaced`                      | A mode-set `$extensions` key that is not a reverse-DNS namespace (`studio`) fails schema validation.                            |
 | `invalid/extensions-token-key-not-namespaced`                | The same for a token (`Studio`).                                                                                                |
 | `invalid/extensions-not-object`                              | A field `$extensions` that is not an object fails schema validation.                                                            |
+| `valid/registry-adds-term`                                   | A `registry/states.json` term (and its alias) joins the registry and a platform-extension crosswalk to it validates.            |
+| `valid/registry-duplicate-foundation-term`                   | A term the foundation registry already holds is not added; the foundation record (precedence 50) is kept.                       |
+| `invalid/registry-term-malformed`                            | A registry term without `label` fails `registry-extension.schema.json`.                                                         |
+| `invalid/registry-unknown-registry`                          | A registry file naming no known registry is an error.                                                                           |
 | `valid/injects-field`                                        | A `fields/` fragment is injected.                                                                                               |
 | `valid/injects-guideline`                                    | A `guidelines/` fragment is injected.                                                                                           |
 | `valid/injects-mode-set`                                     | A `mode-sets/` fragment is injected (declare-or-replace by name).                                                               |

@@ -1,0 +1,10 @@
+{
+  "values": [
+    {
+      "id": "long-pressed",
+      "label": "Long pressed",
+      "description": "Held past the long-press threshold",
+      "aliases": ["held"]
+    }
+  ]
+}

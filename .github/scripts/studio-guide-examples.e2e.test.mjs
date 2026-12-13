@@ -187,6 +187,16 @@ const probes = [
     },
   },
   {
+    limit: "New registry terms are accepted",
+    fails: false,
+    text: "is valid",
+    mutate: (f) => {
+      f["extensions/registry/states.json"] = {
+        values: [{ id: "long-pressed", label: "Long pressed" }],
+      };
+    },
+  },
+  {
     limit: "Unknown mode value warns",
     fails: false,
     text: "MANIFEST-014",
@@ -250,7 +260,7 @@ describe("studio mapping guide", { concurrency: true }, () => {
 
   test("every limits row has a probe and every probe has a row", () => {
     const covered = probes.map((p) => p.limit);
-    const notProbed = ["No new registry terms"]; // "Not expressible": nothing to run
+    const notProbed = [];
     assert.deepEqual(
       [...covered, ...notProbed].sort(),
       [...limitRows].sort(),

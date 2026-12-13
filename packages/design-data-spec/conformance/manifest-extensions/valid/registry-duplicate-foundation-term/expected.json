@@ -1,0 +1,4 @@
+{
+  "registryTerms": { "states": ["hover"] },
+  "registryStatePrecedence": { "hover": 50 }
+}
