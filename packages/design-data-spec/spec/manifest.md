@@ -372,6 +372,8 @@ A token carries a mode as a name-object key that is a mode set (`"interfaceLevel
 
 **NORMATIVE:** A mode value in those three places **SHOULD** be a mode of the set it names, judged against the set as the manifest leaves it: after every `addMode`, `removeMode`, `setDefault`, `remove` and whole-set replace, whatever the file order. A value outside the set is reported as `MANIFEST-014` (warning). The manifest still applies, because cascade matching compares a token's mode with the context's and never with the set's `modes`, so the value is kept and only a context that names it selects it; for every mode of the set the token never applies. A reader **MUST NOT** treat the warning as the engine having dropped the value.
 
+The check does **not** cover a mode named in an `exclude` or `include` selector (`colorScheme=wireframx`; that matches nothing, which `SPEC-132` reports for an `overrides[]` target only), a misspelled name key on an extension token (`colrScheme` is not a mode-set key, so it is not read as one), or a `modeSetRestrictions` entry for a set that does not exist (`SPEC-041` warns).
+
 Contrast with `modeSetRestrictions` ([Mode Sets — Platform restrictions](mode-sets.md#platform-restrictions)), a top-level manifest field that only *narrows* the allowed values of an
 existing mode set at resolution time — it cannot add, remove, or retarget a mode value, or declare
 a new axis.

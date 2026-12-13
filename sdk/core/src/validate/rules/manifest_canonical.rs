@@ -422,11 +422,19 @@ pub struct Rule014;
 /// `modeSetRestrictions` `allowed` list names modes too.
 pub fn mode_value_diagnostics(applied: &TokenGraph, manifest: &Value) -> Vec<Diagnostic> {
     let mut out = Vec::new();
+    // The graph keeps a same-named inline and catalog mode set side by side; the first one is the
+    // set `find` (cascade, restrictions) sees, so a name is judged once.
+    let mut seen = std::collections::HashSet::new();
+    let sets: Vec<&crate::graph::ModeSetRecord> = applied
+        .mode_sets
+        .iter()
+        .filter(|s| seen.insert(s.name.as_str()))
+        .collect();
     let mut check_name = |name: &Value, path: String, target: Option<&str>| {
         let Some(obj) = name.as_object() else {
             return;
         };
-        for set in &applied.mode_sets {
+        for set in &sets {
             let Some(mode) = obj.get(&set.name).and_then(Value::as_str) else {
                 continue;
             };
@@ -825,6 +833,52 @@ mod tests {
         let shadow = r.diagnostics.iter().find(|d| d.code == "shadows").unwrap();
         assert_eq!(shadow.severity, Severity::Info);
         assert_eq!(shadow.target.as_deref(), Some("button"));
+    }
+
+    #[test]
+    fn a_name_is_judged_once_when_the_graph_holds_two_same_named_mode_sets() {
+        use crate::graph::ModeSetRecord;
+        let (mut g, m) = load(&root().join("invalid/mode-value-outside-set"));
+        let set = |file: &str| ModeSetRecord {
+            file: PathBuf::from(file),
+            name: "interfaceLevel".into(),
+            modes: vec!["base".into(), "elevated".into()],
+            default_mode: "base".into(),
+        };
+        g.mode_sets.push(set("inline.json"));
+        g.mode_sets.push(set("catalog.json"));
+        let mut applied = g.clone();
+        applied.apply_platform_manifest(&m).unwrap();
+        let d = super::mode_value_diagnostics(&applied, &m);
+        assert_eq!(d.len(), 1, "{d:?}");
+        assert_eq!(
+            d[0].instance_path.as_deref(),
+            Some("/extensions/tokens/0/name/interfaceLevel")
+        );
+        assert_eq!(canonical_diagnostics(&g, &m).len(), 1);
+    }
+
+    #[test]
+    fn diagnostic_paths_name_the_set_key() {
+        for (case, path) in [
+            (
+                "invalid/mode-value-outside-set",
+                "/extensions/tokens/0/name/interfaceLevel",
+            ),
+            (
+                "invalid/rename-to-mode-outside-set",
+                "/overrides/0/name/interfaceLevel",
+            ),
+            (
+                "invalid/restriction-outside-set",
+                "/modeSetRestrictions/interfaceLevel/allowed/1",
+            ),
+        ] {
+            let (g, m) = load(&root().join(case));
+            let d = canonical_diagnostics(&g, &m);
+            assert_eq!(d.len(), 1, "{case}: {d:?}");
+            assert_eq!(d[0].instance_path.as_deref(), Some(path), "{case}");
+        }
     }
 
     #[test]
