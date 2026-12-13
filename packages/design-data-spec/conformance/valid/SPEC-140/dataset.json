@@ -1,0 +1,26 @@
+{
+  "tokens": [],
+  "visuals": [
+    {
+      "component": "button",
+      "root": "root",
+      "sizeScale": {
+        "m": 100
+      },
+      "parts": {
+        "root": {
+          "kind": "box",
+          "children": ["icon"]
+        },
+        "icon": {
+          "kind": "icon",
+          "icon": {
+            "set": "ui",
+            "name": "checkmark",
+            "content": true
+          }
+        }
+      }
+    }
+  ]
+}

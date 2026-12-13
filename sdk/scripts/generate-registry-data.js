@@ -116,6 +116,10 @@ const behaviorRegistries = [
   ["RELATION_ROLES_JSON", "relation-roles"],
   ["EXEMPTION_REASONS_JSON", "exemption-reasons"],
   ["BEHAVIOR_EXEMPTIONS_JSON", "behavior-exemptions"],
+  // Closed vocabularies a schema used to enumerate (SPEC-138..140): registry terms, so a dataset may add one.
+  ["KEYBOARD_KEYS_JSON", "keyboard-keys"],
+  ["GUIDELINE_CATEGORIES_JSON", "guideline-categories"],
+  ["ICON_SETS_JSON", "icon-sets"],
 ];
 for (const [constName, stem] of behaviorRegistries) {
   const p = join(repoRoot, `packages/design-data/registry/${stem}.json`);

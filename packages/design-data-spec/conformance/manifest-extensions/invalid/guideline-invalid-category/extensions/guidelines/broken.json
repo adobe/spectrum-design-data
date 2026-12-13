@@ -2,6 +2,6 @@
   "$id": "https://example.com/guidelines/broken",
   "name": "broken",
   "title": "Broken",
-  "category": "not-a-real-category",
+  "category": 42,
   "documentBlocks": [{ "type": "purpose", "content": "..." }]
 }

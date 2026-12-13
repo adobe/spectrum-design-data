@@ -154,6 +154,13 @@ test("design-data-guideline-list filters by category", async (t) => {
   t.true(result.guidelines.every((g) => g.category === "designing"));
 });
 
+test("design-data-guideline-list does not close the category filter to four names", (t) => {
+  const tool = createDesignDataTools().find(
+    (x) => x.name === "design-data-guideline-list",
+  );
+  t.is(tool.inputSchema.properties.category.enum, undefined);
+});
+
 test("design-data-guideline-list total matches guidelines length", async (t) => {
   const tools = Object.fromEntries(
     createDesignDataTools().map((tool) => [tool.name, tool]),

@@ -1,0 +1,20 @@
+{
+  "tokens": [],
+  "behaviorBindings": [
+    {
+      "platform": "web",
+      "capabilities": ["keyboard"],
+      "roles": {
+        "switch": {
+          "keyboard": [
+            {
+              "key": "Space",
+              "down": "press-start",
+              "up": "press-end"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
