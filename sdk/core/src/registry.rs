@@ -812,6 +812,80 @@ impl RegistryData {
         r
     }
 
+    /// A copy of this vocabulary with `terms` (full registry value records, see
+    /// `registry-value.json` `$defs/value`) added to the registry `registry`, named by registry
+    /// file stem (`"states"`) or field name (`"state"`). Both spellings of the registry gain the
+    /// term. Beyond ids and aliases the copy carries `tokenName`, state `precedence`, anatomy
+    /// `standaloneScope` and aliases, and `deprecated` for property terms.
+    ///
+    /// A term whose id (or alias) the registry already holds is skipped: the foundation record
+    /// wins and nothing of the duplicate is applied. An unknown registry name, or a term without
+    /// a string `id`, is an error.
+    pub fn with_extra_terms(&self, registry: &str, terms: &[Value]) -> Result<Self, String> {
+        let Some(base) = self.registries.get(registry) else {
+            return Err(format!("unknown registry \"{registry}\""));
+        };
+        let keys: Vec<String> = self
+            .registries
+            .iter()
+            .filter(|(_, set)| *set == base)
+            .map(|(k, _)| k.clone())
+            .collect();
+        let mut out = self.clone();
+        for term in terms {
+            let Some(id) = term.get("id").and_then(Value::as_str) else {
+                return Err(format!(
+                    "a term for registry \"{registry}\" has no string `id`"
+                ));
+            };
+            if base.contains(id) {
+                continue;
+            }
+            let aliases: Vec<&str> = term
+                .get("aliases")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .collect();
+            let anatomy = keys.iter().any(|k| k == "anatomy-terms");
+            for key in &keys {
+                let set = out.registries.entry(key.clone()).or_default();
+                set.insert(id.to_string());
+                if !anatomy {
+                    set.extend(aliases.iter().map(|a| (*a).to_string()));
+                }
+                if let Some(name) = term.get("tokenName").and_then(Value::as_str) {
+                    out.token_names
+                        .entry(key.clone())
+                        .or_default()
+                        .insert(id.to_string(), name.to_string());
+                }
+            }
+            if anatomy {
+                for a in &aliases {
+                    out.anatomy_aliases.insert((*a).to_string(), id.to_string());
+                }
+                if term.get("standaloneScope").and_then(Value::as_bool) == Some(true) {
+                    out.anatomy_standalone_scope.insert(id.to_string());
+                }
+            }
+            if let Some(p) = term.get("precedence").and_then(Value::as_u64) {
+                if keys.iter().any(|k| k == "states") {
+                    for name in std::iter::once(id).chain(aliases.iter().copied()) {
+                        out.state_precedence.insert(name.to_string(), p as u32);
+                    }
+                }
+            }
+            if term.get("deprecated").and_then(Value::as_bool) == Some(true)
+                && keys.iter().any(|k| k == "property-terms")
+            {
+                out.deprecated_properties.insert(id.to_string());
+            }
+        }
+        Ok(out)
+    }
+
     /// Look up the vocabulary set for a name-object field.
     /// Returns `None` for fields without a registry (e.g. mode-set fields).
     pub fn for_field(&self, field: &str) -> Option<&HashSet<String>> {
@@ -1045,5 +1119,40 @@ mod tests {
         assert!(!fields.contains(&"colorScheme"));
         assert!(!fields.contains(&"scale"));
         assert!(!fields.contains(&"contrast"));
+    }
+
+    #[test]
+    fn with_extra_terms_adds_both_spellings_aliases_and_precedence() {
+        let terms = [serde_json::json!(
+            {"id": "long-pressed", "label": "L", "aliases": ["held"], "precedence": 77}
+        )];
+        let r = RegistryData::embedded()
+            .with_extra_terms("states", &terms)
+            .unwrap();
+        for key in ["states", "state"] {
+            let set = r.for_field(key).unwrap();
+            assert!(set.contains("long-pressed") && set.contains("held"));
+        }
+        assert_eq!(r.state_precedence("held"), Some(77));
+        assert!(!RegistryData::embedded()
+            .for_field("state")
+            .unwrap()
+            .contains("held"));
+    }
+
+    #[test]
+    fn with_extra_terms_rejects_unknown_registry_and_keeps_foundation_duplicates() {
+        let e = RegistryData::embedded()
+            .with_extra_terms("nope", &[])
+            .unwrap_err();
+        assert!(e.contains("unknown registry \"nope\""));
+        let dup = [serde_json::json!({"id": "hover", "label": "H", "precedence": 1})];
+        let r = RegistryData::embedded()
+            .with_extra_terms("states", &dup)
+            .unwrap();
+        assert_eq!(
+            r.state_precedence("hover"),
+            RegistryData::embedded().state_precedence("hover")
+        );
     }
 }

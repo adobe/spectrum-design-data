@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/registry-extension.json",
+  "title": "Registry Extension",
+  "description": "Terms a platform manifest adds to one registry. The file name (without .json) names the registry, e.g. extensions/registry/states.json adds to the states registry.",
+  "type": "object",
+  "required": ["values"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri"
+    },
+    "description": {
+      "type": "string",
+      "description": "Why the platform adds these terms"
+    },
+    "values": {
+      "type": "array",
+      "description": "Full registry term records, the same shape as an entry of a foundation registry file",
+      "minItems": 1,
+      "items": {
+        "$ref": "registry-value.json#/$defs/value"
+      }
+    }
+  }
+}

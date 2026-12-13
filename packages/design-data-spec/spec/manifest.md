@@ -111,7 +111,7 @@ Each override object **MUST** include enough information to identify a target to
 
 #### Application order
 
-**NORMATIVE:** An implementation **MUST** apply a manifest in this order: `include`, then `includeNames`, then `exclude`, then `overrides` (an entry's `value`, `$ref` and `name` together, entries in file order), then `extensions` tokens. Overrides apply before the other `extensions` and the platform records that follow them: components, implementations, visuals, platform extensions, relationships and deviations. Overrides therefore see only tokens that survived `include`, `includeNames` and `exclude`, and a token removed by `exclude` is not restored by an override that targets it.
+**NORMATIVE:** An implementation **MUST** apply a manifest in this order: `include`, then `includeNames`, then `exclude`, then `overrides` (an entry's `value`, `$ref` and `name` together, entries in file order), then `extensions` tokens. The `extensions` registry terms are applied before all of these. Overrides apply before the other `extensions` and the platform records that follow them: components, implementations, visuals, platform extensions, relationships and deviations. Overrides therefore see only tokens that survived `include`, `includeNames` and `exclude`, and a token removed by `exclude` is not restored by an override that targets it.
 
 **NORMATIVE:** An `overrides` entry whose target matches no token at that point has no effect. A validator **SHOULD** report it as a warning (SPEC-132 `manifest-override-matches-a-token`), most often a target that `exclude` or `includeNames` removed.
 
@@ -264,6 +264,7 @@ extensions/
   implementations/       <component>.json      one component's implementation rows
   visuals/               <component>.json      one visual recipe per file
   deviations/            <component>.json      one component's deviations
+  registry/              <registry>.json       terms added to the registry the file names
 ```
 
 **NORMATIVE:** Each subdirectory is discovered by a recursive glob for `*.json` files (for
@@ -305,6 +306,8 @@ load time — this is enforced reference-SDK behavior, not an aspirational goal:
 * **`implementations/`** → `implementation-mapping.schema.json` (see
   [`extensions/implementations/`](#extensionsimplementations) below)
 * **`tokens/`** → `cascade-file.schema.json` (see above)
+* **`registry/`** → `registry-extension.schema.json` (see
+  [`extensions/registry/`](#extensionsregistry) below)
 * **`deviations/`** → `platform-deviation.schema.json` (see
   [`extensions/deviations/`](#extensionsdeviations) below)
 
@@ -378,14 +381,53 @@ Contrast with `modeSetRestrictions` ([Mode Sets — Platform restrictions](mode-
 existing mode set at resolution time — it cannot add, remove, or retarget a mode value, or declare
 a new axis.
 
+#### `extensions/registry/`
+
+Terms the platform **adds** to a foundation registry. **NORMATIVE:** each file **MUST** validate
+against `registry-extension.schema.json`: an object whose `values` array holds full registry term
+records (the shape of an entry in a foundation registry file, `registry-value.json`
+`$defs/value`, so `id` and `label` are required). The file name without `.json` names the
+registry (`states.json` adds to the states registry; a field name such as `state.json` names the
+same registry). A name that is not a registry the implementation knows is a manifest error, and
+so is a term that fails the schema. Files naming one registry are concatenated in sorted path
+order.
+
+**NORMATIVE:** An added term is part of the registry for the rest of the manifest and for
+validation of the applied graph: a token, a component or a `platform-extensions/` `termId` **MAY**
+use it, and an id that is in neither the foundation registry nor this directory is still
+rejected with the same message as before. The foundation registry file is not changed. A term
+whose `id` (or an alias of it) the foundation registry already holds is not added: the
+foundation record is kept whole and the duplicate has no effect. Whether such a duplicate is an
+error is left to a later revision; a manifest author **SHOULD NOT** rely on it being accepted.
+
+Worked example. `extensions/registry/states.json`:
+
+```json
+{
+  "values": [{ "id": "long-pressed", "label": "Long pressed", "aliases": ["held"] }]
+}
+```
+
+adds `long-pressed` (and its alias `held`) to the states registry. A
+`platform-extensions/ios-states.json` with `extends: "states"` and
+`{ "termId": "long-pressed", "platformTerm": "longPress" }` then validates, where without the
+registry file it fails with "termId "long-pressed" … does not exist".
+
+**NORMATIVE:** `extensions/registry/` is applied first, before `include`, `includeNames`,
+`exclude` and `overrides`, and so before everything in [Application order](#application-order)
+that follows (extension tokens, components, implementations, visuals, fields, mode-sets,
+platform extensions, guidelines, relationships, deviations). Every later step, and validation of
+the applied graph, sees the registry already completed by the manifest's terms.
+
 #### `extensions/platform-extensions/`
 
 Platform terminology annotations for **existing** registry entries or mode-set values (for
 example, platform-specific state or contrast names). **NORMATIVE:** each file **MUST**
 validate against `platform-extension.json`. `extends` **MUST** name a foundation registry
 (by field name or registry-file basename) or an active mode set. Every `termId` **MUST**
-exist in that registry or the mode set's `modes`, after applying the manifest's mode-set
-edits. This mechanism annotates existing ids and modes; it does **NOT** introduce new ones.
+exist in that registry (including the terms [`extensions/registry/`](#extensionsregistry) adds) or
+the mode set's `modes`, after applying the manifest's mode-set edits. This mechanism annotates
+existing ids and modes; it does **NOT** introduce new ones.
 
 #### `extensions/implementations/`
 

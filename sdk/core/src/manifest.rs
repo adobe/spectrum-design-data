@@ -517,6 +517,7 @@ fn build_extensions_value(
         .chain(std::iter::once("mode-sets"))
         .chain(std::iter::once("visuals"))
         .chain(std::iter::once("deviations"))
+        .chain(std::iter::once("registry"))
         .collect();
     for entry in std::fs::read_dir(&ext_root)? {
         let entry = entry?;
@@ -671,6 +672,41 @@ fn build_extensions_value(
         }
         if !items.is_empty() {
             out.insert("deviations".to_string(), Value::Array(items));
+        }
+    }
+
+    // registry/ — `<registry>.json` holds full term records for the registry the file
+    // name names (`states.json` adds to the states registry). Terms of files naming one
+    // registry are concatenated in sorted path order under that registry's name.
+    let registry_dir = ext_root.join("registry");
+    if registry_dir.is_dir() {
+        let schema = schema_dir.join("registry-extension.schema.json");
+        let mut by_registry = Map::new();
+        for f in discover_json_files(&registry_dir)? {
+            let text = std::fs::read_to_string(&f).map_err(|e| {
+                CoreError::ParseError(format!(
+                    "failed to read extension fragment {}: {e}",
+                    f.display()
+                ))
+            })?;
+            let doc: Value = serde_json::from_str(&text).map_err(|e| {
+                CoreError::ParseError(format!(
+                    "failed to parse extension fragment {}: {e}",
+                    f.display()
+                ))
+            })?;
+            check_fragment(&f, &doc, &schema)?;
+            let stem = f.file_stem().and_then(|s| s.to_str()).unwrap_or_default();
+            let terms = doc.get("values").and_then(Value::as_array).cloned();
+            let slot = by_registry
+                .entry(stem.to_string())
+                .or_insert_with(|| Value::Array(Vec::new()));
+            if let (Some(acc), Some(terms)) = (slot.as_array_mut(), terms) {
+                acc.extend(terms);
+            }
+        }
+        if !by_registry.is_empty() {
+            out.insert("registry".to_string(), Value::Object(by_registry));
         }
     }
 

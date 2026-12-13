@@ -1907,6 +1907,40 @@ mod manifest_extensions_behavior {
                 }
             }
 
+            if let Some(by_registry) = expected.get("registryTerms").and_then(|v| v.as_object()) {
+                for (registry, ids) in by_registry {
+                    for id in ids
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .filter_map(|v| v.as_str())
+                    {
+                        if !graph
+                            .registry()
+                            .for_field(registry)
+                            .is_some_and(|r| r.contains(id))
+                        {
+                            failures.push(format!(
+                                "{case}: expected registry {registry:?} to hold term {id:?}"
+                            ));
+                        }
+                    }
+                }
+            }
+            if let Some(by_id) = expected
+                .get("registryStatePrecedence")
+                .and_then(|v| v.as_object())
+            {
+                for (id, want) in by_id {
+                    let got = graph.registry().state_precedence(id);
+                    if got.map(u64::from) != want.as_u64() {
+                        failures.push(format!(
+                            "{case}: state {id:?} precedence expected {want}, got {got:?}"
+                        ));
+                    }
+                }
+            }
+
             if let Some(present) = expected
                 .get("componentOptionExtensions")
                 .and_then(|p| p.get("present"))
