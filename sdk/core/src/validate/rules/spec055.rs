@@ -32,6 +32,7 @@ impl ValidationRule for Rule {
 
     fn validate(&self, ctx: &ValidationContext<'_>) -> Vec<Diagnostic> {
         let mut out = Vec::new();
+        let mut anchors = None;
 
         for rel in &ctx.graph.relationships {
             let Some(target) = rel.raw.get("$ref").and_then(|v| v.as_str()) else {
@@ -41,10 +42,12 @@ impl ValidationRule for Rule {
             // target too — once every member of a mode-set group has been
             // migrated to CTRs, the group id only survives as `setUuid` on
             // sibling CTRs (see graph.rs's concept_id_index for the equivalent
-            // token-side precedent). Checked only when no token matches: it scans
-            // every relationship.
+            // token-side precedent). Checked only when no token matches, against a
+            // set built once.
             let resolves = ctx.graph.resolve_alias_key(target).is_some()
-                || ctx.graph.relationship_target_exists(target);
+                || anchors
+                    .get_or_insert_with(|| ctx.graph.relationship_anchors())
+                    .contains(target);
             if !resolves {
                 out.push(Diagnostic {
                     file: rel.file.clone(),
