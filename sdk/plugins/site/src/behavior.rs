@@ -60,7 +60,11 @@ pub fn behavior_files(
             sources.push((platform.clone(), v.clone()));
         }
     }
-    let registry = RegistryData::embedded();
+    let registry = src.behaviors.parent().map_or_else(
+        || RegistryData::embedded_arc().clone(),
+        |d| RegistryData::for_dataset(d).0,
+    );
+    let registry = &*registry;
     let pattern_records = TokenGraph::load_spec_behavior_patterns(&src.behaviors.join("patterns"))
         .map_err(|e| e.to_string())?;
     let patterns: Vec<Value> = pattern_records.iter().map(|p| p.raw.clone()).collect();

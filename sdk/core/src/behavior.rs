@@ -1998,7 +1998,11 @@ fn run_dir_impl(
             )));
         }
     }
-    let registry = RegistryData::embedded();
+    let registry = behaviors_dir.parent().map_or_else(
+        || RegistryData::embedded_arc().clone(),
+        |d| RegistryData::for_dataset(d).0,
+    );
+    let registry = &*registry;
     let component_caps = match platform.and_then(|p| bindings.get(p)) {
         Some(file) => capabilities_of(file, capabilities),
         None => capabilities.clone(),

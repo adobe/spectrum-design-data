@@ -230,6 +230,9 @@ pub struct TokenGraph {
     /// Registry vocabulary the validation rules and the crosswalk check read. Read through
     /// [`Self::registry`], replaced through [`Self::set_registry`].
     registry: RegistryHandle,
+    /// Warnings from loading the dataset's `registry/` folder: one per registry that fell back
+    /// to this CLI's embedded copy. Empty when the graph carries the embedded vocabulary.
+    pub registry_warnings: Vec<String>,
     pub tokens: HashMap<String, TokenRecord>,
     pub mode_sets: Vec<ModeSetRecord>,
     pub components: Vec<ComponentRecord>,
@@ -322,8 +325,23 @@ impl TokenGraph {
     }
 
     /// Replace the registry vocabulary.
+    ///
+    /// A graph carries the embedded vocabulary until this is called, and every rule reads the
+    /// vocabulary through [`Self::registry`]. Whoever builds a registry from a dataset must call
+    /// this right after loading (or use [`Self::load_dataset_registry`]); otherwise rules keep
+    /// seeing the embedded terms and ignore the dataset's own.
     pub fn set_registry(&mut self, registry: std::sync::Arc<RegistryData>) {
         self.registry = RegistryHandle(registry);
+    }
+
+    /// Build the registry vocabulary from the `registry/` folder next to a `tokens/` root
+    /// (`<dataset>/tokens` and `<dataset>/registry`) and install it with [`Self::set_registry`].
+    /// A root not named `tokens`, or a dataset without that folder, keeps the embedded
+    /// vocabulary. See [`RegistryData::from_dataset_dir`] for the per-registry fallback.
+    pub fn load_dataset_registry(&mut self, root: &Path) {
+        let (registry, warnings) = RegistryData::for_tokens_root(root);
+        self.set_registry(registry);
+        self.registry_warnings = warnings;
     }
 
     /// Load sidecar name maps from a directory of `*.json` files.
@@ -515,6 +533,7 @@ impl TokenGraph {
             _ => HashMap::new(),
         };
         let mut g = TokenGraph::default();
+        g.load_dataset_registry(root);
         for path in discover_json_files(root)? {
             let text = std::fs::read_to_string(&path)?;
             let value: Value = serde_json::from_str(&text)?;
@@ -709,6 +728,7 @@ impl TokenGraph {
         }
         Self {
             registry: RegistryHandle::default(),
+            registry_warnings: Vec::new(),
             tokens,
             mode_sets: Vec::new(),
             components: Vec::new(),
@@ -759,6 +779,7 @@ impl TokenGraph {
         }
         let mut graph = Self {
             registry: RegistryHandle::default(),
+            registry_warnings: Vec::new(),
             tokens,
             mode_sets: Vec::new(),
             components: Vec::new(),
