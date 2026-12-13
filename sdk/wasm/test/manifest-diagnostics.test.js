@@ -169,10 +169,20 @@ test("applyPlatform still throws a string-bearing error on a bad manifest", (t) 
 test("applyPlatformChecked returns the failure and leaves the dataset unchanged", (t) => {
   const ds = foundation();
   try {
+    const before = {
+      count: ds.tokenCount(),
+      value: ds.resolveReference("{button-background-color}", {}).value,
+    };
     const r = ds.applyPlatformChecked(collidingRename);
     t.true(r.error.includes("MANIFEST-013"));
     t.deepEqual(codes(r.diagnostics), ["MANIFEST-013"]);
     t.deepEqual(r.modeSetRestrictions, {});
+    t.is(ds.tokenCount(), before.count);
+    t.is(
+      ds.resolveReference("{button-background-color}", {}).value,
+      before.value,
+    );
+    t.is(ds.query("component=button").length, 2);
   } finally {
     ds.free();
   }
@@ -188,19 +198,24 @@ test("applyPlatformChecked applies a good manifest and reports its warnings", (t
     );
     t.is(r.error, undefined);
     t.deepEqual(codes(r.diagnostics), ["MANIFEST-010"]);
-    const ok = ds.applyPlatformChecked(
+  } finally {
+    ds.free();
+  }
+  const ds2 = foundation();
+  try {
+    const ok = ds2.applyPlatformChecked(
       manifest({
         overrides: [{ target: "u-btn-bg", value: "#bbb", reason: "r" }],
       }),
     );
     t.deepEqual(ok.diagnostics, []);
     t.is(
-      ds.query("component=button").find((x) => x.raw.uuid === "u-btn-bg").raw
+      ds2.query("component=button").find((x) => x.raw.uuid === "u-btn-bg").raw
         .value,
       "#bbb",
     );
   } finally {
-    ds.free();
+    ds2.free();
   }
 });
 
@@ -221,4 +236,94 @@ test("after applyPlatformChecked, query returns the applied records with provena
   } finally {
     ds.free();
   }
+});
+
+const rename = manifest({
+  overrides: [
+    {
+      target: "u-btn-bg",
+      name: {
+        property: "background-color",
+        component: "button",
+        variant: "accent",
+      },
+      reason: "r",
+    },
+  ],
+});
+const oldName = "{button-background-color}";
+
+for (const method of ["applyPlatform", "applyPlatformChecked"]) {
+  test(`${method} drops the old legacy name from resolveReference after a rename`, (t) => {
+    const ds = foundation();
+    try {
+      t.is(ds.resolveReference(oldName, {}).value, "#aaa");
+      ds[method](rename);
+      t.is(ds.resolveReference(oldName, {}), undefined);
+    } finally {
+      ds.free();
+    }
+  });
+}
+
+test("diagnoseManifest on a dataset with a platform applied is one clear error", (t) => {
+  const ds = foundation();
+  try {
+    const m = manifest({
+      overrides: [{ target: "u-btn-bg", value: "#bbb", reason: "r" }],
+    });
+    ds.applyPlatform(m);
+    const d = ds.diagnoseManifest(m);
+    t.deepEqual(codes(d), ["platform-applied"]);
+    t.is(d[0].severity, "error");
+  } finally {
+    ds.free();
+  }
+});
+
+test("applyPlatformChecked refuses a second apply with an error", (t) => {
+  const ds = foundation();
+  try {
+    const m = manifest({
+      overrides: [{ target: "u-btn-bg", value: "#bbb", reason: "r" }],
+    });
+    t.is(ds.applyPlatformChecked(m).error, undefined);
+    const r = ds.applyPlatformChecked(m);
+    t.truthy(r.error);
+    t.deepEqual(codes(r.diagnostics), ["platform-applied"]);
+  } finally {
+    ds.free();
+  }
+});
+
+for (const bad of [null, 5, "x", []]) {
+  test(`a non-object manifest (${JSON.stringify(bad)}) is an error, not clean`, (t) => {
+    const ds = foundation();
+    try {
+      const d = ds.diagnoseManifest(bad);
+      t.is(d.length, 1);
+      t.is(d[0].severity, "error");
+      const r = ds.applyPlatformChecked(bad);
+      t.truthy(r.error);
+      t.is(r.diagnostics.length, 1);
+    } finally {
+      ds.free();
+    }
+  });
+}
+
+test("the pin message does not mention project files", (t) => {
+  const [d] = diagnose(manifest({}), "2.0.0");
+  t.is(d.code, "MANIFEST-002");
+  t.false(/design-data\.toml|\[source\]/.test(d.message));
+  t.true(d.message.includes("2.0.0"));
+});
+
+test("the generated types narrow severity", async (t) => {
+  const { readFile } = await import("node:fs/promises");
+  const dts = await readFile(
+    new URL("../pkg/node/design_data_wasm.d.ts", import.meta.url),
+    "utf8",
+  );
+  t.true(dts.includes('severity: "error" | "warning" | "info"'));
 });

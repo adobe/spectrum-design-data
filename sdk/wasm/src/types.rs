@@ -529,7 +529,7 @@ impl From<design_data_core::report::ValidationReport> for ValidationResult {
 pub struct ManifestDiagnostic {
     /// `MANIFEST-001`..`MANIFEST-013`, `SPEC-082`, `SPEC-132`, `SPEC-133` or `shadows`.
     pub code: String,
-    /// `error`, `warning` or `info`.
+    #[tsify(type = "\"error\" | \"warning\" | \"info\"")]
     pub severity: String,
     pub message: String,
     /// The token, component or artifact the finding is about.
