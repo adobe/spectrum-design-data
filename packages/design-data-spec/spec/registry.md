@@ -68,7 +68,7 @@ Validates the `category` field on component declarations.
 
 ## ID scoping
 
-`keyboard-keys.json` (the key names a binding or key vector may use; SPEC-138), `guideline-categories.json` (a guideline's `category`; SPEC-139) and `icon-sets.json` (the `icon.set` of a recipe icon part; SPEC-140) are open vocabularies: the schema accepts any string and the rule checks it against the registry, so a dataset adds a term by registering it. They are not name-object fields.
+`keyboard-keys.json` (the key names a binding or key vector may use; SPEC-138), `guideline-categories.json` (a guideline's `category`; SPEC-139) and `icon-sets.json` (the `icon.set` of a recipe icon part; SPEC-140) are open vocabularies: the schema accepts any string and the rule checks it against the registry, so a dataset adds a term by registering it. Like every registry, they accept a deprecated or aliased term as legal. They are not name-object fields.
 
 Registry IDs are scoped to their registry. The same ID **MAY** appear in multiple registries when the same word is a valid term in each registry's distinct validation context. For example, `actions` is a legitimate anatomy term (a group of action controls within a list item) and also a component category — these are unrelated concepts that happen to share a label.
 

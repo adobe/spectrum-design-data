@@ -150,9 +150,7 @@ generated += `\npub(crate) const FIELD_ADVISORY_FIELDS: &[&str] = &[${advisoryFi
 // and strict) so for_field() works for any field with a vocabulary.
 // Registry stems (file basenames) the generated maps read, for RegistryData::source_names().
 const stemOf = (constName) =>
-  [...uniqueRegistries.keys(), ...extraConsts.map(([c]) => c)].includes(
-    constName,
-  )
+  [...uniqueRegistries.keys(), ...extraConsts.map(([c]) => c)].includes(constName)
     ? (extraConsts.find(([c]) => c === constName)?.[1] ??
       basename(uniqueRegistries.get(constName), ".json"))
     : null;
