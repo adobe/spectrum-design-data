@@ -2113,4 +2113,33 @@ mod tests {
             diffs
         );
     }
+
+    mod non_embedded {
+        fn icon_graph() -> crate::graph::TokenGraph {
+            let mut g = crate::graph::TokenGraph::from_pairs(vec![(
+                "t".into(),
+                std::path::PathBuf::from("t.json"),
+                serde_json::json!({
+                    "name": {"icon": "zz-ic", "property": "size-100"},
+                    "value": "1px",
+                    "uuid": "11111111-1111-4111-8111-111111111111"
+                }),
+            )]);
+            g.set_registry(crate::registry::test_registry_with(
+                "icon-terms",
+                serde_json::json!({"id": "zz-ic", "tokenName": "zz-icon-long"}),
+            ));
+            g
+        }
+
+        #[test]
+        fn graph_output_keys_read_the_graph_registry() {
+            let (map, _) = super::convert_graph(&icon_graph()).unwrap();
+            assert!(
+                map.contains_key("zz-icon-long-size-100"),
+                "{:?}",
+                map.keys()
+            );
+        }
+    }
 }

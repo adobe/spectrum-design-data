@@ -11,9 +11,12 @@ dataset the result is byte-identical to the embedded copy. `behavior graph`, `be
 behavior pages and the authoring classification step read the same dataset vocabulary. The wasm
 build stays embedded-only.
 
-What a user sees: a dataset's `registry/` files are now read, so a term a dataset adds stops being
-flagged. Every command that loads a dataset (`validate`, `status`, `spec-sheet`, `behavior test`,
-`behavior graph`, `dump-legacy-keys`, `migrate legacy-output`, the TUI) prints one `warning:` line
-on stderr per registry that fell back (missing, invalid, empty or not the registry shape), or one
-line for an empty folder; stdout is unchanged. Legacy keys, spec sheets and the state diagram read
-the dataset registry too. The CLI is now 0.64.0.
+What a user sees:
+
+- A dataset's `registry/` files are read, so a term a dataset adds stops being flagged, and legacy
+  keys, spec sheets and the state diagram use that vocabulary too.
+- A registry that fell back to the embedded copy (missing, invalid, empty or not the registry shape)
+  prints one `warning:` line on stderr from every command that loads a dataset (`validate`,
+  `status`, `spec-sheet`, `behavior test`, `behavior graph`, `dump-legacy-keys`,
+  `migrate legacy-output`, the TUI). stdout is unchanged.
+- The command-line tool is now version 0.64.0.

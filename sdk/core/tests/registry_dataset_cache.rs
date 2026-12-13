@@ -24,7 +24,7 @@ fn cache_hit_carries_the_dataset_registry() {
     std::fs::create_dir_all(&tokens).unwrap();
     std::fs::write(
         tokens.join("t.json"),
-        r#"[{"uuid":"11111111-1111-4111-8111-111111111111","name":{"property":"width","size":"zz-new"},"value":"1px"}]"#,
+        r#"[{"uuid":"11111111-1111-4111-8111-111111111111","name":{"property":"width","size":"zz-new"},"value":"1px"},{"uuid":"22222222-2222-4222-8222-222222222222","name":{"icon":"add","property":"size-100"},"value":"1px"}]"#,
     )
     .unwrap();
     let reg = tmp.path().join("registry");
@@ -42,6 +42,7 @@ fn cache_hit_carries_the_dataset_registry() {
         .for_field("size")
         .unwrap()
         .contains("zz-new"));
+    assert!(first.resolve_alias_key("add-icon-size-100").is_some());
     // The cache key covers tokens, not registry/: the next load is a hit.
     let p = reg.join("sizes.json");
     let mut v: serde_json::Value =
@@ -51,7 +52,19 @@ fn cache_hit_carries_the_dataset_registry() {
         .unwrap()
         .push(serde_json::json!({"id": "zz-new"}));
     std::fs::write(&p, serde_json::to_string(&v).unwrap()).unwrap();
+    let p = reg.join("icon-terms.json");
+    let mut v: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&p).unwrap()).unwrap();
+    for e in v["values"].as_array_mut().unwrap() {
+        if e["id"] == "add" {
+            e["tokenName"] = serde_json::json!("add-ZZ");
+        }
+    }
+    std::fs::write(&p, serde_json::to_string(&v).unwrap()).unwrap();
     let hit = TokenGraph::open_cached(&tokens).unwrap();
     std::env::remove_var("DESIGN_DATA_CACHE_DIR");
     assert!(hit.registry().for_field("size").unwrap().contains("zz-new"));
+    // The legacy-name index follows the dataset registry on a hit, as it does on a cold load.
+    assert!(hit.resolve_alias_key("add-ZZ-size-100").is_some());
+    assert!(hit.resolve_alias_key("add-icon-size-100").is_none());
 }

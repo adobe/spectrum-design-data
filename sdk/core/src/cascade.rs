@@ -1308,4 +1308,33 @@ mod tests {
             Some("elevated")
         );
     }
+
+    mod non_embedded {
+        use super::*;
+
+        fn icon_graph() -> crate::graph::TokenGraph {
+            let mut g = crate::graph::TokenGraph::from_pairs(vec![(
+                "t".into(),
+                std::path::PathBuf::from("t.json"),
+                serde_json::json!({
+                    "name": {"icon": "zz-ic", "property": "size-100"},
+                    "value": "1px",
+                    "uuid": "11111111-1111-4111-8111-111111111111"
+                }),
+            )]);
+            g.set_registry(crate::registry::test_registry_with(
+                "icon-terms",
+                serde_json::json!({"id": "zz-ic", "tokenName": "zz-icon-long"}),
+            ));
+            g
+        }
+
+        #[test]
+        fn legacy_keys_and_reference_chains_read_the_graph_registry() {
+            let g = icon_graph();
+            assert!(legacy_keys(&g).contains_key("zz-icon-long-size-100"));
+            let ctx = std::collections::HashMap::new();
+            assert!(resolve_reference_in(&g, "zz-icon-long-size-100", &ctx, None).is_some());
+        }
+    }
 }

@@ -778,4 +778,58 @@ mod tests {
         );
         assert_eq!(r.hidden_only[0].collection.as_deref(), Some("Layout"));
     }
+
+    /// `report` names each public variable from the registry it is given: a size whose `tokenName`
+    /// only the dataset registry has matches the designer's name only under that registry.
+    #[test]
+    fn report_reads_the_given_registry() {
+        let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../packages/design-data/registry");
+        let dir = std::env::temp_dir().join(format!("sdd-s4-names-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for e in std::fs::read_dir(&src).unwrap() {
+            let e = e.unwrap();
+            std::fs::copy(e.path(), dir.join(e.file_name())).unwrap();
+        }
+        let sizes = dir.join("sizes.json");
+        let mut v: Value = serde_json::from_str(&std::fs::read_to_string(&sizes).unwrap()).unwrap();
+        v["values"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"id": "zz-sz", "tokenName": "zz-size-long"}));
+        std::fs::write(&sizes, serde_json::to_string(&v).unwrap()).unwrap();
+        let (dataset, warnings) = RegistryData::from_dataset_dir(&dir);
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert!(warnings.is_empty(), "{warnings:?}");
+
+        let meta: VariablesMeta = serde_json::from_value(json!({
+            "variableCollections": {
+                "c1": {"id": "c1", "name": "Layout", "key": "k", "modes": [{"modeId": "m", "name": "Modeless"}], "defaultModeId": "m", "variableIds": ["v1"]},
+                "c2": {"id": "c2", "name": ".Platform scale", "key": "k2", "modes": [{"modeId": "m2", "name": "Desktop"}], "defaultModeId": "m2", "variableIds": ["h1"], "hiddenFromPublishing": true}
+            },
+            "variables": {
+                "v1": {"id": "v1", "name": "Base/Padding/Horizontal/Zz size long", "key": "pubkey", "variableCollectionId": "c1", "resolvedType": "FLOAT", "valuesByMode": {"m": {"type": "VARIABLE_ALIAS", "id": "h1"}}},
+                "h1": {"id": "h1", "name": "platformScale/base-padding-horizontal-zz-sz", "key": "hk1", "variableCollectionId": "c2", "resolvedType": "FLOAT", "valuesByMode": {"m2": 8}, "hiddenFromPublishing": true}
+            }
+        }))
+        .unwrap();
+        let mut sources = HashMap::new();
+        sources.insert(
+            "base-padding-horizontal-zz-sz".to_string(),
+            (
+                SourceKind::Token,
+                "u1".to_string(),
+                fields(
+                    json!({"structure": "base", "property": "padding-horizontal", "size": "zz-sz"}),
+                ),
+            ),
+        );
+        let with = report(&meta, &sources, &dataset);
+        let without = report(&meta, &sources, RegistryData::embedded());
+        assert_ne!(with.rows[0].class, without.rows[0].class);
+        assert_eq!(
+            with.rows[0].generated_name.as_deref(),
+            Some("Base/Padding/Horizontal/Zz size long")
+        );
+    }
 }

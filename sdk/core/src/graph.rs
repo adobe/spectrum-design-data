@@ -23,6 +23,8 @@ use crate::CoreError;
 
 static REGISTRY_WARNINGS_TO_STDERR: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(false);
+/// Dedup is per process, not per dataset: a host that loads two datasets with the same warning
+/// text sees it once.
 static REGISTRY_WARNINGS_SEEN: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
 
 /// Make every dataset load print its registry fallback warnings to stderr (the CLI turns this on;
@@ -362,6 +364,9 @@ impl TokenGraph {
     /// seeing the embedded terms and ignore the dataset's own.
     pub fn set_registry(&mut self, registry: std::sync::Arc<RegistryData>) {
         self.registry = RegistryHandle(registry);
+        // The legacy keys expand registry long forms (icon and size `tokenName`s), so the index
+        // built under the previous handle can disagree with this one.
+        self.rebuild_legacy_name_index();
     }
 
     /// Build the registry vocabulary from the `registry/` folder next to a `tokens/` root
@@ -5604,5 +5609,44 @@ mod tests {
             "S2_ChevronSize400.svg"
         );
         assert!(g.icon("workflow", "add", 100).is_some());
+    }
+
+    mod non_embedded {
+        use super::*;
+
+        fn icon_graph() -> crate::graph::TokenGraph {
+            let mut g = crate::graph::TokenGraph::from_pairs(vec![(
+                "t".into(),
+                std::path::PathBuf::from("t.json"),
+                serde_json::json!({
+                    "name": {"icon": "zz-ic", "property": "size-100"},
+                    "value": "1px",
+                    "uuid": "11111111-1111-4111-8111-111111111111"
+                }),
+            )]);
+            g.set_registry(crate::registry::test_registry_with(
+                "icon-terms",
+                serde_json::json!({"id": "zz-ic", "tokenName": "zz-icon-long"}),
+            ));
+            g
+        }
+
+        #[test]
+        fn legacy_name_lookups_read_the_graph_registry() {
+            let g = icon_graph();
+            assert!(g.resolve_alias_key("zz-icon-long-size-100").is_some());
+            assert!(g.resolve_alias_key("zz-ic-size-100").is_none());
+            let manifest = json!({"includeNames": {"tokens": ["zz-icon-long-size-100"]}});
+            let mut kept = g.clone();
+            kept.apply_platform_manifest(&manifest).unwrap();
+            assert_eq!(
+                kept.tokens.len(),
+                1,
+                "includeNames matches the handle's legacy key"
+            );
+            let mut embedded = g.clone();
+            embedded.set_registry(crate::registry::RegistryData::embedded_arc().clone());
+            assert!(embedded.apply_platform_manifest(&manifest).is_err());
+        }
     }
 }
