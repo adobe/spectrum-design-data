@@ -16,6 +16,7 @@
 //! `packages/design-data/fields/` — no Rust changes needed when adding a field.
 
 use std::collections::{HashMap, HashSet};
+use std::path::Path;
 use std::sync::OnceLock;
 
 use serde_json::Value;
@@ -422,6 +423,20 @@ fn reg_text(
     }
 }
 
+/// Why `text` is not a registry this CLI understands, or `None` when it is.
+fn registry_text_problem(text: &str) -> Option<&'static str> {
+    let Ok(v) = serde_json::from_str::<Value>(text) else {
+        return Some("is not valid JSON");
+    };
+    let Some(values) = v.get("values").and_then(Value::as_array) else {
+        return Some("has no `values` array");
+    };
+    let entries_ok = values
+        .iter()
+        .all(|e| e.get("id").and_then(Value::as_str).is_some());
+    (!entries_ok).then_some("has an entry without a string `id`")
+}
+
 impl RegistryData {
     /// Return registry data from the embedded JSON constants in `registry_data.rs`.
     ///
@@ -582,6 +597,65 @@ impl RegistryData {
             .copied()
             .filter(|s| src(s).is_some())
             .collect()
+    }
+
+    /// Build the registry data from a dataset's `registry/` folder, one file per registry
+    /// (`<stem>.json`). Each registry the folder lacks, or whose file is not valid JSON of the
+    /// shape every registry has (an object whose `values` is an array of objects with a string
+    /// `id`), falls back to the embedded copy of that one registry and adds one warning naming
+    /// it. Files whose stem is not in [`RegistryData::source_names`] are ignored.
+    pub fn from_dataset_dir(dir: &Path) -> (Self, Vec<String>) {
+        let mut accepted: HashMap<&'static str, String> = HashMap::new();
+        let mut warnings = Vec::new();
+        for &stem in REGISTRY_SOURCE_STEMS {
+            let path = dir.join(format!("{stem}.json"));
+            let text = match std::fs::read_to_string(&path) {
+                Ok(t) => t,
+                Err(e) => {
+                    let why = if e.kind() == std::io::ErrorKind::NotFound {
+                        "is not in the dataset".to_string()
+                    } else {
+                        format!("could not be read ({e})")
+                    };
+                    warnings.push(format!(
+                        "registry `{stem}` {why}; using this CLI's embedded copy"
+                    ));
+                    continue;
+                }
+            };
+            match registry_text_problem(&text) {
+                None => {
+                    accepted.insert(stem, text);
+                }
+                Some(problem) => warnings.push(format!(
+                    "registry `{stem}` {problem}; using this CLI's embedded copy (a newer CLI may be needed)"
+                )),
+            }
+        }
+        (Self::from_sources(&|s| accepted.get(s).cloned()), warnings)
+    }
+
+    /// The registry vocabulary of the dataset rooted at `root` (the folder holding `registry/`),
+    /// with the fallback warnings of [`RegistryData::from_dataset_dir`]. A dataset without a
+    /// `registry/` folder gets the embedded handle and no warnings.
+    pub fn for_dataset(root: &Path) -> (std::sync::Arc<Self>, Vec<String>) {
+        let dir = root.join("registry");
+        if !dir.is_dir() {
+            return (Self::embedded_arc().clone(), Vec::new());
+        }
+        let (registry, warnings) = Self::from_dataset_dir(&dir);
+        (std::sync::Arc::new(registry), warnings)
+    }
+
+    /// [`RegistryData::for_dataset`] for a `tokens/` root: the dataset is its parent. Any other
+    /// folder name is not a dataset layout and gets the embedded handle.
+    pub fn for_tokens_root(tokens_root: &Path) -> (std::sync::Arc<Self>, Vec<String>) {
+        match tokens_root.parent() {
+            Some(root) if tokens_root.file_name().is_some_and(|n| n == "tokens") => {
+                Self::for_dataset(root)
+            }
+            _ => (Self::embedded_arc().clone(), Vec::new()),
+        }
     }
 
     /// The registries the behavior runner reads: `facets`, `environment` and `capabilities`.

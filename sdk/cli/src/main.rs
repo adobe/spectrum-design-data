@@ -2511,13 +2511,12 @@ fn run_behavior_graph(
     limits.max_states = max_states.unwrap_or(limits.max_states);
     limits.max_depth = max_depth.unwrap_or(limits.max_depth);
     limits.interaction = interaction;
-    let graph = explore(
-        &model,
-        design_data_core::registry::RegistryData::embedded(),
-        &all_capabilities(),
-        limits,
-    )
-    .map_err(|e| miette::miette!("{e}"))?;
+    let registry = dir.parent().map_or_else(
+        || design_data_core::registry::RegistryData::embedded_arc().clone(),
+        |d| design_data_core::registry::RegistryData::for_dataset(d).0,
+    );
+    let graph = explore(&model, &registry, &all_capabilities(), limits)
+        .map_err(|e| miette::miette!("{e}"))?;
     match format {
         GraphFormat::Json => println!(
             "{}",

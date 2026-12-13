@@ -16,7 +16,7 @@
 //! as the default).  Functions load the session, mutate it, and write it
 //! back atomically — no in-process state, safe for CLI one-shot invocations.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
@@ -360,7 +360,8 @@ pub fn step_classification(
         get_session(session_id).ok_or_else(|| format!("session not found: {session_id}"))?;
 
     let catalog = FieldCatalog::embedded();
-    let registry = RegistryData::embedded();
+    let (registry, _) = RegistryData::for_tokens_root(Path::new(&session.dataset_path));
+    let registry = &*registry;
     let schema_url = session.wizard.schema_url.as_deref();
 
     let diagnostics =
