@@ -1,5 +1,13 @@
 # @adobe/token-naming-audit
 
+## 0.1.141
+
+### Patch Changes
+
+- Updated dependencies [[`1cf7fa7`](https://github.com/adobe/spectrum-design-data/commit/1cf7fa73e1abffdfd74fefa58d592aba4ff463f7), [`c44b18b`](https://github.com/adobe/spectrum-design-data/commit/c44b18be5cbd81143711e5768b6d4bfc41d73c3b), [`fb605af`](https://github.com/adobe/spectrum-design-data/commit/fb605afbc901757d9ca8948216395d259f23adc4)]:
+  - @adobe/design-data-wasm@0.49.0
+  - @adobe/spectrum-design-data@4.26.0
+
 ## 0.1.140
 
 ### Patch Changes

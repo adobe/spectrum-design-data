@@ -1,5 +1,40 @@
 # @adobe/design-data-wasm
 
+## 0.49.0
+
+### Minor Changes
+
+- [#2587](https://github.com/adobe/spectrum-design-data/pull/2587) [`fb605af`](https://github.com/adobe/spectrum-design-data/commit/fb605afbc901757d9ca8948216395d259f23adc4) Thanks [@GarthDB](https://github.com/GarthDB)! - `Dataset` can now check a platform manifest and return the findings as data instead of a thrown
+  string.
+  - `diagnoseManifest(manifest, pin?)` returns `{ code, severity, message, target?, entry? }[]` for
+    the manifest checks (MANIFEST-001 to MANIFEST-013, SPEC-082, SPEC-132, and extensions that shadow
+    a foundation name). It does not change the dataset. The manifest arrives with its `extensions/`
+    merged inline, as for `applyPlatform`. `pin` is the release the project pins, for MANIFEST-002.
+  - `applyPlatformChecked(manifest, pin?)` applies the manifest like `applyPlatform` but returns
+    `{ modeSetRestrictions, diagnostics, error? }`; a manifest that cannot be applied sets `error` and
+    leaves the dataset unchanged.
+
+  `applyPlatform` is unchanged: it still throws on a bad manifest.
+
+### Patch Changes
+
+- [#2592](https://github.com/adobe/spectrum-design-data/pull/2592) [`1cf7fa7`](https://github.com/adobe/spectrum-design-data/commit/1cf7fa73e1abffdfd74fefa58d592aba4ff463f7) Thanks [@GarthDB](https://github.com/GarthDB)! - `diagnoseManifest` is about 5x faster on the real foundation, with identical diagnostics.
+  - **sdk/core/src/validate/rules/spec055.rs**: the `$ref` check builds the set of relationship `uuid`
+    and `setUuid` anchors once, not one scan of every relationship per unresolved `$ref`.
+  - **sdk/core/src/validate/rules/manifest_canonical.rs**: MANIFEST-010, 011 and 012 share one set of
+    override query keys per call, built only when an override target is a query.
+
+- [#2589](https://github.com/adobe/spectrum-design-data/pull/2589) [`c44b18b`](https://github.com/adobe/spectrum-design-data/commit/c44b18be5cbd81143711e5768b6d4bfc41d73c3b) Thanks [@GarthDB](https://github.com/GarthDB)! - New check `MANIFEST-014` (`manifest-mode-value-is-in-set`, warning): a mode value in a platform
+  manifest that is not a mode of the mode set it names. It covers an `extensions/tokens` token's
+  `name`, an `overrides[]` rename's `name`, and a `modeSetRestrictions` `allowed` list, for example a
+  token with `"interfaceLevel": "nope"` on a set that holds `base` and `elevated`. The engine keeps
+  such a value and no context of the set selects it, so before this the token silently never applied.
+
+  The value is judged against the mode set as the manifest leaves it, after every `addMode`,
+  `removeMode`, `setDefault`, `remove` and whole-set edit, so a manifest that adds a mode with
+  `addMode` and then uses it is clean in any file order. `validate-manifest`, `platform doctor`,
+  `validate` and `diagnose_manifest` report it. No manifest in `platforms/` changes.
+
 ## 0.48.4
 
 ### Patch Changes
