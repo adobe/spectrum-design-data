@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/registry-extension.json",
   "title": "Registry Extension",
-  "description": "Terms a platform manifest adds to one registry. The file name (without .json) names the registry, e.g. extensions/registry/states.json adds to the states registry.",
+  "description": "Terms a platform manifest adds to one registry. The file name (without .json) names the registry, e.g. extensions/registry/states.json adds to the states registry. Every registry takes id and aliases as valid values; tokenName, precedence (states), standaloneScope and aliases (anatomy-terms) and deprecated (property-terms) are read too. The facets, environment, relationship-contexts and behavior-exemptions registries carry ids only. A term with a name (id or alias) the registry already holds is skipped whole: the first record wins.",
   "type": "object",
   "required": ["values"],
   "additionalProperties": false,

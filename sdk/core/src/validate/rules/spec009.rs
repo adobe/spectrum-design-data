@@ -289,4 +289,25 @@ mod tests {
         graph.set_registry(std::sync::Arc::new(registry));
         assert!(diagnostics_for_rule(&graph, "SPEC-009").is_empty());
     }
+
+    #[test]
+    fn a_state_the_manifest_adds_to_the_registry_does_not_warn() {
+        let token = || {
+            vec![(
+                "t".to_string(),
+                PathBuf::from("a.tokens.json"),
+                json!({"name": {"property": "color", "state": ["long-pressed"]}, "value": "#fff"}),
+            )]
+        };
+        let mut plain = TokenGraph::from_pairs(token());
+        plain.apply_platform_manifest(&json!({})).unwrap();
+        assert_eq!(diagnostics_for_rule(&plain, "SPEC-009").len(), 1);
+
+        let mut g = TokenGraph::from_pairs(token());
+        g.apply_platform_manifest(&json!({"extensions": {"registry": {"states": [
+            {"id": "long-pressed", "label": "Long pressed"}
+        ]}}}))
+        .unwrap();
+        assert!(diagnostics_for_rule(&g, "SPEC-009").is_empty());
+    }
 }

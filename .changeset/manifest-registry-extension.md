@@ -8,5 +8,5 @@ A platform manifest can now add terms to a registry.
   name names, checked by the new `registry-extension.schema.json`.
 - Added terms are part of the registry for the applied graph, so a `platform-extensions/` `termId`
   or a token may use them. An unknown term is still rejected.
-- A term the foundation registry already holds is not added; the foundation record is kept.
+- A term with an id or alias the registry already holds is skipped whole; the first record wins.
 - `spec/manifest.md` gains the `extensions/registry/` section and the apply order.

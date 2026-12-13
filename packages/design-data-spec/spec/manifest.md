@@ -25,6 +25,7 @@ The manifest supports a fixed, enumerated set of operations against the foundati
 | Add relationships/CTRs; override/remove by `uuid`         | Yes                                                          | `extensions/relationships/`       | Relationships (CTRs)                         |
 | Add / remove naming exceptions                            | Yes                                                          | `namingExceptions`                | Naming validation                            |
 | Annotate existing terminology (cannot add new ids)        | Yes                                                          | `extensions/platform-extensions/` | Existing registry ids or modes               |
+| Add terms to an existing registry                         | Yes                                                          | `extensions/registry/`            | Registries the implementation knows          |
 | Upsert / remove own implementation mappings               | Yes                                                          | `extensions/implementations/`     | Component `implementations`                  |
 | Add / replace a component's visual recipe                 | Yes (loaded into the graph; `render` and `site` read it)     | `extensions/visuals/`             | Visual recipes                               |
 | Record where the platform cannot match a recipe           | Yes (loaded and validated; no renderer reads it)             | `extensions/deviations/`          | Component, part, property, state or option   |
@@ -393,12 +394,35 @@ so is a term that fails the schema. Files naming one registry are concatenated i
 order.
 
 **NORMATIVE:** An added term is part of the registry for the rest of the manifest and for
-validation of the applied graph: a token, a component or a `platform-extensions/` `termId` **MAY**
+validation of the applied graph: a token or a `platform-extensions/` `termId` **MAY**
 use it, and an id that is in neither the foundation registry nor this directory is still
 rejected with the same message as before. The foundation registry file is not changed. A term
-whose `id` (or an alias of it) the foundation registry already holds is not added: the
-foundation record is kept whole and the duplicate has no effect. Whether such a duplicate is an
-error is left to a later revision; a manifest author **SHOULD NOT** rely on it being accepted.
+with a name the foundation registry already holds is not added; see the first-record-wins rule
+below. Whether such a duplicate is an error is left to a later revision; a manifest author
+**SHOULD NOT** rely on it being accepted.
+
+**NORMATIVE:** A term is added whole only when none of its names is already held. If its `id` or
+any alias equals an id or alias the foundation registry holds, or one an earlier term of this
+manifest added, the whole term is skipped: **the first record wins** (the foundation first, then
+manifest terms in file sort order, then array order within a file). Two records with one `id` in
+one fragment therefore keep the first. The reference SDK reports none of these skips; a
+diagnostic for a same-id term in two manifests is left to `MANIFEST-009`.
+
+**Data carried.** For every registry the term's `id` and `aliases` become valid values (for
+`anatomy-terms` only the `id` is a value; an alias is recorded as an alias, SPEC-035). Beyond
+that, only some registries read more of the record: `tokenName` (registries with legacy
+long-form names, such as `sizes`), `precedence` (`states`), `standaloneScope` and aliases
+(`anatomy-terms`), and `deprecated` (`property-terms`). The `facets`, `environment`,
+`relationship-contexts` and `behavior-exemptions` registries carry **ids only**: a term added
+there is a valid id, but its facet values, environment `values` and `initial`, context label
+and words, or exemption reason are not read, so those maps stay empty for it.
+
+**Inline form.** An implementation that takes the manifest as one object (the wasm
+`diagnoseManifest`, which reads no files) reads `extensions.registry` as an object keyed by
+registry name whose values are arrays of term records:
+`{ "extensions": { "registry": { "states": [{ "id": "long-pressed", "label": "Long pressed" }] } } }`.
+Inline terms are not checked against `registry-extension.schema.json`; only a string `id` is
+required, and an unknown registry name is an error as above.
 
 Worked example. `extensions/registry/states.json`:
 
