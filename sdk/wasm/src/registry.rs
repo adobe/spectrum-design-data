@@ -12,7 +12,8 @@
 //!
 //! Two surfaces:
 //! 1. **Embedded registry** — fast lookup backed by the compile-time-embedded
-//!    `RegistryData::embedded()`. Useful when you only need IDs or membership checks.
+//!    `RegistryData::embedded()`. Useful when you only need IDs or membership checks. This crate
+//!    reads the embedded copy only, by design: a wasm module has no dataset folder to load from.
 //! 2. **JSON-object helpers** — accept a [`RegistryObject`] (the shape of the JSON files
 //!    in `@adobe/spectrum-design-data/registry/*.json`) and return rich value objects.
 //!    These mirror the deprecated `@adobe/design-system-registry` helper API.

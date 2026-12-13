@@ -360,7 +360,9 @@ pub fn step_classification(
         get_session(session_id).ok_or_else(|| format!("session not found: {session_id}"))?;
 
     let catalog = FieldCatalog::embedded();
-    let (registry, _) = RegistryData::for_tokens_root(Path::new(&session.dataset_path));
+    let (registry, registry_warnings) =
+        RegistryData::for_tokens_root(Path::new(&session.dataset_path));
+    crate::graph::report_registry_warnings(&registry_warnings);
     let registry = &*registry;
     let schema_url = session.wizard.schema_url.as_deref();
 

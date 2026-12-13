@@ -389,7 +389,7 @@ pub fn applied_names(applied: &TokenGraph, foundation: &TokenGraph) -> (Vec<Stri
     let key = |r: &crate::graph::TokenRecord| {
         r.raw
             .get("name")
-            .and_then(crate::naming::extract_legacy_key)
+            .and_then(|n| crate::naming::extract_legacy_key_in(applied.registry(), n))
     };
     let known: std::collections::HashSet<String> =
         foundation.tokens.values().filter_map(key).collect();
@@ -2193,5 +2193,31 @@ mod tests {
             ]
         );
         assert!(shadowed_artifacts(&g, &json!({})).is_empty());
+    }
+
+    mod non_embedded {
+        fn icon_graph() -> crate::graph::TokenGraph {
+            let mut g = crate::graph::TokenGraph::from_pairs(vec![(
+                "t".into(),
+                std::path::PathBuf::from("t.json"),
+                serde_json::json!({
+                    "name": {"icon": "zz-ic", "property": "size-100"},
+                    "value": "1px",
+                    "uuid": "11111111-1111-4111-8111-111111111111"
+                }),
+            )]);
+            g.set_registry(crate::registry::test_registry_with(
+                "icon-terms",
+                serde_json::json!({"id": "zz-ic", "tokenName": "zz-icon-long"}),
+            ));
+            g
+        }
+
+        #[test]
+        fn applied_names_read_the_graph_registry() {
+            let g = icon_graph();
+            let (tokens, _) = super::applied_names(&g, &g);
+            assert_eq!(tokens, ["zz-icon-long-size-100"]);
+        }
     }
 }

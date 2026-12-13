@@ -995,4 +995,27 @@ mod tests {
                     && d.severity == Severity::Error)
         );
     }
+
+    /// A manifest whose platform extension names a term only the dataset registry has: the
+    /// canonical-form checks apply it on the graph's own registry, so MANIFEST-014 sees the mode
+    /// value outside its set only when the graph carries that registry.
+    #[test]
+    fn canonical_checks_apply_the_manifest_on_the_graph_registry() {
+        let (mut g, mut m) = load(&root().join("invalid/mode-value-outside-set"));
+        m["extensions"]["platformExtensions"] = json!([{
+            "platform": "iOS", "extends": "state",
+            "extensions": [{"termId": "zzz-extra-state"}]
+        }]);
+        assert!(
+            canonical_diagnostics(&g, &m).is_empty(),
+            "the embedded registry rejects the term, so the manifest does not apply"
+        );
+        g.set_registry(crate::registry::test_registry_with(
+            "states",
+            json!({"id": "zzz-extra-state"}),
+        ));
+        let d = canonical_diagnostics(&g, &m);
+        assert_eq!(d.len(), 1, "{d:?}");
+        assert_eq!(d[0].rule_id.as_deref(), Some("MANIFEST-014"));
+    }
 }

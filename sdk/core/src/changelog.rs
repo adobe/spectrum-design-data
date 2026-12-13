@@ -470,7 +470,7 @@ fn name_bindings(snaps: [&DatasetSnapshot; 2]) -> HashMap<String, BTreeSet<(Stri
             if let (Some(n), Some(u)) = (
                 t.raw
                     .get("name")
-                    .and_then(crate::naming::extract_legacy_key),
+                    .and_then(|n| crate::naming::extract_legacy_key_in(snap.graph.registry(), n)),
                 t.raw.get("uuid").and_then(Value::as_str),
             ) {
                 by_name.entry(n).or_default().push(u);
@@ -1443,5 +1443,45 @@ mod tests {
                 .count(),
             n
         );
+    }
+
+    mod non_embedded {
+        use super::*;
+
+        fn icon_graph() -> crate::graph::TokenGraph {
+            let mut g = crate::graph::TokenGraph::from_pairs(vec![(
+                "t".into(),
+                std::path::PathBuf::from("t.json"),
+                serde_json::json!({
+                    "name": {"icon": "zz-ic", "property": "size-100"},
+                    "value": "1px",
+                    "uuid": "11111111-1111-4111-8111-111111111111"
+                }),
+            )]);
+            g.set_registry(crate::registry::test_registry_with(
+                "icon-terms",
+                serde_json::json!({"id": "zz-ic", "tokenName": "zz-icon-long"}),
+            ));
+            g
+        }
+
+        #[test]
+        fn token_name_bindings_read_the_snapshot_registry() {
+            let snap = DatasetSnapshot {
+                graph: icon_graph(),
+                relationships: vec![],
+                components: [(
+                    "button".to_string(),
+                    serde_json::json!({"tokenBindings": [{"token": "zz-icon-long-size-100", "context": "x"}]}),
+                )]
+                .into(),
+                visuals: BTreeMap::new(),
+            };
+            let m = name_bindings([&snap, &snap]);
+            assert!(
+                m.contains_key("11111111-1111-4111-8111-111111111111"),
+                "{m:?}"
+            );
+        }
     }
 }

@@ -8,7 +8,9 @@
 // OF ANY KIND, either express or implied. See the License for the specific language
 // governing permissions and limitations under the License.
 
-//! Design system registry data embedded at compile time.
+//! Design system registry data. A graph loads it from the dataset's `registry/` folder; this
+//! module also embeds a copy at compile time, the per-registry fallback for a registry the
+//! dataset lacks (see [`RegistryData::from_dataset_dir`]).
 //!
 //! Registry JSON files are embedded via the generated `registry_data.rs` (run
 //! `moon run sdk:codegen` to regenerate). The set of embedded registries and the

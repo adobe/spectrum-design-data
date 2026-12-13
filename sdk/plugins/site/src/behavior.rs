@@ -19,7 +19,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use design_data_core::behavior::{
-    all_capabilities, explore, run_dir_traced, Limits, Model, Status,
+    all_capabilities_in, explore, run_dir_reported, Limits, Model, Status,
 };
 use design_data_core::discovery::discover_json_files;
 use design_data_core::graph::TokenGraph;
@@ -44,8 +44,20 @@ pub fn behavior_files(
     src: &BehaviorSource,
     wanted: &[(String, String)],
 ) -> Result<Vec<(String, String)>, String> {
-    let results = run_dir_traced(src.behaviors, src.suites, None, None, &all_capabilities())
-        .map_err(|e| e.to_string())?;
+    let registry = src.behaviors.parent().map_or_else(
+        || RegistryData::embedded_arc().clone(),
+        |d| RegistryData::for_dataset(d).0,
+    );
+    let (results, registry_warnings) = run_dir_reported(
+        src.behaviors,
+        src.suites,
+        None,
+        None,
+        &all_capabilities_in(&registry),
+        true,
+    )
+    .map_err(|e| e.to_string())?;
+    design_data_core::graph::report_registry_warnings(&registry_warnings);
     let contracts = TokenGraph::load_spec_behaviors(src.behaviors).map_err(|e| e.to_string())?;
     let mut sources: Vec<(Option<String>, Value)> = Vec::new();
     for path in discover_json_files(src.suites).map_err(|e| e.to_string())? {
@@ -60,10 +72,6 @@ pub fn behavior_files(
             sources.push((platform.clone(), v.clone()));
         }
     }
-    let registry = src.behaviors.parent().map_or_else(
-        || RegistryData::embedded_arc().clone(),
-        |d| RegistryData::for_dataset(d).0,
-    );
     let registry = &*registry;
     let pattern_records = TokenGraph::load_spec_behavior_patterns(&src.behaviors.join("patterns"))
         .map_err(|e| e.to_string())?;
@@ -203,7 +211,7 @@ pub fn behavior_files(
             let graph = explore(
                 &model,
                 registry,
-                &all_capabilities(),
+                &all_capabilities_in(registry),
                 Limits {
                     max_states: GRAPH_MAX_STATES,
                     max_depth: GRAPH_MAX_DEPTH,

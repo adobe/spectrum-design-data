@@ -1558,7 +1558,7 @@ fn run_dump_legacy_keys(
         let Some(name_val) = rec.raw.get("name") else {
             continue;
         };
-        let Some(legacy_key) = naming::extract_legacy_key(name_val) else {
+        let Some(legacy_key) = naming::extract_legacy_key_in(graph.registry(), name_val) else {
             continue;
         };
         let Some(uuid) = rec.uuid.clone() else {
@@ -2484,7 +2484,7 @@ fn run_behavior_graph(
     max_states: Option<usize>,
     max_depth: Option<usize>,
 ) -> miette::Result<ExitCode> {
-    use design_data_core::behavior::{all_capabilities, explore, Limits, Model};
+    use design_data_core::behavior::{all_capabilities_in, explore, Limits, Model};
     use design_data_core::graph::TokenGraph;
     let dir = probe_dir(behaviors_path, "packages/design-data/behaviors")?;
     let contracts: Vec<serde_json::Value> = TokenGraph::load_spec_behaviors(&dir)
@@ -2511,11 +2511,17 @@ fn run_behavior_graph(
     limits.max_states = max_states.unwrap_or(limits.max_states);
     limits.max_depth = max_depth.unwrap_or(limits.max_depth);
     limits.interaction = interaction;
-    let registry = dir.parent().map_or_else(
-        || design_data_core::registry::RegistryData::embedded_arc().clone(),
-        |d| design_data_core::registry::RegistryData::for_dataset(d).0,
+    let (registry, registry_warnings) = dir.parent().map_or_else(
+        || {
+            (
+                design_data_core::registry::RegistryData::embedded_arc().clone(),
+                Vec::new(),
+            )
+        },
+        design_data_core::registry::RegistryData::for_dataset,
     );
-    let graph = explore(&model, &registry, &all_capabilities(), limits)
+    design_data_core::graph::emit_registry_warnings(&registry_warnings);
+    let graph = explore(&model, &registry, &all_capabilities_in(&registry), limits)
         .map_err(|e| miette::miette!("{e}"))?;
     match format {
         GraphFormat::Json => println!(
@@ -2537,31 +2543,32 @@ fn run_behavior_test(
     trace: Option<String>,
     trace_output: Option<PathBuf>,
 ) -> miette::Result<ExitCode> {
-    use design_data_core::behavior::{all_capabilities, run_dir, run_dir_traced, Status};
+    use design_data_core::behavior::{all_capabilities_in, run_dir_reported, Status};
     let behaviors = probe_dir(behaviors_path, "packages/design-data/behaviors")?;
     let suites = probe_dir(
         suites_path,
         "packages/design-data-spec/conformance/behavior",
     )?;
-    let mut caps = all_capabilities();
+    let registry = behaviors.parent().map_or_else(
+        || design_data_core::registry::RegistryData::embedded_arc().clone(),
+        |d| design_data_core::registry::RegistryData::for_dataset(d).0,
+    );
+    let mut caps = all_capabilities_in(&registry);
     for w in without {
         if !caps.remove(w) {
             miette::bail!("unknown capability '{w}'");
         }
     }
-    let run = if trace.is_some() {
-        run_dir_traced
-    } else {
-        run_dir
-    };
-    let results = run(
+    let (results, registry_warnings) = run_dir_reported(
         &behaviors,
         &suites,
         component.as_deref(),
         platform.as_deref(),
         &caps,
+        trace.is_some(),
     )
     .into_diagnostic()?;
+    design_data_core::graph::emit_registry_warnings(&registry_warnings);
     // The trace owns stdout unless it goes to a file, so the report moves to stderr.
     let to_stderr = trace.is_some() && trace_output.is_none();
     macro_rules! say {
@@ -4762,7 +4769,11 @@ fn run_figma_public_names(
             .into_diagnostic()
             .wrap_err("snapshot is neither a variables/local response nor a VariablesMeta")?;
     let graph = load_resolved_graph(None)?;
-    let report = figma::public_names::report(&meta, &figma::public_names::source_index(&graph));
+    let report = figma::public_names::report(
+        &meta,
+        &figma::public_names::source_index(&graph),
+        graph.registry(),
+    );
     if let Some(p) = csv {
         std::fs::write(p, report.to_csv()).into_diagnostic()?;
     }
@@ -5992,6 +6003,7 @@ fn main() -> ExitCode {
         Some(Commands::Tui(args)) => return run_tui(args),
         Some(other) => other,
     };
+    design_data_core::graph::set_registry_warnings_to_stderr(true);
     COMMITS_OUTPUT
         .set(produces_committed_output(&command))
         .expect("main runs exactly once; COMMITS_OUTPUT is set exactly once here");

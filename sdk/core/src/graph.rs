@@ -16,10 +16,42 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 use crate::discovery::discover_json_files;
-use crate::naming::extract_legacy_key;
+use crate::naming::extract_legacy_key_in;
 use crate::query;
 use crate::registry::RegistryData;
 use crate::CoreError;
+
+static REGISTRY_WARNINGS_TO_STDERR: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+/// Dedup is per process, not per dataset: a host that loads two datasets with the same warning
+/// text sees it once.
+static REGISTRY_WARNINGS_SEEN: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
+/// Make every dataset load print its registry fallback warnings to stderr (the CLI turns this on;
+/// libraries, the wasm crates and the full-screen TUI leave it off).
+pub fn set_registry_warnings_to_stderr(on: bool) {
+    REGISTRY_WARNINGS_TO_STDERR.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// [`emit_registry_warnings`] when [`set_registry_warnings_to_stderr`] is on, else nothing.
+pub fn report_registry_warnings(warnings: &[String]) {
+    if REGISTRY_WARNINGS_TO_STDERR.load(std::sync::atomic::Ordering::Relaxed) {
+        emit_registry_warnings(warnings);
+    }
+}
+
+/// Print `warning: <text>` on stderr, once per distinct text for the whole process.
+pub fn emit_registry_warnings(warnings: &[String]) {
+    let mut seen = REGISTRY_WARNINGS_SEEN
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    for w in warnings {
+        if !seen.contains(w) {
+            seen.push(w.clone());
+            eprintln!("warning: {w}");
+        }
+    }
+}
 
 /// Cascade layer (Foundation < Platform < Product).
 ///
@@ -332,6 +364,9 @@ impl TokenGraph {
     /// seeing the embedded terms and ignore the dataset's own.
     pub fn set_registry(&mut self, registry: std::sync::Arc<RegistryData>) {
         self.registry = RegistryHandle(registry);
+        // The legacy keys expand registry long forms (icon and size `tokenName`s), so the index
+        // built under the previous handle can disagree with this one.
+        self.rebuild_legacy_name_index();
     }
 
     /// Build the registry vocabulary from the `registry/` folder next to a `tokens/` root
@@ -341,6 +376,7 @@ impl TokenGraph {
     pub fn load_dataset_registry(&mut self, root: &Path) {
         let (registry, warnings) = RegistryData::for_tokens_root(root);
         self.set_registry(registry);
+        report_registry_warnings(&warnings);
         self.registry_warnings = warnings;
     }
 
@@ -578,7 +614,7 @@ impl TokenGraph {
                     // Register legacy name → key so inline composite `{name}`
                     // refs can resolve against cascade tokens (keyed file:index).
                     if let Some(name_val) = tok_obj.get("name") {
-                        if let Some(legacy_key) = extract_legacy_key(name_val) {
+                        if let Some(legacy_key) = extract_legacy_key_in(g.registry(), name_val) {
                             g.legacy_name_index
                                 .entry(legacy_key)
                                 .or_insert_with(|| key.clone());
@@ -925,7 +961,11 @@ impl TokenGraph {
             let known: HashSet<String> = if kind == "tokens" {
                 self.tokens
                     .values()
-                    .filter_map(|r| r.raw.get("name").and_then(extract_legacy_key))
+                    .filter_map(|r| {
+                        r.raw
+                            .get("name")
+                            .and_then(|n| extract_legacy_key_in(self.registry(), n))
+                    })
                     .collect()
             } else {
                 self.relationships
@@ -1042,10 +1082,11 @@ impl TokenGraph {
             }
             Some(names @ Value::Object(_)) => {
                 if let Some(keep) = string_set(names.get("tokens")) {
+                    let reg = self.registry.0.clone();
                     self.tokens.retain(|_, r| {
                         r.raw
                             .get("name")
-                            .and_then(extract_legacy_key)
+                            .and_then(|n| extract_legacy_key_in(&reg, n))
                             .is_some_and(|k| keep.contains(&k))
                     });
                 }
@@ -1124,7 +1165,9 @@ impl TokenGraph {
                                 "MANIFEST-013: manifest overrides[{idx}] name must be a name object"
                             )));
                         }
-                        let old_legacy = synthetic.get("name").and_then(extract_legacy_key);
+                        let old_legacy = synthetic
+                            .get("name")
+                            .and_then(|n| extract_legacy_key_in(self.registry(), n));
                         if let Some(other) = self.rename_collision(&shadowed_key, new_name) {
                             return Err(CoreError::ParseError(format!(
                                 "MANIFEST-013: manifest overrides[{idx}] renames {target:?} to a name \
@@ -1180,7 +1223,10 @@ impl TokenGraph {
                     // key too, so the old name stops resolving by direct key lookup.
                     if let Some(old) = &renamed_from {
                         if *old == key {
-                            if let Some(new_key) = raw.get("name").and_then(extract_legacy_key) {
+                            if let Some(new_key) = raw
+                                .get("name")
+                                .and_then(|n| extract_legacy_key_in(self.registry(), n))
+                            {
                                 self.tokens.remove(&key);
                                 key = new_key;
                             }
@@ -1956,7 +2002,13 @@ impl TokenGraph {
         }
         self.tokens
             .values()
-            .filter(|r| r.raw.get("name").and_then(extract_legacy_key).as_deref() == Some(target))
+            .filter(|r| {
+                r.raw
+                    .get("name")
+                    .and_then(|n| extract_legacy_key_in(self.registry(), n))
+                    .as_deref()
+                    == Some(target)
+            })
             .count()
     }
 
@@ -1985,7 +2037,7 @@ impl TokenGraph {
             }
             _ => a == b,
         };
-        let new_legacy = extract_legacy_key(new_name);
+        let new_legacy = extract_legacy_key_in(self.registry(), new_name);
         let mut hits: Vec<&String> = self
             .tokens
             .iter()
@@ -1994,7 +2046,7 @@ impl TokenGraph {
                 r.raw.get("name").is_some_and(|n| {
                     same_name(n, new_name)
                         || (new_legacy.is_some()
-                            && extract_legacy_key(n) == new_legacy
+                            && extract_legacy_key_in(self.registry(), n) == new_legacy
                             && axes(n) == axes(new_name))
                 })
             })
@@ -2093,7 +2145,7 @@ impl TokenGraph {
         let mut candidates: HashMap<String, Vec<&str>> = HashMap::new();
         for (key, rec) in &self.tokens {
             if let Some(name_val) = rec.raw.get("name") {
-                if let Some(legacy_key) = extract_legacy_key(name_val) {
+                if let Some(legacy_key) = extract_legacy_key_in(self.registry(), name_val) {
                     candidates.entry(legacy_key).or_default().push(key.as_str());
                 }
             }
@@ -5578,5 +5630,44 @@ mod tests {
             "S2_ChevronSize400.svg"
         );
         assert!(g.icon("workflow", "add", 100).is_some());
+    }
+
+    mod non_embedded {
+        use super::*;
+
+        fn icon_graph() -> crate::graph::TokenGraph {
+            let mut g = crate::graph::TokenGraph::from_pairs(vec![(
+                "t".into(),
+                std::path::PathBuf::from("t.json"),
+                serde_json::json!({
+                    "name": {"icon": "zz-ic", "property": "size-100"},
+                    "value": "1px",
+                    "uuid": "11111111-1111-4111-8111-111111111111"
+                }),
+            )]);
+            g.set_registry(crate::registry::test_registry_with(
+                "icon-terms",
+                serde_json::json!({"id": "zz-ic", "tokenName": "zz-icon-long"}),
+            ));
+            g
+        }
+
+        #[test]
+        fn legacy_name_lookups_read_the_graph_registry() {
+            let g = icon_graph();
+            assert!(g.resolve_alias_key("zz-icon-long-size-100").is_some());
+            assert!(g.resolve_alias_key("zz-ic-size-100").is_none());
+            let manifest = json!({"includeNames": {"tokens": ["zz-icon-long-size-100"]}});
+            let mut kept = g.clone();
+            kept.apply_platform_manifest(&manifest).unwrap();
+            assert_eq!(
+                kept.tokens.len(),
+                1,
+                "includeNames matches the handle's legacy key"
+            );
+            let mut embedded = g.clone();
+            embedded.set_registry(crate::registry::RegistryData::embedded_arc().clone());
+            assert!(embedded.apply_platform_manifest(&manifest).is_err());
+        }
     }
 }

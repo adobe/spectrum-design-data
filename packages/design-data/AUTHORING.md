@@ -309,7 +309,9 @@ The document must include the required fields for its category (e.g. `name`, `$s
 moon run sdk:codegen && moon run sdk:codegen-check
 ```
 
-to keep the embedded Rust registry in sync.
+to keep the embedded copy of the registry in sync. The CLI loads the registry from the dataset;
+the embedded copy is the fallback for a registry file the dataset lacks, so `codegen-check` must
+stay green.
 
 ### MCP tools
 
