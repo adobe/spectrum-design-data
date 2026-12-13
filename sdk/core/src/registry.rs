@@ -846,16 +846,16 @@ impl RegistryData {
                 .flatten()
                 .filter_map(Value::as_str)
                 .collect();
+            let anatomy = keys.iter().any(|k| k == "anatomy-terms");
             // First record wins: a term is skipped whole when any of its names (id or alias)
             // is already held by the foundation or by an earlier term of this call.
             let held = |n: &str| {
                 out.registries.get(registry).is_some_and(|s| s.contains(n))
-                    || out.anatomy_aliases.contains_key(n)
+                    || (anatomy && out.anatomy_aliases.contains_key(n))
             };
             if std::iter::once(id).chain(aliases.iter().copied()).any(held) {
                 continue;
             }
-            let anatomy = keys.iter().any(|k| k == "anatomy-terms");
             for key in &keys {
                 let set = out.registries.entry(key.clone()).or_default();
                 set.insert(id.to_string());
@@ -1236,5 +1236,24 @@ mod tests {
         );
         assert!(p.is_deprecated_property("x-old"));
         assert!(!p.is_deprecated_property("color"));
+    }
+
+    #[test]
+    fn anatomy_aliases_only_block_anatomy_terms() {
+        let r = extra(
+            "states",
+            vec![
+                serde_json::json!({"id": "alert-icon", "label": "A"}),
+                serde_json::json!({"id": "x-s", "label": "S", "aliases": ["small-divider"]}),
+            ],
+        );
+        let states = r.for_field("states").unwrap();
+        assert!(states.contains("alert-icon") && states.contains("x-s"));
+        let a = extra(
+            "anatomy-terms",
+            vec![serde_json::json!({"id": "alert-icon", "label": "A"})],
+        );
+        assert_eq!(a.anatomy_alias("alert-icon"), Some("icon"));
+        assert!(!a.for_field("anatomy").unwrap().contains("alert-icon"));
     }
 }

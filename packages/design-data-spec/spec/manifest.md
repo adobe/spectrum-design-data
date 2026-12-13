@@ -418,11 +418,12 @@ there is a valid id, but its facet values, environment `values` and `initial`, c
 and words, or exemption reason are not read, so those maps stay empty for it.
 
 **Inline form.** An implementation that takes the manifest as one object (the wasm
-`diagnoseManifest`, which reads no files) reads `extensions.registry` as an object keyed by
+`diagnoseManifest`, `applyPlatform` and `applyPlatformChecked`, which read no files) reads `extensions.registry` as an object keyed by
 registry name whose values are arrays of term records:
 `{ "extensions": { "registry": { "states": [{ "id": "long-pressed", "label": "Long pressed" }] } } }`.
 Inline terms are not checked against `registry-extension.schema.json`; only a string `id` is
-required, and an unknown registry name is an error as above.
+required, an unknown registry name is an error as above, and a value that is not an array is
+ignored.
 
 Worked example. `extensions/registry/states.json`:
 
