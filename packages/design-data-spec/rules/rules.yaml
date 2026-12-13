@@ -2110,3 +2110,24 @@ rules:
     message: "overrides[{index}] renames '{target}' to a name that another token already has"
     spec_ref: spec/manifest.md#renaming-a-token
     introduced_in: "1.0.0-draft"
+
+  - id: MANIFEST-014
+    name: manifest-mode-value-is-in-set
+    severity: warning
+    layer: 2
+    category: manifest
+    note: >
+      A token the manifest owns (`extensions/tokens`), or a rename (`overrides[]` `name`), carries a mode
+      by a name-object key that is a mode set (`"interfaceLevel": "elevated"`). The engine does not
+      check the value against the set: a value that is not a mode of the set is kept and no context of
+      the set selects it, so the token never applies. The check runs against the mode sets the manifest
+      leaves (after `addMode`, `removeMode`, `setDefault` and whole-set edits), so op and file order do
+      not matter. A `modeSetRestrictions` `allowed` list is checked the same way. A warning, not an
+      error: the manifest applies and a caller may still pass the mode in a resolution context.
+    assert: >
+      A mode value in a manifest-owned token's name, a rename's name, or a `modeSetRestrictions`
+      `allowed` list SHOULD be a mode of the mode set it names, as that set stands after the
+      manifest's mode-set edits.
+    message: "{path} sets {modeSet} to '{mode}', which is not a mode of that set"
+    spec_ref: spec/manifest.md#mode-values
+    introduced_in: "1.0.0-draft"

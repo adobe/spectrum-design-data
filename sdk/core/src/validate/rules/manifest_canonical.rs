@@ -23,6 +23,8 @@
 //!   1.0.0.
 //! * `MANIFEST-013`: an `overrides[]` rename (`name`) that the manifest cannot apply: it targets
 //!   more than one token, or takes a name another token has. Error.
+//! * `MANIFEST-014`: a token the manifest owns (or a rename) that carries a mode value outside
+//!   its mode set, or a `modeSetRestrictions` entry that allows one. Warning.
 
 use std::path::PathBuf;
 
@@ -409,9 +411,142 @@ impl ValidationRule for Rule013 {
     }
 }
 
-/// The four canonical-form checks, as problems for `validate-manifest` and `platform doctor`.
+pub struct Rule014;
+
+/// The mode values a manifest names that are not in the mode set they name, judged against the
+/// graph **after** the manifest's own mode-set edits (`addMode`, `removeMode`, `setDefault`, a
+/// whole-set replace), so file order and op order do not matter.
+///
+/// A value is carried by a name object: an `extensions/tokens` token's `name`, or an `overrides[]`
+/// rename's `name`, under a key that is a mode set (`"interfaceLevel": "nope"`). A
+/// `modeSetRestrictions` `allowed` list names modes too.
+pub fn mode_value_diagnostics(applied: &TokenGraph, manifest: &Value) -> Vec<Diagnostic> {
+    let mut out = Vec::new();
+    // The graph keeps a same-named inline and catalog mode set side by side; the first one is the
+    // set `find` (cascade, restrictions) sees, so a name is judged once.
+    let mut seen = std::collections::HashSet::new();
+    let sets: Vec<&crate::graph::ModeSetRecord> = applied
+        .mode_sets
+        .iter()
+        .filter(|s| seen.insert(s.name.as_str()))
+        .collect();
+    let mut check_name = |name: &Value, path: String, target: Option<&str>| {
+        let Some(obj) = name.as_object() else {
+            return;
+        };
+        for set in &sets {
+            let Some(mode) = obj.get(&set.name).and_then(Value::as_str) else {
+                continue;
+            };
+            if !set.modes.iter().any(|m| m == mode) {
+                out.push(diag(
+                    "MANIFEST-014",
+                    Severity::Warning,
+                    format!("{path}/{}", set.name),
+                    target,
+                    format!(
+                        "{path} sets {} to '{mode}', which is not a mode of that set (modes: \
+                         {}); no resolution context of the set selects it, so the value never \
+                         applies. Fix the spelling or add the mode with `addMode`",
+                        set.name,
+                        set.modes.join(", ")
+                    ),
+                ));
+            }
+        }
+    };
+    for (i, token) in entries(manifest, "/extensions/tokens").iter().enumerate() {
+        if let Some(name) = token.get("name") {
+            let target = token.get("uuid").and_then(Value::as_str);
+            check_name(name, format!("/extensions/tokens/{i}/name"), target);
+        }
+    }
+    for (i, entry) in entries(manifest, "/overrides").iter().enumerate() {
+        if let Some(name) = entry.get("name") {
+            let target = entry.get("target").and_then(Value::as_str);
+            check_name(name, format!("/overrides/{i}/name"), target);
+        }
+    }
+    if let Some(restrictions) = manifest
+        .get("modeSetRestrictions")
+        .and_then(Value::as_object)
+    {
+        for (set_name, restriction) in restrictions {
+            let Some(set) = applied.mode_sets.iter().find(|s| &s.name == set_name) else {
+                continue;
+            };
+            let allowed = restriction.get("allowed").and_then(Value::as_array);
+            for (j, mode) in allowed.into_iter().flatten().enumerate() {
+                let Some(mode) = mode.as_str() else { continue };
+                if !set.modes.iter().any(|m| m == mode) {
+                    out.push(diag(
+                        "MANIFEST-014",
+                        Severity::Warning,
+                        format!("/modeSetRestrictions/{set_name}/allowed/{j}"),
+                        Some(set_name),
+                        format!(
+                            "modeSetRestrictions['{set_name}'].allowed lists '{mode}', which is \
+                             not a mode of that set (modes: {})",
+                            set.modes.join(", ")
+                        ),
+                    ));
+                }
+            }
+        }
+    }
+    out
+}
+
+/// True when the manifest names a mode value anywhere `mode_value_diagnostics` looks.
+fn names_modes(manifest: &Value) -> bool {
+    manifest.get("modeSetRestrictions").is_some()
+        || entries(manifest, "/extensions/tokens")
+            .iter()
+            .any(|t| t.get("name").is_some())
+        || entries(manifest, "/overrides")
+            .iter()
+            .any(|e| e.get("name").is_some())
+}
+
+impl ValidationRule for Rule014 {
+    fn id(&self) -> &'static str {
+        "MANIFEST-014"
+    }
+
+    fn name(&self) -> &'static str {
+        "manifest-mode-value-is-in-set"
+    }
+
+    fn validate(&self, ctx: &ValidationContext<'_>) -> Vec<Diagnostic> {
+        let Some(manifest) = ctx.manifest else {
+            return vec![];
+        };
+        if !names_modes(manifest) {
+            return vec![];
+        }
+        // The mode sets the manifest leaves are the ones its values must belong to. A manifest
+        // that does not apply is reported by its own check.
+        let mut applied = ctx.graph.clone();
+        if applied.apply_platform_manifest(manifest).is_err() {
+            return vec![];
+        }
+        mode_value_diagnostics(&applied, manifest)
+    }
+}
+
+/// The canonical-form checks, as problems for `validate-manifest` and `platform doctor`.
 /// `foundation` must be the graph with no manifest applied.
 pub fn canonical_diagnostics(foundation: &TokenGraph, manifest: &Value) -> Vec<Diagnostic> {
+    canonical_diagnostics_with(foundation, None, manifest)
+}
+
+/// As [`canonical_diagnostics`], reusing `applied` (the foundation with `manifest` applied) when
+/// the caller already has it, so MANIFEST-014 does not apply the manifest a second time.
+pub fn canonical_diagnostics_with(
+    foundation: &TokenGraph,
+    applied: Option<&TokenGraph>,
+    manifest: &Value,
+) -> Vec<Diagnostic> {
     let exceptions = std::collections::HashSet::new();
     let ctx = ValidationContext {
         graph: foundation,
@@ -420,7 +555,12 @@ pub fn canonical_diagnostics(foundation: &TokenGraph, manifest: &Value) -> Vec<D
         manifest: Some(manifest),
     };
     let rules: [&dyn ValidationRule; 4] = [&Rule008, &Rule010, &Rule011, &Rule012];
-    rules.iter().flat_map(|r| r.validate(&ctx)).collect()
+    let mut out: Vec<Diagnostic> = rules.iter().flat_map(|r| r.validate(&ctx)).collect();
+    match applied {
+        Some(applied) => out.extend(mode_value_diagnostics(applied, manifest)),
+        None => out.extend(Rule014.validate(&ctx)),
+    }
+    out
 }
 
 #[cfg(test)]
@@ -524,6 +664,7 @@ mod tests {
             "MANIFEST-010",
             "MANIFEST-011",
             "MANIFEST-012",
+            "MANIFEST-014",
         ] {
             assert!(
                 default_rules().iter().any(|r| r.id() == id),
@@ -692,6 +833,52 @@ mod tests {
         let shadow = r.diagnostics.iter().find(|d| d.code == "shadows").unwrap();
         assert_eq!(shadow.severity, Severity::Info);
         assert_eq!(shadow.target.as_deref(), Some("button"));
+    }
+
+    #[test]
+    fn a_name_is_judged_once_when_the_graph_holds_two_same_named_mode_sets() {
+        use crate::graph::ModeSetRecord;
+        let (mut g, m) = load(&root().join("invalid/mode-value-outside-set"));
+        let set = |file: &str| ModeSetRecord {
+            file: PathBuf::from(file),
+            name: "interfaceLevel".into(),
+            modes: vec!["base".into(), "elevated".into()],
+            default_mode: "base".into(),
+        };
+        g.mode_sets.push(set("inline.json"));
+        g.mode_sets.push(set("catalog.json"));
+        let mut applied = g.clone();
+        applied.apply_platform_manifest(&m).unwrap();
+        let d = super::mode_value_diagnostics(&applied, &m);
+        assert_eq!(d.len(), 1, "{d:?}");
+        assert_eq!(
+            d[0].instance_path.as_deref(),
+            Some("/extensions/tokens/0/name/interfaceLevel")
+        );
+        assert_eq!(canonical_diagnostics(&g, &m).len(), 1);
+    }
+
+    #[test]
+    fn diagnostic_paths_name_the_set_key() {
+        for (case, path) in [
+            (
+                "invalid/mode-value-outside-set",
+                "/extensions/tokens/0/name/interfaceLevel",
+            ),
+            (
+                "invalid/rename-to-mode-outside-set",
+                "/overrides/0/name/interfaceLevel",
+            ),
+            (
+                "invalid/restriction-outside-set",
+                "/modeSetRestrictions/interfaceLevel/allowed/1",
+            ),
+        ] {
+            let (g, m) = load(&root().join(case));
+            let d = canonical_diagnostics(&g, &m);
+            assert_eq!(d.len(), 1, "{case}: {d:?}");
+            assert_eq!(d[0].instance_path.as_deref(), Some(path), "{case}");
+        }
     }
 
     #[test]
