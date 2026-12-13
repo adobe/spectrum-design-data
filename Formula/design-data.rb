@@ -11,17 +11,17 @@
 class DesignData < Formula
   desc "CLI for Adobe Spectrum design data and token tooling"
   homepage "https://github.com/adobe/spectrum-design-data"
-  version "0.63.26"
+  version "0.63.27"
   license "Apache-2.0"
 
   on_macos do
     on_arm do
-      url "https://github.com/adobe/spectrum-design-data/releases/download/design-data-cli%400.63.26/design-data-darwin-arm64"
-      sha256 "a50b35c9f4cbc525e5904c70a67b9fbc5a012a3460b57b894b9d3b92ea5bf492"
+      url "https://github.com/adobe/spectrum-design-data/releases/download/design-data-cli%400.63.27/design-data-darwin-arm64"
+      sha256 "e4522dc6b0c0dcd54421346b4a57792f63b6f7307479733eefd2010295e6a34e"
     end
     on_intel do
-      url "https://github.com/adobe/spectrum-design-data/releases/download/design-data-cli%400.63.26/design-data-darwin-x64"
-      sha256 "e0582eaeb355d675b84598423be53114cdd803e23cceb79b0bc2671e69106cae"
+      url "https://github.com/adobe/spectrum-design-data/releases/download/design-data-cli%400.63.27/design-data-darwin-x64"
+      sha256 "d5f65e28265a10f9c8c0d68cca8ae4a8668d6095d3daaf804d90576086ad9d51"
     end
   end
 
