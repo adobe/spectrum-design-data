@@ -26,7 +26,9 @@ use std::collections::HashSet;
 
 use serde_json::Value;
 
+use crate::diff::display_name;
 use crate::graph::TokenGraph;
+use crate::naming::extract_legacy_key_in;
 use crate::query;
 use crate::record_diff::{
     diff_datasets, relationship_id, Change, DatasetDiff, DatasetSnapshot, Layer, Provenance,
@@ -50,6 +52,8 @@ enum Scope {
     /// Component-layer changes of one component, optionally one kind.
     Component(String, Option<&'static str>),
     Visual(String),
+    /// An override of a token; credited only for the field groups it sets (`value`, `name`).
+    Override(HashSet<String>, Vec<(&'static str, Value)>),
 }
 
 struct Entry {
@@ -82,23 +86,83 @@ pub fn diff_platform(base: PlatformSide, head: PlatformSide) -> DatasetDiff {
         }
     }
     for c in &mut diff.changes {
-        c.provenance = entries
+        let mut prov: Vec<Provenance> = entries
             .iter()
             .filter(|e| explains(&e.scope, c))
             .map(|e| e.prov.clone())
             .collect();
+        prov.extend(override_causes(&entries, c));
+        c.provenance = prov;
     }
     diff
+}
+
+/// Field group a changed token field belongs to.
+fn field_group(path: &str) -> Option<&'static str> {
+    if path == "value"
+        || path.starts_with("value.")
+        || path.starts_with("value[")
+        || path.starts_with("$ref")
+    {
+        Some("value")
+    } else if path == "name" || path.starts_with("name.") || path.starts_with("name[") {
+        Some("name")
+    } else {
+        None
+    }
+}
+
+/// Overrides that caused an updated or renamed token: for each changed field group, the last
+/// override on a side that sets the group wins (it is the value that side resolved to). When
+/// both sides have a winner, the head one is the cause. A changed field no override sets (a
+/// foundation that moved between the sides) is credited to no override.
+///
+/// Limit: when the foundation also moved the very field an override sets, and the two sides'
+/// overrides differ, the head override is credited for the whole change; the foundation's share
+/// is not separated out.
+fn override_causes(entries: &[Entry], c: &RecordChange) -> Vec<Provenance> {
+    if c.layer != Layer::Token || !matches!(c.change, Change::Updated | Change::Renamed) {
+        return Vec::new();
+    }
+    let mut groups: Vec<&'static str> = Vec::new();
+    for f in &c.fields {
+        if let Some(g) = field_group(&f.path) {
+            if !groups.contains(&g) {
+                groups.push(g);
+            }
+        }
+    }
+    let winner = |side: Side, g: &str| {
+        entries.iter().rev().find_map(|e| match &e.scope {
+            Scope::Override(ids, sets) if e.prov.side == side && ids.contains(&c.id) => {
+                sets.iter().find(|(k, _)| *k == g).map(|(_, v)| (e, v))
+            }
+            _ => None,
+        })
+    };
+    let mut out: Vec<Provenance> = Vec::new();
+    for g in groups {
+        let pick = match (winner(Side::Base, g), winner(Side::Head, g)) {
+            (_, Some((h, _))) => Some(h),
+            (Some((b, _)), None) => Some(b),
+            (None, None) => None,
+        };
+        if let Some(e) = pick {
+            if !out.contains(&e.prov) {
+                out.push(e.prov.clone());
+            }
+        }
+    }
+    out
 }
 
 fn explains(scope: &Scope, c: &RecordChange) -> bool {
     let tok_or_rel = matches!(c.layer, Layer::Token | Layer::Relationship);
     match scope {
-        Scope::Ids(ids) => tok_or_rel && (ids.contains(&c.id) || ids.contains(&c.name)),
+        Scope::Override(..) => false,
+        Scope::Ids(ids) => tok_or_rel && ids.contains(&c.id),
         Scope::IdsGone(ids) => {
-            tok_or_rel
-                && matches!(c.change, Change::Added | Change::Removed)
-                && (ids.contains(&c.id) || ids.contains(&c.name))
+            tok_or_rel && matches!(c.change, Change::Added | Change::Removed) && ids.contains(&c.id)
         }
         Scope::Component(name, kind) => {
             c.layer == Layer::Component
@@ -109,17 +173,19 @@ fn explains(scope: &Scope, c: &RecordChange) -> bool {
     }
 }
 
+/// Identity a change carries for a token: its uuid, else its display name.
+fn identity(r: &crate::graph::TokenRecord) -> String {
+    r.uuid.clone().unwrap_or_else(|| display_name(r))
+}
+
 fn token_ids(
     graphs: &[&TokenGraph],
-    keep: impl Fn(&crate::graph::TokenRecord) -> bool,
+    keep: impl Fn(&TokenGraph, &crate::graph::TokenRecord) -> bool,
 ) -> HashSet<String> {
     let mut ids = HashSet::new();
     for g in graphs {
-        for r in g.tokens.values().filter(|r| keep(r)) {
-            ids.insert(r.name.clone());
-            if let Some(u) = &r.uuid {
-                ids.insert(u.clone());
-            }
+        for r in g.tokens.values().filter(|r| keep(g, r)) {
+            ids.insert(identity(r));
         }
     }
     ids
@@ -132,10 +198,7 @@ fn query_ids(graphs: &[&TokenGraph], q: &str) -> HashSet<String> {
     let mut ids = HashSet::new();
     for g in graphs {
         for r in query::filter(g, &filter) {
-            ids.insert(r.name.clone());
-            if let Some(u) = &r.uuid {
-                ids.insert(u.clone());
-            }
+            ids.insert(identity(r));
         }
     }
     ids
@@ -171,13 +234,19 @@ fn collect(side: Side, m: &Value, graphs: &[&TokenGraph], out: &mut Vec<Entry>) 
         for q in &include {
             kept.extend(query_ids(graphs, q));
         }
-        let gone = token_ids(graphs, |r| !kept.contains(&r.name));
+        let gone = token_ids(graphs, |_, r| !kept.contains(&identity(r)));
         push("/include".into(), None, Scope::IdsGone(gone));
     }
     if let Some(names) = m.get("includeNames").filter(|v| v.is_object()) {
         if let Some(keep) = names.get("tokens").and_then(Value::as_array) {
             let keep: HashSet<&str> = keep.iter().filter_map(Value::as_str).collect();
-            let gone = token_ids(graphs, |r| !keep.contains(r.name.as_str()));
+            // apply_platform_manifest keeps tokens by legacy key, not by graph key.
+            let gone = token_ids(graphs, |g, r| {
+                !r.raw
+                    .get("name")
+                    .and_then(|n| extract_legacy_key_in(g.registry(), n))
+                    .is_some_and(|k| keep.contains(k.as_str()))
+            });
             push("/includeNames/tokens".into(), None, Scope::IdsGone(gone));
         }
         if let Some(keep) = names.get("relationships").and_then(Value::as_array) {
@@ -209,12 +278,19 @@ fn collect(side: Side, m: &Value, graphs: &[&TokenGraph], out: &mut Vec<Entry>) 
         let ids = if t.contains('=') {
             query_ids(graphs, t)
         } else {
-            token_ids(graphs, |r| r.uuid.as_deref() == Some(t) || r.name == t)
+            token_ids(graphs, |_, r| r.uuid.as_deref() == Some(t) || r.name == t)
         };
+        let mut sets: Vec<(&'static str, Value)> = Vec::new();
+        if e.get("value").is_some() || e.get("$ref").is_some() {
+            sets.push(("value", serde_json::json!([e.get("value"), e.get("$ref")])));
+        }
+        if let Some(n) = e.get("name") {
+            sets.push(("name", n.clone()));
+        }
         push(
             format!("/overrides/{i}"),
             Some(t.to_string()),
-            Scope::Ids(ids),
+            Scope::Override(ids, sets),
         );
     }
     let ext = |k: &str| {
@@ -225,7 +301,8 @@ fn collect(side: Side, m: &Value, graphs: &[&TokenGraph], out: &mut Vec<Entry>) 
             .unwrap_or_default()
     };
     for (i, t) in ext("tokens").iter().enumerate() {
-        let mut ids = HashSet::from([format!("platform-ext:{i}")]);
+        let key = format!("platform-ext:{i}");
+        let mut ids = token_ids(graphs, |_, r| r.name == key);
         let uuid = t.get("uuid").and_then(Value::as_str).map(str::to_string);
         ids.extend(uuid.clone());
         push(format!("/extensions/tokens/{i}"), uuid, Scope::Ids(ids));
@@ -546,10 +623,7 @@ mod tests {
         );
         let bg = find(&d, "u-btn-bg");
         assert_eq!(bg.change, Change::Updated);
-        assert_eq!(
-            entries(bg),
-            vec![(Side::Base, "/overrides/0"), (Side::Head, "/overrides/0")]
-        );
+        assert_eq!(entries(bg), vec![(Side::Head, "/overrides/0")]);
         let chk = find(&d, "u-chk-bg");
         assert_eq!(chk.change, Change::Removed);
         assert_eq!(entries(chk), vec![(Side::Head, "/exclude/0")]);
@@ -593,5 +667,117 @@ mod tests {
         );
         // diff_datasets alone never attributes.
         assert!(!serde_json::to_string(&d).unwrap().contains("provenance"));
+    }
+
+    fn run_on(bg: TokenGraph, base: &Value, hg: TokenGraph, head: &Value) -> DatasetDiff {
+        let (mut bg, mut hg) = (bg, hg);
+        bg.apply_platform_manifest(base).unwrap();
+        hg.apply_platform_manifest(head).unwrap();
+        diff_platform(
+            PlatformSide {
+                graph: &bg,
+                manifest: Some(base),
+            },
+            PlatformSide {
+                graph: &hg,
+                manifest: Some(head),
+            },
+        )
+    }
+
+    #[test]
+    fn last_override_wins_and_only_it_is_the_cause() {
+        let a = man(json!({"overrides": [{"target": "u-btn-bg", "value": "#111"}]}));
+        let b = man(json!({"overrides": [
+            {"target": "u-btn-bg", "value": "#111"},
+            {"target": "u-btn-bg", "value": "#222"}
+        ]}));
+        let d = run(Some(&a), &b);
+        let c = find(&d, "u-btn-bg");
+        assert_eq!(entries(c), vec![(Side::Head, "/overrides/1")]);
+    }
+
+    #[test]
+    fn dropped_base_override_is_the_cause_on_the_base_side() {
+        let a = man(json!({"overrides": [{"target": "u-btn-bg", "value": "#111"}]}));
+        let d = run(Some(&a), &man(json!({})));
+        let c = find(&d, "u-btn-bg");
+        assert_eq!(c.change, Change::Updated);
+        assert_eq!(entries(c), vec![(Side::Base, "/overrides/0")]);
+    }
+
+    #[test]
+    fn foundation_drift_is_not_credited_to_an_unchanged_override() {
+        let m = man(json!({"overrides": [{"target": "u-btn-bg", "value": "#fff"}]}));
+        let mut drifted = foundation();
+        drifted.tokens.get_mut("btn-bg").unwrap().raw["description"] = json!("moved");
+        let d = run_on(foundation(), &m, drifted, &m);
+        let c = find(&d, "u-btn-bg");
+        assert!(c.fields.iter().any(|f| f.path == "description"));
+        assert!(c.provenance.is_empty(), "{:?}", c.provenance);
+    }
+
+    #[test]
+    fn include_names_uses_legacy_key_and_excludes_are_not_credited_to_it() {
+        let g = foundation();
+        let legacy = |k: &str| {
+            crate::naming::extract_legacy_key_in(g.registry(), &g.tokens[k].raw["name"]).unwrap()
+        };
+        let m = man(json!({
+            "includeNames": {"tokens": [legacy("btn-bg"), legacy("btn-fg")]},
+            "exclude": ["property=color"]
+        }));
+        let d = run(None, &m);
+        let chk = find(&d, "u-chk-bg");
+        assert_eq!(entries(chk), vec![(Side::Head, "/includeNames/tokens")]);
+        let fg = find(&d, "u-btn-fg");
+        assert_eq!(fg.change, Change::Removed);
+        assert_eq!(entries(fg), vec![(Side::Head, "/exclude/0")]);
+        assert!(d.changes.iter().all(|c| c.id != "u-btn-bg"));
+    }
+
+    #[test]
+    fn remove_entry_is_not_credited_for_a_record_that_is_updated() {
+        let readd = json!({"uuid": "r-3", "scope": {"component": "button", "property": "height"}, "context": "C", "$ref": "t5"});
+        let d = run(
+            None,
+            &man(json!({"extensions": {"relationships": [
+                {"op": "remove", "uuid": "r-3"},
+                readd
+            ]}})),
+        );
+        let c = find(&d, "r-3");
+        assert_eq!(c.change, Change::Updated);
+        assert_eq!(
+            entries(c),
+            vec![(Side::Head, "/extensions/relationships/1")]
+        );
+    }
+
+    #[test]
+    fn token_without_uuid_is_matched_by_display_name() {
+        let mk = || {
+            TokenGraph::from_pairs(vec![(
+                "legacy-tok".into(),
+                PathBuf::from("a.json"),
+                json!({"name": {"property": "color", "component": "badge"}, "value": "#111"}),
+            )])
+        };
+        let m = man(json!({"overrides": [{"target": "legacy-tok", "value": "#222"}]}));
+        let mut hg = mk();
+        hg.apply_platform_manifest(&m).unwrap();
+        let bg = mk();
+        let d = diff_platform(
+            PlatformSide {
+                graph: &bg,
+                manifest: None,
+            },
+            PlatformSide {
+                graph: &hg,
+                manifest: Some(&m),
+            },
+        );
+        assert_eq!(d.changes.len(), 1, "{:#?}", d.changes);
+        assert_eq!(entries(&d.changes[0]), vec![(Side::Head, "/overrides/0")]);
     }
 }
