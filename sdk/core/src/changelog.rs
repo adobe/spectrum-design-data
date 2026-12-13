@@ -470,7 +470,7 @@ fn name_bindings(snaps: [&DatasetSnapshot; 2]) -> HashMap<String, BTreeSet<(Stri
             if let (Some(n), Some(u)) = (
                 t.raw
                     .get("name")
-                    .and_then(crate::naming::extract_legacy_key),
+                    .and_then(|n| crate::naming::extract_legacy_key_in(snap.graph.registry(), n)),
                 t.raw.get("uuid").and_then(Value::as_str),
             ) {
                 by_name.entry(n).or_default().push(u);

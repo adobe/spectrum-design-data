@@ -187,4 +187,25 @@ mod tests {
             .unwrap_err();
         assert!(e.to_string().contains("MANIFEST-005"));
     }
+
+    #[test]
+    fn extension_problems_read_the_graph_registry() {
+        let m = json!({ "platform": "p", "componentAliases": { "button": "button-ios" },
+            "extensions": {
+                "components": [{ "name": "button-ios" }],
+                "platformExtensions": [{
+                    "platform": "iOS", "extends": "state",
+                    "extensions": [{"termId": "zzz-extra-state"}]
+                }]
+            } });
+        let mut g = graph(&json!({ "platform": "p" }));
+        g.set_registry(crate::registry::test_registry_with(
+            "states",
+            json!({"id": "zzz-extra-state"}),
+        ));
+        g.apply_platform_manifest(&m).unwrap();
+        assert!(extension_problems(&g, &m).is_empty());
+        let mut plain = graph(&json!({ "platform": "p" }));
+        assert!(plain.apply_platform_manifest(&m).is_err());
+    }
 }

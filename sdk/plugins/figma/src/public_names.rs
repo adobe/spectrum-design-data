@@ -183,18 +183,15 @@ fn sentence(words: &str) -> String {
         .unwrap_or_default()
 }
 
-fn long_form(field: &str, id: &str) -> String {
-    RegistryData::embedded()
-        .token_name(field, id)
-        .unwrap_or(id)
-        .to_string()
+fn long_form(registry: &RegistryData, field: &str, id: &str) -> String {
+    registry.token_name(field, id).unwrap_or(id).to_string()
 }
 
-fn size_words(id: &str, upper: bool) -> String {
+fn size_words(registry: &RegistryData, id: &str, upper: bool) -> String {
     if upper {
         id.to_uppercase()
     } else {
-        sentence(&long_form("size", id))
+        sentence(&long_form(registry, "size", id))
     }
 }
 
@@ -212,7 +209,12 @@ fn is_color(collection: &str) -> bool {
 /// `Owner/Family/Emphasis/Property`; colors are `Palette/<hue>/<index>`, `Alias/...`,
 /// `Component/<component>/<part>/<property>/<state>` and `Icon/...` in lower-case kebab,
 /// and anything else keeps its legacy key. `None` when there is nothing to name from.
-pub fn generate_name(collection: &str, legacy_key: &str, f: &Fields) -> Option<String> {
+pub fn generate_name(
+    registry: &RegistryData,
+    collection: &str,
+    legacy_key: &str,
+    f: &Fields,
+) -> Option<String> {
     if f.is_empty() {
         return None;
     }
@@ -261,7 +263,7 @@ pub fn generate_name(collection: &str, legacy_key: &str, f: &Fields) -> Option<S
         }
     }
     if let Some(sz) = s(f, "size") {
-        seg.push(size_words(sz, typography));
+        seg.push(size_words(registry, sz, typography));
     }
     if let Some(n) = f.get("scaleIndex").and_then(is_number) {
         seg.push(n);
@@ -361,6 +363,7 @@ fn hidden_prefix(collection: &str) -> bool {
 pub fn report(
     meta: &VariablesMeta,
     sources: &HashMap<String, (SourceKind, String, Fields)>,
+    registry: &RegistryData,
 ) -> Report {
     let coll_name = |id: &str| {
         meta.variable_collections
@@ -395,7 +398,7 @@ pub fn report(
         };
         aliased.extend(targets.iter().map(|t| t.id.as_str()));
         let src = sources.get(&legacy);
-        let generated = src.and_then(|(_, _, f)| generate_name(&c.name, &legacy, f));
+        let generated = src.and_then(|(_, _, f)| generate_name(registry, &c.name, &legacy, f));
         rows.push(PublicRow {
             collection: c.name.clone(),
             designer_name: v.name.clone(),
@@ -430,7 +433,7 @@ pub fn report(
         hidden_only.push(HiddenOnlyRow {
             generated_name: src
                 .zip(collection.as_deref())
-                .and_then(|((_, _, f), col)| generate_name(col, &legacy, f)),
+                .and_then(|((_, _, f), col)| generate_name(registry, col, &legacy, f)),
             hidden_name: v.name.clone(),
             legacy_key: legacy,
             source: src.map_or(SourceKind::None, |x| x.0),
@@ -597,19 +600,19 @@ mod tests {
             json!({"component": "collection-card", "property": "minimum-height", "variant": "hero", "size": "xl"}),
         );
         assert_eq!(
-            generate_name("Layout", "x", &f).as_deref(),
+            generate_name(RegistryData::embedded(), "Layout", "x", &f).as_deref(),
             Some("Collection card/Minimum height/Hero/Extra large")
         );
         let f = fields(json!({"structure": "base", "property": "padding-horizontal", "size": "m"}));
         assert_eq!(
-            generate_name("Layout", "x", &f).as_deref(),
+            generate_name(RegistryData::embedded(), "Layout", "x", &f).as_deref(),
             Some("Base/Padding/Horizontal/Medium")
         );
         let f = fields(
             json!({"structure": "accessory", "anatomy": "item", "property": "padding", "size": "xxs"}),
         );
         assert_eq!(
-            generate_name("Layout", "x", &f).as_deref(),
+            generate_name(RegistryData::embedded(), "Layout", "x", &f).as_deref(),
             Some("Accessory/Item/Padding/2x small")
         );
     }
@@ -620,7 +623,7 @@ mod tests {
             json!({"component": "heading", "family": "sans-serif", "emphasis": "heavy-strong", "property": "font-weight"}),
         );
         assert_eq!(
-            generate_name("Typography", "x", &f).as_deref(),
+            generate_name(RegistryData::embedded(), "Typography", "x", &f).as_deref(),
             Some("Heading/Sans serif/Heavy/Strong/Font weight")
         );
     }
@@ -630,19 +633,31 @@ mod tests {
         let hue =
             fields(json!({"property": "color", "colorFamily": "seafoam", "scaleIndex": 1000}));
         assert_eq!(
-            generate_name("S2.Color-theme", "seafoam-1000", &hue).as_deref(),
+            generate_name(
+                RegistryData::embedded(),
+                "S2.Color-theme",
+                "seafoam-1000",
+                &hue
+            )
+            .as_deref(),
             Some("Palette/seafoam/1000")
         );
         let comp = fields(
             json!({"component": "menu-item", "property": "background-color", "state": ["default"]}),
         );
         assert_eq!(
-            generate_name("S2.Color-theme", "k", &comp).as_deref(),
+            generate_name(RegistryData::embedded(), "S2.Color-theme", "k", &comp).as_deref(),
             Some("Component/menu-item/background-color/default")
         );
         let other = fields(json!({"property": "opacity", "scaleIndex": 200}));
         assert_eq!(
-            generate_name("S2.Color-theme", "opacity-200", &other).as_deref(),
+            generate_name(
+                RegistryData::embedded(),
+                "S2.Color-theme",
+                "opacity-200",
+                &other
+            )
+            .as_deref(),
             Some("opacity-200")
         );
     }
@@ -682,7 +697,7 @@ mod tests {
         }))
         .unwrap();
         for _ in 0..20 {
-            let r = report(&meta, &HashMap::new());
+            let r = report(&meta, &HashMap::new(), RegistryData::embedded());
             assert_eq!(r.rows[0].legacy_key, "pad-a");
             assert!(r.hidden_only.is_empty(), "{:?}", r.hidden_only);
         }
@@ -711,7 +726,7 @@ mod tests {
             ),
         );
         assert_eq!(
-            report(&meta, &sources).rows[0].class,
+            report(&meta, &sources, RegistryData::embedded()).rows[0].class,
             MatchClass::Unnameable
         );
     }
@@ -752,7 +767,7 @@ mod tests {
                 fields(json!({"structure": "banner", "property": "gap-vertical"})),
             ),
         );
-        let r = report(&meta, &sources);
+        let r = report(&meta, &sources, RegistryData::embedded());
         assert_eq!(r.rows.len(), 1);
         assert_eq!(r.rows[0].key, "pubkey");
         assert_eq!(r.rows[0].legacy_key, "banner-gap-horizontal");

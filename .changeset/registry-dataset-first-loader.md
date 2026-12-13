@@ -12,5 +12,8 @@ behavior pages and the authoring classification step read the same dataset vocab
 build stays embedded-only.
 
 What a user sees: a dataset's `registry/` files are now read, so a term a dataset adds stops being
-flagged, and `validate` prints one warning per registry that fell back (missing, invalid, empty or
-not the registry shape), or one line for an empty folder.
+flagged. Every command that loads a dataset (`validate`, `status`, `spec-sheet`, `behavior test`,
+`behavior graph`, `dump-legacy-keys`, `migrate legacy-output`, the TUI) prints one `warning:` line
+on stderr per registry that fell back (missing, invalid, empty or not the registry shape), or one
+line for an empty folder; stdout is unchanged. Legacy keys, spec sheets and the state diagram read
+the dataset registry too. The CLI is now 0.64.0.

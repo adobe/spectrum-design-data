@@ -389,7 +389,7 @@ pub fn applied_names(applied: &TokenGraph, foundation: &TokenGraph) -> (Vec<Stri
     let key = |r: &crate::graph::TokenRecord| {
         r.raw
             .get("name")
-            .and_then(crate::naming::extract_legacy_key)
+            .and_then(|n| crate::naming::extract_legacy_key_in(applied.registry(), n))
     };
     let known: std::collections::HashSet<String> =
         foundation.tokens.values().filter_map(key).collect();

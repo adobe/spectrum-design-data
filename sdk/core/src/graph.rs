@@ -16,10 +16,40 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 use crate::discovery::discover_json_files;
-use crate::naming::extract_legacy_key;
+use crate::naming::extract_legacy_key_in;
 use crate::query;
 use crate::registry::RegistryData;
 use crate::CoreError;
+
+static REGISTRY_WARNINGS_TO_STDERR: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
+static REGISTRY_WARNINGS_SEEN: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
+/// Make every dataset load print its registry fallback warnings to stderr (the CLI turns this on;
+/// libraries, the wasm crates and the full-screen TUI leave it off).
+pub fn set_registry_warnings_to_stderr(on: bool) {
+    REGISTRY_WARNINGS_TO_STDERR.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// [`emit_registry_warnings`] when [`set_registry_warnings_to_stderr`] is on, else nothing.
+pub fn report_registry_warnings(warnings: &[String]) {
+    if REGISTRY_WARNINGS_TO_STDERR.load(std::sync::atomic::Ordering::Relaxed) {
+        emit_registry_warnings(warnings);
+    }
+}
+
+/// Print `warning: <text>` on stderr, once per distinct text for the whole process.
+pub fn emit_registry_warnings(warnings: &[String]) {
+    let mut seen = REGISTRY_WARNINGS_SEEN
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    for w in warnings {
+        if !seen.contains(w) {
+            seen.push(w.clone());
+            eprintln!("warning: {w}");
+        }
+    }
+}
 
 /// Cascade layer (Foundation < Platform < Product).
 ///
@@ -341,6 +371,7 @@ impl TokenGraph {
     pub fn load_dataset_registry(&mut self, root: &Path) {
         let (registry, warnings) = RegistryData::for_tokens_root(root);
         self.set_registry(registry);
+        report_registry_warnings(&warnings);
         self.registry_warnings = warnings;
     }
 
@@ -578,7 +609,7 @@ impl TokenGraph {
                     // Register legacy name → key so inline composite `{name}`
                     // refs can resolve against cascade tokens (keyed file:index).
                     if let Some(name_val) = tok_obj.get("name") {
-                        if let Some(legacy_key) = extract_legacy_key(name_val) {
+                        if let Some(legacy_key) = extract_legacy_key_in(g.registry(), name_val) {
                             g.legacy_name_index
                                 .entry(legacy_key)
                                 .or_insert_with(|| key.clone());
@@ -925,7 +956,11 @@ impl TokenGraph {
             let known: HashSet<String> = if kind == "tokens" {
                 self.tokens
                     .values()
-                    .filter_map(|r| r.raw.get("name").and_then(extract_legacy_key))
+                    .filter_map(|r| {
+                        r.raw
+                            .get("name")
+                            .and_then(|n| extract_legacy_key_in(self.registry(), n))
+                    })
                     .collect()
             } else {
                 self.relationships
@@ -1021,10 +1056,11 @@ impl TokenGraph {
             }
             Some(names @ Value::Object(_)) => {
                 if let Some(keep) = string_set(names.get("tokens")) {
+                    let reg = self.registry.0.clone();
                     self.tokens.retain(|_, r| {
                         r.raw
                             .get("name")
-                            .and_then(extract_legacy_key)
+                            .and_then(|n| extract_legacy_key_in(&reg, n))
                             .is_some_and(|k| keep.contains(&k))
                     });
                 }
@@ -1103,7 +1139,9 @@ impl TokenGraph {
                                 "MANIFEST-013: manifest overrides[{idx}] name must be a name object"
                             )));
                         }
-                        let old_legacy = synthetic.get("name").and_then(extract_legacy_key);
+                        let old_legacy = synthetic
+                            .get("name")
+                            .and_then(|n| extract_legacy_key_in(self.registry(), n));
                         if let Some(other) = self.rename_collision(&shadowed_key, new_name) {
                             return Err(CoreError::ParseError(format!(
                                 "MANIFEST-013: manifest overrides[{idx}] renames {target:?} to a name \
@@ -1159,7 +1197,10 @@ impl TokenGraph {
                     // key too, so the old name stops resolving by direct key lookup.
                     if let Some(old) = &renamed_from {
                         if *old == key {
-                            if let Some(new_key) = raw.get("name").and_then(extract_legacy_key) {
+                            if let Some(new_key) = raw
+                                .get("name")
+                                .and_then(|n| extract_legacy_key_in(self.registry(), n))
+                            {
                                 self.tokens.remove(&key);
                                 key = new_key;
                             }
@@ -1935,7 +1976,13 @@ impl TokenGraph {
         }
         self.tokens
             .values()
-            .filter(|r| r.raw.get("name").and_then(extract_legacy_key).as_deref() == Some(target))
+            .filter(|r| {
+                r.raw
+                    .get("name")
+                    .and_then(|n| extract_legacy_key_in(self.registry(), n))
+                    .as_deref()
+                    == Some(target)
+            })
             .count()
     }
 
@@ -1964,7 +2011,7 @@ impl TokenGraph {
             }
             _ => a == b,
         };
-        let new_legacy = extract_legacy_key(new_name);
+        let new_legacy = extract_legacy_key_in(self.registry(), new_name);
         let mut hits: Vec<&String> = self
             .tokens
             .iter()
@@ -1973,7 +2020,7 @@ impl TokenGraph {
                 r.raw.get("name").is_some_and(|n| {
                     same_name(n, new_name)
                         || (new_legacy.is_some()
-                            && extract_legacy_key(n) == new_legacy
+                            && extract_legacy_key_in(self.registry(), n) == new_legacy
                             && axes(n) == axes(new_name))
                 })
             })
@@ -2072,7 +2119,7 @@ impl TokenGraph {
         let mut candidates: HashMap<String, Vec<&str>> = HashMap::new();
         for (key, rec) in &self.tokens {
             if let Some(name_val) = rec.raw.get("name") {
-                if let Some(legacy_key) = extract_legacy_key(name_val) {
+                if let Some(legacy_key) = extract_legacy_key_in(self.registry(), name_val) {
                     candidates.entry(legacy_key).or_default().push(key.as_str());
                 }
             }

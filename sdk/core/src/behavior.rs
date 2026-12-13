@@ -1937,7 +1937,7 @@ pub fn run_dir(
     platform: Option<&str>,
     capabilities: &HashSet<String>,
 ) -> Result<Vec<VectorResult>, CoreError> {
-    run_dir_impl(
+    run_dir_reported(
         behaviors_dir,
         suites_dir,
         only,
@@ -1945,6 +1945,7 @@ pub fn run_dir(
         capabilities,
         false,
     )
+    .map(|(results, _)| results)
 }
 
 /// [`run_dir`] with a [`VectorTrace`] on every vector that ran.
@@ -1955,13 +1956,34 @@ pub fn run_dir_traced(
     platform: Option<&str>,
     capabilities: &HashSet<String>,
 ) -> Result<Vec<VectorResult>, CoreError> {
-    run_dir_impl(
+    run_dir_reported(
         behaviors_dir,
         suites_dir,
         only,
         platform,
         capabilities,
         true,
+    )
+    .map(|(results, _)| results)
+}
+
+/// [`run_dir`] (or [`run_dir_traced`] when `traced`) that also returns the registry fallback
+/// warnings from loading the dataset's `registry/` folder, for a caller that reports them.
+pub fn run_dir_reported(
+    behaviors_dir: &Path,
+    suites_dir: &Path,
+    only: Option<&str>,
+    platform: Option<&str>,
+    capabilities: &HashSet<String>,
+    traced: bool,
+) -> Result<(Vec<VectorResult>, Vec<String>), CoreError> {
+    run_dir_impl(
+        behaviors_dir,
+        suites_dir,
+        only,
+        platform,
+        capabilities,
+        traced,
     )
 }
 
@@ -1972,7 +1994,7 @@ fn run_dir_impl(
     platform: Option<&str>,
     capabilities: &HashSet<String>,
     traced: bool,
-) -> Result<Vec<VectorResult>, CoreError> {
+) -> Result<(Vec<VectorResult>, Vec<String>), CoreError> {
     let contracts = TokenGraph::load_spec_behaviors(behaviors_dir)?;
     let pattern_dir = behaviors_dir.join("patterns");
     let patterns = if pattern_dir.is_dir() {
@@ -1998,9 +2020,9 @@ fn run_dir_impl(
             )));
         }
     }
-    let registry = behaviors_dir.parent().map_or_else(
-        || RegistryData::embedded_arc().clone(),
-        |d| RegistryData::for_dataset(d).0,
+    let (registry, registry_warnings) = behaviors_dir.parent().map_or_else(
+        || (RegistryData::embedded_arc().clone(), Vec::new()),
+        RegistryData::for_dataset,
     );
     let registry = &*registry;
     let component_caps = match platform.and_then(|p| bindings.get(p)) {
@@ -2151,12 +2173,18 @@ fn run_dir_impl(
             }
         }
     }
-    Ok(out)
+    Ok((out, registry_warnings))
 }
 
-/// Every capability in the registry: a reference run with a pointer and a keyboard.
+/// Every capability in the embedded registry: a reference run with a pointer and a keyboard.
+/// A caller that has a dataset registry handle reads [`RegistryData::capabilities`] from it.
 pub fn all_capabilities() -> HashSet<String> {
-    RegistryData::embedded().capabilities().clone()
+    all_capabilities_in(RegistryData::embedded())
+}
+
+/// Every capability in `registry`.
+pub fn all_capabilities_in(registry: &RegistryData) -> HashSet<String> {
+    registry.capabilities().clone()
 }
 
 /// What a contract says about the fields the `accessibility` block carries, for a consumer that
