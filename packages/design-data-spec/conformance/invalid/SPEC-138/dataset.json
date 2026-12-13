@@ -1,0 +1,20 @@
+{
+  "tokens": [],
+  "behaviorBindings": [
+    {
+      "platform": "web",
+      "capabilities": ["keyboard"],
+      "roles": {
+        "switch": {
+          "keyboard": [
+            {
+              "key": "F13",
+              "down": "press-start",
+              "up": "press-end"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

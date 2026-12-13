@@ -958,6 +958,21 @@ impl RegistryData {
         &self.registries["relation-roles"]
     }
 
+    /// Registered keyboard key names (`keyboard-keys.json`), SPEC-138.
+    pub fn keyboard_keys(&self) -> &HashSet<String> {
+        &self.registries["keyboard-keys"]
+    }
+
+    /// Registered guideline category ids (`guideline-categories.json`), SPEC-139.
+    pub fn guideline_categories(&self) -> &HashSet<String> {
+        &self.registries["guideline-categories"]
+    }
+
+    /// Registered icon set ids (`icon-sets.json`), SPEC-140.
+    pub fn icon_sets(&self) -> &HashSet<String> {
+        &self.registries["icon-sets"]
+    }
+
     /// Registered capability ids (`capabilities.json`).
     pub fn capabilities(&self) -> &HashSet<String> {
         &self.registries["capabilities"]

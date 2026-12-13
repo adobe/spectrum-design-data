@@ -1468,13 +1468,12 @@ export function createDesignDataTools() {
         "List available Spectrum design guideline pages. " +
         "Returns catalog entries with slug, title, category, status, and sourceUrl. " +
         "Use this to discover guideline IDs before calling design-data-guideline. " +
-        "Optionally filter by category: designing, fundamentals, developing, or support.",
+        "Optionally filter by category (a registered guideline category, for example designing, fundamentals, developing, or support).",
       inputSchema: {
         type: "object",
         properties: {
           category: {
             type: "string",
-            enum: ["designing", "fundamentals", "developing", "support"],
             description:
               "Filter results to a specific category (optional). " +
               "Omit to return all guidelines.",

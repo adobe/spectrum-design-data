@@ -195,13 +195,13 @@ document. The filename MUST match the document's `name` field.
 
 **Required at creation:**
 
-| Field            | Requirement | Notes                                                                                 |
-| ---------------- | ----------- | ------------------------------------------------------------------------------------- |
-| `$id`            | REQUIRED    | URI: `https://opensource.adobe.com/spectrum-design-data/guidelines/{name}.json`       |
-| `name`           | REQUIRED    | Kebab-case slug matching filename                                                     |
-| `title`          | REQUIRED    | Human-readable page title                                                             |
-| `category`       | REQUIRED    | One of: `designing`, `fundamentals`, `developing`, `support`                          |
-| `documentBlocks` | REQUIRED    | Array with at least one block (SPEC-045 requires a `purpose` block SHOULD be present) |
+| Field            | Requirement | Notes                                                                                                                                   |
+| ---------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `$id`            | REQUIRED    | URI: `https://opensource.adobe.com/spectrum-design-data/guidelines/{name}.json`                                                         |
+| `name`           | REQUIRED    | Kebab-case slug matching filename                                                                                                       |
+| `title`          | REQUIRED    | Human-readable page title                                                                                                               |
+| `category`       | REQUIRED    | A registry term (`guideline-categories.json`, SPEC-139); the foundation values are `designing`, `fundamentals`, `developing`, `support` |
+| `documentBlocks` | REQUIRED    | Array with at least one block (SPEC-045 requires a `purpose` block SHOULD be present)                                                   |
 
 **Recommended at creation:** `sourceUrl`, `lastUpdated`, `tags`.
 

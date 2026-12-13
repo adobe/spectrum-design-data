@@ -28,27 +28,9 @@
   "additionalProperties": false,
   "$defs": {
     "key": {
-      "enum": [
-        "Space",
-        "Enter",
-        "Escape",
-        "Tab",
-        "ArrowUp",
-        "ArrowDown",
-        "ArrowLeft",
-        "ArrowRight",
-        "Home",
-        "End",
-        "PageUp",
-        "PageDown",
-        "Backspace",
-        "Delete",
-        "Shift+PageUp",
-        "Shift+PageDown",
-        "Control+Home",
-        "Control+End"
-      ],
-      "description": "Key names. Arrow keys are physical: right-to-left mirroring stays in the `navigate-*` intents, never in a binding."
+      "type": "string",
+      "minLength": 1,
+      "description": "Key names (registry/keyboard-keys.json, SPEC-138). Arrow keys are physical: right-to-left mirroring stays in the `navigate-*` intents, never in a binding."
     },
     "intents": {
       "oneOf": [
