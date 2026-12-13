@@ -44,6 +44,7 @@ Read this when an orchestrator assigns you a slice as an author or a reviewer. P
 * Edit the PR body only before your last push, or batch every body change into one `gh pr edit --body-file` call: each body edit re-runs the Render compare workflow (it reruns on edited events when the body changed, because the body carries the Expected diffs) and cancels the run in progress, and an engine PR's run takes 14 to 22 minutes.
 * Every change to a `*-baseline.json` gets one line in the PR body: the rule, the old and new count, and why the change is expected (for a raise: why it is not a real error).
 * Every number or "no new X" claim in the PR body is pasted from a command run on the final head, before and after. Re-check after merging main. Update `anatomyReview.notes` when the data reverses them.
+* Before the final push, run `git diff origin/main --stat` and confirm it lists only files your slice needs. Revert formatter reflows and lockfile changes (a `pnpm install` can add a `deprecated:` line to pnpm-lock.yaml) that are not part of the change.
 * New files start with `Copyright YYYY Adobe. All rights reserved.`
 
 ## Author: gates by change type
