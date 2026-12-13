@@ -2027,6 +2027,49 @@ rules:
     spec_ref: spec/manifest.md#renaming-a-token
     introduced_in: "1.0.0-draft"
 
+  - id: SPEC-138
+    name: behavior-key-registered
+    severity: error
+    layer: 2
+    category: component
+    note: >
+      The key names a behavior uses are a registry (`registry/keyboard-keys.json`), not a closed
+      schema enum, so a dataset adds a key by registering it. The schema accepts any non-empty
+      string.
+    assert: >
+      The `key` of a key binding in `behaviors/bindings/<platform>.json`, and the `input.key` of a
+      step in a contract vector, MUST be a registered keyboard key.
+    message: "{owner} names key '{key}', which is not in keyboard-keys.json"
+    spec_ref: spec/behavior-contract.md#key-bindings
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-139
+    name: guideline-category-registered
+    severity: error
+    layer: 2
+    category: registry
+    note: >
+      A guideline's category is a registry (`registry/guideline-categories.json`), not a closed
+      schema enum, so a dataset adds a category by registering it.
+    assert: A guideline's `category` MUST be a registered guideline category.
+    message: "Guideline '{name}' has category '{category}', which is not in guideline-categories.json"
+    spec_ref: spec/registry.md
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-140
+    name: icon-set-registered
+    severity: error
+    layer: 2
+    category: component
+    note: >
+      The icon sets a recipe may name are a registry (`registry/icon-sets.json`), not a closed
+      schema enum, so a dataset adds a set by registering it. SPEC-085 checks that the set is
+      loaded and holds the icon.
+    assert: The `icon.set` of a recipe icon part MUST be a registered icon set.
+    message: "Part '{part}' of '{component}' names icon set '{set}', which is not in icon-sets.json"
+    spec_ref: spec/component-visuals.md
+    introduced_in: "1.0.0-draft"
+
   - id: MANIFEST-008
     name: manifest-owned-record-id-is-new
     severity: error

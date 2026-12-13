@@ -1,0 +1,97 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/registry-value.json",
+  "type": "keyboard-key",
+  "description": "Key names a behavior key binding or key vector may use (behaviors/bindings/<platform>.json `key`, vector `input.key`). Arrow keys are physical: right-to-left mirroring stays in the `navigate-*` intents, never in a binding. SPEC-138 reads this list.",
+  "values": [
+    {
+      "id": "Space",
+      "label": "Space",
+      "description": "The Space key"
+    },
+    {
+      "id": "Enter",
+      "label": "Enter",
+      "description": "The Enter key"
+    },
+    {
+      "id": "Escape",
+      "label": "Escape",
+      "description": "The Escape key"
+    },
+    {
+      "id": "Tab",
+      "label": "Tab",
+      "description": "The Tab key"
+    },
+    {
+      "id": "ArrowUp",
+      "label": "ArrowUp",
+      "description": "The ArrowUp key"
+    },
+    {
+      "id": "ArrowDown",
+      "label": "ArrowDown",
+      "description": "The ArrowDown key"
+    },
+    {
+      "id": "ArrowLeft",
+      "label": "ArrowLeft",
+      "description": "The ArrowLeft key"
+    },
+    {
+      "id": "ArrowRight",
+      "label": "ArrowRight",
+      "description": "The ArrowRight key"
+    },
+    {
+      "id": "Home",
+      "label": "Home",
+      "description": "The Home key"
+    },
+    {
+      "id": "End",
+      "label": "End",
+      "description": "The End key"
+    },
+    {
+      "id": "PageUp",
+      "label": "PageUp",
+      "description": "The PageUp key"
+    },
+    {
+      "id": "PageDown",
+      "label": "PageDown",
+      "description": "The PageDown key"
+    },
+    {
+      "id": "Backspace",
+      "label": "Backspace",
+      "description": "The Backspace key"
+    },
+    {
+      "id": "Delete",
+      "label": "Delete",
+      "description": "The Delete key"
+    },
+    {
+      "id": "Shift+PageUp",
+      "label": "Shift+PageUp",
+      "description": "The PageUp key held with Shift"
+    },
+    {
+      "id": "Shift+PageDown",
+      "label": "Shift+PageDown",
+      "description": "The PageDown key held with Shift"
+    },
+    {
+      "id": "Control+Home",
+      "label": "Control+Home",
+      "description": "The Home key held with Control"
+    },
+    {
+      "id": "Control+End",
+      "label": "Control+End",
+      "description": "The End key held with Control"
+    }
+  ]
+}

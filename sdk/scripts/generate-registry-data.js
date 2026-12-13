@@ -116,6 +116,10 @@ const behaviorRegistries = [
   ["RELATION_ROLES_JSON", "relation-roles"],
   ["EXEMPTION_REASONS_JSON", "exemption-reasons"],
   ["BEHAVIOR_EXEMPTIONS_JSON", "behavior-exemptions"],
+  // Closed vocabularies a schema used to enumerate (SPEC-138..140): registry terms, so a dataset may add one.
+  ["KEYBOARD_KEYS_JSON", "keyboard-keys"],
+  ["GUIDELINE_CATEGORIES_JSON", "guideline-categories"],
+  ["ICON_SETS_JSON", "icon-sets"],
 ];
 for (const [constName, stem] of behaviorRegistries) {
   const p = join(repoRoot, `packages/design-data/registry/${stem}.json`);
@@ -146,7 +150,9 @@ generated += `\npub(crate) const FIELD_ADVISORY_FIELDS: &[&str] = &[${advisoryFi
 // and strict) so for_field() works for any field with a vocabulary.
 // Registry stems (file basenames) the generated maps read, for RegistryData::source_names().
 const stemOf = (constName) =>
-  [...uniqueRegistries.keys(), ...extraConsts.map(([c]) => c)].includes(constName)
+  [...uniqueRegistries.keys(), ...extraConsts.map(([c]) => c)].includes(
+    constName,
+  )
     ? (extraConsts.find(([c]) => c === constName)?.[1] ??
       basename(uniqueRegistries.get(constName), ".json"))
     : null;
