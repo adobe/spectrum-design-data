@@ -310,4 +310,23 @@ mod tests {
         .unwrap();
         assert!(diagnostics_for_rule(&g, "SPEC-009").is_empty());
     }
+
+    #[test]
+    fn inline_terms_for_a_registry_with_unread_data_are_rejected() {
+        for name in crate::registry::MANIFEST_TERMS_REJECTED {
+            let mut g = TokenGraph::from_pairs(vec![]);
+            let e = g
+                .apply_platform_manifest(&json!({"extensions": {"registry": {
+                    *name: [{"id": "x", "label": "X"}]
+                }}}))
+                .unwrap_err()
+                .to_string();
+            assert!(
+                e.contains(&format!(
+                    "registry \"{name}\" does not accept manifest terms yet"
+                )),
+                "{e}"
+            );
+        }
+    }
 }

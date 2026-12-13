@@ -1,0 +1,7 @@
+{
+  "errors": [
+    {
+      "message_pattern": "registry \\\"environment\\\" does not accept manifest terms yet"
+    }
+  ]
+}

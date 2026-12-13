@@ -442,6 +442,17 @@ fn registry_text_problem(text: &str) -> Option<&'static str> {
     (!entries_ok).then_some("has an entry without a string `id`")
 }
 
+/// Registries a manifest may not add terms to yet. Their records carry data (facet values,
+/// environment values and `initial`, context labels and words, exemption reasons) that
+/// [`RegistryData::with_extra_terms`] does not read, so an added term would be a valid id with an
+/// empty record. A later release carries that data and removes the name from this list.
+pub const MANIFEST_TERMS_REJECTED: &[&str] = &[
+    "facets",
+    "environment",
+    "relationship-contexts",
+    "behavior-exemptions",
+];
+
 impl RegistryData {
     /// Return registry data from the embedded JSON constants in `registry_data.rs`.
     ///
@@ -820,9 +831,15 @@ impl RegistryData {
     ///
     /// A term any of whose names (id or alias) the registry already holds, from the foundation
     /// or from an earlier term of `terms`, is skipped whole: the first record wins and nothing of
-    /// the duplicate is applied. An unknown registry name, or a term without
-    /// a string `id`, is an error.
+    /// the duplicate is applied. An unknown registry name, a registry in
+    /// [`MANIFEST_TERMS_REJECTED`], or a term without a string `id`, is an error.
     pub fn with_extra_terms(&self, registry: &str, terms: &[Value]) -> Result<Self, String> {
+        if MANIFEST_TERMS_REJECTED.contains(&registry) {
+            return Err(format!(
+                "registry \"{registry}\" does not accept manifest terms yet (it carries data \
+                 this release cannot apply)"
+            ));
+        }
         let Some(base) = self.registries.get(registry) else {
             return Err(format!("unknown registry \"{registry}\""));
         };
@@ -1255,5 +1272,24 @@ mod tests {
         );
         assert_eq!(a.anatomy_alias("alert-icon"), Some("icon"));
         assert!(!a.for_field("anatomy").unwrap().contains("alert-icon"));
+    }
+
+    #[test]
+    fn registries_with_unread_data_reject_manifest_terms() {
+        for name in MANIFEST_TERMS_REJECTED {
+            let e = RegistryData::embedded()
+                .with_extra_terms(name, &[serde_json::json!({"id": "x", "label": "X"})])
+                .unwrap_err();
+            assert_eq!(
+                e,
+                format!(
+                    "registry \"{name}\" does not accept manifest terms yet (it carries data \
+                     this release cannot apply)"
+                )
+            );
+        }
+        assert!(RegistryData::embedded()
+            .with_extra_terms("states", &[serde_json::json!({"id": "x", "label": "X"})])
+            .is_ok());
     }
 }

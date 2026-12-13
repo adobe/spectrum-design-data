@@ -408,14 +408,24 @@ manifest terms in file sort order, then array order within a file). Two records 
 one fragment therefore keep the first. The reference SDK reports none of these skips; a
 diagnostic for a same-id term in two manifests is left to `MANIFEST-009`.
 
-**Data carried.** For every registry the term's `id` and `aliases` become valid values (for
-`anatomy-terms` only the `id` is a value; an alias is recorded as an alias, SPEC-035). Beyond
-that, only some registries read more of the record: `tokenName` (registries with legacy
-long-form names, such as `sizes`), `precedence` (`states`), `standaloneScope` and aliases
-(`anatomy-terms`), and `deprecated` (`property-terms`). The `facets`, `environment`,
-`relationship-contexts` and `behavior-exemptions` registries carry **ids only**: a term added
-there is a valid id, but its facet values, environment `values` and `initial`, context label
-and words, or exemption reason are not read, so those maps stay empty for it.
+**Data carried.** A manifest may add terms to the registries whose record is read in full:
+the field registries (`variants`, `components`, `structures`, `substructures`, `token-objects`,
+`scripts`, `typography-families`, `typography-emphasis`, `property-terms`, `orientations`,
+`positions`, `sizes`, `densities`, `shapes`, `states`, `color-roles`, `color-families`,
+`typography-weights`, `typography-styles`, `motion-roles`, `easing-curves`, `alignments`,
+`qualifiers`, `roles`, `icon-terms`, `anatomy-terms`) and the other id-and-label registries
+(`categories`, `intents`, `capabilities`, `relation-roles`, `exemption-reasons`).
+The term's `id` and `aliases` become valid values (for `anatomy-terms` only the `id` is a value;
+an alias is recorded as an alias, SPEC-035). Beyond that, `tokenName` (such as `sizes`),
+`precedence` (`states`), `standaloneScope` and aliases (`anatomy-terms`), and `deprecated`
+(`property-terms`) are read.
+
+**NORMATIVE:** The `facets`, `environment`, `relationship-contexts` and `behavior-exemptions`
+registries carry data this release cannot apply (facet values, environment `values` and
+`initial`, context labels and words, exemption reasons). A fragment, or an inline value, for one
+of them **MUST** be rejected at manifest load with
+`registry "<name>" does not accept manifest terms yet (it carries data this release cannot apply)`.
+A later release carries their data and accepts them.
 
 **Inline form.** An implementation that takes the manifest as one object (the wasm
 `diagnoseManifest`, `applyPlatform` and `applyPlatformChecked`, which read no files) reads `extensions.registry` as an object keyed by

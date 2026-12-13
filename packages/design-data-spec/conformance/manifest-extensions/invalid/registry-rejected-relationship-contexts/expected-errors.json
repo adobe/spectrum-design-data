@@ -1,0 +1,7 @@
+{
+  "errors": [
+    {
+      "message_pattern": "registry \\\"relationship-contexts\\\" does not accept manifest terms yet"
+    }
+  ]
+}

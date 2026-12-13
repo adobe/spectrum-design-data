@@ -169,14 +169,14 @@ Gotchas found while building it:
 
 ## 5. Open limits (verified today)
 
-| Limit                              | What happened when run                                                                                                              |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Collision is an error              | A new token reusing foundation uuid `bf24d15e-...` fails with MANIFEST-008. Studio keeps its own uuids out of the foundation's set. |
-| Duplicate target warns             | Two `overrides[]` entries for one token validate with a MANIFEST-012 warning.                                                       |
-| `reason` is accepted               | `reason` on an override, token, relationship, component or mode set validates.                                                      |
-| Rename is accepted                 | `name` on an override validates, alone or with `value` or `$ref`.                                                                   |
-| Rename to a taken name is an error | A name another token has fails with MANIFEST-013.                                                                                   |
-| New registry terms are accepted    | `extensions/registry/<registry>.json` with full term records validates; a platform-extension `termId` may name the new term.        |
-| Unknown mode value warns           | A token with `"interfaceLevel": "nope"` validates with a MANIFEST-014 warning.                                                      |
-| Same-name component not flagged    | Two component files with one name validated clean (later file wins).                                                                |
-| Platform id not registered         | An unregistered `platform` id is warning only. `studio` is registered.                                                              |
+| Limit                              | What happened when run                                                                                                                                                                                                        |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Collision is an error              | A new token reusing foundation uuid `bf24d15e-...` fails with MANIFEST-008. Studio keeps its own uuids out of the foundation's set.                                                                                           |
+| Duplicate target warns             | Two `overrides[]` entries for one token validate with a MANIFEST-012 warning.                                                                                                                                                 |
+| `reason` is accepted               | `reason` on an override, token, relationship, component or mode set validates.                                                                                                                                                |
+| Rename is accepted                 | `name` on an override validates, alone or with `value` or `$ref`.                                                                                                                                                             |
+| Rename to a taken name is an error | A name another token has fails with MANIFEST-013.                                                                                                                                                                             |
+| New registry terms are accepted    | `extensions/registry/<registry>.json` with full term records validates; a platform-extension `termId` may name the new term. `facets`, `environment`, `relationship-contexts` and `behavior-exemptions` are rejected for now. |
+| Unknown mode value warns           | A token with `"interfaceLevel": "nope"` validates with a MANIFEST-014 warning.                                                                                                                                                |
+| Same-name component not flagged    | Two component files with one name validated clean (later file wins).                                                                                                                                                          |
+| Platform id not registered         | An unregistered `platform` id is warning only. `studio` is registered.                                                                                                                                                        |

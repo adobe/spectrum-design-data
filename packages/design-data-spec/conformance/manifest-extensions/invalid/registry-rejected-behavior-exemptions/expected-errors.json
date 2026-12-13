@@ -1,0 +1,7 @@
+{
+  "errors": [
+    {
+      "message_pattern": "registry \\\"behavior-exemptions\\\" does not accept manifest terms yet"
+    }
+  ]
+}
