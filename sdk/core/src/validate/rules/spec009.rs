@@ -259,4 +259,34 @@ mod tests {
         let diags = diagnostics_for_rule(&g, "SPEC-009");
         assert_eq!(diags.len(), 2);
     }
+
+    #[test]
+    fn rules_read_the_graph_registry_not_the_embedded_one() {
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../packages/design-data/registry/states.json");
+        let mut states: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        states["values"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"id": "zzz-extra-state"}));
+        let text = states.to_string();
+        let registry = crate::registry::RegistryData::from_sources(&|stem| {
+            (stem == "states").then(|| text.clone())
+        });
+
+        let pairs = || {
+            vec![(
+                "t".into(),
+                PathBuf::from("a.tokens.json"),
+                json!({"name": {"property": "color", "state": ["zzz-extra-state"]}, "value": "#fff"}),
+            )]
+        };
+        let embedded_graph = TokenGraph::from_pairs(pairs());
+        assert_eq!(diagnostics_for_rule(&embedded_graph, "SPEC-009").len(), 1);
+
+        let mut graph = TokenGraph::from_pairs(pairs());
+        graph.set_registry(std::sync::Arc::new(registry));
+        assert!(diagnostics_for_rule(&graph, "SPEC-009").is_empty());
+    }
 }

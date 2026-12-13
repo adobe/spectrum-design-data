@@ -235,7 +235,8 @@ use crate::registry::RegistryData;
 use crate::report::Diagnostic;
 use crate::validate::rule::{ValidationContext, ValidationRule};
 
-/// Lazily initialized embedded registry data (parsed once, reused).
+/// The embedded registry data, for tests that build a context by hand.
+#[cfg(test)]
 fn embedded_registry() -> &'static RegistryData {
     RegistryData::embedded()
 }
@@ -400,7 +401,7 @@ pub fn run_rules(
     naming_exceptions: &HashSet<String>,
     manifest: Option<&serde_json::Value>,
 ) -> Vec<Diagnostic> {
-    let registry = embedded_registry();
+    let registry = graph.registry();
     let ctx = ValidationContext {
         graph,
         naming_exceptions,

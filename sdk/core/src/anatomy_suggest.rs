@@ -25,7 +25,6 @@ use serde::Serialize;
 use serde_json::Value;
 
 use crate::graph::TokenGraph;
-use crate::registry::RegistryData;
 
 /// A proposed anatomy part with the evidence for it and what a reviewer must check.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -176,7 +175,7 @@ fn add(seen: &mut BTreeMap<String, Seen>, name: &str, evidence: String, spacing:
 /// Suggest candidate parts for one component. `None` when the component is unknown.
 pub fn suggest_component(graph: &TokenGraph, component: &str) -> Option<Suggestion> {
     let comp = graph.components.iter().find(|c| c.name == component)?;
-    let registry = RegistryData::embedded().for_field("anatomy");
+    let registry = graph.registry().for_field("anatomy");
     let in_registry = |n: &str| registry.is_some_and(|r| r.contains(n));
 
     let mut seen: BTreeMap<String, Seen> = BTreeMap::new();
@@ -592,5 +591,27 @@ mod tests {
         assert!(md.contains("## tooltip (current: none)"));
         assert!(md.contains("- `label` (registry)"));
         assert!(md.contains("evidence: context 'Label'"));
+    }
+
+    #[test]
+    fn registry_terms_come_from_the_graph_registry() {
+        let rels = || vec![rel("alert", None, Some("zzz-part"))];
+        let comp = || json!({"name": "alert"});
+        let flagged = |g: &TokenGraph| {
+            suggest_component(g, "alert")
+                .unwrap()
+                .candidates
+                .iter()
+                .find(|c| c.name == "zzz-part")
+                .unwrap()
+                .registry
+        };
+        assert!(!flagged(&graph(comp(), rels())));
+        let mut g = graph(comp(), rels());
+        g.set_registry(crate::registry::test_registry_with(
+            "anatomy-terms",
+            json!({"id": "zzz-part"}),
+        ));
+        assert!(flagged(&g));
     }
 }

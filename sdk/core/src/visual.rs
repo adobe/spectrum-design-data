@@ -1910,7 +1910,7 @@ impl<'a> CompileCx<'a> {
             .find(|c| c.name == self.req.component)
             .and_then(|c| c.raw.get("states"))
             .and_then(Value::as_array);
-        let registry = crate::registry::RegistryData::embedded();
+        let registry = self.graph.registry();
         let mut out: Vec<u32> = states
             .iter()
             .filter_map(|id| {
@@ -15490,5 +15490,28 @@ mod tests {
         // Every side listed is the plain border, with no style on the node.
         let s = banded_scene(serde_json::json!({ "strokeSides": { "value": "all" } }));
         assert!(part(&s, "day-1.band").unwrap().stroke_style.is_none());
+    }
+
+    #[test]
+    fn interaction_precedence_reads_the_graph_registry() {
+        let precedence = |g: &TokenGraph| {
+            let (lookup, req) = (Lookup::default(), RenderRequest::default());
+            let cx = CompileCx {
+                graph: g,
+                lookup: &lookup,
+                req: &req,
+                size_index: String::new(),
+                scoped: &[],
+                stack: &[],
+            };
+            cx.interaction_precedence(&["zzz-extra-state".to_string()])
+        };
+        let mut g = TokenGraph::default();
+        assert!(precedence(&g).is_empty());
+        g.set_registry(crate::registry::test_registry_with(
+            "states",
+            serde_json::json!({"id": "zzz-extra-state", "precedence": 77}),
+        ));
+        assert_eq!(precedence(&g), [77]);
     }
 }

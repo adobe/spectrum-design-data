@@ -689,7 +689,7 @@ fn behavior_graph(graph: &TokenGraph, component: &str) -> Option<Vec<Value>> {
     let model = Model::new(&contract.raw, &graph.behavior_patterns, &contracts).ok()?;
     let g = explore(
         &model,
-        design_data_core::registry::RegistryData::embedded(),
+        graph.registry(),
         &all_capabilities(),
         Limits::default(),
     )

@@ -433,8 +433,14 @@ impl RegistryData {
     /// Initialized once via `OnceLock` — the 21 `serde_json::from_str` calls in
     /// `build_registry_map` run only on the first call per process.
     pub fn embedded() -> &'static Self {
-        static INSTANCE: OnceLock<RegistryData> = OnceLock::new();
-        INSTANCE.get_or_init(|| Self::from_sources(&|_| None))
+        Self::embedded_arc()
+    }
+
+    /// The embedded registry data as a shared handle: the default a [`crate::graph::TokenGraph`]
+    /// carries. Same allocation as [`RegistryData::embedded`].
+    pub fn embedded_arc() -> &'static std::sync::Arc<Self> {
+        static INSTANCE: OnceLock<std::sync::Arc<RegistryData>> = OnceLock::new();
+        INSTANCE.get_or_init(|| std::sync::Arc::new(Self::from_sources(&|_| None)))
     }
 
     /// Build registry data from named text sources. `src` is asked for each registry by file
@@ -442,6 +448,7 @@ impl RegistryData {
     /// JSON text, or `None` to use the embedded copy of that registry. Panics on invalid JSON,
     /// like [`RegistryData::embedded`].
     pub fn from_sources(raw: &dyn Fn(&str) -> Option<String>) -> Self {
+        // The memo caches `None` too: a registry the caller does not supply is asked for once.
         let cache = std::cell::RefCell::new(HashMap::<String, Option<String>>::new());
         let memo = |stem: &str| -> Option<String> {
             if let Some(hit) = cache.borrow().get(stem) {
@@ -775,6 +782,32 @@ impl RegistryData {
             .get("categories")
             .expect("categories registry is always embedded")
     }
+}
+
+/// A registry built from the repo's `registry/<stem>.json` after `edit`, every other
+/// registry the embedded copy: how a test hands a graph a vocabulary the embedded one lacks.
+#[cfg(test)]
+pub(crate) fn test_registry(
+    stem: &str,
+    edit: impl FnOnce(&mut Value),
+) -> std::sync::Arc<RegistryData> {
+    let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../packages/design-data/registry")
+        .join(format!("{stem}.json"));
+    let mut v: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    edit(&mut v);
+    let text = v.to_string();
+    std::sync::Arc::new(RegistryData::from_sources(&|s| {
+        (s == stem).then(|| text.clone())
+    }))
+}
+
+/// [`test_registry`] with one extra value appended to the registry's `values`.
+#[cfg(test)]
+pub(crate) fn test_registry_with(stem: &str, extra: Value) -> std::sync::Arc<RegistryData> {
+    test_registry(stem, |v| {
+        v["values"].as_array_mut().unwrap().push(extra);
+    })
 }
 
 #[cfg(test)]
