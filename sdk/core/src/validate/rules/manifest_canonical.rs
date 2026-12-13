@@ -25,6 +25,11 @@
 //!   more than one token, or takes a name another token has. Error.
 //! * `MANIFEST-014`: a token the manifest owns (or a rename) that carries a mode value outside
 //!   its mode set, or a `modeSetRestrictions` entry that allows one. Warning.
+//! * `MANIFEST-009`: a registry term whose id another manifest (a peer the host supplied through
+//!   `TokenGraph::with_peer_manifests`) also owns. Error when the records differ, info when they
+//!   are equal. Silent when no peer is given, so `validate` alone never reports it.
+//! * `MANIFEST-015`: a manifest registry term skipped under first-record-wins, because the
+//!   foundation or an earlier term of the manifest holds its id or an alias. Warning.
 
 use std::collections::HashSet;
 use std::path::PathBuf;
@@ -594,6 +599,130 @@ impl ValidationRule for Rule014 {
     }
 }
 
+/// The registry terms a merged manifest document adds, by registry name.
+fn registry_terms(manifest: &Value) -> impl Iterator<Item = (&String, &[Value])> {
+    manifest
+        .pointer("/extensions/registry")
+        .and_then(Value::as_object)
+        .into_iter()
+        .flatten()
+        .map(|(name, terms)| (name, terms.as_array().map_or(&[][..], Vec::as_slice)))
+}
+
+pub struct Rule009;
+
+impl ValidationRule for Rule009 {
+    fn id(&self) -> &'static str {
+        "MANIFEST-009"
+    }
+
+    fn name(&self) -> &'static str {
+        "manifest-registry-term-agrees-with-peers"
+    }
+
+    fn validate(&self, ctx: &ValidationContext<'_>) -> Vec<Diagnostic> {
+        let Some(manifest) = ctx.manifest else {
+            return vec![];
+        };
+        let registry = ctx.graph.registry();
+        let mut out = Vec::new();
+        for (peer_index, peer) in ctx.graph.peer_manifests().iter().enumerate() {
+            let label = peer
+                .get("platform")
+                .and_then(Value::as_str)
+                .map_or_else(|| format!("peer manifest {peer_index}"), str::to_string);
+            for (name, terms) in registry_terms(manifest) {
+                let Some(canon) = registry.canonical_registry_name(name) else {
+                    continue;
+                };
+                for (i, term) in terms.iter().enumerate() {
+                    let Some(id) = term.get("id").and_then(Value::as_str) else {
+                        continue;
+                    };
+                    let theirs = registry_terms(peer)
+                        .filter(|(n, _)| {
+                            registry.canonical_registry_name(n).as_deref() == Some(&canon)
+                        })
+                        .flat_map(|(_, t)| t.iter())
+                        .find(|t| t.get("id").and_then(Value::as_str) == Some(id));
+                    let Some(theirs) = theirs else {
+                        continue;
+                    };
+                    let path = format!("/extensions/registry/{name}/{i}");
+                    if theirs == term {
+                        out.push(diag(
+                            self.id(),
+                            Severity::Info,
+                            path,
+                            Some(id),
+                            format!(
+                                "registry term '{id}' in {name} is also owned, with the same                                  content, by {label}: a candidate to share"
+                            ),
+                        ));
+                    } else {
+                        out.push(diag(
+                            self.id(),
+                            Severity::Error,
+                            path,
+                            Some(id),
+                            format!(
+                                "registry term '{id}' in {name} is also owned by {label} with different content; a move or promote cannot choose between them"
+                            ),
+                        ));
+                    }
+                }
+            }
+        }
+        out
+    }
+}
+
+pub struct Rule015;
+
+impl ValidationRule for Rule015 {
+    fn id(&self) -> &'static str {
+        "MANIFEST-015"
+    }
+
+    fn name(&self) -> &'static str {
+        "manifest-registry-term-is-not-skipped"
+    }
+
+    fn validate(&self, ctx: &ValidationContext<'_>) -> Vec<Diagnostic> {
+        use crate::registry::TermHolder;
+        let Some(manifest) = ctx.manifest else {
+            return vec![];
+        };
+        let mut merged = None;
+        let mut out = Vec::new();
+        for (name, terms) in registry_terms(manifest) {
+            let base = merged.as_ref().unwrap_or_else(|| ctx.graph.registry());
+            // An unknown or rejected registry is a load error, reported by the loader.
+            let Ok((next, skips)) = base.with_extra_terms_reporting(name, terms) else {
+                return out;
+            };
+            for skip in skips {
+                let by = match skip.held_by {
+                    TermHolder::Foundation => "the foundation registry",
+                    TermHolder::EarlierTerm => "an earlier term of this manifest",
+                };
+                out.push(diag(
+                    self.id(),
+                    Severity::Warning,
+                    format!("/extensions/registry/{name}/{}", skip.index),
+                    Some(&skip.id),
+                    format!(
+                        "registry term '{}' in {name} is skipped whole: '{}' is already held by                          {by}, and the first record wins",
+                        skip.id, skip.name
+                    ),
+                ));
+            }
+            merged = Some(next);
+        }
+        out
+    }
+}
+
 /// The canonical-form checks, as problems for `validate-manifest` and `platform doctor`.
 /// `foundation` must be the graph with no manifest applied.
 pub fn canonical_diagnostics(foundation: &TokenGraph, manifest: &Value) -> Vec<Diagnostic> {
@@ -616,6 +745,8 @@ pub fn canonical_diagnostics_with(
     };
     let keys = override_query_keys(foundation, manifest);
     let mut out: Vec<Diagnostic> = Rule008.validate(&ctx);
+    out.extend(Rule009.validate(&ctx));
+    out.extend(Rule015.validate(&ctx));
     out.extend(Rule010.check(foundation, manifest, &keys));
     out.extend(Rule011.check(foundation, manifest, &keys));
     out.extend(Rule012.check(foundation, manifest, &keys));
@@ -674,7 +805,19 @@ mod tests {
         let manifest = crate::manifest::load_configured_manifest(&resolved)
             .unwrap()
             .unwrap();
-        (graph, manifest)
+        // Other platforms' merged manifests, for MANIFEST-009.
+        let mut peers: Vec<PathBuf> = std::fs::read_dir(dir.join("peer-manifests"))
+            .into_iter()
+            .flatten()
+            .flatten()
+            .map(|e| e.path())
+            .collect();
+        peers.sort();
+        let peers = peers
+            .iter()
+            .map(|p| serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap())
+            .collect();
+        (graph.with_peer_manifests(peers), manifest)
     }
 
     fn found(dir: &Path) -> Vec<(String, String)> {
@@ -724,10 +867,12 @@ mod tests {
     fn every_rule_is_registered_and_disabling_it_silences_its_fixture() {
         for id in [
             "MANIFEST-008",
+            "MANIFEST-009",
             "MANIFEST-010",
             "MANIFEST-011",
             "MANIFEST-012",
             "MANIFEST-014",
+            "MANIFEST-015",
         ] {
             assert!(
                 default_rules().iter().any(|r| r.id() == id),

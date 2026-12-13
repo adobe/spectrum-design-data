@@ -1172,6 +1172,8 @@ pub fn diagnose_manifest(
     for d in manifest_canonical::canonical_diagnostics_with(foundation, Some(&applied), manifest) {
         let code = match d.rule_id.as_deref() {
             Some("MANIFEST-008") => "MANIFEST-008",
+            Some("MANIFEST-009") => "MANIFEST-009",
+            Some("MANIFEST-015") => "MANIFEST-015",
             Some("MANIFEST-010") => "MANIFEST-010",
             Some("MANIFEST-011") => "MANIFEST-011",
             Some("MANIFEST-014") => "MANIFEST-014",

@@ -265,6 +265,9 @@ pub struct TokenGraph {
     /// Warnings from loading the dataset's `registry/` folder: one per registry that fell back
     /// to this CLI's embedded copy. Empty when the graph carries the embedded vocabulary.
     pub registry_warnings: Vec<String>,
+    /// Other platforms' merged manifest documents, set by a host that checks this manifest
+    /// against them (`MANIFEST-009`). Empty unless a caller sets it.
+    peer_manifests: Vec<serde_json::Value>,
     pub tokens: HashMap<String, TokenRecord>,
     pub mode_sets: Vec<ModeSetRecord>,
     pub components: Vec<ComponentRecord>,
@@ -352,6 +355,17 @@ pub struct TokenGraph {
 
 impl TokenGraph {
     /// The registry vocabulary this graph validates against (the embedded copy by default).
+    pub fn peer_manifests(&self) -> &[serde_json::Value] {
+        &self.peer_manifests
+    }
+
+    /// Set the other manifests `MANIFEST-009` compares registry terms against.
+    #[must_use]
+    pub fn with_peer_manifests(mut self, peers: Vec<serde_json::Value>) -> Self {
+        self.peer_manifests = peers;
+        self
+    }
+
     pub fn registry(&self) -> &RegistryData {
         &self.registry.0
     }
@@ -765,6 +779,7 @@ impl TokenGraph {
         Self {
             registry: RegistryHandle::default(),
             registry_warnings: Vec::new(),
+            peer_manifests: Vec::new(),
             tokens,
             mode_sets: Vec::new(),
             components: Vec::new(),
@@ -816,6 +831,7 @@ impl TokenGraph {
         let mut graph = Self {
             registry: RegistryHandle::default(),
             registry_warnings: Vec::new(),
+            peer_manifests: Vec::new(),
             tokens,
             mode_sets: Vec::new(),
             components: Vec::new(),
