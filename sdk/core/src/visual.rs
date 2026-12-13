@@ -15491,4 +15491,27 @@ mod tests {
         let s = banded_scene(serde_json::json!({ "strokeSides": { "value": "all" } }));
         assert!(part(&s, "day-1.band").unwrap().stroke_style.is_none());
     }
+
+    #[test]
+    fn interaction_precedence_reads_the_graph_registry() {
+        let precedence = |g: &TokenGraph| {
+            let (lookup, req) = (Lookup::default(), RenderRequest::default());
+            let cx = CompileCx {
+                graph: g,
+                lookup: &lookup,
+                req: &req,
+                size_index: String::new(),
+                scoped: &[],
+                stack: &[],
+            };
+            cx.interaction_precedence(&["zzz-extra-state".to_string()])
+        };
+        let mut g = TokenGraph::default();
+        assert!(precedence(&g).is_empty());
+        g.set_registry(crate::registry::test_registry_with(
+            "states",
+            serde_json::json!({"id": "zzz-extra-state", "precedence": 77}),
+        ));
+        assert_eq!(precedence(&g), [77]);
+    }
 }

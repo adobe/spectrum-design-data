@@ -539,3 +539,25 @@ fn suggestion_to_row(s: &suggest::SuggestionResult) -> QueryRow {
         source_path: s.file.clone(),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::wizard_common::facet::test_support::registry_with_extra_state;
+
+    #[test]
+    fn state_suggestions_read_the_graph_registry() {
+        let suggest = |graph: &TokenGraph| -> Vec<String> {
+            let index = query::TokenIndex::build(graph);
+            let mut s = FindWizardState::new();
+            s.focused_field = 3;
+            s.state = Input::new("zzz".into());
+            s.refresh_suggestions(graph, &index);
+            s.suggestions.into_iter().map(|o| o.value).collect()
+        };
+        let mut graph = TokenGraph::default();
+        assert!(suggest(&graph).is_empty());
+        graph.set_registry(registry_with_extra_state());
+        assert_eq!(suggest(&graph), ["zzz-extra-state".to_string()]);
+    }
+}

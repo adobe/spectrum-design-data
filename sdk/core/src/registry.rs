@@ -784,6 +784,32 @@ impl RegistryData {
     }
 }
 
+/// A registry built from the repo's `registry/<stem>.json` after `edit`, every other
+/// registry the embedded copy: how a test hands a graph a vocabulary the embedded one lacks.
+#[cfg(test)]
+pub(crate) fn test_registry(
+    stem: &str,
+    edit: impl FnOnce(&mut Value),
+) -> std::sync::Arc<RegistryData> {
+    let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../packages/design-data/registry")
+        .join(format!("{stem}.json"));
+    let mut v: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    edit(&mut v);
+    let text = v.to_string();
+    std::sync::Arc::new(RegistryData::from_sources(&|s| {
+        (s == stem).then(|| text.clone())
+    }))
+}
+
+/// [`test_registry`] with one extra value appended to the registry's `values`.
+#[cfg(test)]
+pub(crate) fn test_registry_with(stem: &str, extra: Value) -> std::sync::Arc<RegistryData> {
+    test_registry(stem, |v| {
+        v["values"].as_array_mut().unwrap().push(extra);
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -237,3 +237,29 @@ pub fn cycle_layer_backward(layer: Layer) -> Layer {
         Layer::Product => Layer::Platform,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use design_data_core::graph::TokenGraph;
+
+    use super::super::facet::test_support::registry_with_extra_state;
+    use super::*;
+
+    #[test]
+    fn refresh_reads_the_given_registry() {
+        let index = TokenIndex::build(&TokenGraph::default());
+        let state_diag = |registry: &RegistryData| {
+            let mut d = ClassificationDraft::new();
+            d.property = Input::new("background-color".into());
+            let mut f = NameField::new("state");
+            f.value = Input::new("zzz-extra-state".into());
+            d.name_fields.push(f);
+            d.refresh(&index, registry, None);
+            d.diagnostics
+                .iter()
+                .any(|x| format!("{x:?}").contains("zzz-extra-state"))
+        };
+        assert!(state_diag(RegistryData::embedded()));
+        assert!(!state_diag(&registry_with_extra_state()));
+    }
+}

@@ -116,3 +116,50 @@ pub fn field_suggestions(
 
     reachable.into_iter().chain(dimmed).collect()
 }
+
+#[cfg(test)]
+pub(crate) mod test_support {
+    use std::sync::Arc;
+
+    use design_data_core::registry::RegistryData;
+
+    /// The embedded registry plus one extra `state` term, `zzz-extra-state`.
+    pub(crate) fn registry_with_extra_state() -> Arc<RegistryData> {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../packages/design-data/registry/states.json");
+        let mut v: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        v["values"]
+            .as_array_mut()
+            .unwrap()
+            .push(serde_json::json!({"id": "zzz-extra-state"}));
+        let text = v.to_string();
+        Arc::new(RegistryData::from_sources(&|s| {
+            (s == "states").then(|| text.clone())
+        }))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use design_data_core::graph::TokenGraph;
+
+    use super::test_support::registry_with_extra_state;
+    use super::*;
+
+    #[test]
+    fn field_suggestions_fall_back_to_the_given_registry() {
+        let index = TokenIndex::build(&TokenGraph::default());
+        let values = |r: &RegistryData| -> Vec<String> {
+            field_suggestions("state", "zzz", &index, r, None)
+                .into_iter()
+                .map(|o| o.value)
+                .collect()
+        };
+        assert!(values(RegistryData::embedded()).is_empty());
+        assert_eq!(
+            values(&registry_with_extra_state()),
+            ["zzz-extra-state".to_string()]
+        );
+    }
+}

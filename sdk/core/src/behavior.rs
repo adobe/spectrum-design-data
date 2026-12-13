@@ -2410,3 +2410,34 @@ pub fn expand_facets(graph: &TokenGraph, component: &str, node: &mut Value) {
         _ => {}
     }
 }
+
+#[cfg(test)]
+mod registry_handle_tests {
+    use super::*;
+    use crate::graph::BehaviorRecord;
+
+    #[test]
+    fn facet_match_reads_the_graph_registry() {
+        let build = || {
+            let mut g = TokenGraph::default();
+            g.behaviors.push(BehaviorRecord {
+                component: "tag".into(),
+                file: std::path::PathBuf::from("tag.json"),
+                raw: serde_json::json!({"component": "tag"}),
+            });
+            g
+        };
+        let err = |g: &TokenGraph| facet_match(g, "tag", "zzz-facet", "a").unwrap_err();
+        assert!(err(&build()).contains("not in the facets registry"));
+        let mut g = build();
+        g.set_registry(crate::registry::test_registry_with(
+            "facets",
+            serde_json::json!({"id": "zzz-facet", "source": "prop", "values": ["a"]}),
+        ));
+        assert!(
+            !err(&g).contains("not in the facets registry"),
+            "{}",
+            err(&g)
+        );
+    }
+}

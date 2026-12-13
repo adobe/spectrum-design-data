@@ -3594,6 +3594,25 @@ mod tests {
         }
     }
 
+    #[test]
+    fn manifest_crosswalk_reads_the_graph_registry() {
+        let manifest = json!({"extensions": {"platformExtensions": [{
+            "platform": "iOS", "extends": "state",
+            "extensions": [{"termId": "zzz-extra-state"}]
+        }]}});
+        let err = foundation_graph()
+            .apply_platform_manifest(&manifest)
+            .unwrap_err();
+        assert!(err.to_string().contains("zzz-extra-state"), "{err}");
+
+        let mut graph = foundation_graph();
+        graph.set_registry(crate::registry::test_registry_with(
+            "states",
+            json!({"id": "zzz-extra-state"}),
+        ));
+        graph.apply_platform_manifest(&manifest).unwrap();
+    }
+
     /// Build a small foundation graph for manifest cascade tests.
     fn foundation_graph() -> TokenGraph {
         TokenGraph::from_pairs(vec![

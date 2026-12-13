@@ -582,4 +582,17 @@ mod tests {
         let s = &status_report(&g)[0];
         assert_eq!((s.records, s.level), (1, 4));
     }
+
+    #[test]
+    fn status_reads_the_graph_registry_for_anatomy_roles() {
+        let mut r = rel("gap", Some("label"), "x", json!(["zzz-part"]));
+        r.as_object_mut().unwrap().remove("context");
+        let mut g = graph("reviewed", vec![r], None);
+        assert_eq!(status_report(&g)[0].label_debt_records, 0);
+        g.set_registry(crate::registry::test_registry_with(
+            "anatomy-terms",
+            json!({"id": "zzz-part"}),
+        ));
+        assert_eq!(status_report(&g)[0].label_debt_records, 1);
+    }
 }

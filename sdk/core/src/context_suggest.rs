@@ -966,4 +966,43 @@ mod tests {
         // Too few measured records for the basis, so it stays "needs review".
         assert_eq!(v["components"][1]["records"][0]["review"], "needs review");
     }
+
+    fn zorp_registry() -> std::sync::Arc<RegistryData> {
+        crate::registry::test_registry_with(
+            "relationship-contexts",
+            json!({"id": "zorp", "label": "Zorp", "aliases": ["zorpish"]}),
+        )
+    }
+
+    #[test]
+    fn review_reads_the_graph_registry() {
+        let raws = || {
+            vec![rec(
+                "a",
+                json!({"component": "panel", "property": "color", "part": "zorp"}),
+                json!({}),
+            )]
+        };
+        let gaps = |g: &TokenGraph| review(g, &[], false).summary.registry_gaps;
+        assert_eq!(gaps(&graph(raws())).get("zorp"), Some(&1));
+        let mut g = graph(raws());
+        g.set_registry(zorp_registry());
+        assert!(gaps(&g).is_empty());
+    }
+
+    #[test]
+    fn quality_reads_the_graph_registry() {
+        let raws = || {
+            vec![rec(
+                "a",
+                json!({"component": "panel", "property": "color", "part": "zorp"}),
+                json!({"context": "Zorpish"}),
+            )]
+        };
+        let main = |g: &TokenGraph| quality(g).template.main_word;
+        assert_eq!(main(&graph(raws())), 0);
+        let mut g = graph(raws());
+        g.set_registry(zorp_registry());
+        assert_eq!(main(&g), 1);
+    }
 }

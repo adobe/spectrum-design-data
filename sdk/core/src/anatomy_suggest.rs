@@ -592,4 +592,26 @@ mod tests {
         assert!(md.contains("- `label` (registry)"));
         assert!(md.contains("evidence: context 'Label'"));
     }
+
+    #[test]
+    fn registry_terms_come_from_the_graph_registry() {
+        let rels = || vec![rel("alert", None, Some("zzz-part"))];
+        let comp = || json!({"name": "alert"});
+        let flagged = |g: &TokenGraph| {
+            suggest_component(g, "alert")
+                .unwrap()
+                .candidates
+                .iter()
+                .find(|c| c.name == "zzz-part")
+                .unwrap()
+                .registry
+        };
+        assert!(!flagged(&graph(comp(), rels())));
+        let mut g = graph(comp(), rels());
+        g.set_registry(crate::registry::test_registry_with(
+            "anatomy-terms",
+            json!({"id": "zzz-part"}),
+        ));
+        assert!(flagged(&g));
+    }
 }
