@@ -26,6 +26,7 @@
 //! * `MANIFEST-014`: a token the manifest owns (or a rename) that carries a mode value outside
 //!   its mode set, or a `modeSetRestrictions` entry that allows one. Warning.
 
+use std::collections::HashSet;
 use std::path::PathBuf;
 
 use serde_json::Value;
@@ -150,6 +151,21 @@ impl ValidationRule for Rule008 {
     }
 }
 
+/// The query keys an `overrides[]` target may use, built once per run of the override checks.
+/// Only a query target (one containing `=`) reads them, so a manifest without one skips the scan.
+fn override_query_keys(graph: &TokenGraph, manifest: &Value) -> HashSet<String> {
+    let queries = entries(manifest, "/overrides").iter().any(|e| {
+        e.get("target")
+            .and_then(Value::as_str)
+            .is_some_and(|t| t.contains('='))
+    });
+    if queries {
+        crate::query::manifest_query_keys(graph)
+    } else {
+        HashSet::new()
+    }
+}
+
 pub struct Rule010;
 
 impl ValidationRule for Rule010 {
@@ -165,6 +181,21 @@ impl ValidationRule for Rule010 {
         let Some(manifest) = ctx.manifest else {
             return vec![];
         };
+        self.check(
+            ctx.graph,
+            manifest,
+            &override_query_keys(ctx.graph, manifest),
+        )
+    }
+}
+
+impl Rule010 {
+    fn check(
+        &self,
+        graph: &TokenGraph,
+        manifest: &Value,
+        keys: &HashSet<String>,
+    ) -> Vec<Diagnostic> {
         let mut out = Vec::new();
         for (i, entry) in entries(manifest, "/overrides").iter().enumerate() {
             let Some(target) = entry.get("target").and_then(Value::as_str) else {
@@ -184,7 +215,7 @@ impl ValidationRule for Rule010 {
                 .map(|(f, _)| *f)
                 .collect::<Vec<_>>()
                 .join(" and ");
-            let Ok(records) = ctx.graph.manifest_override_records(target) else {
+            let Ok(records) = graph.manifest_override_records_with(target, keys) else {
                 continue;
             };
             if !records.is_empty()
@@ -242,6 +273,21 @@ impl ValidationRule for Rule011 {
         let Some(manifest) = ctx.manifest else {
             return vec![];
         };
+        self.check(
+            ctx.graph,
+            manifest,
+            &override_query_keys(ctx.graph, manifest),
+        )
+    }
+}
+
+impl Rule011 {
+    fn check(
+        &self,
+        graph: &TokenGraph,
+        manifest: &Value,
+        keys: &HashSet<String>,
+    ) -> Vec<Diagnostic> {
         let mut out = Vec::new();
         for (i, entry) in entries(manifest, "/overrides").iter().enumerate() {
             let (Some(target), Some(basis)) = (
@@ -250,7 +296,7 @@ impl ValidationRule for Rule011 {
             ) else {
                 continue;
             };
-            let Ok(records) = ctx.graph.manifest_override_records(target) else {
+            let Ok(records) = graph.manifest_override_records_with(target, keys) else {
                 continue;
             };
             if let Some(field) = records
@@ -289,6 +335,21 @@ impl ValidationRule for Rule012 {
         let Some(manifest) = ctx.manifest else {
             return vec![];
         };
+        self.check(
+            ctx.graph,
+            manifest,
+            &override_query_keys(ctx.graph, manifest),
+        )
+    }
+}
+
+impl Rule012 {
+    fn check(
+        &self,
+        graph: &TokenGraph,
+        manifest: &Value,
+        known: &HashSet<String>,
+    ) -> Vec<Diagnostic> {
         let severity = severity_from_1_0(manifest);
         let mut out = Vec::new();
 
@@ -296,9 +357,8 @@ impl ValidationRule for Rule012 {
         let overrides = entries(manifest, "/overrides");
         let identity = |entry: &Value| -> Option<(String, Vec<String>)> {
             let target = entry.get("target")?.as_str()?;
-            let keys = ctx
-                .graph
-                .manifest_override_records(target)
+            let keys = graph
+                .manifest_override_records_with(target, known)
                 .map(|rs| rs.iter().map(|r| r.name.clone()).collect())
                 .unwrap_or_default();
             Some((target.to_string(), keys))
@@ -554,8 +614,11 @@ pub fn canonical_diagnostics_with(
         registry: foundation.registry(),
         manifest: Some(manifest),
     };
-    let rules: [&dyn ValidationRule; 4] = [&Rule008, &Rule010, &Rule011, &Rule012];
-    let mut out: Vec<Diagnostic> = rules.iter().flat_map(|r| r.validate(&ctx)).collect();
+    let keys = override_query_keys(foundation, manifest);
+    let mut out: Vec<Diagnostic> = Rule008.validate(&ctx);
+    out.extend(Rule010.check(foundation, manifest, &keys));
+    out.extend(Rule011.check(foundation, manifest, &keys));
+    out.extend(Rule012.check(foundation, manifest, &keys));
     match applied {
         Some(applied) => out.extend(mode_value_diagnostics(applied, manifest)),
         None => out.extend(Rule014.validate(&ctx)),
@@ -833,6 +896,45 @@ mod tests {
         let shadow = r.diagnostics.iter().find(|d| d.code == "shadows").unwrap();
         assert_eq!(shadow.severity, Severity::Info);
         assert_eq!(shadow.target.as_deref(), Some("button"));
+    }
+
+    fn query_graph() -> crate::graph::TokenGraph {
+        use crate::graph::{Layer, TokenRecord};
+        crate::graph::TokenGraph::from_records(vec![TokenRecord {
+            name: "t".into(),
+            file: PathBuf::from("tokens.json"),
+            index: 0,
+            schema_url: None,
+            uuid: Some("11111111-1111-1111-1111-111111111111".into()),
+            alias_target: None,
+            layer: Layer::Foundation,
+            raw: json!({
+                "name": {"zzkey": "a"},
+                "value": "#000",
+                "uuid": "11111111-1111-1111-1111-111111111111"
+            }),
+        }])
+    }
+
+    #[test]
+    fn the_shared_query_keys_reach_every_override_check() {
+        let g = query_graph();
+        let m = json!({"overrides": [{"target": "zzkey=a", "value": "#000"}]});
+        let keys = super::override_query_keys(&g, &m);
+        assert!(keys.contains("zzkey"), "{keys:?}");
+        let ids = |d: Vec<crate::report::Diagnostic>| -> Vec<String> {
+            d.into_iter().filter_map(|d| d.rule_id).collect()
+        };
+        assert_eq!(ids(canonical_diagnostics(&g, &m)), ["MANIFEST-010"]);
+        assert!(super::Rule010.check(&g, &m, &HashSet::new()).is_empty());
+    }
+
+    #[test]
+    fn no_query_target_skips_the_key_scan() {
+        let g = query_graph();
+        let m = json!({"overrides": [{"target": "11111111-1111-1111-1111-111111111111", "value": "#000"}]});
+        assert!(super::override_query_keys(&g, &m).is_empty());
+        assert_eq!(canonical_diagnostics(&g, &m).len(), 1);
     }
 
     #[test]

@@ -1971,9 +1971,18 @@ impl TokenGraph {
     /// resolve it (a query expression, then uuid, graph key or legacy name). Empty when it
     /// names nothing. Used by the MANIFEST-010 to MANIFEST-012 checks.
     pub fn manifest_override_records(&self, target: &str) -> Result<Vec<&TokenRecord>, CoreError> {
-        let known_keys = query::manifest_query_keys(self);
+        self.manifest_override_records_with(target, &query::manifest_query_keys(self))
+    }
+
+    /// As [`Self::manifest_override_records`], with the query keys ([`query::manifest_query_keys`])
+    /// built once by the caller, so a check over many entries scans the graph once, not per entry.
+    pub fn manifest_override_records_with(
+        &self,
+        target: &str,
+        known_keys: &HashSet<String>,
+    ) -> Result<Vec<&TokenRecord>, CoreError> {
         Ok(self
-            .resolve_override_targets(target, &known_keys)?
+            .resolve_override_targets(target, known_keys)?
             .into_iter()
             .filter_map(|(key, ..)| self.tokens.get(&key))
             .collect())
@@ -2985,6 +2994,20 @@ impl TokenGraph {
             r.uuid.as_deref() == Some(target)
                 || r.raw.get("setUuid").and_then(|v| v.as_str()) == Some(target)
         })
+    }
+
+    /// Every relationship `uuid` and `setUuid`: the set [`Self::relationship_target_exists`]
+    /// tests membership of, for a caller checking many targets in one pass.
+    pub fn relationship_anchors(&self) -> HashSet<&str> {
+        self.relationships
+            .iter()
+            .flat_map(|r| {
+                r.uuid
+                    .as_deref()
+                    .into_iter()
+                    .chain(r.raw.get("setUuid").and_then(|v| v.as_str()))
+            })
+            .collect()
     }
 
     /// Relationships that are members of the mode-set group `set_uuid`
