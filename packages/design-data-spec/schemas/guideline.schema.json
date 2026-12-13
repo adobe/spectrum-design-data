@@ -32,8 +32,8 @@
     },
     "category": {
       "type": "string",
-      "enum": ["designing", "fundamentals", "developing", "support"],
-      "description": "High-level category classifying the guideline within the guidance corpus."
+      "minLength": 1,
+      "description": "High-level category classifying the guideline within the guidance corpus (registry/guideline-categories.json, SPEC-139)."
     },
     "sourceUrl": {
       "type": "string",

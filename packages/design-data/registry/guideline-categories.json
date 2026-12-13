@@ -1,0 +1,27 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/registry-value.json",
+  "type": "guideline-category",
+  "description": "High-level categories that classify a guideline within the guidance corpus (guidelines/*.json `category`). SPEC-139 reads this list.",
+  "values": [
+    {
+      "id": "designing",
+      "label": "Designing",
+      "description": "Guidance on designing with the system"
+    },
+    {
+      "id": "fundamentals",
+      "label": "Fundamentals",
+      "description": "Foundational concepts and principles"
+    },
+    {
+      "id": "developing",
+      "label": "Developing",
+      "description": "Guidance on building with the system"
+    },
+    {
+      "id": "support",
+      "label": "Support",
+      "description": "Support and process pages"
+    }
+  ]
+}

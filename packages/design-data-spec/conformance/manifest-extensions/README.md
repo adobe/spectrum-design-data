@@ -77,7 +77,7 @@ with an error naming the option and component.
 | `invalid/unknown-term-id`                                    | A `platform-extensions/` fragment referencing a non-existent `termId` fails loudly.                                             |
 | `invalid/component-missing-name`                             | A `components/` fragment missing `name` fails Layer 1 fragment schema validation.                                               |
 | `invalid/field-invalid-kind`                                 | A `fields/` fragment with an invalid `kind` enum value fails schema validation.                                                 |
-| `invalid/guideline-invalid-category`                         | A `guidelines/` fragment with an invalid `category` enum value fails schema validation.                                         |
+| `invalid/guideline-invalid-category`                         | A `guidelines/` fragment with a `category` that is not a string fails schema validation (an unregistered string is SPEC-139).   |
 | `invalid/mode-set-missing-default`                           | A `mode-sets/` fragment missing the required `default` field fails Layer 1 fragment schema validation.                          |
 | `invalid/platform-extension-missing-extends`                 | A `platform-extensions/` fragment missing `extends` fails schema validation.                                                    |
 | `invalid/component-option-extension-missing-component`       | A `componentOptions[]` entry missing the required `component` field fails schema validation.                                    |

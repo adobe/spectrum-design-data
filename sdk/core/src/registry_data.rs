@@ -4766,13 +4766,157 @@ const BEHAVIOR_EXEMPTIONS_JSON: &str = r##"{
   ]
 }
 "##;
+const KEYBOARD_KEYS_JSON: &str = r##"{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/registry-value.json",
+  "type": "keyboard-key",
+  "description": "Key names a behavior key binding or key vector may use (behaviors/bindings/<platform>.json `key`, vector `input.key`). Arrow keys are physical: right-to-left mirroring stays in the `navigate-*` intents, never in a binding. SPEC-138 reads this list.",
+  "values": [
+    {
+      "id": "Space",
+      "label": "Space",
+      "description": "The Space key"
+    },
+    {
+      "id": "Enter",
+      "label": "Enter",
+      "description": "The Enter key"
+    },
+    {
+      "id": "Escape",
+      "label": "Escape",
+      "description": "The Escape key"
+    },
+    {
+      "id": "Tab",
+      "label": "Tab",
+      "description": "The Tab key"
+    },
+    {
+      "id": "ArrowUp",
+      "label": "ArrowUp",
+      "description": "The ArrowUp key"
+    },
+    {
+      "id": "ArrowDown",
+      "label": "ArrowDown",
+      "description": "The ArrowDown key"
+    },
+    {
+      "id": "ArrowLeft",
+      "label": "ArrowLeft",
+      "description": "The ArrowLeft key"
+    },
+    {
+      "id": "ArrowRight",
+      "label": "ArrowRight",
+      "description": "The ArrowRight key"
+    },
+    {
+      "id": "Home",
+      "label": "Home",
+      "description": "The Home key"
+    },
+    {
+      "id": "End",
+      "label": "End",
+      "description": "The End key"
+    },
+    {
+      "id": "PageUp",
+      "label": "PageUp",
+      "description": "The PageUp key"
+    },
+    {
+      "id": "PageDown",
+      "label": "PageDown",
+      "description": "The PageDown key"
+    },
+    {
+      "id": "Backspace",
+      "label": "Backspace",
+      "description": "The Backspace key"
+    },
+    {
+      "id": "Delete",
+      "label": "Delete",
+      "description": "The Delete key"
+    },
+    {
+      "id": "Shift+PageUp",
+      "label": "Shift+PageUp",
+      "description": "The PageUp key held with Shift"
+    },
+    {
+      "id": "Shift+PageDown",
+      "label": "Shift+PageDown",
+      "description": "The PageDown key held with Shift"
+    },
+    {
+      "id": "Control+Home",
+      "label": "Control+Home",
+      "description": "The Home key held with Control"
+    },
+    {
+      "id": "Control+End",
+      "label": "Control+End",
+      "description": "The End key held with Control"
+    }
+  ]
+}
+"##;
+const GUIDELINE_CATEGORIES_JSON: &str = r##"{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/registry-value.json",
+  "type": "guideline-category",
+  "description": "High-level categories that classify a guideline within the guidance corpus (guidelines/*.json `category`). SPEC-139 reads this list.",
+  "values": [
+    {
+      "id": "designing",
+      "label": "Designing",
+      "description": "Guidance on designing with the system"
+    },
+    {
+      "id": "fundamentals",
+      "label": "Fundamentals",
+      "description": "Foundational concepts and principles"
+    },
+    {
+      "id": "developing",
+      "label": "Developing",
+      "description": "Guidance on building with the system"
+    },
+    {
+      "id": "support",
+      "label": "Support",
+      "description": "Support and process pages"
+    }
+  ]
+}
+"##;
+const ICON_SETS_JSON: &str = r##"{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/registry-value.json",
+  "type": "icon-set",
+  "description": "Icon sets of the icons/ catalog that a recipe icon part may name (`icon.set`). SPEC-140 reads this list.",
+  "values": [
+    {
+      "id": "ui",
+      "label": "UI",
+      "description": "The UI icon set: one drawing per size"
+    },
+    {
+      "id": "workflow",
+      "label": "Workflow",
+      "description": "The workflow icon set: one drawing per icon"
+    }
+  ]
+}
+"##;
 const FACETS_RUNTIME_JSON: &str = r##"{"values":[{"id":"checked","values":["unchecked","checked","indeterminate"],"source":"state-group"},{"id":"disabled","values":["false","true"],"source":"state-group","blocksInteraction":["focus","press-start","pointer-enter"]},{"id":"removable","values":["false","true"],"source":"state-group"},{"id":"hasValue","values":["false","true"],"source":"state-group"},{"id":"invalid","values":["false","true"],"source":"state-group"},{"id":"hasHelpText","values":["false","true"],"source":"state-group"},{"id":"hasErrorMessage","values":["false","true"],"source":"state-group"},{"id":"hasSelection","values":["false","true"],"source":"state-group"},{"id":"readOnly","values":["false","true"],"source":"state-group"},{"id":"orientation","values":["horizontal","vertical"],"source":"state-group"},{"id":"arrowOrder","values":["natural","mirrored"],"source":"state-group"},{"id":"selected","values":["unselected","selected"],"source":"state-group"},{"id":"selection","values":["none","single","multiple"],"source":"state-group"},{"id":"allowsEmpty","values":["false","true"],"source":"state-group"},{"id":"followsFocus","values":["false","true"],"source":"state-group"},{"id":"pending","values":["false","true"],"source":"state-group"},{"id":"current","values":["false","true"],"source":"state-group"},{"id":"sortDirection","values":["ascending","descending","none"],"source":"state-group"},{"id":"expanded","values":["collapsed","expanded"],"source":"state-group"},{"id":"expansion","values":["single","multiple"],"source":"state-group"},{"id":"stepState","values":["completed","current","incomplete"],"source":"state-group"},{"id":"open","values":["false","true"],"source":"state-group"},{"id":"hovered","values":["false","true"],"source":"interaction","stateName":"hover"},{"id":"pressed","values":["false","true"],"source":"interaction","stateName":"down"},{"id":"focusVisible","values":["false","true"],"source":"interaction","stateName":"keyboard-focus"},{"id":"dismissible","values":["false","true"],"source":"state-group"},{"id":"autoDismissible","values":["false","true"],"source":"state-group"},{"id":"politeness","values":["polite","assertive"],"source":"state-group"},{"id":"liveRole","values":["status","alert"],"source":"state-group"},{"id":"menuTrigger","values":["input","focus","manual"],"source":"state-group"},{"id":"overflow","values":["wrap","collapse"],"source":"state-group"}]}"##;
 const ENVIRONMENT_RUNTIME_JSON: &str = r##"{"values":[{"id":"direction","values":["ltr","rtl"],"initial":"ltr"}]}"##;
 const CAPABILITIES_RUNTIME_JSON: &str = r##"{"values":[{"id":"pointer-hover"},{"id":"keyboard"},{"id":"assistive-activation"}]}"##;
 
 pub(crate) const FIELD_ADVISORY_FIELDS: &[&str] = &["variant", "component", "structure", "substructure", "anatomy", "object", "script", "family", "emphasis", "property", "orientation", "position", "size", "density", "shape", "state", "colorRole", "colorFamily", "weight", "style", "motionRole", "easing", "alignment", "qualifier", "role", "icon"];
 
-pub(crate) const REGISTRY_SOURCE_STEMS: &[&str] = &["alignments", "anatomy-terms", "attributes", "behavior-exemptions", "capabilities", "categories", "color-families", "color-roles", "components", "densities", "easing-curves", "environment", "exemption-reasons", "facets", "icon-terms", "intents", "motion-roles", "orientations", "positions", "property-terms", "qualifiers", "relation-roles", "relationship-contexts", "roles", "scripts", "shapes", "sizes", "states", "structures", "substructures", "token-objects", "typography-emphasis", "typography-families", "typography-styles", "typography-weights", "variants"];
+pub(crate) const REGISTRY_SOURCE_STEMS: &[&str] = &["alignments", "anatomy-terms", "attributes", "behavior-exemptions", "capabilities", "categories", "color-families", "color-roles", "components", "densities", "easing-curves", "environment", "exemption-reasons", "facets", "guideline-categories", "icon-sets", "icon-terms", "intents", "keyboard-keys", "motion-roles", "orientations", "positions", "property-terms", "qualifiers", "relation-roles", "relationship-contexts", "roles", "scripts", "shapes", "sizes", "states", "structures", "substructures", "token-objects", "typography-emphasis", "typography-families", "typography-styles", "typography-weights", "variants"];
 
 pub(crate) fn build_registry_map(
     src: &dyn Fn(&str) -> Option<String>,
@@ -4838,6 +4982,9 @@ pub(crate) fn build_registry_map(
     map.insert("relation-roles".to_string(), parse_registry(&reg_text(src, "relation-roles", RELATION_ROLES_JSON)));
     map.insert("exemption-reasons".to_string(), parse_registry(&reg_text(src, "exemption-reasons", EXEMPTION_REASONS_JSON)));
     map.insert("behavior-exemptions".to_string(), parse_registry(&reg_text(src, "behavior-exemptions", BEHAVIOR_EXEMPTIONS_JSON)));
+    map.insert("keyboard-keys".to_string(), parse_registry(&reg_text(src, "keyboard-keys", KEYBOARD_KEYS_JSON)));
+    map.insert("guideline-categories".to_string(), parse_registry(&reg_text(src, "guideline-categories", GUIDELINE_CATEGORIES_JSON)));
+    map.insert("icon-sets".to_string(), parse_registry(&reg_text(src, "icon-sets", ICON_SETS_JSON)));
     map.insert("relationship-contexts".to_string(), parse_registry(&reg_text(src, "relationship-contexts", RELATIONSHIP_CONTEXTS_JSON)));
     map.insert("attribute".to_string(), parse_registry(&reg_text(src, "attributes", ATTRIBUTES_JSON)));
     map

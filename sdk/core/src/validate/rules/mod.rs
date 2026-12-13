@@ -149,6 +149,9 @@ mod spec134;
 mod spec135;
 mod spec136;
 mod spec137;
+mod spec138;
+mod spec139;
+mod spec140;
 mod visual_util;
 
 use std::collections::HashSet;
@@ -389,6 +392,9 @@ pub fn default_rules() -> Vec<Box<dyn ValidationRule>> {
         Box::new(spec135::Rule),
         Box::new(spec136::Rule),
         Box::new(spec137::Rule),
+        Box::new(spec138::Rule),
+        Box::new(spec139::Rule),
+        Box::new(spec140::Rule),
     ]
 }
 

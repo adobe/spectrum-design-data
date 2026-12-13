@@ -21,9 +21,12 @@ registries	environment	direction
 registries	exemption-reasons	container,decorative,deprecated,static-display,static-text,sub-part
 registries	facets	allowsEmpty,arrowOrder,autoDismissible,checked,current,disabled,dismissible,expanded,expansion,focusVisible,followsFocus,hasErrorMessage,hasHelpText,hasSelection,hasValue,hovered,invalid,liveRole,menuTrigger,open,orientation,overflow,pending,politeness,pressed,readOnly,removable,selected,selection,sortDirection,stepState
 registries	family	code,sans-serif,serif
+registries	guideline-categories	designing,developing,fundamentals,support
 registries	icon	add,alert,arrow,asterisk,checkmark,chevron,cross,dash,drag-handle,gripper,icon,link-out,ui,validation
+registries	icon-sets	ui,workflow
 registries	icon-terms	add,alert,arrow,asterisk,checkmark,chevron,cross,dash,drag-handle,gripper,icon,link-out,ui,validation
 registries	intents	activate,blur,choose,clear,clear-selection,collapse,decrement,decrement-page,dismiss,expand,focus,increment,increment-page,input,move,navigate,navigate-first,navigate-in,navigate-items,navigate-last,navigate-next,navigate-options,navigate-out,navigate-page-next,navigate-page-previous,navigate-previous,navigate-year-next,navigate-year-previous,pointer-enter,pointer-leave,press-cancel,press-end,press-outside,press-start,select,select-all,set-max,set-min,sort,submit,timeout,trigger,typeahead
+registries	keyboard-keys	ArrowDown,ArrowLeft,ArrowRight,ArrowUp,Backspace,Control+End,Control+Home,Delete,End,Enter,Escape,Home,PageDown,PageUp,Shift+PageDown,Shift+PageUp,Space,Tab
 registries	motion-roles	emphasis,enter,exit,loading,transition
 registries	motionRole	emphasis,enter,exit,loading,transition
 registries	object	background,border,content,edge,visual

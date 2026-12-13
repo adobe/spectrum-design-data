@@ -101,7 +101,11 @@
       "description": "The icon an icon part draws, from the icons/ catalog (icon-set.schema.json). SPEC-085 checks it exists.",
       "required": ["set", "name"],
       "properties": {
-        "set": { "enum": ["ui", "workflow"] },
+        "set": {
+          "type": "string",
+          "minLength": 1,
+          "description": "An icon set (registry/icon-sets.json, SPEC-140)."
+        },
         "name": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"

@@ -14,13 +14,13 @@ A guideline document is a JSON object conforming to [`guideline.schema.json`](..
 
 ### Required fields
 
-| Field            | Type                     | Description                                                                        |
-| ---------------- | ------------------------ | ---------------------------------------------------------------------------------- |
-| `$id`            | string (uri)             | Canonical identifier for this guideline document.                                  |
-| `name`           | string (kebab-case)      | Machine identifier matching the filename (e.g. `colors`, `app-frame-overview`).    |
-| `title`          | string                   | Human-readable page title (e.g. `"Colors"`).                                       |
-| `category`       | string (enum)            | High-level category — one of `designing`, `fundamentals`, `developing`, `support`. |
-| `documentBlocks` | array of document blocks | Body prose (minimum 1 block). See [Document blocks](document-blocks.md).           |
+| Field            | Type                     | Description                                                                                                                                                   |
+| ---------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `$id`            | string (uri)             | Canonical identifier for this guideline document.                                                                                                             |
+| `name`           | string (kebab-case)      | Machine identifier matching the filename (e.g. `colors`, `app-frame-overview`).                                                                               |
+| `title`          | string                   | Human-readable page title (e.g. `"Colors"`).                                                                                                                  |
+| `category`       | string                   | High-level category: a registry term (`guideline-categories.json`, SPEC-139). The foundation values are `designing`, `fundamentals`, `developing`, `support`. |
+| `documentBlocks` | array of document blocks | Body prose (minimum 1 block). See [Document blocks](document-blocks.md).                                                                                      |
 
 ### Optional fields
 
