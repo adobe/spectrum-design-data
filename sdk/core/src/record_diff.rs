@@ -78,6 +78,28 @@ pub struct RecordChange {
     pub before: Option<Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub after: Option<Value>,
+    /// Manifest entries that caused this change; filled by [`crate::platform_diff`] only.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub provenance: Vec<Provenance>,
+}
+
+/// Which side of a platform diff a manifest entry belongs to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Side {
+    Base,
+    Head,
+}
+
+/// A manifest entry that caused a change.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Provenance {
+    pub side: Side,
+    /// JSON pointer into the manifest, for example `/overrides/2`.
+    pub entry: String,
+    /// The entry's `target` (overrides), uuid, name or component, when it has one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub target: Option<String>,
 }
 
 /// A token whose own record is unchanged but whose alias-resolved value moved.
@@ -158,6 +180,32 @@ impl DatasetSnapshot {
         })
     }
 
+    /// Snapshot an in-memory graph (foundation or applied): tokens stay in the graph, and the
+    /// relationship, component and visual records are copied out of it.
+    pub fn from_graph(graph: &TokenGraph) -> Self {
+        let keyed = |name: Option<&str>, fallback: &str| name.unwrap_or(fallback).to_string();
+        Self {
+            graph: graph.clone(),
+            relationships: graph.relationships.iter().map(|r| r.raw.clone()).collect(),
+            components: graph
+                .components
+                .iter()
+                .map(|c| {
+                    let n = keyed(c.raw.get("name").and_then(Value::as_str), &c.name);
+                    (n, c.raw.clone())
+                })
+                .collect(),
+            visuals: graph
+                .visuals
+                .iter()
+                .map(|v| {
+                    let n = keyed(v.raw.get("component").and_then(Value::as_str), &v.component);
+                    (n, v.raw.clone())
+                })
+                .collect(),
+        }
+    }
+
     /// uuid → record for every record that can be an alias target.
     fn by_uuid(&self) -> HashMap<&str, &Value> {
         let mut m = HashMap::new();
@@ -207,6 +255,7 @@ fn token_changes(old: &DatasetSnapshot, new: &DatasetSnapshot) -> Vec<RecordChan
         fields,
         before: None,
         after: None,
+        provenance: Vec::new(),
     };
     let mut v: Vec<RecordChange> = Vec::new();
     let mut start = 0;
@@ -358,6 +407,19 @@ fn is_inline_token(rec: &Value) -> bool {
     rec.get("$schema").is_some() || rec.get("value").is_some()
 }
 
+pub(crate) fn relationship_id(rec: &Value) -> String {
+    rec.get("uuid")
+        .and_then(Value::as_str)
+        .map(str::to_string)
+        .unwrap_or_else(|| {
+            format!(
+                "{}#{}",
+                scope_label(rec),
+                rec.get("context").and_then(Value::as_str).unwrap_or("")
+            )
+        })
+}
+
 fn rel_change(rec: &Value, change: Change, fields: Vec<PropertyChange>) -> RecordChange {
     let token = is_inline_token(rec);
     RecordChange {
@@ -368,17 +430,7 @@ fn rel_change(rec: &Value, change: Change, fields: Vec<PropertyChange>) -> Recor
         },
         kind: if token { "token" } else { "relationship" },
         change,
-        id: rec
-            .get("uuid")
-            .and_then(Value::as_str)
-            .map(str::to_string)
-            .unwrap_or_else(|| {
-                format!(
-                    "{}#{}",
-                    scope_label(rec),
-                    rec.get("context").and_then(Value::as_str).unwrap_or("")
-                )
-            }),
+        id: relationship_id(rec),
         component: rec
             .get("scope")
             .and_then(|s| s.get("component"))
@@ -395,6 +447,7 @@ fn rel_change(rec: &Value, change: Change, fields: Vec<PropertyChange>) -> Recor
         fields,
         before: None,
         after: None,
+        provenance: Vec::new(),
     }
 }
 
@@ -568,6 +621,7 @@ fn comp_change(
         fields,
         before: None,
         after: None,
+        provenance: Vec::new(),
     }
 }
 
