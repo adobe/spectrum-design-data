@@ -1,5 +1,5 @@
 ---
-"@adobe/design-data-spec": patch
+"@adobe/design-data-spec": minor
 ---
 
 The CLI now builds its registry vocabulary from the dataset's `registry/` folder (one JSON file per
@@ -10,3 +10,7 @@ files are ignored. A dataset without a `registry/` folder behaves as before. On 
 dataset the result is byte-identical to the embedded copy. `behavior graph`, `behavior test`, site
 behavior pages and the authoring classification step read the same dataset vocabulary. The wasm
 build stays embedded-only.
+
+What a user sees: a dataset's `registry/` files are now read, so a term a dataset adds stops being
+flagged, and `validate` prints one warning per registry that fell back (missing, invalid, empty or
+not the registry shape), or one line for an empty folder.

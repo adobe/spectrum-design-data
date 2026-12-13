@@ -124,3 +124,94 @@ fn graph_without_a_registry_folder_keeps_the_embedded_vocabulary() {
     assert!(g.registry_warnings.is_empty());
     assert!(!g.registry().for_field("size").unwrap().contains("zz-new"));
 }
+
+#[test]
+fn empty_values_fall_back_with_one_warning() {
+    let tmp = temp_dataset();
+    let reg = tmp.path().join("registry");
+    std::fs::write(reg.join("states.json"), r#"{"values": []}"#).unwrap();
+    let (loaded, warnings) = RegistryData::from_dataset_dir(&reg);
+    assert_eq!(warnings.len(), 1, "{warnings:?}");
+    assert!(warnings[0].contains("`states`") && warnings[0].contains("empty"));
+    assert!(loaded.for_field("state").unwrap().contains("hover"));
+}
+
+#[test]
+fn bom_file_is_read_without_a_warning() {
+    let tmp = temp_dataset();
+    let reg = tmp.path().join("registry");
+    add_size(&reg, "zz-new");
+    let text = std::fs::read_to_string(reg.join("sizes.json")).unwrap();
+    std::fs::write(reg.join("sizes.json"), format!("\u{feff}{text}")).unwrap();
+    let (loaded, warnings) = RegistryData::from_dataset_dir(&reg);
+    assert!(warnings.is_empty(), "{warnings:?}");
+    assert!(loaded.for_field("size").unwrap().contains("zz-new"));
+}
+
+#[test]
+fn empty_registry_folder_gives_one_warning() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (loaded, warnings) = RegistryData::from_dataset_dir(tmp.path());
+    assert_eq!(warnings.len(), 1, "{warnings:?}");
+    assert!(loaded.golden_dump() == RegistryData::embedded().golden_dump());
+}
+
+fn copy_dir(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for e in std::fs::read_dir(from).unwrap() {
+        let e = e.unwrap();
+        if e.file_type().unwrap().is_dir() {
+            copy_dir(&e.path(), &to.join(e.file_name()));
+        } else {
+            std::fs::copy(e.path(), to.join(e.file_name())).unwrap();
+        }
+    }
+}
+
+#[test]
+fn behavior_run_dir_reads_the_dataset_registry() {
+    use design_data_core::behavior::{all_capabilities, run_dir, Status};
+    let packages = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../packages");
+    let tmp = temp_dataset();
+    let root = tmp.path();
+    copy_dir(
+        &packages.join("design-data/behaviors"),
+        &root.join("behaviors"),
+    );
+    let suites = root.join("suites");
+    copy_dir(
+        &packages.join("design-data-spec/conformance/behavior"),
+        &suites,
+    );
+    let fails = |root: &Path| -> Vec<String> {
+        run_dir(
+            &root.join("behaviors"),
+            &suites,
+            None,
+            None,
+            &all_capabilities(),
+        )
+        .unwrap()
+        .into_iter()
+        .filter_map(|r| match r.status {
+            Status::Fail(m) => Some(format!("{m:?}")),
+            _ => None,
+        })
+        .collect()
+    };
+    assert!(fails(root).is_empty());
+    let p = root.join("registry/environment.json");
+    let t = std::fs::read_to_string(&p).unwrap();
+    std::fs::write(
+        &p,
+        t.replace(r#""values": ["ltr", "rtl"]"#, r#""values": ["ltr"]"#),
+    )
+    .unwrap();
+    let after = fails(root);
+    assert!(
+        after
+            .iter()
+            .any(|m| m.contains("environment registry does not list")),
+        "{after:?}"
+    );
+}

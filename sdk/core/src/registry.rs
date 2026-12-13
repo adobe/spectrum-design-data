@@ -431,6 +431,11 @@ fn registry_text_problem(text: &str) -> Option<&'static str> {
     let Some(values) = v.get("values").and_then(Value::as_array) else {
         return Some("has no `values` array");
     };
+    // Every embedded registry has entries, so an empty one is a file this CLI cannot have
+    // been meant to read: using it would drop the whole vocabulary of that registry.
+    if values.is_empty() {
+        return Some("has an empty `values` array");
+    }
     let entries_ok = values
         .iter()
         .all(|e| e.get("id").and_then(Value::as_str).is_some());
@@ -607,12 +612,14 @@ impl RegistryData {
     pub fn from_dataset_dir(dir: &Path) -> (Self, Vec<String>) {
         let mut accepted: HashMap<&'static str, String> = HashMap::new();
         let mut warnings = Vec::new();
+        let mut missing = 0usize;
         for &stem in REGISTRY_SOURCE_STEMS {
             let path = dir.join(format!("{stem}.json"));
             let text = match std::fs::read_to_string(&path) {
                 Ok(t) => t,
                 Err(e) => {
                     let why = if e.kind() == std::io::ErrorKind::NotFound {
+                        missing += 1;
                         "is not in the dataset".to_string()
                     } else {
                         format!("could not be read ({e})")
@@ -623,6 +630,9 @@ impl RegistryData {
                     continue;
                 }
             };
+            let text = text
+                .strip_prefix('\u{feff}')
+                .map_or(text.clone(), str::to_string);
             match registry_text_problem(&text) {
                 None => {
                     accepted.insert(stem, text);
@@ -631,6 +641,12 @@ impl RegistryData {
                     "registry `{stem}` {problem}; using this CLI's embedded copy (a newer CLI may be needed)"
                 )),
             }
+        }
+        if missing == REGISTRY_SOURCE_STEMS.len() {
+            warnings = vec![format!(
+                "{} has no registry files; using this CLI's embedded registries",
+                dir.display()
+            )];
         }
         (Self::from_sources(&|s| accepted.get(s).cloned()), warnings)
     }
