@@ -199,6 +199,13 @@ expect cli-excl-wasm-only "empty" "$(x=$(cli_changed_files "$mb"); [ -z "$x" ] &
 expect cli-wasm-only-no-fail "PASS (no sdk source" "$(c "$(cli_changed_files "$mb")" 0.63.11 1 0.63.10 0.63.10 0.63.11 0 1 5 5)"
 echo 1 >sdk/core/src/lib.rs; g add -A; g commit -qm k
 expect cli-core-fails "FAIL: sdk/ source changed and" "$(c "$(cli_changed_files "$mb")" 0.63.11 1 0.63.10 0.63.10 0.63.11 0 1 5 5)"
+# look-alikes must still count: an over-wide exclude (sdk/wasm*/**) must fail here.
+mkdir -p sdk/wasm-extra sdk/wasmfoo sdk/cli/src/wasm; echo 1 >sdk/wasm-extra/x; echo 1 >sdk/wasmfoo/x; echo 1 >sdk/cli/src/wasm/x; echo 1 >sdk/core/src/wasm.rs; g add -A; g commit -qm l
+expect cli-wasm-lookalikes-counted "sdk/cli/src/wasm/x
+sdk/core/src/lib.rs
+sdk/core/src/wasm.rs
+sdk/wasm-extra/x
+sdk/wasmfoo/x" "$(cli_changed_files "$mb")"
 cd "$root" || exit 1; rm -rf "$t"
 echo "pr-gate selftest: $((n-bad))/$n passed"
 [ "$bad" = 0 ]
