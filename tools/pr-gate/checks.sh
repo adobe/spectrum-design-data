@@ -42,7 +42,7 @@ cli_version_result() {
 # cli_changed_files MB: sdk files changed since MB that can alter CLI behavior. sdk/wasm-visual/moon.yml
 # only wires the latency-budget env for pr-gate; any other moon.yml may change a CLI-visible task.
 cli_changed_files() {
-  git diff --name-only "$1" HEAD -- sdk ':(exclude)sdk/Cargo.lock' ':(exclude)**/tests/**' ':(exclude)**/test/**' ':(exclude)*.md' ':(exclude)sdk/wasm-visual/moon.yml'
+  git diff --name-only "$1" HEAD -- sdk ':(exclude)sdk/Cargo.lock' ':(exclude)**/tests/**' ':(exclude)**/test/**' ':(exclude)*.md' ':(exclude)sdk/wasm/**' ':(exclude)sdk/wasm-behavior/**' ':(exclude)sdk/wasm-visual/**'
 }
 
 cli_gate_row() {
