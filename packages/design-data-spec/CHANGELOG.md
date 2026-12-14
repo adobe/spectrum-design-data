@@ -1,5 +1,61 @@
 # @adobe/design-data-spec
 
+## 9.1.0
+
+### Minor Changes
+
+- [#2589](https://github.com/adobe/spectrum-design-data/pull/2589) [`c44b18b`](https://github.com/adobe/spectrum-design-data/commit/c44b18be5cbd81143711e5768b6d4bfc41d73c3b) Thanks [@GarthDB](https://github.com/GarthDB)! - New check `MANIFEST-014` (`manifest-mode-value-is-in-set`, warning): a mode value in a platform
+  manifest that is not a mode of the mode set it names. It covers an `extensions/tokens` token's
+  `name`, an `overrides[]` rename's `name`, and a `modeSetRestrictions` `allowed` list, for example a
+  token with `"interfaceLevel": "nope"` on a set that holds `base` and `elevated`. The engine keeps
+  such a value and no context of the set selects it, so before this the token silently never applied.
+
+  The value is judged against the mode set as the manifest leaves it, after every `addMode`,
+  `removeMode`, `setDefault`, `remove` and whole-set edit, so a manifest that adds a mode with
+  `addMode` and then uses it is clean in any file order. `validate-manifest`, `platform doctor`,
+  `validate` and `diagnose_manifest` report it. No manifest in `platforms/` changes.
+
+- [#2598](https://github.com/adobe/spectrum-design-data/pull/2598) [`ce346c3`](https://github.com/adobe/spectrum-design-data/commit/ce346c310c78cdde3a9b602707015e6deda9b9b5) Thanks [@GarthDB](https://github.com/GarthDB)! - A platform manifest can now add terms to a registry.
+  - **`extensions/registry/<registry>.json`**: full registry term records for the registry the file
+    name names, checked by the new `registry-extension.schema.json`.
+  - Added terms are part of the registry for the applied graph, so a `platform-extensions/` `termId`
+    or a token may use them. An unknown term is still rejected.
+  - A term with an id or alias the registry already holds is skipped whole; the first record wins.
+  - The `facets`, `environment`, `relationship-contexts` and `behavior-exemptions` registries reject
+    manifest terms for now; they carry data this release cannot apply.
+  - `spec/manifest.md` gains the `extensions/registry/` section and the apply order.
+
+- [#2597](https://github.com/adobe/spectrum-design-data/pull/2597) [`47203bd`](https://github.com/adobe/spectrum-design-data/commit/47203bd2219f871d7509c86ac86357e4ffb9b3f9) Thanks [@GarthDB](https://github.com/GarthDB)! - Keyboard keys, guideline categories and icon sets are registry terms instead of closed schema enums.
+  The schemas (`behavior-bindings`, `guideline`, `component-visual`) now accept any non-empty string,
+  and three new error rules check the value against the dataset's registry: SPEC-138
+  (`behavior-key-registered`, a binding's `key` and a vector step's `input.key`, against
+  `keyboard-keys.json`), SPEC-139 (`guideline-category-registered`, against
+  `guideline-categories.json`) and SPEC-140 (`icon-set-registered`, a recipe icon part's `icon.set`,
+  against `icon-sets.json`). A dataset that registers a new term makes the value valid. On the
+  repository dataset `validate` reports the same findings as before.
+
+  What a user sees: an unregistered key, category or icon set is now reported by the rule, not by the
+  schema, and registering the term in the dataset's `registry/` folder clears it. A `guidelines/`
+  fragment whose `category` is not a string still fails the schema.
+
+- [#2593](https://github.com/adobe/spectrum-design-data/pull/2593) [`7fb3db4`](https://github.com/adobe/spectrum-design-data/commit/7fb3db46cbba97d201169165ac67c0e957114b21) Thanks [@GarthDB](https://github.com/GarthDB)! - The CLI now builds its registry vocabulary from the dataset's `registry/` folder (one JSON file per
+  registry) instead of only its embedded copy, so a dataset that adds a term to a registry is
+  validated against it. Each registry the dataset lacks, or whose file is not valid JSON of the
+  registry shape, falls back to the embedded copy of that one registry with a warning; unknown extra
+  files are ignored. A dataset without a `registry/` folder behaves as before. On the repository
+  dataset the result is byte-identical to the embedded copy. `behavior graph`, `behavior test`, site
+  behavior pages and the authoring classification step read the same dataset vocabulary. The wasm
+  build stays embedded-only.
+
+  What a user sees:
+  - A dataset's `registry/` files are read, so a term a dataset adds stops being flagged, and legacy
+    keys, spec sheets and the state diagram use that vocabulary too.
+  - A registry that fell back to the embedded copy (missing, invalid, empty or not the registry shape)
+    prints one `warning:` line on stderr from every command that loads a dataset (`validate`,
+    `status`, `spec-sheet`, `behavior test`, `behavior graph`, `dump-legacy-keys`,
+    `migrate legacy-output`, the TUI). stdout is unchanged.
+  - The command-line tool is now version 0.64.0.
+
 ## 9.0.0
 
 ### Major Changes

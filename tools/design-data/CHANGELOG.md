@@ -1,5 +1,13 @@
 # @adobe/design-data
 
+## 3.5.19
+
+### Patch Changes
+
+- Updated dependencies [[`1cf7fa7`](https://github.com/adobe/spectrum-design-data/commit/1cf7fa73e1abffdfd74fefa58d592aba4ff463f7), [`c44b18b`](https://github.com/adobe/spectrum-design-data/commit/c44b18be5cbd81143711e5768b6d4bfc41d73c3b), [`ce346c3`](https://github.com/adobe/spectrum-design-data/commit/ce346c310c78cdde3a9b602707015e6deda9b9b5), [`47203bd`](https://github.com/adobe/spectrum-design-data/commit/47203bd2219f871d7509c86ac86357e4ffb9b3f9), [`7fb3db4`](https://github.com/adobe/spectrum-design-data/commit/7fb3db46cbba97d201169165ac67c0e957114b21), [`fb605af`](https://github.com/adobe/spectrum-design-data/commit/fb605afbc901757d9ca8948216395d259f23adc4)]:
+  - @adobe/design-data-wasm@0.49.0
+  - @adobe/design-data-spec@9.1.0
+
 ## 3.5.18
 
 ### Patch Changes
