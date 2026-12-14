@@ -32,7 +32,8 @@
 //!   foundation or an earlier term of the manifest holds its id or an alias. Warning.
 //! * `MANIFEST-016`: an `extensions/components`, `mode-sets` or `fields` entry that replaces a
 //!   foundation record by name without `op: replace`. Warning, an error from spec 1.0.0. Also a
-//!   warning: `op: replace` on a name the foundation does not have, or an entry that matches a
+//!   warning: `op: replace` on a name the foundation does not have (skipped when the foundation
+//!   holds no record of that category, as a host that loaded none cannot tell), or an entry that matches a
 //!   foundation record by `uuid` under another name (a rename, not supported yet).
 
 use std::collections::HashSet;
@@ -817,7 +818,9 @@ impl ValidationRule for Rule016 {
                             "{category} entry '{name}' carries the uuid of the foundation record '{old}': a rename is not supported yet, so it is added as a new record"
                         ),
                     ));
-                } else if explicit {
+                } else if explicit && !names.is_empty() {
+                    // A foundation with no records of this category (a host that loaded none, such
+                    // as the wasm Dataset) cannot tell an unknown name from an unloaded catalog.
                     out.push(diag(
                         self.id(),
                         Severity::Warning,
@@ -1331,6 +1334,14 @@ mod tests {
         ] {
             assert_eq!(sev(case, "1.0.0"), [], "{case}");
         }
+    }
+
+    #[test]
+    fn a_foundation_with_no_catalog_cannot_call_a_replace_unknown() {
+        let g = crate::graph::TokenGraph::default();
+        let comp = json!({"op": "replace", "name": "button"});
+        let m = json!({"specVersion": "1.0.0-draft", "extensions": {"components": [comp]}});
+        assert!(canonical_diagnostics(&g, &m).is_empty());
     }
 
     /// A manifest whose platform extension names a term only the dataset registry has: the

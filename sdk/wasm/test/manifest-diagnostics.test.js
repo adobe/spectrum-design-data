@@ -327,3 +327,18 @@ test("the generated types narrow severity", async (t) => {
   );
   t.true(dts.includes('severity: "error" | "warning" | "info"'));
 });
+
+test("MANIFEST-016: a correct op: replace raises nothing on a dataset with no catalogs", (t) => {
+  const record = {
+    $id: "https://example.com/components/button",
+    name: "button",
+    displayName: "Button",
+    meta: { category: "actions", documentationUrl: "https://example.com" },
+  };
+  for (const op of ["replace", undefined]) {
+    const d = diagnose(
+      manifest({ extensions: { components: [{ ...record, op }] } }),
+    );
+    t.false(codes(d).includes("MANIFEST-016"), JSON.stringify(d));
+  }
+});

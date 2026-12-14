@@ -218,6 +218,22 @@ const probes = [
     ],
   },
   {
+    limit: "A real foundation field needs `op: replace`",
+    fails: false,
+    text: "MANIFEST-016",
+    mutate: (f) => {
+      f["extensions/fields/alignment.json"] = {
+        ...JSON.parse(
+          readFileSync(
+            join(repo, "packages/design-data/fields/alignment.json"),
+            "utf8",
+          ),
+        ),
+        description: "Studio alignment",
+      };
+    },
+  },
+  {
     limit: "`op: replace` is accepted",
     fails: false,
     text: "is valid",

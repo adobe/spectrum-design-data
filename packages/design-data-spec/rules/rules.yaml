@@ -2221,7 +2221,8 @@ rules:
       foundation lacks replaces nothing (the entry is added as a new record) and is a warning at
       every version. An entry that carries a foundation record's `uuid` under another name is a
       rename, which is not supported yet: a warning, and the entry is added as a new record.
-      Matching is by name.
+      Matching is by name. A host that holds no record of a category does not report the
+      unknown-name warning for it.
     assert: >
       An extension entry that replaces a foundation component, mode set or field MUST carry
       `op: "replace"`.
