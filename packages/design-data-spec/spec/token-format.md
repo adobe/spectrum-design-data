@@ -214,7 +214,7 @@ OpenAPI 3.3's deprecation model.
 
 **NORMATIVE:** If `lifecycle.plannedRemoval` is present, `lifecycle.deprecatedIn` **MUST** be present, and the `plannedRemoval` version **MUST NOT** precede the `deprecatedIn` version.
 
-**NORMATIVE:** `lifecycle.moves`, when present, **MUST** be an array of entries with the fields defined in [Artifact moves: Recording a move](artifact-moves.md#recording-a-move). An entry with a missing required field, a `direction` other than `promote` or `demote`, or an unknown key is invalid. Components use the same shape.
+**NORMATIVE:** `lifecycle.moves`, when present, **MUST** be an array of entries with the fields defined in [Artifact moves: Recording a move](artifact-moves.md#recording-a-move). An entry with a missing required field, a `direction` other than `promote` or `demote`, or an unknown key is invalid. A `from` or `to` place object is closed to unknown keys too. Components use the same shape.
 
 **NORMATIVE:** Each UUID in `lifecycle.replacedBy` **MUST** resolve to an existing token in the dataset (see rule `SPEC-010`).
 

@@ -436,5 +436,116 @@
         "category": "actions"
       }
     }
+  },
+  {
+    "case": "lifecycle-moves-token-missing-from",
+    "schema": "token.schema.json",
+    "valid": false,
+    "doc": {
+      "name": {
+        "property": "x"
+      },
+      "value": "1",
+      "lifecycle": {
+        "moves": [
+          {
+            "direction": "promote",
+            "to": {
+              "foundation": true
+            },
+            "version": "3.8.0",
+            "proposal": "proposal-1",
+            "date": "2026-11-12",
+            "decidedBy": "foundation team",
+            "evidence": ["ios", "android"]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": "lifecycle-moves-token-missing-to",
+    "schema": "token.schema.json",
+    "valid": false,
+    "doc": {
+      "name": {
+        "property": "x"
+      },
+      "value": "1",
+      "lifecycle": {
+        "moves": [
+          {
+            "direction": "promote",
+            "from": {
+              "platform": "ios",
+              "platformVersion": "0.3.0"
+            },
+            "version": "3.8.0",
+            "proposal": "proposal-1",
+            "date": "2026-11-12",
+            "decidedBy": "foundation team",
+            "evidence": ["ios", "android"]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": "lifecycle-moves-token-place-unknown-key",
+    "schema": "token.schema.json",
+    "valid": false,
+    "doc": {
+      "name": {
+        "property": "x"
+      },
+      "value": "1",
+      "lifecycle": {
+        "moves": [
+          {
+            "direction": "promote",
+            "from": {
+              "platform": "ios",
+              "platformVersion": "0.3.0"
+            },
+            "to": {
+              "foundation": true,
+              "bogus": 1
+            },
+            "version": "3.8.0",
+            "proposal": "proposal-1",
+            "date": "2026-11-12",
+            "decidedBy": "foundation team",
+            "evidence": ["ios", "android"]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case": "lifecycle-moves-token-place-wrong-type",
+    "schema": "token.schema.json",
+    "valid": false,
+    "doc": {
+      "name": {
+        "property": "x"
+      },
+      "value": "1",
+      "lifecycle": {
+        "moves": [
+          {
+            "direction": "promote",
+            "from": "ios",
+            "to": {
+              "foundation": true
+            },
+            "version": "3.8.0",
+            "proposal": "proposal-1",
+            "date": "2026-11-12",
+            "decidedBy": "foundation team",
+            "evidence": ["ios", "android"]
+          }
+        ]
+      }
+    }
   }
 ]
