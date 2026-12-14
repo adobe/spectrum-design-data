@@ -956,7 +956,11 @@ enum PlatformSub {
     /// Write the platform's applied dataset (foundation plus manifest) to a directory the
     /// loaders read: `tokens/`, `relationships/`, `components/`, `mode-sets/`, `visuals/`,
     /// `fields/` and `registry/`. Refuses a non-empty `--out` unless `--force`, which replaces
-    /// those seven directories and leaves other files alone
+    /// those seven directories and leaves other files alone; it never writes into the dataset
+    /// it reads. `icons/`, `guidelines/` and `behaviors/` are not written (pass `--icons-path`
+    /// to `validate`). `validate` on the output fails by design for a platform that filters
+    /// the foundation: relationships and recipes keep naming excluded tokens (SPEC-055,
+    /// SPEC-062, SPEC-010)
     Apply {
         /// Platform id (as configured under `[platforms.<id>]`)
         id: String,

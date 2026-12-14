@@ -207,11 +207,67 @@ fn copy_dir(from: &Path, to: &Path) -> miette::Result<()> {
     Ok(())
 }
 
+/// Resolve symlinks and `..` in a path that may not exist yet: canonicalize the deepest
+/// existing ancestor and append the rest.
+fn resolve_path(p: &Path) -> std::path::PathBuf {
+    let abs = std::path::absolute(p).unwrap_or_else(|_| p.to_path_buf());
+    let mut rest = Vec::new();
+    let mut cur = abs.as_path();
+    loop {
+        if let Ok(c) = cur.canonicalize() {
+            return rest.iter().rev().fold(c, |acc, n| acc.join(n));
+        }
+        match (cur.parent(), cur.file_name()) {
+            (Some(parent), Some(name)) => {
+                rest.push(name.to_owned());
+                cur = parent;
+            }
+            _ => return abs,
+        }
+    }
+}
+
+/// `--out` must not be, contain or sit inside the dataset the platform is read from: `--force`
+/// deletes the managed directories under it.
+fn refuse_dataset_overlap(loaded: &Loaded, out: &Path) -> miette::Result<()> {
+    let r = &loaded.resolved;
+    let mut sources = vec![r.tokens_root.clone()];
+    if let Some(root) = r.tokens_root.parent() {
+        sources.push(root.to_path_buf());
+    }
+    sources.extend(
+        [
+            &r.mode_sets,
+            &r.components,
+            &r.fields,
+            &r.relationships,
+            &r.icons,
+            &r.guidelines,
+        ]
+        .into_iter()
+        .flatten()
+        .cloned(),
+    );
+    let out = resolve_path(out);
+    for s in sources {
+        let s = resolve_path(&s);
+        if out.starts_with(&s) || s.starts_with(&out) {
+            return Err(miette::miette!(
+                "unsafe --out {}: it overlaps the dataset ({}) that platform apply reads",
+                out.display(),
+                s.display()
+            ));
+        }
+    }
+    Ok(())
+}
+
 fn write_dataset(
     loaded: &Loaded,
     out: &Path,
     force: bool,
 ) -> miette::Result<BTreeMap<&'static str, usize>> {
+    refuse_dataset_overlap(loaded, out)?;
     if out.exists() {
         let non_empty = out.is_file() || std::fs::read_dir(out).into_diagnostic()?.next().is_some();
         if non_empty && !force {

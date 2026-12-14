@@ -235,3 +235,115 @@ fn apply_refuses_a_non_empty_out_unless_forced() {
         "unmanaged files are left alone"
     );
 }
+
+#[test]
+fn apply_refuses_an_out_that_is_or_contains_or_sits_inside_the_dataset() {
+    let p = project(base_manifest("fixture"), None);
+    let dataset = repo_root().join("packages/design-data");
+    let marker = dataset.join("tokens");
+    let before = fs::read_dir(&marker).unwrap().count();
+    let link = p.path().join("link");
+    std::os::unix::fs::symlink(&dataset, &link).unwrap();
+    for out in [
+        dataset.clone(),
+        dataset.join("scratch"),
+        repo_root(),
+        link.clone(),
+        link.join("scratch"),
+    ] {
+        cli(
+            p.path(),
+            &[
+                "platform",
+                "apply",
+                "fixture",
+                "--out",
+                out.to_str().unwrap(),
+                "--force",
+            ],
+        )
+        .failure()
+        .stderr(contains("unsafe --out"));
+    }
+    assert_eq!(
+        fs::read_dir(&marker).unwrap().count(),
+        before,
+        "dataset untouched"
+    );
+    assert!(!dataset.join("scratch").exists());
+}
+
+#[test]
+fn apply_skips_a_registry_term_the_foundation_already_holds() {
+    let p = project(base_manifest("fixture"), None);
+    let dir = p.path().join("extensions/registry");
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(
+        dir.join("states.json"),
+        json!({"values": [{"id": "hover", "label": "Dup"}, {"id": "fixture-state", "label": "F"}]})
+            .to_string(),
+    )
+    .unwrap();
+    let out = p.path().join("out");
+    cli(
+        p.path(),
+        &[
+            "platform",
+            "apply",
+            "fixture",
+            "--out",
+            out.to_str().unwrap(),
+        ],
+    )
+    .success();
+    let states = read_json(&out.join("registry/states.json"));
+    let ids: Vec<&str> = states["values"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|t| t["id"].as_str().unwrap())
+        .collect();
+    assert_eq!(ids.iter().filter(|i| **i == "hover").count(), 1, "{ids:?}");
+    assert!(ids.contains(&"fixture-state"));
+}
+
+#[test]
+fn force_removes_stale_files_in_the_managed_directories() {
+    let p = project(base_manifest("fixture"), None);
+    let out = p.path().join("out");
+    let args = [
+        "platform",
+        "apply",
+        "fixture",
+        "--out",
+        out.to_str().unwrap(),
+        "--force",
+    ];
+    for d in [
+        "tokens",
+        "relationships",
+        "components",
+        "mode-sets",
+        "visuals",
+        "fields",
+        "registry",
+    ] {
+        fs::create_dir_all(out.join(d)).unwrap();
+        fs::write(out.join(d).join("stale.json"), "[]").unwrap();
+    }
+    cli(p.path(), &args).success();
+    for d in [
+        "tokens",
+        "relationships",
+        "components",
+        "mode-sets",
+        "visuals",
+        "fields",
+        "registry",
+    ] {
+        assert!(
+            !out.join(d).join("stale.json").exists(),
+            "{d}/stale.json survived"
+        );
+    }
+}

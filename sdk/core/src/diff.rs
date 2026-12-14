@@ -304,26 +304,36 @@ fn pair_tokens<'a>(
         .collect();
     unmatched_new.sort_by(|a, b| a.0.cmp(b.0));
 
-    for (new_key, new_tok) in unmatched_new {
-        let name_key = identity_key(new_tok);
-        let Some(keys) = old_by_name.get_mut(&name_key) else {
-            continue;
-        };
-        let pos = keys
-            .iter()
-            .position(|k| old.tokens.get(*k).is_some_and(|o| o.raw == new_tok.raw))
-            .unwrap_or(0);
-        let old_key = keys.remove(pos);
-        if keys.is_empty() {
-            old_by_name.remove(&name_key);
-        }
-        if let Some(old_tok) = old.tokens.get(old_key) {
-            pairs.push(TokenPair {
-                old: old_tok,
-                new: new_tok,
-            });
-            matched_old.insert(old_key.to_string());
-            matched_new.insert(new_key.clone());
+    // Two rounds: identical records pair first, so a changed record never takes the partner of
+    // an unchanged one; whatever is left pairs in key order.
+    for exact in [true, false] {
+        for (new_key, new_tok) in &unmatched_new {
+            if matched_new.contains(*new_key) {
+                continue;
+            }
+            let name_key = identity_key(new_tok);
+            let Some(keys) = old_by_name.get_mut(&name_key) else {
+                continue;
+            };
+            let pos = if exact {
+                keys.iter()
+                    .position(|k| old.tokens.get(*k).is_some_and(|o| o.raw == new_tok.raw))
+            } else {
+                Some(0)
+            };
+            let Some(pos) = pos else { continue };
+            let old_key = keys.remove(pos);
+            if keys.is_empty() {
+                old_by_name.remove(&name_key);
+            }
+            if let Some(old_tok) = old.tokens.get(old_key) {
+                pairs.push(TokenPair {
+                    old: old_tok,
+                    new: new_tok,
+                });
+                matched_old.insert(old_key.to_string());
+                matched_new.insert((*new_key).clone());
+            }
         }
     }
 
@@ -612,6 +622,15 @@ mod tests {
         assert!(pairs.iter().all(|p| p.old.raw == p.new.raw));
         let r = semantic_diff(&old, &new);
         assert!(r.added.is_empty() && r.deleted.is_empty() && r.updated.is_empty());
+    }
+
+    #[test]
+    fn an_identical_record_pairs_before_a_changed_one() {
+        let tok = |v: &str| json!({"name": {"property": "bg", "scaleIndex": 100}, "value": v});
+        let old = make_graph(vec![("a", tok("1")), ("b", tok("2"))]);
+        let new = make_graph(vec![("x", tok("3")), ("z", tok("1"))]);
+        let r = semantic_diff(&old, &new);
+        assert_eq!(r.updated.len(), 1, "z pairs a unchanged, x pairs b changed");
     }
 
     #[test]
