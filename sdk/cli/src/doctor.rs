@@ -228,11 +228,11 @@ pub fn run(id: Option<String>, latest: bool, format: OutputFormat) -> miette::Re
         )),
     }
 
-    // MANIFEST-008/010/011/012: the manifest's canonical form, against the foundation as it is.
+    // MANIFEST-008/010/011/012/016: the manifest's canonical form, against the foundation as it is.
     checks.push(match &report {
         Some(r) => {
             const CANONICAL: &[&str] =
-                &["MANIFEST-008", "MANIFEST-010", "MANIFEST-011", "MANIFEST-012"];
+                &["MANIFEST-008", "MANIFEST-010", "MANIFEST-011", "MANIFEST-012", "MANIFEST-016"];
             let lines = |severity: design_data_core::report::Severity| -> Vec<String> {
                 r.with_code(CANONICAL)
                     .filter(|d| d.severity == severity)
@@ -253,7 +253,7 @@ pub fn run(id: Option<String>, latest: bool, format: OutputFormat) -> miette::Re
                     "canonical",
                     Status::Warn,
                     format!(
-                        "{} entr(ies) redundant, drifted or duplicated (MANIFEST-010, MANIFEST-011, MANIFEST-012)",
+                        "{} entr(ies) redundant, drifted, duplicated or replacing without `op: replace` (MANIFEST-010, MANIFEST-011, MANIFEST-012, MANIFEST-016)",
                         warnings.len()
                     ),
                 )

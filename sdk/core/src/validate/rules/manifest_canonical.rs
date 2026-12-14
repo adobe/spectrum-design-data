@@ -30,6 +30,11 @@
 //!   are equal. Silent when no peer is given, so `validate` alone never reports it.
 //! * `MANIFEST-015`: a manifest registry term skipped under first-record-wins, because the
 //!   foundation or an earlier term of the manifest holds its id or an alias. Warning.
+//! * `MANIFEST-016`: an `extensions/components`, `mode-sets` or `fields` entry that replaces a
+//!   foundation record by name without `op: replace`. Warning, an error from spec 1.0.0. Also a
+//!   warning: `op: replace` on a name the foundation does not have (skipped when the foundation
+//!   holds no record of that category, as a host that loaded none cannot tell), or an entry that matches a
+//!   foundation record by `uuid` under another name (a rename, not supported yet).
 
 use std::collections::HashSet;
 use std::path::PathBuf;
@@ -723,6 +728,115 @@ impl ValidationRule for Rule015 {
     }
 }
 
+pub struct Rule016;
+
+impl ValidationRule for Rule016 {
+    fn id(&self) -> &'static str {
+        "MANIFEST-016"
+    }
+
+    fn name(&self) -> &'static str {
+        "manifest-replace-is-explicit"
+    }
+
+    fn validate(&self, ctx: &ValidationContext<'_>) -> Vec<Diagnostic> {
+        let Some(manifest) = ctx.manifest else {
+            return vec![];
+        };
+        let g = ctx.graph;
+        let severity = severity_from_1_0(manifest);
+        let mut out = Vec::new();
+        // Per category: the manifest key, the foundation's record names, and a name -> uuid lookup.
+        type Uuid<'a> = Box<dyn Fn(&str) -> Option<String> + 'a>;
+        let categories: [(&str, Vec<String>, Uuid<'_>); 3] = [
+            (
+                "components",
+                g.components.iter().map(|c| c.name.clone()).collect(),
+                Box::new(|n| {
+                    g.components
+                        .iter()
+                        .find(|c| c.name == n)
+                        .and_then(|c| c.raw.get("uuid"))
+                        .and_then(Value::as_str)
+                        .map(str::to_string)
+                }),
+            ),
+            (
+                "modeSets",
+                g.mode_sets.iter().map(|m| m.name.clone()).collect(),
+                Box::new(|n| g.identity.mode_set_uuid(n).map(str::to_string)),
+            ),
+            (
+                "fields",
+                g.fields.iter().map(|f| f.name.clone()).collect(),
+                Box::new(|n| g.identity.field_uuid(n).map(str::to_string)),
+            ),
+        ];
+        for (category, names, uuid_of) in &categories {
+            for (i, entry) in entries(manifest, &format!("/extensions/{category}"))
+                .iter()
+                .enumerate()
+            {
+                let op = entry.get("op").and_then(Value::as_str);
+                // A mode-set op other than `replace` edits an existing set.
+                if *category == "modeSets" && entry.get("op").is_some() && op != Some("replace") {
+                    continue;
+                }
+                let Some(name) = entry.get("name").and_then(Value::as_str) else {
+                    continue;
+                };
+                let path = format!("/extensions/{category}/{i}");
+                let explicit = op == Some("replace");
+                if names.iter().any(|n| n == name) {
+                    if !explicit {
+                        out.push(diag(
+                            self.id(),
+                            severity,
+                            path,
+                            Some(name),
+                            format!(
+                                "{category} entry '{name}' replaces the foundation record of that name without saying so; add \"op\": \"replace\""
+                            ),
+                        ));
+                    }
+                    continue;
+                }
+                // The entry's name is new. A uuid the foundation already holds under another
+                // name is a rename, which is not supported yet.
+                let renamed_from = entry.get("uuid").and_then(Value::as_str).and_then(|u| {
+                    names
+                        .iter()
+                        .find(|n| uuid_of(n.as_str()).as_deref() == Some(u))
+                });
+                if let Some(old) = renamed_from {
+                    out.push(diag(
+                        self.id(),
+                        Severity::Warning,
+                        path,
+                        Some(name),
+                        format!(
+                            "{category} entry '{name}' carries the uuid of the foundation record '{old}': a rename is not supported yet, so it is added as a new record"
+                        ),
+                    ));
+                } else if explicit && !names.is_empty() {
+                    // A foundation with no records of this category (a host that loaded none, such
+                    // as the wasm Dataset) cannot tell an unknown name from an unloaded catalog.
+                    out.push(diag(
+                        self.id(),
+                        Severity::Warning,
+                        path,
+                        Some(name),
+                        format!(
+                            "{category} entry '{name}' says \"op\": \"replace\" but the foundation has no record of that name; it is added as a new record. Check the name"
+                        ),
+                    ));
+                }
+            }
+        }
+        out
+    }
+}
+
 /// The canonical-form checks, as problems for `validate-manifest` and `platform doctor`.
 /// `foundation` must be the graph with no manifest applied.
 pub fn canonical_diagnostics(foundation: &TokenGraph, manifest: &Value) -> Vec<Diagnostic> {
@@ -747,6 +861,7 @@ pub fn canonical_diagnostics_with(
     let mut out: Vec<Diagnostic> = Rule008.validate(&ctx);
     out.extend(Rule009.validate(&ctx));
     out.extend(Rule015.validate(&ctx));
+    out.extend(Rule016.validate(&ctx));
     out.extend(Rule010.check(foundation, manifest, &keys));
     out.extend(Rule011.check(foundation, manifest, &keys));
     out.extend(Rule012.check(foundation, manifest, &keys));
@@ -905,6 +1020,7 @@ mod tests {
             "MANIFEST-012",
             "MANIFEST-014",
             "MANIFEST-015",
+            "MANIFEST-016",
         ] {
             assert!(
                 default_rules().iter().any(|r| r.id() == id),
@@ -1009,7 +1125,13 @@ mod tests {
         for dir in dirs("valid") {
             let (g, m) = load(&dir);
             let r = diagnose_manifest(&g, &m, &skipped);
-            assert!(r.applied && r.diagnostics.is_empty(), "{:?}", r.diagnostics);
+            // An explicit replace is still listed as a `shadows` note; nothing else is raised.
+            let found: Vec<_> = r
+                .diagnostics
+                .iter()
+                .filter(|d| d.code != "shadows")
+                .collect();
+            assert!(r.applied && found.is_empty(), "{found:?}");
         }
     }
 
@@ -1134,7 +1256,14 @@ mod tests {
             d[0].instance_path.as_deref(),
             Some("/extensions/tokens/0/name/interfaceLevel")
         );
-        assert_eq!(canonical_diagnostics(&g, &m).len(), 1);
+        // The manifest also replaces the foundation set the test pushed in, without `op`.
+        let all = canonical_diagnostics(&g, &m);
+        assert_eq!(
+            all.iter()
+                .filter(|d| d.rule_id.as_deref() == Some("MANIFEST-014"))
+                .count(),
+            1
+        );
     }
 
     #[test]
@@ -1171,6 +1300,48 @@ mod tests {
                 .any(|d| d.rule_id.as_deref() == Some("MANIFEST-012")
                     && d.severity == Severity::Error)
         );
+    }
+
+    #[test]
+    fn replace_without_op_is_an_error_from_spec_1_0_0_and_a_misplaced_op_stays_a_warning() {
+        let sev = |case: &str, version: &str| -> Vec<Severity> {
+            let (g, mut m) = load(&root().join(case));
+            m["specVersion"] = json!(version);
+            canonical_diagnostics(&g, &m)
+                .iter()
+                .filter(|d| d.rule_id.as_deref() == Some("MANIFEST-016"))
+                .map(|d| d.severity)
+                .collect()
+        };
+        for case in [
+            "invalid/replace-without-op-component",
+            "invalid/replace-without-op-mode-set",
+            "invalid/replace-without-op-field",
+        ] {
+            assert_eq!(sev(case, "1.0.0-draft"), [Severity::Warning], "{case}");
+            assert_eq!(sev(case, "1.0.0"), [Severity::Error], "{case}");
+        }
+        for case in [
+            "invalid/op-replace-on-new-name",
+            "invalid/replace-by-uuid-under-new-name",
+        ] {
+            assert_eq!(sev(case, "1.0.0"), [Severity::Warning], "{case}");
+        }
+        for case in [
+            "valid/replace-with-op-component",
+            "valid/replace-with-op-mode-set",
+            "valid/replace-with-op-field",
+        ] {
+            assert_eq!(sev(case, "1.0.0"), [], "{case}");
+        }
+    }
+
+    #[test]
+    fn a_foundation_with_no_catalog_cannot_call_a_replace_unknown() {
+        let g = crate::graph::TokenGraph::default();
+        let comp = json!({"op": "replace", "name": "button"});
+        let m = json!({"specVersion": "1.0.0-draft", "extensions": {"components": [comp]}});
+        assert!(canonical_diagnostics(&g, &m).is_empty());
     }
 
     /// A manifest whose platform extension names a term only the dataset registry has: the

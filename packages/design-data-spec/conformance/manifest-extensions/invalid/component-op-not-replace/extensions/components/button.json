@@ -1,0 +1,10 @@
+{
+  "op": "rename",
+  "$id": "https://example.com/components/button",
+  "name": "button",
+  "displayName": "Button",
+  "meta": {
+    "category": "actions",
+    "documentationUrl": "https://example.com"
+  }
+}

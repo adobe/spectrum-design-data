@@ -552,7 +552,8 @@
             }
           ],
           "description": "name value(s) of the replacement component(s)."
-        }
+        },
+        "moves": { "$ref": "token.schema.json#/$defs/moves" }
       },
       "additionalProperties": false
     }
