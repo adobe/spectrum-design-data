@@ -1146,7 +1146,31 @@ mod manifest_extensions_conformance {
     /// via `apply_configured`, returning the resulting graph on success.
     /// The base graph plus the case's optional `foundation-relationships/`.
     pub(crate) fn foundation_case(dir: &Path) -> Result<TokenGraph, CoreError> {
-        let graph = base_graph(Some(&dir.join("foundation-tokens.json")));
+        let mut graph = base_graph(Some(&dir.join("foundation-tokens.json")));
+        // A case's `foundation-extras.json` adds foundation mode sets and fields the shared base
+        // does not have: `{ "modeSets": [{ name, modes, default, uuid? }], "fields": [{ name, uuid? }] }`.
+        let extras = dir.join("foundation-extras.json");
+        if extras.is_file() {
+            let extras: Value = serde_json::from_str(&std::fs::read_to_string(extras)?)?;
+            for doc in extras["modeSets"].as_array().into_iter().flatten() {
+                let modes = crate::identity::mode_names(doc["modes"].as_array().unwrap()).unwrap();
+                graph.mode_sets.push(crate::graph::ModeSetRecord {
+                    file: PathBuf::from("dataset.json"),
+                    name: doc["name"].as_str().unwrap().to_string(),
+                    modes,
+                    default_mode: doc["default"].as_str().unwrap().to_string(),
+                });
+                graph.identity.record_mode_set(doc.as_object().unwrap());
+            }
+            for doc in extras["fields"].as_array().into_iter().flatten() {
+                graph.fields.push(crate::graph::FieldRecord {
+                    name: doc["name"].as_str().unwrap().to_string(),
+                    required: false,
+                    description: None,
+                });
+                graph.identity.record_field(doc.as_object().unwrap());
+            }
+        }
         let rel_dir = dir.join("foundation-relationships");
         if rel_dir.is_dir() {
             return Ok(graph.with_relationships(TokenGraph::load_spec_relationships(&rel_dir)?));

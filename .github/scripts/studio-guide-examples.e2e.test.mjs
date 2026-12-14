@@ -205,6 +205,32 @@ const probes = [
     },
   },
   {
+    limit: "Replace without `op` warns",
+    fails: false,
+    text: "MANIFEST-016",
+    variants: [
+      (f) => {
+        f["extensions/components/action-button.json"] = {
+          ...f[C],
+          name: "action-button",
+        };
+      },
+    ],
+  },
+  {
+    limit: "`op: replace` is accepted",
+    fails: false,
+    text: "is valid",
+    absent: "MANIFEST-016",
+    mutate: (f) => {
+      f["extensions/components/action-button.json"] = {
+        ...f[C],
+        name: "action-button",
+        op: "replace",
+      };
+    },
+  },
+  {
     limit: "Same-name component not flagged",
     fails: false,
     text: "is valid",
@@ -279,6 +305,7 @@ describe("studio mapping guide", { concurrency: true }, () => {
           const guidance = `Limit "${p.limit}" changed (expected ${p.fails ? "failure" : "valid"} containing "${p.text}", got ${got}). Update docs/studio-manifest-mapping.md section 5 and this probe.`;
           assert.equal(r.status !== 0, p.fails, guidance);
           assert.ok(r.out.includes(p.text), guidance);
+          if (p.absent) assert.ok(!r.out.includes(p.absent), guidance);
         } finally {
           rmSync(root, { recursive: true, force: true });
         }

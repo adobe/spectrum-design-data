@@ -1,0 +1,7 @@
+{
+  "name": "spacing",
+  "modes": ["compact", "regular", "spacious"],
+  "default": "regular",
+  "uuid": "3a1c0000-0000-4000-8000-000000000001",
+  "op": "replace"
+}

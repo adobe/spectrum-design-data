@@ -1365,10 +1365,15 @@ impl TokenGraph {
                 let Some(name) = entry.get("name").and_then(|v| v.as_str()) else {
                     continue;
                 };
+                // `op` belongs to the manifest's entry (MANIFEST-016), not to the record.
+                let mut raw = entry.clone();
+                if let Some(o) = raw.as_object_mut() {
+                    o.remove("op");
+                }
                 let record = ComponentRecord {
                     name: name.to_string(),
                     file: PathBuf::from("manifest.json"),
-                    raw: entry.clone(),
+                    raw,
                     layer: Layer::Platform,
                 };
                 upsert_by_key(&mut self.components, |c| c.name == name, record);
@@ -1574,8 +1579,9 @@ impl TokenGraph {
         // 7b. extensions.modeSets — platform-local mode-set declarations and
         // edits, keyed by "op" (mirrors extensions.relationships' add/override/
         // remove grammar):
-        //   - no "op": add-or-replace the whole set by name (unchanged
-        //     behavior). New name = a clean new platform axis; existing name =
+        //   - no "op", or "op": "replace": add-or-replace the whole set by name
+        //     (MANIFEST-016 asks for the explicit "replace" when the name is a
+        //     foundation set). New name = a clean new platform axis; existing name =
         //     the platform's version replaces it for this platform's
         //     resolution only — the foundation catalog is untouched.
         //   - "op": "addMode" / "removeMode" — add or drop a single mode value
@@ -1625,7 +1631,7 @@ impl TokenGraph {
                     name
                 };
                 match op {
-                    None => {
+                    None | Some("replace") => {
                         let Some(modes) = entry.get("modes").and_then(|v| v.as_array()) else {
                             continue;
                         };
@@ -1802,8 +1808,8 @@ impl TokenGraph {
                     Some(other) => {
                         return Err(CoreError::ParseError(format!(
                             "platform manifest extensions.modeSets entry has unknown op \
-                             \"{other}\" (expected \"addMode\", \"removeMode\", \"setDefault\", \
-                             or \"remove\", or omit \"op\" to add/replace the whole set)"
+                             \"{other}\" (expected \"replace\", \"addMode\", \"removeMode\", \
+                             \"setDefault\", or \"remove\", or omit \"op\" to add/replace the whole set)"
                         )));
                     }
                 }

@@ -2207,3 +2207,24 @@ rules:
     message: "registry term '{id}' in {registry} is skipped whole: '{name}' is already held by {holder}, and the first record wins"
     spec_ref: spec/manifest.md#extensionsregistry
     introduced_in: "1.0.0-draft"
+
+  - id: MANIFEST-016
+    name: manifest-replace-is-explicit
+    severity: warning
+    layer: 2
+    category: manifest
+    note: >
+      An `extensions/components`, `mode-sets` or `fields` entry whose name is a foundation record's
+      name replaces that record. Before this check the replace was silent. The entry says so with
+      `op: "replace"`; without it the entry still applies and is reported, a warning while
+      `specVersion` is below 1.0.0 and an error from 1.0.0. `op: "replace"` on a name the
+      foundation lacks replaces nothing (the entry is added as a new record) and is a warning at
+      every version. An entry that carries a foundation record's `uuid` under another name is a
+      rename, which is not supported yet: a warning, and the entry is added as a new record.
+      Matching is by name.
+    assert: >
+      An extension entry that replaces a foundation component, mode set or field MUST carry
+      `op: "replace"`.
+    message: '{category} entry ''{name}'' replaces the foundation record of that name without saying so; add "op": "replace"'
+    spec_ref: spec/manifest.md#replacing-a-foundation-record
+    introduced_in: "1.0.0-draft"
