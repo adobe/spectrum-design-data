@@ -1,0 +1,13 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/registry-value.json",
+  "type": "renderingBehavior",
+  "description": "Terms describing how a color token is composited when rendered. This is a starting vocabulary: new terms should be added here as patterns are identified.",
+  "values": [
+    {
+      "id": "transparent",
+      "uuid": "6cd6eadc-1183-4b88-9268-96ea502eb580",
+      "label": "Transparent",
+      "description": "Rendered with partial alpha over whatever sits beneath it."
+    }
+  ]
+}

@@ -40,6 +40,8 @@
     "./registry/positions.json": "./registry/positions.json",
     "./registry/densities.json": "./registry/densities.json",
     "./registry/shapes.json": "./registry/shapes.json",
+    "./registry/rendering-behaviors.json": "./registry/rendering-behaviors.json",
+    "./registry/mode-behaviors.json": "./registry/mode-behaviors.json",
     "./registry/color-families.json": "./registry/color-families.json",
     "./registry/alignments.json": "./registry/alignments.json",
     "./registry/typography-families.json": "./registry/typography-families.json",
