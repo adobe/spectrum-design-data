@@ -213,7 +213,7 @@ Not settled yet; see the spec for the full list.
 
 Ownership is recorded in `.github/CODEOWNERS`, one line per platform path. Every entry
 names a placeholder owner ([**@GarthDB**](https://github.com/GarthDB)) until the platform or implementation team is
-assigned; replace the entry for a platform when its team is assigned. `studio` is owned by its editor team.
+assigned; replace the entry for a platform when its team is assigned. `studio` is owned by its editor team's lead (see CODEOWNERS).
 
 ## Status
 
