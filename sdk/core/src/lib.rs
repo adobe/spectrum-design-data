@@ -1148,7 +1148,7 @@ mod manifest_extensions_conformance {
     pub(crate) fn foundation_case(dir: &Path) -> Result<TokenGraph, CoreError> {
         let mut graph = base_graph(Some(&dir.join("foundation-tokens.json")));
         // A case's `foundation-extras.json` adds foundation mode sets and fields the shared base
-        // does not have: `{ "modeSets": [{ name, modes, default, uuid? }], "fields": [{ name, uuid? }] }`.
+        // does not have: `{ "modeSets": [{ name, modes, default, uuid? }], "fields": [{ name, uuid? }], "components": [{ name, uuid }] }`.
         let extras = dir.join("foundation-extras.json");
         if extras.is_file() {
             let extras: Value = serde_json::from_str(&std::fs::read_to_string(extras)?)?;
@@ -1161,6 +1161,19 @@ mod manifest_extensions_conformance {
                     default_mode: doc["default"].as_str().unwrap().to_string(),
                 });
                 graph.identity.record_mode_set(doc.as_object().unwrap());
+            }
+            // A component with this name gets its `uuid` (the shared base has none), or is added.
+            for doc in extras["components"].as_array().into_iter().flatten() {
+                let name = doc["name"].as_str().unwrap();
+                match graph.components.iter_mut().find(|c| c.name == name) {
+                    Some(c) => c.raw["uuid"] = doc["uuid"].clone(),
+                    None => graph.components.push(crate::graph::ComponentRecord {
+                        name: name.to_string(),
+                        file: PathBuf::from("dataset.json"),
+                        raw: doc.clone(),
+                        layer: crate::graph::Layer::Foundation,
+                    }),
+                }
             }
             for doc in extras["fields"].as_array().into_iter().flatten() {
                 graph.fields.push(crate::graph::FieldRecord {
@@ -3033,5 +3046,231 @@ mod deviations_conformance {
             }
         }
         assert_eq!(seen.len(), RULES.len(), "every rule has an invalid case");
+    }
+}
+
+/// `op: rename` on a component (`extensions.components`, MANIFEST-013): the new name follows
+/// everywhere the old one is used, and a pinned `legacyKey` does not move.
+#[cfg(test)]
+mod component_rename {
+    use std::path::PathBuf;
+
+    use serde_json::{json, Value};
+
+    use crate::graph::{
+        BehaviorRecord, ComponentRecord, Layer, RelationshipRecord, TokenGraph, VisualRecord,
+    };
+
+    const UUID: &str = "7c0c0000-0000-4000-8000-000000000001";
+
+    fn component(name: &str, uuid: Option<&str>, extra: Value) -> ComponentRecord {
+        let mut raw = json!({ "name": name });
+        if let Some(u) = uuid {
+            raw["uuid"] = json!(u);
+        }
+        for (k, v) in extra.as_object().unwrap() {
+            raw[k] = v.clone();
+        }
+        ComponentRecord {
+            name: name.into(),
+            file: PathBuf::from("c.json"),
+            raw,
+            layer: Layer::Foundation,
+        }
+    }
+
+    fn graph() -> TokenGraph {
+        let components = vec![
+            component("button", Some(UUID), json!({})),
+            component(
+                "host",
+                Some("7c0c0000-0000-4000-8000-000000000002"),
+                json!({
+                    "anatomy": [{ "name": "a", "component": "button" }, { "name": "b", "component": "other" }],
+                    "slots": [{ "name": "s", "accepts": ["button", "other"], "demo": [{ "component": "button" }] }]
+                }),
+            ),
+            component("no-uuid", None, json!({})),
+        ];
+        let rel = |scope: Value, legacy: &str, uuid: &str| RelationshipRecord {
+            file: PathBuf::from("r.json"),
+            index: 0,
+            uuid: Some(uuid.into()),
+            raw: json!({ "scope": scope, "legacyKey": legacy, "value": "1px", "uuid": uuid }),
+        };
+        TokenGraph::from_pairs(vec![
+            (
+                "button-background-color".to_string(),
+                PathBuf::from("t.json"),
+                json!({ "name": { "property": "background-color", "component": "button" }, "value": "#aaa", "uuid": "u1" }),
+            ),
+            (
+                "button-pinned".to_string(),
+                PathBuf::from("t.json"),
+                json!({ "name": { "property": "pinned", "component": "button", "legacyKey": "button-pinned" }, "value": "#aaa", "uuid": "u2" }),
+            ),
+        ])
+        .with_components(components)
+        .with_relationships(vec![
+            rel(json!({ "component": "button" }), "button-gap", "r1"),
+            rel(json!({ "component": "other" }), "other-gap", "r2"),
+        ])
+        .with_visuals(vec![VisualRecord {
+            component: "button".into(),
+            file: PathBuf::from("v.json"),
+            raw: json!({ "component": "button", "root": "r", "parts": {} }),
+            layer: Layer::Foundation,
+        }])
+        .with_behaviors(vec![
+            BehaviorRecord {
+                component: "button".into(),
+                file: PathBuf::from("b.json"),
+                raw: json!({ "component": "button" }),
+            },
+            BehaviorRecord {
+                component: "picker".into(),
+                file: PathBuf::from("b2.json"),
+                raw: json!({ "component": "picker", "composes": { "x": { "component": "button" } } }),
+            },
+        ])
+    }
+
+    fn manifest(entries: Value) -> Value {
+        json!({ "specVersion": "1.0.0-draft", "foundationVersion": "1.0.0",
+                "extensions": { "components": entries } })
+    }
+
+    fn rename(uuid: &str, name: &str) -> Value {
+        json!({ "op": "rename", "uuid": uuid, "name": name })
+    }
+
+    #[test]
+    fn every_use_of_the_old_name_follows() {
+        let mut g = graph();
+        g.apply_platform_manifest(&manifest(json!([rename(UUID, "pill-button")])))
+            .unwrap();
+        let by_name = |n: &str| g.components.iter().find(|c| c.name == n);
+        assert!(by_name("button").is_none());
+        let renamed = by_name("pill-button").unwrap();
+        assert_eq!(renamed.raw["name"], "pill-button");
+        assert_eq!(renamed.raw["uuid"], UUID);
+        assert_eq!(renamed.layer, Layer::Platform);
+        assert!(g
+            .component_by_uuid(UUID)
+            .is_some_and(|c| c.name == "pill-button"));
+        let host = by_name("host").unwrap();
+        assert_eq!(host.raw["anatomy"][0]["component"], "pill-button");
+        assert_eq!(host.raw["anatomy"][1]["component"], "other");
+        assert_eq!(
+            host.raw["slots"][0]["accepts"],
+            json!(["pill-button", "other"])
+        );
+        assert_eq!(host.raw["slots"][0]["demo"][0]["component"], "pill-button");
+        assert_eq!(g.visuals[0].component, "pill-button");
+        assert_eq!(g.visuals[0].raw["component"], "pill-button");
+        assert_eq!(g.behaviors[0].component, "pill-button");
+        assert_eq!(g.behaviors[0].raw["component"], "pill-button");
+        assert_eq!(g.behaviors[1].component, "picker");
+        assert_eq!(
+            g.behaviors[1].raw["composes"]["x"]["component"],
+            "pill-button"
+        );
+        // Relationship scopes follow; a pinned legacyKey does not (the old name stays in it).
+        assert_eq!(g.relationships[0].raw["scope"]["component"], "pill-button");
+        assert_eq!(g.relationships[0].raw["legacyKey"], "button-gap");
+        assert_eq!(g.relationships[1].raw["scope"]["component"], "other");
+        // An unpinned token's name and key change; a pinned one keeps its key.
+        assert!(!g.tokens.contains_key("button-background-color"));
+        assert!(g.tokens.contains_key("pill-button-background-color"));
+        assert_eq!(
+            g.tokens["pill-button-background-color"].raw["name"]["component"],
+            "pill-button"
+        );
+        assert!(g.tokens.contains_key("button-pinned"));
+        assert_eq!(
+            g.tokens["button-pinned"].raw["name"]["component"],
+            "pill-button"
+        );
+        assert_eq!(
+            g.resolve_alias_key("u1").map(|t| t.name.as_str()),
+            Some("pill-button-background-color")
+        );
+    }
+
+    #[test]
+    fn the_rename_runs_before_overrides_read_a_token_by_name() {
+        let mut g = graph();
+        let mut m = manifest(json!([rename(UUID, "pill-button")]));
+        m["overrides"] = json!([{ "target": "pill-button-background-color", "value": "#bbb" }]);
+        g.apply_platform_manifest(&m).unwrap();
+        assert_eq!(
+            g.tokens["pill-button-background-color"].raw["value"],
+            "#bbb"
+        );
+    }
+
+    #[test]
+    fn a_rename_is_refused_without_a_foundation_uuid_match() {
+        for (entry, needle) in [
+            (
+                rename("7c0c0000-0000-4000-8000-0000000000ff", "x"),
+                "no foundation component has that uuid",
+            ),
+            (rename(UUID, "host"), "another component already has"),
+            (rename(UUID, "no-uuid"), "another component already has"),
+        ] {
+            let e = graph()
+                .apply_platform_manifest(&manifest(json!([entry])))
+                .unwrap_err()
+                .to_string();
+            assert!(e.contains("MANIFEST-013") && e.contains(needle), "{e}");
+        }
+        // Two renames of one component, and a rename onto a name the manifest adds.
+        let e = graph()
+            .apply_platform_manifest(&manifest(json!([rename(UUID, "a"), rename(UUID, "b")])))
+            .unwrap_err()
+            .to_string();
+        assert!(e.contains("a second time"), "{e}");
+        let e = graph()
+            .apply_platform_manifest(&manifest(json!([
+                rename(UUID, "added"),
+                { "name": "added", "$id": "x" }
+            ])))
+            .unwrap_err()
+            .to_string();
+        assert!(e.contains("another component already has"), "{e}");
+    }
+
+    #[test]
+    fn a_rename_to_the_same_name_changes_nothing_and_a_swap_is_allowed() {
+        let mut g = graph();
+        g.apply_platform_manifest(&manifest(json!([rename(UUID, "button")])))
+            .unwrap();
+        assert_eq!(g.components[0].layer, Layer::Foundation);
+        assert!(g.tokens.contains_key("button-background-color"));
+        // A swap names each other's old name: the end state has no duplicate.
+        let mut g = graph();
+        g.apply_platform_manifest(&manifest(json!([
+            rename(UUID, "host"),
+            rename("7c0c0000-0000-4000-8000-000000000002", "button")
+        ])))
+        .unwrap();
+        assert_eq!(g.component_by_uuid(UUID).unwrap().name, "host");
+    }
+
+    #[test]
+    fn a_graph_with_no_components_skips_the_rename() {
+        let mut g = TokenGraph::from_pairs(vec![]);
+        g.apply_platform_manifest(&manifest(json!([rename(UUID, "pill-button")])))
+            .unwrap();
+        assert!(g.components.is_empty());
+    }
+
+    #[test]
+    fn the_rename_entry_is_not_added_as_a_component() {
+        let mut g = graph();
+        g.apply_platform_manifest(&manifest(json!([rename(UUID, "pill-button")])))
+            .unwrap();
+        assert_eq!(g.components.len(), 3);
     }
 }

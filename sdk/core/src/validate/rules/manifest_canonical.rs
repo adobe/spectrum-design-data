@@ -16,13 +16,15 @@
 //!
 //! * `MANIFEST-008`: a manifest-owned token or relationship whose `uuid` already exists in the
 //!   foundation. Error.
-//! * `MANIFEST-010`: an `overrides[]` entry that sets what the foundation already has. Warning.
-//! * `MANIFEST-011`: an `overrides[]` entry whose `basis` no longer matches the foundation.
-//!   Warning.
-//! * `MANIFEST-012`: two entries for one target in one manifest. Warning, an error from spec
-//!   1.0.0.
-//! * `MANIFEST-013`: an `overrides[]` rename (`name`) that the manifest cannot apply: it targets
-//!   more than one token, or takes a name another token has. Error.
+//! * `MANIFEST-010`: an `overrides[]` entry that sets what the foundation already has, or a
+//!   component `op: rename` to the name the component has. Warning.
+//! * `MANIFEST-011`: an `overrides[]` entry, or a component rename, whose `basis` no longer
+//!   matches the foundation. Warning.
+//! * `MANIFEST-012`: two entries for one target (a token, a relationship uuid, a component by
+//!   uuid or name) in one manifest. Warning, an error from spec 1.0.0.
+//! * `MANIFEST-013`: a rename the manifest cannot apply: an `overrides[]` rename (`name`) that
+//!   targets more than one token or takes a name another token has, or a component `op: rename`
+//!   whose uuid no foundation component holds or whose new name another component has. Error.
 //! * `MANIFEST-014`: a token the manifest owns (or a rename) that carries a mode value outside
 //!   its mode set, or a `modeSetRestrictions` entry that allows one. Warning.
 //! * `MANIFEST-009`: a registry term whose id another manifest (a peer the host supplied through
@@ -91,6 +93,14 @@ fn set_by(entry: &Value) -> Option<(&'static str, &Value)> {
         .get("value")
         .map(|v| ("value", v))
         .or_else(|| entry.get("$ref").map(|v| ("$ref", v)))
+}
+
+/// The `extensions/components` entries that are `op: rename`, with their index in the merged array.
+fn component_renames(manifest: &Value) -> impl Iterator<Item = (usize, &Value)> {
+    entries(manifest, "/extensions/components")
+        .iter()
+        .enumerate()
+        .filter(|(_, e)| e.get("op").and_then(Value::as_str) == Some("rename"))
 }
 
 pub struct Rule008;
@@ -245,6 +255,29 @@ impl Rule010 {
                 ));
             }
         }
+        for (i, entry) in component_renames(manifest) {
+            let (Some(uuid), Some(name)) = (
+                entry.get("uuid").and_then(Value::as_str),
+                entry.get("name").and_then(Value::as_str),
+            ) else {
+                continue;
+            };
+            if graph
+                .component_by_uuid(uuid)
+                .is_some_and(|c| c.name == name)
+            {
+                out.push(diag(
+                    self.id(),
+                    Severity::Warning,
+                    format!("/extensions/components/{i}"),
+                    Some(uuid),
+                    format!(
+                        "extensions.components[{i}] renames component {uuid} to '{name}', the name \
+                         the foundation already has; the entry is redundant"
+                    ),
+                ));
+            }
+        }
         out
     }
 }
@@ -322,6 +355,30 @@ impl Rule011 {
                         "overrides[{i}] for target '{target}' was decided against a foundation \
                          {field} that has since changed (drift); review the entry against the \
                          pinned foundation and update its basis"
+                    ),
+                ));
+            }
+        }
+        for (i, entry) in component_renames(manifest) {
+            let (Some(uuid), Some(basis)) = (
+                entry.get("uuid").and_then(Value::as_str),
+                entry.get("basis"),
+            ) else {
+                continue;
+            };
+            let Some(component) = graph.component_by_uuid(uuid) else {
+                continue;
+            };
+            if let Some(field) = stale_basis_field(basis, &component.raw) {
+                out.push(diag(
+                    self.id(),
+                    Severity::Warning,
+                    format!("/extensions/components/{i}/basis/{field}"),
+                    Some(uuid),
+                    format!(
+                        "extensions.components[{i}] for component {uuid} was decided against a \
+                         foundation {field} that has since changed (drift); review the entry \
+                         against the pinned foundation and update its basis"
                     ),
                 ));
             }
@@ -429,6 +486,48 @@ impl Rule012 {
                 seen.push((uuid, j));
             }
         }
+
+        // Component entries: one per record. A record is named by its uuid (a rename's own, or
+        // the uuid the foundation holds under the name a replace carries), else by its name, so
+        // a rename plus a replace of the same component, or two entries of one name, are caught.
+        let mut seen: Vec<(String, usize)> = Vec::new();
+        for (j, entry) in entries(manifest, "/extensions/components")
+            .iter()
+            .enumerate()
+        {
+            let renames = entry.get("op").and_then(Value::as_str) == Some("rename");
+            let name = entry.get("name").and_then(Value::as_str);
+            let by_name = || {
+                name.and_then(|n| graph.components.iter().find(|c| c.name == n))
+                    .and_then(|c| c.raw.get("uuid"))
+                    .and_then(Value::as_str)
+            };
+            let uuid = if renames {
+                entry.get("uuid").and_then(Value::as_str)
+            } else {
+                by_name().or_else(|| entry.get("uuid").and_then(Value::as_str))
+            };
+            let Some(id) = uuid
+                .map(|u| format!("uuid {u}"))
+                .or_else(|| name.map(|n| format!("name {n}")))
+            else {
+                continue;
+            };
+            if let Some((_, i)) = seen.iter().find(|(k, _)| *k == id) {
+                out.push(diag(
+                    self.id(),
+                    severity,
+                    format!("/extensions/components/{j}"),
+                    uuid.or(name),
+                    format!(
+                        "extensions.components[{j}] and extensions.components[{i}] both change \
+                         the component with {id}; keep one entry per component"
+                    ),
+                ));
+            } else {
+                seen.push((id, j));
+            }
+        }
         out
     }
 }
@@ -450,7 +549,8 @@ impl ValidationRule for Rule013 {
         };
         let renames = entries(manifest, "/overrides")
             .iter()
-            .any(|e| e.get("name").is_some());
+            .any(|e| e.get("name").is_some())
+            || component_renames(manifest).next().is_some();
         if !renames {
             return vec![];
         }
@@ -462,22 +562,30 @@ impl ValidationRule for Rule013 {
         if !message.contains("MANIFEST-013") {
             return vec![];
         }
-        let index = message
-            .split("overrides[")
-            .nth(1)
-            .and_then(|r| r.split(']').next())
-            .and_then(|i| i.parse::<usize>().ok());
-        let target = index
-            .and_then(|i| entries(manifest, "/overrides").get(i))
-            .and_then(|e| e.get("target"))
-            .and_then(Value::as_str);
-        vec![diag(
-            self.id(),
-            Severity::Error,
-            index.map_or_else(|| "/overrides".into(), |i| format!("/overrides/{i}/name")),
-            target,
-            message,
-        )]
+        // The message names the entry it failed on: `overrides[i]` or `extensions.components[i]`.
+        let entry_index = |marker: &str| {
+            message
+                .split(marker)
+                .nth(1)
+                .and_then(|r| r.split(']').next())
+                .and_then(|i| i.parse::<usize>().ok())
+        };
+        let (path, target) = if let Some(i) = entry_index("extensions.components[") {
+            let target = entries(manifest, "/extensions/components")
+                .get(i)
+                .and_then(|e| e.get("uuid"))
+                .and_then(Value::as_str);
+            (format!("/extensions/components/{i}/name"), target)
+        } else if let Some(i) = entry_index("overrides[") {
+            let target = entries(manifest, "/overrides")
+                .get(i)
+                .and_then(|e| e.get("target"))
+                .and_then(Value::as_str);
+            (format!("/overrides/{i}/name"), target)
+        } else {
+            ("/overrides".into(), None)
+        };
+        vec![diag(self.id(), Severity::Error, path, target, message)]
     }
 }
 
@@ -778,6 +886,10 @@ impl ValidationRule for Rule016 {
                 .enumerate()
             {
                 let op = entry.get("op").and_then(Value::as_str);
+                // A component rename is its own entry (MANIFEST-013), not a replace.
+                if *category == "components" && op == Some("rename") {
+                    continue;
+                }
                 // A mode-set op other than `replace` edits an existing set.
                 if *category == "modeSets" && entry.get("op").is_some() && op != Some("replace") {
                     continue;
@@ -814,9 +926,15 @@ impl ValidationRule for Rule016 {
                         Severity::Warning,
                         path,
                         Some(name),
-                        format!(
-                            "{category} entry '{name}' carries the uuid of the foundation record '{old}': a rename is not supported yet, so it is added as a new record"
-                        ),
+                        if *category == "components" {
+                            format!(
+                                "{category} entry '{name}' carries the uuid of the foundation record '{old}': it is added as a new record. To rename '{old}', write an entry with \"op\": \"rename\", its uuid and the new name"
+                            )
+                        } else {
+                            format!(
+                                "{category} entry '{name}' carries the uuid of the foundation record '{old}': a rename is not supported yet, so it is added as a new record"
+                            )
+                        },
                     ));
                 } else if explicit && !names.is_empty() {
                     // A foundation with no records of this category (a host that loaded none, such
