@@ -20,10 +20,11 @@ import { attachReferenceAssessment } from "./design-data-assessment";
 import { resolveColorOpacityValues } from "./color-opacity-resolution";
 
 /**
- * Writes Studio's intentional differences from design-data to the platform
- * manifest at `platforms/studio/manifest.json`. `--check` fails when the
- * file is out of date; `--write` saves it. Generated values that only miss
- * design-data are withheld and counted, not exported.
+ * Writes every Studio value that differs from design-data to the platform
+ * manifest at `platforms/studio/manifest.json`, each with a reason naming
+ * its source (formula, hand edit or intentional). `--check` fails when the
+ * file is out of date; `--write` saves it. Rows that cannot be written as an
+ * override yet (unlinked, aliased in design-data) are withheld and counted.
  */
 const { values } = parseArgs({
   args: process.argv.slice(2).filter((value) => value !== "--"),
@@ -74,7 +75,7 @@ const counts = new Map<string, number>();
 for (const row of report.withheld)
   counts.set(row.reason, (counts.get(row.reason) ?? 0) + 1);
 console.log(
-  `Overrides: ${report.manifest.overrides.length}. Withheld rows: ${report.withheld.length}${
+  `Overrides: ${report.manifest.overrides.length} (generated ${report.exported.generated}, manual ${report.exported.manual}, intentional ${report.exported.intentional}; near-misses ${report.nearMisses.length}). Withheld rows: ${report.withheld.length}${
     counts.size
       ? ` (${[...counts]
           .sort(([a], [b]) => a.localeCompare(b, "en"))
