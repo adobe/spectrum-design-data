@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/bottom-navigation-android.json",
   "specVersion": "1.0.0-draft",
   "name": "bottom-navigation-android",
+  "uuid": "1c46e40c-195b-42f2-a96c-4f06397f78fb",
   "displayName": "Bottom navigation (Android)",
   "description": "Bottom navigation is a top-level navigation control for Android apps.",
   "meta": {

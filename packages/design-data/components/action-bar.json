@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/action-bar.json",
   "specVersion": "1.0.0-draft",
   "name": "action-bar",
+  "uuid": "dfde8009-11ee-478c-8934-72a445e0e275",
   "displayName": "Action bar",
   "description": "Action bars are used for single and bulk selection patterns, when a user needs to perform actions on either a single or multiple items at the same time.",
   "meta": {

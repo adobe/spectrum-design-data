@@ -5,46 +5,55 @@
   "values": [
     {
       "id": "stacked",
+      "uuid": "600ffbe3-042a-49f4-9e4f-38ec4ba4b8ca",
       "label": "Stacked",
       "description": "Layout arranged in a stacked (vertical) configuration"
     },
     {
       "id": "multiline",
+      "uuid": "cd6e2aca-5832-4148-81c1-0675b77ef6c6",
       "label": "Multiline",
       "description": "Content spanning more than one line"
     },
     {
       "id": "precision",
+      "uuid": "41449468-d6ba-4ec6-8cdc-72e6bd232a3b",
       "label": "Precision",
       "description": "Fine-grained/precision interaction mode"
     },
     {
       "id": "collapsed",
+      "uuid": "4ecfff90-47be-490d-b8f1-efee0e2749ed",
       "label": "Collapsed",
       "description": "Contracted/minimized display configuration"
     },
     {
       "id": "expanded",
+      "uuid": "f8780a45-508a-4fee-b166-2cb6c2ad9d34",
       "label": "Expanded",
       "description": "Extended/enlarged display configuration"
     },
     {
       "id": "drag",
+      "uuid": "2f84505a-27e9-4602-bc93-d762772734dd",
       "label": "Drag",
       "description": "Drag interaction modifier"
     },
     {
       "id": "highlight",
+      "uuid": "87389a39-403a-41aa-aa89-68b91472d5b8",
       "label": "Highlight",
       "description": "Emphasized highlight treatment"
     },
     {
       "id": "has-stepper",
+      "uuid": "4c552d21-3e47-4107-a9c3-60b1ba6eebb3",
       "label": "Has stepper",
       "description": "Configuration where the in-field stepper buttons are shown; inverse of the hideStepper component option."
     },
     {
       "id": "hero-image",
+      "uuid": "d28e937e-e267-44db-a40f-00053d679b16",
       "label": "Hero image",
       "description": "Configuration where the card leads with a large hero image, which sets a taller minimum height."
     }

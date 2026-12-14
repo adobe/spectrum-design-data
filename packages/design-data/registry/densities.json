@@ -5,11 +5,13 @@
   "values": [
     {
       "id": "spacious",
+      "uuid": "8045c62b-c685-44d7-8077-2f8faac7a706",
       "label": "Spacious",
       "description": "More space within and around component parts"
     },
     {
       "id": "compact",
+      "uuid": "b9a5efe8-7e40-4f60-8bfc-e6c04a31c936",
       "label": "Compact",
       "description": "Less space within and around component parts"
     }

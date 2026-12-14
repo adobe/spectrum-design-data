@@ -2,7 +2,17 @@
   "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/mode-set.schema.json",
   "specVersion": "1.0.0-draft",
   "name": "scale",
-  "modes": ["desktop", "mobile"],
+  "uuid": "691d0ded-f4f3-4b3c-a32c-d402518d9180",
+  "modes": [
+    {
+      "name": "desktop",
+      "uuid": "67a3f7aa-37fa-4d69-a951-642807b1fec6"
+    },
+    {
+      "name": "mobile",
+      "uuid": "a3143d22-585b-4a7e-b51c-dd240047a3e1"
+    }
+  ],
   "default": "desktop",
   "description": "Density / scale mode set. Controls which platform density a token applies to. Uses legacy mode names desktop and mobile (equivalent to medium and large in W3C/DTCG scale terminology). Tokens omitting scale apply under the default (desktop) for specificity and matching purposes."
 }

@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/swatch-group.json",
   "specVersion": "1.0.0-draft",
   "name": "swatch-group",
+  "uuid": "1d6bfe7b-80ee-4239-b26e-661de41b4877",
   "displayName": "Swatch group",
   "description": "A swatch group is a grouping of swatches that are related to each other.",
   "meta": {

@@ -5,51 +5,61 @@
   "values": [
     {
       "id": "base",
+      "uuid": "782598bd-9371-4d47-88d8-cab92c1d8bde",
       "label": "Base",
       "description": "Foundation structure shared across components"
     },
     {
       "id": "container",
+      "uuid": "c6713259-c790-4168-aa06-2fbe2d84d810",
       "label": "Container",
       "description": "Enclosing structure that holds child elements"
     },
     {
       "id": "list",
+      "uuid": "95c6367e-0b4f-4b39-8253-398f2ee48dcf",
       "label": "List",
       "description": "Ordered or unordered collection of items"
     },
     {
       "id": "accessory",
+      "uuid": "933424ec-ee45-40d5-a24f-a5b39a985de7",
       "label": "Accessory",
       "description": "Supplementary element attached to a primary structure"
     },
     {
       "id": "group",
+      "uuid": "add63aad-adc5-463c-b44f-9300c91f0570",
       "label": "Group",
       "description": "Collection of similar UI elements or related controls"
     },
     {
       "id": "banner",
+      "uuid": "311b878a-ccab-47c5-af3f-2de3c131406e",
       "label": "Banner",
       "description": "Prominent element for displaying non-permanent information or actions"
     },
     {
       "id": "table",
+      "uuid": "ce76045e-d2ec-45e8-b408-0b9cbf5d2e1d",
       "label": "Table",
       "description": "Tabular layout of rows and columns for structured data"
     },
     {
       "id": "body",
+      "uuid": "64b52d8b-7a1f-4887-945e-a41be1e5310a",
       "label": "Body",
       "description": "Body text typography scale — used for standard paragraph and UI text"
     },
     {
       "id": "drop-shadow",
+      "uuid": "6fb5dd54-6f3f-4bc7-8d8f-8472e9328b4a",
       "label": "Drop Shadow",
       "description": "Elevated shadow effect applied to components and containers"
     },
     {
       "id": "drop-target",
+      "uuid": "c8bccb39-21a3-45ab-8114-ea1633b85bde",
       "label": "Drop Target",
       "description": "Drag-and-drop destination structure"
     }

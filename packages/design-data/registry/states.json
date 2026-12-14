@@ -7,6 +7,7 @@
   "values": [
     {
       "id": "default",
+      "uuid": "0731b138-a5d7-4705-8463-63742e923f07",
       "label": "Default",
       "description": "The default, resting state of a component",
       "default": true,
@@ -40,6 +41,7 @@
     },
     {
       "id": "hover",
+      "uuid": "8a069702-3703-40ab-8ea6-ce82043634ff",
       "label": "Hover",
       "description": "Mouse hover state",
       "precedence": 50,
@@ -87,6 +89,7 @@
     },
     {
       "id": "active",
+      "uuid": "f538a7a6-122d-4808-b3a6-70476959616c",
       "label": "Active",
       "aliases": ["pressed"],
       "description": "Active or pressed state",
@@ -96,6 +99,7 @@
     },
     {
       "id": "focus",
+      "uuid": "8f12a07f-8914-47ec-a7cb-1a3bcba781cf",
       "label": "Focus",
       "description": "Focused state (generic)",
       "precedence": 60,
@@ -103,6 +107,7 @@
     },
     {
       "id": "keyboard-focus",
+      "uuid": "13bb80d7-87da-4768-b522-687f8c6500bc",
       "label": "Keyboard Focus",
       "aliases": ["keyboard focus", "key-focus"],
       "description": "Focused via keyboard navigation",
@@ -157,12 +162,14 @@
     },
     {
       "id": "disabled",
+      "uuid": "260595a7-2385-4b55-a637-b46bfa41b5de",
       "label": "Disabled",
       "description": "Disabled or inactive state",
       "usedIn": ["component-options", "component-schemas"]
     },
     {
       "id": "down",
+      "uuid": "363079af-3175-4c84-a16c-019efd117df7",
       "label": "Down",
       "description": "Pressed or down state (mouse button down)",
       "precedence": 70,
@@ -171,18 +178,21 @@
     },
     {
       "id": "pending",
+      "uuid": "83116688-8146-49fd-854d-c05dd8b06452",
       "label": "Pending",
       "description": "Loading or pending state",
       "usedIn": ["tokens"]
     },
     {
       "id": "selected",
+      "uuid": "37e1bdc6-097e-4a2c-a3b4-619e6aada068",
       "label": "Selected",
       "description": "Selected or chosen state",
       "usedIn": ["component-schemas"]
     },
     {
       "id": "drag-and-drop",
+      "uuid": "80817b21-9a4b-4309-a336-12b6417375be",
       "label": "Drag and Drop",
       "aliases": ["drag and drop"],
       "description": "Being dragged or drag target state",
@@ -190,12 +200,14 @@
     },
     {
       "id": "collapsed",
+      "uuid": "7f4bf9f6-593a-49ed-884e-b704695d434f",
       "label": "Collapsed",
       "description": "Resting, smaller size of an animated indicator (coach-indicator pulse)",
       "usedIn": ["component-schemas"]
     },
     {
       "id": "expanded",
+      "uuid": "6e9d6ce1-6fc3-4f58-8f95-fe198658e7d2",
       "label": "Expanded",
       "description": "Peak, larger size of an animated indicator (coach-indicator pulse)",
       "usedIn": ["component-schemas"]

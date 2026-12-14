@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/opacity-checkerboard.json",
   "specVersion": "1.0.0-draft",
   "name": "opacity-checkerboard",
+  "uuid": "733d6f00-18d3-4326-966b-881ced3e709f",
   "displayName": "Opacity Checkerboard",
   "description": "Opacity checkerboards provide a visual pattern background used in color swatches and UI elements to indicate transparency or when no color is selected.",
   "meta": {
