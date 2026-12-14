@@ -12,6 +12,10 @@ layer: tool
 tasks:
   test:
     command: [pnpm, ava]
+    deps:
+      # The snapshot test regenerates the snapshot through the embedded wasm dataset,
+      # so it needs sdk/wasm/pkg/node; without it the determinism test skips.
+      - sdk-wasm:build
     inputs:
       - "skills/**/*"
       - "README.md"
@@ -20,7 +24,10 @@ tasks:
       - "/.claude-plugin/marketplace.json"
       - "/tools/design-data-mcp/package.json"
       - "/tools/design-data-mcp/src/tools/design-data.js"
+      - "/packages/design-data/tokens/*.tokens.json"
+      - "/packages/design-data/mode-sets/*.json"
       - "/packages/design-data/components/**/*.json"
+      - "/packages/design-data/fields/*.json"
       - "/packages/design-data/guidelines/**/*.json"
       - "/packages/design-data/package.json"
       - "test/**/*.js"
