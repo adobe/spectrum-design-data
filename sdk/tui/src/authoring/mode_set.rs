@@ -231,3 +231,22 @@ pub fn kebab_from_name(name: &str) -> String {
     }
     out.trim_end_matches('-').to_string()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn picker_lists_object_form_modes_by_name() {
+        let dir = std::env::temp_dir().join(format!("mode-set-picker-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(
+            dir.join("scale.json"),
+            r#"{"name":"scale","modes":["desktop",{"name":"mobile","uuid":"3f1c2b4a-9d5e-4c7a-8b1f-0a2d4e6f8a10"}],"default":"desktop"}"#,
+        )
+        .unwrap();
+        let st = ModeSetPickerState::new(&dir).unwrap();
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(st.files[0].modes, vec!["desktop", "mobile"]);
+    }
+}
