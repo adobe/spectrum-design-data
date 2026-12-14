@@ -640,7 +640,7 @@ fn term_shape_problem(registry: &str, term: &Value) -> Option<String> {
     let id = term.get("id").and_then(Value::as_str).unwrap_or_default();
     match registry {
         "facets" => {
-            if !strings("values").is_some_and(|v| !v.is_empty()) {
+            if strings("values").is_none_or(|v| v.is_empty()) {
                 return Some(format!(
                     "facet '{id}' needs a non-empty `values` array of strings"
                 ));
