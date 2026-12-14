@@ -2014,12 +2014,11 @@ must demonstrably meet the proposed schema; attaching `$schema` is insufficient.
 ### Repository data files (current)
 
 Shipped defaults live in `data/studio/`, one subject per file, assembled by
-`src/data/studioData.ts`; they remain authoring inputs, not artifacts. The
-read-only practice copy of `packages/design-data` lives in `data/design-data/`
-(tokens by tier and subject, written only by `pnpm data:snapshot`; see
-[the layout RFC](rfcs/design-data-token-file-layout.md)). It is the target for
-rehearsing file-level writes, not another editable copy of foundation intent.
-See `data/README.md`.
+`src/data/studioData.ts`; they remain authoring inputs, not artifacts. Studio
+reads `packages/design-data` directly and writes the values that differ from it
+to the platform manifest `platforms/studio/manifest.json`. (An earlier practice
+copy in `data/design-data/` was retired; see
+[the layout RFC](rfcs/design-data-token-file-layout.md).) See `data/README.md`.
 
 ### Token contract and materialization
 

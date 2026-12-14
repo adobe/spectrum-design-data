@@ -24,10 +24,6 @@ export const tokenEditsFile = `${studio}data/studio/tokens/browser-token-edits.j
 const protectedFiles: readonly [RegExp, string][] = [
   [/^packages\/design-data\//, "design-data is read-only for Studio roles"],
   [
-    /^docs\/spectrum-studio\/data\/design-data(?:\/|\.source\.json$)/,
-    "practice copy is written only by pnpm data:snapshot",
-  ],
-  [
     /^docs\/spectrum-studio\/data\/semantic-tokens-sheet(?:\/|\.source\.json$)/,
     "sheet copy is written only by pnpm sheet:refresh, after asking",
   ],

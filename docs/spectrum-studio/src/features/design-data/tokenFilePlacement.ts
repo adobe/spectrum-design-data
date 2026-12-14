@@ -1,8 +1,8 @@
 // Copyright 2026 Adobe. All rights reserved.
 
 /**
- * Decides which file a design-data token belongs in, inside the practice copy's
- * `tokens/` folder (see docs/rfcs/design-data-token-file-layout.md).
+ * Decides which file a design-data token belongs in under the proposed
+ * tier/subject layout (see docs/rfcs/design-data-token-file-layout.md).
  *
  * The tier is never guessed here: callers pass the official tier the
  * design-data SDK reports for each row. Every row of one concept lands in the

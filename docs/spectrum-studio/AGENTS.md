@@ -36,8 +36,7 @@ memory boundary and does not contain the desktop runtime or built-in indexing.
 Do not claim automatic enforcement unless the installed client passes the probe.
 
 Before you finish, confirm every standard check your changes triggered has run (Working
-rule 3 and the `verify-change` skill's "Standard checks" table own the commands; the
-`design-data-snapshot` check already runs `design-data validate-dataset` on the copy). Report
+rule 3 and the `verify-change` skill's "Standard checks" table own the commands). Report
 any you skipped. These are quick checks; they do not replace the CI profile.
 
 ## Monorepo context
@@ -131,7 +130,7 @@ Do this once per goal, not at the start of every session. If the contributor's r
 
 - Before running any test, say in one line what changed, which check covers it, and why.
 - Start with exact IDs through `pnpm check:focused --only <id,...>`. Inspect declared scope, resource class and prerequisites. Unclassified checks are not assumed small. Use `types-files --files <file,...>` or `runner-types` for relevant typing and `lint-files --files <file,...>` for lint; these require heavy approval until proven small. Do not substitute `tooling-types`, grouped aliases or a whole-domain suite. Use the `verify-change` skill.
-- **Standard checks have standing approval.** Run them as soon as their trigger happens: `app-types` after any `src/` change, `types-files` for an edited test, the matching `test-types-NN` shard after removing or renaming an export, `design-data-snapshot` after `pnpm data:snapshot`, and the repository guards (frozen install, CI coverage, US spelling) after dependency, workflow, CI-target or text changes. The `verify-change` skill's "Standard checks" table owns the exact commands and triggers.
+- **Standard checks have standing approval.** Run them as soon as their trigger happens: `app-types` after any `src/` change, `types-files` for an edited test, the matching `test-types-NN` shard after removing or renaming an export, and the repository guards (frozen install, CI coverage, US spelling) after dependency, workflow, CI-target or text changes. The `verify-change` skill's "Standard checks" table owns the exact commands and triggers.
 - Integration/project scope requires an explicit user request, even for shared infrastructure. Add `--scope-approved` only after that approval. Add `--heavy-approved` only after approval for the named heavy work; changing `--profile` alone grants nothing. Existing comprehensive CI remains unchanged.
 - Browser tests are optional, not an automatic completion step for UI changes. Use non-browser checks first. Run a focused, isolated Storybook check only when the changed behavior needs a browser; common checks for input, focus, keyboard, menus and layout belong in stories, not app pages.
 - Before any browser testing of actual app pages, ask the user for permission. Explain what needs testing, why an isolated story cannot cover it, and the proposed scope. This applies to Playwright, the browser canvas and manual browser checks. General implementation or verification approval is not app-browser approval. If the user is unavailable, skip the app check and report the gap.
@@ -274,7 +273,7 @@ Run these from `docs/spectrum-studio`, or from the repo root with `pnpm --filter
 - `src/components/` contains generic reusable UI and application chrome that is not a page's main-content view. Do not place `ViewSwitcher` or a domain-specific sample application here.
 - `src/features/` owns domain models, state, calculations, and generation logic; keep presentation-specific view components in `views/`.
 - `src/assets/` contains static assets such as images, fonts, and other imported media.
-- `data/` (outside `src/`) holds repository-style data files: `data/studio/` is Studio's shipped default data, one subject per file (run `pnpm data:studio` after editing); `data/design-data/` is a read-only practice copy of `packages/design-data` with tokens by tier and subject, written only by `pnpm data:snapshot`. Never hand-edit the practice copy. See `data/README.md`.
+- `data/` (outside `src/`) holds repository-style data files: `data/studio/` is Studio's shipped default data, one subject per file (run `pnpm data:studio` after editing). Studio's values that differ from design-data are published to `platforms/studio/manifest.json` (the `studio-manifest-write` check; see `platforms/studio/README.md`); Studio reads `packages/design-data` directly. See `data/README.md`.
 - Reusable domain visualizations that are explicitly shared with an editing panel (for example, `ContrastRamp`) stay with their domain under `views/`; panels import them rather than duplicating visualization logic.
 - When adding a file, classify it by responsibility and where it is rendered, not only by the page that currently imports it. Update all imports when moving a module and keep colocated styles beside their view.
 

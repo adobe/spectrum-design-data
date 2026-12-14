@@ -20,14 +20,13 @@ for (const role of ["system-builder", "alignment-analyst"] as const)
     paths(
       role,
       "packages/design-data/tokens/color-aliases.tokens.json",
-      "docs/spectrum-studio/data/design-data/tokens/primitives/opacity.tokens.json",
       "docs/spectrum-studio/data/semantic-tokens-sheet/color.csv",
       "docs/spectrum-studio/data/opacity-answer-key.json",
       "docs/spectrum-studio/AGENTS.md",
       ".github/agents/studio-system-builder.agent.md",
       "docs/spectrum-studio/docs/ROADMAP.md",
     ).length,
-    7,
+    6,
   );
 
 // Builder: Studio source, defaults and its platform manifest are allowed;

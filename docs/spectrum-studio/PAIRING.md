@@ -66,7 +66,7 @@ makes this worse, because nothing links its output back to design-data.
 | Structures, Styles, Rules are local | Gap entries LTAX-008/009/012/013/014/017/018/019/022 are app-local, and several say "no upstream anatomy/variants contract claimed". LTAX-018: conditional Rules do not yet reach Structures or exported tokens.                                               |
 | The upstream data is irregular      | `packages/design-data/tokens` has **588** `legacyKey` pins and **275** naming exceptions, plus 242 component layout tokens. Visual recipes carry 56 typed priorities across 24 recipes.                                                                         |
 | Recipe vocabulary differs           | Recipes say `hovered`, `pressed`, `focusVisible`, `pending` and `fill`. The Registry says hover, down, focus, loading and Background color. Recipes also treat "selected" as an option, not an Interactive context.                                          |
-| Studio's copy is stale              | The practice copy (`data/design-data/`) comes from `a1bdf6702` (2026-12-03). Since then, **99 commits** on main touch `packages/design-data` or `design-data-spec`. This branch is 75 commits ahead of main and 63 behind.                                    |
+| Studio's copy was stale             | The practice copy (`data/design-data/`) came from `a1bdf6702` (2026-12-03). It has since been retired: Studio reads `packages/design-data` directly and publishes its differences to `platforms/studio/manifest.json`.                                       |
 | The plan says "later"               | [Roadmap](docs/ROADMAP.md): INIT-4 (Structures and semantic tokens), INIT-5 (Rules) and INIT-6 (Components) are planned. In INIT-7 (alignment), only EPIC-7.1 is in progress.                                                                                |
 
 ### Why Nate keeps going in circles
@@ -177,7 +177,7 @@ quietly copy the recipe's classification into Studio.
 | Studio debt                  | `docs/known-debt.md`                                                                                        |
 | Comparison rules             | `docs/design-data-coverage-metrics.md`; code `computeAnalysisComparison`, view `src/views/analysis/`        |
 | Studio's authored data       | `data/studio/` (identity links in `tokens/browser-token-edits.json`)                                        |
-| design-data practice copy    | `data/design-data/` from `data/design-data.source.json`; refresh with `pnpm data:snapshot`                  |
+| Studio platform manifest     | `platforms/studio/manifest.json`; write with the `studio-manifest-write` check                              |
 | Identity adoption (dry run)  | `pnpm check:focused --only token-identity-adoption --heavy-approved --scope-approved`                       |
 | Vocabulary crosswalk         | `src/data/taxonomy-crosswalk.json`, `pnpm crosswalk:handoff`                                                |
 | Checks                       | `pnpm check:list`, `pnpm check:focused --only <ids>` (bounded runner; see AGENTS.md)                       |

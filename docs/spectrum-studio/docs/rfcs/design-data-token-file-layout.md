@@ -5,6 +5,11 @@
 **Status:** Local draft. Not submitted to design-data. Nothing in
 `packages/design-data` changes.
 
+> **Update:** the practice copy in `data/design-data/` and its
+> `design-data-snapshot` check were retired. Studio now publishes its
+> differences as a platform manifest (`platforms/studio/manifest.json`). The
+> placement rule below is kept as a proposal for design-data's own file layout.
+
 ## Why
 
 Studio will eventually edit design-data files through the GitHub API. To

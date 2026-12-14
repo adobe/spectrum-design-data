@@ -208,14 +208,12 @@ export function checkInventory(
       "spectrum-icon-catalog",
       "check-design-data-gaps",
       "studio-data",
-      "design-data-snapshot",
       "style-publications",
     ].map((script) => tsx(script, [`scripts/${script}.ts`, "--check"])),
     // Generators that write Studio-owned files, so agents can run them through admission.
     ...[
       "studio-data",
       "defaults-schema",
-      "design-data-snapshot",
       "style-publications",
       "token-identities",
     ].map(

@@ -42,7 +42,7 @@ export function referenceSheetDirectory(
   return join(root, "data/semantic-tokens-sheet");
 }
 
-// The record sits beside its folder, like `data/design-data.source.json`.
+// The record sits beside its folder: `<folder>.source.json`.
 export function referenceSheetSourceFile(directory: string): string {
   return `${directory}.source.json`;
 }
