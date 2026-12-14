@@ -186,6 +186,32 @@ On an `extensions/*` file, `reason` and `basis` belong to the manifest's entry, 
 
 **NORMATIVE:** A manifest states an **end state**, not a history. Applying the same manifest twice gives the same dataset, and file order does not change the result. An entry's identity is **(kind, target identity)**: a token by `uuid`, a relationship by `uuid`, other records by name. Two entries for one target in one manifest are reported as `MANIFEST-012`: a warning while `specVersion` is below 1.0.0, an error from 1.0.0. Two entries are for one target when they name the same target string, or when each resolves to the same single record (a `uuid` and a legacy name for the same token). A query that matches many tokens plus a more specific entry inside it are two decisions, not a duplicate.
 
+#### Replacing a foundation record
+
+An `extensions/components/`, `extensions/mode-sets/` or `extensions/fields/` entry whose `name` is the name of a foundation record replaces that record for this platform. The entry says so with an explicit `"op": "replace"`, next to `reason`:
+
+```json
+{
+  "op": "replace",
+  "name": "interfaceLevel",
+  "modes": ["base", "elevated", "high"],
+  "default": "base",
+  "reason": "Studio adds a high level"
+}
+```
+
+**NORMATIVE:** `op: "replace"` belongs to the manifest's entry, not to the record, like `reason` and `basis`. A loader **MUST** accept it on a `components/`, `fields/` or `mode-sets/` entry, validate the record against the foundation schema with `op` removed, and **MUST NOT** keep `op` on the stored record. `replace` is the only `op` a `components/` or `fields/` entry may carry; any other value is a manifest error. On a `mode-sets/` entry `replace` is a whole-set add/replace, ordered with the entries that have no `op` (before `addMode`, `removeMode`, `setDefault` and `remove`).
+
+**NORMATIVE:** A validator **MUST** report `MANIFEST-016` for an entry in `extensions/components/`, `extensions/mode-sets/` or `extensions/fields/` whose `name` is a foundation record's name and that does not carry `op: "replace"`. It is a warning while `specVersion` is below 1.0.0 and an **error from `specVersion` 1.0.0**. The entry still applies as before (it replaces the record). An entry with `op: "replace"` replaces the record and is not reported. An entry whose `name` the foundation does not have is a new record and needs no `op`.
+
+**NORMATIVE:** `op: "replace"` on an entry whose `name` the foundation does not have replaces nothing, so the entry is added as a new record; a validator **MUST** report `MANIFEST-016` as a warning (the likely cause is a misspelt name). It stays a warning at 1.0.0.
+
+**NORMATIVE:** Matching is by `name`. An entry that carries the `uuid` of a foundation record under a different `name` is a rename, which this revision does not support: a validator **MUST** report `MANIFEST-016` as a warning, and the entry is added as a new record. A manifest author **MUST NOT** rely on a rename until a later revision defines one.
+
+**NORMATIVE:** A validator that holds no record of a category (a host that loaded no components, mode sets or fields) **MUST NOT** report the unknown-name warning for that category, since it cannot tell an unknown name from an unloaded catalog.
+
+The severity switch at `specVersion` 1.0.0 (here and for `MANIFEST-012`) takes effect once the manifest schema accepts a `specVersion` of 1.0.0; today it requires `1.0.0-draft`.
+
 Example: an entry that changes a foundation token, and a manifest-owned record.
 
 ```json
@@ -210,13 +236,14 @@ Example: an entry that changes a foundation token, and a manifest-owned record.
 
 **NORMATIVE:** An id is minted once, in the source that creates the record, and is never minted again. Export, apply, promote and demote copy ids. A move between sources keeps identity, which is why only records identified by a `uuid` move cleanly; a record identified by a name (a component, mode set, mode, term, field) is identified by a string a rename changes.
 
-| Case                                                                                 | Result                                                                                                                                                                               |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| A manifest-owned token or relationship whose `uuid` already exists in the foundation | Error `MANIFEST-008`. The foundation record wins and the manifest's is ignored (tokens) or doubled (relationships). To change a foundation record, write a divergence entry.         |
-| Two entries for one target in one manifest                                           | `MANIFEST-012`, above.                                                                                                                                                               |
-| A full record with a foundation **name** and no explicit replace                     | Not yet checked beyond the `platform doctor` `shadows` note; an explicit `op: replace` is future work.                                                                               |
-| The same registry term `id` in two manifests                                         | `MANIFEST-009`: different content is an error that blocks a move or promote, identical content is an info (a candidate to share). See [`extensions/registry/`](#extensionsregistry). |
-| The same token or relationship `uuid` in two manifests                               | Future work, with the promote command: identical content is promotion evidence, different content blocks a move.                                                                     |
+| Case                                                                                 | Result                                                                                                                                                                                                                                                                                                                         |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A manifest-owned token or relationship whose `uuid` already exists in the foundation | Error `MANIFEST-008`. The foundation record wins and the manifest's is ignored (tokens) or doubled (relationships). To change a foundation record, write a divergence entry.                                                                                                                                                   |
+| Two entries for one target in one manifest                                           | `MANIFEST-012`, above.                                                                                                                                                                                                                                                                                                         |
+| A full record with a foundation **name** and no explicit replace                     | `MANIFEST-016` (warning, error from 1.0.0); an explicit `op: replace` is silent. See [Replacing a foundation record](#replacing-a-foundation-record).                                                                                                                                                                          |
+| The same registry term `id` in two manifests                                         | `MANIFEST-009`: different content is an error that blocks a move or promote, identical content is an info (a candidate to share). See [`extensions/registry/`](#extensionsregistry).                                                                                                                                           |
+| `MANIFEST-016`                                                                       | An `extensions/` component, mode set or field that replaces a foundation record without `op: "replace"`. Warning below `specVersion` 1.0.0, error from 1.0.0. Also warnings for `op: "replace"` on an unknown name and a `uuid` match under another name. See [Replacing a foundation record](#replacing-a-foundation-record). |
+| The same token or relationship `uuid` in two manifests                               | Future work, with the promote command: identical content is promotion evidence, different content blocks a move.                                                                                                                                                                                                               |
 
 #### Deriving a delta
 
@@ -347,11 +374,11 @@ Platform-local mode-set declarations and edits, injected into the mode-set catal
 platform's resolution. A mode set's `name` is its lookup key (it **MAY** also carry an optional `uuid`,
 which does not replace the name as the key) — every entry, add or op alike, identifies its target by `name`:
 
-* **Add / replace:** an entry with no `op` field is a full mode-set object (**NORMATIVE:** MUST
+* **Add / replace:** an entry with no `op` field, or with `"op": "replace"` ([Replacing a foundation record](#replacing-a-foundation-record)), is a full mode-set object (**NORMATIVE:** MUST
   validate against `mode-set.schema.json`, requiring `name`, `modes`, `default`). A `name` not
   already in the foundation catalog is a clean new platform axis (e.g. `interfaceLevel: [base,
   elevated]`); a `name` matching a foundation mode set replaces it, for this platform only — the
-  foundation catalog is untouched.
+  foundation catalog is untouched. A replace without `"op": "replace"` is reported as `MANIFEST-016`.
 * **`"op": "addMode"`** — appends one mode value (`mode`) to an existing set, without restating its
   other modes. **NORMATIVE:** the target set (by `name`) MUST already exist and MUST NOT already
   contain `mode`; either condition failing is a manifest error.
@@ -653,7 +680,7 @@ dataset (`packages/design-data/*`), not a pre-cascade legacy release predating t
 `name` object, mode sets, and UUIDs — a manifest cascaded against a pre-cascade pin is not
 meaningful. Report a pre-cascade pin as an error per product policy.
 
-**RECOMMENDED:** The reference CLI's `validate-manifest` and `platform doctor` also report these manifest diagnostics. `MANIFEST-001` to `MANIFEST-007` are not registry rules, so `validate` does not run them. `MANIFEST-008` to `MANIFEST-015` (except `MANIFEST-009`, which needs peers) are registry rules (`rules/rules.yaml`), so `validate` runs them when a manifest is in scope; `validate-manifest` and `platform doctor` report them too. Warnings never change `validate-manifest`'s exit code. The reference SDK runs all of them, and the foundation pin check, through one pure function over a loaded graph (`design_data_core::manifest::diagnose_manifest`) that returns structured findings (code, severity, message, target, entry), so a non-CLI host such as a browser tool can call it.
+**RECOMMENDED:** The reference CLI's `validate-manifest` and `platform doctor` also report these manifest diagnostics. `MANIFEST-001` to `MANIFEST-007` are not registry rules, so `validate` does not run them. `MANIFEST-008` to `MANIFEST-016` (except `MANIFEST-009`, which needs peers) are registry rules (`rules/rules.yaml`), so `validate` runs them when a manifest is in scope; `validate-manifest` and `platform doctor` report them too. Warnings never change `validate-manifest`'s exit code. The reference SDK runs all of them, and the foundation pin check, through one pure function over a loaded graph (`design_data_core::manifest::diagnose_manifest`) that returns structured findings (code, severity, message, target, entry), so a non-CLI host such as a browser tool can call it.
 
 | Id             | Reports                                                                                                                                                                        |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

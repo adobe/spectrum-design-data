@@ -1,0 +1,10 @@
+{
+  "$id": "https://example.com/components/buton",
+  "name": "buton",
+  "displayName": "Buton",
+  "meta": {
+    "category": "actions",
+    "documentationUrl": "https://example.com"
+  },
+  "op": "replace"
+}

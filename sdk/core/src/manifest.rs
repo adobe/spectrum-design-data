@@ -566,10 +566,14 @@ fn build_extensions_value(
         if !dir.is_dir() {
             continue;
         }
-        let items = load_and_concat(
-            &discover_json_files(&dir)?,
-            FragmentValidation::Item(&schema_dir.join(schema_file)),
-        )?;
+        let schema = schema_dir.join(schema_file);
+        // `components/` and `fields/` entries may say `op: replace` (MANIFEST-016).
+        let validation = if matches!(*dir_name, "components" | "fields") {
+            FragmentValidation::ReplaceableItem(&schema)
+        } else {
+            FragmentValidation::Item(&schema)
+        };
+        let items = load_and_concat(&discover_json_files(&dir)?, validation)?;
         if !items.is_empty() {
             out.insert((*key).to_string(), Value::Array(items));
         }
@@ -593,7 +597,7 @@ fn build_extensions_value(
         }
     }
 
-    // mode-sets/ — plain adds (no "op") must precede addMode/removeMode/
+    // mode-sets/ — whole-set adds (no "op", or "op": "replace") must precede addMode/removeMode/
     // setDefault/remove ops, so that an op in a later-sorted file can still
     // target an add from an earlier one; `apply_platform_manifest` processes
     // this array strictly in order. Partition is stable: within each group,
@@ -605,8 +609,9 @@ fn build_extensions_value(
             FragmentValidation::ModeSetAdds(&schema_dir.join("mode-set.schema.json")),
         )?;
         if !items.is_empty() {
-            let (mut adds, ops): (Vec<Value>, Vec<Value>) =
-                items.into_iter().partition(|v| v.get("op").is_none());
+            let (mut adds, ops): (Vec<Value>, Vec<Value>) = items
+                .into_iter()
+                .partition(|v| v.get("op").is_none_or(|op| op.as_str() == Some("replace")));
             adds.extend(ops);
             out.insert("modeSets".to_string(), Value::Array(adds));
         }
@@ -723,14 +728,17 @@ enum FragmentValidation<'a> {
     /// `components/`, `fields/`, `guidelines/`, `platform-extensions/`, `implementations/`: each
     /// flattened entry is one object validated against the category schema.
     Item(&'a Path),
+    /// `components/` and `fields/`: as [`Self::Item`], and an entry may carry `"op": "replace"`
+    /// (MANIFEST-016), which belongs to the entry and is dropped before the record is validated.
+    ReplaceableItem(&'a Path),
     /// `relationships/`: each flattened entry *without* an `"op"` key (a plain
     /// add) is validated against `relationship.schema.json`. Entries with `"op"`
     /// (override/remove) have no schema of their own — `relationship.schema.json`
     /// only models plain add/ref shapes — and are left to
     /// `apply_platform_manifest`'s own override/remove structural checks.
     RelationshipAdds(&'a Path),
-    /// `mode-sets/`: each flattened entry *without* an `"op"` key (a plain
-    /// whole-set add/replace) is validated against `mode-set.schema.json`.
+    /// `mode-sets/`: each flattened entry *without* an `"op"` key, or with `"op": "replace"` (a
+    /// whole-set add/replace), is validated against `mode-set.schema.json`.
     /// Entries with `"op"` (`addMode`/`removeMode`/`setDefault`/`remove`) have
     /// no schema of their own and are left to `apply_platform_manifest`'s own
     /// op-specific structural checks.
@@ -780,6 +788,11 @@ fn load_and_concat(
                     check_fragment(f, item, schema)?;
                 }
             }
+            FragmentValidation::ReplaceableItem(schema) => {
+                for item in &items {
+                    check_fragment(f, &without_replace_op(f, item)?, schema)?;
+                }
+            }
             FragmentValidation::RelationshipAdds(schema) => {
                 // relationship.schema.json's top level is an *array* of entries
                 // (its item def lives at `$defs/relationship`, not reachable as
@@ -796,8 +809,11 @@ fn load_and_concat(
                 // relationship.schema.json), so each plain-add entry validates
                 // directly, unwrapped.
                 for item in &items {
-                    if item.get("op").is_none() {
-                        check_fragment(f, item, schema)?;
+                    if item
+                        .get("op")
+                        .is_none_or(|op| op.as_str() == Some("replace"))
+                    {
+                        check_fragment(f, &without_replace_op(f, item)?, schema)?;
                     }
                 }
             }
@@ -807,6 +823,25 @@ fn load_and_concat(
         out.extend(items);
     }
     Ok(out)
+}
+
+/// `op: "replace"` marks an `extensions/` entry as replacing a foundation record of the same name
+/// (MANIFEST-016). It belongs to the entry, not to the record, so it is dropped before the record
+/// is validated against the foundation schema. Any other `op` on a component or field is an error
+/// here; a mode-set `op` that is not `replace` never reaches this function.
+fn without_replace_op(file: &Path, value: &Value) -> Result<Value, CoreError> {
+    let mut v = value.clone();
+    if let Some(o) = v.as_object_mut() {
+        if let Some(op) = o.remove("op") {
+            if op.as_str() != Some("replace") {
+                return Err(CoreError::ParseError(format!(
+                    "extension fragment {}: \"op\" must be \"replace\" ({op})",
+                    file.display()
+                )));
+            }
+        }
+    }
+    Ok(v)
 }
 
 /// Validate `value` (a whole fragment file, or one entry flattened out of it)
@@ -1008,7 +1043,7 @@ pub fn check_foundation_pin(manifest_pin: Option<&str>, source: Option<&SourceCo
 /// something the foundation might adopt, so `platform doctor` lists them.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct Shadow {
-    /// `components`, `visuals`, `fields` or `guidelines`: the extension categories that
+    /// `components`, `visuals`, `fields`, `modeSets` or `guidelines`: the extension categories that
     /// add-or-replace by name.
     pub category: &'static str,
     pub name: String,
@@ -1017,7 +1052,7 @@ pub struct Shadow {
 /// One finding about a manifest, with the stable id of the check that raised it.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct ManifestDiagnostic {
-    /// `MANIFEST-001` to `MANIFEST-014`, `SPEC-082` (the manifest does not apply), `SPEC-132`
+    /// `MANIFEST-001` to `MANIFEST-016`, `SPEC-082` (the manifest does not apply), `SPEC-132`
     /// (an override that matches no token), or `shadows` (an extension reusing a foundation name).
     pub code: &'static str,
     pub severity: crate::report::Severity,
@@ -1067,7 +1102,7 @@ impl ManifestReport {
 }
 
 /// Every check a manifest has, as structured diagnostics: it applies, MANIFEST-001 to
-/// MANIFEST-006 and MANIFEST-008 to MANIFEST-012 and MANIFEST-014, the foundation pin, overrides that match
+/// MANIFEST-006 and MANIFEST-008 to MANIFEST-012, MANIFEST-014 to MANIFEST-016, the foundation pin, overrides that match
 /// nothing, and extensions that shadow a foundation name.
 ///
 /// Pure: no file or network access, so it runs wherever a [`TokenGraph`] does. `foundation` is the
@@ -1174,6 +1209,7 @@ pub fn diagnose_manifest(
             Some("MANIFEST-008") => "MANIFEST-008",
             Some("MANIFEST-009") => "MANIFEST-009",
             Some("MANIFEST-015") => "MANIFEST-015",
+            Some("MANIFEST-016") => "MANIFEST-016",
             Some("MANIFEST-010") => "MANIFEST-010",
             Some("MANIFEST-011") => "MANIFEST-011",
             Some("MANIFEST-014") => "MANIFEST-014",
@@ -1238,6 +1274,7 @@ pub fn shadowed_artifacts(foundation: &TokenGraph, manifest: &Value) -> Vec<Shad
     let components: Vec<&String> = foundation.components.iter().map(|c| &c.name).collect();
     let visuals: Vec<&String> = foundation.visuals.iter().map(|v| &v.component).collect();
     let fields: Vec<&String> = foundation.fields.iter().map(|f| &f.name).collect();
+    let mode_sets: Vec<&String> = foundation.mode_sets.iter().map(|m| &m.name).collect();
     let guidelines: Vec<&String> = foundation.guidelines.iter().map(|g| &g.name).collect();
     for e in entries(manifest, "components") {
         check(
@@ -1255,6 +1292,16 @@ pub fn shadowed_artifacts(foundation: &TokenGraph, manifest: &Value) -> Vec<Shad
     }
     for e in entries(manifest, "fields") {
         check("fields", e.get("name").and_then(Value::as_str), &fields);
+    }
+    // An `op` other than `replace` edits an existing set; it does not shadow it.
+    for e in entries(manifest, "modeSets")
+        .filter(|e| e.get("op").is_none_or(|op| op.as_str() == Some("replace")))
+    {
+        check(
+            "modeSets",
+            e.get("name").and_then(Value::as_str),
+            &mode_sets,
+        );
     }
     for e in entries(manifest, "guidelines") {
         check(
@@ -1848,6 +1895,130 @@ mod tests {
 
         let scale = graph.mode_sets.iter().find(|m| m.name == "scale").unwrap();
         assert_eq!(scale.modes, vec!["desktop", "mobile", "tv"]);
+    }
+
+    fn replace_entries() -> Vec<(&'static str, &'static str, Value)> {
+        vec![
+            (
+                "components",
+                "button.json",
+                json!({"op": "replace", "$id": "https://example.com/components/button",
+                       "name": "button", "displayName": "Studio button",
+                       "meta": {"category": "actions", "documentationUrl": "https://example.com"}}),
+            ),
+            (
+                "fields",
+                "hapticStyle.json",
+                json!({"op": "replace", "name": "hapticStyle", "kind": "semantic",
+                       "registry": null, "validation": "none",
+                       "serialization": {"position": 9}, "required": true}),
+            ),
+            (
+                "mode-sets",
+                "scale.json",
+                json!({"op": "replace", "name": "scale", "modes": ["tv"], "default": "tv"}),
+            ),
+        ]
+    }
+
+    #[test]
+    fn op_replace_applies_the_entry_and_never_reaches_the_stored_records() {
+        let dir = tempfile::tempdir().unwrap();
+        let entries = replace_entries();
+        let manifest_path = write_manifest_with_extensions(dir.path(), json!({}), &entries);
+        let mut graph = make_graph().with_mode_sets(vec![crate::graph::ModeSetRecord {
+            file: PathBuf::from("mode-sets/scale.json"),
+            name: "scale".to_string(),
+            modes: vec!["desktop".to_string()],
+            default_mode: "desktop".to_string(),
+        }]);
+        let resolved = resolved_with_manifest(manifest_path, repo_schemas_root());
+        apply_configured(&mut graph, &resolved).unwrap();
+
+        let button = graph
+            .components
+            .iter()
+            .find(|c| c.name == "button")
+            .unwrap();
+        assert_eq!(button.raw["displayName"], "Studio button");
+        assert!(button.raw.get("op").is_none(), "{}", button.raw);
+        let field = graph
+            .fields
+            .iter()
+            .find(|f| f.name == "hapticStyle")
+            .unwrap();
+        assert!(field.required);
+        let scale = graph.mode_sets.iter().find(|m| m.name == "scale").unwrap();
+        assert_eq!(scale.modes, vec!["tv"]);
+    }
+
+    #[test]
+    fn an_op_other_than_replace_on_a_component_or_field_is_rejected() {
+        for (dir_name, file, mut body) in replace_entries().into_iter().take(2) {
+            body["op"] = json!("rename");
+            let dir = tempfile::tempdir().unwrap();
+            let manifest_path =
+                write_manifest_with_extensions(dir.path(), json!({}), &[(dir_name, file, body)]);
+            let mut graph = make_graph();
+            let resolved = resolved_with_manifest(manifest_path, repo_schemas_root());
+            let err = apply_configured(&mut graph, &resolved)
+                .unwrap_err()
+                .to_string();
+            assert!(
+                err.contains("\"op\" must be \"replace\""),
+                "{dir_name}: {err}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_replace_mode_set_is_applied_before_ops_whatever_the_file_order() {
+        let dir = tempfile::tempdir().unwrap();
+        let manifest_path = write_manifest_with_extensions(
+            dir.path(),
+            json!({}),
+            &[
+                (
+                    "mode-sets",
+                    "a-add-mode.json",
+                    json!({"name": "scale", "op": "addMode", "mode": "wide"}),
+                ),
+                (
+                    "mode-sets",
+                    "b-replace.json",
+                    json!({"op": "replace", "name": "scale", "modes": ["tv"], "default": "tv"}),
+                ),
+            ],
+        );
+        let mut graph = make_graph();
+        let resolved = resolved_with_manifest(manifest_path, repo_schemas_root());
+        apply_configured(&mut graph, &resolved).unwrap();
+        let scale = graph.mode_sets.iter().find(|m| m.name == "scale").unwrap();
+        assert_eq!(scale.modes, vec!["tv", "wide"]);
+    }
+
+    #[test]
+    fn a_mode_set_with_a_foundation_namesake_is_a_shadow_unless_an_op_edits_it() {
+        let mut g = TokenGraph::default();
+        g.mode_sets.push(crate::graph::ModeSetRecord {
+            file: "scale.json".into(),
+            name: "scale".into(),
+            modes: vec!["desktop".into()],
+            default_mode: "desktop".into(),
+        });
+        let shadows = |entry: Value| {
+            shadowed_artifacts(&g, &json!({ "extensions": { "modeSets": [entry] } }))
+        };
+        let shadow = Shadow {
+            category: "modeSets",
+            name: "scale".into(),
+        };
+        assert_eq!(shadows(json!({"name": "scale"})), vec![shadow.clone()]);
+        assert_eq!(
+            shadows(json!({"name": "scale", "op": "replace"})),
+            vec![shadow]
+        );
+        assert!(shadows(json!({"name": "scale", "op": "addMode"})).is_empty());
     }
 
     #[cfg(unix)]

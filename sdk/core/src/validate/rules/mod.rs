@@ -390,6 +390,7 @@ pub fn default_rules() -> Vec<Box<dyn ValidationRule>> {
         Box::new(manifest_canonical::Rule013),
         Box::new(manifest_canonical::Rule014),
         Box::new(manifest_canonical::Rule015),
+        Box::new(manifest_canonical::Rule016),
         Box::new(spec134::Rule),
         Box::new(spec135::Rule),
         Box::new(spec136::Rule),

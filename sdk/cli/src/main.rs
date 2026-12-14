@@ -1846,6 +1846,15 @@ fn load_visual_graph_restricted(
     )
     .into_diagnostic()
     .wrap_err("failed to load tokens")?;
+    // The foundation `fields/` catalog, so a manifest's same-name field is judged against it
+    // (MANIFEST-016).
+    if let Some(dir) = resolved.fields.as_deref().filter(|d| d.is_dir()) {
+        let (fields, side) = TokenGraph::load_spec_fields_with_identity(dir)
+            .into_diagnostic()
+            .wrap_err_with(|| format!("failed to load fields from {}", dir.display()))?;
+        graph.fields = fields;
+        graph.identity.merge(side);
+    }
     if let Some(dir) = resolved.relationships.as_deref() {
         let rels = TokenGraph::load_spec_relationships(dir)
             .into_diagnostic()
