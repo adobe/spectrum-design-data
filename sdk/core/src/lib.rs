@@ -677,7 +677,8 @@ mod validation_conformance {
                 .filter_map(|v| {
                     let name = v.get("name")?.as_str()?.to_string();
                     let default_mode = v.get("default")?.as_str()?.to_string();
-                    let modes = crate::identity::mode_names(v.get("modes")?.as_array()?);
+                    let modes = crate::identity::mode_names(v.get("modes")?.as_array()?)
+                        .unwrap_or_else(|e| panic!("dataset.json mode set {name:?}: {e}"));
                     Some(ModeSetRecord {
                         file: std::path::PathBuf::from("dataset.json"),
                         name,

@@ -135,11 +135,11 @@ fn parse_mode_set_file(path: &Path) -> Result<ModeSetFileInfo, String> {
         .and_then(|v| v.as_str())
         .unwrap_or("")
         .to_string();
-    let modes = obj
-        .get("modes")
-        .and_then(|v| v.as_array())
-        .map(|arr| design_data_core::identity::mode_names(arr))
-        .unwrap_or_default();
+    let modes = match obj.get("modes").and_then(|v| v.as_array()) {
+        Some(arr) => design_data_core::identity::mode_names(arr)
+            .map_err(|e| format!("{}: {e}", path.display()))?,
+        None => Vec::new(),
+    };
     Ok(ModeSetFileInfo {
         path: path.to_path_buf(),
         name,

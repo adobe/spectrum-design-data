@@ -35,12 +35,18 @@ pub fn mode_item_uuid(item: &Value) -> Option<&str> {
     item.as_object()?.get("uuid")?.as_str()
 }
 
-/// Mode names of a `modes` array, in order. Items that are neither a string nor an object
-/// with a string `name` are skipped.
-pub fn mode_names(modes: &[Value]) -> Vec<String> {
+/// Mode names of a `modes` array, in order. An item that is neither a string nor an object
+/// with a string `name` is an error naming its position, never a silent skip: dropping it
+/// would hide a mode (a loader can run without Layer 1 schema validation).
+pub fn mode_names(modes: &[Value]) -> Result<Vec<String>, String> {
     modes
         .iter()
-        .filter_map(|m| mode_item_name(m).map(str::to_string))
+        .enumerate()
+        .map(|(i, m)| {
+            mode_item_name(m).map(str::to_string).ok_or_else(|| {
+                format!("modes[{i}] must be a string or an object with a string name, got: {m}")
+            })
+        })
         .collect()
 }
 
@@ -124,6 +130,19 @@ impl IdentitySide {
             Some(uuid) => self.fields.insert(name.to_string(), uuid.to_string()),
             None => self.fields.remove(name),
         };
+    }
+
+    /// Forget the uuid of one removed mode, so a mode added later under the same name does
+    /// not inherit it.
+    pub fn forget_mode(&mut self, mode_set: &str, mode: &str) {
+        if let Some(id) = self.mode_sets.get_mut(mode_set) {
+            id.modes.remove(mode);
+        }
+    }
+
+    /// Forget everything recorded for a removed mode set.
+    pub fn forget_mode_set(&mut self, mode_set: &str) {
+        self.mode_sets.remove(mode_set);
     }
 
     pub fn mode_set_uuid(&self, mode_set: &str) -> Option<&str> {

@@ -84,6 +84,27 @@ fn catalog_reader_normalizes_object_modes_and_records_uuids() {
 }
 
 #[test]
+fn object_mode_without_a_name_is_an_error_not_a_skip() {
+    let dir = tempfile::tempdir().unwrap();
+    let bad = json!({
+        "name": "scale",
+        "modes": ["desktop", {"uuid": U_MOBILE}],
+        "default": "desktop"
+    });
+    write(dir.path(), "scale.json", &bad);
+    let err = TokenGraph::load_spec_mode_sets(dir.path())
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("modes[1]"), "{err}");
+    let err = TokenGraph::from_json_dir(dir.path())
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("modes[1]"), "{err}");
+    let err = design_data_core::identity::mode_names(&[json!(42)]).unwrap_err();
+    assert!(err.contains("modes[0]"), "{err}");
+}
+
+#[test]
 fn inline_mode_set_doc_in_the_token_tree_is_normalized() {
     let dir = tempfile::tempdir().unwrap();
     write(dir.path(), "scale.json", &mixed_mode_set());

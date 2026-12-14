@@ -664,7 +664,7 @@ impl TokenGraph {
             };
 
             if looks_like_mode_set_doc(obj) {
-                if let Some(d) = parse_mode_set(&path, obj) {
+                if let Some(d) = parse_mode_set(&path, obj)? {
                     g.mode_sets.push(d);
                     g.identity.record_mode_set(obj);
                 }
@@ -738,7 +738,7 @@ impl TokenGraph {
             let text = std::fs::read_to_string(&path)?;
             let value: Value = serde_json::from_str(&text)?;
             if let Some(obj) = value.as_object() {
-                if let Some(d) = parse_mode_set(&path, obj) {
+                if let Some(d) = parse_mode_set(&path, obj)? {
                     out.push(d);
                     side.record_mode_set(obj);
                 }
@@ -1633,7 +1633,11 @@ impl TokenGraph {
                         else {
                             continue;
                         };
-                        let modes = crate::identity::mode_names(modes);
+                        let modes = crate::identity::mode_names(modes).map_err(|e| {
+                            CoreError::ParseError(format!(
+                                "platform manifest extensions.modeSets \"{name}\": {e}"
+                            ))
+                        })?;
                         if let Some(doc) = entry.as_object() {
                             self.identity.record_mode_set(doc);
                         }
@@ -1735,6 +1739,7 @@ impl TokenGraph {
                             .find(|m| m.name == name)
                             .expect("existence already checked above");
                         target.modes.retain(|m| m != mode);
+                        self.identity.forget_mode(name, mode);
                     }
                     Some("setDefault") => {
                         let default_mode = entry
@@ -1792,6 +1797,7 @@ impl TokenGraph {
                             )));
                         }
                         self.mode_sets.retain(|m| m.name != name);
+                        self.identity.forget_mode_set(name);
                     }
                     Some(other) => {
                         return Err(CoreError::ParseError(format!(
@@ -3043,16 +3049,25 @@ fn looks_like_mode_set_doc(obj: &serde_json::Map<String, Value>) -> bool {
             .any(|v| v.as_object().is_some_and(|o| o.contains_key("$schema")))
 }
 
-fn parse_mode_set(path: &Path, obj: &serde_json::Map<String, Value>) -> Option<ModeSetRecord> {
-    let name = obj.get("name")?.as_str()?.to_string();
-    let default_mode = obj.get("default")?.as_str()?.to_string();
-    let modes = crate::identity::mode_names(obj.get("modes")?.as_array()?);
-    Some(ModeSetRecord {
+fn parse_mode_set(
+    path: &Path,
+    obj: &serde_json::Map<String, Value>,
+) -> Result<Option<ModeSetRecord>, CoreError> {
+    let (Some(name), Some(default_mode), Some(items)) = (
+        obj.get("name").and_then(Value::as_str),
+        obj.get("default").and_then(Value::as_str),
+        obj.get("modes").and_then(Value::as_array),
+    ) else {
+        return Ok(None);
+    };
+    let modes = crate::identity::mode_names(items)
+        .map_err(|e| CoreError::ParseError(format!("{}: {e}", path.display())))?;
+    Ok(Some(ModeSetRecord {
         file: path.to_path_buf(),
-        name,
+        name: name.to_string(),
         modes,
-        default_mode,
-    })
+        default_mode: default_mode.to_string(),
+    }))
 }
 
 /// Count the name-object fields in `raw` that match the given context map.
