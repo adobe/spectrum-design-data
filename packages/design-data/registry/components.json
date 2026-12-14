@@ -5,473 +5,567 @@
   "values": [
     {
       "id": "accordion",
+      "uuid": "8feb17b5-ae1e-4e85-9b4c-5b1f407ee4ad",
       "label": "Accordion",
       "documentationUrl": "https://spectrum.adobe.com/page/accordion/"
     },
     {
       "id": "action-bar",
+      "uuid": "ea228941-491a-483d-84ae-4559446375fc",
       "label": "Action Bar",
       "documentationUrl": "https://spectrum.adobe.com/page/action-bar/"
     },
     {
       "id": "action-button",
+      "uuid": "8c5d6efa-0ee9-470b-b89e-9a8d48156628",
       "label": "Action Button",
       "documentationUrl": "https://spectrum.adobe.com/page/action-button/"
     },
     {
       "id": "action-group",
+      "uuid": "5c97e58d-a217-4d47-bc10-b79961fc6aeb",
       "label": "Action Group",
       "documentationUrl": "https://spectrum.adobe.com/page/action-group/"
     },
     {
       "id": "alert-banner",
+      "uuid": "7dcbdf14-7283-4c7b-ad3e-359b8571f1da",
       "label": "Alert Banner",
       "documentationUrl": "https://spectrum.adobe.com/page/alert-banner/"
     },
     {
       "id": "alert-dialog",
+      "uuid": "2ce7765e-b594-4005-8e43-db5e50a5dfaf",
       "label": "Alert Dialog",
       "documentationUrl": "https://spectrum.adobe.com/page/alert-dialog/"
     },
     {
       "id": "avatar",
+      "uuid": "bfee5699-7caf-40d1-a04d-747b55a3f352",
       "label": "Avatar",
       "documentationUrl": "https://spectrum.adobe.com/page/avatar/"
     },
     {
       "id": "avatar-group",
+      "uuid": "c5b5fc57-be19-4b8e-b91c-89acb0270a80",
       "label": "Avatar Group",
       "documentationUrl": "https://spectrum.adobe.com/page/avatar-group/"
     },
     {
       "id": "badge",
+      "uuid": "aba26c6f-2f4d-4cbe-9514-57acb98367b3",
       "label": "Badge",
       "documentationUrl": "https://spectrum.adobe.com/page/badge/"
     },
     {
       "id": "bar-panel",
+      "uuid": "f2e46e4c-90f2-4fcd-b2a3-a5ec371d6a50",
       "label": "Bar Panel",
       "description": "A panel anchored to an edge that holds a bar of actions and a drag handle; also called a toolbar.",
       "aliases": ["toolbar"]
     },
     {
       "id": "body",
+      "uuid": "1ad16e2a-96ac-4eed-961a-be5dbdfd2856",
       "label": "Body",
       "documentationUrl": "https://spectrum.adobe.com/page/body/"
     },
     {
       "id": "breadcrumbs",
+      "uuid": "59cda2a1-0a05-4e5a-a160-cc17a6753d8b",
       "label": "Breadcrumbs",
       "documentationUrl": "https://spectrum.adobe.com/page/breadcrumbs/"
     },
     {
       "id": "button",
+      "uuid": "45bb462a-db82-4db7-a8cf-84aecd75f36f",
       "label": "Button",
       "documentationUrl": "https://spectrum.adobe.com/page/button/"
     },
     {
       "id": "button-group",
+      "uuid": "611ec89a-b7a0-41a3-b260-a287231b255a",
       "label": "Button Group",
       "documentationUrl": "https://spectrum.adobe.com/page/button-group/"
     },
     {
       "id": "calendar",
+      "uuid": "34ea59f8-c766-4bc7-aa91-edea3ccd1189",
       "label": "Calendar",
       "documentationUrl": "https://spectrum.adobe.com/page/calendar/"
     },
     {
       "id": "card",
+      "uuid": "5e73130b-4a0b-46d0-8282-3d0a7dfe6805",
       "label": "Card",
       "documentationUrl": "https://spectrum.adobe.com/page/card/"
     },
     {
       "id": "card-horizontal",
+      "uuid": "3925a140-abcf-4af5-af00-9c07cf6feede",
       "label": "Card Horizontal",
       "documentationUrl": "https://spectrum.adobe.com/page/card-horizontal/"
     },
     {
       "id": "checkbox",
+      "uuid": "0a7d2475-752c-4a7e-bc97-d7bc09684858",
       "label": "Checkbox",
       "documentationUrl": "https://spectrum.adobe.com/page/checkbox/"
     },
     {
       "id": "checkbox-group",
+      "uuid": "18bfccb5-05b1-4ea2-ad30-a9b0196899a5",
       "label": "Checkbox Group",
       "documentationUrl": "https://spectrum.adobe.com/page/checkbox-group/"
     },
     {
       "id": "close-button",
+      "uuid": "c07412b7-a63e-4661-8cf4-00c9d0a40bf4",
       "label": "Close Button",
       "documentationUrl": "https://spectrum.adobe.com/page/close-button/"
     },
     {
       "id": "coach-indicator",
+      "uuid": "094a99da-79c8-4409-a8c6-a39e68f9da85",
       "label": "Coach Indicator",
       "documentationUrl": "https://spectrum.adobe.com/page/coach-indicator/"
     },
     {
       "id": "coach-mark",
+      "uuid": "cc6bc4db-8f37-4ffe-a9a5-94fa90e2b665",
       "label": "Coach Mark",
       "documentationUrl": "https://spectrum.adobe.com/page/coach-mark/"
     },
     {
       "id": "code",
+      "uuid": "fefb4054-02a5-454f-a68a-2c9e4d576912",
       "label": "Code",
       "documentationUrl": "https://spectrum.adobe.com/page/code/"
     },
     {
       "id": "collection-card",
+      "uuid": "c2a3142a-2048-4f89-b797-066fe585a1c8",
       "label": "Collection Card",
       "documentationUrl": "https://spectrum.adobe.com/page/collection-card/"
     },
     {
       "id": "color-area",
+      "uuid": "8c56fdeb-c4a6-4033-8816-dde24ad81cd6",
       "label": "Color Area",
       "documentationUrl": "https://spectrum.adobe.com/page/color-area/"
     },
     {
       "id": "color-control",
+      "uuid": "52d994ea-145c-4f04-9273-d3ee2dd063b9",
       "label": "Color Control",
       "description": "A cross-cutting anatomy sub-part shared by color-selection components (e.g. color slider, color wheel) rather than a standalone top-level component."
     },
     {
       "id": "color-handle",
+      "uuid": "bae1ed3d-ac47-4ba2-9bdd-79d4770d102e",
       "label": "Color Handle",
       "documentationUrl": "https://spectrum.adobe.com/page/color-handle/"
     },
     {
       "id": "color-loupe",
+      "uuid": "36e46ea4-7086-4a12-ba67-5d8aceb99f75",
       "label": "Color Loupe",
       "documentationUrl": "https://spectrum.adobe.com/page/color-loupe/"
     },
     {
       "id": "color-slider",
+      "uuid": "193b3e64-fc14-4155-b2e4-437c1dbb17f7",
       "label": "Color Slider",
       "documentationUrl": "https://spectrum.adobe.com/page/color-slider/"
     },
     {
       "id": "color-wheel",
+      "uuid": "1ddc89f5-ec24-4a05-aea5-d6b5537a18cf",
       "label": "Color Wheel",
       "documentationUrl": "https://spectrum.adobe.com/page/color-wheel/"
     },
     {
       "id": "combo-box",
+      "uuid": "716a50ee-1b84-48cc-9318-a48b19a33f9f",
       "label": "Combo Box",
       "documentationUrl": "https://spectrum.adobe.com/page/combo-box/"
     },
     {
       "id": "contextual-help",
+      "uuid": "d6b3c858-b8ec-4f9a-b7fe-4c599d9a5ef6",
       "label": "Contextual Help",
       "documentationUrl": "https://spectrum.adobe.com/page/contextual-help/"
     },
     {
       "id": "date-field",
+      "uuid": "3770c308-fb31-45d8-81e5-c9d711631a53",
       "label": "Date Field",
       "documentationUrl": "https://spectrum.adobe.com/page/date-field/"
     },
     {
       "id": "date-picker",
+      "uuid": "beee231a-a10d-47c7-9d4d-374a822e6069",
       "label": "Date Picker",
       "documentationUrl": "https://spectrum.adobe.com/page/date-picker/",
       "aliases": ["date-range-picker"]
     },
     {
       "id": "detail",
+      "uuid": "339e2423-83dc-4d35-84b1-b66572a5b51d",
       "label": "Detail",
       "documentationUrl": "https://spectrum.adobe.com/page/detail/"
     },
     {
       "id": "divider",
+      "uuid": "5d88c7ff-b773-4724-9545-f85d45babc52",
       "label": "Divider",
       "documentationUrl": "https://spectrum.adobe.com/page/divider/"
     },
     {
       "id": "double-calendar",
+      "uuid": "7810ad86-7ae0-46ba-a746-86411ae55d9d",
       "label": "Double Calendar",
       "documentationUrl": "https://spectrum.adobe.com/page/double-calendar/"
     },
     {
       "id": "drop-zone",
+      "uuid": "1aa295cb-c6b4-4504-a0a1-dba00ae617cc",
       "label": "Drop Zone",
       "documentationUrl": "https://spectrum.adobe.com/page/drop-zone/"
     },
     {
       "id": "field",
+      "uuid": "9fc3e913-74a2-45ae-954e-dcc4e4ad11d5",
       "label": "Field",
       "description": "A cross-cutting anatomy sub-part shared by multiple form-adjacent components rather than a standalone top-level component."
     },
     {
       "id": "field-label",
+      "uuid": "b4d51313-dd1c-464b-b213-0ac584cfd533",
       "label": "Field Label",
       "documentationUrl": "https://spectrum.adobe.com/page/field-label/"
     },
     {
       "id": "floating-action-button",
+      "uuid": "c8b715a5-f533-4128-9208-3823420c26d6",
       "label": "Floating Action Button",
       "documentationUrl": "https://spectrum.adobe.com/page/floating-action-button/"
     },
     {
       "id": "form-item",
+      "uuid": "f88c6327-6116-434b-9221-d617ee2522e3",
       "label": "Form Item",
       "documentationUrl": "https://spectrum.adobe.com/page/form-item/"
     },
     {
       "id": "heading",
+      "uuid": "11ab4836-85b3-4d83-8816-99243d2eb434",
       "label": "Heading",
       "documentationUrl": "https://spectrum.adobe.com/page/heading/"
     },
     {
       "id": "help-text",
+      "uuid": "b1dd92b8-9ed6-4004-a1ca-7c700e1bdfb3",
       "label": "Help Text",
       "documentationUrl": "https://spectrum.adobe.com/page/help-text/"
     },
     {
       "id": "illustrated-message",
+      "uuid": "e0822b5a-38c0-4b28-8659-036a818d9b27",
       "label": "Illustrated Message",
       "documentationUrl": "https://spectrum.adobe.com/page/illustrated-message/"
     },
     {
       "id": "in-field-button",
+      "uuid": "d01d8b10-a519-46b1-87f7-bd1f2e762549",
       "label": "In-Field Button"
     },
     {
       "id": "in-field-progress-circle",
+      "uuid": "900f12bb-48d8-4a4b-a020-6734f604af9e",
       "label": "In-Field Progress Circle",
       "documentationUrl": "https://spectrum.adobe.com/page/in-field-progress-circle/"
     },
     {
       "id": "in-line-alert",
+      "uuid": "555b7a0a-dc1d-4245-9f42-d80ff68a252e",
       "label": "In-Line Alert",
       "documentationUrl": "https://spectrum.adobe.com/page/in-line-alert/"
     },
     {
       "id": "link",
+      "uuid": "729b8ce8-99a0-4d0b-8752-a9cc54029f93",
       "label": "Link",
       "documentationUrl": "https://spectrum.adobe.com/page/link/"
     },
     {
       "id": "list-view",
+      "uuid": "135ed6d4-c867-472f-aec7-f8d0117dab32",
       "label": "List View",
       "documentationUrl": "https://spectrum.adobe.com/page/list-view/"
     },
     {
       "id": "menu",
+      "uuid": "f06aba38-8fad-4636-9cae-a12eac29d6e1",
       "label": "Menu",
       "documentationUrl": "https://spectrum.adobe.com/page/menu/"
     },
     {
       "id": "meter",
+      "uuid": "82d76da2-3ae2-4aed-a1ea-74f6167fdff6",
       "label": "Meter",
       "documentationUrl": "https://spectrum.adobe.com/page/meter/"
     },
     {
       "id": "number-field",
+      "uuid": "4c7dd255-9725-4975-a6e6-36269e865e6a",
       "label": "Number Field",
       "documentationUrl": "https://spectrum.adobe.com/page/number-field/"
     },
     {
       "id": "opacity-checkerboard",
+      "uuid": "1935143c-977b-4d48-8eef-6b0faf435d24",
       "label": "Opacity Checkerboard",
       "documentationUrl": "https://spectrum.adobe.com/page/opacity-checkerboard/"
     },
     {
       "id": "picker",
+      "uuid": "a84ea2ee-a223-46a3-be5d-60c0bf978b55",
       "label": "Picker",
       "documentationUrl": "https://spectrum.adobe.com/page/picker/"
     },
     {
       "id": "popover",
+      "uuid": "8fdd7584-01fe-4d58-b2d1-79e57f27ae95",
       "label": "Popover",
       "documentationUrl": "https://spectrum.adobe.com/page/popover/"
     },
     {
       "id": "progress-bar",
+      "uuid": "1033ff4d-5ae3-4529-a1a5-5903c060e053",
       "label": "Progress Bar",
       "documentationUrl": "https://spectrum.adobe.com/page/progress-bar/"
     },
     {
       "id": "progress-circle",
+      "uuid": "dc9a04e6-9ee8-4c47-bc82-5a671c461fa9",
       "label": "Progress Circle",
       "documentationUrl": "https://spectrum.adobe.com/page/progress-circle/"
     },
     {
       "id": "radio-button",
+      "uuid": "6b6cce89-c64b-4f11-89ae-71f7f1fe764a",
       "label": "Radio Button",
       "documentationUrl": "https://spectrum.adobe.com/page/radio-button/"
     },
     {
       "id": "radio-group",
+      "uuid": "2667daac-6c99-4ac6-9885-e64cab0cd693",
       "label": "Radio Group",
       "documentationUrl": "https://spectrum.adobe.com/page/radio-group/"
     },
     {
       "id": "rating",
+      "uuid": "2633eb79-eb88-42d1-8931-f5cba0c41a38",
       "label": "Rating",
       "documentationUrl": "https://spectrum.adobe.com/page/rating/"
     },
     {
       "id": "search-field",
+      "uuid": "aab95ec4-9e72-4c62-9f76-1ed331d7e6bf",
       "label": "Search Field",
       "documentationUrl": "https://spectrum.adobe.com/page/search-field/"
     },
     {
       "id": "segmented-control",
+      "uuid": "5f715311-87b8-4435-87ac-419e4bfe2dba",
       "label": "Segmented Control",
       "documentationUrl": "https://spectrum.adobe.com/page/segmented-control/"
     },
     {
       "id": "segmented-text-field",
+      "uuid": "7eeeacea-205b-470b-8a33-b4d47f54a900",
       "label": "Segmented Text Field",
       "documentationUrl": "https://spectrum.adobe.com/page/segmented-text-field/",
       "description": "The shared segment base: a row of editable segments that date-field, time-field and date-picker copy."
     },
     {
       "id": "select-box",
+      "uuid": "a3cc710b-ad62-45c7-bf2d-103cf271fbf7",
       "label": "Select Box",
       "documentationUrl": "https://spectrum.adobe.com/page/select-box/"
     },
     {
       "id": "select-box-group",
+      "uuid": "5d904fdd-1c9e-4739-aa63-fdf4a3dbcb26",
       "label": "Select Box Group",
       "documentationUrl": "https://spectrum.adobe.com/page/select-box/"
     },
     {
       "id": "side-navigation",
+      "uuid": "93128c2e-da72-4639-b202-9354b57e00fa",
       "label": "Side Navigation",
       "documentationUrl": "https://spectrum.adobe.com/page/side-navigation/"
     },
     {
       "id": "single-calendar",
+      "uuid": "fd52203b-fb28-4d57-a5db-d467f8e03455",
       "label": "Single Calendar",
       "documentationUrl": "https://spectrum.adobe.com/page/single-calendar/"
     },
     {
       "id": "slider",
+      "uuid": "5f7fc6ee-d4db-4af5-aa2d-141aa58f016b",
       "label": "Slider",
       "documentationUrl": "https://spectrum.adobe.com/page/slider/"
     },
     {
       "id": "stack-item",
+      "uuid": "7249cb87-3d3f-4951-9720-e191785e272c",
       "label": "Stack Item",
       "description": "A cross-cutting anatomy sub-part shared by multiple stacking-layout components rather than a standalone top-level component."
     },
     {
       "id": "standard-dialog",
+      "uuid": "c148a3f9-4bcb-4fcf-8838-99f958be817a",
       "label": "Standard Dialog",
       "documentationUrl": "https://spectrum.adobe.com/page/standard-dialog/"
     },
     {
       "id": "standard-panel",
+      "uuid": "46bd30c6-4449-4f5d-8cf5-a0a8008a7048",
       "label": "Standard Panel",
       "documentationUrl": "https://spectrum.adobe.com/page/standard-panel/"
     },
     {
       "id": "status-light",
+      "uuid": "5bf82d20-6ebe-491d-9987-4d558d40df05",
       "label": "Status Light",
       "documentationUrl": "https://spectrum.adobe.com/page/status-light/"
     },
     {
       "id": "steplist",
+      "uuid": "94ae0df5-98f8-4e73-bcd9-d8590a2163fb",
       "label": "Steplist",
       "documentationUrl": "https://spectrum.adobe.com/page/steplist/"
     },
     {
       "id": "swatch",
+      "uuid": "2fc01e39-94f1-4317-8ed1-3b8f8460db9c",
       "label": "Swatch",
       "documentationUrl": "https://spectrum.adobe.com/page/swatch/"
     },
     {
       "id": "swatch-group",
+      "uuid": "6bc95367-3324-48f9-a181-d8ace0e3d5a6",
       "label": "Swatch Group",
       "documentationUrl": "https://spectrum.adobe.com/page/swatch-group/"
     },
     {
       "id": "switch",
+      "uuid": "4f676d31-c298-4dc8-be05-546bc7f5f0f5",
       "label": "Switch",
       "documentationUrl": "https://spectrum.adobe.com/page/switch/"
     },
     {
       "id": "table",
+      "uuid": "27c64b3e-1898-4156-980d-62c51d9180bd",
       "label": "Table",
       "documentationUrl": "https://spectrum.adobe.com/page/table/"
     },
     {
       "id": "tabs",
+      "uuid": "56ce2f34-230d-40ab-a9d7-cddcb1bc3865",
       "label": "Tabs",
       "documentationUrl": "https://spectrum.adobe.com/page/tabs/"
     },
     {
       "id": "tag",
+      "uuid": "7c64e7eb-8acf-4b7c-ba0a-190d50d64c2a",
       "label": "Tag",
       "documentationUrl": "https://spectrum.adobe.com/page/tag/"
     },
     {
       "id": "tag-field",
+      "uuid": "de4b0290-ee4f-4588-9606-45a38dc85b68",
       "label": "Tag Field",
       "documentationUrl": "https://spectrum.adobe.com/page/tag-field/"
     },
     {
       "id": "tag-group",
+      "uuid": "15025a7c-2beb-429c-844e-c065b8c200a8",
       "label": "Tag Group",
       "documentationUrl": "https://spectrum.adobe.com/page/tag-group/"
     },
     {
       "id": "takeover-dialog",
+      "uuid": "4e368f55-b4a9-4133-8346-0dae67a43ccf",
       "label": "Takeover Dialog",
       "documentationUrl": "https://spectrum.adobe.com/page/takeover-dialog/"
     },
     {
       "id": "text-area",
+      "uuid": "d69347e8-f9f5-476c-9fe5-4a6cf932c8f0",
       "label": "Text Area",
       "documentationUrl": "https://spectrum.adobe.com/page/text-area/"
     },
     {
       "id": "text-field",
+      "uuid": "89b742f3-9fcc-4e53-b2ec-ea67238cf23a",
       "label": "Text Field",
       "documentationUrl": "https://spectrum.adobe.com/page/text-field/"
     },
     {
       "id": "thumbnail",
+      "uuid": "bac62f30-ffb5-4ee8-9ad9-47b712477889",
       "label": "Thumbnail",
       "documentationUrl": "https://spectrum.adobe.com/page/thumbnail/"
     },
     {
       "id": "time-field",
+      "uuid": "aa5bc385-e8f9-4317-9c3b-56e56ac67c81",
       "label": "Time Field",
       "documentationUrl": "https://spectrum.adobe.com/page/time-field/"
     },
     {
       "id": "title",
+      "uuid": "00a743d6-ff23-4140-8db8-8989da1ce347",
       "label": "Title",
       "documentationUrl": "https://spectrum.adobe.com/page/title/"
     },
     {
       "id": "toast",
+      "uuid": "a8a1e76c-0818-497f-b27f-0722a65a7d60",
       "label": "Toast",
       "documentationUrl": "https://spectrum.adobe.com/page/toast/"
     },
     {
       "id": "tooltip",
+      "uuid": "4eef5ad1-c65d-4678-8e4e-0220f8f6d368",
       "label": "Tooltip",
       "documentationUrl": "https://spectrum.adobe.com/page/tooltip/"
     },
     {
       "id": "tray",
+      "uuid": "354cc9f4-5229-4bf9-b13c-1651dd55d41e",
       "label": "Tray",
       "documentationUrl": "https://spectrum.adobe.com/page/tray/"
     },
     {
       "id": "tree-view",
+      "uuid": "39c86539-e0fa-456b-963e-55c82e30277a",
       "label": "Tree View",
       "documentationUrl": "https://spectrum.adobe.com/page/tree-view/"
     },
     {
       "id": "triple-calendar",
+      "uuid": "e466828f-b948-4db8-897f-52a891579e48",
       "label": "Triple Calendar",
       "documentationUrl": "https://spectrum.adobe.com/page/triple-calendar/"
     },
     {
       "id": "user-card",
+      "uuid": "c3feb125-2ff2-4651-9a4e-bf126a255983",
       "label": "User Card",
       "documentationUrl": "https://spectrum.adobe.com/page/user-card/"
     }

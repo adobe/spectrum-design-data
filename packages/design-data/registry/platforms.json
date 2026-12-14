@@ -5,30 +5,35 @@
   "values": [
     {
       "id": "desktop",
+      "uuid": "380e62b3-e7f9-4ead-83b7-dbf88fa196a5",
       "label": "Desktop",
       "description": "Desktop platform (macOS, Windows, Linux)",
       "usedIn": ["tokens"]
     },
     {
       "id": "mobile",
+      "uuid": "3883f98a-c04f-4f75-bfe1-d8543924b2e5",
       "label": "Mobile",
       "description": "Mobile platform (iOS, Android)",
       "usedIn": ["tokens"]
     },
     {
       "id": "web",
+      "uuid": "b86b4b76-fbb9-45d5-ac63-f93cd68400ae",
       "label": "Web",
       "description": "Web browsers",
       "usedIn": ["tokens"]
     },
     {
       "id": "ios",
+      "uuid": "0ffa7a01-dc91-4d00-9fd2-f96fd4417377",
       "label": "iOS",
       "description": "Apple iOS mobile platform",
       "usedIn": ["tokens"]
     },
     {
       "id": "android",
+      "uuid": "98a98cbd-9b5d-4f05-ae1a-5308ecd6c981",
       "label": "Android",
       "description": "Google Android mobile platform",
       "usedIn": ["tokens"]

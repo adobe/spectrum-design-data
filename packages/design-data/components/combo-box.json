@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/combo-box.json",
   "specVersion": "1.0.0-draft",
   "name": "combo-box",
+  "uuid": "d1f11a11-ae72-460c-9878-bbbe9c6645b7",
   "displayName": "Combo box",
   "description": "Combo boxes combine a text entry with a picker menu, allowing users to filter longer lists to only the selections matching a query.",
   "meta": {

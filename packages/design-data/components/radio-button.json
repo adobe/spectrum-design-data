@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/radio-button.json",
   "specVersion": "1.0.0-draft",
   "name": "radio-button",
+  "uuid": "a776c360-20cf-4cab-aceb-4ccfa6f9beec",
   "displayName": "Radio button",
   "description": "Radio buttons allow users to select a single option from a list of mutually exclusive options.",
   "meta": {

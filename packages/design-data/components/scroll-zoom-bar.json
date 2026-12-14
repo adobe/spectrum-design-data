@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/scroll-zoom-bar.json",
   "specVersion": "1.0.0-draft",
   "name": "scroll-zoom-bar",
+  "uuid": "edf9032b-da52-4ba7-a084-df53f59e182b",
   "displayName": "Scroll-zoom bar",
   "description": "Primarily for usage in timelines, a scroll-zoom bar lets a user scroll or zoom with the same control.",
   "meta": {

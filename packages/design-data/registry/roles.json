@@ -5,11 +5,13 @@
   "values": [
     {
       "id": "container",
+      "uuid": "84150b01-8d71-43b0-add9-3c5e27800005",
       "label": "Container",
       "description": "The outer, container-level object in a nesting relationship (e.g. an action button or picker)"
     },
     {
       "id": "control",
+      "uuid": "d2d5bbcf-5e0b-4c84-8adf-5aff6cba64ac",
       "label": "Control",
       "description": "The inner, nested control object in a nesting relationship (e.g. a checkbox's control box), sized smaller than its container to create a visually balanced gap"
     }

@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/tag.json",
   "specVersion": "1.0.0-draft",
   "name": "tag",
+  "uuid": "e292fa0a-45cf-4edd-a67b-acf1c6594dbd",
   "displayName": "Tag",
   "description": "Tags allow users to categorize content. They can represent keywords or people, and are grouped to describe an item or a search request.",
   "meta": {

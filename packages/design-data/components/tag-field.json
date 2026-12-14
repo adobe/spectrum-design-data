@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/tag-field.json",
   "specVersion": "1.0.0-draft",
   "name": "tag-field",
+  "uuid": "38a0f068-d961-417d-8357-16db01151c3f",
   "displayName": "Tag field",
   "description": "A tag field is an input field that allows users to enter and manage tags.",
   "meta": {

@@ -5,6 +5,7 @@
   "values": [
     {
       "id": "checked",
+      "uuid": "c26b6184-a2bb-4781-8d49-f883cc588bbd",
       "label": "Checked",
       "description": "Whether a control is checked. Derived from `isSelected`, and for a tri-state control also `isIndeterminate` (first matching value wins; Checkbox is the worked example).",
       "source": "state-group",
@@ -13,6 +14,7 @@
     },
     {
       "id": "disabled",
+      "uuid": "d7f8a344-659a-4aa7-95b3-c583945ef726",
       "label": "Disabled",
       "description": "Whether the control ignores all interaction and focus.",
       "source": "state-group",
@@ -22,6 +24,7 @@
     },
     {
       "id": "removable",
+      "uuid": "b37b51c3-b8de-435e-a4ab-ae2ebb24bce4",
       "label": "Removable",
       "description": "Whether the item shows a control that removes it. Derived from `isRemovable`.",
       "source": "state-group",
@@ -30,6 +33,7 @@
     },
     {
       "id": "hasValue",
+      "uuid": "8563b683-773b-4376-8ad9-7320b6b1f63b",
       "label": "Has value",
       "description": "Whether a text input holds a value: `false` while `value` is unset, null or an empty string, else `true`. A contract writes it as an any-of list plus `otherwise` (spec/behavior-contract.md, Text inputs), which a recipe cannot select.",
       "source": "state-group",
@@ -38,6 +42,7 @@
     },
     {
       "id": "invalid",
+      "uuid": "c9fb7441-ca5c-4544-8ab3-4b5e7d7af6fe",
       "label": "Invalid",
       "description": "Whether a text input shows an invalid state. Derived from `isError` (a later change adds validation rules to the derivation); `true` always wins. Drives `aria-invalid` and which message the help text shows.",
       "source": "state-group",
@@ -46,6 +51,7 @@
     },
     {
       "id": "hasHelpText",
+      "uuid": "63ae858a-51a0-4732-b723-34e4890008c8",
       "label": "Has help text",
       "description": "Whether `helpText` holds text: `false` while it is unset, null or empty, else `true`. A contract writes it as an any-of list plus `otherwise`, which a recipe cannot select.",
       "source": "state-group",
@@ -54,6 +60,7 @@
     },
     {
       "id": "hasErrorMessage",
+      "uuid": "fcf6b777-0847-4e49-90ca-7b129e0d3477",
       "label": "Has error message",
       "description": "Whether `errorMessage` holds text: `false` while it is unset, null or empty, else `true`. A contract writes it as an any-of list plus `otherwise`, which a recipe cannot select.",
       "source": "state-group",
@@ -62,6 +69,7 @@
     },
     {
       "id": "hasSelection",
+      "uuid": "790a4874-981b-479b-8704-01cb77a9ecbf",
       "label": "Has selection",
       "description": "Whether the collection a control acts on has selected items: `false` while the selected item count is unset, null, false or 0, else `true`. A contract writes it as an any-of list plus `otherwise`, which a recipe cannot select.",
       "source": "state-group",
@@ -70,6 +78,7 @@
     },
     {
       "id": "readOnly",
+      "uuid": "c9273e46-92a7-44f4-8abc-7556f18b9d4f",
       "label": "Read only",
       "description": "Whether the control keeps focus and announces its state but ignores activation.",
       "source": "state-group",
@@ -78,6 +87,7 @@
     },
     {
       "id": "orientation",
+      "uuid": "f41197fb-4d0c-4642-bc5e-ee56f36ec1fb",
       "label": "Orientation",
       "description": "Whether a group lays its items out horizontally or vertically. Derived from `orientation`.",
       "source": "state-group",
@@ -86,6 +96,7 @@
     },
     {
       "id": "arrowOrder",
+      "uuid": "3db7ce77-56c2-42a4-a6c0-6f87719365f4",
       "label": "Arrow order",
       "description": "Whether a group's Left and Right arrows swap: `mirrored` only when the group is horizontal and `direction` is `rtl`, else `natural`. Up and Down never swap.",
       "source": "state-group",
@@ -94,6 +105,7 @@
     },
     {
       "id": "selected",
+      "uuid": "21a7211e-7d29-40da-9d75-c04a37945393",
       "label": "Selected",
       "description": "Whether a pressable control or an item of a group is selected (aria-pressed on a toggle button, aria-selected on a tab). Derived from `isSelected`.",
       "source": "state-group",
@@ -102,6 +114,7 @@
     },
     {
       "id": "selection",
+      "uuid": "c627a694-b9fe-4f9a-8446-f27d0ce2c41d",
       "label": "Selection",
       "description": "How a group of items is chosen: `none` (selection is off), `single` or `multiple`. Derived from `enableSelection` and `selectionMode` (first matching value wins).",
       "source": "state-group",
@@ -110,6 +123,7 @@
     },
     {
       "id": "allowsEmpty",
+      "uuid": "b54c2711-8e78-4894-a0c0-66247c8c436e",
       "label": "Allows empty",
       "description": "Whether a group may have no item chosen. Derived from `allowsEmptySelection`.",
       "source": "state-group",
@@ -118,6 +132,7 @@
     },
     {
       "id": "followsFocus",
+      "uuid": "bc1ae70c-1941-4dca-93e8-21df54621261",
       "label": "Follows focus",
       "description": "Whether moving focus with the arrow keys also selects the item. Derived from `keyboardActivation`: `true` for `automatic`, `false` for `manual`.",
       "source": "state-group",
@@ -126,6 +141,7 @@
     },
     {
       "id": "pending",
+      "uuid": "40046a07-431e-4f4b-bb3f-884e1fa195e8",
       "label": "Pending",
       "description": "Whether the control is waiting on work and ignores presses. Derived from `isPending`.",
       "source": "state-group",
@@ -134,6 +150,7 @@
     },
     {
       "id": "current",
+      "uuid": "e2b4a810-c8a5-43d4-8cd3-4184206b6947",
       "label": "Current",
       "description": "Whether a collection item is the current one (aria-current): the current location in side navigation, the current page in breadcrumbs. Derived from `isSelected` or `isCurrent`, whichever the component declares.",
       "source": "state-group",
@@ -142,6 +159,7 @@
     },
     {
       "id": "sortDirection",
+      "uuid": "ab802dd8-7c20-444b-b09e-4daa0928e36d",
       "label": "Sort direction",
       "description": "How a sortable column is ordered (aria-sort): `ascending`, `descending` or `none` (the default). Derived from `sortDirection`.",
       "source": "state-group",
@@ -150,6 +168,7 @@
     },
     {
       "id": "expanded",
+      "uuid": "a4c437da-1e15-4ef0-a5f3-7d43423ee42c",
       "label": "Expanded",
       "description": "Whether a disclosure item shows its content (aria-expanded). Derived from `isExpanded`.",
       "source": "state-group",
@@ -158,6 +177,7 @@
     },
     {
       "id": "expansion",
+      "uuid": "9845b84d-a8d7-48a2-80c9-0d5b5d8c81c6",
       "label": "Expansion",
       "description": "Whether a group of disclosure items lets one item or several be expanded at once. Derived from `isMultiple`.",
       "source": "state-group",
@@ -166,6 +186,7 @@
     },
     {
       "id": "stepState",
+      "uuid": "346bec9b-31ca-4c43-a849-7fafd908f309",
       "label": "Step state",
       "description": "Where a step stands in a step list: `completed` (completed default or hover), `current` or `incomplete`. Derived from `stepState`.",
       "source": "state-group",
@@ -174,6 +195,7 @@
     },
     {
       "id": "open",
+      "uuid": "ee191e9c-3845-4a1a-8f92-78950e6814d9",
       "label": "Open",
       "description": "Whether the tooltip is showing. Derived from `isOpen`. The trigger carries `aria-describedby` pointing at the tooltip exactly while this is `true`.",
       "source": "state-group",
@@ -182,6 +204,7 @@
     },
     {
       "id": "hovered",
+      "uuid": "0962f8dc-8f27-4f16-b9f4-c4f64ae600bb",
       "label": "Hovered",
       "description": "Whether a pointer is over the control.",
       "source": "interaction",
@@ -191,6 +214,7 @@
     },
     {
       "id": "pressed",
+      "uuid": "21bca648-9679-43ec-aad3-fd0661c67ad2",
       "label": "Pressed",
       "description": "Whether a press is in progress on the control.",
       "source": "interaction",
@@ -199,6 +223,7 @@
     },
     {
       "id": "focusVisible",
+      "uuid": "1f113499-b183-4619-9553-aa57d2e7539a",
       "label": "Focus visible",
       "description": "Whether focus is shown, which is when it arrived by keyboard.",
       "source": "interaction",
@@ -208,6 +233,7 @@
     },
     {
       "id": "dismissible",
+      "uuid": "90b74338-cb99-48d0-b801-61b3c7c767c4",
       "label": "Dismissible",
       "description": "Whether the user can dismiss the component. Derived from `isDismissible`.",
       "source": "state-group",
@@ -216,6 +242,7 @@
     },
     {
       "id": "autoDismissible",
+      "uuid": "2ca36b3b-6762-4ae5-93a5-0f6c665595d4",
       "label": "Auto-dismissible",
       "description": "Whether the component closes itself when its timer ends (the `timeout` intent). Derived from `isAutoDismissible`.",
       "source": "state-group",
@@ -224,6 +251,7 @@
     },
     {
       "id": "politeness",
+      "uuid": "a96bc66c-fe02-48ad-a141-6d31b4c25d12",
       "label": "Live-region politeness",
       "description": "How assistive technology announces a feedback message: `assertive` for the `negative` variant, `polite` for every other variant. Derived from `variant`; a contract writes it with `otherwise`, which a recipe cannot select.",
       "source": "state-group",
@@ -232,6 +260,7 @@
     },
     {
       "id": "liveRole",
+      "uuid": "6704a65c-762e-4f66-b09b-a6542b109c15",
       "label": "Live-region role",
       "description": "The ARIA role of a feedback message: `alert` for the `negative` variant, `status` for every other variant. Derived from `variant`; a contract writes it with `otherwise`, which a recipe cannot select. It moves with `politeness`; both exist because `semantics` exposes one attribute per facet.",
       "source": "state-group",
@@ -240,6 +269,7 @@
     },
     {
       "id": "menuTrigger",
+      "uuid": "a74adcb0-d5ce-453b-922a-7eb3711f4a2c",
       "label": "Menu trigger",
       "description": "What opens a combo box's popup list: `input` (typing), `focus` (also when the field takes the focus) or `manual` (only an explicit open, ArrowDown or ArrowUp). Derived from `menuTrigger`; a contract writes it with `order: first match wins` so an unset value reads as `input`.",
       "source": "state-group",
@@ -248,6 +278,7 @@
     },
     {
       "id": "overflow",
+      "uuid": "2107b216-0964-4402-aead-6fbe73d9be5a",
       "label": "Overflow",
       "description": "How a group handles more items than fit: `wrap` lays them out on further lines, `collapse` moves the extra ones into an overflow menu. Derived from `overflowMode`; anything but `collapse` reads as `wrap`.",
       "source": "state-group",

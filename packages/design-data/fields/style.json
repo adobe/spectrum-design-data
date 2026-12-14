@@ -2,6 +2,7 @@
   "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/field.schema.json",
   "specVersion": "1.0.0-draft",
   "name": "style",
+  "uuid": "8e0f7878-b08d-4139-9167-7095e5b3f34c",
   "description": "Typographic style of a typography token (e.g. italic, oblique). Corresponds to the CSS font-style axis. Normal style is omitted (default).",
   "kind": "semantic",
   "registry": "packages/design-data/registry/typography-styles.json",

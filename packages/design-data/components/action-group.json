@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/action-group.json",
   "specVersion": "1.0.0-draft",
   "name": "action-group",
+  "uuid": "cd417c2e-9dc9-486d-a8ae-835dae60aba6",
   "displayName": "Action group",
   "description": "An action group is a grouping of action buttons that are related to each other.",
   "meta": {

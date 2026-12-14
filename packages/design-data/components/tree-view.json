@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/tree-view.json",
   "specVersion": "1.0.0-draft",
   "name": "tree-view",
+  "uuid": "c10425d5-d5a3-4b3d-9d65-e79659da1a7b",
   "displayName": "Tree view",
   "description": "A tree view provides users with a way to navigate nested hierarchical information.",
   "meta": {

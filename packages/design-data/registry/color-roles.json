@@ -5,41 +5,49 @@
   "values": [
     {
       "id": "primary",
+      "uuid": "fa93688b-848b-4cd4-983a-37dc8e78cf63",
       "label": "Primary",
       "description": "Primary color role — the main foreground color for an element"
     },
     {
       "id": "background",
+      "uuid": "25ef8ab5-1196-4674-a25d-99fc1c4922ec",
       "label": "Background",
       "description": "Background color role — fill or surface color behind an element"
     },
     {
       "id": "neutral",
+      "uuid": "90d11dec-6aba-4028-af7f-f7d8098c20d0",
       "label": "Neutral",
       "description": "Neutral semantic color role, distinct from a specific hue"
     },
     {
       "id": "accent",
+      "uuid": "0173708b-5fe1-49f6-b3f0-2bcd8b96f24d",
       "label": "Accent",
       "description": "Accent semantic color role"
     },
     {
       "id": "informative",
+      "uuid": "61c0cbc1-ea47-4997-bf52-8e8dacf64bbc",
       "label": "Informative",
       "description": "Informative semantic color role"
     },
     {
       "id": "negative",
+      "uuid": "65764991-0cfe-457d-a3d6-e61fbc0519b7",
       "label": "Negative",
       "description": "Negative/destructive semantic color role"
     },
     {
       "id": "notice",
+      "uuid": "5d0e3440-410a-4cd9-812f-9caeca8782cb",
       "label": "Notice",
       "description": "Notice/attention semantic color role"
     },
     {
       "id": "positive",
+      "uuid": "199afffd-a8a2-432d-8de6-09ee49670a53",
       "label": "Positive",
       "description": "Positive/affirmative semantic color role"
     }

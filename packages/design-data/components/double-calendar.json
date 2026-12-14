@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/double-calendar.json",
   "specVersion": "1.0.0-draft",
   "name": "double-calendar",
+  "uuid": "98213bcf-cd3b-441b-90e8-b758dad4694f",
   "displayName": "Double calendar",
   "description": "A date-picker calendar variant displaying two consecutive months.",
   "meta": {

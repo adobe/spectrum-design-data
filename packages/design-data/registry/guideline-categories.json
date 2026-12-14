@@ -5,21 +5,25 @@
   "values": [
     {
       "id": "designing",
+      "uuid": "68cfd7b7-e359-400b-bb8c-62a613bfdd15",
       "label": "Designing",
       "description": "Guidance on designing with the system"
     },
     {
       "id": "fundamentals",
+      "uuid": "22e147ed-d36a-481a-8933-adda78194433",
       "label": "Fundamentals",
       "description": "Foundational concepts and principles"
     },
     {
       "id": "developing",
+      "uuid": "81d7576d-2f88-4481-81f7-29b7e7537a49",
       "label": "Developing",
       "description": "Guidance on building with the system"
     },
     {
       "id": "support",
+      "uuid": "6555ab8c-c0a2-492a-a11b-e85f15164679",
       "label": "Support",
       "description": "Support and process pages"
     }

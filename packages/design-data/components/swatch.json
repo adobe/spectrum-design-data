@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/swatch.json",
   "specVersion": "1.0.0-draft",
   "name": "swatch",
+  "uuid": "800ca7bf-8255-46bd-9a76-597977cd4820",
   "displayName": "Swatch",
   "description": "A swatch shows a small sample of a fill — such as a color, gradient, texture, or material — that is intended to be applied to an object.",
   "meta": {

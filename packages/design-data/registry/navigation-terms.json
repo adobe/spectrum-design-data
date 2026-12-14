@@ -5,6 +5,7 @@
   "values": [
     {
       "id": "side-navigation",
+      "uuid": "05bcf309-f8b9-42eb-b37e-6c3bc422018d",
       "label": "Side Navigation",
       "aliases": ["side nav", "sidebar navigation"],
       "description": "A navigation panel typically positioned on the left side of an application",
@@ -36,6 +37,7 @@
     },
     {
       "id": "side-navigation-item",
+      "uuid": "0aea3ef2-59af-4efa-a3eb-6d6f7736d3dc",
       "label": "Side Navigation Item",
       "aliases": ["side nav item"],
       "description": "An individual item within side navigation",
@@ -67,6 +69,7 @@
     },
     {
       "id": "header",
+      "uuid": "4a5a1d86-5723-48e9-8fcb-9b7b05e16613",
       "label": "Header",
       "aliases": ["app header", "top bar"],
       "description": "The top bar of an application frame",
@@ -98,6 +101,7 @@
     },
     {
       "id": "header-navigation-item",
+      "uuid": "a0ac284f-05cd-452c-9e39-15920ef84b58",
       "label": "Header Navigation Item",
       "description": "An individual navigation item within the header",
       "usedIn": ["component-schemas", "anatomy"],
@@ -128,6 +132,7 @@
     },
     {
       "id": "navigation-item",
+      "uuid": "14c380fa-bdef-44f1-94ab-64a62621d275",
       "label": "Navigation Item",
       "aliases": ["nav item"],
       "description": "A generic term for clickable navigation elements",
@@ -162,6 +167,7 @@
     },
     {
       "id": "drag-area",
+      "uuid": "63959775-cba6-4f1b-9472-b83fecfbb7ad",
       "label": "Drag Area",
       "description": "An area that can be dragged to resize the side navigation panel",
       "usedIn": ["component-schemas", "anatomy"],
@@ -204,6 +210,7 @@
     },
     {
       "id": "state-control",
+      "uuid": "3da662ca-cafe-41dc-81cf-5c21442bfde1",
       "label": "State Control",
       "aliases": ["hamburger icon", "menu toggle"],
       "description": "A control to show/hide side navigation labels or minimize/maximize the panel",

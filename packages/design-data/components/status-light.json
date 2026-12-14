@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/status-light.json",
   "specVersion": "1.0.0-draft",
   "name": "status-light",
+  "uuid": "eda19f14-275b-4a48-a226-1dc8e8ec08c2",
   "displayName": "Status light",
   "description": "Status lights describe the condition of an entity. They can be used to convey semantic meaning, such as statuses and categories.",
   "meta": {
