@@ -1,5 +1,3 @@
 {
-  "errors": [
-    { "message_pattern": "\"op\" must be \"replace\"" }
-  ]
+  "errors": [{ "message_pattern": "\"op\" must be \"replace\"" }]
 }

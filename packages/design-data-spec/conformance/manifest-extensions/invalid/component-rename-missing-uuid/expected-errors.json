@@ -1,6 +1,3 @@
 {
-  "errors": [
-    { "message_pattern": "op rename" },
-    { "message_pattern": "uuid" }
-  ]
+  "errors": [{ "message_pattern": "op rename" }, { "message_pattern": "uuid" }]
 }

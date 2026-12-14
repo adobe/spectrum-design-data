@@ -117,7 +117,7 @@ Each override object **MUST** include enough information to identify a target to
 
 #### Application order
 
-**NORMATIVE:** An implementation **MUST** apply a manifest in this order: `include`, then `includeNames`, then `exclude`, then `overrides` (an entry's `value`, `$ref` and `name` together, entries in file order), then `extensions` tokens. The `extensions` registry terms are applied before all of these. Overrides apply before the other `extensions` and the platform records that follow them: components, implementations, visuals, platform extensions, relationships and deviations. Overrides therefore see only tokens that survived `include`, `includeNames` and `exclude`, and a token removed by `exclude` is not restored by an override that targets it.
+**NORMATIVE:** An implementation **MUST** apply a manifest in this order: `include`, then `includeNames`, then `exclude`, then component renames ([renaming a component](#renaming-a-component)), then `overrides` (an entry's `value`, `$ref` and `name` together, entries in file order), then `extensions` tokens. The `extensions` registry terms are applied before all of these. Overrides apply before the other `extensions` and the platform records that follow them: components, implementations, visuals, platform extensions, relationships and deviations. Overrides therefore see only tokens that survived `include`, `includeNames` and `exclude`, under the names a component rename left, and a token removed by `exclude` is not restored by an override that targets it.
 
 **NORMATIVE:** An `overrides` entry whose target matches no token at that point has no effect. A validator **SHOULD** report it as a warning (SPEC-132 `manifest-override-matches-a-token`), most often a target that `exclude` or `includeNames` removed.
 
@@ -184,7 +184,7 @@ On an `extensions/*` file, `reason` and `basis` belong to the manifest's entry, 
 
 **NORMATIVE:** A tool that **writes** a manifest (an authoring tool, a promote or demote command) **MUST** emit `reason` on every entry it adds, and `basis` on every `overrides[]` entry. A validator **MUST NOT** fail a manifest only because an existing entry has no `reason`: manifests written before this form existed stay valid. The schema keeps `reason` optional for that reason; the requirement is on writers, and it becomes a validator error when `specVersion` reaches 1.0.0.
 
-**NORMATIVE:** A manifest states an **end state**, not a history. Applying the same manifest twice gives the same dataset, and file order does not change the result. An entry's identity is **(kind, target identity)**: a token by `uuid`, a relationship by `uuid`, other records by name. Two entries for one target in one manifest are reported as `MANIFEST-012`: a warning while `specVersion` is below 1.0.0, an error from 1.0.0. Two entries are for one target when they name the same target string, or when each resolves to the same single record (a `uuid` and a legacy name for the same token). A query that matches many tokens plus a more specific entry inside it are two decisions, not a duplicate.
+**NORMATIVE:** A manifest states an **end state**, not a history. Applying the same manifest twice gives the same dataset, and file order does not change the result. An entry's identity is **(kind, target identity)**: a token by `uuid`, a relationship by `uuid`, a component by `uuid` (a `replace` entry by the `uuid` the foundation holds under its `name`, or by its `name` when the foundation has none), other records by name. Two entries for one target in one manifest are reported as `MANIFEST-012`: a warning while `specVersion` is below 1.0.0, an error from 1.0.0. Two entries are for one target when they name the same target string, or when each resolves to the same single record (a `uuid` and a legacy name for the same token). A query that matches many tokens plus a more specific entry inside it are two decisions, not a duplicate.
 
 #### Replacing a foundation record
 
@@ -200,15 +200,52 @@ An `extensions/components/`, `extensions/mode-sets/` or `extensions/fields/` ent
 }
 ```
 
-**NORMATIVE:** `op: "replace"` belongs to the manifest's entry, not to the record, like `reason` and `basis`. A loader **MUST** accept it on a `components/`, `fields/` or `mode-sets/` entry, validate the record against the foundation schema with `op` removed, and **MUST NOT** keep `op` on the stored record. `replace` is the only `op` a `components/` or `fields/` entry may carry; any other value is a manifest error. On a `mode-sets/` entry `replace` is a whole-set add/replace, ordered with the entries that have no `op` (before `addMode`, `removeMode`, `setDefault` and `remove`).
+**NORMATIVE:** `op: "replace"` belongs to the manifest's entry, not to the record, like `reason` and `basis`. A loader **MUST** accept it on a `components/`, `fields/` or `mode-sets/` entry, validate the record against the foundation schema with `op` removed, and **MUST NOT** keep `op` on the stored record. `replace` is the only `op` a `fields/` entry may carry, and `replace` and [`rename`](#renaming-a-component) the only ones a `components/` entry may; any other value is a manifest error. On a `mode-sets/` entry `replace` is a whole-set add/replace, ordered with the entries that have no `op` (before `addMode`, `removeMode`, `setDefault` and `remove`).
 
 **NORMATIVE:** A validator **MUST** report `MANIFEST-016` for an entry in `extensions/components/`, `extensions/mode-sets/` or `extensions/fields/` whose `name` is a foundation record's name and that does not carry `op: "replace"`. It is a warning while `specVersion` is below 1.0.0 and an **error from `specVersion` 1.0.0**. The entry still applies as before (it replaces the record). An entry with `op: "replace"` replaces the record and is not reported. An entry whose `name` the foundation does not have is a new record and needs no `op`.
 
 **NORMATIVE:** `op: "replace"` on an entry whose `name` the foundation does not have replaces nothing, so the entry is added as a new record; a validator **MUST** report `MANIFEST-016` as a warning (the likely cause is a misspelt name). It stays a warning at 1.0.0.
 
-**NORMATIVE:** Matching is by `name`. An entry that carries the `uuid` of a foundation record under a different `name` is a rename, which this revision does not support: a validator **MUST** report `MANIFEST-016` as a warning, and the entry is added as a new record. A manifest author **MUST NOT** rely on a rename until a later revision defines one.
+**NORMATIVE:** Matching is by `name`. A mode set or field entry that carries the `uuid` of a foundation record under a different `name` is a rename, which this revision does not support for those categories: a validator **MUST** report `MANIFEST-016` as a warning, and the entry is added as a new record. A manifest author **MUST NOT** rely on a rename of a mode set or a field until a later revision defines one. A component entry that carries a foundation component's `uuid` under another name without `op: "rename"` is the same warning, and its message points at [`op: "rename"`](#renaming-a-component).
 
 **NORMATIVE:** A validator that holds no record of a category (a host that loaded no components, mode sets or fields) **MUST NOT** report the unknown-name warning for that category, since it cannot tell an unknown name from an unloaded catalog.
+
+#### Renaming a component
+
+An `extensions/components/` entry with `"op": "rename"` renames a foundation component for this platform. It names the component **by `uuid`** (the identity a rename keeps) and holds the new `name`, and it holds no other part of the record:
+
+```json
+{
+  "op": "rename",
+  "uuid": "0b67ab36-5674-4aea-95f6-953758d5d9d3",
+  "name": "pill-button",
+  "basis": { "name": "button" },
+  "reason": "the platform ships this component as pill-button"
+}
+```
+
+The only fields are `op`, `uuid`, `name`, `basis` and `reason`; any other field is a manifest error. `name` follows the component name pattern (`^[a-z][a-z0-9-]*$`). `op`, `basis` and `reason` belong to the manifest's entry, not to a record. A rename entry is not validated against the component schema, because it is not a component record.
+
+**NORMATIVE:** An implementation **MUST** apply every component rename in one pass after `include`, `includeNames` and `exclude` and before `overrides`, and before it applies the other `extensions` (a component entry that adds or replaces, `implementations`, `visuals`, `platformExtensions`, `componentAliases`). The pass **MUST** work on the applied graph only: the foundation records on disk, and any cache of them, are not changed. A manifest therefore names renamed components by their **new** names in the rest of its `extensions`, and an `overrides[]` entry that targets a token of a renamed component by its legacy name uses the name the rename left (a `uuid` target is unaffected).
+
+**NORMATIVE:** The renamed component keeps its `uuid` and every other field, holds the new `name`, and sits at the **platform** layer. Every place the old name was used **MUST** follow, so no record of the applied graph still names the component by its old name:
+
+| Where                 | What changes                                                                                   |
+| --------------------- | ---------------------------------------------------------------------------------------------- |
+| components            | the record's `name`; `anatomy[].component`, `slots[].demo[].component` and `slots[].accepts[]` |
+| visuals and behaviors | the recipe's or contract's `component`, and a contract's `composes.*.component`                |
+| relationships         | `scope.component`                                                                              |
+| tokens                | `name.component`; the token's key too, when its key is its own legacy name                     |
+
+**NORMATIVE:** A pinned `legacyKey` **MUST NOT** change. A relationship's `legacyKey`, and a token name object's `legacyKey`, keep the value they hold, so legacy output stays stable when a platform renames a component. A token key derived from the name (no pin) is derived from the new name, as in [renaming a token](#renaming-a-token). A tool **MUST NOT** rewrite a pin to follow a rename.
+
+**NORMATIVE:** A rename **MUST** name a `uuid` that a foundation component holds. An entry whose `uuid` no foundation component has, and an entry that names a foundation component that has no `uuid` (such a component cannot be renamed), is an error. A rename whose new name another component already has (a foundation component the manifest does not rename, a component the manifest adds or replaces, or the new name of another rename) is an error, and so are two renames of one component. A swap of two components' names is allowed: the check is made against the end state. All of these are reported as `MANIFEST-013` and the manifest does not apply. A rename to the name the component already has changes nothing and is reported as `MANIFEST-010`.
+
+**NORMATIVE:** One entry per component: a rename plus a `replace` of the same component (the same `uuid`, or the old name), and two `replace` entries of one name, are reported as `MANIFEST-012`. `basis.name`, when present, is the old name; it is checked against the foundation component found by `uuid` (`MANIFEST-011`).
+
+**NORMATIVE:** A host that holds no components (a dataset loaded from tokens only, as the WebAssembly `Dataset.fromTokens`) cannot tell an unknown `uuid` from an unloaded catalog, so it skips the pass and reports no error for it. The entry is never added as a component.
+
+Renaming a mode set, a mode, a field or a registry term is not defined yet. `op: "rename"` on a `fields/` or `mode-sets/` entry is an error.
 
 The severity switch at `specVersion` 1.0.0 (here and for `MANIFEST-012`) takes effect once the manifest schema accepts a `specVersion` of 1.0.0; today it requires `1.0.0-draft`.
 

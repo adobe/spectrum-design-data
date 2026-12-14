@@ -1,1 +1,6 @@
-{ "$id": "https://example.com/components/pill-button", "name": "pill-button", "displayName": "Pill", "meta": { "category": "actions", "documentationUrl": "https://example.com" } }
+{
+  "$id": "https://example.com/components/pill-button",
+  "name": "pill-button",
+  "displayName": "Pill",
+  "meta": { "category": "actions", "documentationUrl": "https://example.com" }
+}
