@@ -175,6 +175,25 @@ mod tests {
     }
 
     #[test]
+    fn foundation_behavior_fields_are_color_scoped() {
+        for field in ["renderingBehavior", "modeBehavior"] {
+            let ok = make_token(
+                "https://example.com/schemas/token-types/color.json",
+                json!({ "property": "color", field: "x" }),
+            );
+            assert!(diagnostics_for_rule(&ok, "SPEC-042").is_empty());
+            let bad = make_token(
+                "https://example.com/schemas/token-types/font-weight.json",
+                json!({ "property": "font-weight", field: "x" }),
+            );
+            let diags = diagnostics_for_rule(&bad, "SPEC-042");
+            assert_eq!(diags.len(), 1);
+            assert!(diags[0].message.contains(field));
+            assert!(diags[0].message.contains("color-scoped"));
+        }
+    }
+
+    #[test]
     fn weight_on_font_weight_token_no_warning() {
         let g = make_token(
             "https://example.com/schemas/token-types/font-weight.json",
