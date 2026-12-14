@@ -1,5 +1,6 @@
 ---
 "@adobe/design-data": minor
+"@adobe/design-data-wasm": patch
 ---
 
 Give every component, field, mode set, mode and registry term a stable `uuid`.
