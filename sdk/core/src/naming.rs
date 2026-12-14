@@ -409,7 +409,7 @@ pub fn extract_legacy_key_in(
         let from = name.get("from").and_then(|v| v.as_str());
         let to = name.get("to").and_then(|v| v.as_str());
         if let (Some(f), Some(t)) = (from, to) {
-            let catalog = crate::registry::FieldCatalog::embedded();
+            let catalog = registry.fields();
             let mut parts: Vec<String> = Vec::new();
 
             for entry in catalog.entries_by_position() {
@@ -446,8 +446,8 @@ pub fn extract_legacy_key_in(
                     }
                     continue;
                 }
-                if let Some(v) = name.get(entry.name).and_then(|v| v.as_str()) {
-                    let expanded = registry.token_name(entry.name, v).unwrap_or(v);
+                if let Some(v) = name.get(entry.name.as_str()).and_then(|v| v.as_str()) {
+                    let expanded = registry.token_name(&entry.name, v).unwrap_or(v);
                     parts.push(expanded.to_string());
                 }
             }
@@ -538,20 +538,20 @@ pub fn format_structured_name_in(
         return Some(s.to_string());
     }
     let name = name_val.as_object()?;
-    let catalog = crate::registry::FieldCatalog::embedded();
+    let catalog = registry.fields();
     let property = name.get("property").and_then(Value::as_str);
     let mut segments: Vec<String> = Vec::new();
     for entry in catalog.entries_by_position() {
-        if MODE_SET_FIELDS.contains(&entry.name) {
+        if MODE_SET_FIELDS.contains(&entry.name.as_str()) {
             continue;
         }
-        match name.get(entry.name) {
+        match name.get(entry.name.as_str()) {
             Some(Value::String(v)) => {
-                segments.push(registry.token_name(entry.name, v).unwrap_or(v).to_string());
+                segments.push(registry.token_name(&entry.name, v).unwrap_or(v).to_string());
             }
             Some(Value::Array(items)) => {
                 for v in items.iter().filter_map(Value::as_str) {
-                    segments.push(registry.token_name(entry.name, v).unwrap_or(v).to_string());
+                    segments.push(registry.token_name(&entry.name, v).unwrap_or(v).to_string());
                 }
             }
             Some(Value::Number(n)) => {
@@ -662,7 +662,7 @@ fn general_domain_key(
     name: &Map<String, Value>,
     config: Option<&FormattingConfig>,
 ) -> Option<String> {
-    let catalog = crate::registry::FieldCatalog::embedded();
+    let catalog = registry.fields();
     let abbreviations = config.and_then(|c| c.abbreviations.as_ref());
     let abbreviate = |value: &str| -> String {
         abbreviations

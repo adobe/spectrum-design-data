@@ -2337,10 +2337,16 @@ fn run_resolve(
                     } else if let Some(r) = winner.raw.get("$ref") {
                         println!("Alias:     {r}");
                     }
-                    println!("Tier:      {}", token_tier::effective(winner));
+                    println!(
+                        "Tier:      {}",
+                        token_tier::effective(graph.registry().fields(), winner)
+                    );
                     println!(
                         "Purpose:   {}",
-                        purpose_summary(&specificity::specificity(winner))
+                        purpose_summary(&specificity::specificity(
+                            graph.registry().fields(),
+                            winner
+                        ))
                     );
                     println!("File:      {}", winner.file.display());
                     println!("Index:     {}", winner.index);
@@ -4091,10 +4097,13 @@ fn run_query(
                     println!("  {name}");
                     println!("    UUID:    {uuid}");
                     println!("    Schema:  {schema}");
-                    println!("    Tier:    {}", token_tier::effective(t));
+                    println!(
+                        "    Tier:    {}",
+                        token_tier::effective(graph.registry().fields(), t)
+                    );
                     println!(
                         "    Purpose: {}",
-                        purpose_summary(&specificity::specificity(t))
+                        purpose_summary(&specificity::specificity(graph.registry().fields(), t))
                     );
                     println!("    File:    {}", t.file.display());
                     println!();

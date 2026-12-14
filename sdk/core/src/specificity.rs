@@ -61,13 +61,12 @@ impl Specificity {
 }
 
 /// [`specificity_raw`] for a token record.
-pub fn specificity(record: &TokenRecord) -> Specificity {
-    specificity_raw(&record.raw)
+pub fn specificity(catalog: &FieldCatalog, record: &TokenRecord) -> Specificity {
+    specificity_raw(catalog, &record.raw)
 }
 
 /// Specificity from a token's source JSON.
-pub fn specificity_raw(raw: &Value) -> Specificity {
-    let catalog = FieldCatalog::embedded();
+pub fn specificity_raw(catalog: &FieldCatalog, raw: &Value) -> Specificity {
     let mut purpose: Vec<(u32, String)> = raw
         .get("name")
         .and_then(|v| v.as_object())
@@ -75,15 +74,14 @@ pub fn specificity_raw(raw: &Value) -> Specificity {
             name.keys()
                 .filter_map(|k| {
                     let entry = catalog.get(k)?;
-                    (entry.implies_token_tier == Some("semantic"))
-                        .then(|| (entry.position, k.clone()))
+                    (entry.implies_tier() == Some("semantic")).then(|| (entry.position, k.clone()))
                 })
                 .collect()
         })
         .unwrap_or_default();
     purpose.sort();
     Specificity {
-        tier: token_tier::effective_raw(raw).to_string(),
+        tier: token_tier::effective_raw(catalog, raw).to_string(),
         purpose_fields: purpose.into_iter().map(|(_, k)| k).collect(),
     }
 }
@@ -157,10 +155,10 @@ fn identity_fields(graph: &TokenGraph, raw: &Value) -> Option<Fields> {
     )
 }
 
-fn is_refining(field: &str) -> bool {
-    FieldCatalog::embedded()
+fn is_refining(catalog: &FieldCatalog, field: &str) -> bool {
+    catalog
         .get(field)
-        .and_then(|e| e.implies_token_tier)
+        .and_then(|e| e.implies_tier())
         .is_some_and(|t| t == "semantic" || t == "component")
 }
 
@@ -289,7 +287,8 @@ fn find_by_fields<'a>(graph: &'a TokenGraph, reference: &str) -> Option<&'a Toke
 /// Same-property tokens narrower or broader than `token`, at most `limit` of each, closest first.
 /// Deprecated tokens are left out.
 pub fn refinements(graph: &TokenGraph, token: &TokenRecord, limit: usize) -> Refinements {
-    let spec = specificity(token);
+    let catalog = graph.registry().fields();
+    let spec = specificity(catalog, token);
     let mut out = Refinements {
         token: display(token),
         specificity: spec,
@@ -350,7 +349,7 @@ pub fn refinements(graph: &TokenGraph, token: &TokenRecord, limit: usize) -> Ref
         } else {
             continue;
         };
-        if !delta.iter().any(|(k, _)| is_refining(k)) {
+        if !delta.iter().any(|(k, _)| is_refining(catalog, k)) {
             continue;
         }
         let first = recs[0];
@@ -366,7 +365,7 @@ pub fn refinements(graph: &TokenGraph, token: &TokenRecord, limit: usize) -> Ref
                 .iter()
                 .map(|(k, v)| ((*k).clone(), (*v).clone()))
                 .collect(),
-            specificity: specificity(first),
+            specificity: specificity(catalog, first),
             value_match,
             differing_modes,
         };
@@ -432,28 +431,40 @@ mod tests {
 
     #[test]
     fn counts_purpose_fields_in_catalog_order() {
-        let s = specificity_raw(&json!({
-            "name": { "state": ["hover"], "property": "color", "colorRole": "accent", "object": "background" },
-            "$ref": "x"
-        }));
+        let s = specificity_raw(
+            FieldCatalog::embedded(),
+            &json!({
+                "name": { "state": ["hover"], "property": "color", "colorRole": "accent", "object": "background" },
+                "$ref": "x"
+            }),
+        );
         assert_eq!(s.tier, "semantic");
         assert_eq!(s.purpose_fields.len(), 3);
         assert_eq!(s.rank(), (1, 3));
-        let prim = specificity_raw(&json!({
-            "name": { "property": "color", "colorFamily": "blue", "scaleIndex": 100 }, "value": "#00f"
-        }));
+        let prim = specificity_raw(
+            FieldCatalog::embedded(),
+            &json!({
+                "name": { "property": "color", "colorFamily": "blue", "scaleIndex": 100 }, "value": "#00f"
+            }),
+        );
         assert_eq!(prim.rank(), (0, 0));
         assert!(prim.rank() < s.rank());
     }
 
     #[test]
     fn tier_outranks_purpose_count() {
-        let component = specificity_raw(&json!({
-            "name": { "component": "button", "property": "gap" }, "value": "1px"
-        }));
-        let semantic = specificity_raw(&json!({
-            "name": { "colorRole": "a", "object": "b", "state": ["c"], "property": "color" }, "$ref": "x"
-        }));
+        let component = specificity_raw(
+            FieldCatalog::embedded(),
+            &json!({
+                "name": { "component": "button", "property": "gap" }, "value": "1px"
+            }),
+        );
+        let semantic = specificity_raw(
+            FieldCatalog::embedded(),
+            &json!({
+                "name": { "colorRole": "a", "object": "b", "state": ["c"], "property": "color" }, "$ref": "x"
+            }),
+        );
         assert!(component.rank() > semantic.rank());
     }
 

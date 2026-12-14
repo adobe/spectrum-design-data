@@ -27,13 +27,13 @@ pub fn explicit(record: &TokenRecord) -> Option<&str> {
 }
 
 /// The tier derived from the token's name fields and value, ignoring any `tokenTier`.
-pub fn derive(record: &TokenRecord) -> &'static str {
-    derive_raw(&record.raw)
+pub fn derive(catalog: &FieldCatalog, record: &TokenRecord) -> &'static str {
+    derive_raw(catalog, &record.raw)
 }
 
 /// The explicit tier when declared, otherwise the derived one.
-pub fn effective(record: &TokenRecord) -> &str {
-    effective_raw(&record.raw)
+pub fn effective<'a>(catalog: &FieldCatalog, record: &'a TokenRecord) -> &'a str {
+    effective_raw(catalog, &record.raw)
 }
 
 /// [`explicit`] for a token's source JSON.
@@ -42,14 +42,13 @@ pub fn explicit_raw(raw: &Value) -> Option<&str> {
 }
 
 /// [`derive`] for a token's source JSON.
-pub fn derive_raw(raw: &Value) -> &'static str {
-    let catalog = FieldCatalog::embedded();
+pub fn derive_raw(catalog: &FieldCatalog, raw: &Value) -> &'static str {
     let implied = |tier: &str| {
         raw.get("name")
             .and_then(|v| v.as_object())
             .is_some_and(|name| {
                 name.keys()
-                    .any(|k| catalog.get(k).and_then(|e| e.implies_token_tier) == Some(tier))
+                    .any(|k| catalog.get(k).and_then(|e| e.implies_tier()) == Some(tier))
             })
     };
     let is_alias = raw
@@ -65,8 +64,8 @@ pub fn derive_raw(raw: &Value) -> &'static str {
 }
 
 /// [`effective`] for a token's source JSON.
-pub fn effective_raw(raw: &Value) -> &str {
-    explicit_raw(raw).unwrap_or_else(|| derive_raw(raw))
+pub fn effective_raw<'a>(catalog: &FieldCatalog, raw: &'a Value) -> &'a str {
+    explicit_raw(raw).unwrap_or_else(|| derive_raw(catalog, raw))
 }
 
 /// Where the effective tier comes from: `"declared"` (a `tokenTier` override) or `"derived"`.

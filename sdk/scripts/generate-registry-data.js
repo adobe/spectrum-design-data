@@ -255,7 +255,7 @@ for (const d of allFieldsSorted) {
   const tiers = d.allowedTokenTiers
     ? `Some(&[${d.allowedTokenTiers.map((t) => `"${t}"`).join(", ")}])`
     : "None";
-  generated += `        FieldCatalogEntry { name: "${d.name}", position: ${pos}, validation: ${validation}, scope: ${scope}, required: ${d.required}, has_registry: ${d.registry != null}, value_type: "${valueType}", exclude_from_legacy_key: ${d.excludeFromLegacyKey === true}, allowed_token_tiers: ${tiers}, implies_token_tier: ${implies} },\n`;
+  generated += `        FieldCatalogEntry::embedded_entry("${d.name}", ${pos}, ${validation}, ${scope}, ${d.required}, ${d.registry != null}, "${valueType}", ${d.excludeFromLegacyKey === true}, ${tiers}, ${implies}),\n`;
 }
 generated += `    ]\n}\n`;
 

@@ -224,9 +224,11 @@ pub fn build_value_fields(rows: &[ValueRowDto]) -> serde_json::Map<String, serde
 /// (unexpected) are appended after all catalog-positioned fields.
 /// Numeric fields (`value_type == "integer"`, e.g. `scaleIndex`) are emitted
 /// as JSON numbers rather than strings.
-pub fn build_name_object(property: &str, name_fields: &[NameFieldDto]) -> serde_json::Value {
-    let catalog = crate::registry::FieldCatalog::embedded();
-
+pub fn build_name_object(
+    catalog: &crate::registry::FieldCatalog,
+    property: &str,
+    name_fields: &[NameFieldDto],
+) -> serde_json::Value {
     // Collect (position, key, json_value) tuples; property is merged in-line so
     // it lands at its catalog position (6) rather than always first.
     let prop_pos = catalog.get("property").map(|e| e.position).unwrap_or(6);
@@ -242,7 +244,7 @@ pub fn build_name_object(property: &str, name_fields: &[NameFieldDto]) -> serde_
     for field in name_fields {
         let entry = catalog.get(&field.key);
         let pos = entry.map(|e| e.position).unwrap_or(u32::MAX);
-        let value_type = entry.map(|e| e.value_type).unwrap_or("string");
+        let value_type = entry.map_or("string", |e| e.value_type.as_str());
         let json_value = if value_type == "integer" {
             if let Ok(n) = field.value.parse::<i64>() {
                 serde_json::Value::Number(n.into())
@@ -412,7 +414,11 @@ mod tests {
 
     #[test]
     fn build_name_object_property_only() {
-        let name = build_name_object("background-color", &[]);
+        let name = build_name_object(
+            crate::registry::FieldCatalog::embedded(),
+            "background-color",
+            &[],
+        );
         let obj = name.as_object().unwrap();
         assert_eq!(obj["property"], "background-color");
         assert_eq!(obj.len(), 1);
@@ -421,6 +427,7 @@ mod tests {
     #[test]
     fn build_name_object_includes_name_fields() {
         let name = build_name_object(
+            crate::registry::FieldCatalog::embedded(),
             "background-color",
             &[NameFieldDto {
                 key: "variant".into(),
@@ -437,6 +444,7 @@ mod tests {
         // variant (pos 0) and size (pos 9) should both come before property (pos 6)…
         // wait: size=9 > property=6, so order is: variant(0), property(6), size(9).
         let name = build_name_object(
+            crate::registry::FieldCatalog::embedded(),
             "background-color",
             &[
                 NameFieldDto {
@@ -465,6 +473,7 @@ mod tests {
     fn build_name_object_emits_numeric_field_as_json_number() {
         // scaleIndex (valueType "integer") should be a JSON number, not a string.
         let name = build_name_object(
+            crate::registry::FieldCatalog::embedded(),
             "background-color",
             &[NameFieldDto {
                 key: "scaleIndex".into(),
