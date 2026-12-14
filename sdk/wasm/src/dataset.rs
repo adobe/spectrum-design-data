@@ -611,7 +611,10 @@ impl Dataset {
     pub fn query(&self, filter_expr: &str) -> Result<TokenResultArray, JsValue> {
         let filter = query::parse(filter_expr).map_err(to_js_error)?;
         let records = query::filter(&self.graph, &filter);
-        let results: Vec<TokenResult> = records.iter().map(|r| TokenResult::from(*r)).collect();
+        let results: Vec<TokenResult> = records
+            .iter()
+            .map(|r| TokenResult::new(self.graph.registry().fields(), r))
+            .collect();
         Ok(TokenResultArray::new(results))
     }
 
@@ -763,7 +766,7 @@ impl Dataset {
             })
             .collect();
         Ok(Some(ResolveResult {
-            token: TokenResult::from(&winner.record),
+            token: TokenResult::new(self.graph.registry().fields(), &winner.record),
             specificity: winner.specificity,
             deprecated: winner.deprecated,
             deprecated_in: winner

@@ -35,7 +35,7 @@ impl ValidationRule for Rule {
             .values()
             .filter_map(|record| {
                 let declared = explicit(record)?;
-                let derived = derive(record);
+                let derived = derive(ctx.registry.fields(), record);
                 (declared != derived).then(|| Diagnostic {
                     file: record.file.clone(),
                     token: Some(record.name.clone()),
@@ -101,27 +101,31 @@ mod tests {
             g.tokens.values().next().unwrap().clone()
         };
         assert_eq!(
-            derive(&rec(
-                json!({ "name": { "component": "tabs", "state": "hover" }, "value": "1px" })
-            )),
+            derive(
+                crate::registry::FieldCatalog::embedded(),
+                &rec(json!({ "name": { "component": "tabs", "state": "hover" }, "value": "1px" }))
+            ),
             "component"
         );
         assert_eq!(
-            derive(&rec(
-                json!({ "name": { "property": "gap" }, "value": "{other}" })
-            )),
+            derive(
+                crate::registry::FieldCatalog::embedded(),
+                &rec(json!({ "name": { "property": "gap" }, "value": "{other}" }))
+            ),
             "semantic"
         );
         assert_eq!(
-            derive(&rec(
-                json!({ "name": { "icon": "ui", "property": "size" }, "value": "1px" })
-            )),
+            derive(
+                crate::registry::FieldCatalog::embedded(),
+                &rec(json!({ "name": { "icon": "ui", "property": "size" }, "value": "1px" }))
+            ),
             "semantic"
         );
         assert_eq!(
-            derive(&rec(
-                json!({ "name": { "property": "gap", "scaleIndex": 100 }, "value": "1px" })
-            )),
+            derive(
+                crate::registry::FieldCatalog::embedded(),
+                &rec(json!({ "name": { "property": "gap", "scaleIndex": 100 }, "value": "1px" }))
+            ),
             "primitive"
         );
     }

@@ -324,7 +324,7 @@ pub fn validate_classification(
 
         // SPEC-042: domain-scoped field on an incompatible token schema.
         // Skipped if no schema has been chosen yet.
-        if let (Some(field_scope), Some(schema)) = (entry.scope, schema_url) {
+        if let (Some(field_scope), Some(schema)) = (entry.scope.as_deref(), schema_url) {
             if let Some(token_domain) = schema_domain(schema) {
                 if token_domain != field_scope {
                     diagnostics.push(FieldDiagnostic {
@@ -359,11 +359,11 @@ pub fn step_classification(
     let mut session =
         get_session(session_id).ok_or_else(|| format!("session not found: {session_id}"))?;
 
-    let catalog = FieldCatalog::embedded();
     let (registry, registry_warnings) =
         RegistryData::for_tokens_root(Path::new(&session.dataset_path));
     crate::graph::report_registry_warnings(&registry_warnings);
     let registry = &*registry;
+    let catalog = registry.fields();
     let schema_url = session.wizard.schema_url.as_deref();
 
     let diagnostics =
@@ -429,7 +429,15 @@ pub fn commit_session(
         .to_string();
 
     let wizard = &session.wizard;
-    let token = build_token_value(wizard, &input.schema_url, &input.rationale, &spec_version);
+    let (data, data_warnings) = RegistryData::for_tokens_root(Path::new(&session.dataset_path));
+    crate::graph::report_registry_warnings(&data_warnings);
+    let token = build_token_value(
+        wizard,
+        data.fields(),
+        &input.schema_url,
+        &input.rationale,
+        &spec_version,
+    );
 
     let rationale_opt = if input.rationale.is_empty() {
         None
@@ -462,6 +470,7 @@ pub fn commit_session(
 /// keyed by each row's first-dimension mode value (recursively for deeper combos).
 fn build_token_value(
     wizard: &WizardDraft,
+    catalog: &FieldCatalog,
     schema_url: &str,
     rationale: &str,
     spec_version: &str,
@@ -476,6 +485,7 @@ fn build_token_value(
     obj.insert(
         "name".into(),
         crate::authoring::draft::build_name_object(
+            catalog,
             &wizard.classification.property,
             &wizard.classification.name_fields,
         ),
@@ -790,6 +800,7 @@ mod tests {
         };
         let token = build_token_value(
             &wizard,
+            FieldCatalog::embedded(),
             "https://example.com/schema.json",
             "because",
             "1.0.0-draft",

@@ -443,9 +443,12 @@ impl From<design_data_core::suggest::SuggestionResult> for SuggestResult {
     }
 }
 
-impl From<&design_data_core::graph::TokenRecord> for TokenResult {
-    fn from(r: &design_data_core::graph::TokenRecord) -> Self {
-        let spec = design_data_core::specificity::specificity(r);
+impl TokenResult {
+    pub(crate) fn new(
+        catalog: &design_data_core::registry::FieldCatalog,
+        r: &design_data_core::graph::TokenRecord,
+    ) -> Self {
+        let spec = design_data_core::specificity::specificity(catalog, r);
         Self {
             name: r.name.clone(),
             raw: r.raw.clone(),
@@ -457,7 +460,7 @@ impl From<&design_data_core::graph::TokenRecord> for TokenResult {
                 .raw
                 .get("name")
                 .and_then(design_data_core::naming::extract_legacy_key),
-            tier: design_data_core::token_tier::effective(r).to_string(),
+            tier: design_data_core::token_tier::effective(catalog, r).to_string(),
             tier_source: design_data_core::token_tier::source_raw(&r.raw).to_string(),
             purpose_fields: spec.purpose_fields.clone(),
             purpose_count: spec.purpose_fields.len(),

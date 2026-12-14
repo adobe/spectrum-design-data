@@ -35,6 +35,14 @@ fn cache_hit_carries_the_dataset_registry() {
         let e = e.unwrap();
         std::fs::copy(e.path(), reg.join(e.file_name())).unwrap();
     }
+    let fields = tmp.path().join("fields");
+    std::fs::create_dir_all(&fields).unwrap();
+    let repo_fields = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../packages/design-data/fields");
+    for e in std::fs::read_dir(repo_fields).unwrap() {
+        let e = e.unwrap();
+        std::fs::copy(e.path(), fields.join(e.file_name())).unwrap();
+    }
     // Miss: builds from JSON and writes the cache.
     let first = TokenGraph::open_cached(&tokens).unwrap();
     assert!(!first
@@ -61,9 +69,17 @@ fn cache_hit_carries_the_dataset_registry() {
         }
     }
     std::fs::write(&p, serde_json::to_string(&v).unwrap()).unwrap();
+    // Likewise for fields/: a field added after the cache was built is read on the hit.
+    assert!(first.registry().fields().get("zzrole").is_none());
+    std::fs::write(
+        fields.join("zzrole.json"),
+        r#"{"name":"zzrole","validation":"none","serialization":{"position":50},"impliesTokenTier":"semantic"}"#,
+    )
+    .unwrap();
     let hit = TokenGraph::open_cached(&tokens).unwrap();
     std::env::remove_var("DESIGN_DATA_CACHE_DIR");
     assert!(hit.registry().for_field("size").unwrap().contains("zz-new"));
+    assert!(hit.registry().fields().get("zzrole").is_some());
     // The legacy-name index follows the dataset registry on a hit, as it does on a cold load.
     assert!(hit.resolve_alias_key("add-ZZ-size-100").is_some());
     assert!(hit.resolve_alias_key("add-icon-size-100").is_none());

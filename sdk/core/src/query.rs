@@ -16,6 +16,7 @@
 use std::collections::HashMap;
 
 use crate::graph::{TokenGraph, TokenRecord};
+use crate::registry::FieldCatalog;
 use crate::CoreError;
 
 // ── Allowed keys (per spec) ─────────────────────────────────────────────────
@@ -284,23 +285,29 @@ pub fn filter<'a>(graph: &'a TokenGraph, expr: &TokenFilter) -> Vec<&'a TokenRec
     } else {
         ComponentBindings::default()
     };
+    let catalog = graph.registry().fields();
     let mut results: Vec<&TokenRecord> = graph
         .tokens
         .values()
-        .filter(|t| matches_expr(&t.raw, &expr.expr, &bindings))
+        .filter(|t| matches_expr(catalog, &t.raw, &expr.expr, &bindings))
         .collect();
     results.sort_by(|a, b| a.name.cmp(&b.name));
     results
 }
 
 /// Evaluate a filter expression against a token's raw JSON.
-fn matches_expr(raw: &serde_json::Value, expr: &FilterExpr, bindings: &ComponentBindings) -> bool {
+fn matches_expr(
+    catalog: &FieldCatalog,
+    raw: &serde_json::Value,
+    expr: &FilterExpr,
+    bindings: &ComponentBindings,
+) -> bool {
     match expr {
         FilterExpr::All => true,
         FilterExpr::Or(alternatives) => alternatives.iter().any(|and_group| {
             and_group
                 .iter()
-                .all(|cond| matches_condition(raw, cond, bindings))
+                .all(|cond| matches_condition(catalog, raw, cond, bindings))
         }),
     }
 }
@@ -312,6 +319,7 @@ fn matches_expr(raw: &serde_json::Value, expr: &FilterExpr, bindings: &Component
 /// if *no* value matches — this is also correct for the single-value case, and
 /// for a missing field (empty list): `Eq` → false, `NotEq` → true.
 fn matches_condition(
+    catalog: &FieldCatalog,
     raw: &serde_json::Value,
     cond: &Condition,
     bindings: &ComponentBindings,
@@ -319,7 +327,7 @@ fn matches_condition(
     let values = if cond.key == "component" {
         bindings.components(raw)
     } else {
-        resolve_key(raw, &cond.key)
+        resolve_key(catalog, raw, &cond.key)
     };
     let any_match = values.iter().any(|v| glob_match(&cond.value, v));
 
@@ -353,7 +361,7 @@ impl ComponentBindings {
 
     /// Components a token belongs to: its own `name.component` plus CTR bindings.
     pub fn components(&self, raw: &serde_json::Value) -> Vec<String> {
-        let mut out = resolve_key(raw, "component");
+        let mut out = resolve_field(raw, "component");
         for key in ["uuid", "conceptId"] {
             if let Some(extra) = raw
                 .get(key)
@@ -374,7 +382,7 @@ impl ComponentBindings {
 /// Match a name-object field using the same scalar/array and glob semantics as
 /// query filters.
 pub fn matches_name_field(raw: &serde_json::Value, key: &str, pattern: &str) -> bool {
-    resolve_key(raw, key)
+    resolve_field(raw, key)
         .iter()
         .any(|value| glob_match(pattern, value))
 }
@@ -384,10 +392,19 @@ pub fn matches_name_field(raw: &serde_json::Value, key: &str, pattern: &str) -> 
 /// Most name-object fields are a single string. `state` (Proposal 006) is an
 /// ordered array of atomic ids — handled generically here so any array-valued
 /// field resolves to each of its elements.
-pub(crate) fn resolve_key(raw: &serde_json::Value, key: &str) -> Vec<String> {
+pub(crate) fn resolve_key(
+    catalog: &FieldCatalog,
+    raw: &serde_json::Value,
+    key: &str,
+) -> Vec<String> {
     if key == "tier" {
-        return vec![crate::token_tier::effective_raw(raw).to_string()];
+        return vec![crate::token_tier::effective_raw(catalog, raw).to_string()];
     }
+    resolve_field(raw, key)
+}
+
+/// [`resolve_key`] for every key but the derived `tier`, which needs a field catalog.
+pub(crate) fn resolve_field(raw: &serde_json::Value, key: &str) -> Vec<String> {
     let field = if key == "uuid" {
         raw.get("uuid")
     } else if key == "$schema" {
@@ -466,10 +483,11 @@ impl TokenIndex {
         let mut index = TokenIndex::default();
         for (graph_key, token) in &graph.tokens {
             for key in ALLOWED_KEYS {
+                // `tier` is the only key that needs a field catalog, and it is scan-only.
                 if SCAN_ONLY_KEYS.contains(key) {
                     continue;
                 }
-                for value in resolve_key(&token.raw, key) {
+                for value in resolve_field(&token.raw, key) {
                     index.insert(key, &value, graph_key);
                 }
             }
@@ -520,8 +538,9 @@ impl TokenIndex {
 /// querying repeatedly across fields.
 pub fn build_index(graph: &TokenGraph, key: &str) -> HashMap<String, Vec<String>> {
     let mut index: HashMap<String, Vec<String>> = HashMap::new();
+    let catalog = graph.registry().fields();
     for (graph_key, token) in &graph.tokens {
-        for value in resolve_key(&token.raw, key) {
+        for value in resolve_key(catalog, &token.raw, key) {
             index.entry(value).or_default().push(graph_key.clone());
         }
     }
@@ -545,9 +564,10 @@ pub fn facet_counts(
     field: &str,
 ) -> Vec<(String, usize)> {
     let records = filter_with_index(graph, index, expr);
+    let catalog = graph.registry().fields();
     let mut counts: HashMap<String, usize> = HashMap::new();
     for rec in records {
-        for value in resolve_key(&rec.raw, field) {
+        for value in resolve_key(catalog, &rec.raw, field) {
             *counts.entry(value).or_insert(0) += 1;
         }
     }
@@ -668,7 +688,11 @@ mod tests {
     fn a_numeric_name_field_resolves_as_decimal_text() {
         let raw = serde_json::json!({"name": {"scaleIndex": 500}});
         assert_eq!(
-            super::resolve_key(&raw, "scaleIndex"),
+            super::resolve_key(
+                crate::registry::FieldCatalog::embedded(),
+                &raw,
+                "scaleIndex"
+            ),
             vec!["500".to_string()]
         );
     }
