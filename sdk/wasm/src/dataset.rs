@@ -347,10 +347,11 @@ impl Dataset {
     }
 
     /// Diff the foundation (this dataset, with no platform applied) against the foundation
-    /// with `manifest` applied, as data: `{ base, head, diff: { changes, resolved }, diagnostics }`,
+    /// with `manifest` applied, as data: `{ base, head, diff: { changes, resolved }, diagnostics, error? }`,
     /// the same document as `design-data platform diff --json`. Each change names the manifest
     /// entries behind it in `provenance`. The dataset is not modified. A manifest that cannot be
-    /// applied returns `diagnostics` and `error` (no `diff`), as `applyPlatformChecked` does.
+    /// applied returns `diagnostics` and `error` (no `diff`); `error` is absent when the manifest
+    /// applies, as in `applyPlatformChecked`.
     ///
     /// `manifest` and `pin` are as for `diagnoseManifest`.
     #[wasm_bindgen(js_name = "diffPlatform")]

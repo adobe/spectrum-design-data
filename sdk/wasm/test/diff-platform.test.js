@@ -54,7 +54,7 @@ test("an override is a change attributed to its manifest entry", (t) => {
   );
   t.is(r.base, "foundation");
   t.is(r.head, "fixture");
-  t.is(r.error, null);
+  t.is(r.error, undefined);
   t.is(r.diff.changes.length, 1);
   const c = r.diff.changes[0];
   t.is(c.change, "updated");
@@ -67,7 +67,7 @@ test("an override is a change attributed to its manifest entry", (t) => {
 
 test("an exclude removes the token and names the exclude entry", (t) => {
   const r = diffOf(manifest({ exclude: ["property=color"] }));
-  t.is(r.error, null);
+  t.is(r.error, undefined);
   const removed = r.diff.changes.filter((c) => c.change === "removed");
   t.is(removed.length, 1);
   t.is(removed[0].id, "u-btn-fg");
@@ -81,14 +81,14 @@ test("a manifest that cannot be applied returns structured diagnostics, not a th
       extensions: { relationships: [{ op: "remove", target: "zzz" }] },
     }),
   );
-  t.is(r.diff, null);
+  t.is(r.diff, undefined);
   t.truthy(r.error);
   t.deepEqual(
     r.diagnostics.map((d) => d.code),
     ["SPEC-082"],
   );
   const r2 = diffOf(["not", "an", "object"]);
-  t.is(r2.diff, null);
+  t.is(r2.diff, undefined);
   t.is(r2.diagnostics[0].code, "SPEC-082");
 });
 
@@ -107,12 +107,28 @@ test("an applied manifest with an error finding still diffs and carries the find
       },
     }),
   );
-  t.is(r.error, null);
+  t.is(r.error, undefined);
   t.deepEqual(
     r.diagnostics.map((d) => d.code),
     ["MANIFEST-008"],
   );
   t.true(r.diff.changes.length > 0);
+});
+
+test("pin: a foundationVersion that differs from the pin is a MANIFEST-002 error and still diffs", (t) => {
+  const m = manifest({ overrides: [{ target: "u-btn-bg", value: "#bbb" }] });
+  const ds = foundation();
+  const bad = ds.diffPlatform(m, "2.0.0");
+  const ok = ds.diffPlatform(m, "1.0.0");
+  ds.free();
+  t.deepEqual(
+    bad.diagnostics.map((d) => [d.code, d.severity]),
+    [["MANIFEST-002", "error"]],
+  );
+  t.is(bad.error, undefined);
+  t.is(bad.diff.changes.length, 1);
+  t.deepEqual(ok.diagnostics, []);
+  t.is(ok.diff.changes.length, 1);
 });
 
 test("the dataset is unchanged and a second call gives the same diff", (t) => {
@@ -129,7 +145,7 @@ test("a dataset with a platform applied refuses the diff", (t) => {
   const ds = foundation();
   ds.applyPlatform(manifest({}));
   const r = ds.diffPlatform(manifest({}));
-  t.is(r.diff, null);
+  t.is(r.diff, undefined);
   t.is(r.diagnostics[0].code, "platform-applied");
   ds.free();
 });
@@ -140,6 +156,16 @@ const cli = [
     join(process.env.CARGO_TARGET_DIR, "debug/design-data"),
   join(repo, "sdk/target/debug/design-data"),
 ].find((p) => p && existsSync(p));
+
+// CI always has the CLI (`sdk-wasm:build` depends on `cache-build`, which compiles it): a missing
+// one fails there instead of skipping the parity tests.
+if (!cli && process.env.CI) {
+  test("the design-data CLI is available for the parity tests", (t) => {
+    t.fail(
+      "no design-data CLI found; set DESIGN_DATA_CLI or build sdk/target/debug/design-data",
+    );
+  });
+}
 
 for (const id of ["ios", "web-components"]) {
   (cli ? test : test.skip)(
@@ -155,7 +181,7 @@ for (const id of ["ios", "web-components"]) {
       const ds = Dataset.embedded();
       const r = ds.diffPlatform(loadPlatformManifest(repo, id));
       ds.free();
-      t.is(r.error, null);
+      t.is(r.error, undefined);
       t.true(r.diff.changes.length > 0);
       t.true(r.diff.changes.some((c) => c.provenance.length > 0));
       t.deepEqual({ base: r.base, head: r.head, diff: r.diff }, expected);

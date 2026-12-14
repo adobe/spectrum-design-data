@@ -589,14 +589,19 @@ pub struct PlatformDiffResult {
     /// The manifest's `platform` id (empty when it has none).
     pub head: String,
     /// `{ changes, resolved }` exactly as `design-data platform diff --json` prints under
-    /// `diff`; every change carries its `provenance` (manifest entry pointers). `null` when the
+    /// `diff`; every change carries its `provenance` (manifest entry pointers). Absent when the
     /// manifest could not be applied.
-    #[tsify(type = "unknown | null")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[tsify(
+        optional,
+        type = "{ changes: Record<string, unknown>[]; resolved: Record<string, unknown>[] }"
+    )]
     pub diff: Option<serde_json::Value>,
     /// What `diagnoseManifest` reports for this manifest.
     pub diagnostics: Vec<ManifestDiagnostic>,
-    /// `null` unless the manifest could not be applied; the dataset is unchanged.
-    #[tsify(type = "string | null")]
+    /// Set when the manifest could not be applied; the dataset is unchanged.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[tsify(optional)]
     pub error: Option<String>,
 }
 
