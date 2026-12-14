@@ -269,6 +269,10 @@ export function checkInventory(
         "authoring-pages.ts",
         "editor-picker-sources.ts",
         "presets.ts",
+        "reference-sheet.ts",
+        "agent-role-boundary.ts",
+        "styles-sheet-score.ts",
+        "home-hero-dots.ts",
       ].includes(file)
         ? { ...check, scope: "element", resources: "small" }
         : file === "analysis-packaged-reference.ts"
@@ -336,6 +340,33 @@ export function checkInventory(
       tokenLinkApprovals,
       "--write",
     ]),
+    // Age of the semantic tokens sheet copy, and the refresh (network, writes data).
+    {
+      ...tsx("reference-sheet-status", [
+        "scripts/reference-sheet.ts",
+        "--status",
+      ]),
+      scope: "element",
+      resources: "small",
+    },
+    tsx("reference-sheet-refresh", ["scripts/reference-sheet.ts", "--write"]),
+    // Generated Styles against the sheet's color tab; a progress report, not a gate.
+    {
+      ...tsx("styles-sheet-progress", ["scripts/styles-sheet-score.ts"]),
+      scope: "element",
+      resources: "heavy",
+    },
+    // Files a role trial changed outside that agent role's limits.
+    ...(["system-builder", "alignment-analyst"] as const).map(
+      (role): CheckCommand => ({
+        ...tsx(`agent-boundary-${role}`, [
+          "scripts/agent-role-boundary.ts",
+          role,
+        ]),
+        scope: "element",
+        resources: "small",
+      }),
+    ),
     {
       ...pnpm("production-build", [
         "vite",

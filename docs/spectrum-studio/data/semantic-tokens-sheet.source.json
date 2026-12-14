@@ -1,0 +1,75 @@
+{
+  "description": "Dated copy of the Spectrum Semantic Tokens Google Sheet. The sheet is the source of truth; this copy is evidence. Refresh with `pnpm sheet:refresh`.",
+  "spreadsheetId": "1NaKF4mY5h3Gz-NplRr_MsoN7gm9QoVUkbtRWKaJpNdo",
+  "url": "https://docs.google.com/spreadsheets/d/1NaKF4mY5h3Gz-NplRr_MsoN7gm9QoVUkbtRWKaJpNdo/edit",
+  "staleAfterDays": 14,
+  "fetchedAt": "2026-12-11T16:40:53.939Z",
+  "tabs": [
+    {
+      "name": "Taxonomy",
+      "gid": "862782649",
+      "file": "taxonomy.csv",
+      "use": "builder"
+    },
+    {
+      "name": "Layout",
+      "gid": "1319290746",
+      "file": "layout.csv",
+      "use": "builder"
+    },
+    {
+      "name": "Size",
+      "gid": "1534103555",
+      "file": "size.csv",
+      "use": "builder"
+    },
+    {
+      "name": "Color",
+      "gid": "939768459",
+      "file": "color.csv",
+      "use": "builder"
+    },
+    {
+      "name": "Color rules",
+      "gid": "2026694791",
+      "file": "color-rules.csv",
+      "use": "builder"
+    },
+    {
+      "name": "Typography",
+      "gid": "946217974",
+      "file": "typography.csv",
+      "use": "builder"
+    },
+    {
+      "name": "Object styles",
+      "gid": "125908648",
+      "file": "object-styles.csv",
+      "use": "builder"
+    },
+    {
+      "name": "Motion",
+      "gid": "726716795",
+      "file": "motion.csv",
+      "use": "builder"
+    },
+    {
+      "name": "Color [mapping]",
+      "gid": "272929182",
+      "file": "color-mapping.csv",
+      "use": "analyst"
+    },
+    {
+      "name": "Typography [mapping]",
+      "gid": "1584135098",
+      "file": "typography-mapping.csv",
+      "use": "analyst"
+    },
+    {
+      "name": "Object styles [mapping]",
+      "gid": "1935531586",
+      "file": "object-styles-mapping.csv",
+      "use": "analyst"
+    }
+  ]
+}

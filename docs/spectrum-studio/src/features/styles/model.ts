@@ -125,6 +125,12 @@ const record = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === "object" && !Array.isArray(value);
 const uuid = (value: unknown): value is string =>
   typeof value === "string" && taxonomyIdPattern.test(value);
+// Publication IDs may be formula-derived (version 8) or adopted from
+// design-data, so any RFC 9562 version is accepted.
+const anyUuidPattern =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+const anyUuid = (value: unknown): value is string =>
+  typeof value === "string" && anyUuidPattern.test(value);
 const binding = (value: unknown): value is StyleBinding =>
   record(value) &&
   ((typeof value.$ref === "string" && Object.keys(value).length === 1) ||
@@ -232,8 +238,8 @@ export function isStylesDocument(value: unknown): value is StylesDocument {
   const ids = new Set<string>();
   const publicationKeys = new Set<string>();
   const roleTermIds = new Set<string>();
-  const claim = (value: unknown) => {
-    if (!uuid(value) || ids.has(value)) return false;
+  const claim = (value: unknown, valid = uuid) => {
+    if (!valid(value) || ids.has(value)) return false;
     ids.add(value);
     return true;
   };
@@ -303,11 +309,11 @@ export function isStylesDocument(value: unknown): value is StylesDocument {
     value.publications.every((entry) => {
       if (
         !record(entry) ||
-        !claim(entry.id) ||
+        !claim(entry.id, anyUuid) ||
         !uuid(entry.recipeId) ||
         typeof entry.key !== "string" ||
         !record(entry.rows) ||
-        !Object.values(entry.rows).every(claim)
+        !Object.values(entry.rows).every((id) => claim(id, anyUuid))
       )
         return false;
       const key = JSON.stringify([entry.recipeId, entry.key]);

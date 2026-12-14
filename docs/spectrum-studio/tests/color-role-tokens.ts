@@ -12,6 +12,8 @@ import {
 import { ORDERED_CATEGORY_IDS } from "../src/features/taxonomy/orderedVocabulary";
 import { canonicalTaxonomyValue } from "../src/features/taxonomy/export";
 import { modeSelections } from "../src/features/modes/combinations";
+import { colorRolePublications } from "../src/features/styles/generation";
+import { isStylesDocument } from "../src/features/styles/model";
 
 const snapshot = createDefaultSnapshot();
 const styles = snapshot.styles!;
@@ -170,5 +172,103 @@ const rolesOnly = structuredClone(snapshot);
 rolesOnly.styles!.recipes = [];
 rolesOnly.styles!.publications = [];
 assert.equal(roleRows(build(rolesOnly)).length, before.length);
+
+// Saving every role step's current IDs changes no output.
+const roleIds = new Set(styles.colorRoles.map((role) => role.id));
+assert(isStylesDocument(snapshot.styles), "Shipped role IDs are valid.");
+// The shipped data already stores role IDs; drop them before saving new ones.
+const withoutRoleIds = () => {
+  const copy = structuredClone(snapshot);
+  copy.styles!.publications = copy.styles!.publications.filter(
+    (publication) => !roleIds.has(publication.recipeId),
+  );
+  return copy;
+};
+const resaved = withoutRoleIds();
+resaved.styles!.publications.push(
+  ...colorRolePublications(original.rows, roleIds, new Map()),
+);
+assert(isStylesDocument(resaved.styles));
+assert.deepEqual(build(resaved), original);
+
+// A design-data link replaces the step's concept ID and its default-mode row
+// ID; Styles that use the step alias the new row, and other steps keep theirs.
+const aliasedIds = new Set(original.rows.map((row) => row.token.$ref));
+const linked = before.find((row) => aliasedIds.has(row.token.uuid))!;
+assert(linked, "A Style uses an Accent step.");
+assert.deepEqual(linked.context, {}, "The first mode is the default mode.");
+const designData = {
+  conceptId: "0b6a7c2e-6f1d-4d8e-9a3b-2c5e7f9a1b4d",
+  defaultRowId: "5d2e8f1a-3c4b-4a6d-8e9f-1a2b3c4d5e6f",
+};
+const adopted = withoutRoleIds();
+adopted.styles!.publications.push(
+  ...colorRolePublications(
+    original.rows,
+    roleIds,
+    new Map([[linked.conceptId, designData]]),
+  ),
+);
+assert(isStylesDocument(adopted.styles));
+const adoptedOutput = build(adopted);
+assert.deepEqual(adoptedOutput.issues, []);
+const adoptedRoles = roleRows(adoptedOutput);
+const adoptedStep = adoptedRoles.find(
+  (row) => row.scaleIndex === linked.scaleIndex,
+)!;
+assert.equal(adoptedStep.conceptId, designData.conceptId);
+assert.equal(adoptedStep.token.uuid, designData.defaultRowId);
+assert.deepEqual(
+  adoptedRoles
+    .filter((row) => row !== adoptedStep)
+    .map((row) => [row.conceptId, row.token.uuid]),
+  before
+    .filter((row) => row.scaleIndex !== linked.scaleIndex)
+    .map((row) => [row.conceptId, row.token.uuid]),
+);
+const aliasing = original.rows.filter(
+  (row) => row.token.$ref === linked.token.uuid,
+);
+assert(aliasing.length, "A Style uses the linked role step.");
+for (const row of aliasing)
+  assert.equal(
+    adoptedOutput.rows.find((entry) => entry.token.uuid === row.token.uuid)
+      ?.token.$ref,
+    designData.defaultRowId,
+  );
+
+// Recipe Styles (such as accent-background-color) link the same way.
+const recipeIds = new Set(styles.recipes.map((recipe) => recipe.id));
+const recipeRow = original.rows.find(
+  (row) => recipeIds.has(row.recipeId) && !Object.keys(row.context).length,
+)!;
+assert(recipeRow, "A recipe Style has a default-mode row.");
+const recipeLinked = structuredClone(snapshot);
+const recipeFresh = colorRolePublications(
+  original.rows,
+  recipeIds,
+  new Map([[recipeRow.conceptId, designData]]),
+);
+recipeLinked.styles!.publications = recipeLinked.styles!.publications.map(
+  (publication) =>
+    recipeFresh.find(
+      (entry) =>
+        entry.recipeId === publication.recipeId &&
+        entry.key === publication.key,
+    ) ?? publication,
+);
+const recipeOutput = build(recipeLinked);
+assert.deepEqual(recipeOutput.issues, []);
+const recipeAdopted = recipeOutput.rows.find(
+  (row) => row.recipeId === recipeRow.recipeId && row.key === recipeRow.key,
+)!;
+assert.equal(recipeAdopted.conceptId, designData.conceptId);
+assert.equal(recipeAdopted.token.uuid, designData.defaultRowId);
+assert.equal(
+  recipeOutput.rows.filter((row) => row.conceptId === designData.conceptId)
+    .length,
+  original.rows.filter((row) => row.conceptId === recipeRow.conceptId).length,
+  "Only the linked Style's rows take the design-data concept ID.",
+);
 
 console.log("Color role tokens checks passed.");

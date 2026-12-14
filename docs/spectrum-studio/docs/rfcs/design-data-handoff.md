@@ -148,6 +148,41 @@ Review the RFC options with design-data maintainers before anyone changes either
 - Retire when: design-data palette tokens publish high-contrast rows.
 - RFC: [taxonomy-crosswalk.md](taxonomy-crosswalk.md), gap LTAX-023.
 
+### XW-019: rename-key (comparison only)
+
+- Studio: `attribute` field.
+- design-data: `object` field.
+- Retire when: Studio and design-data agree on one key for the styled aspect (background, border).
+- RFC: [taxonomy-crosswalk.md](taxonomy-crosswalk.md), gap LTAX-023.
+
+### XW-020: rename-term (comparison only)
+
+- Studio: `interaction` terms `focus`.
+- design-data: `state` terms `keyboard-focus`.
+- Retire when: Studio's Focus term is renamed Keyboard focus, or design-data's style tokens use focus.
+- RFC: [taxonomy-crosswalk.md](taxonomy-crosswalk.md), gap LTAX-023.
+
+### XW-021: rename-key (comparison only)
+
+- Studio: `interaction` field.
+- design-data: `state` field.
+- Retire when: Studio and design-data agree on one key for interaction states.
+- RFC: [taxonomy-crosswalk.md](taxonomy-crosswalk.md), gap LTAX-023.
+
+### XW-022: value-type (comparison only)
+
+- Studio: `state` stored as text.
+- design-data: `state` is a list.
+- Retire when: Studio names store state as a list.
+- RFC: [taxonomy-crosswalk.md](taxonomy-crosswalk.md), gap LTAX-023.
+
+### XW-023: implicit-default (comparison only)
+
+- Studio: `interaction: default` or no `interaction`.
+- design-data: spells `state: default` only when other values exist.
+- Retire when: Both projects either always or never name the default state.
+- RFC: [taxonomy-crosswalk.md](taxonomy-crosswalk.md), gap LTAX-023.
+
 ## After a change merges
 
 1. Update `designDataRevision` in `src/data/taxonomy-crosswalk.json`.

@@ -64,9 +64,13 @@ export interface TokenInventoryEntry {
   presence:
     | "matched"
     | "app-only"
+    /** App record of a matched token, for a mode design-data does not have. */
+    | "extra-mode"
     | "reference-only"
     | "unconfirmed"
     | "ambiguous";
+  /** For `extra-mode`: the comparison concept its sibling app records pair with. */
+  extraOf?: string;
   requiredRowIds: string[];
   counterparts: string[];
   /** How the pair was found, when every counterpart agrees. Names never establish identity. */
@@ -210,6 +214,22 @@ export function buildTokenInventory(
     !!link &&
     link.concepts.size === 1 &&
     [...link.counterparts].every((id) => link.byMode.has(id));
+  // Comparison concepts each Studio concept's paired app records belong to.
+  const pairedConcepts = new Map<string, Set<string>>();
+  for (const record of app.records) {
+    const concepts = links.get(key("app", record.id))?.concepts;
+    if (!isInventoryToken(record) || !record.conceptId || !concepts?.size)
+      continue;
+    const set = pairedConcepts.get(record.conceptId) ?? new Set<string>();
+    for (const concept of concepts) set.add(concept);
+    pairedConcepts.set(record.conceptId, set);
+  }
+  const extraOf = (record: AnalysisRecord) => {
+    const concepts = record.conceptId
+      ? pairedConcepts.get(record.conceptId)
+      : undefined;
+    return concepts?.size === 1 ? [...concepts][0] : undefined;
+  };
   const entries = (["app", "reference"] as const).flatMap((side) => {
     const input = side === "app" ? app : reference;
     const seen = new Map<string, number>();
@@ -228,6 +248,7 @@ export function buildTokenInventory(
         const link = links.get(key(side, record.id));
         const type = foundationValueType(record);
         const counterparts = [...(link?.counterparts ?? [])].sort();
+        const sibling = side === "app" ? extraOf(record) : undefined;
         const presence: TokenInventoryEntry["presence"] =
           ambiguous.has(key(side, record.id)) ||
           (counterparts.length > 1 && !modeFanOut(link))
@@ -237,7 +258,9 @@ export function buildTokenInventory(
               : !complete
                 ? "unconfirmed"
                 : side === "app"
-                  ? "app-only"
+                  ? sibling
+                    ? "extra-mode"
+                    : "app-only"
                   : "reference-only";
         return {
           id: `${key(side, record.id)}:${occurrence}`,
@@ -246,6 +269,7 @@ export function buildTokenInventory(
           label: inventoryTokenLabel(record),
           type,
           presence,
+          ...(presence === "extra-mode" && { extraOf: sibling }),
           requiredRowIds: [...(link?.rows ?? [])].sort(),
           counterparts,
           ...(presence === "matched"

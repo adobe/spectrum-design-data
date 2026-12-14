@@ -17,7 +17,8 @@ export type CrosswalkRuleKind =
   | "value-type"
   | "drop-field"
   | "mode-default"
-  | "tier";
+  | "tier"
+  | "implicit-default";
 
 export type CrosswalkRetiredBy = "design-data" | "studio" | "decision";
 
@@ -26,6 +27,8 @@ export interface CrosswalkRule {
   kind: CrosswalkRuleKind;
   /** Which project's change retires the rule; `decision` needs review first. */
   retireBy: CrosswalkRetiredBy;
+  /** Applied only when comparing with design-data; Studio's output names keep their own spelling. */
+  comparisonOnly?: boolean;
   studio: {
     key?: string;
     value?: string;
@@ -63,7 +66,39 @@ const kinds = new Set<string>([
   "drop-field",
   "mode-default",
   "tier",
+  "implicit-default",
 ]);
+
+const sameTerm = (value: unknown, term: string) =>
+  value === term ||
+  (Array.isArray(value) && value.length === 1 && value[0] === term);
+
+/**
+ * Values that mean "no qualifier" on a design-data field, such as
+ * `state: ["default"]`. Comparison treats them the same as a missing field,
+ * because design-data spells the default only when other states exist.
+ */
+export function dropImplicitDefaults(
+  name: Readonly<Record<string, unknown>>,
+  crosswalk = taxonomyCrosswalk,
+): Record<string, unknown> {
+  const defaults = crosswalk.rules.filter(
+    (rule) =>
+      rule.kind === "implicit-default" &&
+      rule.designData.field &&
+      rule.designData.value !== undefined,
+  );
+  return Object.fromEntries(
+    Object.entries(name).filter(
+      ([key, value]) =>
+        !defaults.some(
+          (rule) =>
+            rule.designData.field === key &&
+            sameTerm(value, rule.designData.value!),
+        ),
+    ),
+  );
+}
 
 function applies(rule: CrosswalkRule, tokenType: string | undefined) {
   const types = rule.appliesTo.tokenTypes;
@@ -75,7 +110,9 @@ function translate(
   { tokenType, crosswalk = taxonomyCrosswalk }: CrosswalkOptions,
   comparison: boolean,
 ): Record<string, unknown> {
-  const rules = crosswalk.rules.filter((rule) => applies(rule, tokenType));
+  const rules = crosswalk.rules.filter(
+    (rule) => applies(rule, tokenType) && (comparison || !rule.comparisonOnly),
+  );
   let entries = Object.entries(name);
   // Terms are renamed under their Studio key, before any key rename.
   for (const rule of rules) {
@@ -99,15 +136,20 @@ function translate(
     entries = entries.map(([key, value]) => [key === from ? to : key, value]);
   }
   for (const rule of rules) {
-    if (rule.kind !== "value-type" || rule.designData.valueType !== "number")
-      continue;
-    entries = entries.map(([key, value]) =>
-      key === rule.designData.field &&
-      typeof value === "string" &&
-      /^\d+$/.test(value)
-        ? [key, Number(value)]
-        : [key, value],
-    );
+    if (rule.kind !== "value-type") continue;
+    const field = rule.designData.field;
+    if (rule.designData.valueType === "number")
+      entries = entries.map(([key, value]) =>
+        key === field && typeof value === "string" && /^\d+$/.test(value)
+          ? [key, Number(value)]
+          : [key, value],
+      );
+    if (rule.designData.valueType === "array")
+      entries = entries.map(([key, value]) =>
+        key === field && typeof value === "string"
+          ? [key, [value]]
+          : [key, value],
+      );
   }
   for (const rule of rules) {
     const field = rule.designData.field;
@@ -118,10 +160,15 @@ function translate(
     )
       entries = [[field, value], ...entries.filter(([key]) => key !== field)];
   }
-  if (comparison)
+  if (comparison) {
     for (const rule of rules)
       if (rule.kind === "drop-field" && rule.studio.key)
         entries = entries.filter(([key]) => key !== rule.studio.key);
+    return dropImplicitDefaults(Object.fromEntries(entries), {
+      ...crosswalk,
+      rules,
+    });
+  }
   return Object.fromEntries(entries);
 }
 
@@ -246,8 +293,18 @@ export function crosswalkIssues(crosswalk: TaxonomyCrosswalk): string[] {
       issues.push(`${label}: ${rule.kind} needs designData.field.`);
     if (rule.kind === "add-field" && rule.designData.value === undefined)
       issues.push(`${label}: add-field needs designData.value.`);
-    if (rule.kind === "value-type" && rule.designData.valueType !== "number")
-      issues.push(`${label}: value-type only supports number.`);
+    if (
+      rule.kind === "value-type" &&
+      !["number", "array"].includes(rule.designData.valueType ?? "")
+    )
+      issues.push(`${label}: value-type supports number or array.`);
+    if (
+      rule.kind === "implicit-default" &&
+      (!rule.designData.field || rule.designData.value === undefined)
+    )
+      issues.push(
+        `${label}: implicit-default needs designData.field and value.`,
+      );
     if (rule.kind === "rename-term") {
       const targets = Object.values(rule.studio.terms ?? {});
       if (!targets.length) issues.push(`${label}: rename-term needs terms.`);
@@ -288,9 +345,16 @@ export function crosswalkLifecycle(
         return !!key && reference.fields.has(key);
       if (rule.kind === "rename-term") {
         const known = reference.terms?.get(rule.designData.field ?? "");
+        // When design-data also has every target term, the rule maps meaning
+        // between two existing terms (focus -> keyboard-focus), not a spelling.
         return (
           !!known &&
-          Object.keys(rule.studio.terms ?? {}).every((term) => known.has(term))
+          Object.keys(rule.studio.terms ?? {}).every((term) =>
+            known.has(term),
+          ) &&
+          !Object.values(rule.studio.terms ?? {}).every((term) =>
+            known.has(term),
+          )
         );
       }
       return false;
@@ -322,6 +386,8 @@ function studioSide(rule: CrosswalkRule): string {
       return `explicit ${code(`${key}: ${value}`)} rows`;
     case "tier":
       return `${code(key)} allowed on ${(tiers ?? []).join(" and ")} tokens`;
+    case "implicit-default":
+      return `${code(`${key}: ${value}`)} or no ${code(key)}`;
     default:
       return `${code(key)} field`;
   }
@@ -337,13 +403,15 @@ function designDataSide(rule: CrosswalkRule): string {
         .map(code)
         .join(", ")}`;
     case "value-type":
-      return `${code(field)} is a ${valueType}`;
+      return `${code(field)} is ${valueType === "array" ? "a list" : `a ${valueType}`}`;
     case "drop-field":
       return "has no matching field";
     case "mode-default":
       return `omits ${code(field)} on default rows`;
     case "tier":
       return `${code(field)} has no tier metadata`;
+    case "implicit-default":
+      return `spells ${code(`${field}: ${value}`)} only when other values exist`;
     default:
       return `${code(field)} field`;
   }
@@ -386,7 +454,7 @@ export function crosswalkHandoff(crosswalk = taxonomyCrosswalk): string {
       const types = rule.appliesTo.tokenTypes;
       lines.push(
         "",
-        `### ${rule.id}: ${rule.kind}${types ? ` (${types.join(", ")})` : ""}`,
+        `### ${rule.id}: ${rule.kind}${types ? ` (${types.join(", ")})` : ""}${rule.comparisonOnly ? " (comparison only)" : ""}`,
         "",
         `- Studio: ${studioSide(rule)}.`,
         `- design-data: ${designDataSide(rule)}.`,

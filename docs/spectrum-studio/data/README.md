@@ -11,6 +11,18 @@ write to.
 | `studio/`                 | Studio's shipped defaults: foundations (color scales and other generator inputs), formulas, modes, taxonomy, rules. | People and Studio. One subject per file.     |
 | `design-data/`            | The practice copy of `packages/design-data`, with tokens organized by tier and subject.                             | Only `pnpm data:snapshot`. Do not hand-edit. |
 | `design-data.source.json` | Which design-data commit the practice copy came from, with file hashes.                                             | Only `pnpm data:snapshot`.                   |
+| `semantic-tokens-sheet/`  | Dated CSV copy of the Spectrum Semantic Tokens Google Sheet (taxonomy, semantic tokens, mappings). Evidence only.    | Only `pnpm sheet:refresh`.                   |
+| `semantic-tokens-sheet.source.json` | Sheet link, tab ids, which role reads each tab, and when the copy was saved.                              | Tabs by hand; date by `pnpm sheet:refresh`.  |
+| `opacity-answer-key.json` | Benchmark answers for the alignment analyst role: which Studio and design-data opacity tokens are the same. Draft until each entry is approved. | Nate approves entries.                       |
+
+## semantic-tokens-sheet/
+
+The [Spectrum Semantic Tokens sheet](https://docs.google.com/spreadsheets/d/1NaKF4mY5h3Gz-NplRr_MsoN7gm9QoVUkbtRWKaJpNdo/edit)
+is the source of truth for the taxonomy and the new semantic tokens. It is a
+working file, so this copy is evidence, not truth. Run `pnpm sheet:status` to
+see its age. When it is older than 14 days, ask before running
+`pnpm sheet:refresh`. A refresh writes nothing unless every tab downloads.
+Where the copy and the Studio Registry disagree, report it; don't pick one.
 
 ## studio/
 

@@ -13,6 +13,8 @@ import {
 import { upgradeCanonicalTokenIdentities } from "../src/features/edit-session/canonicalIdentityUpgrade";
 import type { CanonicalAuthoringDataset } from "../src/features/design-data/model";
 import { designSystemDefaults } from "../src/data/defaults";
+import { buildStylesForSource } from "../src/features/styles/artifacts";
+import { colorRolePublications } from "../src/features/styles/generation";
 import {
   appRoot,
   loadReferenceInput,
@@ -28,6 +30,9 @@ import { parseLinkApprovals, renderTokenLinkAudit } from "./tokenLinkAudit";
  * every mode's value passes (colors within tolerance). Prints the plan;
  * `--audit page.html` writes a review page for unlinked tokens;
  * `--approved approvals.json` adds the user's reviewed links; `--write` saves.
+ * Styles (accent-color-100, accent-background-color and so on) link by name
+ * even when values or mode splits differ; `--write` stores their IDs in
+ * `styles/publications.json`.
  */
 const { values } = parseArgs({
   args: process.argv.slice(2).filter((value) => value !== "--"),
@@ -105,8 +110,47 @@ for (const approval of approvals) {
 const { foundations, ...system } = structuredClone(designSystemDefaults.system);
 const { color, ...dimensions } = foundations;
 const before = { ...system, ...dimensions, colorSystem: color };
-// Only tokens with a saved identity can take an approved link; generated
-// identities (such as color roles) have nowhere to store one yet.
+// Styles (color roles and recipes such as accent-background-color) store their
+// IDs as Style publications, so a name match that only differs in values or
+// mode split can link to design-data.
+const styleSourceIds = new Set([
+  ...(before.styles?.colorRoles ?? []).map((role) => role.id),
+  ...(before.styles?.recipes ?? []).map((recipe) => recipe.id),
+]);
+const styleRows = buildStylesForSource(before).rows.filter((row) =>
+  styleSourceIds.has(row.recipeId),
+);
+const styleConcepts = new Set(styleRows.map((row) => row.conceptId));
+const styleLinks = new Map<
+  string,
+  { conceptId: string; defaultRowId?: string }
+>();
+const styleLabels: string[] = [];
+for (const item of plan.skipped) {
+  if (
+    !item.approvable ||
+    !item.candidate ||
+    !styleConcepts.has(item.studioConceptId)
+  )
+    continue;
+  const defaultRow = styleRows.find(
+    (row) =>
+      row.conceptId === item.studioConceptId &&
+      !Object.keys(row.context).length,
+  );
+  const defaultRowId = item.rows?.find(
+    (row) => defaultRow && row.studioRowId === defaultRow.token.uuid,
+  )?.designDataRowId;
+  styleLinks.set(item.studioConceptId, {
+    conceptId: item.candidate,
+    ...(defaultRowId ? { defaultRowId } : {}),
+  });
+  styleLabels.push(item.label);
+  item.reason += "; style: --write links it by name";
+  delete item.approvable;
+}
+// Only tokens with a saved identity can take an approved link; other
+// generated identities have nowhere to store one yet.
 const storedConcepts = new Set(
   Object.values(before.browserTokenEdits ?? {}).flatMap((edit) =>
     edit.authoring?.identity ? [edit.authoring.identity.conceptId] : [],
@@ -152,6 +196,10 @@ for (const adoption of plan.adoptions)
     `  adopt ${adoption.label} -> ${adoption.conceptId}${adoption.close ? " (close color)" : ""}${adoption.approved ? " (approved)" : ""}`,
   );
 print("review", group(plan.skipped));
+if (styleLinks.size)
+  console.log(
+    `Styles to link by name on --write: ${styleLinks.size}\n    ${styleLabels.slice(0, 40).join(", ")}${styleLabels.length > 40 ? ", …" : ""}`,
+  );
 
 if (values.write) {
   const sources = adoptionsBySource(
@@ -174,6 +222,25 @@ if (values.write) {
   dataset.system.components = after.components;
   dataset.system.aliases = after.aliases;
   dataset.system.taxonomy = after.taxonomy;
+  if (dataset.system.styles) {
+    // Replace regenerated publications in place; keep any others untouched.
+    const keyOf = (publication: { recipeId: string; key: string }) =>
+      JSON.stringify([publication.recipeId, publication.key]);
+    const fresh = new Map(
+      colorRolePublications(styleRows, styleSourceIds, styleLinks).map(
+        (publication) => [keyOf(publication), publication],
+      ),
+    );
+    const kept = dataset.system.styles.publications.map((publication) => {
+      const replacement = fresh.get(keyOf(publication));
+      fresh.delete(keyOf(publication));
+      return replacement ?? publication;
+    });
+    dataset.system.styles.publications = [...kept, ...fresh.values()];
+  }
   writeStudioData(dataset);
   console.log(`Adopted design-data IDs for ${sources.size} default tokens.`);
+  console.log(
+    `Saved Style IDs; ${styleLinks.size} newly linked to design-data.`,
+  );
 }

@@ -1,0 +1,7 @@
+Names,,Source,Taxonomies,,,,,,NOTES
+Generated token name,Default value,,Token type,Role,,,,,
+spacing,3px,,Spacing,,,,,,"If you feel the need to take note on the token, do so here"
+component-size-difference-down,-2px,,,,,,,,From Sizing
+component-size-maximum-perspective-down,96px,,,,,,,,From Sizing
+component-size-minimum-perspective-down,24px,,,,,,,,From Sizing
+component-size-width-ratio-down,0.3333,,,,,,,,From Sizing

@@ -1,6 +1,6 @@
 // Copyright 2026 Adobe. All rights reserved.
 import type { AnalysisRecord } from "./comparison";
-import { toComparisonName } from "./taxonomyCrosswalk";
+import { dropImplicitDefaults, toComparisonName } from "./taxonomyCrosswalk";
 
 /**
  * Shared token pairing rules for migration analysis. Both matchers
@@ -26,7 +26,7 @@ export function comparisonName(
   const translated =
     side === "app"
       ? toComparisonName(name, { tokenType: record.tokenType })
-      : name;
+      : dropImplicitDefaults(name);
   return Object.fromEntries(
     Object.entries(translated)
       .filter(([key]) => !axes.includes(key) && key !== "legacyKey")

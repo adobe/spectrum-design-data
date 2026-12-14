@@ -160,6 +160,12 @@
   justify-self: start;
   white-space: nowrap;
 }
+.analysisPairingNote {
+  display: block;
+  margin-block-start: 4px;
+  font-size: 12px;
+  color: var(--spectrum-gray-700);
+}
 .analysisAdjacentSamples {
   display: inline-flex;
   align-items: baseline;

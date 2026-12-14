@@ -1,0 +1,97 @@
+Existing token,Default value,Replacement token,Value,Diff,Notes,Rationale
+coach-indicator-collapsed-ring-rounding-increment,6px,,,,Moved from Size,
+coach-indicator-expanded-ring-rounding-increment,14px,,,,Moved from Size,
+corner-radius-0,0px,,,,,
+corner-radius-100,4px,,,,,
+corner-radius-1000,0.5,,,,,
+corner-radius-200,5px,,,,,
+corner-radius-300,6px,,,,,
+corner-radius-400,7px,,,,,
+corner-radius-500,8px,,,,,
+corner-radius-600,9px,,,,,
+corner-radius-700,10px,,,,,
+corner-radius-75,3px,,,,,
+corner-radius-800,16px,,,,,
+corner-radius-extra-large-default,16px,,,,,
+corner-radius-full,0.5,,,,,
+corner-radius-large-default,10px,,,,,
+corner-radius-medium-default,8px,,,,,
+corner-radius-none,0px,,,,,
+corner-radius-small-default,4px,,,,,
+drop-shadow-blur-100,6px,,,,,
+drop-shadow-blur-200,8px,,,,,
+drop-shadow-blur-300,16px,,,,,
+drop-shadow-dragged-blur,16px,,,,,
+drop-shadow-dragged-x,0px,,,,,
+drop-shadow-dragged-y,6px,,,,,
+drop-shadow-elevated-blur,8px,,,,,
+drop-shadow-elevated-x,0px,,,,,
+drop-shadow-elevated-y,2px,,,,,
+drop-shadow-x-100,0px,,,,,
+drop-shadow-x-200,0px,,,,,
+drop-shadow-x-300,0px,,,,,
+drop-shadow-y-100,1px,,,,,
+drop-shadow-y-200,2px,,,,,
+drop-shadow-y-300,6px,,,,,
+floating-action-button-drop-shadow-blur,12px,,,,,
+floating-action-button-drop-shadow-y,4px,,,,,
+in-field-button-fill-stacked-inner-border-rounding,0px,,,,,
+list-view-item-bottom-corner-radius,8px,,,,,
+list-view-item-top-corner-radius,8px,,,,,
+segmented-text-field-rounding,2px,,,,,
+thumbnail-corner-radius,3px,,,,,
+tooltip-tip-corner-radius,1px,,,,,
+corner-radius-medium-size-extra-large,10px,,,,Moved from Size,
+corner-radius-medium-size-extra-small,6px,,,,Moved from Size,
+corner-radius-medium-size-large,9px,,,,Moved from Size,
+corner-radius-medium-size-medium,8px,,,,Moved from Size,
+corner-radius-medium-size-small,7px,,,,Moved from Size,
+corner-radius-small-size-extra-large,6px,,,,Moved from Size,
+corner-radius-small-size-large,5px,,,,Moved from Size,
+corner-radius-small-size-medium,4px,,,,Moved from Size,
+corner-radius-small-size-small,3px,,,,Moved from Size,
+drop-shadow-emphasized-default-blur,6px,,,,Moved from Size,
+drop-shadow-emphasized-default-x,0px,,,,Moved from Size,
+drop-shadow-emphasized-default-y,1px,,,,Moved from Size,
+drop-shadow-emphasized-hover-blur,8px,,,,Moved from Size,
+drop-shadow-emphasized-hover-x,0px,,,,Moved from Size,
+drop-shadow-emphasized-hover-y,2px,,,,Moved from Size,
+color-handle-inner-border-width,1px,border-thickness-100,1px,0px,Consolidated into the shared border-thickness-* scale.,Rationale
+color-handle-outer-border-width,1px,border-thickness-100,1px,0px,Consolidated into the shared border-thickness-* scale.,Rationale
+color-slider-border-rounding,7px,,,,,
+color-handle-border-width,2px,border-thickness-200,2px,0px,Consolidated into the shared border-thickness-* scale.,Rationale
+color-loupe-inner-border-width,1px,border-thickness-100,1px,0px,Consolidated into the shared border-thickness-* scale.,Rationale
+color-loupe-outer-border-width,2px,border-thickness-200,2px,0px,Consolidated into the shared border-thickness-* scale.,Rationale
+color-slider-border-width,1px,border-thickness-100,1px,0px,Consolidated into the shared border-thickness-* scale.,Rationale
+color-area-border-rounding,7px,,,,,
+color-area-border-width,1px,border-thickness-100,1px,0px,Consolidated into the shared border-thickness-* scale.,Rationale
+avatar-border-width,1px,border-thickness-100,1px,0px,Consolidated into the shared border-thickness-* scale.,Rationale
+border-width-100,1px,border-thickness-100,1px,0px,Consolidated into the shared border-thickness-* scale.,Rationale
+border-width-200,2px,border-thickness-200,2px,0px,Consolidated into the shared border-thickness-* scale.,Rationale
+border-width-400,4px,border-thickness-400,4px,0px,Consolidated into the shared border-thickness-* scale.,Rationale
+picker-border-width,1px,border-thickness-100,1px,0px,Consolidated into the shared border-thickness-* scale.,Rationale
+segmented-control-selection-border-width,2px,border-thickness-200,2px,0px,Consolidated into the shared border-thickness-* scale.,Rationale
+table-border-divider-width,1px,border-thickness-100,1px,0px,Consolidated into the shared border-thickness-* scale.,Rationale
+color-handle-drop-shadow-blur,0,,,,Moved from Size.,
+color-handle-drop-shadow-x,0,,,,Moved from Size.,
+color-handle-drop-shadow-y,0,,,,Moved from Size.,
+coach-indicator-collapsed-ring-thickness,4px,border-thickness-400,4px,0px,Consolidated into the shared border-thickness-* scale.,Rationale
+coach-indicator-expanded-ring-thickness,8px,border-thickness-800,8px,0px,Consolidated into the shared border-thickness-* scale.,Rationale
+focus-indicator-thickness,2px,border-thickness-200,2px,0px,Consolidated into the shared border-thickness-* scale.,Rationale
+progress-circle-thickness-large,4px,border-thickness-400,4px,0px,Consolidated into the shared border-thickness-* scale.,Rationale
+progress-circle-thickness-medium,3px,border-thickness-300,3px,0px,Consolidated into the shared border-thickness-* scale.,Rationale
+progress-circle-thickness-small,2px,border-thickness-200,2px,0px,Consolidated into the shared border-thickness-* scale.,Rationale
+swatch-slash-thickness-extra-small,2px,border-thickness-200,2px,0px,Consolidated into the shared border-thickness-* scale.,Rationale
+swatch-slash-thickness-large,5px,border-thickness-500,5px,0px,Consolidated into the shared border-thickness-* scale.,Rationale
+swatch-slash-thickness-medium,4px,border-thickness-400,4px,0px,Consolidated into the shared border-thickness-* scale.,Rationale
+swatch-slash-thickness-small,3px,border-thickness-300,3px,0px,Consolidated into the shared border-thickness-* scale.,Rationale
+card-selection-background-size,40px,,,,Moved from Size.,
+card-selection-background-size-extra-large,28px,,,,Moved from Size.,
+card-selection-background-size-large,26px,,,,Moved from Size.,
+card-selection-background-size-medium,24px,,,,Moved from Size.,
+card-selection-background-size-small,22px,,,,Moved from Size.,
+drop-shadow-dragged,"[object Object],[object Object],[object Object]",,,,,
+drop-shadow-elevated,"[object Object],[object Object],[object Object]",,,,,
+drop-shadow-emphasized,"[object Object],[object Object],[object Object]",,,,,
+drop-shadow-emphasized-hover,"[object Object],[object Object],[object Object]",,,,,
+text-underline-thickness,1px,border-thickness-100,1px,0px,Consolidated into the shared border-thickness-* scale.,Rationale

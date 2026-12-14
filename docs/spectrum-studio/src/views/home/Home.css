@@ -10,15 +10,33 @@
 }
 
 .homeHero { 
+  position: relative;
+  overflow: hidden;
   background-image: radial-gradient(circle farthest-side at 46.0% 0.0%, light-dark(var(--spectrum-red-300), var(--spectrum-red-100)) 0.0%, transparent 100.0%), radial-gradient(circle closest-corner at 30.0% 100.0%, light-dark(var(--spectrum-blue-300), var(--spectrum-blue-100)) 0.0%, transparent 100.0%), linear-gradient(121deg, light-dark(var(--spectrum-purple-300), var(--spectrum-purple-100)) 0.0%, transparent 100.0%);
   background-size: 100% 100%;
   background-repeat: no-repeat;
-  min-height: 320px;
+  box-sizing: border-box;
+  height: 480px;
   display: flex;
   flex-direction: column;
   justify-content: center; 
   align-items: center;
   gap: 0;
+}
+
+.homeHeroDots {
+  opacity: 0.7;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  border-color: var(--home-hero-dot-accent);
+}
+
+.homeHero > :not(canvas) {
+  position: relative;
+  z-index: 1;
 }
 
 .homeHero h1 {
@@ -37,8 +55,11 @@
 .homeHero h5,
 .homeHero h6,
 .homeHero p {
-  margin: 0.125em;
+  margin: 0.175em;
   color: var(--home-hero-heading);
+}
+.homeHero h1 {
+  margin-top: calc(0.175em + 2px);
 }
 .homeHero h5,
 .homeHero h6,

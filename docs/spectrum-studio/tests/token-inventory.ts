@@ -7,6 +7,7 @@ import { jsonFiles, referenceRecords } from "../scripts/design-data-loader";
 import {
   assessColorsAndOpacities,
   resolutionRequests,
+  type ColorOpacityConcept,
 } from "../src/features/design-data/colorOpacityAssessment";
 import {
   compareDesignData,
@@ -31,7 +32,10 @@ import {
 } from "../src/features/design-data/tokenInventory";
 import {
   comparisonModeSets,
+  comparisonTokenCount,
+  conceptPairingNote,
   inventoryComparisonRows,
+  sortedComparisonTree,
   tokenComparisonRows,
 } from "../src/views/analysis/tokenComparisonPresentation";
 import { comparisonValuePreview } from "../src/views/analysis/tokenComparisonPreview";
@@ -669,6 +673,116 @@ assert(
 const stale = reportWithFreshness(pairReport, "stale");
 assert.equal(stale.colorOpacity!.exactPercent, null);
 assert.equal(stale.colorOpacity!.inventory!.status.reference, "stale");
+
+// A Studio mode with no design-data row belongs to its paired token.
+{
+  const referenceAccent = record("ref-accent", {
+    identity: "design-data-uuid",
+    conceptId: "accent",
+  });
+  const accentLight = record("app-accent-light", {
+    identity: "studio-uuid-light",
+    conceptId: "accent",
+    context: { contrast: "regular" },
+  });
+  const accentHigh = record("app-accent-high", {
+    identity: "studio-uuid-high",
+    conceptId: "accent",
+    context: { contrast: "high" },
+  });
+  const lonely = record("app-lonely", { conceptId: "lonely" });
+  const concept: ColorOpacityConcept = {
+    id: "accent",
+    label: "accent",
+    type: "color",
+    verdict: "acceptable",
+    differences: [],
+    rows: [
+      {
+        id: "accent-row",
+        context: {},
+        app: accentLight,
+        reference: referenceAccent,
+        verdict: "acceptable",
+        issues: [],
+        appChain: [],
+        referenceChain: [],
+      },
+    ],
+  };
+  const extraInventory = buildTokenInventory(
+    input([accentLight, accentHigh, lonely], "working"),
+    input([referenceAccent]),
+    [concept],
+    (row) => [
+      {
+        context: (row.context ?? {}) as Record<string, string>,
+        value: row.value,
+        issue: null,
+      },
+    ],
+  );
+  const presence = (id: string) =>
+    extraInventory.entries.find((entry) => entry.record.id === id)!;
+  assert.equal(presence(accentHigh.id).presence, "extra-mode");
+  assert.equal(presence(accentHigh.id).extraOf, "accent");
+  assert.equal(
+    presence(lonely.id).presence,
+    "app-only",
+    "Tokens with no paired sibling stay app-only.",
+  );
+  const rows = inventoryComparisonRows(
+    extraInventory.entries,
+    "",
+    "all",
+    {},
+    "all",
+    "all",
+    [],
+  );
+  const tokenRow = {
+    id: "token:accent",
+    label: "accent",
+    concept,
+    children: [],
+  };
+  const merged = sortedComparisonTree([tokenRow], rows);
+  assert.deepEqual(
+    merged.map((row) => row.id),
+    ["token:accent", rows.find((row) => !row.attachTo)!.id],
+    "The extra mode joins its token instead of a separate app-only group.",
+  );
+  assert.deepEqual(
+    merged[0].children.map(
+      (row) => "inventory" in row && row.inventory.record.id,
+    ),
+    [accentHigh.id],
+  );
+  assert.equal(comparisonTokenCount(rows.filter((row) => row.attachTo)), 1);
+  assert.equal(
+    comparisonTokenCount([tokenRow, ...rows]),
+    2,
+    "Extra modes are not counted as another token.",
+  );
+  const byIndex = new Map(
+    extraInventory.entries.map((entry) => [
+      canonicalJson([entry.side, entry.record.id]),
+      entry,
+    ]),
+  );
+  assert.equal(
+    conceptPairingNote(concept, byIndex),
+    "Paired by concept ID · UUID differs",
+  );
+  assert.equal(
+    conceptPairingNote(
+      { ...concept, rows: [{ ...concept.rows[0], app: undefined }] },
+      byIndex,
+    ),
+    undefined,
+    "Unpaired tokens show no pairing note.",
+  );
+}
 console.log(
   "Complete source membership, canonical font sizes, generated text sizes, reviewed mapping, aliases, partial inputs, update propagation, exports and stale evidence pass.",
 );

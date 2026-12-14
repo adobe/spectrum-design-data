@@ -30,6 +30,8 @@
     "identities:defaults": "tsx scripts/token-identities.ts",
     "data:studio": "tsx scripts/studio-data.ts --write",
     "data:snapshot": "tsx scripts/design-data-snapshot.ts --write",
+    "sheet:refresh": "tsx scripts/reference-sheet.ts --write",
+    "sheet:status": "tsx scripts/reference-sheet.ts --status",
     "test:canonical-token-contract": "tsx scripts/token-identities.ts --check && tsx tests/canonical-token-contract.ts && tsx tests/canonical-identity-lifecycle.ts",
     "test:defaults": "tsx scripts/defaults-schema.ts --check && tsx tests/defaults.ts",
     "test:component-sizing": "tsx tests/component-sizing.ts",

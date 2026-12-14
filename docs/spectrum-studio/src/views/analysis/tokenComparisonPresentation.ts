@@ -30,9 +30,13 @@ export interface InventoryComparisonRow {
   inventory: TokenInventoryEntry;
   sample?: TokenInventoryEntry["values"][number];
   children: InventoryComparisonRow[];
+  /** Comparison row this group belongs under, for extra app modes. */
+  attachTo?: string;
 }
 export type TokenComparisonTreeRow =
-  | ColorOpacityTreeRow
+  | (Omit<ColorOpacityTreeRow, "children"> & {
+      children: TokenComparisonTreeRow[];
+    })
   | InventoryComparisonRow;
 
 export function inventoryComparisonRows(
@@ -64,22 +68,26 @@ export function inventoryComparisonRows(
           .includes(search))
     )
       continue;
+    const attachTo =
+      entry.presence === "extra-mode" ? `token:${entry.extraOf}` : undefined;
     const id = JSON.stringify([
       "inventory",
       entry.side,
       entry.record.conceptId ?? entry.record.identity ?? entry.id,
+      ...(attachTo ? ["extra"] : []),
     ]);
     const group = groups.get(id) ?? {
       id,
       label: `${entry.side === "app" ? "App" : "Design data"}: ${entry.label}`,
       inventory: entry,
       children: [],
+      ...(attachTo && { attachTo }),
     };
     for (const [index, sample] of entry.values.entries()) {
       if (!matchesModeSelection(sample.context, modes)) continue;
       if (
         entry.side === "app" &&
-        entry.presence === "app-only" &&
+        (entry.presence === "app-only" || entry.presence === "extra-mode") &&
         !sample.issue &&
         confirmedExtras.has(canonicalJson([entry.record.id, sample.context]))
       )
@@ -102,7 +110,7 @@ export function inventoryComparisonRows(
     ? tree.flatMap((parent) =>
         parent.children.map((child) => ({
           ...child,
-          label: `${parent.label} — ${child.label}`,
+          label: `${parent.attachTo ? parent.inventory.label : parent.label} — ${child.label}`,
         })),
       )
     : tree;
@@ -110,14 +118,33 @@ export function inventoryComparisonRows(
 
 const labelOrder = new Intl.Collator();
 
-/** Combined comparison and inventory rows, sorted once by label. */
+/**
+ * Combined comparison and inventory rows, sorted once by label. Extra app
+ * modes go under the token they belong to when that token is shown.
+ */
 export function sortedComparisonTree(
   comparison: readonly TokenComparisonTreeRow[],
   inventory: readonly TokenComparisonTreeRow[],
 ): TokenComparisonTreeRow[] {
-  return [...comparison, ...inventory].sort((a, b) =>
-    labelOrder.compare(a.label, b.label),
-  );
+  const extras = new Map<string, InventoryComparisonRow[]>();
+  const standalone: TokenComparisonTreeRow[] = [];
+  const ids = new Set(comparison.map((row) => row.id));
+  for (const row of inventory)
+    if ("inventory" in row && row.attachTo && ids.has(row.attachTo))
+      extras.set(row.attachTo, [
+        ...(extras.get(row.attachTo) ?? []),
+        ...row.children,
+      ]);
+    else standalone.push(row);
+  return [
+    ...comparison.map((row): TokenComparisonTreeRow => {
+      const extra = extras.get(row.id);
+      return extra && !("inventory" in row)
+        ? { ...row, children: [...row.children, ...extra] }
+        : row;
+    }),
+    ...standalone,
+  ].sort((a, b) => labelOrder.compare(a.label, b.label));
 }
 
 const collapsedRows = new WeakMap<
@@ -182,6 +209,41 @@ export function counterpartSample(
   return values.get(canonicalJson(context));
 }
 
+const pairedBy = {
+  id: "Paired by UUID",
+  concept: "Paired by concept ID",
+  reviewed: "Paired by review",
+  name: "Paired by name",
+} as const;
+
+/**
+ * How a token's design-data records were paired with Studio, and whether the
+ * Studio rows already use design-data's row UUIDs. Read from the inventory,
+ * keyed by `canonicalJson([side, record id])`.
+ */
+export function conceptPairingNote(
+  concept: ColorOpacityConcept,
+  inventory: ReadonlyMap<string, TokenInventoryEntry>,
+): string | undefined {
+  const notes = new Set(
+    [
+      ...new Set(
+        concept.rows.flatMap((row) => (row.app ? [row.reference.id] : [])),
+      ),
+    ].flatMap((id) => {
+      const entry = inventory.get(canonicalJson(["reference", id]));
+      if (entry?.presence !== "matched" || !entry.matchedBy) return [];
+      return entry.matchedBy === "id"
+        ? [pairedBy.id]
+        : [
+            `${pairedBy[entry.matchedBy]} · UUID ${entry.idStatus === "same" ? "matches" : "differs"}`,
+          ];
+    }),
+  );
+  if (notes.size > 1) return "Paired in more than one way";
+  return [...notes][0];
+}
+
 /** Distinct tokens represented by the given rows. */
 export function comparisonTokenCount(
   rows: readonly TokenComparisonTreeRow[],
@@ -189,12 +251,14 @@ export function comparisonTokenCount(
   return new Set(
     rows.map((row) =>
       "inventory" in row
-        ? canonicalJson([
-            row.inventory.side,
-            row.inventory.record.conceptId ??
-              row.inventory.record.identity ??
-              row.inventory.id,
-          ])
+        ? row.inventory.presence === "extra-mode"
+          ? row.inventory.extraOf
+          : canonicalJson([
+              row.inventory.side,
+              row.inventory.record.conceptId ??
+                row.inventory.record.identity ??
+                row.inventory.id,
+            ])
         : row.concept.id,
     ),
   ).size;

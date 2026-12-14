@@ -165,6 +165,10 @@ function scopedStyleArtifacts(
   for (const id of cache.keys()) if (!currentIds.has(id)) cache.delete(id);
   const results = recipes.map((recipe) => {
     const rows = publications.get(recipe.id);
+    // Role publications hold the IDs a Style's role colors alias.
+    const roleRows = document.colorRoles.flatMap(
+      (role) => publications.get(role.id) ?? [],
+    );
     const inputs = [
       recipe,
       rows,
@@ -173,16 +177,20 @@ function scopedStyleArtifacts(
       source.rules,
       source.modeSets,
       document.colorRoles,
+      ...roleRows,
     ];
     const entry = cache.get(recipe.id) ?? {};
     const previous = entry[kind];
-    if (previous?.inputs.every((value, index) => value === inputs[index]))
+    if (
+      previous?.inputs.length === inputs.length &&
+      previous.inputs.every((value, index) => value === inputs[index])
+    )
       return previous.artifacts;
     const artifacts = buildStyleArtifacts(
       {
         ...document,
         recipes: [recipe],
-        publications: rows ?? [],
+        publications: [...(rows ?? []), ...roleRows],
       },
       source.taxonomy,
       source.rules,

@@ -1,0 +1,70 @@
+,Taxonomies,,,Taxonomy docs,,,,,,,,,,,,,,,,,,,,
+,Token type,Mode behavior,Rendering behavior,Color family,Component,Structure,Role,Affordance,Element,Visibility,Attribute,TBD Attribute type,Property constraint,Property,Orientation,Depth,Position,Size,Density,Shape,Interactive context,Interaction,scaleIndex,Number
+Token tier,Primitive,Primitive,Primitive,Primitive,Component,Semantic,Semantic,Semantic,Semantic,Semantic,Semantic,,Semantic,Semantic,Semantic,Semantic,Semantic,Semantic,Semantic,Semantic,Semantic,Semantic,Primitive,
+Applicable Token Types,,Color,Color,Color,,"Spacing, Size",Color,Color,"Spacing, size",Color,"Color, Spacing, Size, Radius",,Size,Spacing,Spacing,Color,Spacing,Spacing,Spacing,"Spacing, radius",Color,Color,"Color, Spacing",
+Description,"Most primitives will just use ""Property"". Spacing is the only one I can think of that differs",How the value responds to the different mode options eg themes,Behavioral aspect of the rendered value,,,Independent component-like concepts. Independent,"Type of feedback communicated to users, independent of hierarchy, state, or stylistic role",Named UI artifact whose sole purpose is to communicate interaction,,The degree at which the token provides visibility of the element(s),Any visual thing that can be applied to an element or structure,Only know of one use case for this right now,Constraints related to the property ,Describe where values are applied to a UI element or its attribute,"Direction, order, or orientation",Conceptual layering,Position with respect to orientation,T-shirt size names,Density options for tokens that are solely for densities,Related to the overall shape of an object,Relative to a fixed-state of an object regardless of immediate interaction,Transient interactivity of a component,Scalable set of options,Finite set of non-scaling options
+,Spacing,Static,Transparent,Gray,Table,Base,Positive,Drop-target,Text,Subtle,Border,Linear,Minimum,Padding,Horizontal,Layer,Start,3x-small,Regular,Uniform,Selected,Default,0,0
+,,,,Silver,Popover,List,Negative,Focus-indicator,Visual,Subdued,Background,Radial,Maximum,Gap,Vertical,Elevated,End,2x-small,Compact,Inline? TBD,Disabled,Hover,25,1
+,,,,Magenta,Tab,List-item,Informative,Selection-indicator,Workflow-icon,Emphasized,Dash,Conic,,Width,,,Affixed,Extra-small,Spacious,,Loading,Focus,50,2
+,,,,Red,Opacity-checkerboard,Table,Notice,,UI-icon,,Shadow,,,Height,,,,Small,,,,Down,75,3
+,,,,Cinnamon,Button,Table-item,Neutral,,Bar,,Corner,,,Indent,,,,Medium,,,,Drag,85,4
+,,,,Orange,,Container,Accent,,Control,,Font,,,Size,,,,Large,,,,,100,5
+,,,,Brown,,Accessory,,,Icon,,Gradient,,,Opacity,,,,Extra-large,,,,,125,6
+,,,,Yellow,,Accessory-item,,,Indicator,,,,,Length,,,,2x-large,,,,,150,7
+,,,,Chartreuse,,Banner,,,Overlay,,,,,Blur,,,,3x-large,,,,,200,8
+,,,,Celery,,Popover,,,Pasteboard,,,,,Offset,,,,,,,,,300,9
+,,,,Green,,Tab,,,,,,,,Angle,,,,,,,,,350,10
+,,,,Seafoam,,Group,,,,,,,,Step,,,,,,,,,400,
+,,,,Turquoise,,Field,,,,,,,,Radius,,,,,,,,,500,
+,,,,Cyan,,Form,,,,,,,,Aspect-ratio,,,,,,,,,600,
+,,,,Blue,,App,,,,,,,,Thickness,,,,,,,,,700,
+,,,,Indigo,,Inline? TBD,,,,,,,,Stop,,,,,,,,,750,
+,,,,Purple,,,,,,,,,,Color,,,,,,,,,800,
+,,,,Fuchsia,,,,,,,,,,Family,,,,,,,,,900,
+,,,,Pink,,,,,,,,,,Weight,,,,,,,,,950,
+,,,,Black,,,,,,,,,,Style,,,,,,,,,1000,
+,,,,White,,,,,,,,,,,,,,,,,,,1100,
+,,,,,,,,,,,,,,,,,,,,,,,1200,
+,,,,,,,,,,,,,,,,,,,,,,,1300,
+,,,,,,,,,,,,,,,,,,,,,,,1400,
+,,,,,,,,,,,,,,,,,,,,,,,1500,
+,,,,,,,,,,,,,,,,,,,,,,,1600,
+,,,,,,,,,,,,,,,,,,,,,,,1700,
+,,,,,,,,,,,,,,,,,,,,,,,1800,
+,,,,,,,,,,,,,,,,,,,,,,,1900,
+,,,,,,,,,,,,,,,,,,,,,,,2000,
+,,,,,,,,,,,,,,,,,,,,,,,450,
+,,,,,,,,,,,,,,,,,,,,,,,550,
+,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,
+,Taxonomy order,,,,,,,,,,,,,,,,,,,,,,,
+,Spacing,,,,,,,,,,,,,,,,,,,,,,,
+,Color family,,,,,,,,,,,,,,,,,,,,,,,
+,Structure,,,,,,,,,,,,,,,,,,,,,,,
+,Role,,,,,,,,,,,,,,,,,,,,,,,
+,Affordance,,,,,,,,,,,,,,,,,,,,,,,
+,Element,,,,,,,,,,,,,,,,,,,,,,,
+,Visibility,,,,,,,,,,,,,,,,,,,,,,,
+,Attribute,,,,,,,,,,,,,,,,,,,,,,,
+,Property constraint,,,,,,,,,,,,,,,,,,,,,,,
+,Property,,,,,,,,,,,,,,,,,,,,,,,
+,Orientation,,,,,,,,,,,,,,,,,,,,,,,
+,Position,,,,,,,,,,,,,,,,,,,,,,,
+,Size,,,,,,,,,,,,,,,,,,,,,,,
+,Density,,,,,,,,,,,,,,,,,,,,,,,
+,Shape,,,,,,,,,,,,,,,,,,,,,,,
+,Interactive context,,,,,,,,,,,,,,,,,,,,,,,
+,Interaction,,,,,,,,,,,,,,,,,,,,,,,
+,scaleIndex,,,,,,,,,,,,,,,,,,,,,,,
+,Number,,,,,,,,,,,,,,,,,,,,,,,

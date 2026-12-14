@@ -1,0 +1,387 @@
+Existing token,Default value,Replacement token,Value,Diff,Notes
+action-bar-counter-font-size,14px,,12px,2px,
+alert-dialog-description-font-size,{body-size-m},,,,
+alert-dialog-title-font-size,{title-size-xxl},,,,
+black-font-weight,black,,,,
+body-cjk-emphasized-font-style,normal,,,,
+body-cjk-emphasized-font-weight,extra-bold,,,,
+body-cjk-font-family,Adobe Clean Han,,,,
+body-cjk-font-style,normal,,,,
+body-cjk-font-weight,regular,,,,
+body-cjk-line-height,1.7,,,,
+body-cjk-size-l,16px,,,,
+body-cjk-size-m,14px,,,,
+body-cjk-size-s,12px,,,,
+body-cjk-size-xl,18px,,,,
+body-cjk-size-xs,11px,,,,
+body-cjk-size-xxl,20px,,,,
+body-cjk-size-xxs,10px,,,,
+body-cjk-size-xxxl,22px,,,,
+body-cjk-strong-emphasized-font-style,normal,,,,
+body-cjk-strong-emphasized-font-weight,extra-bold,,,,
+body-cjk-strong-font-style,normal,,,,
+body-cjk-strong-font-weight,extra-bold,,,,
+body-color,"rgb(41, 41, 41)",,,,
+body-line-height,1.5,,,,
+body-margin-multiplier,0.75,,,,
+body-sans-serif-emphasized-font-style,italic,,,,
+body-sans-serif-emphasized-font-weight,regular,,,,
+body-sans-serif-font-family,Adobe Clean Spectrum VF,,,,
+body-sans-serif-font-style,normal,,,,
+body-sans-serif-font-weight,regular,,,,
+body-sans-serif-strong-emphasized-font-style,italic,,,,
+body-sans-serif-strong-emphasized-font-weight,bold,,,,
+body-sans-serif-strong-font-style,normal,,,,
+body-sans-serif-strong-font-weight,bold,,,,
+body-serif-emphasized-font-style,italic,,,,
+body-serif-emphasized-font-weight,regular,,,,
+body-serif-font-family,Adobe Clean Serif,,,,
+body-serif-font-style,normal,,,,
+body-serif-font-weight,regular,,,,
+body-serif-strong-emphasized-font-style,italic,,,,
+body-serif-strong-emphasized-font-weight,bold,,,,
+body-serif-strong-font-style,normal,,,,
+body-serif-strong-font-weight,bold,,,,
+body-size-l,18px,,,,
+body-size-m,16px,,,,
+body-size-s,14px,,,,
+body-size-xl,20px,,,,
+body-size-xs,12px,,,,
+body-size-xxl,22px,,,,
+body-size-xxs,11px,,,,
+body-size-xxxl,25px,,,,
+bold-font-weight,bold,,,,
+cjk-font-family,Adobe Clean Han,,,,
+cjk-letter-spacing,0em,,,,
+cjk-line-height-100,1.5,,,,
+cjk-line-height-200,1.7,,,,
+coach-mark-body-font-size,{body-size-m},,,,
+coach-mark-pagination-body-font-size,{body-size-s},,,,
+coach-mark-title-font-size,{title-size-m},,,,
+code-cjk-emphasized-font-style,normal,,,,
+code-cjk-emphasized-font-weight,bold,,,,
+code-cjk-font-family,Source Code Pro,,,,
+code-cjk-font-style,normal,,,,
+code-cjk-font-weight,regular,,,,
+code-cjk-line-height,1.7,,,,
+code-cjk-strong-emphasized-font-style,normal,,,,
+code-cjk-strong-emphasized-font-weight,bold,,,,
+code-cjk-strong-font-style,normal,,,,
+code-cjk-strong-font-weight,bold,,,,
+code-color,"rgb(41, 41, 41)",,,,
+code-emphasized-font-style,italic,,,,
+code-emphasized-font-weight,regular,,,,
+code-font-family,Source Code Pro,,,,
+code-font-style,normal,,,,
+code-font-weight,regular,,,,
+code-line-height,1.5,,,,
+code-size-l,18px,,,,
+code-size-m,16px,,,,
+code-size-s,14px,,,,
+code-size-xl,20px,,,,
+code-size-xs,12px,,,,
+code-strong-emphasized-font-style,italic,,,,
+code-strong-emphasized-font-weight,bold,,,,
+code-strong-font-style,normal,,,,
+code-strong-font-weight,bold,,,,
+component-l-bold,[object Object],,,,
+component-l-medium,[object Object],,,,
+component-l-regular,[object Object],,,,
+component-m-bold,[object Object],,,,
+component-m-medium,[object Object],,,,
+component-m-regular,[object Object],,,,
+component-s-bold,[object Object],,,,
+component-s-medium,[object Object],,,,
+component-s-regular,[object Object],,,,
+component-xl-bold,[object Object],,,,
+component-xl-medium,[object Object],,,,
+component-xl-regular,[object Object],,,,
+component-xs-bold,[object Object],,,,
+component-xs-medium,[object Object],,,,
+component-xs-regular,[object Object],,,,
+contextual-help-body-font-size,{body-size-s},,,,
+contextual-help-title-font-size,{title-size-m},,,,
+default-font-family,Adobe Clean Spectrum VF,,,,
+default-font-style,normal,,,,
+detail-cjk-emphasized-font-style,normal,,,,
+detail-cjk-emphasized-font-weight,extra-bold,,,,
+detail-cjk-font-family,Adobe Clean Han,,,,
+detail-cjk-font-style,normal,,,,
+detail-cjk-font-weight,bold,,,,
+detail-cjk-line-height,1.5,,,,
+detail-cjk-size-l,14px,,,,
+detail-cjk-size-m,12px,,,,
+detail-cjk-size-s,11px,,,,
+detail-cjk-size-xl,16px,,,,
+detail-cjk-size-xs,10px,,,,
+detail-cjk-strong-emphasized-font-style,normal,,,,
+detail-cjk-strong-emphasized-font-weight,extra-bold,,,,
+detail-cjk-strong-font-style,normal,,,,
+detail-cjk-strong-font-weight,extra-bold,,,,
+detail-color,"rgb(113, 113, 113)",,,,
+detail-line-height,1.3,,,,
+detail-margin-bottom-multiplier,0.25,,,,
+detail-margin-top-multiplier,0.88888889,,,,
+detail-sans-serif-emphasized-font-style,italic,,,,
+detail-sans-serif-emphasized-font-weight,regular,,,,
+detail-sans-serif-font-family,Adobe Clean Spectrum VF,,,,
+detail-sans-serif-font-style,normal,,,,
+detail-sans-serif-font-weight,medium,,,,
+detail-sans-serif-strong-emphasized-font-style,italic,,,,
+detail-sans-serif-strong-emphasized-font-weight,bold,,,,
+detail-sans-serif-strong-font-style,normal,,,,
+detail-sans-serif-strong-font-weight,bold,,,,
+detail-serif-emphasized-font-style,italic,,,,
+detail-serif-emphasized-font-weight,medium,,,,
+detail-serif-font-family,Adobe Clean Serif,,,,
+detail-serif-font-style,normal,,,,
+detail-serif-font-weight,medium,,,,
+detail-serif-strong-emphasized-font-style,italic,,,,
+detail-serif-strong-emphasized-font-weight,bold,,,,
+detail-serif-strong-font-style,normal,,,,
+detail-serif-strong-font-weight,bold,,,,
+detail-size-l,16px,,,,
+detail-size-m,14px,,,,
+detail-size-s,12px,,,,
+detail-size-xl,18px,,,,
+detail-size-xs,11px,,,,
+drop-zone-body-font-size,{body-size-s},,,,
+drop-zone-cjk-title-font-size,{title-cjk-size-xl},,,,
+drop-zone-title-font-size,{title-size-xl},,,,
+extra-bold-font-weight,extra-bold,,,,
+font-size-100,14px,,,,
+font-size-1000,40px,,,,
+font-size-1100,45px,,,,
+font-size-1200,51px,,,,
+font-size-1300,58px,,,,
+font-size-1400,65px,,,,
+font-size-1500,73px,,,,
+font-size-200,16px,,,,
+font-size-25,10px,,,,
+font-size-300,18px,,,,
+font-size-400,20px,,,,
+font-size-50,11px,,,,
+font-size-500,22px,,,,
+font-size-600,25px,,,,
+font-size-700,28px,,,,
+font-size-75,12px,,,,
+font-size-800,32px,,,,
+font-size-900,36px,,,,
+heading-cjk-emphasized-font-style,normal,,,,
+heading-cjk-emphasized-font-weight,black,,,,
+heading-cjk-font-family,Adobe Clean Han,,,,
+heading-cjk-font-style,normal,,,,
+heading-cjk-font-weight,extra-bold,,,,
+heading-cjk-heavy-emphasized-font-style,normal,,,,
+heading-cjk-heavy-emphasized-font-weight,black,,,,
+heading-cjk-heavy-font-style,normal,,,,
+heading-cjk-heavy-font-weight,extra-bold,,,,
+heading-cjk-heavy-strong-emphasized-font-style,normal,,,,
+heading-cjk-heavy-strong-emphasized-font-weight,black,,,,
+heading-cjk-heavy-strong-font-style,normal,,,,
+heading-cjk-heavy-strong-font-weight,black,,,,
+heading-cjk-line-height,1.5,,,,
+heading-cjk-size-l,25px,,,,
+heading-cjk-size-m,20px,,,,
+heading-cjk-size-s,18px,,,,
+heading-cjk-size-xl,32px,,,,
+heading-cjk-size-xs,16px,,,,
+heading-cjk-size-xxl,40px,,,,
+heading-cjk-size-xxxl,51px,,,,
+heading-cjk-size-xxxxl,65px,,,,
+heading-cjk-strong-emphasized-font-style,normal,,,,
+heading-cjk-strong-emphasized-font-weight,black,,,,
+heading-cjk-strong-font-style,normal,,,,
+heading-cjk-strong-font-weight,black,,,,
+heading-color,"rgb(19, 19, 19)",,,,
+heading-line-height,1.3,,,,
+heading-margin-bottom-multiplier,0.25,,,,
+heading-margin-top-multiplier,0.88888889,,,,
+heading-sans-serif-emphasized-font-style,italic,,,,
+heading-sans-serif-emphasized-font-weight,extra-bold,,,,
+heading-sans-serif-font-family,Adobe Clean Spectrum VF,,,,
+heading-sans-serif-font-style,normal,,,,
+heading-sans-serif-font-weight,extra-bold,,,,
+heading-sans-serif-heavy-emphasized-font-style,italic,,,,
+heading-sans-serif-heavy-emphasized-font-weight,black,,,,
+heading-sans-serif-heavy-font-style,normal,,,,
+heading-sans-serif-heavy-font-weight,black,,,,
+heading-sans-serif-heavy-strong-emphasized-font-style,italic,,,,
+heading-sans-serif-heavy-strong-emphasized-font-weight,black,,,,
+heading-sans-serif-heavy-strong-font-style,normal,,,,
+heading-sans-serif-heavy-strong-font-weight,black,,,,
+heading-sans-serif-strong-emphasized-font-style,italic,,,,
+heading-sans-serif-strong-emphasized-font-weight,black,,,,
+heading-sans-serif-strong-font-style,normal,,,,
+heading-sans-serif-strong-font-weight,black,,,,
+heading-serif-emphasized-font-style,italic,,,,
+heading-serif-emphasized-font-weight,bold,,,,
+heading-serif-font-family,Adobe Clean Serif,,,,
+heading-serif-font-style,normal,,,,
+heading-serif-font-weight,bold,,,,
+heading-serif-heavy-emphasized-font-style,italic,,,,
+heading-serif-heavy-emphasized-font-weight,black,,,,
+heading-serif-heavy-font-style,normal,,,,
+heading-serif-heavy-font-weight,black,,,,
+heading-serif-heavy-strong-emphasized-font-style,italic,,,,
+heading-serif-heavy-strong-emphasized-font-weight,black,,,,
+heading-serif-heavy-strong-font-style,normal,,,,
+heading-serif-heavy-strong-font-weight,black,,,,
+heading-serif-strong-emphasized-font-style,italic,,,,
+heading-serif-strong-emphasized-font-weight,black,,,,
+heading-serif-strong-font-style,normal,,,,
+heading-serif-strong-font-weight,black,,,,
+heading-size-l,28px,,,,
+heading-size-m,22px,,,,
+heading-size-s,20px,,,,
+heading-size-xl,36px,,,,
+heading-size-xs,18px,,,,
+heading-size-xxl,45px,,,,
+heading-size-xxxl,58px,,,,
+heading-size-xxxxl,73px,,,,
+illustrated-message-large-body-font-size,{body-size-s},,,,
+illustrated-message-large-cjk-title-font-size,{title-cjk-size-xxl},,,,
+illustrated-message-large-title-font-size,{title-size-xxl},,,,
+illustrated-message-medium-body-font-size,{body-size-s},,,,
+illustrated-message-medium-cjk-title-font-size,{title-cjk-size-xl},,,,
+illustrated-message-medium-title-font-size,{title-size-xl},,,,
+illustrated-message-small-body-font-size,12px,,,,
+illustrated-message-small-cjk-title-font-size,{title-cjk-size-m},,,,
+illustrated-message-small-title-font-size,{title-size-m},,,,
+italic-font-style,italic,,,,
+letter-spacing,0em,,,,
+light-font-weight,light,,,,
+line-height-100,1.3,,,,
+line-height-200,1.5,,,,
+line-height-font-size-100,18px,,,,
+line-height-font-size-1000,46px,,,,
+line-height-font-size-1100,52px,,,,
+line-height-font-size-1200,58px,,,,
+line-height-font-size-1300,66px,,,,
+line-height-font-size-1400,74px,,,,
+line-height-font-size-1500,84px,,,,
+line-height-font-size-200,20px,,,,
+line-height-font-size-25,12px,,,,
+line-height-font-size-300,22px,,,,
+line-height-font-size-400,24px,,,,
+line-height-font-size-50,14px,,,,
+line-height-font-size-500,26px,,,,
+line-height-font-size-600,30px,,,,
+line-height-font-size-700,32px,,,,
+line-height-font-size-75,16px,,,,
+line-height-font-size-800,36px,,,,
+line-height-font-size-900,42px,,,,
+medium-font-weight,medium,,,,
+regular-font-weight,regular,,,,
+sans-serif-font-family,Adobe Clean Spectrum VF,,,,
+serif-font-family,Adobe Clean Serif,,,,
+standard-dialog-body-font-size,{body-size-m},,,,
+standard-dialog-title-font-size,{title-size-xxl},,,,
+standard-panel-title-font-size,14px,,,,
+text-align-center,center,,,,
+text-align-end,end,,,,
+text-align-start,start,,,,
+title-cjk-emphasized-font-style,normal,,,,
+title-cjk-emphasized-font-weight,extra-bold,,,,
+title-cjk-font-family,Adobe Clean Han,,,,
+title-cjk-font-style,normal,,,,
+title-cjk-font-weight,bold,,,,
+title-cjk-strong-emphasized-font-style,normal,,,,
+title-cjk-strong-emphasized-font-weight,extra-bold,,,,
+title-cjk-strong-font-style,normal,,,,
+title-cjk-strong-font-weight,extra-bold,,,,
+title-sans-serif-emphasized-font-style,italic,,,,
+title-sans-serif-emphasized-font-weight,bold,,,,
+title-sans-serif-font-family,Adobe Clean Spectrum VF,,,,
+title-sans-serif-font-style,normal,,,,
+title-sans-serif-font-weight,bold,,,,
+title-sans-serif-strong-emphasized-font-style,italic,,,,
+title-sans-serif-strong-emphasized-font-weight,extra-bold,,,,
+title-sans-serif-strong-font-style,normal,,,,
+title-sans-serif-strong-font-weight,extra-bold,,,,
+title-serif-emphasized-font-style,italic,,,,
+title-serif-emphasized-font-weight,bold,,,,
+title-serif-font-family,Adobe Clean Serif,,,,
+title-serif-font-style,normal,,,,
+title-serif-font-weight,bold,,,,
+title-serif-strong-emphasized-font-style,italic,,,,
+title-serif-strong-emphasized-font-weight,black,,,,
+title-serif-strong-font-style,normal,,,,
+title-serif-strong-font-weight,black,,,,
+title-cjk-line-height,1.5,,,,From Size
+title-cjk-size-l,16px,,,,From Size
+title-cjk-size-m,14px,,,,From Size
+title-cjk-size-s,12px,,,,From Size
+title-cjk-size-xl,18px,,,,From Size
+title-cjk-size-xs,11px,,,,From Size
+title-cjk-size-xxl,20px,,,,From Size
+title-cjk-size-xxxl,22px,,,,From Size
+title-line-height,1.3,,,,From Size
+title-size-l,18px,,,,From Size
+title-size-m,16px,,,,From Size
+title-size-s,14px,,,,From Size
+title-size-xl,20px,,,,From Size
+title-size-xs,12px,,,,From Size
+title-size-xxl,22px,,,,From Size
+title-size-xxxl,25px,,,,From Size
+code-cjk-size-l,18px,,,,From Size
+code-cjk-size-m,16px,,,,From Size
+code-cjk-size-s,14px,,,,From Size
+code-cjk-size-xl,20px,,,,From Size
+code-cjk-size-xs,12px,,,,From Size
+text-underline-thickness,1px,,,,From Size. This feels really random... Moved to typography
+body-cjk-line-height,1.7,,,,Token added 2026-08-31T15:53:06.836Z
+body-cjk-size-l,16px,,,,Token added 2026-08-31T15:53:06.836Z
+body-cjk-size-m,14px,,,,Token added 2026-08-31T15:53:06.836Z
+body-cjk-size-s,12px,,,,Token added 2026-08-31T15:53:06.836Z
+body-cjk-size-xl,18px,,,,Token added 2026-08-31T15:53:06.836Z
+body-cjk-size-xs,11px,,,,Token added 2026-08-31T15:53:06.836Z
+body-cjk-size-xxl,20px,,,,Token added 2026-08-31T15:53:06.836Z
+body-cjk-size-xxs,10px,,,,Token added 2026-08-31T15:53:06.836Z
+body-cjk-size-xxxl,22px,,,,Token added 2026-08-31T15:53:06.836Z
+body-line-height,1.5,,,,Token added 2026-08-31T15:53:06.836Z
+body-size-l,18px,,,,Token added 2026-08-31T15:53:06.836Z
+body-size-m,16px,,,,Token added 2026-08-31T15:53:06.836Z
+body-size-s,14px,,,,Token added 2026-08-31T15:53:06.836Z
+body-size-xl,20px,,,,Token added 2026-08-31T15:53:06.836Z
+body-size-xs,12px,,,,Token added 2026-08-31T15:53:06.836Z
+body-size-xxl,22px,,,,Token added 2026-08-31T15:53:06.836Z
+body-size-xxs,11px,,,,Token added 2026-08-31T15:53:06.836Z
+body-size-xxxl,25px,,,,Token added 2026-08-31T15:53:06.836Z
+code-cjk-line-height,1.7,,,,Token added 2026-08-31T15:53:06.836Z
+code-line-height,1.5,,,,Token added 2026-08-31T15:53:06.836Z
+code-size-l,18px,,,,Token added 2026-08-31T15:53:06.836Z
+code-size-m,16px,,,,Token added 2026-08-31T15:53:06.836Z
+code-size-s,14px,,,,Token added 2026-08-31T15:53:06.836Z
+code-size-xl,20px,,,,Token added 2026-08-31T15:53:06.836Z
+code-size-xs,12px,,,,Token added 2026-08-31T15:53:06.836Z
+detail-cjk-line-height,1.5,,,,Token added 2026-08-31T15:53:06.836Z
+detail-cjk-size-l,14px,,,,Token added 2026-08-31T15:53:06.836Z
+detail-cjk-size-m,12px,,,,Token added 2026-08-31T15:53:06.836Z
+detail-cjk-size-s,11px,,,,Token added 2026-08-31T15:53:06.836Z
+detail-cjk-size-xl,16px,,,,Token added 2026-08-31T15:53:06.836Z
+detail-cjk-size-xs,10px,,,,Token added 2026-08-31T15:53:06.836Z
+detail-line-height,1.3,,,,Token added 2026-08-31T15:53:06.836Z
+detail-size-l,16px,,,,Token added 2026-08-31T15:53:06.836Z
+detail-size-m,14px,,,,Token added 2026-08-31T15:53:06.836Z
+detail-size-s,12px,,,,Token added 2026-08-31T15:53:06.836Z
+detail-size-xl,18px,,,,Token added 2026-08-31T15:53:06.836Z
+detail-size-xs,11px,,,,Token added 2026-08-31T15:53:06.836Z
+heading-cjk-line-height,1.5,,,,Token added 2026-08-31T15:53:06.836Z
+heading-cjk-size-l,25px,,,,Token added 2026-08-31T15:53:06.836Z
+heading-cjk-size-m,20px,,,,Token added 2026-08-31T15:53:06.836Z
+heading-cjk-size-s,18px,,,,Token added 2026-08-31T15:53:06.836Z
+heading-cjk-size-xl,32px,,,,Token added 2026-08-31T15:53:06.836Z
+heading-cjk-size-xs,16px,,,,Token added 2026-08-31T15:53:06.836Z
+heading-cjk-size-xxl,40px,,,,Token added 2026-08-31T15:53:06.836Z
+heading-cjk-size-xxxl,51px,,,,Token added 2026-08-31T15:53:06.836Z
+heading-cjk-size-xxxxl,65px,,,,Token added 2026-08-31T15:53:06.836Z
+heading-line-height,1.3,,,,Token added 2026-08-31T15:53:06.836Z
+heading-size-l,28px,,,,Token added 2026-08-31T15:53:06.836Z
+heading-size-m,22px,,,,Token added 2026-08-31T15:53:06.836Z
+heading-size-s,20px,,,,Token added 2026-08-31T15:53:06.836Z
+heading-size-xl,36px,,,,Token added 2026-08-31T15:53:06.836Z
+heading-size-xs,18px,,,,Token added 2026-08-31T15:53:06.836Z
+heading-size-xxl,45px,,,,Token added 2026-08-31T15:53:06.836Z
+heading-size-xxxl,58px,,,,Token added 2026-08-31T15:53:06.836Z
+heading-size-xxxxl,73px,,,,Token added 2026-08-31T15:53:06.836Z

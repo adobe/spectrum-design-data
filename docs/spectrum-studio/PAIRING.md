@@ -100,8 +100,11 @@ Motto: **don't systematize chaos; break the chaos so you can systematize it.**
    Hundreds of overrides (even ~800) are acceptable. They are migration debt to
    delete after Studio becomes the authoring source.
 3. **Link by design-data identity.** A Studio token adopts the design-data
-   `conceptId` and per-mode row `uuid`. Matching names or values must never
-   create identity ([master plan](docs/master-migration-plan.md)).
+   `conceptId` and per-mode row `uuid`. A matching name or value alone never
+   creates identity ([master plan](docs/master-migration-plan.md)). An exact
+   match on both the name and every mode's value may link automatically (the
+   `token-identity-adoption` link audit); every other link needs Nate's
+   approval.
    Nate wants your recommendation here.
 
 **Conflict to resolve together:** the current docs restrict that direction.

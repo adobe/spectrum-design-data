@@ -1,0 +1,17 @@
+,Names,Source,Taxonomies,,,,,,NOTES
+Generated token name,Default value,,Token type,Role,,,,,
+spacing,3px,,Spacing,,,,,,"If you feel the need to take note on the token, do so here"
+,,,,,,,,,
+,,,,,,,,,
+MK: Question for when we get here... should we have Paragraph spacing values? for long form content?,,,,,,,,,
+,,,,,,,,,
+MK: We should provide 115% and 130% and 150% as variables. it's easy to lose track of the -500 and the matching line height,,,,,,,,,
+,,,,,,,,,
+MK: Heading-margin should move from .8889 to 1 for simplicity (synced with Rob on RSP about this),,,,,,,,,
+MK: Detail-margin should move from .8889 to 1 for simplicity. (synced with Rob on RSP about this),,,,,,,,,
+,,,,,,,,,
+"S2 Web has ALL the typography sizes and variables. We should deliver the WEB specific sizes and variabels, but do not need to show all the sizes and line heights and text styles. How this works in Variables is tricky since we've now combined them. we've got this feedback here",,,,,,,,,
+,,,,,,,,,
+"Combine Detail & Component... the only reason Detail exists is for the legacy ALL CAPS version. We could instead have a token to turn that on and tracking to get to it, but not baked into the Text Style.",,,,,,,,,
+,,,,,,,,,
+Update the font-sizes to round to even like the line height?? Not sure how iOS and Android would feel about this,,,,,,,,,

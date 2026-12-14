@@ -66,6 +66,7 @@ import {
   comparisonRowIndex,
   counterpartSample,
   comparisonTokenCount,
+  conceptPairingNote,
   type TokenComparisonTreeRow,
 } from "./tokenComparisonPresentation";
 import { comparisonValuePreview } from "./tokenComparisonPreview";
@@ -409,6 +410,8 @@ export function ColorOpacityTable({
     ],
   );
   const renderRow = (item: TokenComparisonTreeRow): ReactElement => {
+    const pairingNote = (concept: ColorOpacityConcept) =>
+      conceptPairingNote(concept, inventoryIndex);
     if ("inventory" in item) {
       const entry = item.inventory;
       const notes = [entry.reason, item.sample?.issue]
@@ -424,6 +427,7 @@ export function ColorOpacityTable({
                 {
                   matched: "Matched",
                   "app-only": "App only",
+                  "extra-mode": "Extra app mode",
                   "reference-only": "Design data only",
                   unconfirmed: "Not confirmed",
                   ambiguous: "Ambiguous",
@@ -523,6 +527,11 @@ export function ColorOpacityTable({
         </Cell>
         <Cell>
           <ResultBadge verdict={item.value?.verdict ?? item.concept.verdict} />
+          {!item.value && pairingNote(item.concept) && (
+            <span className="analysisPairingNote">
+              {pairingNote(item.concept)}
+            </span>
+          )}
         </Cell>
         <Cell>
           {item.value && (

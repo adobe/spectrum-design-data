@@ -12,6 +12,7 @@ import Shapes from "@react-spectrum/s2/illustrations/gradient/generic1/Shapes";
 import Briefcase from "@react-spectrum/s2/illustrations/gradient/generic1/Briefcase";
 import SpeedFast from "@react-spectrum/s2/illustrations/gradient/generic1/SpeedFast";
 import "./Home.css";
+import { HeroDots } from "./HeroDots";
 import {
   TableView,
   TableHeader,
@@ -55,6 +56,7 @@ export default function Home() {
       >
         <BentoGrid>
           <BentoCard colSpan={4} className={`homeHero ${homeHeroTextStyles}`}>
+            <HeroDots colorScheme={colorScheme} />
             <h1>Explore Spectrum's system in real time.</h1>
             <p>
               Powering quality and consistency of design across 100+ Adobe

@@ -341,7 +341,12 @@ export function buildStyleArtifacts(
     )
       issues.push({ recipeId, message });
   };
-  const roleContexts = withColorRoleReferences(document, taxonomy, contexts);
+  const roleContexts = withColorRoleReferences(
+    document,
+    taxonomy,
+    contexts,
+    indexedPublications,
+  );
   const emittedColorless = new Set<string>();
   const sources = conditionSources(taxonomy, modeSets);
   return withTaxonomyProjection(taxonomy, () => {
@@ -820,7 +825,15 @@ export function buildStyleArtifacts(
         }
     }
     if (emitColorRoles)
-      rows.push(...colorRoleRows(document, taxonomy, contexts, report));
+      rows.push(
+        ...colorRoleRows(
+          document,
+          taxonomy,
+          contexts,
+          indexedPublications,
+          report,
+        ),
+      );
     return mergeStyleArtifacts(
       [{ rows, issues }],
       checkNames && !includeLocalVariants,
@@ -858,12 +871,74 @@ export function styleColorSources(
   ];
 }
 
+export function colorRolePublicationKey(index: number) {
+  return JSON.stringify(["colorRole", index]);
+}
+
+/**
+ * A color-role step's token IDs. A stored Style publication (for example one
+ * holding design-data's IDs) wins; otherwise the IDs derive from the role, step
+ * and mode, so they stay stable without stored data.
+ */
+function colorRoleIdentity(
+  publications: ReadonlyMap<string, ReadonlyMap<string, StylePublication>>,
+  roleId: string,
+  index: number,
+  modeKey: string,
+) {
+  const publication = publications
+    .get(roleId)
+    ?.get(colorRolePublicationKey(index));
+  return {
+    conceptId: publication?.id ?? tokenUuid(`color-role:v1:${roleId}:${index}`),
+    uuid:
+      publication?.rows[modeKey] ??
+      tokenUuid(`color-role-row:v1:${roleId}:${index}:${modeKey}`),
+  };
+}
+
+/**
+ * Style publications that store the current IDs of every row whose role or
+ * recipe is in `sourceIds`, with `links` (Studio concept ID -> design-data IDs)
+ * replacing them where a design-data token matches. The design-data concept ID
+ * covers every mode; its row ID goes to the default-mode row only, and other
+ * modes keep their own.
+ */
+export function colorRolePublications(
+  rows: readonly StyleRow[],
+  sourceIds: ReadonlySet<string>,
+  links: ReadonlyMap<string, { conceptId: string; defaultRowId?: string }>,
+): StylePublication[] {
+  const publications = new Map<string, StylePublication>();
+  for (const row of rows) {
+    if (!sourceIds.has(row.recipeId)) continue;
+    const link = links.get(row.conceptId);
+    const key = JSON.stringify([row.recipeId, row.key]);
+    const publication = publications.get(key) ?? {
+      id: link?.conceptId ?? row.conceptId,
+      recipeId: row.recipeId,
+      key: row.key,
+      rows: {},
+    };
+    publications.set(key, publication);
+    publication.rows[row.modeKey] =
+      link?.defaultRowId && !Object.keys(row.context).length
+        ? link.defaultRowId
+        : row.token.uuid;
+  }
+  return [...publications.values()];
+}
+
 // Styles may use a color role as a color source. Each role step becomes a
 // reference that aliases the role's own generated token for that step.
 export function withColorRoleReferences(
   document: StylesDocument,
   taxonomy: TaxonomyDocument,
   contexts: readonly StyleContext[],
+  publications: ReadonlyMap<
+    string,
+    ReadonlyMap<string, StylePublication>
+  > = publicationIndex(document.publications),
 ): StyleContext[] {
   if (!document.colorRoles.length) return [...contexts];
   return contexts.map((context) => {
@@ -873,31 +948,35 @@ export function withColorRoleReferences(
         (term) => term.id === role.roleTermId,
       );
       if (!roleTerm) return [];
-      return context.references.flatMap((reference): StyleReference[] =>
-        reference.property === "color" &&
-        reference.familyId === role.scaleId &&
-        reference.index !== undefined
-          ? [
-              {
-                id: `color-role:${role.id}:${reference.index}`,
-                // Styles alias the emitted role row, so export resolves its concept.
-                browserId: tokenUuid(
-                  `color-role:v1:${role.id}:${reference.index}`,
-                ),
-                uuid: tokenUuid(
-                  `color-role-row:v1:${role.id}:${reference.index}:${modeKey}`,
-                ),
-                familyId: role.id,
-                index: reference.index,
-                property: "color",
-                name: `${roleTerm.value}-color-${reference.index}`,
-                value: reference.value,
-                unit: reference.unit,
-                classification: { [roleTerm.categoryId]: roleTerm.id },
-              },
-            ]
-          : [],
-      );
+      return context.references.flatMap((reference): StyleReference[] => {
+        if (
+          reference.property !== "color" ||
+          reference.familyId !== role.scaleId ||
+          reference.index === undefined
+        )
+          return [];
+        const identity = colorRoleIdentity(
+          publications,
+          role.id,
+          reference.index,
+          modeKey,
+        );
+        return [
+          {
+            id: `color-role:${role.id}:${reference.index}`,
+            // Styles alias the emitted role row, so export resolves its concept.
+            browserId: identity.conceptId,
+            uuid: identity.uuid,
+            familyId: role.id,
+            index: reference.index,
+            property: "color",
+            name: `${roleTerm.value}-color-${reference.index}`,
+            value: reference.value,
+            unit: reference.unit,
+            classification: { [roleTerm.categoryId]: roleTerm.id },
+          },
+        ];
+      });
     });
     return roleReferences.length
       ? { ...context, references: [...context.references, ...roleReferences] }
@@ -905,13 +984,14 @@ export function withColorRoleReferences(
   });
 }
 
-// Each color role aliases every step of its assigned scale. Identities derive
-// from the role and step, so re-pointing the role keeps overrides and only
-// changes each alias target.
+// Each color role aliases every step of its assigned scale. Identities come
+// from the role and step (stored publication or derived), so re-pointing the
+// role keeps overrides and only changes each alias target.
 function colorRoleRows(
   document: StylesDocument,
   taxonomy: TaxonomyDocument,
   contexts: readonly StyleContext[],
+  publications: ReadonlyMap<string, ReadonlyMap<string, StylePublication>>,
   report: (recipeId: string, message: string) => void,
 ): StyleRow[] {
   const rows: StyleRow[] = [];
@@ -980,10 +1060,16 @@ function colorRoleRows(
           projection.issues.forEach((issue) => report(role.id, issue));
           continue;
         }
+        const identity = colorRoleIdentity(
+          publications,
+          role.id,
+          index,
+          modeKey,
+        );
         rows.push({
-          conceptId: tokenUuid(`color-role:v1:${role.id}:${index}`),
+          conceptId: identity.conceptId,
           recipeId: role.id,
-          key: JSON.stringify(["colorRole", index]),
+          key: colorRolePublicationKey(index),
           name: projection.name,
           classification,
           property: "color",
@@ -996,7 +1082,7 @@ function colorRoleRows(
           context: context.modes,
           modeKey,
           token: {
-            uuid: tokenUuid(`color-role-row:v1:${role.id}:${index}:${modeKey}`),
+            uuid: identity.uuid,
             name: {
               ...Object.fromEntries(
                 Object.entries(projection.flat).filter(

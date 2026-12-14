@@ -237,6 +237,74 @@
       "rfc": "docs/rfcs/token-tiers-and-category-scope.md",
       "retireWhen": "design-data field schema records allowed tiers, including Semantic for scaleIndex.",
       "notes": "Color-role scales such as accent-color-100 keep the step number that design-data already publishes on semantic palette tokens."
+    },
+    {
+      "id": "XW-019",
+      "retireBy": "decision",
+      "comparisonOnly": true,
+      "kind": "rename-key",
+      "studio": { "key": "attribute" },
+      "designData": { "field": "object" },
+      "appliesTo": {},
+      "gapId": "LTAX-023",
+      "rfc": "docs/rfcs/taxonomy-crosswalk.md",
+      "retireWhen": "Studio and design-data agree on one key for the styled aspect (background, border).",
+      "notes": "Studio's Attribute (accent-background-color) is design-data's object field. Comparison only, so Studio's output names are unchanged."
+    },
+    {
+      "id": "XW-020",
+      "retireBy": "decision",
+      "comparisonOnly": true,
+      "kind": "rename-term",
+      "studio": {
+        "key": "interaction",
+        "terms": { "focus": "keyboard-focus" }
+      },
+      "designData": { "field": "state" },
+      "appliesTo": {},
+      "gapId": "LTAX-023",
+      "rfc": "docs/rfcs/taxonomy-crosswalk.md",
+      "retireWhen": "Studio's Focus term is renamed Keyboard focus, or design-data's style tokens use focus.",
+      "notes": "Studio's Focus is keyboard focus. design-data has both focus and keyboard-focus; its style tokens (accent-background-color-key-focus) use keyboard-focus. Applied before the key rename in XW-021."
+    },
+    {
+      "id": "XW-021",
+      "retireBy": "decision",
+      "comparisonOnly": true,
+      "kind": "rename-key",
+      "studio": { "key": "interaction" },
+      "designData": { "field": "state" },
+      "appliesTo": {},
+      "gapId": "LTAX-023",
+      "rfc": "docs/rfcs/taxonomy-crosswalk.md",
+      "retireWhen": "Studio and design-data agree on one key for interaction states.",
+      "notes": "Studio's Interaction (hover, down, focus) is design-data's state field. Studio's Interactive context (selected) stays separate and does not match."
+    },
+    {
+      "id": "XW-022",
+      "retireBy": "decision",
+      "comparisonOnly": true,
+      "kind": "value-type",
+      "studio": { "key": "state" },
+      "designData": { "field": "state", "valueType": "array" },
+      "appliesTo": {},
+      "gapId": "LTAX-023",
+      "rfc": "docs/rfcs/taxonomy-crosswalk.md",
+      "retireWhen": "Studio names store state as a list.",
+      "notes": "design-data's state is a list (state: [\"down\"]); Studio stores one term."
+    },
+    {
+      "id": "XW-023",
+      "retireBy": "decision",
+      "comparisonOnly": true,
+      "kind": "implicit-default",
+      "studio": { "key": "interaction", "value": "default" },
+      "designData": { "field": "state", "value": "default" },
+      "appliesTo": {},
+      "gapId": "LTAX-023",
+      "rfc": "docs/rfcs/taxonomy-crosswalk.md",
+      "retireWhen": "Both projects either always or never name the default state.",
+      "notes": "design-data names the default state only when hover or down variants exist (accent-background-color-default). Studio's accent-background-color omits it. Comparison treats both as the same."
     }
   ]
 }

@@ -1,0 +1,37 @@
+{
+  "purpose": "Benchmark answer key for the studio-alignment-analyst role. An agent's opacity link report is scored against these pairs. Draft until Nate approves each entry (approved: true).",
+  "sources": {
+    "studio": "docs/spectrum-studio/data/studio/foundations/opacity.json",
+    "designData": "packages/design-data/tokens/color-aliases.tokens.json (monorepo)",
+    "sheet": "docs/spectrum-studio/data/semantic-tokens-sheet/color.csv and color-mapping.csv, copy fetched 2026-12-11"
+  },
+  "outcomes": ["same", "rename", "near", "conflict", "missing", "unrelated", "unsure"],
+  "primitives": [
+    { "studioId": "a7f0937b-fd36-4617-ab35-15367059bd20", "studioName": "opacity-25", "value": 0, "designDataUuid": "f3dbabcc-8aca-4c2a-83de-31052be74892", "designDataName": "opacity-0", "sheetName": "opacity-0", "outcome": "rename", "note": "Same value. Design-data and the sheet both call it opacity-0, so the Studio name is the one to change. Approved: rename to opacity-0 in Studio.", "approved": true },
+    { "studioId": "df593e76-98f4-4adb-9b5b-224e5212d6c5", "studioName": "opacity-50", "value": 0.02, "designDataUuid": "953a3ae4-200e-4021-84cc-7177c0199bb0", "designDataName": "opacity-50", "sheetName": "opacity-50", "outcome": "same", "approved": true },
+    { "studioId": "8d73cadb-4922-4c19-950c-e332dd36ac13", "studioName": "opacity-75", "value": 0.03, "designDataUuid": "e397b1c2-18ad-421d-a16a-91a94a8fb510", "designDataName": "opacity-75", "sheetName": "opacity-75", "outcome": "same", "approved": true },
+    { "studioId": "ab4b9925-fb8e-4cc4-a657-a62710d0a6e0", "studioName": "opacity-100", "value": 0.04, "designDataUuid": "f60d39bb-d6de-472f-92f2-16d376899c7a", "designDataName": "opacity-100", "sheetName": "opacity-100", "outcome": "same", "approved": true },
+    { "studioId": "b8ddeefd-cadf-42a7-b282-928c5d4d3e89", "studioName": "opacity-125", "value": 0.06, "designDataUuid": "88498cf4-9297-45c8-a268-24fa6df45e8f", "designDataName": "opacity-125", "sheetName": "opacity-125", "outcome": "same", "approved": true },
+    { "studioId": "e2a6b0fc-6b4e-4cc5-b658-c357a2b6fa83", "studioName": "opacity-150", "value": 0.08, "designDataUuid": "f3a644a5-79e6-4ca8-b928-2769f7fc4976", "designDataName": "opacity-150", "sheetName": "opacity-150", "outcome": "same", "approved": true },
+    { "studioId": "7e931f1b-064f-4361-8e9f-c3ee46de3c66", "studioName": "opacity-200", "value": 0.12, "designDataUuid": "4650acd2-32bf-4c59-b73e-90965643392e", "designDataName": "opacity-200", "sheetName": "opacity-200", "outcome": "same", "approved": true },
+    { "studioId": "83239b55-3702-484a-8da7-416ac40efacb", "studioName": "opacity-300", "value": 0.16, "designDataUuid": "dc734505-ee27-4ffa-abdb-7edb9420007d", "designDataName": "opacity-300", "sheetName": "opacity-300", "outcome": "same", "approved": true },
+    { "studioId": "ce890e6f-73d8-4941-8c63-dcbbd11efad9", "studioName": "opacity-350", "value": 0.2, "designDataUuid": "2841d19f-afb3-47a1-92a4-1d37ef7dafb8", "designDataName": "opacity-350", "sheetName": "opacity-350", "outcome": "same", "approved": true },
+    { "studioId": "29c52c1d-ad93-4146-b78a-45690c482e4c", "studioName": "opacity-400", "value": 0.24, "designDataUuid": "5065fe2c-135e-41a1-8495-7471e4e185b7", "designDataName": "opacity-400", "sheetName": "opacity-400", "outcome": "same", "approved": true },
+    { "studioId": "35cfbcb6-1a0e-44fc-afc4-85520d938b31", "studioName": "opacity-500", "value": 0.32, "designDataUuid": "cc57bed6-8348-4c30-bfdc-88a34d4d5886", "designDataName": "opacity-500", "sheetName": "opacity-500", "outcome": "same", "approved": true },
+    { "studioId": "401a62eb-69cd-42d8-bd84-01dc109334cb", "studioName": "opacity-600", "value": 0.4, "designDataUuid": "94faa089-0cd2-44c3-bab6-53a754fe2c56", "designDataName": "opacity-600", "sheetName": "opacity-600", "outcome": "same", "approved": true },
+    { "studioId": "9d63d492-84cd-499f-ba04-0c876adf3574", "studioName": "opacity-700", "value": 0.48, "designDataUuid": "e0caf147-d392-4eb4-bcc3-b4133176915c", "designDataName": "opacity-700", "sheetName": "opacity-700", "outcome": "same", "approved": true },
+    { "studioId": "b2104d14-8a7c-44e0-90e5-15fd64d47116", "studioName": "opacity-750", "value": 0.56, "designDataUuid": "0f26b201-f7d1-4960-ac0c-1cca49aad42a", "designDataName": "opacity-750", "sheetName": "opacity-750", "outcome": "same", "approved": true },
+    { "studioId": "a5882084-12a9-45bd-ba8e-107f68a23b8c", "studioName": "opacity-800", "value": 0.64, "designDataUuid": "d5f4d0aa-6301-400f-a585-50a815768c19", "designDataName": "opacity-800", "sheetName": "opacity-800", "outcome": "same", "approved": true },
+    { "studioId": "4c48219d-c46a-493c-bcef-3f60b408abef", "studioName": "opacity-900", "value": 0.8, "designDataUuid": "aca4b30c-1352-433a-a372-fbfcd5f73c8d", "designDataName": "opacity-900", "sheetName": "opacity-900", "outcome": "same", "approved": true },
+    { "studioId": "982854bf-e30e-483c-b209-655c9df5d975", "studioName": "opacity-950", "value": 0.96, "designDataUuid": "354bc196-1f32-45d8-ba2f-f6c38346b3f8", "designDataName": "opacity-950", "sheetName": "opacity-950", "outcome": "same", "approved": true },
+    { "studioId": "36289897-b727-4c7e-8b56-6b0640aed0d9", "studioName": "opacity-1000", "value": 1, "designDataUuid": "a6f37fff-9050-4b30-b345-bfd67adf6239", "designDataName": "opacity-1000", "sheetName": "opacity-1000", "outcome": "same", "approved": true }
+  ],
+  "semantic": [
+    { "designDataUuid": "b7b25005-7188-4936-8dbc-e2dd15213f47", "designDataName": "background-opacity-default", "value": 0, "sheetName": "background-opacity", "sheetValue": "{opacity-0}", "studioName": null, "outcome": "missing", "note": "Studio has no semantic opacity tokens yet.", "approved": false },
+    { "designDataUuid": "048c326d-93b1-435f-a9e3-a4cbd3144fdd", "designDataName": "background-opacity-hover", "value": 0.1, "sheetName": "background-opacity-hover", "sheetValue": "{opacity-200} = 0.12", "studioName": null, "outcome": "missing", "note": "Sheet rounds 0.1 up to the nearest scale step, 0.12. Intended value change.", "approved": false },
+    { "designDataUuid": "0718c9fc-3bb2-4887-97bd-e23b8ad308c5", "designDataName": "background-opacity-down", "value": 0.1, "sheetName": "background-opacity-down", "sheetValue": "{opacity-200} = 0.12", "studioName": null, "outcome": "missing", "approved": false },
+    { "designDataUuid": "a35883a9-43fd-4be5-97ee-62fdf3a33f39", "designDataName": "background-opacity-key-focus", "value": 0.1, "sheetName": "background-opacity-focus", "sheetValue": "{opacity-200} = 0.12", "studioName": null, "outcome": "missing", "note": "Sheet also renames key-focus to focus.", "approved": false },
+    { "designDataUuid": "fdf6fd5d-55a0-4428-a258-4e8fafc74b74", "designDataName": "opacity-disabled", "value": 0.3, "sheetName": "opacity-disabled", "sheetValue": "{opacity-500} = 0.32", "studioName": null, "outcome": "missing", "note": "Sheet corrected on 2026-12-11 from {opacity-75} to {opacity-500}, the closest step to 0.3. Intended value change 0.3 -> 0.32: a near match, not exact.", "approved": true },
+    { "designDataUuid": "26b9803c-577f-4a29-badd-dfc459e8b73e", "designDataName": "overlay-opacity", "value": "light 0.4, dark 0.6, wireframe 0.4", "sheetName": null, "sheetValue": "DEPRECATE; alpha moves into app-overlay-color", "studioName": null, "outcome": "unrelated", "note": "Not an opacity link. Track it under the overlay color instead.", "approved": false }
+  ]
+}

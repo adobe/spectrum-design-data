@@ -8,11 +8,14 @@ import {
   crosswalkHandoff,
   crosswalkIssues,
   crosswalkLifecycle,
+  dropImplicitDefaults,
   taxonomyCrosswalk,
   toComparisonName,
   toDesignDataName,
   type TaxonomyCrosswalk,
 } from "../src/features/design-data/taxonomyCrosswalk";
+import type { AnalysisRecord } from "../src/features/design-data/comparison";
+import { comparisonName } from "../src/features/design-data/tokenPairing";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
@@ -99,6 +102,73 @@ assert.equal(
 assert.deepEqual(toComparisonName(rendered, { tokenType: "colors" }), {
   property: "color",
   colorFamily: "blue",
+});
+
+// Style states pair with design-data's spelling, in comparison only.
+const styleName = (interaction: string) => ({
+  colorRole: "accent",
+  attribute: "background",
+  property: "color",
+  interaction,
+});
+assert.deepEqual(
+  toDesignDataName(styleName("focus")),
+  styleName("focus"),
+  "Comparison-only rules leave Studio's output names unchanged.",
+);
+assert.deepEqual(toComparisonName(styleName("focus")), {
+  colorRole: "accent",
+  object: "background",
+  property: "color",
+  state: ["keyboard-focus"],
+});
+const designDataStyle = (state: string) => ({
+  colorRole: "accent",
+  property: "color",
+  state: [state],
+  object: "background",
+});
+const pairName = (
+  structuredName: Record<string, unknown>,
+  source: "app" | "reference",
+) =>
+  comparisonName(
+    { structuredName } as unknown as AnalysisRecord,
+    source,
+    [],
+    [],
+  );
+for (const [studio, designData] of [
+  ["down", "down"],
+  ["hover", "hover"],
+  ["focus", "keyboard-focus"],
+  ["default", "default"],
+])
+  assert.deepEqual(
+    pairName(styleName(studio), "app"),
+    pairName(designDataStyle(designData), "reference"),
+    `${studio} pairs with design-data ${designData}.`,
+  );
+// A Studio name without a state pairs with design-data's explicit default.
+const noState = {
+  colorRole: "accent",
+  attribute: "background",
+  property: "color",
+};
+assert.deepEqual(
+  pairName(noState, "app"),
+  pairName(designDataStyle("default"), "reference"),
+);
+// Selected is Studio's Interactive context, not a state, so it stays unpaired.
+assert.notDeepEqual(
+  pairName({ ...noState, interactiveContext: "selected" }, "app"),
+  pairName(designDataStyle("selected"), "reference"),
+);
+assert.deepEqual(dropImplicitDefaults({ state: ["default"], size: "s" }), {
+  size: "s",
+});
+assert.deepEqual(dropImplicitDefaults({ state: ["default", "hover"] }), {
+  state: ["default", "hover"],
 });
 
 // Translating twice changes nothing.

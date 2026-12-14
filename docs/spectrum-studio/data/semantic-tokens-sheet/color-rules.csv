@@ -1,0 +1,31 @@
+A place for referencing repeated indices of colors in order to have a consistent set of rules for application in token value assignments within the Color sheet,,,,,
+Use case,Light mode index,Dark mode index,Notes,Role,Color family
+Strong background,900,800,,Accent,blue
+Subdued background,700,500,,,
+Subtle background,200,300,,Informative,blue
+Text,1000,1000,"Was 900, changed for a11y",Notice,orange
+Icon,800,900,,Negative,red
+Strong state increment,100,-100,Decrements for dark mode only,Neutral,gray
+Strong selected increment,100,-100,Decrements for dark mode only,Positive,green
+Strong selected + state increment,200,-200,Decrements for dark mode only,,
+Subtle state increment,100,100,Subtle backgrounds work differently.,,
+Border,900,900,,,
+Border state incement,100,100,increments up vs down,,
+Default state increment,100,100,,,
+Default selected increment,100,100,,,
+,,,,,
+,,,,,
+Gray strong background,800,800,Strong gray does not match strong colors,,
+Gray subtle background,100,100,Subtle gray does not match subtle colors,,
+Gray text,800,800,,,
+Gray icon,800,800,,,
+Gray subdued icon,500,500,panel gripper (standard),,
+Gray subtle icon,200,200,Floating panel gripper bar,,
+Gray subdued text offset,-100,-100,,,
+Gray border,300,300,,,
+,,,,,
+,,,Changed to 700 for a11y,,
+,,,,,
+Special Snowflakes:,,,,,
+Yellow icon,800,1100,,,
+Orange backgrounds,700,900,Updated from 600 to 700 for a11y,,

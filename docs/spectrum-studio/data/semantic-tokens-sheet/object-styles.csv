@@ -1,0 +1,8 @@
+Names,,Source,Taxonomies,,,,,,,,,,,,,NOTES
+Generated token name,Default value,,Token type,Structure,Role,Element,Property constraint,Attribute,Property,Orientation,Position,Size,Density,Shape,scaleIndex,
+border-thickness-100,1px,Foundations,,,,,,Border,Thickness,,,,,,100,
+border-thickness-200,2px,Foundations,,,,,,Border,Thickness,,,,,,200,
+border-thickness-300,3px,Foundations,,,,,,Border,Thickness,,,,,,300,
+border-thickness-400,4px,Foundations,,,,,,Border,Thickness,,,,,,400,
+border-thickness-500,5px,Foundations,,,,,,Border,Thickness,,,,,,500,
+border-thickness-800,8px,Foundations,,,,,,Border,Thickness,,,,,,800,
