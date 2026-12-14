@@ -5,6 +5,7 @@
   "values": [
     {
       "id": "cjk",
+      "uuid": "dfa6fdf8-caaa-423f-87fc-0d9f801166da",
       "label": "CJK",
       "description": "Ideographic scripts used for Chinese, Japanese, and Korean (e.g. Adobe Clean Han)"
     }

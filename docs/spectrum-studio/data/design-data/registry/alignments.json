@@ -5,16 +5,19 @@
   "values": [
     {
       "id": "start",
+      "uuid": "616eb3fa-580f-444c-87ed-9e023510d0df",
       "label": "Start",
       "description": "Align text to the inline-start edge"
     },
     {
       "id": "center",
+      "uuid": "6da8fe05-38bd-48f6-9975-a7e56d5327a4",
       "label": "Center",
       "description": "Center text horizontally"
     },
     {
       "id": "end",
+      "uuid": "5e93ef37-1a4e-46e8-9293-f6b217cd0b97",
       "label": "End",
       "description": "Align text to the inline-end edge"
     }

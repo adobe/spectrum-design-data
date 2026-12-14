@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/standard-dialog.json",
   "specVersion": "1.0.0-draft",
   "name": "standard-dialog",
+  "uuid": "9c7cbdc6-a8fc-47fa-9c25-89c090e9b4d1",
   "displayName": "Standard dialog",
   "description": "Standard dialogs display important information that users need to acknowledge. They appear over the interface and block further interactions until an action is selected.",
   "meta": {

@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/table.json",
   "specVersion": "1.0.0-draft",
   "name": "table",
+  "uuid": "a09a8109-17d7-492c-ad23-3e92c6d6cf13",
   "displayName": "Table",
   "description": "Tables display information in rows and columns, allowing users to compare and scan structured data.",
   "meta": {

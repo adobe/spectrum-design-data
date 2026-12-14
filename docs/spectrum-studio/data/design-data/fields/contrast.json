@@ -2,6 +2,7 @@
   "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/field.schema.json",
   "specVersion": "1.0.0-draft",
   "name": "contrast",
+  "uuid": "ca7221e0-781d-4d0e-ade0-f8b1f8ca90e0",
   "description": "Contrast level mode set (e.g. regular, high). Drives cascade resolution.",
   "kind": "mode-set",
   "registry": null,

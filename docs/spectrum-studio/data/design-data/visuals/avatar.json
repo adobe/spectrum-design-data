@@ -56,7 +56,8 @@
           {
             "relationship": {
               "property": "color",
-              "context": "Background (image)"
+              "part": "container",
+              "attribute": "background"
             }
           },
           {
@@ -132,7 +133,8 @@
           },
           "relationship": {
             "property": "opacity",
-            "context": "Disabled"
+            "part": "container",
+            "attribute": null
           }
         },
         "stroke": {
@@ -143,7 +145,8 @@
           },
           "relationship": {
             "property": "color",
-            "context": "Border"
+            "part": "container",
+            "attribute": "border"
           }
         },
         "strokeWidth": {
@@ -154,7 +157,7 @@
           },
           "relationship": {
             "property": "border-width",
-            "context": "Border"
+            "part": "container"
           }
         }
       }
@@ -186,25 +189,25 @@
         "fontFamily": {
           "relationship": {
             "property": "font-family",
-            "context": "Text"
+            "part": "initials"
           }
         },
         "fontSize": {
           "relationship": {
             "property": "font-size",
-            "context": "Text"
+            "part": "initials"
           }
         },
         "fontWeight": {
           "relationship": {
             "property": "font-weight",
-            "context": "Text"
+            "part": "initials"
           }
         },
         "lineHeight": {
           "relationship": {
             "property": "line-height",
-            "context": "Text"
+            "part": "initials"
           }
         },
         "color": {

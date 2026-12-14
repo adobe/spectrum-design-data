@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/takeover-dialog.json",
   "specVersion": "1.0.0-draft",
   "name": "takeover-dialog",
+  "uuid": "df852912-d42f-4261-93b1-a132e4ef3f9c",
   "displayName": "Takeover dialog",
   "description": "Takeover dialogs are larger, flexible dialogs that contain other components to support complex workflows.",
   "meta": {

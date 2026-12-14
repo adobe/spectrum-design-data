@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/tabs.json",
   "specVersion": "1.0.0-draft",
   "name": "tabs",
+  "uuid": "cf70bca4-fbc7-45b8-a790-1ccbb97caea8",
   "displayName": "Tabs",
   "description": "Tabs organize content into multiple sections and allow users to navigate between them. The content under the set of tabs should be related and form a coherent unit.",
   "meta": {

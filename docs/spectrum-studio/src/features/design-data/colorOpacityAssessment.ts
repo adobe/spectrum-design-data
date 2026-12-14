@@ -13,6 +13,7 @@ import { COLOR_ALIGNMENT_POLICY, exactPaletteColor } from "./paletteAssessment";
 import {
   assessModeCoverage,
   modeDeclarations,
+  modeKey,
   modeSetRecords,
   type ModeCoverage,
 } from "./modeCoverage";
@@ -419,16 +420,10 @@ export function resolutionDataset(input: AnalysisInput) {
         declaration?.value as Record<string, unknown> | undefined
       )?.modes;
       const modes = Array.isArray(rawModes)
-        ? rawModes.flatMap((mode: unknown) =>
-            typeof mode === "string"
-              ? [mode]
-              : mode &&
-                  typeof mode === "object" &&
-                  "key" in mode &&
-                  typeof mode.key === "string"
-                ? [mode.key]
-                : [],
-          )
+        ? rawModes.flatMap((mode: unknown) => {
+            const name = modeKey(mode);
+            return name === undefined ? [] : [name];
+          })
         : [];
       const defaultMode = declaredDefaultMode(input, axis);
       if (!defaultMode || !modes.includes(defaultMode))

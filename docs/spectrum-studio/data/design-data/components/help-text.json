@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/help-text.json",
   "specVersion": "1.0.0-draft",
   "name": "help-text",
+  "uuid": "26721a54-7888-4685-8c6e-7ab181772963",
   "displayName": "Help text",
   "description": "Help text provides either an informative description or an error message that gives more context about what a user needs to input. It’s commonly used in forms.",
   "meta": {

@@ -1,7 +1,7 @@
 {
   "specVersion": "1.0.0-draft",
   "platform": "studio",
-  "foundationVersion": "@adobe/spectrum-design-data@4.23.0",
+  "foundationVersion": "@adobe/spectrum-design-data@4.26.0",
   "platformVersion": "Spectrum Studio export",
   "overrides": []
 }

@@ -2,6 +2,7 @@
   "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/field.schema.json",
   "specVersion": "1.0.0-draft",
   "name": "anatomy",
+  "uuid": "8f1d2a7e-d86a-4ed6-888e-1c22e837ef49",
   "description": "Visible named part of a component (e.g. handle, icon, label, track). Refers to a specific sub-element, not a styling surface.",
   "kind": "semantic",
   "registry": "packages/design-data/registry/anatomy-terms.json",

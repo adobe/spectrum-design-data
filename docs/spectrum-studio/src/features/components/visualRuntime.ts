@@ -130,7 +130,10 @@ export function createComponentVisualRenderer(
       const mode = { ...input.mode };
       const modeIssues = [modes, scale, contrast].flatMap((axis) => {
         const selected = mode[axis.name];
-        if (selected === undefined || axis.modes.includes(selected)) return [];
+        const names = (axis.modes as (string | { name: string })[]).map(
+          (item) => (typeof item === "string" ? item : item.name),
+        );
+        if (selected === undefined || names.includes(selected)) return [];
         mode[axis.name] = axis.default;
         return [
           `Repository ${axis.name} values do not support "${selected}"; unbound fields use "${axis.default}". Studio-bound values retain the selected mode.`,

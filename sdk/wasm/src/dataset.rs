@@ -421,6 +421,7 @@ impl Dataset {
             source: DatasetSource::InMemory,
             scenes: Default::default(),
             legacy_keys: Default::default(),
+            platform_applied: false,
         })
     }
 

@@ -5,26 +5,31 @@
   "values": [
     {
       "id": "trigger",
+      "uuid": "df60cba9-b9f7-40ba-a102-f982a0832dc1",
       "label": "Trigger",
       "description": "The element that shows, opens or controls the component and is supplied by the host (the control a tooltip describes). It is not part of the component's anatomy."
     },
     {
       "id": "owner",
+      "uuid": "a7946419-1e45-4abb-9d63-d5a3f1af9120",
       "label": "Owner",
       "description": "The element that contains or owns the component in the host's tree (the field a help text belongs to)."
     },
     {
       "id": "label",
+      "uuid": "c04b7744-cbc4-471b-9401-bc8632e2a34c",
       "label": "Label",
       "description": "An element outside the component's anatomy that names it."
     },
     {
       "id": "item",
+      "uuid": "e8fb7833-5ce0-4864-b63f-41067bd0176a",
       "label": "Item",
       "description": "The focused item of the contract's `collection`, which a host that keeps DOM focus elsewhere (a combo box input) names as its `activedescendant`. Only the `to` end of an `activedescendant` relation may name it."
     },
     {
       "id": "description",
+      "uuid": "cd8370b9-a312-4c38-8ce0-30982bbe1566",
       "label": "Description",
       "description": "An element outside the component's anatomy that describes it."
     }

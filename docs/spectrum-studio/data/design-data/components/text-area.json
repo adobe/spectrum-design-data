@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/text-area.json",
   "specVersion": "1.0.0-draft",
   "name": "text-area",
+  "uuid": "090ad46b-400c-468b-be93-350ecfeb6292",
   "displayName": "Text area",
   "description": "A text area lets a user input a longer amount of text than a standard text field. It can include all of the standard validation options supported by the text field component.",
   "meta": {

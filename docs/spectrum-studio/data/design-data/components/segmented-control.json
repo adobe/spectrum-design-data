@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/segmented-control.json",
   "specVersion": "1.0.0-draft",
   "name": "segmented-control",
+  "uuid": "18d277b9-f0f5-4e3e-986a-a00b8c96c53c",
   "displayName": "Segmented Control",
   "description": "Segmented controls allow users to select one option from a set of mutually exclusive options.",
   "meta": {

@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/segmented-text-field.json",
   "specVersion": "1.0.0-draft",
   "name": "segmented-text-field",
+  "uuid": "afaae974-d8cc-4a21-88fd-ccaa72436637",
   "displayName": "Segmented text field",
   "description": "The shared segment base: a row of editable segments, each its own rounded cell. date-field, time-field and date-picker copy this anatomy rather than reference it.",
   "meta": {

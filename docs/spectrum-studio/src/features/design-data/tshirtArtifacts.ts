@@ -238,7 +238,7 @@ function primitiveRecord(
       name: {
         property: primitiveProperty(target.family),
         foundationScale: foundationNameSegment(target.sourceName),
-        scaleIndex: String(target.step),
+        scaleIndex: target.step,
         ...context.context,
       },
       ...(target.family === "elevation"

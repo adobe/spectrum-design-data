@@ -729,7 +729,7 @@ assert.throws(
 );
 const radiusTarget = {
   ...valid.find((token) => "value" in token)!,
-  name: { property: "corner-radius", scaleIndex: "500" },
+  name: { property: "corner-radius", scaleIndex: 500 },
 };
 assert.throws(
   () =>

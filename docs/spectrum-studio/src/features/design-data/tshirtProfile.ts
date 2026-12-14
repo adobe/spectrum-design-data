@@ -64,7 +64,7 @@ export const TSHIRT_PROFILE = {
   limitations: [
     "Schema-valid row UUID subset, not complete written-spec, SDK, cascade or dataset conformance.",
     "Token objects use the current canonical concept-identity schema; derivations remain separate authoring lineage.",
-    "Canonical integer scaleIndex values and existing string indices are both schema-valid.",
+    "scaleIndex is an integer, as the current token schema requires (SPEC-137).",
     "Token schema and property vocabulary use the current repository; vendored reference files retain their historical pin.",
     "Unitless line-height and Bar length/thickness are app-owned property extensions, not upstream-accepted vocabulary.",
     "Formatting explicitly includes scaleIndex; the upstream legacy formatter currently excludes it.",

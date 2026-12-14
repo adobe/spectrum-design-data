@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/slider.json",
   "specVersion": "1.0.0-draft",
   "name": "slider",
+  "uuid": "18790578-90ff-47a7-9b85-1c456a00b8bb",
   "displayName": "Slider",
   "description": "Sliders allow users to quickly select a value within a range. They should be used when the upper and lower bounds to the range are invariable.",
   "meta": {

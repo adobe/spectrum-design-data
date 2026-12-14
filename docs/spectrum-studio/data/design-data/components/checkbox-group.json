@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/checkbox-group.json",
   "specVersion": "1.0.0-draft",
   "name": "checkbox-group",
+  "uuid": "4c51d025-d7db-4c4b-8866-f76379ed08bd",
   "displayName": "Checkbox group",
   "description": "A checkbox group is a grouping of checkboxes that are related to each other.",
   "meta": {

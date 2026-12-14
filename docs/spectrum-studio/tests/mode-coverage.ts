@@ -217,6 +217,23 @@ const objectModes = {
 };
 assert.deepEqual(modeDeclaration(objectModes).modes, ["regular", "high"]);
 assert.equal(modeDeclaration(objectModes).default, "regular");
+const namedModes = modeDeclaration({
+  ...contrast,
+  value: {
+    name: "contrast",
+    modes: [
+      { name: "regular", uuid: "u-regular" },
+      { name: "high", uuid: "u-high" },
+    ],
+    default: "regular",
+  },
+});
+assert.deepEqual(
+  namedModes.modes,
+  ["regular", "high"],
+  "Design-data mode objects ({ name, uuid }) are read by name.",
+);
+assert.deepEqual(namedModes.issues, []);
 assert.equal(
   modeDeclaration({
     ...contrast,

@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/color-handle.json",
   "specVersion": "1.0.0-draft",
   "name": "color-handle",
+  "uuid": "ebf3b75b-075d-4288-b117-e24139e9b3d3",
   "displayName": "Color handle",
   "description": "Color handles allow users to select and adjust colors in a color picker.",
   "meta": {

@@ -51,17 +51,22 @@ export interface ModeCoverage {
 const object = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === "object" && !Array.isArray(value);
 
+/** A mode is a string, Studio's `{ key }` or design-data's `{ name, uuid }`. */
+export function modeKey(mode: unknown): string | undefined {
+  if (typeof mode === "string") return mode;
+  if (!object(mode)) return undefined;
+  if (typeof mode.key === "string") return mode.key;
+  return typeof mode.name === "string" ? mode.name : undefined;
+}
+
 export function modeDeclaration(record: AnalysisRecord): ModeDeclaration {
   const value = object(record.value) ? record.value : {};
   const key = value.key ?? value.name;
   const raw = Array.isArray(value.modes) ? value.modes : [];
-  const modes = raw.flatMap((mode: unknown) =>
-    typeof mode === "string"
-      ? [mode]
-      : object(mode) && typeof mode.key === "string"
-        ? [mode.key]
-        : [],
-  );
+  const modes = raw.flatMap((mode: unknown) => {
+    const name = modeKey(mode);
+    return name === undefined ? [] : [name];
+  });
   const defaultMatches: unknown[] =
     typeof value.defaultModeId === "string"
       ? raw.filter(

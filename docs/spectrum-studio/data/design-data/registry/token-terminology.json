@@ -5,6 +5,7 @@
   "values": [
     {
       "id": "component",
+      "uuid": "56b26080-a222-47fe-ab0b-b2465262f6b2",
       "label": "Component",
       "description": "In token naming, refers to the UI component the token is designed for",
       "usedIn": ["tokens"],
@@ -39,6 +40,7 @@
     },
     {
       "id": "object",
+      "uuid": "891951fb-40f5-4f0f-9c78-d0129f82a54f",
       "label": "Object",
       "description": "In token naming, refers to the specific part or element being styled",
       "usedIn": ["tokens"],
@@ -73,6 +75,7 @@
     },
     {
       "id": "scale",
+      "uuid": "5d6083f2-ecff-454c-9847-9832502f8acb",
       "label": "Scale",
       "description": "In token naming, refers to the size or intensity level",
       "usedIn": ["tokens"],
@@ -107,6 +110,7 @@
     },
     {
       "id": "property",
+      "uuid": "f1c42081-824f-44d3-a5ee-b761b9f58bd1",
       "label": "Property",
       "description": "In token naming, refers to the CSS/style property being defined",
       "usedIn": ["tokens"],
@@ -141,6 +145,7 @@
     },
     {
       "id": "edge",
+      "uuid": "29df688a-e2d7-44a2-9f16-26512596030c",
       "label": "Edge",
       "description": "In token naming, refers to the outer boundary of a component",
       "usedIn": ["tokens", "anatomy"],
@@ -175,6 +180,7 @@
     },
     {
       "id": "visual",
+      "uuid": "0dbb3f6f-76ec-43cc-b60e-1de584a6d4c6",
       "label": "Visual",
       "description": "In token naming, refers to the visible graphic element of a component",
       "usedIn": ["tokens", "anatomy"],
@@ -209,6 +215,7 @@
     },
     {
       "id": "structure",
+      "uuid": "f9fab95a-2db9-46b9-bfa9-dc4531249c54",
       "label": "Structure",
       "description": "A reusable visual pattern or object category with shared styling that occurs across multiple component types",
       "usedIn": ["tokens", "taxonomy"],
@@ -255,6 +262,7 @@
     },
     {
       "id": "base",
+      "uuid": "7285e214-0293-4e58-94de-6c97bab6d323",
       "label": "Base",
       "description": "Basic UI elements and visual structures combined to create proportionally sized content or components",
       "usedIn": ["tokens", "taxonomy"],
@@ -289,6 +297,7 @@
     },
     {
       "id": "list",
+      "uuid": "e2d4fd52-f626-4408-a839-62a865f644d7",
       "label": "List",
       "description": "A vertically or horizontally oriented collection of items with varying complexity",
       "usedIn": ["tokens", "taxonomy"],
@@ -323,6 +332,7 @@
     },
     {
       "id": "table",
+      "uuid": "9000a650-fdbc-4ffa-bb42-8ea592c887f2",
       "label": "Table",
       "description": "A grid structure arranging columns and rows of content",
       "usedIn": ["tokens", "taxonomy"],
@@ -356,6 +366,7 @@
     },
     {
       "id": "container",
+      "uuid": "b1a24a4d-e338-4113-93c9-37c4f7e20955",
       "label": "Container",
       "description": "A visible or invisible structure that houses custom content and components with consistent styling",
       "usedIn": ["tokens", "taxonomy"],
@@ -390,6 +401,7 @@
     },
     {
       "id": "group",
+      "uuid": "0506239e-3ab3-40d1-ab7c-ff4ed2405060",
       "label": "Group",
       "description": "A collection of similar or related UI elements, inputs, or actions grouped together",
       "usedIn": ["tokens", "taxonomy"],
@@ -424,6 +436,7 @@
     },
     {
       "id": "drop-target",
+      "uuid": "f83e06a0-fec5-4ef3-b36e-226b8f9b4bfe",
       "label": "Drop Target",
       "description": "Visual indication of a UI region that can accept drop operations",
       "usedIn": ["tokens", "taxonomy"],
@@ -457,6 +470,7 @@
     },
     {
       "id": "focus-ring",
+      "uuid": "9aae9f34-6b95-48eb-b159-efb6da3ca551",
       "label": "Focus Ring",
       "description": "Shared style class for the ring-shaped focus indicator, built from the focus-indicator tokens (color, gap, thickness). Not a token anatomy; tokens use focus-indicator.",
       "usedIn": ["tokens", "taxonomy"],
@@ -490,6 +504,7 @@
     },
     {
       "id": "accessory",
+      "uuid": "e4e0117a-13c1-48ef-b0c3-778e92604310",
       "label": "Accessory",
       "description": "Component-like structures used within basic components as secondary content or actions",
       "usedIn": ["tokens", "taxonomy"],
@@ -525,6 +540,7 @@
     },
     {
       "id": "banner",
+      "uuid": "694a40c5-68aa-4d28-845f-2b74d89849cd",
       "label": "Banner",
       "description": "Horizontally-oriented, contained structure for drawing attention to non-permanent information or actions",
       "usedIn": ["tokens", "taxonomy"],
@@ -559,6 +575,7 @@
     },
     {
       "id": "text",
+      "uuid": "6570d910-6213-45de-99fa-4443e0abcb49",
       "label": "Text",
       "description": "Text content within a component or structure",
       "usedIn": ["tokens", "taxonomy"],
@@ -591,6 +608,7 @@
     },
     {
       "id": "substructure",
+      "uuid": "7df7abfb-91a5-43cc-b7e8-cad40bea1a22",
       "label": "Substructure",
       "description": "A structural element that exists within or as part of a larger structure",
       "usedIn": ["tokens", "taxonomy"],
@@ -624,6 +642,7 @@
     },
     {
       "id": "item",
+      "uuid": "0268c0de-f44d-4857-9b1c-1ba1356cefe4",
       "label": "Item",
       "description": "An individual element of a collection, regardless of collection type",
       "usedIn": ["tokens", "taxonomy"],
@@ -657,6 +676,7 @@
     },
     {
       "id": "padding",
+      "uuid": "2aab13da-6943-4446-b6a4-74bebbb93364",
       "label": "Padding",
       "description": "The internal spacing from the edges of a component's boundary to its contents",
       "usedIn": ["tokens", "taxonomy"],
@@ -690,6 +710,7 @@
     },
     {
       "id": "gap",
+      "uuid": "1a24ad20-a796-4ecf-b420-675e01fdad0b",
       "label": "Gap",
       "description": "The internal spacing between child elements in a component, layout, or pattern",
       "usedIn": ["tokens", "taxonomy"],
@@ -725,6 +746,7 @@
     },
     {
       "id": "orientation",
+      "uuid": "8055a6b0-ceac-400c-82c2-5653d3160208",
       "label": "Orientation",
       "description": "The direction or order of structures and elements within a component or pattern",
       "usedIn": ["tokens", "taxonomy"],
@@ -758,6 +780,7 @@
     },
     {
       "id": "shape",
+      "uuid": "af670b4d-29eb-490b-8fbb-cacb4937b601",
       "label": "Shape",
       "description": "Describes the geometric characteristics of a component's style attributes",
       "usedIn": ["tokens", "taxonomy"],
@@ -791,6 +814,7 @@
     },
     {
       "id": "uniform",
+      "uuid": "dd9bb979-9046-4e6b-b4ad-ab713cb40d9a",
       "label": "Uniform",
       "description": "Signifies that the shape of a component's style attributes is equal in all directions",
       "usedIn": ["tokens", "taxonomy"],
@@ -824,6 +848,7 @@
     },
     {
       "id": "position",
+      "uuid": "494c4b09-9576-439f-90b6-ecb210f60fef",
       "label": "Position",
       "description": "The placement of an element relative to its container or viewport",
       "usedIn": ["tokens", "taxonomy"],
@@ -857,6 +882,7 @@
     },
     {
       "id": "affixed",
+      "uuid": "85a3760c-66ba-4c1b-b3cb-5fb3786fab43",
       "label": "Affixed",
       "description": "The position of an element fixed relative to its container or the viewport",
       "usedIn": ["tokens", "taxonomy"],
@@ -890,6 +916,7 @@
     },
     {
       "id": "size",
+      "uuid": "6fe154f9-2a23-4793-9f27-40db3edf8d0c",
       "label": "Size",
       "description": "Relative t-shirt-size terms used to create relationships and patterns across tokens",
       "usedIn": ["tokens", "taxonomy"],
