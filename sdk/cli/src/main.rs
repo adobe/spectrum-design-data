@@ -238,6 +238,10 @@ enum Commands {
         /// Explicit platform manifest.json (overrides the `.design-data.toml` `manifest` key)
         #[arg(long, value_name = "FILE")]
         manifest: Option<PathBuf>,
+        /// Another platform's manifest to compare registry terms against (MANIFEST-009);
+        /// repeatable
+        #[arg(long, value_name = "FILE")]
+        peer: Vec<PathBuf>,
         /// Output format
         #[arg(long, value_enum, default_value_t = OutputFormat::Pretty)]
         format: OutputFormat,
@@ -3513,6 +3517,7 @@ fn check_project_pin(
 fn run_validate_manifest(
     explicit_path: Option<&Path>,
     manifest_override: Option<PathBuf>,
+    peers: &[PathBuf],
     format: OutputFormat,
 ) -> miette::Result<ExitCode> {
     let resolved = resolve_data_source(CliPathOverrides {
@@ -3564,6 +3569,20 @@ fn run_validate_manifest(
     })?;
     foundation_source.platform_manifest = None;
     let (foundation, _, _) = load_visual_graph(&foundation_source, None, true)?;
+    let mut peer_docs = Vec::new();
+    for peer in peers {
+        let peer_source = resolve_data_source(CliPathOverrides {
+            tokens_root: explicit_path.map(Path::to_path_buf),
+            platform_manifest: Some(peer.clone()),
+            ..Default::default()
+        })?;
+        match manifest::load_configured_manifest(&peer_source) {
+            Ok(Some(doc)) => peer_docs.push(doc),
+            Ok(None) => {}
+            Err(e) => return Ok(fail(&format!("peer {}: {e}", peer.display()))),
+        }
+    }
+    let foundation = foundation.with_peer_manifests(peer_docs);
     // MANIFEST-002: the pin is written twice (the manifest's `foundationVersion` and the
     // project's `[source]`); they must name the same release (GH #1741). A positional PATH
     // replaces the source, so there is nothing to compare then.
@@ -3595,6 +3614,11 @@ fn run_validate_manifest(
         .with_severity(Severity::Warning)
         .map(|d| d.message.clone())
         .collect();
+    let infos: Vec<String> = report
+        .with_severity(Severity::Info)
+        .filter(|d| d.code.starts_with("MANIFEST-"))
+        .map(|d| d.message.clone())
+        .collect();
     if !messages.is_empty() {
         match format {
             OutputFormat::Json => println!(
@@ -3607,6 +3631,7 @@ fn run_validate_manifest(
                     "bindings": report.bindings,
                     "extensions": report.extensions,
                     "warnings": warnings,
+                    "infos": infos,
                 })
             ),
             OutputFormat::Pretty => {
@@ -3619,6 +3644,9 @@ fn run_validate_manifest(
                 }
                 for w in &warnings {
                     eprintln!("warning: {w}");
+                }
+                for i in &infos {
+                    eprintln!("note: {i}");
                 }
             }
         }
@@ -3638,6 +3666,7 @@ fn run_validate_manifest(
                 "manifest": manifest_path.display().to_string(),
                 "warning": identity_warning,
                 "warnings": warnings,
+                "infos": infos,
                 "pin": report.pin,
             })
         ),
@@ -3648,6 +3677,9 @@ fn run_validate_manifest(
             }
             for w in &warnings {
                 eprintln!("design-data: warning: {w}");
+            }
+            for i in &infos {
+                eprintln!("design-data: note: {i}");
             }
         }
     }
@@ -6119,8 +6151,9 @@ fn main() -> ExitCode {
         Commands::ValidateManifest {
             path,
             manifest,
+            peer,
             format,
-        } => run_validate_manifest(path.as_deref(), manifest, format),
+        } => run_validate_manifest(path.as_deref(), manifest, &peer, format),
         Commands::Site {
             out,
             components,

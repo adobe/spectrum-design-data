@@ -2174,3 +2174,36 @@ rules:
     message: "{path} sets {modeSet} to '{mode}', which is not a mode of that set"
     spec_ref: spec/manifest.md#mode-values
     introduced_in: "1.0.0-draft"
+
+  - id: MANIFEST-009
+    name: manifest-registry-term-agrees-with-peers
+    severity: error
+    layer: 2
+    category: manifest
+    note: >
+      Runs only when the host supplies peer manifests (`validate-manifest --peer`); with none it
+      reports nothing. A registry term whose `id` a peer also owns, in the same registry, is
+      compared as a JSON value. Equal records are an info (a candidate to share); records that
+      differ are an error and block a move or promote. Only the id is identity; aliases are not
+      compared.
+    assert: >
+      A registry term id MUST NOT be owned with different content by two manifests.
+    message: "registry term '{id}' in {registry} is also owned by {peer} with different content; a move or promote cannot choose between them"
+    spec_ref: spec/manifest.md#extensionsregistry
+    introduced_in: "1.0.0-draft"
+
+  - id: MANIFEST-015
+    name: manifest-registry-term-is-not-skipped
+    severity: warning
+    layer: 2
+    category: manifest
+    note: >
+      A manifest registry term whose id or alias is already held by the foundation registry, or by
+      an earlier term of the manifest, is skipped whole (first record wins). Before this check the
+      skip was silent. The manifest still applies.
+    assert: >
+      A manifest registry term SHOULD NOT reuse an id or alias the foundation or an earlier
+      manifest term holds.
+    message: "registry term '{id}' in {registry} is skipped whole: '{name}' is already held by {holder}, and the first record wins"
+    spec_ref: spec/manifest.md#extensionsregistry
+    introduced_in: "1.0.0-draft"

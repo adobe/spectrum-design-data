@@ -455,6 +455,24 @@ pub const MANIFEST_TERMS_REJECTED: &[&str] = &[
     "behavior-exemptions",
 ];
 
+/// Who already held a name a manifest term used.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TermHolder {
+    Foundation,
+    EarlierTerm,
+}
+
+/// A manifest term [`RegistryData::with_extra_terms`] skipped whole under first-record-wins.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TermSkip {
+    /// Index of the skipped term in the registry's merged term array.
+    pub index: usize,
+    pub id: String,
+    /// The id or alias that was already held.
+    pub name: String,
+    pub held_by: TermHolder,
+}
+
 impl RegistryData {
     /// Return registry data from the embedded JSON constants in `registry_data.rs`.
     ///
@@ -836,6 +854,18 @@ impl RegistryData {
     /// the duplicate is applied. An unknown registry name, a registry in
     /// [`MANIFEST_TERMS_REJECTED`], or a term without a string `id`, is an error.
     pub fn with_extra_terms(&self, registry: &str, terms: &[Value]) -> Result<Self, String> {
+        self.with_extra_terms_reporting(registry, terms)
+            .map(|(out, _)| out)
+    }
+
+    /// As [`Self::with_extra_terms`], also returning one [`TermSkip`] per term it skipped, so a
+    /// caller can report what the first-record-wins rule dropped (`MANIFEST-015`).
+    pub fn with_extra_terms_reporting(
+        &self,
+        registry: &str,
+        terms: &[Value],
+    ) -> Result<(Self, Vec<TermSkip>), String> {
+        let mut skips = Vec::new();
         if MANIFEST_TERMS_REJECTED.contains(&registry) {
             return Err(format!(
                 "registry \"{registry}\" does not accept manifest terms yet (it carries data \
@@ -852,7 +882,7 @@ impl RegistryData {
             .map(|(k, _)| k.clone())
             .collect();
         let mut out = self.clone();
-        for term in terms {
+        for (index, term) in terms.iter().enumerate() {
             let Some(id) = term.get("id").and_then(Value::as_str) else {
                 return Err(format!(
                     "a term for registry \"{registry}\" has no string `id`"
@@ -872,7 +902,25 @@ impl RegistryData {
                 out.registries.get(registry).is_some_and(|s| s.contains(n))
                     || (anatomy && out.anatomy_aliases.contains_key(n))
             };
-            if std::iter::once(id).chain(aliases.iter().copied()).any(held) {
+            if let Some(name) = std::iter::once(id)
+                .chain(aliases.iter().copied())
+                .find(|n| held(n))
+            {
+                let foundation_held = self
+                    .registries
+                    .get(registry)
+                    .is_some_and(|s| s.contains(name))
+                    || (anatomy && self.anatomy_aliases.contains_key(name));
+                skips.push(TermSkip {
+                    index,
+                    id: id.to_string(),
+                    name: name.to_string(),
+                    held_by: if foundation_held {
+                        TermHolder::Foundation
+                    } else {
+                        TermHolder::EarlierTerm
+                    },
+                });
                 continue;
             }
             for key in &keys {
@@ -909,7 +957,18 @@ impl RegistryData {
                 out.deprecated_properties.insert(id.to_string());
             }
         }
-        Ok(out)
+        Ok((out, skips))
+    }
+
+    /// The registry's one name for `registry`, given by file stem or field name, so `state` and
+    /// `states` compare equal. `None` for an unknown registry.
+    pub fn canonical_registry_name(&self, registry: &str) -> Option<String> {
+        let base = self.registries.get(registry)?;
+        self.registries
+            .iter()
+            .filter(|(_, set)| *set == base)
+            .map(|(k, _)| k.clone())
+            .min()
     }
 
     /// Look up the vocabulary set for a name-object field.

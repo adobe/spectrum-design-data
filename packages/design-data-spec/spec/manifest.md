@@ -205,12 +205,13 @@ Example: an entry that changes a foundation token, and a manifest-owned record.
 
 **NORMATIVE:** An id is minted once, in the source that creates the record, and is never minted again. Export, apply, promote and demote copy ids. A move between sources keeps identity, which is why only records identified by a `uuid` move cleanly; a record identified by a name (a component, mode set, mode, term, field) is identified by a string a rename changes.
 
-| Case                                                                                 | Result                                                                                                                                                                       |
-| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A manifest-owned token or relationship whose `uuid` already exists in the foundation | Error `MANIFEST-008`. The foundation record wins and the manifest's is ignored (tokens) or doubled (relationships). To change a foundation record, write a divergence entry. |
-| Two entries for one target in one manifest                                           | `MANIFEST-012`, above.                                                                                                                                                       |
-| A full record with a foundation **name** and no explicit replace                     | Not yet checked beyond the `platform doctor` `shadows` note; an explicit `op: replace` is future work.                                                                       |
-| The same `uuid` or id in two manifests                                               | Future work: identical content is promotion evidence, different content blocks a move.                                                                                       |
+| Case                                                                                 | Result                                                                                                                                                                               |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A manifest-owned token or relationship whose `uuid` already exists in the foundation | Error `MANIFEST-008`. The foundation record wins and the manifest's is ignored (tokens) or doubled (relationships). To change a foundation record, write a divergence entry.         |
+| Two entries for one target in one manifest                                           | `MANIFEST-012`, above.                                                                                                                                                               |
+| A full record with a foundation **name** and no explicit replace                     | Not yet checked beyond the `platform doctor` `shadows` note; an explicit `op: replace` is future work.                                                                               |
+| The same registry term `id` in two manifests                                         | `MANIFEST-009`: different content is an error that blocks a move or promote, identical content is an info (a candidate to share). See [`extensions/registry/`](#extensionsregistry). |
+| The same token or relationship `uuid` in two manifests                               | Future work, with the promote command: identical content is promotion evidence, different content blocks a move.                                                                     |
 
 #### Deriving a delta
 
@@ -398,15 +399,33 @@ validation of the applied graph: a token or a `platform-extensions/` `termId` **
 use it, and an id that is in neither the foundation registry nor this directory is still
 rejected with the same message as before. The foundation registry file is not changed. A term
 with a name the foundation registry already holds is not added; see the first-record-wins rule
-below. Whether such a duplicate is an error is left to a later revision; a manifest author
-**SHOULD NOT** rely on it being accepted.
+below. A manifest author **SHOULD NOT** rely on a skipped term being accepted:
+it is reported as `MANIFEST-015` (warning; see below).
 
 **NORMATIVE:** A term is added whole only when none of its names is already held. If its `id` or
 any alias equals an id or alias the foundation registry holds, or one an earlier term of this
 manifest added, the whole term is skipped: **the first record wins** (the foundation first, then
 manifest terms in file sort order, then array order within a file). Two records with one `id` in
-one fragment therefore keep the first. The reference SDK reports none of these skips; a
-diagnostic for a same-id term in two manifests is left to `MANIFEST-009`.
+one fragment therefore keep the first.
+
+**NORMATIVE:** A validator **MUST** report each skipped term as `MANIFEST-015` (warning), naming
+the id or alias that was already held and whether the foundation or an earlier term of the
+manifest held it. This covers a term whose `id` or alias is a foundation id or alias, a second
+record with one `id` in a fragment (or across fragments naming one registry), and an alias
+collision. The manifest still applies; the first record is the one in force. The check judges a
+manifest against the foundation with no manifest applied, so it is stable under file order.
+
+**NORMATIVE (`MANIFEST-009`):** When a validator is given other manifests to compare against
+(its peers), a registry term of this manifest whose `id` is also the `id` of a term in the same
+registry of a peer **MUST** be reported. Registries are compared by registry, so `state.json`
+and `states.json` name one. If the two records are equal as JSON values (object key order and
+whitespace ignored, array order significant) the finding is an **info**: both manifests own the
+same term, a candidate to move into a shared source. If they differ in any field the finding is
+an **error**, and a move or promote of the term **MUST NOT** proceed until the manifests agree.
+Only the `id` is compared for identity; an alias that equals a peer's id or alias is not
+reported. A validator run with no peers raises no `MANIFEST-009`, so `validate` alone never
+reports it; the reference CLI takes peers with `validate-manifest --peer <FILE>` (repeatable,
+each a manifest file merged like `--manifest`). `platform doctor` and the wasm host (`diagnoseManifest`) take one manifest and cannot supply peers, so they never report `MANIFEST-009`. `validate-manifest` prints the info finding (a JSON `infos` array, and a note in the pretty output) without changing its exit code.
 
 **Data carried.** A manifest may add terms to the registries whose record is read in full:
 the field registries (`variants`, `components`, `structures`, `substructures`, `token-objects`,
@@ -613,25 +632,27 @@ dataset (`packages/design-data/*`), not a pre-cascade legacy release predating t
 `name` object, mode sets, and UUIDs — a manifest cascaded against a pre-cascade pin is not
 meaningful. Report a pre-cascade pin as an error per product policy.
 
-**RECOMMENDED:** The reference CLI's `validate-manifest` and `platform doctor` also report these manifest diagnostics. `MANIFEST-001` to `MANIFEST-007` are not registry rules, so `validate` does not run them. `MANIFEST-008` and `MANIFEST-010` to `MANIFEST-014` are registry rules (`rules/rules.yaml`), so `validate` runs them when a manifest is in scope; `validate-manifest` and `platform doctor` report them too. Warnings never change `validate-manifest`'s exit code. The reference SDK runs all of them, and the foundation pin check, through one pure function over a loaded graph (`design_data_core::manifest::diagnose_manifest`) that returns structured findings (code, severity, message, target, entry), so a non-CLI host such as a browser tool can call it.
+**RECOMMENDED:** The reference CLI's `validate-manifest` and `platform doctor` also report these manifest diagnostics. `MANIFEST-001` to `MANIFEST-007` are not registry rules, so `validate` does not run them. `MANIFEST-008` to `MANIFEST-015` (except `MANIFEST-009`, which needs peers) are registry rules (`rules/rules.yaml`), so `validate` runs them when a manifest is in scope; `validate-manifest` and `platform doctor` report them too. Warnings never change `validate-manifest`'s exit code. The reference SDK runs all of them, and the foundation pin check, through one pure function over a loaded graph (`design_data_core::manifest::diagnose_manifest`) that returns structured findings (code, severity, message, target, entry), so a non-CLI host such as a browser tool can call it.
 
-| Id             | Reports                                                                                                                                                               |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `MANIFEST-001` | A platform recipe binding a token or relationship the data does not have.                                                                                             |
-| `MANIFEST-002` | `foundationVersion` and the project's `[source]` pin naming different releases.                                                                                       |
-| `MANIFEST-003` | A relationship the platform adds or overrides whose component, option value, state or `$ref` does not resolve (SPEC-051 to SPEC-055, on the platform's records only). |
-| `MANIFEST-004` | An `extensions/relationships` `override` or `remove` whose `uuid` targets no record.                                                                                  |
-| `MANIFEST-005` | An `extensions/implementations` entry naming a component that does not exist, or an `op: "remove"` that matches none of the platform's rows.                          |
-| `MANIFEST-006` | A `componentAliases` entry SPEC-081 rejects, or whose target component is deprecated.                                                                                 |
-| `MANIFEST-007` | A deviation whose component, part, state or option no longer resolves (not yet implemented; see [`extensions/deviations/`](#extensionsdeviations)).                   |
-| `MANIFEST-008` | A manifest-owned token or relationship whose `uuid` already exists in the foundation. Error. See [Ids and collisions](#ids-and-collisions).                           |
-| `MANIFEST-010` | An `overrides[]` entry that sets the value, `$ref` and name the foundation already has (redundant). Warning. See [Deriving a delta](#deriving-a-delta).               |
-| `MANIFEST-011` | An `overrides[]` entry whose `basis` no longer matches the foundation (drift). Warning.                                                                               |
-| `MANIFEST-012` | Two entries for one target in one manifest. Warning below `specVersion` 1.0.0, error from 1.0.0. See [Canonical form](#canonical-form).                               |
-| `MANIFEST-013` | An `overrides[]` rename that targets more than one token, or takes a name another token has. Error. See [Renaming a token](#renaming-a-token).                        |
-| `MANIFEST-014` | A mode value in a manifest-owned token, a rename or a `modeSetRestrictions` list that is not a mode of its set. Warning. See [Mode values](#mode-values).             |
+| Id             | Reports                                                                                                                                                                        |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `MANIFEST-001` | A platform recipe binding a token or relationship the data does not have.                                                                                                      |
+| `MANIFEST-002` | `foundationVersion` and the project's `[source]` pin naming different releases.                                                                                                |
+| `MANIFEST-003` | A relationship the platform adds or overrides whose component, option value, state or `$ref` does not resolve (SPEC-051 to SPEC-055, on the platform's records only).          |
+| `MANIFEST-004` | An `extensions/relationships` `override` or `remove` whose `uuid` targets no record.                                                                                           |
+| `MANIFEST-005` | An `extensions/implementations` entry naming a component that does not exist, or an `op: "remove"` that matches none of the platform's rows.                                   |
+| `MANIFEST-006` | A `componentAliases` entry SPEC-081 rejects, or whose target component is deprecated.                                                                                          |
+| `MANIFEST-007` | A deviation whose component, part, state or option no longer resolves (not yet implemented; see [`extensions/deviations/`](#extensionsdeviations)).                            |
+| `MANIFEST-008` | A manifest-owned token or relationship whose `uuid` already exists in the foundation. Error. See [Ids and collisions](#ids-and-collisions).                                    |
+| `MANIFEST-009` | A registry term whose `id` another manifest (a peer) also owns. Error when the records differ, info when equal. See [`extensions/registry/`](#extensionsregistry).             |
+| `MANIFEST-010` | An `overrides[]` entry that sets the value, `$ref` and name the foundation already has (redundant). Warning. See [Deriving a delta](#deriving-a-delta).                        |
+| `MANIFEST-011` | An `overrides[]` entry whose `basis` no longer matches the foundation (drift). Warning.                                                                                        |
+| `MANIFEST-012` | Two entries for one target in one manifest. Warning below `specVersion` 1.0.0, error from 1.0.0. See [Canonical form](#canonical-form).                                        |
+| `MANIFEST-013` | An `overrides[]` rename that targets more than one token, or takes a name another token has. Error. See [Renaming a token](#renaming-a-token).                                 |
+| `MANIFEST-014` | A mode value in a manifest-owned token, a rename or a `modeSetRestrictions` list that is not a mode of its set. Warning. See [Mode values](#mode-values).                      |
+| `MANIFEST-015` | A registry term skipped under first-record-wins (its id or an alias is held by the foundation or an earlier term). Warning. See [`extensions/registry/`](#extensionsregistry). |
 
-`MANIFEST-009` (the same `uuid` or id in two manifests with different content) is reserved for the manifest-to-manifest move and is not yet specified.
+`MANIFEST-009` covers registry terms only. The same token or relationship `uuid` in two manifests is left to the promote command.
 
 ## Automated upgrades
 
