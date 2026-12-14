@@ -210,7 +210,7 @@ type LegacyFiles = Vec<(std::path::PathBuf, Map<String, Value>)>;
 
 /// Drop the in-memory `overriddenBy` / `overriddenFrom` markers a platform override
 /// adds; legacy output never carries them.
-fn strip_override_provenance(raw: &Value) -> Value {
+pub fn strip_override_provenance(raw: &Value) -> Value {
     let mut v = raw.clone();
     if let Some(m) = v.as_object_mut() {
         m.remove("overriddenBy");

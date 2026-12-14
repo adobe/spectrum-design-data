@@ -20,6 +20,7 @@ mod data;
 mod doctor;
 mod format;
 mod lifecycle;
+mod platform_apply;
 mod render_batch;
 mod spec_sheet;
 
@@ -937,6 +938,38 @@ enum PlatformSub {
         /// Output format
         #[arg(long, value_enum, default_value_t = OutputFormat::Pretty)]
         format: OutputFormat,
+    },
+    /// What a platform's manifest changes: the foundation compared with the platform's applied
+    /// graph (or, with `--against`, another platform's), one row per changed record, each with
+    /// the manifest entry that caused it (`base:`/`head:` and a JSON pointer). Mode sets, fields
+    /// and icons are not compared
+    Diff {
+        /// Platform id (as configured under `[platforms.<id>]`); the head of the comparison
+        id: String,
+        /// Compare against this platform instead of the foundation
+        #[arg(long, value_name = "PLATFORM")]
+        against: Option<String>,
+        /// Print JSON instead of a table
+        #[arg(long)]
+        json: bool,
+    },
+    /// Write the platform's applied dataset (foundation plus manifest) to a directory the
+    /// loaders read: `tokens/`, `relationships/`, `components/`, `mode-sets/`, `visuals/`,
+    /// `fields/` and `registry/`. Refuses a non-empty `--out` unless `--force`, which replaces
+    /// those seven directories and leaves other files alone; it never writes into the dataset
+    /// it reads. `icons/`, `guidelines/` and `behaviors/` are not written (pass `--icons-path`
+    /// to `validate`). `validate` on the output fails by design for a platform that filters
+    /// the foundation: relationships and recipes keep naming excluded tokens (SPEC-055,
+    /// SPEC-062, SPEC-010)
+    Apply {
+        /// Platform id (as configured under `[platforms.<id>]`)
+        id: String,
+        /// Output directory
+        #[arg(long)]
+        out: PathBuf,
+        /// Write into a non-empty `--out`
+        #[arg(long)]
+        force: bool,
     },
     /// Emit a standalone, publishable repo for a local `[platforms.<id>]` entry
     /// (manifest.json, extensions/, README, LICENSE, `.design-data.toml` pinned
@@ -6102,6 +6135,10 @@ fn main() -> ExitCode {
                 changelog_dir,
                 format,
             } => run_platform_impact(id, from, &to, changelog_dir, format),
+            PlatformSub::Diff { id, against, json } => {
+                platform_apply::run_diff(&id, against.as_deref(), json)
+            }
+            PlatformSub::Apply { id, out, force } => platform_apply::run_apply(&id, &out, force),
             PlatformSub::Eject {
                 id,
                 out,
