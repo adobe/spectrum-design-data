@@ -9,13 +9,14 @@
 // governing permissions and limitations under the License.
 
 //! `validate-manifest` and `platform doctor` check a manifest's canonical form against the real
-//! foundation: MANIFEST-008 (error), MANIFEST-010, MANIFEST-011 and MANIFEST-012 (warnings).
+//! foundation: MANIFEST-008 (error), MANIFEST-010, MANIFEST-011, MANIFEST-012 and MANIFEST-016 (warnings).
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use assert_cmd::assert::Assert;
 use assert_cmd::Command;
+use predicates::prelude::*;
 use predicates::str::contains;
 use serde_json::{json, Value};
 
@@ -304,4 +305,91 @@ fn a_data_registry_term_the_foundation_holds_warns_manifest_015() {
             .success()
             .stderr(contains("MANIFEST-015"));
     }
+}
+
+/// The foundation's `action-button` component, with a changed display name, as a manifest entry.
+fn replacing_action_button(op: Option<&str>) -> Value {
+    let path = repo_root().join("packages/design-data/components/action-button.json");
+    let mut record: Value = serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
+    record["displayName"] = json!("Studio action button");
+    if let Some(op) = op {
+        record["op"] = json!(op);
+    }
+    record
+}
+
+#[test]
+fn replacing_a_foundation_component_without_op_warns_manifest_016() {
+    let dir = project(
+        json!({}),
+        &[(
+            "extensions/components/action-button.json",
+            replacing_action_button(None),
+        )],
+    );
+    run(dir.path(), &["validate-manifest"])
+        .success()
+        .stderr(contains("MANIFEST-016 (validate-manifest)"))
+        .stderr(contains("add \"op\": \"replace\""));
+    run(dir.path(), &["platform", "doctor"])
+        .stdout(contains("warn canonical"))
+        .stdout(contains("MANIFEST-016"));
+}
+
+#[test]
+fn replacing_a_foundation_component_with_op_replace_is_silent() {
+    let dir = project(
+        json!({}),
+        &[(
+            "extensions/components/action-button.json",
+            replacing_action_button(Some("replace")),
+        )],
+    );
+    run(dir.path(), &["validate-manifest"])
+        .success()
+        .stderr(predicates::str::contains("MANIFEST-016").not());
+    run(dir.path(), &["platform", "doctor"]).stdout(contains("ok   canonical"));
+}
+
+/// The foundation's `alignment` field with a changed description, as a manifest entry.
+fn replacing_alignment(op: Option<&str>) -> Value {
+    let path = repo_root().join("packages/design-data/fields/alignment.json");
+    let mut record: Value = serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap();
+    record["description"] = json!("Studio alignment");
+    if let Some(op) = op {
+        record["op"] = json!(op);
+    }
+    record
+}
+
+#[test]
+fn replacing_a_real_foundation_field_without_op_warns_manifest_016() {
+    let dir = project(
+        json!({}),
+        &[(
+            "extensions/fields/alignment.json",
+            replacing_alignment(None),
+        )],
+    );
+    run(dir.path(), &["validate-manifest"])
+        .success()
+        .stderr(contains("MANIFEST-016 (validate-manifest)"))
+        .stderr(contains("fields entry 'alignment'"));
+    run(dir.path(), &["platform", "doctor"]).stdout(contains("MANIFEST-016"));
+}
+
+#[test]
+fn replacing_a_real_foundation_field_with_op_replace_is_silent() {
+    let dir = project(
+        json!({}),
+        &[(
+            "extensions/fields/alignment.json",
+            replacing_alignment(Some("replace")),
+        )],
+    );
+    run(dir.path(), &["validate-manifest"])
+        .success()
+        .stderr(predicates::str::contains("MANIFEST-016").not());
+    run(dir.path(), &["platform", "doctor"])
+        .stdout(predicates::str::contains("MANIFEST-016").not());
 }

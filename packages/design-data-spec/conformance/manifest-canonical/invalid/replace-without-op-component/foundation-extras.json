@@ -1,0 +1,16 @@
+{
+  "modeSets": [
+    {
+      "name": "density",
+      "modes": ["compact", "regular"],
+      "default": "regular",
+      "uuid": "3a1c0000-0000-4000-8000-000000000001"
+    }
+  ],
+  "fields": [
+    {
+      "name": "hapticStyle",
+      "uuid": "3a1c0000-0000-4000-8000-000000000002"
+    }
+  ]
+}

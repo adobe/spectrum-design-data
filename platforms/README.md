@@ -214,7 +214,7 @@ Not settled yet; see the spec for the full list.
 
 Ownership is recorded in `.github/CODEOWNERS`, one line per platform path. Every entry
 names a placeholder owner ([**@GarthDB**](https://github.com/GarthDB)) until the platform or implementation team is
-assigned; replace the entry for a platform when its team is assigned.
+assigned; replace the entry for a platform when its team is assigned. `studio` is owned by its editor team's lead (see CODEOWNERS).
 
 ## Status
 
@@ -224,8 +224,8 @@ assigned; replace the entry for a platform when its team is assigned.
 | `web-components` | Spectrum Web Components | Incubating                   |
 | `ios`            | Monorepo maintainers    | Incubating proof of concept  |
 | `android`        | Not assigned            | Usage data only, no manifest |
-| `studio`         | Spectrum Studio         | Incubating, generated        |
 | `rune`           | GarthDB / spectrum-rune | Team-owned (reference)       |
+| `studio`         | Spectrum Studio         | Incubating, generated        |
 
 The React Spectrum and Web Components teams have not been asked to take
 ownership yet. These manifests exercise the cascade against their different

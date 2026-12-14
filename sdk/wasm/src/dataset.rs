@@ -288,6 +288,10 @@ impl Dataset {
     /// that check. Call it on a dataset with no platform applied: once one is applied the result is a
     /// single `platform-applied` error, because the checks compare against the foundation.
     /// A manifest that is not a JSON object also yields one error entry.
+    ///
+    /// A dataset built with `fromTokens` holds no components, mode sets or fields, so MANIFEST-016
+    /// cannot judge those categories: it reports no "foundation has no record of that name"
+    /// warning for an `op: "replace"` entry there, and it cannot flag a replace without `op`.
     #[wasm_bindgen(js_name = "diagnoseManifest")]
     pub fn diagnose_manifest(
         &self,
