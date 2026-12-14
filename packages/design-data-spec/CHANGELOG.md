@@ -1,5 +1,89 @@
 # @adobe/design-data-spec
 
+## 10.0.0
+
+### Major Changes
+
+- [#2606](https://github.com/adobe/spectrum-design-data/pull/2606) [`b5598b2`](https://github.com/adobe/spectrum-design-data/commit/b5598b2684fe81f88fd6f1000f3fde6477d00cf2) Thanks [@GarthDB](https://github.com/GarthDB)! - Add an optional `uuid` to components, mode sets, modes, fields and registry terms, and let a mode be
+  an object.
+
+  A `uuid` (the same format as a token's) is optional on `component.schema.json`,
+  `mode-set.schema.json`, `field.schema.json` and each value in `registry-value.json`. The name or id
+  stays the lookup key.
+
+  Breaking: `modes.items` in `mode-set.schema.json` is now a string or an object
+  `{ "name": <string>, "uuid": <uuid>, ... }`, and one array may mix both. A consumer that reads
+  `modes` as an array of strings must take an object's `name`. Mode names must be unique across both
+  forms (`SPEC-005`). A rewriting tool must keep an object mode and its `uuid`. Existing data with
+  string modes is unchanged. This revision mints no uuids and backfills none.
+
+### Minor Changes
+
+- [#2611](https://github.com/adobe/spectrum-design-data/pull/2611) [`82a74ae`](https://github.com/adobe/spectrum-design-data/commit/82a74aeef0240d50efc45c5484f4776544385d8d) Thanks [@GarthDB](https://github.com/GarthDB)! - Add an optional `lifecycle.moves` to token and component records.
+
+  An array of move records (`direction` promote or demote, `from`, `to`, `version`, `proposal`, and
+  optional `date`, `decidedBy`, `evidence`, `comment`), as described in the artifact moves chapter.
+  One shared `moves` definition in `token.schema.json` serves both schemas. Additive: records without
+  `lifecycle.moves` validate as before.
+
+- [#2612](https://github.com/adobe/spectrum-design-data/pull/2612) [`bbfb6a7`](https://github.com/adobe/spectrum-design-data/commit/bbfb6a7fcad0173e4d2b394719e809bebf5d5ea1) Thanks [@GarthDB](https://github.com/GarthDB)! - Allow an optional `$extensions` object on the platform manifest root, on each `overrides[]` entry
+  and on each `modeSetRestrictions` entry, with the same reverse-DNS key rule as record `$extensions`.
+  A tool can mark a manifest as tool-written, carry a generated baseline on an override, or hold its
+  own settings. The engine ignores the content. `includeNames`, `namingExceptions`, `formatting` and
+  `componentAliases` stay closed.
+
+- [#2610](https://github.com/adobe/spectrum-design-data/pull/2610) [`d4e637d`](https://github.com/adobe/spectrum-design-data/commit/d4e637dc0ed0e4b58068e8b11b9d58f729f04e5b) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `op: "replace"` to platform manifest `extensions/` entries and the `MANIFEST-016` check.
+
+  An `extensions/components`, `mode-sets` or `fields` entry that replaces a foundation record of the
+  same name now says so with `"op": "replace"`. The loader accepts `op` on these entries, validates
+  the record without it and never stores it. Without `op` the entry still replaces the record and
+  `MANIFEST-016` reports it: a warning now, an error from manifest `specVersion` 1.0.0. A new record
+  needs no `op`. `op: "replace"` on a name the foundation lacks, or on an entry that carries a
+  foundation record's `uuid` under another name (a rename, not supported yet), is a warning. Any other
+  `op` on a component or field is a load error. On a mode set, `replace` is a whole-set add, ordered
+  with the entries that have no `op`.
+
+  `validate-manifest`, `platform doctor` and `diagnoseManifest` report `MANIFEST-016`. Matching is by
+  name.
+
+- [#2601](https://github.com/adobe/spectrum-design-data/pull/2601) [`5da00f5`](https://github.com/adobe/spectrum-design-data/commit/5da00f51c69d30fb0d921f7a68cf133bbae7a311) Thanks [@GarthDB](https://github.com/GarthDB)! - Specify `MANIFEST-009` and add `MANIFEST-015` for platform manifest registry terms.
+
+  `MANIFEST-009` compares a manifest's `extensions/registry` terms with those of peer manifests the
+  host supplies (`validate-manifest --peer <FILE>`). The same term id with different content is an
+  error that blocks a later move or promote; identical content is an info, a candidate to share.
+
+  `MANIFEST-015` (warning) reports a term skipped under first-record-wins: its id or an alias is
+  held by the foundation registry, or an earlier term of the manifest (a duplicate id in one
+  fragment, or an alias collision). The skip was silent before; the manifest still applies.
+
+  The four registries `facets`, `environment`, `relationship-contexts` and `behavior-exemptions`
+  stay rejected for manifest terms.
+
+- [#2607](https://github.com/adobe/spectrum-design-data/pull/2607) [`72be7c3`](https://github.com/adobe/spectrum-design-data/commit/72be7c3e89a560ceaa1701b4cea77a5515ccf12c) Thanks [@GarthDB](https://github.com/GarthDB)! - A platform manifest may add terms to the `facets`, `environment`, `relationship-contexts` and
+  `behavior-exemptions` registries.
+
+  Each term carries the data its registry reads: facets `values` and `source` (with `stateName`
+  and `blocksInteraction`), environment properties `values` and `initial`, relationship contexts
+  `label` (with `aliases`, whose words resolve a context), exemptions `reason`. A term missing that
+  data is refused at load. The `does not accept manifest terms yet` rejection is removed.
+  `MANIFEST-009` and `MANIFEST-015` apply to these registries too, and a context term whose label
+  or alias word another term holds is skipped whole under first-record-wins.
+
+### Patch Changes
+
+- [#2605](https://github.com/adobe/spectrum-design-data/pull/2605) [`39ae822`](https://github.com/adobe/spectrum-design-data/commit/39ae8222da8dc94156f7eb0ac9975b337475eb81) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `design-data platform diff` and `design-data platform apply`.
+
+  `platform diff <id> [--against <id2>] [--json]` compares the foundation (or another platform)
+  with a platform's applied graph and names the manifest entry behind each changed token,
+  relationship, component and recipe.
+
+  `platform apply <id> --out <dir> [--force]` writes the applied dataset (tokens, relationships,
+  components, mode sets, recipes, fields and registry terms) in the layout the loaders read, without
+  the override markers. It refuses a non-empty `--out` unless `--force`.
+
+  The record diff now pairs tokens that share a name and have no `uuid` one to one, taking an
+  identical record first, so two copies of a token no longer show as an add plus a remove.
+
 ## 9.1.0
 
 ### Minor Changes

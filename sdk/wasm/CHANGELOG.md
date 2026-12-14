@@ -1,5 +1,27 @@
 # @adobe/design-data-wasm
 
+## 0.50.0
+
+### Minor Changes
+
+- [#2608](https://github.com/adobe/spectrum-design-data/pull/2608) [`19936f6`](https://github.com/adobe/spectrum-design-data/commit/19936f6e3df13599df4978321fd7ea3400c39d66) Thanks [@GarthDB](https://github.com/GarthDB)! - Add `Dataset.diffPlatform(manifest, pin?)`, which diffs the foundation against the foundation with a
+  platform manifest applied and returns the `design-data platform diff --json` document as data:
+  `{ base, head, diff: { changes, resolved }, diagnostics, error? }`. Each change carries its
+  `provenance` (the manifest entries behind it). `diagnostics` is what `diagnoseManifest` reports. A
+  manifest that cannot be applied returns `diagnostics` and `error` (no `diff`) instead of throwing;
+  `error` is absent when the manifest applies, as in `applyPlatformChecked`. The dataset is not
+  modified.
+
+### Patch Changes
+
+- [#2609](https://github.com/adobe/spectrum-design-data/pull/2609) [`4ca1f5e`](https://github.com/adobe/spectrum-design-data/commit/4ca1f5e7a6466b186f8533a19ae28bed128f2e70) Thanks [@GarthDB](https://github.com/GarthDB)! - Give every component, field, mode set, mode and registry term a stable `uuid`.
+
+  Each of the 97 components, 33 fields, 3 mode sets, 7 modes and 814 registry terms now carries a
+  version 4 `uuid`, the same format as a token's. Mode entries move from a plain string to
+  `{ "name", "uuid" }`; the names are unchanged. Names and ids stay the lookup keys. Validation,
+  status, primer, legacy output, spec sheets and platform output are unchanged. The CLI's embedded
+  registry copy (`registry_data.rs`) is regenerated to include the uuids.
+
 ## 0.49.0
 
 ### Minor Changes
