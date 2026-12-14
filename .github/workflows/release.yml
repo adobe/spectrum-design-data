@@ -559,7 +559,14 @@ jobs:
           gh pr create --title "chore(homebrew): bump design-data formula to ${CLI_VERSION}" \
             --body "Auto-bumped by release.yml for design-data-cli@${CLI_VERSION}." \
             --base main --head "${BRANCH}"
-          gh pr merge "${BRANCH}" --squash --delete-branch
+          # The merge queue rejects `gh pr merge` (and --delete-branch); enqueue via GraphQL instead.
+          # A failed enqueue only warns: the PR stays open and the Release job stays green.
+          PR_ID=$(gh pr view "${BRANCH}" --json id --jq .id || true)
+          if [ -z "${PR_ID}" ] || ! gh api graphql \
+            -f query='mutation($id:ID!){enqueuePullRequest(input:{pullRequestId:$id}){mergeQueueEntry{position state}}}' \
+            -f id="${PR_ID}" >/dev/null; then
+            echo "::warning::Could not enqueue ${BRANCH} in the merge queue; PR left open for manual enqueue."
+          fi
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
 
