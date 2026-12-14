@@ -10,11 +10,11 @@
 
 //! Ratchet for the visual recipe lints (SPEC-066..070, SPEC-083, SPEC-085, SPEC-086 and SPEC-087),
 //! the relationship duplicate lints (SPEC-072 and SPEC-088) and the relationship context lints
-//! (SPEC-090..092), the color attribute lints (SPEC-128..131), the derived-context lint (SPEC-134), the endpoint-word lint (SPEC-135), counted per relationship file.
+//! (SPEC-090 is an error, SPEC-091 and SPEC-092 warnings), the color attribute lints (SPEC-128..131), the derived-context lint (SPEC-134), the endpoint-word lint (SPEC-135), counted per relationship file.
 //!
-//! The lints are warnings, so `validate` stays green while the existing recipes
+//! The lints are warnings (SPEC-090 is an error and stays at zero), so `validate` stays green while the existing recipes
 //! are migrated. This test keeps the debt from growing: each (rule, recipe)
-//! count must equal the committed baseline, so a new warning fails the test and
+//! count must equal the committed baseline, so a new warning or error fails the test and
 //! an improvement must be locked in by lowering the baseline. A recipe that is
 //! not in the baseline (a new recipe) must have no warnings.
 //!

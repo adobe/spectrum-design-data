@@ -22,7 +22,6 @@ use std::path::Path;
 
 use design_data_core::data_source::{self, CliPathOverrides};
 use design_data_core::manifest;
-use design_data_core::validate::rules::manifest_bindings::unresolved_platform_bindings;
 use miette::IntoDiagnostic;
 use serde::Serialize;
 
@@ -134,41 +133,44 @@ pub fn run(id: Option<String>, latest: bool, format: OutputFormat) -> miette::Re
         .as_ref()
         .and_then(|m| m.get("foundationVersion")?.as_str().map(String::from));
 
-    // The foundation graph (no manifest applied), then the platform graph on top of it.
+    // The foundation graph (no manifest applied); `diagnose_manifest` judges the manifest against it.
     resolved.platform_manifest = None;
     let foundation = crate::load_visual_graph(&resolved, None, true);
     resolved.platform_manifest = Some(manifest_path.clone());
-    let mut platform_graph = None;
-    match (&foundation, &manifest_json) {
-        (Err(e), _) => checks.push(check(
-            "foundation",
-            Status::Error,
-            format!("the foundation data could not be loaded: {e}"),
-        )),
-        (Ok((graph, _, _)), Some(_)) => {
-            let mut applied = graph.clone();
-            match manifest::apply_configured(&mut applied, &resolved) {
-                Ok(_) => {
-                    checks.push(check(
-                        "manifest",
-                        Status::Ok,
-                        "the manifest applies to the foundation",
-                    ));
-                    platform_graph = Some(applied);
-                }
-                Err(e) => checks.push(check(
-                    "manifest",
-                    Status::Error,
-                    format!("the manifest does not apply to the foundation: {e}"),
-                )),
-            }
+    let pin = crate::check_project_pin(manifest_pin.as_deref(), &manifest_path, project.as_ref());
+    let report = match (&foundation, &manifest_json) {
+        (Err(e), _) => {
+            checks.push(check(
+                "foundation",
+                Status::Error,
+                format!("the foundation data could not be loaded: {e}"),
+            ));
+            None
         }
-        (Ok(_), None) => {}
+        (Ok((graph, _, _)), Some(m)) => Some(manifest::diagnose_manifest(graph, m, &pin)),
+        (Ok(_), None) => None,
+    };
+    if let Some(r) = report.as_ref().filter(|r| !r.applied) {
+        checks.push(check(
+            "manifest",
+            Status::Error,
+            format!(
+                "the manifest does not apply to the foundation: {}",
+                r.diagnostics[0].message
+            ),
+        ));
+    } else if report.is_some() {
+        checks.push(check(
+            "manifest",
+            Status::Ok,
+            "the manifest applies to the foundation",
+        ));
     }
+    let report = report.filter(|r| r.applied);
 
     // MANIFEST-001: every binding in the platform's own recipes resolves.
-    if let Some(graph) = &platform_graph {
-        let unresolved = unresolved_platform_bindings(graph);
+    if let Some(r) = &report {
+        let unresolved = &r.bindings;
         if unresolved.is_empty() {
             checks.push(check(
                 "bindings",
@@ -198,12 +200,9 @@ pub fn run(id: Option<String>, latest: bool, format: OutputFormat) -> miette::Re
 
     // MANIFEST-003/006: the platform's relationships and componentAliases resolve.
     // (MANIFEST-004/005 fail as "the manifest does not apply" above.)
-    match (&platform_graph, &manifest_json) {
-        (Some(graph), Some(m)) => {
-            let problems =
-                design_data_core::validate::rules::manifest_extensions::extension_problems(
-                    graph, m,
-                );
+    match &report {
+        Some(r) => {
+            let problems = &r.extensions;
             checks.push(if problems.is_empty() {
                 check(
                     "extensions",
@@ -222,15 +221,59 @@ pub fn run(id: Option<String>, latest: bool, format: OutputFormat) -> miette::Re
                 .with(problems.iter().map(|p| p.message.clone()).collect())
             });
         }
-        _ => checks.push(check(
+        None => checks.push(check(
             "extensions",
             Status::Skipped,
             "the manifest did not apply",
         )),
     }
 
+    // MANIFEST-008/010/011/012: the manifest's canonical form, against the foundation as it is.
+    checks.push(match &report {
+        Some(r) => {
+            const CANONICAL: &[&str] =
+                &["MANIFEST-008", "MANIFEST-010", "MANIFEST-011", "MANIFEST-012"];
+            let lines = |severity: design_data_core::report::Severity| -> Vec<String> {
+                r.with_code(CANONICAL)
+                    .filter(|d| d.severity == severity)
+                    .map(|d| d.message.clone())
+                    .collect()
+            };
+            let errors = lines(design_data_core::report::Severity::Error);
+            let warnings = lines(design_data_core::report::Severity::Warning);
+            if !errors.is_empty() {
+                check(
+                    "canonical",
+                    Status::Error,
+                    format!("{} canonical-form error(s)", errors.len()),
+                )
+                .with(errors.into_iter().chain(warnings).collect())
+            } else if !warnings.is_empty() {
+                check(
+                    "canonical",
+                    Status::Warn,
+                    format!(
+                        "{} entr(ies) redundant, drifted or duplicated (MANIFEST-010, MANIFEST-011, MANIFEST-012)",
+                        warnings.len()
+                    ),
+                )
+                .with(warnings)
+            } else {
+                check(
+                    "canonical",
+                    Status::Ok,
+                    "every entry is in canonical form: no collision, redundancy, drift or duplicate",
+                )
+            }
+        }
+        None => check(
+            "canonical",
+            Status::Skipped,
+            "the foundation or the manifest could not be read",
+        ),
+    });
+
     // MANIFEST-002: the pin is written twice and the two must name the same release.
-    let pin = crate::check_project_pin(manifest_pin.as_deref(), &manifest_path, project.as_ref());
     checks.push(match &pin {
         manifest::PinCheck::Agree { version } => check(
             "pin",
@@ -297,9 +340,10 @@ pub fn run(id: Option<String>, latest: bool, format: OutputFormat) -> miette::Re
     });
 
     // Extensions that replace a foundation artifact: allowed, and a promotion candidate.
-    checks.push(match (&foundation, manifest_json.as_ref()) {
-        (Ok((graph, _, _)), Some(m)) => {
-            let shadows = manifest::shadowed_artifacts(graph, m);
+    checks.push(match &report {
+        Some(r) => {
+            let shadows: Vec<&design_data_core::manifest::ManifestDiagnostic> =
+                r.with_code(&["shadows"]).collect();
             if shadows.is_empty() {
                 check("shadows", Status::Ok, "no extension replaces a foundation artifact")
             } else {
@@ -311,10 +355,10 @@ pub fn run(id: Option<String>, latest: bool, format: OutputFormat) -> miette::Re
                         shadows.len()
                     ),
                 )
-                .with(shadows.iter().map(|s| format!("{}: {}", s.category, s.name)).collect())
+                .with(shadows.iter().map(|s| s.message.clone()).collect())
             }
         }
-        _ => check("shadows", Status::Skipped, "the foundation or the manifest could not be read"),
+        None => check("shadows", Status::Skipped, "the foundation or the manifest could not be read"),
     });
 
     // Drift from the newest release. Needs the network, so only when asked.

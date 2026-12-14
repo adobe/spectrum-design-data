@@ -2,7 +2,21 @@
   "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/mode-set.schema.json",
   "specVersion": "1.0.0-draft",
   "name": "colorScheme",
-  "modes": ["light", "dark", "wireframe"],
+  "uuid": "b611028c-2f56-4ffd-9a56-38eefb60673d",
+  "modes": [
+    {
+      "name": "light",
+      "uuid": "5235523a-4003-46d6-b4e8-1ee9df173f9e"
+    },
+    {
+      "name": "dark",
+      "uuid": "9529dd8b-b27b-4d10-b8c8-55290735e419"
+    },
+    {
+      "name": "wireframe",
+      "uuid": "5a415ea9-3560-421a-b2e5-433e1b083b9c"
+    }
+  ],
   "default": "light",
   "description": "Theme / appearance mode set. Controls which color scheme a token applies to. Tokens omitting colorScheme apply under the default (light) for specificity and matching purposes."
 }

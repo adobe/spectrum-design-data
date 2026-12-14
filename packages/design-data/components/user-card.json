@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/user-card.json",
   "specVersion": "1.0.0-draft",
   "name": "user-card",
+  "uuid": "9fa43bfa-d194-4d51-b251-6da1eddda624",
   "displayName": "User card",
   "description": "A card variant surfacing a user's identity (avatar, name) alongside supporting content.",
   "meta": {

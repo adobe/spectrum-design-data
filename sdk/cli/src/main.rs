@@ -20,6 +20,7 @@ mod data;
 mod doctor;
 mod format;
 mod lifecycle;
+mod platform_apply;
 mod render_batch;
 mod resolve_values;
 mod spec_sheet;
@@ -241,6 +242,10 @@ enum Commands {
         /// Explicit platform manifest.json (overrides the `.design-data.toml` `manifest` key)
         #[arg(long, value_name = "FILE")]
         manifest: Option<PathBuf>,
+        /// Another platform's manifest to compare registry terms against (MANIFEST-009);
+        /// repeatable
+        #[arg(long, value_name = "FILE")]
+        peer: Vec<PathBuf>,
         /// Output format
         #[arg(long, value_enum, default_value_t = OutputFormat::Pretty)]
         format: OutputFormat,
@@ -937,6 +942,38 @@ enum PlatformSub {
         #[arg(long, value_enum, default_value_t = OutputFormat::Pretty)]
         format: OutputFormat,
     },
+    /// What a platform's manifest changes: the foundation compared with the platform's applied
+    /// graph (or, with `--against`, another platform's), one row per changed record, each with
+    /// the manifest entry that caused it (`base:`/`head:` and a JSON pointer). Mode sets, fields
+    /// and icons are not compared
+    Diff {
+        /// Platform id (as configured under `[platforms.<id>]`); the head of the comparison
+        id: String,
+        /// Compare against this platform instead of the foundation
+        #[arg(long, value_name = "PLATFORM")]
+        against: Option<String>,
+        /// Print JSON instead of a table
+        #[arg(long)]
+        json: bool,
+    },
+    /// Write the platform's applied dataset (foundation plus manifest) to a directory the
+    /// loaders read: `tokens/`, `relationships/`, `components/`, `mode-sets/`, `visuals/`,
+    /// `fields/` and `registry/`. Refuses a non-empty `--out` unless `--force`, which replaces
+    /// those seven directories and leaves other files alone; it never writes into the dataset
+    /// it reads. `icons/`, `guidelines/` and `behaviors/` are not written (pass `--icons-path`
+    /// to `validate`). `validate` on the output fails by design for a platform that filters
+    /// the foundation: relationships and recipes keep naming excluded tokens (SPEC-055,
+    /// SPEC-062, SPEC-010)
+    Apply {
+        /// Platform id (as configured under `[platforms.<id>]`)
+        id: String,
+        /// Output directory
+        #[arg(long)]
+        out: PathBuf,
+        /// Write into a non-empty `--out`
+        #[arg(long)]
+        force: bool,
+    },
     /// Emit a standalone, publishable repo for a local `[platforms.<id>]` entry
     /// (manifest.json, extensions/, README, LICENSE, `.design-data.toml` pinned
     /// at the entry's `foundationVersion`, and a CI validation workflow), plus
@@ -1561,7 +1598,7 @@ fn run_dump_legacy_keys(
         let Some(name_val) = rec.raw.get("name") else {
             continue;
         };
-        let Some(legacy_key) = naming::extract_legacy_key(name_val) else {
+        let Some(legacy_key) = naming::extract_legacy_key_in(graph.registry(), name_val) else {
             continue;
         };
         let Some(uuid) = rec.uuid.clone() else {
@@ -2336,10 +2373,16 @@ fn run_resolve(
                     } else if let Some(r) = winner.raw.get("$ref") {
                         println!("Alias:     {r}");
                     }
-                    println!("Tier:      {}", token_tier::effective(winner));
+                    println!(
+                        "Tier:      {}",
+                        token_tier::effective(graph.registry().fields(), winner)
+                    );
                     println!(
                         "Purpose:   {}",
-                        purpose_summary(&specificity::specificity(winner))
+                        purpose_summary(&specificity::specificity(
+                            graph.registry().fields(),
+                            winner
+                        ))
                     );
                     println!("File:      {}", winner.file.display());
                     println!("Index:     {}", winner.index);
@@ -2487,7 +2530,7 @@ fn run_behavior_graph(
     max_states: Option<usize>,
     max_depth: Option<usize>,
 ) -> miette::Result<ExitCode> {
-    use design_data_core::behavior::{all_capabilities, explore, Limits, Model};
+    use design_data_core::behavior::{all_capabilities_in, explore, Limits, Model};
     use design_data_core::graph::TokenGraph;
     let dir = probe_dir(behaviors_path, "packages/design-data/behaviors")?;
     let contracts: Vec<serde_json::Value> = TokenGraph::load_spec_behaviors(&dir)
@@ -2514,13 +2557,18 @@ fn run_behavior_graph(
     limits.max_states = max_states.unwrap_or(limits.max_states);
     limits.max_depth = max_depth.unwrap_or(limits.max_depth);
     limits.interaction = interaction;
-    let graph = explore(
-        &model,
-        design_data_core::registry::RegistryData::embedded(),
-        &all_capabilities(),
-        limits,
-    )
-    .map_err(|e| miette::miette!("{e}"))?;
+    let (registry, registry_warnings) = dir.parent().map_or_else(
+        || {
+            (
+                design_data_core::registry::RegistryData::embedded_arc().clone(),
+                Vec::new(),
+            )
+        },
+        design_data_core::registry::RegistryData::for_dataset,
+    );
+    design_data_core::graph::emit_registry_warnings(&registry_warnings);
+    let graph = explore(&model, &registry, &all_capabilities_in(&registry), limits)
+        .map_err(|e| miette::miette!("{e}"))?;
     match format {
         GraphFormat::Json => println!(
             "{}",
@@ -2541,31 +2589,32 @@ fn run_behavior_test(
     trace: Option<String>,
     trace_output: Option<PathBuf>,
 ) -> miette::Result<ExitCode> {
-    use design_data_core::behavior::{all_capabilities, run_dir, run_dir_traced, Status};
+    use design_data_core::behavior::{all_capabilities_in, run_dir_reported, Status};
     let behaviors = probe_dir(behaviors_path, "packages/design-data/behaviors")?;
     let suites = probe_dir(
         suites_path,
         "packages/design-data-spec/conformance/behavior",
     )?;
-    let mut caps = all_capabilities();
+    let registry = behaviors.parent().map_or_else(
+        || design_data_core::registry::RegistryData::embedded_arc().clone(),
+        |d| design_data_core::registry::RegistryData::for_dataset(d).0,
+    );
+    let mut caps = all_capabilities_in(&registry);
     for w in without {
         if !caps.remove(w) {
             miette::bail!("unknown capability '{w}'");
         }
     }
-    let run = if trace.is_some() {
-        run_dir_traced
-    } else {
-        run_dir
-    };
-    let results = run(
+    let (results, registry_warnings) = run_dir_reported(
         &behaviors,
         &suites,
         component.as_deref(),
         platform.as_deref(),
         &caps,
+        trace.is_some(),
     )
     .into_diagnostic()?;
+    design_data_core::graph::emit_registry_warnings(&registry_warnings);
     // The trace owns stdout unless it goes to a file, so the report moves to stderr.
     let to_stderr = trace.is_some() && trace_output.is_none();
     macro_rules! say {
@@ -3510,6 +3559,7 @@ fn check_project_pin(
 fn run_validate_manifest(
     explicit_path: Option<&Path>,
     manifest_override: Option<PathBuf>,
+    peers: &[PathBuf],
     format: OutputFormat,
 ) -> miette::Result<ExitCode> {
     let resolved = resolve_data_source(CliPathOverrides {
@@ -3530,147 +3580,152 @@ fn run_validate_manifest(
         return Ok(ExitCode::from(2));
     };
 
-    let path = &resolved.tokens_root;
-    let (mut graph, _index) = TokenGraph::open_cached_with_index_with_catalogs(
-        path,
-        resolved.mode_sets.as_deref(),
-        resolved.components.as_deref(),
-    )
-    .into_diagnostic()
-    .wrap_err_with(|| format!("failed to load tokens from {}", path.display()))?;
-
-    match manifest::apply_configured(&mut graph, &resolved) {
-        Ok(_) => {
-            // MANIFEST-001: a platform-owned recipe binding the data does not have. Not a
-            // registry rule, so `validate` is unchanged; SPEC-076/079 stay warnings.
-            // The cached graph above has no foundation recipes or icons, so a platform recipe
-            // that nests a foundation component (radio-group -> radio-button) could not be
-            // compiled. Check on the graph `render` uses: everything loaded, manifest applied.
-            let (full_graph, _, _) = load_visual_graph(&resolved, None, true)?;
-            let unresolved =
-                design_data_core::validate::rules::manifest_bindings::unresolved_platform_bindings(
-                    &full_graph,
-                );
-            // MANIFEST-002: the pin is written twice (the manifest's `foundationVersion` and the
-            // project's `[source]`); they must name the same release (GH #1741). A positional
-            // PATH replaces the source, so there is nothing to compare then.
-            let manifest_pin = std::fs::read_to_string(&manifest_path)
-                .ok()
-                .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok())
-                .and_then(|m| m.get("foundationVersion")?.as_str().map(String::from));
-            let pin = if explicit_path.is_some() {
-                manifest::PinCheck::Skipped {
-                    reason: "a positional PATH replaces the `[source]`".into(),
-                }
-            } else {
-                check_project_pin(
-                    manifest_pin.as_deref(),
-                    &manifest_path,
-                    project_config()?.as_ref(),
-                )
-            };
-            let mut messages: Vec<String> = Vec::new();
-            if let manifest::PinCheck::Mismatch { manifest, source } = &pin {
-                messages.push(format!(
-                    "MANIFEST-002 (validate-manifest): foundationVersion '{manifest}' does not match the `[source]` pin '{source}' in `.design-data.toml`; both must name the same release"
-                ));
-            }
-            messages.extend(unresolved.iter().map(|b| b.message()));
-            // MANIFEST-003/006: platform relationships and componentAliases that do not
-            // resolve. MANIFEST-004/005 (override/remove targets, implementations) fail in
-            // `apply_configured` above.
-            let extension_problems = manifest::load_configured_manifest(&resolved)
-                .into_diagnostic()?
-                .map(|m| {
-                    design_data_core::validate::rules::manifest_extensions::extension_problems(
-                        &full_graph,
-                        &m,
-                    )
+    // The manifest, merged with its extensions and schema-checked; everything else is judged in
+    // core by `diagnose_manifest`, against the foundation with no manifest applied.
+    let fail = |message: &str| -> ExitCode {
+        match format {
+            OutputFormat::Json => println!(
+                "{}",
+                serde_json::json!({
+                    "valid": false,
+                    "manifest": manifest_path.display().to_string(),
+                    "error": message,
                 })
-                .unwrap_or_default();
-            messages.extend(extension_problems.iter().map(|p| p.message.clone()));
-            if !messages.is_empty() {
-                match format {
-                    OutputFormat::Json => println!(
-                        "{}",
-                        serde_json::json!({
-                            "valid": false,
-                            "manifest": manifest_path.display().to_string(),
-                            "error": messages.join("\n"),
-                            "pin": pin,
-                            "bindings": unresolved,
-                            "extensions": extension_problems,
-                        })
-                    ),
-                    OutputFormat::Pretty => {
-                        eprintln!(
-                            "design-data: error: {} failed validation:",
-                            manifest_path.display()
-                        );
-                        for m in &messages {
-                            eprintln!("{m}");
-                        }
-                    }
-                }
-                return Ok(ExitCode::from(1));
-            }
-            // Advisory-only: does the manifest's optional `platform` identity field
-            // (h890.27.1) match a known id in the platform-implementations registry?
-            // Never affects the exit code — `platform` is a SHOULD, not a MUST.
-            let identity_warning = std::fs::read_to_string(&manifest_path)
-                .ok()
-                .and_then(|text| serde_json::from_str(&text).ok())
-                .and_then(|manifest_json| {
-                    manifest::check_platform_identity(&manifest_json, &resolved.schemas_root)
-                        .ok()
-                        .flatten()
-                });
-            match format {
-                OutputFormat::Json => {
-                    println!(
-                        "{}",
-                        serde_json::json!({
-                            "valid": true,
-                            "manifest": manifest_path.display().to_string(),
-                            "warning": identity_warning,
-                            "pin": pin,
-                        })
-                    );
-                }
-                OutputFormat::Pretty => {
-                    println!("design-data: {} is valid", manifest_path.display());
-                    if let Some(warning) = &identity_warning {
-                        eprintln!("design-data: warning: {warning}");
-                    }
-                    if let manifest::PinCheck::Unverifiable { reason } = &pin {
-                        eprintln!("design-data: warning: foundation pin not verified: {reason}");
-                    }
-                }
-            }
-            Ok(ExitCode::SUCCESS)
+            ),
+            OutputFormat::Pretty => eprintln!(
+                "design-data: error: {} failed validation:\n{message}",
+                manifest_path.display()
+            ),
         }
-        Err(e) => {
-            match format {
-                OutputFormat::Json => {
-                    println!(
-                        "{}",
-                        serde_json::json!({
-                            "valid": false,
-                            "manifest": manifest_path.display().to_string(),
-                            "error": e.to_string(),
-                        })
-                    );
-                }
-                OutputFormat::Pretty => {
-                    eprintln!(
-                        "design-data: error: {} failed validation:\n{e}",
-                        manifest_path.display()
-                    );
-                }
-            }
-            Ok(ExitCode::from(1))
+        ExitCode::from(1)
+    };
+    let manifest_doc = match manifest::load_configured_manifest(&resolved) {
+        Ok(Some(m)) => m,
+        Ok(None) => return Ok(fail("no platform manifest configured")),
+        Err(e) => return Ok(fail(&e.to_string())),
+    };
+    let mut foundation_source = resolve_data_source(CliPathOverrides {
+        tokens_root: explicit_path.map(Path::to_path_buf),
+        platform_manifest: Some(manifest_path.clone()),
+        ..Default::default()
+    })?;
+    foundation_source.platform_manifest = None;
+    let (foundation, _, _) = load_visual_graph(&foundation_source, None, true)?;
+    let mut peer_docs = Vec::new();
+    for peer in peers {
+        let peer_source = resolve_data_source(CliPathOverrides {
+            tokens_root: explicit_path.map(Path::to_path_buf),
+            platform_manifest: Some(peer.clone()),
+            ..Default::default()
+        })?;
+        match manifest::load_configured_manifest(&peer_source) {
+            Ok(Some(doc)) => peer_docs.push(doc),
+            Ok(None) => {}
+            Err(e) => return Ok(fail(&format!("peer {}: {e}", peer.display()))),
         }
     }
+    let foundation = foundation.with_peer_manifests(peer_docs);
+    // MANIFEST-002: the pin is written twice (the manifest's `foundationVersion` and the
+    // project's `[source]`); they must name the same release (GH #1741). A positional PATH
+    // replaces the source, so there is nothing to compare then.
+    let manifest_pin = manifest_doc
+        .get("foundationVersion")
+        .and_then(|v| v.as_str())
+        .map(String::from);
+    let pin = if explicit_path.is_some() {
+        manifest::PinCheck::Skipped {
+            reason: "a positional PATH replaces the `[source]`".into(),
+        }
+    } else {
+        check_project_pin(
+            manifest_pin.as_deref(),
+            &manifest_path,
+            project_config()?.as_ref(),
+        )
+    };
+    let report = manifest::diagnose_manifest(&foundation, &manifest_doc, &pin);
+    if !report.applied {
+        return Ok(fail(&report.diagnostics[0].message));
+    }
+    use design_data_core::report::Severity;
+    let messages: Vec<String> = report
+        .with_severity(Severity::Error)
+        .map(|d| d.message.clone())
+        .collect();
+    let warnings: Vec<String> = report
+        .with_severity(Severity::Warning)
+        .map(|d| d.message.clone())
+        .collect();
+    let infos: Vec<String> = report
+        .with_severity(Severity::Info)
+        .filter(|d| d.code.starts_with("MANIFEST-"))
+        .map(|d| d.message.clone())
+        .collect();
+    if !messages.is_empty() {
+        match format {
+            OutputFormat::Json => println!(
+                "{}",
+                serde_json::json!({
+                    "valid": false,
+                    "manifest": manifest_path.display().to_string(),
+                    "error": messages.join("\n"),
+                    "pin": report.pin,
+                    "bindings": report.bindings,
+                    "extensions": report.extensions,
+                    "warnings": warnings,
+                    "infos": infos,
+                })
+            ),
+            OutputFormat::Pretty => {
+                eprintln!(
+                    "design-data: error: {} failed validation:",
+                    manifest_path.display()
+                );
+                for m in &messages {
+                    eprintln!("{m}");
+                }
+                for w in &warnings {
+                    eprintln!("warning: {w}");
+                }
+                for i in &infos {
+                    eprintln!("note: {i}");
+                }
+            }
+        }
+        return Ok(ExitCode::from(1));
+    }
+    // Advisory-only: does the manifest's optional `platform` identity field
+    // (h890.27.1) match a known id in the platform-implementations registry?
+    // Never affects the exit code — `platform` is a SHOULD, not a MUST.
+    let identity_warning = manifest::check_platform_identity(&manifest_doc, &resolved.schemas_root)
+        .ok()
+        .flatten();
+    match format {
+        OutputFormat::Json => println!(
+            "{}",
+            serde_json::json!({
+                "valid": true,
+                "manifest": manifest_path.display().to_string(),
+                "warning": identity_warning,
+                "warnings": warnings,
+                "infos": infos,
+                "pin": report.pin,
+            })
+        ),
+        OutputFormat::Pretty => {
+            println!("design-data: {} is valid", manifest_path.display());
+            if let Some(warning) = &identity_warning {
+                eprintln!("design-data: warning: {warning}");
+            }
+            for w in &warnings {
+                eprintln!("design-data: warning: {w}");
+            }
+            for i in &infos {
+                eprintln!("design-data: note: {i}");
+            }
+        }
+    }
+    Ok(ExitCode::SUCCESS)
 }
 
 fn run_migrate_verify(
@@ -4078,10 +4133,13 @@ fn run_query(
                     println!("  {name}");
                     println!("    UUID:    {uuid}");
                     println!("    Schema:  {schema}");
-                    println!("    Tier:    {}", token_tier::effective(t));
+                    println!(
+                        "    Tier:    {}",
+                        token_tier::effective(graph.registry().fields(), t)
+                    );
                     println!(
                         "    Purpose: {}",
-                        purpose_summary(&specificity::specificity(t))
+                        purpose_summary(&specificity::specificity(graph.registry().fields(), t))
                     );
                     println!("    File:    {}", t.file.display());
                     println!();
@@ -4788,7 +4846,11 @@ fn run_figma_public_names(
             .into_diagnostic()
             .wrap_err("snapshot is neither a variables/local response nor a VariablesMeta")?;
     let graph = load_resolved_graph(None)?;
-    let report = figma::public_names::report(&meta, &figma::public_names::source_index(&graph));
+    let report = figma::public_names::report(
+        &meta,
+        &figma::public_names::source_index(&graph),
+        graph.registry(),
+    );
     if let Some(p) = csv {
         std::fs::write(p, report.to_csv()).into_diagnostic()?;
     }
@@ -6018,6 +6080,7 @@ fn main() -> ExitCode {
         Some(Commands::Tui(args)) => return run_tui(args),
         Some(other) => other,
     };
+    design_data_core::graph::set_registry_warnings_to_stderr(true);
     COMMITS_OUTPUT
         .set(produces_committed_output(&command))
         .expect("main runs exactly once; COMMITS_OUTPUT is set exactly once here");
@@ -6075,6 +6138,10 @@ fn main() -> ExitCode {
                 changelog_dir,
                 format,
             } => run_platform_impact(id, from, &to, changelog_dir, format),
+            PlatformSub::Diff { id, against, json } => {
+                platform_apply::run_diff(&id, against.as_deref(), json)
+            }
+            PlatformSub::Apply { id, out, force } => platform_apply::run_apply(&id, &out, force),
             PlatformSub::Eject {
                 id,
                 out,
@@ -6133,8 +6200,9 @@ fn main() -> ExitCode {
         Commands::ValidateManifest {
             path,
             manifest,
+            peer,
             format,
-        } => run_validate_manifest(path.as_deref(), manifest, format),
+        } => run_validate_manifest(path.as_deref(), manifest, &peer, format),
         Commands::Site {
             out,
             components,

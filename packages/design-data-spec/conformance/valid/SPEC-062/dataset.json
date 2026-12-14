@@ -1,0 +1,103 @@
+{
+  "tokens": [
+    {
+      "name": {
+        "property": "color",
+        "variant": "base"
+      },
+      "value": "#111111",
+      "uuid": "aaaaaaaa-0062-4000-8000-000000000001"
+    },
+    {
+      "name": {
+        "property": "color",
+        "variant": "stop-one"
+      },
+      "value": "#222222",
+      "uuid": "aaaaaaaa-0062-4000-8000-000000000002"
+    },
+    {
+      "name": {
+        "property": "color",
+        "variant": "stop-two"
+      },
+      "value": "#333333",
+      "uuid": "aaaaaaaa-0062-4000-8000-000000000003"
+    }
+  ],
+  "components": [
+    {
+      "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/swatch.json",
+      "name": "swatch",
+      "displayName": "Swatch",
+      "meta": {
+        "category": "actions",
+        "documentationUrl": "https://spectrum.adobe.com/page/swatch/"
+      },
+      "anatomy": [
+        {
+          "name": "container",
+          "description": "Background.",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "scope": {
+        "component": "swatch",
+        "property": "color",
+        "part": "container",
+        "attribute": "background",
+        "ordinal": 1
+      },
+      "context": "Background (stop 1)",
+      "$ref": "aaaaaaaa-0062-4000-8000-000000000002",
+      "uuid": "bbbbbbbb-0062-4000-8000-000000000001"
+    },
+    {
+      "scope": {
+        "component": "swatch",
+        "property": "color",
+        "part": "container",
+        "attribute": "background",
+        "ordinal": 2
+      },
+      "context": "Background (stop 2)",
+      "$ref": "aaaaaaaa-0062-4000-8000-000000000003",
+      "uuid": "bbbbbbbb-0062-4000-8000-000000000002"
+    },
+    {
+      "scope": {
+        "component": "swatch",
+        "property": "color",
+        "part": "container",
+        "attribute": "background"
+      },
+      "context": "Background",
+      "$ref": "aaaaaaaa-0062-4000-8000-000000000001",
+      "uuid": "bbbbbbbb-0062-4000-8000-000000000003"
+    }
+  ],
+  "visuals": [
+    {
+      "component": "swatch",
+      "root": "container",
+      "parts": {
+        "container": {
+          "kind": "box",
+          "props": {
+            "fill": {
+              "relationship": {
+                "property": "color",
+                "part": "container",
+                "attribute": "background"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

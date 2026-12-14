@@ -306,6 +306,8 @@ Semantic fields describe identity, structure, and intent. They are used for quer
 
 Semantic fields are those declared with `kind: "semantic"` in the field catalog. The authoritative list for any given design system is determined by its field catalog declarations (see `packages/design-data/fields/` for Spectrum's catalog).
 
+A field declaration **MAY** carry an optional `uuid` (the same uuid format as a token's `uuid`). The field's `name` stays its lookup key; the `uuid` survives a rename and a field without one is valid.
+
 ### Mode-set fields
 
 Mode-set fields represent axes of variation that drive the [cascade](cascade.md) resolution algorithm and [specificity](cascade.md#semantic-specificity) calculation.

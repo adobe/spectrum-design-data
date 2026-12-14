@@ -1,0 +1,17 @@
+{
+  "specVersion": "1.0.0-draft",
+  "foundationVersion": "1.0.0",
+  "platform": "fixture",
+  "overrides": [
+    {
+      "target": "component=button",
+      "value": "#ccc",
+      "reason": "all button colors"
+    },
+    {
+      "target": "u-btn-fg",
+      "value": "#ddd",
+      "reason": "except the text color"
+    }
+  ]
+}

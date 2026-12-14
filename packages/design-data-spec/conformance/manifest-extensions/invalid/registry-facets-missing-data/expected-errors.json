@@ -1,0 +1,7 @@
+{
+  "errors": [
+    {
+      "message_pattern": "registry \\\"facets\\\": facet .x. needs a non-empty .values."
+    }
+  ]
+}

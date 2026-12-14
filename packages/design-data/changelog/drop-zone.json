@@ -525,6 +525,22 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.24.0",
+      "version": "2.2.4",
+      "bump": "patch",
+      "date": "2026-12-10",
+      "commit": "5dce15c49e3b11555088e46e4b0c3505f3d850bd",
+      "commits": [
+        {
+          "commit": "5d0f9eadc7d5b6bcc6446509ffd69e024a683932",
+          "date": "2026-12-10",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2539,"title":"fix(design-data): attribute card selection and drop-zone background records","url":"https://github.com/adobe/spectrum-design-data/pull/2539"},
+          "entries": [],
+          "metadata": {"count":1,"fields":["scope.attribute","scope.object"]}
+        }
+      ]
     }
   ]
 }

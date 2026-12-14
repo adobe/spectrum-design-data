@@ -35,7 +35,7 @@
             "height": {
               "relationship": {
                 "property": "component-height-100",
-                "context": "Minimum height"
+                "part": "container"
               }
             }
           }

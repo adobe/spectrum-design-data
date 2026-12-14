@@ -1,5 +1,159 @@
 # @adobe/design-data-spec
 
+## 9.1.0
+
+### Minor Changes
+
+- [#2589](https://github.com/adobe/spectrum-design-data/pull/2589) [`c44b18b`](https://github.com/adobe/spectrum-design-data/commit/c44b18be5cbd81143711e5768b6d4bfc41d73c3b) Thanks [@GarthDB](https://github.com/GarthDB)! - New check `MANIFEST-014` (`manifest-mode-value-is-in-set`, warning): a mode value in a platform
+  manifest that is not a mode of the mode set it names. It covers an `extensions/tokens` token's
+  `name`, an `overrides[]` rename's `name`, and a `modeSetRestrictions` `allowed` list, for example a
+  token with `"interfaceLevel": "nope"` on a set that holds `base` and `elevated`. The engine keeps
+  such a value and no context of the set selects it, so before this the token silently never applied.
+
+  The value is judged against the mode set as the manifest leaves it, after every `addMode`,
+  `removeMode`, `setDefault`, `remove` and whole-set edit, so a manifest that adds a mode with
+  `addMode` and then uses it is clean in any file order. `validate-manifest`, `platform doctor`,
+  `validate` and `diagnose_manifest` report it. No manifest in `platforms/` changes.
+
+- [#2598](https://github.com/adobe/spectrum-design-data/pull/2598) [`ce346c3`](https://github.com/adobe/spectrum-design-data/commit/ce346c310c78cdde3a9b602707015e6deda9b9b5) Thanks [@GarthDB](https://github.com/GarthDB)! - A platform manifest can now add terms to a registry.
+  - **`extensions/registry/<registry>.json`**: full registry term records for the registry the file
+    name names, checked by the new `registry-extension.schema.json`.
+  - Added terms are part of the registry for the applied graph, so a `platform-extensions/` `termId`
+    or a token may use them. An unknown term is still rejected.
+  - A term with an id or alias the registry already holds is skipped whole; the first record wins.
+  - The `facets`, `environment`, `relationship-contexts` and `behavior-exemptions` registries reject
+    manifest terms for now; they carry data this release cannot apply.
+  - `spec/manifest.md` gains the `extensions/registry/` section and the apply order.
+
+- [#2597](https://github.com/adobe/spectrum-design-data/pull/2597) [`47203bd`](https://github.com/adobe/spectrum-design-data/commit/47203bd2219f871d7509c86ac86357e4ffb9b3f9) Thanks [@GarthDB](https://github.com/GarthDB)! - Keyboard keys, guideline categories and icon sets are registry terms instead of closed schema enums.
+  The schemas (`behavior-bindings`, `guideline`, `component-visual`) now accept any non-empty string,
+  and three new error rules check the value against the dataset's registry: SPEC-138
+  (`behavior-key-registered`, a binding's `key` and a vector step's `input.key`, against
+  `keyboard-keys.json`), SPEC-139 (`guideline-category-registered`, against
+  `guideline-categories.json`) and SPEC-140 (`icon-set-registered`, a recipe icon part's `icon.set`,
+  against `icon-sets.json`). A dataset that registers a new term makes the value valid. On the
+  repository dataset `validate` reports the same findings as before.
+
+  What a user sees: an unregistered key, category or icon set is now reported by the rule, not by the
+  schema, and registering the term in the dataset's `registry/` folder clears it. A `guidelines/`
+  fragment whose `category` is not a string still fails the schema.
+
+- [#2593](https://github.com/adobe/spectrum-design-data/pull/2593) [`7fb3db4`](https://github.com/adobe/spectrum-design-data/commit/7fb3db46cbba97d201169165ac67c0e957114b21) Thanks [@GarthDB](https://github.com/GarthDB)! - The CLI now builds its registry vocabulary from the dataset's `registry/` folder (one JSON file per
+  registry) instead of only its embedded copy, so a dataset that adds a term to a registry is
+  validated against it. Each registry the dataset lacks, or whose file is not valid JSON of the
+  registry shape, falls back to the embedded copy of that one registry with a warning; unknown extra
+  files are ignored. A dataset without a `registry/` folder behaves as before. On the repository
+  dataset the result is byte-identical to the embedded copy. `behavior graph`, `behavior test`, site
+  behavior pages and the authoring classification step read the same dataset vocabulary. The wasm
+  build stays embedded-only.
+
+  What a user sees:
+  - A dataset's `registry/` files are read, so a term a dataset adds stops being flagged, and legacy
+    keys, spec sheets and the state diagram use that vocabulary too.
+  - A registry that fell back to the embedded copy (missing, invalid, empty or not the registry shape)
+    prints one `warning:` line on stderr from every command that loads a dataset (`validate`,
+    `status`, `spec-sheet`, `behavior test`, `behavior graph`, `dump-legacy-keys`,
+    `migrate legacy-output`, the TUI). stdout is unchanged.
+  - The command-line tool is now version 0.64.0.
+
+## 9.0.0
+
+### Major Changes
+
+- [#2583](https://github.com/adobe/spectrum-design-data/pull/2583) [`77e7bd6`](https://github.com/adobe/spectrum-design-data/commit/77e7bd6c35a3baae0aecff99877c38dc6f8e3b03) Thanks [@GarthDB](https://github.com/GarthDB)! - `scaleIndex` in a token name object must now be an integer, in the foundation and in platform
+  `extensions/` tokens. The token schema declares it `integer`, and the new error SPEC-137
+  (`scale-index-integer`) rejects text (`"100"`) or a fraction in any token, so `design-data validate`
+  fails on both. Before, the schema had no `scaleIndex` entry, so a platform extension had to write it
+  as text and rejected a number, while the foundation used numbers.
+
+  The 18 drop-shadow foundation tokens that held `"100"`, `"200"` or `"300"` (`color` in
+  `color-aliases`, and `blur`, `x` and `y` in `layout`) now hold integers, for consistency. Their
+  uuids, names, values and legacy keys are unchanged, and so is the legacy output. The 624 imported
+  iOS tokens and the iOS override importer use integers too.
+
+  Consumers now see `scaleIndex` as a number: `query --format json` and other readers of these records
+  get a number for the 18 foundation tokens and the 624 iOS tokens.
+
+  The manifest spec says the rename collision check ignores number versus text, and `basis.name`
+  compares `scaleIndex` exactly.
+
+  Migration: write `"scaleIndex": 100`, not `"scaleIndex": "100"`, in any token.
+
+## 8.0.0
+
+### Major Changes
+
+- [#2565](https://github.com/adobe/spectrum-design-data/pull/2565) [`840f13e`](https://github.com/adobe/spectrum-design-data/commit/840f13e15b84c9c636ddfb4825a49b395face287) Thanks [@GarthDB](https://github.com/GarthDB)! - Retire `context` selectors in visual recipes. The `relationshipSelector` schema no
+  longer accepts `context`, and SPEC-062 reports a selector that names it or that
+  names neither `part` nor `between`. A selector names `property` and its structured
+  identity (`attribute`, `part`, `between`). A relationship record keeps `context` as
+  a label only; the spec sheet still groups by it and SPEC-087 `derived` entries still
+  name it. Existing datasets still load and render; `validate-dataset` now reports
+  their context selectors as errors.
+
+### Minor Changes
+
+- [#2576](https://github.com/adobe/spectrum-design-data/pull/2576) [`8554758`](https://github.com/adobe/spectrum-design-data/commit/85547584403f59564c924d5beb2c0ea8007e5da0) Thanks [@GarthDB](https://github.com/GarthDB)! - Add an optional `$extensions` object to token, relationship, component, mode-set, field and
+  registry-value records. Keys must be reverse-DNS namespaces such as `com.adobe.spectrum-studio`.
+  Validators, renderers, resolvers and exporters ignore it, and tools preserve it when a record moves,
+  promotes or applies. See spec/dataset-layout.md#record-extensions.
+
+- [#2569](https://github.com/adobe/spectrum-design-data/pull/2569) [`7611122`](https://github.com/adobe/spectrum-design-data/commit/76111222dc31a06a86e89c3c585ac2b0c5b78ec4) Thanks [@GarthDB](https://github.com/GarthDB)! - Specify the canonical form of a platform manifest and check it.
+  - **spec/manifest.md**: new Canonical form, Ids and collisions and Deriving a delta
+    sections; MANIFEST-008 and MANIFEST-010 to MANIFEST-012 in the diagnostics table.
+  - **schemas/manifest.schema.json**: `overrides[]` entries take optional `reason` and
+    `basis`. Extension fragments take them too; the loader drops them before it checks
+    the record against its own schema.
+  - **rules/rules.yaml**: MANIFEST-008 (a manifest-owned token or relationship reuses a
+    foundation `uuid`, error), MANIFEST-010 (redundant override), MANIFEST-011 (stale
+    `basis`), MANIFEST-012 (two entries for one target; warning, error from spec 1.0.0).
+  - **conformance/manifest-canonical**: valid and invalid cases for each rule.
+  - **CLI**: `validate-manifest` and `platform doctor` report the four checks, through
+    one core entry point, `diagnose_manifest`, that also holds MANIFEST-001 to 006, the
+    pin check and the shadow list. The platform manifests here produce no new finding.
+
+- [#2579](https://github.com/adobe/spectrum-design-data/pull/2579) [`14a5bb0`](https://github.com/adobe/spectrum-design-data/commit/14a5bb0a60e480e59be44a29115b5ef06f3222fe) Thanks [@GarthDB](https://github.com/GarthDB)! - A platform manifest can rename a foundation token.
+  - **spec/manifest.md**: new Renaming a token section. An `overrides[]` entry with `name` (a whole
+    name object) targets a token by `uuid` and renames it: the applied graph keeps the `uuid` and
+    holds the new name, and the old name no longer resolves. `name` can sit in one entry with `value`
+    or `$ref`. `basis.name` records the old name. Promoting a rename is a breaking output change under
+    Evolution and is documented, not implemented.
+  - **schemas/manifest.schema.json**: `overrides[]` entries take `name`; the one-of becomes "at least
+    one of `value`, `$ref`, `name`, and not both `value` and `$ref`".
+  - **rules/rules.yaml**: MANIFEST-013 (a rename that targets several tokens or takes a name another
+    token has, error); MANIFEST-010 also compares the name.
+  - **conformance/manifest-extensions**: `valid/rename-token`, `invalid/rename-collision`,
+    `invalid/rename-name-malformed`, `invalid/rename-many-targets`.
+  - **CLI**: `validate-manifest` and `platform doctor` report MANIFEST-013; no new command.
+
+- [#2555](https://github.com/adobe/spectrum-design-data/pull/2555) [`2eb425c`](https://github.com/adobe/spectrum-design-data/commit/2eb425c8144760d412f573ec42b3303c0bd86d2d) Thanks [@GarthDB](https://github.com/GarthDB)! - SPEC-090 (relationship context fields agree with the `context` string) is now an error, not a
+  warning. A deprecated record (`lifecycle.deprecatedIn`) is skipped, as SPEC-134 skips it. SPEC-062
+  now also reports a recipe `relationship` selector that names none of `context`, `part` and
+  `between` ("names neither part nor between"), matching the visual schema; `validate-dataset` never
+  schema-checks base visuals, so the Rust rule needs the check. The conformance suite gains
+  `invalid/SPEC-062-bare` and a deprecated mismatched record in `valid/SPEC-090`. No current dataset
+  changes: both checks report 0 on the shipped data.
+
+- [#2566](https://github.com/adobe/spectrum-design-data/pull/2566) [`288d03c`](https://github.com/adobe/spectrum-design-data/commit/288d03c7d2a84d95ce98e6fce99f1a4863366107) Thanks [@GarthDB](https://github.com/GarthDB)! - A recipe root can bind `direction: "wrap"`, a row that breaks into lines. Children flow along a
+  line and a child that would end past the root's inner width starts the next line; `gap` spaces
+  children and lines, `justify` places each line and `align` a child in its line. With no fixed
+  width the row hugs on one line. The engine, the spec (Wrapping row) and a conformance recipe
+  (`valid/wrap-direction`) are added; no existing recipe binds `wrap`, so current renders are
+  unchanged.
+
+## 7.21.1
+
+### Patch Changes
+
+- [#2552](https://github.com/adobe/spectrum-design-data/pull/2552) [`5dce15c`](https://github.com/adobe/spectrum-design-data/commit/5dce15c49e3b11555088e46e4b0c3505f3d850bd) Thanks [@GarthDB](https://github.com/GarthDB)! - A structured relationship selector that does not pin `ordinal` now leaves out an ordinal record
+  (a gradient stop) when a record without `scope.ordinal` stands in for it: the base record binds a
+  token, has the same identity (every `scope` field except `options`, `itemPosition` and `ordinal`)
+  and the same option space (the same pins and states). The renderer and SPEC-062 apply this
+  through one shared function, so SPEC-062 no longer reports such a selector as several identities
+  and the render takes the base record whatever the order of the records. A stop no base stands in
+  for stays a candidate, and SPEC-062 still reports a selector that names it. No dataset syntax
+  changes and no current dataset changes its render.
+
 ## 7.21.0
 
 ### Minor Changes

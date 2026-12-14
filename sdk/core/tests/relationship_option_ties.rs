@@ -40,6 +40,14 @@
 //! records are skipped, because a recipe cannot bind them (SPEC-092), and so are dangling
 //! `$ref`s (SPEC-055).
 //!
+//! A third check groups by the structured identity instead of the context. A structured recipe
+//! selector (`part`, `attribute`, `between`, no `context`) matches every record of one identity
+//! whatever its context, so two records of different contexts that pin one option each can tie
+//! where the `(property, context)` check sees two separate groups. It groups with the engine's
+//! own `scope::relationship_identity` and scores pin sets as above; its counts live in the
+//! `structuredTies` section of `tests/fixtures/components/<name>/baselines.json`, and it adds to
+//! the first check without replacing it (a group of one context is counted by both).
+//!
 //! Regenerate after fixing a group with:
 //! `UPDATE_OPTION_TIES_BASELINE=1 cargo test -p design-data-core --test relationship_option_ties`
 
@@ -187,9 +195,48 @@ fn group_context(r: &Value, context: &str) -> String {
     }
 }
 
+/// How records are grouped before pin sets are compared: a `(property, label)` key per record.
+type Grouping = fn(&Value, &str) -> String;
+
+/// The check on `(property, context)`: records of one context, told apart by their scope identity.
+fn by_context(r: &Value, context: &str) -> String {
+    group_context(r, context)
+}
+
+/// The check on the structured identity the resolver selects candidates by for a structured
+/// selector (`scope::relationship_identity`: property, attribute, part, between, ordinal), whatever
+/// the records' contexts. A structured selector carries no context, so it matches every record of
+/// that identity, and records of different contexts can tie. A border record pinned to a stroke
+/// position is grouped apart, as `scope::position_fits` does.
+///
+/// Modeling limit, shared with `group_context`: an `outer` record and an unpinned one are split
+/// here, although `position_fits` lets both serve an `outer` selector and they can compete when
+/// their other pins differ. That pair is not counted. It is acceptable because a pinned border
+/// record is written to replace the unpinned one for its stroke (the solver lets it), not to
+/// tie with it, and no such pair exists in the data today.
+fn by_structured_identity(r: &Value, _context: &str) -> String {
+    // The group label is `{property} / {this}`, and the identity starts with the property.
+    let full = design_data_core::scope::relationship_identity(r);
+    let id = full
+        .split_once(" / ")
+        .map_or(full.clone(), |(_, rest)| rest.to_string());
+    match design_data_core::scope::stroke_position(r) {
+        Some(p) => format!("{id} stroke={p}"),
+        None => id,
+    }
+}
+
 /// Groups with at least one tie, and groups too large to enumerate, as `property / context`
 /// labels.
 fn tied_groups(component: &Value, records: &[Value]) -> (Vec<String>, Vec<String>) {
+    tied_groups_by(component, records, by_context)
+}
+
+fn tied_groups_by(
+    component: &Value,
+    records: &[Value],
+    grouping: Grouping,
+) -> (Vec<String>, Vec<String>) {
     let options = component.get("options").and_then(Value::as_object);
     let declared = |k: &str| !RESERVED.contains(&k) && options.is_some_and(|o| o.contains_key(k));
     // (property, context) -> pin set (as sorted JSON) -> refs
@@ -222,7 +269,7 @@ fn tied_groups(component: &Value, records: &[Value]) -> (Vec<String>, Vec<String
             })
             .unwrap_or_default();
         let entry = groups
-            .entry((property.to_string(), group_context(r, context)))
+            .entry((property.to_string(), grouping(r, context)))
             .or_default()
             .entry(serde_json::to_string(&pins).unwrap())
             .or_insert_with(|| (pins, BTreeSet::new()));
@@ -392,6 +439,10 @@ fn expand_any_of(records: Vec<Value>) -> Vec<Value> {
 }
 
 fn actual() -> (Counts, BTreeMap<String, Vec<String>>, Vec<String>) {
+    actual_by(by_context)
+}
+
+fn actual_by(grouping: Grouping) -> (Counts, BTreeMap<String, Vec<String>>, Vec<String>) {
     let d = data_dir();
     let mut counts = Counts::new();
     let mut detail = BTreeMap::new();
@@ -407,7 +458,7 @@ fn actual() -> (Counts, BTreeMap<String, Vec<String>>, Vec<String>) {
         let name = f.file_stem().unwrap().to_string_lossy().to_string();
         let component = read_json(&d.join("components").join(format!("{name}.json")));
         let records = expand_any_of(read_json(&f).as_array().cloned().unwrap_or_default());
-        let (tied, truncated) = tied_groups(&component, &records);
+        let (tied, truncated) = tied_groups_by(&component, &records, grouping);
         too_big.extend(truncated.into_iter().map(|g| format!("{name}: {g}")));
         if !tied.is_empty() {
             counts.insert(name.clone(), tied.len());
@@ -686,6 +737,57 @@ fn actual_same_pin_set() -> (Counts, BTreeMap<String, Vec<String>>) {
     (counts, detail)
 }
 
+/// Ties across contexts that one structured selector matches: the `structuredTies` section of
+/// `tests/fixtures/components/<name>/baselines.json`, next to the `(property, context)` check.
+#[test]
+fn structured_identity_ties_match_the_baseline() {
+    let (actual, detail, too_big) = actual_by(by_structured_identity);
+    assert!(
+        too_big.is_empty(),
+        "\nThese structured-identity groups have more than {MAX_ASSIGNMENTS} option combinations and were not checked for ties: {}\n",
+        too_big.join("; ")
+    );
+
+    if std::env::var_os("UPDATE_OPTION_TIES_BASELINE").is_some() {
+        let values = actual
+            .iter()
+            .map(|(name, n)| (name.clone(), serde_json::json!(n)))
+            .collect();
+        baselines::write_section(baselines::STRUCTURED_TIES, &values);
+        return;
+    }
+
+    let baseline: Counts = baselines::read_section(baselines::STRUCTURED_TIES)
+        .into_iter()
+        .map(|(name, v)| {
+            let n = v
+                .as_u64()
+                .unwrap_or_else(|| panic!("{name}: structuredTies baseline {v} is not a count"));
+            (name, n as usize)
+        })
+        .collect();
+
+    let mut problems = Vec::new();
+    let names: BTreeSet<&String> = actual.keys().chain(baseline.keys()).collect();
+    for name in names {
+        let (have, allowed) = (
+            actual.get(name).copied().unwrap_or(0),
+            baseline.get(name).copied().unwrap_or(0),
+        );
+        if have > allowed {
+            problems.push(format!(
+                "{name}: {have} structured-identity groups with a possible tie, baseline allows {allowed}. Groups: {}. A structured selector (no context) matches every record of one identity, whatever its context; two of them pin different options, match some request equally well and point at different tokens, so the winner depends on source order or state. Add a record that pins both options, or pin an option that tells them apart.",
+                detail.get(name).map(|d| d.join("; ")).unwrap_or_default()
+            ));
+        } else if have < allowed {
+            problems.push(format!(
+                "{name}: {have} structured-identity groups with a possible tie, baseline is {allowed}. Lower the baseline (UPDATE_OPTION_TIES_BASELINE=1) to keep the improvement."
+            ));
+        }
+    }
+    assert!(problems.is_empty(), "\n{}\n", problems.join("\n"));
+}
+
 #[test]
 fn same_pin_set_duplicates_match_the_baseline() {
     let (actual, detail) = actual_same_pin_set();
@@ -746,6 +848,61 @@ mod tests {
 
     fn rec(options: serde_json::Value, rf: &str) -> serde_json::Value {
         json!({"scope": {"property": "color", "options": options}, "context": "Control", "$ref": rf})
+    }
+
+    /// The swatch miss: two records of different contexts, one pin each, one structured identity.
+    #[test]
+    fn different_contexts_of_one_structured_identity_tie() {
+        let r = |context: &str, options: serde_json::Value, rf: &str| {
+            json!({"scope": {"property": "color", "attribute": "content", "part": "icon",
+                "options": options}, "context": context, "$ref": rf})
+        };
+        let rs = vec![
+            r("Disabled icon", json!({"isDisabled": true}), "a"),
+            r("Dash UI icon", json!({"isSelected": true}), "b"),
+        ];
+        assert!(tied_groups(&comp(), &rs).0.is_empty());
+        assert_eq!(
+            super::tied_groups_by(&comp(), &rs, super::by_structured_identity)
+                .0
+                .len(),
+            1
+        );
+        let other_part = vec![rs[0].clone(), {
+            let mut x = rs[1].clone();
+            x["scope"]["part"] = json!("label");
+            x
+        }];
+        assert!(
+            super::tied_groups_by(&comp(), &other_part, super::by_structured_identity)
+                .0
+                .is_empty()
+        );
+    }
+
+    /// A record pinned to a stroke position serves only the selector with that position, so it
+    /// is not grouped with an unpinned record of the same identity.
+    #[test]
+    fn a_stroke_position_pin_separates_structured_groups() {
+        let r = |options: serde_json::Value, rf: &str| {
+            json!({"scope": {"property": "color", "attribute": "border", "part": "field",
+                "options": options}, "context": "Border", "$ref": rf})
+        };
+        let pinned = vec![
+            r(json!({"position": "inner", "isSelected": true}), "a"),
+            r(json!({"isDisabled": true}), "b"),
+        ];
+        let by = |rs: &[serde_json::Value]| {
+            super::tied_groups_by(&comp(), rs, super::by_structured_identity)
+                .0
+                .len()
+        };
+        assert_eq!(by(&pinned), 0);
+        let unpinned = vec![
+            r(json!({"isSelected": true}), "a"),
+            r(json!({"isDisabled": true}), "b"),
+        ];
+        assert_eq!(by(&unpinned), 1);
     }
 
     #[test]

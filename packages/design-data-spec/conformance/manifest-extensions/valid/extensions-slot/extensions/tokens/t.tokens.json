@@ -1,0 +1,10 @@
+[
+  {
+    "name": { "property": "elevation", "component": "card" },
+    "value": "4px",
+    "uuid": "9c858f9c-1d90-4f1a-8c1a-1f1a1f1a1f21",
+    "$extensions": {
+      "com.adobe.spectrum-studio": { "layer": "chrome", "n": 1, "tags": ["a"] }
+    }
+  }
+]

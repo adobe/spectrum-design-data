@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/select-box.json",
   "specVersion": "1.0.0-draft",
   "name": "select-box",
+  "uuid": "a1aaf914-484b-4623-96f9-d3ca3ba0943b",
   "displayName": "Select box",
   "description": "Select boxes allow users to choose options in a workflow.",
   "meta": {

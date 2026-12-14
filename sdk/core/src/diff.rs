@@ -282,29 +282,57 @@ fn pair_tokens<'a>(
     // For cascade tokens, compare the serialized `raw["name"]` object.
     // For legacy tokens (no `raw["name"]`), compare `TokenRecord.name`
     // (the outer object key used as the graph key).
-    let mut old_by_name: HashMap<String, &str> = HashMap::new();
+    // Tokens may share a name object (uuid-less duplicates): each name holds the keys of all of
+    // them, sorted for a stable pairing, and a new token takes the old one whose record is
+    // identical when there is one.
+    let mut old_by_name: HashMap<String, Vec<&str>> = HashMap::new();
     for (key, t) in &old.tokens {
         if !matched_old.contains(key.as_str()) {
-            let name_key = identity_key(t);
-            old_by_name.entry(name_key).or_insert(key.as_str());
+            old_by_name
+                .entry(identity_key(t))
+                .or_default()
+                .push(key.as_str());
         }
     }
+    for keys in old_by_name.values_mut() {
+        keys.sort_unstable();
+    }
+    let mut unmatched_new: Vec<(&String, &TokenRecord)> = new
+        .tokens
+        .iter()
+        .filter(|(k, _)| !matched_new.contains(*k))
+        .collect();
+    unmatched_new.sort_by(|a, b| a.0.cmp(b.0));
 
-    for (new_key, new_tok) in &new.tokens {
-        if matched_new.contains(new_key) {
-            continue;
-        }
-        let name_key = identity_key(new_tok);
-        if let Some(&old_key) = old_by_name.get(&name_key) {
+    // Two rounds: identical records pair first, so a changed record never takes the partner of
+    // an unchanged one; whatever is left pairs in key order.
+    for exact in [true, false] {
+        for (new_key, new_tok) in &unmatched_new {
+            if matched_new.contains(*new_key) {
+                continue;
+            }
+            let name_key = identity_key(new_tok);
+            let Some(keys) = old_by_name.get_mut(&name_key) else {
+                continue;
+            };
+            let pos = if exact {
+                keys.iter()
+                    .position(|k| old.tokens.get(*k).is_some_and(|o| o.raw == new_tok.raw))
+            } else {
+                Some(0)
+            };
+            let Some(pos) = pos else { continue };
+            let old_key = keys.remove(pos);
+            if keys.is_empty() {
+                old_by_name.remove(&name_key);
+            }
             if let Some(old_tok) = old.tokens.get(old_key) {
                 pairs.push(TokenPair {
                     old: old_tok,
                     new: new_tok,
                 });
                 matched_old.insert(old_key.to_string());
-                matched_new.insert(new_key.clone());
-                // Remove from name index so it can't be double-matched.
-                old_by_name.remove(&name_key);
+                matched_new.insert((*new_key).clone());
             }
         }
     }
@@ -582,6 +610,28 @@ mod tests {
     }
 
     // ── Token pairing ───────────────────────────────────────────────────
+
+    #[test]
+    fn duplicate_uuidless_names_pair_one_to_one_and_prefer_identical_records() {
+        let tok = |v: &str| json!({"name": {"property": "bg", "scaleIndex": 100}, "value": v});
+        let old = make_graph(vec![("a", tok("1")), ("b", tok("2")), ("c", tok("2"))]);
+        let new = make_graph(vec![("x", tok("2")), ("y", tok("2")), ("z", tok("1"))]);
+        let (pairs, unpaired_old, unpaired_new) = pair_tokens(&old, &new);
+        assert_eq!(pairs.len(), 3);
+        assert!(unpaired_old.is_empty() && unpaired_new.is_empty());
+        assert!(pairs.iter().all(|p| p.old.raw == p.new.raw));
+        let r = semantic_diff(&old, &new);
+        assert!(r.added.is_empty() && r.deleted.is_empty() && r.updated.is_empty());
+    }
+
+    #[test]
+    fn an_identical_record_pairs_before_a_changed_one() {
+        let tok = |v: &str| json!({"name": {"property": "bg", "scaleIndex": 100}, "value": v});
+        let old = make_graph(vec![("a", tok("1")), ("b", tok("2"))]);
+        let new = make_graph(vec![("x", tok("3")), ("z", tok("1"))]);
+        let r = semantic_diff(&old, &new);
+        assert_eq!(r.updated.len(), 1, "z pairs a unchanged, x pairs b changed");
+    }
 
     #[test]
     fn pair_by_uuid() {

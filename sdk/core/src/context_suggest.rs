@@ -562,7 +562,7 @@ pub struct Quality {
 /// Run the tiers over every record that already has a context, hiding it, and count how
 /// often each tier agrees with the human string. A record's own context is never used.
 pub fn quality(graph: &TokenGraph) -> Quality {
-    let idx = Index::new(graph, RegistryData::embedded());
+    let idx = Index::new(graph, graph.registry());
     quality_of(&idx)
 }
 
@@ -649,7 +649,7 @@ pub struct ReviewFile {
 /// Build the review file for the records SPEC-092 flags, limited to `components` when given
 /// and without the typography components when `skip_typography`.
 pub fn review(graph: &TokenGraph, components: &[String], skip_typography: bool) -> ReviewFile {
-    let idx = Index::new(graph, RegistryData::embedded());
+    let idx = Index::new(graph, graph.registry());
     let q = quality_of(&idx);
     let mut groups: BTreeMap<String, Vec<Entry>> = BTreeMap::new();
     let mut summary = Summary {
@@ -965,5 +965,44 @@ mod tests {
         assert!(v["components"][1]["records"][0]["evidence"].is_array());
         // Too few measured records for the basis, so it stays "needs review".
         assert_eq!(v["components"][1]["records"][0]["review"], "needs review");
+    }
+
+    fn zorp_registry() -> std::sync::Arc<RegistryData> {
+        crate::registry::test_registry_with(
+            "relationship-contexts",
+            json!({"id": "zorp", "label": "Zorp", "aliases": ["zorpish"]}),
+        )
+    }
+
+    #[test]
+    fn review_reads_the_graph_registry() {
+        let raws = || {
+            vec![rec(
+                "a",
+                json!({"component": "panel", "property": "color", "part": "zorp"}),
+                json!({}),
+            )]
+        };
+        let gaps = |g: &TokenGraph| review(g, &[], false).summary.registry_gaps;
+        assert_eq!(gaps(&graph(raws())).get("zorp"), Some(&1));
+        let mut g = graph(raws());
+        g.set_registry(zorp_registry());
+        assert!(gaps(&g).is_empty());
+    }
+
+    #[test]
+    fn quality_reads_the_graph_registry() {
+        let raws = || {
+            vec![rec(
+                "a",
+                json!({"component": "panel", "property": "color", "part": "zorp"}),
+                json!({"context": "Zorpish"}),
+            )]
+        };
+        let main = |g: &TokenGraph| quality(g).template.main_word;
+        assert_eq!(main(&graph(raws())), 0);
+        let mut g = graph(raws());
+        g.set_registry(zorp_registry());
+        assert_eq!(main(&g), 1);
     }
 }

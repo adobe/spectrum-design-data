@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/accordion.json",
   "specVersion": "1.0.0-draft",
   "name": "accordion",
+  "uuid": "7306d312-0da8-4900-bf8b-b64bef142e30",
   "displayName": "Accordion",
   "description": "An accordion is a vertically stacked set of interactive headings that each contain a title and a content area.",
   "meta": {

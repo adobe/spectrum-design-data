@@ -25,6 +25,23 @@ impl ValidationRule for Rule {
     fn validate(&self, ctx: &ValidationContext<'_>) -> Vec<Diagnostic> {
         let mut out = Vec::new();
         for d in &ctx.graph.mode_sets {
+            let mut seen = std::collections::HashSet::new();
+            for m in &d.modes {
+                if !seen.insert(m.as_str()) {
+                    out.push(Diagnostic {
+                        file: d.file.clone(),
+                        token: None,
+                        rule_id: Some(self.id().to_string()),
+                        severity: Severity::Error,
+                        message: format!(
+                            "Mode-set coverage violation for {}: mode name {:?} appears more than once in modes",
+                            d.name, m
+                        ),
+                        instance_path: None,
+                        schema_path: None,
+                    });
+                }
+            }
             if !d.modes.iter().any(|m| m == &d.default_mode) {
                 out.push(Diagnostic {
                     file: d.file.clone(),

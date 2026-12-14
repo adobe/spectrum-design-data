@@ -464,8 +464,12 @@ const PART_ROLES: [(&str, &str, &str); 1] = [("accordion", "header", "button")];
 /// `intents` when it sets any, else from the block. A field the contract cannot answer exactly
 /// keeps the block's.
 fn accessibility(graph: &TokenGraph, component: &Value, name: &str) -> Option<Vec<Value>> {
-    let a = component.get("accessibility").and_then(Value::as_object)?;
-    accessibility_from(graph, a.clone(), name)
+    let block = match component.get("accessibility").and_then(Value::as_object) {
+        Some(a) => a.clone(),
+        None if graph.behaviors.iter().any(|b| b.component == name) => Default::default(),
+        None => return None,
+    };
+    accessibility_from(graph, block, name)
 }
 
 /// The section for `block` (the component's `accessibility` block, empty when it has none) and
@@ -679,14 +683,14 @@ fn states_table(graph: &TokenGraph, component: &str, raw: &Value) -> Option<Valu
 /// reading of the drawing), and what the diagram leaves out. `None` without a contract, or when
 /// it cannot be explored, so the placeholder stays.
 fn behavior_graph(graph: &TokenGraph, component: &str) -> Option<Vec<Value>> {
-    use design_data_core::behavior::{all_capabilities, explore, Limits, Model};
+    use design_data_core::behavior::{all_capabilities_in, explore, Limits, Model};
     let contract = graph.behaviors.iter().find(|b| b.component == component)?;
     let contracts: Vec<Value> = graph.behaviors.iter().map(|b| b.raw.clone()).collect();
     let model = Model::new(&contract.raw, &graph.behavior_patterns, &contracts).ok()?;
     let g = explore(
         &model,
-        design_data_core::registry::RegistryData::embedded(),
-        &all_capabilities(),
+        graph.registry(),
+        &all_capabilities_in(graph.registry()),
         Limits::default(),
     )
     .ok()?;
@@ -1379,6 +1383,58 @@ mod tests {
         );
     }
 
+    /// The state diagram reads the graph's registry: a tooltip transition that `needs` a
+    /// capability is drawn only when the graph's registry lists it.
+    #[test]
+    fn state_diagram_reads_the_graph_registry_capabilities() {
+        use design_data_core::registry::RegistryData;
+        let registry = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../packages/design-data/registry");
+        let dir = std::env::temp_dir().join(format!("sdd-s4-registry-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for e in std::fs::read_dir(&registry).unwrap() {
+            let e = e.unwrap();
+            std::fs::copy(e.path(), dir.join(e.file_name())).unwrap();
+        }
+        let caps = dir.join("capabilities.json");
+        let mut v: Value = serde_json::from_str(&std::fs::read_to_string(&caps).unwrap()).unwrap();
+        v["values"]
+            .as_array_mut()
+            .unwrap()
+            .retain(|c| c["id"] == "pointer-hover");
+        std::fs::write(&caps, serde_json::to_string(&v).unwrap()).unwrap();
+        let (reduced, warnings) = RegistryData::from_dataset_dir(&dir);
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert!(warnings.is_empty(), "{warnings:?}");
+
+        let with_gated_edge = || {
+            let mut g = graph(true);
+            let tooltip = g
+                .behaviors
+                .iter_mut()
+                .find(|b| b.component == "tooltip")
+                .unwrap();
+            tooltip.raw["transitions"] = json!([{
+                "on": "activate", "needs": ["keyboard"],
+                "guard": {"facet": "open", "is": "false"},
+                "do": {"set": {"isOpen": true}}, "emit": "change"
+            }]);
+            g
+        };
+        let has_edge = |g: &TokenGraph| {
+            behavior_graph(g, "tooltip").unwrap()[1]["rows"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|r| r[1] == "activate")
+        };
+        let full = with_gated_edge();
+        let mut narrow = with_gated_edge();
+        narrow.set_registry(std::sync::Arc::new(reduced));
+        assert!(has_edge(&full));
+        assert!(!has_edge(&narrow));
+    }
+
     const GUARD: &str = "disabled=false and readOnly=false";
 
     /// The state diagram block of checkbox: the diagram, the table of the same edges and the notes.
@@ -1476,5 +1532,31 @@ mod tests {
         assert!(blocks
             .iter()
             .any(|b| b["kind"] == "placeholder" && b["hint"].as_str().unwrap().contains("Manual")));
+    }
+
+    /// A contracted component without an `accessibility` block gets a section from the contract
+    /// alone; a component with neither block nor contract gets none.
+    #[test]
+    fn blockless_contracted_component_gets_a_section() {
+        let g = graph(true);
+        let mut blockless = 0;
+        for c in &g.behaviors {
+            let name = c.component.as_str();
+            let Some(raw) = component_raw(&g, name) else {
+                continue;
+            };
+            if raw.get("accessibility").is_none() {
+                blockless += 1;
+                assert!(accessibility(&g, raw, name).is_some(), "{name} section");
+            }
+        }
+        assert!(blockless >= 1, "no block-less contracted component left");
+        let raw = component_raw(&g, "switch").unwrap();
+        assert!(accessibility(&graph(false), raw, "switch").is_some());
+        let mut bare = raw.clone();
+        bare.as_object_mut().unwrap().remove("accessibility");
+        assert!(accessibility(&g, &bare, "no-such-contract").is_none());
+        assert!(accessibility(&graph(false), &bare, "switch").is_none());
+        assert!(accessibility(&g, &bare, "switch").is_some());
     }
 }

@@ -1,0 +1,7 @@
+{
+  "errors": [
+    {
+      "message_pattern": "registry \\\"behavior-exemptions\\\": behavior exemption .x. needs a non-empty .reason."
+    }
+  ]
+}

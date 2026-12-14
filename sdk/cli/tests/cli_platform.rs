@@ -703,7 +703,7 @@ fn catalog_export_platform_recipe_replaces_foundation_recipe() {
 /// h890.36.8 (GH #1866): `validate-manifest` reports a platform-owned recipe that binds a
 /// relationship the data does not have (MANIFEST-001), where it used to print "is valid".
 #[test]
-fn validate_manifest_reports_a_platform_recipe_binding_a_missing_context() {
+fn validate_manifest_reports_a_platform_recipe_binding_a_missing_attribute() {
     let project = tempfile::tempdir().expect("temp project dir");
     fs::write(
         project.path().join("manifest.json"),
@@ -721,33 +721,30 @@ fn validate_manifest_reports_a_platform_recipe_binding_a_missing_context() {
     .unwrap();
     let dir = project.path().join("extensions/visuals");
     fs::create_dir_all(&dir).unwrap();
-    let write_recipe = |context: &str| {
+    let write_recipe = |attribute: &str| {
         fs::write(
             dir.join("action-button.json"),
             json!({"component": "action-button", "root": "container", "sizeScale": {"m": 100},
                 "parts": {"container": {"kind": "box", "props": {
                     "fill": {"relationship": {
-                        "property": "color", "context": context}}}}}})
+                        "property": "color", "part": "container", "attribute": attribute}}}}}})
             .to_string(),
         )
         .unwrap();
     };
 
-    // A context the data has passes.
-    write_recipe("Background");
+    // An attribute the data has passes.
+    write_recipe("background");
     design_data(project.path(), &["validate-manifest"])
         .success()
         .stdout(contains("is valid"));
 
-    // A context it does not have fails: a bogus one, and the name data 3.15.0 renamed to
-    // "Background" (action-button, #1827).
-    for missing in ["BogusContext", "Background (selected, non emphasized)"] {
-        write_recipe(missing);
-        design_data(project.path(), &["validate-manifest"])
-            .code(1)
-            .stderr(contains("MANIFEST-001 (validate-manifest)"))
-            .stderr(contains(missing));
-    }
+    // An attribute it does not have fails.
+    write_recipe("bogus-attribute");
+    design_data(project.path(), &["validate-manifest"])
+        .code(1)
+        .stderr(contains("MANIFEST-001 (validate-manifest)"))
+        .stderr(contains("bogus-attribute"));
     let out = design_data(project.path(), &["validate-manifest", "--format", "json"])
         .code(1)
         .get_output()
@@ -832,11 +829,43 @@ fn validate_manifest_reports_a_nested_part_the_anatomy_does_not_link() {
         .stderr(contains("has no anatomy part 'item' with a `component`"));
 }
 
-/// h890.36.7 (GH #1868): `platform impact` lists what a release range changed for a platform's
-/// own recipe bindings, read from this repo's real changelogs. Data 3.15.0 renamed the
-/// action-button context `Background (selected, non emphasized)` to `Background` (#1827).
+/// A selector with neither `part` nor `between` is refused by the visual schema (its `anyOf`).
 #[test]
-fn platform_impact_reports_a_context_renamed_in_the_release_range() {
+fn an_extension_selector_naming_neither_part_nor_between_fails_schema_validation() {
+    let project = tempfile::tempdir().expect("temp project dir");
+    fs::write(
+        project.path().join("manifest.json"),
+        json!({"specVersion": "1.0.0-draft", "foundationVersion": "1.0.0", "platform": "fixture"})
+            .to_string(),
+    )
+    .unwrap();
+    fs::write(
+        project.path().join(".design-data.toml"),
+        format!(
+            "manifest = \"manifest.json\"\n[source]\ntype = \"path\"\nroot = \"{}\"\n",
+            repo_root().display()
+        ),
+    )
+    .unwrap();
+    let dir = project.path().join("extensions/visuals");
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(
+        dir.join("action-button.json"),
+        json!({"component": "action-button", "root": "container", "sizeScale": {"m": 100},
+            "parts": {"container": {"kind": "box", "props": {
+                "fill": {"relationship": {"property": "color", "attribute": "background"}}}}}})
+        .to_string(),
+    )
+    .unwrap();
+    design_data(project.path(), &["validate-manifest"])
+        .failure()
+        .stderr(contains("failed schema validation"));
+}
+
+/// `platform impact` still refuses a range that is not ordered. Context selectors in an
+/// extension recipe are retired, so the schema refuses one before impact reads it.
+#[test]
+fn platform_impact_refuses_an_unordered_range_and_a_context_selector() {
     let project = tempfile::tempdir().expect("temp project dir");
     fs::write(
         project.path().join("manifest.json"),
@@ -854,58 +883,28 @@ fn platform_impact_reports_a_context_renamed_in_the_release_range() {
     .unwrap();
     let dir = project.path().join("extensions/visuals");
     fs::create_dir_all(&dir).unwrap();
-    let write_recipe = |context: &str| {
-        fs::write(
-            dir.join("action-button.json"),
-            json!({"component": "action-button", "root": "container", "sizeScale": {"m": 100},
-                "parts": {"container": {"kind": "box", "props": {
-                    "fill": {"relationship": {"property": "color", "context": context}}}}}})
-            .to_string(),
-        )
-        .unwrap();
-    };
+    fs::write(
+        dir.join("action-button.json"),
+        json!({"component": "action-button", "root": "container", "sizeScale": {"m": 100},
+            "parts": {"container": {"kind": "box", "props": {
+                "fill": {"relationship": {"property": "color", "context": "Background"}}}}}})
+        .to_string(),
+    )
+    .unwrap();
     let changelog = repo_root().join("packages/design-data/changelog");
-    let impact = |extra: &[&str]| {
-        let mut args = vec![
+    design_data(
+        project.path(),
+        &[
             "platform",
             "impact",
             "--to",
             "3.15.1",
             "--changelog-dir",
             changelog.to_str().unwrap(),
-        ];
-        args.extend_from_slice(extra);
-        design_data(project.path(), &args)
-    };
-
-    // The recipe binds the name 3.15.0 renamed: breaks, and says where and why.
-    write_recipe("Background (selected, non emphasized)");
-    impact(&[])
-        .code(1)
-        .stdout(contains("BREAKS"))
-        .stdout(contains("renamed to 'Background'"))
-        .stdout(contains("action-button.json#/parts/container/props/fill"))
-        .stdout(contains("relationship\n").not())
-        .stdout(contains("1827"));
-    let out = impact(&["--format", "json"])
-        .code(1)
-        .get_output()
-        .stdout
-        .clone();
-    let report: serde_json::Value = serde_json::from_slice(&out).expect("json report");
-    assert_eq!(report["from"], "3.14.0");
-    assert_eq!(report["findings"][0]["class"], "breaks");
-
-    // Starting at the release that made the rename, there is nothing left to report for it.
-    impact(&["--from", "3.15.0"])
-        .success()
-        .stdout(contains("BREAKS").not());
-
-    // A binding to the new name does not break.
-    write_recipe("Background");
-    impact(&[]).success().stdout(contains("BREAKS").not());
-
-    // A range that is not ordered is refused.
+        ],
+    )
+    .failure()
+    .stderr(contains("failed schema validation"));
     design_data(
         project.path(),
         &[

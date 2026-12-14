@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/field-label.json",
   "specVersion": "1.0.0-draft",
   "name": "field-label",
+  "uuid": "2a16e392-645c-4c82-9b1b-53fd44d94c4f",
   "displayName": "Field label",
   "description": "Field labels give context to the information that a user needs to input. They're commonly used in forms.",
   "meta": {

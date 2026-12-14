@@ -197,11 +197,18 @@ fn split_trailing_state(s: &str) -> (&str, Option<&str>) {
 /// and the other an outer metadata *field*. Keep them in sync if either's
 /// fallback behavior changes.
 pub fn resolve_owner_component(name: &Map<String, Value>) -> Option<String> {
+    resolve_owner_component_in(crate::registry::RegistryData::embedded(), name)
+}
+
+/// [`resolve_owner_component`] reading the icon long forms from `registry`.
+pub fn resolve_owner_component_in(
+    registry: &crate::registry::RegistryData,
+    name: &Map<String, Value>,
+) -> Option<String> {
     if let Some(c) = name.get("component").and_then(|v| v.as_str()) {
         return Some(c.to_string());
     }
     let icon = name.get("icon").and_then(|v| v.as_str())?;
-    let registry = crate::registry::RegistryData::embedded();
     Some(
         registry
             .token_name("icon", icon)
@@ -227,6 +234,14 @@ pub fn resolve_owner_component(name: &Map<String, Value>) -> Option<String> {
 /// Returns `None` only when the name is not a recognized shape (neither string nor object
 /// with a `property` field).
 pub fn extract_legacy_key(name_val: &Value) -> Option<String> {
+    extract_legacy_key_in(crate::registry::RegistryData::embedded(), name_val)
+}
+
+/// [`extract_legacy_key`] reading registry long forms from `registry`.
+pub fn extract_legacy_key_in(
+    registry: &crate::registry::RegistryData,
+    name_val: &Value,
+) -> Option<String> {
     // String escape hatch: the string IS the legacy key.
     if let Some(s) = name_val.as_str() {
         return Some(s.to_string());
@@ -273,10 +288,7 @@ pub fn extract_legacy_key(name_val: &Value) -> Option<String> {
         if component.is_some() {
             v.to_string()
         } else {
-            crate::registry::RegistryData::embedded()
-                .token_name("icon", v)
-                .unwrap_or(v)
-                .to_string()
+            registry.token_name("icon", v).unwrap_or(v).to_string()
         }
     });
 
@@ -352,7 +364,6 @@ pub fn extract_legacy_key(name_val: &Value) -> Option<String> {
     // handled by the space-between branch below, which folds `icon` into the
     // `from`/`to` connective instead of prefixing it as an owner.
     if let Some(ic) = icon.filter(|_| property != "space-between") {
-        let registry = crate::registry::RegistryData::embedded();
         let ic_expanded = registry.token_name("icon", ic).unwrap_or(ic);
         let is_thin =
             property.starts_with(ic_expanded) && property[ic_expanded.len()..].starts_with('-');
@@ -398,8 +409,7 @@ pub fn extract_legacy_key(name_val: &Value) -> Option<String> {
         let from = name.get("from").and_then(|v| v.as_str());
         let to = name.get("to").and_then(|v| v.as_str());
         if let (Some(f), Some(t)) = (from, to) {
-            let registry = crate::registry::RegistryData::embedded();
-            let catalog = crate::registry::FieldCatalog::embedded();
+            let catalog = registry.fields();
             let mut parts: Vec<String> = Vec::new();
 
             for entry in catalog.entries_by_position() {
@@ -436,8 +446,8 @@ pub fn extract_legacy_key(name_val: &Value) -> Option<String> {
                     }
                     continue;
                 }
-                if let Some(v) = name.get(entry.name).and_then(|v| v.as_str()) {
-                    let expanded = registry.token_name(entry.name, v).unwrap_or(v);
+                if let Some(v) = name.get(entry.name.as_str()).and_then(|v| v.as_str()) {
+                    let expanded = registry.token_name(&entry.name, v).unwrap_or(v);
                     parts.push(expanded.to_string());
                 }
             }
@@ -490,7 +500,7 @@ pub fn extract_legacy_key(name_val: &Value) -> Option<String> {
     // e.g. cjk-strong-font-weight serializes as family:"cjk" + emphasis:"strong" +
     // property:"font-weight") were enabled for the pur/typography decomposition pass.
 
-    general_domain_key(name, None)
+    general_domain_key(registry, name, None)
 }
 
 /// Mode-set selector fields: they pick the context (color scheme, platform scale,
@@ -516,25 +526,32 @@ const MODE_SET_FIELDS: [&str; 3] = ["colorScheme", "scale", "contrast"];
 ///
 /// A string name is returned as is. Returns `None` for an object with no usable field.
 pub fn format_structured_name(name_val: &Value) -> Option<String> {
+    format_structured_name_in(crate::registry::RegistryData::embedded(), name_val)
+}
+
+/// [`format_structured_name`] reading registry long forms from `registry`.
+pub fn format_structured_name_in(
+    registry: &crate::registry::RegistryData,
+    name_val: &Value,
+) -> Option<String> {
     if let Some(s) = name_val.as_str() {
         return Some(s.to_string());
     }
     let name = name_val.as_object()?;
-    let registry = crate::registry::RegistryData::embedded();
-    let catalog = crate::registry::FieldCatalog::embedded();
+    let catalog = registry.fields();
     let property = name.get("property").and_then(Value::as_str);
     let mut segments: Vec<String> = Vec::new();
     for entry in catalog.entries_by_position() {
-        if MODE_SET_FIELDS.contains(&entry.name) {
+        if MODE_SET_FIELDS.contains(&entry.name.as_str()) {
             continue;
         }
-        match name.get(entry.name) {
+        match name.get(entry.name.as_str()) {
             Some(Value::String(v)) => {
-                segments.push(registry.token_name(entry.name, v).unwrap_or(v).to_string());
+                segments.push(registry.token_name(&entry.name, v).unwrap_or(v).to_string());
             }
             Some(Value::Array(items)) => {
                 for v in items.iter().filter_map(Value::as_str) {
-                    segments.push(registry.token_name(entry.name, v).unwrap_or(v).to_string());
+                    segments.push(registry.token_name(&entry.name, v).unwrap_or(v).to_string());
                 }
             }
             Some(Value::Number(n)) => {
@@ -614,29 +631,38 @@ pub enum Casing {
 /// returned via its ordinary legacy key unchanged. Upgrade path: give those
 /// branches conceptOrder-aware handling if a platform needs it.
 pub fn format_name(name_val: &Value, config: &FormattingConfig) -> Option<String> {
+    format_name_in(crate::registry::RegistryData::embedded(), name_val, config)
+}
+
+/// [`format_name`] reading registry long forms from `registry`.
+pub fn format_name_in(
+    registry: &crate::registry::RegistryData,
+    name_val: &Value,
+    config: &FormattingConfig,
+) -> Option<String> {
     let Value::Object(name) = name_val else {
-        return extract_legacy_key(name_val);
+        return extract_legacy_key_in(registry, name_val);
     };
     // Re-run the same early special-case detection extract_legacy_key uses: if it
     // wouldn't fall through to the general-domain branch for this name, formatting
     // has no defined behavior here — reuse its unformatted result.
-    let general = general_domain_key(name, None);
-    let legacy = extract_legacy_key(name_val);
+    let general = general_domain_key(registry, name, None);
+    let legacy = extract_legacy_key_in(registry, name_val);
     if general != legacy {
         return legacy;
     }
-    general_domain_key(name, Some(config))
+    general_domain_key(registry, name, Some(config))
 }
 
 /// The decomposed/general-domain legacy-key walk, optionally reformatted per a
 /// manifest `formatting` config. `config: None` reproduces `extract_legacy_key`'s
 /// exact historical output (catalog position order, kebab-case, `-` delimiter).
 fn general_domain_key(
+    registry: &crate::registry::RegistryData,
     name: &Map<String, Value>,
     config: Option<&FormattingConfig>,
 ) -> Option<String> {
-    let registry = crate::registry::RegistryData::embedded();
-    let catalog = crate::registry::FieldCatalog::embedded();
+    let catalog = registry.fields();
     let abbreviations = config.and_then(|c| c.abbreviations.as_ref());
     let abbreviate = |value: &str| -> String {
         abbreviations
@@ -1619,5 +1645,87 @@ mod tests {
             apply_naming_exceptions_overlay(&base, Some(&manifest)),
             set(&["foo"])
         );
+    }
+
+    /// A registry whose terms the embedded copy lacks: each `*_in` function must read the handle it
+    /// is given, so each site below fails if it goes back to the embedded registry.
+    mod non_embedded_handle {
+        use super::*;
+        use crate::registry::test_registry_with;
+
+        fn icons() -> std::sync::Arc<crate::registry::RegistryData> {
+            test_registry_with(
+                "icon-terms",
+                json!({"id": "zz-ic", "tokenName": "zz-icon-long"}),
+            )
+        }
+
+        #[test]
+        fn owner_component_expands_the_icon_from_the_handle() {
+            let name = json!({"icon": "zz-ic", "property": "size-100"});
+            let name = name.as_object().unwrap();
+            assert_eq!(
+                resolve_owner_component_in(&icons(), name).as_deref(),
+                Some("zz-icon-long")
+            );
+            assert_eq!(
+                resolve_owner_component(name).as_deref(),
+                Some("zz-ic"),
+                "the embedded registry does not know the term"
+            );
+        }
+
+        #[test]
+        fn legacy_key_owner_prefix_reads_the_handle() {
+            let name = json!({"icon": "zz-ic", "property": "size-100"});
+            let with = extract_legacy_key_in(&icons(), &name).unwrap();
+            assert!(with.starts_with("zz-icon-long"), "{with}");
+            assert_ne!(Some(with), extract_legacy_key(&name));
+        }
+
+        #[test]
+        fn thin_format_check_reads_the_handle() {
+            let name = json!({"icon": "zz-ic", "property": "zz-icon-long-size-100"});
+            assert_eq!(
+                extract_legacy_key_in(&icons(), &name).as_deref(),
+                Some("zz-icon-long-size-100")
+            );
+            assert_ne!(
+                extract_legacy_key(&name).as_deref(),
+                Some("zz-icon-long-size-100")
+            );
+        }
+
+        #[test]
+        fn space_between_icon_connective_reads_the_handle() {
+            let name =
+                json!({"property": "space-between", "from": "icon", "to": "icon", "icon": "zz-ic"});
+            let with = extract_legacy_key_in(&icons(), &name).unwrap();
+            assert!(with.contains("zz-icon-long"), "{with}");
+            assert!(!extract_legacy_key(&name).unwrap().contains("zz-icon-long"));
+        }
+
+        #[test]
+        fn structured_and_formatted_names_read_the_handle() {
+            let reg =
+                test_registry_with("sizes", json!({"id": "zz-sz", "tokenName": "zz-size-long"}));
+            let name = json!({"property": "width", "size": "zz-sz"});
+            assert_eq!(
+                format_structured_name_in(&reg, &name).as_deref(),
+                Some("width-zz-size-long")
+            );
+            assert_ne!(
+                format_structured_name(&name),
+                format_structured_name_in(&reg, &name)
+            );
+            let config = FormattingConfig::default();
+            assert_eq!(
+                format_name_in(&reg, &name, &config),
+                extract_legacy_key_in(&reg, &name)
+            );
+            assert!(format_name_in(&reg, &name, &config)
+                .unwrap()
+                .contains("zz-size-long"));
+        }
     }
 }

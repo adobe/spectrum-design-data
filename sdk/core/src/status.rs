@@ -20,7 +20,8 @@
 //!    component's own anatomy parts, or a trailing numeric scale). Deprecated records
 //!    (`lifecycle.deprecatedIn`) are ignored.
 //! 3. **L3 structured recipe**: the component has a visual recipe with no
-//!    `relationship.context` selectors. Not applicable (and so passed, shown as `n/a`) when
+//!    `relationship.context` selectors (the schema now forbids them; the check stays for older
+//!    datasets). Not applicable (and so passed, shown as `n/a`) when
 //!    the component declares exactly one anatomy part, named `text`, and has no visual recipe: a recipe
 //!    there would have no context selectors to structure.
 //! 4. **L4 clean labels**: no `contextPart`, `contextQualifier` or anatomy-word
@@ -128,7 +129,7 @@ fn label_clean(raw: &Value, reg: &RegistryData, anatomy: &HashSet<String>) -> bo
 /// platform extensions add are included like any other; run on the foundation graph for a
 /// foundation report.
 pub fn status_report(graph: &TokenGraph) -> Vec<ComponentStatus> {
-    let reg = RegistryData::embedded();
+    let reg = graph.registry();
     let anatomy = reg.for_field("anatomy-terms").cloned().unwrap_or_default();
 
     let mut names: BTreeSet<String> = graph.components.iter().map(|c| c.name.clone()).collect();
@@ -580,5 +581,18 @@ mod tests {
         let g = graph("reviewed", bad, Some(json!({"component": "tag"})));
         let s = &status_report(&g)[0];
         assert_eq!((s.records, s.level), (1, 4));
+    }
+
+    #[test]
+    fn status_reads_the_graph_registry_for_anatomy_roles() {
+        let mut r = rel("gap", Some("label"), "x", json!(["zzz-part"]));
+        r.as_object_mut().unwrap().remove("context");
+        let mut g = graph("reviewed", vec![r], None);
+        assert_eq!(status_report(&g)[0].label_debt_records, 0);
+        g.set_registry(crate::registry::test_registry_with(
+            "anatomy-terms",
+            json!({"id": "zzz-part"}),
+        ));
+        assert_eq!(status_report(&g)[0].label_debt_records, 1);
     }
 }

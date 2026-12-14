@@ -39,7 +39,8 @@
     {
       "scope": {
         "component": "switch",
-        "property": "color"
+        "property": "color",
+        "part": "track"
       },
       "context": "Control",
       "$ref": "aaaaaaaa-0071-4000-8000-000000000001",
@@ -48,7 +49,8 @@
     {
       "scope": {
         "component": "switch",
-        "property": "size"
+        "property": "size",
+        "part": "track"
       },
       "context": "Track",
       "$ref": "aaaaaaaa-0071-4000-8000-000000000002",
@@ -66,7 +68,7 @@
             "fill": {
               "relationship": {
                 "property": "color",
-                "context": "Control"
+                "part": "track"
               }
             }
           }

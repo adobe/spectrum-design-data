@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/switch.json",
   "specVersion": "1.0.0-draft",
   "name": "switch",
+  "uuid": "65e6dc99-1f3f-4314-a66e-07b5c2ab3b64",
   "displayName": "Switch",
   "description": "Switches allow users to turn an individual option on or off. They are usually used to activate or deactivate a specific setting.",
   "meta": {

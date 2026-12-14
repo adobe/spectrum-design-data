@@ -1,0 +1,12 @@
+{
+  "specVersion": "1.0.0-draft",
+  "foundationVersion": "1.0.0",
+  "platform": "fixture",
+  "overrides": [
+    {
+      "target": "component=button",
+      "value": "#aaa",
+      "reason": "btn-bg already has it, btn-fg does not"
+    }
+  ]
+}

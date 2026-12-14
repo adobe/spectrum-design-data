@@ -1,0 +1,17 @@
+{
+  "tokens": [],
+  "guidelines": [
+    {
+      "$id": "https://opensource.adobe.com/spectrum-design-data/guidelines/spacing.json",
+      "name": "spacing",
+      "title": "Spacing",
+      "category": "marketing",
+      "documentBlocks": [
+        {
+          "type": "guideline",
+          "content": "Use the spacing scale."
+        }
+      ]
+    }
+  ]
+}

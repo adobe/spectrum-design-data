@@ -1,0 +1,150 @@
+[
+  {
+    "case": "mode-set-legacy-string-modes",
+    "schema": "mode-set.schema.json",
+    "valid": true,
+    "doc": {
+      "name": "scale",
+      "modes": ["desktop", "mobile"],
+      "default": "desktop"
+    }
+  },
+  {
+    "case": "mode-set-with-uuid",
+    "schema": "mode-set.schema.json",
+    "valid": true,
+    "doc": {
+      "name": "scale",
+      "uuid": "7d0b8c2e-5a41-4f3b-9c6d-1e2f3a4b5c6d",
+      "modes": [
+        { "name": "desktop", "uuid": "3f1c2b4a-9d5e-4c7a-8b1f-0a2d4e6f8a10" },
+        { "name": "mobile", "uuid": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d" }
+      ],
+      "default": "desktop"
+    }
+  },
+  {
+    "case": "mode-set-mixed-string-and-object-modes",
+    "schema": "mode-set.schema.json",
+    "valid": true,
+    "doc": {
+      "name": "scale",
+      "modes": [
+        "desktop",
+        { "name": "mobile", "uuid": "3f1c2b4a-9d5e-4c7a-8b1f-0a2d4e6f8a10" }
+      ],
+      "default": "desktop"
+    }
+  },
+  {
+    "case": "mode-set-uuid-not-a-uuid",
+    "schema": "mode-set.schema.json",
+    "valid": false,
+    "doc": {
+      "name": "scale",
+      "uuid": "not-a-uuid",
+      "modes": ["desktop"],
+      "default": "desktop"
+    }
+  },
+  {
+    "case": "mode-uuid-not-a-uuid",
+    "schema": "mode-set.schema.json",
+    "valid": false,
+    "doc": {
+      "name": "scale",
+      "modes": [{ "name": "desktop", "uuid": "nope" }],
+      "default": "desktop"
+    }
+  },
+  {
+    "case": "object-mode-without-name",
+    "schema": "mode-set.schema.json",
+    "valid": false,
+    "doc": {
+      "name": "scale",
+      "modes": [{ "uuid": "3f1c2b4a-9d5e-4c7a-8b1f-0a2d4e6f8a10" }],
+      "default": "desktop"
+    }
+  },
+  {
+    "case": "component-with-uuid",
+    "schema": "component.schema.json",
+    "valid": true,
+    "doc": {
+      "$id": "https://opensource.adobe.com/spectrum-design-data/components/button",
+      "uuid": "3f1c2b4a-9d5e-4c7a-8b1f-0a2d4e6f8a10",
+      "name": "button",
+      "displayName": "Button",
+      "meta": {
+        "category": "actions",
+        "documentationUrl": "https://spectrum.adobe.com/page/button/"
+      }
+    }
+  },
+  {
+    "case": "component-uuid-not-a-uuid",
+    "schema": "component.schema.json",
+    "valid": false,
+    "doc": {
+      "$id": "https://opensource.adobe.com/spectrum-design-data/components/button",
+      "uuid": "button",
+      "name": "button",
+      "displayName": "Button",
+      "meta": {
+        "category": "actions",
+        "documentationUrl": "https://spectrum.adobe.com/page/button/"
+      }
+    }
+  },
+  {
+    "case": "field-with-uuid",
+    "schema": "field.schema.json",
+    "valid": true,
+    "doc": {
+      "name": "component",
+      "uuid": "3f1c2b4a-9d5e-4c7a-8b1f-0a2d4e6f8a10",
+      "kind": "semantic",
+      "validation": "advisory",
+      "serialization": { "position": 0 }
+    }
+  },
+  {
+    "case": "field-uuid-not-a-uuid",
+    "schema": "field.schema.json",
+    "valid": false,
+    "doc": {
+      "name": "component",
+      "uuid": "x",
+      "kind": "semantic",
+      "validation": "advisory",
+      "serialization": { "position": 0 }
+    }
+  },
+  {
+    "case": "registry-term-with-uuid",
+    "schema": "registry-value.json",
+    "valid": true,
+    "doc": {
+      "type": "size",
+      "description": "Sizes",
+      "values": [
+        {
+          "id": "s",
+          "label": "Small",
+          "uuid": "3f1c2b4a-9d5e-4c7a-8b1f-0a2d4e6f8a10"
+        }
+      ]
+    }
+  },
+  {
+    "case": "registry-term-uuid-not-a-uuid",
+    "schema": "registry-value.json",
+    "valid": false,
+    "doc": {
+      "type": "size",
+      "description": "Sizes",
+      "values": [{ "id": "s", "label": "Small", "uuid": "small" }]
+    }
+  }
+]

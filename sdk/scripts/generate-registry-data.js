@@ -116,6 +116,10 @@ const behaviorRegistries = [
   ["RELATION_ROLES_JSON", "relation-roles"],
   ["EXEMPTION_REASONS_JSON", "exemption-reasons"],
   ["BEHAVIOR_EXEMPTIONS_JSON", "behavior-exemptions"],
+  // Closed vocabularies a schema used to enumerate (SPEC-138..140): registry terms, so a dataset may add one.
+  ["KEYBOARD_KEYS_JSON", "keyboard-keys"],
+  ["GUIDELINE_CATEGORIES_JSON", "guideline-categories"],
+  ["ICON_SETS_JSON", "icon-sets"],
 ];
 for (const [constName, stem] of behaviorRegistries) {
   const p = join(repoRoot, `packages/design-data/registry/${stem}.json`);
@@ -144,15 +148,41 @@ generated += `\npub(crate) const FIELD_ADVISORY_FIELDS: &[&str] = &[${advisoryFi
 
 // Generate build_registry_map() — includes ALL registry-backed fields (advisory
 // and strict) so for_field() works for any field with a vocabulary.
+// Registry stems (file basenames) the generated maps read, for RegistryData::source_names().
+const stemOf = (constName) =>
+  [...uniqueRegistries.keys(), ...extraConsts.map(([c]) => c)].includes(
+    constName,
+  )
+    ? (extraConsts.find(([c]) => c === constName)?.[1] ??
+      basename(uniqueRegistries.get(constName), ".json"))
+    : null;
+const extraConsts = [
+  ["CATEGORIES_JSON", "categories"],
+  ["RELATIONSHIP_CONTEXTS_JSON", "relationship-contexts"],
+  ["ATTRIBUTES_JSON", "attributes"],
+  ...behaviorRegistries,
+];
+const allStems = [
+  ...new Set([
+    ...[...uniqueRegistries.values()].map((p) => basename(p, ".json")),
+    ...extraConsts.map(([, stem]) => stem),
+  ]),
+].sort();
+generated += `\npub(crate) const REGISTRY_SOURCE_STEMS: &[&str] = &[${allStems.map((x) => `"${x}"`).join(", ")}];\n`;
+const reg = (constName) =>
+  `parse_registry(&reg_text(src, "${stemOf(constName)}", ${constName}))`;
+const tn = (constName) =>
+  `parse_token_name_map(&reg_text(src, "${stemOf(constName)}", ${constName}))`;
 generated += `
 pub(crate) fn build_registry_map(
+    src: &dyn Fn(&str) -> Option<String>,
 ) -> std::collections::HashMap<String, std::collections::HashSet<String>> {
     let mut map = std::collections::HashMap::new();
 `;
 const fieldNames = new Set(registryFields.map((d) => d.name));
 for (const decl of registryFields) {
   const constName = registryPathToConstName(decl.registry);
-  generated += `    map.insert("${decl.name}".to_string(), parse_registry(${constName}));\n`;
+  generated += `    map.insert("${decl.name}".to_string(), ${reg(constName)});\n`;
   // Also key by the registry file's own basename (e.g. "states" for the
   // "state" field), so callers that only know the registry name — like a
   // platform manifest's `extensions.platformExtensions[].extends` — resolve
@@ -160,16 +190,16 @@ for (const decl of registryFields) {
   // clash with an actual field name.
   const registryBasename = basename(decl.registry, ".json");
   if (registryBasename !== decl.name && !fieldNames.has(registryBasename)) {
-    generated += `    map.insert("${registryBasename}".to_string(), parse_registry(${constName}));\n`;
+    generated += `    map.insert("${registryBasename}".to_string(), ${reg(constName)});\n`;
   }
 }
-generated += `    map.insert("categories".to_string(), parse_registry(CATEGORIES_JSON));\n`;
+generated += `    map.insert("categories".to_string(), ${reg("CATEGORIES_JSON")});\n`;
 for (const [constName, stem] of behaviorRegistries) {
-  generated += `    map.insert("${stem}".to_string(), parse_registry(${constName}));\n`;
+  generated += `    map.insert("${stem}".to_string(), ${reg(constName)});\n`;
 }
-generated += `    map.insert("relationship-contexts".to_string(), parse_registry(RELATIONSHIP_CONTEXTS_JSON));\n`;
+generated += `    map.insert("relationship-contexts".to_string(), ${reg("RELATIONSHIP_CONTEXTS_JSON")});\n`;
 if (!attributesEmbedded) {
-  generated += `    map.insert("attribute".to_string(), parse_registry(ATTRIBUTES_JSON));\n`;
+  generated += `    map.insert("attribute".to_string(), ${reg("ATTRIBUTES_JSON")});\n`;
 }
 generated += `    map\n}\n`;
 
@@ -177,12 +207,13 @@ generated += `    map\n}\n`;
 // Used by extract_legacy_key to expand short ids to long-form aliases (e.g. size:"xl" → "extra-large").
 generated += `
 pub(crate) fn build_token_name_map(
+    src: &dyn Fn(&str) -> Option<String>,
 ) -> std::collections::HashMap<String, std::collections::HashMap<String, String>> {
     let mut map = std::collections::HashMap::new();
 `;
 for (const decl of registryFields) {
   const constName = registryPathToConstName(decl.registry);
-  generated += `    map.insert("${decl.name}".to_string(), parse_token_name_map(${constName}));\n`;
+  generated += `    map.insert("${decl.name}".to_string(), ${tn(constName)});\n`;
 }
 generated += `    map\n}\n`;
 
@@ -226,7 +257,7 @@ for (const d of allFieldsSorted) {
   const tiers = d.allowedTokenTiers
     ? `Some(&[${d.allowedTokenTiers.map((t) => `"${t}"`).join(", ")}])`
     : "None";
-  generated += `        FieldCatalogEntry { name: "${d.name}", position: ${pos}, validation: ${validation}, scope: ${scope}, required: ${d.required}, has_registry: ${d.registry != null}, value_type: "${valueType}", exclude_from_legacy_key: ${d.excludeFromLegacyKey === true}, allowed_token_tiers: ${tiers}, implies_token_tier: ${implies} },\n`;
+  generated += `        FieldCatalogEntry::embedded_entry("${d.name}", ${pos}, ${validation}, ${scope}, ${d.required}, ${d.registry != null}, "${valueType}", ${d.excludeFromLegacyKey === true}, ${tiers}, ${implies}),\n`;
 }
 generated += `    ]\n}\n`;
 

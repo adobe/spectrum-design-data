@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/alert-banner.json",
   "specVersion": "1.0.0-draft",
   "name": "alert-banner",
+  "uuid": "3a0a96df-7ab6-4572-b4c7-9116b428e080",
   "displayName": "Alert banner",
   "description": "Alert banners show pressing and high-signal messages, such as system alerts. They're meant to be noticed and prompt users to take action.",
   "meta": {

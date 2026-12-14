@@ -5,7 +5,7 @@ Exercises the Layer 2 platform manifest's `extensions/` **directory** loader
 `extensions/` tree (or a custom name via the manifest's `extensionsDir` field)
 whose category subdirectories (`tokens/`, `components/`, `fields/`,
 `guidelines/`, `mode-sets/`, `platform-extensions/`, `relationships/`,
-`implementations/`) are discovered,
+`implementations/`, `registry/`) are discovered,
 glob+merged in sorted path order, per-fragment schema-validated, and spliced
 into the manifest before it's applied to the graph.
 
@@ -22,6 +22,14 @@ into the manifest before it's applied to the graph.
     "relationships": {
       "byUuid": { "<uuid>": { "count": 1, "value": "8px" } },
       "absent": ["<uuid>"],
+    },
+    "registryData": {
+      "facets": {
+        "<id>": { "interaction": true, "values": [], "stateName": "x" },
+      },
+      "environment": { "<id>": { "initial": "x", "values": [] } },
+      "relationshipContextWords": { "<word>": ["<term id>"] },
+      "behaviorExemptions": { "<component>": "<reason>" },
     },
     "components": { "present": ["tab-bar-ios"] },
     "fields": { "present": ["hapticStyle"] },
@@ -52,6 +60,23 @@ with an error naming the option and component.
 | `valid/injects-component`                                    | A `components/` fragment is injected as a Platform-layer component.                                                             |
 | `valid/injects-platform-extension`                           | A `platform-extensions/` fragment is injected.                                                                                  |
 | `valid/injects-component-option-extension`                   | String value aliases and a boolean option name alias without `values` are injected via `componentOptions`.                      |
+| `valid/extensions-slot`                                      | A namespaced `$extensions` object on a token, relationship, component, mode-set and field applies cleanly.                      |
+| `invalid/extensions-key-not-namespaced`                      | A mode-set `$extensions` key that is not a reverse-DNS namespace (`studio`) fails schema validation.                            |
+| `invalid/extensions-token-key-not-namespaced`                | The same for a token (`Studio`).                                                                                                |
+| `invalid/extensions-not-object`                              | A field `$extensions` that is not an object fails schema validation.                                                            |
+| `valid/registry-adds-term`                                   | A `registry/states.json` term (and its alias) joins the registry and a platform-extension crosswalk to it validates.            |
+| `valid/registry-duplicate-foundation-term`                   | A term the foundation registry already holds is not added; the foundation record (precedence 50) is kept.                       |
+| `valid/registry-adds-facet`                                  | A `registry/facets.json` term carries `values`, `source`, `stateName` and `blocksInteraction` into the facet lookup.            |
+| `valid/registry-adds-environment`                            | A `registry/environment.json` term carries `values` and `initial`; the foundation `direction` property stays.                   |
+| `valid/registry-adds-relationship-context`                   | A `registry/relationship-contexts.json` term resolves its label and alias words as a context head.                              |
+| `valid/registry-adds-behavior-exemption`                     | A `registry/behavior-exemptions.json` term carries its `reason`.                                                                |
+| `invalid/registry-facets-missing-data`                       | A facet term without `values` and `source` is an error: it would be a valid id with an empty record.                            |
+| `invalid/registry-environment-missing-data`                  | An environment term whose `initial` is not one of its `values` is an error.                                                     |
+| `invalid/registry-relationship-contexts-missing-data`        | A relationship-context term without a non-blank `label` is an error.                                                            |
+| `invalid/registry-relationship-contexts-blank-alias`         | A relationship-context alias that is blank is an error.                                                                         |
+| `invalid/registry-behavior-exemptions-missing-data`          | A behavior-exemption term without a `reason` is an error.                                                                       |
+| `invalid/registry-term-malformed`                            | A registry term without `label` fails `registry-extension.schema.json`.                                                         |
+| `invalid/registry-unknown-registry`                          | A registry file naming no known registry is an error.                                                                           |
 | `valid/injects-field`                                        | A `fields/` fragment is injected.                                                                                               |
 | `valid/injects-guideline`                                    | A `guidelines/` fragment is injected.                                                                                           |
 | `valid/injects-mode-set`                                     | A `mode-sets/` fragment is injected (declare-or-replace by name).                                                               |
@@ -73,7 +98,7 @@ with an error naming the option and component.
 | `invalid/unknown-term-id`                                    | A `platform-extensions/` fragment referencing a non-existent `termId` fails loudly.                                             |
 | `invalid/component-missing-name`                             | A `components/` fragment missing `name` fails Layer 1 fragment schema validation.                                               |
 | `invalid/field-invalid-kind`                                 | A `fields/` fragment with an invalid `kind` enum value fails schema validation.                                                 |
-| `invalid/guideline-invalid-category`                         | A `guidelines/` fragment with an invalid `category` enum value fails schema validation.                                         |
+| `invalid/guideline-invalid-category`                         | A `guidelines/` fragment with a `category` that is not a string fails schema validation (an unregistered string is SPEC-139).   |
 | `invalid/mode-set-missing-default`                           | A `mode-sets/` fragment missing the required `default` field fails Layer 1 fragment schema validation.                          |
 | `invalid/platform-extension-missing-extends`                 | A `platform-extensions/` fragment missing `extends` fails schema validation.                                                    |
 | `invalid/component-option-extension-missing-component`       | A `componentOptions[]` entry missing the required `component` field fails schema validation.                                    |
@@ -81,6 +106,8 @@ with an error naming the option and component.
 | `invalid/component-option-extension-unknown-option`          | A `componentOptions[]` entry referencing an option that doesn't exist on an existing component fails loudly.                    |
 | `invalid/component-option-extension-unknown-canonical-value` | A `componentOptions[].values[]` entry must reference a value declared by the canonical component option.                        |
 | `invalid/token-invalid-uuid`                                 | A `tokens/*.tokens.json` fragment with a malformed `uuid` fails schema validation.                                              |
+| `invalid/token-scale-index-string`                           | A `scaleIndex` written as text (`"100"`) fails schema validation: it is an integer.                                             |
+| `valid/token-scale-index-integer`                            | A `scaleIndex` written as an integer (`100`) applies cleanly.                                                                   |
 | `invalid/token-unknown-type-schema`                          | A `tokens/` entry whose `$schema` is not a `token-types/*.json` URL fails schema validation.                                    |
 | `invalid/relationship-missing-scope`                         | A `relationships/` plain-add fragment missing `scope` fails schema validation.                                                  |
 | `invalid/extensions-dir-parent-traversal`                    | `extensionsDir` containing a `..` component is rejected.                                                                        |
@@ -90,3 +117,7 @@ with an error naming the option and component.
 | `invalid/implementations-remove-no-match`                    | An `op: "remove"` matching no owned row fails loudly.                                                                           |
 | `invalid/implementations-row-missing-reference`              | A row with neither `package` nor `importPath` fails schema validation.                                                          |
 | `invalid/implementations-unknown-op`                         | An `op` other than `"remove"` fails schema validation.                                                                          |
+| `valid/rename-token`                                         | An `overrides[]` entry with `name` renames a token on the same `uuid`.                                                          |
+| `invalid/rename-collision`                                   | A rename to a name another token has is MANIFEST-013.                                                                           |
+| `invalid/rename-many-targets`                                | A rename whose target is a query matching several tokens is MANIFEST-013.                                                       |
+| `invalid/rename-name-malformed`                              | A `name` that is not a name object fails schema validation.                                                                     |

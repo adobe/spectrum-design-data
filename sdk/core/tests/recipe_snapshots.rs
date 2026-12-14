@@ -428,6 +428,7 @@ fn group_fills(name: &str) -> HashMap<String, Vec<design_data_core::visual::Slot
             match name {
                 "button-group" => "button",
                 "action-group" => "action-button",
+                "avatar-group" => "avatar",
                 "swatch-group" => "swatch",
                 "checkbox-group" => "checkbox",
                 "radio-group" => "radio-button",

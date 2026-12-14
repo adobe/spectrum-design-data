@@ -105,6 +105,10 @@ tasks:
       - "test/helpers/*.js"
       - "/sdk/core/src/text-metrics/*"
       - "/sdk/plugins/png/src/fonts/*"
+      # diff-platform.test.js compares with the CLI that `cache-build` (a dep of `build`) compiles,
+      # and reads the platform manifests.
+      - "/sdk/cli/src/**/*.rs"
+      - "/platforms/**/*.json"
       - "ava.config.js"
       - "scripts/verify-package.mjs"
       - "package.json"

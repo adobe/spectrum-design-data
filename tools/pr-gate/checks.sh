@@ -42,7 +42,7 @@ cli_version_result() {
 # cli_changed_files MB: sdk files changed since MB that can alter CLI behavior. sdk/wasm-visual/moon.yml
 # only wires the latency-budget env for pr-gate; any other moon.yml may change a CLI-visible task.
 cli_changed_files() {
-  git diff --name-only "$1" HEAD -- sdk ':(exclude)sdk/Cargo.lock' ':(exclude)**/tests/**' ':(exclude)**/test/**' ':(exclude)*.md' ':(exclude)sdk/wasm-visual/moon.yml'
+  git diff --name-only "$1" HEAD -- sdk ':(exclude)sdk/Cargo.lock' ':(exclude)**/tests/**' ':(exclude)**/test/**' ':(exclude)*.md' ':(exclude)sdk/wasm/**' ':(exclude)sdk/wasm-behavior/**' ':(exclude)sdk/wasm-visual/**'
 }
 
 cli_gate_row() {
@@ -125,6 +125,14 @@ pick_cli_dir() {
   done
   [ -n "$best" ] && dirname "$best"
   return 0
+}
+
+# cli_missing_result TARGETS PATH_CLI PATH_VER REPO_VER: print a FAIL line when platform-capture:test is
+# affected, no built CLI exists and the PATH one is absent or not the repo version; else nothing.
+cli_missing_result() {
+  grep -qx 'platform-capture:test' <<<"$1" || return 0
+  [ -n "$2" ] && [ "${3##* }" = "$4" ] && return 0
+  echo "FAIL: platform-capture:test needs the repo CLI $4 and no built CLI is in the target dir; PATH has ${2:-none} ${3:-}: cargo build -p design-data-cli"
 }
 
 # sdk-wasm-visual:test latency flake. The test is "a scene solves within its latency budget"

@@ -714,6 +714,28 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.24.0",
+      "version": "3.1.6",
+      "bump": "patch",
+      "date": "2026-12-10",
+      "commit": "5dce15c49e3b11555088e46e4b0c3505f3d850bd",
+      "commits": [
+        {
+          "commit": "b526755ecc5a7aeccb45fce41e26fd6c4492f32c",
+          "date": "2026-12-10",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2538,"title":"fix(design-data): pin tag minimum-width relationships to size and scale","url":"https://github.com/adobe/spectrum-design-data/pull/2538"},
+          "entries": [
+            {"id":"b526755e-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Minimum width (with label)"],"scope":{"property":"minimum-width","options":{"scale":"desktop","size":"s"}},"record":"3efd593b-5d0a-5133-8847-e07ac1e34549","name":"minimum-width[scale=desktop,size=s]","fields":[{"path":"scope.options.scale","after":"desktop"},{"path":"scope.options.size","after":"s"}]},
+            {"id":"b526755e-1","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Minimum width (with label)"],"scope":{"property":"minimum-width","options":{"scale":"mobile","size":"s"}},"record":"10b1a05d-b542-53f7-90da-395b0bbbfb14","name":"minimum-width[scale=mobile,size=s]","fields":[{"path":"scope.options.scale","after":"mobile"},{"path":"scope.options.size","after":"s"}]},
+            {"id":"b526755e-2","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Minimum width (with label)"],"scope":{"property":"minimum-width","options":{"scale":"desktop","size":"m"}},"record":"9c5c944a-7b68-5bd3-b1a0-1290e5a6cc9a","name":"minimum-width[scale=desktop,size=m]","fields":[{"path":"scope.options.scale","after":"desktop"},{"path":"scope.options.size","after":"m"}]},
+            {"id":"b526755e-3","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Minimum width (with label)"],"scope":{"property":"minimum-width","options":{"scale":"mobile","size":"m"}},"record":"2e76415f-3ea1-53df-9a0d-e092405ef046","name":"minimum-width[scale=mobile,size=m]","fields":[{"path":"scope.options.scale","after":"mobile"},{"path":"scope.options.size","after":"m"}]},
+            {"id":"b526755e-4","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Minimum width (with label)"],"scope":{"property":"minimum-width","options":{"scale":"desktop","size":"l"}},"record":"b8e313c6-8e99-53dc-b0d1-f68d4fd7a886","name":"minimum-width[scale=desktop,size=l]","fields":[{"path":"scope.options.scale","after":"desktop"},{"path":"scope.options.size","after":"l"}]},
+            {"id":"b526755e-5","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Minimum width (with label)"],"scope":{"property":"minimum-width","options":{"scale":"mobile","size":"l"}},"record":"fad09aeb-b8d4-5dc4-bdb1-656483afda26","name":"minimum-width[scale=mobile,size=l]","fields":[{"path":"scope.options.scale","after":"mobile"},{"path":"scope.options.size","after":"l"}]}
+          ]
+        }
+      ]
     }
   ]
 }

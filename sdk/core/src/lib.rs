@@ -29,11 +29,13 @@ pub mod discovery;
 pub mod endpoint_words;
 pub mod export;
 pub mod graph;
+pub mod identity;
 pub mod image;
 pub mod legacy;
 pub mod manifest;
 pub mod migrate;
 pub mod naming;
+pub mod platform_diff;
 pub mod platform_impact;
 pub mod primer;
 pub mod query;
@@ -676,12 +678,8 @@ mod validation_conformance {
                 .filter_map(|v| {
                     let name = v.get("name")?.as_str()?.to_string();
                     let default_mode = v.get("default")?.as_str()?.to_string();
-                    let modes: Vec<String> = v
-                        .get("modes")?
-                        .as_array()?
-                        .iter()
-                        .filter_map(|m| m.as_str().map(String::from))
-                        .collect();
+                    let modes = crate::identity::mode_names(v.get("modes")?.as_array()?)
+                        .unwrap_or_else(|e| panic!("dataset.json mode set {name:?}: {e}"));
                     Some(ModeSetRecord {
                         file: std::path::PathBuf::from("dataset.json"),
                         name,
@@ -691,6 +689,11 @@ mod validation_conformance {
                 })
                 .collect();
             graph = graph.with_mode_sets(ms_records);
+            for v in mode_sets {
+                if let Some(doc) = v.as_object() {
+                    graph.identity.record_mode_set(doc);
+                }
+            }
         }
 
         if let Some(guidelines) = dataset.get("guidelines").and_then(|v| v.as_array()) {
@@ -745,7 +748,8 @@ mod validation_conformance {
             "SPEC-111", "SPEC-112", "SPEC-113", "SPEC-114", "SPEC-115", "SPEC-116", "SPEC-117",
             "SPEC-118", "SPEC-119", "SPEC-120", "SPEC-121", "SPEC-122", "SPEC-123", "SPEC-125",
             "SPEC-126", "SPEC-127", "SPEC-128", "SPEC-129", "SPEC-130", "SPEC-131", "SPEC-132",
-            "SPEC-133", "SPEC-134", "SPEC-135", "SPEC-136",
+            "SPEC-133", "SPEC-134", "SPEC-135", "SPEC-136", "SPEC-137", "SPEC-138", "SPEC-139",
+            "SPEC-140",
         ] {
             assert!(registered.contains(id), "{id} is not in default_rules()");
         }
@@ -1096,17 +1100,23 @@ mod manifest_extensions_conformance {
     /// "components": [...]}`) into a [`TokenGraph`] via
     /// [`TokenGraph::from_pairs`], using each token's `key` field as the graph
     /// key, plus any foundation-layer `components`.
-    fn base_graph() -> TokenGraph {
+    fn base_graph(extra_tokens: Option<&Path>) -> TokenGraph {
         let path = family_root().join("base/dataset.json");
         let dataset: Value = serde_json::from_str(
             &std::fs::read_to_string(&path)
                 .unwrap_or_else(|e| panic!("failed to read {}: {e}", path.display())),
         )
         .unwrap_or_else(|e| panic!("invalid {}: {e}", path.display()));
+        // A case's `foundation-tokens.json` adds foundation tokens (each with a `key`).
+        let extra: Vec<Value> = extra_tokens
+            .filter(|p| p.is_file())
+            .map(|p| serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap())
+            .unwrap_or_default();
         let pairs = dataset["tokens"]
             .as_array()
             .expect("base dataset.json has a top-level \"tokens\" array")
             .iter()
+            .chain(extra.iter())
             .map(|t| {
                 let key = t["key"]
                     .as_str()
@@ -1137,7 +1147,7 @@ mod manifest_extensions_conformance {
     /// via `apply_configured`, returning the resulting graph on success.
     /// The base graph plus the case's optional `foundation-relationships/`.
     pub(crate) fn foundation_case(dir: &Path) -> Result<TokenGraph, CoreError> {
-        let graph = base_graph();
+        let graph = base_graph(Some(&dir.join("foundation-tokens.json")));
         let rel_dir = dir.join("foundation-relationships");
         if rel_dir.is_dir() {
             return Ok(graph.with_relationships(TokenGraph::load_spec_relationships(&rel_dir)?));
@@ -1458,6 +1468,300 @@ mod manifest_extensions_conformance {
         }
         assert!(failures.is_empty(), "{}", failures.join("\n"));
     }
+
+    fn applied(manifest: Value) -> Result<TokenGraph, CoreError> {
+        let tmp = tempfile::tempdir().unwrap();
+        std::fs::write(tmp.path().join("manifest.json"), manifest.to_string()).unwrap();
+        apply_case(tmp.path())
+    }
+
+    fn rename_manifest(extra: Value) -> Value {
+        let mut entry = serde_json::json!({
+            "target": "u-btn-bg",
+            "name": { "property": "background-color", "component": "button", "variant": "accent" },
+            "reason": "test"
+        });
+        for (k, v) in extra.as_object().unwrap() {
+            entry[k] = v.clone();
+        }
+        serde_json::json!({
+            "specVersion": "1.0.0-draft", "foundationVersion": "1.0.0", "platform": "p",
+            "overrides": [entry]
+        })
+    }
+
+    /// A rename keeps the uuid and the value, gives the token the new name, and the old name
+    /// resolves no more (by legacy name; the graph key is an internal id and stays).
+    #[test]
+    fn a_rename_keeps_the_uuid_and_the_old_name_stops_resolving() {
+        let g = applied(rename_manifest(serde_json::json!({}))).unwrap();
+        let t = g.token_by_uuid("u-btn-bg").expect("uuid still resolves");
+        assert_eq!(t.raw["name"]["variant"], "accent");
+        assert_eq!(t.raw["value"], "#aaa");
+        assert_eq!(t.uuid.as_deref(), Some("u-btn-bg"));
+        assert_eq!(
+            t.raw["overriddenFrom"]["name"]["property"],
+            "background-color"
+        );
+        assert!(t.raw["overriddenFrom"]["name"].get("variant").is_none());
+        let by_new = g.resolve_alias_key("accent-button-background-color");
+        assert_eq!(by_new.map(|r| r.name.as_str()), Some("btn-bg"));
+        assert!(g.resolve_alias_key("button-background-color").is_none());
+        // The other tokens are untouched.
+        assert!(g.resolve_alias_key("button-color").is_some());
+    }
+
+    #[test]
+    fn a_rename_combines_with_a_value_in_one_entry() {
+        let g = applied(rename_manifest(serde_json::json!({ "value": "#fff" }))).unwrap();
+        let t = g.token_by_uuid("u-btn-bg").unwrap();
+        assert_eq!(t.raw["value"], "#fff");
+        assert_eq!(t.raw["name"]["variant"], "accent");
+        assert_eq!(t.raw["overriddenFrom"]["value"], "#aaa");
+        assert_eq!(
+            t.raw["overriddenFrom"]["name"]["property"],
+            "background-color"
+        );
+        // A wrong value type is still refused when it comes with a rename.
+        assert!(applied(rename_manifest(serde_json::json!({ "value": 1 }))).is_err());
+    }
+
+    /// An object-format token is keyed by its own name: the rename moves the key, so the old
+    /// name does not resolve by direct key lookup either.
+    #[test]
+    fn a_rename_moves_the_key_of_an_object_format_token() {
+        let mut g = TokenGraph::from_pairs(vec![(
+            "button-background-color".to_string(),
+            PathBuf::from("t.json"),
+            serde_json::json!({
+                "name": { "property": "background-color", "component": "button" },
+                "value": "#aaa", "uuid": "u1"
+            }),
+        )]);
+        let m = rename_manifest(serde_json::json!({ "target": "u1" }));
+        g.apply_platform_manifest(&m).unwrap();
+        assert!(g.resolve_alias_key("button-background-color").is_none());
+        assert_eq!(
+            g.resolve_alias_key("u1").map(|r| r.name.as_str()),
+            Some("accent-button-background-color")
+        );
+        assert!(g.tokens.contains_key("accent-button-background-color"));
+    }
+
+    #[test]
+    fn a_rename_to_a_name_another_token_has_is_manifest_013() {
+        let e = applied(rename_manifest(serde_json::json!({
+            "name": { "property": "color", "component": "button" }
+        })))
+        .unwrap_err()
+        .to_string();
+        assert!(e.contains("MANIFEST-013") && e.contains("btn-fg"), "{e}");
+    }
+
+    /// A number and its decimal text are one name part: `scaleIndex` 200 is taken by "200".
+    #[test]
+    fn a_rename_collision_ignores_number_versus_text() {
+        let tok = |i: i64, uuid: &str| {
+            (
+                format!("t{i}"),
+                PathBuf::from("t.json"),
+                serde_json::json!({
+                    "name": { "property": "corner-radius", "scaleIndex": i },
+                    "value": "1px", "uuid": uuid
+                }),
+            )
+        };
+        let mut g = TokenGraph::from_pairs(vec![tok(100, "u100"), tok(200, "u200")]);
+        let mut m = rename_manifest(serde_json::json!({ "target": "u100" }));
+        m["overrides"][0]["name"] =
+            serde_json::json!({ "property": "corner-radius", "scaleIndex": "200" });
+        let e = g.apply_platform_manifest(&m).unwrap_err().to_string();
+        assert!(e.contains("MANIFEST-013") && e.contains("t200"), "{e}");
+    }
+
+    fn set_graph() -> TokenGraph {
+        let tok = |key: &str, scale: &str, uuid: &str| {
+            (
+                key.to_string(),
+                PathBuf::from("t.json"),
+                serde_json::json!({
+                    "name": { "property": "gap", "component": "button", "scale": scale },
+                    "value": "1px", "uuid": uuid
+                }),
+            )
+        };
+        TokenGraph::from_pairs(vec![
+            tok("gap:0", "desktop", "u-desktop"),
+            tok("gap:1", "mobile", "u-mobile"),
+        ])
+    }
+
+    /// A legacy name shared by the members of a scale set names several tokens; renaming it would
+    /// move only the representative member, so it is an error. A uuid names one.
+    #[test]
+    fn a_rename_by_a_name_shared_by_a_set_is_manifest_013() {
+        let new = serde_json::json!({ "property": "gap", "component": "button", "variant": "x",
+            "scale": "desktop" });
+        let mut m = rename_manifest(serde_json::json!({ "target": "button-gap", "name": new }));
+        let e = set_graph()
+            .apply_platform_manifest(&m)
+            .unwrap_err()
+            .to_string();
+        assert!(
+            e.contains("MANIFEST-013") && e.contains("renames 2 tokens"),
+            "{e}"
+        );
+        m["overrides"][0]["target"] = "u-desktop".into();
+        let mut g = set_graph();
+        g.apply_platform_manifest(&m).unwrap();
+        assert_eq!(
+            g.token_by_uuid("u-desktop").unwrap().raw["name"]["variant"],
+            "x"
+        );
+        assert!(g.token_by_uuid("u-mobile").unwrap().raw["name"]
+            .get("variant")
+            .is_none());
+    }
+
+    /// The same legacy key in the same scale and colorScheme is taken even when the name objects
+    /// differ; in another scale it is free.
+    #[test]
+    fn a_rename_collides_on_a_shared_legacy_key_and_axes() {
+        let tok = |key: &str, name: Value, uuid: &str| {
+            (
+                key.to_string(),
+                PathBuf::from("t.json"),
+                serde_json::json!({ "name": name, "value": "1px", "uuid": uuid }),
+            )
+        };
+        let graph = || {
+            TokenGraph::from_pairs(vec![
+                tok(
+                    "a",
+                    serde_json::json!({ "property": "x", "component": "c", "legacyKey": "pinned" }),
+                    "ua",
+                ),
+                tok(
+                    "b",
+                    serde_json::json!({ "property": "y", "component": "c" }),
+                    "ub",
+                ),
+            ])
+        };
+        let rename = |scale: Option<&str>| {
+            let mut name = serde_json::json!({ "property": "z", "component": "c",
+                "legacyKey": "pinned" });
+            if let Some(s) = scale {
+                name["scale"] = s.into();
+            }
+            rename_manifest(serde_json::json!({ "target": "ub", "name": name }))
+        };
+        let e = graph().apply_platform_manifest(&rename(None)).unwrap_err();
+        assert!(e.to_string().contains("MANIFEST-013"), "{e}");
+        graph()
+            .apply_platform_manifest(&rename(Some("mobile")))
+            .unwrap();
+    }
+
+    /// MANIFEST-010 compares the name too: an equal value with a new name is not redundant, and
+    /// a name the token already has is.
+    #[test]
+    fn manifest_010_compares_the_name() {
+        use crate::validate::rules::manifest_canonical::canonical_diagnostics;
+        let foundation = foundation_case(&family_root().join("valid/rename-token")).unwrap();
+        let count = |extra: Value| {
+            canonical_diagnostics(&foundation, &rename_manifest(extra))
+                .iter()
+                .filter(|d| d.rule_id.as_deref() == Some("MANIFEST-010"))
+                .count()
+        };
+        assert_eq!(count(serde_json::json!({ "value": "#aaa" })), 0);
+        let same = serde_json::json!({ "property": "background-color", "component": "button" });
+        assert_eq!(count(serde_json::json!({ "name": same })), 1);
+        assert_eq!(
+            count(serde_json::json!({ "name": same, "value": "#aaa" })),
+            1
+        );
+        assert_eq!(
+            count(serde_json::json!({ "name": same, "value": "#bbb" })),
+            0
+        );
+    }
+
+    /// `diagnose_manifest` names a failed rename MANIFEST-013, not the generic SPEC-082.
+    #[test]
+    fn diagnose_manifest_reports_a_failed_rename_as_manifest_013() {
+        use crate::manifest::{diagnose_manifest, PinCheck};
+        let foundation = foundation_case(&family_root().join("valid/rename-token")).unwrap();
+        let m = rename_manifest(serde_json::json!({
+            "name": { "property": "color", "component": "button" }
+        }));
+        let r = diagnose_manifest(&foundation, &m, &PinCheck::Skipped { reason: "t".into() });
+        assert!(!r.applied);
+        assert_eq!(r.diagnostics.len(), 1);
+        assert_eq!(r.diagnostics[0].code, "MANIFEST-013");
+    }
+
+    /// The loader checks the schema first; the apply step still refuses a name that is not an
+    /// object when it is called on a manifest that skipped it.
+    #[test]
+    fn a_name_that_is_not_an_object_is_refused_by_the_apply_step() {
+        let mut g = foundation_case(&family_root().join("valid/rename-token")).unwrap();
+        let m = rename_manifest(serde_json::json!({ "name": "button-accent" }));
+        let e = g.apply_platform_manifest(&m).unwrap_err().to_string();
+        assert!(
+            e.contains("MANIFEST-013") && e.contains("name object"),
+            "{e}"
+        );
+    }
+
+    /// The rename is applied before later entries resolve: an entry that still names the token
+    /// by its old legacy name matches nothing (SPEC-132), a uuid still matches.
+    #[test]
+    fn entries_after_a_rename_see_the_new_name() {
+        let mut m = rename_manifest(serde_json::json!({}));
+        m["overrides"]
+            .as_array_mut()
+            .unwrap()
+            .push(serde_json::json!(
+                { "target": "button-background-color", "value": "#000" }
+            ));
+        let mut g = foundation_case(&family_root().join("valid/rename-token")).unwrap();
+        let out = g.apply_platform_manifest(&m).unwrap();
+        assert_eq!(out.unmatched_overrides.len(), 1);
+        assert_eq!(out.unmatched_overrides[0].index, 1);
+        assert_eq!(g.token_by_uuid("u-btn-bg").unwrap().raw["value"], "#aaa");
+    }
+
+    /// A platform relationship that names the token by uuid resolves after the rename; one that
+    /// names it by its old name is reported as MANIFEST-003 (an unresolved `$ref`).
+    #[test]
+    fn a_relationship_by_uuid_resolves_and_by_the_old_name_is_reported() {
+        use crate::manifest::{diagnose_manifest, PinCheck};
+        let skipped = PinCheck::Skipped { reason: "t".into() };
+        let foundation = foundation_case(&family_root().join("valid/rename-token")).unwrap();
+        let with_ref = |r: &str| {
+            let mut m = rename_manifest(serde_json::json!({}));
+            m["extensions"] = serde_json::json!({ "relationships": [{
+                "uuid": "00000000-0000-4000-8000-000000000001",
+                "scope": { "component": "button" },
+                "context": "x", "$ref": r
+            }] });
+            m
+        };
+        let ok = diagnose_manifest(&foundation, &with_ref("u-btn-bg"), &skipped);
+        assert!(
+            ok.applied && ok.extensions.is_empty(),
+            "{:?}",
+            ok.diagnostics
+        );
+        let old = diagnose_manifest(&foundation, &with_ref("button-background-color"), &skipped);
+        assert!(
+            old.extensions.iter().any(|p| p.id == "MANIFEST-003"),
+            "{:?}",
+            old.diagnostics
+        );
+    }
 }
 
 /// Manifest extensions behavior harness — asserts `expected.json` predicates
@@ -1604,6 +1908,124 @@ mod manifest_extensions_behavior {
                                 "{case}: platform extension {platform:?}/{extends:?} missing term {term_id:?} (platformTerm {platform_term:?})"
                             ));
                         }
+                    }
+                }
+            }
+
+            if let Some(by_registry) = expected.get("registryTerms").and_then(|v| v.as_object()) {
+                for (registry, ids) in by_registry {
+                    for id in ids
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .filter_map(|v| v.as_str())
+                    {
+                        if !graph
+                            .registry()
+                            .for_field(registry)
+                            .is_some_and(|r| r.contains(id))
+                        {
+                            failures.push(format!(
+                                "{case}: expected registry {registry:?} to hold term {id:?}"
+                            ));
+                        }
+                    }
+                }
+            }
+            if let Some(data) = expected.get("registryData").and_then(|v| v.as_object()) {
+                let reg = graph.registry();
+                let strs = |v: &serde_json::Value| -> Vec<String> {
+                    let mut o: Vec<String> = v
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .filter_map(|x| x.as_str().map(String::from))
+                        .collect();
+                    o.sort();
+                    o
+                };
+                for (id, want) in data
+                    .get("facets")
+                    .and_then(|v| v.as_object())
+                    .into_iter()
+                    .flatten()
+                {
+                    let got = reg.facet(id);
+                    let mut vals: Vec<String> = got
+                        .map(|f| f.values.iter().cloned().collect())
+                        .unwrap_or_default();
+                    vals.sort();
+                    let ok = got.is_some_and(|f| {
+                        want.get("interaction").and_then(|v| v.as_bool()) == Some(f.interaction)
+                            && strs(&want["values"]) == vals
+                            && want.get("stateName").and_then(|v| v.as_str())
+                                == f.state_name.as_deref()
+                    });
+                    if !ok {
+                        failures.push(format!("{case}: facet {id:?} does not match {want}"));
+                    }
+                }
+                for (id, want) in data
+                    .get("environment")
+                    .and_then(|v| v.as_object())
+                    .into_iter()
+                    .flatten()
+                {
+                    let got = reg.environment_property(id);
+                    let mut vals: Vec<String> = got
+                        .map(|e| e.values.iter().cloned().collect())
+                        .unwrap_or_default();
+                    vals.sort();
+                    let ok = got.is_some_and(|e| {
+                        want.get("initial").and_then(|v| v.as_str()) == Some(e.initial.as_str())
+                            && strs(&want["values"]) == vals
+                    });
+                    if !ok {
+                        failures.push(format!(
+                            "{case}: environment property {id:?} does not match {want}"
+                        ));
+                    }
+                }
+                for (word, want) in data
+                    .get("relationshipContextWords")
+                    .and_then(|v| v.as_object())
+                    .into_iter()
+                    .flatten()
+                {
+                    let got = reg.context_roles(word).ok();
+                    let want_ids: Vec<&str> = want
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .filter_map(|x| x.as_str())
+                        .collect();
+                    if got.as_deref() != Some(&want_ids[..]) {
+                        failures.push(format!(
+                            "{case}: context word {word:?} expected {want_ids:?}, got {got:?}"
+                        ));
+                    }
+                }
+                for (id, want) in data
+                    .get("behaviorExemptions")
+                    .and_then(|v| v.as_object())
+                    .into_iter()
+                    .flatten()
+                {
+                    if reg.behavior_exemption(id) != want.as_str() {
+                        failures.push(format!("{case}: behavior exemption {id:?} expected {want}"));
+                    }
+                }
+            }
+            if let Some(by_id) = expected
+                .get("registryStatePrecedence")
+                .and_then(|v| v.as_object())
+            {
+                for (id, want) in by_id {
+                    let got = graph.registry().state_precedence(id);
+                    if got.map(u64::from) != want.as_u64() {
+                        failures.push(format!(
+                            "{case}: state {id:?} precedence expected {want}, got {got:?}"
+                        ));
                     }
                 }
             }

@@ -544,6 +544,25 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.24.0",
+      "version": "2.1.6",
+      "bump": "patch",
+      "date": "2026-12-10",
+      "commit": "5dce15c49e3b11555088e46e4b0c3505f3d850bd",
+      "commits": [
+        {
+          "commit": "aef0de6e76dd3a2e4b907d9b73951707d5c30d5e",
+          "date": "2026-12-10",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2551,"title":"fix(design-data): swatch icon color uses a structured selector","url":"https://github.com/adobe/spectrum-design-data/pull/2551"},
+          "entries": [
+            {"id":"aef0de6e-0","kind":"relationship","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":["Dash UI icon"],"scope":{"property":"color","options":{"value":"mixed","isDisabled":false}},"record":"bf68f340-e597-5477-852c-740458abe3da","name":"color[isDisabled=?,value=mixed]","fields":[{"path":"scope.options.isDisabled","after":false}]},
+            {"id":"aef0de6e-1","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"swatch/visual/parts/icon","name":"icon","fields":[{"path":"props.color.relationship.attribute","after":"content"},{"path":"props.color.relationship.context","before":"Disabled icon"},{"path":"props.color.relationship.part","after":"icon"}]},
+            {"id":"aef0de6e-2","kind":"visual","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"swatch/visual/notVisual","name":"notVisual","fields":[{"path":"notVisual","before":["hover","down","value"],"after":["hover","down"]}]}
+          ]
+        }
+      ]
     }
   ]
 }

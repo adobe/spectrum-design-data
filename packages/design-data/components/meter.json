@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/meter.json",
   "specVersion": "1.0.0-draft",
   "name": "meter",
+  "uuid": "bac49825-2ed4-400a-a7ea-8b1f4cb75f77",
   "displayName": "Meter",
   "description": "Meters are visual representations of a quantity or an achievement. Their progress is determined by user actions, rather than system actions.",
   "meta": {

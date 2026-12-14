@@ -3,7 +3,7 @@
   "errors": [
     {
       "rule_id": "SPEC-090",
-      "severity": "warning",
+      "severity": "error",
       "message_pattern": ".*does not agree with 'Background'.*"
     }
   ]

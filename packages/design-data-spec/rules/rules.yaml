@@ -42,7 +42,7 @@ rules:
     name: cascade-coverage
     severity: error
     category: completeness
-    assert: Mode set declarations MUST satisfy coverage rules (e.g. default ∈ modes; peer mode requirements from coverage metadata).
+    assert: Mode set declarations MUST satisfy coverage rules (e.g. default ∈ modes; mode names unique across the string and object forms of `modes`; peer mode requirements from coverage metadata).
     message: "Mode-set coverage violation for {mode_set}"
     spec_ref: spec/mode-sets.md#coverage-validation
     introduced_in: "1.0.0-draft"
@@ -763,14 +763,21 @@ rules:
     category: reference-integrity
     note: >
       `{sizeIndex}` expands over the `sizeScale` values, `{size}` over its keys and `{option}`
-      over the option's declared values before resolving. Relationship `context` is compared trimmed. Token selectors match name-object
+      over the option's declared values before resolving. Token selectors match name-object
       fields the way the visual runtime does, including the property + `scaleIndex` fallback.
+      A structured selector that does not pin `ordinal` leaves out an ordinal record that a record
+      without `scope.ordinal` stands in for (same identity and option space), as the runtime does
+      (spec/component-visuals.md, Ordinal). A selector naming `context` is an error ("context selectors are
+      retired"), and so is one with neither `part` nor `between` ("names neither part nor
+      between"), as the visual schema requires.
     assert: >
-      Every `{relationship: {property, context}}` selector in a visual recipe MUST resolve to
-      a relationship record whose `scope.component` is the recipe's component and whose
-      `scope.property` and `context` match. Every `{token: {...}}` selector MUST match at
-      least one token.
-    message: "No relationship for '{component}' with property '{property}' and context '{context}'"
+      Every `{relationship: {...}}` selector in a visual recipe MUST NOT name `context`, MUST name `part` or
+      `between`, and MUST resolve to a relationship record whose `scope.component` is the recipe's
+      component and whose `scope.property` and structured identity (`attribute`,
+      `part`, `between`) match. A selector naming `context`, or neither `part` nor `between`, is an error. A structured selector that does not pin `ordinal` prefers records
+      without `scope.ordinal`, and MUST name exactly one relationship identity. Every
+      `{token: {...}}` selector MUST match at least one token.
+    message: "No relationship for '{component}' with property '{property}' and the structured identity in the selector"
     spec_ref: spec/component-visuals.md#validation
     introduced_in: "1.0.0-draft"
 
@@ -1177,14 +1184,15 @@ rules:
 
   - id: SPEC-090
     name: relationship-context-fields-agree
-    severity: warning
+    severity: error
     layer: 2
     category: relationship
     note: >
       `contextRole`, `contextPart` and `contextQualifier` are generated from, and checked
-      against, the `context` string, which stays the identity key a recipe binds on. The derived
+      against, the `context` string, a label no recipe binds on. The derived
       label is the role labels joined (`A`, `A and b`, `A, b, and c`) plus an optional
-      parenthesised detail. A record with `context` and no structured fields is not checked.
+      parenthesised detail. A record with `context` and no structured fields is not checked. A
+      deprecated record (`lifecycle.deprecatedIn`) is skipped.
     assert: >
       When a relationship carries `contextRole`, `contextPart` or `contextQualifier`: every
       `contextRole` id MUST be in registry/relationship-contexts.json, a part or qualifier MUST
@@ -2002,4 +2010,200 @@ rules:
       A live component MUST NOT have colliding relationship identities or unstructured records.
     message: "Component '{component}' fails the L2 identity check: {collidingIdentities} identities shared by records with different contexts, {unstructuredRecords} records with no scope.part and no scope.between"
     spec_ref: spec/relationship-format.md#identity-gate
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-137
+    name: scale-index-integer
+    severity: error
+    layer: 1
+    category: type-safety
+    note: >
+      `scaleIndex` in a token name object is a JSON integer, never text (`"100"`) or a fraction.
+      The token schema checks this for `extensions/` fragments; this rule also covers the
+      foundation tokens, which the schema never sees.
+    assert: >
+      A token name object's `scaleIndex`, when present, MUST be an integer.
+    message: "name.scaleIndex must be an integer, found {value}"
+    spec_ref: spec/manifest.md#renaming-a-token
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-138
+    name: behavior-key-registered
+    severity: error
+    layer: 2
+    category: component
+    note: >
+      The key names a behavior uses are a registry (`registry/keyboard-keys.json`), not a closed
+      schema enum, so a dataset adds a key by registering it. The schema accepts any non-empty
+      string.
+    assert: >
+      The `key` of a key binding in `behaviors/bindings/<platform>.json`, and the `input.key` of a
+      step in a contract vector, MUST be a registered keyboard key.
+    message: "{owner} names key '{key}', which is not in keyboard-keys.json"
+    spec_ref: spec/behavior-contract.md#key-bindings
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-139
+    name: guideline-category-registered
+    severity: error
+    layer: 2
+    category: registry
+    note: >
+      A guideline's category is a registry (`registry/guideline-categories.json`), not a closed
+      schema enum, so a dataset adds a category by registering it.
+    assert: A guideline's `category` MUST be a registered guideline category.
+    message: "Guideline '{name}' has category '{category}', which is not in guideline-categories.json"
+    spec_ref: spec/registry.md
+    introduced_in: "1.0.0-draft"
+
+  - id: SPEC-140
+    name: icon-set-registered
+    severity: error
+    layer: 2
+    category: component
+    note: >
+      The icon sets a recipe may name are a registry (`registry/icon-sets.json`), not a closed
+      schema enum, so a dataset adds a set by registering it. SPEC-085 checks that the set is
+      loaded and holds the icon.
+    assert: The `icon.set` of a recipe icon part MUST be a registered icon set.
+    message: "Part '{part}' of '{component}' names icon set '{set}', which is not in icon-sets.json"
+    spec_ref: spec/component-visuals.md
+    introduced_in: "1.0.0-draft"
+
+  - id: MANIFEST-008
+    name: manifest-owned-record-id-is-new
+    severity: error
+    layer: 2
+    category: manifest
+    note: >
+      Runs only when a platform manifest is in scope, against the foundation as it is before the
+      manifest applies. A record the manifest owns (an `extensions/tokens` token, or a plain-add
+      `extensions/relationships` record) keeps one identity from the source that created it. If its
+      `uuid` already names a foundation record, the foundation record wins and the manifest record is
+      silently ignored (tokens) or doubled (relationships). To change a foundation record, write a
+      divergence entry (`overrides[]` for a token, `op: override` for a relationship).
+    assert: >
+      The `uuid` of a token or relationship the manifest owns MUST NOT equal the `uuid` of a
+      foundation token or relationship.
+    message: "manifest token uuid {uuid} already exists in the foundation"
+    spec_ref: spec/manifest.md#ids-and-collisions
+    introduced_in: "1.0.0-draft"
+
+  - id: MANIFEST-010
+    name: manifest-override-is-not-redundant
+    severity: warning
+    layer: 2
+    category: manifest
+    note: >
+      An `overrides[]` entry whose `value`, `$ref` and `name` all equal what its foundation target already has
+      changes nothing, so it is a decision the foundation has since made itself (or never needed).
+      Reported by `validate-manifest` and `platform doctor`.
+    assert: >
+      An `overrides[]` entry SHOULD set a value or `$ref` that differs from its foundation target.
+    message: "overrides[{index}] for target '{target}' sets the {field} the foundation already has"
+    spec_ref: spec/manifest.md#deriving-a-delta
+    introduced_in: "1.0.0-draft"
+
+  - id: MANIFEST-011
+    name: manifest-basis-matches-foundation
+    severity: warning
+    layer: 2
+    category: manifest
+    note: >
+      `basis` records the foundation values an entry replaced. When the pinned foundation no longer
+      has them, the foundation moved after the decision was made, and the entry may no longer say
+      what its `reason` says. Reported, never merged silently, by `validate-manifest` and
+      `platform doctor`.
+    assert: >
+      Every field in an entry's `basis` SHOULD equal the foundation's current value for that field.
+    message: "overrides[{index}] for target '{target}' was decided against a foundation {field} that has since changed"
+    spec_ref: spec/manifest.md#deriving-a-delta
+    introduced_in: "1.0.0-draft"
+
+  - id: MANIFEST-012
+    name: manifest-one-entry-per-target
+    severity: warning
+    layer: 2
+    category: manifest
+    note: >
+      A manifest states an end state, so two entries for one target make the result depend on file
+      order (the last override wins today). A warning while `specVersion` is below 1.0.0 and an
+      error from 1.0.0. Two entries share a target when they name the same target string or each
+      resolves to the same single record (a uuid and a legacy name); a broad query plus a more
+      specific entry inside it is not a duplicate. Covers `overrides[]` and relationship
+      `override`/`remove` ops.
+    assert: >
+      A manifest MUST NOT hold two entries for the same target.
+    message: "overrides[{index}] and overrides[{first}] both change '{target}'"
+    spec_ref: spec/manifest.md#canonical-form
+    introduced_in: "1.0.0-draft"
+
+  - id: MANIFEST-013
+    name: manifest-rename-is-applicable
+    severity: error
+    layer: 2
+    category: manifest
+    note: >
+      An `overrides[]` entry with a `name` renames the token it targets on the same `uuid`. One new
+      name cannot go to two tokens, and a name another token already has would leave two tokens
+      with one identity in the applied graph, so the manifest does not apply. A name is a whole
+      name object; the same legacy key in the same `scale` and `colorScheme` counts as taken.
+    assert: >
+      A rename MUST target exactly one token and MUST NOT take a name another token has.
+    message: "overrides[{index}] renames '{target}' to a name that another token already has"
+    spec_ref: spec/manifest.md#renaming-a-token
+    introduced_in: "1.0.0-draft"
+
+  - id: MANIFEST-014
+    name: manifest-mode-value-is-in-set
+    severity: warning
+    layer: 2
+    category: manifest
+    note: >
+      A token the manifest owns (`extensions/tokens`), or a rename (`overrides[]` `name`), carries a mode
+      by a name-object key that is a mode set (`"interfaceLevel": "elevated"`). The engine does not
+      check the value against the set: a value that is not a mode of the set is kept and no context of
+      the set selects it, so the token never applies. The check runs against the mode sets the manifest
+      leaves (after `addMode`, `removeMode`, `setDefault` and whole-set edits), so op and file order do
+      not matter. A `modeSetRestrictions` `allowed` list is checked the same way. A warning, not an
+      error: the manifest applies and a caller may still pass the mode in a resolution context.
+    assert: >
+      A mode value in a manifest-owned token's name, a rename's name, or a `modeSetRestrictions`
+      `allowed` list SHOULD be a mode of the mode set it names, as that set stands after the
+      manifest's mode-set edits.
+    message: "{path} sets {modeSet} to '{mode}', which is not a mode of that set"
+    spec_ref: spec/manifest.md#mode-values
+    introduced_in: "1.0.0-draft"
+
+  - id: MANIFEST-009
+    name: manifest-registry-term-agrees-with-peers
+    severity: error
+    layer: 2
+    category: manifest
+    note: >
+      Runs only when the host supplies peer manifests (`validate-manifest --peer`); with none it
+      reports nothing. A registry term whose `id` a peer also owns, in the same registry, is
+      compared as a JSON value. Equal records are an info (a candidate to share); records that
+      differ are an error and block a move or promote. Only the id is identity; aliases are not
+      compared.
+    assert: >
+      A registry term id MUST NOT be owned with different content by two manifests.
+    message: "registry term '{id}' in {registry} is also owned by {peer} with different content; a move or promote cannot choose between them"
+    spec_ref: spec/manifest.md#extensionsregistry
+    introduced_in: "1.0.0-draft"
+
+  - id: MANIFEST-015
+    name: manifest-registry-term-is-not-skipped
+    severity: warning
+    layer: 2
+    category: manifest
+    note: >
+      A manifest registry term whose id or alias is already held by the foundation registry, or by
+      an earlier term of the manifest, is skipped whole (first record wins). Before this check the
+      skip was silent. The manifest still applies.
+    assert: >
+      A manifest registry term SHOULD NOT reuse an id or alias the foundation or an earlier
+      manifest term holds.
+    message: "registry term '{id}' in {registry} is skipped whole: '{name}' is already held by {holder}, and the first record wins"
+    spec_ref: spec/manifest.md#extensionsregistry
     introduced_in: "1.0.0-draft"

@@ -1,0 +1,14 @@
+{
+  "tokens": [],
+  "components": [],
+  "modeSets": [
+    {
+      "name": "scale",
+      "modes": [
+        "desktop",
+        { "name": "desktop", "uuid": "3f1c2b4a-9d5e-4c7a-8b1f-0a2d4e6f8a10" }
+      ],
+      "default": "desktop"
+    }
+  ]
+}

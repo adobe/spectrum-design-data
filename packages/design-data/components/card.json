@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/card.json",
   "specVersion": "1.0.0-draft",
   "name": "card",
+  "uuid": "603a6e87-944e-4106-8689-4f8d6f101c29",
   "displayName": "Card",
   "description": "Groups related content, such as a preview, a title and a description, on one surface. A card can be selectable and can be clickable as a whole.",
   "meta": {

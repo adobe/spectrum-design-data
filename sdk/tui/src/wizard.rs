@@ -210,8 +210,11 @@ impl WizardState {
         }
         // Refresh registry-driven suggestions and catalog diagnostics on Screen 2.
         if matches!(self.screen, WizardScreen::Classification) {
-            self.classification
-                .refresh(&ctx.token_index, self.schema_url.as_deref());
+            self.classification.refresh(
+                &ctx.token_index,
+                ctx.graph.registry(),
+                self.schema_url.as_deref(),
+            );
         }
         event
     }
@@ -240,7 +243,7 @@ impl WizardState {
                         }
                     }
                     self.chosen_path = WizardPath::AliasToExisting(name);
-                    self.build_diff(ctx.dataset_path);
+                    self.build_diff(ctx.dataset_path, ctx.graph.registry().fields());
                     self.screen = WizardScreen::Confirm;
                 }
                 WizardEvent::Continue
@@ -270,7 +273,7 @@ impl WizardState {
         // Pre-populate registry suggestions for the focused field (property, focused_field==1).
         let index = design_data_core::query::TokenIndex::build(graph);
         self.classification
-            .refresh(&index, self.schema_url.as_deref());
+            .refresh(&index, graph.registry(), self.schema_url.as_deref());
         // Pre-populate property from the intent hint.
         let intent = self.intent.value().to_string();
         if !intent.is_empty() && self.classification.property.value().is_empty() {
@@ -416,7 +419,7 @@ impl WizardState {
                     let url = self.schema_url_input.value().trim().to_string();
                     self.schema_url = if url.is_empty() { None } else { Some(url) };
                     self.editing_schema_url = false;
-                    self.build_diff(ctx.dataset_path);
+                    self.build_diff(ctx.dataset_path, ctx.graph.registry().fields());
                 }
                 _ => {
                     self.schema_url_input
@@ -430,7 +433,7 @@ impl WizardState {
             KeyCode::Enter => {
                 if !self.rationale.value().is_empty() {
                     // Regenerate so the final diff includes the rationale field.
-                    self.build_diff(ctx.dataset_path);
+                    self.build_diff(ctx.dataset_path, ctx.graph.registry().fields());
                     WizardEvent::Submit
                 } else {
                     WizardEvent::Continue
@@ -448,7 +451,7 @@ impl WizardState {
                 self.rationale
                     .handle_event(&crossterm::event::Event::Key(key));
                 // Regenerate diff on each keystroke so rationale is reflected immediately.
-                self.build_diff(ctx.dataset_path);
+                self.build_diff(ctx.dataset_path, ctx.graph.registry().fields());
                 WizardEvent::Continue
             }
         }
@@ -489,7 +492,7 @@ impl WizardState {
                 self.schema_url_input = Input::from(url.clone());
             }
         }
-        self.build_diff(ctx.dataset_path);
+        self.build_diff(ctx.dataset_path, ctx.graph.registry().fields());
         self.screen = WizardScreen::Confirm;
     }
 
@@ -502,7 +505,7 @@ impl WizardState {
     pub fn build_write_input(
         &self,
         dataset_path: Option<&Path>,
-        _graph: &TokenGraph,
+        graph: &TokenGraph,
     ) -> Result<WriteCascadeTokenInput, String> {
         let dataset_path = dataset_path.ok_or_else(|| "no dataset path available".to_string())?;
 
@@ -516,7 +519,7 @@ impl WizardState {
         // Build the full token object: $schema + name + value fields + uuid + rationale.
         // The uuid is injected here so the cascade writer can resolve identity by uuid
         // (UUID-stability contract, authoring-workflow.md L69).
-        let mut token_obj = self.assembled_token();
+        let mut token_obj = self.assembled_token(graph.registry().fields());
         if let Some(obj) = token_obj.as_object_mut() {
             obj.insert(
                 "uuid".into(),
@@ -562,7 +565,10 @@ impl WizardState {
     /// preview. Value fields come from [`design_data_core::authoring::draft::build_value_fields`]
     /// over every mode-combo row (flat `$ref`/`value` for a single default row,
     /// nested `sets` otherwise). Callers add `uuid`/`rationale` as needed.
-    fn base_token_map(&self) -> serde_json::Map<String, serde_json::Value> {
+    fn base_token_map(
+        &self,
+        catalog: &design_data_core::registry::FieldCatalog,
+    ) -> serde_json::Map<String, serde_json::Value> {
         let property = self.classification.property.value().trim().to_string();
         let name_fields = classification_to_name_dtos(&self.classification);
         let value_fields = design_data_core::authoring::draft::build_value_fields(
@@ -574,7 +580,7 @@ impl WizardState {
         }
         map.insert(
             "name".into(),
-            design_data_core::authoring::draft::build_name_object(&property, &name_fields),
+            design_data_core::authoring::draft::build_name_object(catalog, &property, &name_fields),
         );
         for (field, value) in value_fields {
             map.insert(field, value);
@@ -588,8 +594,11 @@ impl WizardState {
     /// so what you see in the Confirm diff is exactly what lands on disk (sans
     /// uuid). Exposed so tests can assert on the structured shape (e.g.
     /// `sets.light` / `sets.dark`) rather than the rendered diff string.
-    pub fn assembled_token(&self) -> serde_json::Value {
-        let mut map = self.base_token_map();
+    pub fn assembled_token(
+        &self,
+        catalog: &design_data_core::registry::FieldCatalog,
+    ) -> serde_json::Value {
+        let mut map = self.base_token_map(catalog);
         let rationale = self.rationale.value().trim().to_string();
         if !rationale.is_empty() {
             map.insert("rationale".into(), serde_json::Value::String(rationale));
@@ -599,7 +608,11 @@ impl WizardState {
 
     /// Build a unified diff between the current and predicted post-write state of the
     /// target file.  Populates `self.diff_preview`.  No files are written.
-    pub fn build_diff(&mut self, dataset_path: Option<&Path>) {
+    pub fn build_diff(
+        &mut self,
+        dataset_path: Option<&Path>,
+        catalog: &design_data_core::registry::FieldCatalog,
+    ) {
         let Some(path) = dataset_path else {
             self.diff_preview = None;
             return;
@@ -627,7 +640,7 @@ impl WizardState {
         // Mirror the write path exactly (minus the UUID, which is irrelevant to
         // the preview) so the diff matches what gets written: flat `$ref`/`value`
         // for a single default row, nested `sets` for multi-mode rows.
-        let token_obj = self.assembled_token();
+        let token_obj = self.assembled_token(catalog);
 
         // Append to the existing cascade array.
         let mut arr: Vec<serde_json::Value> = serde_json::from_str(&before_raw).unwrap_or_default();

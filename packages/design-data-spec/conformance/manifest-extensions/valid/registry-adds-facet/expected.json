@@ -1,0 +1,12 @@
+{
+  "registryTerms": { "facets": ["isHeld", "checked"] },
+  "registryData": {
+    "facets": {
+      "isHeld": {
+        "interaction": true,
+        "values": ["false", "true"],
+        "stateName": "held"
+      }
+    }
+  }
+}

@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/list-view.json",
   "specVersion": "1.0.0-draft",
   "name": "list-view",
+  "uuid": "984d6b24-bee4-476f-9580-cb283bba8acc",
   "displayName": "List view",
   "description": "List views display rows of data or options that users can browse, select, and interact with.",
   "meta": {

@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/avatar.json",
   "specVersion": "1.0.0-draft",
   "name": "avatar",
+  "uuid": "650c88ac-002b-487d-a329-bbb255e85b4b",
   "displayName": "Avatar",
   "description": "An avatar is a thumbnail representation of an entity, such as a user or an organization.",
   "meta": {

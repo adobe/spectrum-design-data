@@ -1,0 +1,7 @@
+{
+  "errors": [
+    {
+      "message_pattern": "registry \\\"environment\\\": environment property .x. needs an .initial. string that is one of its .values."
+    }
+  ]
+}

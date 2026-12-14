@@ -66,7 +66,13 @@ Validates the `category` field on component declarations.
 
 `facets.json`, `intents.json`, `capabilities.json`, `relation-roles.json` (the external elements a contract's `relations` may name: `trigger`, `owner`, `label`, `item`, `description`; SPEC-126) and `environment.json` (properties of the environment such as `direction`, each with `values` and an `initial` value) validate `behaviors/<component>.json` (SPEC-118 to SPEC-120; see [Behavior contract](behavior-contract.md)). A contract's top-level `intents` list names ids from `intents.json` (SPEC-118). `intents.json` holds today's `intents` and `keyboardIntents` vocabulary from the [`accessibility`](accessibility.md) block, with `usedAs` naming the array that carries each value, plus the `category: event` intents (`focus`, `press-start`, `navigate-next`, ...) that only contracts use. `facets.json` entries may carry `blocksInteraction`. `exemption-reasons.json` and `behavior-exemptions.json` list the components that have no contract because they take no interaction, each with a reason (SPEC-123; see [Exemptions](behavior-contract.md#exemptions)); a `behavior-exemptions.json` entry's `id` is a component name and its `reason` an `exemption-reasons.json` id. They are not name-object fields, so no field declaration points at them.
 
+## Term identity
+
+A registry value **MAY** carry an optional `uuid` (the same uuid format as a token's `uuid`). The value's `id` stays its lookup key and its scope is unchanged ([ID scoping](#id-scoping)); the `uuid` is an identity that survives an `id` change. A value without a `uuid` is valid. Tools that rewrite a registry **MUST** keep a `uuid` they find.
+
 ## ID scoping
+
+`keyboard-keys.json` (the key names a binding or key vector may use; SPEC-138), `guideline-categories.json` (a guideline's `category`; SPEC-139) and `icon-sets.json` (the `icon.set` of a recipe icon part; SPEC-140) are open vocabularies: the schema accepts any string and the rule checks it against the registry, so a dataset adds a term by registering it. Like every registry, they accept a deprecated or aliased term as legal. They are not name-object fields.
 
 Registry IDs are scoped to their registry. The same ID **MAY** appear in multiple registries when the same word is a valid term in each registry's distinct validation context. For example, `actions` is a legitimate anatomy term (a group of action controls within a list item) and also a component category — these are unrelated concepts that happen to share a label.
 

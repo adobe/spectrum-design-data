@@ -19,7 +19,6 @@ use std::collections::HashMap;
 
 use crossterm::event::{KeyCode, KeyEvent};
 use design_data_core::graph::{Layer, TokenGraph};
-use design_data_core::registry::RegistryData;
 use design_data_core::{query, suggest};
 use tui_input::backend::crossterm::EventHandler;
 use tui_input::Input;
@@ -267,7 +266,7 @@ impl FindWizardState {
         let universe: Vec<(String, usize)> = {
             let from_index = index.field_value_counts(field_key);
             if from_index.is_empty() {
-                if let Some(terms) = RegistryData::embedded().for_field(field_key) {
+                if let Some(terms) = graph.registry().for_field(field_key) {
                     terms.iter().map(|t| (t.clone(), 0usize)).collect()
                 } else {
                     Vec::new()
@@ -538,5 +537,27 @@ fn suggestion_to_row(s: &suggest::SuggestionResult) -> QueryRow {
         layer: layer.to_string(),
         uuid: s.token_uuid.clone(),
         source_path: s.file.clone(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::wizard_common::facet::test_support::registry_with_extra_state;
+
+    #[test]
+    fn state_suggestions_read_the_graph_registry() {
+        let suggest = |graph: &TokenGraph| -> Vec<String> {
+            let index = query::TokenIndex::build(graph);
+            let mut s = FindWizardState::new();
+            s.focused_field = 3;
+            s.state = Input::new("zzz".into());
+            s.refresh_suggestions(graph, &index);
+            s.suggestions.into_iter().map(|o| o.value).collect()
+        };
+        let mut graph = TokenGraph::default();
+        assert!(suggest(&graph).is_empty());
+        graph.set_registry(registry_with_extra_state());
+        assert_eq!(suggest(&graph), ["zzz-extra-state".to_string()]);
     }
 }

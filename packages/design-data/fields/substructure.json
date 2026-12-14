@@ -2,6 +2,7 @@
   "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/field.schema.json",
   "specVersion": "1.0.0-draft",
   "name": "substructure",
+  "uuid": "3731baaa-aec1-43ed-b30b-356492f54c7c",
   "description": "Child element within a parent structure (e.g. item within list-item, cell within table).",
   "kind": "semantic",
   "registry": "packages/design-data/registry/substructures.json",

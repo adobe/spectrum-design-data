@@ -1,0 +1,6 @@
+{
+  "registryTerms": { "behavior-exemptions": ["my-banner", "body"] },
+  "registryData": {
+    "behaviorExemptions": { "my-banner": "static-text", "body": "static-text" }
+  }
+}

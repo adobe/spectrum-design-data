@@ -36,7 +36,7 @@ fn relationship_exists(graph: &TokenGraph, component: &str, sel: &Value) -> bool
 
 /// The distinct identities of the records a structured selector names that bind a token.
 fn identities(graph: &TokenGraph, component: &str, sel: &Value) -> Vec<String> {
-    let mut out: Vec<String> = graph
+    let matched: Vec<_> = graph
         .relationships
         .iter()
         .filter(|r| {
@@ -44,6 +44,9 @@ fn identities(graph: &TokenGraph, component: &str, sel: &Value) -> Vec<String> {
                 && r.raw.pointer("/scope/component").and_then(Value::as_str) == Some(component)
                 && crate::scope::selector_matches(sel, &r.raw)
         })
+        .collect();
+    let mut out: Vec<String> = crate::scope::prefer_unordinaled(sel, matched, |r| &r.raw)
+        .iter()
         .map(|r| crate::scope::relationship_identity(&r.raw))
         .collect();
     out.sort();
@@ -91,6 +94,24 @@ impl ValidationRule for Rule {
                             "Selector uses a size template but the recipe has no sizeScale".into(),
                         ));
                     }
+                    if rel.get("context").is_some() {
+                        out.push(error(
+                            self.id(),
+                            v,
+                            &rpath,
+                            format!("Selector {rel}: context selectors are retired; name `part` or `between`"),
+                        ));
+                        return;
+                    }
+                    if ["part", "between"].iter().all(|k| rel.get(k).is_none()) {
+                        out.push(error(
+                            self.id(),
+                            v,
+                            &rpath,
+                            format!("Selector {rel} names neither part nor between"),
+                        ));
+                        return;
+                    }
                     let mut seen = Vec::new();
                     for e in expand_selector(rel, &sizes, &options) {
                         let key = e.to_string();
@@ -100,19 +121,12 @@ impl ValidationRule for Rule {
                         seen.push(key);
                         if !relationship_exists(graph, &v.component, &e) {
                             let property = e.get("property").and_then(Value::as_str).unwrap_or("");
-                            let message = match e.get("context").and_then(Value::as_str) {
-                                Some(c) => format!(
-                                    "No relationship for '{}' with property '{property}' and context '{}'",
-                                    v.component,
-                                    c.trim()
-                                ),
-                                None => format!(
-                                    "No relationship for '{}' with property '{property}' and the structured identity in selector {e}",
-                                    v.component
-                                ),
-                            };
+                            let message = format!(
+                                "No relationship for '{}' with property '{property}' and the structured identity in selector {e}",
+                                v.component
+                            );
                             out.push(error(self.id(), v, &rpath, message));
-                        } else if e.get("context").is_none() {
+                        } else {
                             let found = identities(graph, &v.component, &e);
                             if found.len() > 1 {
                                 // An error where the component's identities are clean; a
@@ -186,7 +200,7 @@ mod tests {
             file: PathBuf::from("relationships/button.json"),
             index: 0,
             uuid: None,
-            raw: json!({"scope": {"component": component, "property": property}, "context": context}),
+            raw: json!({"scope": {"component": component, "property": property, "part": context.trim()}, "context": context}),
         }
     }
 
@@ -243,7 +257,15 @@ mod tests {
 
     fn height(property: &str, context: &str) -> Value {
         json!({"container": {"props": {"height": {"relationship": {
-            "property": property, "context": context}}}}})
+            "property": property, "part": context}}}}})
+    }
+
+    #[test]
+    fn context_selector_is_retired() {
+        let d = run(json!({"c": {"props": {"h": {"relationship": {
+            "property": "component-height-100", "context": "Minimum height"}}}}}));
+        assert_eq!(d.len(), 1);
+        assert!(d[0].message.contains("context selectors are retired"));
     }
 
     #[test]
@@ -255,7 +277,7 @@ mod tests {
     fn missing_relationship_for_a_size_errors() {
         let mut g_parts = height("component-height-{sizeIndex}", "Minimum height");
         g_parts["container"]["props"]["x"] = json!({"relationship": {
-            "property": "component-height-300", "context": "Minimum height"}});
+            "property": "component-height-300", "part": "Minimum height"}});
         let d = run(g_parts);
         assert_eq!(d.len(), 1);
         assert_eq!(d[0].rule_id.as_deref(), Some("SPEC-062"));
@@ -320,14 +342,25 @@ mod tests {
             rels(),
         );
         assert!(ok.is_empty(), "{ok:?}");
-        let both = run_with(structured(json!({"property": "color"})), rels());
+        let attributed = |a: &str| {
+            let mut r = bound("color", Some("handle"));
+            r.raw["scope"]["attribute"] = json!(a);
+            r
+        };
+        let both = run_with(
+            structured(json!({"property": "color", "part": "handle"})),
+            vec![attributed("background"), attributed("border")],
+        );
         assert_eq!(both.len(), 1);
         assert!(
             both[0].message.contains("2 relationship identities"),
             "{}",
             both[0].message
         );
-        assert!(both[0].message.contains("color / - / track / -"));
+        assert!(both[0].message.contains("color / border / handle / -"));
+        let bare = run_with(structured(json!({"property": "color"})), rels());
+        assert_eq!(bare.len(), 1);
+        assert!(bare[0].message.contains("names neither part nor between"));
         let none = run_with(
             structured(json!({"property": "color", "part": "nope"})),
             rels(),
@@ -410,5 +443,114 @@ mod tests {
             vec![with(Some("background")), with(Some("border"))],
         );
         assert_eq!(none.len(), 1, "{none:?}");
+    }
+
+    #[test]
+    fn an_unordinaled_selector_is_one_identity_beside_ordinal_records() {
+        let with = |ordinal: Option<u64>| {
+            let mut r = bound("color", Some("box"));
+            if let Some(n) = ordinal {
+                r.raw["scope"]["ordinal"] = json!(n);
+            }
+            r
+        };
+        let sel = || structured(json!({"property": "color", "part": "box"}));
+        // The stops are listed before the base, and the order does not matter.
+        let stops_first = vec![with(Some(1)), with(Some(2)), with(None)];
+        let stops_last = vec![with(None), with(Some(1)), with(Some(2))];
+        assert!(run_with(sel(), stops_first).is_empty());
+        assert!(run_with(sel(), stops_last).is_empty());
+        // Records that are all ordinal leave the selector a tie it cannot decide.
+        let tie = run_with(sel(), vec![with(Some(1)), with(Some(2))]);
+        assert_eq!(tie.len(), 1, "{tie:?}");
+        assert!(tie[0].message.contains("#1") && tie[0].message.contains("#2"));
+        // A selector that pins one ordinal names it, with or without a base record.
+        let pinned = structured(json!({"property": "color", "part": "box", "ordinal": 2}));
+        assert!(run_with(pinned, vec![with(Some(1)), with(Some(2)), with(None)]).is_empty());
+    }
+
+    #[test]
+    fn a_base_record_that_does_not_stand_in_for_the_stops_leaves_the_tie() {
+        let with = |ordinal: Option<u64>, rf: bool, options: Value| {
+            let mut r = bound("color", Some("box"));
+            r.raw["scope"]["options"] = options;
+            if !rf {
+                r.raw.as_object_mut().unwrap().remove("$ref");
+            }
+            if let Some(n) = ordinal {
+                r.raw["scope"]["ordinal"] = json!(n);
+            }
+            r
+        };
+        let sel = || structured(json!({"property": "color", "part": "box"}));
+        let stops = || {
+            vec![
+                with(Some(1), true, json!({"image": "gradient"})),
+                with(Some(2), true, json!({"image": "gradient"})),
+            ]
+        };
+        let mut other_attribute = with(None, true, json!({"image": "gradient"}));
+        other_attribute.raw["scope"]["attribute"] = json!("border");
+        let mut other_item = with(None, true, json!({"image": "gradient"}));
+        other_item.raw["scope"]["itemPosition"] = json!("first");
+        for base in [
+            with(None, true, json!({"image": "user"})),
+            with(None, true, json!({"image": "gradient", "tone": "a"})),
+            with(None, true, json!({"image": "gradient", "state": ["hover"]})),
+            with(None, false, json!({"image": "gradient"})),
+            other_item,
+        ] {
+            for order in [false, true] {
+                let mut recs = stops();
+                if order {
+                    recs.insert(0, base.clone());
+                } else {
+                    recs.push(base.clone());
+                }
+                let d = run_with(sel(), recs);
+                assert_eq!(d.len(), 1, "{d:?}");
+            }
+        }
+        // A base on another attribute is not matched by a selector that names its own.
+        let named =
+            structured(json!({"property": "color", "part": "box", "attribute": "background"}));
+        let mut stops = stops();
+        stops
+            .iter_mut()
+            .for_each(|r| r.raw["scope"]["attribute"] = json!("background"));
+        stops.push(other_attribute);
+        let d = run_with(named, stops);
+        assert_eq!(d.len(), 1, "{d:?}");
+        // A base on another attribute or part is another identity: it hides no stop.
+        for (field, value) in [("attribute", "border"), ("between", "other")] {
+            let mut stops = self::stops_for_cover();
+            stops
+                .iter_mut()
+                .for_each(|r| r.raw["scope"]["attribute"] = json!("background"));
+            let mut base = with(None, true, json!({"image": "gradient"}));
+            base.raw["scope"]["attribute"] = json!("background");
+            base.raw["scope"][field] = json!(value);
+            stops.push(base);
+            let d = run_with(
+                structured(json!({"property": "color", "part": "box"})),
+                stops,
+            );
+            assert_eq!(d.len(), 1, "{field}: {d:?}");
+        }
+        // The same option space stands in.
+        let mut recs = self::stops_for_cover();
+        recs.push(with(None, true, json!({"image": "gradient"})));
+        assert!(run_with(sel(), recs).is_empty());
+    }
+
+    fn stops_for_cover() -> Vec<RelationshipRecord> {
+        (1..=2)
+            .map(|n| {
+                let mut r = bound("color", Some("box"));
+                r.raw["scope"]["options"] = json!({"image": "gradient"});
+                r.raw["scope"]["ordinal"] = json!(n);
+                r
+            })
+            .collect()
     }
 }

@@ -1,5 +1,126 @@
 # @adobe/design-data-wasm
 
+## 0.49.0
+
+### Minor Changes
+
+- [#2587](https://github.com/adobe/spectrum-design-data/pull/2587) [`fb605af`](https://github.com/adobe/spectrum-design-data/commit/fb605afbc901757d9ca8948216395d259f23adc4) Thanks [@GarthDB](https://github.com/GarthDB)! - `Dataset` can now check a platform manifest and return the findings as data instead of a thrown
+  string.
+  - `diagnoseManifest(manifest, pin?)` returns `{ code, severity, message, target?, entry? }[]` for
+    the manifest checks (MANIFEST-001 to MANIFEST-013, SPEC-082, SPEC-132, and extensions that shadow
+    a foundation name). It does not change the dataset. The manifest arrives with its `extensions/`
+    merged inline, as for `applyPlatform`. `pin` is the release the project pins, for MANIFEST-002.
+  - `applyPlatformChecked(manifest, pin?)` applies the manifest like `applyPlatform` but returns
+    `{ modeSetRestrictions, diagnostics, error? }`; a manifest that cannot be applied sets `error` and
+    leaves the dataset unchanged.
+
+  `applyPlatform` is unchanged: it still throws on a bad manifest.
+
+### Patch Changes
+
+- [#2592](https://github.com/adobe/spectrum-design-data/pull/2592) [`1cf7fa7`](https://github.com/adobe/spectrum-design-data/commit/1cf7fa73e1abffdfd74fefa58d592aba4ff463f7) Thanks [@GarthDB](https://github.com/GarthDB)! - `diagnoseManifest` is about 5x faster on the real foundation, with identical diagnostics.
+  - **sdk/core/src/validate/rules/spec055.rs**: the `$ref` check builds the set of relationship `uuid`
+    and `setUuid` anchors once, not one scan of every relationship per unresolved `$ref`.
+  - **sdk/core/src/validate/rules/manifest_canonical.rs**: MANIFEST-010, 011 and 012 share one set of
+    override query keys per call, built only when an override target is a query.
+
+- [#2589](https://github.com/adobe/spectrum-design-data/pull/2589) [`c44b18b`](https://github.com/adobe/spectrum-design-data/commit/c44b18be5cbd81143711e5768b6d4bfc41d73c3b) Thanks [@GarthDB](https://github.com/GarthDB)! - New check `MANIFEST-014` (`manifest-mode-value-is-in-set`, warning): a mode value in a platform
+  manifest that is not a mode of the mode set it names. It covers an `extensions/tokens` token's
+  `name`, an `overrides[]` rename's `name`, and a `modeSetRestrictions` `allowed` list, for example a
+  token with `"interfaceLevel": "nope"` on a set that holds `base` and `elevated`. The engine keeps
+  such a value and no context of the set selects it, so before this the token silently never applied.
+
+  The value is judged against the mode set as the manifest leaves it, after every `addMode`,
+  `removeMode`, `setDefault`, `remove` and whole-set edit, so a manifest that adds a mode with
+  `addMode` and then uses it is clean in any file order. `validate-manifest`, `platform doctor`,
+  `validate` and `diagnose_manifest` report it. No manifest in `platforms/` changes.
+
+## 0.48.4
+
+### Patch Changes
+
+- [#2583](https://github.com/adobe/spectrum-design-data/pull/2583) [`77e7bd6`](https://github.com/adobe/spectrum-design-data/commit/77e7bd6c35a3baae0aecff99877c38dc6f8e3b03) Thanks [@GarthDB](https://github.com/GarthDB)! - `scaleIndex` in a token name object must now be an integer, in the foundation and in platform
+  `extensions/` tokens. The token schema declares it `integer`, and the new error SPEC-137
+  (`scale-index-integer`) rejects text (`"100"`) or a fraction in any token, so `design-data validate`
+  fails on both. Before, the schema had no `scaleIndex` entry, so a platform extension had to write it
+  as text and rejected a number, while the foundation used numbers.
+
+  The 18 drop-shadow foundation tokens that held `"100"`, `"200"` or `"300"` (`color` in
+  `color-aliases`, and `blur`, `x` and `y` in `layout`) now hold integers, for consistency. Their
+  uuids, names, values and legacy keys are unchanged, and so is the legacy output. The 624 imported
+  iOS tokens and the iOS override importer use integers too.
+
+  Consumers now see `scaleIndex` as a number: `query --format json` and other readers of these records
+  get a number for the 18 foundation tokens and the 624 iOS tokens.
+
+  The manifest spec says the rename collision check ignores number versus text, and `basis.name`
+  compares `scaleIndex` exactly.
+
+  Migration: write `"scaleIndex": 100`, not `"scaleIndex": "100"`, in any token.
+
+## 0.48.3
+
+### Patch Changes
+
+- [#2574](https://github.com/adobe/spectrum-design-data/pull/2574) [`fd7b902`](https://github.com/adobe/spectrum-design-data/commit/fd7b902cef56a6943f129816ddfa500e78574c8e) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a demo to the action-bar `action-group` slot.
+  - **components/action-bar.json**: the slot declares three action-button
+    fills, so every slot-hosting component has a demo (the `sdk-wasm:test`
+    content-controls check expects one).
+  - **sdk/core/tests**: the demo host count rises from 16 to 17 and the
+    action-bar demo golden is added.
+
+- [#2563](https://github.com/adobe/spectrum-design-data/pull/2563) [`deee912`](https://github.com/adobe/spectrum-design-data/commit/deee912a6b9418264c2e0f4c03409a73239f924f) Thanks [@GarthDB](https://github.com/GarthDB)! - Add a visual recipe for action-bar.
+  - The bar draws its container (height, minimum width, padding, rounding, background and
+    drop shadow), the close button, the item counter and the actions, in light, dark and
+    wireframe and on the desktop and mobile scales.
+  - action-bar gains a `text` option (the item counter) and an `action-group` slot that takes
+    the action buttons. A `content` anatomy part holds the close button and the counter, so the
+    4px gap between them and the 24px gap before the actions are both drawn.
+  - Not drawn yet: the emphasized variant, and the border in the dark theme.
+
+- [#2564](https://github.com/adobe/spectrum-design-data/pull/2564) [`fc790ad`](https://github.com/adobe/spectrum-design-data/commit/fc790ade0df4eabc26330129d249f05c863750c1) Thanks [@GarthDB](https://github.com/GarthDB)! - Add the visual recipe for avatar-group.
+  - The avatars slot draws each avatar through the avatar recipe, with a
+    stroke, side by side. Figma overlaps them by a quarter of the avatar
+    size; that is not drawn yet (no overlap token, and a numeric size
+    condition does not match in the engine).
+  - The label is an optional part (`presentWhen` the `label` option is
+    set); with it off the group draws no label and no gap.
+  - Add a four-avatar demo, goldens and snapshots; avatar-group moves from
+    L2 to L3.
+
+## 0.48.2
+
+### Patch Changes
+
+- [#2534](https://github.com/adobe/spectrum-design-data/pull/2534) [`c1eda60`](https://github.com/adobe/spectrum-design-data/commit/c1eda6013b91e2a7371e7c1c3b74b86a763db1fd) Thanks [@GarthDB](https://github.com/GarthDB)! - Draw the field-label static color.
+
+  The two `staticColor` label color records (white, black) now carry the `content` attribute and
+  pin `isDisabled` false, so the recipe picks the default neutral-subdued record unless
+  `staticColor` is set, and a disabled label keeps its disabled color. The recipe binding is
+  unchanged. `staticColor` leaves `notVisual`, because the recipe now reads it through those
+  records. Only `staticColor` white and black renders change (label and asterisk color); every
+  other option and state combination is byte-identical.
+
+  Source conflict, not confirmed by Design: React Spectrum S2 draws one
+  `transparent-overlay-1000` token for the static color, while these records still bind the
+  deprecated palette white and black. Spectrum Web Components gen 2 has no field-label static
+  color support.
+
+- [#2531](https://github.com/adobe/spectrum-design-data/pull/2531) [`a497e06`](https://github.com/adobe/spectrum-design-data/commit/a497e06405db4189b49b665fe73cb3a408b66a3f) Thanks [@GarthDB](https://github.com/GarthDB)! - Draw the radio-button error state in negative red.
+
+  The `isError` control color records now carry the `border` attribute and bind the semantic
+  negative tokens checkbox uses (`negative-content-color-default`, `-hover`, `-down`); three
+  new `background` records (selected plus error) draw the selected control's thick border in the
+  same reds. Default is negative 900; hover and down are negative 1000, one record per state.
+  All carry `isDisabled` false, so a disabled radio keeps its disabled color, and an invalid
+  selected radio overrides the emphasized accent.
+  `isError` leaves `notVisual`. Only `isError: true` renders change; every other option and
+  state combination is byte-identical.
+
+  Source conflict, not confirmed by Design: React Spectrum S2 turns the radio border negative
+  when invalid, while the Spectrum Web Components gen 2 radio draws no error border (invalid is
+  group level there). Keyboard focus keeps negative 900 here, while checkbox uses 1000.
+
 ## 0.48.1
 
 ### Patch Changes

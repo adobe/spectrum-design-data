@@ -1,0 +1,16 @@
+{
+  "registryTerms": {
+    "states": ["long-pressed", "held", "hover"],
+    "state": ["long-pressed"]
+  },
+  "platformExtensions": {
+    "present": [
+      {
+        "platform": "iOS",
+        "extends": "states",
+        "termId": "long-pressed",
+        "platformTerm": "longPress"
+      }
+    ]
+  }
+}

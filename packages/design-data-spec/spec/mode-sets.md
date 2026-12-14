@@ -10,18 +10,29 @@ A **mode set declaration** is a JSON object describing one axis of variation. It
 
 ### Required fields
 
-| Field     | Description                                              |
-| --------- | -------------------------------------------------------- |
-| `name`    | Stable identifier for the mode set (e.g. `colorScheme`). |
-| `modes`   | Array of allowed mode values (strings).                  |
-| `default` | Default mode; **MUST** be a member of `modes`.           |
+| Field     | Description                                                                                                                                           |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`    | Stable identifier for the mode set (e.g. `colorScheme`).                                                                                              |
+| `modes`   | Array of allowed modes. Each item is a mode name string, or an object with a required `name` (and an optional `uuid`). See [Mode items](#mode-items). |
+| `default` | Default mode; **MUST** be a member of `modes`.                                                                                                        |
 
 ### Optional fields
 
-| Field         | Description                          |
-| ------------- | ------------------------------------ |
-| `description` | Human-readable documentation.        |
-| `coverage`    | Rules for mode coverage (see below). |
+| Field         | Description                                                             |
+| ------------- | ----------------------------------------------------------------------- |
+| `uuid`        | Stable identity of the mode set (same uuid format as a token's `uuid`). |
+| `description` | Human-readable documentation.                                           |
+| `coverage`    | Rules for mode coverage (see below).                                    |
+
+### Mode items
+
+A `modes` item is a **string** (the mode name, the legacy form) or an **object** `{ "name": <string>, "uuid": <uuid>, ... }`. Both forms **MAY** appear in the same array. An object item **MUST** have a non-empty string `name`; its `uuid`, when present, **MUST** be a uuid, and other keys are allowed.
+
+**NORMATIVE:** The mode name is the `name` of an object item, or the string itself. Mode names **MUST** be unique across the whole array, whichever form each item takes: `["dark", {"name": "dark"}]` is invalid. `default` and every consumer that names a mode (name objects, `modeSetRestrictions`, manifest `modeSets` ops) refer to the mode name, never to the uuid. A consumer that only needs mode names **MUST** treat an object item as its `name`, so a dataset that adds uuids keeps the same names, resolution and output.
+
+**NORMATIVE:** A tool that rewrites a mode set file **MUST** keep an object item in object form, with its `uuid` and any other keys, and **MUST NOT** reduce it to a string. Renaming a mode changes `name` and keeps the `uuid`.
+
+The `uuid` fields on a mode set and its modes are optional. This revision does not mint them: a record without one is valid, and the uuid is an identity that survives a rename, not a lookup key.
 
 ## Built-in mode sets
 

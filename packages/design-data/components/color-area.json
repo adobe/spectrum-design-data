@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/color-area.json",
   "specVersion": "1.0.0-draft",
   "name": "color-area",
+  "uuid": "e0f0efcd-1e17-485d-895b-6b68f0e4df20",
   "displayName": "Color area",
   "description": "A color area allows users to visually select two properties of a color simultaneously. It's commonly used together with a color slider or color wheel.",
   "meta": {

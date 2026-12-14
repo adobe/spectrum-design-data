@@ -222,7 +222,7 @@ These match the deprecated `@adobe/design-system-registry` API, accepting the
 ### Embedded registry helpers
 
 Fast lookups backed by the compile-time-embedded registry data (no JSON argument
-needed):
+needed). The wasm crates read only the embedded copy; they do not load a dataset registry:
 
 | Function                          | Description                                                       |
 | --------------------------------- | ----------------------------------------------------------------- |

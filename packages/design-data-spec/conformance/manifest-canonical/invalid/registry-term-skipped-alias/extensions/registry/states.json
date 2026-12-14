@@ -1,0 +1,10 @@
+{
+  "values": [
+    {
+      "id": "x-b",
+      "label": "B",
+      "aliases": ["hover"],
+      "precedence": 6
+    }
+  ]
+}

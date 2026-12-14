@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/avatar-group.json",
   "specVersion": "1.0.0-draft",
   "name": "avatar-group",
+  "uuid": "8d550eab-037e-44d3-b3d3-e1554a265888",
   "displayName": "Avatar group",
   "description": "Avatar groups display a collection of avatars representing people or entities.",
   "meta": {
@@ -82,7 +83,12 @@
     },
     {
       "name": "label",
-      "description": "Text label next to the stack, such as the member count; optional via the label option."
+      "description": "Text label next to the stack, such as the member count; drawn only when the label option is set.",
+      "presentWhen": {
+        "options": {
+          "label": true
+        }
+      }
     }
   ],
   "slots": [
@@ -91,7 +97,37 @@
       "part": "avatars",
       "accepts": ["avatar"],
       "min": 1,
-      "description": "The avatars in the stack."
+      "description": "The avatars in the stack.",
+      "demo": [
+        {
+          "component": "avatar",
+          "options": {
+            "image": "initials",
+            "label": "A"
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "gradient image",
+            "label": ""
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "initials",
+            "label": "C"
+          }
+        },
+        {
+          "component": "avatar",
+          "options": {
+            "image": "gradient image",
+            "label": ""
+          }
+        }
+      ]
     }
   ],
   "anatomyReview": {

@@ -131,15 +131,13 @@ pub fn build(graph: &TokenGraph, provenance: serde_json::Value) -> PrimerData {
         .fields
         .iter()
         .map(|f| {
-            let entry = crate::registry::FieldCatalog::embedded().get(&f.name);
+            let entry = graph.registry().fields().get(&f.name);
             PrimerField {
                 name: f.name.clone(),
                 required: f.required,
                 description: f.description.clone(),
-                allowed_token_tiers: entry
-                    .and_then(|e| e.allowed_token_tiers)
-                    .map(|t| t.iter().map(|s| s.to_string()).collect()),
-                implies_token_tier: entry.and_then(|e| e.implies_token_tier).map(str::to_string),
+                allowed_token_tiers: entry.and_then(|e| e.allowed_token_tiers.clone()),
+                implies_token_tier: entry.and_then(|e| e.implies_token_tier.clone()),
             }
         })
         .collect();

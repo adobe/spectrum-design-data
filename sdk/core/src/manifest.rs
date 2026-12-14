@@ -389,7 +389,7 @@ pub fn applied_names(applied: &TokenGraph, foundation: &TokenGraph) -> (Vec<Stri
     let key = |r: &crate::graph::TokenRecord| {
         r.raw
             .get("name")
-            .and_then(crate::naming::extract_legacy_key)
+            .and_then(|n| crate::naming::extract_legacy_key_in(applied.registry(), n))
     };
     let known: std::collections::HashSet<String> =
         foundation.tokens.values().filter_map(key).collect();
@@ -517,6 +517,7 @@ fn build_extensions_value(
         .chain(std::iter::once("mode-sets"))
         .chain(std::iter::once("visuals"))
         .chain(std::iter::once("deviations"))
+        .chain(std::iter::once("registry"))
         .collect();
     for entry in std::fs::read_dir(&ext_root)? {
         let entry = entry?;
@@ -674,6 +675,41 @@ fn build_extensions_value(
         }
     }
 
+    // registry/ — `<registry>.json` holds full term records for the registry the file
+    // name names (`states.json` adds to the states registry). Terms of files naming one
+    // registry are concatenated in sorted path order under that registry's name.
+    let registry_dir = ext_root.join("registry");
+    if registry_dir.is_dir() {
+        let schema = schema_dir.join("registry-extension.schema.json");
+        let mut by_registry = Map::new();
+        for f in discover_json_files(&registry_dir)? {
+            let text = std::fs::read_to_string(&f).map_err(|e| {
+                CoreError::ParseError(format!(
+                    "failed to read extension fragment {}: {e}",
+                    f.display()
+                ))
+            })?;
+            let doc: Value = serde_json::from_str(&text).map_err(|e| {
+                CoreError::ParseError(format!(
+                    "failed to parse extension fragment {}: {e}",
+                    f.display()
+                ))
+            })?;
+            check_fragment(&f, &doc, &schema)?;
+            let stem = f.file_stem().and_then(|s| s.to_str()).unwrap_or_default();
+            let terms = doc.get("values").and_then(Value::as_array).cloned();
+            let slot = by_registry
+                .entry(stem.to_string())
+                .or_insert_with(|| Value::Array(Vec::new()));
+            if let (Some(acc), Some(terms)) = (slot.as_array_mut(), terms) {
+                acc.extend(terms);
+            }
+        }
+        if !by_registry.is_empty() {
+            out.insert("registry".to_string(), Value::Object(by_registry));
+        }
+    }
+
     Ok((!out.is_empty()).then_some(Value::Object(out)))
 }
 
@@ -777,7 +813,11 @@ fn load_and_concat(
 /// against `schema_path`, returning a [`CoreError::ParseError`] naming `file`
 /// and every schema violation when invalid.
 fn check_fragment(file: &Path, value: &Value, schema_path: &Path) -> Result<(), CoreError> {
-    let errors = SchemaRegistry::validate_value_against_schema_file(value, schema_path)?;
+    let (stripped, mut errors) = without_entry_notes(value);
+    errors.extend(SchemaRegistry::validate_value_against_schema_file(
+        &stripped,
+        schema_path,
+    )?);
     if errors.is_empty() {
         return Ok(());
     }
@@ -790,6 +830,38 @@ fn check_fragment(file: &Path, value: &Value, schema_path: &Path) -> Result<(), 
         ),
         errors.join("\n  ")
     )))
+}
+
+/// `reason` and `basis` belong to the manifest's entry, not to the record it holds (the record
+/// keeps the foundation schema), so they are checked here and dropped before the record is
+/// validated. Returns the record without them, and a message for each one of the wrong type.
+fn without_entry_notes(value: &Value) -> (Value, Vec<String>) {
+    let mut errors = Vec::new();
+    let mut strip = |obj: &mut Map<String, Value>, at: &str| {
+        if let Some(r) = obj.remove("reason") {
+            if r.as_str().is_none_or(str::is_empty) {
+                errors.push(format!("{at}reason must be a non-empty string"));
+            }
+        }
+        if let Some(b) = obj.remove("basis") {
+            if !b.is_object() {
+                errors.push(format!("{at}basis must be an object"));
+            }
+        }
+    };
+    let mut v = value.clone();
+    match &mut v {
+        Value::Object(o) => strip(o, ""),
+        Value::Array(items) => {
+            for (i, item) in items.iter_mut().enumerate() {
+                if let Value::Object(o) = item {
+                    strip(o, &format!("[{i}] "));
+                }
+            }
+        }
+        _ => {}
+    }
+    (v, errors)
 }
 
 /// Component and guideline catalogs after the configured platform manifest
@@ -940,6 +1012,207 @@ pub struct Shadow {
     /// add-or-replace by name.
     pub category: &'static str,
     pub name: String,
+}
+
+/// One finding about a manifest, with the stable id of the check that raised it.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct ManifestDiagnostic {
+    /// `MANIFEST-001` to `MANIFEST-014`, `SPEC-082` (the manifest does not apply), `SPEC-132`
+    /// (an override that matches no token), or `shadows` (an extension reusing a foundation name).
+    pub code: &'static str,
+    pub severity: crate::report::Severity,
+    /// The text a CLI prints: the id and `(validate-manifest)` are part of it where the check has
+    /// always printed them.
+    pub message: String,
+    /// The target the finding is about: a token or relationship uuid, an `overrides[]` target, or
+    /// an artifact name.
+    pub target: Option<String>,
+    /// JSON pointer to the manifest entry, when the finding is about one.
+    pub entry: Option<String>,
+}
+
+/// What [`diagnose_manifest`] found.
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct ManifestReport {
+    /// Every finding, errors in the order the CLI has always listed them.
+    pub diagnostics: Vec<ManifestDiagnostic>,
+    /// False when the manifest could not be applied to the foundation; then `diagnostics` holds
+    /// the one error and no other check ran.
+    pub applied: bool,
+    /// The MANIFEST-001 findings, for callers that print them structurally.
+    pub bindings: Vec<crate::validate::rules::manifest_bindings::UnresolvedBinding>,
+    /// The MANIFEST-003 and MANIFEST-006 findings.
+    pub extensions: Vec<crate::validate::rules::manifest_extensions::ExtensionProblem>,
+    pub pin: PinCheck,
+}
+
+impl ManifestReport {
+    pub fn with_severity(
+        &self,
+        severity: crate::report::Severity,
+    ) -> impl Iterator<Item = &ManifestDiagnostic> {
+        self.diagnostics
+            .iter()
+            .filter(move |d| d.severity == severity)
+    }
+
+    pub fn with_code<'a>(
+        &'a self,
+        codes: &'a [&str],
+    ) -> impl Iterator<Item = &'a ManifestDiagnostic> {
+        self.diagnostics
+            .iter()
+            .filter(move |d| codes.contains(&d.code))
+    }
+}
+
+/// Every check a manifest has, as structured diagnostics: it applies, MANIFEST-001 to
+/// MANIFEST-006 and MANIFEST-008 to MANIFEST-012 and MANIFEST-014, the foundation pin, overrides that match
+/// nothing, and extensions that shadow a foundation name.
+///
+/// Pure: no file or network access, so it runs wherever a [`TokenGraph`] does. `foundation` is the
+/// graph with every catalog loaded (relationships, recipes) and **no manifest applied**; `manifest`
+/// is the merged document [`load_configured_manifest`] returns; `pin` is the result of comparing
+/// the manifest's `foundationVersion` with the project's source (the caller reads the project).
+pub fn diagnose_manifest(
+    foundation: &TokenGraph,
+    manifest: &Value,
+    pin: &PinCheck,
+) -> ManifestReport {
+    use crate::report::Severity;
+    use crate::validate::rules::{manifest_bindings, manifest_canonical, manifest_extensions};
+
+    let mut report = ManifestReport {
+        diagnostics: Vec::new(),
+        applied: false,
+        bindings: Vec::new(),
+        extensions: Vec::new(),
+        pin: pin.clone(),
+    };
+    let push = |r: &mut ManifestReport,
+                code: &'static str,
+                severity: Severity,
+                message: String,
+                target: Option<String>,
+                entry: Option<String>| {
+        r.diagnostics.push(ManifestDiagnostic {
+            code,
+            severity,
+            message,
+            target,
+            entry,
+        });
+    };
+
+    let mut applied = foundation.clone();
+    let outcome = match unsupported_manifest_relationship(manifest) {
+        Some(why) => Err(CoreError::ParseError(format!("platform manifest: {why}"))),
+        None => applied.apply_platform_manifest(manifest),
+    };
+    let outcome = match outcome {
+        Ok(o) => o,
+        Err(e) => {
+            let message = e.to_string();
+            let code = ["MANIFEST-004", "MANIFEST-005", "MANIFEST-013", "SPEC-133"]
+                .into_iter()
+                .find(|c| message.contains(c))
+                .unwrap_or("SPEC-082");
+            push(&mut report, code, Severity::Error, message, None, None);
+            return report;
+        }
+    };
+    report.applied = true;
+
+    if let PinCheck::Mismatch { manifest, source } = pin {
+        push(
+            &mut report,
+            "MANIFEST-002",
+            Severity::Error,
+            format!(
+                "MANIFEST-002 (validate-manifest): foundationVersion '{manifest}' does not match the `[source]` pin '{source}' in `.design-data.toml`; both must name the same release"
+            ),
+            Some(manifest.clone()),
+            Some("/foundationVersion".into()),
+        );
+    }
+    if let PinCheck::Unverifiable { reason } = pin {
+        push(
+            &mut report,
+            "MANIFEST-002",
+            Severity::Warning,
+            format!("foundation pin not verified: {reason}"),
+            None,
+            Some("/foundationVersion".into()),
+        );
+    }
+
+    report.bindings = manifest_bindings::unresolved_platform_bindings(&applied);
+    for b in &report.bindings.clone() {
+        push(
+            &mut report,
+            manifest_bindings::RULE_ID,
+            Severity::Error,
+            b.message(),
+            Some(b.component.clone()),
+            Some(b.path.clone()),
+        );
+    }
+    report.extensions = manifest_extensions::extension_problems(&applied, manifest);
+    for p in &report.extensions.clone() {
+        push(
+            &mut report,
+            p.id,
+            Severity::Error,
+            p.message.clone(),
+            None,
+            None,
+        );
+    }
+
+    for d in manifest_canonical::canonical_diagnostics_with(foundation, Some(&applied), manifest) {
+        let code = match d.rule_id.as_deref() {
+            Some("MANIFEST-008") => "MANIFEST-008",
+            Some("MANIFEST-009") => "MANIFEST-009",
+            Some("MANIFEST-015") => "MANIFEST-015",
+            Some("MANIFEST-010") => "MANIFEST-010",
+            Some("MANIFEST-011") => "MANIFEST-011",
+            Some("MANIFEST-014") => "MANIFEST-014",
+            _ => "MANIFEST-012",
+        };
+        push(
+            &mut report,
+            code,
+            d.severity,
+            format!("{code} (validate-manifest): {}", d.message),
+            d.token,
+            d.instance_path,
+        );
+    }
+
+    for u in &outcome.unmatched_overrides {
+        push(
+            &mut report,
+            "SPEC-132",
+            Severity::Warning,
+            format!(
+                "SPEC-132: overrides[{}] target '{}' matches no token after include and exclude",
+                u.index, u.target
+            ),
+            Some(u.target.clone()),
+            Some(format!("/overrides/{}", u.index)),
+        );
+    }
+    for sh in shadowed_artifacts(foundation, manifest) {
+        push(
+            &mut report,
+            "shadows",
+            Severity::Info,
+            format!("{}: {}", sh.category, sh.name),
+            Some(sh.name),
+            Some(format!("/extensions/{}", sh.category)),
+        );
+    }
+    report
 }
 
 /// The extension entries in `manifest` whose name is already in `foundation` (the graph loaded
@@ -1444,6 +1717,78 @@ mod tests {
     }
 
     #[test]
+    fn extensions_mode_sets_accept_object_form_modes_and_record_uuids() {
+        let dir = tempfile::tempdir().unwrap();
+        let manifest_path = write_manifest_with_extensions(
+            dir.path(),
+            json!({}),
+            &[(
+                "mode-sets",
+                "interface-level.json",
+                json!({
+                    "name": "interfaceLevel",
+                    "uuid": "7d0b8c2e-5a41-4f3b-9c6d-1e2f3a4b5c6d",
+                    "modes": ["base", {"name": "elevated", "uuid": "3f1c2b4a-9d5e-4c7a-8b1f-0a2d4e6f8a10"}],
+                    "default": "base"
+                }),
+            )],
+        );
+        let mut graph = make_graph();
+        let resolved = resolved_with_manifest(manifest_path, repo_schemas_root());
+        apply_configured(&mut graph, &resolved).unwrap();
+        let declared = graph
+            .mode_sets
+            .iter()
+            .find(|m| m.name == "interfaceLevel")
+            .unwrap();
+        assert_eq!(declared.modes, vec!["base", "elevated"]);
+        assert_eq!(
+            graph.identity.mode_uuid("interfaceLevel", "elevated"),
+            Some("3f1c2b4a-9d5e-4c7a-8b1f-0a2d4e6f8a10")
+        );
+    }
+
+    #[test]
+    fn remove_mode_then_add_mode_does_not_inherit_the_old_uuid() {
+        let dir = tempfile::tempdir().unwrap();
+        let manifest_path = write_manifest_with_extensions(
+            dir.path(),
+            json!({}),
+            &[
+                (
+                    "mode-sets",
+                    "a-set.json",
+                    json!({
+                        "name": "interfaceLevel",
+                        "modes": ["base", "extra", {"name": "elevated", "uuid": "3f1c2b4a-9d5e-4c7a-8b1f-0a2d4e6f8a10"}],
+                        "default": "base"
+                    }),
+                ),
+                (
+                    "mode-sets",
+                    "b-remove.json",
+                    json!({"op": "removeMode", "name": "interfaceLevel", "mode": "elevated"}),
+                ),
+                (
+                    "mode-sets",
+                    "c-add.json",
+                    json!({"op": "addMode", "name": "interfaceLevel", "mode": "elevated"}),
+                ),
+            ],
+        );
+        let mut graph = make_graph();
+        let resolved = resolved_with_manifest(manifest_path, repo_schemas_root());
+        apply_configured(&mut graph, &resolved).unwrap();
+        let set = graph
+            .mode_sets
+            .iter()
+            .find(|m| m.name == "interfaceLevel")
+            .unwrap();
+        assert_eq!(set.modes, vec!["base", "extra", "elevated"]);
+        assert_eq!(graph.identity.mode_uuid("interfaceLevel", "elevated"), None);
+    }
+
+    #[test]
     fn extensions_mode_sets_op_only_fragment_is_not_schema_rejected() {
         // An op entry (no `modes`/`default`) would fail mode-set.schema.json's
         // `required` check if it were validated like a plain add — it must be
@@ -1922,5 +2267,31 @@ mod tests {
             ]
         );
         assert!(shadowed_artifacts(&g, &json!({})).is_empty());
+    }
+
+    mod non_embedded {
+        fn icon_graph() -> crate::graph::TokenGraph {
+            let mut g = crate::graph::TokenGraph::from_pairs(vec![(
+                "t".into(),
+                std::path::PathBuf::from("t.json"),
+                serde_json::json!({
+                    "name": {"icon": "zz-ic", "property": "size-100"},
+                    "value": "1px",
+                    "uuid": "11111111-1111-4111-8111-111111111111"
+                }),
+            )]);
+            g.set_registry(crate::registry::test_registry_with(
+                "icon-terms",
+                serde_json::json!({"id": "zz-ic", "tokenName": "zz-icon-long"}),
+            ));
+            g
+        }
+
+        #[test]
+        fn applied_names_read_the_graph_registry() {
+            let g = icon_graph();
+            let (tokens, _) = super::applied_names(&g, &g);
+            assert_eq!(tokens, ["zz-icon-long-size-100"]);
+        }
     }
 }

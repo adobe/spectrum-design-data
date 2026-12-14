@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/steplist.json",
   "specVersion": "1.0.0-draft",
   "name": "steplist",
+  "uuid": "9083891f-1452-460a-8ed5-7325f378f93f",
   "displayName": "Steplist",
   "description": "Step lists display progress through a sequence of steps, with each step marked as completed, current, or incomplete.",
   "meta": {

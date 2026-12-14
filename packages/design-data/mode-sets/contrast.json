@@ -2,7 +2,17 @@
   "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/mode-set.schema.json",
   "specVersion": "1.0.0-draft",
   "name": "contrast",
-  "modes": ["regular", "high"],
+  "uuid": "cdd94e2e-dc48-4819-839a-b52a1ef737b0",
+  "modes": [
+    {
+      "name": "regular",
+      "uuid": "8537dee0-25ee-4343-be37-3971744223f8"
+    },
+    {
+      "name": "high",
+      "uuid": "02254ceb-1f59-49a0-b42d-aff7277972d1"
+    }
+  ],
   "default": "regular",
   "description": "Accessibility contrast level. Controls which contrast variant a token applies to. Tokens omitting contrast apply under the default (regular) for specificity and matching purposes."
 }

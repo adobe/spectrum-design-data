@@ -1,0 +1,100 @@
+{
+  "tokens": [],
+  "components": [
+    {
+      "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/tag-row.json",
+      "name": "tag-row",
+      "displayName": "Tag row",
+      "meta": {
+        "category": "inputs",
+        "documentationUrl": "https://spectrum.adobe.com/page/tag-group/"
+      },
+      "anatomy": [
+        {
+          "name": "root",
+          "description": "Wrapping row.",
+          "required": true,
+          "contains": ["a", "b", "c"]
+        },
+        {
+          "name": "a",
+          "description": "Short child."
+        },
+        {
+          "name": "b",
+          "description": "Wide child."
+        },
+        {
+          "name": "c",
+          "description": "Short child."
+        }
+      ]
+    }
+  ],
+  "visuals": [
+    {
+      "component": "tag-row",
+      "root": "root",
+      "sizeScale": {
+        "m": 100
+      },
+      "parts": {
+        "root": {
+          "kind": "box",
+          "children": ["a", "b", "c"],
+          "props": {
+            "direction": {
+              "value": "wrap"
+            },
+            "justify": {
+              "value": "start"
+            },
+            "align": {
+              "value": "start"
+            },
+            "gap": {
+              "value": 4
+            },
+            "width": {
+              "value": 50
+            }
+          }
+        },
+        "a": {
+          "kind": "box",
+          "props": {
+            "width": {
+              "value": 20
+            },
+            "height": {
+              "value": 10
+            }
+          }
+        },
+        "b": {
+          "kind": "box",
+          "props": {
+            "width": {
+              "value": 30
+            },
+            "height": {
+              "value": 10
+            }
+          }
+        },
+        "c": {
+          "kind": "box",
+          "props": {
+            "width": {
+              "value": 16
+            },
+            "height": {
+              "value": 10
+            }
+          }
+        }
+      }
+    }
+  ],
+  "icons": []
+}

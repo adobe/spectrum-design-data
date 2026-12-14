@@ -858,6 +858,23 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.24.0",
+      "version": "2.1.4",
+      "bump": "patch",
+      "date": "2026-12-10",
+      "commit": "5dce15c49e3b11555088e46e4b0c3505f3d850bd",
+      "commits": [
+        {
+          "commit": "3d26f6d50c7bd5f1d792667a3c454e8da2a763d3",
+          "date": "2026-12-10",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2543,"title":"fix(design-data): convert leftover text-color records to color with attribute","url":"https://github.com/adobe/spectrum-design-data/pull/2543"},
+          "entries": [
+            {"id":"3d26f6d5-0","kind":"relationship","change":"updated","class":"identity","bump":"patch","indirect":false,"contexts":["Border"],"scope":{"property":"color","options":{"selectionStyle":"highlight","isSelected":true}},"record":"185a04cb-a1ad-54f8-887a-75a2ee8ba194","name":"color[isSelected=?,selectionStyle=highlight]","fields":[{"path":"scope.property","before":"content-color","after":"color"}]}
+          ]
+        }
+      ]
     }
   ]
 }

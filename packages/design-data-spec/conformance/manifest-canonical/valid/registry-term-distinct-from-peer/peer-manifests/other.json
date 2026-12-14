@@ -1,0 +1,13 @@
+{
+  "platform": "other",
+  "extensions": {
+    "registry": {
+      "states": [
+        {
+          "id": "other-state",
+          "label": "Other"
+        }
+      ]
+    }
+  }
+}

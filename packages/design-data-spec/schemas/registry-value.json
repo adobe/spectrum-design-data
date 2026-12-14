@@ -47,6 +47,12 @@
           "type": "string",
           "description": "Human-readable label"
         },
+        "uuid": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "description": "Optional stable identity of this term, the same uuid format as a token's uuid. The id stays the lookup key."
+        },
         "aliases": {
           "type": "array",
           "description": "Alternative names or spellings",
@@ -223,6 +229,13 @@
               "type": "string",
               "description": "If deprecated, the term that replaces this one"
             }
+          }
+        },
+        "$extensions": {
+          "type": "object",
+          "description": "Optional namespaced vendor data (DTCG $extensions convention). Keys are reverse-DNS namespaces. Validators, renderers, resolvers and exporters ignore it; it round-trips untouched.",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)+$"
           }
         },
         "relatedTerms": {

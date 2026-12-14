@@ -1,0 +1,15 @@
+{
+  "specVersion": "1.0.0-draft",
+  "foundationVersion": "1.0.0",
+  "platform": "fixture",
+  "overrides": [
+    {
+      "target": "u-btn-bg",
+      "name": { "property": "color", "component": "button" },
+      "basis": {
+        "name": { "property": "background-color", "component": "button" }
+      },
+      "reason": "takes the name button-color, which u-btn-fg has"
+    }
+  ]
+}

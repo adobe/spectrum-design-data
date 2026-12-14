@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/breadcrumbs.json",
   "specVersion": "1.0.0-draft",
   "name": "breadcrumbs",
+  "uuid": "35a6d8b9-a2a2-482b-9bc2-3c2bfb0e6aa5",
   "displayName": "Breadcrumbs",
   "description": "Breadcrumbs show hierarchy and navigational context for a user’s location within an app.",
   "meta": {

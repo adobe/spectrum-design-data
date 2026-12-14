@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/triple-calendar.json",
   "specVersion": "1.0.0-draft",
   "name": "triple-calendar",
+  "uuid": "f6c4b834-5102-49fe-afe4-a664f06396f1",
   "displayName": "Triple calendar",
   "description": "A date-picker calendar variant displaying three consecutive months.",
   "meta": {

@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/checkbox.json",
   "specVersion": "1.0.0-draft",
   "name": "checkbox",
+  "uuid": "a9b43758-b85a-454d-9706-5a4a1d30cb5b",
   "displayName": "Checkbox",
   "description": "Checkboxes allow users to select multiple items from a list of individual items, or to mark one individual item as selected.",
   "meta": {

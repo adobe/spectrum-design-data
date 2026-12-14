@@ -1706,6 +1706,12 @@ impl<'a> CompileCx<'a> {
                     .and_then(Value::as_str)
                     .is_none_or(|s| scale.is_empty() || s == scale)
             });
+            // An unordinaled selector leaves out the ordinal records that a base record serves
+            // in every option combination; only the records still in play count.
+            if by_context.is_none() {
+                let rels = &self.graph.relationships;
+                matched = crate::scope::prefer_unordinaled(rel, matched, |&i| &rels[i].raw);
+            }
             let other_pins = |raw: &Value| {
                 let mut o = raw
                     .pointer("/scope/options")
@@ -1904,7 +1910,7 @@ impl<'a> CompileCx<'a> {
             .find(|c| c.name == self.req.component)
             .and_then(|c| c.raw.get("states"))
             .and_then(Value::as_array);
-        let registry = crate::registry::RegistryData::embedded();
+        let registry = self.graph.registry();
         let mut out: Vec<u32> = states
             .iter()
             .filter_map(|id| {
@@ -3799,22 +3805,24 @@ pub fn recipe_options_in(
         .and_then(Value::as_object)
         .map(|o| o.keys().map(String::as_str).collect())
         .unwrap_or_default();
-    for r in &graph.relationships {
-        let comp = r.raw.pointer("/scope/component").and_then(Value::as_str);
-        if comp != Some(component)
-            || !selectors
-                .iter()
-                .any(|s| crate::scope::selector_identity_matches(s, &r.raw))
-        {
-            continue;
-        }
-        let Some(opts) = r.raw.pointer("/scope/options").and_then(Value::as_object) else {
-            continue;
-        };
-        for key in crate::scope::option_names(opts) {
-            let reserved = RELATIONSHIP_RESERVED_OPTIONS.contains(&key.as_str());
-            if !reserved && declared.contains(&key.as_str()) && !used.contains(&key) {
-                used.push(key);
+    for s in &selectors {
+        let named: Vec<_> = graph
+            .relationships
+            .iter()
+            .filter(|r| {
+                r.raw.pointer("/scope/component").and_then(Value::as_str) == Some(component)
+                    && crate::scope::selector_identity_matches(s, &r.raw)
+            })
+            .collect();
+        for r in crate::scope::prefer_unordinaled(s, named, |r| &r.raw) {
+            let Some(opts) = r.raw.pointer("/scope/options").and_then(Value::as_object) else {
+                continue;
+            };
+            for key in crate::scope::option_names(opts) {
+                let reserved = RELATIONSHIP_RESERVED_OPTIONS.contains(&key.as_str());
+                if !reserved && declared.contains(&key.as_str()) && !used.contains(&key) {
+                    used.push(key);
+                }
             }
         }
     }
@@ -3841,14 +3849,20 @@ pub fn with_context_selectors(recipe: &Value, graph: &TokenGraph, component: &st
                     if !sel.contains_key("context") {
                         let probe = Value::Object(sel.clone());
                         let template = sel.get("property").and_then(Value::as_str).unwrap_or("");
-                        let ctx = graph.relationships.iter().find_map(|r| {
-                            let prop = r.raw.pointer("/scope/property").and_then(Value::as_str)?;
-                            let ok = r.raw.pointer("/scope/component").and_then(Value::as_str)
-                                == Some(component)
-                                && property_fits(template, prop)
-                                && crate::scope::selector_identity_matches(&probe, &r.raw);
-                            ok.then(|| r.raw.get("context").and_then(Value::as_str))?
-                        });
+                        let named: Vec<_> = graph
+                            .relationships
+                            .iter()
+                            .filter(|r| {
+                                let prop = r.raw.pointer("/scope/property").and_then(Value::as_str);
+                                r.raw.pointer("/scope/component").and_then(Value::as_str)
+                                    == Some(component)
+                                    && prop.is_some_and(|p| property_fits(template, p))
+                                    && crate::scope::selector_identity_matches(&probe, &r.raw)
+                            })
+                            .collect();
+                        let ctx = crate::scope::prefer_unordinaled(&probe, named, |r| &r.raw)
+                            .iter()
+                            .find_map(|r| r.raw.get("context").and_then(Value::as_str));
                         if let Some(c) = ctx {
                             sel.insert("context".to_string(), Value::String(c.trim().to_string()));
                         }
@@ -4436,12 +4450,13 @@ fn solve_root(
         &mut cx,
         "direction",
         &direction,
-        &["row", "column", "stack", "grid"],
+        &["row", "column", "stack", "grid", "wrap"],
     );
-    let (column, stack, grid) = (
+    let (column, stack, grid, wrap) = (
         direction == "column",
         direction == "stack",
         direction == "grid",
+        direction == "wrap",
     );
     let grid_props = grid.then(|| {
         let cols = rp(&mut cx, root, "columns");
@@ -5167,7 +5182,7 @@ fn solve_root(
     let n_wrap = flow.iter().filter(|c| c.overflow.is_some()).count();
     if let (Some(fw), true) = (fixed_w, n_wrap > 0) {
         let inner = fw.max(min_w) - pad_s - pad_e;
-        let raw = if column || stack || grid {
+        let raw = if column || stack || grid || wrap {
             inner
         } else {
             let others: f64 = flow
@@ -5235,9 +5250,20 @@ fn solve_root(
         let sizes: Vec<(f64, f64)> = flow.iter().map(|c| (c.w, c.h)).collect();
         grid_tracks(&mut cx, &sizes, (&cols, &col_gap, &row_gap), gap)
     });
-    let sum_w = match &grid_dims {
-        Some(g) => g.w,
-        None => flow.iter().map(|c| c.w).sum::<f64>() + gaps,
+    // A wrapping row breaks to a new line where the next child would pass the inner width the
+    // root fixes; with no fixed width it hugs on one line.
+    if wrap && gap < 0.0 {
+        cx.diags.push(format!("gap {gap} is negative; using 0"));
+    }
+    let wrap_plan = wrap.then(|| {
+        let sizes: Vec<(f64, f64)> = flow.iter().map(|c| (c.w, c.h)).collect();
+        let inner = fixed_w.map(|f| f.max(min_w) - pad_s - pad_e);
+        wrap_flow(&sizes, inner, min_w - pad_s - pad_e, gap, &justify, &align)
+    });
+    let sum_w = match (&grid_dims, &wrap_plan) {
+        (Some(g), _) => g.w,
+        (_, Some(p)) => p.w,
+        _ => flow.iter().map(|c| c.w).sum::<f64>() + gaps,
     };
     let mut sum_h = flow.iter().map(|c| c.h).sum::<f64>() + gaps;
     let content_w = pad_s + if column || stack { widest } else { sum_w } + pad_e;
@@ -5272,7 +5298,7 @@ fn solve_root(
             (true, _, true) => inner,
             _ => c.w,
         };
-        if grid || basis <= 0.0 {
+        if grid || wrap || basis <= 0.0 {
             cx.diags.push(format!(
                 "part '{}': aspectRatio needs a width the layout knows; the height is not derived",
                 c.id
@@ -5287,7 +5313,7 @@ fn solve_root(
     // `(minHeight - one line) / 2`, the single-line padding, so a label that wraps grows the
     // container and keeps that padding.
     let (pad_bs, pad_be) = match min_h {
-        Some(m) if explicit_h.is_none() && !column && !stack && !grid && !block_padded => {
+        Some(m) if explicit_h.is_none() && !column && !stack && !grid && !wrap && !block_padded => {
             let p = ((m - tallest_one_line) / 2.0).max(0.0);
             (p, p)
         }
@@ -5300,6 +5326,8 @@ fn solve_root(
             sum_h + pad_bs + pad_be
         } else if let Some(g) = &grid_dims {
             g.h + pad_bs + pad_be
+        } else if let Some(p) = &wrap_plan {
+            p.h + pad_bs + pad_be
         } else {
             tallest + pad_bs + pad_be
         };
@@ -5420,7 +5448,7 @@ fn solve_root(
             0.0
         };
     let mut gap_from: Option<f64> = None;
-    let total_grow: f64 = if column || stack || grid {
+    let total_grow: f64 = if column || stack || grid || wrap {
         0.0
     } else {
         flow.iter().map(|c| c.grow).sum()
@@ -5429,7 +5457,7 @@ fn solve_root(
     // A row with no growing part justifies its content in the space a minWidth or width leaves.
     let mut x = ox
         + pad_s
-        + if column || stack || total_grow > 0.0 || grid {
+        + if column || stack || total_grow > 0.0 || grid || wrap {
             0.0
         } else {
             axis_offset(&justify, free_w)
@@ -5468,6 +5496,8 @@ fn solve_root(
                 ox + pad_s + g.col_x[col] + axis_offset(&justify, g.col_w[col] - cw),
                 oy + pad_bs + g.row_y[row] + axis_offset(&align, g.row_h[row] - c.h),
             )
+        } else if let Some(p) = &wrap_plan {
+            (ox + pad_s + p.pos[index].0, oy + pad_bs + p.pos[index].1)
         } else if stack {
             // Siblings overlay: each sits in the inner box, `justify` across and `align` down.
             (
@@ -5498,7 +5528,7 @@ fn solve_root(
         };
         let cx0 = if bleed { ox } else { cx0 };
         let ch = c.h;
-        if let Some(from) = gap_from.filter(|_| !stack && !grid) {
+        if let Some(from) = gap_from.filter(|_| !stack && !grid && !wrap) {
             if let Some(token) = m_gap.clone() {
                 let span = if column {
                     (cx0, from, cw, gap)
@@ -7272,6 +7302,61 @@ struct GridTracks {
     row_y: Vec<f64>,
     w: f64,
     h: f64,
+}
+
+/// Where a wrapping row puts each child: top-left offsets inside the inner box, and the size
+/// of all lines. A child goes to the next line when it would end past `inner` (a line always
+/// keeps its first child); with no `inner` everything is one line. `gap` separates children
+/// and lines. `justify` places a line in the inner width and `align` a child in its line.
+struct WrapPlan {
+    pos: Vec<(f64, f64)>,
+    w: f64,
+    h: f64,
+}
+
+fn wrap_flow(
+    sizes: &[(f64, f64)],
+    inner: Option<f64>,
+    min_inner: f64,
+    gap: f64,
+    justify: &str,
+    align: &str,
+) -> WrapPlan {
+    let gap = gap.max(0.0);
+    // Each line: first child index, child count, width, height.
+    let mut lines: Vec<(usize, usize, f64, f64)> = Vec::new();
+    for (i, &(w, h)) in sizes.iter().enumerate() {
+        if let Some(l) = lines.last_mut() {
+            let with = l.2 + gap + w;
+            if inner.is_none_or(|m| with <= m + 1e-6) {
+                l.1 += 1;
+                l.2 = with;
+                l.3 = l.3.max(h);
+                continue;
+            }
+        }
+        lines.push((i, 1, w, h));
+    }
+    let widest = lines.iter().map(|l| l.2).fold(0.0, f64::max);
+    // Lines justify in the width the root has: the fixed inner width, or the widest line
+    // stretched to `minWidth`.
+    let space = inner.unwrap_or(widest).max(min_inner);
+    let mut pos = vec![(0.0, 0.0); sizes.len()];
+    let mut y = 0.0;
+    for &(first, n, lw, lh) in &lines {
+        let mut x = axis_offset(justify, (space - lw).max(0.0));
+        for i in first..first + n {
+            let (w, h) = sizes[i];
+            pos[i] = (x, y + axis_offset(align, lh - h));
+            x += w + gap;
+        }
+        y += lh + gap;
+    }
+    WrapPlan {
+        pos,
+        w: widest,
+        h: if lines.is_empty() { 0.0 } else { y - gap },
+    }
 }
 
 /// A grid root's tracks: `columns` (a whole number from 1 through [`MAX_GRID_COLUMNS`]; any
@@ -11239,6 +11324,291 @@ mod tests {
     }
 
     #[test]
+    fn an_unordinaled_selector_resolves_to_the_record_without_an_ordinal_in_any_file_order() {
+        let mut g = any_of_graph(serde_json::json!({}), serde_json::json!({}));
+        let rel = |index: usize, rf: &str, ordinal: Option<u64>| {
+            let mut raw = serde_json::json!({"$ref": rf, "context": format!("c{index}"),
+                "scope": {"component": "gadget", "property": "color", "part": "box"}});
+            if let Some(n) = ordinal {
+                raw["scope"]["ordinal"] = serde_json::json!(n);
+            }
+            crate::graph::RelationshipRecord {
+                file: PathBuf::from("relationships/gadget.json"),
+                index,
+                uuid: Some(format!("rel-{index}")),
+                raw,
+            }
+        };
+        let recipe = serde_json::json!({
+            "component": "gadget", "root": "box", "sizeScale": {"m": 100},
+            "parts": {"box": {"kind": "box", "props": {
+                "fill": {"relationship": {"property": "color", "part": "box"}}}}}
+        });
+        let fill = |g: &TokenGraph| {
+            let r = RenderRequest {
+                component: "gadget".into(),
+                size: "m".into(),
+                ..Default::default()
+            };
+            let scene = build_scene(g, &recipe, &r).unwrap();
+            assert!(scene.diagnostics.is_empty(), "{:?}", scene.diagnostics);
+            scene.nodes[0].fill.clone().unwrap()
+        };
+        let stops = [rel(0, "checked", Some(1)), rel(1, "checked", Some(2))];
+        let base = rel(2, "plain", None);
+        g.relationships = vec![stops[0].clone(), stops[1].clone(), base.clone()];
+        assert_eq!(fill(&g), "#111111", "stops listed before the base");
+        g.relationships = vec![base, stops[0].clone(), stops[1].clone()];
+        assert_eq!(fill(&g), "#111111", "stops listed after the base");
+    }
+
+    #[test]
+    fn an_ordinal_record_stays_unless_a_base_record_serves_its_options() {
+        let rel = |index: usize, rf: Option<&str>, ordinal: Option<u64>, options: Value| {
+            let mut raw = serde_json::json!({"context": format!("c{index}"),
+                "scope": {"component": "gadget", "property": "color", "part": "box",
+                    "options": options}});
+            if let Some(rf) = rf {
+                raw["$ref"] = serde_json::json!(rf);
+            }
+            if let Some(n) = ordinal {
+                raw["scope"]["ordinal"] = serde_json::json!(n);
+            }
+            crate::graph::RelationshipRecord {
+                file: PathBuf::from("relationships/gadget.json"),
+                index,
+                uuid: Some(format!("rel-{index}")),
+                raw,
+            }
+        };
+        let recipe = serde_json::json!({
+            "component": "gadget", "root": "box", "sizeScale": {"m": 100},
+            "parts": {"box": {"kind": "box", "props": {
+                "fill": {"relationship": {"property": "color", "part": "box"}}}}}
+        });
+        let fill = |records: Vec<crate::graph::RelationshipRecord>| {
+            let mut g = any_of_graph(serde_json::json!({}), serde_json::json!({}));
+            g.relationships = records;
+            let r = RenderRequest {
+                component: "gadget".into(),
+                size: "m".into(),
+                ..Default::default()
+            };
+            let scene = build_scene(&g, &recipe, &r).unwrap();
+            scene.nodes[0].fill.clone()
+        };
+        let none = || serde_json::json!({});
+        let stop = || rel(0, Some("checked"), Some(1), none());
+        // A value-only base record binds no token, so the stop stays the candidate.
+        let valueless = || rel(1, None, None, none());
+        assert_eq!(fill(vec![stop(), valueless()]).as_deref(), Some("#0000ff"));
+        assert_eq!(fill(vec![valueless(), stop()]).as_deref(), Some("#0000ff"));
+        // A base record pinned to an option value the request does not hold serves nothing here.
+        let pinned = || {
+            rel(
+                1,
+                Some("plain"),
+                None,
+                serde_json::json!({"isSelected": true}),
+            )
+        };
+        assert_eq!(fill(vec![stop(), pinned()]).as_deref(), Some("#0000ff"));
+        assert_eq!(fill(vec![pinned(), stop()]).as_deref(), Some("#0000ff"));
+        // A base record that serves every option the stop serves takes its place.
+        let base = || rel(1, Some("plain"), None, none());
+        assert_eq!(fill(vec![stop(), base()]).as_deref(), Some("#111111"));
+        assert_eq!(fill(vec![base(), stop()]).as_deref(), Some("#111111"));
+    }
+
+    #[test]
+    fn a_structured_selector_takes_the_context_of_the_base_record() {
+        let mut g = any_of_graph(serde_json::json!({}), serde_json::json!({}));
+        let rec = |index: usize, ordinal: Option<u64>| {
+            let mut raw = serde_json::json!({"$ref": "plain", "context": format!("c{index}"),
+                "scope": {"component": "gadget", "property": "color", "part": "box"}});
+            if let Some(n) = ordinal {
+                raw["scope"]["ordinal"] = serde_json::json!(n);
+            }
+            crate::graph::RelationshipRecord {
+                file: PathBuf::from("relationships/gadget.json"),
+                index,
+                uuid: None,
+                raw,
+            }
+        };
+        g.relationships = vec![rec(0, Some(1)), rec(1, None)];
+        let recipe = serde_json::json!({"parts": {"box": {"props": {
+            "fill": {"relationship": {"property": "color", "part": "box"}}}}}});
+        let out = with_context_selectors(&recipe, &g, "gadget");
+        assert_eq!(
+            out["parts"]["box"]["props"]["fill"]["relationship"]["context"],
+            "c1"
+        );
+    }
+
+    #[test]
+    fn an_option_pinned_on_a_stop_the_base_does_not_stand_in_for_is_a_used_option() {
+        let mut g = any_of_graph(serde_json::json!({}), serde_json::json!({}));
+        let rec = |index: usize, ordinal: Option<u64>, options: Value| {
+            let mut raw = serde_json::json!({"$ref": "plain", "context": format!("c{index}"),
+                "scope": {"component": "gadget", "property": "color", "part": "box",
+                    "options": options}});
+            if let Some(n) = ordinal {
+                raw["scope"]["ordinal"] = serde_json::json!(n);
+            }
+            crate::graph::RelationshipRecord {
+                file: PathBuf::from("relationships/gadget.json"),
+                index,
+                uuid: None,
+                raw,
+            }
+        };
+        let stop = rec(0, Some(1), serde_json::json!({"isIndeterminate": true}));
+        let base = rec(1, None, serde_json::json!({}));
+        let recipe = serde_json::json!({"parts": {"box": {"props": {
+            "fill": {"relationship": {"property": "color", "part": "box"}}}}}});
+        for records in [vec![stop.clone(), base.clone()], vec![base, stop]] {
+            g.relationships = records;
+            let (used, _) = recipe_options_in(&g, &recipe, "gadget");
+            assert!(used.contains(&"isIndeterminate".to_string()), "{used:?}");
+        }
+    }
+
+    /// The property behind `scope::covers_stop`: wherever a stop can be selected (it matches the
+    /// request's option pins and its states are active), the base that stands in for it can be
+    /// selected too, with the same pin score. Checked on the resolver's own matching over every
+    /// combination of option values, states and item positions, for each base and stop pair.
+    #[test]
+    fn a_base_that_stands_in_for_a_stop_is_selectable_wherever_the_stop_is() {
+        let scopes = [
+            serde_json::json!({}),
+            serde_json::json!({"options": {"k": "a"}}),
+            serde_json::json!({"options": {"k": "b"}}),
+            serde_json::json!({"options": {"k": ["a", "b"]}}),
+            serde_json::json!({"options": {"k": "a", "tone": "x"}}),
+            serde_json::json!({"options": {"state": ["hover"]}}),
+            serde_json::json!({"options": {"state": ["selected", "hover"]}}),
+            serde_json::json!({"options": {"state": ["hover", "selected"], "k": "a"}}),
+            serde_json::json!({"options": {"anyOf": [{"k": "a"}, {"k": "b"}]}}),
+            serde_json::json!({"itemPosition": "first"}),
+            serde_json::json!({"itemPosition": "last"}),
+            serde_json::json!({"itemPosition": "first", "options": {"k": "a"}}),
+        ];
+        let candidates = |scope: &Value| {
+            let full = serde_json::json!({"component": "c", "property": "p", "part": "x"});
+            let mut scope = scope.clone();
+            for (k, v) in full.as_object().unwrap() {
+                scope[k] = v.clone();
+            }
+            let list: Vec<Value> = scope_variants(Some(&scope), &["k", "tone"], &[])
+                .into_iter()
+                .map(|(options, states)| {
+                    let mut c = serde_json::json!({"value": "v", "token": "t", "states": states});
+                    if let Some(o) = options {
+                        c["options"] = o;
+                    }
+                    c
+                })
+                .collect();
+            list
+        };
+        let record = |scope: &Value, ordinal: Option<u64>| {
+            let mut r = serde_json::json!({"$ref": "t", "scope": scope});
+            r["scope"]["component"] = "c".into();
+            r["scope"]["property"] = "p".into();
+            r["scope"]["part"] = "x".into();
+            if let Some(n) = ordinal {
+                r["scope"]["ordinal"] = serde_json::json!(n);
+            }
+            r
+        };
+        let mut covering = 0;
+        for base in &scopes {
+            for stop in &scopes {
+                if !crate::scope::covers_stop(&record(base, None), &record(stop, Some(1))) {
+                    continue;
+                }
+                covering += 1;
+                let (bc, sc) = (candidates(base), candidates(stop));
+                for k in [None, Some("a"), Some("b"), Some("c")] {
+                    for tone in [None, Some("x"), Some("y")] {
+                        for states in [
+                            vec![],
+                            vec!["hover"],
+                            vec!["selected"],
+                            vec!["hover", "selected"],
+                        ] {
+                            for position in [None, Some("first"), Some("last")] {
+                                let mut r = req(&states);
+                                for (n, v) in [("k", k), ("tone", tone)] {
+                                    if let Some(v) = v {
+                                        r.options.insert(n.into(), Value::String(v.into()));
+                                    }
+                                }
+                                let defaults = HashMap::new();
+                                let mut cx = Ctx {
+                                    req: &r,
+                                    option_defaults: &defaults,
+                                    implies: &Value::Null,
+                                    position,
+                                    diags: Vec::new(),
+                                };
+                                let active = cx.active_states();
+                                let reachable = |cx: &Ctx, list: &[Value]| {
+                                    list.iter().any(|c| {
+                                        let when = c
+                                            .get("options")
+                                            .map(|o| serde_json::json!({"options": o}));
+                                        cx.when_score(when.as_ref()).is_some()
+                                            && c["states"].as_array().unwrap().iter().all(|s| {
+                                                active
+                                                    .iter()
+                                                    .any(|a| Some(a.as_str()) == s.as_str())
+                                            })
+                                    })
+                                };
+                                let score = |cx: &Ctx, list: &[Value]| -> Vec<usize> {
+                                    let mut v: Vec<usize> = list
+                                        .iter()
+                                        .filter_map(|c| {
+                                            let when = c
+                                                .get("options")
+                                                .map(|o| serde_json::json!({"options": o}));
+                                            cx.when_score(when.as_ref())
+                                        })
+                                        .collect();
+                                    v.sort();
+                                    v
+                                };
+                                let ctx = format!(
+                                    "{base} / {stop} at {k:?} {tone:?} {states:?} {position:?}"
+                                );
+                                if reachable(&cx, &sc) {
+                                    assert!(reachable(&cx, &bc), "stop reachable, base not: {ctx}");
+                                }
+                                let (bs, ss) = (score(&cx, &bc), score(&cx, &sc));
+                                assert!(ss.iter().all(|x| bs.contains(x)), "pin scores: {ctx}");
+                                // The resolver agrees: a stop that matches, and a base that matches.
+                                let one = |cx: &mut Ctx, list: &[Value]| {
+                                    cx.resolve_candidates(&serde_json::json!({"candidates": list}))
+                                        .is_some()
+                                };
+                                if one(&mut cx, &sc) {
+                                    assert!(one(&mut cx, &bc), "resolver: {ctx}");
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert!(
+            covering > scopes.len(),
+            "the table must contain covering pairs: {covering}"
+        );
+    }
+
+    #[test]
     fn a_state_any_of_applies_for_each_member() {
         let g = any_of_graph(
             serde_json::json!({"state": ["default"]}),
@@ -14164,6 +14534,255 @@ mod tests {
         serde_json::json!({ "value": v })
     }
 
+    fn wrap_row_recipe(cells: &[(f64, f64)], props: Value) -> Value {
+        let mut p = serde_json::json!({ "direction": { "value": "wrap" } });
+        p.as_object_mut()
+            .unwrap()
+            .extend(props.as_object().unwrap().clone());
+        grid_recipe(cells, p)
+    }
+
+    fn wrap_row_scene(cells: &[(f64, f64)], props: Value) -> Scene {
+        let recipe = wrap_row_recipe(cells, props);
+        let mut s = nest_scene(&nest_graph(&[]), &recipe, "m", &[], &[]).unwrap();
+        s.diagnostics.retain(|d| !d.contains("columns"));
+        s
+    }
+
+    fn wrap_row_at(s: &Scene) -> Vec<(f64, f64)> {
+        (0..s.nodes.len() - 1)
+            .map(|i| {
+                let n = part(s, &format!("c{i}")).unwrap();
+                (n.x - s.nodes[0].x, n.y - s.nodes[0].y)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_wrapping_row_breaks_lines_at_the_width_with_the_gap_on_both_axes() {
+        // Inner width 50: 20 + 4 + 20 = 44 fits, a third (68) does not; line height is the
+        // tallest child (12).
+        let s = wrap_row_scene(
+            &[
+                (20.0, 10.0),
+                (20.0, 12.0),
+                (20.0, 10.0),
+                (24.0, 10.0),
+                (20.0, 8.0),
+            ],
+            serde_json::json!({ "width": lit_num(50.0), "gap": lit_num(4.0),
+                "justify": { "value": "start" }, "align": { "value": "start" } }),
+        );
+        assert_eq!(
+            wrap_row_at(&s),
+            vec![
+                (0.0, 0.0),
+                (24.0, 0.0),
+                (0.0, 16.0),
+                (24.0, 16.0),
+                (0.0, 30.0)
+            ]
+        );
+        assert_eq!((s.nodes[0].w, s.nodes[0].h), (50.0, 38.0));
+        assert!(s.diagnostics.is_empty(), "{:?}", s.diagnostics);
+    }
+
+    fn start() -> Value {
+        serde_json::json!({ "justify": { "value": "start" }, "align": { "value": "start" } })
+    }
+
+    fn merged(mut base: Value, extra: Value) -> Value {
+        base.as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        base
+    }
+
+    #[test]
+    fn a_larger_min_width_is_the_width_lines_break_against() {
+        let props = merged(
+            start(),
+            serde_json::json!({ "width": lit_num(30.0), "minWidth": lit_num(50.0),
+                "gap": lit_num(4.0) }),
+        );
+        let s = wrap_row_scene(&[(20.0, 10.0), (20.0, 10.0)], props);
+        assert_eq!(wrap_row_at(&s), vec![(0.0, 0.0), (24.0, 0.0)]);
+        assert_eq!(s.nodes[0].w, 50.0);
+    }
+
+    #[test]
+    fn a_min_width_without_a_width_is_the_space_lines_justify_in_and_never_breaks_them() {
+        let props = serde_json::json!({ "minWidth": lit_num(80.0), "gap": lit_num(4.0),
+            "justify": { "value": "end" }, "align": { "value": "start" } });
+        let s = wrap_row_scene(&[(20.0, 10.0), (20.0, 10.0)], props.clone());
+        assert_eq!(wrap_row_at(&s), vec![(36.0, 0.0), (60.0, 0.0)]);
+        // Content wider than the minWidth hugs on one line: the row does not break.
+        let s = wrap_row_scene(&[(40.0, 10.0), (40.0, 10.0), (40.0, 10.0)], props);
+        assert_eq!(wrap_row_at(&s)[2].1, 0.0);
+        assert_eq!(s.nodes[0].w, 128.0);
+    }
+
+    #[test]
+    fn center_and_end_justify_never_push_an_oversized_line_to_a_negative_offset() {
+        for j in ["center", "end"] {
+            let props = merged(
+                serde_json::json!({ "width": lit_num(50.0), "justify": { "value": j } }),
+                serde_json::json!({ "align": { "value": "start" } }),
+            );
+            let s = wrap_row_scene(&[(80.0, 10.0)], props);
+            assert_eq!(wrap_row_at(&s), vec![(0.0, 0.0)], "{j}");
+        }
+    }
+
+    #[test]
+    fn grow_is_ignored_in_a_wrapping_row() {
+        let mut r = wrap_row_recipe(
+            &[(20.0, 10.0), (20.0, 10.0)],
+            merged(start(), serde_json::json!({ "width": lit_num(100.0) })),
+        );
+        r["parts"]["c0"]["props"]["grow"] = serde_json::json!({ "value": true });
+        let s = nest_scene(&nest_graph(&[]), &r, "m", &[], &[]).unwrap();
+        assert_eq!(part(&s, "c0").unwrap().w, 20.0);
+        assert_eq!(wrap_row_at(&s), vec![(0.0, 0.0), (20.0, 0.0)]);
+    }
+
+    #[test]
+    fn a_min_height_is_a_floor_and_does_not_pad_the_lines() {
+        let props = merged(start(), serde_json::json!({ "minHeight": lit_num(100.0) }));
+        let s = wrap_row_scene(&[(20.0, 10.0)], props);
+        assert_eq!(s.nodes[0].h, 100.0);
+        assert_eq!(wrap_row_at(&s), vec![(0.0, 0.0)]);
+    }
+
+    #[test]
+    fn a_wrapped_text_part_breaks_against_the_full_inner_width() {
+        let label = "alpha beta gamma delta";
+        let lines = |width: Option<f64>, direction: &str| {
+            let (g, _) = load();
+            let mut recipe = wrap_recipe(Some("wrap"));
+            recipe["parts"]["r"]["props"]["direction"] = serde_json::json!({ "value": direction });
+            let mut r = req(&[]);
+            r.width = width;
+            r.label = label.into();
+            let s = build_scene(&g, &recipe, &r).unwrap();
+            s.nodes.iter().filter(|n| n.kind == "text").count()
+        };
+        let one = wrap_scene(Some("wrap"), None, label)
+            .nodes
+            .iter()
+            .find(|n| n.kind == "text")
+            .unwrap()
+            .w;
+        // Inner width = the label's own width: the icon and gap no longer share the line in a
+        // wrapping row, so the label stays whole; a row makes room for them and breaks it.
+        assert_eq!(lines(Some(one + 12.0), "wrap"), 1);
+        assert!(lines(Some(one + 12.0), "row") >= 2);
+    }
+
+    #[test]
+    fn a_wrapping_row_does_not_derive_an_aspect_ratio_height() {
+        let mut r = wrap_row_recipe(
+            &[(20.0, 10.0)],
+            merged(start(), serde_json::json!({ "width": lit_num(50.0) })),
+        );
+        r["parts"]["c0"]["props"]
+            .as_object_mut()
+            .unwrap()
+            .remove("height");
+        r["parts"]["c0"]["props"]["aspectRatio"] = serde_json::json!({ "value": 4.0 });
+        let s = nest_scene(&nest_graph(&[]), &r, "m", &[], &[]).unwrap();
+        assert_eq!(part(&s, "c0").unwrap().h, 0.0);
+        assert!(s.diagnostics.iter().any(|d| d.contains("aspectRatio")));
+    }
+
+    #[test]
+    fn a_negative_gap_is_taken_as_0_with_a_diagnostic_and_empty_rows_are_empty() {
+        let s = wrap_row_scene(
+            &[(20.0, 10.0), (20.0, 10.0)],
+            merged(start(), serde_json::json!({ "gap": lit_num(-5.0) })),
+        );
+        assert_eq!(wrap_row_at(&s), vec![(0.0, 0.0), (20.0, 0.0)]);
+        assert!(s
+            .diagnostics
+            .iter()
+            .any(|d| d.contains("gap -5 is negative")));
+        let s = wrap_row_scene(
+            &[],
+            merged(start(), serde_json::json!({ "width": lit_num(40.0) })),
+        );
+        assert_eq!((s.nodes[0].w, s.nodes[0].h), (40.0, 0.0));
+        let s = wrap_row_scene(&[(20.0, 10.0)], start());
+        assert_eq!((s.nodes[0].w, s.nodes[0].h), (20.0, 10.0));
+    }
+
+    #[test]
+    fn a_wrap_direction_on_a_nested_box_falls_back_to_a_row_with_a_diagnostic() {
+        let mut r = wrap_row_recipe(&[(10.0, 10.0)], start());
+        r["parts"]["r"]["children"] = serde_json::json!(["row"]);
+        r["parts"]["r"]["props"]["direction"] = serde_json::json!({ "value": "column" });
+        r["parts"]["row"] = serde_json::json!({ "kind": "box", "children": ["c0"],
+            "props": { "direction": { "value": "wrap" } } });
+        let s = nest_scene(&nest_graph(&[]), &r, "m", &[], &[]).unwrap();
+        assert!(
+            s.diagnostics
+                .iter()
+                .any(|d| d.contains("direction 'wrap' is not one of row")),
+            "{:?}",
+            s.diagnostics
+        );
+    }
+
+    #[test]
+    fn the_gap_counts_toward_the_line_and_an_exact_fit_stays() {
+        let props = serde_json::json!({ "width": lit_num(50.0), "gap": lit_num(4.0),
+            "justify": { "value": "start" }, "align": { "value": "start" } });
+        // 20 + 4 + 26 = 50 fits exactly; the next 10 would end at 64.
+        let s = wrap_row_scene(&[(20.0, 10.0), (26.0, 10.0), (10.0, 10.0)], props.clone());
+        assert_eq!(wrap_row_at(&s), vec![(0.0, 0.0), (24.0, 0.0), (0.0, 14.0)]);
+        // Without the gap, 20 + 20 + 10 = 50 would fit: with it, 58 does not.
+        let s = wrap_row_scene(&[(20.0, 10.0), (20.0, 10.0), (10.0, 10.0)], props);
+        assert_eq!(wrap_row_at(&s)[2], (0.0, 14.0));
+    }
+
+    #[test]
+    fn a_wrapping_row_without_a_width_hugs_one_line() {
+        let s = wrap_row_scene(
+            &[(20.0, 10.0), (20.0, 10.0), (20.0, 10.0)],
+            serde_json::json!({ "gap": lit_num(4.0), "justify": { "value": "start" } }),
+        );
+        assert_eq!(s.nodes[0].w, 68.0);
+        assert_eq!(s.nodes[0].h, 10.0);
+    }
+
+    #[test]
+    fn a_wrapping_row_aligns_children_in_their_line_and_pads_the_root() {
+        let s = wrap_row_scene(
+            &[(20.0, 10.0), (20.0, 20.0), (40.0, 10.0)],
+            serde_json::json!({ "width": lit_num(54.0), "paddingInlineStart": lit_num(2.0),
+                "paddingBlockStart": lit_num(3.0), "paddingBlockEnd": lit_num(3.0),
+                "justify": { "value": "end" }, "align": { "value": "center" } }),
+        );
+        // Inner width 52. Line 1 holds the first two (40 wide, 20 high), line 2 the third
+        // (40 wide, 10 high): `end` puts each at x = 2 + 52 - 40, and `center` drops the
+        // shorter first child 5 into its line.
+        assert_eq!(
+            wrap_row_at(&s),
+            vec![(14.0, 8.0), (34.0, 3.0), (14.0, 23.0)]
+        );
+        assert_eq!(s.nodes[0].h, 36.0);
+    }
+
+    #[test]
+    fn an_oversized_child_keeps_its_own_line_and_the_scene_says_it_overflows() {
+        let s = wrap_row_scene(
+            &[(10.0, 10.0), (80.0, 10.0), (10.0, 10.0)],
+            serde_json::json!({ "width": lit_num(50.0), "gap": lit_num(2.0),
+                "justify": { "value": "start" }, "align": { "value": "start" } }),
+        );
+        assert_eq!(wrap_row_at(&s), vec![(0.0, 0.0), (0.0, 12.0), (0.0, 24.0)]);
+        assert!(s.diagnostics.iter().any(|d| d.contains("overflows")));
+    }
+
     #[test]
     fn a_grid_fills_cells_row_major_with_the_column_count_and_gaps() {
         let s = grid_scene(
@@ -14871,5 +15490,28 @@ mod tests {
         // Every side listed is the plain border, with no style on the node.
         let s = banded_scene(serde_json::json!({ "strokeSides": { "value": "all" } }));
         assert!(part(&s, "day-1.band").unwrap().stroke_style.is_none());
+    }
+
+    #[test]
+    fn interaction_precedence_reads_the_graph_registry() {
+        let precedence = |g: &TokenGraph| {
+            let (lookup, req) = (Lookup::default(), RenderRequest::default());
+            let cx = CompileCx {
+                graph: g,
+                lookup: &lookup,
+                req: &req,
+                size_index: String::new(),
+                scoped: &[],
+                stack: &[],
+            };
+            cx.interaction_precedence(&["zzz-extra-state".to_string()])
+        };
+        let mut g = TokenGraph::default();
+        assert!(precedence(&g).is_empty());
+        g.set_registry(crate::registry::test_registry_with(
+            "states",
+            serde_json::json!({"id": "zzz-extra-state", "precedence": 77}),
+        ));
+        assert_eq!(precedence(&g), [77]);
     }
 }

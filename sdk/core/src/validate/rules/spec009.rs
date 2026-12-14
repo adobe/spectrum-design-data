@@ -259,4 +259,72 @@ mod tests {
         let diags = diagnostics_for_rule(&g, "SPEC-009");
         assert_eq!(diags.len(), 2);
     }
+
+    #[test]
+    fn rules_read_the_graph_registry_not_the_embedded_one() {
+        let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../packages/design-data/registry/states.json");
+        let mut states: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        states["values"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"id": "zzz-extra-state"}));
+        let text = states.to_string();
+        let registry = crate::registry::RegistryData::from_sources(&|stem| {
+            (stem == "states").then(|| text.clone())
+        });
+
+        let pairs = || {
+            vec![(
+                "t".into(),
+                PathBuf::from("a.tokens.json"),
+                json!({"name": {"property": "color", "state": ["zzz-extra-state"]}, "value": "#fff"}),
+            )]
+        };
+        let embedded_graph = TokenGraph::from_pairs(pairs());
+        assert_eq!(diagnostics_for_rule(&embedded_graph, "SPEC-009").len(), 1);
+
+        let mut graph = TokenGraph::from_pairs(pairs());
+        graph.set_registry(std::sync::Arc::new(registry));
+        assert!(diagnostics_for_rule(&graph, "SPEC-009").is_empty());
+    }
+
+    #[test]
+    fn a_state_the_manifest_adds_to_the_registry_does_not_warn() {
+        let token = || {
+            vec![(
+                "t".to_string(),
+                PathBuf::from("a.tokens.json"),
+                json!({"name": {"property": "color", "state": ["long-pressed"]}, "value": "#fff"}),
+            )]
+        };
+        let mut plain = TokenGraph::from_pairs(token());
+        plain.apply_platform_manifest(&json!({})).unwrap();
+        assert_eq!(diagnostics_for_rule(&plain, "SPEC-009").len(), 1);
+
+        let mut g = TokenGraph::from_pairs(token());
+        g.apply_platform_manifest(&json!({"extensions": {"registry": {"states": [
+            {"id": "long-pressed", "label": "Long pressed"}
+        ]}}}))
+        .unwrap();
+        assert!(diagnostics_for_rule(&g, "SPEC-009").is_empty());
+    }
+
+    #[test]
+    fn inline_terms_for_a_registry_with_data_are_applied_or_refused_when_malformed() {
+        let mut g = TokenGraph::from_pairs(vec![]);
+        g.apply_platform_manifest(&json!({"extensions": {"registry": {
+            "behavior-exemptions": [{"id": "x", "label": "X", "reason": "static-text"}]
+        }}}))
+        .unwrap();
+        assert_eq!(g.registry().behavior_exemption("x"), Some("static-text"));
+        let e = TokenGraph::from_pairs(vec![])
+            .apply_platform_manifest(&json!({"extensions": {"registry": {
+                "facets": [{"id": "x", "label": "X"}]
+            }}}))
+            .unwrap_err()
+            .to_string();
+        assert!(e.contains("registry \"facets\": facet 'x' needs"), "{e}");
+    }
 }

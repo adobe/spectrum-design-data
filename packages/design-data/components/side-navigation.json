@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/side-navigation.json",
   "specVersion": "1.0.0-draft",
   "name": "side-navigation",
+  "uuid": "e27b2ec4-bba3-4121-b0c8-0028b01cbb50",
   "displayName": "Side navigation",
   "description": "Side navigation lets users navigate the entire content of a product or a section. These can be used for a single level or a multi-level navigation.",
   "meta": {

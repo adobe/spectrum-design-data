@@ -13,6 +13,13 @@
     }
   ],
   "$defs": {
+    "extensions": {
+      "type": "object",
+      "description": "Optional namespaced vendor data (DTCG $extensions convention). Keys are reverse-DNS namespaces. Validators, renderers, resolvers and exporters ignore it; it round-trips untouched. See spec/dataset-layout.md#record-extensions.",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)+$"
+      }
+    },
     "tokenTypeSchema": {
       "type": "string",
       "enum": [
@@ -135,6 +142,10 @@
           "type": "string",
           "description": "Mode set: platform density scale (e.g. desktop, mobile)."
         },
+        "scaleIndex": {
+          "type": "integer",
+          "description": "Semantic: numeric scale index appended at the end of the serialized name (e.g. 100, 200, 900). An integer, never its decimal text."
+        },
         "contrast": {
           "type": "string",
           "description": "Mode set: contrast level (e.g. regular, high)."
@@ -249,6 +260,9 @@
         "lifecycle": {
           "$ref": "#/$defs/lifecycle"
         },
+        "$extensions": {
+          "$ref": "#/$defs/extensions"
+        },
         "private": {
           "type": "boolean"
         },
@@ -325,6 +339,9 @@
         },
         "lifecycle": {
           "$ref": "#/$defs/lifecycle"
+        },
+        "$extensions": {
+          "$ref": "#/$defs/extensions"
         },
         "private": {
           "type": "boolean"

@@ -34,6 +34,7 @@ A component declaration **MUST** contain:
 | Field             | Type    | Description                                                                                                                                |
 | ----------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `specVersion`     | string  | Declares which spec version this document targets. Currently `"1.0.0-draft"`; future stable releases will accept their own version string. |
+| `uuid`            | string  | Optional stable identity (uuid). `name` stays the lookup key; the uuid survives a rename. Tools **MUST** preserve it on rewrite.           |
 | `description`     | string  | Plain-text description of the component's purpose.                                                                                         |
 | `implementations` | array   | Known platform implementations — see [Implementations](#implementations).                                                                  |
 | `subcomponent`    | boolean | `true` when the component exists only inside another component — see [Sub-components](#sub-components).                                    |

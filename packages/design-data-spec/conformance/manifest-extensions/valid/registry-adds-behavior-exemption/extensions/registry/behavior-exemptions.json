@@ -1,0 +1,5 @@
+{
+  "values": [
+    { "id": "my-banner", "label": "My banner", "reason": "static-text" }
+  ]
+}

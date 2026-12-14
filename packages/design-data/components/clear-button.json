@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/clear-button.json",
   "specVersion": "1.0.0-draft",
   "name": "clear-button",
+  "uuid": "0d979c75-9b4a-4a47-a39b-6112cdd6009d",
   "displayName": "Clear button",
   "description": "An icon-only button inside another component that clears or removes its value, such as the remove control on a tag or the clear control in a search field.",
   "meta": {

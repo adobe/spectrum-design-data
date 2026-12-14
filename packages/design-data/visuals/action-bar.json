@@ -1,0 +1,193 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/component-visual.schema.json",
+  "specVersion": "1.0.0-draft",
+  "component": "action-bar",
+  "root": "container",
+  "sizeScale": {
+    "m": 100
+  },
+  "parts": {
+    "container": {
+      "kind": "box",
+      "children": ["content", "action-group"],
+      "props": {
+        "direction": {
+          "value": "row"
+        },
+        "align": {
+          "value": "center"
+        },
+        "height": {
+          "token": {
+            "structure": "banner",
+            "property": "height"
+          }
+        },
+        "paddingInlineStart": {
+          "relationship": {
+            "property": "padding-horizontal",
+            "part": "container"
+          }
+        },
+        "paddingInlineEnd": {
+          "relationship": {
+            "property": "padding-horizontal",
+            "part": "container"
+          }
+        },
+        "cornerRadius": {
+          "relationship": {
+            "property": "corner-radius",
+            "part": "container"
+          }
+        },
+        "fill": [
+          {
+            "when": {
+              "options": {
+                "isEmphasized": false
+              }
+            },
+            "token": {
+              "property": "color",
+              "variant": "elevated",
+              "object": "background"
+            }
+          }
+        ],
+        "shadow": {
+          "shadow": [
+            {
+              "x": {
+                "relationship": {
+                  "property": "x",
+                  "part": "container"
+                }
+              },
+              "y": {
+                "relationship": {
+                  "property": "y",
+                  "part": "container"
+                }
+              },
+              "blur": {
+                "relationship": {
+                  "property": "blur",
+                  "part": "container"
+                }
+              },
+              "color": {
+                "relationship": {
+                  "property": "color",
+                  "part": "container",
+                  "attribute": "shadow"
+                }
+              }
+            }
+          ]
+        },
+        "paddingBlockStart": {
+          "relationship": {
+            "property": "padding-vertical",
+            "part": "container"
+          }
+        },
+        "paddingBlockEnd": {
+          "relationship": {
+            "property": "padding-vertical",
+            "part": "container"
+          }
+        },
+        "gap": {
+          "relationship": {
+            "property": "space-between",
+            "between": {
+              "from": "item-counter",
+              "to": "action-group"
+            }
+          }
+        },
+        "minWidth": {
+          "relationship": {
+            "property": "minimum-width",
+            "part": "container"
+          }
+        }
+      }
+    },
+    "close-button": {
+      "kind": "component",
+      "sizeMap": {
+        "m": "m"
+      }
+    },
+    "item-counter": {
+      "kind": "text",
+      "text": {
+        "option": "text"
+      },
+      "props": {
+        "lineHeight": {
+          "relationship": {
+            "property": "line-height",
+            "part": "item-counter"
+          }
+        },
+        "fontSize": {
+          "relationship": {
+            "property": "font-size",
+            "part": "item-counter"
+          }
+        },
+        "color": {
+          "token": {
+            "legacyKey": "neutral-content-color-default"
+          }
+        },
+        "fontWeight": {
+          "token": {
+            "legacyKey": "medium-font-weight"
+          }
+        }
+      }
+    },
+    "action-group": {
+      "kind": "slot",
+      "sizeMap": {
+        "m": "m"
+      },
+      "props": {
+        "direction": {
+          "value": "row"
+        },
+        "gap": {
+          "token": {
+            "property": "spacing",
+            "scaleIndex": 100
+          }
+        }
+      }
+    },
+    "content": {
+      "kind": "box",
+      "children": ["close-button", "item-counter"],
+      "props": {
+        "direction": {
+          "value": "row"
+        },
+        "align": {
+          "value": "center"
+        },
+        "gap": {
+          "relationship": {
+            "property": "space-between",
+            "between": {
+              "from": "close-button",
+              "to": "item-counter"
+            }
+          }
+        }
+      }
+    }
+  }
+}
