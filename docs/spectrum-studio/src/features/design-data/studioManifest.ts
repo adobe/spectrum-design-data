@@ -50,12 +50,28 @@ export interface WithheldRow {
 
 export type OverrideSource = "generated" | "manual" | "intentional";
 
+/**
+ * Where a Studio value comes from: a formula as generated, a person's edit
+ * on top of a formula value, or a person's value with no formula behind it.
+ */
+export type Provenance = "formula" | "manual-override" | "manual";
+
+export function classifyProvenance(
+  hasFormula: boolean,
+  handEdited: boolean,
+): Provenance {
+  if (!hasFormula) return "manual";
+  return handEdited ? "manual-override" : "formula";
+}
+
 export interface StudioManifestReport {
   manifest: StudioManifest;
   /** Differing rows that cannot be written as an override yet. */
   withheld: WithheldRow[];
   /** Exported overrides by where the value came from. */
   exported: Record<OverrideSource, number>;
+  /** Every Studio color and opacity row (exported or not) by provenance. */
+  provenance: Record<Provenance, number>;
   /** Exported overrides within design-data's tolerance (target IDs). */
   nearMisses: string[];
   /** Intentional concepts that matched no exportable row. */
@@ -129,8 +145,15 @@ export function buildStudioManifest(
   const nearMisses = new Set<string>();
   const withheld: WithheldRow[] = [];
   const used = new Set<string>();
+  const provenance: Record<Provenance, number> = {
+    formula: 0,
+    "manual-override": 0,
+    manual: 0,
+  };
   for (const concept of concepts)
     for (const row of concept.rows) {
+      // Color and opacity rows all come from Studio's color formulas.
+      if (row.app) provenance[classifyProvenance(true, handEdited(row))] += 1;
       if (row.verdict === "pass") continue;
       const conceptId = row.app?.conceptId;
       const edited = handEdited(row);
@@ -209,6 +232,7 @@ export function buildStudioManifest(
         byText(JSON.stringify(a.context), JSON.stringify(b.context)),
     ),
     exported,
+    provenance,
     nearMisses: [...nearMisses].sort(byText),
     unusedIntentional: Object.keys(intentional.concepts)
       .filter((id) => !used.has(id))

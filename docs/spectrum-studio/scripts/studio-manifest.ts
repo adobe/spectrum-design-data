@@ -151,6 +151,15 @@ console.log(
       : ""
   }.`,
 );
+const studioRows = Object.values(report.provenance).reduce(
+  (sum, count) => sum + count,
+  0,
+);
+const share = (count: number) =>
+  studioRows ? `${((count / studioRows) * 100).toFixed(1)}%` : "0%";
+console.log(
+  `Provenance of ${studioRows} Studio color and opacity rows: formula ${share(report.provenance.formula)}, manual override ${share(report.provenance["manual-override"])}, manual ${share(report.provenance.manual)}.`,
+);
 if (values.verbose)
   for (const row of report.withheld)
     console.log(

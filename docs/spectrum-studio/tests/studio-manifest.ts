@@ -5,6 +5,7 @@ import type { AnalysisRecord } from "../src/features/design-data/comparison";
 import { normalizedOpacity } from "../src/features/design-data/colorOpacityAssessment";
 import {
   buildStudioManifest,
+  classifyProvenance,
   designDataColor,
   designDataOpacity,
   manifestText,
@@ -251,6 +252,31 @@ assert.throws(() =>
   parseIntentionalDivergence({ schemaVersion: 1, concepts: { a: {} } }),
 );
 assert.equal(designDataColor("rgba(0, 0, 0, 0.5)"), "rgba(0, 0, 0, 0.5)");
+
+// Provenance: formula output, a hand edit on top of a formula, or a value with no formula.
+assert.equal(classifyProvenance(true, false), "formula");
+assert.equal(classifyProvenance(true, true), "manual-override");
+assert.equal(classifyProvenance(false, true), "manual");
+{
+  const report = buildStudioManifest(
+    [
+      concept([
+        row("pass", "rgb(0, 0, 255)", "rgb(0, 0, 255)", { identity: "p-1" }),
+        row("fail", "rgb(1, 2, 3)", "rgb(0, 0, 255)", {
+          identity: "p-2",
+          app: { overrides: { generatedValue: "rgb(0, 0, 255)" } },
+        }),
+      ]),
+    ],
+    { schemaVersion: 1, concepts: {} },
+    version,
+  );
+  assert.deepEqual(report.provenance, {
+    formula: 1,
+    "manual-override": 1,
+    manual: 0,
+  });
+}
 
 // Reading the manifest back: a changed value becomes a Studio hand edit.
 {
