@@ -134,3 +134,62 @@ fn redundant_drifted_and_duplicate_entries_warn_and_do_not_fail() {
         run(dir.path(), &["platform", "doctor"]).stdout(contains("warn canonical"));
     }
 }
+
+fn registry_project(label: &str) -> tempfile::TempDir {
+    let term = |l: &str| json!({"values": [{"id": "long-pressed", "label": l, "precedence": 77}]});
+    project(
+        json!({}),
+        &[
+            ("extensions/registry/states.json", term(label)),
+            (
+                "peer/manifest.json",
+                json!({"specVersion": "1.0.0-draft", "foundationVersion": "1.0.0",
+                    "platform": "other"}),
+            ),
+            ("peer/extensions/registry/states.json", term("Long pressed")),
+        ],
+    )
+}
+
+#[test]
+fn a_peer_with_different_registry_content_is_an_error() {
+    let dir = registry_project("Held");
+    run(
+        dir.path(),
+        &["validate-manifest", "--peer", "peer/manifest.json"],
+    )
+    .code(1)
+    .stderr(contains("MANIFEST-009 (validate-manifest)"))
+    .stderr(contains("with different content"));
+    run(dir.path(), &["validate-manifest"])
+        .success()
+        .stdout(contains("is valid"));
+}
+
+#[test]
+fn a_peer_with_identical_registry_content_is_reported_as_an_info() {
+    let dir = registry_project("Long pressed");
+    run(
+        dir.path(),
+        &["validate-manifest", "--peer", "peer/manifest.json"],
+    )
+    .success()
+    .stderr(contains("note: MANIFEST-009 (validate-manifest)"))
+    .stderr(contains("a candidate to share"));
+    let out = run(
+        dir.path(),
+        &[
+            "validate-manifest",
+            "--peer",
+            "peer/manifest.json",
+            "--format",
+            "json",
+        ],
+    )
+    .success()
+    .get_output()
+    .stdout
+    .clone();
+    let v: Value = serde_json::from_slice(&out).unwrap();
+    assert_eq!(v["infos"].as_array().unwrap().len(), 1, "{v}");
+}

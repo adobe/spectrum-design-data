@@ -656,7 +656,7 @@ impl ValidationRule for Rule009 {
                             path,
                             Some(id),
                             format!(
-                                "registry term '{id}' in {name} is also owned, with the same                                  content, by {label}: a candidate to share"
+                                "registry term '{id}' in {name} is also owned, with the same content, by {label}: a candidate to share"
                             ),
                         ));
                     } else {
@@ -712,7 +712,7 @@ impl ValidationRule for Rule015 {
                     format!("/extensions/registry/{name}/{}", skip.index),
                     Some(&skip.id),
                     format!(
-                        "registry term '{}' in {name} is skipped whole: '{}' is already held by                          {by}, and the first record wins",
+                        "registry term '{}' in {name} is skipped whole: '{}' is already held by {by}, and the first record wins",
                         skip.id, skip.name
                     ),
                 ));
@@ -852,6 +852,38 @@ mod tests {
                 .collect();
             assert_eq!(found(&dir), want, "{}", dir.display());
         }
+    }
+
+    fn messages(case: &str) -> Vec<String> {
+        let (g, m) = load(&root().join(case));
+        canonical_diagnostics(&g, &m)
+            .into_iter()
+            .map(|d| d.message)
+            .collect()
+    }
+
+    #[test]
+    fn registry_term_messages_are_exact() {
+        assert_eq!(
+            messages("invalid/registry-term-skipped-foundation"),
+            ["registry term 'hover' in states is skipped whole: 'hover' is already held by the foundation registry, and the first record wins"]
+        );
+        assert_eq!(
+            messages("invalid/registry-term-skipped-duplicate"),
+            ["registry term 'long-pressed' in states is skipped whole: 'long-pressed' is already held by an earlier term of this manifest, and the first record wins"]
+        );
+        assert_eq!(
+            messages("invalid/registry-term-skipped-alias"),
+            ["registry term 'x-b' in states is skipped whole: 'hover' is already held by the foundation registry, and the first record wins"]
+        );
+        assert_eq!(
+            messages("invalid/registry-term-conflict"),
+            ["registry term 'long-pressed' in states is also owned by other with different content; a move or promote cannot choose between them"]
+        );
+        assert_eq!(
+            messages("invalid/registry-term-shared"),
+            ["registry term 'long-pressed' in states is also owned, with the same content, by other: a candidate to share"]
+        );
     }
 
     #[test]

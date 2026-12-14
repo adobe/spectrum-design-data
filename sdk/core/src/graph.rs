@@ -354,7 +354,7 @@ pub struct TokenGraph {
 }
 
 impl TokenGraph {
-    /// The registry vocabulary this graph validates against (the embedded copy by default).
+    /// The other manifests `MANIFEST-009` compares registry terms against; empty unless set.
     pub fn peer_manifests(&self) -> &[serde_json::Value] {
         &self.peer_manifests
     }
@@ -366,6 +366,7 @@ impl TokenGraph {
         self
     }
 
+    /// The registry vocabulary this graph validates against (the embedded copy by default).
     pub fn registry(&self) -> &RegistryData {
         &self.registry.0
     }

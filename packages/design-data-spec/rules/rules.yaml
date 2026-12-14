@@ -2188,7 +2188,7 @@ rules:
       compared.
     assert: >
       A registry term id MUST NOT be owned with different content by two manifests.
-    message: "registry term '{id}' in {registry} is also owned by {peer} with different content"
+    message: "registry term '{id}' in {registry} is also owned by {peer} with different content; a move or promote cannot choose between them"
     spec_ref: spec/manifest.md#extensionsregistry
     introduced_in: "1.0.0-draft"
 
@@ -2204,6 +2204,6 @@ rules:
     assert: >
       A manifest registry term SHOULD NOT reuse an id or alias the foundation or an earlier
       manifest term holds.
-    message: "registry term '{id}' in {registry} is skipped: '{name}' is already held"
+    message: "registry term '{id}' in {registry} is skipped whole: '{name}' is already held by {holder}, and the first record wins"
     spec_ref: spec/manifest.md#extensionsregistry
     introduced_in: "1.0.0-draft"

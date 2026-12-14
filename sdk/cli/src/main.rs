@@ -3614,6 +3614,11 @@ fn run_validate_manifest(
         .with_severity(Severity::Warning)
         .map(|d| d.message.clone())
         .collect();
+    let infos: Vec<String> = report
+        .with_severity(Severity::Info)
+        .filter(|d| d.code.starts_with("MANIFEST-"))
+        .map(|d| d.message.clone())
+        .collect();
     if !messages.is_empty() {
         match format {
             OutputFormat::Json => println!(
@@ -3626,6 +3631,7 @@ fn run_validate_manifest(
                     "bindings": report.bindings,
                     "extensions": report.extensions,
                     "warnings": warnings,
+                    "infos": infos,
                 })
             ),
             OutputFormat::Pretty => {
@@ -3638,6 +3644,9 @@ fn run_validate_manifest(
                 }
                 for w in &warnings {
                     eprintln!("warning: {w}");
+                }
+                for i in &infos {
+                    eprintln!("note: {i}");
                 }
             }
         }
@@ -3657,6 +3666,7 @@ fn run_validate_manifest(
                 "manifest": manifest_path.display().to_string(),
                 "warning": identity_warning,
                 "warnings": warnings,
+                "infos": infos,
                 "pin": report.pin,
             })
         ),
@@ -3667,6 +3677,9 @@ fn run_validate_manifest(
             }
             for w in &warnings {
                 eprintln!("design-data: warning: {w}");
+            }
+            for i in &infos {
+                eprintln!("design-data: note: {i}");
             }
         }
     }
