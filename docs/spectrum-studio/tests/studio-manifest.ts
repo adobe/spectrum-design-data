@@ -2,12 +2,21 @@
 import assert from "node:assert/strict";
 import type { ColorOpacityConcept } from "../src/features/design-data/colorOpacityAssessment";
 import type { AnalysisRecord } from "../src/features/design-data/comparison";
+import { normalizedOpacity } from "../src/features/design-data/colorOpacityAssessment";
 import {
   buildStudioManifest,
   designDataColor,
+  designDataOpacity,
   manifestText,
   parseIntentionalDivergence,
 } from "../src/features/design-data/studioManifest";
+
+// Opacity round-trips between Studio's numbers and design-data's strings.
+for (const number of [0, 0.02, 0.4, 0.95, 1])
+  assert.equal(normalizedOpacity(designDataOpacity(number)), number);
+assert.equal(designDataOpacity("40%"), "0.4");
+assert.equal(designDataOpacity(1.5), undefined);
+assert.equal(designDataOpacity(""), undefined);
 
 const record = (
   identity: string,
@@ -160,14 +169,35 @@ const version = "@adobe/spectrum-design-data@4.23.0";
   assert.deepEqual(result.manifest.overrides, []);
 }
 
-// Opacity keeps design-data's numeric form.
+// Opacity is written as design-data's string form, whatever Studio stores.
 {
   const result = buildStudioManifest(
-    [concept([row("fail", "0.4", 0.5)], "opacity")],
+    [
+      concept(
+        [
+          row("fail", 0.4, "0.5", { identity: "uuid-number" }),
+          row("fail", "0.40", "0.5", { identity: "uuid-text" }),
+        ],
+        "opacity",
+      ),
+    ],
     intent,
     version,
   );
-  assert.equal(result.manifest.overrides[0].value, 0.4);
+  assert.deepEqual(
+    result.manifest.overrides.map((item) => item.value),
+    ["0.4", "0.4"],
+  );
+}
+
+// An opacity equal to the foundation as a number is redundant and skipped.
+{
+  const result = buildStudioManifest(
+    [concept([row("acceptable", 0.1, "0.10")], "opacity")],
+    intent,
+    version,
+  );
+  assert.deepEqual(result.manifest.overrides, []);
 }
 
 // Output is sorted, one entry per target, and byte-stable.

@@ -1,6 +1,9 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { concreteColor } from "../color-system/data-vis/colors";
-import type { ColorOpacityConcept } from "./colorOpacityAssessment";
+import {
+  normalizedOpacity,
+  type ColorOpacityConcept,
+} from "./colorOpacityAssessment";
 
 /**
  * Builds Studio's platform manifest (`platforms/studio/manifest.json`).
@@ -78,6 +81,7 @@ function exportValue(
 ): string | number | undefined {
   if (type === "color")
     return typeof value === "string" ? designDataColor(value) : undefined;
+  if (type === "opacity") return designDataOpacity(value);
   if (typeof value === "number") return value;
   if (typeof value === "string" && typeof basis === "number") {
     const number = Number(value);
@@ -86,11 +90,21 @@ function exportValue(
   return typeof value === "string" ? value : undefined;
 }
 
+/**
+ * Writes an opacity the way design-data does: a string such as "0.4".
+ * Studio computes with numbers; `normalizedOpacity` is the matching reader.
+ */
+export function designDataOpacity(value: unknown): string | undefined {
+  const number = normalizedOpacity(value);
+  return number === undefined ? undefined : String(number);
+}
+
 const sameValue = (
   type: ColorOpacityConcept["type"],
   value: string | number,
   basis: unknown,
 ) => {
+  if (type === "opacity") return value === designDataOpacity(basis);
   if (type !== "color" || typeof basis !== "string") return value === basis;
   try {
     return value === designDataColor(basis);

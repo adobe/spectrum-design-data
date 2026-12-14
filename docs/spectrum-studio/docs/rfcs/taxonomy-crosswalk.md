@@ -38,15 +38,15 @@ Each rule has an id (`XW-###`), a kind, the gap and RFC that retire it, a
 `decision`. Rules are only ever removed. A new difference adds a rule and a
 line in this RFC; it never adds a translation elsewhere in the code.
 
-| Kind | Meaning |
-| --- | --- |
-| `add-field` | design-data needs a field Studio leaves out, per token type |
-| `rename-key` | same meaning, different field key |
-| `rename-term` | same field, different term spelling |
-| `value-type` | same field, different value type |
-| `drop-field` | Studio-only field, ignored when comparing |
-| `mode-default` | how design-data writes the default mode row |
-| `tier` | Studio allows the field on more token tiers |
+| Kind           | Meaning                                                     |
+| -------------- | ----------------------------------------------------------- |
+| `add-field`    | design-data needs a field Studio leaves out, per token type |
+| `rename-key`   | same meaning, different field key                           |
+| `rename-term`  | same field, different term spelling                         |
+| `value-type`   | same field, different value type                            |
+| `drop-field`   | Studio-only field, ignored when comparing                   |
+| `mode-default` | how design-data writes the default mode row                 |
+| `tier`         | Studio allows the field on more token tiers                 |
 
 ## Rules and proposed changes
 
@@ -58,8 +58,10 @@ These are ready for an agent to apply on a separate design-data branch.
 Registry has `renderingBehavior` and `modeBehavior` categories for Colors on
 Primitive and Semantic tokens. design-data has no matching fields.
 
-Proposed: add two optional fields with no registry yet. Studio ships no
-default terms for them; add registries when terms are agreed.
+Proposed: add two optional fields, each with a small advisory registry.
+Studio ships one term for each: `transparent` (rendering behavior) and
+`static` (mode behavior). The term lists are not final, so validation stays
+advisory.
 
 **XW-018: Scale index on Semantic tokens.** See the token-tiers RFC. Proposed:
 once the field schema accepts `allowedTokenTiers`, set it to
@@ -70,13 +72,13 @@ once the field schema accepts `allowedTokenTiers`, set it to
 design-data's vocabulary is already the better long-term spelling for these.
 Studio retires them with a Registry update and a saved-data upgrade.
 
-| Rule | Studio change |
-| --- | --- |
-| XW-008 | Rename the Orientation category key from `axis` to `orientation`. |
+| Rule           | Studio change                                                                            |
+| -------------- | ---------------------------------------------------------------------------------------- |
+| XW-008         | Rename the Orientation category key from `axis` to `orientation`.                        |
 | XW-009, XW-010 | Rename the font weight key to `weight` and the term value `regular weight` to `regular`. |
-| XW-011 | Store size term values as `xs`, `s`, `m`, `l`, `xl`; keep the full words as labels. |
-| XW-012, XW-013 | Upgrade saved names that still use `colorName` and `contrastValue`. |
-| XW-014 | Store scale index values as numbers. |
+| XW-011         | Store size term values as `xs`, `s`, `m`, `l`, `xl`; keep the full words as labels.      |
+| XW-012, XW-013 | Upgrade saved names that still use `colorName` and `contrastValue`.                      |
+| XW-014         | Store scale index values as numbers.                                                     |
 
 ### Needs a decision
 
@@ -113,8 +115,11 @@ of this repository. Work only from rules marked `design-data` in
 1. Branch from `main`; do not include Studio changes.
 2. For XW-015 and XW-016, add `packages/design-data/fields/renderingBehavior.json`
    and `packages/design-data/fields/modeBehavior.json`, modelled on
-   `fields/contrast.json`: `kind` `semantic`, `registry` `null`, `validation`
-   `none`, `required` `false`, `valueType` `string`. Use unused serialization
+   `fields/shape.json`: `kind` `semantic`, `validation` `advisory`,
+   `required` `false`, with `registry` pointing at new
+   `registry/rendering-behaviors.json` (one term, `transparent`) and
+   `registry/mode-behaviors.json` (one term, `static`), using Studio's term
+   descriptions. Use unused serialization
    positions 30 and 31 unless reviewers choose others, and say so in the
    pull request.
 3. For XW-018, follow the token-tiers RFC: add optional `allowedTokenTiers` to
