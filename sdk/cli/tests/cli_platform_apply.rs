@@ -223,7 +223,13 @@ fn apply_keeps_object_form_modes_and_their_uuids() {
     let out = p.path().join("out");
     cli(
         p.path(),
-        &["platform", "apply", "fixture", "--out", out.to_str().unwrap()],
+        &[
+            "platform",
+            "apply",
+            "fixture",
+            "--out",
+            out.to_str().unwrap(),
+        ],
     )
     .success();
     let modes = read_json(&out.join("mode-sets/fixture-axis.json"));

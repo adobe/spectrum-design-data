@@ -48,17 +48,18 @@ fn read(p: &Path) -> Value {
 
 #[test]
 fn schema_vectors_match_their_verdict() {
-    let cases: Vec<Value> =
-        serde_json::from_str(
-            &std::fs::read_to_string(spec_dir().join("conformance/uuid-name-keyed/cases.json"))
-                .unwrap(),
-        )
-        .unwrap();
+    let cases: Vec<Value> = serde_json::from_str(
+        &std::fs::read_to_string(spec_dir().join("conformance/uuid-name-keyed/cases.json"))
+            .unwrap(),
+    )
+    .unwrap();
     assert!(cases.len() >= 12);
     let mut failures = Vec::new();
     for c in &cases {
         let name = c["case"].as_str().unwrap();
-        let schema = spec_dir().join("schemas").join(c["schema"].as_str().unwrap());
+        let schema = spec_dir()
+            .join("schemas")
+            .join(c["schema"].as_str().unwrap());
         let errs = SchemaRegistry::validate_value_against_schema_file(&c["doc"], &schema).unwrap();
         let want_valid = c["valid"].as_bool().unwrap();
         if errs.is_empty() != want_valid {
@@ -69,7 +70,7 @@ fn schema_vectors_match_their_verdict() {
 }
 
 #[test]
-fn catalog_reader_normalises_object_modes_and_records_uuids() {
+fn catalog_reader_normalizes_object_modes_and_records_uuids() {
     let dir = tempfile::tempdir().unwrap();
     write(dir.path(), "scale.json", &mixed_mode_set());
     let (sets, side) = TokenGraph::load_spec_mode_sets_with_identity(dir.path()).unwrap();
@@ -83,7 +84,7 @@ fn catalog_reader_normalises_object_modes_and_records_uuids() {
 }
 
 #[test]
-fn inline_mode_set_doc_in_the_token_tree_is_normalised() {
+fn inline_mode_set_doc_in_the_token_tree_is_normalized() {
     let dir = tempfile::tempdir().unwrap();
     write(dir.path(), "scale.json", &mixed_mode_set());
     let g = TokenGraph::from_json_dir(dir.path()).unwrap();

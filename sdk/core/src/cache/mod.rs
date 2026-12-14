@@ -533,9 +533,7 @@ fn hydrate(rtx: &redb::ReadTransaction) -> Result<TokenGraph, CacheError> {
     Ok(graph)
 }
 
-fn read_identity(
-    rtx: &redb::ReadTransaction,
-) -> Result<crate::identity::IdentitySide, CacheError> {
+fn read_identity(rtx: &redb::ReadTransaction) -> Result<crate::identity::IdentitySide, CacheError> {
     let table = match rtx.open_table(IDENTITY) {
         Ok(t) => t,
         Err(redb::TableError::TableDoesNotExist(_)) => return Ok(Default::default()),
@@ -1213,11 +1211,18 @@ mod tests {
             "component.json",
             json!({"name": "component", "uuid": "cccccccc-cccc-4ccc-8ccc-cccccccccccc"}),
         );
-        assert_eq!(CACHE_SCHEMA_VERSION, 4, "this change must not bump the cache version");
+        assert_eq!(
+            CACHE_SCHEMA_VERSION, 4,
+            "this change must not bump the cache version"
+        );
 
-        let bytes =
-            build_bytes_with_all_catalogs(data.path(), Some(mode_sets.path()), None, Some(fields.path()))
-                .unwrap();
+        let bytes = build_bytes_with_all_catalogs(
+            data.path(),
+            Some(mode_sets.path()),
+            None,
+            Some(fields.path()),
+        )
+        .unwrap();
         let graph = load_from_bytes(&bytes).unwrap();
         assert_eq!(graph.mode_sets[0].modes, vec!["light", "dark"]);
         assert_eq!(
