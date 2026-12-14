@@ -33,6 +33,7 @@ real, versioned, validated in this repo's CI, and consumable today via
 | -------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `ios/`, `react-spectrum/`, `web-components/` | A platform manifest (`manifest.json`), `extensions/`, `README.md` and `usage.json`         |
 | `android/`                                   | `usage.json` only (no manifest yet)                                                        |
+| `studio/`                                    | Spectrum Studio's generated manifest and `README.md` (written by Studio's exporter)        |
 | `figma/`                                     | Figma variable extracts and snapshots for `web`, `ios` and `android` (`figma-extract.mjs`) |
 | `metrics/`                                   | `history.jsonl`, one platform-report snapshot per release (see its README)                 |
 
@@ -223,6 +224,7 @@ assigned; replace the entry for a platform when its team is assigned.
 | `web-components` | Spectrum Web Components | Incubating                   |
 | `ios`            | Monorepo maintainers    | Incubating proof of concept  |
 | `android`        | Not assigned            | Usage data only, no manifest |
+| `studio`         | Spectrum Studio         | Incubating, generated        |
 | `rune`           | GarthDB / spectrum-rune | Team-owned (reference)       |
 
 The React Spectrum and Web Components teams have not been asked to take

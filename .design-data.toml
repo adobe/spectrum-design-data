@@ -13,6 +13,7 @@
 [platforms]
 ios = "platforms/ios/manifest.json"
 react-spectrum = "platforms/react-spectrum/manifest.json"
+studio = "platforms/studio/manifest.json"
 web-components = "platforms/web-components/manifest.json"
 
 # A platform whose manifest lives in its own repo needs no entry here: that repo pins this dataset from its own

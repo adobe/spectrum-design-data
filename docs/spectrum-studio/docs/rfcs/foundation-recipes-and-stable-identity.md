@@ -19,11 +19,11 @@ different UUIDs for Light, Dark, and Wireframe. Preserve both levels.
 
 ## Recommended separation
 
-| Layer | Owns | Does not own |
-| --- | --- | --- |
-| Foundation recipe | Formula references and versions, parameters, persistent scale/stop references, mode bindings, and explicit overrides | Token UUID allocation during generation |
-| Identity records | The relationship between persistent authored entities, canonical concept IDs, and mode-record UUIDs | Color values or names as identity keys |
-| Generated output | Classifications and values produced by the existing generator, carrying stored identities | A second generation algorithm or a new ID on every run |
+| Layer             | Owns                                                                                                                 | Does not own                                           |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Foundation recipe | Formula references and versions, parameters, persistent scale/stop references, mode bindings, and explicit overrides | Token UUID allocation during generation                |
+| Identity records  | The relationship between persistent authored entities, canonical concept IDs, and mode-record UUIDs                  | Color values or names as identity keys                 |
+| Generated output  | Classifications and values produced by the existing generator, carrying stored identities                            | A second generation algorithm or a new ID on every run |
 
 Use the existing editor generation path. Preview, Analysis, export, and eventual
 repository writes should read the same output. Keep recipes separate from the
@@ -65,7 +65,11 @@ different concepts may intentionally have equal values.
 
 ## Migration in two stages
 
-### Read-only manifest
+### Read-only link review list
+
+This list is a review document, not a design-data platform manifest
+(`platforms/<id>/manifest.json`). Studio's platform manifest records intended
+value differences; this list records proposed identity links.
 
 Inventory the canonical tokens, recipes, editor IDs, and all their references.
 Record both input revisions and content hashes, including dirty inputs.
@@ -75,12 +79,12 @@ Retain original classifications, mode context, value agreement, source
 locations, and any accepted RFC exception as review evidence. Exact agreement
 supports a candidate; it does not automatically approve identity adoption.
 
-The manifest should distinguish approved links, unique unreviewed candidates,
+The review list should distinguish approved links, unique unreviewed candidates,
 ambiguities, missing contexts, and genuinely new concepts. Include collisions
 and references that cannot be remapped. Do not choose the nearest color or parse
 a token label to break a tie.
 
-Review the manifest before allowing any writes. A stale input hash invalidates
+Review the list before allowing any writes. A stale input hash invalidates
 approval rather than applying a migration against changed data.
 
 ### Coordinated migration
@@ -102,16 +106,16 @@ a recovery procedure before introducing a write-enabled command.
 
 ## Lifecycle decisions before implementation
 
-| Event | Recommended behavior |
-| --- | --- |
-| Rename, reorder, reclassify, or regenerate an existing authored stop | Retain concept and mode UUIDs. Review a semantic replacement separately. |
-| Change a generated value or add/reset an override | Retain identities. Preserve the existing override lifecycle. |
-| Add a mode to an existing concept | Allocate and store only the new mode-record UUID in the authoring operation. |
-| Remove a mode or concept | Retain retirement evidence; do not make generation recycle IDs. Decide deletion/deprecation policy explicitly. |
-| Restore the same retired authored entity | Prefer restoring its recorded identity, subject to review of the retirement policy. |
-| Create a different entity with an old label | Allocate new identities; the label is not an identity claim. |
-| Split or merge concepts | Require an explicit migration decision and reference remapping, not an automatic rename heuristic. |
-| Save, Cancel, reload, or reset | Follow the existing authoring lifecycle without accidentally allocating a second identity. |
+| Event                                                                | Recommended behavior                                                                                           |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Rename, reorder, reclassify, or regenerate an existing authored stop | Retain concept and mode UUIDs. Review a semantic replacement separately.                                       |
+| Change a generated value or add/reset an override                    | Retain identities. Preserve the existing override lifecycle.                                                   |
+| Add a mode to an existing concept                                    | Allocate and store only the new mode-record UUID in the authoring operation.                                   |
+| Remove a mode or concept                                             | Retain retirement evidence; do not make generation recycle IDs. Decide deletion/deprecation policy explicitly. |
+| Restore the same retired authored entity                             | Prefer restoring its recorded identity, subject to review of the retirement policy.                            |
+| Create a different entity with an old label                          | Allocate new identities; the label is not an identity claim.                                                   |
+| Split or merge concepts                                              | Require an explicit migration decision and reference remapping, not an automatic rename heuristic.             |
+| Save, Cancel, reload, or reset                                       | Follow the existing authoring lifecycle without accidentally allocating a second identity.                     |
 
 These are recommendations, not new behavior. In particular, removal/re-addition
 and reset semantics need product and specification review.
@@ -134,7 +138,7 @@ matches those colors.
 Test ID preservation across regeneration, renaming, reordering, value edits,
 mode-label edits, Save/Cancel, reload, reset, and retry. Test new-mode allocation,
 retirement/restoration, duplicate candidates, conflicting links, splits/merges,
-stale manifests, and failure recovery.
+stale review lists, and failure recovery.
 
 Migration tests must prove aliases, edits, components, and semantic references
 resolve identically after remapping. Check exact concept/mode denominators and
@@ -151,5 +155,4 @@ migration is a no-op, and rejected input leaves persisted data unchanged.
   approved conflict policy.
 - How retirement, restoration, reset, and semantic replacements work.
 
-Implementation should follow only after those decisions and the read-only
-migration manifest are reviewed.
+Implementation should follow only after those decisions and the read-only link review list are reviewed.

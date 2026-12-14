@@ -30,16 +30,19 @@ for (const role of ["system-builder", "alignment-analyst"] as const)
     7,
   );
 
-// Builder: Studio source and defaults are allowed; other packages are not.
+// Builder: Studio source, defaults and its platform manifest are allowed;
+// other packages and platforms are not.
 assert.deepEqual(
   paths(
     "system-builder",
     "docs/spectrum-studio/src/data/opacity.ts",
     "docs/spectrum-studio/data/studio/foundations/opacity.json",
     ".changeset/opacity.md",
+    "platforms/studio/manifest.json",
+    "platforms/ios/manifest.json",
     "sdk/core/src/lib.rs",
   ),
-  ["sdk/core/src/lib.rs"],
+  ["platforms/ios/manifest.json", "sdk/core/src/lib.rs"],
 );
 
 // Analyst: reports only, outside the token links file.
@@ -48,8 +51,12 @@ assert.deepEqual(
     "alignment-analyst",
     "docs/spectrum-studio/reports/opacity-links.md",
     "docs/spectrum-studio/data/studio/foundations/opacity.json",
+    "platforms/studio/manifest.json",
   ),
-  ["docs/spectrum-studio/data/studio/foundations/opacity.json"],
+  [
+    "docs/spectrum-studio/data/studio/foundations/opacity.json",
+    "platforms/studio/manifest.json",
+  ],
 );
 
 const link = { sourceId: "s", conceptId: "c" };

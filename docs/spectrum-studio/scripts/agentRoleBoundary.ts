@@ -107,7 +107,9 @@ export function findBoundaryViolations(
               reason: "the analyst writes only reports and approved links",
             },
           ];
-    return file.path.startsWith(studio) || file.path.startsWith(".changeset/")
+    return [studio, ".changeset/", "platforms/studio/"].some((prefix) =>
+      file.path.startsWith(prefix),
+    )
       ? []
       : [{ path: file.path, reason: "outside Studio" }];
   });

@@ -273,6 +273,7 @@ export function checkInventory(
         "agent-role-boundary.ts",
         "styles-sheet-score.ts",
         "home-hero-dots.ts",
+        "studio-manifest.ts",
       ].includes(file)
         ? { ...check, scope: "element", resources: "small" }
         : file === "analysis-packaged-reference.ts"
@@ -334,6 +335,9 @@ export function checkInventory(
       "--approved",
       tokenLinkApprovals,
     ]),
+    // Studio's intentional differences as a design-data platform manifest.
+    tsx("studio-manifest-check", ["scripts/studio-manifest.ts", "--check"]),
+    tsx("studio-manifest-write", ["scripts/studio-manifest.ts", "--write"]),
     tsx("token-identity-adoption-write", [
       "scripts/adopt-token-identities.ts",
       "--approved",
