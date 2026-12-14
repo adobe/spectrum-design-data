@@ -186,9 +186,62 @@
         "plannedRemoval": {
           "type": "string",
           "description": "Spec version when token will be removed."
-        }
+        },
+        "moves": { "$ref": "#/$defs/moves" }
       },
       "additionalProperties": false
+    },
+    "place": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["foundation"],
+          "properties": { "foundation": { "const": true } },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["platform"],
+          "properties": {
+            "platform": { "type": "string", "minLength": 1 },
+            "platformVersion": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": false
+        }
+      ],
+      "description": "Where an artifact lives: the foundation, or a platform (see spec/artifact-moves.md)."
+    },
+    "moves": {
+      "type": "array",
+      "description": "History of promote and demote moves, oldest first (see spec/artifact-moves.md, Recording a move). Shared by token and component lifecycle.",
+      "items": {
+        "type": "object",
+        "required": ["direction", "from", "to", "version", "proposal"],
+        "properties": {
+          "direction": { "enum": ["promote", "demote"] },
+          "from": { "$ref": "#/$defs/place" },
+          "to": { "$ref": "#/$defs/place" },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Foundation version that contains the move."
+          },
+          "proposal": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Issue id of the proposal."
+          },
+          "date": { "type": "string", "format": "date" },
+          "decidedBy": { "type": "string" },
+          "evidence": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Platform ids that needed it (promotion)."
+          },
+          "comment": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
     },
     "tokenWithValue": {
       "type": "object",
