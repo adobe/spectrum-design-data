@@ -62,6 +62,11 @@ A manifest **MUST** conform to [`manifest.schema.json`](../schemas/manifest.sche
 | `formatting`          | object           | Rules for serializing structured name objects into platform-specific token name strings.                                                                                                                    |
 | `componentAliases`    | object           | Maps a foundation component name to a component the platform declares. See [`componentAliases`](#componentaliases).                                                                                         |
 | `modeSetRestrictions` | object           | Mode set restrictions for this platform; see [Mode Sets — Platform restrictions](mode-sets.md#platform-restrictions).                                                                                       |
+| `$extensions`         | object           | Optional namespaced tool data on the manifest root; see [Manifest extensions](#manifest-extensions).                                                                                                        |
+
+### Manifest extensions
+
+**NORMATIVE:** The manifest root, each `overrides[]` entry and each `modeSetRestrictions` entry **MAY** carry an `$extensions` object, with the same rules as [record extensions](dataset-layout.md#record-extensions): every key **MUST** be a reverse-DNS namespace (`^[a-z][a-z0-9-]*(\.[a-z0-9-]+)+$`), and the engine and every conforming implementation **MUST** ignore the content and **MUST NOT** fail on a reverse-DNS key it does not know. A tool **MAY** validate its own keys. `includeNames`, `namingExceptions`, `formatting`, `componentAliases` and `extensions/*` fragments stay closed: a tool marks those at the root.
 
 ### `include` / `exclude`
 

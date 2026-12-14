@@ -56,8 +56,17 @@ It shows a value override, `exclude`, a new token and an alias, a new mode set u
   "platformVersion": "Spectrum Studio export",
   "exclude": ["colorScheme=wireframe"],
   "overrides": [
-    { "target": "bf24d15e-ad86-4b6a-a9e0-e8fd49a5ae30", "value": "6px" }
-  ]
+    {
+      "target": "bf24d15e-ad86-4b6a-a9e0-e8fd49a5ae30",
+      "value": "6px",
+      "$extensions": {
+        "com.adobe.spectrum-studio": { "generatedBaseline": "5px" }
+      }
+    }
+  ],
+  "$extensions": {
+    "com.adobe.spectrum-studio": { "writtenBy": "spectrum-studio" }
+  }
 }
 ```
 
@@ -138,6 +147,8 @@ design-data validate-manifest --manifest platforms/studio/manifest.json
 
 Result: `manifest.json is valid` (exit 0), with no warnings: `studio` is registered in `registry/platform-implementations.json`. `design-data platform doctor` on the same manifest reports `ok` for manifest, bindings, extensions and cli. To read the applied dataset back, register the manifest in `.design-data.toml` under `[platforms]` and run `design-data query --platform studio --filter "property=studio-accent-radius" --format json`; it returned the new token with the minted uuid.
 
+The root `$extensions` marks the manifest as tool-written; the one on the override carries a generated baseline. The engine ignores both and a tool may validate its own keys (for example a color tolerance); keys must be reverse-DNS (spec/manifest.md#manifest-extensions).
+
 Gotchas found while building it:
 
 * Name-object fields are strings, except `scaleIndex`, which is an integer: `"scaleIndex": 100`, not `"100"`.
@@ -169,14 +180,14 @@ Gotchas found while building it:
 
 ## 5. Open limits (verified today)
 
-| Limit                              | What happened when run                                                                                                                                                                                                        |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Collision is an error              | A new token reusing foundation uuid `bf24d15e-...` fails with MANIFEST-008. Studio keeps its own uuids out of the foundation's set.                                                                                           |
-| Duplicate target warns             | Two `overrides[]` entries for one token validate with a MANIFEST-012 warning.                                                                                                                                                 |
-| `reason` is accepted               | `reason` on an override, token, relationship, component or mode set validates.                                                                                                                                                |
-| Rename is accepted                 | `name` on an override validates, alone or with `value` or `$ref`.                                                                                                                                                             |
-| Rename to a taken name is an error | A name another token has fails with MANIFEST-013.                                                                                                                                                                             |
+| Limit                              | What happened when run                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Collision is an error              | A new token reusing foundation uuid `bf24d15e-...` fails with MANIFEST-008. Studio keeps its own uuids out of the foundation's set.                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Duplicate target warns             | Two `overrides[]` entries for one token validate with a MANIFEST-012 warning.                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `reason` is accepted               | `reason` on an override, token, relationship, component or mode set validates.                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Rename is accepted                 | `name` on an override validates, alone or with `value` or `$ref`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Rename to a taken name is an error | A name another token has fails with MANIFEST-013.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | New registry terms are accepted    | `extensions/registry/<registry>.json` with full term records validates; a platform-extension `termId` may name the new term. `facets`, `environment`, `relationship-contexts` and `behavior-exemptions` terms carry their data (values, `initial`, label and aliases, `reason`) and are refused only when it is missing. A term whose id the foundation or an earlier term holds is skipped with a MANIFEST-015 warning; the same id with different content in two manifests is a MANIFEST-009 error under `validate-manifest --peer`. |
-| Unknown mode value warns           | A token with `"interfaceLevel": "nope"` validates with a MANIFEST-014 warning.                                                                                                                                                |
-| Same-name component not flagged    | Two component files with one name validated clean (later file wins).                                                                                                                                                          |
-| Platform id not registered         | An unregistered `platform` id is warning only. `studio` is registered.                                                                                                                                                        |
+| Unknown mode value warns           | A token with `"interfaceLevel": "nope"` validates with a MANIFEST-014 warning.                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Same-name component not flagged    | Two component files with one name validated clean (later file wins).                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Platform id not registered         | An unregistered `platform` id is warning only. `studio` is registered.                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
