@@ -27,6 +27,8 @@ registries	icon-sets	ui,workflow
 registries	icon-terms	add,alert,arrow,asterisk,checkmark,chevron,cross,dash,drag-handle,gripper,icon,link-out,ui,validation
 registries	intents	activate,blur,choose,clear,clear-selection,collapse,decrement,decrement-page,dismiss,expand,focus,increment,increment-page,input,move,navigate,navigate-first,navigate-in,navigate-items,navigate-last,navigate-next,navigate-options,navigate-out,navigate-page-next,navigate-page-previous,navigate-previous,navigate-year-next,navigate-year-previous,pointer-enter,pointer-leave,press-cancel,press-end,press-outside,press-start,select,select-all,set-max,set-min,sort,submit,timeout,trigger,typeahead
 registries	keyboard-keys	ArrowDown,ArrowLeft,ArrowRight,ArrowUp,Backspace,Control+End,Control+Home,Delete,End,Enter,Escape,Home,PageDown,PageUp,Shift+PageDown,Shift+PageUp,Space,Tab
+registries	mode-behaviors	static
+registries	modeBehavior	static
 registries	motion-roles	emphasis,enter,exit,loading,transition
 registries	motionRole	emphasis,enter,exit,loading,transition
 registries	object	background,border,content,edge,visual
@@ -40,6 +42,8 @@ registries	qualifier	collapsed,drag,expanded,has-stepper,hero-image,highlight,mu
 registries	qualifiers	collapsed,drag,expanded,has-stepper,hero-image,highlight,multiline,precision,stacked
 registries	relation-roles	description,item,label,owner,trigger
 registries	relationship-contexts	add “button” background,alert icon,alert icon size,asterisk ui icon asset,background,body,body area,border,border and inner border,border color,border radius,border width,breadcrumb items,breadcrumb-item,button size,checkbox group spacing,checkerboard colors,checkmark icon,checkmark ui icon asset,chevron,chevron/disclosure icon,clear icon,color,column header,column header row height,component height,component height and width,component minimum width,component size,component width,components,container padding,content,content width,control,corner radius,corner rounding,counter,cross icon,cross icon size,current day,dash ui icon,day values,default,description,description color,descriptions,disabled,disabled icon,disabled icon asset,dot size,down,down state,dragged shadow,drop shadow,error message,expanded,fill,focus,focus indicator,focus ring,focused value rounding,font size,gripper,handle,header,header icons,heading color,height,height & width,height small,help text,help text color,hold icon,horizontal,hover,icon,icon asset,icon size,icon spacing,illustration,illustration color,indicator,individual value spacing,inner border,item rounding,keyboard focus indicator,label,layout,leading icon,length,list-view-item,loading,margin to color area,margins,maximum width,media,menu-item,meter,minimum height,minimum spacing,minimum title area height,minimum width,navigation,navigation-item,non-semantic,opacity checkerboard,outline,overlay,padding,paddings,pagination,popover minimum height,popover minimum width,positive icon,prefix,prefix min-width,preview,progress,progress track,radio group spacing,range fill color,ring,rounding,row,row height,s1 row,s1 shadows,s1 spacing,s1 thickness,section header row height,section header title,section title and chevron,section-header,segmented control items,segmented-control-item,selection,selection border,selection checkbox,selection indicator,semantic,shadow,shadows,side navigation indicator,side navigation title,size,slash,slash thickness,sort ui icon asset,spacing,spacing between values,square,square size,state,static black – focus indicator,static white – focus indicator,step,step text,step visual,step visual text,steplist track,steplist track thickness,stroke width,summary row,tab items,tab-item,text,text adjustment,text area,thickness,thumb,thumbnail,tip,title,title area,track,track width,tree-view-item,validation icon,value,vertical,visual border,visual size,well,width,width small
+registries	rendering-behaviors	transparent
+registries	renderingBehavior	transparent
 registries	role	container,control
 registries	roles	container,control
 registries	script	cjk
@@ -73,12 +77,14 @@ token_names	easing	{}
 token_names	emphasis	{}
 token_names	family	{}
 token_names	icon	{"add": "add-icon", "alert": "alert-icon", "arrow": "arrow-icon", "asterisk": "asterisk-icon", "checkmark": "checkmark-icon", "chevron": "chevron-icon", "cross": "cross-icon", "dash": "dash-icon", "drag-handle": "drag-handle-icon", "gripper": "gripper-icon", "link-out": "link-out-icon", "ui": "ui-icon", "validation": "validation-icon"}
+token_names	modeBehavior	{}
 token_names	motionRole	{}
 token_names	object	{}
 token_names	orientation	{}
 token_names	position	{}
 token_names	property	{}
 token_names	qualifier	{}
+token_names	renderingBehavior	{}
 token_names	role	{}
 token_names	script	{}
 token_names	shape	{}
