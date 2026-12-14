@@ -1,0 +1,9 @@
+{
+  "registryTerms": { "environment": ["motion", "direction"] },
+  "registryData": {
+    "environment": {
+      "motion": { "initial": "reduced", "values": ["full", "reduced"] },
+      "direction": { "initial": "ltr", "values": ["ltr", "rtl"] }
+    }
+  }
+}

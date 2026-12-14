@@ -142,4 +142,33 @@ mod tests {
         );
         assert!(problem(Some("container"), &reasons, false, false).is_none());
     }
+
+    #[test]
+    fn a_manifest_exemption_satisfies_the_rule_with_its_reason() {
+        let count = |manifest: serde_json::Value| {
+            let mut g = graph(vec![good()]);
+            g.apply_platform_manifest(&manifest).unwrap();
+            g.components
+                .push(component("my-banner", json!({ "name": "my-banner" })));
+            let exceptions = std::collections::HashSet::new();
+            let ctx = crate::validate::rule::ValidationContext {
+                graph: &g,
+                naming_exceptions: &exceptions,
+                registry: g.registry(),
+                manifest: None,
+            };
+            crate::validate::rule::ValidationRule::validate(&Rule, &ctx)
+                .iter()
+                .filter(|d| d.message.contains("'my-banner'"))
+                .count()
+        };
+        assert_eq!(count(json!({})), 1);
+        let exempt = |reason: &str| {
+            json!({"extensions": {"registry": {"behavior-exemptions": [
+                {"id": "my-banner", "label": "B", "reason": reason}
+            ]}}})
+        };
+        assert_eq!(count(exempt("static-text")), 0);
+        assert_eq!(count(exempt("not-a-reason")), 1, "the reason is read");
+    }
 }

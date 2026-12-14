@@ -1,0 +1,10 @@
+{
+  "values": [
+    {
+      "id": "motion",
+      "label": "Motion",
+      "values": ["full", "reduced"],
+      "initial": "reduced"
+    }
+  ]
+}

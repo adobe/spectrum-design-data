@@ -1,0 +1,6 @@
+{
+  "registryTerms": { "relationship-contexts": ["halo", "spacing"] },
+  "registryData": {
+    "relationshipContextWords": { "halo": ["halo"], "glow ring": ["halo"], "spacing": ["spacing"] }
+  }
+}

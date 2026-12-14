@@ -23,6 +23,14 @@ into the manifest before it's applied to the graph.
       "byUuid": { "<uuid>": { "count": 1, "value": "8px" } },
       "absent": ["<uuid>"],
     },
+    "registryData": {
+      "facets": {
+        "<id>": { "interaction": true, "values": [], "stateName": "x" },
+      },
+      "environment": { "<id>": { "initial": "x", "values": [] } },
+      "relationshipContextWords": { "<word>": ["<term id>"] },
+      "behaviorExemptions": { "<component>": "<reason>" },
+    },
     "components": { "present": ["tab-bar-ios"] },
     "fields": { "present": ["hapticStyle"] },
     "modeSets": { "present": ["interfaceLevel"] },
@@ -58,6 +66,15 @@ with an error naming the option and component.
 | `invalid/extensions-not-object`                              | A field `$extensions` that is not an object fails schema validation.                                                            |
 | `valid/registry-adds-term`                                   | A `registry/states.json` term (and its alias) joins the registry and a platform-extension crosswalk to it validates.            |
 | `valid/registry-duplicate-foundation-term`                   | A term the foundation registry already holds is not added; the foundation record (precedence 50) is kept.                       |
+| `valid/registry-adds-facet`                                  | A `registry/facets.json` term carries `values`, `source`, `stateName` and `blocksInteraction` into the facet lookup.            |
+| `valid/registry-adds-environment`                            | A `registry/environment.json` term carries `values` and `initial`; the foundation `direction` property stays.                   |
+| `valid/registry-adds-relationship-context`                   | A `registry/relationship-contexts.json` term resolves its label and alias words as a context head.                              |
+| `valid/registry-adds-behavior-exemption`                     | A `registry/behavior-exemptions.json` term carries its `reason`.                                                                |
+| `invalid/registry-facets-missing-data`                       | A facet term without `values` and `source` is an error: it would be a valid id with an empty record.                            |
+| `invalid/registry-environment-missing-data`                  | An environment term whose `initial` is not one of its `values` is an error.                                                     |
+| `invalid/registry-relationship-contexts-missing-data`        | A relationship-context term without a non-blank `label` is an error.                                                            |
+| `invalid/registry-relationship-contexts-blank-alias`         | A relationship-context alias that is blank is an error.                                                                         |
+| `invalid/registry-behavior-exemptions-missing-data`          | A behavior-exemption term without a `reason` is an error.                                                                       |
 | `invalid/registry-term-malformed`                            | A registry term without `label` fails `registry-extension.schema.json`.                                                         |
 | `invalid/registry-unknown-registry`                          | A registry file naming no known registry is an error.                                                                           |
 | `valid/injects-field`                                        | A `fields/` fragment is injected.                                                                                               |

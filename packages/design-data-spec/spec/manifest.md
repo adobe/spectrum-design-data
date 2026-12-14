@@ -427,24 +427,38 @@ reported. A validator run with no peers raises no `MANIFEST-009`, so `validate` 
 reports it; the reference CLI takes peers with `validate-manifest --peer <FILE>` (repeatable,
 each a manifest file merged like `--manifest`). `platform doctor` and the wasm host (`diagnoseManifest`) take one manifest and cannot supply peers, so they never report `MANIFEST-009`. `validate-manifest` prints the info finding (a JSON `infos` array, and a note in the pretty output) without changing its exit code.
 
-**Data carried.** A manifest may add terms to the registries whose record is read in full:
-the field registries (`variants`, `components`, `structures`, `substructures`, `token-objects`,
-`scripts`, `typography-families`, `typography-emphasis`, `property-terms`, `orientations`,
-`positions`, `sizes`, `densities`, `shapes`, `states`, `color-roles`, `color-families`,
-`typography-weights`, `typography-styles`, `motion-roles`, `easing-curves`, `alignments`,
-`qualifiers`, `roles`, `icon-terms`, `anatomy-terms`) and the other id-and-label registries
-(`categories`, `intents`, `capabilities`, `relation-roles`, `exemption-reasons`).
-The term's `id` and `aliases` become valid values (for `anatomy-terms` only the `id` is a value;
-an alias is recorded as an alias, SPEC-035). Beyond that, `tokenName` (such as `sizes`),
-`precedence` (`states`), `standaloneScope` and aliases (`anatomy-terms`), and `deprecated`
-(`property-terms`) are read.
+**Data carried.** A manifest may add terms to every registry. The term's `id` and `aliases`
+become valid values (for `anatomy-terms` only the `id` is a value; an alias is recorded as an
+alias, SPEC-035). Beyond that, `tokenName` (such as `sizes`), `precedence` (`states`),
+`standaloneScope` and aliases (`anatomy-terms`), and `deprecated` (`property-terms`) are read.
+Four registries carry more than names, and a term for them carries that data:
 
-**NORMATIVE:** The `facets`, `environment`, `relationship-contexts` and `behavior-exemptions`
-registries carry data this release cannot apply (facet values, environment `values` and
-`initial`, context labels and words, exemption reasons). A fragment, or an inline value, for one
-of them **MUST** be rejected at manifest load with
-`registry "<name>" does not accept manifest terms yet (it carries data this release cannot apply)`.
-A later release carries their data and accepts them.
+| Registry                | Required                                                                         | Optional                                            |
+| ----------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `facets`                | `values` (non-empty array of strings), `source` (`interaction` or `state-group`) | `stateName`, `blocksInteraction` (array of strings) |
+| `environment`           | `values` (non-empty array of strings), `initial` (one of `values`)               |                                                     |
+| `relationship-contexts` | `label` (non-blank string)                                                       | `aliases` (array of strings)                        |
+| `behavior-exemptions`   | `reason` (non-empty string)                                                      |                                                     |
+
+**NORMATIVE:** A term for one of these four registries that lacks a required field, or whose
+field has the wrong type, **MUST** be rejected at manifest load with
+`registry "<name>": <what is missing>`; it would otherwise be a valid id with an empty record.
+An applied term is visible wherever the graph's registry is read, that is on the graph-apply
+paths: the Rust API (`TokenGraph::apply_platform_manifest`) and the wasm `applyPlatform`. There a
+facet is seen by the behavior rules, an environment property (its `initial` seeds every behavior
+run on that graph) likewise, a relationship context by the context checks (the lower-cased words
+of its `label` and `aliases` resolve to it), and a behavior exemption by SPEC-123. The reference
+CLI does not apply manifest registries on every path yet: `behavior test` and
+`validate-dataset --platform` read the foundation registries only, so a manifest-added facet is
+still reported there (SPEC-118).
+
+A `relationship-contexts` term any of whose label or alias words, compared lower-cased with
+whitespace collapsed, another term already holds is skipped whole under first-record-wins,
+because the word would otherwise change what the other term's contexts mean. A compound word
+(`a and b`, `a, b`) is tried whole before it is split, so it collides with each constituent word
+another term holds. An alias **MUST NOT** be blank. `MANIFEST-009` and `MANIFEST-015` apply to
+these registries as to any other; `MANIFEST-009` compares by id only, so two peers giving one
+label word to different ids are not reported.
 
 **Inline form.** An implementation that takes the manifest as one object (the wasm
 `diagnoseManifest`, `applyPlatform` and `applyPlatformChecked`, which read no files) reads `extensions.registry` as an object keyed by
@@ -458,7 +472,9 @@ Worked example. `extensions/registry/states.json`:
 
 ```json
 {
-  "values": [{ "id": "long-pressed", "label": "Long pressed", "aliases": ["held"] }]
+  "values": [
+    { "id": "long-pressed", "label": "Long pressed", "aliases": ["held"] }
+  ]
 }
 ```
 
