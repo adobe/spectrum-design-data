@@ -123,6 +123,10 @@ const UUID_INDEX: TableDefinition<&str, &str> = TableDefinition::new("uuid_index
 const MODE_SETS: TableDefinition<&str, &[u8]> = TableDefinition::new("mode_sets");
 const COMPONENTS: TableDefinition<&str, &[u8]> = TableDefinition::new("components");
 const FIELDS: TableDefinition<&str, &[u8]> = TableDefinition::new("fields");
+// Optional uuids of mode sets, modes and fields (`TokenGraph::identity`). Its own table, so
+// the cached `ModeSetRecord` / `FieldRecord` encodings and CACHE_SCHEMA_VERSION do not change.
+// A cache written without it reads back as an empty map.
+const IDENTITY: TableDefinition<&str, &[u8]> = TableDefinition::new("identity");
 
 // One multimap index table per query field (see `query::ALLOWED_KEYS`).
 const IDX_PROPERTY: MultimapTableDefinition<&str, &str> =
@@ -522,10 +526,25 @@ fn hydrate(rtx: &redb::ReadTransaction) -> Result<TokenGraph, CacheError> {
     graph = graph.with_mode_sets(read_ordinal_table::<ModeSetRecord>(rtx, MODE_SETS)?);
     graph.components = read_ordinal_table::<ComponentRecord>(rtx, COMPONENTS)?;
     graph.fields = read_ordinal_table::<FieldRecord>(rtx, FIELDS)?;
+    graph.identity = read_identity(rtx)?;
     // Manifest is stored in the META table under "manifest" (schema v3+).
     // Gracefully ignore the key when absent (schema v2 or earlier caches).
     graph.manifest = read_manifest(rtx).unwrap_or(serde_json::Value::Null);
     Ok(graph)
+}
+
+fn read_identity(
+    rtx: &redb::ReadTransaction,
+) -> Result<crate::identity::IdentitySide, CacheError> {
+    let table = match rtx.open_table(IDENTITY) {
+        Ok(t) => t,
+        Err(redb::TableError::TableDoesNotExist(_)) => return Ok(Default::default()),
+        Err(e) => return Err(e.into()),
+    };
+    match table.get("side")? {
+        Some(bytes) => Ok(rmp_serde::from_slice(bytes.value())?),
+        None => Ok(Default::default()),
+    }
 }
 
 /// Read the manifest value from the META table. Returns `None` when the key is absent.
@@ -681,6 +700,11 @@ fn write_tables(db: &Database, graph: &TokenGraph, hash: u64) -> Result<(), Cach
             let bytes = rmp_serde::to_vec(record)?;
             table.insert(key.as_str(), bytes.as_slice())?;
         }
+    }
+    {
+        let mut table = wtx.open_table(IDENTITY)?;
+        let bytes = rmp_serde::to_vec(&graph.identity)?;
+        table.insert("side", bytes.as_slice())?;
     }
     for field in ALLOWED_KEYS {
         let Some(def) = index_table(field) else {
@@ -1160,5 +1184,65 @@ mod tests {
         );
         assert_eq!(graph.fields[1].name, "component");
         assert!(graph.fields[1].required);
+    }
+
+    #[test]
+    fn uuid_identity_roundtrips_without_a_version_bump() {
+        let _env = crate::data_source::test_support::env_lock();
+        let data = TempDir::new().unwrap();
+        let mode_sets = TempDir::new().unwrap();
+        let fields = TempDir::new().unwrap();
+        let cache = TempDir::new().unwrap();
+        write_tokens(
+            data.path(),
+            "color.json",
+            json!({"blue-100": {"value": "#00f", "name": {"property": "background-color"}}}),
+        );
+        write_tokens(
+            mode_sets.path(),
+            "color-scheme.json",
+            json!({
+                "name": "colorScheme",
+                "uuid": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                "modes": ["light", {"name": "dark", "uuid": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"}],
+                "default": "light"
+            }),
+        );
+        write_tokens(
+            fields.path(),
+            "component.json",
+            json!({"name": "component", "uuid": "cccccccc-cccc-4ccc-8ccc-cccccccccccc"}),
+        );
+        assert_eq!(CACHE_SCHEMA_VERSION, 4, "this change must not bump the cache version");
+
+        let bytes =
+            build_bytes_with_all_catalogs(data.path(), Some(mode_sets.path()), None, Some(fields.path()))
+                .unwrap();
+        let graph = load_from_bytes(&bytes).unwrap();
+        assert_eq!(graph.mode_sets[0].modes, vec!["light", "dark"]);
+        assert_eq!(
+            graph.identity.mode_set_uuid("colorScheme"),
+            Some("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa")
+        );
+        assert_eq!(
+            graph.identity.mode_uuid("colorScheme", "dark"),
+            Some("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb")
+        );
+        assert_eq!(graph.identity.mode_uuid("colorScheme", "light"), None);
+        assert_eq!(
+            graph.identity.field_uuid("component"),
+            Some("cccccccc-cccc-4ccc-8ccc-cccccccccccc")
+        );
+
+        // The disk path (miss builds, second call hydrates) carries it too.
+        let root = data.path().to_path_buf();
+        std::env::set_var("DESIGN_DATA_CACHE_DIR", cache.path());
+        let _ = open_cached_with_catalogs(&root, Some(mode_sets.path()), None).unwrap();
+        let hit = open_cached_with_catalogs(&root, Some(mode_sets.path()), None).unwrap();
+        assert_eq!(
+            hit.identity.mode_uuid("colorScheme", "dark"),
+            Some("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb")
+        );
+        std::env::remove_var("DESIGN_DATA_CACHE_DIR");
     }
 }

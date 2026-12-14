@@ -17,11 +17,26 @@
       "type": "string",
       "minLength": 1
     },
+    "uuid": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Optional stable identity of the mode set, the same uuid format as a token's uuid."
+    },
     "modes": {
       "type": "array",
       "items": {
-        "type": "string",
-        "minLength": 1
+        "oneOf": [
+          { "type": "string", "minLength": 1 },
+          {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "uuid": { "type": "string", "format": "uuid" }
+            },
+            "additionalProperties": true
+          }
+        ]
       },
       "minItems": 1,
       "uniqueItems": true

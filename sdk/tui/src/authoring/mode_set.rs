@@ -138,11 +138,7 @@ fn parse_mode_set_file(path: &Path) -> Result<ModeSetFileInfo, String> {
     let modes = obj
         .get("modes")
         .and_then(|v| v.as_array())
-        .map(|arr| {
-            arr.iter()
-                .filter_map(|v| v.as_str().map(|s| s.to_string()))
-                .collect()
-        })
+        .map(|arr| design_data_core::identity::mode_names(arr))
         .unwrap_or_default();
     Ok(ModeSetFileInfo {
         path: path.to_path_buf(),

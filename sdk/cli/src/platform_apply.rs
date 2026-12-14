@@ -346,7 +346,16 @@ fn write_dataset(
                     "name": m.name,
                 })
             });
-        doc["modes"] = json!(m.modes);
+        let known = graph.identity.mode_sets.get(&m.name);
+        let original: Vec<Value> = doc
+            .get("modes")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default();
+        doc["modes"] = design_data_core::identity::rebuild_modes(&original, &m.modes, known);
+        if let Some(u) = known.and_then(|k| k.uuid.as_deref()) {
+            doc["uuid"] = json!(u);
+        }
         doc["default"] = json!(m.default_mode);
         write_json(
             &out.join("mode-sets").join(format!("{}.json", m.name)),
