@@ -9,4 +9,5 @@
 /platforms/android/ @GarthDB
 /platforms/figma/ @GarthDB
 /platforms/metrics/ @GarthDB
+/platforms/studio/ @nbaldwin_adobe
 /tools/platform-usage/ @GarthDB
