@@ -115,7 +115,7 @@ pub struct CachedDataset {
 
 /// Bump when the on-disk schema or value encoding changes, to invalidate caches
 /// written by older binaries (in addition to the tokens-version namespace).
-const CACHE_SCHEMA_VERSION: u32 = 4;
+const CACHE_SCHEMA_VERSION: u32 = 5;
 
 const META: TableDefinition<&str, &[u8]> = TableDefinition::new("meta");
 const TOKENS: TableDefinition<&str, &[u8]> = TableDefinition::new("tokens");
@@ -124,8 +124,9 @@ const MODE_SETS: TableDefinition<&str, &[u8]> = TableDefinition::new("mode_sets"
 const COMPONENTS: TableDefinition<&str, &[u8]> = TableDefinition::new("components");
 const FIELDS: TableDefinition<&str, &[u8]> = TableDefinition::new("fields");
 // Optional uuids of mode sets, modes and fields (`TokenGraph::identity`). Its own table, so
-// the cached `ModeSetRecord` / `FieldRecord` encodings and CACHE_SCHEMA_VERSION do not change.
-// A cache written without it reads back as an empty map.
+// the cached `ModeSetRecord` / `FieldRecord` encodings do not change. Adding it bumped
+// CACHE_SCHEMA_VERSION to 5: an older binary drops object-form modes when it builds a cache,
+// and the content hash alone would let this binary serve that cache.
 const IDENTITY: TableDefinition<&str, &[u8]> = TableDefinition::new("identity");
 
 // One multimap index table per query field (see `query::ALLOWED_KEYS`).
@@ -1185,7 +1186,7 @@ mod tests {
     }
 
     #[test]
-    fn uuid_identity_roundtrips_without_a_version_bump() {
+    fn uuid_identity_roundtrips() {
         let _env = crate::data_source::test_support::env_lock();
         let data = TempDir::new().unwrap();
         let mode_sets = TempDir::new().unwrap();
@@ -1211,10 +1212,7 @@ mod tests {
             "component.json",
             json!({"name": "component", "uuid": "cccccccc-cccc-4ccc-8ccc-cccccccccccc"}),
         );
-        assert_eq!(
-            CACHE_SCHEMA_VERSION, 4,
-            "this change must not bump the cache version"
-        );
+        assert_eq!(CACHE_SCHEMA_VERSION, 5);
 
         let bytes = build_bytes_with_all_catalogs(
             data.path(),
@@ -1248,6 +1246,70 @@ mod tests {
             hit.identity.mode_uuid("colorScheme", "dark"),
             Some("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb")
         );
+        std::env::remove_var("DESIGN_DATA_CACHE_DIR");
+    }
+
+    #[test]
+    fn a_version_4_cache_of_object_mode_data_is_not_served() {
+        let _env = crate::data_source::test_support::env_lock();
+        let data = TempDir::new().unwrap();
+        let mode_sets = TempDir::new().unwrap();
+        let cache = TempDir::new().unwrap();
+        write_tokens(
+            data.path(),
+            "color.json",
+            json!({"blue-100": {"value": "#00f", "name": {"property": "background-color"}}}),
+        );
+        write_tokens(
+            mode_sets.path(),
+            "color-scheme.json",
+            json!({
+                "name": "colorScheme",
+                "modes": ["light", {"name": "dark", "uuid": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"}],
+                "default": "light"
+            }),
+        );
+        let root = data.path().to_path_buf();
+        std::env::set_var("DESIGN_DATA_CACHE_DIR", cache.path());
+        let _ = open_cached_with_catalogs(&root, Some(mode_sets.path()), None).unwrap();
+        let path = cache_db_path(&root, Some(mode_sets.path()), None).unwrap();
+
+        // Rewrite the cache as the version-4 binary left it: object modes dropped.
+        {
+            let db = Database::open(&path).unwrap();
+            let wtx = db.begin_write().unwrap();
+            {
+                let mut meta_t = wtx.open_table(META).unwrap();
+                let bytes = meta_t.get("meta").unwrap().unwrap().value().to_vec();
+                let mut meta: CacheMeta = rmp_serde::from_slice(&bytes).unwrap();
+                meta.schema_version = 4;
+                meta_t
+                    .insert("meta", rmp_serde::to_vec(&meta).unwrap().as_slice())
+                    .unwrap();
+                let mut ms_t = wtx.open_table(MODE_SETS).unwrap();
+                let stale = ModeSetRecord {
+                    file: PathBuf::from("color-scheme.json"),
+                    name: "colorScheme".into(),
+                    modes: vec!["light".into()],
+                    default_mode: "light".into(),
+                };
+                ms_t.insert(
+                    format!("{:020}", 0).as_str(),
+                    rmp_serde::to_vec(&stale).unwrap().as_slice(),
+                )
+                .unwrap();
+            }
+            wtx.commit().unwrap();
+        }
+
+        assert!(
+            load_from_disk(&root, Some(mode_sets.path()), None)
+                .unwrap()
+                .is_none(),
+            "a version-4 cache must be a miss"
+        );
+        let g = open_cached_with_catalogs(&root, Some(mode_sets.path()), None).unwrap();
+        assert_eq!(g.mode_sets[0].modes, vec!["light", "dark"]);
         std::env::remove_var("DESIGN_DATA_CACHE_DIR");
     }
 }
