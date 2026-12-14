@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/avatar-group.json",
   "specVersion": "1.0.0-draft",
   "name": "avatar-group",
+  "uuid": "8d550eab-037e-44d3-b3d3-e1554a265888",
   "displayName": "Avatar group",
   "description": "Avatar groups display a collection of avatars representing people or entities.",
   "meta": {

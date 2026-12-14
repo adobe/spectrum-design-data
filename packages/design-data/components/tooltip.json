@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/tooltip.json",
   "specVersion": "1.0.0-draft",
   "name": "tooltip",
+  "uuid": "bae44275-2747-46d8-878e-7197f1d16ffd",
   "displayName": "Tooltip",
   "description": "Tooltips show contextual help or information about specific components when a user hovers or focuses on them.",
   "meta": {

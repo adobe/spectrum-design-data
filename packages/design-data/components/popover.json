@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/popover.json",
   "specVersion": "1.0.0-draft",
   "name": "popover",
+  "uuid": "2d399b7a-9b7c-4397-ba09-c4ed736be51e",
   "displayName": "Popover",
   "description": "Popovers are containers used to display transient content such as menus, options, additional actions, and more. They visually stand out through stroke and drop shadow and float on top of the interface.",
   "meta": {

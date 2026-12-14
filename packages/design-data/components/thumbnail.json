@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/thumbnail.json",
   "specVersion": "1.0.0-draft",
   "name": "thumbnail",
+  "uuid": "e774433f-508e-4305-bc72-b188b4578cb8",
   "displayName": "Thumbnail",
   "description": "Thumbnails are small representations of images or content used for previews and navigation in galleries, lists, and media collections.",
   "meta": {

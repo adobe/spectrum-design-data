@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/toast.json",
   "specVersion": "1.0.0-draft",
   "name": "toast",
+  "uuid": "6f107f7b-bfd5-4ce6-8f57-ae1098b134e5",
   "displayName": "Toast",
   "description": "Toasts display brief, temporary notifications. They're meant to be noticed without disrupting a user's experience or requiring an action to be taken.",
   "meta": {

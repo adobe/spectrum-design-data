@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/picker.json",
   "specVersion": "1.0.0-draft",
   "name": "picker",
+  "uuid": "3a0cae19-726d-433d-a90c-32c87995a3a4",
   "displayName": "Picker",
   "description": "Pickers (sometimes known as \"dropdowns\" or \"selects\") allow users to choose from a list of options in a limited space. The list of options can change based on the context.",
   "meta": {

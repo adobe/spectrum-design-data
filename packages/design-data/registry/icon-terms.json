@@ -5,12 +5,14 @@
   "values": [
     {
       "id": "icon",
+      "uuid": "9dd9ebaa-5520-4b3b-9449-cc4c06c1df5e",
       "label": "Icon",
       "description": "Generic icon token, not tied to a specific glyph",
       "usedIn": ["tokens"]
     },
     {
       "id": "ui",
+      "uuid": "d5861643-8d40-48ad-ac4e-01c58a0398f1",
       "label": "UI Icon",
       "description": "Generic UI icon glyph",
       "tokenName": "ui-icon",
@@ -18,6 +20,7 @@
     },
     {
       "id": "checkmark",
+      "uuid": "cf87d829-71f5-4644-be54-557027ed4d39",
       "label": "Checkmark Icon",
       "description": "Checkmark glyph",
       "tokenName": "checkmark-icon",
@@ -25,6 +28,7 @@
     },
     {
       "id": "chevron",
+      "uuid": "b3bf8362-ea09-44f3-aa0b-74734f6cb31f",
       "label": "Chevron Icon",
       "description": "Chevron glyph",
       "tokenName": "chevron-icon",
@@ -32,6 +36,7 @@
     },
     {
       "id": "dash",
+      "uuid": "68bdfd13-9f1a-4969-976c-4e8d60b5b0d9",
       "label": "Dash Icon",
       "description": "Dash glyph",
       "tokenName": "dash-icon",
@@ -39,6 +44,7 @@
     },
     {
       "id": "arrow",
+      "uuid": "50bb6608-2f29-4a47-a095-c2d7f380e44a",
       "label": "Arrow Icon",
       "description": "Arrow glyph",
       "tokenName": "arrow-icon",
@@ -46,6 +52,7 @@
     },
     {
       "id": "cross",
+      "uuid": "440f3a5f-999c-4ede-9c42-e9551cd4c9ab",
       "label": "Cross Icon",
       "description": "Cross (close) glyph",
       "tokenName": "cross-icon",
@@ -53,6 +60,7 @@
     },
     {
       "id": "add",
+      "uuid": "40f5301d-5bf2-4ba8-93f6-e0e3d19c6c92",
       "label": "Add Icon",
       "description": "Add (plus) glyph",
       "tokenName": "add-icon",
@@ -60,6 +68,7 @@
     },
     {
       "id": "link-out",
+      "uuid": "e8e37d32-3595-459f-ab37-0db8736cb6f6",
       "label": "Link Out Icon",
       "description": "External-link glyph",
       "tokenName": "link-out-icon",
@@ -67,6 +76,7 @@
     },
     {
       "id": "drag-handle",
+      "uuid": "e80bd9be-37e3-493b-9818-832344e9560c",
       "label": "Drag Handle Icon",
       "description": "Drag handle glyph",
       "tokenName": "drag-handle-icon",
@@ -74,6 +84,7 @@
     },
     {
       "id": "asterisk",
+      "uuid": "7cc3ab19-2850-42d1-8392-dd4bd9b1e86c",
       "label": "Asterisk Icon",
       "description": "Asterisk glyph",
       "tokenName": "asterisk-icon",
@@ -81,6 +92,7 @@
     },
     {
       "id": "gripper",
+      "uuid": "7abe79f3-d790-480d-9fd6-120527ae9534",
       "label": "Gripper Icon",
       "description": "Gripper glyph",
       "tokenName": "gripper-icon",
@@ -88,6 +100,7 @@
     },
     {
       "id": "alert",
+      "uuid": "ff53a256-5160-44dc-93f0-5c6c0f5e0ec7",
       "label": "Alert Icon",
       "description": "Alert/error glyph",
       "tokenName": "alert-icon",
@@ -95,6 +108,7 @@
     },
     {
       "id": "validation",
+      "uuid": "d025e4e9-576d-440b-a63b-c477bb7551a4",
       "label": "Validation Icon",
       "description": "Field validation-state glyph",
       "tokenName": "validation-icon",

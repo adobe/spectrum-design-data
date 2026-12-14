@@ -5,6 +5,7 @@
   "values": [
     {
       "id": "spacing",
+      "uuid": "d78532b9-c0e6-4405-96d8-ca1dc5cb0d70",
       "label": "Spacing",
       "description": "Distance between parts or from an edge to a part",
       "aliases": [
@@ -24,6 +25,7 @@
     },
     {
       "id": "background",
+      "uuid": "8e077985-c4ee-481e-ba0f-917ea0833ca8",
       "label": "Background",
       "description": "Fill behind a part",
       "aliases": [
@@ -35,6 +37,7 @@
     },
     {
       "id": "border",
+      "uuid": "c30c57e2-d754-420c-90b6-25662c7dfb1a",
       "label": "Border",
       "description": "Outline or stroke around a part",
       "aliases": [
@@ -50,6 +53,7 @@
     },
     {
       "id": "label",
+      "uuid": "1062e042-60bd-4cbc-9c83-2823d72fdfab",
       "label": "Label",
       "description": "Text content of a part",
       "aliases": [
@@ -74,6 +78,7 @@
     },
     {
       "id": "icon",
+      "uuid": "42156ae6-5dda-4797-a24c-281d78e444a0",
       "label": "Icon",
       "description": "Icon glyph or asset",
       "aliases": [
@@ -99,6 +104,7 @@
     },
     {
       "id": "width",
+      "uuid": "58e743c9-7059-4b05-82d9-e4dcb77b8d37",
       "label": "Width",
       "description": "Width, including minimum and maximum width",
       "aliases": [
@@ -115,6 +121,7 @@
     },
     {
       "id": "height",
+      "uuid": "8263cb65-9f61-4b26-a903-bfb07e31390d",
       "label": "Height",
       "description": "Height, including minimum height",
       "aliases": [
@@ -130,11 +137,13 @@
     },
     {
       "id": "square",
+      "uuid": "4ff2d201-b5db-4e69-91a6-a2209ebcfa15",
       "label": "Square",
       "description": "The colors of the two alternating tiles of an opacity checkerboard"
     },
     {
       "id": "size",
+      "uuid": "88dd6566-fc40-47da-a111-2d9fb40efaa7",
       "label": "Size",
       "description": "Overall or part size",
       "aliases": [
@@ -154,6 +163,7 @@
     },
     {
       "id": "rounding",
+      "uuid": "7aafa1b6-bb66-485f-a2d1-1c8b597b26a2",
       "label": "Rounding",
       "description": "Corner radius",
       "aliases": [
@@ -166,18 +176,21 @@
     },
     {
       "id": "thickness",
+      "uuid": "b1e36856-f471-4ea1-ade4-874c4fad14b9",
       "label": "Thickness",
       "description": "Stroke or track thickness",
       "aliases": ["s1 thickness", "slash thickness", "steplist track thickness"]
     },
     {
       "id": "value",
+      "uuid": "0417a341-3aa0-4d6a-91ec-1b1f3d15ae27",
       "label": "Value",
       "description": "A displayed or selected value",
       "aliases": ["counter", "day values", "current day"]
     },
     {
       "id": "control",
+      "uuid": "3f9976cc-62c8-44a7-a9f1-80270dfd3adb",
       "label": "Control",
       "description": "Interactive control and its handle",
       "aliases": [
@@ -192,6 +205,7 @@
     },
     {
       "id": "track",
+      "uuid": "a0ac2334-52df-4bd8-9732-df24984fbd04",
       "label": "Track",
       "description": "Track, fill and progress visuals",
       "aliases": [
@@ -205,6 +219,7 @@
     },
     {
       "id": "focus",
+      "uuid": "48f45a37-20ca-4343-b450-d78c99a69ae0",
       "label": "Focus",
       "description": "Focus ring or indicator",
       "aliases": [
@@ -218,12 +233,14 @@
     },
     {
       "id": "shadow",
+      "uuid": "d78e2250-8f9b-44e1-aba0-be0fa77dbdbb",
       "label": "Shadow",
       "description": "Drop shadow",
       "aliases": ["drop shadow", "dragged shadow", "shadows", "s1 shadows"]
     },
     {
       "id": "state",
+      "uuid": "9b8040ce-248a-4c3e-89a1-9217fca36fc5",
       "label": "State",
       "description": "A named interaction state",
       "aliases": [
@@ -238,6 +255,7 @@
     },
     {
       "id": "layout",
+      "uuid": "20da00ab-6258-4c0f-960d-f3d247e6bb16",
       "label": "Layout",
       "description": "Container and row structure",
       "aliases": [
@@ -258,17 +276,20 @@
     },
     {
       "id": "prefix",
+      "uuid": "1111813e-c90c-4acf-b97a-68d45ccc9a81",
       "label": "Prefix",
       "description": "Prefix part"
     },
     {
       "id": "step",
+      "uuid": "a99305cd-6926-499b-bd5b-0f4e87a23689",
       "label": "Step",
       "description": "Step visual and step text",
       "aliases": ["step visual", "step visual text"]
     },
     {
       "id": "illustration",
+      "uuid": "89b62820-262a-4887-a64c-447d6c914a78",
       "label": "Illustration",
       "description": "Illustrative color or pattern",
       "aliases": [
@@ -279,17 +300,20 @@
     },
     {
       "id": "slash",
+      "uuid": "7ee5615d-caf2-42ee-bd03-6e47f751fb69",
       "label": "Slash",
       "description": "Slash glyph"
     },
     {
       "id": "pagination",
+      "uuid": "c655a664-dba7-4116-842e-eee3a0509f05",
       "label": "Pagination",
       "description": "Pagination and breadcrumb items",
       "aliases": ["breadcrumb items"]
     },
     {
       "id": "navigation",
+      "uuid": "934c97d9-fb15-44c1-b465-f259042de3b6",
       "label": "Navigation",
       "description": "Navigation items and indicators",
       "aliases": [
@@ -300,30 +324,35 @@
     },
     {
       "id": "gripper",
+      "uuid": "f690673d-2cdb-499b-b330-86be90b5b2ae",
       "label": "Gripper",
       "description": "Drag handle used to move or resize a panel or item",
       "relatedTerms": ["control"]
     },
     {
       "id": "section-header",
+      "uuid": "740dd59f-4b73-417a-8714-f9ed7c825c9c",
       "label": "Section header",
       "description": "Heading row that introduces a group of items in a list or menu",
       "relatedTerms": ["label", "layout"]
     },
     {
       "id": "selection",
+      "uuid": "0042168e-dfba-41fc-8197-9b0400b3ca4c",
       "label": "Selection",
       "description": "Indicator or highlight showing that something is chosen",
       "relatedTerms": ["control", "state"]
     },
     {
       "id": "preview",
+      "uuid": "ba9134dd-ed18-4e1f-a283-eb7a4acb3185",
       "label": "Preview",
       "description": "Thumbnail or sample of content shown inside a component",
       "relatedTerms": ["illustration"]
     },
     {
       "id": "tab-item",
+      "uuid": "8611865a-a9e8-4dce-9181-b0cdb8302c86",
       "label": "Tab item",
       "description": "One tab in a tab strip",
       "category": "item",
@@ -331,6 +360,7 @@
     },
     {
       "id": "breadcrumb-item",
+      "uuid": "407c433c-8c67-4d89-b402-39017b366acb",
       "label": "Breadcrumb item",
       "description": "One crumb in a breadcrumb trail",
       "category": "item",
@@ -338,6 +368,7 @@
     },
     {
       "id": "navigation-item",
+      "uuid": "2af5368d-1b44-49de-9869-2edf1c5ae976",
       "label": "Navigation item",
       "description": "One entry in a navigation list",
       "category": "item",
@@ -345,6 +376,7 @@
     },
     {
       "id": "menu-item",
+      "uuid": "7d14c8f7-fd71-494d-ab40-3f94be86241d",
       "label": "Menu item",
       "description": "One entry in a menu",
       "category": "item",
@@ -352,6 +384,7 @@
     },
     {
       "id": "list-view-item",
+      "uuid": "abbcc1cf-3694-44fb-a13e-b4501e25e062",
       "label": "List view item",
       "description": "One row in a list view",
       "category": "item",
@@ -359,6 +392,7 @@
     },
     {
       "id": "tree-view-item",
+      "uuid": "11ea66bc-cb94-49c3-aab1-1c4f126f86d3",
       "label": "Tree view item",
       "description": "One node in a tree view",
       "category": "item",
@@ -366,6 +400,7 @@
     },
     {
       "id": "segmented-control-item",
+      "uuid": "7a269595-b1b0-4cdd-9e10-c34b96883575",
       "label": "Segmented control item",
       "description": "One segment in a segmented control",
       "category": "item",

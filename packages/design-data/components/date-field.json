@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/date-field.json",
   "specVersion": "1.0.0-draft",
   "name": "date-field",
+  "uuid": "65a5e329-3ca2-4a5c-a6c6-edd61d24e16e",
   "displayName": "Date field",
   "description": "A field for entering a date value.",
   "meta": {

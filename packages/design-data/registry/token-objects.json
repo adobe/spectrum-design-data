@@ -5,26 +5,31 @@
   "values": [
     {
       "id": "background",
+      "uuid": "f699d420-7f37-4896-a8bf-9f8772d4b6af",
       "label": "Background",
       "description": "Background surface or fill"
     },
     {
       "id": "border",
+      "uuid": "6341d39d-5c2e-486a-8f12-2bc7c31f0e87",
       "label": "Border",
       "description": "Border or outline of a component"
     },
     {
       "id": "edge",
+      "uuid": "505d2f55-a86d-4c8d-8cfc-ed795ae2f963",
       "label": "Edge",
       "description": "Outer boundary of a component (used in spacing tokens)"
     },
     {
       "id": "visual",
+      "uuid": "bfd9e2e1-4748-4991-9809-6b5cb434c2bd",
       "label": "Visual",
       "description": "Visible graphic element area (may be inset from edge)"
     },
     {
       "id": "content",
+      "uuid": "1dcc44ec-e55b-45fe-a20c-e987f8fb43e4",
       "label": "Content",
       "description": "Main content area"
     }

@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/field.json",
   "specVersion": "1.0.0-draft",
   "name": "field",
+  "uuid": "f9ecffbc-14a0-4004-ba0c-e716f1d79acf",
   "displayName": "Field",
   "description": "Shared layout primitive underlying labeled form fields (text field, picker, etc.).",
   "meta": {

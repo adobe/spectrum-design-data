@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/color-wheel.json",
   "specVersion": "1.0.0-draft",
   "name": "color-wheel",
+  "uuid": "7a5554ec-178d-46b6-8102-c68aa6836c25",
   "displayName": "Color wheel",
   "description": "A color wheel lets users visually change an individual channel of a color on a circular track.",
   "meta": {

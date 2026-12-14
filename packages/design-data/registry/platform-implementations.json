@@ -5,35 +5,41 @@
   "values": [
     {
       "id": "react-spectrum",
+      "uuid": "3547a051-208a-485c-b131-a202c37902b0",
       "label": "React Spectrum",
       "description": "Adobe's React implementation of Spectrum, incubating its platform manifest at platforms/react-spectrum/ ahead of an eventual hand-off to the React Spectrum team.",
       "repository": "https://github.com/adobe/react-spectrum"
     },
     {
       "id": "web-components",
+      "uuid": "8328746b-17c4-44f5-ba4f-6fd286ddabf1",
       "label": "Spectrum Web Components",
       "description": "Adobe's Web Components implementation of Spectrum, incubating its platform manifest at platforms/web-components/ ahead of an eventual hand-off to the Spectrum Web Components team.",
       "repository": "https://github.com/adobe/spectrum-web-components"
     },
     {
       "id": "ios",
+      "uuid": "925ca165-e4ad-4021-ae23-7c1414e8eb04",
       "label": "Spectrum iOS",
       "description": "Spectrum iOS platform-manifest proof of concept, incubating at platforms/ios/ under monorepo-maintainer stewardship. Not a production implementation or an iOS-team adoption commitment.",
       "repository": "https://github.com/adobe/spectrum-design-data/tree/main/platforms/ios"
     },
     {
       "id": "rune",
+      "uuid": "7486de48-1cf2-438d-b2c3-33aba6fa228b",
       "label": "Spectrum Rune",
       "description": "Spectrum implementation for Rust. Its platform manifest lives in the implementation's own repo (platforms/rune/), not incubated in this monorepo.",
       "repository": "https://github.com/GarthDB/spectrum-rune"
     },
     {
       "id": "android",
+      "uuid": "9294e1f3-969d-4052-a4fd-e4a44b33b16b",
       "label": "Spectrum Android",
       "description": "Adobe's Android implementation of Spectrum. No platform manifest exists yet (see epic h890.22.6, follow-up to the iOS work)."
     },
     {
       "id": "studio",
+      "uuid": "d272dd5e-56fa-49a0-912b-266270af3eb6",
       "label": "Spectrum Studio",
       "description": "Spectrum Studio editor's platform manifest, planned at platforms/studio/ (editor branch, not yet on main). See docs/studio-manifest-mapping.md."
     }

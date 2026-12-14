@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/link.json",
   "specVersion": "1.0.0-draft",
   "name": "link",
+  "uuid": "e6c38bd1-94a7-4a2a-93f0-9c921e837339",
   "displayName": "Link",
   "description": "Links allow users to navigate to a different location. They can be presented inside a paragraph or as standalone text.",
   "meta": {

@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/illustrated-message.json",
   "specVersion": "1.0.0-draft",
   "name": "illustrated-message",
+  "uuid": "36069e0e-05f6-4513-b422-01d514760283",
   "displayName": "Illustrated message",
   "description": "An illustrated message displays an illustration with a short title and description, often used for empty states or error states.",
   "meta": {

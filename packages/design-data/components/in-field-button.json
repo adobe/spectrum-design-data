@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/in-field-button.json",
   "specVersion": "1.0.0-draft",
   "name": "in-field-button",
+  "uuid": "badbd0e7-607e-49f3-a839-7e9e82eb0a6f",
   "displayName": "In-field button",
   "description": "A button embedded inside a field's input area, such as a clear or disclosure action.",
   "meta": {

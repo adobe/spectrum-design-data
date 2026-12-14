@@ -5,6 +5,7 @@
   "values": [
     {
       "id": "direction",
+      "uuid": "31b234bc-6421-4c35-ab9d-33a66b7820f9",
       "label": "Direction",
       "description": "The text direction of the layout. A horizontal group swaps its Left and Right arrows when it is `rtl`.",
       "values": ["ltr", "rtl"],

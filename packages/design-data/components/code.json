@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/code.json",
   "specVersion": "1.0.0-draft",
   "name": "code",
+  "uuid": "eed197cf-f97b-4143-975b-521b65350ed5",
   "displayName": "Code",
   "description": "Code is a typography component used for inline and block code, set in a monospaced typeface.",
   "meta": {

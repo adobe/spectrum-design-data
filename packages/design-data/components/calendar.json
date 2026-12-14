@@ -3,6 +3,7 @@
   "$id": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/components/calendar.json",
   "specVersion": "1.0.0-draft",
   "name": "calendar",
+  "uuid": "01945303-bca2-46dd-a67f-ed17d39d6923",
   "displayName": "Calendar",
   "description": "Calendars display days, weeks, and months, allowing users to select dates or ranges. One to three months are shown side by side (option visibleMonths). Also called RangeCalendar when selectionMode is range.",
   "meta": {

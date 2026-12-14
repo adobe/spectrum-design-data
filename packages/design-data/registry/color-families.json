@@ -5,191 +5,229 @@
   "values": [
     {
       "id": "blue",
+      "uuid": "d05682dd-cb6c-47b8-9b5d-15bda74dd2bf",
       "label": "Blue",
       "description": "Blue hue family"
     },
     {
       "id": "brown",
+      "uuid": "cbc7e2e9-f453-45a8-bad9-e995526364f1",
       "label": "Brown",
       "description": "Brown hue family"
     },
     {
       "id": "celery",
+      "uuid": "92e82728-e8c1-490b-8cde-67dd449006d1",
       "label": "Celery",
       "description": "Celery (yellow-green) hue family"
     },
     {
       "id": "chartreuse",
+      "uuid": "8e4ee2cc-c458-4e94-9ac0-2c6c4893d469",
       "label": "Chartreuse",
       "description": "Chartreuse (green-yellow) hue family"
     },
     {
       "id": "cinnamon",
+      "uuid": "25b261e2-da7e-4fbb-b156-14219b2fb4e1",
       "label": "Cinnamon",
       "description": "Cinnamon (warm orange-brown) hue family"
     },
     {
       "id": "cyan",
+      "uuid": "45027dfd-d173-4968-a67f-8b0df5933c1d",
       "label": "Cyan",
       "description": "Cyan hue family"
     },
     {
       "id": "fuchsia",
+      "uuid": "de523e90-a6d5-4f1f-b15b-f2b016b8e6dc",
       "label": "Fuchsia",
       "description": "Fuchsia (pink-purple) hue family"
     },
     {
       "id": "gray",
+      "uuid": "7a8fe3dd-4193-4f1b-8644-672b30553282",
       "label": "Gray",
       "description": "Gray neutral hue family"
     },
     {
       "id": "green",
+      "uuid": "c9607751-a1bb-4378-97ef-258b9a44208d",
       "label": "Green",
       "description": "Green hue family"
     },
     {
       "id": "indigo",
+      "uuid": "9efd50e6-ed24-413d-837c-17742fd17e9c",
       "label": "Indigo",
       "description": "Indigo (blue-violet) hue family"
     },
     {
       "id": "magenta",
+      "uuid": "801f6b69-efc9-4bf6-8034-78e269f69977",
       "label": "Magenta",
       "description": "Magenta hue family"
     },
     {
       "id": "orange",
+      "uuid": "8650d2c6-f415-4c43-aa94-84563c0bf019",
       "label": "Orange",
       "description": "Orange hue family"
     },
     {
       "id": "pink",
+      "uuid": "4cc4839e-af5b-4ee5-a6f4-21491d939414",
       "label": "Pink",
       "description": "Pink hue family"
     },
     {
       "id": "purple",
+      "uuid": "238244c8-f23b-426e-b955-a63b4fa807f6",
       "label": "Purple",
       "description": "Purple hue family"
     },
     {
       "id": "red",
+      "uuid": "957da00f-63fb-4941-a4ba-2913184254aa",
       "label": "Red",
       "description": "Red hue family"
     },
     {
       "id": "seafoam",
+      "uuid": "35b4b792-fc43-4713-ad94-b4a943218cf3",
       "label": "Seafoam",
       "description": "Seafoam (teal-green) hue family"
     },
     {
       "id": "silver",
+      "uuid": "7d1cd853-4e8d-4efa-830d-8575b0d6e143",
       "label": "Silver",
       "description": "Silver neutral hue family"
     },
     {
       "id": "turquoise",
+      "uuid": "93972eb0-7ad9-4f95-8a3d-b6fd1139de1a",
       "label": "Turquoise",
       "description": "Turquoise hue family"
     },
     {
       "id": "yellow",
+      "uuid": "f306d241-87e0-46e6-8018-bbe72052f0d7",
       "label": "Yellow",
       "description": "Yellow hue family"
     },
     {
       "id": "black",
+      "uuid": "46cadcbc-5a0e-4bb3-9f23-05e25dc888f6",
       "label": "Black",
       "description": "Black neutral endpoint"
     },
     {
       "id": "white",
+      "uuid": "603e6f86-0d59-4396-8a04-24cf8a3e9b43",
       "label": "White",
       "description": "White neutral endpoint"
     },
     {
       "id": "static-blue",
+      "uuid": "6da1466f-0862-4268-b4aa-96155f605b3b",
       "label": "Static Blue",
       "description": "Blue palette family that remains fixed in all color schemes"
     },
     {
       "id": "static-chartreuse",
+      "uuid": "fe15cdc6-e425-47cb-9b10-5992e15df945",
       "label": "Static Chartreuse",
       "description": "Chartreuse palette family that remains fixed in all color schemes"
     },
     {
       "id": "static-cyan",
+      "uuid": "9104ebf8-f1e9-473b-9e87-790abfe471d0",
       "label": "Static Cyan",
       "description": "Cyan palette family that remains fixed in all color schemes"
     },
     {
       "id": "static-fuchsia",
+      "uuid": "998b98c5-37d8-4687-af38-d93d53c8565a",
       "label": "Static Fuchsia",
       "description": "Fuchsia palette family that remains fixed in all color schemes"
     },
     {
       "id": "static-green",
+      "uuid": "54d27295-8e8d-4da3-b237-490fba83637d",
       "label": "Static Green",
       "description": "Green palette family that remains fixed in all color schemes"
     },
     {
       "id": "static-indigo",
+      "uuid": "a28c7997-35a4-4d4e-8778-413ed0eac887",
       "label": "Static Indigo",
       "description": "Indigo palette family that remains fixed in all color schemes"
     },
     {
       "id": "static-magenta",
+      "uuid": "d539274e-5e47-470a-8ce5-586a1a588a50",
       "label": "Static Magenta",
       "description": "Magenta palette family that remains fixed in all color schemes"
     },
     {
       "id": "static-orange",
+      "uuid": "8993bd6e-14d5-45c1-94b8-338ad059ba5a",
       "label": "Static Orange",
       "description": "Orange palette family that remains fixed in all color schemes"
     },
     {
       "id": "static-purple",
+      "uuid": "4cd7d79e-430f-496d-8b2d-b2b97681d7ad",
       "label": "Static Purple",
       "description": "Purple palette family that remains fixed in all color schemes"
     },
     {
       "id": "static-red",
+      "uuid": "5af4d5d4-fb96-4f94-9bce-d4f44b7036a1",
       "label": "Static Red",
       "description": "Red palette family that remains fixed in all color schemes"
     },
     {
       "id": "static-turquoise",
+      "uuid": "d5f40efa-7209-4f66-9aad-460376541829",
       "label": "Static Turquoise",
       "description": "Turquoise palette family that remains fixed in all color schemes"
     },
     {
       "id": "transparent-black",
+      "uuid": "ff7d6278-d599-49ac-8231-afc193f98589",
       "label": "Transparent Black",
       "description": "Black-based transparent color family for overlay and shadow effects"
     },
     {
       "id": "transparent-neutral",
+      "uuid": "f5cf1cd2-3504-4446-9e30-23ae9bae3cda",
       "label": "Transparent Neutral",
       "description": "Theme-aware transparent color family: black-based in Light/Wireframe, white-based in Dark"
     },
     {
       "id": "transparent-neutral-inverse",
+      "uuid": "a28740e7-e19f-42d4-8042-2e0281fbdaca",
       "label": "Transparent Neutral Inverse",
       "description": "Theme-aware transparent color family: white-based in Light/Wireframe, black-based in Dark"
     },
     {
       "id": "transparent-static-black",
+      "uuid": "f942a44d-2838-463c-a5ee-bb15649e8671",
       "label": "Transparent Static Black",
       "description": "Black-based transparent color family that remains fixed in all color schemes, aligned to the opacity foundation scale"
     },
     {
       "id": "transparent-static-white",
+      "uuid": "4802b78e-83fd-41d7-8d1d-59d8b796e8f6",
       "label": "Transparent Static White",
       "description": "White-based transparent color family that remains fixed in all color schemes, aligned to the opacity foundation scale"
     },
     {
       "id": "transparent-white",
+      "uuid": "7532e155-be4a-4642-b3d2-e19f28a21906",
       "label": "Transparent White",
       "description": "White-based transparent color family for overlay and highlight effects"
     }

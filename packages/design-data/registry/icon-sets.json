@@ -5,11 +5,13 @@
   "values": [
     {
       "id": "ui",
+      "uuid": "af6b8b31-ff27-426a-afc1-e740f516ffe6",
       "label": "UI",
       "description": "The UI icon set: one drawing per size"
     },
     {
       "id": "workflow",
+      "uuid": "f4d47939-31bb-4f23-a08e-287c9b00a736",
       "label": "Workflow",
       "description": "The workflow icon set: one drawing per icon"
     }
