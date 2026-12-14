@@ -1,0 +1,237 @@
+// Copyright 2026 Adobe. All rights reserved.
+// This file is licensed to you under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License. You may obtain a copy
+// of the License at http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software distributed under
+// the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+// OF ANY KIND, either express or implied. See the License for the specific language
+// governing permissions and limitations under the License.
+
+//! `design-data platform diff` and `design-data platform apply`.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use assert_cmd::Command;
+use predicates::prelude::PredicateBooleanExt;
+use predicates::str::contains;
+use serde_json::{json, Value};
+
+fn repo_root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .canonicalize()
+        .expect("repo root canonicalizes")
+}
+
+/// A project over this checkout's data with platform `fixture` (`manifest`) and, when given,
+/// platform `other` (`other_manifest`).
+fn project(manifest: Value, other_manifest: Option<Value>) -> tempfile::TempDir {
+    let p = tempfile::tempdir().expect("temp project dir");
+    let mut platforms = String::from("fixture = \"manifest.json\"\n");
+    fs::write(p.path().join("manifest.json"), manifest.to_string()).unwrap();
+    if let Some(m) = other_manifest {
+        fs::create_dir_all(p.path().join("other")).unwrap();
+        fs::write(p.path().join("other/manifest.json"), m.to_string()).unwrap();
+        platforms.push_str("other = \"other/manifest.json\"\n");
+    }
+    fs::write(
+        p.path().join(".design-data.toml"),
+        format!(
+            "[source]\ntype = \"path\"\nroot = \"{}\"\n\n[platforms]\n{platforms}",
+            repo_root().display()
+        ),
+    )
+    .unwrap();
+    p
+}
+
+fn base_manifest(platform: &str) -> Value {
+    json!({"specVersion": "1.0.0-draft", "foundationVersion": "1.0.0", "platform": platform})
+}
+
+/// Write `extensions/` fragments for the `fixture` platform: a token, a mode set, a field and
+/// a registry term.
+fn add_extensions(p: &Path) {
+    let write = |rel: &str, v: Value| {
+        let path = p.join("extensions").join(rel);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, v.to_string()).unwrap();
+    };
+    write(
+        "tokens/fixture.tokens.json",
+        json!([{
+            "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/token-types/dimension.json",
+            "name": {"property": "fixture-gap"},
+            "value": "7px",
+            "uuid": "11111111-2222-4333-8444-555555555555"
+        }]),
+    );
+    write(
+        "mode-sets/fixture-axis.json",
+        json!({"name": "fixture-axis", "modes": ["a", "b"], "default": "a"}),
+    );
+    write(
+        "fields/fixture-field.json",
+        json!({"name": "fixture-field", "kind": "semantic", "validation": "advisory",
+               "serialization": {"position": 90}, "description": "added by the manifest"}),
+    );
+    write(
+        "registry/states.json",
+        json!({"values": [{"id": "fixture-state", "label": "Fixture state"}]}),
+    );
+}
+
+fn extended_project() -> tempfile::TempDir {
+    let p = project(base_manifest("fixture"), None);
+    add_extensions(p.path());
+    p
+}
+
+fn cli(p: &Path, args: &[&str]) -> assert_cmd::assert::Assert {
+    Command::cargo_bin("design-data")
+        .expect("design-data binary")
+        .current_dir(p)
+        .args(args)
+        .assert()
+}
+
+fn read_json(path: &Path) -> Value {
+    serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap()
+}
+
+#[test]
+fn diff_prints_a_table_with_provenance() {
+    let p = extended_project();
+    cli(p.path(), &["platform", "diff", "fixture"])
+        .success()
+        .stdout(contains("platform diff: foundation -> fixture"))
+        .stdout(contains("PROVENANCE"))
+        .stdout(contains("fixture-gap"))
+        .stdout(contains("head:/extensions/tokens/0"));
+}
+
+#[test]
+fn diff_json_carries_each_changes_provenance() {
+    let p = extended_project();
+    let out = cli(p.path(), &["platform", "diff", "fixture", "--json"])
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let v: Value = serde_json::from_slice(&out).unwrap();
+    assert_eq!(v["base"], "foundation");
+    assert_eq!(v["head"], "fixture");
+    let change = v["diff"]["changes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| {
+            c["name"]
+                .as_str()
+                .is_some_and(|n| n.contains("fixture-gap"))
+        })
+        .expect("the added token is a change");
+    assert_eq!(change["change"], "added");
+    assert_eq!(change["provenance"][0]["side"], "head");
+    assert_eq!(change["provenance"][0]["entry"], "/extensions/tokens/0");
+}
+
+#[test]
+fn diff_against_compares_two_platforms() {
+    let p = {
+        let p = project(base_manifest("fixture"), Some(base_manifest("other")));
+        add_extensions(p.path());
+        p
+    };
+    cli(
+        p.path(),
+        &["platform", "diff", "fixture", "--against", "other"],
+    )
+    .success()
+    .stdout(contains("platform diff: other -> fixture"))
+    .stdout(contains("fixture-gap"));
+    cli(
+        p.path(),
+        &["platform", "diff", "other", "--against", "other"],
+    )
+    .success()
+    .stdout(contains("0 change(s)"));
+}
+
+#[test]
+fn apply_writes_every_record_kind() {
+    let p = extended_project();
+    let out = p.path().join("out");
+    cli(
+        p.path(),
+        &[
+            "platform",
+            "apply",
+            "fixture",
+            "--out",
+            out.to_str().unwrap(),
+        ],
+    )
+    .success()
+    .stdout(contains("wrote platform `fixture`"));
+    for d in [
+        "tokens",
+        "relationships",
+        "components",
+        "mode-sets",
+        "visuals",
+        "fields",
+        "registry",
+    ] {
+        assert!(
+            fs::read_dir(out.join(d)).unwrap().next().is_some(),
+            "{d} is empty"
+        );
+    }
+    let tokens = read_json(&out.join("tokens/platform.tokens.json"));
+    assert_eq!(tokens[0]["uuid"], "11111111-2222-4333-8444-555555555555");
+    let modes = read_json(&out.join("mode-sets/fixture-axis.json"));
+    assert_eq!(modes["default"], "a");
+    assert_eq!(
+        read_json(&out.join("fields/fixture-field.json"))["description"],
+        "added by the manifest"
+    );
+    let states = read_json(&out.join("registry/states.json"));
+    assert!(states["values"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|t| t["id"] == "fixture-state"));
+}
+
+#[test]
+fn apply_refuses_a_non_empty_out_unless_forced() {
+    let p = project(base_manifest("fixture"), None);
+    let out = p.path().join("out");
+    fs::create_dir_all(&out).unwrap();
+    fs::write(out.join("keep.txt"), "x").unwrap();
+    let args = [
+        "platform",
+        "apply",
+        "fixture",
+        "--out",
+        out.to_str().unwrap(),
+    ];
+    cli(p.path(), &args)
+        .failure()
+        .stderr(contains("not").and(contains("--force")));
+    assert!(
+        !out.join("tokens").exists(),
+        "nothing is written on refusal"
+    );
+    let mut forced = args.to_vec();
+    forced.push("--force");
+    cli(p.path(), &forced).success();
+    assert!(out.join("tokens").is_dir());
+    assert!(
+        out.join("keep.txt").exists(),
+        "unmanaged files are left alone"
+    );
+}
