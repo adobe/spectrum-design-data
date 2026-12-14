@@ -1,0 +1,22 @@
+{
+  "specVersion": "1.0.0-draft",
+  "foundationVersion": "1.0.0",
+  "overrides": [
+    {
+      "target": "btn-bg",
+      "value": "#ff0000",
+      "$extensions": {
+        "com.adobe.spectrum-studio": { "generatedBaseline": "#fe0000" }
+      }
+    }
+  ],
+  "modeSetRestrictions": {
+    "colorScheme": {
+      "allowed": ["light"],
+      "$extensions": { "com.example.tool": { "note": "x" } }
+    }
+  },
+  "$extensions": {
+    "com.adobe.spectrum-studio": { "writtenBy": "spectrum-studio" }
+  }
+}
