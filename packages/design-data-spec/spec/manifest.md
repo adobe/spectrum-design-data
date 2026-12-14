@@ -433,24 +433,32 @@ alias, SPEC-035). Beyond that, `tokenName` (such as `sizes`), `precedence` (`sta
 `standaloneScope` and aliases (`anatomy-terms`), and `deprecated` (`property-terms`) are read.
 Four registries carry more than names, and a term for them carries that data:
 
-| Registry                | Required                                                    | Optional                           |
-| ----------------------- | ----------------------------------------------------------- | ---------------------------------- |
+| Registry                | Required                                                                         | Optional                                            |
+| ----------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------- |
 | `facets`                | `values` (non-empty array of strings), `source` (`interaction` or `state-group`) | `stateName`, `blocksInteraction` (array of strings) |
-| `environment`           | `values` (non-empty array of strings), `initial` (one of `values`) |                                    |
-| `relationship-contexts` | `label` (non-blank string)                                  | `aliases` (array of strings)       |
-| `behavior-exemptions`   | `reason` (non-empty string)                                 |                                    |
+| `environment`           | `values` (non-empty array of strings), `initial` (one of `values`)               |                                                     |
+| `relationship-contexts` | `label` (non-blank string)                                                       | `aliases` (array of strings)                        |
+| `behavior-exemptions`   | `reason` (non-empty string)                                                      |                                                     |
 
 **NORMATIVE:** A term for one of these four registries that lacks a required field, or whose
 field has the wrong type, **MUST** be rejected at manifest load with
 `registry "<name>": <what is missing>`; it would otherwise be a valid id with an empty record.
-An applied term is visible wherever the registry is read: a facet to the behavior rules and
-`behavior test`, an environment property (its `initial` seeds every behavior run) likewise, a
-relationship context to the context checks (the lower-cased words of its `label` and `aliases`
-resolve to it), and a behavior exemption to SPEC-123. A `relationship-contexts` term any of
-whose label or alias words, compared lower-cased with whitespace collapsed, another term
-already holds is skipped whole under first-record-wins, because the word would otherwise change
-what the other term's contexts mean. `MANIFEST-009` and `MANIFEST-015` apply to these registries
-as to any other.
+An applied term is visible wherever the graph's registry is read, that is on the graph-apply
+paths: the Rust API (`TokenGraph::apply_platform_manifest`) and the wasm `applyPlatform`. There a
+facet is seen by the behavior rules, an environment property (its `initial` seeds every behavior
+run on that graph) likewise, a relationship context by the context checks (the lower-cased words
+of its `label` and `aliases` resolve to it), and a behavior exemption by SPEC-123. The reference
+CLI does not apply manifest registries on every path yet: `behavior test` and
+`validate-dataset --platform` read the foundation registries only, so a manifest-added facet is
+still reported there (SPEC-118).
+
+A `relationship-contexts` term any of whose label or alias words, compared lower-cased with
+whitespace collapsed, another term already holds is skipped whole under first-record-wins,
+because the word would otherwise change what the other term's contexts mean. A compound word
+(`a and b`, `a, b`) is tried whole before it is split, so it collides with each constituent word
+another term holds. An alias **MUST NOT** be blank. `MANIFEST-009` and `MANIFEST-015` apply to
+these registries as to any other; `MANIFEST-009` compares by id only, so two peers giving one
+label word to different ids are not reported.
 
 **Inline form.** An implementation that takes the manifest as one object (the wasm
 `diagnoseManifest`, `applyPlatform` and `applyPlatformChecked`, which read no files) reads `extensions.registry` as an object keyed by
@@ -464,7 +472,9 @@ Worked example. `extensions/registry/states.json`:
 
 ```json
 {
-  "values": [{ "id": "long-pressed", "label": "Long pressed", "aliases": ["held"] }]
+  "values": [
+    { "id": "long-pressed", "label": "Long pressed", "aliases": ["held"] }
+  ]
 }
 ```
 

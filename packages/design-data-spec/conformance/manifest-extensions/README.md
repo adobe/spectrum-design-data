@@ -24,7 +24,9 @@ into the manifest before it's applied to the graph.
       "absent": ["<uuid>"],
     },
     "registryData": {
-      "facets": { "<id>": { "interaction": true, "values": [], "stateName": "x" } },
+      "facets": {
+        "<id>": { "interaction": true, "values": [], "stateName": "x" },
+      },
       "environment": { "<id>": { "initial": "x", "values": [] } },
       "relationshipContextWords": { "<word>": ["<term id>"] },
       "behaviorExemptions": { "<component>": "<reason>" },
@@ -71,6 +73,7 @@ with an error naming the option and component.
 | `invalid/registry-facets-missing-data`                       | A facet term without `values` and `source` is an error: it would be a valid id with an empty record.                            |
 | `invalid/registry-environment-missing-data`                  | An environment term whose `initial` is not one of its `values` is an error.                                                     |
 | `invalid/registry-relationship-contexts-missing-data`        | A relationship-context term without a non-blank `label` is an error.                                                            |
+| `invalid/registry-relationship-contexts-blank-alias`         | A relationship-context alias that is blank is an error.                                                                         |
 | `invalid/registry-behavior-exemptions-missing-data`          | A behavior-exemption term without a `reason` is an error.                                                                       |
 | `invalid/registry-term-malformed`                            | A registry term without `label` fails `registry-extension.schema.json`.                                                         |
 | `invalid/registry-unknown-registry`                          | A registry file naming no known registry is an error.                                                                           |

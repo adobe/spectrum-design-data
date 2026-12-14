@@ -351,6 +351,19 @@ fn normalize_context_word(w: &str) -> String {
         .to_lowercase()
 }
 
+/// The constituent words of a compound context word, split as `context_roles` splits it, or
+/// `None` when the word is not a compound.
+fn split_compound(norm: &str) -> Option<Vec<&str>> {
+    let replaced = norm.contains(',') || norm.contains(" and ");
+    replaced.then(|| {
+        norm.split(',')
+            .flat_map(|p| p.split(" and "))
+            .map(|p| p.trim().trim_start_matches("and ").trim())
+            .filter(|p| !p.is_empty())
+            .collect()
+    })
+}
+
 /// Parse a relationship-context registry into (id → label, lower-cased word → id).
 fn parse_relationship_contexts(
     json_str: &str,
@@ -683,8 +696,12 @@ fn term_shape_problem(registry: &str, term: &Value) -> Option<String> {
                     "relationship context '{id}' needs a non-empty `label` string"
                 ));
             }
-            (!optional_strings("aliases")).then(|| {
-                format!("relationship context '{id}': `aliases` must be an array of strings")
+            let blank = strings("aliases")
+                .is_some_and(|a| a.iter().any(|w| normalize_context_word(w).is_empty()));
+            (!optional_strings("aliases") || blank).then(|| {
+                format!(
+                    "relationship context '{id}': `aliases` must be an array of non-blank strings"
+                )
             })
         }
         "behavior-exemptions" => (term
@@ -1121,7 +1138,8 @@ impl RegistryData {
     /// The four registries whose records carry more than names take that data too: `facets`
     /// (`values`, `source`, `stateName`, `blocksInteraction`), `environment` (`values`, `initial`),
     /// `relationship-contexts` (`label` and `aliases`, whose lower-cased words a context resolves
-    /// through; a term whose label or alias word another term holds is skipped whole) and
+    /// through; a term whose label or alias word, or a constituent of a compound one, another
+    /// term holds is skipped whole) and
     /// `behavior-exemptions` (`reason`).
     pub fn with_extra_terms(&self, registry: &str, terms: &[Value]) -> Result<Self, String> {
         self.with_extra_terms_reporting(registry, terms)
@@ -1192,11 +1210,28 @@ impl RegistryData {
             } else {
                 Vec::new()
             };
-            let word_held = |w: &String| out.context_words.contains_key(w);
+            // A compound word (`a and b`, `a, b`) is tried whole before it is split, so it would
+            // shadow the split of any context spelled the same: it collides with each held
+            // constituent word.
+            let word_held = |w: &String| {
+                out.context_words.contains_key(w)
+                    || split_compound(w).is_some_and(|parts| {
+                        parts.iter().any(|p| out.context_words.contains_key(*p))
+                    })
+            };
             if let Some(name) = std::iter::once(id)
                 .chain(aliases.iter().copied())
                 .find(|n| held(n))
-                .or_else(|| words.iter().find(|w| word_held(w)).map(String::as_str))
+                .or_else(|| {
+                    words.iter().find(|w| word_held(w)).map(|w| {
+                        split_compound(w)
+                            .and_then(|ps| {
+                                ps.into_iter().find(|p| out.context_words.contains_key(*p))
+                            })
+                            .filter(|_| !out.context_words.contains_key(w))
+                            .unwrap_or(w.as_str())
+                    })
+                })
             {
                 let foundation_held = self
                     .registries
@@ -1717,6 +1752,48 @@ mod tests {
         assert_eq!(r.context_roles("glow ring"), Ok(vec!["halo"]));
         assert_eq!(r.derive_context(&["halo"], None).as_deref(), Some("Halo"));
         assert!(RegistryData::embedded().context_roles("halo").is_err());
+    }
+
+    #[test]
+    fn a_compound_context_word_that_shadows_a_held_word_skips_the_term() {
+        for (label, aliases) in [
+            ("Spacing and padding", vec![]),
+            ("Fresh", vec!["Spacing, height"]),
+            ("Fresh", vec!["height and spacing"]),
+        ] {
+            let (out, skips) = RegistryData::embedded()
+                .with_extra_terms_reporting(
+                    "relationship-contexts",
+                    &[serde_json::json!({"id": "gap2", "label": label, "aliases": aliases})],
+                )
+                .unwrap();
+            assert_eq!(skips.len(), 1, "{label} {aliases:?}");
+            assert_eq!(skips[0].held_by, TermHolder::Foundation);
+            assert!(out.context_label("gap2").is_none());
+            assert_eq!(
+                out.context_roles("Spacing and padding"),
+                RegistryData::embedded().context_roles("Spacing and padding")
+            );
+        }
+        // A compound of words nobody holds shadows nothing.
+        let r = extra(
+            "relationship-contexts",
+            vec![serde_json::json!({"id": "zed", "label": "Zed and quux"})],
+        );
+        assert_eq!(r.context_roles("zed and quux"), Ok(vec!["zed"]));
+    }
+
+    #[test]
+    fn a_blank_context_alias_is_an_error() {
+        for a in [serde_json::json!([""]), serde_json::json!(["ok", "  "])] {
+            let e = RegistryData::embedded()
+                .with_extra_terms(
+                    "relationship-contexts",
+                    &[serde_json::json!({"id": "x", "label": "X", "aliases": a})],
+                )
+                .unwrap_err();
+            assert!(e.contains("non-blank"), "{e}");
+        }
     }
 
     #[test]
