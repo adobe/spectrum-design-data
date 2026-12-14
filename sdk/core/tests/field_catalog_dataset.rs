@@ -240,3 +240,49 @@ fn non_embedded_primer_site() {
         .unwrap();
     assert_eq!(f.implies_token_tier.as_deref(), Some("semantic"));
 }
+
+#[test]
+fn non_embedded_facet_counts_site() {
+    let tmp = temp_dataset(None);
+    let g = load(tmp.path());
+    let idx = query::TokenIndex::build(&g);
+    let all = query::parse("").unwrap();
+    assert_eq!(
+        query::facet_counts(&g, &idx, &all, "tier"),
+        vec![("semantic".to_string(), 1)]
+    );
+}
+
+#[test]
+fn non_embedded_refinements_site() {
+    let tmp = temp_dataset(None);
+    let tokens = tmp.path().join("tokens");
+    std::fs::write(
+        tokens.join("t.json"),
+        serde_json::to_string(&json!([
+            {"uuid": "11111111-1111-4111-8111-111111111111",
+             "name": {"property": "gap"}, "value": "1px"},
+            {"uuid": "22222222-2222-4222-8222-222222222222",
+             "name": {"property": "gap", "zzrole": "hero"}, "value": "1px"}
+        ]))
+        .unwrap(),
+    )
+    .unwrap();
+    let g = load(tmp.path());
+    let base = g
+        .tokens
+        .values()
+        .find(|r| r.raw["name"].get("zzrole").is_none())
+        .unwrap();
+    let r = specificity::refinements(&g, base, 10);
+    assert_eq!(r.narrower_total, 1, "{r:?}");
+    assert!(r.narrower[0].fields.contains_key("zzrole"));
+    let wide = g
+        .tokens
+        .values()
+        .find(|r| r.raw["name"].get("zzrole").is_some())
+        .unwrap();
+    let r = specificity::refinements(&g, wide, 10);
+    assert_eq!(r.broader_total, 1, "{r:?}");
+    assert!(r.specificity.purpose_fields.iter().any(|f| f == "zzrole"));
+}

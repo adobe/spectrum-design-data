@@ -404,7 +404,7 @@ pub(crate) fn resolve_key(
 }
 
 /// [`resolve_key`] for every key but the derived `tier`, which needs a field catalog.
-fn resolve_field(raw: &serde_json::Value, key: &str) -> Vec<String> {
+pub(crate) fn resolve_field(raw: &serde_json::Value, key: &str) -> Vec<String> {
     let field = if key == "uuid" {
         raw.get("uuid")
     } else if key == "$schema" {
@@ -481,13 +481,13 @@ impl TokenIndex {
     /// Build an index over every queryable field of every token in `graph`.
     pub fn build(graph: &TokenGraph) -> Self {
         let mut index = TokenIndex::default();
-        let catalog = graph.registry().fields();
         for (graph_key, token) in &graph.tokens {
             for key in ALLOWED_KEYS {
+                // `tier` is the only key that needs a field catalog, and it is scan-only.
                 if SCAN_ONLY_KEYS.contains(key) {
                     continue;
                 }
-                for value in resolve_key(catalog, &token.raw, key) {
+                for value in resolve_field(&token.raw, key) {
                     index.insert(key, &value, graph_key);
                 }
             }
