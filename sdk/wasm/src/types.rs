@@ -579,6 +579,27 @@ pub struct PlatformApplyResult {
     pub error: Option<String>,
 }
 
+/// Result of `Dataset.diffPlatform`: the CLI `platform diff --json` document, plus diagnostics.
+#[derive(Debug, Clone, Serialize, Deserialize, Tsify)]
+#[tsify(into_wasm_abi, from_wasm_abi, hashmap_as_object, missing_as_null)]
+#[serde(rename_all = "camelCase")]
+pub struct PlatformDiffResult {
+    /// Always `"foundation"`.
+    pub base: String,
+    /// The manifest's `platform` id (empty when it has none).
+    pub head: String,
+    /// `{ changes, resolved }` exactly as `design-data platform diff --json` prints under
+    /// `diff`; every change carries its `provenance` (manifest entry pointers). `null` when the
+    /// manifest could not be applied.
+    #[tsify(type = "unknown | null")]
+    pub diff: Option<serde_json::Value>,
+    /// What `diagnoseManifest` reports for this manifest.
+    pub diagnostics: Vec<ManifestDiagnostic>,
+    /// `null` unless the manifest could not be applied; the dataset is unchanged.
+    #[tsify(type = "string | null")]
+    pub error: Option<String>,
+}
+
 #[cfg(test)]
 mod suggest_result_tests {
     use super::*;

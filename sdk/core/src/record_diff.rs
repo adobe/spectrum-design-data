@@ -18,6 +18,7 @@
 //! The dataset directory is read as-is; callers that diff git revisions export each one into
 //! a temporary directory first (`git archive`), so this module never touches a repository.
 
+use std::borrow::Cow;
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::path::Path;
 
@@ -120,8 +121,10 @@ pub struct DatasetDiff {
 
 /// A dataset revision read from a directory.
 #[derive(Debug, Default)]
-pub struct DatasetSnapshot {
-    pub graph: TokenGraph,
+pub struct DatasetSnapshot<'g> {
+    /// Owned when read from disk; borrowed by [`DatasetSnapshot::from_graph`], so diffing two
+    /// in-memory graphs does not copy either.
+    pub graph: Cow<'g, TokenGraph>,
     /// Every record in `relationships/*.json`: relationships and inline component tokens.
     pub relationships: Vec<Value>,
     pub components: BTreeMap<String, Value>,
@@ -143,7 +146,7 @@ fn read(path: &Path) -> Result<Value, CoreError> {
     Ok(serde_json::from_str(&std::fs::read_to_string(path)?)?)
 }
 
-impl DatasetSnapshot {
+impl DatasetSnapshot<'_> {
     /// Load a dataset root (`tokens/`, `relationships/`, `components/`, `visuals/`); missing
     /// directories are empty, so early revisions without a layer still load.
     pub fn load(root: &Path) -> Result<Self, CoreError> {
@@ -173,7 +176,7 @@ impl DatasetSnapshot {
             Ok(m)
         };
         Ok(Self {
-            graph,
+            graph: Cow::Owned(graph),
             relationships,
             components: keyed("components", "name")?,
             visuals: keyed("visuals", "component")?,
@@ -182,10 +185,10 @@ impl DatasetSnapshot {
 
     /// Snapshot an in-memory graph (foundation or applied): tokens stay in the graph, and the
     /// relationship, component and visual records are copied out of it.
-    pub fn from_graph(graph: &TokenGraph) -> Self {
+    pub fn from_graph(graph: &TokenGraph) -> DatasetSnapshot<'_> {
         let keyed = |name: Option<&str>, fallback: &str| name.unwrap_or(fallback).to_string();
-        Self {
-            graph: graph.clone(),
+        DatasetSnapshot {
+            graph: Cow::Borrowed(graph),
             relationships: graph.relationships.iter().map(|r| r.raw.clone()).collect(),
             components: graph
                 .components
@@ -1145,9 +1148,9 @@ mod tests {
         rels: Vec<Value>,
         comps: Vec<(&str, Value)>,
         visuals: Vec<(&str, Value)>,
-    ) -> DatasetSnapshot {
+    ) -> DatasetSnapshot<'static> {
         DatasetSnapshot {
-            graph: TokenGraph::default(),
+            graph: Cow::Owned(TokenGraph::default()),
             relationships: rels,
             components: comps.into_iter().map(|(k, v)| (k.into(), v)).collect(),
             visuals: visuals.into_iter().map(|(k, v)| (k.into(), v)).collect(),

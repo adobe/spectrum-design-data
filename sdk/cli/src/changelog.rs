@@ -53,7 +53,7 @@ fn github_repo(dir: &Path) -> Option<String> {
 }
 
 /// Export the dataset directory at `rev` and load it. A revision without the directory is empty.
-fn snapshot_at(top: &Path, prefix: &str, rev: &str) -> miette::Result<DatasetSnapshot> {
+fn snapshot_at(top: &Path, prefix: &str, rev: &str) -> miette::Result<DatasetSnapshot<'static>> {
     let tmp = tempfile::tempdir().into_diagnostic()?;
     let spec = if prefix.is_empty() {
         ".".to_string()

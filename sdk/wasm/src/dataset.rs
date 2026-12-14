@@ -38,10 +38,10 @@ use wasm_bindgen::prelude::*;
 use crate::error::{js_err, to_js_error};
 use crate::types::{
     AddedToken, DeletedToken, DeprecatedToken, DiffResult, ManifestDiagnostic,
-    ManifestDiagnosticArray, PlatformApplyResult, PropertyChange, RefinementsResult, RenamedToken,
-    ResolutionContext as WasmContext, ResolveAlternative, ResolveNarrowing, ResolveResult,
-    RevertedToken, SuggestResult, SuggestResultArray, TokenResult, TokenResultArray, UpdatedToken,
-    ValidationResult,
+    ManifestDiagnosticArray, PlatformApplyResult, PlatformDiffResult, PropertyChange,
+    RefinementsResult, RenamedToken, ResolutionContext as WasmContext, ResolveAlternative,
+    ResolveNarrowing, ResolveResult, RevertedToken, SuggestResult, SuggestResultArray, TokenResult,
+    TokenResultArray, UpdatedToken, ValidationResult,
 };
 
 // ---------------------------------------------------------------------------
@@ -344,6 +344,67 @@ impl Dataset {
                 error: Some(e.to_string()),
             }),
         }
+    }
+
+    /// Diff the foundation (this dataset, with no platform applied) against the foundation
+    /// with `manifest` applied, as data: `{ base, head, diff: { changes, resolved }, diagnostics }`,
+    /// the same document as `design-data platform diff --json`. Each change names the manifest
+    /// entries behind it in `provenance`. The dataset is not modified. A manifest that cannot be
+    /// applied returns `diagnostics` and `error` (no `diff`), as `applyPlatformChecked` does.
+    ///
+    /// `manifest` and `pin` are as for `diagnoseManifest`.
+    #[wasm_bindgen(js_name = "diffPlatform")]
+    pub fn diff_platform(
+        &self,
+        manifest: JsValue,
+        pin: Option<String>,
+    ) -> Result<PlatformDiffResult, JsValue> {
+        use design_data_core::platform_diff::{diff_platform, PlatformSide};
+        let manifest: serde_json::Value =
+            serde_wasm_bindgen::from_value(manifest).map_err(js_err)?;
+        let head = manifest
+            .get("platform")
+            .and_then(|v| v.as_str())
+            .unwrap_or_default()
+            .to_string();
+        let failed =
+            |diagnostics: Vec<ManifestDiagnostic>, error: Option<String>| PlatformDiffResult {
+                base: "foundation".to_string(),
+                head: head.clone(),
+                diff: None,
+                diagnostics,
+                error,
+            };
+        if let Some(d) = self.manifest_preflight(&manifest) {
+            let message = d.message.clone();
+            return Ok(failed(vec![d], Some(message)));
+        }
+        let report = self.manifest_report(&manifest, pin.as_deref());
+        let diagnostics = manifest_dtos(&report, pin.as_deref());
+        if !report.applied {
+            let error = report.diagnostics.first().map(|d| d.message.clone());
+            return Ok(failed(diagnostics, error));
+        }
+        // The foundation is borrowed; only the applied side is a copy.
+        let mut applied = self.graph.clone();
+        if let Err(e) = applied.apply_platform_manifest(&manifest) {
+            return Ok(failed(diagnostics, Some(e.to_string())));
+        }
+        let diff = diff_platform(
+            PlatformSide {
+                graph: &self.graph,
+                manifest: None,
+            },
+            PlatformSide {
+                graph: &applied,
+                manifest: Some(&manifest),
+            },
+        );
+        let diff = serde_json::to_value(&diff).map_err(js_err)?;
+        Ok(PlatformDiffResult {
+            diff: Some(diff),
+            ..failed(diagnostics, None)
+        })
     }
 
     // -----------------------------------------------------------------------
