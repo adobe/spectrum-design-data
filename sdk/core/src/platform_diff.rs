@@ -658,6 +658,15 @@ mod tests {
     }
 
     #[test]
+    fn snapshot_of_a_graph_borrows_it() {
+        let g = foundation();
+        assert!(matches!(
+            DatasetSnapshot::from_graph(&g).graph,
+            std::borrow::Cow::Borrowed(_)
+        ));
+    }
+
+    #[test]
     fn provenance_absent_from_legacy_serialization() {
         let d = diff_datasets(
             &DatasetSnapshot::from_graph(&foundation()),
