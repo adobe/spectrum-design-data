@@ -47,6 +47,12 @@
           "type": "string",
           "description": "Human-readable label"
         },
+        "uuid": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+          "description": "Optional stable identity of this term, the same uuid format as a token's uuid. The id stays the lookup key."
+        },
         "aliases": {
           "type": "array",
           "description": "Alternative names or spellings",

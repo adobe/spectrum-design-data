@@ -270,6 +270,9 @@ pub struct TokenGraph {
     peer_manifests: Vec<serde_json::Value>,
     pub tokens: HashMap<String, TokenRecord>,
     pub mode_sets: Vec<ModeSetRecord>,
+    /// Optional uuids of mode sets, modes and fields, kept beside the cached records
+    /// (see [`crate::identity`]). The cache stores this map in its own table.
+    pub identity: crate::identity::IdentitySide,
     pub components: Vec<ComponentRecord>,
     /// Platform-extension declarations, populated only via a platform manifest's
     /// `extensions.platformExtensions` (see [`PlatformExtensionRecord`]).
@@ -467,7 +470,9 @@ impl TokenGraph {
         }
         if let Some(dir) = mode_sets_dir {
             if dir.is_dir() {
-                graph.mode_sets.extend(Self::load_spec_mode_sets(dir)?);
+                let (sets, side) = Self::load_spec_mode_sets_with_identity(dir)?;
+                graph.mode_sets.extend(sets);
+                graph.identity.merge(side);
                 // Rebuild now that mode_sets is complete: legacy_name_index's
                 // scale/colorScheme tie-break (see rebuild_legacy_name_index)
                 // reads mode_sets for its defaults, and it was already built
@@ -498,7 +503,9 @@ impl TokenGraph {
             Self::from_json_dir_with_names_and_catalogs(root, None, mode_sets_dir, components_dir)?;
         if let Some(dir) = fields_dir {
             if dir.is_dir() {
-                graph.fields = Self::load_spec_fields(dir)?;
+                let (fields, side) = Self::load_spec_fields_with_identity(dir)?;
+                graph.fields = fields;
+                graph.identity.merge(side);
             }
         }
         Ok(graph)
@@ -657,8 +664,9 @@ impl TokenGraph {
             };
 
             if looks_like_mode_set_doc(obj) {
-                if let Some(d) = parse_mode_set(&path, obj) {
+                if let Some(d) = parse_mode_set(&path, obj)? {
                     g.mode_sets.push(d);
+                    g.identity.record_mode_set(obj);
                 }
                 continue;
             }
@@ -716,17 +724,27 @@ impl TokenGraph {
     /// (fields: `name`, `modes`, `default`). Returns all successfully parsed
     /// declarations; silently skips files that do not match the mode set shape.
     pub fn load_spec_mode_sets(dir: &Path) -> Result<Vec<ModeSetRecord>, CoreError> {
+        Ok(Self::load_spec_mode_sets_with_identity(dir)?.0)
+    }
+
+    /// [`Self::load_spec_mode_sets`] plus the uuids found on the declarations (the mode
+    /// set's own `uuid` and the `uuid` of any mode written in object form).
+    pub fn load_spec_mode_sets_with_identity(
+        dir: &Path,
+    ) -> Result<(Vec<ModeSetRecord>, crate::identity::IdentitySide), CoreError> {
         let mut out = Vec::new();
+        let mut side = crate::identity::IdentitySide::default();
         for path in discover_json_files(dir)? {
             let text = std::fs::read_to_string(&path)?;
             let value: Value = serde_json::from_str(&text)?;
             if let Some(obj) = value.as_object() {
-                if let Some(d) = parse_mode_set(&path, obj) {
+                if let Some(d) = parse_mode_set(&path, obj)? {
                     out.push(d);
+                    side.record_mode_set(obj);
                 }
             }
         }
-        Ok(out)
+        Ok((out, side))
     }
 
     /// Merge tokens for tests / conformance (global token id → record).
@@ -783,6 +801,7 @@ impl TokenGraph {
             peer_manifests: Vec::new(),
             tokens,
             mode_sets: Vec::new(),
+            identity: Default::default(),
             components: Vec::new(),
             platform_extensions: Vec::new(),
             component_option_extensions: Vec::new(),
@@ -835,6 +854,7 @@ impl TokenGraph {
             peer_manifests: Vec::new(),
             tokens,
             mode_sets: Vec::new(),
+            identity: Default::default(),
             components: Vec::new(),
             platform_extensions: Vec::new(),
             component_option_extensions: Vec::new(),
@@ -1539,6 +1559,9 @@ impl TokenGraph {
                     .and_then(|v| v.as_str())
                     .filter(|s| !s.is_empty())
                     .map(str::to_string);
+                if let Some(doc) = entry.as_object() {
+                    self.identity.record_field(doc);
+                }
                 let record = FieldRecord {
                     name: name.to_string(),
                     required,
@@ -1610,10 +1633,14 @@ impl TokenGraph {
                         else {
                             continue;
                         };
-                        let modes: Vec<String> = modes
-                            .iter()
-                            .filter_map(|m| m.as_str().map(String::from))
-                            .collect();
+                        let modes = crate::identity::mode_names(modes).map_err(|e| {
+                            CoreError::ParseError(format!(
+                                "platform manifest extensions.modeSets \"{name}\": {e}"
+                            ))
+                        })?;
+                        if let Some(doc) = entry.as_object() {
+                            self.identity.record_mode_set(doc);
+                        }
                         let record = ModeSetRecord {
                             file: PathBuf::from("manifest.json"),
                             name: name.to_string(),
@@ -1712,6 +1739,7 @@ impl TokenGraph {
                             .find(|m| m.name == name)
                             .expect("existence already checked above");
                         target.modes.retain(|m| m != mode);
+                        self.identity.forget_mode(name, mode);
                     }
                     Some("setDefault") => {
                         let default_mode = entry
@@ -1769,6 +1797,7 @@ impl TokenGraph {
                             )));
                         }
                         self.mode_sets.retain(|m| m.name != name);
+                        self.identity.forget_mode_set(name);
                     }
                     Some(other) => {
                         return Err(CoreError::ParseError(format!(
@@ -2273,7 +2302,15 @@ impl TokenGraph {
     /// `required` field (boolean, defaults to `false`), and an optional
     /// `description` field (string). Silently skips files missing a `name`.
     pub fn load_spec_fields(dir: &Path) -> Result<Vec<FieldRecord>, CoreError> {
+        Ok(Self::load_spec_fields_with_identity(dir)?.0)
+    }
+
+    /// [`Self::load_spec_fields`] plus each field's optional `uuid`.
+    pub fn load_spec_fields_with_identity(
+        dir: &Path,
+    ) -> Result<(Vec<FieldRecord>, crate::identity::IdentitySide), CoreError> {
         let mut out = Vec::new();
+        let mut side = crate::identity::IdentitySide::default();
         for path in discover_json_files(dir)? {
             let text = std::fs::read_to_string(&path)?;
             let value: Value = serde_json::from_str(&text)?;
@@ -2293,10 +2330,11 @@ impl TokenGraph {
                         required,
                         description,
                     });
+                    side.record_field(obj);
                 }
             }
         }
-        Ok(out)
+        Ok((out, side))
     }
 
     /// Attach field records loaded from a fields catalog directory.
@@ -3011,21 +3049,25 @@ fn looks_like_mode_set_doc(obj: &serde_json::Map<String, Value>) -> bool {
             .any(|v| v.as_object().is_some_and(|o| o.contains_key("$schema")))
 }
 
-fn parse_mode_set(path: &Path, obj: &serde_json::Map<String, Value>) -> Option<ModeSetRecord> {
-    let name = obj.get("name")?.as_str()?.to_string();
-    let default_mode = obj.get("default")?.as_str()?.to_string();
-    let modes: Vec<String> = obj
-        .get("modes")?
-        .as_array()?
-        .iter()
-        .filter_map(|v| v.as_str().map(str::to_string))
-        .collect();
-    Some(ModeSetRecord {
+fn parse_mode_set(
+    path: &Path,
+    obj: &serde_json::Map<String, Value>,
+) -> Result<Option<ModeSetRecord>, CoreError> {
+    let (Some(name), Some(default_mode), Some(items)) = (
+        obj.get("name").and_then(Value::as_str),
+        obj.get("default").and_then(Value::as_str),
+        obj.get("modes").and_then(Value::as_array),
+    ) else {
+        return Ok(None);
+    };
+    let modes = crate::identity::mode_names(items)
+        .map_err(|e| CoreError::ParseError(format!("{}: {e}", path.display())))?;
+    Ok(Some(ModeSetRecord {
         file: path.to_path_buf(),
-        name,
+        name: name.to_string(),
         modes,
-        default_mode,
-    })
+        default_mode: default_mode.to_string(),
+    }))
 }
 
 /// Count the name-object fields in `raw` that match the given context map.

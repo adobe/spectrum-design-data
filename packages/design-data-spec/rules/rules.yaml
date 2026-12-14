@@ -42,7 +42,7 @@ rules:
     name: cascade-coverage
     severity: error
     category: completeness
-    assert: Mode set declarations MUST satisfy coverage rules (e.g. default ∈ modes; peer mode requirements from coverage metadata).
+    assert: Mode set declarations MUST satisfy coverage rules (e.g. default ∈ modes; mode names unique across the string and object forms of `modes`; peer mode requirements from coverage metadata).
     message: "Mode-set coverage violation for {mode_set}"
     spec_ref: spec/mode-sets.md#coverage-validation
     introduced_in: "1.0.0-draft"

@@ -339,8 +339,8 @@ by the reference SDK.
 #### `extensions/mode-sets/`
 
 Platform-local mode-set declarations and edits, injected into the mode-set catalog for this
-platform's resolution. A mode set's `name` is its stable key (there is no separate `uuid`, unlike
-relationships) — every entry, add or op alike, identifies its target by `name`:
+platform's resolution. A mode set's `name` is its lookup key (it **MAY** also carry an optional `uuid`,
+which does not replace the name as the key) — every entry, add or op alike, identifies its target by `name`:
 
 * **Add / replace:** an entry with no `op` field is a full mode-set object (**NORMATIVE:** MUST
   validate against `mode-set.schema.json`, requiring `name`, `modes`, `default`). A `name` not

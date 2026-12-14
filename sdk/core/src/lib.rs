@@ -29,6 +29,7 @@ pub mod discovery;
 pub mod endpoint_words;
 pub mod export;
 pub mod graph;
+pub mod identity;
 pub mod image;
 pub mod legacy;
 pub mod manifest;
@@ -676,12 +677,8 @@ mod validation_conformance {
                 .filter_map(|v| {
                     let name = v.get("name")?.as_str()?.to_string();
                     let default_mode = v.get("default")?.as_str()?.to_string();
-                    let modes: Vec<String> = v
-                        .get("modes")?
-                        .as_array()?
-                        .iter()
-                        .filter_map(|m| m.as_str().map(String::from))
-                        .collect();
+                    let modes = crate::identity::mode_names(v.get("modes")?.as_array()?)
+                        .unwrap_or_else(|e| panic!("dataset.json mode set {name:?}: {e}"));
                     Some(ModeSetRecord {
                         file: std::path::PathBuf::from("dataset.json"),
                         name,
@@ -691,6 +688,11 @@ mod validation_conformance {
                 })
                 .collect();
             graph = graph.with_mode_sets(ms_records);
+            for v in mode_sets {
+                if let Some(doc) = v.as_object() {
+                    graph.identity.record_mode_set(doc);
+                }
+            }
         }
 
         if let Some(guidelines) = dataset.get("guidelines").and_then(|v| v.as_array()) {

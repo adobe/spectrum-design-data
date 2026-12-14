@@ -207,6 +207,78 @@ fn apply_writes_every_record_kind() {
 }
 
 #[test]
+fn apply_keeps_object_form_modes_and_their_uuids() {
+    let p = extended_project();
+    fs::write(
+        p.path().join("extensions/mode-sets/fixture-axis.json"),
+        json!({
+            "name": "fixture-axis",
+            "uuid": "7d0b8c2e-5a41-4f3b-9c6d-1e2f3a4b5c6d",
+            "modes": ["a", {"name": "b", "uuid": "3f1c2b4a-9d5e-4c7a-8b1f-0a2d4e6f8a10"}],
+            "default": "a"
+        })
+        .to_string(),
+    )
+    .unwrap();
+    let out = p.path().join("out");
+    cli(
+        p.path(),
+        &[
+            "platform",
+            "apply",
+            "fixture",
+            "--out",
+            out.to_str().unwrap(),
+        ],
+    )
+    .success();
+    let modes = read_json(&out.join("mode-sets/fixture-axis.json"));
+    assert_eq!(modes["uuid"], "7d0b8c2e-5a41-4f3b-9c6d-1e2f3a4b5c6d");
+    assert_eq!(modes["modes"][0], "a");
+    assert_eq!(
+        modes["modes"][1],
+        json!({"name": "b", "uuid": "3f1c2b4a-9d5e-4c7a-8b1f-0a2d4e6f8a10"})
+    );
+}
+
+#[test]
+fn apply_does_not_write_a_removed_modes_uuid_back() {
+    let p = extended_project();
+    let dir = p.path().join("extensions/mode-sets");
+    let w = |f: &str, v: Value| fs::write(dir.join(f), v.to_string()).unwrap();
+    w(
+        "fixture-axis.json",
+        json!({
+            "name": "fixture-axis",
+            "modes": ["a", {"name": "b", "uuid": "3f1c2b4a-9d5e-4c7a-8b1f-0a2d4e6f8a10"}],
+            "default": "a"
+        }),
+    );
+    w(
+        "fixture-axis-remove.json",
+        json!({"op": "removeMode", "name": "fixture-axis", "mode": "b"}),
+    );
+    w(
+        "fixture-axis-zadd.json",
+        json!({"op": "addMode", "name": "fixture-axis", "mode": "b"}),
+    );
+    let out = p.path().join("out");
+    cli(
+        p.path(),
+        &[
+            "platform",
+            "apply",
+            "fixture",
+            "--out",
+            out.to_str().unwrap(),
+        ],
+    )
+    .success();
+    let modes = read_json(&out.join("mode-sets/fixture-axis.json"));
+    assert_eq!(modes["modes"], json!(["a", "b"]));
+}
+
+#[test]
 fn apply_refuses_a_non_empty_out_unless_forced() {
     let p = project(base_manifest("fixture"), None);
     let out = p.path().join("out");

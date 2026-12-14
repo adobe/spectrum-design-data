@@ -25,6 +25,11 @@
       "minLength": 1,
       "description": "Machine identifier (kebab-case). Must match the value used in token name-object 'component' fields."
     },
+    "uuid": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Optional stable identity, the same uuid format as a token's uuid. Names stay the lookup key; the uuid survives a rename. See spec/component-format.md."
+    },
     "displayName": {
       "type": "string",
       "minLength": 1,

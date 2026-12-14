@@ -1717,6 +1717,78 @@ mod tests {
     }
 
     #[test]
+    fn extensions_mode_sets_accept_object_form_modes_and_record_uuids() {
+        let dir = tempfile::tempdir().unwrap();
+        let manifest_path = write_manifest_with_extensions(
+            dir.path(),
+            json!({}),
+            &[(
+                "mode-sets",
+                "interface-level.json",
+                json!({
+                    "name": "interfaceLevel",
+                    "uuid": "7d0b8c2e-5a41-4f3b-9c6d-1e2f3a4b5c6d",
+                    "modes": ["base", {"name": "elevated", "uuid": "3f1c2b4a-9d5e-4c7a-8b1f-0a2d4e6f8a10"}],
+                    "default": "base"
+                }),
+            )],
+        );
+        let mut graph = make_graph();
+        let resolved = resolved_with_manifest(manifest_path, repo_schemas_root());
+        apply_configured(&mut graph, &resolved).unwrap();
+        let declared = graph
+            .mode_sets
+            .iter()
+            .find(|m| m.name == "interfaceLevel")
+            .unwrap();
+        assert_eq!(declared.modes, vec!["base", "elevated"]);
+        assert_eq!(
+            graph.identity.mode_uuid("interfaceLevel", "elevated"),
+            Some("3f1c2b4a-9d5e-4c7a-8b1f-0a2d4e6f8a10")
+        );
+    }
+
+    #[test]
+    fn remove_mode_then_add_mode_does_not_inherit_the_old_uuid() {
+        let dir = tempfile::tempdir().unwrap();
+        let manifest_path = write_manifest_with_extensions(
+            dir.path(),
+            json!({}),
+            &[
+                (
+                    "mode-sets",
+                    "a-set.json",
+                    json!({
+                        "name": "interfaceLevel",
+                        "modes": ["base", "extra", {"name": "elevated", "uuid": "3f1c2b4a-9d5e-4c7a-8b1f-0a2d4e6f8a10"}],
+                        "default": "base"
+                    }),
+                ),
+                (
+                    "mode-sets",
+                    "b-remove.json",
+                    json!({"op": "removeMode", "name": "interfaceLevel", "mode": "elevated"}),
+                ),
+                (
+                    "mode-sets",
+                    "c-add.json",
+                    json!({"op": "addMode", "name": "interfaceLevel", "mode": "elevated"}),
+                ),
+            ],
+        );
+        let mut graph = make_graph();
+        let resolved = resolved_with_manifest(manifest_path, repo_schemas_root());
+        apply_configured(&mut graph, &resolved).unwrap();
+        let set = graph
+            .mode_sets
+            .iter()
+            .find(|m| m.name == "interfaceLevel")
+            .unwrap();
+        assert_eq!(set.modes, vec!["base", "extra", "elevated"]);
+        assert_eq!(graph.identity.mode_uuid("interfaceLevel", "elevated"), None);
+    }
+
+    #[test]
     fn extensions_mode_sets_op_only_fragment_is_not_schema_rejected() {
         // An op entry (no `modes`/`default`) would fail mode-set.schema.json's
         // `required` check if it were validated like a plain add — it must be

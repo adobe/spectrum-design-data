@@ -1,0 +1,15 @@
+{
+  "tokens": [],
+  "components": [],
+  "modeSets": [
+    {
+      "name": "scale",
+      "uuid": "7d0b8c2e-5a41-4f3b-9c6d-1e2f3a4b5c6d",
+      "modes": [
+        "desktop",
+        { "name": "mobile", "uuid": "3f1c2b4a-9d5e-4c7a-8b1f-0a2d4e6f8a10" }
+      ],
+      "default": "desktop"
+    }
+  ]
+}

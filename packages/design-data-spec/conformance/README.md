@@ -18,6 +18,7 @@ Each **invalid** case lives under `invalid/<RULE_ID>/` with:
 | `invalid/SPEC-003`             | SPEC-003 | Circular alias chain.                                                                                                                                                                                                                                              |
 | `invalid/SPEC-004`             | SPEC-004 | Duplicate `uuid` across tokens.                                                                                                                                                                                                                                    |
 | `invalid/SPEC-005`             | SPEC-005 | Mode set `default` not in `modes`.                                                                                                                                                                                                                                 |
+| `invalid/SPEC-005-duplicate-mode-name` | SPEC-005 | A mode name repeats across the string and object forms of `modes`. |
 | `invalid/SPEC-006`             | SPEC-006 | Ambiguous resolution / specificity tie (warning).                                                                                                                                                                                                                  |
 | `invalid/SPEC-008`             | SPEC-008 | Non-default mode variants with no base/default variant.                                                                                                                                                                                                            |
 | `invalid/SPEC-059`             | SPEC-059 | Alias sets a mode that differs from its target's (warning).                                                                                                                                                                                                        |
@@ -212,3 +213,5 @@ or `manifest-extensions/invalid/<name>/` with:
 See [`manifest-extensions/README.md`](manifest-extensions/README.md) for the
 full case table. The Rust SDK drives these fixtures in `sdk/core/src/lib.rs`
 (`manifest_extensions_conformance` and `manifest_extensions_behavior` modules).
+
+`uuid-name-keyed/cases.json` holds Layer 1 schema vectors for the optional `uuid` on components, mode sets, modes, fields and registry values, and for the `modes` item forms (string or object). Each case names a schema file, a document and whether it must validate. `valid/mode-items-mixed` is the Layer 2 baseline for a mode set that mixes both item forms.
