@@ -4,9 +4,9 @@
 
 `manifest.json` lists every value where Spectrum Studio differs from
 `packages/design-data`. It follows the platform manifest format
-(`packages/design-data-spec/spec/manifest.md`). Studio generates it. Until
-Studio reads the manifest back, the next export overwrites any edit made by
-hand.
+(`packages/design-data-spec/spec/manifest.md`). Studio generates it, and it is
+the source of truth for Studio's differences: a value changed here by hand (for
+example in a pull request) is imported back into Studio before the next export.
 
 ## How it is made
 
@@ -25,7 +25,11 @@ linked to a design-data token, or that are aliases in design-data, are withheld
 and counted in the exporter's report.
 
 ```sh
-# Report what would change, without writing (heavy check).
+# After someone edits manifest.json by hand: import those values into Studio as
+# hand edits, so they show as manual overrides (heavy check).
+pnpm --dir docs/spectrum-studio check:focused --only studio-manifest-import --heavy-approved --scope-approved
+# Report what would change, without writing (heavy check). It also prints the
+# share of rows from a formula, a manual override, or a manual value.
 pnpm --dir docs/spectrum-studio check:focused --only studio-manifest-check --heavy-approved --scope-approved
 # Rewrite manifest.json (heavy check).
 pnpm --dir docs/spectrum-studio check:focused --only studio-manifest-write --heavy-approved --scope-approved
@@ -37,6 +41,11 @@ design-data validate-manifest --manifest platforms/studio/manifest.json
 
 * Only the token values that Studio's value comparison covers (mostly color and
   opacity). New tokens, new mode sets, components and relationships are not
-  exported.
-* Reading the applied dataset back into Studio needs the newer wasm package
-  (`diffPlatform`).
+  exported, and the import reads back only color and opacity.
+* Removing an entry by hand is not detected: it looks the same as a value that
+  was never edited, so the next export writes it again.
+* Where each value came from (formula, recipe, formula output) is not yet
+  stored on entries. It moves into `$extensions["com.adobe.spectrum-studio"]`
+  once the manifest's `$extensions` slot reaches main.
+* Studio's Analysis view does not yet show manifest diagnostics from wasm
+  (`applyPlatformChecked`, `diffPlatform`).
