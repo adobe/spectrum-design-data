@@ -80,7 +80,7 @@ export function designDataColor(value: string): string {
     : `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
-function exportValue(
+export function exportValue(
   type: ColorOpacityConcept["type"],
   value: unknown,
   basis: unknown,

@@ -7,11 +7,34 @@ import { tokenEdit } from "./canonicalIdentity";
 import { resolveBrowserTokens } from "./browserResolution";
 import { browserColorSources } from "./colorBrowserSources";
 import { ColorOutputError } from "../color-system/outputContrast";
+import type { ModeSet } from "../modes/model";
+import { modeSetDefaultMode } from "../modes/combinations";
 
 export function canonicalTokenModeKey(selection: Record<string, string>) {
   return JSON.stringify(
     Object.entries(selection).sort(([first], [second]) =>
       first.localeCompare(second),
+    ),
+  );
+}
+
+/**
+ * The full mode key of one exported row: every mode set, with the row's mode
+ * from `context` (mode-set key -> mode key) or the set's default. Color hand
+ * edits are stored under this key.
+ */
+export function contextTokenModeKey(
+  modeSets: readonly ModeSet[],
+  context: Readonly<Record<string, unknown>>,
+): string {
+  return canonicalTokenModeKey(
+    Object.fromEntries(
+      modeSets.flatMap((modeSet) => {
+        const mode =
+          modeSet.modes.find((item) => item.key === context[modeSet.key]) ??
+          modeSetDefaultMode(modeSet);
+        return mode ? [[modeSet.id, mode.id]] : [];
+      }),
     ),
   );
 }

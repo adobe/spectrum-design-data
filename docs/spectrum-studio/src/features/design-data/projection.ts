@@ -24,6 +24,8 @@ import {
   type BrowserToken,
   type BrowserTokenEdits,
 } from "../tokens/browserModel";
+import { tokenEdit } from "../tokens/canonicalIdentity";
+import { contextTokenModeKey } from "../tokens/colorResolution";
 import { browserSourcesFromOutputs } from "../tokens/browserSources";
 import type { CompleteDesignSystemDataset } from "./model";
 import {
@@ -416,6 +418,11 @@ export function projectAuthoringDataset(
       );
       const taxonomy = color.taxonomy?.projections[token.uuid];
       const shared = staticValues.get(token.uuid);
+      const handValue = shared
+        ? undefined
+        : tokenEdit(browserEdits, token.conceptId ?? token.uuid)?.values[
+            contextTokenModeKey(system.modeSets, context)
+          ];
       add(
         "tokens",
         token.uuid,
@@ -433,6 +440,9 @@ export function projectAuthoringDataset(
           classification: "generated",
           ...(taxonomy && { taxonomy }),
           ...(shared && { overrides: { generatedValue: shared.value } }),
+          ...(handValue && {
+            overrides: { generatedValue: handValue.baseline },
+          }),
         },
       );
       observe(

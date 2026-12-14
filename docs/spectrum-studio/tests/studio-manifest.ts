@@ -10,6 +10,9 @@ import {
   manifestText,
   parseIntentionalDivergence,
 } from "../src/features/design-data/studioManifest";
+import { importManifestEdits } from "../src/features/design-data/studioManifestImport";
+import type { BrowserTokenEdits } from "../src/features/tokens/browserEditTypes";
+import type { ModeSet } from "../src/features/modes/model";
 
 // Opacity round-trips between Studio's numbers and design-data's strings.
 for (const number of [0, 0.02, 0.4, 0.95, 1])
@@ -248,5 +251,165 @@ assert.throws(() =>
   parseIntentionalDivergence({ schemaVersion: 1, concepts: { a: {} } }),
 );
 assert.equal(designDataColor("rgba(0, 0, 0, 0.5)"), "rgba(0, 0, 0, 0.5)");
+
+// Reading the manifest back: a changed value becomes a Studio hand edit.
+{
+  const modeSets = [
+    {
+      id: "mode-set-color-scheme",
+      key: "colorScheme",
+      defaultModeId: "mode-light",
+      modes: [
+        { id: "mode-light", key: "light" },
+        { id: "mode-dark", key: "dark" },
+      ],
+    },
+  ] as unknown as ModeSet[];
+  const opacityLevels = [{ id: "opacity-40", rows: { "[]": "uuid-o" } }];
+  const colorRow = (appValue: string, generated?: string) =>
+    row("fail", appValue, "rgb(0, 0, 255)", {
+      app: {
+        context: { colorScheme: "dark" },
+        ...(generated && { overrides: { generatedValue: generated } }),
+      },
+    });
+  const opacityRow = row("fail", 0.4, "0.5", {
+    identity: "uuid-o",
+    app: { browserTokenId: "opacity-40" },
+  });
+  const entry = (target: string, value: string) => ({
+    target,
+    value,
+    reason: "Reviewer edit.",
+    basis: { value: target === "uuid-o" ? "0.5" : "rgb(0, 0, 255)" },
+  });
+  const run = (
+    concepts: ColorOpacityConcept[],
+    overrides: ReturnType<typeof entry>[],
+    edits: BrowserTokenEdits = {},
+  ) =>
+    importManifestEdits({
+      manifest: { overrides },
+      concepts,
+      edits,
+      modeSets,
+      opacityLevels,
+    });
+  const darkKey = JSON.stringify([["mode-set-color-scheme", "mode-dark"]]);
+
+  // A changed color and opacity become hand edits, keyed and typed as Studio stores them.
+  {
+    const result = run(
+      [concept([colorRow("rgb(1, 2, 3)")]), concept([opacityRow], "opacity")],
+      [entry("uuid-a", "rgb(9, 9, 9)"), entry("uuid-o", "0.3")],
+    );
+    assert.deepEqual(result.imported, ["uuid-a", "uuid-o"]);
+    assert.deepEqual(result.edits["studio-a"].values[darkKey], {
+      value: "rgb(9, 9, 9)",
+      baseline: "rgb(1, 2, 3)",
+    });
+    assert.deepEqual(result.edits["opacity-40"].values["[]"], {
+      value: 0.3,
+      baseline: 0.4,
+    });
+  }
+
+  // A value equal to Studio's output changes nothing.
+  {
+    const edits: BrowserTokenEdits = {};
+    const result = run(
+      [concept([colorRow("rgb(1, 2, 3)")])],
+      [entry("uuid-a", "rgb(1, 2, 3)")],
+      edits,
+    );
+    assert.deepEqual(result.imported, []);
+    assert.deepEqual(result.edits, {});
+  }
+
+  // A value equal to the formula clears the hand edit and keeps its baseline otherwise.
+  {
+    const edits: BrowserTokenEdits = {
+      "studio-a": {
+        values: {
+          [darkKey]: { value: "rgb(5, 5, 5)", baseline: "rgb(1, 2, 3)" },
+        },
+      },
+    };
+    const cleared = run(
+      [concept([colorRow("rgb(5, 5, 5)", "rgb(1, 2, 3)")])],
+      [entry("uuid-a", "rgb(1, 2, 3)")],
+      edits,
+    );
+    assert.deepEqual(cleared.cleared, ["uuid-a"]);
+    assert.deepEqual(cleared.edits["studio-a"].values, {});
+    assert.equal(edits["studio-a"].values[darkKey].value, "rgb(5, 5, 5)");
+    const changed = run(
+      [concept([colorRow("rgb(5, 5, 5)", "rgb(1, 2, 3)")])],
+      [entry("uuid-a", "rgb(7, 7, 7)")],
+      edits,
+    );
+    assert.equal(
+      changed.edits["studio-a"].values[darkKey].baseline,
+      "rgb(1, 2, 3)",
+    );
+  }
+
+  // A design-data row covers every mode of the sets its token does not vary by.
+  {
+    const contrast = {
+      id: "mode-set-contrast",
+      key: "contrast",
+      defaultModeId: "mode-regular",
+      modes: [
+        { id: "mode-regular", key: "regular" },
+        { id: "mode-high", key: "high" },
+      ],
+    };
+    const darkOnly = JSON.stringify([["mode-set-color-scheme", "mode-dark"]]);
+    const edits = {
+      "studio-a": {
+        values: {},
+        authoring: {
+          identity: {
+            sourceId: "studio-a",
+            conceptId: "studio-a",
+            rows: { [darkOnly]: "uuid-a" },
+          },
+        },
+      },
+    } as unknown as BrowserTokenEdits;
+    const result = importManifestEdits({
+      manifest: { overrides: [entry("uuid-a", "rgb(9, 9, 9)")] },
+      concepts: [concept([colorRow("rgb(1, 2, 3)")])],
+      edits,
+      modeSets: [...modeSets, contrast] as unknown as ModeSet[],
+      opacityLevels,
+    });
+    const key = (mode: string) =>
+      JSON.stringify([
+        ["mode-set-color-scheme", "mode-dark"],
+        ["mode-set-contrast", mode],
+      ]);
+    assert.deepEqual(Object.keys(result.edits["studio-a"].values).sort(), [
+      key("mode-high"),
+      key("mode-regular"),
+    ]);
+    assert.equal(
+      result.edits["studio-a"].values[key("mode-high")].value,
+      "rgb(9, 9, 9)",
+    );
+  }
+
+  // Unknown targets and types Studio cannot import are reported, not guessed.
+  {
+    const result = run(
+      [concept([row("fail", "46px", "40px", { identity: "uuid-d" })], "size")],
+      [entry("uuid-missing", "rgb(0, 0, 0)"), entry("uuid-d", "48px")],
+    );
+    assert.deepEqual(result.unmatched, ["uuid-missing"]);
+    assert.deepEqual(result.unsupported, ["uuid-d"]);
+    assert.deepEqual(result.edits, {});
+  }
+}
 
 console.log("Studio manifest checks passed.");

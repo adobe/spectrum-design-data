@@ -10,7 +10,15 @@ import {
   buildStudioManifest,
   manifestText,
   parseIntentionalDivergence,
+  type StudioManifest,
 } from "../src/features/design-data/studioManifest";
+import { importManifestEdits } from "../src/features/design-data/studioManifestImport";
+import { designSystemDefaults } from "../src/data/defaults";
+import { serializeStudioDataFile } from "../src/data/studioData";
+import { upgradeCanonicalTokenIdentities } from "../src/features/edit-session/canonicalIdentityUpgrade";
+import type { CanonicalAuthoringDataset } from "../src/features/design-data/model";
+import { readStudioDataset, writeStudioData } from "./studioDataFiles";
+import type { BrowserTokenEdits } from "../src/features/tokens/browserEditTypes";
 import {
   appRoot,
   loadReferenceInput,
@@ -25,6 +33,8 @@ import { resolveColorOpacityValues } from "./color-opacity-resolution";
  * its source (formula, hand edit or intentional). `--check` fails when the
  * file is out of date; `--write` saves it. Rows that cannot be written as an
  * override yet (unlinked, aliased in design-data) are withheld and counted.
+ * `--import` reads the manifest back: values changed in it (for example in a
+ * pull request) become Studio hand edits in `data/studio/tokens/`.
  */
 const { values } = parseArgs({
   args: process.argv.slice(2).filter((value) => value !== "--"),
@@ -32,6 +42,7 @@ const { values } = parseArgs({
     "design-data-path": { type: "string" },
     write: { type: "boolean" },
     check: { type: "boolean" },
+    import: { type: "boolean" },
     verbose: { type: "boolean" },
   },
 });
@@ -70,6 +81,62 @@ const concepts =
   compareDesignData(resolvedApp, reference).colorOpacity?.concepts ?? [];
 const report = buildStudioManifest(concepts, intentional, foundationVersion);
 const text = manifestText(report.manifest);
+
+if (values.import) {
+  if (!existsSync(manifestFile)) {
+    console.error(`${manifestFile} does not exist.`);
+    process.exit(1);
+  }
+  const manifest = JSON.parse(readFileSync(manifestFile, "utf8")) as Pick<
+    StudioManifest,
+    "overrides"
+  >;
+  const editsFile = join(
+    appRoot,
+    "data/studio/tokens/browser-token-edits.json",
+  );
+  const edits = JSON.parse(
+    readFileSync(editsFile, "utf8"),
+  ) as BrowserTokenEdits;
+  const result = importManifestEdits({
+    manifest: { overrides: manifest.overrides ?? [] },
+    concepts,
+    edits,
+    modeSets: designSystemDefaults.system.modeSets,
+    opacityLevels:
+      designSystemDefaults.system.foundations.opacity?.levels ?? [],
+  });
+  if (
+    serializeStudioDataFile(result.edits) !== serializeStudioDataFile(edits)
+  ) {
+    // Same identity step as saving in the app: keeps each edited row's id.
+    const { foundations, ...system } = structuredClone(
+      designSystemDefaults.system,
+    );
+    const { color, ...dimensions } = foundations;
+    const after = upgradeCanonicalTokenIdentities({
+      ...system,
+      ...dimensions,
+      colorSystem: color,
+      browserTokenEdits: result.edits,
+    });
+    const dataset = readStudioDataset() as CanonicalAuthoringDataset;
+    dataset.system.browserTokenEdits = after.browserTokenEdits;
+    dataset.system.components = after.components;
+    dataset.system.aliases = after.aliases;
+    dataset.system.taxonomy = after.taxonomy;
+    writeStudioData(dataset);
+  }
+  console.log(
+    `Imported ${result.imported.length} hand edits and cleared ${result.cleared.length} from the manifest.`,
+  );
+  for (const [label, targets] of [
+    ["No Studio token for", result.unmatched],
+    ["Cannot import yet", result.unsupported],
+  ] as const)
+    if (targets.length) console.warn(`${label}: ${targets.join(", ")}.`);
+  process.exit(0);
+}
 
 const counts = new Map<string, number>();
 for (const row of report.withheld)

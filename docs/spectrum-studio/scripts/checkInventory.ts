@@ -338,6 +338,8 @@ export function checkInventory(
     // Studio's intentional differences as a design-data platform manifest.
     tsx("studio-manifest-check", ["scripts/studio-manifest.ts", "--check"]),
     tsx("studio-manifest-write", ["scripts/studio-manifest.ts", "--write"]),
+    // Reads manifest values changed outside Studio back in as hand edits.
+    tsx("studio-manifest-import", ["scripts/studio-manifest.ts", "--import"]),
     tsx("token-identity-adoption-write", [
       "scripts/adopt-token-identities.ts",
       "--approved",
