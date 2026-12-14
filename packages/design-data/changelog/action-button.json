@@ -1257,6 +1257,23 @@
           ]
         }
       ]
+    },
+    {
+      "release": "4.27.0",
+      "version": "4.0.1",
+      "bump": "patch",
+      "date": "2026-12-14",
+      "commit": "76dca51a458bf1f0537724097fca43f9342321d3",
+      "commits": [
+        {
+          "commit": "4ca1f5e7a6466b186f8533a19ae28bed128f2e70",
+          "date": "2026-12-14",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2609,"title":"feat(design-data): backfill uuids on components, fields, mode sets and registry terms","url":"https://github.com/adobe/spectrum-design-data/pull/2609"},
+          "entries": [
+            {"id":"4ca1f5e7-0","kind":"component","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"action-button/uuid","name":"uuid","fields":[{"path":"uuid","after":"53312f10-12fd-4d95-a70d-28a010d53474"}]}
+          ]
+        }
+      ]
     }
   ]
 }
