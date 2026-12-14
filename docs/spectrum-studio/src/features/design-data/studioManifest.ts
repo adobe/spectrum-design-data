@@ -263,3 +263,49 @@ export function parseIntentionalDivergence(
 export function manifestText(manifest: StudioManifest): string {
   return `${JSON.stringify(manifest, null, 2)}\n`;
 }
+
+/**
+ * Reads `design-data validate-manifest --format json` output. Errors make the
+ * manifest invalid; warnings and notes are reported but do not fail it.
+ */
+export function readManifestValidation(output: string): {
+  valid: boolean;
+  errors: string[];
+  warnings: string[];
+  infos: string[];
+} {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(output);
+  } catch {
+    return {
+      valid: false,
+      errors: [`Unreadable validate-manifest output: ${output.trim()}`],
+      warnings: [],
+      infos: [],
+    };
+  }
+  const record =
+    parsed && typeof parsed === "object"
+      ? (parsed as Record<string, unknown>)
+      : {};
+  const strings = (value: unknown) =>
+    Array.isArray(value)
+      ? value.filter((item): item is string => typeof item === "string")
+      : [];
+  const valid = record.valid === true;
+  return {
+    valid,
+    errors:
+      typeof record.error === "string"
+        ? record.error.split("\n").filter(Boolean)
+        : valid
+          ? []
+          : ["validate-manifest reported the manifest as invalid."],
+    warnings: [
+      ...(typeof record.warning === "string" ? [record.warning] : []),
+      ...strings(record.warnings),
+    ],
+    infos: strings(record.infos),
+  };
+}

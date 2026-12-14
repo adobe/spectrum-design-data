@@ -10,6 +10,7 @@ import {
   designDataOpacity,
   manifestText,
   parseIntentionalDivergence,
+  readManifestValidation,
 } from "../src/features/design-data/studioManifest";
 import { importManifestEdits } from "../src/features/design-data/studioManifestImport";
 import type { BrowserTokenEdits } from "../src/features/tokens/browserEditTypes";
@@ -437,5 +438,26 @@ assert.equal(classifyProvenance(false, true), "manual");
     assert.deepEqual(result.edits, {});
   }
 }
+
+// design-data's validate-manifest output: errors fail, warnings and notes do not.
+assert.deepEqual(
+  readManifestValidation(
+    '{"valid":true,"warning":null,"warnings":["MANIFEST-010: redundant"],"infos":["note"]}',
+  ),
+  {
+    valid: true,
+    errors: [],
+    warnings: ["MANIFEST-010: redundant"],
+    infos: ["note"],
+  },
+);
+assert.deepEqual(
+  readManifestValidation(
+    '{"valid":false,"error":"MANIFEST-012: a\\nMANIFEST-013: b","warnings":[],"infos":[]}',
+  ).errors,
+  ["MANIFEST-012: a", "MANIFEST-013: b"],
+);
+assert.equal(readManifestValidation('{"valid":false}').errors.length, 1);
+assert.equal(readManifestValidation("Error: ENOENT").valid, false);
 
 console.log("Studio manifest checks passed.");

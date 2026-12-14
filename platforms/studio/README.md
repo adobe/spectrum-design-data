@@ -31,9 +31,11 @@ pnpm --dir docs/spectrum-studio check:focused --only studio-manifest-import --he
 # Report what would change, without writing (heavy check). It also prints the
 # share of rows from a formula, a manual override, or a manual value.
 pnpm --dir docs/spectrum-studio check:focused --only studio-manifest-check --heavy-approved --scope-approved
-# Rewrite manifest.json (heavy check).
+# Rewrite manifest.json (heavy check). The check and write runs also pass the
+# file to design-data's validate-manifest and fail on its errors, so you don't
+# need to run it separately.
 pnpm --dir docs/spectrum-studio check:focused --only studio-manifest-write --heavy-approved --scope-approved
-# Validate from the repository root.
+# Validate by hand from the repository root.
 design-data validate-manifest --manifest platforms/studio/manifest.json
 ```
 
@@ -48,4 +50,6 @@ design-data validate-manifest --manifest platforms/studio/manifest.json
   stored on entries. It moves into `$extensions["com.adobe.spectrum-studio"]`
   once the manifest's `$extensions` slot reaches main.
 * Studio's Analysis view does not yet show manifest diagnostics from wasm
-  (`applyPlatformChecked`, `diffPlatform`).
+  (`applyPlatformChecked`, `diffPlatform`). Each call takes about a second,
+  and wasm can't load components or mode sets yet, so the check runs in the
+  scripts through the CLI instead.

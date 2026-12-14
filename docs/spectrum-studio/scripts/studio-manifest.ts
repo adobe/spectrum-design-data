@@ -1,6 +1,7 @@
 // Copyright 2026 Adobe. All rights reserved.
 /// <reference lib="dom" />
 /// <reference types="vite/client" />
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -10,6 +11,7 @@ import {
   buildStudioManifest,
   manifestText,
   parseIntentionalDivergence,
+  readManifestValidation,
   type StudioManifest,
 } from "../src/features/design-data/studioManifest";
 import { importManifestEdits } from "../src/features/design-data/studioManifestImport";
@@ -173,15 +175,46 @@ if (report.unusedIntentional.length)
 const current = existsSync(manifestFile)
   ? readFileSync(manifestFile, "utf8")
   : undefined;
+// Read the written file back through design-data's own manifest checks.
+function validateManifest() {
+  const run = spawnSync(
+    join(root, "sdk/target/debug/design-data"),
+    [
+      "validate-manifest",
+      join(root, "packages/design-data"),
+      "--manifest",
+      manifestFile,
+      "--format",
+      "json",
+    ],
+    { encoding: "utf8" },
+  );
+  const result = readManifestValidation(
+    run.error ? String(run.error) : run.stdout,
+  );
+  for (const message of result.warnings) console.warn(`Warning: ${message}`);
+  for (const message of result.infos) console.log(`Note: ${message}`);
+  if (!result.valid) {
+    for (const message of result.errors) console.error(`Error: ${message}`);
+    process.exit(1);
+  }
+  console.log(
+    `design-data accepts the manifest (${result.warnings.length} warnings).`,
+  );
+}
 if (values.write) {
   mkdirSync(dirname(manifestFile), { recursive: true });
   if (current !== text) writeFileSync(manifestFile, text);
   console.log(
     current === text ? "Manifest already current." : `Wrote ${manifestFile}.`,
   );
+  validateManifest();
 } else if (current !== text) {
   console.error(
     "platforms/studio/manifest.json is out of date. Run the studio-manifest-write check.",
   );
   if (values.check) process.exit(1);
-} else console.log("Manifest is current.");
+} else {
+  console.log("Manifest is current.");
+  validateManifest();
+}
