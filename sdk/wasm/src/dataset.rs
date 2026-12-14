@@ -1152,16 +1152,16 @@ mod index_tests {
     }
 
     #[test]
-    fn apply_platform_rejects_inline_terms_for_a_registry_with_unread_data() {
+    fn apply_platform_takes_inline_terms_for_a_registry_with_data_and_refuses_malformed() {
         let mut ds = dataset();
         let e = ds
             .apply_manifest(&json!({"platform": "p", "extensions": {"registry": {
                 "facets": [{"id": "x", "label": "X"}]
             }}}))
             .unwrap_err();
-        assert!(format!("{e}").contains("registry \"facets\" does not accept manifest terms yet"));
+        assert!(format!("{e}").contains("registry \"facets\": facet 'x' needs"));
         ds.apply_manifest(&json!({"platform": "p", "extensions": {"registry": {
-            "states": [{"id": "x-new", "label": "X"}]
+            "environment": [{"id": "motion", "label": "M", "values": ["a"], "initial": "a"}]
         }}}))
         .unwrap();
     }

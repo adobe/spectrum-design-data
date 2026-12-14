@@ -440,6 +440,19 @@ fn parse_registry(json_str: &str) -> HashSet<String> {
     set
 }
 
+/// One `environment.json` entry as (id, record).
+fn environment_entry(e: &Value) -> Option<(String, EnvironmentEntry)> {
+    let id = e.get("id")?.as_str()?.to_string();
+    let values = e
+        .get("values")?
+        .as_array()?
+        .iter()
+        .filter_map(|x| x.as_str().map(String::from))
+        .collect();
+    let initial = e.get("initial")?.as_str()?.to_string();
+    Some((id, EnvironmentEntry { values, initial }))
+}
+
 /// Parse `environment.json` into property id → entry.
 fn parse_environment(json_str: &str) -> HashMap<String, EnvironmentEntry> {
     let v: Value = serde_json::from_str(json_str).expect("embedded registry JSON must be valid");
@@ -447,18 +460,35 @@ fn parse_environment(json_str: &str) -> HashMap<String, EnvironmentEntry> {
         .and_then(Value::as_array)
         .into_iter()
         .flatten()
-        .filter_map(|e| {
-            let id = e.get("id")?.as_str()?.to_string();
-            let values = e
-                .get("values")?
-                .as_array()?
-                .iter()
-                .filter_map(|x| x.as_str().map(String::from))
-                .collect();
-            let initial = e.get("initial")?.as_str()?.to_string();
-            Some((id, EnvironmentEntry { values, initial }))
-        })
+        .filter_map(environment_entry)
         .collect()
+}
+
+/// One `facets.json` entry as (id, record).
+fn facet_entry(e: &Value) -> Option<(String, FacetEntry)> {
+    let id = e.get("id")?.as_str()?.to_string();
+    let values = e
+        .get("values")?
+        .as_array()?
+        .iter()
+        .filter_map(|x| x.as_str().map(String::from))
+        .collect();
+    let interaction = e.get("source")?.as_str()? == "interaction";
+    Some((
+        id,
+        FacetEntry {
+            interaction,
+            values,
+            state_name: e.get("stateName").and_then(Value::as_str).map(String::from),
+            blocks_interaction: e
+                .get("blocksInteraction")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(|x| x.as_str().map(String::from))
+                .collect(),
+        },
+    ))
 }
 
 /// Parse `facets.json` into facet id → entry.
@@ -468,31 +498,7 @@ fn parse_facets(json_str: &str) -> HashMap<String, FacetEntry> {
         .and_then(Value::as_array)
         .into_iter()
         .flatten()
-        .filter_map(|e| {
-            let id = e.get("id")?.as_str()?.to_string();
-            let values = e
-                .get("values")?
-                .as_array()?
-                .iter()
-                .filter_map(|x| x.as_str().map(String::from))
-                .collect();
-            let interaction = e.get("source")?.as_str()? == "interaction";
-            Some((
-                id,
-                FacetEntry {
-                    interaction,
-                    values,
-                    state_name: e.get("stateName").and_then(Value::as_str).map(String::from),
-                    blocks_interaction: e
-                        .get("blocksInteraction")
-                        .and_then(Value::as_array)
-                        .into_iter()
-                        .flatten()
-                        .filter_map(|x| x.as_str().map(String::from))
-                        .collect(),
-                },
-            ))
-        })
+        .filter_map(facet_entry)
         .collect()
 }
 
@@ -618,16 +624,77 @@ fn registry_text_problem(text: &str) -> Option<&'static str> {
     (!entries_ok).then_some("has an entry without a string `id`")
 }
 
-/// Registries a manifest may not add terms to yet. Their records carry data (facet values,
-/// environment values and `initial`, context labels and words, exemption reasons) that
-/// [`RegistryData::with_extra_terms`] does not read, so an added term would be a valid id with an
-/// empty record. A later release carries that data and removes the name from this list.
-pub const MANIFEST_TERMS_REJECTED: &[&str] = &[
-    "facets",
-    "environment",
-    "relationship-contexts",
-    "behavior-exemptions",
-];
+/// Why a manifest term for `registry` (a registry file stem) lacks the data the registry reads,
+/// or `None` when it has it. A term this fails would be a valid id with an empty record, so the
+/// loader refuses it. Registries not listed read nothing beyond `id` and the fields
+/// [`RegistryData::with_extra_terms`] documents.
+fn term_shape_problem(registry: &str, term: &Value) -> Option<String> {
+    let strings = |key: &str| -> Option<Vec<&str>> {
+        term.get(key)?
+            .as_array()?
+            .iter()
+            .map(Value::as_str)
+            .collect::<Option<Vec<_>>>()
+    };
+    let optional_strings = |key: &str| term.get(key).is_none() || strings(key).is_some();
+    let id = term.get("id").and_then(Value::as_str).unwrap_or_default();
+    match registry {
+        "facets" => {
+            if !strings("values").is_some_and(|v| !v.is_empty()) {
+                return Some(format!(
+                    "facet '{id}' needs a non-empty `values` array of strings"
+                ));
+            }
+            if !matches!(
+                term.get("source").and_then(Value::as_str),
+                Some("interaction" | "state-group")
+            ) {
+                return Some(format!(
+                    "facet '{id}' needs `source` \"interaction\" or \"state-group\""
+                ));
+            }
+            if !optional_strings("blocksInteraction") {
+                return Some(format!(
+                    "facet '{id}': `blocksInteraction` must be an array of strings"
+                ));
+            }
+            if term.get("stateName").is_some_and(|v| !v.is_string()) {
+                return Some(format!("facet '{id}': `stateName` must be a string"));
+            }
+            None
+        }
+        "environment" => {
+            let Some(values) = strings("values").filter(|v| !v.is_empty()) else {
+                return Some(format!(
+                    "environment property '{id}' needs a non-empty `values` array of strings"
+                ));
+            };
+            match term.get("initial").and_then(Value::as_str) {
+                Some(i) if values.contains(&i) => None,
+                _ => Some(format!(
+                    "environment property '{id}' needs an `initial` string that is one of its `values`"
+                )),
+            }
+        }
+        "relationship-contexts" => {
+            let label = term.get("label").and_then(Value::as_str);
+            if label.is_none_or(|l| normalize_context_word(l).is_empty()) {
+                return Some(format!(
+                    "relationship context '{id}' needs a non-empty `label` string"
+                ));
+            }
+            (!optional_strings("aliases")).then(|| {
+                format!("relationship context '{id}': `aliases` must be an array of strings")
+            })
+        }
+        "behavior-exemptions" => (term
+            .get("reason")
+            .and_then(Value::as_str)
+            .is_none_or(str::is_empty))
+        .then(|| format!("behavior exemption '{id}' needs a non-empty `reason` string")),
+        _ => None,
+    }
+}
 
 /// Who already held a name a manifest term used.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1047,8 +1114,15 @@ impl RegistryData {
     ///
     /// A term any of whose names (id or alias) the registry already holds, from the foundation
     /// or from an earlier term of `terms`, is skipped whole: the first record wins and nothing of
-    /// the duplicate is applied. An unknown registry name, a registry in
-    /// [`MANIFEST_TERMS_REJECTED`], or a term without a string `id`, is an error.
+    /// the duplicate is applied. An unknown registry name,
+    /// or a term without a string `id` or lacking the data its registry reads (see below), is an
+    /// error.
+    ///
+    /// The four registries whose records carry more than names take that data too: `facets`
+    /// (`values`, `source`, `stateName`, `blocksInteraction`), `environment` (`values`, `initial`),
+    /// `relationship-contexts` (`label` and `aliases`, whose lower-cased words a context resolves
+    /// through; a term whose label or alias word another term holds is skipped whole) and
+    /// `behavior-exemptions` (`reason`).
     pub fn with_extra_terms(&self, registry: &str, terms: &[Value]) -> Result<Self, String> {
         self.with_extra_terms_reporting(registry, terms)
             .map(|(out, _)| out)
@@ -1062,12 +1136,6 @@ impl RegistryData {
         terms: &[Value],
     ) -> Result<(Self, Vec<TermSkip>), String> {
         let mut skips = Vec::new();
-        if MANIFEST_TERMS_REJECTED.contains(&registry) {
-            return Err(format!(
-                "registry \"{registry}\" does not accept manifest terms yet (it carries data \
-                 this release cannot apply)"
-            ));
-        }
         let Some(base) = self.registries.get(registry) else {
             return Err(format!("unknown registry \"{registry}\""));
         };
@@ -1078,12 +1146,26 @@ impl RegistryData {
             .map(|(k, _)| k.clone())
             .collect();
         let mut out = self.clone();
+        let has = |stem: &str| keys.iter().any(|k| k == stem);
         for (index, term) in terms.iter().enumerate() {
             let Some(id) = term.get("id").and_then(Value::as_str) else {
                 return Err(format!(
                     "a term for registry \"{registry}\" has no string `id`"
                 ));
             };
+            if let Some(stem) = [
+                "facets",
+                "environment",
+                "relationship-contexts",
+                "behavior-exemptions",
+            ]
+            .into_iter()
+            .find(|s| has(s))
+            {
+                if let Some(why) = term_shape_problem(stem, term) {
+                    return Err(format!("registry \"{registry}\": {why}"));
+                }
+            }
             let aliases: Vec<&str> = term
                 .get("aliases")
                 .and_then(Value::as_array)
@@ -1098,15 +1180,33 @@ impl RegistryData {
                 out.registries.get(registry).is_some_and(|s| s.contains(n))
                     || (anatomy && out.anatomy_aliases.contains_key(n))
             };
+            // A relationship-context term also owns the lower-cased words of its label and
+            // aliases: one another term resolves through would change what a context means.
+            let words: Vec<String> = if has("relationship-contexts") {
+                term.get("label")
+                    .and_then(Value::as_str)
+                    .into_iter()
+                    .chain(aliases.iter().copied())
+                    .map(normalize_context_word)
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            let word_held = |w: &String| out.context_words.contains_key(w);
             if let Some(name) = std::iter::once(id)
                 .chain(aliases.iter().copied())
                 .find(|n| held(n))
+                .or_else(|| words.iter().find(|w| word_held(w)).map(String::as_str))
             {
                 let foundation_held = self
                     .registries
                     .get(registry)
                     .is_some_and(|s| s.contains(name))
-                    || (anatomy && self.anatomy_aliases.contains_key(name));
+                    || (anatomy && self.anatomy_aliases.contains_key(name))
+                    || (has("relationship-contexts")
+                        && self
+                            .context_words
+                            .contains_key(&normalize_context_word(name)));
                 skips.push(TermSkip {
                     index,
                     id: id.to_string(),
@@ -1130,6 +1230,29 @@ impl RegistryData {
                         .entry(key.clone())
                         .or_default()
                         .insert(id.to_string(), name.to_string());
+                }
+            }
+            if has("relationship-contexts") {
+                let label = term.get("label").and_then(Value::as_str).unwrap_or(id);
+                out.context_labels.insert(id.to_string(), label.to_string());
+                for w in &words {
+                    out.context_words.insert(w.clone(), id.to_string());
+                }
+            }
+            if has("facets") {
+                if let Some((fid, f)) = facet_entry(term) {
+                    out.facets.insert(fid, f);
+                }
+            }
+            if has("environment") {
+                if let Some((eid, e)) = environment_entry(term) {
+                    out.environment.insert(eid, e);
+                }
+            }
+            if has("behavior-exemptions") {
+                if let Some(r) = term.get("reason").and_then(Value::as_str) {
+                    out.behavior_exemptions
+                        .insert(id.to_string(), r.to_string());
                 }
             }
             if anatomy {
@@ -1547,21 +1670,106 @@ mod tests {
     }
 
     #[test]
-    fn registries_with_unread_data_reject_manifest_terms() {
-        for name in MANIFEST_TERMS_REJECTED {
-            let e = RegistryData::embedded()
-                .with_extra_terms(name, &[serde_json::json!({"id": "x", "label": "X"})])
-                .unwrap_err();
-            assert_eq!(
-                e,
-                format!(
-                    "registry \"{name}\" does not accept manifest terms yet (it carries data \
-                     this release cannot apply)"
-                )
-            );
-        }
+    fn a_manifest_facet_is_visible_to_the_facet_lookup() {
+        let r = extra(
+            "facets",
+            vec![serde_json::json!({
+                "id": "isHeld", "label": "Held", "source": "interaction",
+                "values": ["true", "false"], "stateName": "held",
+                "blocksInteraction": ["activate"]
+            })],
+        );
+        let f = r.facet("isHeld").expect("facet applied");
+        assert!(f.interaction && f.values.contains("true"));
+        assert_eq!(f.state_name.as_deref(), Some("held"));
+        assert!(f.blocks_interaction.contains("activate"));
+        assert!(r.for_field("facets").unwrap().contains("isHeld"));
+        assert!(RegistryData::embedded().facet("isHeld").is_none());
+    }
+
+    #[test]
+    fn a_manifest_environment_property_carries_values_and_initial() {
+        let r = extra(
+            "environment",
+            vec![serde_json::json!({
+                "id": "motion", "label": "Motion", "values": ["full", "reduced"], "initial": "reduced"
+            })],
+        );
+        let e = r.environment_property("motion").expect("property applied");
+        assert_eq!(e.initial, "reduced");
+        assert!(e.values.contains("full"));
+        assert!(r.environment_properties().any(|(k, _)| k == "motion"));
         assert!(RegistryData::embedded()
-            .with_extra_terms("states", &[serde_json::json!({"id": "x", "label": "X"})])
-            .is_ok());
+            .environment_property("motion")
+            .is_none());
+    }
+
+    #[test]
+    fn a_manifest_relationship_context_resolves_its_label_and_aliases() {
+        let r = extra(
+            "relationship-contexts",
+            vec![serde_json::json!({
+                "id": "halo", "label": "Halo", "aliases": ["Glow  ring"]
+            })],
+        );
+        assert_eq!(r.context_label("halo"), Some("Halo"));
+        assert_eq!(r.context_roles("halo"), Ok(vec!["halo"]));
+        assert_eq!(r.context_roles("glow ring"), Ok(vec!["halo"]));
+        assert_eq!(r.derive_context(&["halo"], None).as_deref(), Some("Halo"));
+        assert!(RegistryData::embedded().context_roles("halo").is_err());
+    }
+
+    #[test]
+    fn a_relationship_context_word_a_term_already_holds_skips_the_new_term() {
+        let (out, skips) = RegistryData::embedded()
+            .with_extra_terms_reporting(
+                "relationship-contexts",
+                &[serde_json::json!({"id": "gap", "label": "Spacing"})],
+            )
+            .unwrap();
+        assert_eq!(skips.len(), 1);
+        assert_eq!(skips[0].held_by, TermHolder::Foundation);
+        assert_eq!(out.context_roles("spacing"), Ok(vec!["spacing"]));
+        assert!(out.context_label("gap").is_none());
+    }
+
+    #[test]
+    fn a_manifest_behavior_exemption_carries_its_reason() {
+        let r = extra(
+            "behavior-exemptions",
+            vec![serde_json::json!({"id": "my-comp", "label": "My comp", "reason": "static-text"})],
+        );
+        assert_eq!(r.behavior_exemption("my-comp"), Some("static-text"));
+        assert_eq!(RegistryData::embedded().behavior_exemption("my-comp"), None);
+    }
+
+    #[test]
+    fn a_term_missing_the_data_its_registry_reads_is_an_error() {
+        let cases = [
+            ("facets", serde_json::json!({"id": "x", "label": "X"})),
+            (
+                "facets",
+                serde_json::json!({"id": "x", "label": "X", "values": ["a"], "source": "other"}),
+            ),
+            (
+                "environment",
+                serde_json::json!({"id": "x", "label": "X", "values": ["a"], "initial": "b"}),
+            ),
+            (
+                "environment",
+                serde_json::json!({"id": "x", "label": "X", "values": ["a"]}),
+            ),
+            ("relationship-contexts", serde_json::json!({"id": "x"})),
+            (
+                "behavior-exemptions",
+                serde_json::json!({"id": "x", "label": "X"}),
+            ),
+        ];
+        for (name, term) in cases {
+            let e = RegistryData::embedded()
+                .with_extra_terms(name, &[term.clone()])
+                .unwrap_err();
+            assert!(e.starts_with(&format!("registry \"{name}\": ")), "{e}");
+        }
     }
 }

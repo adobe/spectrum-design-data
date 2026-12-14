@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "isHeld",
+      "label": "Held",
+      "source": "interaction",
+      "values": ["true", "false"],
+      "stateName": "held",
+      "blocksInteraction": ["activate"]
+    }
+  ]
+}

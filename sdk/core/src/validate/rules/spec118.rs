@@ -921,4 +921,38 @@ mod tests {
         let m = run(&Rule, &g);
         assert!(m.iter().any(|m| m.contains("(a cycle)")), "{m:?}");
     }
+
+    #[test]
+    fn a_manifest_facet_is_a_registered_facet() {
+        use crate::validate::rules::behavior_util::test_util::{good, graph};
+        let msgs = |manifest: serde_json::Value, needle: &str| {
+            let mut c = good();
+            c["facets"]["isMine"] = c["facets"]["checked"].clone();
+            let mut g = graph(vec![c]);
+            g.apply_platform_manifest(&manifest).unwrap();
+            let exceptions = std::collections::HashSet::new();
+            let ctx = crate::validate::rule::ValidationContext {
+                graph: &g,
+                naming_exceptions: &exceptions,
+                registry: g.registry(),
+                manifest: None,
+            };
+            crate::validate::rule::ValidationRule::validate(&Rule, &ctx)
+                .into_iter()
+                .map(|d| d.message)
+                .filter(|m| m.contains("'isMine'") && m.contains(needle))
+                .count()
+        };
+        let facet = |values: [&str; 2]| {
+            serde_json::json!({"extensions": {"registry": {"facets": [
+                {"id": "isMine", "label": "M", "source": "state-group", "values": values}
+            ]}}})
+        };
+        let missing = "not in the facets registry";
+        let unlisted = "does not list";
+        assert_eq!(msgs(serde_json::json!({}), missing), 1);
+        assert_eq!(msgs(facet(["unchecked", "checked"]), missing), 0);
+        assert_eq!(msgs(facet(["unchecked", "checked"]), unlisted), 0);
+        assert!(msgs(facet(["x", "y"]), unlisted) > 0, "the values are read");
+    }
 }

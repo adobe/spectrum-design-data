@@ -1929,6 +1929,90 @@ mod manifest_extensions_behavior {
                     }
                 }
             }
+            if let Some(data) = expected.get("registryData").and_then(|v| v.as_object()) {
+                let reg = graph.registry();
+                let strs = |v: &serde_json::Value| -> Vec<String> {
+                    let mut o: Vec<String> = v
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .filter_map(|x| x.as_str().map(String::from))
+                        .collect();
+                    o.sort();
+                    o
+                };
+                for (id, want) in data
+                    .get("facets")
+                    .and_then(|v| v.as_object())
+                    .into_iter()
+                    .flatten()
+                {
+                    let got = reg.facet(id);
+                    let mut vals: Vec<String> = got
+                        .map(|f| f.values.iter().cloned().collect())
+                        .unwrap_or_default();
+                    vals.sort();
+                    let ok = got.is_some_and(|f| {
+                        want.get("interaction").and_then(|v| v.as_bool()) == Some(f.interaction)
+                            && strs(&want["values"]) == vals
+                            && want.get("stateName").and_then(|v| v.as_str())
+                                == f.state_name.as_deref()
+                    });
+                    if !ok {
+                        failures.push(format!("{case}: facet {id:?} does not match {want}"));
+                    }
+                }
+                for (id, want) in data
+                    .get("environment")
+                    .and_then(|v| v.as_object())
+                    .into_iter()
+                    .flatten()
+                {
+                    let got = reg.environment_property(id);
+                    let mut vals: Vec<String> = got
+                        .map(|e| e.values.iter().cloned().collect())
+                        .unwrap_or_default();
+                    vals.sort();
+                    let ok = got.is_some_and(|e| {
+                        want.get("initial").and_then(|v| v.as_str()) == Some(e.initial.as_str())
+                            && strs(&want["values"]) == vals
+                    });
+                    if !ok {
+                        failures.push(format!(
+                            "{case}: environment property {id:?} does not match {want}"
+                        ));
+                    }
+                }
+                for (word, want) in data
+                    .get("relationshipContextWords")
+                    .and_then(|v| v.as_object())
+                    .into_iter()
+                    .flatten()
+                {
+                    let got = reg.context_roles(word).ok();
+                    let want_ids: Vec<&str> = want
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .filter_map(|x| x.as_str())
+                        .collect();
+                    if got.as_deref() != Some(&want_ids[..]) {
+                        failures.push(format!(
+                            "{case}: context word {word:?} expected {want_ids:?}, got {got:?}"
+                        ));
+                    }
+                }
+                for (id, want) in data
+                    .get("behaviorExemptions")
+                    .and_then(|v| v.as_object())
+                    .into_iter()
+                    .flatten()
+                {
+                    if reg.behavior_exemption(id) != want.as_str() {
+                        failures.push(format!("{case}: behavior exemption {id:?} expected {want}"));
+                    }
+                }
+            }
             if let Some(by_id) = expected
                 .get("registryStatePrecedence")
                 .and_then(|v| v.as_object())

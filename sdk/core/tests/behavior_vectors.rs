@@ -629,6 +629,48 @@ fn an_environment_property_comes_from_the_registry() {
 }
 
 #[test]
+fn a_manifest_environment_property_is_checked_and_starts_at_its_initial() {
+    let (contract, vectors, patterns) = load("radio-group");
+    let registry = RegistryData::embedded()
+        .with_extra_terms(
+            "environment",
+            &[json!({"id": "motion", "label": "Motion",
+                "values": ["full", "reduced"], "initial": "reduced"})],
+        )
+        .unwrap();
+    let run = |registry: &RegistryData, start: Option<&str>| {
+        let mut v = vectors[1].clone();
+        if let Some(m) = start {
+            v["start"]["motion"] = json!(m);
+        }
+        run_vectors_with(
+            &contract,
+            &patterns,
+            &[v],
+            registry,
+            &all_capabilities(),
+            None,
+            &all_contracts(),
+        )
+        .iter()
+        .filter(|r| matches!(r.status, Status::Fail(_)))
+        .count()
+    };
+    assert_eq!(
+        run(&registry, Some("sideways")),
+        1,
+        "a start value is checked"
+    );
+    assert_eq!(run(&registry, Some("full")), 0);
+    assert_eq!(run(&registry, None), 0, "left out, it starts at `initial`");
+    assert_eq!(
+        run(RegistryData::embedded(), Some("sideways")),
+        0,
+        "the foundation lists no such property"
+    );
+}
+
+#[test]
 fn radio_binds_no_home_or_end() {
     let web: Value =
         serde_json::from_str(&std::fs::read_to_string(dirs().0.join("bindings/web.json")).unwrap())

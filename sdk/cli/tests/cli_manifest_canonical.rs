@@ -193,3 +193,115 @@ fn a_peer_with_identical_registry_content_is_reported_as_an_info() {
     let v: Value = serde_json::from_slice(&out).unwrap();
     assert_eq!(v["infos"].as_array().unwrap().len(), 1, "{v}");
 }
+
+/// One valid term per data-carrying registry, with a field that can differ between manifests.
+fn data_registry_term(registry: &str, variant: &str) -> Value {
+    match registry {
+        "facets" => json!({"id": "isHeld", "label": "Held", "source": "interaction",
+            "values": ["true", "false"], "stateName": variant}),
+        "environment" => json!({"id": "motion", "label": "Motion",
+            "values": ["full", "reduced"], "initial": if variant == "a" { "full" } else { "reduced" }}),
+        "relationship-contexts" => json!({"id": "halo", "label": variant}),
+        _ => json!({"id": "my-banner", "label": "B", "reason": variant}),
+    }
+}
+
+fn data_registry_project(registry: &str, mine: &str, theirs: &str) -> tempfile::TempDir {
+    let file = |v: &str| json!({"values": [data_registry_term(registry, v)]});
+    project(
+        json!({}),
+        &[
+            (&format!("extensions/registry/{registry}.json"), file(mine)),
+            (
+                "peer/manifest.json",
+                json!({"specVersion": "1.0.0-draft", "foundationVersion": "1.0.0",
+                    "platform": "other"}),
+            ),
+            (
+                &format!("peer/extensions/registry/{registry}.json"),
+                file(theirs),
+            ),
+        ],
+    )
+}
+
+const DATA_REGISTRIES: [&str; 4] = [
+    "facets",
+    "environment",
+    "relationship-contexts",
+    "behavior-exemptions",
+];
+
+#[test]
+fn a_peer_with_different_content_is_an_error_for_the_data_registries() {
+    for registry in DATA_REGISTRIES {
+        let (mine, theirs) = match registry {
+            "environment" => ("a", "b"),
+            "behavior-exemptions" => ("static-text", "other"),
+            _ => ("Held", "Grip"),
+        };
+        let dir = data_registry_project(registry, mine, theirs);
+        run(
+            dir.path(),
+            &["validate-manifest", "--peer", "peer/manifest.json"],
+        )
+        .code(1)
+        .stderr(contains("MANIFEST-009 (validate-manifest)"))
+        .stderr(contains("with different content"));
+        run(dir.path(), &["validate-manifest"])
+            .success()
+            .stdout(contains("is valid"));
+    }
+}
+
+#[test]
+fn a_peer_with_identical_content_is_an_info_for_the_data_registries() {
+    for registry in DATA_REGISTRIES {
+        let v = if registry == "environment" {
+            "a"
+        } else {
+            "Held"
+        };
+        let dir = data_registry_project(registry, v, v);
+        run(
+            dir.path(),
+            &["validate-manifest", "--peer", "peer/manifest.json"],
+        )
+        .success()
+        .stderr(contains("note: MANIFEST-009 (validate-manifest)"))
+        .stderr(contains("a candidate to share"));
+    }
+}
+
+#[test]
+fn a_data_registry_term_the_foundation_holds_warns_manifest_015() {
+    for (registry, term) in [
+        (
+            "facets",
+            json!({"id": "checked", "label": "X", "source": "interaction", "values": ["a"]}),
+        ),
+        (
+            "environment",
+            json!({"id": "direction", "label": "X", "values": ["a"], "initial": "a"}),
+        ),
+        (
+            "relationship-contexts",
+            json!({"id": "gap", "label": "Spacing"}),
+        ),
+        (
+            "behavior-exemptions",
+            json!({"id": "body", "label": "X", "reason": "static-text"}),
+        ),
+    ] {
+        let dir = project(
+            json!({}),
+            &[(
+                &format!("extensions/registry/{registry}.json"),
+                json!({"values": [term]}),
+            )],
+        );
+        run(dir.path(), &["validate-manifest"])
+            .success()
+            .stderr(contains("MANIFEST-015"));
+    }
+}

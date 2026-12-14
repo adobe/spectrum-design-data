@@ -477,16 +477,16 @@ fn validate_warns_when_a_platform_recipe_does_not_resolve() {
     assert_eq!(count_rule(&report, "errors", "SPEC-079"), 0, "{report}");
 }
 
-/// A fragment for a registry whose data this release cannot apply is refused at load, naming
+/// A fragment for a registry that carries data, without that data, is refused at load, naming
 /// the registry, through the CLI.
 #[test]
-fn validate_manifest_rejects_a_fragment_for_a_registry_with_unread_data() {
+fn validate_manifest_rejects_a_facet_fragment_without_its_data() {
     let project = setup_project_without_manifest_key(json!({
         "specVersion": "1.0.0-draft",
         "foundationVersion": "1.0.0"
     }));
     let fixture_manifest = repo_root().join(
-        "packages/design-data-spec/conformance/manifest-extensions/invalid/registry-rejected-facets/manifest.json",
+        "packages/design-data-spec/conformance/manifest-extensions/invalid/registry-facets-missing-data/manifest.json",
     );
     Command::cargo_bin("design-data")
         .expect("binary design-data")
@@ -502,6 +502,6 @@ fn validate_manifest_rejects_a_fragment_for_a_registry_with_unread_data() {
         .assert()
         .code(1)
         .stderr(contains(
-            "registry \"facets\" does not accept manifest terms yet",
+            "registry \"facets\": facet 'x' needs a non-empty `values`",
         ));
 }
