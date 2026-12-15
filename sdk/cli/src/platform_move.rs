@@ -1048,10 +1048,11 @@ fn build_outputs(
         };
         // Pure adds go first; everything that removes a record (or a file) waits until every
         // add has landed, so a failure leaves each moved uuid in at least one tree.
-        if text.is_some() && adds.contains(path) && !removes.contains(path) {
-            out.adds.push((path.clone(), text.expect("checked")));
-        } else {
-            out.rest.push((path.clone(), text));
+        match text {
+            Some(t) if adds.contains(path) && !removes.contains(path) => {
+                out.adds.push((path.clone(), t));
+            }
+            text => out.rest.push((path.clone(), text)),
         }
     }
     Ok(out)
