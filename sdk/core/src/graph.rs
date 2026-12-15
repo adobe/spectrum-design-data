@@ -1082,6 +1082,19 @@ impl TokenGraph {
                 self.set_registry(std::sync::Arc::new(registry));
             }
         }
+        // extensions.fields — into the registry's field catalog too, so naming, SPEC-102/103,
+        // queries and the builder see a manifest field like a foundation one. Step 7 keeps the
+        // graph's field list.
+        if let Some(fields) = manifest
+            .get("extensions")
+            .and_then(|e| e.get("fields"))
+            .and_then(Value::as_array)
+        {
+            let merged = self.registry().with_extra_fields(fields).map_err(|why| {
+                CoreError::ParseError(format!("platform manifest extensions.fields: {why}"))
+            })?;
+            self.set_registry(std::sync::Arc::new(merged));
+        }
         // Name keys a query may use, taken before include and exclude prune the graph.
         let known_keys = query::manifest_query_keys(self);
         // includeNames are checked against the foundation set, before any filter.
@@ -4254,6 +4267,54 @@ mod tests {
                 json!({"name": {"property": "background-color", "component": "checkbox"}, "value": "#bbb", "uuid": "u-chk-bg"}),
             ),
         ])
+    }
+
+    #[test]
+    fn manifest_field_joins_the_registry_catalog_before_queries_are_checked() {
+        let field = |extra: Value| {
+            let mut f = json!({
+                "name": "zzNote", "kind": "semantic", "registry": null,
+                "validation": "none", "serialization": {"position": 90},
+                "excludeFromLegacyKey": true
+            });
+            f.as_object_mut()
+                .unwrap()
+                .extend(extra.as_object().unwrap().clone());
+            f
+        };
+        let mut g = foundation_graph();
+        assert!(g.registry().fields().get("zzNote").is_none());
+        g.apply_platform_manifest(&json!({
+            "exclude": ["zzNote=x"],
+            "extensions": {"fields": [field(json!({}))]}
+        }))
+        .unwrap();
+        let e = g.registry().fields().get("zzNote").unwrap();
+        assert_eq!((e.position, e.exclude_from_legacy_key), (90, true));
+        assert!(g.fields.iter().any(|f| f.name == "zzNote"));
+
+        // A replace keeps the foundation position order and swaps the definition.
+        let mut g = foundation_graph();
+        g.apply_platform_manifest(&json!({"extensions": {"fields": [
+            field(json!({"name": "state", "op": "replace", "reason": "r", "serialization": {"position": 77}}))
+        ]}}))
+        .unwrap();
+        assert_eq!(g.registry().fields().get("state").unwrap().position, 77);
+        let pos: Vec<_> = g
+            .registry()
+            .fields()
+            .entries_by_position()
+            .iter()
+            .map(|e| e.position)
+            .collect();
+        assert!(pos.windows(2).all(|w| w[0] <= w[1]));
+
+        // Not a field declaration: an error, not a silent skip.
+        let mut g = foundation_graph();
+        let err = g
+            .apply_platform_manifest(&json!({"extensions": {"fields": [{"name": "bad"}]}}))
+            .unwrap_err();
+        assert!(err.to_string().contains("serialization.position"), "{err}");
     }
 
     #[test]

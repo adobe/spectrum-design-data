@@ -1123,6 +1123,30 @@ impl RegistryData {
         r
     }
 
+    /// A copy whose field catalog also holds the platform manifest's `extensions/fields` entries:
+    /// a new name is added, a foundation name is replaced, both kept in position order. An entry
+    /// without `impliesTokenTier` implies no tier. An entry that is not a field declaration
+    /// (no name, or no `serialization.position`) is an error.
+    pub fn with_extra_fields(&self, fields: &[Value]) -> Result<Self, String> {
+        let mut entries = self.fields.entries.clone();
+        for f in fields {
+            let mut f = f.clone();
+            if let Some(o) = f.as_object_mut() {
+                o.entry("impliesTokenTier").or_insert_with(|| "none".into());
+            }
+            let e = FieldCatalogEntry::from_field_json(&f)
+                .map_err(|why| format!("field {} {why}", f.get("name").unwrap_or(&Value::Null)))?;
+            match entries.iter_mut().find(|x| x.name == e.name) {
+                Some(slot) => *slot = e,
+                None => entries.push(e),
+            }
+        }
+        entries.sort_by_key(|e| e.position);
+        let mut out = self.clone();
+        out.fields = std::sync::Arc::new(FieldCatalog { entries });
+        Ok(out)
+    }
+
     /// A copy of this vocabulary with `terms` (full registry value records, see
     /// `registry-value.json` `$defs/value`) added to the registry `registry`, named by registry
     /// file stem (`"states"`) or field name (`"state"`). Both spellings of the registry gain the
