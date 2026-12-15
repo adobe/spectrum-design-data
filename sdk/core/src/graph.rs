@@ -2130,7 +2130,8 @@ impl TokenGraph {
     ///
     /// * the component record (`name`, `raw.name`), now at [`Layer::Platform`];
     /// * a component's `anatomy[].component`, `slots[].demo[].component` and `slots[].accepts[]`;
-    /// * a visual's and a behavior's `component`, and a behavior's `composes.*.component`;
+    /// * a visual's and a behavior's `component`, and a behavior's `composes.*.component` and string
+    ///   `collection.item`;
     /// * a relationship's `scope.component`, but **not** its `legacyKey`: a pinned legacy key keeps
     ///   its value, so legacy output stays stable;
     /// * a token's `name.component`; the token's key follows when it is its own legacy key.
@@ -2286,6 +2287,10 @@ impl TokenGraph {
                 b.component = new.clone();
             }
             rename_field(&mut b.raw, "component");
+            // A group's `collection.item` names the component its items are.
+            if let Some(item) = b.raw.get_mut("collection").and_then(|c| c.get_mut("item")) {
+                rename_str(item);
+            }
             for composed in b
                 .raw
                 .get_mut("composes")

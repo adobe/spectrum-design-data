@@ -520,7 +520,7 @@ impl Rule012 {
                     format!("/extensions/components/{j}"),
                     uuid.or(name),
                     format!(
-                        "extensions.components[{j}] and extensions.components[{i}] both change \
+                        "extensions.components[{j}] and extensions.components[{i}] both target \
                          the component with {id}; keep one entry per component"
                     ),
                 ));
@@ -899,6 +899,17 @@ impl ValidationRule for Rule016 {
                 };
                 let path = format!("/extensions/{category}/{i}");
                 let explicit = op == Some("replace");
+                // A name a rename of this manifest vacates is free: an entry using it adds a
+                // new component (MANIFEST-012 reports the pairing).
+                let vacated = *category == "components"
+                    && component_renames(manifest).any(|(_, r)| {
+                        r.get("uuid")
+                            .and_then(Value::as_str)
+                            .is_some_and(|u| uuid_of(name).as_deref() == Some(u))
+                    });
+                if vacated && !explicit {
+                    continue;
+                }
                 if names.iter().any(|n| n == name) {
                     if !explicit {
                         out.push(diag(

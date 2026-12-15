@@ -8,9 +8,9 @@ An entry with `"op": "rename"`, a foundation component's `uuid` and a new `name`
 `basis.name` with the old name, and `reason`) renames that component for the platform's applied
 graph. The rename is one pass after `include`, `includeNames` and `exclude` and before `overrides`.
 The component keeps its `uuid`, and every use of the old name follows: the component's anatomy, slot
-demo and `accepts` entries, visuals, behavior contracts and `composes`, relationship
-`scope.component` and token `name.component`. A pinned `legacyKey` is not rewritten, so legacy
-output stays stable.
+demo and `accepts` entries, visuals, behavior contracts, `composes` and `collection.item`,
+relationship `scope.component` and token `name.component`. A pinned `legacyKey` is not rewritten, so
+legacy output stays stable.
 
 `MANIFEST-013` now also covers a component rename whose `uuid` no foundation component holds, or
 whose new name another component has. `MANIFEST-012` covers `extensions/components`: a rename plus a

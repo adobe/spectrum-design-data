@@ -228,14 +228,16 @@ The only fields are `op`, `uuid`, `name`, `basis` and `reason`; any other field 
 
 **NORMATIVE:** An implementation **MUST** apply every component rename in one pass after `include`, `includeNames` and `exclude` and before `overrides`, and before it applies the other `extensions` (a component entry that adds or replaces, `implementations`, `visuals`, `platformExtensions`, `componentAliases`). The pass **MUST** work on the applied graph only: the foundation records on disk, and any cache of them, are not changed. A manifest therefore names renamed components by their **new** names in the rest of its `extensions`, and an `overrides[]` entry that targets a token of a renamed component by its legacy name uses the name the rename left (a `uuid` target is unaffected).
 
-**NORMATIVE:** The renamed component keeps its `uuid` and every other field, holds the new `name`, and sits at the **platform** layer. Every place the old name was used **MUST** follow, so no record of the applied graph still names the component by its old name:
+**NORMATIVE:** The renamed component keeps its `uuid` and every other field, holds the new `name`, and sits at the **platform** layer. Every place the old name was used as a component reference **MUST** follow, so no component reference of the applied graph still holds the old name (the places listed next; the known places that do not follow are listed after the table):
 
-| Where                 | What changes                                                                                   |
-| --------------------- | ---------------------------------------------------------------------------------------------- |
-| components            | the record's `name`; `anatomy[].component`, `slots[].demo[].component` and `slots[].accepts[]` |
-| visuals and behaviors | the recipe's or contract's `component`, and a contract's `composes.*.component`                |
-| relationships         | `scope.component`                                                                              |
-| tokens                | `name.component`; the token's key too, when its key is its own legacy name                     |
+| Where                 | What changes                                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------------------------ |
+| components            | the record's `name`; `anatomy[].component`, `slots[].demo[].component` and `slots[].accepts[]`               |
+| visuals and behaviors | the recipe's or contract's `component`, and a contract's `composes.*.component` and string `collection.item` |
+| relationships         | `scope.component`                                                                                            |
+| tokens                | `name.component`; the token's key too, when its key is its own legacy name                                   |
+
+**Not followed.** These places hold text that can equal a component name without being a reference, or are outside the pass, and are not rewritten: `$id` and `displayName` of the renamed component (the applied component keeps `$id` `.../components/button.json`, `displayName` "Button", and its `button` id in `registry/components.json`), anatomy part names, ARIA roles, registry term ids and aliases, guideline `tags` and prose, `documentBlocks`, and the `vector.component` of a behavior-bindings suite. A record a manifest writes in `extensions/` with the **old** component name is not rewritten and not reported: the manifest states an end state, so it names the new name.
 
 **NORMATIVE:** A pinned `legacyKey` **MUST NOT** change. A relationship's `legacyKey`, and a token name object's `legacyKey`, keep the value they hold, so legacy output stays stable when a platform renames a component. A token key derived from the name (no pin) is derived from the new name, as in [renaming a token](#renaming-a-token). A tool **MUST NOT** rewrite a pin to follow a rename.
 

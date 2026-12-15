@@ -3128,6 +3128,11 @@ mod component_rename {
                 raw: json!({ "component": "button" }),
             },
             BehaviorRecord {
+                component: "group".into(),
+                file: PathBuf::from("b3.json"),
+                raw: json!({ "component": "group", "collection": { "item": "button" } }),
+            },
+            BehaviorRecord {
                 component: "picker".into(),
                 file: PathBuf::from("b2.json"),
                 raw: json!({ "component": "picker", "composes": { "x": { "component": "button" } } }),
@@ -3170,11 +3175,12 @@ mod component_rename {
         assert_eq!(g.visuals[0].raw["component"], "pill-button");
         assert_eq!(g.behaviors[0].component, "pill-button");
         assert_eq!(g.behaviors[0].raw["component"], "pill-button");
-        assert_eq!(g.behaviors[1].component, "picker");
+        assert_eq!(g.behaviors[2].component, "picker");
         assert_eq!(
-            g.behaviors[1].raw["composes"]["x"]["component"],
+            g.behaviors[2].raw["composes"]["x"]["component"],
             "pill-button"
         );
+        assert_eq!(g.behaviors[1].raw["collection"]["item"], "pill-button");
         // Relationship scopes follow; a pinned legacyKey does not (the old name stays in it).
         assert_eq!(g.relationships[0].raw["scope"]["component"], "pill-button");
         assert_eq!(g.relationships[0].raw["legacyKey"], "button-gap");
