@@ -1,0 +1,8 @@
+{
+  "diagnostics": [
+    {
+      "rule_id": "MANIFEST-010",
+      "severity": "Warning"
+    }
+  ]
+}

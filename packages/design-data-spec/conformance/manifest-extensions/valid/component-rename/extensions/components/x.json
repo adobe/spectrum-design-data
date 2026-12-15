@@ -1,0 +1,6 @@
+{
+  "op": "rename",
+  "uuid": "7c0c0000-0000-4000-8000-000000000001",
+  "name": "pill-button",
+  "basis": { "name": "button" }
+}
