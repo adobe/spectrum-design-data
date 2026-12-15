@@ -140,10 +140,12 @@ Color tokens describe palette entries and semantic color assignments. Their name
 
 **NORMATIVE:** Color tokens SHOULD include `colorFamily`, `scaleIndex`, or both to allow tooling to group and sort palette entries. Tokens missing both are flagged by rule SPEC-043 (`domain-required-fields`, warning).
 
-| Category     | Name object field | Answers | Description                                                                                                                                                                      |
-| ------------ | ----------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Color Family | `colorFamily`     | What?   | Hue family of the color (e.g. `blue`, `gray`, `celery`, `transparent-black`). Values come from [`color-families.json`](../../packages/design-data/registry/color-families.json). |
-| Ramp Index   | `scaleIndex`      | Which?  | Numeric perceptual ramp step (e.g. `100`, `400`, `900`, `1600`). Shared with layout tokens; see [scaleIndex field declaration](../fields/scaleIndex.json). Not scope-restricted. |
+| Category           | Name object field   | Answers | Description                                                                                                                                                                                                                     |
+| ------------------ | ------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Color Family       | `colorFamily`       | What?   | Hue family of the color (e.g. `blue`, `gray`, `celery`, `transparent-black`). Values come from [`color-families.json`](../../packages/design-data/registry/color-families.json).                                                |
+| Ramp Index         | `scaleIndex`        | Which?  | Numeric perceptual ramp step (e.g. `100`, `400`, `900`, `1600`). Shared with layout tokens; see [scaleIndex field declaration](../fields/scaleIndex.json). Not scope-restricted.                                                |
+| Rendering Behavior | `renderingBehavior` | How?    | How the color is composited when rendered (e.g. `transparent`). Advisory terms from [`rendering-behaviors.json`](../../packages/design-data/registry/rendering-behaviors.json). Applies to primitive and semantic color tokens. |
+| Mode Behavior      | `modeBehavior`      | How?    | How the value responds to mode changes (e.g. `static`). Advisory terms from [`mode-behaviors.json`](../../packages/design-data/registry/mode-behaviors.json). Applies to primitive and semantic color tokens.                   |
 
 **Default serialization order for color tokens:**
 
