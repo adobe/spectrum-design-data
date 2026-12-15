@@ -357,7 +357,24 @@
           "date": "2026-12-10",
           "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2550,"title":"fix(design-data): use structured selectors in thumbnail visuals","url":"https://github.com/adobe/spectrum-design-data/pull/2550"},
           "entries": [
-            {"id":"2ed31620-0","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"thumbnail/visual/parts/container","name":"container","fields":[{"path":"props.cornerRadius.relationship.context","before":"Rounding"},{"path":"props.cornerRadius.relationship.part","after":"container"},{"path":"props.height.relationship.context","before":"Size"},{"path":"props.height.relationship.part","after":"container"},{"path":"props.opacity.relationship.attribute","after":null},{"path":"props.opacity.relationship.context","before":"Disabled"},{"path":"props.opacity.relationship.part","after":"container"},{"path":"props.stroke.relationship.attribute","after":"border"},{"path":"props.stroke.relationship.context","before":"Border"},{"path":"props.stroke.relationship.part","after":"container"},{"path":"props.strokeOpacity.relationship.attribute","after":"border"},{"path":"props.strokeOpacity.relationship.context","before":"Border"},{"path":"props.strokeOpacity.relationship.part","after":"container"},{"path":"props.strokeWidth.relationship.context","before":"Border"},{"path":"props.strokeWidth.relationship.part","after":"container"},{"path":"props.width.relationship.context","before":"Size"},{"path":"props.width.relationship.part","after":"container"}]}
+            {"id":"2ed31620-0","kind":"visual-part","change":"updated","class":"visual","bump":"patch","indirect":false,"contexts":[],"record":"thumbnail/visual/parts/container","name":"container","fields":[{"path":"props.cornerRadius.relationship.context","before":"Rounding"},{"path":"props.cornerRadius.relationship.part","after":"container"},{"path":"props.height.relationship.context","before":"Size"},{"path":"props.height.relationship.part","after":"container"},{"path":"props.opacity.relationship.attribute"},{"path":"props.opacity.relationship.context","before":"Disabled"},{"path":"props.opacity.relationship.part","after":"container"},{"path":"props.stroke.relationship.attribute","after":"border"},{"path":"props.stroke.relationship.context","before":"Border"},{"path":"props.stroke.relationship.part","after":"container"},{"path":"props.strokeOpacity.relationship.attribute","after":"border"},{"path":"props.strokeOpacity.relationship.context","before":"Border"},{"path":"props.strokeOpacity.relationship.part","after":"container"},{"path":"props.strokeWidth.relationship.context","before":"Border"},{"path":"props.strokeWidth.relationship.part","after":"container"},{"path":"props.width.relationship.context","before":"Size"},{"path":"props.width.relationship.part","after":"container"}]}
+          ]
+        }
+      ]
+    },
+    {
+      "release": "4.27.0",
+      "version": "3.0.4",
+      "bump": "patch",
+      "date": "2026-12-14",
+      "commit": "76dca51a458bf1f0537724097fca43f9342321d3",
+      "commits": [
+        {
+          "commit": "4ca1f5e7a6466b186f8533a19ae28bed128f2e70",
+          "date": "2026-12-14",
+          "source": {"type":"pr","repo":"adobe/spectrum-design-data","number":2609,"title":"feat(design-data): backfill uuids on components, fields, mode sets and registry terms","url":"https://github.com/adobe/spectrum-design-data/pull/2609"},
+          "entries": [
+            {"id":"4ca1f5e7-0","kind":"component","change":"updated","class":"api","bump":"patch","indirect":false,"contexts":[],"record":"thumbnail/uuid","name":"uuid","fields":[{"path":"uuid","after":"e774433f-508e-4305-bc72-b188b4578cb8"}]}
           ]
         }
       ]
