@@ -35,6 +35,7 @@ const foundation = createDimensionFoundationState({
 
 export const sizeDocumentAtom = foundation.documentAtom;
 export const generatedSizeAtom = foundation.generatedAtom;
+export const explainedSizeAtom = foundation.explainedAtom;
 export const addSizeScaleAtom = foundation.addScaleAtom;
 export const updateSizeScaleAtom = foundation.updateScaleAtom;
 export const removeSizeScaleAtom = foundation.removeScaleAtom;

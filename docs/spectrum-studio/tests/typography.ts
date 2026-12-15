@@ -11,6 +11,10 @@ import { typeScaleWithRatios } from "./typography-fixtures";
 import { RULE_DEFAULTS } from "../src/features/logic/defaults";
 import { SCALE_TYPE_DEFAULTS } from "../src/features/scales/scaleType";
 import { TYPOGRAPHY_INTERPOLATIONS } from "../src/features/typography/lineHeightInterpolations";
+import {
+  explainTypeScale,
+  typographyFontSizes,
+} from "../src/features/typography/typeScale";
 
 const tokens = generateTypography(TYPOGRAPHY_DEFAULTS);
 assert.equal(tokens.length, 17);
@@ -49,6 +53,21 @@ for (const size of COMPONENT_SIZES)
     );
   }
 assert.equal(presetForRatio(1.25).id, "major-third");
+// View mode's "How it works" reproduces the raw font sizes and follows the text size.
+{
+  const { sizes } = typographyFontSizes(TYPOGRAPHY_DEFAULTS);
+  const explanation = explainTypeScale(TYPOGRAPHY_DEFAULTS);
+  for (const size of sizes)
+    assert.ok(
+      Math.abs(explanation.rawAt(size.index) - size.raw) < 1e-9,
+      `font size ${size.step} matches its formula`,
+    );
+  const larger = explainTypeScale({
+    ...TYPOGRAPHY_DEFAULTS,
+    textSize: TYPOGRAPHY_DEFAULTS.textSize * 2,
+  });
+  assert.ok(Math.abs(larger.rawAt(0) - explanation.rawAt(0) * 2) < 1e-9);
+}
 assert.equal(presetForRatio(1.234).id, "custom");
 const linearShapes = TYPOGRAPHY_INTERPOLATIONS.map((shape) =>
   shape.kind === "method" && shape.id === "interpolation-cosine"

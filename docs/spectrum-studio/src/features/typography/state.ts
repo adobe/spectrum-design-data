@@ -9,6 +9,7 @@ import {
   generateTypography,
   validateTypographyGeneration,
 } from "./typographyGeneration";
+import { explainTypeScale } from "./typeScale";
 import {
   clampTextZoom,
   isTypographyDocument,
@@ -607,6 +608,16 @@ export const generatedTypographyAtom = atom((get) =>
     get(scaleTypesAtom),
     get(interpolationsAtom),
     get(iconsDocumentAtom),
+  ),
+);
+
+/** How the type scale's font sizes are made, for the View mode page. */
+export const explainedTypographyAtom = atom((get) =>
+  explainTypeScale(
+    get(resolvedTypographyDocumentAtom),
+    get(rulesAtom),
+    get(scaleTypesAtom),
+    get(interpolationsAtom),
   ),
 );
 

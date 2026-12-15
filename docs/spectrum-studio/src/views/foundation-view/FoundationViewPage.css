@@ -1,0 +1,702 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+
+/* ---------- Page ---------- */
+.foundationView {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+}
+.foundationViewWrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: 48px;
+  padding: 32px 48px 96px;
+  box-sizing: border-box;
+}
+@container (max-width: 1200px) {
+  .foundationViewWrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .foundationViewToc {
+    display: none !important;
+  }
+}
+.foundationViewDoc {
+  min-width: 0;
+}
+.foundationViewHeader {
+  margin-bottom: 16px;
+}
+.foundationViewLede {
+  max-width: 64ch;
+  margin-top: 8px !important;
+}
+.foundationViewSubNav {
+  margin-top: 16px;
+}
+.foundationViewTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 16px;
+}
+.foundationViewSection {
+  margin-top: 40px;
+  scroll-margin-top: 16px;
+}
+.foundationViewSection > h2 {
+  margin-bottom: 12px;
+}
+.foundationViewSection h3 {
+  font-size: 15px;
+  margin: 24px 0 8px;
+}
+.foundationViewToc {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  padding-top: 32px;
+  width: 180px;
+}
+/* Aligns with the SideNav item text, which starts after a 12px indicator gutter. */
+.foundationViewTocTitle {
+  margin-bottom: 8px;
+  padding-inline-start: 12px;
+}
+.foundationViewStage {
+  border-radius: 12px;
+  padding: 20px;
+  border: 1px solid var(--spectrum-gray-200);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.foundationViewStage + .foundationViewStage {
+  margin-top: 16px;
+}
+.fvMuted {
+  opacity: 0.7;
+}
+.fvCode {
+  font-family: "Source Code Pro", ui-monospace, Menlo, monospace;
+  font-size: 12px;
+}
+
+/* ---------- Family chips ---------- */
+.fvFamilyGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px;
+}
+.fvFamilyChip {
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+}
+.fvFamilyChip:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.fvChipSwatch {
+  position: relative;
+  height: 56px;
+  border-radius: 8px;
+  display: flex;
+  overflow: hidden;
+}
+.fvChipSwatch > span {
+  flex: 1;
+}
+.fvChipName {
+  font-size: 13px;
+  margin-top: 6px;
+}
+
+/* ---------- Ramps ---------- */
+.fvRamp {
+  container-type: inline-size;
+  scroll-margin-top: 16px;
+}
+.fvRamp + .fvRamp {
+  margin-top: 20px;
+}
+.fvRampHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+.fvRampName {
+  font-weight: 700;
+}
+.fvRampMeta {
+  font-size: 12px;
+  opacity: 0.7;
+}
+.fvRampStrip {
+  display: grid;
+  grid-template-columns: repeat(var(--fv-n), minmax(0, 1fr));
+  border-radius: 8px;
+  overflow: hidden;
+}
+/* Long ramps wrap into even rows when the column is narrow. */
+@container (max-width: 680px) {
+  .fvRampStrip {
+    grid-template-columns: repeat(var(--fv-cols, 8), minmax(0, 1fr));
+  }
+}
+.fvSwatch {
+  position: relative;
+  border: 0;
+  min-height: 64px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  text-align: left;
+  overflow: hidden;
+}
+.fvSwatch[data-static] {
+  cursor: default;
+}
+.fvSwatch:focus-visible,
+.fvSwatch[aria-pressed="true"] {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+.fvSwatch > span {
+  position: relative;
+  overflow-wrap: anywhere;
+}
+.fvSwatchValue {
+  font-family: "Source Code Pro", ui-monospace, Menlo, monospace;
+  font-size: 10px;
+  opacity: 0.85;
+}
+.fvFill {
+  position: absolute !important;
+  inset: 0;
+}
+/* A checkerboard has light and dark squares, so no single text color works: labels get a solid tag. */
+.fvSwatch[data-checker] {
+  gap: 2px;
+}
+.fvSwatch[data-checker] > .fvLabel {
+  background: var(--spectrum-gray-25, #fff);
+  color: var(--spectrum-gray-900, #222);
+  padding: 0 4px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--spectrum-gray-300);
+  line-height: 1.4;
+  opacity: 1;
+}
+.fvDetail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(127, 127, 127, 0.12);
+  font-size: 13px;
+}
+/* The detail bar grows from zero height, pushing the content below it. */
+.fvReveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 200ms ease-out;
+}
+.fvReveal[data-open] {
+  grid-template-rows: 1fr;
+}
+.fvRevealInner {
+  min-height: 0;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fvReveal {
+    transition: none;
+  }
+}
+.fvDetailSwatch {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid rgba(127, 127, 127, 0.3);
+  overflow: hidden;
+  flex: none;
+}
+
+/* ---------- Data vis ---------- */
+.fvTiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: flex-end;
+}
+.fvTile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 12px;
+}
+.fvTileSwatch {
+  width: 72px;
+  height: 48px;
+  border-radius: 8px;
+}
+.fvBars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fvBarRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.fvBarRow > span {
+  width: 96px;
+  flex: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fvBar {
+  height: 16px;
+  border-radius: 2px;
+}
+.fvGradient {
+  height: 24px;
+  border-radius: 8px;
+  margin-top: 8px;
+}
+.fvRelated {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.fvRelatedCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border: 1px solid var(--spectrum-gray-200);
+  border-radius: 10px;
+  background: var(--spectrum-gray-25, #fff);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fvRelatedCard:hover {
+  border-color: var(--spectrum-gray-400);
+}
+.fvRelatedCard:focus-visible {
+  outline: 2px solid var(--spectrum-blue-800);
+  outline-offset: 2px;
+}
+/* The landing card picture drawn at 40% scale. */
+.fvRelatedPreview {
+  flex: none;
+  width: 120px;
+  height: 77px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.fvRelatedPreview > .cardVisual {
+  width: 300px;
+  zoom: 0.4;
+}
+.fvRelatedText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.fvRelatedTitle {
+  font-weight: 700;
+  font-size: 14px;
+}
+.fvRelatedDescription {
+  font-size: 12px;
+  opacity: 0.7;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.fvFeatureDoc {
+  max-width: 68ch;
+}
+.fvFeatureDoc p {
+  margin: 0 0 8px;
+}
+
+/* ---------- How it works ---------- */
+.fvFormula {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.fvFormulaLede {
+  margin: 0;
+  max-width: 68ch;
+}
+.fvGrowth {
+  margin: 0;
+}
+.fvGrowth svg {
+  width: 100%;
+  max-height: 200px;
+  display: block;
+}
+.fvGrowth rect {
+  fill: var(--spectrum-gray-600, #8f8f8f);
+  opacity: 0.45;
+}
+.fvGrowth rect.on {
+  fill: var(--spectrum-accent-color-900, #3b63fb);
+  opacity: 1;
+}
+.fvGrowth text {
+  fill: var(--spectrum-gray-600, #8f8f8f);
+}
+.fvGrowth foreignObject {
+  color: var(--spectrum-gray-600, #8f8f8f);
+  overflow: visible;
+}
+.fvGrowth text.on {
+  fill: var(--spectrum-accent-color-900, #3b63fb);
+}
+/* Text and icon glyphs sit inside an outlined square sized to the value, so the icon's viewbox shows. */
+.fvGrowth[data-glyph="text"] rect,
+.fvGrowth[data-glyph="icon"] rect {
+  fill: none;
+  stroke: var(--spectrum-gray-400, #c6c6c6);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  opacity: 1;
+}
+.fvGrowth[data-glyph="text"] .on rect,
+.fvGrowth[data-glyph="icon"] .on rect {
+  fill: none;
+  stroke: var(--spectrum-accent-color-900, #3b63fb);
+}
+.fvGrowth[data-glyph="text"] .on text {
+  fill: var(--spectrum-accent-color-900, #3b63fb);
+}
+.fvGrowth .on foreignObject {
+  color: var(--spectrum-accent-color-900, #3b63fb);
+}
+.fvGrowth foreignObject > span {
+  display: block;
+  line-height: 0;
+}
+.fvGrowth polyline {
+  fill: none;
+  stroke: var(--spectrum-red-900, #d73220);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+.fvGrowth figcaption {
+  font-size: 13px;
+  opacity: 0.8;
+  margin-top: 8px;
+}
+.fvKey {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin: 0 4px 0 0;
+  vertical-align: -1px;
+}
+.fvKeyBox {
+  background: var(--spectrum-gray-600, #8f8f8f);
+  opacity: 0.45;
+  border-radius: 2px;
+}
+.fvKeyLine {
+  height: 0;
+  width: 14px;
+  margin-left: 12px;
+  border-top: 2px dotted var(--spectrum-red-900, #d73220);
+  vertical-align: 3px;
+}
+.fvFormulaBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.fvFormulaGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.fvMath {
+  flex: 2 1 320px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: rgba(127, 127, 127, 0.08);
+  min-width: 0;
+}
+.fvMathGeneral {
+  font-size: 15px;
+  opacity: 0.75;
+}
+.fvMathFilled {
+  font-size: 19px;
+  margin-top: 6px;
+}
+.fvMathNote {
+  font-size: 13px;
+  opacity: 0.75;
+  margin: 10px 0 0;
+}
+.fvParams {
+  flex: 1 1 220px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 8px;
+  margin: 0;
+  align-content: start;
+}
+.fvParams div {
+  padding: 8px 10px;
+  border: 1px solid var(--spectrum-gray-200);
+  border-radius: 8px;
+}
+.fvParams dt {
+  font-size: 11px;
+  opacity: 0.75;
+}
+.fvParams dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+.fvWorked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.fvWorkedLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.foundationViewSection h3.fvFormulaSub {
+  font-size: 14px;
+  margin: 0;
+}
+.fvRuleList {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14px;
+}
+
+/* ---------- Scale tables and tiles ---------- */
+.fvTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.fvTable th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.75;
+  border-bottom: 1px solid var(--spectrum-gray-200);
+  padding: 8px;
+}
+.fvTable td {
+  border-bottom: 1px solid var(--spectrum-gray-200);
+  padding: 8px;
+  vertical-align: middle;
+}
+.fvTable .fvTableVisual {
+  width: 40%;
+}
+.fvTableBar {
+  height: 16px;
+  background: var(--spectrum-accent-color-900, #3b63fb);
+  border-radius: 2px;
+  opacity: 0.85;
+}
+.fvBox {
+  background: color-mix(in srgb, var(--fv-accent, #3b63fb) 20%, transparent);
+  border: 2px solid var(--fv-accent, #3b63fb);
+  box-sizing: border-box;
+}
+.fvTile code {
+  opacity: 0.75;
+  font-size: 11px;
+}
+.fvGapDemo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.fvGapPair {
+  display: flex;
+  align-items: center;
+  background: repeating-linear-gradient(
+    45deg,
+    rgba(227, 72, 80, 0.25),
+    rgba(227, 72, 80, 0.25) 3px,
+    transparent 3px,
+    transparent 6px
+  );
+}
+.fvGapPair span {
+  width: 24px;
+  height: 24px;
+  background: var(--fv-accent, #3b63fb);
+  border-radius: 4px;
+}
+
+/* ---------- Elevation ---------- */
+.fvElevGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 32px;
+  padding: 16px;
+}
+.fvElevCard {
+  height: 120px;
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+  font-size: 12px;
+  background: light-dark(#ffffff, #5b5b5b);
+}
+.fvElevValues {
+  opacity: 0.7;
+}
+
+/* ---------- Typography ---------- */
+.fvFontGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.fvFontCard {
+  flex: 1 1 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid rgba(127, 127, 127, 0.25);
+  border-radius: 12px;
+  padding: 16px;
+}
+.fvFontAa {
+  font-size: 56px;
+  line-height: 1;
+}
+.fvTypeRows {
+  display: flex;
+  flex-direction: column;
+}
+.fvTypeRow {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(127, 127, 127, 0.2);
+  align-items: baseline;
+}
+.fvTypeMeta {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  opacity: 0.75;
+}
+.fvTypeSample {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Iconography ---------- */
+.fvIconBody {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: stretch;
+}
+.fvIconSide {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 224px;
+  flex-shrink: 0;
+}
+.fvIconRamp {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fvIconRampItem,
+.fvIconTextRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.fvIconRampItem .fvIconMeta,
+.fvIconTextRow .fvIconMeta {
+  font-size: 11px;
+  opacity: 0.75;
+}
+.fvIconTextRow {
+  margin: 10px 0;
+}
+.fvIconTextRow .fvIconMeta {
+  width: 40px;
+}
+.fvIconTextDemo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.fvIconBrowser {
+  flex: 1;
+  min-width: 280px;
+  display: flex;
+  flex-direction: column;
+  max-height: 640px;
+  border-radius: 12px;
+  border: 1px solid rgba(127, 127, 127, 0.3);
+  overflow: hidden;
+}
+.fvPageTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 12px;
+}
+.fvFieldNarrow {
+  width: 280px;
+  max-width: 100%;
+}

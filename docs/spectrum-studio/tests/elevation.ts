@@ -5,6 +5,7 @@ import { createStore } from "jotai";
 import { ELEVATION_DEFAULTS } from "../src/features/elevation/defaults";
 import { ELEVATION_LINEAR_FORMULA_ID } from "../src/features/elevation/formulas";
 import {
+  explainElevationLayer,
   generateElevation as generateResolvedElevation,
   hasDuplicateElevationLevels,
   shadowCss,
@@ -96,6 +97,20 @@ assert.deepEqual(
   [100, 200, 300],
 );
 assert.equal(Number(new Color(levels[0].shadows[0].color).alpha), 0.2);
+// View mode's "How it works" reproduces each generated blur, without rounding.
+{
+  const explained = explainElevationLayer(document, document.layers[0])!;
+  assert.deepEqual(
+    levels.map((level) => explained.rawAt(level.index)),
+    levels.map((level) => level.shadows[0].blur),
+  );
+  assert.deepEqual(explained.roundingLines, []);
+  const steeper = { ...document.layers[0], scale: 3 };
+  assert.deepEqual(
+    explainElevationLayer(document, steeper)!.rawAt(1),
+    generateElevation({ ...document, layers: [steeper] })[1].shadows[0].blur,
+  );
+}
 assert.deepEqual(
   generateElevation({ ...document, depth: 50 }).map(
     (level) => level.shadows[0].offsetY,

@@ -6,6 +6,7 @@ import { scaleTypesAtom } from "../logic/scaleTypeLibrary";
 import type { ModeParameterValues } from "../modes/parameterResolution";
 import {
   dimensionScaleSlug,
+  explainDimensionScale,
   generateDimensionScale,
   isDimensionDocument,
   type DimensionDocument,
@@ -171,11 +172,14 @@ export function createDimensionFoundationState<Version extends number>(
     },
   );
 
-  const generatedAtom = atom((get) => {
-    const document = get(documentAtom);
-    const rules = document.pendingRules
+  const rulesFor = (get: Getter, document: DimensionDocument<Version>) =>
+    document.pendingRules
       ? [...get(rulesAtom), ...document.pendingRules]
       : get(rulesAtom);
+
+  const generatedAtom = atom((get) => {
+    const document = get(documentAtom);
+    const rules = rulesFor(get, document);
     const scaleTypes = get(scaleTypesAtom);
     const modeValues = options.modeValues(get);
     const taxonomy = get(taxonomyDocumentAtom);
@@ -207,6 +211,26 @@ export function createDimensionFoundationState<Version extends number>(
         return { ...token, name: projection.name };
       }),
     }));
+  });
+
+  /** How each scale's values are made, keyed by scale id, for the View mode pages. */
+  const explainedAtom = atom((get) => {
+    const document = get(documentAtom);
+    const rules = rulesFor(get, document);
+    const scaleTypes = get(scaleTypesAtom);
+    const modeValues = options.modeValues(get);
+    return new Map(
+      document.scales.map((scale) => [
+        scale.id,
+        explainDimensionScale(
+          tokenPrefix,
+          scale,
+          rules,
+          scaleTypes,
+          modeValues,
+        ),
+      ]),
+    );
   });
 
   function nextScaleName(document: DimensionDocument) {
@@ -310,6 +334,7 @@ export function createDimensionFoundationState<Version extends number>(
   return {
     documentAtom,
     generatedAtom,
+    explainedAtom,
     addScaleAtom,
     updateScaleAtom,
     removeScaleAtom,

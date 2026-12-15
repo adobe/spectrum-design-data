@@ -26,6 +26,10 @@ export function stopOklch(
   return [stop.lightness, (stop.chroma / 100) * COLOR_MAX, stop.hue];
 }
 const NEUTRAL_CHROMA = 2;
+/** A scale whose key colors all have near-zero chroma, such as gray. */
+export function isNeutralColorScale(scale: Pick<ColorScale, "stops">) {
+  return scale.stops.every((stop) => stop.chroma < NEUTRAL_CHROMA);
+}
 const RAMP_STEPS = 33;
 const ANCHOR_INDICES = [4, 9, 14, 19, 24, 28] as const;
 // RGB paths bend at each key color, so they need more anchors to stay close to the ramp.
@@ -317,7 +321,7 @@ export function buildScaleData(
         })
       : [];
   const anchors = rampAnchors(ramp, keyColors);
-  const neutral = scale.stops.every((stop) => stop.chroma < NEUTRAL_CHROMA);
+  const neutral = isNeutralColorScale(scale);
   const referencePalette = Object.fromEntries(
     REFERENCE_LEVELS.map((level) => [
       Math.round(level * 1000),

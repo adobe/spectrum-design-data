@@ -4,6 +4,7 @@ import { RULE_DEFAULTS } from "../logic/defaults";
 import type { FoundationPublishingMetadata } from "../foundations/types";
 import {
   generateScale,
+  resolveScaleInputs,
   scaleIssues,
   type ModeParameterValues,
   type ScaleIssue,
@@ -12,9 +13,12 @@ import {
 import { isDimensionScale } from "./dimensionScaleShape";
 import {
   migrateScaleReference,
+  resolveScaleType,
   SCALE_TYPE_DEFAULTS,
   type ScaleType,
 } from "./scaleType";
+import { resolveRule } from "../logic/evaluate";
+import { explainFormula } from "./formulaExplain";
 import type { TaxonomyNameReference } from "../taxonomy/naming";
 import { foundationNameSegment } from "../taxonomy/formatting";
 import { resolveSizingFactors } from "../foundations/componentSizing";
@@ -111,6 +115,18 @@ export function dimensionTokenName(
   return `${prefix}-${dimensionScaleSlug(scaleName)}-${step}`;
 }
 
+/** Component size multiplies size, radius and opted-in scales before rounding; 1 otherwise. */
+export function dimensionRawMultiplier(
+  prefix: string,
+  scale: Pick<DimensionScale, "componentSizeScaling">,
+  modeValues: ModeParameterValues = {},
+) {
+  if (!(prefix === "size" || prefix === "radius" || scale.componentSizeScaling))
+    return 1;
+  const sizing = resolveSizingFactors(modeValues);
+  return sizing.status === "ready" ? sizing.componentSize : Number.NaN;
+}
+
 /** Single generation path for a dimension foundation's Elements view, tokens, and change tracking. */
 export function generateDimensionScale(
   prefix: string,
@@ -119,18 +135,12 @@ export function generateDimensionScale(
   scaleTypes: readonly ScaleType[] = SCALE_TYPE_DEFAULTS,
   modeValues: ModeParameterValues = {},
 ): GeneratedDimensionValue[] {
-  const sizing = resolveSizingFactors(modeValues);
   return generateScale(
     scale,
     {
       rules,
       scaleTypes,
-      rawValueMultiplier:
-        prefix === "size" || prefix === "radius" || scale.componentSizeScaling
-          ? sizing.status === "ready"
-            ? sizing.componentSize
-            : Number.NaN
-          : 1,
+      rawValueMultiplier: dimensionRawMultiplier(prefix, scale, modeValues),
       valueType:
         prefix === "spacing" || prefix === "size" || prefix === "radius"
           ? prefix
@@ -145,6 +155,24 @@ export function generateDimensionScale(
 }
 
 export type DimensionScaleIssue = ScaleIssue;
+
+/** The "How it works" explanation of one dimension scale, from the same inputs `generateDimensionScale` uses. */
+export function explainDimensionScale(
+  prefix: string,
+  scale: DimensionScale,
+  rules: readonly Rule[] = RULE_DEFAULTS,
+  scaleTypes: readonly ScaleType[] = SCALE_TYPE_DEFAULTS,
+  modeValues: ModeParameterValues = {},
+) {
+  const scaleType = resolveScaleType(scaleTypes, scale.scaleTypeId);
+  return explainFormula({
+    scaleType,
+    inputs: resolveScaleInputs(scaleType, scale, modeValues),
+    range: scale,
+    rule: resolveRule(rules, scale.roundingRuleId),
+    multiplier: dimensionRawMultiplier(prefix, scale, modeValues),
+  });
+}
 
 /** Values must be finite, positive and distinct so every token has its own value. */
 export const dimensionScaleIssues: (

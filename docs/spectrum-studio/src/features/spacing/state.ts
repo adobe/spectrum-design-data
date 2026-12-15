@@ -35,6 +35,7 @@ const foundation = createDimensionFoundationState({
 
 export const spacingDocumentAtom = foundation.documentAtom;
 export const generatedSpacingAtom = foundation.generatedAtom;
+export const explainedSpacingAtom = foundation.explainedAtom;
 export const addSpacingScaleAtom = foundation.addScaleAtom;
 export const updateSpacingScaleAtom = foundation.updateScaleAtom;
 export const removeSpacingScaleAtom = foundation.removeScaleAtom;

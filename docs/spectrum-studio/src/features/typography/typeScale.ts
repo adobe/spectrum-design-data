@@ -27,6 +27,7 @@ import {
   TYPOGRAPHY_INTERPOLATIONS,
 } from "./lineHeightInterpolations";
 import { RULE_DEFAULTS } from "../logic/defaults";
+import { explainFormula } from "../scales/formulaExplain";
 
 export const TEXT_ZOOM_PARAMETER_ID = "typography.textZoom";
 export const TYPE_SCALE_MIN_POSITION = -3;
@@ -144,14 +145,35 @@ export function typographyFontSizes(
   return { settings, sizes };
 }
 
-export function generateLineHeight(
+/** How the type scale makes its font sizes, for the View mode "How it works" section. */
+export function explainTypeScale(
+  document: TypographyDocument,
+  rules: readonly Rule[] = RULE_DEFAULTS,
+  scaleTypes: readonly ScaleType[] = SCALE_TYPE_DEFAULTS,
+  interpolations: readonly Interpolation[] = TYPOGRAPHY_INTERPOLATIONS,
+  textZoom = document.textZoom,
+) {
+  const settings = typographyScaleSettings(
+    document,
+    scaleTypes,
+    interpolations,
+    textZoom,
+  );
+  return explainFormula({
+    scaleType: typeScale(document, scaleTypes),
+    inputs: { base: settings.base ?? 0, parameters: settings.parameters },
+    range: settings,
+    rule: resolveRule(rules, settings.roundingRuleId),
+  });
+}
+
+/** Line height multiplier at a font size, before rounding: fixed, or interpolated by font size. */
+export function lineHeightMultiplier(
   card: TypographyLineHeight,
   fontSize: number,
-  rules: readonly Rule[],
-  roundingRuleId: string,
   interpolations: readonly Interpolation[],
-): GeneratedLineHeight {
-  const multiplier = card.isAdaptive
+) {
+  return card.isAdaptive
     ? evaluateInterpolationMapping(
         requireTypographyInterpolation(
           interpolations,
@@ -161,6 +183,16 @@ export function generateLineHeight(
         fontSize,
       )
     : card.defaultValue;
+}
+
+export function generateLineHeight(
+  card: TypographyLineHeight,
+  fontSize: number,
+  rules: readonly Rule[],
+  roundingRuleId: string,
+  interpolations: readonly Interpolation[],
+): GeneratedLineHeight {
+  const multiplier = lineHeightMultiplier(card, fontSize, interpolations);
   const length = applyRoundingRule(
     resolveRule(rules, roundingRuleId),
     fontSize * multiplier,

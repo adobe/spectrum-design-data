@@ -62,20 +62,21 @@
   flex: 1 1 0;
   max-width: 28px;
   border-radius: 4px 4px 0 0;
-  background: var(--spectrum-gray-400);
+  /* Follows the surface's text color, so it stays visible on a light or dark preview background. */
+  background: color-mix(in srgb, currentColor 35%, transparent);
 }
 
 .cardVisualSquare,
 .cardVisualCorner {
   display: block;
-  background: var(--spectrum-gray-400);
+  background: color-mix(in srgb, currentColor 35%, transparent);
 }
 
 .cardVisualCorner {
   width: 40px;
   height: 40px;
   background: transparent;
-  border: 2px solid var(--spectrum-gray-600);
+  border: 2px solid color-mix(in srgb, currentColor 55%, transparent);
 }
 
 .cardVisualBar[data-emphasized],
@@ -132,6 +133,8 @@
   height: auto;
   justify-content: center;
   overflow: visible;
+  /* Black or white from the card surface, so text and icons read on a light or dark preview background. */
+  color: inherit;
 }
 
 .cardVisual-borders .valuePreview {

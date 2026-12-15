@@ -12,6 +12,7 @@ import {
   STRUCTURE_CATEGORY_IDS,
   STRUCTURE_TERM_IDS,
 } from "../structures/vocabulary";
+import { previewFontStack } from "../typography/fontPreview";
 
 export type ValuePreviewKind =
   | "opacity"
@@ -293,7 +294,7 @@ export function valuePreviewPresentation(
   }
   if (kind === "font-family")
     return typeof value === "string" && value.trim()
-      ? { status: "ready", styles: { fontFamily: value } }
+      ? { status: "ready", styles: { fontFamily: previewFontStack(value) } }
       : { status: "unavailable", message: "A font family is required." };
   if (kind === "shadow")
     return typeof value === "string" && value.trim()

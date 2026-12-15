@@ -32,7 +32,15 @@ import {
 import { createStore } from "jotai";
 import { editColorRoleTerm } from "../src/features/styles/colorRoleEdit";
 import type { TaxonomyDocument } from "../src/features/taxonomy/model";
-import { activePageAtom } from "../src/state/view/navigation";
+import {
+  activePageAtom,
+  sidebarNavigateAtom,
+} from "../src/state/view/navigation";
+import { currentSectionIndex } from "../src/views/foundation-view/currentSection";
+import {
+  publishedScales,
+  unpublishedFoundationIds,
+} from "../src/views/foundation-view/published";
 import {
   foundationDetailOpenAtom,
   selectedStyleTypeAtom,
@@ -70,6 +78,16 @@ import {
     "deep links open the drill-in",
   );
   assert.equal(store.get(activePageAtom), "foundations");
+  store.set(sidebarNavigateAtom, "foundations");
+  assert.equal(
+    store.get(foundationDetailOpenAtom),
+    false,
+    "choosing the open page in the sidebar returns to its landing page",
+  );
+  store.set(foundationDetailOpenAtom, true);
+  store.set(sidebarNavigateAtom, "rules");
+  assert.equal(store.get(activePageAtom), "rules");
+  assert.equal(store.get(foundationDetailOpenAtom), false);
 }
 
 // Landing-page cards: mirror S2's grid (columns = floor(width / (340 + 24)), card width =
@@ -479,6 +497,55 @@ assert.deepEqual(
   ).map((entry) => entry.id),
   ["default", "width"],
 );
+
+assert.equal(
+  currentSectionIndex([0, 300, 900], 48, false),
+  0,
+  "Top of the page",
+);
+assert.equal(
+  currentSectionIndex([-400, 20, 600], 48, false),
+  1,
+  "A section at the reading line is current",
+);
+assert.equal(
+  currentSectionIndex([-900, -500, 600], 48, true),
+  2,
+  "The bottom of the page marks the last section",
+);
+assert.equal(currentSectionIndex([], 48, false), -1);
+
+// View mode documents published scales only; publishing a scale brings it back.
+{
+  const entries: { scale: { id: string; hideFromPublishing?: boolean } }[] = [
+    { scale: { id: "base" } },
+    { scale: { id: "accessory", hideFromPublishing: true } },
+    { scale: { id: "affixed", hideFromPublishing: false } },
+  ];
+  assert.deepEqual(
+    publishedScales(entries).map((entry) => entry.scale.id),
+    ["base", "affixed"],
+  );
+  entries[1].scale.hideFromPublishing = false;
+  assert.deepEqual(
+    publishedScales(entries).map((entry) => entry.scale.id),
+    ["base", "accessory", "affixed"],
+  );
+  assert.deepEqual(
+    [...unpublishedFoundationIds({ typography: {}, elevation: {} })],
+    [],
+  );
+  assert.deepEqual(
+    [
+      ...unpublishedFoundationIds({
+        typography: { hideFromPublishing: true },
+        elevation: { hideFromPublishing: false },
+      }),
+    ],
+    ["typography"],
+  );
+}
+
 console.log(
   "Authoring-page filtering, bounded samples and reference destinations passed.",
 );

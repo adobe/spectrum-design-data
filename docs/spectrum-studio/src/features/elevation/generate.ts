@@ -3,16 +3,43 @@ import Color from "colorjs.io";
 import { scaleTypeValue, type ScaleType } from "../scales/scaleType";
 import { scaleStepName } from "../scales/stepNames";
 import { ELEVATION_FORMULAS, ELEVATION_POWER_FORMULA_ID } from "./formulas";
+import { explainFormula } from "../scales/formulaExplain";
 import {
   elevationIssues,
   type ElevationDocument,
   type ElevationLevel,
+  type ShadowLayer,
 } from "./model";
 import {
   DEFAULT_COLOR_OUTPUT,
   type ColorOutputSettings,
 } from "../color-system/outputSettings";
 import { serializeOutputColor } from "../color-system/outputSerialization";
+
+/** The formula parameters a shadow layer's `scale` stands for. */
+export function elevationLayerParameters(
+  layer: Pick<ShadowLayer, "scaleTypeId" | "scale">,
+): Record<string, number> {
+  return layer.scaleTypeId === ELEVATION_POWER_FORMULA_ID
+    ? { ratio: layer.scale, offset: 0 }
+    : { step: layer.scale };
+}
+
+/** How one layer's blur is made, for the View mode page. Elevation has no rounding. */
+export function explainElevationLayer(
+  document: Pick<ElevationDocument, "below" | "above">,
+  layer: Pick<ShadowLayer, "scaleTypeId" | "scale" | "base">,
+) {
+  const formula = ELEVATION_FORMULAS.find(
+    (formula) => formula.id === layer.scaleTypeId,
+  );
+  if (!formula) return undefined;
+  return explainFormula({
+    scaleType: formula,
+    inputs: { base: layer.base, parameters: elevationLayerParameters(layer) },
+    range: { below: document.below, above: document.above },
+  });
+}
 
 export function generateElevation(
   document: ElevationDocument,
@@ -50,9 +77,7 @@ export function generateElevation(
           formula,
           index,
           layer.base,
-          layer.scaleTypeId === ELEVATION_POWER_FORMULA_ID
-            ? { ratio: layer.scale, offset: 0 }
-            : { step: layer.scale },
+          elevationLayerParameters(layer),
         );
         const offsetY = blur * (document.depth / 100);
         if (

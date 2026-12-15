@@ -156,7 +156,14 @@ function iconGridStep(
 
 const DEFAULT_SAMPLE_ICON: SpectrumIconName = "Home";
 
-function IconScalePreview({ generated }: { generated: GeneratedIconScale }) {
+/** One icon scale: sample icon picker and size ramp beside the icon browser. View mode hides the scale heading, which its section title already shows. */
+export function IconScalePreview({
+  generated,
+  isViewMode = false,
+}: {
+  generated: GeneratedIconScale;
+  isViewMode?: boolean;
+}) {
   const { scale, values, issue } = generated;
   const [sampleIcons, setSampleIcons] = useAtom(iconScaleSampleIconsAtom);
   const sampleIcon = sampleIcons[scale.id] ?? DEFAULT_SAMPLE_ICON;
@@ -174,7 +181,7 @@ function IconScalePreview({ generated }: { generated: GeneratedIconScale }) {
       data-icon-scale={scale.id}
     >
       <div className={sectionHeaderStyle}>
-        <h3 className={headingStyle}>{scale.name}</h3>
+        {!isViewMode && <h3 className={headingStyle}>{scale.name}</h3>}
         {gridValue && (
           <Picker
             label="Preview icon size"
@@ -254,6 +261,11 @@ function IconScalePreview({ generated }: { generated: GeneratedIconScale }) {
                 value={query}
                 onChange={setQuery}
               />
+              {isViewMode && (
+                <p role="status" className={captionStyle}>
+                  {`Showing ${icons.length} of ${SPECTRUM_ICON_OPTIONS.length} icons.`}
+                </p>
+              )}
               <div className={gridScrollStyle} data-icon-browser-scroll>
                 {icons.length ? (
                   <div

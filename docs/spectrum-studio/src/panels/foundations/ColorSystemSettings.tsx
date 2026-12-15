@@ -21,13 +21,12 @@ import {
 import { SharedColorOutputControls } from "../color-system/SharedColorOutputControls";
 import { useNotify } from "../../components/notifications/notificationContext";
 import type { ColorScaleType } from "../../features/color-system/model";
+import { COLOR_SCALE_TYPE_LABELS } from "../../features/color-system/featureDocs";
 import { FoundationParameterSettings } from "./FoundationParameterSettings";
 
-const scaleTypes: { id: ColorScaleType; label: string }[] = [
-  { id: "dynamic-blend", label: "Dynamic blend" },
-  { id: "opaque", label: "Opaque" },
-  { id: "transparent", label: "Transparent" },
-];
+const scaleTypes = (
+  Object.keys(COLOR_SCALE_TYPE_LABELS) as ColorScaleType[]
+).map((id) => ({ id, label: COLOR_SCALE_TYPE_LABELS[id] }));
 
 const stack = style({
   display: "flex",

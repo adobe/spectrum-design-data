@@ -16,6 +16,7 @@ import {
 } from "../src/features/structures/vocabulary";
 import { aliasBrowserTokens } from "../src/features/tokens/aliasBrowser";
 import type { BrowserToken } from "../src/features/tokens/browserModel";
+import { previewFontStack } from "../src/features/typography/fontPreview";
 
 assert.deepEqual(
   valuePreviewPresentation(createValuePreview("opacity", 0.125)),
@@ -120,6 +121,15 @@ assert.deepEqual(styles("border-color", "color(display-p3 1 0 0)"), {
 assert.deepEqual(styles("font-weight", 650), { fontWeight: 650 });
 assert.deepEqual(styles("font-weight", "bold"), { fontWeight: "bold" });
 assert.deepEqual(styles("font-family", "serif"), { fontFamily: "serif" });
+// Authored names also try their web-font name, so previews load without a local install.
+assert.deepEqual(styles("font-family", "Adobe Clean Spectrum VF"), {
+  fontFamily: '"Adobe Clean Spectrum VF", "adobe-clean-spectrum-vf"',
+});
+assert.equal(
+  previewFontStack("'Source Code Pro', Menlo, monospace"),
+  '"Source Code Pro", "source-code-pro", "Menlo", "menlo", monospace',
+);
+assert.equal(previewFontStack("adobe-clean"), '"adobe-clean"');
 assert.deepEqual(styles("shadow-offset-x", -3), {
   boxShadow: "-3px 2px 4px 0px var(--spectrum-gray-600)",
 });

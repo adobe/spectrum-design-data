@@ -60,6 +60,7 @@ import { savedBrowserTokensAtom } from "../src/features/tokens/browserSavedState
 import { TYPOGRAPHY_DEFAULTS } from "../src/features/typography/defaults";
 import {
   addSpacingScaleAtom,
+  explainedSpacingAtom,
   generatedSpacingAtom,
   removeSpacingScaleAtom,
   restoreSpacingScaleAtom,
@@ -759,6 +760,31 @@ assert.ok(
   assert.deepEqual(cleared, allocated);
   store.set(cancelEditAtom);
   assert.deepEqual(store.get(authoringSnapshotAtom), saved);
+}
+
+// View mode's "How it works" reproduces every generated value, and follows edits.
+{
+  const store = isolatedSpacingStore();
+  const agree = () => {
+    for (const { scale, values } of store.get(generatedSpacingAtom)) {
+      const explained = store.get(explainedSpacingAtom).get(scale.id)!;
+      for (const value of values)
+        assert.ok(
+          Math.abs(
+            explained.rawAt(value.index + (scale.startStep ?? 0)) - value.raw,
+          ) < 1e-9,
+          value.name,
+        );
+    }
+  };
+  agree();
+  store.set(enterEditModeAtom);
+  store.set(updateSpacingScaleAtom, { id: global.id, patch: { base: 10 } });
+  assert.equal(
+    store.get(explainedSpacingAtom).get(global.id)!.parts[0].value,
+    10,
+  );
+  agree();
 }
 
 console.log(

@@ -58,21 +58,12 @@ import {
   PAGE_BODY_CLASS,
   PageHeader,
 } from "../components/PageHeader";
-import { CardVisual } from "../components/CardVisual";
-import { primitiveReferencesAtom } from "../features/tokens/primitiveReferenceState";
-import { generatedIconsAtom } from "../features/icons/state";
-import { opacityResultAtom } from "../features/opacity/state";
+import { useFoundationCardPreviews } from "../components/FoundationCardPreviews";
 import { foundationDetailOpenAtom } from "../state/view/authoringPages";
-import {
-  FOUNDATION_PAGES,
-  foundationSamples,
-} from "../features/authoringPages";
-import {
-  cardVisual,
-  iconCardItems,
-  opacityCardItems,
-  referenceCardItem,
-} from "../features/authoringCardVisuals";
+import { FOUNDATION_PAGES } from "../features/authoringPages";
+import { editModeAtom } from "../state/view/editMode";
+import { FoundationView } from "../views/foundation-view/FoundationView";
+import { useUnpublishedFoundationIds } from "../views/foundation-view/published";
 import "./AuthoringPages.css";
 
 const ColorEvaluation = lazy(() =>
@@ -101,28 +92,44 @@ export default function Foundations() {
   const [detailOpen, setDetailOpen] = useAtom(foundationDetailOpenAtom);
   const selectedTabs = useAtomValue(subPanelTabSelectionAtom);
   const setTabs = useSetAtom(subPanelTabSelectionAtom);
+  const editMode = useAtomValue(editModeAtom);
   const selected = selectedTabs[SECTIONS_SUBPANEL_TABS_STATE_KEY] ?? "colors";
   const current = FOUNDATION_PAGES.find(
     (foundation) => foundation.id === selected,
   );
   const clearFocus = useCallback(() => setReturnFocus(null), []);
-  if (detailOpen && current)
+  const openFoundation = (id: string) =>
+    setTabs((tabs) => ({ ...tabs, [SECTIONS_SUBPANEL_TABS_STATE_KEY]: id }));
+  if (detailOpen && current) {
+    const header = (
+      <AuthoringBreadcrumbs
+        root="Foundations"
+        current={current.label}
+        onBack={() => {
+          setReturnFocus(current.id);
+          setDetailOpen(false);
+        }}
+      />
+    );
     return (
       <div className="authoringPage">
-        <FoundationEditor
-          header={
-            <AuthoringBreadcrumbs
-              root="Foundations"
-              current={current.label}
-              onBack={() => {
-                setReturnFocus(current.id);
-                setDetailOpen(false);
-              }}
+        {editMode ? (
+          <FoundationEditor header={header} />
+        ) : (
+          <CurrentColorOutputBoundary>
+            <FoundationView
+              key={current.id}
+              id={current.id}
+              header={header}
+              title={current.label}
+              description={current.description}
+              onNavigate={openFoundation}
             />
-          }
-        />
+          </CurrentColorOutputBoundary>
+        )}
       </div>
     );
+  }
   return (
     <div className={`authoringPage authoringLanding ${PAGE_BODY_CLASS}`}>
       <PageHeader
@@ -155,39 +162,20 @@ function FoundationCards({
   onFocused: () => void;
   onOpen: (id: string) => void;
 }) {
-  const references = useAtomValue(primitiveReferencesAtom);
-  const icons = useAtomValue(generatedIconsAtom);
-  const opacity = useAtomValue(opacityResultAtom);
+  const previews = useFoundationCardPreviews();
+  const editMode = useAtomValue(editModeAtom);
+  const unpublished = useUnpublishedFoundationIds();
   const cards = useMemo(
     () =>
-      FOUNDATION_PAGES.map((foundation) => {
-        const items =
-          foundation.id === "opacity"
-            ? opacityCardItems(opacity.levels, opacity.issues)
-            : foundation.id === "icons"
-              ? iconCardItems(icons[0])
-              : foundationSamples(
-                  references,
-                  foundation.category,
-                  Number.POSITIVE_INFINITY,
-                ).map(referenceCardItem);
-        const visual = cardVisual(items, {
-          lengthLayout:
-            "lengthLayout" in foundation ? foundation.lengthLayout : undefined,
-        });
-        return {
-          id: foundation.id,
-          title: foundation.label,
-          description: foundation.description,
-          preview: (
-            <CardVisual
-              visual={visual}
-              fallback={<CategoryIcon category={foundation.category} />}
-            />
-          ),
-        };
-      }),
-    [references, icons, opacity],
+      FOUNDATION_PAGES.filter(
+        (foundation) => editMode || !unpublished.has(foundation.id),
+      ).map((foundation) => ({
+        id: foundation.id,
+        title: foundation.label,
+        description: foundation.description,
+        preview: previews.get(foundation.id),
+      })),
+    [previews, editMode, unpublished],
   );
   return (
     <AuthoringCardView

@@ -1,0 +1,170 @@
+// Copyright 2026 Adobe. All rights reserved.
+import { Text } from "@react-spectrum/s2";
+import { useAtomValue } from "jotai";
+import { useMemo } from "react";
+import {
+  explainElevationLayer,
+  shadowCss,
+} from "../../features/elevation/generate";
+import { elevationTokenName } from "../../features/elevation/output";
+import {
+  generatedElevationAtom,
+  resolvedElevationAtom,
+} from "../../features/elevation/state";
+import { formatNumber } from "../../features/scales/formulaExplain";
+import { summarizeScaleType } from "../../features/scales/scaleType";
+import { ELEVATION_FORMULAS } from "../../features/elevation/formulas";
+import { taxonomyDocumentAtom } from "../../features/taxonomy/state";
+import { isFoundationPublished } from "../../features/foundations/types";
+import { elementsSurfaceStyleAtom } from "../../state/view/elementsSurface";
+import { FormulaSection } from "./FormulaSection";
+import {
+  FoundationViewPage,
+  ViewStage,
+  type FoundationViewSection,
+} from "./FoundationViewPage";
+import type { FoundationViewProps } from "./types";
+
+const px = (value: number) => `${formatNumber(value)}px`;
+
+export function ElevationView({
+  header,
+  title,
+  description,
+}: FoundationViewProps) {
+  const document = useAtomValue(resolvedElevationAtom);
+  const published = isFoundationPublished(document);
+  const levels = useAtomValue(generatedElevationAtom);
+  const registry = useAtomValue(taxonomyDocumentAtom);
+  const surface = useAtomValue(elementsSurfaceStyleAtom);
+  const names = useMemo(
+    () => levels.map((level) => elevationTokenName(document, level, registry)),
+    [document, levels, registry],
+  );
+  const several = document.layers.length > 1;
+
+  const formulaSections: FoundationViewSection[] = document.layers.flatMap(
+    (layer, position) => {
+      const explanation = explainElevationLayer(document, layer);
+      const formula = ELEVATION_FORMULAS.find(
+        (item) => item.id === layer.scaleTypeId,
+      );
+      if (!explanation || !formula || !levels.length) return [];
+      const values = levels.map((level, at) => {
+        const blur =
+          level.shadows.find((shadow) => shadow.layerId === layer.id)?.blur ??
+          0;
+        return { index: level.index, name: names[at]!, raw: blur, value: blur };
+      });
+      return [
+        {
+          id: `how-${layer.id}`,
+          title:
+            position === 0 && !several
+              ? "How it works"
+              : `How ${layer.label.toLowerCase()} works`,
+          content: (
+            <FormulaSection
+              explanation={explanation}
+              values={values}
+              label={`${layer.label} blur`}
+              summary={summarizeScaleType(formula)}
+            />
+          ),
+        },
+      ];
+    },
+  );
+
+  const dark = surface.color !== "#000000";
+  const sections: FoundationViewSection[] = levels.length
+    ? [
+        ...formulaSections,
+        {
+          id: "levels",
+          title: "Elevation levels",
+          content: (
+            <ViewStage style={{ colorScheme: dark ? "dark" : "light" }}>
+              <div className="fvElevGrid">
+                {levels.map((level, at) => (
+                  <div
+                    key={level.id}
+                    className="fvElevCard"
+                    style={{ boxShadow: shadowCss(level) }}
+                  >
+                    <strong>{names[at]}</strong>
+                    {level.shadows.map((shadow) => (
+                      <span key={shadow.layerId} className="fvElevValues">
+                        {`y ${px(shadow.offsetY)} · blur ${px(shadow.blur)}`}
+                      </span>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </ViewStage>
+          ),
+        },
+        {
+          id: "values",
+          title: "Values",
+          content: (
+            <table className="fvTable" aria-label="Elevation values">
+              <thead>
+                <tr>
+                  <th scope="col">Level</th>
+                  {several && <th scope="col">Shadow</th>}
+                  <th scope="col">y</th>
+                  <th scope="col">Blur</th>
+                  <th scope="col">Color</th>
+                </tr>
+              </thead>
+              <tbody>
+                {levels.flatMap((level, at) =>
+                  level.shadows.map((shadow, row) => (
+                    <tr key={`${level.id}-${shadow.layerId}`}>
+                      <td>
+                        {row === 0 && (
+                          <code className="fvCode">{names[at]}</code>
+                        )}
+                      </td>
+                      {several && (
+                        <td>
+                          {
+                            document.layers.find(
+                              (layer) => layer.id === shadow.layerId,
+                            )?.label
+                          }
+                        </td>
+                      )}
+                      <td>{px(shadow.offsetY)}</td>
+                      <td>{px(shadow.blur)}</td>
+                      <td>
+                        <code className="fvCode">{shadow.color}</code>
+                      </td>
+                    </tr>
+                  )),
+                )}
+              </tbody>
+            </table>
+          ),
+        },
+      ]
+    : [
+        {
+          id: "levels",
+          title: "Elevation levels",
+          content: <Text>No shadows</Text>,
+        },
+      ];
+
+  return (
+    <FoundationViewPage
+      id="elevation"
+      header={header}
+      title={title}
+      description={description}
+      empty={published ? undefined : "Elevation is not published."}
+      sections={published ? sections : []}
+    />
+  );
+}
