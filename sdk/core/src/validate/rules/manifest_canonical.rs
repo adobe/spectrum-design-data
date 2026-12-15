@@ -1720,7 +1720,9 @@ mod tests {
             .as_object_mut()
             .unwrap()
             .remove("serialization");
-        for bad in [nameless, positionless] {
+        let mut bogus_tier = field("zzA", 50);
+        bogus_tier["impliesTokenTier"] = json!("bogus");
+        for bad in [nameless, positionless, bogus_tier] {
             let r = report(vec![bad]);
             assert!(!r.applied);
             assert_eq!(codes(&r), vec![("MANIFEST-018", Severity::Error)]);

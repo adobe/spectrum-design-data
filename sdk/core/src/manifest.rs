@@ -925,7 +925,8 @@ fn without_replace_op(file: &Path, value: &Value, also: &str) -> Result<Value, C
     Ok(v)
 }
 
-/// A `fields/` entry needs a `name` and a `serialization.position` before the schema is asked:
+/// A `fields/` entry needs a `name`, a `serialization.position` and, when given, a known
+/// `impliesTokenTier` before the schema is asked:
 /// the schema would reject it too, but with no code, and a host that skips the schema fails in the
 /// catalog merge with the same code (MANIFEST-018).
 fn check_field_identity(file: &Path, item: &Value) -> Result<(), CoreError> {
@@ -936,9 +937,13 @@ fn check_field_identity(file: &Path, item: &Value) -> Result<(), CoreError> {
     let has_position = item
         .pointer("/serialization/position")
         .is_some_and(Value::is_u64);
+    let has_tier = item.get("impliesTokenTier").is_none_or(|t| {
+        t.is_null() || matches!(t.as_str(), Some("component" | "semantic" | "none"))
+    });
     for (ok, what) in [
         (has_name, "`name`"),
         (has_position, "`serialization.position`"),
+        (has_tier, "`impliesTokenTier` (component, semantic or none)"),
     ] {
         if !ok {
             return Err(CoreError::ParseError(format!(

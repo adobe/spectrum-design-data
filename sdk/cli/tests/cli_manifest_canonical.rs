@@ -581,8 +581,16 @@ fn a_field_without_a_name_or_position_is_manifest_018_not_a_raw_schema_error() {
             json!({"name": "zzFeel", "kind": "semantic", "registry": null, "validation": "none"}),
             "`serialization.position`",
         ),
+        (
+            json!({"name": "zzFeel", "kind": "semantic", "registry": null, "validation": "none",
+                "serialization": {"position": 50}, "impliesTokenTier": "bogus"}),
+            "`impliesTokenTier`",
+        ),
     ] {
         let dir = project(json!({}), &[("extensions/fields/f.json", record)]);
+        run(dir.path(), &["platform", "doctor"])
+            .failure()
+            .stdout(contains("MANIFEST-018"));
         run(dir.path(), &["validate-manifest"])
             .failure()
             .stderr(contains("MANIFEST-018 (validate-manifest)"))
