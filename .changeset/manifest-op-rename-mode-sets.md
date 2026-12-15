@@ -10,7 +10,8 @@ renames and before `overrides`. The set keeps its `uuid`, modes and default, and
 name was follows: token `name` object keys, relationship `scope.options` keys, the
 `modeSetRestrictions` key and `platformExtensions[].extends`. Other mode-set ops on the set (and the
 rest of the manifest) use the new name; a rename may sit beside `addMode`, `removeMode` and
-`setDefault`.
+`setDefault`. A swap or chain of set names is allowed; a new name that is a reserved name-object key
+or a field name is refused.
 
 The foundation mode sets `colorScheme`, `scale` and `contrast` cannot be renamed: the manifest is
 refused with `MANIFEST-013`, which also covers an unknown `uuid`, a name another mode set has and a

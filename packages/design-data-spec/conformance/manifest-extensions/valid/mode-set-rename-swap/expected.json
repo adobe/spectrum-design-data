@@ -1,0 +1,15 @@
+{
+  "modeSets": {
+    "present": ["density", "contrastLevel"],
+    "modes": {
+      "contrastLevel": {
+        "modes": ["compact", "regular"],
+        "default": "regular"
+      },
+      "density": {
+        "modes": ["a", "b"],
+        "default": "a"
+      }
+    }
+  }
+}

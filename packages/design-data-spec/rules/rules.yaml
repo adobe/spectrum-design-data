@@ -2160,7 +2160,9 @@ rules:
       has (a foundation component the manifest does not rename, a component the manifest adds, or
       another rename's name); two renames of one component are refused too. A mode-set
       `op: rename` (`extensions/modeSets`) follows the same rules for mode sets, and is also refused
-      for the foundation sets `colorScheme`, `scale` and `contrast`.
+      for the foundation sets `colorScheme`, `scale` and `contrast`, for a new name that is a
+      reserved name-object key or a field name, and for restrictions naming a set by both names;
+      a swap or chain of set names is allowed.
     assert: >
       A rename MUST target exactly one token, component or mode set, MUST NOT take a name another
       token, component or mode set has, and MUST NOT rename `colorScheme`, `scale` or `contrast`.

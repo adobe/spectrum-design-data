@@ -1347,7 +1347,21 @@ impl TokenGraph {
             .and_then(|v| v.as_object())
         {
             for (ms_name, restr) in obj {
-                let ms_name = mode_set_renames.get(ms_name).unwrap_or(ms_name);
+                // An old name is read as the new one, unless it is itself some set's new name
+                // (a swap), where it already means the new set.
+                let reads_old = !mode_set_renames.values().any(|n| n == ms_name);
+                if let Some(new) = mode_set_renames.get(ms_name).filter(|_| reads_old) {
+                    if obj.contains_key(new) {
+                        return Err(CoreError::ParseError(format!(
+                            "MANIFEST-013: manifest modeSetRestrictions names the renamed mode set \
+                             both as '{ms_name}' and '{new}'; keep one"
+                        )));
+                    }
+                }
+                let ms_name = mode_set_renames
+                    .get(ms_name)
+                    .filter(|_| reads_old)
+                    .unwrap_or(ms_name);
                 if let Some(allowed) = restr.get("allowed").and_then(|v| v.as_array()) {
                     let modes: Vec<String> = allowed
                         .iter()
@@ -2459,6 +2473,17 @@ impl TokenGraph {
                     old.map_or_else(String::new, |o| format!("'{o}'"))
                 )));
             }
+            // A name-object key a token already uses for something else.
+            if crate::validate::rules::spec040::RESERVED.contains(&new_name)
+                || matches!(new_name, "value" | "legacyKey" | "$ref")
+                || self.fields.iter().any(|f| f.name == new_name)
+            {
+                return Err(CoreError::ParseError(format!(
+                    "MANIFEST-013: manifest extensions.modeSets[{idx}] renames {} to \
+                     '{new_name}', a name-object key that is reserved or a field name",
+                    old.map_or_else(String::new, |o| format!("'{o}'"))
+                )));
+            }
         }
         renames.retain(|old, new| old != new);
         if renames.is_empty() {
@@ -2470,30 +2495,41 @@ impl TokenGraph {
                 m.name.clone_from(new);
             }
         }
-        for (old, new) in &renames {
-            self.identity.rename_mode_set(old, new);
-        }
-        let rekey = |v: &mut Value| {
+        self.identity.rename_mode_sets(&renames);
+        // All keys move at once (a swap or a chain is fine); landing on a key the object already
+        // holds would overwrite data, so that is refused.
+        let rekey = |v: &mut Value, at: &str| -> Result<(), CoreError> {
             let Some(obj) = v.as_object_mut() else {
-                return;
+                return Ok(());
             };
             if !obj.keys().any(|k| renames.contains_key(k)) {
-                return;
+                return Ok(());
             }
             let old_obj = std::mem::take(obj);
+            let mut out = serde_json::Map::new();
             for (k, val) in old_obj {
                 let k = renames.get(&k).cloned().unwrap_or(k);
-                obj.insert(k, val);
+                if out.insert(k.clone(), val).is_some() {
+                    return Err(CoreError::ParseError(format!(
+                        "MANIFEST-013: a mode-set rename makes {at} hold the key '{k}' twice"
+                    )));
+                }
             }
+            *obj = out;
+            Ok(())
         };
-        for rec in self.tokens.values_mut() {
+        for (key, rec) in &mut self.tokens {
             if let Some(name) = rec.raw.get_mut("name") {
-                rekey(name);
+                rekey(name, &format!("token '{key}'"))?;
             }
         }
         for r in &mut self.relationships {
             if let Some(options) = r.raw.get_mut("scope").and_then(|s| s.get_mut("options")) {
-                rekey(options);
+                let at = format!(
+                    "relationship {}",
+                    r.uuid.as_deref().unwrap_or("without a uuid")
+                );
+                rekey(options, &at)?;
             }
         }
         for rec in &mut self.platform_extensions {

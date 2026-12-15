@@ -153,11 +153,15 @@ impl IdentitySide {
             .map(|(n, _)| n.as_str())
     }
 
-    /// Move everything recorded under mode set `old` to `new`.
-    pub fn rename_mode_set(&mut self, old: &str, new: &str) {
-        if let Some(id) = self.mode_sets.remove(old) {
-            self.mode_sets.insert(new.to_string(), id);
-        }
+    /// Move everything recorded under each mode set in `renames` (`old -> new`) to its new name.
+    /// Two-phase (remove every old key, then insert every new one), so a swap or a chain of
+    /// renames keeps each set's uuid and mode uuids under its own new name.
+    pub fn rename_mode_sets(&mut self, renames: &std::collections::HashMap<String, String>) {
+        let moved: Vec<(String, ModeSetIdentity)> = renames
+            .iter()
+            .filter_map(|(old, new)| self.mode_sets.remove(old).map(|id| (new.clone(), id)))
+            .collect();
+        self.mode_sets.extend(moved);
     }
 
     pub fn mode_set_uuid(&self, mode_set: &str) -> Option<&str> {

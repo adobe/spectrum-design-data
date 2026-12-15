@@ -679,6 +679,8 @@ impl ValidationRule for Rule013 {
                 .and_then(|e| e.get("target"))
                 .and_then(Value::as_str);
             (format!("/overrides/{i}/name"), target)
+        } else if message.contains("modeSetRestrictions") {
+            ("/modeSetRestrictions".into(), None)
         } else {
             ("/overrides".into(), None)
         };
