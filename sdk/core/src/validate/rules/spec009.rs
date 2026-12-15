@@ -127,6 +127,30 @@ mod tests {
     }
 
     #[test]
+    fn foundation_behavior_fields_validate_known_terms_and_only_warn_on_unknown() {
+        for (tier, field, good, bad) in [
+            ("primitive", "renderingBehavior", "transparent", "opaque"),
+            ("semantic", "modeBehavior", "static", "dynamic"),
+        ] {
+            let mk = |term: &str| {
+                TokenGraph::from_pairs(vec![(
+                    "t".into(),
+                    PathBuf::from("a.tokens.json"),
+                    json!({"tokenTier": tier, "name": {"property": "color", "colorFamily": "blue", field: term}, "value": "#fff"}),
+                )])
+            };
+            assert!(diagnostics_for_rule(&mk(good), "SPEC-009").is_empty());
+            for rule in ["SPEC-042", "SPEC-102"] {
+                assert!(diagnostics_for_rule(&mk(good), rule).is_empty());
+            }
+            let diags = diagnostics_for_rule(&mk(bad), "SPEC-009");
+            assert_eq!(diags.len(), 1);
+            assert!(diags[0].message.contains(bad));
+            assert_eq!(diags[0].severity, crate::report::Severity::Warning);
+        }
+    }
+
+    #[test]
     fn valid_state_no_warning() {
         let g = TokenGraph::from_pairs(vec![(
             "t".into(),
