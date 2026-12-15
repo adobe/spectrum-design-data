@@ -1777,6 +1777,20 @@ mod tests {
         let r = d.changes.iter().find(|c| c.kind == "component").unwrap();
         assert!(r.cascade.is_empty(), "{:?}", r.cascade);
         assert!(d.changes.iter().any(|c| c.id == "r-1"));
+        // A component reference that moved to some other name than the rename's is a change.
+        let d = diff_datasets(
+            &snap(
+                vec![rel("button", "H")],
+                vec![("button", comp("button"))],
+                vec![],
+            ),
+            &snap(
+                vec![rel("other", "H")],
+                vec![("push", comp("push"))],
+                vec![],
+            ),
+        );
+        assert!(d.changes.iter().any(|c| c.id == "r-1"));
         // A context equal to the component name is not a component reference.
         let d = diff_datasets(
             &snap(
