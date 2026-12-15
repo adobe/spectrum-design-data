@@ -1984,7 +1984,32 @@ pub fn run_dir_reported(
         platform,
         capabilities,
         traced,
+        None,
     )
+}
+
+/// [`run_dir_reported`] against `registry` instead of the one loaded from the dataset next to
+/// `behaviors_dir`, for a caller that completed it (a platform manifest's registry terms). The
+/// returned warnings are empty: the caller loaded the registry and reports its own.
+pub fn run_dir_with_registry(
+    behaviors_dir: &Path,
+    suites_dir: &Path,
+    only: Option<&str>,
+    platform: Option<&str>,
+    capabilities: &HashSet<String>,
+    traced: bool,
+    registry: &RegistryData,
+) -> Result<Vec<VectorResult>, CoreError> {
+    run_dir_impl(
+        behaviors_dir,
+        suites_dir,
+        only,
+        platform,
+        capabilities,
+        traced,
+        Some(registry),
+    )
+    .map(|(results, _)| results)
 }
 
 fn run_dir_impl(
@@ -1994,6 +2019,7 @@ fn run_dir_impl(
     platform: Option<&str>,
     capabilities: &HashSet<String>,
     traced: bool,
+    supplied: Option<&RegistryData>,
 ) -> Result<(Vec<VectorResult>, Vec<String>), CoreError> {
     let contracts = TokenGraph::load_spec_behaviors(behaviors_dir)?;
     let pattern_dir = behaviors_dir.join("patterns");
@@ -2020,11 +2046,14 @@ fn run_dir_impl(
             )));
         }
     }
-    let (registry, registry_warnings) = behaviors_dir.parent().map_or_else(
-        || (RegistryData::embedded_arc().clone(), Vec::new()),
-        RegistryData::for_dataset,
-    );
-    let registry = &*registry;
+    let (loaded, registry_warnings) = match supplied {
+        Some(_) => (RegistryData::embedded_arc().clone(), Vec::new()),
+        None => behaviors_dir.parent().map_or_else(
+            || (RegistryData::embedded_arc().clone(), Vec::new()),
+            RegistryData::for_dataset,
+        ),
+    };
+    let registry = supplied.unwrap_or(&*loaded);
     let component_caps = match platform.and_then(|p| bindings.get(p)) {
         Some(file) => capabilities_of(file, capabilities),
         None => capabilities.clone(),

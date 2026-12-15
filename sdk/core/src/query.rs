@@ -147,6 +147,14 @@ pub fn parse_manifest_query(input: &str) -> Result<TokenFilter, CoreError> {
 pub fn manifest_query_keys(graph: &TokenGraph) -> std::collections::HashSet<String> {
     let mut keys: std::collections::HashSet<String> =
         graph.fields.iter().map(|f| f.name.clone()).collect();
+    keys.extend(
+        graph
+            .registry()
+            .fields()
+            .entries_by_position()
+            .iter()
+            .map(|e| e.name.clone()),
+    );
     for t in graph.tokens.values() {
         if let Some(name) = t.raw.get("name").and_then(|n| n.as_object()) {
             keys.extend(name.keys().cloned());

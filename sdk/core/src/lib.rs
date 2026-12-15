@@ -2100,6 +2100,27 @@ mod manifest_extensions_behavior {
                 }
             }
 
+            // `fieldCatalog`: name -> { position, excludeFromLegacyKey } the applied graph's
+            // registry holds, so a manifest field reaches naming, SPEC-102/103 and queries.
+            if let Some(cat) = expected.get("fieldCatalog").and_then(Value::as_object) {
+                for (name, want) in cat {
+                    match graph.registry().fields().get(name) {
+                        None => failures.push(format!("{case}: field {name:?} not in the catalog")),
+                        Some(e) => {
+                            if want["position"].as_u64() != Some(u64::from(e.position))
+                                || want["excludeFromLegacyKey"].as_bool()
+                                    != Some(e.exclude_from_legacy_key)
+                            {
+                                failures.push(format!(
+                                    "{case}: field {name:?} is at {} (excludeFromLegacyKey {})",
+                                    e.position, e.exclude_from_legacy_key
+                                ));
+                            }
+                        }
+                    }
+                }
+            }
+
             for (key, records_len) in [
                 (
                     "components",
