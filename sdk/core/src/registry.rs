@@ -1170,6 +1170,26 @@ impl RegistryData {
             .map(|(out, _)| out)
     }
 
+    /// The registry with every term a platform manifest's `extensions.registry` adds, as
+    /// [`Self::with_extra_terms`] applies them registry by registry. A manifest with no such
+    /// section returns an unchanged copy.
+    pub fn with_manifest_terms(&self, manifest: &Value) -> Result<Self, String> {
+        let mut merged = self.clone();
+        if let Some(by_registry) = manifest
+            .get("extensions")
+            .and_then(|e| e.get("registry"))
+            .and_then(Value::as_object)
+        {
+            for (name, terms) in by_registry {
+                let terms = terms.as_array().map_or(&[][..], Vec::as_slice);
+                merged = merged.with_extra_terms(name, terms).map_err(|why| {
+                    format!("platform manifest extensions.registry/{name}: {why}")
+                })?;
+            }
+        }
+        Ok(merged)
+    }
+
     /// As [`Self::with_extra_terms`], also returning one [`TermSkip`] per term it skipped, so a
     /// caller can report what the first-record-wins rule dropped (`MANIFEST-015`).
     pub fn with_extra_terms_reporting(
