@@ -3293,7 +3293,7 @@ mod mode_set_rename {
 
     const UUID: &str = "3a1c0000-0000-4000-8000-000000000001";
 
-    fn set(name: &str, uuid: &str, modes: &[&str]) -> ModeSetRecord {
+    fn set(name: &str, modes: &[&str]) -> ModeSetRecord {
         ModeSetRecord {
             file: PathBuf::from("m.json"),
             name: name.into(),
@@ -3316,9 +3316,9 @@ mod mode_set_rename {
             ),
         ])
         .with_mode_sets(vec![
-            set("density", UUID, &["compact", "regular"]),
-            set("scale", "3a1c0000-0000-4000-8000-000000000002", &["desktop", "mobile"]),
-            set("colorScheme", "3a1c0000-0000-4000-8000-000000000003", &["light", "dark"]),
+            set("density", &["compact", "regular"]),
+            set("scale", &["desktop", "mobile"]),
+            set("colorScheme", &["light", "dark"]),
         ]);
         for (name, uuid) in [
             ("density", UUID),
