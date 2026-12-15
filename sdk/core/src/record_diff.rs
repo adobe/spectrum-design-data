@@ -1649,4 +1649,37 @@ mod tests {
         }
         assert!(cases >= 2);
     }
+
+    #[test]
+    fn components_pair_by_uuid_never_by_name_or_content() {
+        let c = |n: &str, u: Option<&str>| {
+            let mut v = json!({"name": n, "options": {"size": {"type": "enum"}}});
+            if let Some(u) = u {
+                v["uuid"] = json!(u);
+            }
+            v
+        };
+        let kinds = |o: Value, n: Value| -> Vec<(Change, String)> {
+            diff_datasets(
+                &snap(vec![], vec![("a", o)], vec![]),
+                &snap(vec![], vec![("b", n)], vec![]),
+            )
+            .changes
+            .into_iter()
+            .map(|c| (c.change, c.name))
+            .collect()
+        };
+        let apart = vec![
+            (Change::Added, "b".to_string()),
+            (Change::Removed, "a".to_string()),
+        ];
+        let mut got = kinds(c("a", Some("u1")), c("b", Some("u2")));
+        got.sort_by_key(|x| x.1.clone());
+        assert_eq!(got.len(), 2);
+        assert!(got.iter().all(|g| apart.contains(g)));
+        assert_eq!(kinds(c("a", None), c("b", None)).len(), 2);
+        assert_eq!(kinds(c("a", Some("u1")), c("b", None)).len(), 2);
+        let same = kinds(c("a", Some("u1")), c("b", Some("u1")));
+        assert_eq!(same, vec![(Change::Renamed, "b".to_string())]);
+    }
 }
