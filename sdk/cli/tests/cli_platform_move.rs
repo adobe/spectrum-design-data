@@ -234,7 +234,7 @@ fn promote_moves_a_manifest_token_with_its_uuid_and_records_the_move() {
     let after_core = fs::read_to_string(s.path(FOUNDATION_TOKENS)).unwrap();
     let head = before_core.trim_end().trim_end_matches(']').trim_end();
     assert!(after_core.starts_with(head), "{after_core}");
-    // Gone from the manifest, its neighbour stays.
+    // Gone from the manifest, its sibling stays.
     let mine = s.read(MINE);
     assert!(uuid_in(&mine, M_TOKEN).is_none());
     assert!(uuid_in(&mine, "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2").is_some());

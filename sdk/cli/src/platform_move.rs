@@ -12,7 +12,7 @@
 //!
 //! The planner is `design_data_core::move_plan`; this module loads what it reads, checks the
 //! proposal, and writes the plan into the **source** files: one record moves, every other
-//! record of a file keeps its text. `platform apply` is not used as a writer (it serialises a
+//! record of a file keeps its text. `platform apply` is not used as a writer (it serializes a
 //! whole applied graph); only its loaders are.
 
 use std::collections::{BTreeMap, HashSet};
