@@ -925,9 +925,6 @@ fn without_replace_op(file: &Path, value: &Value, also: &str) -> Result<Value, C
     Ok(v)
 }
 
-/// Validate `value` (a whole fragment file, or one entry flattened out of it)
-/// against `schema_path`, returning a [`CoreError::ParseError`] naming `file`
-/// and every schema violation when invalid.
 /// A `fields/` entry needs a `name` and a `serialization.position` before the schema is asked:
 /// the schema would reject it too, but with no code, and a host that skips the schema fails in the
 /// catalog merge with the same code (MANIFEST-018).
@@ -953,6 +950,9 @@ fn check_field_identity(file: &Path, item: &Value) -> Result<(), CoreError> {
     Ok(())
 }
 
+/// Validate `value` (a whole fragment file, or one entry flattened out of it)
+/// against `schema_path`, returning a [`CoreError::ParseError`] naming `file`
+/// and every schema violation when invalid.
 fn check_fragment(file: &Path, value: &Value, schema_path: &Path) -> Result<(), CoreError> {
     let (stripped, mut errors) = without_entry_notes(value);
     errors.extend(SchemaRegistry::validate_value_against_schema_file(

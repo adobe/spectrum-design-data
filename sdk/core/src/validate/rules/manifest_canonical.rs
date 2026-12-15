@@ -1325,6 +1325,7 @@ mod tests {
             "MANIFEST-014",
             "MANIFEST-015",
             "MANIFEST-016",
+            "MANIFEST-017",
         ] {
             assert!(
                 default_rules().iter().any(|r| r.id() == id),
