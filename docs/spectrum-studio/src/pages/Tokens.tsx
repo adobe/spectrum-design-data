@@ -22,7 +22,6 @@ import { semanticBrowserStateAtom } from "../features/tokens/semanticBrowserStat
 import { tshirtCacheStatusAtom } from "../features/design-data/tshirtCacheState";
 import { deleteAliasAtom, aliasesAtom } from "../features/tokens/aliasState";
 import { isSelectableBrowserToken } from "../features/tokens/view/tokenTablePresentation";
-import { PreviewToolbar } from "../components/PreviewToolbar";
 import { tokenDialogCatalogAtom } from "../features/tokens/dialogState";
 import { scheduleTokenInspectorWarmup } from "../features/tokens/inspectorWarmup";
 import { allModeTokenTableRows } from "../features/tokens/view/allModeTokenTable";
@@ -112,7 +111,6 @@ export default function Tokens() {
         type={type}
         view={view}
         selectedIds={selectedIds}
-        headerControls={<PreviewToolbar placement="header" />}
         onQueryChange={(value) => {
           setQuery(value);
           setSelectedIds((current) => (current.size ? new Set() : current));

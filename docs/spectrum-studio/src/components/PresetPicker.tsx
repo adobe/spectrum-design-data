@@ -1,7 +1,8 @@
 // Copyright 2026 Adobe. All rights reserved.
-import { Picker, PickerItem } from "@react-spectrum/s2";
+import { PickerItem, Text } from "@react-spectrum/s2";
 import { useAtomValue, useSetAtom } from "jotai";
 import { CategoryIcon } from "./CategoryIcon";
+import { Picker } from "./fields/Picker";
 import {
   activePresetIdAtom,
   presetsDocumentAtom,
@@ -18,17 +19,22 @@ export function PresetPicker() {
   const selected = presets.some((preset) => preset.id === activeId)
     ? activeId!
     : NONE;
+  const selectedLabel =
+    presets.find((preset) => preset.id === selected)?.name ?? "No preset";
   return (
     <Picker
-      isQuiet
+      size="S"
       aria-label="Preset"
-      label={<CategoryIcon category="presets" />}
-      labelPosition="side"
       selectedKey={selected}
+      renderValue={() => (
+        <>
+          <CategoryIcon category="presets" />
+          <Text>{selectedLabel}</Text>
+        </>
+      )}
       onSelectionChange={(key) =>
         setActive(key === NONE || key == null ? null : String(key))
       }
-      UNSAFE_style={{ alignItems: "center" }}
     >
       {[
         <PickerItem key={NONE} id={NONE}>

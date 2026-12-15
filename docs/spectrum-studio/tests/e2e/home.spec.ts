@@ -130,7 +130,7 @@ test("raw Spectrum tokens follow chrome appearance without leaking into authored
   expect(errors).toEqual([]);
 });
 
-test("System health page renders the six sample insight cards separately from Home", async ({
+test("System health separates live comparison from six sample insight cards and Home", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -158,14 +158,20 @@ test("System health page renders the six sample insight cards separately from Ho
   ).toBeVisible();
   await expect(
     health.getByText(
-      "Sample data previews system health. Live metrics are not connected yet.",
+      "These example scores, platforms, accessibility results and trends are sample data, not live measurements.",
     ),
   ).toBeVisible();
   await expect(
     health.locator(
       '[data-component="BentoGrid"] > [data-component="BentoCard"]',
     ),
-  ).toHaveCount(6);
+  ).toHaveCount(7);
+  await expect(
+    health.getByRole("region", { name: "Live Studio comparison", exact: true }),
+  ).toBeVisible();
+  await expect(
+    health.getByRole("heading", { name: "Sample system health", exact: true }),
+  ).toBeVisible();
   await expect(health.locator("[data-pillar]")).toHaveCount(4);
   await expect(health.getByRole("meter", { name: /score$/ })).toHaveCount(4);
   await expect(

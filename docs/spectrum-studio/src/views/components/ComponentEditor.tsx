@@ -37,7 +37,6 @@ import { Dialog, useContextProps } from "react-aria-components";
 import { CategoryIcon } from "../../components/CategoryIcon";
 import { DerivedContentBoundary } from "../../components/DerivedContentBoundary";
 import { Panel } from "../../components/Panel";
-import { PreviewToolbar } from "../../components/PreviewToolbar";
 import { ZoomBar } from "../../components/ZoomBar";
 import { useIsReadOnly } from "../../components/editable/useIsReadOnly";
 import { Picker } from "../../components/fields/Picker";
@@ -291,7 +290,6 @@ export function ComponentEditor({
                 onSelection={setPicked}
               />
             </div>
-            <PreviewToolbar placement="header" />
           </div>
           <EditorIssues
             heading="Component preview"

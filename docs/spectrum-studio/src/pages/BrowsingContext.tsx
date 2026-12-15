@@ -1,6 +1,6 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { style } from "@react-spectrum/s2/style" with { type: "macro" };
-import { useAtom, useAtomValue } from "jotai";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import {
   lazy,
   memo,
@@ -18,6 +18,7 @@ import {
   activePageAtom,
   changelogCollapsedAtom,
   sidebarCollapsedAtom,
+  sidebarNavigateAtom,
 } from "../state/view/navigation";
 import { editModeAtom } from "../state/view/editMode";
 import { appColorSchemeAtom } from "../features/modes/capabilities";
@@ -62,7 +63,8 @@ const PageContent = memo(function PageContent({ page }: { page: string }) {
 });
 
 export default function BrowsingContext() {
-  const [page, setPage] = useAtom(activePageAtom);
+  const page = useAtomValue(activePageAtom);
+  const sidebarNavigate = useSetAtom(sidebarNavigateAtom);
   const displayedPage = useDeferredValue(page);
   const isPagePending = page !== displayedPage;
   const [isSidebarCollapsed, setSidebarCollapsed] =
@@ -129,7 +131,7 @@ export default function BrowsingContext() {
         >
           <NavSidebar
             page={page}
-            onPageChange={setPage}
+            onPageChange={sidebarNavigate}
             isSidebarCollapsed={isSidebarCollapsed}
             onToggleSidebar={() => setSidebarCollapsed((v) => !v)}
           />

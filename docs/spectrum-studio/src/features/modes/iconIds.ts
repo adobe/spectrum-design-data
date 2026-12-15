@@ -6,6 +6,7 @@ export const MODE_ICON_IDS = [
   "contrast",
   "brightness",
   "devices",
+  "desktop",
   "tablet",
   "phone",
   "star",

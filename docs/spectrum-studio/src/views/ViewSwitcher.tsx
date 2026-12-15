@@ -14,7 +14,6 @@ import {
   viewSwitcherSelectionAtom,
   type ViewSwitcherView,
 } from "../state/view/viewSwitcher";
-import { PreviewToolbar } from "../components/PreviewToolbar";
 import { elementsSurfaceStyleAtom } from "../state/view/elementsSurface";
 import { elementsSurfaceStyles } from "./elementsSurfaceStyles";
 import "./chartLayout.css";
@@ -189,7 +188,6 @@ export function ViewSwitcher<View extends string = ViewSwitcherView>(
             </SegmentedControlItem>
           ))}
         </SegmentedControl>
-        <PreviewToolbar placement="header" />
       </div>
       <div
         className={`${viewPanelStyles} ${configuration?.surface === "pasteboard" ? pasteboardStyles : ""}`}

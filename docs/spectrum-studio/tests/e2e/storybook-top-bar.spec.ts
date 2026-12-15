@@ -1,6 +1,21 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { expect, test } from "@playwright/test";
 
+test("Branch picker selects existing branches without accepting custom values", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto(
+    "/iframe.html?id=components-top-bar--edit-mode-branch-picker&viewMode=story",
+  );
+  await expect(page.locator("#storybook-root")).toHaveAttribute(
+    "data-play-complete",
+    "true",
+  );
+  expect(errors).toEqual([]);
+});
+
 test("Brand navigation supports keyboard focus without growing the Top Bar", async ({
   page,
 }) => {

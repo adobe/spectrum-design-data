@@ -195,11 +195,12 @@ shared owners instead of restyling per view.
 - **First accordion item:** the first item in every Foundations panel has no
   top border. Apply `firstAccordionItemStyle` from `panels/accordionStyles.ts`.
   `FoundationModeSettings` does this when nothing is passed in `before`.
-- **Preview controls:** mode pickers and adaptive controls live in the View
-  header, at the end of the `ViewSwitcher` row (`PreviewToolbar
-  placement="header"`), on every view. Do not add a second toolbar or an
-  overlay inside a view. Choosing a mode from a panel's Mode sets item still
-  switches the preview mode.
+- **Preview controls:** mode pickers and adaptive controls live once in the
+  app header (`TopBar` renders `PreviewToolbar placement="header"`), on every
+  page and view. Do not add a second toolbar or an overlay inside a view.
+  Choosing a mode from a panel's Mode sets item still switches the preview
+  mode. Platform and preset pickers live at the top of the side navigation
+  (`SidebarSourcePickers`).
 - **Labels:** every scale label (indices, token names, values, contrasts,
   deviations, opacities, sizes, shadow values and table columns) uses
   `previewLabelStyles` from `views/previewLabelStyles.ts` (12 px, detail,

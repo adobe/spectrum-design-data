@@ -34,25 +34,18 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const HeaderToolbar: Story = {
-  name: "Preview controls in header",
+  name: "Preview controls live in the app header",
   args: { elements: null, apps: null, code: null },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const switcher = canvas.getByRole("radiogroup", { name: "Content views" });
+    canvas.getByRole("radiogroup", { name: "Content views" });
     for (const view of ["Elements", "Apps", "Analyze", "Code"]) {
       await userEvent.click(canvas.getByRole("radio", { name: view }));
-      const toolbars = canvas.getAllByRole("group", {
-        name: "Design-system preview controls",
-      });
-      await expect(toolbars).toHaveLength(1);
-      const [toolbar] = toolbars;
-      await expect(toolbar.closest("[data-view]")).toBeNull();
-      const bar = switcher.getBoundingClientRect();
-      const controls = toolbar.getBoundingClientRect();
-      await expect(controls.left).toBeGreaterThanOrEqual(bar.right);
-      await expect(Math.abs(controls.top - bar.top)).toBeLessThan(
-        Math.max(bar.height, controls.height),
-      );
+      await expect(
+        canvas.queryAllByRole("group", {
+          name: "Design-system preview controls",
+        }),
+      ).toHaveLength(0);
     }
     canvasElement.dataset.playComplete = "true";
   },

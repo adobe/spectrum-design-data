@@ -5,6 +5,10 @@ import {
   modeSetUsesOptionIcons,
 } from "../src/features/modes/controlPresentation";
 import { MODE_SET_DEFAULTS } from "../src/features/modes/model";
+import {
+  previewModeSets,
+  resolveActiveMode,
+} from "../src/features/modes/selection";
 import { conditionSources } from "../src/features/logic/conditional";
 import { designSystemDefaults } from "../src/data/defaults";
 
@@ -111,3 +115,47 @@ assert.ok(
 console.log(
   "Shared mode-control and condition-source icon presentation checks passed.",
 );
+
+const colorScheme = MODE_SET_DEFAULTS.find(
+  (set) => set.id === "mode-set-color-scheme",
+)!;
+const wireframe = colorScheme.modes.find(
+  (mode) => mode.id === "mode-wireframe",
+)!;
+assert.equal(wireframe.hiddenFromPreview, true, "Wireframe ships hidden.");
+const previewSets = previewModeSets(MODE_SET_DEFAULTS);
+assert.ok(
+  !previewSets
+    .find((set) => set.id === colorScheme.id)!
+    .modes.some((mode) => mode.id === wireframe.id),
+  "Hidden modes leave the preview switchers.",
+);
+assert.ok(
+  colorScheme.modes.some((mode) => mode.id === wireframe.id),
+  "Hidden modes stay in the saved data.",
+);
+assert.equal(
+  resolveActiveMode(colorScheme, { [colorScheme.key]: wireframe.id })?.id,
+  colorScheme.defaultModeId,
+  "A hidden selection falls back to the default mode.",
+);
+const hiddenSet = { ...uniqueIcons, hiddenFromPreview: true };
+assert.ok(
+  !previewModeSets([hiddenSet]).length,
+  "Hidden mode sets leave the preview switchers.",
+);
+assert.equal(
+  resolveActiveMode(hiddenSet, { [hiddenSet.key]: uniqueIcons.modes[1].id })
+    ?.id,
+  hiddenSet.defaultModeId,
+  "A hidden mode set previews its default mode.",
+);
+const scale = MODE_SET_DEFAULTS.find(
+  (set) => set.id === "mode-set-platform-scale",
+)!;
+assert.deepEqual(
+  scale.modes.map((mode) => mode.iconId),
+  ["desktop", "phone"],
+);
+assert.equal(modeSetUsesOptionIcons(scale), true);
+console.log("Hidden-from-preview checks passed.");

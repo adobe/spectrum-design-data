@@ -265,6 +265,7 @@ export function checkInventory(
         "numeric-edit-core.ts",
         "editor-contract-static.ts",
         "authoring-pages.ts",
+        "branch-name.ts",
         "editor-picker-sources.ts",
         "presets.ts",
         "reference-sheet.ts",

@@ -89,6 +89,8 @@ export interface Mode {
   name: string;
   description: string;
   iconId: ModeIconId;
+  /** Left out of every preview mode switcher; still saved and exported. */
+  hiddenFromPreview?: boolean;
   platformIds: string[];
   foundations: ModeFoundations;
 }
@@ -100,6 +102,8 @@ export interface ModeSet {
   description: string;
   /** When set to anything but "none", it replaces the per-mode icons. */
   iconId?: ModeIconId;
+  /** Left out of every preview mode switcher; previews use its default mode. */
+  hiddenFromPreview?: boolean;
   defaultModeId: string;
   authoringCapabilities?: AuthoringCapability[];
   modes: Mode[];
@@ -289,6 +293,8 @@ function isMode(value: unknown): value is Mode {
     typeof mode.name === "string" &&
     typeof mode.description === "string" &&
     isModeIconId(mode.iconId) &&
+    (mode.hiddenFromPreview === undefined ||
+      typeof mode.hiddenFromPreview === "boolean") &&
     Array.isArray(mode.platformIds) &&
     mode.platformIds.every((id) => typeof id === "string")
   );
@@ -298,6 +304,11 @@ function isModeSet(value: unknown): value is ModeSet {
   if (!value || typeof value !== "object") return false;
   const modeSet = value as Partial<ModeSet>;
   if (modeSet.iconId !== undefined && !isModeIconId(modeSet.iconId))
+    return false;
+  if (
+    modeSet.hiddenFromPreview !== undefined &&
+    typeof modeSet.hiddenFromPreview !== "boolean"
+  )
     return false;
   if (
     modeSet.authoringCapabilities !== undefined &&

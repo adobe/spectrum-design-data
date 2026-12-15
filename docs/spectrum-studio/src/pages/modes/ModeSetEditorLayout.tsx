@@ -447,6 +447,15 @@ export function ModeSetEditorLayout({ modeSetId }: { modeSetId: string }) {
                 value={draft.description}
                 onChange={(description) => setDraft({ ...draft, description })}
               />
+              <Switch
+                isSelected={draft.hiddenFromPreview === true}
+                isDisabled={isReadOnly}
+                onChange={(hidden) =>
+                  setDraft({ ...draft, hiddenFromPreview: hidden || undefined })
+                }
+              >
+                Hidden from preview
+              </Switch>
             </section>
             <section
               className={panelStyles}
@@ -667,13 +676,28 @@ export function ModeSetEditorLayout({ modeSetId }: { modeSetId: string }) {
                           defaultModeId: mode.id,
                           modes: draft.modes.map((item) =>
                             item.id === mode.id
-                              ? { ...item, foundations: {} }
+                              ? {
+                                  ...item,
+                                  foundations: {},
+                                  hiddenFromPreview: undefined,
+                                }
                               : item,
                           ),
                         })
                       }
                     >
                       Default mode
+                    </Switch>
+                    <Switch
+                      isSelected={mode.hiddenFromPreview === true}
+                      isDisabled={isReadOnly || isDefault}
+                      onChange={(hidden) =>
+                        updateMode(mode.id, {
+                          hiddenFromPreview: hidden || undefined,
+                        })
+                      }
+                    >
+                      Hidden from preview
                     </Switch>
                   </div>
                   <div className={modeParametersStyles}>

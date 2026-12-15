@@ -603,6 +603,7 @@ export function buildChangeGroups(
       "name",
       "description",
       "iconId",
+      "hiddenFromPreview",
       "defaultModeId",
       "authoringCapabilities",
     ]).map((item) => ({ ...item, topic: "modes" as const })),
@@ -611,7 +612,14 @@ export function buildChangeGroups(
         "mode",
         MODE_SET_DEFAULTS.find((item) => item.id === modeSet.id)?.modes ?? [],
         modeSet.modes,
-        ["name", "description", "iconId", "platformIds", "foundations"],
+        [
+          "name",
+          "description",
+          "iconId",
+          "hiddenFromPreview",
+          "platformIds",
+          "foundations",
+        ],
       ).map((item) => ({
         ...item,
         id: `${modeSet.id}/${item.id}`,

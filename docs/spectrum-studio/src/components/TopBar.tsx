@@ -15,8 +15,7 @@ import {
 } from "@react-spectrum/s2";
 import { style } from "@react-spectrum/s2/style" with { type: "macro" };
 import Search from "@react-spectrum/s2/icons/Search";
-import { CategoryIcon } from "./CategoryIcon";
-import { PresetPicker } from "./PresetPicker";
+import { PreviewToolbar } from "./PreviewToolbar";
 import Edit from "@react-spectrum/s2/icons/Edit";
 import Saturation from "@react-spectrum/s2/icons/Saturation";
 import appLogo from "../assets/Adobe_logo.svg";
@@ -26,7 +25,6 @@ import { Dialog, Modal, ModalOverlay } from "react-aria-components";
 import { modeSetsAtom } from "../features/modes/state";
 import { enterEditModeAtom } from "../features/edit-session/state";
 import { editModeAtom } from "../state/view/editMode";
-import { EditablePicker } from "./editable";
 import { EditModeActions } from "./EditModeActions";
 import { AppStatusButton } from "./AppStatusButton";
 import { InstallAppButton } from "./InstallAppButton";
@@ -34,23 +32,10 @@ import {
   applyPendingModeParameterAtom,
   pendingModeParameterAtom,
 } from "../features/modes/selection";
-import { BRANCH_NAME, VERSION } from "../state/view/editMode";
 import { appColorSchemeAtom } from "../features/modes/capabilities";
 import { spectrumChromeClassName } from "../utils/spectrumChrome";
 import { setTitleBarColor } from "../features/app-status/titleBar";
 import { activePageAtom } from "../state/view/navigation";
-
-const branchStyles = style({ font: "detail", color: "neutral-subdued" });
-
-const PLATFORM_OPTIONS = [
-  { id: "platform-0", label: "Foundations" },
-  { id: "platform-1", label: "React" },
-  { id: "platform-2", label: "Web Components" },
-  { id: "platform-3", label: "iOS" },
-  { id: "platform-4", label: "Android" },
-  { id: "platform-5", label: "Drover" },
-  { id: "platform-6", label: "QT" },
-];
 
 export function TopBar() {
   const setPage = useSetAtom(activePageAtom);
@@ -66,10 +51,33 @@ export function TopBar() {
   const destinationSet = modeSets.find(
     (modeSet) => modeSet.id === pendingEdit?.modeSetId,
   );
-  const [platformId, setPlatformId] = useState(PLATFORM_OPTIONS[0].id);
   const [isSearchVisible, setIsSearchVisible] = useState(false);
   const searchFieldRef = useRef<TextFieldRef>(null);
   const headerRef = useRef<HTMLElement>(null);
+  const startRef = useRef<HTMLDivElement>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+  const [sideWidth, setSideWidth] = useState<number>();
+
+  // Both side columns take the wider side's width, so the preview controls stay centered on the app.
+  useLayoutEffect(() => {
+    const start = startRef.current,
+      end = endRef.current;
+    if (!start || !end) return;
+    const measure = () =>
+      setSideWidth(
+        Math.ceil(
+          Math.max(
+            start.getBoundingClientRect().width,
+            end.getBoundingClientRect().width,
+          ),
+        ),
+      );
+    const observer = new ResizeObserver(measure);
+    observer.observe(start);
+    observer.observe(end);
+    measure();
+    return () => observer.disconnect();
+  }, []);
 
   useLayoutEffect(() => {
     if (isSearchVisible) searchFieldRef.current?.focus();
@@ -90,7 +98,7 @@ export function TopBar() {
       data-component="TopBar"
       className={style({
         display: "grid",
-        gridTemplateColumns: "minmax(0, 1fr) auto",
+        gridTemplateColumns: "auto minmax(0, 1fr) auto",
         gridTemplateRows: "auto",
         columnGap: 24,
         alignItems: "center",
@@ -99,21 +107,30 @@ export function TopBar() {
         height: 56,
         boxSizing: "border-box",
         overflowX: "auto",
-        paddingTop: 12,
+        paddingTop: 8,
         paddingEnd: 12,
-        paddingBottom: 12,
+        paddingBottom: 8,
         paddingStart: 12,
       })}
+      style={
+        sideWidth
+          ? {
+              gridTemplateColumns: `${sideWidth}px minmax(0, 1fr) ${sideWidth}px`,
+            }
+          : undefined
+      }
     >
       <div
+        ref={startRef}
         className={style({
           display: "flex",
-          flexGrow: 1,
-          flexDirection: "row",
-          alignItems: "center",
-          flexWrap: "nowrap",
-          columnGap: 12,
-          rowGap: 8,
+          flexDirection: "column",
+          alignItems: "start",
+          justifyContent: "center",
+          justifySelf: "start",
+          width: "max",
+          minWidth: 176,
+          flexShrink: 0,
         })}
       >
         <h1
@@ -121,15 +138,12 @@ export function TopBar() {
             display: "flex",
             alignItems: "center",
             margin: 0,
-            width: 200,
-            flexShrink: 0,
           })}
         >
           <ActionButton
             isQuiet
             aria-label="Spectrum Studio home"
             onPress={() => setPage("home")}
-            UNSAFE_className={String(style({ height: 32, paddingY: 0 }))}
           >
             <Text
               styles={style({
@@ -153,47 +167,17 @@ export function TopBar() {
             </Text>
           </ActionButton>
         </h1>
-
-        <div
-          className={style({
-            display: "flex",
-            flexDirection: "row",
-            alignItems: "center",
-            columnGap: 24,
-          })}
-        >
-          <EditablePicker
-            isQuiet
-            aria-label="Platform"
-            label={<CategoryIcon category="platforms" />}
-            labelPosition="side"
-            layout="flex"
-            selectedKey={platformId}
-            onSelectionChange={(key) => setPlatformId(String(key))}
-            displayValue={
-              PLATFORM_OPTIONS.find((platform) => platform.id === platformId)
-                ?.label ?? ""
-            }
-            isReadOnly={isEditMode}
-            UNSAFE_style={{ alignItems: "center" }}
-          >
-            {PLATFORM_OPTIONS.map((platform) => (
-              <PickerItem key={platform.id} id={platform.id}>
-                {platform.label}
-              </PickerItem>
-            ))}
-          </EditablePicker>
-          <PresetPicker />
-          <span className={branchStyles}>
-            {isEditMode ? `${BRANCH_NAME}` : `${VERSION}`}
-          </span>
-        </div>
       </div>
 
+      <PreviewToolbar placement="header" />
+
       <div
+        ref={endRef}
+        data-component="TopBarActions"
         className={style({
           display: "flex",
-          flexGrow: 1,
+          justifySelf: "end",
+          width: "max",
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "end",
@@ -219,26 +203,6 @@ export function TopBar() {
             <Search />
           </ActionButton>
         )}
-
-        <ActionButton
-          isQuiet
-          aria-label="Documentation"
-          onPress={() =>
-            window.open(
-              "https://opensource.adobe.com/spectrum-design-data/",
-              "_blank",
-            )
-          }
-        >
-          Docs
-        </ActionButton>
-        <ActionButton
-          isQuiet
-          aria-label="Documentation"
-          onPress={() => window.open("https://spectrum.adobe.com", "_blank")}
-        >
-          Spectrum
-        </ActionButton>
 
         {isEditMode ? (
           <EditModeActions />

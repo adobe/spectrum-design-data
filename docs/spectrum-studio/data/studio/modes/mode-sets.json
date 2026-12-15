@@ -51,6 +51,7 @@
         "name": "Wireframe",
         "description": "",
         "iconId": "none",
+        "hiddenFromPreview": true,
         "platformIds": [
           "react",
           "web-components",
@@ -197,7 +198,7 @@
         "key": "desktop",
         "name": "desktop",
         "description": "",
-        "iconId": "none",
+        "iconId": "desktop",
         "platformIds": [],
         "foundations": {}
       },
@@ -206,7 +207,7 @@
         "key": "mobile",
         "name": "mobile",
         "description": "",
-        "iconId": "none",
+        "iconId": "phone",
         "platformIds": [],
         "foundations": {
           "size": {

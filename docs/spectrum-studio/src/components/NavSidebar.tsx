@@ -20,6 +20,7 @@ import { getCategoryIcon } from "./CategoryIcon";
 import { RouterProvider } from "react-aria-components";
 import { getSidebarLabelClassName } from "./sideNavUtils";
 import { PanelToggleButton } from "./PanelToggleButton";
+import { SidebarSourcePickers } from "./SidebarSourcePickers";
 import "./NavSidebar.css";
 
 const sidebarPanel = style({
@@ -30,7 +31,7 @@ const sidebarPanel = style({
   height: "full",
   boxSizing: "border-box",
   backgroundColor: "layer-1",
-  paddingTop: 12,
+  paddingTop: { default: 0, isCollapsed: 12 },
   paddingEnd: { default: 12, isCollapsed: 4 },
   paddingBottom: 12,
   paddingStart: { default: 12, isCollapsed: 4 },
@@ -243,6 +244,7 @@ export function NavSidebar({
       data-collapsed={isSidebarCollapsed || undefined}
       className={sidebarPanel({ isCollapsed: isSidebarCollapsed })}
     >
+      <SidebarSourcePickers isCollapsed={isSidebarCollapsed} />
       <RouterProvider navigate={(href) => onPageChange(href.slice(1))}>
         <SideNav
           aria-label="Pages"

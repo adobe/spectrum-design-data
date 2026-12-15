@@ -5,7 +5,7 @@ import { structuresDocumentAtom } from "../structures/documentState";
 import { SIZE_TERM_IDS } from "../taxonomy/variantVocabulary";
 import { COMPONENT_SIZES } from "../foundations/componentSizes";
 import { modeSetsAtom } from "./documentState";
-import { modeSelectionAtom } from "./selection";
+import { modeSelectionAtom, previewModeSets } from "./selection";
 import { primitiveReferencesAtom } from "../tokens/primitiveReferenceState";
 import { rulesAtom } from "../logic/library";
 import { textStyleSourceAtom } from "../styles/state";
@@ -103,14 +103,14 @@ export const activePresetSizingAtom = atom((get) => {
   return presetSizing(get(presetSizeStepsAtom), preset.sizeTermId);
 });
 
-/** Mode sets shown in the preview: excluded sets and unsupported modes hidden. */
+/** Mode sets shown in the preview: excluded, hidden and unsupported modes left out. */
 export const presetVisibleModeSetsAtom = atom((get) => {
-  const sets = get(modeSetsAtom);
   const preset = get(activePresetAtom);
-  if (!preset) return sets;
-  return sets
-    .filter((set) => !preset.excludedModeSetIds.includes(set.id))
-    .map((set) => ({ ...set, modes: supportedModes(preset, set) }));
+  return previewModeSets(get(modeSetsAtom))
+    .map((set) =>
+      preset ? { ...set, modes: supportedModes(preset, set) } : set,
+    )
+    .filter((set) => !preset || !preset.excludedModeSetIds.includes(set.id));
 });
 
 export const presetDiagnosticsAtom = atom((get) =>

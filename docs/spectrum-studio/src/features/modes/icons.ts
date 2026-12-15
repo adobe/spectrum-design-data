@@ -4,6 +4,7 @@ import BrightnessContrast from "@react-spectrum/s2/icons/BrightnessContrast";
 import Color from "@react-spectrum/s2/icons/Color";
 import Contrast from "@react-spectrum/s2/icons/Contrast";
 import DeviceAll from "@react-spectrum/s2/icons/DeviceAll";
+import DeviceDesktop from "@react-spectrum/s2/icons/DeviceDesktop";
 import DevicePhone from "@react-spectrum/s2/icons/DevicePhone";
 import DeviceTablet from "@react-spectrum/s2/icons/DeviceTablet";
 import Lighten from "@react-spectrum/s2/icons/Lighten";
@@ -28,6 +29,7 @@ export const MODE_ICON_OPTIONS: readonly ModeIconOption[] = [
   { id: "contrast", label: "Contrast", icon: createElement(Contrast) },
   { id: "brightness", label: "Brightness", icon: createElement(BrightnessContrast) },
   { id: "devices", label: "All devices", icon: createElement(DeviceAll) },
+  { id: "desktop", label: "Desktop", icon: createElement(DeviceDesktop) },
   { id: "tablet", label: "Tablet", icon: createElement(DeviceTablet) },
   { id: "phone", label: "Phone", icon: createElement(DevicePhone) },
   { id: "star", label: "Star", icon: createElement(Star) },

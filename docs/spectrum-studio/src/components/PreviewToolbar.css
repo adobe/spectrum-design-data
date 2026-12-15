@@ -40,12 +40,12 @@
   flex: 1 1 240px;
   min-width: 0;
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
 }
 
 .previewToolbarInline {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
   gap: 16px;
 }

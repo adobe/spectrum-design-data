@@ -39,12 +39,27 @@ export function resolveActiveMode(
   modeSet: ModeSet,
   selection: ModeSelection,
 ): Mode | undefined {
-  const selectedId = selection[modeSet.key];
+  const selectedId = modeSet.hiddenFromPreview
+    ? undefined
+    : selection[modeSet.key];
   return (
-    modeSet.modes.find((mode) => mode.id === selectedId) ??
+    modeSet.modes.find(
+      (mode) => mode.id === selectedId && !mode.hiddenFromPreview,
+    ) ??
     modeSet.modes.find((mode) => mode.id === modeSet.defaultModeId) ??
     modeSet.modes[0]
   );
+}
+
+/** Mode sets and modes a preview switcher may offer; hidden ones stay in the data. */
+export function previewModeSets(modeSets: readonly ModeSet[]): ModeSet[] {
+  return modeSets
+    .filter((modeSet) => !modeSet.hiddenFromPreview)
+    .map((modeSet) => ({
+      ...modeSet,
+      modes: modeSet.modes.filter((mode) => !mode.hiddenFromPreview),
+    }))
+    .filter((modeSet) => modeSet.modes.length > 0);
 }
 
 /** Mirrors the spec's resolution context: every mode set resolves, defaulting when unselected. */

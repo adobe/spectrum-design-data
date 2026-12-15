@@ -268,47 +268,60 @@ export function FoundationModeSettings({
                   {selectedId === CUSTOM_MODE_KEY && (
                     <Text slot="description">Custom preview</Text>
                   )}
-                  <ListView
-                    aria-label={`${set.name} modes for ${foundation}`}
-                    selectionMode="single"
-                    selectionStyle="highlight"
-                    selectedKeys={
-                      selectedId && selectedId !== CUSTOM_MODE_KEY
-                        ? [selectedId]
-                        : []
-                    }
-                    onSelectionChange={(keys) => {
-                      const id =
-                        keys === "all" ? undefined : keys.values().next().value;
-                      if (id !== undefined)
-                        reset({ modeSetKey: set.key, modeId: String(id) });
-                    }}
-                    UNSAFE_style={{ height: "auto", maxHeight: "fit-content" }}
-                  >
-                    {set.modes.map((mode) => (
-                      <ListViewItem
-                        id={mode.id}
-                        key={mode.id}
-                        textValue={mode.name}
-                      >
-                        <Text>{mode.name}</Text>
-                        {editing &&
-                          AUTHORING_CAPABILITY_OPTIONS.some(
-                            (option) =>
-                              option.foundation === foundation &&
-                              set.authoringCapabilities?.includes(option.id),
-                          ) && (
-                            <ActionButtonGroup>
-                              <FoundationModePopover
-                                foundation={foundation}
-                                modeSet={set}
-                                mode={mode}
-                              />
-                            </ActionButtonGroup>
-                          )}
-                      </ListViewItem>
-                    ))}
-                  </ListView>
+                  {set.hiddenFromPreview ? (
+                    <Text slot="description">Hidden from preview</Text>
+                  ) : (
+                    <ListView
+                      aria-label={`${set.name} modes for ${foundation}`}
+                      selectionMode="single"
+                      selectionStyle="highlight"
+                      selectedKeys={
+                        selectedId && selectedId !== CUSTOM_MODE_KEY
+                          ? [selectedId]
+                          : []
+                      }
+                      onSelectionChange={(keys) => {
+                        const id =
+                          keys === "all"
+                            ? undefined
+                            : keys.values().next().value;
+                        if (id !== undefined)
+                          reset({ modeSetKey: set.key, modeId: String(id) });
+                      }}
+                      UNSAFE_style={{
+                        height: "auto",
+                        maxHeight: "fit-content",
+                      }}
+                    >
+                      {set.modes
+                        .filter((mode) => !mode.hiddenFromPreview)
+                        .map((mode) => (
+                          <ListViewItem
+                            id={mode.id}
+                            key={mode.id}
+                            textValue={mode.name}
+                          >
+                            <Text>{mode.name}</Text>
+                            {editing &&
+                              AUTHORING_CAPABILITY_OPTIONS.some(
+                                (option) =>
+                                  option.foundation === foundation &&
+                                  set.authoringCapabilities?.includes(
+                                    option.id,
+                                  ),
+                              ) && (
+                                <ActionButtonGroup>
+                                  <FoundationModePopover
+                                    foundation={foundation}
+                                    modeSet={set}
+                                    mode={mode}
+                                  />
+                                </ActionButtonGroup>
+                              )}
+                          </ListViewItem>
+                        ))}
+                    </ListView>
+                  )}
                 </section>
               );
             })}
