@@ -3899,6 +3899,34 @@ const ROLES_JSON: &str = r##"{
   ]
 }
 "##;
+const RENDERING_BEHAVIORS_JSON: &str = r##"{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/registry-value.json",
+  "type": "renderingBehavior",
+  "description": "Terms describing how a color token is composited when rendered. This is a starting vocabulary: new terms should be added here as patterns are identified.",
+  "values": [
+    {
+      "id": "transparent",
+      "uuid": "6cd6eadc-1183-4b88-9268-96ea502eb580",
+      "label": "Transparent",
+      "description": "Rendered with partial alpha over whatever sits beneath it."
+    }
+  ]
+}
+"##;
+const MODE_BEHAVIORS_JSON: &str = r##"{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/registry-value.json",
+  "type": "modeBehavior",
+  "description": "Terms describing how a token's value responds to mode changes. This is a starting vocabulary: new terms should be added here as patterns are identified.",
+  "values": [
+    {
+      "id": "static",
+      "uuid": "c37c4441-7214-4e2c-b504-c5baaa4d70ba",
+      "label": "Static",
+      "description": "Keeps the same value in every mode."
+    }
+  ]
+}
+"##;
 const ICON_TERMS_JSON: &str = r##"{
   "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/registry-value.json",
   "type": "icon",
@@ -5660,9 +5688,9 @@ const FACETS_RUNTIME_JSON: &str = r##"{"values":[{"id":"checked","values":["unch
 const ENVIRONMENT_RUNTIME_JSON: &str = r##"{"values":[{"id":"direction","values":["ltr","rtl"],"initial":"ltr"}]}"##;
 const CAPABILITIES_RUNTIME_JSON: &str = r##"{"values":[{"id":"pointer-hover"},{"id":"keyboard"},{"id":"assistive-activation"}]}"##;
 
-pub(crate) const FIELD_ADVISORY_FIELDS: &[&str] = &["variant", "component", "structure", "substructure", "anatomy", "object", "script", "family", "emphasis", "property", "orientation", "position", "size", "density", "shape", "state", "colorRole", "colorFamily", "weight", "style", "motionRole", "easing", "alignment", "qualifier", "role", "icon"];
+pub(crate) const FIELD_ADVISORY_FIELDS: &[&str] = &["variant", "component", "structure", "substructure", "anatomy", "object", "script", "family", "emphasis", "property", "orientation", "position", "size", "density", "shape", "state", "colorRole", "colorFamily", "weight", "style", "motionRole", "easing", "alignment", "qualifier", "role", "renderingBehavior", "modeBehavior", "icon"];
 
-pub(crate) const REGISTRY_SOURCE_STEMS: &[&str] = &["alignments", "anatomy-terms", "attributes", "behavior-exemptions", "capabilities", "categories", "color-families", "color-roles", "components", "densities", "easing-curves", "environment", "exemption-reasons", "facets", "guideline-categories", "icon-sets", "icon-terms", "intents", "keyboard-keys", "motion-roles", "orientations", "positions", "property-terms", "qualifiers", "relation-roles", "relationship-contexts", "roles", "scripts", "shapes", "sizes", "states", "structures", "substructures", "token-objects", "typography-emphasis", "typography-families", "typography-styles", "typography-weights", "variants"];
+pub(crate) const REGISTRY_SOURCE_STEMS: &[&str] = &["alignments", "anatomy-terms", "attributes", "behavior-exemptions", "capabilities", "categories", "color-families", "color-roles", "components", "densities", "easing-curves", "environment", "exemption-reasons", "facets", "guideline-categories", "icon-sets", "icon-terms", "intents", "keyboard-keys", "mode-behaviors", "motion-roles", "orientations", "positions", "property-terms", "qualifiers", "relation-roles", "relationship-contexts", "rendering-behaviors", "roles", "scripts", "shapes", "sizes", "states", "structures", "substructures", "token-objects", "typography-emphasis", "typography-families", "typography-styles", "typography-weights", "variants"];
 
 pub(crate) fn build_registry_map(
     src: &dyn Fn(&str) -> Option<String>,
@@ -5718,6 +5746,10 @@ pub(crate) fn build_registry_map(
     map.insert("qualifiers".to_string(), parse_registry(&reg_text(src, "qualifiers", QUALIFIERS_JSON)));
     map.insert("role".to_string(), parse_registry(&reg_text(src, "roles", ROLES_JSON)));
     map.insert("roles".to_string(), parse_registry(&reg_text(src, "roles", ROLES_JSON)));
+    map.insert("renderingBehavior".to_string(), parse_registry(&reg_text(src, "rendering-behaviors", RENDERING_BEHAVIORS_JSON)));
+    map.insert("rendering-behaviors".to_string(), parse_registry(&reg_text(src, "rendering-behaviors", RENDERING_BEHAVIORS_JSON)));
+    map.insert("modeBehavior".to_string(), parse_registry(&reg_text(src, "mode-behaviors", MODE_BEHAVIORS_JSON)));
+    map.insert("mode-behaviors".to_string(), parse_registry(&reg_text(src, "mode-behaviors", MODE_BEHAVIORS_JSON)));
     map.insert("icon".to_string(), parse_registry(&reg_text(src, "icon-terms", ICON_TERMS_JSON)));
     map.insert("icon-terms".to_string(), parse_registry(&reg_text(src, "icon-terms", ICON_TERMS_JSON)));
     map.insert("categories".to_string(), parse_registry(&reg_text(src, "categories", CATEGORIES_JSON)));
@@ -5765,6 +5797,8 @@ pub(crate) fn build_token_name_map(
     map.insert("alignment".to_string(), parse_token_name_map(&reg_text(src, "alignments", ALIGNMENTS_JSON)));
     map.insert("qualifier".to_string(), parse_token_name_map(&reg_text(src, "qualifiers", QUALIFIERS_JSON)));
     map.insert("role".to_string(), parse_token_name_map(&reg_text(src, "roles", ROLES_JSON)));
+    map.insert("renderingBehavior".to_string(), parse_token_name_map(&reg_text(src, "rendering-behaviors", RENDERING_BEHAVIORS_JSON)));
+    map.insert("modeBehavior".to_string(), parse_token_name_map(&reg_text(src, "mode-behaviors", MODE_BEHAVIORS_JSON)));
     map.insert("icon".to_string(), parse_token_name_map(&reg_text(src, "icon-terms", ICON_TERMS_JSON)));
     map
 }
@@ -5801,6 +5835,8 @@ pub(crate) fn build_field_catalog() -> Vec<FieldCatalogEntry> {
         FieldCatalogEntry::embedded_entry("alignment", 27, FieldValidation::Advisory, Some("typography"), false, true, "string", false, None, None),
         FieldCatalogEntry::embedded_entry("qualifier", 28, FieldValidation::Advisory, None, false, true, "string", false, None, Some("semantic")),
         FieldCatalogEntry::embedded_entry("role", 29, FieldValidation::Advisory, None, false, true, "string", false, None, Some("semantic")),
+        FieldCatalogEntry::embedded_entry("renderingBehavior", 30, FieldValidation::Advisory, Some("color"), false, true, "string", false, Some(&["primitive", "semantic"]), None),
+        FieldCatalogEntry::embedded_entry("modeBehavior", 31, FieldValidation::Advisory, Some("color"), false, true, "string", false, Some(&["primitive", "semantic"]), None),
         FieldCatalogEntry::embedded_entry("referenceScaleIndex", 98, FieldValidation::None, None, false, false, "integer", true, None, None),
         FieldCatalogEntry::embedded_entry("scaleIndex", 99, FieldValidation::None, None, false, false, "integer", true, Some(&["primitive", "semantic"]), None),
         FieldCatalogEntry::embedded_entry("icon", 100, FieldValidation::Advisory, None, false, true, "string", false, None, Some("semantic")),

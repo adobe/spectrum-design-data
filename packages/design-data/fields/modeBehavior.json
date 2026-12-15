@@ -1,0 +1,18 @@
+{
+  "$schema": "https://opensource.adobe.com/spectrum-design-data/schemas/v0/field.schema.json",
+  "specVersion": "1.0.0-draft",
+  "name": "modeBehavior",
+  "uuid": "9ecbfca3-6d13-4884-9bad-b1fe6e03226f",
+  "description": "How a token's value responds to mode changes (e.g. static). A starting vocabulary: terms are advisory and can be added.",
+  "kind": "semantic",
+  "registry": "packages/design-data/registry/mode-behaviors.json",
+  "validation": "advisory",
+  "serialization": {
+    "position": 31
+  },
+  "scope": "color",
+  "allowedTokenTiers": ["primitive", "semantic"],
+  "required": false,
+  "valueType": "string",
+  "impliesTokenTier": "none"
+}

@@ -82,20 +82,22 @@ Registry IDs are scoped to their registry. The same ID **MAY** appear in multipl
 
 The following registries exist in `@adobe/spectrum-design-data` (under `registry/`) but are not part of the three-registry boundary defined above. They validate other token name fields and component metadata fields:
 
-| Registry          | File                     | Validates                            |
-| ----------------- | ------------------------ | ------------------------------------ |
-| Sizes             | `sizes.json`             | `name.size` field                    |
-| States            | `states.json`            | `name.state` field                   |
-| Variants          | `variants.json`          | `name.variant` field                 |
-| Structures        | `structures.json`        | `name.structure` field               |
-| Substructures     | `substructures.json`     | `name.substructure` field            |
-| Orientations      | `orientations.json`      | `name.orientation` field             |
-| Positions         | `positions.json`         | `name.position` field                |
-| Densities         | `densities.json`         | `name.density` field                 |
-| Shapes            | `shapes.json`            | `name.shape` field                   |
-| Scale values      | `scale-values.json`      | Numeric scale vocabulary             |
-| Platforms         | `platforms.json`         | Platform identifiers in manifests    |
-| Components        | `components.json`        | Component identifiers in token names |
-| Navigation terms  | `navigation-terms.json`  | Navigation vocabulary                |
-| Token terminology | `token-terminology.json` | Human-readable token concept labels  |
-| Glossary          | `glossary.json`          | Design system glossary               |
+| Registry            | File                       | Validates                            |
+| ------------------- | -------------------------- | ------------------------------------ |
+| Sizes               | `sizes.json`               | `name.size` field                    |
+| States              | `states.json`              | `name.state` field                   |
+| Variants            | `variants.json`            | `name.variant` field                 |
+| Structures          | `structures.json`          | `name.structure` field               |
+| Substructures       | `substructures.json`       | `name.substructure` field            |
+| Orientations        | `orientations.json`        | `name.orientation` field             |
+| Positions           | `positions.json`           | `name.position` field                |
+| Densities           | `densities.json`           | `name.density` field                 |
+| Shapes              | `shapes.json`              | `name.shape` field                   |
+| Rendering behaviors | `rendering-behaviors.json` | `name.renderingBehavior` field       |
+| Mode behaviors      | `mode-behaviors.json`      | `name.modeBehavior` field            |
+| Scale values        | `scale-values.json`        | Numeric scale vocabulary             |
+| Platforms           | `platforms.json`           | Platform identifiers in manifests    |
+| Components          | `components.json`          | Component identifiers in token names |
+| Navigation terms    | `navigation-terms.json`    | Navigation vocabulary                |
+| Token terminology   | `token-terminology.json`   | Human-readable token concept labels  |
+| Glossary            | `glossary.json`            | Design system glossary               |
