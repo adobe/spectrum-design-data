@@ -2447,7 +2447,10 @@ fn run_validate(explicit_path: Option<&Path>, opts: ValidateOpts) -> miette::Res
     let comps_dir = resolved.components;
     let relationships_dir = resolved.relationships;
 
-    let mut report = validate::validate_all_with_platform(
+    // The foundation `fields/` catalog, so a manifest's same-name field is judged against it
+    // (MANIFEST-016); without a manifest nothing reads it.
+    let fields_dir = platform_manifest.as_ref().and(resolved.fields.as_deref());
+    let mut report = validate::validate_all_with_platform_catalogs(
         path,
         &registry,
         &exceptions,
@@ -2459,6 +2462,10 @@ fn run_validate(explicit_path: Option<&Path>, opts: ValidateOpts) -> miette::Res
         opts.visuals_path.as_deref(),
         resolved.icons.as_deref(),
         platform_manifest,
+        &validate::PlatformCatalogs {
+            fields: fields_dir,
+            registry_manifest: None,
+        },
     )
     .into_diagnostic()
     .wrap_err("validation failed")?;
@@ -2585,6 +2592,19 @@ fn run_behavior_graph(
     Ok(ExitCode::SUCCESS)
 }
 
+/// The platform manifest selected by `--platform`, `DESIGN_DATA_PLATFORM` or `default_platform`
+/// (`behavior test` has its own `--platform`, so only the latter two reach it there), Layer 1
+/// validated with its `extensions/` merged in. `None` when no platform is selected, or the
+/// project resolves no data source (the command also runs on a bare `--behaviors-path`).
+fn selected_platform_manifest() -> miette::Result<Option<serde_json::Value>> {
+    let Ok(resolved) = resolve_data_source(CliPathOverrides::default()) else {
+        return Ok(None);
+    };
+    manifest::load_configured_manifest(&resolved)
+        .into_diagnostic()
+        .wrap_err("failed to load platform manifest")
+}
+
 /// `design-data behavior test`: exit 1 when any vector fails.
 fn run_behavior_test(
     component: Option<String>,
@@ -2595,29 +2615,43 @@ fn run_behavior_test(
     trace: Option<String>,
     trace_output: Option<PathBuf>,
 ) -> miette::Result<ExitCode> {
-    use design_data_core::behavior::{all_capabilities_in, run_dir_reported, Status};
+    use design_data_core::behavior::{all_capabilities_in, run_dir_with_registry, Status};
     let behaviors = probe_dir(behaviors_path, "packages/design-data/behaviors")?;
     let suites = probe_dir(
         suites_path,
         "packages/design-data-spec/conformance/behavior",
     )?;
-    let registry = behaviors.parent().map_or_else(
-        || design_data_core::registry::RegistryData::embedded_arc().clone(),
-        |d| design_data_core::registry::RegistryData::for_dataset(d).0,
+    let (loaded, registry_warnings) = behaviors.parent().map_or_else(
+        || {
+            (
+                design_data_core::registry::RegistryData::embedded_arc().clone(),
+                Vec::new(),
+            )
+        },
+        design_data_core::registry::RegistryData::for_dataset,
     );
+    let registry = match selected_platform_manifest()? {
+        Some(manifest) => std::sync::Arc::new(
+            loaded
+                .with_manifest_terms(&manifest)
+                .map_err(|e| miette::miette!("{e}"))?,
+        ),
+        None => loaded,
+    };
     let mut caps = all_capabilities_in(&registry);
     for w in without {
         if !caps.remove(w) {
             miette::bail!("unknown capability '{w}'");
         }
     }
-    let (results, registry_warnings) = run_dir_reported(
+    let results = run_dir_with_registry(
         &behaviors,
         &suites,
         component.as_deref(),
         platform.as_deref(),
         &caps,
         trace.is_some(),
+        &registry,
     )
     .into_diagnostic()?;
     design_data_core::graph::emit_registry_warnings(&registry_warnings);
@@ -2713,6 +2747,9 @@ fn run_validate_dataset(path: &Path, opts: ValidateDatasetOpts) -> miette::Resul
         ..Default::default()
     })?;
 
+    let platform_manifest = manifest::load_configured_manifest(&resolved)
+        .into_diagnostic()
+        .wrap_err("failed to load platform manifest")?;
     let schema_root = resolved.schemas_root;
     let registry = SchemaRegistry::load_legacy_token_schemas(&schema_root)
         .into_diagnostic()
@@ -2732,10 +2769,17 @@ fn run_validate_dataset(path: &Path, opts: ValidateDatasetOpts) -> miette::Resul
     // flagging component-scoped gap endpoints (see spec047.rs). Only the
     // full `validate` subcommand — which does load components — enforces
     // that arm.
-    let mut report =
-        validate::validate_dataset(&dataset_root, &registry, &exceptions, None, None, None)
-            .into_diagnostic()
-            .wrap_err("validation failed")?;
+    let mut report = validate::validate_dataset_with_platform(
+        &dataset_root,
+        &registry,
+        &exceptions,
+        None,
+        None,
+        None,
+        platform_manifest.as_ref(),
+    )
+    .into_diagnostic()
+    .wrap_err("validation failed")?;
 
     // Layer 1 schema-shape validation of the registered catalog directories.
     match resolve_spec_schemas(opts.spec_schemas, &dataset_root, &cwd) {
