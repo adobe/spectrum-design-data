@@ -292,7 +292,7 @@ const probes = [
     ],
   },
   {
-    limit: "Mode-set rename of a foundation set is refused",
+    limit: "Foundation mode-set rename is refused",
     fails: true,
     text: "MANIFEST-013",
     mutate: (f) => {
