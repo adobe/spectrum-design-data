@@ -1210,32 +1210,49 @@ fn mode_set_row(rec: &Value, change: Change, fields: Vec<PropertyChange>) -> Rec
     }
 }
 
-/// Pair mode sets by `uuid`, then by name. A pair with another name is a rename.
+/// Pair mode sets: first every pair that holds the same `uuid`, then by name, only where one
+/// side has no `uuid` (two different uuids are two records). A pair with another name is a
+/// rename. The result does not depend on record order.
 fn mode_set_changes(old: &[Value], new: &[Value]) -> Vec<RecordChange> {
+    let mut old_to_new: Vec<Option<usize>> = vec![None; old.len()];
     let mut paired_new = vec![false; new.len()];
-    let mut out = Vec::new();
-    let mut gone = Vec::new();
-    for o in old {
-        let by_uuid = uuid_of(o).and_then(|u| {
-            new.iter()
-                .enumerate()
-                .position(|(i, n)| !paired_new[i] && uuid_of(n) == Some(u))
+    for (oi, o) in old.iter().enumerate() {
+        let Some(u) = uuid_of(o) else { continue };
+        if let Some(ni) = new
+            .iter()
+            .enumerate()
+            .position(|(ni, n)| !paired_new[ni] && uuid_of(n) == Some(u))
+        {
+            old_to_new[oi] = Some(ni);
+            paired_new[ni] = true;
+        }
+    }
+    for (oi, o) in old.iter().enumerate() {
+        if old_to_new[oi].is_some() {
+            continue;
+        }
+        let ni = new.iter().enumerate().position(|(ni, n)| {
+            !paired_new[ni]
+                && str_of(n, "name") == str_of(o, "name")
+                && (uuid_of(o).is_none() || uuid_of(n).is_none())
         });
-        let by_name = || {
-            new.iter()
-                .enumerate()
-                .position(|(i, n)| !paired_new[i] && str_of(n, "name") == str_of(o, "name"))
-        };
-        let Some(i) = by_uuid.or_else(by_name) else {
-            gone.push(o);
+        if let Some(ni) = ni {
+            old_to_new[oi] = Some(ni);
+            paired_new[ni] = true;
+        }
+    }
+    let mut out = Vec::new();
+    for (o, pair) in old.iter().zip(&old_to_new) {
+        let Some(ni) = pair else {
+            let mut c = mode_set_row(o, Change::Removed, vec![]);
+            c.before = Some(o.clone());
+            out.push(c);
             continue;
         };
-        paired_new[i] = true;
-        let n = &new[i];
+        let n = &new[*ni];
         let mut fields = diff_properties(&without_name(o), &without_name(n));
         fields.retain(|f| !(f.path == "uuid" && f.change_type == ChangeType::Added));
-        let renamed = str_of(o, "name") != str_of(n, "name");
-        if renamed {
+        if str_of(o, "name") != str_of(n, "name") {
             let mut c = mode_set_row(n, Change::Renamed, fields);
             c.before = Some(json!(str_of(o, "name")));
             out.push(c);
@@ -1243,13 +1260,12 @@ fn mode_set_changes(old: &[Value], new: &[Value]) -> Vec<RecordChange> {
             out.push(mode_set_row(n, Change::Updated, fields));
         }
     }
-    for o in gone {
-        let mut c = mode_set_row(o, Change::Removed, vec![]);
-        c.before = Some(o.clone());
-        out.push(c);
-    }
-    for (i, n) in new.iter().enumerate().filter(|(i, _)| !paired_new[*i]) {
-        let _ = i;
+    for n in new
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| !paired_new[*i])
+        .map(|(_, n)| n)
+    {
         let mut c = mode_set_row(n, Change::Added, vec![]);
         c.after = Some(n.clone());
         out.push(c);
@@ -1259,22 +1275,34 @@ fn mode_set_changes(old: &[Value], new: &[Value]) -> Vec<RecordChange> {
 
 // ── Rename roll-up ──────────────────────────────────────────────────────────
 
-/// `v` with every string equal to `old` replaced by `new`.
-fn swap_name(v: &Value, old: &str, new: &str) -> Value {
+/// Fields that hold a component name: a `component` reference, a collection's `item`, and the
+/// names in a slot's `accepts`.
+const COMPONENT_REFS: [&str; 3] = ["component", "item", "accepts"];
+
+/// `v` with the component references equal to `old` replaced by `new`. `key` is the field `v`
+/// sits under; a string elsewhere (a `context`, a label) is never touched.
+fn swap_name(v: &Value, key: &str, old: &str, new: &str) -> Value {
     match v {
-        Value::String(s) if s == old => json!(new),
-        Value::Array(a) => Value::Array(a.iter().map(|x| swap_name(x, old, new)).collect()),
+        Value::String(s) if s == old && COMPONENT_REFS.contains(&key) => json!(new),
+        Value::Array(a) => Value::Array(a.iter().map(|x| swap_name(x, key, old, new)).collect()),
         Value::Object(o) => Value::Object(
             o.iter()
-                .map(|(k, x)| (k.clone(), swap_name(x, old, new)))
+                .map(|(k, x)| (k.clone(), swap_name(x, k, old, new)))
                 .collect(),
         ),
         other => other.clone(),
     }
 }
 
-/// True when every changed field only swaps the old component name for the new one: the new
-/// value is the original value with the name replaced, and it did contain the name.
+/// Last segment of a field path, without an index: `scope.component` -> `component`.
+fn path_key(path: &str) -> &str {
+    let last = path.rsplit('.').next().unwrap_or(path);
+    last.split('[').next().unwrap_or(last)
+}
+
+/// True when every changed field only swaps the old component name for the new one in a
+/// component reference: the new value is the original with those references replaced, and it
+/// did contain one.
 fn only_name_swap(c: &RecordChange, old: &str, new: &str) -> bool {
     matches!(c.change, Change::Updated | Change::Renamed)
         && !c.fields.is_empty()
@@ -1282,7 +1310,7 @@ fn only_name_swap(c: &RecordChange, old: &str, new: &str) -> bool {
             f.change_type == ChangeType::Updated
                 && match (&f.original_value, &f.new_value) {
                     (Some(o), Some(n)) => {
-                        let swapped = swap_name(o, old, new);
+                        let swapped = swap_name(o, path_key(&f.path), old, new);
                         &swapped != o && &swapped == n
                     }
                     _ => false,
@@ -1681,5 +1709,87 @@ mod tests {
         assert_eq!(kinds(c("a", Some("u1")), c("b", None)).len(), 2);
         let same = kinds(c("a", Some("u1")), c("b", Some("u1")));
         assert_eq!(same, vec![(Change::Renamed, "b".to_string())]);
+    }
+
+    fn ms(name: &str, uuid: &str) -> Value {
+        mode_set_view(name, Some(uuid), "x", vec![("x".into(), None)])
+    }
+
+    fn mode_rows(old: Vec<Value>, new: Vec<Value>) -> Vec<(Change, String)> {
+        let mut a = snap(vec![], vec![], vec![]);
+        a.mode_sets = old;
+        let mut b = snap(vec![], vec![], vec![]);
+        b.mode_sets = new;
+        let mut r: Vec<_> = diff_datasets(&a, &b)
+            .changes
+            .into_iter()
+            .map(|c| (c.change, c.name))
+            .collect();
+        r.sort_by_key(|x| format!("{:?}{}", x.0, x.1));
+        r
+    }
+
+    #[test]
+    fn mode_sets_pair_by_uuid_first_whatever_the_order() {
+        let want = vec![
+            (Change::Removed, "a".to_string()),
+            (Change::Renamed, "a".to_string()),
+        ];
+        // old [a(u1), b(u2)] -> new [a(u2)]: b became a; the old a is gone.
+        for old in [
+            vec![ms("a", "u1"), ms("b", "u2")],
+            vec![ms("b", "u2"), ms("a", "u1")],
+        ] {
+            let got = mode_rows(old, vec![ms("a", "u2")]);
+            assert_eq!(got, want, "{got:?}");
+        }
+        // The same name under a different uuid is a removal plus an addition.
+        let got = mode_rows(vec![ms("a", "u1")], vec![ms("a", "uX")]);
+        assert_eq!(
+            got,
+            vec![
+                (Change::Added, "a".to_string()),
+                (Change::Removed, "a".to_string())
+            ]
+        );
+        // A side without a uuid still pairs by name.
+        let mut bare = ms("a", "u1");
+        bare.as_object_mut().unwrap().remove("uuid");
+        assert!(mode_rows(vec![bare], vec![ms("a", "u1")]).is_empty());
+    }
+
+    #[test]
+    fn a_relationship_that_also_changes_its_context_is_not_rolled_up() {
+        let rel = |comp: &str, ctx: &str| json!({"uuid": "r-1", "scope": {"component": comp, "property": "p"}, "context": ctx, "$ref": "t"});
+        let comp = |n: &str| json!({"name": n, "uuid": "c-1"});
+        let d = diff_datasets(
+            &snap(
+                vec![rel("button", "Height")],
+                vec![("button", comp("button"))],
+                vec![],
+            ),
+            &snap(
+                vec![rel("push", "Width")],
+                vec![("push", comp("push"))],
+                vec![],
+            ),
+        );
+        let r = d.changes.iter().find(|c| c.kind == "component").unwrap();
+        assert!(r.cascade.is_empty(), "{:?}", r.cascade);
+        assert!(d.changes.iter().any(|c| c.id == "r-1"));
+        // A context equal to the component name is not a component reference.
+        let d = diff_datasets(
+            &snap(
+                vec![rel("button", "button")],
+                vec![("button", comp("button"))],
+                vec![],
+            ),
+            &snap(
+                vec![rel("button", "push")],
+                vec![("push", comp("push"))],
+                vec![],
+            ),
+        );
+        assert!(d.changes.iter().any(|c| c.id == "r-1"));
     }
 }
