@@ -216,7 +216,7 @@ fn copy_dir(from: &Path, to: &Path) -> miette::Result<()> {
 
 /// Resolve symlinks and `..` in a path that may not exist yet: canonicalize the deepest
 /// existing ancestor and append the rest.
-fn resolve_path(p: &Path) -> std::path::PathBuf {
+pub(crate) fn resolve_path(p: &Path) -> std::path::PathBuf {
     let abs = std::path::absolute(p).unwrap_or_else(|_| p.to_path_buf());
     let mut rest = Vec::new();
     let mut cur = abs.as_path();

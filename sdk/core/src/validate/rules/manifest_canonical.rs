@@ -111,6 +111,40 @@ fn mode_set_renames(manifest: &Value) -> impl Iterator<Item = (usize, &Value)> {
         .filter(|(_, e)| e.get("op").and_then(Value::as_str) == Some("rename"))
 }
 
+/// Whether a foundation record is the deprecated stub a demotion to this manifest's platform
+/// leaves (`spec/artifact-moves.md#demotion`): it is deprecated, and it names the platform.
+/// A token names it in a `lifecycle.moves` entry (`direction: demote`, `from` the foundation,
+/// `to` this platform); a relationship has no `moves`, so its `deprecatedComment` names the
+/// platform in backticks. The stub's notice window is not checked here.
+fn is_demotion_stub(record: &Value, manifest: &Value, has_moves: bool) -> bool {
+    let Some(platform) = manifest.get("platform").and_then(Value::as_str) else {
+        return false;
+    };
+    let lc = record.get("lifecycle");
+    let deprecated = lc
+        .and_then(|l| l.get("deprecatedIn"))
+        .and_then(Value::as_str)
+        .is_some_and(|s| !s.is_empty());
+    if !deprecated {
+        return false;
+    }
+    if has_moves {
+        lc.and_then(|l| l.get("moves"))
+            .and_then(Value::as_array)
+            .is_some_and(|moves| {
+                moves.iter().any(|m| {
+                    m.get("direction").and_then(Value::as_str) == Some("demote")
+                        && m.pointer("/from/foundation") == Some(&Value::Bool(true))
+                        && m.pointer("/to/platform").and_then(Value::as_str) == Some(platform)
+                })
+            })
+    } else {
+        lc.and_then(|l| l.get("deprecatedComment"))
+            .and_then(Value::as_str)
+            .is_some_and(|c| c.contains(&format!("`{platform}`")))
+    }
+}
+
 pub struct Rule008;
 
 impl ValidationRule for Rule008 {
@@ -132,6 +166,9 @@ impl ValidationRule for Rule008 {
                 continue;
             };
             if let Some(existing) = ctx.graph.token_by_uuid(uuid) {
+                if is_demotion_stub(&existing.raw, manifest, true) {
+                    continue;
+                }
                 out.push(diag(
                     self.id(),
                     Severity::Error,
@@ -156,12 +193,9 @@ impl ValidationRule for Rule008 {
             let Some(uuid) = rel.get("uuid").and_then(Value::as_str) else {
                 continue;
             };
-            if ctx
-                .graph
-                .relationships
-                .iter()
-                .any(|r| r.uuid.as_deref() == Some(uuid))
-            {
+            if ctx.graph.relationships.iter().any(|r| {
+                r.uuid.as_deref() == Some(uuid) && !is_demotion_stub(&r.raw, manifest, false)
+            }) {
                 out.push(diag(
                     self.id(),
                     Severity::Error,
@@ -879,6 +913,69 @@ impl ValidationRule for Rule009 {
                             Some(id),
                             format!(
                                 "registry term '{id}' in {name} is also owned by {label} with different content; a move or promote cannot choose between them"
+                            ),
+                        ));
+                    }
+                }
+            }
+        }
+        out.extend(self.record_conflicts(manifest, ctx.graph.peer_manifests()));
+        out
+    }
+}
+
+impl Rule009 {
+    /// A token or relationship `uuid` that another manifest also owns: info when the records are
+    /// the same, an error when they differ (a move or promote cannot choose between them).
+    fn record_conflicts(&self, manifest: &Value, peers: &[Value]) -> Vec<Diagnostic> {
+        let note_free = |v: &Value| {
+            let mut v = v.clone();
+            if let Some(o) = v.as_object_mut() {
+                for k in ["reason", "basis"] {
+                    o.shift_remove(k);
+                }
+            }
+            v
+        };
+        let mut out = Vec::new();
+        for (peer_index, peer) in peers.iter().enumerate() {
+            let label = peer
+                .get("platform")
+                .and_then(Value::as_str)
+                .map_or_else(|| format!("peer manifest {peer_index}"), str::to_string);
+            for (kind, key) in [("token", "tokens"), ("relationship", "relationships")] {
+                let pointer = format!("/extensions/{key}");
+                for (i, rec) in entries(manifest, &pointer).iter().enumerate() {
+                    if rec.get("op").is_some() {
+                        continue;
+                    }
+                    let Some(uuid) = rec.get("uuid").and_then(Value::as_str) else {
+                        continue;
+                    };
+                    let Some(theirs) = entries(peer, &pointer).iter().find(|t| {
+                        t.get("op").is_none() && t.get("uuid").and_then(Value::as_str) == Some(uuid)
+                    }) else {
+                        continue;
+                    };
+                    let path = format!("{pointer}/{i}");
+                    if note_free(theirs) == note_free(rec) {
+                        out.push(diag(
+                            self.id(),
+                            Severity::Info,
+                            path,
+                            Some(uuid),
+                            format!(
+                                "{kind} {uuid} is also owned, with the same content, by {label}: a candidate to promote"
+                            ),
+                        ));
+                    } else {
+                        out.push(diag(
+                            self.id(),
+                            Severity::Error,
+                            path,
+                            Some(uuid),
+                            format!(
+                                "{kind} {uuid} is also owned by {label} with different content; a move or promote cannot choose between them"
                             ),
                         ));
                     }
