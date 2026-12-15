@@ -589,7 +589,9 @@ pub struct PlatformDiffResult {
     /// The manifest's `platform` id (empty when it has none).
     pub head: String,
     /// `{ changes, resolved }` exactly as `design-data platform diff --json` prints under
-    /// `diff`; every change carries its `provenance` (manifest entry pointers). Absent when the
+    /// `diff`; every change carries its `provenance` (manifest entry pointers). A change's
+    /// `layer` is `token`, `relationship`, `component`, `visual` or `mode-set`; a renamed record
+    /// lists the rows it caused in `cascade`. Absent when the
     /// manifest could not be applied.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[tsify(

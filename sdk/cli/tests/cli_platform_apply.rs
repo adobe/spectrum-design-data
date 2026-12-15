@@ -139,6 +139,36 @@ fn diff_json_carries_each_changes_provenance() {
 }
 
 #[test]
+fn diff_reports_a_component_rename_once_with_its_cascade_rolled_up() {
+    let p = project(base_manifest("fixture"), None);
+    let dir = p.path().join("extensions/components");
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(
+        dir.join("rename.json"),
+        json!({"op": "rename", "uuid": "0b67ab36-5674-4aea-95f6-953758d5d9d3", "name": "push-button"})
+            .to_string(),
+    )
+    .unwrap();
+    cli(p.path(), &["platform", "diff", "fixture"])
+        .success()
+        .stdout(contains("1 change(s)"))
+        .stdout(contains("button -> push-button"))
+        .stdout(contains("rolled up"))
+        .stdout(contains("head:/extensions/components/0"));
+    let out = cli(p.path(), &["platform", "diff", "fixture", "--json"])
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let v: Value = serde_json::from_slice(&out).unwrap();
+    let changes = v["diff"]["changes"].as_array().unwrap();
+    assert_eq!(changes.len(), 1, "{changes:#?}");
+    assert_eq!(changes[0]["change"], "renamed");
+    assert_eq!(changes[0]["before"], "button");
+    assert!(changes[0]["cascade"].as_array().unwrap().len() > 10);
+}
+
+#[test]
 fn diff_against_compares_two_platforms() {
     let p = {
         let p = project(base_manifest("fixture"), Some(base_manifest("other")));

@@ -1,0 +1,10 @@
+{
+  "errors": [
+    {
+      "message_pattern": "op rename"
+    },
+    {
+      "message_pattern": "unexpected field"
+    }
+  ]
+}

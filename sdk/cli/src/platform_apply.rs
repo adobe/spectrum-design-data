@@ -128,7 +128,14 @@ fn render_table(base: &str, head: &str, diff: &DatasetDiff) -> String {
                     .collect::<Vec<_>>()
                     .join(", ")
             };
-            [verb(&c.change), c.kind.to_string(), c.name.clone(), by]
+            let mut name = match (&c.change, c.before.as_ref().and_then(|b| b.as_str())) {
+                (Change::Renamed, Some(old)) => format!("{old} -> {}", c.name),
+                _ => c.name.clone(),
+            };
+            if !c.cascade.is_empty() {
+                name.push_str(&format!(" (+{} rolled up)", c.cascade.len()));
+            }
+            [verb(&c.change), c.kind.to_string(), name, by]
         })
         .collect();
     let mut w = ["CHANGE".len(), "KIND".len(), "NAME".len()];

@@ -342,3 +342,24 @@ test("MANIFEST-016: a correct op: replace raises nothing on a dataset with no ca
     t.false(codes(d).includes("MANIFEST-016"), JSON.stringify(d));
   }
 });
+
+test("op: rename on a component is skipped on a dataset with no components", (t) => {
+  const entry = {
+    op: "rename",
+    uuid: "7c0c0000-0000-4000-8000-000000000001",
+    name: "pill-button",
+    basis: { name: "button" },
+  };
+  const m = manifest({ extensions: { components: [entry] } });
+  // The Dataset holds no components catalog, so it cannot tell an unknown uuid from an
+  // unloaded catalog: no MANIFEST-013, and the entry is not added as a component.
+  t.deepEqual(diagnose(m), []);
+  const ds = foundation();
+  try {
+    const r = ds.applyPlatformChecked(m);
+    t.is(r.error, undefined);
+    t.deepEqual(r.diagnostics, []);
+  } finally {
+    ds.free();
+  }
+});

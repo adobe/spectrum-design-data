@@ -1153,6 +1153,11 @@ impl TokenGraph {
         self.rebuild_uuid_index();
         self.rebuild_legacy_name_index();
 
+        // 1b. extensions.components `op: rename` — one pass over the applied graph, before any
+        // override reads a token by name.
+        self.apply_component_renames(manifest)?;
+        let mode_set_renames = self.apply_mode_set_renames(manifest)?;
+
         // 2. overrides — typed, Platform layer, type-preserving.
         let mut unmatched_overrides: Vec<UnmatchedOverride> = Vec::new();
         if let Some(overrides) = manifest.get("overrides").and_then(|v| v.as_array()) {
@@ -1342,6 +1347,21 @@ impl TokenGraph {
             .and_then(|v| v.as_object())
         {
             for (ms_name, restr) in obj {
+                // An old name is read as the new one, unless it is itself some set's new name
+                // (a swap), where it already means the new set.
+                let reads_old = !mode_set_renames.values().any(|n| n == ms_name);
+                if let Some(new) = mode_set_renames.get(ms_name).filter(|_| reads_old) {
+                    if obj.contains_key(new) {
+                        return Err(CoreError::ParseError(format!(
+                            "MANIFEST-013: manifest modeSetRestrictions names the renamed mode set \
+                             both as '{ms_name}' and '{new}'; keep one"
+                        )));
+                    }
+                }
+                let ms_name = mode_set_renames
+                    .get(ms_name)
+                    .filter(|_| reads_old)
+                    .unwrap_or(ms_name);
                 if let Some(allowed) = restr.get("allowed").and_then(|v| v.as_array()) {
                     let modes: Vec<String> = allowed
                         .iter()
@@ -1362,6 +1382,10 @@ impl TokenGraph {
             .and_then(|v| v.as_array())
         {
             for entry in entries {
+                // A rename was applied in step 1b.
+                if entry.get("op").and_then(Value::as_str) == Some("rename") {
+                    continue;
+                }
                 let Some(name) = entry.get("name").and_then(|v| v.as_str()) else {
                     continue;
                 };
@@ -1600,6 +1624,10 @@ impl TokenGraph {
             .and_then(|v| v.as_array())
         {
             for entry in entries {
+                // A rename was applied in step 1b.
+                if entry.get("op").and_then(Value::as_str) == Some("rename") {
+                    continue;
+                }
                 // An "op" key present but not a string (e.g. a number or bool) must
                 // not silently fall through to the plain-add path below — that would
                 // treat a malformed op entry as an untargeted add and drop it via the
@@ -1808,7 +1836,7 @@ impl TokenGraph {
                     Some(other) => {
                         return Err(CoreError::ParseError(format!(
                             "platform manifest extensions.modeSets entry has unknown op \
-                             \"{other}\" (expected \"replace\", \"addMode\", \"removeMode\", \
+                             \"{other}\" (expected \"replace\", \"rename\", \"addMode\", \"removeMode\", \
                              \"setDefault\", or \"remove\", or omit \"op\" to add/replace the whole set)"
                         )));
                     }
@@ -2106,6 +2134,418 @@ impl TokenGraph {
             .collect();
         hits.sort();
         hits.first().map(|k| (*k).clone())
+    }
+
+    /// The component whose `uuid` is `uuid`, if any. A linear scan: the catalog is a few hundred
+    /// records and a manifest holds a handful of renames.
+    pub fn component_by_uuid(&self, uuid: &str) -> Option<&ComponentRecord> {
+        self.components
+            .iter()
+            .find(|c| c.raw.get("uuid").and_then(Value::as_str) == Some(uuid))
+    }
+
+    /// Step 1b of [`Self::apply_platform_manifest`]: apply every `extensions.components` entry
+    /// with `"op": "rename"` (`MANIFEST-013`). An entry names a foundation component by `uuid`
+    /// and gives its new `name`; every place the old name is used follows:
+    ///
+    /// * the component record (`name`, `raw.name`), now at [`Layer::Platform`];
+    /// * a component's `anatomy[].component`, `slots[].demo[].component` and `slots[].accepts[]`;
+    /// * a visual's and a behavior's `component`, and a behavior's `composes.*.component` and string
+    ///   `collection.item`;
+    /// * a relationship's `scope.component`, but **not** its `legacyKey`: a pinned legacy key keeps
+    ///   its value, so legacy output stays stable;
+    /// * a token's `name.component`; the token's key follows when it is its own legacy key.
+    ///
+    /// A foundation with no components (a host that loaded no catalog, such as the wasm
+    /// Dataset) cannot tell a missing uuid from an unloaded catalog, so the pass skips there.
+    /// An entry whose uuid no foundation component holds, a new name another component (or a
+    /// manifest component) already has, or two entries for one name is a
+    /// [`CoreError::ParseError`] naming `MANIFEST-013`. A rename to the component's own name
+    /// changes nothing (`MANIFEST-010` warns).
+    fn apply_component_renames(&mut self, manifest: &Value) -> Result<(), CoreError> {
+        let entries: Vec<(usize, &Value)> = manifest
+            .get("extensions")
+            .and_then(|e| e.get("components"))
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .enumerate()
+            .filter(|(_, e)| e.get("op").and_then(Value::as_str) == Some("rename"))
+            .collect();
+        if entries.is_empty() || self.components.is_empty() {
+            return Ok(());
+        }
+        // old name -> new name, and the position of each component record to rename.
+        let mut renames: HashMap<String, String> = HashMap::new();
+        for (idx, entry) in &entries {
+            let (Some(uuid), Some(new_name)) = (
+                entry.get("uuid").and_then(Value::as_str),
+                entry.get("name").and_then(Value::as_str),
+            ) else {
+                return Err(CoreError::ParseError(format!(
+                    "MANIFEST-013: manifest extensions.components[{idx}] rename needs a uuid and a name"
+                )));
+            };
+            let Some(old) = self.component_by_uuid(uuid).map(|c| c.name.clone()) else {
+                return Err(CoreError::ParseError(format!(
+                    "MANIFEST-013: manifest extensions.components[{idx}] renames uuid {uuid}, \
+                     but no foundation component has that uuid (a foundation component without \
+                     a uuid cannot be renamed)"
+                )));
+            };
+            if renames.insert(old.clone(), new_name.to_string()).is_some() {
+                return Err(CoreError::ParseError(format!(
+                    "MANIFEST-013: manifest extensions.components[{idx}] renames component \
+                     '{old}' a second time"
+                )));
+            }
+        }
+        // The end state: every foundation name not being renamed, the new names, and the
+        // names the manifest's own component entries add or replace.
+        let mut taken: HashSet<&str> = self
+            .components
+            .iter()
+            .filter(|c| !renames.contains_key(&c.name))
+            .map(|c| c.name.as_str())
+            .collect();
+        for entry in manifest
+            .get("extensions")
+            .and_then(|e| e.get("components"))
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter(|e| e.get("op").and_then(Value::as_str) != Some("rename"))
+        {
+            if let Some(n) = entry.get("name").and_then(Value::as_str) {
+                taken.insert(n);
+            }
+        }
+        for (idx, entry) in &entries {
+            let new_name = entry
+                .get("name")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            let uuid = entry
+                .get("uuid")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            let old = self.component_by_uuid(uuid).map(|c| c.name.as_str());
+            if old == Some(new_name) {
+                continue;
+            }
+            if !taken.insert(new_name) {
+                return Err(CoreError::ParseError(format!(
+                    "MANIFEST-013: manifest extensions.components[{idx}] renames {} to \
+                     '{new_name}', a name another component already has",
+                    old.map_or_else(String::new, |o| format!("'{o}'"))
+                )));
+            }
+        }
+        renames.retain(|old, new| old != new);
+        if renames.is_empty() {
+            return Ok(());
+        }
+
+        let rename_str = |v: &mut Value| {
+            if let Some(new) = v.as_str().and_then(|s| renames.get(s)) {
+                *v = Value::String(new.clone());
+            }
+        };
+        let rename_field = |obj: &mut Value, key: &str| {
+            if let Some(v) = obj.get_mut(key) {
+                rename_str(v);
+            }
+        };
+        for c in &mut self.components {
+            if let Some(new) = renames.get(&c.name) {
+                c.name = new.clone();
+                c.layer = Layer::Platform;
+                rename_field(&mut c.raw, "name");
+            }
+            for part in c
+                .raw
+                .get_mut("anatomy")
+                .and_then(Value::as_array_mut)
+                .into_iter()
+                .flatten()
+            {
+                rename_field(part, "component");
+            }
+            for slot in c
+                .raw
+                .get_mut("slots")
+                .and_then(Value::as_array_mut)
+                .into_iter()
+                .flatten()
+            {
+                for demo in slot
+                    .get_mut("demo")
+                    .and_then(Value::as_array_mut)
+                    .into_iter()
+                    .flatten()
+                {
+                    rename_field(demo, "component");
+                }
+                for accepted in slot
+                    .get_mut("accepts")
+                    .and_then(Value::as_array_mut)
+                    .into_iter()
+                    .flatten()
+                {
+                    rename_str(accepted);
+                }
+            }
+        }
+        for v in &mut self.visuals {
+            if let Some(new) = renames.get(&v.component) {
+                v.component = new.clone();
+            }
+            rename_field(&mut v.raw, "component");
+        }
+        for b in &mut self.behaviors {
+            if let Some(new) = renames.get(&b.component) {
+                b.component = new.clone();
+            }
+            rename_field(&mut b.raw, "component");
+            // A group's `collection.item` names the component its items are.
+            if let Some(item) = b.raw.get_mut("collection").and_then(|c| c.get_mut("item")) {
+                rename_str(item);
+            }
+            for composed in b
+                .raw
+                .get_mut("composes")
+                .and_then(Value::as_object_mut)
+                .into_iter()
+                .flat_map(|m| m.values_mut())
+            {
+                rename_field(composed, "component");
+            }
+        }
+        // `legacyKey` is left alone on purpose: a pinned legacy key keeps its value.
+        for r in &mut self.relationships {
+            if let Some(scope) = r.raw.get_mut("scope") {
+                rename_field(scope, "component");
+            }
+        }
+        let touched: Vec<String> = self
+            .tokens
+            .iter()
+            .filter(|(_, t)| {
+                t.raw
+                    .get("name")
+                    .and_then(|n| n.get("component"))
+                    .and_then(Value::as_str)
+                    .is_some_and(|c| renames.contains_key(c))
+            })
+            .map(|(k, _)| k.clone())
+            .collect();
+        for key in touched {
+            let Some(mut rec) = self.tokens.remove(&key) else {
+                continue;
+            };
+            let old_legacy = rec
+                .raw
+                .get("name")
+                .and_then(|n| extract_legacy_key_in(self.registry(), n));
+            if let Some(name) = rec.raw.get_mut("name") {
+                rename_field(name, "component");
+            }
+            let mut new_key = key;
+            if old_legacy.as_deref() == Some(new_key.as_str()) {
+                if let Some(k) = rec
+                    .raw
+                    .get("name")
+                    .and_then(|n| extract_legacy_key_in(self.registry(), n))
+                {
+                    if !self.tokens.contains_key(&k) {
+                        new_key = k;
+                    }
+                }
+            }
+            rec.name.clone_from(&new_key);
+            self.tokens.insert(new_key, rec);
+        }
+        self.rebuild_uuid_index();
+        self.rebuild_legacy_name_index();
+        self.reindex_relationship_tokens();
+        Ok(())
+    }
+
+    /// The mode set whose `uuid` is `uuid`, if any (the uuid lives on [`Self::identity`]).
+    pub fn mode_set_by_uuid(&self, uuid: &str) -> Option<&ModeSetRecord> {
+        let name = self.identity.mode_set_name_by_uuid(uuid)?;
+        self.mode_sets.iter().find(|m| m.name == name)
+    }
+
+    /// Step 1b of [`Self::apply_platform_manifest`]: apply every `extensions.modeSets` entry with
+    /// `"op": "rename"` (`MANIFEST-013`). An entry names a mode set of the graph by `uuid` and
+    /// gives its new `name`; every place the old name is a key follows: the set record, the
+    /// identity side, each token's `name` object key, each relationship's `scope.options` key and
+    /// each platform extension's `extends`. Returns `old -> new`, which the caller applies to
+    /// the manifest's `modeSetRestrictions` keys. Other `modeSets` ops on the same set name it
+    /// by its new name.
+    ///
+    /// The foundation mode sets `colorScheme`, `scale` and `contrast` are refused: legacy
+    /// output, routing and the reserved-key checks name them. A graph with no mode sets (the
+    /// wasm Dataset) skips the pass. An unknown uuid, a new name another mode set has, or two
+    /// entries for one set is a [`CoreError::ParseError`] naming `MANIFEST-013`.
+    fn apply_mode_set_renames(
+        &mut self,
+        manifest: &Value,
+    ) -> Result<HashMap<String, String>, CoreError> {
+        const FOUNDATION: &[&str] = &["colorScheme", "scale", "contrast"];
+        let entries: Vec<(usize, &Value)> = manifest
+            .get("extensions")
+            .and_then(|e| e.get("modeSets"))
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .enumerate()
+            .filter(|(_, e)| e.get("op").and_then(Value::as_str) == Some("rename"))
+            .collect();
+        let mut renames: HashMap<String, String> = HashMap::new();
+        if entries.is_empty() || self.mode_sets.is_empty() {
+            return Ok(renames);
+        }
+        for (idx, entry) in &entries {
+            let (Some(uuid), Some(new_name)) = (
+                entry.get("uuid").and_then(Value::as_str),
+                entry.get("name").and_then(Value::as_str),
+            ) else {
+                return Err(CoreError::ParseError(format!(
+                    "MANIFEST-013: manifest extensions.modeSets[{idx}] rename needs a uuid and a name"
+                )));
+            };
+            let Some(old) = self.mode_set_by_uuid(uuid).map(|m| m.name.clone()) else {
+                return Err(CoreError::ParseError(format!(
+                    "MANIFEST-013: manifest extensions.modeSets[{idx}] renames uuid {uuid}, \
+                     but no mode set has that uuid (a mode set without a uuid cannot be renamed)"
+                )));
+            };
+            if FOUNDATION.contains(&old.as_str()) {
+                return Err(CoreError::ParseError(format!(
+                    "MANIFEST-013: manifest extensions.modeSets[{idx}] renames the foundation \
+                     mode set '{old}'; colorScheme, scale and contrast cannot be renamed"
+                )));
+            }
+            if renames.insert(old.clone(), new_name.to_string()).is_some() {
+                return Err(CoreError::ParseError(format!(
+                    "MANIFEST-013: manifest extensions.modeSets[{idx}] renames mode set \
+                     '{old}' a second time"
+                )));
+            }
+        }
+        let mut taken: HashSet<&str> = self
+            .mode_sets
+            .iter()
+            .filter(|m| !renames.contains_key(&m.name))
+            .map(|m| m.name.as_str())
+            .collect();
+        for e in manifest
+            .get("extensions")
+            .and_then(|e| e.get("modeSets"))
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter(|e| e.get("op").is_none_or(|o| o.as_str() == Some("replace")))
+        {
+            if let Some(n) = e.get("name").and_then(Value::as_str) {
+                taken.insert(n);
+            }
+        }
+        for (idx, entry) in &entries {
+            let new_name = entry
+                .get("name")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            let uuid = entry
+                .get("uuid")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            let old = self.mode_set_by_uuid(uuid).map(|m| m.name.as_str());
+            if old == Some(new_name) {
+                continue;
+            }
+            if !taken.insert(new_name) {
+                return Err(CoreError::ParseError(format!(
+                    "MANIFEST-013: manifest extensions.modeSets[{idx}] renames {} to \
+                     '{new_name}', a name another mode set already has",
+                    old.map_or_else(String::new, |o| format!("'{o}'"))
+                )));
+            }
+            // A name-object key a token already uses for something else.
+            if crate::validate::rules::spec040::RESERVED.contains(&new_name)
+                || matches!(new_name, "value" | "legacyKey" | "$ref")
+                || self.fields.iter().any(|f| f.name == new_name)
+            {
+                return Err(CoreError::ParseError(format!(
+                    "MANIFEST-013: manifest extensions.modeSets[{idx}] renames {} to \
+                     '{new_name}', a name-object key that is reserved or a field name",
+                    old.map_or_else(String::new, |o| format!("'{o}'"))
+                )));
+            }
+        }
+        renames.retain(|old, new| old != new);
+        if renames.is_empty() {
+            return Ok(renames);
+        }
+
+        for m in &mut self.mode_sets {
+            if let Some(new) = renames.get(&m.name) {
+                m.name.clone_from(new);
+            }
+        }
+        self.identity.rename_mode_sets(&renames);
+        // All keys move at once (a swap or a chain is fine); landing on a key the object already
+        // holds would overwrite data, so that is refused.
+        let rekey = |v: &mut Value, at: &str| -> Result<(), CoreError> {
+            let Some(obj) = v.as_object_mut() else {
+                return Ok(());
+            };
+            if !obj.keys().any(|k| renames.contains_key(k)) {
+                return Ok(());
+            }
+            let old_obj = std::mem::take(obj);
+            let mut out = serde_json::Map::new();
+            for (k, val) in old_obj {
+                let k = renames.get(&k).cloned().unwrap_or(k);
+                if out.insert(k.clone(), val).is_some() {
+                    return Err(CoreError::ParseError(format!(
+                        "MANIFEST-013: a mode-set rename makes {at} hold the key '{k}' twice"
+                    )));
+                }
+            }
+            *obj = out;
+            Ok(())
+        };
+        for (key, rec) in &mut self.tokens {
+            if let Some(name) = rec.raw.get_mut("name") {
+                rekey(name, &format!("token '{key}'"))?;
+            }
+        }
+        for r in &mut self.relationships {
+            if let Some(options) = r.raw.get_mut("scope").and_then(|s| s.get_mut("options")) {
+                let at = format!(
+                    "relationship {}",
+                    r.uuid.as_deref().unwrap_or("without a uuid")
+                );
+                rekey(options, &at)?;
+            }
+        }
+        for rec in &mut self.platform_extensions {
+            if let Some(new) = renames.get(&rec.extends) {
+                rec.extends.clone_from(new);
+            }
+            if let Some(v) = rec.raw.get_mut("extends") {
+                if let Some(new) = v.as_str().and_then(|s| renames.get(s)) {
+                    *v = Value::String(new.clone());
+                }
+            }
+        }
+        self.rebuild_uuid_index();
+        self.rebuild_legacy_name_index();
+        self.reindex_relationship_tokens();
+        Ok(renames)
     }
 
     /// The foundation token whose `uuid` is `uuid`, if any.

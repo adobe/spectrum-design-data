@@ -393,3 +393,129 @@ fn replacing_a_real_foundation_field_with_op_replace_is_silent() {
     run(dir.path(), &["platform", "doctor"])
         .stdout(predicates::str::contains("MANIFEST-016").not());
 }
+
+const ACTION_BUTTON_UUID: &str = "53312f10-12fd-4d95-a70d-28a010d53474";
+
+fn renaming_action_button(name: &str, uuid: &str) -> Value {
+    json!({"op": "rename", "uuid": uuid, "name": name, "basis": {"name": "action-button"}})
+}
+
+#[test]
+fn a_component_rename_is_valid_and_doctor_is_clean() {
+    let dir = project(
+        json!({}),
+        &[(
+            "extensions/components/action-button.json",
+            renaming_action_button("studio-action-button", ACTION_BUTTON_UUID),
+        )],
+    );
+    run(dir.path(), &["validate-manifest"])
+        .success()
+        .stderr(predicates::str::contains("MANIFEST-01").not());
+    run(dir.path(), &["platform", "doctor"]).stdout(contains("ok   canonical"));
+}
+
+#[test]
+fn a_component_rename_that_cannot_apply_is_manifest_013() {
+    for (name, uuid, needle) in [
+        (
+            "button",
+            ACTION_BUTTON_UUID,
+            "a name another component already has",
+        ),
+        (
+            "studio-action-button",
+            "00000000-0000-4000-8000-000000000000",
+            "no foundation component has that uuid",
+        ),
+    ] {
+        let dir = project(
+            json!({}),
+            &[(
+                "extensions/components/action-button.json",
+                renaming_action_button(name, uuid),
+            )],
+        );
+        run(dir.path(), &["validate-manifest"])
+            .failure()
+            .stderr(contains("MANIFEST-013"))
+            .stderr(contains(needle));
+        run(dir.path(), &["platform", "doctor"])
+            .failure()
+            .stdout(contains("MANIFEST-013"));
+    }
+}
+
+#[test]
+fn a_component_rename_plus_a_replace_is_manifest_012() {
+    let dir = project(
+        json!({}),
+        &[
+            (
+                "extensions/components/a-rename.json",
+                renaming_action_button("studio-action-button", ACTION_BUTTON_UUID),
+            ),
+            (
+                "extensions/components/b-replace.json",
+                replacing_action_button(Some("replace")),
+            ),
+        ],
+    );
+    run(dir.path(), &["validate-manifest"])
+        .success()
+        .stderr(contains("MANIFEST-012 (validate-manifest)"));
+    run(dir.path(), &["platform", "doctor"]).stdout(contains("MANIFEST-012"));
+}
+
+#[test]
+fn a_redundant_or_drifted_component_rename_warns() {
+    let redundant = project(
+        json!({}),
+        &[(
+            "extensions/components/action-button.json",
+            renaming_action_button("action-button", ACTION_BUTTON_UUID),
+        )],
+    );
+    run(redundant.path(), &["validate-manifest"])
+        .success()
+        .stderr(contains("MANIFEST-010 (validate-manifest)"));
+    let mut drifted = renaming_action_button("studio-action-button", ACTION_BUTTON_UUID);
+    drifted["basis"] = json!({"name": "old-action-button"});
+    let dir = project(
+        json!({}),
+        &[("extensions/components/action-button.json", drifted)],
+    );
+    run(dir.path(), &["validate-manifest"])
+        .success()
+        .stderr(contains("MANIFEST-011 (validate-manifest)"));
+}
+
+/// `colorScheme`, `scale` and `contrast` are named by legacy output and routing: a platform
+/// cannot rename them.
+#[test]
+fn renaming_a_foundation_mode_set_is_manifest_013() {
+    for (uuid, name, old) in [
+        (
+            "b611028c-2f56-4ffd-9a56-38eefb60673d",
+            "colorMode",
+            "colorScheme",
+        ),
+        ("691d0ded-f4f3-4b3c-a32c-d402518d9180", "size", "scale"),
+        ("cdd94e2e-dc48-4819-839a-b52a1ef737b0", "level", "contrast"),
+    ] {
+        let dir = project(
+            json!({}),
+            &[(
+                "extensions/mode-sets/rename.json",
+                json!({"op": "rename", "uuid": uuid, "name": name, "basis": {"name": old}}),
+            )],
+        );
+        run(dir.path(), &["validate-manifest"])
+            .failure()
+            .stderr(contains("MANIFEST-013"))
+            .stderr(contains("cannot be renamed"));
+        run(dir.path(), &["platform", "doctor"])
+            .failure()
+            .stdout(contains("MANIFEST-013"));
+    }
+}

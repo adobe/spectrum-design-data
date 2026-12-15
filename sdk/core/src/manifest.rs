@@ -568,7 +568,9 @@ fn build_extensions_value(
         }
         let schema = schema_dir.join(schema_file);
         // `components/` and `fields/` entries may say `op: replace` (MANIFEST-016).
-        let validation = if matches!(*dir_name, "components" | "fields") {
+        let validation = if *dir_name == "components" {
+            FragmentValidation::ComponentItem(&schema)
+        } else if *dir_name == "fields" {
             FragmentValidation::ReplaceableItem(&schema)
         } else {
             FragmentValidation::Item(&schema)
@@ -731,6 +733,10 @@ enum FragmentValidation<'a> {
     /// `components/` and `fields/`: as [`Self::Item`], and an entry may carry `"op": "replace"`
     /// (MANIFEST-016), which belongs to the entry and is dropped before the record is validated.
     ReplaceableItem(&'a Path),
+    /// `components/`: as [`Self::ReplaceableItem`], and an entry may instead be an
+    /// `"op": "rename"` entry (MANIFEST-013), which names no full component: it is checked by
+    /// [`check_rename_entry`] and not against the component schema.
+    ComponentItem(&'a Path),
     /// `relationships/`: each flattened entry *without* an `"op"` key (a plain
     /// add) is validated against `relationship.schema.json`. Entries with `"op"`
     /// (override/remove) have no schema of their own — `relationship.schema.json`
@@ -790,7 +796,16 @@ fn load_and_concat(
             }
             FragmentValidation::ReplaceableItem(schema) => {
                 for item in &items {
-                    check_fragment(f, &without_replace_op(f, item)?, schema)?;
+                    check_fragment(f, &without_replace_op(f, item, "")?, schema)?;
+                }
+            }
+            FragmentValidation::ComponentItem(schema) => {
+                for item in &items {
+                    if item.get("op").and_then(Value::as_str) == Some("rename") {
+                        check_rename_entry(f, item, "component")?;
+                    } else {
+                        check_fragment(f, &without_replace_op(f, item, " or \"rename\"")?, schema)?;
+                    }
                 }
             }
             FragmentValidation::RelationshipAdds(schema) => {
@@ -813,7 +828,9 @@ fn load_and_concat(
                         .get("op")
                         .is_none_or(|op| op.as_str() == Some("replace"))
                     {
-                        check_fragment(f, &without_replace_op(f, item)?, schema)?;
+                        check_fragment(f, &without_replace_op(f, item, "")?, schema)?;
+                    } else if item.get("op").and_then(Value::as_str) == Some("rename") {
+                        check_rename_entry(f, item, "mode set")?;
                     }
                 }
             }
@@ -825,17 +842,79 @@ fn load_and_concat(
     Ok(out)
 }
 
+/// An `op: "rename"` component entry holds the foundation component's `uuid`, the new `name`, and
+/// optionally `basis` (`{ "name": <old name> }`) and `reason`: no other field, as the record keeps
+/// every other field it has. Anything else is an error naming the file.
+fn check_rename_entry(file: &Path, entry: &Value, kind: &str) -> Result<(), CoreError> {
+    let bad = |why: String| {
+        CoreError::ParseError(format!(
+            "extension fragment {} failed validation (op rename): {why}",
+            file.display()
+        ))
+    };
+    let Some(obj) = entry.as_object() else {
+        return Err(bad("an entry must be an object".into()));
+    };
+    if let Some(extra) = obj
+        .keys()
+        .find(|k| !matches!(k.as_str(), "op" | "uuid" | "name" | "basis" | "reason"))
+    {
+        return Err(bad(format!(
+            "unexpected field \"{extra}\"; a rename entry holds uuid, name, basis and reason"
+        )));
+    }
+    if obj
+        .get("uuid")
+        .and_then(Value::as_str)
+        .is_none_or(str::is_empty)
+    {
+        return Err(bad(format!(
+            "\"uuid\" (the foundation {kind}'s uuid) is required"
+        )));
+    }
+    let component = kind == "component";
+    let valid_name = |n: &str| {
+        let mut chars = n.chars();
+        if component {
+            chars.next().is_some_and(|c| c.is_ascii_lowercase())
+                && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+        } else {
+            chars.next().is_some_and(|c| c.is_ascii_alphabetic())
+                && chars.all(|c| c.is_ascii_alphanumeric())
+        }
+    };
+    if !obj
+        .get("name")
+        .and_then(Value::as_str)
+        .is_some_and(valid_name)
+    {
+        return Err(bad(format!(
+            "\"name\" (the new name) is required and must match {}",
+            if component {
+                "^[a-z][a-z0-9-]*$"
+            } else {
+                "^[a-zA-Z][a-zA-Z0-9]*$"
+            }
+        )));
+    }
+    let (_, errors) = without_entry_notes(entry);
+    if !errors.is_empty() {
+        return Err(bad(errors.join("; ")));
+    }
+    Ok(())
+}
+
 /// `op: "replace"` marks an `extensions/` entry as replacing a foundation record of the same name
 /// (MANIFEST-016). It belongs to the entry, not to the record, so it is dropped before the record
 /// is validated against the foundation schema. Any other `op` on a component or field is an error
 /// here; a mode-set `op` that is not `replace` never reaches this function.
-fn without_replace_op(file: &Path, value: &Value) -> Result<Value, CoreError> {
+fn without_replace_op(file: &Path, value: &Value, also: &str) -> Result<Value, CoreError> {
     let mut v = value.clone();
     if let Some(o) = v.as_object_mut() {
         if let Some(op) = o.remove("op") {
             if op.as_str() != Some("replace") {
                 return Err(CoreError::ParseError(format!(
-                    "extension fragment {}: \"op\" must be \"replace\" ({op})",
+                    "extension fragment {}: \"op\" must be \"replace\"{also} ({op})",
                     file.display()
                 )));
             }
@@ -1276,7 +1355,9 @@ pub fn shadowed_artifacts(foundation: &TokenGraph, manifest: &Value) -> Vec<Shad
     let fields: Vec<&String> = foundation.fields.iter().map(|f| &f.name).collect();
     let mode_sets: Vec<&String> = foundation.mode_sets.iter().map(|m| &m.name).collect();
     let guidelines: Vec<&String> = foundation.guidelines.iter().map(|g| &g.name).collect();
-    for e in entries(manifest, "components") {
+    for e in entries(manifest, "components")
+        .filter(|e| e.get("op").and_then(Value::as_str) != Some("rename"))
+    {
         check(
             "components",
             e.get("name").and_then(Value::as_str),
@@ -1955,7 +2036,7 @@ mod tests {
     #[test]
     fn an_op_other_than_replace_on_a_component_or_field_is_rejected() {
         for (dir_name, file, mut body) in replace_entries().into_iter().take(2) {
-            body["op"] = json!("rename");
+            body["op"] = json!("remove");
             let dir = tempfile::tempdir().unwrap();
             let manifest_path =
                 write_manifest_with_extensions(dir.path(), json!({}), &[(dir_name, file, body)]);
