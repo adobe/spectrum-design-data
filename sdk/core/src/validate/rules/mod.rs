@@ -46,7 +46,7 @@ mod spec036;
 mod spec037;
 mod spec038;
 mod spec039;
-mod spec040;
+pub(crate) mod spec040;
 mod spec041;
 mod spec042;
 mod spec043;

@@ -1156,6 +1156,7 @@ impl TokenGraph {
         // 1b. extensions.components `op: rename` — one pass over the applied graph, before any
         // override reads a token by name.
         self.apply_component_renames(manifest)?;
+        let mode_set_renames = self.apply_mode_set_renames(manifest)?;
 
         // 2. overrides — typed, Platform layer, type-preserving.
         let mut unmatched_overrides: Vec<UnmatchedOverride> = Vec::new();
@@ -1346,6 +1347,21 @@ impl TokenGraph {
             .and_then(|v| v.as_object())
         {
             for (ms_name, restr) in obj {
+                // An old name is read as the new one, unless it is itself some set's new name
+                // (a swap), where it already means the new set.
+                let reads_old = !mode_set_renames.values().any(|n| n == ms_name);
+                if let Some(new) = mode_set_renames.get(ms_name).filter(|_| reads_old) {
+                    if obj.contains_key(new) {
+                        return Err(CoreError::ParseError(format!(
+                            "MANIFEST-013: manifest modeSetRestrictions names the renamed mode set \
+                             both as '{ms_name}' and '{new}'; keep one"
+                        )));
+                    }
+                }
+                let ms_name = mode_set_renames
+                    .get(ms_name)
+                    .filter(|_| reads_old)
+                    .unwrap_or(ms_name);
                 if let Some(allowed) = restr.get("allowed").and_then(|v| v.as_array()) {
                     let modes: Vec<String> = allowed
                         .iter()
@@ -1608,6 +1624,10 @@ impl TokenGraph {
             .and_then(|v| v.as_array())
         {
             for entry in entries {
+                // A rename was applied in step 1b.
+                if entry.get("op").and_then(Value::as_str) == Some("rename") {
+                    continue;
+                }
                 // An "op" key present but not a string (e.g. a number or bool) must
                 // not silently fall through to the plain-add path below — that would
                 // treat a malformed op entry as an untargeted add and drop it via the
@@ -1816,7 +1836,7 @@ impl TokenGraph {
                     Some(other) => {
                         return Err(CoreError::ParseError(format!(
                             "platform manifest extensions.modeSets entry has unknown op \
-                             \"{other}\" (expected \"replace\", \"addMode\", \"removeMode\", \
+                             \"{other}\" (expected \"replace\", \"rename\", \"addMode\", \"removeMode\", \
                              \"setDefault\", or \"remove\", or omit \"op\" to add/replace the whole set)"
                         )));
                     }
@@ -2349,6 +2369,183 @@ impl TokenGraph {
         self.rebuild_legacy_name_index();
         self.reindex_relationship_tokens();
         Ok(())
+    }
+
+    /// The mode set whose `uuid` is `uuid`, if any (the uuid lives on [`Self::identity`]).
+    pub fn mode_set_by_uuid(&self, uuid: &str) -> Option<&ModeSetRecord> {
+        let name = self.identity.mode_set_name_by_uuid(uuid)?;
+        self.mode_sets.iter().find(|m| m.name == name)
+    }
+
+    /// Step 1b of [`Self::apply_platform_manifest`]: apply every `extensions.modeSets` entry with
+    /// `"op": "rename"` (`MANIFEST-013`). An entry names a mode set of the graph by `uuid` and
+    /// gives its new `name`; every place the old name is a key follows: the set record, the
+    /// identity side, each token's `name` object key, each relationship's `scope.options` key and
+    /// each platform extension's `extends`. Returns `old -> new`, which the caller applies to
+    /// the manifest's `modeSetRestrictions` keys. Other `modeSets` ops on the same set name it
+    /// by its new name.
+    ///
+    /// The foundation mode sets `colorScheme`, `scale` and `contrast` are refused: legacy
+    /// output, routing and the reserved-key checks name them. A graph with no mode sets (the
+    /// wasm Dataset) skips the pass. An unknown uuid, a new name another mode set has, or two
+    /// entries for one set is a [`CoreError::ParseError`] naming `MANIFEST-013`.
+    fn apply_mode_set_renames(
+        &mut self,
+        manifest: &Value,
+    ) -> Result<HashMap<String, String>, CoreError> {
+        const FOUNDATION: &[&str] = &["colorScheme", "scale", "contrast"];
+        let entries: Vec<(usize, &Value)> = manifest
+            .get("extensions")
+            .and_then(|e| e.get("modeSets"))
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .enumerate()
+            .filter(|(_, e)| e.get("op").and_then(Value::as_str) == Some("rename"))
+            .collect();
+        let mut renames: HashMap<String, String> = HashMap::new();
+        if entries.is_empty() || self.mode_sets.is_empty() {
+            return Ok(renames);
+        }
+        for (idx, entry) in &entries {
+            let (Some(uuid), Some(new_name)) = (
+                entry.get("uuid").and_then(Value::as_str),
+                entry.get("name").and_then(Value::as_str),
+            ) else {
+                return Err(CoreError::ParseError(format!(
+                    "MANIFEST-013: manifest extensions.modeSets[{idx}] rename needs a uuid and a name"
+                )));
+            };
+            let Some(old) = self.mode_set_by_uuid(uuid).map(|m| m.name.clone()) else {
+                return Err(CoreError::ParseError(format!(
+                    "MANIFEST-013: manifest extensions.modeSets[{idx}] renames uuid {uuid}, \
+                     but no mode set has that uuid (a mode set without a uuid cannot be renamed)"
+                )));
+            };
+            if FOUNDATION.contains(&old.as_str()) {
+                return Err(CoreError::ParseError(format!(
+                    "MANIFEST-013: manifest extensions.modeSets[{idx}] renames the foundation \
+                     mode set '{old}'; colorScheme, scale and contrast cannot be renamed"
+                )));
+            }
+            if renames.insert(old.clone(), new_name.to_string()).is_some() {
+                return Err(CoreError::ParseError(format!(
+                    "MANIFEST-013: manifest extensions.modeSets[{idx}] renames mode set \
+                     '{old}' a second time"
+                )));
+            }
+        }
+        let mut taken: HashSet<&str> = self
+            .mode_sets
+            .iter()
+            .filter(|m| !renames.contains_key(&m.name))
+            .map(|m| m.name.as_str())
+            .collect();
+        for e in manifest
+            .get("extensions")
+            .and_then(|e| e.get("modeSets"))
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter(|e| e.get("op").is_none_or(|o| o.as_str() == Some("replace")))
+        {
+            if let Some(n) = e.get("name").and_then(Value::as_str) {
+                taken.insert(n);
+            }
+        }
+        for (idx, entry) in &entries {
+            let new_name = entry
+                .get("name")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            let uuid = entry
+                .get("uuid")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            let old = self.mode_set_by_uuid(uuid).map(|m| m.name.as_str());
+            if old == Some(new_name) {
+                continue;
+            }
+            if !taken.insert(new_name) {
+                return Err(CoreError::ParseError(format!(
+                    "MANIFEST-013: manifest extensions.modeSets[{idx}] renames {} to \
+                     '{new_name}', a name another mode set already has",
+                    old.map_or_else(String::new, |o| format!("'{o}'"))
+                )));
+            }
+            // A name-object key a token already uses for something else.
+            if crate::validate::rules::spec040::RESERVED.contains(&new_name)
+                || matches!(new_name, "value" | "legacyKey" | "$ref")
+                || self.fields.iter().any(|f| f.name == new_name)
+            {
+                return Err(CoreError::ParseError(format!(
+                    "MANIFEST-013: manifest extensions.modeSets[{idx}] renames {} to \
+                     '{new_name}', a name-object key that is reserved or a field name",
+                    old.map_or_else(String::new, |o| format!("'{o}'"))
+                )));
+            }
+        }
+        renames.retain(|old, new| old != new);
+        if renames.is_empty() {
+            return Ok(renames);
+        }
+
+        for m in &mut self.mode_sets {
+            if let Some(new) = renames.get(&m.name) {
+                m.name.clone_from(new);
+            }
+        }
+        self.identity.rename_mode_sets(&renames);
+        // All keys move at once (a swap or a chain is fine); landing on a key the object already
+        // holds would overwrite data, so that is refused.
+        let rekey = |v: &mut Value, at: &str| -> Result<(), CoreError> {
+            let Some(obj) = v.as_object_mut() else {
+                return Ok(());
+            };
+            if !obj.keys().any(|k| renames.contains_key(k)) {
+                return Ok(());
+            }
+            let old_obj = std::mem::take(obj);
+            let mut out = serde_json::Map::new();
+            for (k, val) in old_obj {
+                let k = renames.get(&k).cloned().unwrap_or(k);
+                if out.insert(k.clone(), val).is_some() {
+                    return Err(CoreError::ParseError(format!(
+                        "MANIFEST-013: a mode-set rename makes {at} hold the key '{k}' twice"
+                    )));
+                }
+            }
+            *obj = out;
+            Ok(())
+        };
+        for (key, rec) in &mut self.tokens {
+            if let Some(name) = rec.raw.get_mut("name") {
+                rekey(name, &format!("token '{key}'"))?;
+            }
+        }
+        for r in &mut self.relationships {
+            if let Some(options) = r.raw.get_mut("scope").and_then(|s| s.get_mut("options")) {
+                let at = format!(
+                    "relationship {}",
+                    r.uuid.as_deref().unwrap_or("without a uuid")
+                );
+                rekey(options, &at)?;
+            }
+        }
+        for rec in &mut self.platform_extensions {
+            if let Some(new) = renames.get(&rec.extends) {
+                rec.extends.clone_from(new);
+            }
+            if let Some(v) = rec.raw.get_mut("extends") {
+                if let Some(new) = v.as_str().and_then(|s| renames.get(s)) {
+                    *v = Value::String(new.clone());
+                }
+            }
+        }
+        self.rebuild_uuid_index();
+        self.rebuild_legacy_name_index();
+        self.reindex_relationship_tokens();
+        Ok(renames)
     }
 
     /// The foundation token whose `uuid` is `uuid`, if any.

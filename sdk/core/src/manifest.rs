@@ -802,7 +802,7 @@ fn load_and_concat(
             FragmentValidation::ComponentItem(schema) => {
                 for item in &items {
                     if item.get("op").and_then(Value::as_str) == Some("rename") {
-                        check_rename_entry(f, item)?;
+                        check_rename_entry(f, item, "component")?;
                     } else {
                         check_fragment(f, &without_replace_op(f, item, " or \"rename\"")?, schema)?;
                     }
@@ -829,6 +829,8 @@ fn load_and_concat(
                         .is_none_or(|op| op.as_str() == Some("replace"))
                     {
                         check_fragment(f, &without_replace_op(f, item, "")?, schema)?;
+                    } else if item.get("op").and_then(Value::as_str) == Some("rename") {
+                        check_rename_entry(f, item, "mode set")?;
                     }
                 }
             }
@@ -843,7 +845,7 @@ fn load_and_concat(
 /// An `op: "rename"` component entry holds the foundation component's `uuid`, the new `name`, and
 /// optionally `basis` (`{ "name": <old name> }`) and `reason`: no other field, as the record keeps
 /// every other field it has. Anything else is an error naming the file.
-fn check_rename_entry(file: &Path, entry: &Value) -> Result<(), CoreError> {
+fn check_rename_entry(file: &Path, entry: &Value, kind: &str) -> Result<(), CoreError> {
     let bad = |why: String| {
         CoreError::ParseError(format!(
             "extension fragment {} failed validation (op rename): {why}",
@@ -866,23 +868,34 @@ fn check_rename_entry(file: &Path, entry: &Value) -> Result<(), CoreError> {
         .and_then(Value::as_str)
         .is_none_or(str::is_empty)
     {
-        return Err(bad(
-            "\"uuid\" (the foundation component's uuid) is required".into(),
-        ));
+        return Err(bad(format!(
+            "\"uuid\" (the foundation {kind}'s uuid) is required"
+        )));
     }
+    let component = kind == "component";
     let valid_name = |n: &str| {
         let mut chars = n.chars();
-        chars.next().is_some_and(|c| c.is_ascii_lowercase())
-            && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+        if component {
+            chars.next().is_some_and(|c| c.is_ascii_lowercase())
+                && chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+        } else {
+            chars.next().is_some_and(|c| c.is_ascii_alphabetic())
+                && chars.all(|c| c.is_ascii_alphanumeric())
+        }
     };
     if !obj
         .get("name")
         .and_then(Value::as_str)
         .is_some_and(valid_name)
     {
-        return Err(bad(
-            "\"name\" (the new name) is required and must match ^[a-z][a-z0-9-]*$".into(),
-        ));
+        return Err(bad(format!(
+            "\"name\" (the new name) is required and must match {}",
+            if component {
+                "^[a-z][a-z0-9-]*$"
+            } else {
+                "^[a-zA-Z][a-zA-Z0-9]*$"
+            }
+        )));
     }
     let (_, errors) = without_entry_notes(entry);
     if !errors.is_empty() {
