@@ -34,6 +34,7 @@ pub mod image;
 pub mod legacy;
 pub mod manifest;
 pub mod migrate;
+pub mod move_plan;
 pub mod naming;
 pub mod platform_diff;
 pub mod platform_impact;
