@@ -15,6 +15,13 @@ import {
   assessmentGitWatchPaths,
   attachReferenceAssessment,
 } from "./design-data-assessment";
+import { STUDIO_MANIFEST_PATH } from "../src/features/design-data/manifestComparison";
+
+export const studioManifestFile = resolve(
+  appRoot,
+  "../..",
+  STUDIO_MANIFEST_PATH,
+);
 
 export const analysisWatchEvents = [
   "change",
@@ -67,6 +74,8 @@ export function designDataAnalysisPlugin(): Plugin {
       const documents = [
         resolve(appRoot, "docs/design-data-target-contract.md"),
         resolve(appRoot, "docs/design-data-pr-1454-review.md"),
+        studioManifestFile,
+        resolve(appRoot, "data/intentional-divergence.json"),
       ];
       let cached: Promise<AnalysisInput> | undefined;
       let revision = 0;
@@ -141,6 +150,30 @@ export function designDataAnalysisPlugin(): Plugin {
           server.watcher.off(event, invalidate);
         }
       });
+      server.middlewares.use(
+        "/__design-data/studio-manifest",
+        async (request, response) => {
+          if (
+            request.method !== "GET" ||
+            (request.url !== "/" && request.url !== "")
+          ) {
+            response.statusCode = 400;
+            response.end("Only the Studio manifest endpoint is available.");
+            return;
+          }
+          try {
+            const text = await readFile(studioManifestFile, "utf8");
+            response.setHeader("Content-Type", "application/json");
+            response.setHeader("Cache-Control", "no-store");
+            response.end(text);
+          } catch (error) {
+            response.statusCode = 500;
+            response.end(
+              error instanceof Error ? error.message : String(error),
+            );
+          }
+        },
+      );
       server.middlewares.use(
         "/__design-data/reference",
         async (request, response) => {
@@ -244,10 +277,14 @@ export function analysisCodeVersionPlugin(): Plugin {
       return `export default ${JSON.stringify(await analysisCodeVersion())};`;
     },
     configureServer(server) {
-      const invalidate = analysisInputInvalidator(roots, [], () => {
-        const module = server.moduleGraph.getModuleById(id);
-        if (module) server.moduleGraph.invalidateModule(module);
-      });
+      const invalidate = analysisInputInvalidator(
+        roots,
+        [resolve(appRoot, "data/intentional-divergence.json")],
+        () => {
+          const module = server.moduleGraph.getModuleById(id);
+          if (module) server.moduleGraph.invalidateModule(module);
+        },
+      );
       for (const event of analysisWatchEvents)
         server.watcher.on(event, invalidate);
     },
@@ -256,6 +293,7 @@ export function analysisCodeVersionPlugin(): Plugin {
 
 export function packagedAnalysisPlugin(): Plugin {
   const id = "\0virtual:analysis-reference";
+  const manifestId = "\0virtual:studio-manifest";
   let production = false;
   return {
     name: "packaged-analysis-reference",
@@ -264,8 +302,19 @@ export function packagedAnalysisPlugin(): Plugin {
     },
     resolveId(source) {
       if (source === "virtual:analysis-reference") return id;
+      if (source === "virtual:studio-manifest") return manifestId;
     },
     async load(source) {
+      if (source === manifestId) {
+        if (!production)
+          return 'export default "/__design-data/studio-manifest";';
+        const asset = this.emitFile({
+          type: "asset",
+          name: "studio-manifest.json",
+          source: await readFile(studioManifestFile, "utf8"),
+        });
+        return `export default import.meta.ROLLUP_FILE_URL_${asset};`;
+      }
       if (source !== id) return;
       if (!production) return 'export default "/__design-data/reference";';
       const snapshot = await packagedAnalysisReference(

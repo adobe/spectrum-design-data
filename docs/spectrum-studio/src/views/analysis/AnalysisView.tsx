@@ -1,6 +1,6 @@
 // Copyright 2026 Adobe. All rights reserved.
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { useAtomValueRawSync } from "jotai";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useAtom, useAtomValueRawSync } from "jotai";
 import {
   ActionButton,
   Badge,
@@ -33,25 +33,16 @@ import {
   canonicalJson,
   reportMarkdown,
   reportWithFreshness,
-  type AnalysisInput,
   type AnalysisRecord,
   type AnalysisReport,
 } from "../../features/design-data/comparison";
 import { useAnalysisWork } from "../../features/design-data/useAnalysisWork";
-import { loadAnalysisReference } from "../../features/design-data/analysisService";
-import referenceUrl from "virtual:analysis-reference";
 import { gapRegisterLoadIssues } from "../../features/design-data/gaps";
 import type { AnalysisDataset } from "../../features/design-data/analysisWork";
 import { DerivedContentBoundary } from "../../components/DerivedContentBoundary";
-import {
-  isArchitectureAssessment,
-  type AssessmentPlane,
-} from "../../features/design-data/assessment";
+import { type AssessmentPlane } from "../../features/design-data/assessment";
 import { analysisRows, architecturalEvidence } from "./reportRows";
-import {
-  isOutputMetadata,
-  outputEvidence,
-} from "../../features/design-data/materialization";
+import { outputEvidence } from "../../features/design-data/materialization";
 import { dimensionArtifactStateAtom } from "../../features/design-data/dimensionArtifactState";
 import {
   coverageInventoryRecords,
@@ -62,7 +53,9 @@ import "./AnalysisView.css";
 import { AnalysisTokens } from "./AnalysisTokens";
 import { modeCoverageRows } from "./colorOpacityPresentation";
 import { ClassificationReview } from "./ClassificationReview";
-import { unavailableTokenReference } from "../../features/design-data/tokenInventory";
+import { useAnalysisReference } from "../../features/design-data/useAnalysisReference";
+import { comparisonSelectionAtom } from "../../features/design-data/comparisonSelection";
+import ManifestReview from "./ManifestReview";
 
 const noticeTextStyles = style({ color: "neutral-subdued" });
 
@@ -97,18 +90,35 @@ function download(report: AnalysisReport, format: "json" | "md") {
 }
 
 export default function AnalysisView() {
+  const [selection] = useAtom(comparisonSelectionAtom);
+  return selection.source === "manifest" ? (
+    <ManifestReview />
+  ) : (
+    <AuthoringAnalysisView />
+  );
+}
+
+function AuthoringAnalysisView() {
+  const [selection, setSelection] = useAtom(comparisonSelectionAtom);
   const storedArtifacts = useAtomValueRawSync(dimensionArtifactStateAtom);
-  const [dataset, setDataset] = useState<AnalysisDataset>("working");
-  const [view, setView] = useState("overview");
+  const [dataset, setDataset] = useState<AnalysisDataset>(
+    selection.source === "manifest" ? "working" : selection.source,
+  );
+  const [view, setView] = useState(
+    selection.foundation || selection.modes ? "palette" : "overview",
+  );
   const [coverageUnit, setCoverageUnit] = useState<CoverageUnit>("concepts");
   const [coverageGroup, setCoverageGroup] = useState<string>();
   const [coverageOffset, setCoverageOffset] = useState(0);
   const [plane, setPlane] = useState<AssessmentPlane>("generated-output");
-  const [reference, setReference] = useState<AnalysisInput>();
-  const previousReference = useRef<AnalysisInput | undefined>(undefined);
-  const [refresh, setRefresh] = useState(0);
-  const [status, setStatus] = useState("loading");
-  const [error, setError] = useState("");
+  const {
+    reference,
+    comparisonReference,
+    status,
+    error,
+    stale: staleReference,
+    reload,
+  } = useAnalysisReference();
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
   const [category, setCategory] = useState("all");
@@ -123,82 +133,6 @@ export default function AnalysisView() {
   const [gapKind, setGapKind] = useState("all");
   const [gapStatus, setGapStatus] = useState("all");
 
-  useEffect(() => {
-    const reload = () => setRefresh((value) => value + 1);
-    import.meta.hot?.on("analysis:changed", reload);
-    return () => import.meta.hot?.off("analysis:changed", reload);
-  }, []);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    setStatus(previousReference.current ? "refreshing" : "loading");
-    setError("");
-    void loadAnalysisReference(
-      referenceUrl,
-      !import.meta.env.DEV,
-      controller.signal,
-      refresh,
-    )
-      .then((input) => {
-        if (
-          !input.source ||
-          !Array.isArray(input.records) ||
-          !Array.isArray(input.errors) ||
-          !Array.isArray(input.schemas) ||
-          !Array.isArray(input.categories) ||
-          !Array.isArray(input.limitations)
-        )
-          throw new Error("Invalid reference response.");
-        if (
-          input.architecture !== undefined &&
-          !isArchitectureAssessment(input.architecture)
-        )
-          throw new Error("Invalid architectural assessment response.");
-        if (
-          input.outputMetadata !== undefined &&
-          !isOutputMetadata(input.outputMetadata, input.records)
-        )
-          throw new Error("Invalid output provenance metadata response.");
-        if (
-          input.inventoryStatus !== undefined &&
-          !["complete", "partial", "unavailable"].includes(
-            input.inventoryStatus,
-          )
-        )
-          throw new Error("Invalid inventory status response.");
-        if (!input.records.length && input.errors.length && !input.architecture)
-          throw new Error(input.errors.join("\n"));
-        if (controller.signal.aborted) return;
-        previousReference.current = input;
-        setReference(input);
-        setError(input.valueResolution?.error ?? "");
-        setStatus(
-          input.errors.length || input.valueResolution?.error
-            ? "partial"
-            : input.source.referenceOrigin === "packaged"
-              ? "packaged"
-              : "live",
-        );
-      })
-      .catch((failure: unknown) => {
-        if (controller.signal.aborted) return;
-        setError(failure instanceof Error ? failure.message : String(failure));
-        setStatus(previousReference.current ? "stale" : "unavailable");
-      });
-    return () => controller.abort();
-  }, [refresh]);
-
-  const staleReference = status === "stale" || status === "refreshing";
-  const comparisonReference = useMemo(
-    () =>
-      reference ??
-      (status === "unavailable"
-        ? unavailableTokenReference(
-            error || "Reference inventory is unavailable.",
-          )
-        : undefined),
-    [reference, status, error],
-  );
   const work = useAnalysisWork(
     dataset,
     comparisonReference,
@@ -424,10 +358,7 @@ export default function AnalysisView() {
                 } as Record<string, string>
               )[status] ?? status)}
         </Badge>
-        <ActionButton
-          aria-label="Refresh reference"
-          onPress={() => setRefresh((value) => value + 1)}
-        >
+        <ActionButton aria-label="Refresh reference" onPress={reload}>
           <Refresh />
         </ActionButton>
       </header>
@@ -463,13 +394,17 @@ export default function AnalysisView() {
           label="Comparison source"
           selectedKey={dataset}
           onSelectionChange={(key) => {
-            if (key === "defaults" || key === "saved" || key === "working")
+            if (key === "manifest") setSelection({ source: "manifest" });
+            if (key === "defaults" || key === "saved" || key === "working") {
               setDataset(key);
+              setSelection({ source: key });
+            }
           }}
         >
           <PickerItem id="defaults">Shipped defaults</PickerItem>
           <PickerItem id="saved">Saved authoring</PickerItem>
           <PickerItem id="working">Working authoring</PickerItem>
+          <PickerItem id="manifest">Stored Studio manifest</PickerItem>
         </Picker>
         {view === "overview" && (
           <Picker
@@ -543,6 +478,57 @@ export default function AnalysisView() {
         error={work.error}
         onRetry={work.retry}
       >
+        {(view === "overview" || view === "palette") && (
+          <section aria-label="Read-only manifest candidate">
+            <Heading level={2}>Read-only manifest candidate</Heading>
+            <p>
+              Color and opacity differences from this authoring source. This
+              does not read, import or update the stored manifest.
+            </p>
+            {work.result?.manifestCandidate && !staleReference ? (
+              <>
+                <p>
+                  {work.result.manifestCandidate.manifest.overrides.length}{" "}
+                  candidate entries;{" "}
+                  {work.result.manifestCandidate.withheld.length} withheld rows;{" "}
+                  {work.result.manifestCandidate.nearMisses.length} near-misses.
+                </p>
+                <ul>
+                  {work.result.manifestCandidate.withheld
+                    .slice(0, 100)
+                    .map((row, index) => (
+                      <li key={index}>
+                        {row.label}: {row.reason} ({JSON.stringify(row.context)}
+                        )
+                      </li>
+                    ))}
+                </ul>
+                <Button
+                  variant="secondary"
+                  onPress={() => {
+                    const blob = new Blob(
+                      [JSON.stringify(work.result?.manifestCandidate, null, 2)],
+                      { type: "application/json" },
+                    );
+                    const url = URL.createObjectURL(blob);
+                    const anchor = document.createElement("a");
+                    anchor.href = url;
+                    anchor.download = `studio-manifest-candidate-${dataset}.json`;
+                    anchor.click();
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                  }}
+                >
+                  <Text>Manifest candidate JSON</Text>
+                </Button>
+              </>
+            ) : (
+              <p>
+                Candidate unavailable: current, complete reference and resolved
+                authoring values are required.
+              </p>
+            )}
+          </section>
+        )}
         {report?.modeCoverage &&
           (view === "overview" || view === "palette") && (
             <section aria-label="Mode coverage" tabIndex={-1}>

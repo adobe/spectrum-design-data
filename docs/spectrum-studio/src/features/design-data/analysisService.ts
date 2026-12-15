@@ -8,14 +8,20 @@ import type {
   AnalysisGapRequest,
   AnalysisGapResult,
 } from "./analysisWork";
+import type {
+  ManifestComparisonRequest,
+  ManifestComparisonResult,
+} from "./manifestComparison";
 
 export type AnalysisJob =
   | AnalysisComparisonRequest
   | AnalysisGapRequest
+  | ManifestComparisonRequest
   | { type: "reference"; url: string; packaged: boolean };
 export type AnalysisValue =
   | { type: "compare"; result: AnalysisComparisonResult }
   | { type: "gaps"; result: AnalysisGapResult }
+  | { type: "manifest"; result: ManifestComparisonResult }
   | { type: "reference"; result: AnalysisInput };
 /** Wire form: large inputs the worker already holds are replaced by keys. */
 export type AnalysisWireJob =
@@ -23,6 +29,7 @@ export type AnalysisWireJob =
   | (Omit<AnalysisGapRequest, "comparison"> & {
       comparison?: AnalysisComparisonResult;
     })
+  | ManifestComparisonRequest
   | { type: "reference"; url: string; packaged: boolean };
 export interface AnalysisMessage {
   id: number;
@@ -222,6 +229,17 @@ export const analysisService = createAnalysisService(
     }),
 );
 
+let analysisUsers = 0;
+export function retainAnalysisService() {
+  analysisUsers++;
+  return () => {
+    analysisUsers--;
+    queueMicrotask(() => {
+      if (!analysisUsers) analysisService.dispose();
+    });
+  };
+}
+
 export const compareAnalysis: WorkExecutor<
   AnalysisComparisonRequest,
   AnalysisComparisonResult
@@ -238,6 +256,16 @@ export const assessAnalysisGaps: WorkExecutor<
   const value = await analysisService.execute(input, signal, progress);
   if (value.type !== "gaps")
     throw new Error("Unexpected Analysis gap response.");
+  return value.result;
+};
+
+export const compareManifest: WorkExecutor<
+  ManifestComparisonRequest,
+  ManifestComparisonResult
+> = async (input, signal, progress) => {
+  const value = await analysisService.execute(input, signal, progress);
+  if (value.type !== "manifest")
+    throw new Error("Unexpected manifest comparison response.");
   return value.result;
 };
 

@@ -7,3 +7,7 @@ declare module "virtual:analysis-code-version" {
   const version: string;
   export default version;
 }
+declare module "virtual:studio-manifest" {
+  const url: string;
+  export default url;
+}

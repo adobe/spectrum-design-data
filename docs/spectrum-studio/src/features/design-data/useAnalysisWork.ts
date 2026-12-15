@@ -12,7 +12,7 @@ import {
   type DerivedState,
 } from "../derived-work/LatestRequest";
 import {
-  analysisService,
+  retainAnalysisService,
   compareAnalysis as compare,
   assessAnalysisGaps as gaps,
 } from "./analysisService";
@@ -27,9 +27,6 @@ import type {
 } from "./analysisWork";
 
 const defaultSnapshotAtom = atom(() => createDefaultSnapshot());
-// React's development double-mount unmounts and remounts straight away; the
-// worker (and its reference load) is only released when nobody remounts.
-let analysisUsers = 0;
 
 export function useAnalysisWork(
   dataset: AnalysisDataset,
@@ -117,14 +114,11 @@ export function useAnalysisWork(
     const gapController = new LatestRequest(gaps, publishAssessment);
     current.current = controller;
     currentGaps.current = gapController;
-    analysisUsers++;
+    const release = retainAnalysisService();
     return () => {
       controller.cancel();
       gapController.cancel();
-      analysisUsers--;
-      queueMicrotask(() => {
-        if (!analysisUsers) analysisService.dispose();
-      });
+      release();
       current.current = undefined;
       currentGaps.current = undefined;
     };

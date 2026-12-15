@@ -225,6 +225,8 @@ function AdjacentComparison({
 }
 
 export interface TokenComparisonTableProps {
+  initialFoundation?: string;
+  initialModes?: ModeSelection;
   assessment: ColorOpacityAssessment;
   modeSets?: readonly ModeSet[];
   isEditing?: boolean;
@@ -234,6 +236,8 @@ export interface TokenComparisonTableProps {
 }
 
 export function ColorOpacityTable({
+  initialFoundation,
+  initialModes,
   assessment,
   modeSets = [],
   isEditing = false,
@@ -242,9 +246,23 @@ export function ColorOpacityTable({
   surfaceForRow,
 }: TokenComparisonTableProps) {
   const [query, setQuery] = useState("");
-  const [type, setType] = useState<TokenPanelId | "all">("all");
+  const [type, setType] = useState<TokenPanelId | "all">(() => {
+    if (initialFoundation === "color") return "colors";
+    switch (initialFoundation) {
+      case "opacity":
+      case "typography":
+      case "spacing":
+      case "size":
+      case "radius":
+      case "elevation":
+      case "motion":
+        return initialFoundation;
+      default:
+        return "all";
+    }
+  });
   const [verdict, setVerdict] = useState("all");
-  const [modes, setModes] = useState<ModeSelection>({});
+  const [modes, setModes] = useState<ModeSelection>(initialModes ?? {});
   const [valueResult, setValueResult] = useState("all");
   const [details, setDetails] = useState<string>();
   const [selected, setSelected] = useState<Set<string>>(new Set());

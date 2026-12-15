@@ -28,6 +28,7 @@ import { modesForSelection } from "../../features/modes/combinations";
 import { canonicalJson } from "../../features/design-data/canonicalJson";
 import { ColorOpacityTable } from "./ColorOpacityTable";
 import { ReferenceOverrideDialog } from "./ReferenceOverrideDialog";
+import { comparisonSelectionAtom } from "../../features/design-data/comparisonSelection";
 
 const editingCatalogAtom = atom((get) =>
   get(editModeAtom) ? get(tokenDialogCatalogAtom) : null,
@@ -57,6 +58,7 @@ function AnalysisTokensContent({
   isEditing,
 }: AnalysisTokensProps & { isEditing: boolean }) {
   const store = useStore();
+  const selection = useAtomValue(comparisonSelectionAtom);
   const catalog = useAtomValue(editingCatalogAtom);
   const authoring = useAtomValue(analysisAuthoringAtom);
   const defaults = useMemo(() => createDefaultSnapshot(), []);
@@ -169,6 +171,8 @@ function AnalysisTokensContent({
       ))}
       <ColorOpacityTable
         assessment={assessment}
+        initialFoundation={selection.foundation}
+        initialModes={selection.modes}
         modeSets={source.modeSets}
         isEditing={isEditing}
         eligibility={eligibility}

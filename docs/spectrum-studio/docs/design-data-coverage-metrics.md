@@ -15,6 +15,71 @@ active Vite mode, and reads an optional server-only `DESIGN_DATA_SDK` override.
 Missing/unreadable checkout responses show an explicit connection/configuration
 problem and suppress coverage charts, rather than presenting absence as 0% coverage.
 
+## Stored Studio manifest
+
+Choose **Stored Studio manifest** in Migration to compare
+`platforms/studio/manifest.json` with the selected design-data reference. This
+reads the file, not a freshly generated replacement. Working authoring remains
+Migration's default; Saved authoring and Shipped defaults remain separate sources.
+
+Local development reads the Studio checkout's manifest even when
+`DESIGN_DATA_PATH` selects another foundation checkout. Hosted builds use a
+packaged manifest asset and packaged reference, both labeled as snapshots.
+The review shows the manifest hash and foundation pin alongside the reference
+version, revision, hash and dirty status. A matching version string does not
+prove that dirty reference content matches the exported basis.
+
+The worker checks the canonical manifest schema before using the SDK's
+`diffPlatform` diagnostics and changes. The token-only dataset retains the
+selected reference's token identities, aliases and mode declarations. It does
+not substitute embedded tokens for a custom or dirty checkout. Components,
+fields and other non-token catalogs are not supplied. External extension
+directories and names files are unsupported in this first slice.
+
+The review separates override entries, distinct declared targets, changed token
+records and SDK-resolved affected token identities. These are different counts;
+do not add them together. Exact identity targets can show the current foundation
+value and recorded basis. Query targets remain in the full review and SDK
+provenance. JSON and Markdown downloads retain the same evidence.
+
+**A manifest is a delta, not an authoring inventory.** Records without platform
+changes inherit the foundation. That does not establish that Studio can generate
+them, and an empty override list does not establish migration completion.
+Foundation and mode bars count distinct reference token records, including
+unchanged aliases. SDK-resolved changes can mark an otherwise unchanged alias as
+affected. The bars do not claim to evaluate every rendered mode combination.
+A record can appear in several mode-set groups; do not add counts across axes.
+Unknown classifications remain visible as Unclassified.
+
+Refresh reloads the reference and manifest. Manifest-only file changes trigger
+the same refresh in local development. Cached SDK results require matching
+manifest bytes, reference metadata and engine. Partial, stale or unavailable
+evidence cannot publish current chart totals. Manifest diagnostics never block
+Studio authoring, and this view never imports or writes values.
+
+Authoring comparisons also show a **Read-only manifest candidate** for color
+and opacity. It uses the existing exporter on the selected authoring results,
+with its withheld-row and near-miss evidence. Its JSON download is separate
+from the stored manifest and existing Analysis report. A candidate does not
+update the file or establish coverage of unsupported output types.
+
+## Live comparison in System Health
+
+System Health opens with a live **Studio comparison** section, defaulting to the
+stored manifest. Switch to Working authoring to see Pass, Acceptable, Fail and
+Unable to evaluate by foundation and required mode value. The authoring charts
+reuse Migration's assessment and mode-grouping policies; near-match color
+tolerance is not exact agreement.
+
+Select a chart group to open the corresponding Migration source and filter.
+The chart's numeric counts and accessible description use the same summary.
+Unavailable totals are not zero divergence or a passing result.
+
+The existing health scores, platform examples, accessibility results and release
+trends remain in a clearly labeled **Sample system health** section. Live
+comparison counts do not feed those sample scores or establish package-wide
+migration completion.
+
 ## Resolution and hosted references
 
 Analysis resolves token values in a shared browser worker using
@@ -38,8 +103,8 @@ Architectural checkout evidence is unavailable in the packaged snapshot.
 
 Build the WASM package before starting Studio directly with `pnpm dev`:
 `moon run sdk-wasm:build`. Studio's Moon entries and bounded production-build
-checks include that prerequisite. WASM and the reference asset load only when
-Analysis needs them. Hashed asset URLs and fingerprint checks prevent a cached
+checks include that prerequisite. WASM and reference assets load when Migration
+or System Health requests a comparison. Hashed asset URLs and fingerprint checks prevent a cached
 reference from being paired with a different WASM build.
 
 Cancelling active Analysis work terminates its worker, including synchronous

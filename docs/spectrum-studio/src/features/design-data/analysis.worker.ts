@@ -28,6 +28,27 @@ import {
   indexedDbAnalysisStore,
 } from "./analysisCache";
 import codeVersion from "virtual:analysis-code-version";
+import { createManifestComparison } from "./manifestComparison";
+
+const manifestComparison = createManifestComparison(
+  async () => {
+    const { module, hash } = await loadWasm();
+    if (typeof module.Dataset.fromSource !== "function")
+      throw new Error(
+        "The installed WASM package does not support manifest comparison.",
+      );
+    return {
+      engine: `wasm:sha256:${hash}`,
+      create: (input) => module.Dataset.fromSource(input),
+    };
+  },
+  async (url) => {
+    const response = await fetch(url, { cache: "no-store" });
+    if (!response.ok)
+      throw new Error(`Studio manifest request failed (${response.status}).`);
+    return response.text();
+  },
+);
 
 const cache = createAnalysisCache(indexedDbAnalysisStore, codeVersion);
 
@@ -64,7 +85,12 @@ self.onmessage = async (event: MessageEvent<AnalysisMessage>) => {
   const save = (write: () => Promise<void>) => saves.push(write);
   try {
     let value: AnalysisValue;
-    if (input.type === "reference") {
+    if (input.type === "manifest") {
+      reference = input.reference;
+      referenceKey = event.data.referenceKey;
+      savedComparison = undefined;
+      value = { type: "manifest", result: await manifestComparison(input) };
+    } else if (input.type === "reference") {
       const response = await fetch(input.url);
       if (!response.ok)
         throw new Error(`Reference request failed (${response.status}).`);

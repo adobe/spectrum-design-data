@@ -12,6 +12,12 @@ import { defaultsAnalysisInput } from "./projection";
 import { assessGaps, gapRegister, type GapResult } from "./gaps";
 import { VALUE_CONTEXT_POLICY } from "./colorOpacityAssessment";
 import { unavailableValueResolution, wasmResolution } from "./wasmResolution";
+import intentionalData from "../../../data/intentional-divergence.json" with { type: "json" };
+import {
+  buildStudioManifest,
+  parseIntentionalDivergence,
+  type StudioManifestReport,
+} from "./studioManifest";
 
 export type AnalysisDataset = "defaults" | "saved" | "working";
 export type AnalysisWorkSource =
@@ -29,6 +35,7 @@ export interface AnalysisComparisonRequest {
   resolveValues?: boolean;
 }
 export interface AnalysisComparisonResult {
+  manifestCandidate?: StudioManifestReport;
   app: AnalysisInput;
   reference?: AnalysisInput;
   report?: AnalysisReport;
@@ -96,9 +103,27 @@ export async function computeAnalysisComparison(
       app = unavailableValueResolution(app, error, reference);
     }
   }
+  const report = reference ? compareDesignData(app, reference) : undefined;
+  const manifestCandidate =
+    report?.colorOpacity &&
+    reference?.inventoryStatus === "complete" &&
+    !reference.errors.length &&
+    app.valueResolution &&
+    !app.valueResolution.error &&
+    reference.valueResolution &&
+    !reference.valueResolution.error
+      ? buildStudioManifest(
+          report.colorOpacity.concepts.filter(
+            (concept) => concept.type === "color" || concept.type === "opacity",
+          ),
+          parseIntentionalDivergence(intentionalData),
+          reference.source.version,
+        )
+      : undefined;
   return {
     app,
-    ...(reference && { reference, report: compareDesignData(app, reference) }),
+    ...(reference && { reference, report }),
+    ...(manifestCandidate && { manifestCandidate }),
     ...(source.dataset !== "defaults" && {
       unsaved:
         canonicalJson(source.saved) !==

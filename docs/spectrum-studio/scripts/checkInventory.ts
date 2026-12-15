@@ -272,6 +272,7 @@ export function checkInventory(
         "styles-sheet-score.ts",
         "home-hero-dots.ts",
         "studio-manifest.ts",
+        "manifest-comparison.ts",
       ].includes(file)
         ? { ...check, scope: "element", resources: "small" }
         : file === "analysis-packaged-reference.ts"

@@ -1,0 +1,18 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+.comparisonCharts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 24px;
+}
+
+.comparisonChart {
+  min-width: 0;
+}
+
+.comparisonChart h3 {
+  margin-top: 0;
+}
+
+.comparisonChart p {
+  overflow-wrap: anywhere;
+}

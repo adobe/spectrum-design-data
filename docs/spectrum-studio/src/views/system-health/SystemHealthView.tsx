@@ -13,6 +13,7 @@ import { FoundationCoverage } from "./FoundationCoverage";
 import { HealthSummary } from "./HealthSummary";
 import { ModeAccessibility } from "./ModeAccessibility";
 import { PlatformDivergence } from "./PlatformDivergence";
+import { LiveComparison } from "./LiveComparison";
 import "./SystemHealth.css";
 
 export default function SystemHealthView() {
@@ -49,8 +50,23 @@ export default function SystemHealthView() {
               marginBottom: 0,
             })}
           >
-            Sample data previews system health. Live metrics are not connected
-            yet.
+            Live Studio comparison is separate from the sample health metrics
+            below.
+          </p>
+        </header>
+        <BentoCard colSpan={4}>
+          <LiveComparison />
+        </BentoCard>
+        <header
+          className={style({
+            gridColumnStart: "[1]",
+            gridColumnEnd: "[span 4]",
+          })}
+        >
+          <h2>Sample system health</h2>
+          <p>
+            These example scores, platforms, accessibility results and trends
+            are sample data, not live measurements.
           </p>
         </header>
         <BentoCard colSpan={4}>
