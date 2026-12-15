@@ -423,7 +423,7 @@ declared) references field names by string — a platform that renames or remove
 also references there is self-inconsistent; that is a manifest-authoring concern, not enforced
 by the reference SDK.
 
-**NORMATIVE:** In the applied graph a declared field is a field of the catalog in full (position, kind, validation, registry, tiers, `valueType`, `excludeFromLegacyKey`), not only a name: naming, SPEC-102 and SPEC-103, specificity and query keys read it as they read a foundation field. A field that omits `impliesTokenTier` implies no tier. A manifest query MAY name a field the same manifest declares.
+**NORMATIVE:** In the applied graph the field catalog gains each declared field's position, validation, scope, whether it has a registry, `valueType`, `excludeFromLegacyKey`, `allowedTokenTiers` and `impliesTokenTier`; naming (structured name, legacy key) and specificity read them as they read a foundation field's. A field that omits `impliesTokenTier` implies no tier. A manifest `include`, `exclude` or override query MAY name a field the same manifest declares. Fields at the same `serialization.position` are ordered foundation fields first, then manifest entries in manifest order, and a legacy key follows that order.
 
 #### `extensions/mode-sets/`
 
