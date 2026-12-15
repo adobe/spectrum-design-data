@@ -796,7 +796,9 @@ fn load_and_concat(
             }
             FragmentValidation::ReplaceableItem(schema) => {
                 for item in &items {
-                    check_fragment(f, &without_replace_op(f, item, "")?, schema)?;
+                    let record = without_replace_op(f, item, "")?;
+                    check_field_identity(f, &record)?;
+                    check_fragment(f, &record, schema)?;
                 }
             }
             FragmentValidation::ComponentItem(schema) => {
@@ -921,6 +923,36 @@ fn without_replace_op(file: &Path, value: &Value, also: &str) -> Result<Value, C
         }
     }
     Ok(v)
+}
+
+/// A `fields/` entry needs a `name`, a `serialization.position` and, when given, a known
+/// `impliesTokenTier` before the schema is asked:
+/// the schema would reject it too, but with no code, and a host that skips the schema fails in the
+/// catalog merge with the same code (MANIFEST-018).
+fn check_field_identity(file: &Path, item: &Value) -> Result<(), CoreError> {
+    let has_name = item
+        .get("name")
+        .and_then(Value::as_str)
+        .is_some_and(|n| !n.is_empty());
+    let has_position = item
+        .pointer("/serialization/position")
+        .is_some_and(Value::is_u64);
+    let has_tier = item.get("impliesTokenTier").is_none_or(|t| {
+        t.is_null() || matches!(t.as_str(), Some("component" | "semantic" | "none"))
+    });
+    for (ok, what) in [
+        (has_name, "`name`"),
+        (has_position, "`serialization.position`"),
+        (has_tier, "`impliesTokenTier` (component, semantic or none)"),
+    ] {
+        if !ok {
+            return Err(CoreError::ParseError(format!(
+                "MANIFEST-018 (validate-manifest): extension fragment {} has a field entry without a valid {what}",
+                file.display()
+            )));
+        }
+    }
+    Ok(())
 }
 
 /// Validate `value` (a whole fragment file, or one entry flattened out of it)
@@ -1131,7 +1163,7 @@ pub struct Shadow {
 /// One finding about a manifest, with the stable id of the check that raised it.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct ManifestDiagnostic {
-    /// `MANIFEST-001` to `MANIFEST-016`, `SPEC-082` (the manifest does not apply), `SPEC-132`
+    /// `MANIFEST-001` to `MANIFEST-018`, `SPEC-082` (the manifest does not apply), `SPEC-132`
     /// (an override that matches no token), or `shadows` (an extension reusing a foundation name).
     pub code: &'static str,
     pub severity: crate::report::Severity,
@@ -1181,7 +1213,7 @@ impl ManifestReport {
 }
 
 /// Every check a manifest has, as structured diagnostics: it applies, MANIFEST-001 to
-/// MANIFEST-006 and MANIFEST-008 to MANIFEST-012, MANIFEST-014 to MANIFEST-016, the foundation pin, overrides that match
+/// MANIFEST-006 and MANIFEST-008 to MANIFEST-012, MANIFEST-014 to MANIFEST-018, the foundation pin, overrides that match
 /// nothing, and extensions that shadow a foundation name.
 ///
 /// Pure: no file or network access, so it runs wherever a [`TokenGraph`] does. `foundation` is the
@@ -1227,10 +1259,16 @@ pub fn diagnose_manifest(
         Ok(o) => o,
         Err(e) => {
             let message = e.to_string();
-            let code = ["MANIFEST-004", "MANIFEST-005", "MANIFEST-013", "SPEC-133"]
-                .into_iter()
-                .find(|c| message.contains(c))
-                .unwrap_or("SPEC-082");
+            let code = [
+                "MANIFEST-004",
+                "MANIFEST-005",
+                "MANIFEST-013",
+                "MANIFEST-018",
+                "SPEC-133",
+            ]
+            .into_iter()
+            .find(|c| message.contains(c))
+            .unwrap_or("SPEC-082");
             push(&mut report, code, Severity::Error, message, None, None);
             return report;
         }
@@ -1289,6 +1327,7 @@ pub fn diagnose_manifest(
             Some("MANIFEST-009") => "MANIFEST-009",
             Some("MANIFEST-015") => "MANIFEST-015",
             Some("MANIFEST-016") => "MANIFEST-016",
+            Some("MANIFEST-017") => "MANIFEST-017",
             Some("MANIFEST-010") => "MANIFEST-010",
             Some("MANIFEST-011") => "MANIFEST-011",
             Some("MANIFEST-014") => "MANIFEST-014",
