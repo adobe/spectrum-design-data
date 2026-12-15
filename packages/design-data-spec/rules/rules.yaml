@@ -2246,3 +2246,22 @@ rules:
     message: '{category} entry ''{name}'' replaces the foundation record of that name without saying so; add "op": "replace"'
     spec_ref: spec/manifest.md#replacing-a-foundation-record
     introduced_in: "1.0.0-draft"
+
+  - id: MANIFEST-017
+    name: manifest-field-position-is-free
+    severity: error
+    layer: 2
+    category: manifest
+    note: >
+      An `extensions/fields` entry takes a `serialization.position`. When a foundation field that
+      the manifest does not replace already holds that position, the entry is an error: the
+      foundation's order, and every legacy key built from it, would depend on a tie. When another
+      field of the same manifest holds it under a different name the finding is a warning, since
+      the tie is broken by manifest order. A field the manifest replaces gives up its own
+      position, so a replace may keep it.
+    assert: >
+      A manifest field MUST NOT take a `serialization.position` held by a foundation field it does
+      not replace.
+    message: 'field ''{name}'' takes serialization.position {position}, which the foundation field ''{other}'' holds; pick a free position, or replace ''{other}'' with "op": "replace"'
+    spec_ref: spec/manifest.md#extensionsfields
+    introduced_in: "1.0.0-draft"
