@@ -11,7 +11,7 @@
 //! SPEC-137: name-field-value-type
 //!
 //! A token name object's field holds the JSON type its catalog declaration's `valueType` names:
-//! `string`, `integer` or `array` (of strings). The token schema is wide for fields it does not
+//! `string`, `integer` or `array` (of strings, non-empty like the schema's `minItems: 1`). The token schema is wide for fields it does not
 //! name, so this rule reports a wrong type for foundation fields and manifest-defined ones, in
 //! the foundation and in `extensions/`. `scaleIndex` stays an integer even if absent from the catalog.
 
@@ -24,8 +24,12 @@ fn expected(value_type: &str, v: &Value) -> Option<&'static str> {
     match value_type {
         "integer" if !(v.is_i64() || v.is_u64()) => Some("an integer"),
         "string" if !v.is_string() => Some("a string"),
-        "array" if !v.as_array().is_some_and(|a| a.iter().all(Value::is_string)) => {
-            Some("an array of strings")
+        "array"
+            if !v
+                .as_array()
+                .is_some_and(|a| !a.is_empty() && a.iter().all(Value::is_string)) =>
+        {
+            Some("a non-empty array of strings")
         }
         _ => None,
     }
@@ -142,7 +146,30 @@ mod tests {
         assert_eq!(count(json!({"property": "p", "level": "2"}), &only), 1);
         assert_eq!(count(json!({"property": "p", "tags": ["a"]}), &only), 0);
         assert_eq!(count(json!({"property": "p", "tags": "a"}), &only), 1);
+        assert_eq!(count(json!({"property": "p", "tags": []}), &only), 1);
         assert_eq!(count(json!({"property": "p", "unknown": 3}), &only), 0);
         assert_eq!(count(json!({"property": "p", "level": "2"}), &[]), 0);
+    }
+
+    #[test]
+    fn scale_index_is_an_integer_without_a_catalog_entry() {
+        let full = RegistryData::embedded();
+        let bare = full.without_field("scaleIndex");
+        assert!(bare.fields().get("scaleIndex").is_none());
+        let all = default_rules();
+        let only: Vec<_> = all.into_iter().filter(|r| r.id() == "SPEC-137").collect();
+        let g = TokenGraph::from_pairs(vec![(
+            "t".into(),
+            "t.json".into(),
+            json!({"name": {"property": "color", "scaleIndex": "100"}, "value": "#fff", "uuid": "u"}),
+        )]);
+        let ex = std::collections::HashSet::new();
+        let ctx = ValidationContext {
+            graph: &g,
+            naming_exceptions: &ex,
+            registry: &bare,
+            manifest: None,
+        };
+        assert_eq!(only.iter().flat_map(|r| r.validate(&ctx)).count(), 1);
     }
 }

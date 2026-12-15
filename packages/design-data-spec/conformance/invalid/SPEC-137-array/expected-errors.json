@@ -4,7 +4,7 @@
     {
       "rule_id": "SPEC-137",
       "severity": "error",
-      "message_pattern": "name\\.state must be an array of strings"
+      "message_pattern": "name\\.state must be a non-empty array of strings"
     }
   ]
 }

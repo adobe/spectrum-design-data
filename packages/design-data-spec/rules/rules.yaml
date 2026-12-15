@@ -2019,8 +2019,8 @@ rules:
     category: type-safety
     note: >
       A name-object field holds the JSON type its field declaration's `valueType` names: `string`,
-      `integer` (never text such as `"100"`, never a fraction) or `array` (of strings). The token
-      schema accepts a string, an integer or an array of strings for any field it does not name,
+      `integer` (never text such as `"100"`, never a fraction) or `array` (a non-empty array of
+      strings, as the schema's `minItems: 1`). The token schema accepts a string, an integer or an array of strings for any field it does not name,
       so this rule reports a wrong type for foundation and manifest-defined fields alike, in the
       foundation and in `extensions/`. `scaleIndex` is an integer even if the catalog lacks it.
     assert: >
