@@ -3455,6 +3455,46 @@ mod mode_set_rename {
     }
 
     #[test]
+    fn diagnose_manifest_reports_a_refused_rename_as_manifest_013() {
+        use crate::manifest::{diagnose_manifest, PinCheck};
+        let m = manifest(json!([rename(
+            "3a1c0000-0000-4000-8000-000000000003",
+            "mode"
+        )]));
+        let r = diagnose_manifest(&graph(), &m, &PinCheck::Skipped { reason: "t".into() });
+        assert!(!r.applied);
+        assert_eq!(r.diagnostics.len(), 1);
+        assert_eq!(r.diagnostics[0].code, "MANIFEST-013");
+        assert!(r.diagnostics[0].message.contains("cannot be renamed"));
+    }
+
+    #[test]
+    fn the_validation_rule_reports_a_refused_rename() {
+        let m = manifest(json!([rename(
+            "3a1c0000-0000-4000-8000-000000000003",
+            "mode"
+        )]));
+        let g = graph();
+        let exceptions = std::collections::HashSet::new();
+        let ctx = crate::validate::rule::ValidationContext {
+            graph: &g,
+            naming_exceptions: &exceptions,
+            registry: g.registry(),
+            manifest: Some(&m),
+        };
+        let d = crate::validate::rule::ValidationRule::validate(
+            &crate::validate::rules::manifest_canonical::Rule013,
+            &ctx,
+        );
+        assert!(
+            d.iter()
+                .any(|d| d.rule_id.as_deref() == Some("MANIFEST-013")
+                    && d.message.contains("cannot be renamed")),
+            "{d:?}"
+        );
+    }
+
+    #[test]
     fn the_rename_entry_is_not_added_as_a_mode_set() {
         let mut g = graph();
         g.apply_platform_manifest(&manifest(json!([rename(UUID, "pointer")])))
