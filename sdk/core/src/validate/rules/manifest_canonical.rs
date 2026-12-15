@@ -103,6 +103,14 @@ fn component_renames(manifest: &Value) -> impl Iterator<Item = (usize, &Value)> 
         .filter(|(_, e)| e.get("op").and_then(Value::as_str) == Some("rename"))
 }
 
+/// The `extensions/modeSets` entries that are `op: rename`, with their index in the merged array.
+fn mode_set_renames(manifest: &Value) -> impl Iterator<Item = (usize, &Value)> {
+    entries(manifest, "/extensions/modeSets")
+        .iter()
+        .enumerate()
+        .filter(|(_, e)| e.get("op").and_then(Value::as_str) == Some("rename"))
+}
+
 pub struct Rule008;
 
 impl ValidationRule for Rule008 {
@@ -278,6 +286,26 @@ impl Rule010 {
                 ));
             }
         }
+        for (i, entry) in mode_set_renames(manifest) {
+            let (Some(uuid), Some(name)) = (
+                entry.get("uuid").and_then(Value::as_str),
+                entry.get("name").and_then(Value::as_str),
+            ) else {
+                continue;
+            };
+            if graph.mode_set_by_uuid(uuid).is_some_and(|m| m.name == name) {
+                out.push(diag(
+                    self.id(),
+                    Severity::Warning,
+                    format!("/extensions/modeSets/{i}"),
+                    Some(uuid),
+                    format!(
+                        "extensions.modeSets[{i}] renames mode set {uuid} to '{name}', the name \
+                         the foundation already has; the entry is redundant"
+                    ),
+                ));
+            }
+        }
         out
     }
 }
@@ -377,6 +405,31 @@ impl Rule011 {
                     Some(uuid),
                     format!(
                         "extensions.components[{i}] for component {uuid} was decided against a \
+                         foundation {field} that has since changed (drift); review the entry \
+                         against the pinned foundation and update its basis"
+                    ),
+                ));
+            }
+        }
+        for (i, entry) in mode_set_renames(manifest) {
+            let (Some(uuid), Some(basis)) = (
+                entry.get("uuid").and_then(Value::as_str),
+                entry.get("basis"),
+            ) else {
+                continue;
+            };
+            let Some(set) = graph.mode_set_by_uuid(uuid) else {
+                continue;
+            };
+            let raw = serde_json::json!({ "name": set.name });
+            if let Some(field) = stale_basis_field(basis, &raw) {
+                out.push(diag(
+                    self.id(),
+                    Severity::Warning,
+                    format!("/extensions/modeSets/{i}/basis/{field}"),
+                    Some(uuid),
+                    format!(
+                        "extensions.modeSets[{i}] for mode set {uuid} was decided against a \
                          foundation {field} that has since changed (drift); review the entry \
                          against the pinned foundation and update its basis"
                     ),
@@ -528,6 +581,43 @@ impl Rule012 {
                 seen.push((id, j));
             }
         }
+
+        // Mode-set entries that name one set twice: a rename plus a whole-set `replace`, or two
+        // of either. addMode, removeMode and setDefault edit a set and may sit beside a rename.
+        let mut seen: Vec<(String, usize)> = Vec::new();
+        for (j, entry) in entries(manifest, "/extensions/modeSets").iter().enumerate() {
+            let op = entry.get("op").and_then(Value::as_str);
+            if !matches!(op, Some("rename" | "replace")) {
+                continue;
+            }
+            let name = entry.get("name").and_then(Value::as_str);
+            let uuid = if op == Some("rename") {
+                entry.get("uuid").and_then(Value::as_str)
+            } else {
+                name.and_then(|n| graph.identity.mode_set_uuid(n))
+                    .or_else(|| entry.get("uuid").and_then(Value::as_str))
+            };
+            let Some(id) = uuid
+                .map(|u| format!("uuid {u}"))
+                .or_else(|| name.map(|n| format!("name {n}")))
+            else {
+                continue;
+            };
+            if let Some((_, i)) = seen.iter().find(|(k, _)| *k == id) {
+                out.push(diag(
+                    self.id(),
+                    severity,
+                    format!("/extensions/modeSets/{j}"),
+                    uuid.or(name),
+                    format!(
+                        "extensions.modeSets[{j}] and extensions.modeSets[{i}] both target \
+                         the mode set with {id}; keep one entry per mode set"
+                    ),
+                ));
+            } else {
+                seen.push((id, j));
+            }
+        }
         out
     }
 }
@@ -550,7 +640,8 @@ impl ValidationRule for Rule013 {
         let renames = entries(manifest, "/overrides")
             .iter()
             .any(|e| e.get("name").is_some())
-            || component_renames(manifest).next().is_some();
+            || component_renames(manifest).next().is_some()
+            || mode_set_renames(manifest).next().is_some();
         if !renames {
             return vec![];
         }
@@ -570,7 +661,13 @@ impl ValidationRule for Rule013 {
                 .and_then(|r| r.split(']').next())
                 .and_then(|i| i.parse::<usize>().ok())
         };
-        let (path, target) = if let Some(i) = entry_index("extensions.components[") {
+        let (path, target) = if let Some(i) = entry_index("extensions.modeSets[") {
+            let target = entries(manifest, "/extensions/modeSets")
+                .get(i)
+                .and_then(|e| e.get("uuid"))
+                .and_then(Value::as_str);
+            (format!("/extensions/modeSets/{i}/name"), target)
+        } else if let Some(i) = entry_index("extensions.components[") {
             let target = entries(manifest, "/extensions/components")
                 .get(i)
                 .and_then(|e| e.get("uuid"))
@@ -901,12 +998,16 @@ impl ValidationRule for Rule016 {
                 let explicit = op == Some("replace");
                 // A name a rename of this manifest vacates is free: an entry using it adds a
                 // new component (MANIFEST-012 reports the pairing).
-                let vacated = *category == "components"
-                    && component_renames(manifest).any(|(_, r)| {
-                        r.get("uuid")
-                            .and_then(Value::as_str)
-                            .is_some_and(|u| uuid_of(name).as_deref() == Some(u))
-                    });
+                let renamed = |(_, r): (usize, &Value)| {
+                    r.get("uuid")
+                        .and_then(Value::as_str)
+                        .is_some_and(|u| uuid_of(name).as_deref() == Some(u))
+                };
+                let vacated = match *category {
+                    "components" => component_renames(manifest).any(renamed),
+                    "modeSets" => mode_set_renames(manifest).any(renamed),
+                    _ => false,
+                };
                 if vacated && !explicit {
                     continue;
                 }
@@ -937,7 +1038,7 @@ impl ValidationRule for Rule016 {
                         Severity::Warning,
                         path,
                         Some(name),
-                        if *category == "components" {
+                        if matches!(*category, "components" | "modeSets") {
                             format!(
                                 "{category} entry '{name}' carries the uuid of the foundation record '{old}': it is added as a new record. To rename '{old}', write an entry with \"op\": \"rename\", its uuid and the new name"
                             )

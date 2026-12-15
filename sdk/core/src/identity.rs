@@ -145,6 +145,21 @@ impl IdentitySide {
         self.mode_sets.remove(mode_set);
     }
 
+    /// The name of the mode set holding `uuid`.
+    pub fn mode_set_name_by_uuid(&self, uuid: &str) -> Option<&str> {
+        self.mode_sets
+            .iter()
+            .find(|(_, id)| id.uuid.as_deref() == Some(uuid))
+            .map(|(n, _)| n.as_str())
+    }
+
+    /// Move everything recorded under mode set `old` to `new`.
+    pub fn rename_mode_set(&mut self, old: &str, new: &str) {
+        if let Some(id) = self.mode_sets.remove(old) {
+            self.mode_sets.insert(new.to_string(), id);
+        }
+    }
+
     pub fn mode_set_uuid(&self, mode_set: &str) -> Option<&str> {
         self.mode_sets.get(mode_set)?.uuid.as_deref()
     }

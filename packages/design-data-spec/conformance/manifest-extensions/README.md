@@ -125,6 +125,13 @@ with an error naming the option and component.
 | `invalid/component-rename-extra-field`                       | A rename entry that carries a field beyond `op`, `uuid`, `name`, `basis` and `reason` fails loudly.                                |
 | `invalid/component-rename-missing-uuid`                      | A rename entry without `uuid` fails loudly.                                                                                        |
 | `invalid/component-rename-name-malformed`                    | A rename entry whose `name` breaks the component name pattern fails loudly.                                                        |
+| `valid/mode-set-rename`                                      | A mode-set `op: "rename"` entry renames a mode set (given a uuid by `foundation-extras.json`); the old name is gone, modes and default stay. |
+| `valid/mode-set-rename-with-add-mode`                        | A rename plus `addMode` (by the new name) on one set applies. |
+| `invalid/mode-set-rename-foundation`                         | A rename of `colorScheme` (a foundation set) is `MANIFEST-013`. |
+| `invalid/mode-set-rename-unknown-uuid`                       | A mode-set rename whose `uuid` no set holds is `MANIFEST-013`. |
+| `invalid/mode-set-rename-collision`                          | A mode-set rename to a name another set has is `MANIFEST-013`. |
+| `invalid/mode-set-rename-twice`                              | Two renames of one mode set are `MANIFEST-013`. |
+| `invalid/mode-set-rename-extra-field`                        | A mode-set rename entry with a field beyond `op`, `uuid`, `name`, `basis` and `reason` fails loudly. |
 | `invalid/field-op-rename`                                    | `op: "rename"` on a `fields/` entry is a load error: only components rename.                                                       |
 | `invalid/implementations-remove-no-match`                    | An `op: "remove"` matching no owned row fails loudly.                                                                              |
 | `invalid/implementations-row-missing-reference`              | A row with neither `package` nor `importPath` fails schema validation.                                                             |

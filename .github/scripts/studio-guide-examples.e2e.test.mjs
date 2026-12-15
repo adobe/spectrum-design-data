@@ -292,6 +292,18 @@ const probes = [
     ],
   },
   {
+    limit: "Mode-set rename of a foundation set is refused",
+    fails: true,
+    text: "MANIFEST-013",
+    mutate: (f) => {
+      f["extensions/mode-sets/color-scheme.json"] = {
+        op: "rename",
+        uuid: "b611028c-2f56-4ffd-9a56-38eefb60673d",
+        name: "colorMode",
+      };
+    },
+  },
+  {
     limit: "Platform id not registered",
     fails: false,
     text: "platform-implementations",

@@ -3280,3 +3280,185 @@ mod component_rename {
         assert_eq!(g.components.len(), 3);
     }
 }
+
+/// `op: rename` on a mode set (`extensions.modeSets`, MANIFEST-013): every key the old name was
+/// follows, and the foundation mode sets are refused.
+#[cfg(test)]
+mod mode_set_rename {
+    use std::path::PathBuf;
+
+    use serde_json::{json, Value};
+
+    use crate::graph::{ModeSetRecord, PlatformExtensionRecord, RelationshipRecord, TokenGraph};
+
+    const UUID: &str = "3a1c0000-0000-4000-8000-000000000001";
+
+    fn set(name: &str, uuid: &str, modes: &[&str]) -> ModeSetRecord {
+        ModeSetRecord {
+            file: PathBuf::from("m.json"),
+            name: name.into(),
+            modes: modes.iter().map(ToString::to_string).collect(),
+            default_mode: modes[0].into(),
+        }
+    }
+
+    fn graph() -> TokenGraph {
+        let mut g = TokenGraph::from_pairs(vec![
+            (
+                "gap-compact".to_string(),
+                PathBuf::from("t.json"),
+                json!({ "name": { "property": "gap", "density": "compact", "scale": "mobile" }, "value": "1px", "uuid": "u1" }),
+            ),
+            (
+                "gap-other".to_string(),
+                PathBuf::from("t.json"),
+                json!({ "name": { "property": "gap", "other": "x" }, "value": "2px", "uuid": "u2" }),
+            ),
+        ])
+        .with_mode_sets(vec![
+            set("density", UUID, &["compact", "regular"]),
+            set("scale", "3a1c0000-0000-4000-8000-000000000002", &["desktop", "mobile"]),
+            set("colorScheme", "3a1c0000-0000-4000-8000-000000000003", &["light", "dark"]),
+        ]);
+        for (name, uuid) in [
+            ("density", UUID),
+            ("scale", "3a1c0000-0000-4000-8000-000000000002"),
+            ("colorScheme", "3a1c0000-0000-4000-8000-000000000003"),
+        ] {
+            g.identity
+                .record_mode_set(json!({ "name": name, "uuid": uuid }).as_object().unwrap());
+        }
+        g.relationships.push(RelationshipRecord {
+            file: PathBuf::from("r.json"),
+            index: 0,
+            uuid: Some("r1".into()),
+            raw: json!({ "uuid": "r1", "scope": { "options": { "density": "compact", "size": "m" } } }),
+        });
+        g.platform_extensions.push(PlatformExtensionRecord {
+            platform: "p".into(),
+            extends: "density".into(),
+            raw: json!({ "extends": "density", "extensions": [] }),
+        });
+        g
+    }
+
+    fn manifest(entries: Value) -> Value {
+        json!({ "specVersion": "1.0.0-draft", "foundationVersion": "1.0.0",
+                "modeSetRestrictions": { "density": { "allowed": ["compact"] } },
+                "extensions": { "modeSets": entries } })
+    }
+
+    fn rename(uuid: &str, name: &str) -> Value {
+        json!({ "op": "rename", "uuid": uuid, "name": name })
+    }
+
+    #[test]
+    fn every_key_the_old_name_was_follows() {
+        let mut g = graph();
+        let outcome = g
+            .apply_platform_manifest(&manifest(json!([rename(UUID, "pointer")])))
+            .unwrap();
+        assert!(g.mode_sets.iter().all(|m| m.name != "density"));
+        assert_eq!(g.mode_set_by_uuid(UUID).unwrap().name, "pointer");
+        assert_eq!(g.identity.mode_set_uuid("pointer"), Some(UUID));
+        assert_eq!(g.identity.mode_set_uuid("density"), None);
+        let name = &g.tokens["gap-compact"].raw["name"];
+        assert_eq!(name["pointer"], "compact");
+        assert!(name.get("density").is_none());
+        assert_eq!(name["scale"], "mobile");
+        // The key order of the name object is kept.
+        let keys: Vec<&String> = name.as_object().unwrap().keys().collect();
+        assert_eq!(keys, ["property", "pointer", "scale"]);
+        assert_eq!(g.tokens["gap-other"].raw["name"]["other"], "x");
+        let options = &g.relationships[0].raw["scope"]["options"];
+        assert_eq!(options["pointer"], "compact");
+        assert!(options.get("density").is_none());
+        assert_eq!(options["size"], "m");
+        assert_eq!(g.platform_extensions[0].extends, "pointer");
+        assert_eq!(g.platform_extensions[0].raw["extends"], "pointer");
+        assert_eq!(
+            outcome.mode_set_restrictions.get("pointer"),
+            Some(&vec!["compact".to_string()])
+        );
+        assert!(!outcome.mode_set_restrictions.contains_key("density"));
+    }
+
+    #[test]
+    fn another_op_names_the_set_by_its_new_name() {
+        let mut g = graph();
+        g.apply_platform_manifest(&manifest(json!([
+            rename(UUID, "pointer"),
+            { "op": "addMode", "name": "pointer", "mode": "spacious" }
+        ])))
+        .unwrap();
+        assert_eq!(
+            g.mode_set_by_uuid(UUID).unwrap().modes,
+            ["compact", "regular", "spacious"]
+        );
+    }
+
+    #[test]
+    fn the_foundation_mode_sets_are_refused() {
+        for (uuid, name) in [
+            ("3a1c0000-0000-4000-8000-000000000002", "size"),
+            ("3a1c0000-0000-4000-8000-000000000003", "mode"),
+        ] {
+            let e = graph()
+                .apply_platform_manifest(&manifest(json!([rename(uuid, name)])))
+                .unwrap_err()
+                .to_string();
+            assert!(
+                e.contains("MANIFEST-013") && e.contains("cannot be renamed"),
+                "{e}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_rename_is_refused_when_it_cannot_apply() {
+        for (entries, needle) in [
+            (
+                json!([rename("3a1c0000-0000-4000-8000-0000000000ff", "x")]),
+                "no mode set has that uuid",
+            ),
+            (
+                json!([rename(UUID, "scale")]),
+                "another mode set already has",
+            ),
+            (
+                json!([rename(UUID, "a"), rename(UUID, "b")]),
+                "a second time",
+            ),
+            (
+                json!([rename(UUID, "added"), { "name": "added", "modes": ["a"], "default": "a" }]),
+                "another mode set already has",
+            ),
+        ] {
+            let e = graph()
+                .apply_platform_manifest(&manifest(entries))
+                .unwrap_err()
+                .to_string();
+            assert!(e.contains("MANIFEST-013") && e.contains(needle), "{e}");
+        }
+    }
+
+    #[test]
+    fn a_rename_to_the_same_name_changes_nothing_and_an_empty_graph_skips() {
+        let mut g = graph();
+        g.apply_platform_manifest(&manifest(json!([rename(UUID, "density")])))
+            .unwrap();
+        assert_eq!(g.tokens["gap-compact"].raw["name"]["density"], "compact");
+        let mut g = TokenGraph::from_pairs(vec![]);
+        g.apply_platform_manifest(&manifest(json!([rename(UUID, "pointer")])))
+            .unwrap();
+        assert!(g.mode_sets.is_empty());
+    }
+
+    #[test]
+    fn the_rename_entry_is_not_added_as_a_mode_set() {
+        let mut g = graph();
+        g.apply_platform_manifest(&manifest(json!([rename(UUID, "pointer")])))
+            .unwrap();
+        assert_eq!(g.mode_sets.len(), 3);
+    }
+}
