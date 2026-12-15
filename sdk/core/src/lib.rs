@@ -3328,6 +3328,14 @@ mod mode_set_rename {
             g.identity
                 .record_mode_set(json!({ "name": name, "uuid": uuid }).as_object().unwrap());
         }
+        g.identity.record_mode_set(
+            json!({ "name": "density", "uuid": UUID, "modes": [
+                { "name": "compact", "uuid": "3a1c0000-0000-4000-8000-000000000011" },
+                { "name": "regular", "uuid": "3a1c0000-0000-4000-8000-000000000012" }
+            ] })
+            .as_object()
+            .unwrap(),
+        );
         g.relationships.push(RelationshipRecord {
             file: PathBuf::from("r.json"),
             index: 0,
@@ -3362,6 +3370,10 @@ mod mode_set_rename {
         assert_eq!(g.mode_set_by_uuid(UUID).unwrap().name, "pointer");
         assert_eq!(g.identity.mode_set_uuid("pointer"), Some(UUID));
         assert_eq!(g.identity.mode_set_uuid("density"), None);
+        assert_eq!(
+            g.identity.mode_uuid("pointer", "compact"),
+            Some("3a1c0000-0000-4000-8000-000000000011")
+        );
         let name = &g.tokens["gap-compact"].raw["name"];
         assert_eq!(name["pointer"], "compact");
         assert!(name.get("density").is_none());
