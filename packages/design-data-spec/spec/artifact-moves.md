@@ -152,6 +152,8 @@ How these fields relate to the existing ones:
 
 **Impact check.** The report lists: the other platforms the move reaches; references that would not resolve (a promoted record's `$ref` or `scope.component` the foundation lacks, a demoted record's `$ref` the receiving platform excludes or narrows away, and the foundation records that alias a demoted token, which block removing the stub); platforms that exclude or narrow the record; and same-`uuid` conflicts with other manifests ([`MANIFEST-009`](manifest.md#same-uuid-in-two-manifests)). An equal copy in another manifest is removed in the same change (promote); a copy that differs is an error. A blocking finding (a differing copy, a reference that would not resolve) stops the move and writes nothing; the foundation records that alias a demoted token are informational.
 
+**NORMATIVE:** A command **MUST** write every file that gains or keeps a record (each through a temporary file renamed into place) before it removes a record or a file anywhere, so a failure at any point leaves each moved record in at least one tree, and it **MUST** report what was and was not written. An `overrides` array that its last entry leaves is written as `[]`.
+
 **Not moved yet.** Components, mode sets, fields and registry terms are refused with a message naming the kind. Relationship `op` entries (a divergence of a foundation relationship) are not folded either.
 
 ## Detecting a half-finished move

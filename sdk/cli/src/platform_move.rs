@@ -467,7 +467,12 @@ pub fn run(args: MoveArgs) -> miette::Result<ExitCode> {
     }
 
     let outputs = build_outputs(&plan, &resolved.tokens_root, rel_dir.as_deref(), &ctxs)?;
-    for (path, text) in &outputs {
+    for (path, text) in outputs
+        .adds
+        .iter()
+        .map(|(p, t)| (p, Some(t)))
+        .chain(outputs.rest.iter().map(|(p, t)| (p, t.as_ref())))
+    {
         if let Some(text) = text {
             serde_json::from_str::<Value>(text)
                 .into_diagnostic()
@@ -476,25 +481,7 @@ pub fn run(args: MoveArgs) -> miette::Result<ExitCode> {
                 })?;
         }
     }
-    for (path, text) in outputs {
-        match text {
-            Some(text) => {
-                if let Some(dir) = path.parent() {
-                    std::fs::create_dir_all(dir).into_diagnostic()?;
-                }
-                std::fs::write(&path, text)
-                    .into_diagnostic()
-                    .wrap_err_with(|| format!("failed to write {}", path.display()))?;
-                println!("wrote {}", path.display());
-            }
-            None => {
-                std::fs::remove_file(&path)
-                    .into_diagnostic()
-                    .wrap_err_with(|| format!("failed to delete {}", path.display()))?;
-                println!("deleted {}", path.display());
-            }
-        }
-    }
+    apply_outputs(outputs)?;
     println!(
         "done. Run `moon run design-data:validate`, `platform doctor <id>` for each platform and \
          the legacy-output check, then add a changeset."
@@ -565,7 +552,7 @@ fn blocking_summary(plan: &MovePlan) -> String {
 fn render_report(plan: &MovePlan, dry_run: bool) -> String {
     let r = &plan.report;
     let mut out = format!(
-        "platform {} ({}{}): {} {} from `{}`, proposal {}, version {}\n",
+        "platform {} ({}{}): {} {} `{}`, proposal {}, version {}\n",
         match r.direction {
             Direction::Promote => "promote",
             Direction::Demote => "demote",
@@ -581,8 +568,8 @@ fn render_report(plan: &MovePlan, dry_run: bool) -> String {
         },
         r.uuid,
         match r.direction {
-            Direction::Promote => "promoted",
-            Direction::Demote => "demoted",
+            Direction::Promote => "promoted from",
+            Direction::Demote => "demoted to",
         },
         r.platform,
         r.proposal,
@@ -914,7 +901,7 @@ fn build_outputs(
     tokens_root: &Path,
     rel_dir: Option<&Path>,
     ctxs: &[PlatformCtx],
-) -> miette::Result<BTreeMap<PathBuf, Option<String>>> {
+) -> miette::Result<Outputs> {
     let ctx = |id: &str| {
         ctxs.iter()
             .find(|c| c.doc.id == id)
@@ -936,10 +923,14 @@ fn build_outputs(
         docs: BTreeMap::new(),
         records: HashSet::new(),
     };
+    // Files that gain or keep data (adds, replaced records) and files that lose records.
+    let mut adds: HashSet<PathBuf> = HashSet::new();
+    let mut removes: HashSet<PathBuf> = HashSet::new();
     for edit in &plan.edits {
         match edit {
             Edit::AddFoundationRecord { kind, file, record } => {
                 let path = foundation_root(*kind)?.join(file);
+                adds.insert(path.clone());
                 files.record_file(&path)?.push(record);
             }
             Edit::ReplaceFoundationRecord {
@@ -949,6 +940,7 @@ fn build_outputs(
                 record,
             } => {
                 let path = foundation_root(*kind)?.join(file);
+                adds.insert(path.clone());
                 let doc = files.record_file(&path)?;
                 let i = doc
                     .index_of(uuid, "uuid")
@@ -968,6 +960,7 @@ fn build_outputs(
                     .clone()
                     .expect("a local platform")
                     .join(ext_sub(*kind));
+                adds.insert(dir.join(file));
                 files.record_file(&dir.join(file))?.push(record);
             }
             Edit::RemovePlatformRecord {
@@ -989,6 +982,7 @@ fn build_outputs(
                     .iter()
                     .find(|f| f.records.iter().any(|r| r["uuid"].as_str() == Some(uuid)))
                     .ok_or_else(|| miette::miette!("`{platform}` holds no record {uuid}"))?;
+                removes.insert(dir.join(&file.file));
                 let doc = files.record_file(&dir.join(&file.file))?;
                 let i = doc
                     .index_of(uuid, "uuid")
@@ -1006,6 +1000,11 @@ fn build_outputs(
                     .clone()
                     .expect("a local platform")
                     .join("manifest.json");
+                if matches!(edit, Edit::SetOverrideBasis { .. }) {
+                    adds.insert(path.clone());
+                } else {
+                    removes.insert(path.clone());
+                }
                 let doc = files.overrides(&path)?;
                 let i = doc.index_of(target, "target").ok_or_else(|| {
                     miette::miette!("{} has no `overrides` entry for {target}", path.display())
@@ -1028,24 +1027,105 @@ fn build_outputs(
                     .clone()
                     .expect("a local platform")
                     .join("manifest.json");
+                adds.insert(path.clone());
                 files.overrides(&path)?.push(entry);
             }
         }
     }
-    let mut out = BTreeMap::new();
+    let mut out = Outputs::default();
     for (path, doc) in &files.docs {
         if !doc.dirty {
             continue;
         }
-        if doc.elems.is_empty() && files.records.contains(path) {
-            if path.exists() {
-                out.insert(path.clone(), None);
+        let deleted = doc.elems.is_empty() && files.records.contains(path);
+        let text = if deleted {
+            if !path.exists() {
+                continue;
             }
+            None
         } else {
-            out.insert(path.clone(), Some(doc.render()));
+            Some(doc.render())
+        };
+        // Pure adds go first; everything that removes a record (or a file) waits until every
+        // add has landed, so a failure leaves each moved uuid in at least one tree.
+        if text.is_some() && adds.contains(path) && !removes.contains(path) {
+            out.adds.push((path.clone(), text.expect("checked")));
+        } else {
+            out.rest.push((path.clone(), text));
         }
     }
     Ok(out)
+}
+
+/// What a move writes, in the order it must be written.
+#[derive(Default)]
+struct Outputs {
+    adds: Vec<(PathBuf, String)>,
+    rest: Vec<(PathBuf, Option<String>)>,
+}
+
+/// Write `text` to a temp file next to `path`, then rename it over `path`.
+fn write_atomic(path: &Path, text: &str) -> std::io::Result<()> {
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    let name = path
+        .file_name()
+        .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
+    let tmp = path.with_file_name(format!(".{name}.design-data-move.tmp"));
+    let r = std::fs::write(&tmp, text).and_then(|()| std::fs::rename(&tmp, path));
+    if r.is_err() {
+        let _ = std::fs::remove_file(&tmp);
+    }
+    r
+}
+
+/// Apply the outputs: every add first, then the removals. On a failure nothing later is
+/// attempted, and the error names what was written and what was not.
+fn apply_outputs(out: Outputs) -> miette::Result<()> {
+    let total: Vec<String> = out
+        .adds
+        .iter()
+        .map(|(p, _)| p.display().to_string())
+        .chain(out.rest.iter().map(|(p, _)| p.display().to_string()))
+        .collect();
+    let mut written: Vec<String> = Vec::new();
+    let fail = |written: &[String], at: &Path, what: &str, e: std::io::Error| {
+        let left: Vec<&String> = total.iter().filter(|p| !written.contains(p)).collect();
+        miette::miette!(
+            "failed to {what} {}: {e}\nwritten before the failure: {}\nnot written: {}\nevery \
+             record is still in at least one tree; fix the cause and run the move again after \
+             restoring the written files (`git checkout` them) if it reports a half-done move",
+            at.display(),
+            if written.is_empty() {
+                "nothing".to_string()
+            } else {
+                written.join(", ")
+            },
+            left.iter()
+                .map(|s| s.as_str())
+                .collect::<Vec<_>>()
+                .join(", ")
+        )
+    };
+    for (path, text) in &out.adds {
+        write_atomic(path, text).map_err(|e| fail(&written, path, "write", e))?;
+        written.push(path.display().to_string());
+        println!("wrote {}", path.display());
+    }
+    for (path, text) in &out.rest {
+        match text {
+            Some(text) => write_atomic(path, text).map_err(|e| fail(&written, path, "write", e))?,
+            None => std::fs::remove_file(path).map_err(|e| fail(&written, path, "delete", e))?,
+        }
+        written.push(path.display().to_string());
+        println!(
+            "{} {}",
+            if text.is_some() { "wrote" } else { "deleted" },
+            path.display()
+        );
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -1063,6 +1143,24 @@ mod tests {
             d.render(),
             "[\n  {\n    \"a\": [\"x\", \"y\"],\n    \"u\": \"1\"\n  }\n]\n"
         );
+    }
+
+    #[test]
+    fn a_hand_formatted_overrides_array_changes_only_inside_the_array() {
+        let text = "{\n\t\"platform\":\"p\",   \"overrides\" :[ {\"target\":\"a\",\"value\":1},\n  {\"target\" : \"b\", \"value\":2} ],\n\t\"z\": 1\n}\n";
+        let mut d = ArrayDoc::overrides_of(text).unwrap();
+        assert_eq!(d.elems.len(), 2);
+        let i = d.index_of("a", "target").unwrap();
+        d.elems.remove(i);
+        let out = d.render();
+        assert!(
+            out.starts_with("{\n\t\"platform\":\"p\",   \"overrides\" :"),
+            "{out}"
+        );
+        assert!(out.ends_with(",\n\t\"z\": 1\n}\n"), "{out}");
+        // The kept element keeps its own text.
+        assert!(out.contains("{\"target\" : \"b\", \"value\":2}"), "{out}");
+        serde_json::from_str::<Value>(&out).unwrap();
     }
 
     #[test]

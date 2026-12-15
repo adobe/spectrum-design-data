@@ -378,17 +378,35 @@ fn includes_key(kind: Kind) -> &'static str {
     }
 }
 
+/// The foundation and the platform both hold the record: a deprecated foundation record is the
+/// demotion window (a stub, with the platform as owner), which `validate` accepts; a live one is
+/// a half-done move.
+fn both_own(inp: &MoveInput, foundation_rec: &Value) -> String {
+    let label = inp.kind.label();
+    if is_deprecated(foundation_rec) {
+        format!(
+            "{label} {} is in its demotion window: the foundation holds a deprecated stub and \
+             `{}` owns the record, so there is nothing to move. Remove the stub after the notice \
+             window (two minor versions after its `deprecatedIn`); moving it back is not \
+             supported by this command",
+            inp.uuid, inp.platform
+        )
+    } else {
+        format!(
+            "{label} {} is owned by the foundation and by `{}` (MANIFEST-008): a half-done \
+             move; delete the manifest copy or the foundation record by hand",
+            inp.uuid, inp.platform
+        )
+    }
+}
+
 fn promote(inp: &MoveInput, report: &mut MoveReport, edits: &mut Vec<Edit>) -> Result<(), String> {
     let p = platform(inp, &inp.platform)?;
     let in_foundation = find_in(foundation(inp), &inp.uuid);
     let in_manifest = find_in(platform_records(p, inp.kind), &inp.uuid);
     let label = inp.kind.label();
     match (in_foundation, in_manifest) {
-        (Some(_), Some(_)) => Err(format!(
-            "{label} {} is owned by the foundation and by `{}` (MANIFEST-008): a half-done move; \
-             delete the manifest copy or the foundation record by hand",
-            inp.uuid, inp.platform
-        )),
+        (Some(f), Some(_)) => Err(both_own(inp, record_at(foundation(inp), &f))),
         (None, Some(at)) => promote_record(inp, p, &at, report, edits),
         (Some(at), None) => promote_divergence(inp, p, &at, report, edits),
         (None, None) => Err(format!(
@@ -788,10 +806,7 @@ fn demote(inp: &MoveInput, report: &mut MoveReport, edits: &mut Vec<Edit>) -> Re
         return Err(format!("{label} {} is not in the foundation", inp.uuid));
     };
     if find_in(platform_records(p, inp.kind), &inp.uuid).is_some() {
-        return Err(format!(
-            "`{}` already owns {label} {} in its extensions (MANIFEST-008): a half-done move",
-            p.id, inp.uuid
-        ));
+        return Err(both_own(inp, record_at(foundation(inp), &at)));
     }
     let foundation_rec = record_at(foundation(inp), &at);
     if is_deprecated(foundation_rec) {

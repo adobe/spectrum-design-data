@@ -593,3 +593,107 @@ fn a_symlinked_platform_directory_into_the_foundation_is_refused() {
         .failure()
         .stderr(contains("overlaps the foundation"));
 }
+
+fn rename_platforms(s: &Scratch, to: &str) {
+    fs::rename(s.path("platforms"), s.path(to)).unwrap();
+    let toml = fs::read_to_string(s.path(".design-data.toml")).unwrap();
+    fs::write(
+        s.path(".design-data.toml"),
+        toml.replace("platforms/", &format!("{to}/")),
+    )
+    .unwrap();
+}
+
+fn set_mode(p: &Path, mode: u32) {
+    use std::os::unix::fs::PermissionsExt;
+    fs::set_permissions(p, fs::Permissions::from_mode(mode)).unwrap();
+}
+
+#[test]
+fn a_failed_promote_write_never_loses_the_record() {
+    // The manifest sorts before the foundation: the old order deleted its copy first.
+    let s = Scratch::new();
+    rename_platforms(&s, "aplatforms");
+    let dir = s.path("source/packages/design-data/tokens");
+    set_mode(&dir, 0o555);
+    let r = s.mv("promote", "fixture", M_TOKEN, &[]);
+    set_mode(&dir, 0o755);
+    r.failure().stderr(contains("failed to write"));
+    let mine = s.read("aplatforms/fixture/extensions/tokens/mine.tokens.json");
+    assert!(uuid_in(&mine, M_TOKEN).is_some(), "the uuid is in no tree");
+    assert!(uuid_in(&s.read(FOUNDATION_TOKENS), M_TOKEN).is_none());
+}
+
+#[test]
+fn a_failing_second_write_leaves_the_override_and_reports_what_was_written() {
+    let s = Scratch::new();
+    s.set_manifest(
+        "fixture",
+        json!({"overrides": [{"target": F_TOKEN, "value": "5px"}]}),
+    );
+    rename_platforms(&s, "zplatforms");
+    let other = s.path("zplatforms/other");
+    set_mode(&other, 0o555);
+    let r = s.mv("promote", "fixture", F_TOKEN, &[]);
+    set_mode(&other, 0o755);
+    r.failure()
+        .stderr(contains("written before the failure"))
+        .stderr(contains("core.tokens.json"));
+    // The foundation took the new value, and the mover's override is still there.
+    assert_eq!(
+        uuid_in(&s.read(FOUNDATION_TOKENS), F_TOKEN).unwrap()["value"],
+        "5px"
+    );
+    assert_eq!(
+        s.read("zplatforms/fixture/manifest.json")["overrides"][0]["target"],
+        F_TOKEN
+    );
+}
+
+#[test]
+fn a_failed_demote_write_keeps_the_override_and_the_foundation_record() {
+    let s = Scratch::new();
+    s.set_manifest(
+        "fixture",
+        json!({"overrides": [{"target": F_OTHER, "value": "9px"}]}),
+    );
+    rename_platforms(&s, "zplatforms");
+    let dir = s.path("zplatforms/fixture/extensions/tokens");
+    set_mode(&dir, 0o555);
+    let r = s.mv("demote", "fixture", F_OTHER, &[]);
+    set_mode(&dir, 0o755);
+    r.failure().stderr(contains("not written"));
+    assert_eq!(
+        s.read("zplatforms/fixture/manifest.json")["overrides"][0]["target"],
+        F_OTHER
+    );
+    assert!(uuid_in(&s.read(FOUNDATION_TOKENS), F_OTHER).is_some());
+}
+
+#[test]
+fn a_move_in_its_demotion_window_says_so() {
+    let s = Scratch::new();
+    s.mv("demote", "fixture", F_OTHER, &[]).success();
+    s.mv("demote", "fixture", F_OTHER, &["--dry-run"])
+        .failure()
+        .stderr(contains("demotion window"));
+    s.mv("promote", "fixture", F_OTHER, &["--dry-run"])
+        .failure()
+        .stderr(contains("demotion window"));
+}
+
+#[test]
+fn the_demote_report_says_to_the_platform_and_leaves_an_empty_overrides_array() {
+    let s = Scratch::new();
+    s.set_manifest(
+        "fixture",
+        json!({"overrides": [{"target": F_OTHER, "value": "9px"}]}),
+    );
+    s.mv("demote", "fixture", F_OTHER, &[])
+        .success()
+        .stdout(contains("demoted to `fixture`"));
+    assert_eq!(
+        s.read("platforms/fixture/manifest.json")["overrides"],
+        json!([])
+    );
+}
