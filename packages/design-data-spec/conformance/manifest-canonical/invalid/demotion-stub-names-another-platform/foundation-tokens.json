@@ -1,0 +1,28 @@
+[
+  {
+    "key": "fnd-radius",
+    "name": {
+      "property": "corner-radius",
+      "component": "button"
+    },
+    "value": "4px",
+    "uuid": "9c858f9c-1d90-4f1a-8c1a-1f1a1f1a1f21",
+    "lifecycle": {
+      "deprecatedIn": "4.28.0",
+      "deprecatedComment": "Moved to the `someone-else` platform manifest.",
+      "moves": [
+        {
+          "direction": "demote",
+          "from": {
+            "foundation": true
+          },
+          "to": {
+            "platform": "someone-else"
+          },
+          "version": "4.28.0",
+          "proposal": "docs/proposals/001.md"
+        }
+      ]
+    }
+  }
+]
