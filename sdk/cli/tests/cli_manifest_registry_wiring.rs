@@ -236,3 +236,47 @@ fn validate_platform_loads_the_fields_catalog_for_manifest_016() {
         String::from_utf8_lossy(&out.stderr)
     );
 }
+
+#[test]
+fn behavior_test_fails_loudly_on_an_unknown_platform_or_a_missing_source_root() {
+    let (ds, suites) = (dataset(), suite());
+    let behaviors = ds.path().join("behaviors");
+    let args = [
+        "behavior",
+        "test",
+        "zz-held",
+        "--behaviors-path",
+        behaviors.to_str().unwrap(),
+        "--suites-path",
+        suites.path().to_str().unwrap(),
+    ];
+    let with = project(true);
+    let out = Command::cargo_bin("design-data")
+        .unwrap()
+        .current_dir(with.path())
+        .env("DESIGN_DATA_PLATFORM", "nope")
+        .args(args)
+        .output()
+        .unwrap();
+    assert!(!out.status.success());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("no platform"));
+
+    let broken = tempfile::tempdir().unwrap();
+    fs::write(
+        broken.path().join(".design-data.toml"),
+        "[source]\ntype = \"path\"\nroot = \"/nonexistent/source/root\"\n",
+    )
+    .unwrap();
+    let out = run(broken.path(), &args);
+    assert!(!out.status.success());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("source.root"));
+}
+
+#[test]
+fn behavior_test_runs_on_a_bare_behaviors_path_with_no_project_config() {
+    let (ds, suites) = (dataset(), suite());
+    let bare = tempfile::tempdir().unwrap();
+    let text = behavior(bare.path(), ds.path(), suites.path(), &[]);
+    assert!(text.contains("FAIL zz-held"), "{text}");
+    assert!(!text.contains("Error"), "{text}");
+}

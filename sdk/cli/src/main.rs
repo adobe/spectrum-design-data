@@ -2448,8 +2448,8 @@ fn run_validate(explicit_path: Option<&Path>, opts: ValidateOpts) -> miette::Res
     let relationships_dir = resolved.relationships;
 
     // The foundation `fields/` catalog, so a manifest's same-name field is judged against it
-    // (MANIFEST-016); without a manifest nothing reads it.
-    let fields_dir = platform_manifest.as_ref().and(resolved.fields.as_deref());
+    // (MANIFEST-016).
+    let fields_dir = resolved.fields.as_deref();
     let mut report = validate::validate_all_with_platform_catalogs(
         path,
         &registry,
@@ -2594,12 +2594,11 @@ fn run_behavior_graph(
 
 /// The platform manifest selected by `--platform`, `DESIGN_DATA_PLATFORM` or `default_platform`
 /// (`behavior test` has its own `--platform`, so only the latter two reach it there), Layer 1
-/// validated with its `extensions/` merged in. `None` when no platform is selected, or the
-/// project resolves no data source (the command also runs on a bare `--behaviors-path`).
+/// validated with its `extensions/` merged in. `None` when no platform is selected, which is also
+/// the case with no project config (the command runs on a bare `--behaviors-path`). An unknown
+/// platform or an unusable config is an error, as it is for `validate`.
 fn selected_platform_manifest() -> miette::Result<Option<serde_json::Value>> {
-    let Ok(resolved) = resolve_data_source(CliPathOverrides::default()) else {
-        return Ok(None);
-    };
+    let resolved = resolve_data_source(CliPathOverrides::default())?;
     manifest::load_configured_manifest(&resolved)
         .into_diagnostic()
         .wrap_err("failed to load platform manifest")
