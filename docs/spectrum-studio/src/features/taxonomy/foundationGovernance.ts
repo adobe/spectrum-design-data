@@ -15,12 +15,18 @@ import type { DimensionScope } from "./model";
 import { DIMENSION_SCOPES } from "./model";
 import type { ElevationDocument } from "../elevation/model";
 import type { Rule } from "../logic/model";
+import {
+  iconScaleRange,
+  publishedIconScales,
+  type IconsDocument,
+} from "../icons/model";
 
 /** Registry Property term that names each dimension foundation's primitives. */
 export const DIMENSION_PROPERTY_VALUES: Record<DimensionScope, string> = {
   spacing: "spacing",
   size: "size",
   radius: "corner radius",
+  icons: "size",
 };
 
 const foundationPropertyValue = (scope: TaxonomyScope) =>
@@ -85,6 +91,36 @@ export function governedFoundationContext(
   };
 }
 
+/** Published scales of one dimension family with the step range they generate. */
+function dimensionScales(
+  foundations: {
+    typography: TypographyDocument;
+    spacing: DimensionDocument;
+    size: DimensionDocument;
+    radius?: DimensionDocument;
+    icons?: IconsDocument;
+  },
+  scope: DimensionScope,
+): {
+  id: string;
+  nameRef?: TaxonomyNameReference;
+  range: { below: number; above: number };
+}[] {
+  if (scope === "icons")
+    return foundations.icons
+      ? publishedIconScales(foundations.icons).map((scale) => ({
+          id: scale.id,
+          nameRef: scale.nameRef,
+          range: iconScaleRange(scale, foundations.typography),
+        }))
+      : [];
+  return (foundations[scope]?.scales ?? []).map((scale) => ({
+    id: scale.id,
+    nameRef: scale.nameRef,
+    range: scale,
+  }));
+}
+
 export function assertFoundationGovernance(
   foundations: {
     color: ColorSystemDocument;
@@ -92,6 +128,7 @@ export function assertFoundationGovernance(
     spacing: DimensionDocument;
     size: DimensionDocument;
     radius?: DimensionDocument;
+    icons?: IconsDocument;
     elevation?: ElevationDocument;
   },
   taxonomy: TaxonomyDocument,
@@ -113,8 +150,11 @@ export function assertFoundationGovernance(
       );
   };
   for (const scope of DIMENSION_SCOPES)
-    for (const scale of foundations[scope]?.scales ?? []) {
-      const { below, above } = clampScaleRange(scale.below, scale.above);
+    for (const scale of dimensionScales(foundations, scope)) {
+      const { below, above } = clampScaleRange(
+        scale.range.below,
+        scale.range.above,
+      );
       for (let position = -below; position <= above; position++) {
         const step = scaleStepName(position, below);
         assertStep(

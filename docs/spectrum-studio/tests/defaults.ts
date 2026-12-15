@@ -1,5 +1,6 @@
 // Copyright 2026 Adobe. All rights reserved.
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { studioDataset as dataset } from "../src/data/studioData.generated";
 import {
   createColorDefaults,
@@ -14,8 +15,37 @@ import { SCALE_TYPE_DEFAULTS } from "../src/features/scales/scaleType";
 import { createRule } from "../src/features/logic/model";
 import { projectClassification } from "../src/features/taxonomy/model";
 
+assert.doesNotThrow(
+  () =>
+    execFileSync(
+      process.execPath,
+      [
+        "--import",
+        "tsx",
+        "--input-type=module",
+        "--eval",
+        `await import(${JSON.stringify(new URL("../src/data/defaults.ts", import.meta.url).href)})`,
+      ],
+      { timeout: 10_000, stdio: "pipe" },
+    ),
+  "shipped defaults initialize in isolation without circular default imports",
+);
+
 const complete = composeDesignSystemDefaults(dataset, SCALE_TYPE_DEFAULTS);
 const canonical = canonicalDesignSystemDataset(complete);
+const renamedWorkflow = structuredClone(canonical);
+renamedWorkflow.system.foundations.icons.scales.find(
+  (scale) => scale.id === "workflow",
+)!.name = "Custom workflow";
+assert.equal(
+  composeDesignSystemDefaults(
+    renamedWorkflow,
+    SCALE_TYPE_DEFAULTS,
+  ).system.foundations.icons.scales.find((scale) => scale.id === "workflow")!
+    .name,
+  "Custom workflow",
+  "Workflow keeps its display name without requiring a registered token name",
+);
 const { scaleTypes } = canonical.system;
 assert.deepEqual(
   canonical,

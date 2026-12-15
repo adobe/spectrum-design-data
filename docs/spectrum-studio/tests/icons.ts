@@ -8,14 +8,19 @@ import { SCALE_TYPE_DEFAULTS } from "../src/features/scales/scaleType";
 import { ICONS_DEFAULTS } from "../src/features/icons/defaults";
 import {
   WORKFLOW_ICON_SCALE_ID,
+  isIconScale,
   isIconsDocument,
+  publishedIconScales,
   type IconScale,
   type IconsDocument,
 } from "../src/features/icons/model";
 import {
   MISSING_ICON_LINE_HEIGHT,
+  explainIconScale,
+  explainLineHeightIconScale,
   generateIconScale,
   iconScaleRange,
+  iconTokenScales,
   iconsGenerationIssues,
   workflowIconSizes,
 } from "../src/features/icons/generate";
@@ -132,6 +137,92 @@ assert.equal(
 );
 
 // Generation for each size source.
+// View mode's "How it works" reproduces each formula scale's raw sizes; Line height scales have no formula.
+assert.equal(
+  explainIconScale(ICONS_DEFAULTS, workflow, TYPOGRAPHY_DEFAULTS),
+  null,
+);
+for (const scale of [followed, formula, { ...followed, startStep: 1 }])
+  for (const zoom of [TEXT_ZOOM_MIN, 0, TEXT_ZOOM_MAX]) {
+    const explanation = explainIconScale(
+      ICONS_DEFAULTS,
+      scale,
+      TYPOGRAPHY_DEFAULTS,
+      zoom,
+    )!;
+    for (const value of generateIconScale(
+      ICONS_DEFAULTS,
+      scale,
+      TYPOGRAPHY_DEFAULTS,
+      zoom,
+    ))
+      near(
+        explanation.rawAt(value.index + (scale.startStep ?? 0)),
+        value.raw,
+        `${scale.source} step ${value.step} at zoom ${zoom}`,
+      );
+  }
+// Line height scales explain both steps: the type scale's font size, then font size × multiplier.
+for (const scale of [followed, formula])
+  assert.equal(
+    explainLineHeightIconScale(ICONS_DEFAULTS, scale, TYPOGRAPHY_DEFAULTS),
+    null,
+  );
+for (const zoom of [TEXT_ZOOM_MIN, 0, TEXT_ZOOM_MAX]) {
+  const explanation = explainLineHeightIconScale(
+    ICONS_DEFAULTS,
+    workflow,
+    TYPOGRAPHY_DEFAULTS,
+    zoom,
+  )!;
+  const generated = generateIconScale(
+    ICONS_DEFAULTS,
+    workflow,
+    TYPOGRAPHY_DEFAULTS,
+    zoom,
+  );
+  assert.equal(explanation.steps.length, generated.length);
+  for (const value of generated) {
+    const step = explanation.steps.find((item) => item.index === value.index)!;
+    assert.equal(step.value, value.value, `step ${value.step} at zoom ${zoom}`);
+    near(step.product, step.fontSize * step.multiplier);
+    near(
+      explanation.typeScale.rawAt(step.index),
+      step.fontSizeRaw,
+      `font size at step ${value.step}, zoom ${zoom}`,
+    );
+  }
+}
+{
+  const fixed = {
+    ...TYPOGRAPHY_DEFAULTS,
+    lineHeights: TYPOGRAPHY_DEFAULTS.lineHeights.map((card) =>
+      card.id === workflow.lineHeightId
+        ? { ...card, isAdaptive: false, defaultValue: 2 }
+        : card,
+    ),
+  };
+  const before = explainLineHeightIconScale(
+    ICONS_DEFAULTS,
+    workflow,
+    TYPOGRAPHY_DEFAULTS,
+  )!;
+  const after = explainLineHeightIconScale(ICONS_DEFAULTS, workflow, fixed)!;
+  assert.deepEqual(after.multiplier, { kind: "fixed", value: 2 });
+  assert.ok(after.steps.every((step) => step.multiplier === 2));
+  assert.notDeepEqual(
+    after.steps.map((step) => step.product),
+    before.steps.map((step) => step.product),
+    "a line height change reaches the explanation",
+  );
+  assert.deepEqual(
+    after.steps.map((step) => step.value),
+    generateIconScale(ICONS_DEFAULTS, workflow, fixed).map(
+      (value) => value.value,
+    ),
+    "the explanation agrees with the generated sizes",
+  );
+}
 for (let zoom = TEXT_ZOOM_MIN; zoom <= TEXT_ZOOM_MAX; zoom++) {
   const small = generateIconScale(
     ICONS_DEFAULTS,
@@ -204,6 +295,88 @@ const clamped = generateIconScale(
   0,
 );
 assert.ok(clamped.every((value) => value.value >= 18 && value.value <= 24));
+
+// Formula scales can opt in to component size; other sources drop the option.
+const desktop = generateIconScale(customDocument, custom, TYPOGRAPHY_DEFAULTS);
+const mobileModes = { modeValues: { "size.componentSize": 1.25 } };
+assert.deepEqual(
+  generateIconScale(
+    customDocument,
+    custom,
+    TYPOGRAPHY_DEFAULTS,
+    undefined,
+    mobileModes,
+  ),
+  desktop,
+  "Component size is ignored unless the scale follows it",
+);
+const sized: IconScale = patchIconScale(custom, {
+  componentSizeScaling: true,
+});
+const sizedDocument = { ...customDocument, maxIconSize: 1000 };
+const mobile = generateIconScale(
+  sizedDocument,
+  sized,
+  TYPOGRAPHY_DEFAULTS,
+  undefined,
+  mobileModes,
+);
+desktop.forEach((value, index) =>
+  near(mobile[index].raw, value.raw * 1.25, "Raw sizes follow component size"),
+);
+near(
+  explainIconScale(
+    sizedDocument,
+    sized,
+    TYPOGRAPHY_DEFAULTS,
+    undefined,
+    mobileModes,
+  )!.rawAt(0),
+  mobile.find((value) => value.index === 0)!.raw,
+  "How it works uses the same multiplier",
+);
+assert.ok(isIconScale(sized));
+assert.ok(!isIconScale({ ...workflow, componentSizeScaling: true }));
+assert.equal(
+  patchIconScale(sized, { source: "follow-typography" }).componentSizeScaling,
+  undefined,
+);
+
+// Only scales with a Registry name that are not hidden publish Icons tokens.
+const nameRef = { categoryId: "category", termId: "term" };
+assert.ok(isIconScale({ ...custom, nameRef }));
+assert.ok(!isIconScale({ ...custom, nameRef: { categoryId: 1 } }));
+assert.deepEqual(
+  publishedIconScales({
+    ...customDocument,
+    scales: [
+      workflow,
+      { ...custom, nameRef },
+      { ...custom, id: "hidden", nameRef, hideFromPublishing: true },
+    ],
+  }).map((scale) => scale.id),
+  ["custom"],
+);
+
+// The UI scale moved from Size: a named Formula scale that follows component size and text zoom.
+const ui = ICONS_DEFAULTS.scales.find((scale) => scale.name === "UI")!;
+assert.ok(ui?.nameRef && ui.source === "formula" && ui.componentSizeScaling);
+const uiSizes = (
+  modeValues: Record<string, number> = {},
+  zoom = TYPOGRAPHY_DEFAULTS.textZoom,
+) =>
+  iconTokenScales(ICONS_DEFAULTS, TYPOGRAPHY_DEFAULTS, zoom, { modeValues })
+    .find(({ scale }) => scale.id === ui.id)!
+    .values.map((value) => value.value);
+assert.deepEqual(uiSizes(), [8, 10, 12, 14]);
+assert.deepEqual(uiSizes(mobileModes.modeValues), [10, 12, 16, 18]);
+assert.ok(uiSizes({}, TEXT_ZOOM_MAX).at(-1)! > 14, "text zoom scales UI icons");
+assert.ok(
+  iconTokenScales(ICONS_DEFAULTS, TYPOGRAPHY_DEFAULTS)[0].values.every(
+    (value) => value.name.startsWith("icons-"),
+  ),
+  "UI icon tokens belong to the Icons family",
+);
 
 // Missing line heights are reported instead of producing broken sizes.
 const missing = withWorkflow({ lineHeightId: "missing" });
@@ -321,11 +494,14 @@ assert.throws(
 store.set(enterEditModeAtom);
 const addedId = store.set(addIconScaleAtom);
 let document = store.get(iconsDocumentAtom);
-assert.equal(document.scales.length, 2);
+const shippedIconScaleIds = document.scales
+  .filter((scale) => scale.id !== addedId)
+  .map((scale) => scale.id);
+assert.equal(document.scales.length, shippedIconScaleIds.length + 1);
 const added = document.scales.find((scale) => scale.id === addedId)!;
-assert.equal(added.name, "Scale 2");
+assert.equal(added.name, `Scale ${document.scales.length}`);
 assert.equal(added.source, workflow.source, "new scales copy Workflow");
-assert.equal(store.get(generatedIconsAtom).length, 2);
+assert.equal(store.get(generatedIconsAtom).length, document.scales.length);
 assert.ok(store.get(generatedIconsAtom).every((scale) => !scale.issue));
 assert.equal(
   store.set(updateIconScaleAtom, { id: addedId, patch: { name: "workflow" } }),
@@ -341,8 +517,9 @@ assert.equal(
   true,
 );
 document = store.get(iconsDocumentAtom);
-assert.equal(document.scales[1].name, "Large");
-assert.equal(document.scales[1].lineHeightId, undefined);
+const large = document.scales.find((scale) => scale.id === addedId)!;
+assert.equal(large.name, "Large");
+assert.equal(large.lineHeightId, undefined);
 store.set(updateIconsSettingsAtom, { minIconSize: 10, maxIconSize: 120 });
 assert.equal(store.get(iconsDocumentAtom).maxIconSize, 120);
 assert.throws(() =>
@@ -357,11 +534,27 @@ assert.equal(
   "Workflow cannot be removed",
 );
 const removed = store.set(removeIconScaleAtom, addedId)!;
-assert.equal(store.get(iconsDocumentAtom).scales.length, 1);
+assert.equal(
+  store.set(updateIconScaleAtom, { id: ui.id, patch: { name: "Other" } }),
+  false,
+  "Registry-named scales take their name from the Registry",
+);
+assert.equal(
+  store.set(updateIconScaleAtom, {
+    id: ui.id,
+    patch: { source: "follow-typography" },
+  }),
+  false,
+  "Registry-named scales stay Formula scales",
+);
+assert.deepEqual(
+  store.get(iconsDocumentAtom).scales.map((scale) => scale.id),
+  shippedIconScaleIds,
+);
 store.set(restoreIconScaleAtom, removed);
 assert.deepEqual(
   store.get(iconsDocumentAtom).scales.map((scale) => scale.id),
-  [WORKFLOW_ICON_SCALE_ID, addedId],
+  [...shippedIconScaleIds, addedId],
 );
 
 // Removing a line height that Icons uses moves those scales to the replacement, and undo moves them back.

@@ -121,7 +121,11 @@ export function foundationValueType(
   row: AnalysisRecord,
 ): FoundationValueType | undefined {
   if (row.tokenType)
-    return row.tokenType === "colors" ? "color" : row.tokenType;
+    return row.tokenType === "colors"
+      ? "color"
+      : row.tokenType === "icons"
+        ? "size"
+        : row.tokenType;
   const property = foundationProperty(row);
   const declared = (Object.keys(properties) as FoundationValueType[]).find(
     (type) => properties[type].includes(String(property)),

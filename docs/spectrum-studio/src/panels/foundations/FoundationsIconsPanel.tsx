@@ -4,13 +4,14 @@ import {
   AccordionItemPanel,
   AccordionItemTitle,
   ActionButton,
+  Checkbox,
   PickerItem,
   Text,
 } from "@react-spectrum/s2";
 import Add from "@react-spectrum/s2/icons/Add";
 import { style } from "@react-spectrum/s2/style" with { type: "macro" };
 import { useAtomValue, useSetAtom, useStore } from "jotai";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNotify } from "../../components/notifications/notificationContext";
 import {
   EditableNumberField,
@@ -49,6 +50,8 @@ import {
   TYPOGRAPHY_SCALE_TYPE_ID,
 } from "../../features/scales/scaleType";
 import { taxonomyDocumentAtom } from "../../features/taxonomy/state";
+import { editDimensionScaleClassificationAtom } from "../../features/taxonomy/sourceState";
+import { ClassificationTerms } from "../tokens/ClassificationTerms";
 import { termLabel } from "../../features/taxonomy/termPresentation";
 import { lineHeightName } from "../../features/typography/lineHeightNames";
 import { typographyDocumentAtom } from "../../features/typography/state";
@@ -91,6 +94,50 @@ function errorText(failure: unknown) {
   return failure instanceof Error ? failure.message : String(failure);
 }
 
+/** A scale that publishes tokens is named by its Registry classification, like Size scales. */
+function IconScaleClassificationField({
+  scale,
+  focusName,
+  onNameFocused,
+}: {
+  scale: IconScale;
+  focusName: boolean;
+  onNameFocused: () => void;
+}) {
+  const isReadOnly = useIsReadOnly();
+  const taxonomy = useAtomValue(taxonomyDocumentAtom);
+  const editClassification = useSetAtom(editDimensionScaleClassificationAtom);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    if (focusName) onNameFocused();
+  }, [focusName, onNameFocused]);
+  const classification = scale.nameRef?.classification;
+  if (isReadOnly || !classification)
+    return <Text>Name: {termLabel(scale.name)}</Text>;
+  return (
+    <ClassificationTerms
+      value={classification}
+      taxonomy={taxonomy}
+      scope="icons"
+      tier="primitive"
+      description={`Name: ${termLabel(scale.name)}. Built from the Registry terms below.`}
+      errorMessage={error || undefined}
+      onChange={(next) => {
+        try {
+          editClassification({
+            scope: "icons",
+            scaleId: scale.id,
+            classification: next,
+          });
+          setError("");
+        } catch (failure) {
+          setError(errorText(failure));
+        }
+      }}
+    />
+  );
+}
+
 function IconScaleNameField({
   scale,
   focusName,
@@ -110,6 +157,14 @@ function IconScaleNameField({
   });
   if (draft.source !== scale.name)
     setDraft({ source: scale.name, value: scale.name, error: undefined });
+  if (scale.nameRef?.classification)
+    return (
+      <IconScaleClassificationField
+        scale={scale}
+        focusName={focusName}
+        onNameFocused={onNameFocused}
+      />
+    );
   const commit = () => {
     if (draft.value.trim() === scale.name) return;
     try {
@@ -177,7 +232,12 @@ function IconScaleCard({
         label="Size source"
         labelPosition="side"
         selectedKey={scale.source}
-        isDisabled={isReadOnly}
+        isDisabled={isReadOnly || !!scale.nameRef}
+        description={
+          scale.nameRef
+            ? "This scale publishes tokens, so it stays a Formula scale."
+            : undefined
+        }
         onSelectionChange={(key) => {
           if (isIconSizeSource(key)) patch({ source: key });
         }}
@@ -266,6 +326,15 @@ function IconScaleCard({
           )}
           onChange={patch}
         />
+        {scale.source === "formula" && (
+          <Checkbox
+            isSelected={scale.componentSizeScaling ?? false}
+            isDisabled={isReadOnly}
+            onChange={(componentSizeScaling) => patch({ componentSizeScaling })}
+          >
+            Follow component size
+          </Checkbox>
+        )}
         {scale.source === "formula" && (
           <ScaleTypeSettingsFields
             scaleType={scaleType}

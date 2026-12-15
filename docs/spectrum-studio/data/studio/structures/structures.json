@@ -280,7 +280,7 @@
           {
             "id": "13c8888a-70d6-8fdb-84d8-1fdc767d58a9",
             "slot": "size",
-            "family": "size",
+            "family": "icons",
             "$ref": "4d990337-64bf-8a3e-a747-cce35df672b3"
           }
         ]
@@ -864,7 +864,7 @@
           {
             "id": "006f34de-1661-804d-81e9-1fc43a972272",
             "slot": "size",
-            "family": "size",
+            "family": "icons",
             "$ref": "4d990337-64bf-8a3e-a747-cce35df672b3"
           }
         ]
@@ -1344,7 +1344,7 @@
           {
             "id": "96feb974-25b5-8080-bd3c-c120c241d52b",
             "slot": "size",
-            "family": "size",
+            "family": "icons",
             "$ref": "4d990337-64bf-8a3e-a747-cce35df672b3"
           }
         ]
@@ -2294,7 +2294,7 @@
           {
             "id": "9bb40a57-a9c2-8337-a3df-2a946149bfb2",
             "slot": "size",
-            "family": "size",
+            "family": "icons",
             "$ref": "4d990337-64bf-8a3e-a747-cce35df672b3"
           }
         ]
@@ -2402,7 +2402,7 @@
           {
             "id": "5a8cfb38-01c9-8e14-bd8e-03e8bb1490bc",
             "slot": "size",
-            "family": "size",
+            "family": "icons",
             "$ref": "4d990337-64bf-8a3e-a747-cce35df672b3"
           }
         ]

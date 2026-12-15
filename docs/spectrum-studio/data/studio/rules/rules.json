@@ -409,7 +409,7 @@
     "applicability": {
       "kind": "specific",
       "types": [
-        "size"
+        "icons"
       ]
     },
     "movement": "available-token",
@@ -600,7 +600,7 @@
     "applicability": {
       "kind": "specific",
       "types": [
-        "size"
+        "icons"
       ]
     },
     "movement": "available-token",

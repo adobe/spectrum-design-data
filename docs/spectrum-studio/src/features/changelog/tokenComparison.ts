@@ -401,19 +401,37 @@ function dependencyPaths(
       )
         paths.push([token.type, "pendingRules"]);
     }
+  } else if (token.type === "icons") {
+    const scale = snapshot.icons?.scales.find(
+      (candidate) => candidate.id === token.groupId,
+    );
+    paths.push(entity("icons", "scales", token.groupId));
+    for (const key of ["roundingRuleId", "minIconSize", "maxIconSize"])
+      paths.push(["icons", key]);
+    paths.push(["typography", "componentSize"]);
+    if (scale?.componentSizeScaling)
+      paths.push(["componentSizing", "componentSize"]);
+    if (scale) paths.push(entity("scaleTypes", undefined, scale.scaleTypeId));
+    if (snapshot.icons)
+      paths.push(entity("rules", undefined, snapshot.icons.roundingRuleId));
   }
+  const modeFoundations =
+    token.type === "colors" || token.type === "opacity"
+      ? ["color"]
+      : token.type === "icons"
+        ? ["typography", "size"]
+        : [token.type];
   const pairs: [string, string][] = JSON.parse(modeKey);
   for (const [setId, modeId] of pairs)
-    paths.push([
-      "modeSets",
-      { key: "id", id: setId },
-      "modes",
-      { key: "id", id: modeId },
-      "foundations",
-      token.type === "colors" || token.type === "opacity"
-        ? "color"
-        : token.type,
-    ]);
+    for (const foundation of modeFoundations)
+      paths.push([
+        "modeSets",
+        { key: "id", id: setId },
+        "modes",
+        { key: "id", id: modeId },
+        "foundations",
+        foundation,
+      ]);
   const classification =
     token.taxonomySource?.governed ?? token.projection?.classification ?? {};
   for (const [categoryId, termId] of Object.entries(classification)) {

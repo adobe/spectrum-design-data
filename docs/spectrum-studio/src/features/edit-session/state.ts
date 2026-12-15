@@ -513,6 +513,7 @@ export function assertStoredSnapshot(
       elevation: value.elevation,
       color: value.colorSystem,
       typography: value.typography,
+      icons: value.icons,
     }),
     undefined,
     value.typography,

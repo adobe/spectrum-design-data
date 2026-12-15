@@ -9,6 +9,7 @@ import {
   type OutputRecipe,
 } from "./materialization";
 import { DIMENSION_SCOPES } from "../taxonomy/model";
+import { publishableIconScales } from "../icons/model";
 import { structureGeneration } from "../structures/model";
 import { tokenStableKey, tokenUuid } from "../tokens/model";
 import { dataVisMemberId } from "../color-system/data-vis/identity";
@@ -215,21 +216,37 @@ export function authoringOutputMetadata(
   }));
   metadata.recipes.push(typographyRecipe);
   for (const domain of DIMENSION_SCOPES) {
-    system.foundations[domain].scales.forEach((scale, index) =>
+    const publishable =
+      domain === "icons"
+        ? new Set(
+            publishableIconScales(system.foundations.icons).map(
+              (scale) => scale.id,
+            ),
+          )
+        : undefined;
+    system.foundations[domain].scales.forEach((scale, index) => {
+      if (publishable && !publishable.has(scale.id)) return;
       metadata.recipes.push(
         recipe(
           `${domain}:${scale.id}`,
           `/system/foundations/${domain}/scales/${index}`,
-          domain === "radius"
-            ? "generateRadiusScale"
-            : domain === "spacing"
-              ? "generateSpacingScale"
-              : "generateSizeScale",
-          [scale.scaleTypeId, scale.roundingRuleId],
+          domain === "icons"
+            ? "iconTokenValues"
+            : domain === "radius"
+              ? "generateRadiusScale"
+              : domain === "spacing"
+                ? "generateSpacingScale"
+                : "generateSizeScale",
+          [
+            scale.scaleTypeId,
+            domain === "icons"
+              ? system.foundations.icons.roundingRuleId
+              : scale.roundingRuleId,
+          ],
           scale.bindings,
         ),
-      ),
-    );
+      );
+    });
   }
   system.structures.structures.forEach((structure, index) => {
     const generation = structureGeneration(structure);

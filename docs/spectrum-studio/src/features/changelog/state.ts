@@ -1358,6 +1358,7 @@ export const revertChangeTopicAtom = atom(
           elevation: ELEVATION_DEFAULTS,
           color: defaultColorDocument,
           typography: TYPOGRAPHY_DEFAULTS,
+          icons: ICONS_DEFAULTS,
         }),
         undefined,
         TYPOGRAPHY_DEFAULTS,

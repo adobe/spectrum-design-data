@@ -3,6 +3,7 @@ import { atom } from "jotai";
 import { generatedSpacingAtom } from "../spacing/state";
 import { generatedSizeAtom } from "../size/state";
 import { generatedRadiusAtom } from "../radius/state";
+import { iconTokenScalesAtom } from "../icons/state";
 import {
   elevationDocumentAtom,
   generatedElevationAtom,
@@ -27,6 +28,7 @@ export const primitiveReferencesAtom = atom((get) =>
       spacing: get(generatedSpacingAtom),
       size: get(generatedSizeAtom),
       radius: get(generatedRadiusAtom),
+      icons: get(iconTokenScalesAtom),
       elevation: {
         document: get(elevationDocumentAtom),
         levels: get(generatedElevationAtom),

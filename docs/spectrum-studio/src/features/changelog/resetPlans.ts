@@ -230,11 +230,13 @@ function lockedFormulaReason(
       ? snapshot.icons?.scales.find(
           (scale) => scale.id === WORKFLOW_ICON_SCALE_ID,
         )
-      : undefined;
+      : source.type === "icons"
+        ? snapshot.icons?.scales.find((scale) => scale.id === source.groupId)
+        : undefined;
   const formulaId =
     workflowIcon?.source === "formula"
       ? workflowIcon.scaleTypeId
-      : source.type === "typography"
+      : source.type === "typography" || workflowIcon
         ? snapshot.typography.scaleTypeId
         : source.type === "spacing"
           ? snapshot.spacing?.scales.find(

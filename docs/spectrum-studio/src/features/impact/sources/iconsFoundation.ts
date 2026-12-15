@@ -19,6 +19,9 @@ const SCALE_FIELDS = [
   "startStep",
   "parameters",
   "bindings",
+  "nameRef",
+  "hideFromPublishing",
+  "componentSizeScaling",
 ] as const;
 
 function parameters(document: IconsDocument): Map<string, unknown> {

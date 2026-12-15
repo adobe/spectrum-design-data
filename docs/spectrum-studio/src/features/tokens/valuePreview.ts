@@ -217,6 +217,8 @@ export function sourceValuePreview(
   if (source.type === "colors") return createValuePreview("color", value);
   if (source.type === "spacing" || source.type === "size")
     return createValuePreview("block", value, source.unit);
+  if (source.type === "icons")
+    return createValuePreview("icon-size", value, source.unit);
   if (source.type === "radius")
     return createValuePreview("radius", value, source.unit);
   return unavailablePreview("This value has no supported visual preview.");

@@ -57,6 +57,7 @@ export interface PrimitiveReferenceOutputs {
   spacing: { scale: DimensionScale; values: GeneratedDimensionValue[] }[];
   size: { scale: DimensionScale; values: GeneratedDimensionValue[] }[];
   radius: { scale: DimensionScale; values: GeneratedDimensionValue[] }[];
+  icons?: { scale: DimensionScale; values: GeneratedDimensionValue[] }[];
   elevation: { document: ElevationDocument; levels: ElevationLevel[] };
   color?: BrowserTokenSource[];
   typography?: {
@@ -86,7 +87,7 @@ export function primitiveReferencesFromOutputs(
         : { registry },
       undefined,
       outputs.radius,
-      { includeUnpublished: true },
+      { includeUnpublished: true, iconScales: outputs.icons },
     ),
     ...browserElevationSources(
       outputs.elevation.document,
@@ -134,8 +135,8 @@ export function primitiveReferencesFromOutputs(
           unit: group.isUnitless ? "multiplier" : "px",
         });
     }
-  for (const family of ["spacing", "size", "radius"] as const)
-    for (const { scale, values } of outputs[family]) {
+  for (const family of ["spacing", "size", "radius", "icons"] as const)
+    for (const { scale, values } of outputs[family] ?? []) {
       for (const token of values)
         identities.set(`${family}-${scale.id}-${token.step}`, {
           sourceId: scale.id,
@@ -171,7 +172,15 @@ export function primitiveReferencesFromOutputs(
         hidden: source.dataVis.hidden,
       });
   return (
-    ["size", "spacing", "radius", "elevation", "color", "typography"] as const
+    [
+      "size",
+      "spacing",
+      "radius",
+      "icons",
+      "elevation",
+      "color",
+      "typography",
+    ] as const
   ).flatMap((family) =>
     projectBrowserTokens(
       resolveBrowserTokens(

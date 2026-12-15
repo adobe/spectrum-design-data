@@ -74,12 +74,14 @@ import { tokenEditModeKeys, tokenIdentity } from "./canonicalIdentity";
 import { toDesignDataName } from "../design-data/taxonomyCrosswalk";
 import { generatedTokenName } from "./generatedTokenName";
 import { canonicalTokenByUuid } from "./canonicalCatalogue";
+import { iconTokenScales } from "../icons/generate";
+import { ICONS_DEFAULTS } from "../icons/defaults";
 
 export interface AliasAuthoringSource {
   styles?: import("../styles/model").StylesDocument;
   componentSizing?: ComponentSizingDocument;
   opacity?: OpacityDocument;
-  /** Workflow icon sizes; shipped Icons settings when absent. */
+  /** Workflow icon sizes and icon token scales; shipped Icons settings when absent. */
   icons?: import("../icons/model").IconsDocument;
   colorSystem: ColorSystemDocument;
   typography: TypographyDocument;
@@ -301,6 +303,17 @@ function buildCanonicalBaseAliasRows(
     const spacing = dimensions("spacing"),
       size = dimensions("size"),
       radius = dimensions("radius");
+    const icons = iconTokenScales(
+      source.icons ?? ICONS_DEFAULTS,
+      typography,
+      undefined,
+      {
+        rules: source.rules,
+        scaleTypes: source.scaleTypes,
+        interpolations: source.interpolations,
+        modeValues: parameters,
+      },
+    );
     const elevation = resolveElevationDocument(
       source.elevation,
       modes,
@@ -338,7 +351,10 @@ function buildCanonicalBaseAliasRows(
           rules: source.rules,
         },
         radius,
-        { includeUnpublished },
+        {
+          includeUnpublished,
+          iconScales: icons,
+        },
       ),
       ...browserElevationSources(elevation, levels, source.taxonomy),
       ...(excludeColors
@@ -478,6 +494,15 @@ function buildCanonicalBaseAliasRows(
         Object.values(scale?.bindings ?? {}).forEach((binding) =>
           own(binding.modeParameterId),
         );
+      } else if (target.type === "icons") {
+        const scale = (source.icons ?? ICONS_DEFAULTS).scales.find(
+          (scale) => scale.id === target.groupId,
+        );
+        own("typography.textZoom");
+        if (scale?.componentSizeScaling) own("size.componentSize");
+        Object.values(scale?.bindings ?? {}).forEach((binding) =>
+          own(binding.modeParameterId),
+        );
       }
       for (const key of tokenEditModeKeys(source.browserTokenEdits, id))
         (JSON.parse(key) as [string, string][]).forEach(([axis]) =>
@@ -588,6 +613,18 @@ function buildCanonicalBaseAliasRows(
         )!;
         id = primitiveReferenceId(token.type, scale.id, value.index);
         for (const binding of Object.values(scale.bindings ?? {}))
+          own(binding.modeParameterId);
+      } else if (token.type === "icons") {
+        const output = icons.find((item) => item.scale.id === token.groupId)!;
+        own("typography.textZoom");
+        if (output.scale.componentSizeScaling) own("size.componentSize");
+        const value = output.values.find(
+          (item) =>
+            (token.sourceId ?? token.id) ===
+            `icons-${output.scale.id}-${item.step}`,
+        )!;
+        id = primitiveReferenceId("icons", output.scale.id, value.index);
+        for (const binding of Object.values(output.scale.bindings ?? {}))
           own(binding.modeParameterId);
       }
       const authoring = source.browserTokenEdits[token.id]?.authoring;

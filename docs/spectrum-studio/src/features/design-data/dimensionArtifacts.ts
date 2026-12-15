@@ -17,7 +17,10 @@ import {
   type CanonicalSpacingDocument,
   type CanonicalSizeDocument,
 } from "../taxonomy/naming";
-import { generateDimensionScale } from "../scales/foundation";
+import {
+  generateDimensionScale,
+  type DimensionScale,
+} from "../scales/foundation";
 import { DIMENSION_SCOPES, type DimensionScope } from "../taxonomy/model";
 import type { CanonicalRadiusDocument } from "../taxonomy/naming";
 import { dimensionIssues } from "../scales/issues";
@@ -52,6 +55,15 @@ import {
 import { tokenUuid } from "../tokens/model";
 import { scaleIdentityContext } from "../modes/scaleKeys";
 import { canonicalJson } from "./canonicalJson";
+import {
+  publishableIconScales,
+  type IconScale,
+  type IconsDocument,
+} from "../icons/model";
+import { iconScaleFollowsTypeSteps, iconTokenValues } from "../icons/generate";
+import type { ComponentSize } from "../foundations/componentSizes";
+import { TEXT_ZOOM_PARAMETER_ID } from "../typography/typeScale";
+import { identityFamily } from "../tokens/primitiveIdentity";
 
 export const DIMENSION_PROFILE = "leonardo-proposed-dimensions-v3";
 export const DIMENSION_FOUNDATION_SCHEMA =
@@ -64,6 +76,7 @@ export interface DimensionAuthoringSource {
   spacing?: SpacingDocument;
   size?: SizeDocument;
   radius?: RadiusDocument;
+  icons?: IconsDocument;
   taxonomy?: TaxonomyDocument;
   scaleTypes?: ScaleType[];
   rules?: Rule[];
@@ -79,12 +92,21 @@ interface GenerationPlan {
   selection: Record<string, string>;
   parameters: ModeParameterValues;
 }
+/** Named Formula icon scales and the Icons settings and component size that generate them. */
+export interface IconArtifactSource extends Pick<
+  IconsDocument,
+  "roundingRuleId" | "minIconSize" | "maxIconSize"
+> {
+  componentSize: ComponentSize;
+  scales: IconScale[];
+}
 export interface DimensionArtifactSource {
   taxonomy?: TaxonomyDocument;
   unit: "px";
   spacing: CanonicalSpacingDocument;
   size: CanonicalSizeDocument;
   radius: CanonicalRadiusDocument;
+  icons: IconArtifactSource;
   formulas: ScaleType[];
   rules: Rule[];
   modeSets: ModeSet[];
@@ -163,6 +185,13 @@ export const dimensionFoundationSchema = {
         spacing: { $ref: "#/definitions/CanonicalSpacingDocument" },
         size: { $ref: "#/definitions/CanonicalSizeDocument" },
         radius: { $ref: "#/definitions/CanonicalRadiusDocument" },
+        icons: requiredObject({
+          roundingRuleId: { type: "string", minLength: 1 },
+          minIconSize: { type: "number" },
+          maxIconSize: { type: "number" },
+          componentSize: { $ref: "#/definitions/ComponentSize" },
+          scales: list("IconScale", 32),
+        }),
         taxonomy: { $ref: "#/definitions/TaxonomyDocument" },
         formulas: list("ScaleType", 128),
         rules: list("RoundingRule", 128),
@@ -234,6 +263,35 @@ const unique = (items: readonly { id: string }[], label: string) => {
 };
 const reserved = new Set(["property", "foundationScale", "scaleIndex"]);
 
+/** Icons rounds with the shared library only; other domains may stage rules. */
+const pendingRules = (
+  source: Pick<DimensionArtifactSource, DimensionScope>,
+  domain: Domain,
+): Rule[] => (domain === "icons" ? [] : (source[domain].pendingRules ?? []));
+
+/** Mode sets a scale's values change with: its bindings, component size, and text zoom for icons. */
+function scaleDependencyIds(
+  domain: Domain,
+  scale: {
+    bindings?: DimensionScale["bindings"];
+    componentSizeScaling?: boolean;
+  },
+  owners: Record<string, string>,
+) {
+  const ids = new Set(
+    Object.values(scale.bindings ?? {})
+      .map((binding) => owners[binding.modeParameterId])
+      .filter(Boolean),
+  );
+  const add = (parameterId: string) => {
+    if (owners[parameterId]) ids.add(owners[parameterId]);
+  };
+  if (domain === "size" || domain === "radius" || scale.componentSizeScaling)
+    add("size.componentSize");
+  if (domain === "icons") add(TEXT_ZOOM_PARAMETER_ID);
+  return ids;
+}
+
 function validateSource(source: DimensionArtifactSource) {
   if (source.taxonomy !== undefined && !isTaxonomyDocument(source.taxonomy))
     fail("Invalid dimension taxonomy source.");
@@ -271,6 +329,13 @@ function validateSource(source: DimensionArtifactSource) {
       fail(
         `Invalid formula ${formula.id}: ${scaleTypeIssues(formula).join(" ")}`,
       );
+  for (const scale of source.icons.scales)
+    if (
+      scale.source !== "formula" ||
+      !scale.nameRef ||
+      iconScaleFollowsTypeSteps(scale)
+    )
+      fail(`Icons publishes only named Formula scales: ${scale.id}.`);
   const owners = parameterOwners(source.modeSets);
   for (const plan of source.plans) {
     const scale =
@@ -284,19 +349,7 @@ function validateSource(source: DimensionArtifactSource) {
       )
     )
       fail("Generation plan has an invalid mode selection.");
-    const dependencyIds = new Set(
-      Object.values(scale.bindings ?? {}).map(
-        (binding) => owners[binding.modeParameterId],
-      ),
-    );
-    if (
-      plan.domain === "size" ||
-      plan.domain === "radius" ||
-      scale.componentSizeScaling
-    ) {
-      const owner = owners["size.componentSize"];
-      if (owner) dependencyIds.add(owner);
-    }
+    const dependencyIds = scaleDependencyIds(plan.domain, scale, owners);
     const axes =
       plan.kind === "baseline"
         ? []
@@ -338,14 +391,16 @@ function validateSource(source: DimensionArtifactSource) {
     unique(source[domain].scales, `${domain} scale`);
     if (source[domain].scales.length > 32)
       fail("Dimension artifact limit is 32 scales per domain.");
-    const rules = [...source.rules, ...(source[domain].pendingRules ?? [])];
+    const rules = [...source.rules, ...pendingRules(source, domain)];
     unique(rules, `${domain} rounding rule`);
     for (const scale of source[domain].scales) {
+      const roundingRuleId =
+        domain === "icons" ? source.icons.roundingRuleId : scale.roundingRuleId;
       const formula =
         source.formulas.find((item) => item.id === scale.scaleTypeId) ??
         fail(`Unresolved formula: ${scale.scaleTypeId}.`);
-      if (!rules.some((item) => item.id === scale.roundingRuleId))
-        fail(`Unresolved rounding rule: ${scale.roundingRuleId}.`);
+      if (!rules.some((item) => item.id === roundingRuleId))
+        fail(`Unresolved rounding rule: ${roundingRuleId}.`);
       for (const [part, binding] of Object.entries(scale.bindings ?? {})) {
         const policy =
           (part === "base"
@@ -392,8 +447,11 @@ export function captureDimensionSource(
   const radius = scoped(
     snapshot.radius ?? designSystemDefaults.system.foundations.radius,
   );
+  const iconsDocument =
+    snapshot.icons ?? designSystemDefaults.system.foundations.icons;
+  const icons = scoped({ scales: publishableIconScales(iconsDocument) });
   const formulaIds = new Set(
-    [...spacing.scales, ...size.scales, ...radius.scales].map(
+    [...spacing.scales, ...size.scales, ...radius.scales, ...icons.scales].map(
       (scale) => scale.scaleTypeId,
     ),
   );
@@ -402,11 +460,19 @@ export function captureDimensionSource(
       (scale) => scale.roundingRuleId,
     ),
   );
+  if (icons.scales.length) ruleIds.add(iconsDocument.roundingRuleId);
   const source: DimensionArtifactSource = structuredClone({
     unit: "px",
     spacing: canonicalDimensionDocument(spacing),
     size: canonicalDimensionDocument(size),
     radius: canonicalDimensionDocument(radius),
+    icons: {
+      roundingRuleId: iconsDocument.roundingRuleId,
+      minIconSize: iconsDocument.minIconSize,
+      maxIconSize: iconsDocument.maxIconSize,
+      componentSize: snapshot.typography.componentSize,
+      scales: icons.scales,
+    },
     taxonomy: snapshot.taxonomy ?? designSystemDefaults.system.taxonomy,
     formulas: (
       snapshot.scaleTypes ?? designSystemDefaults.system.scaleTypes
@@ -483,19 +549,7 @@ export function captureDimensionSource(
       (scale) => options.includeUnpublished || isFoundationPublished(scale),
     )) {
       makePlan(domain, scale.id, "baseline", defaults, []);
-      const dependencyIds = new Set(
-        Object.values(scale.bindings ?? {})
-          .map((binding) => owners[binding.modeParameterId])
-          .filter(Boolean),
-      );
-      if (
-        domain === "size" ||
-        domain === "radius" ||
-        scale.componentSizeScaling
-      ) {
-        const owner = owners["size.componentSize"];
-        if (owner) dependencyIds.add(owner);
-      }
+      const dependencyIds = scaleDependencyIds(domain, scale, owners);
       const axes = source.modeSets.filter((axis) => dependencyIds.has(axis.id));
       const count = modeCombinationCount(axes);
       if (count > 256)
@@ -551,6 +605,47 @@ export async function dimensionSourceHash(
   ).join("");
 }
 
+/** One generation path per plan: icons through the Icons generator, other domains through the shared dimension generator. */
+export function generateDimensionPlan(
+  source: DimensionArtifactSource,
+  plan: GenerationPlan,
+) {
+  const rules = [...source.rules, ...pendingRules(source, plan.domain)];
+  if (plan.domain === "icons") {
+    const scale =
+      source.icons.scales.find((item) => item.id === plan.scaleId) ??
+      fail("Generation plan has an unresolved recipe.");
+    return {
+      scale,
+      values: iconTokenValues(
+        source.icons,
+        scale,
+        source.icons,
+        plan.parameters[TEXT_ZOOM_PARAMETER_ID],
+        { rules, scaleTypes: source.formulas, modeValues: plan.parameters },
+      ),
+    };
+  }
+  const registeredScale =
+    source[plan.domain].scales.find((item) => item.id === plan.scaleId) ??
+    fail("Generation plan has an unresolved recipe.");
+  const scale = resolveNamedSource(
+    registeredScale,
+    source.taxonomy ?? fail("Dimension source must include its registry."),
+    plan.domain,
+  );
+  return {
+    scale,
+    values: generateDimensionScale(
+      plan.domain,
+      scale,
+      rules,
+      source.formulas,
+      plan.parameters,
+    ),
+  };
+}
+
 function emit(source: DimensionArtifactSource) {
   const rows = new Map<
     string,
@@ -564,27 +659,9 @@ function emit(source: DimensionArtifactSource) {
     ]),
   );
   for (const plan of source.plans) {
-    const registeredScale =
-      source[plan.domain].scales.find((item) => item.id === plan.scaleId) ??
-      fail("Generation plan has an unresolved recipe.");
-    const scale = resolveNamedSource(
-      registeredScale,
-      source.taxonomy ?? fail("Dimension source must include its registry."),
-      plan.domain,
-    );
+    const { scale, values } = generateDimensionPlan(source, plan);
     if (!isFoundationPublished(scale))
       fail("Generation plan targets unpublished data.");
-    const rules = [
-      ...source.rules,
-      ...(source[plan.domain].pendingRules ?? []),
-    ];
-    const values = generateDimensionScale(
-      plan.domain,
-      scale,
-      rules,
-      source.formulas,
-      plan.parameters,
-    );
     if (
       plan.domain === "radius" &&
       dimensionIssues(values, "non-negative").issues.some(
@@ -607,6 +684,7 @@ function emit(source: DimensionArtifactSource) {
       },
       undefined,
       plan.domain === "radius" ? [{ scale, values }] : [],
+      { iconScales: plan.domain === "icons" ? [{ scale, values }] : [] },
     );
     const modeKey = canonicalTokenModeKey(plan.selection);
     const legacyResolved = resolveBrowserTokens(
@@ -632,7 +710,7 @@ function emit(source: DimensionArtifactSource) {
         fail(`Invalid dimension override ${row.id}.`);
       const step = values[index].step;
       const conceptId = tokenUuid(
-        `dimension-concept:${plan.domain}:${scale.id}:${step}`,
+        `dimension-concept:${identityFamily(plan.domain)}:${scale.id}:${step}`,
       );
       const uuid = tokenUuid(
         `dimension-row:${conceptId}:${canonicalJson(scaleIdentityContext(plan.context, source.modeSets))}`,
@@ -762,7 +840,7 @@ export async function buildDimensionArtifacts(
         revision: sourceHash,
       })),
       ...DIMENSION_SCOPES.flatMap((domain) =>
-        (source[domain].pendingRules ?? []).map((item) => ({
+        pendingRules(source, domain).map((item) => ({
           kind: "rounding-rule" as const,
           owner: domain,
           id: item.id,

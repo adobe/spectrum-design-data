@@ -87,6 +87,8 @@ function contrastWitnessFromCatalog(
     ...(source.size?.scales.map((scale) => [scale.id, "size"] as const) ?? []),
     ...(source.radius?.scales.map((scale) => [scale.id, "radius"] as const) ??
       []),
+    ...(source.icons?.scales.map((scale) => [scale.id, "icons"] as const) ??
+      []),
     ...(source.elevation ? [[source.elevation.id, "shadow"] as const] : []),
   ]);
   const byId = new Map(tokens.map((token) => [token.id, token]));

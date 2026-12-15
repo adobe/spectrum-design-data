@@ -6,17 +6,23 @@ import { tokenUuid } from "./model";
 import type { ColorSystemDocument } from "../color-system/model";
 import { dataVisMemberId } from "../color-system/data-vis/identity";
 import type { TypographyDocument } from "../typography/model";
+import type { IconsDocument } from "../icons/model";
 import { typographyTokenGroups } from "../typography/typographyTokens";
 
 export type PrimitiveReferenceFamily =
   | "size"
   | "spacing"
   | "radius"
+  | "icons"
   | "elevation"
   | "color"
   | "typography";
 export const authoringReferencePattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+/** Icons scales moved from Size and keep Size's identity key, so their IDs and links stay stable. */
+export const identityFamily = <T extends string>(family: T) =>
+  family === "icons" ? "size" : family;
 
 export function primitiveReferenceId(
   family: PrimitiveReferenceFamily,
@@ -27,7 +33,9 @@ export function primitiveReferenceId(
     return tokenUuid(
       `authoring-typography:v1:${sourceId.replace(/^typography:/, "")}:${index}`,
     );
-  return tokenUuid(`authoring-primitive:v1:${family}:${sourceId}:${index}`);
+  return tokenUuid(
+    `authoring-primitive:v1:${identityFamily(family)}:${sourceId}:${index}`,
+  );
 }
 export function typographyReferenceCoordinates(document: TypographyDocument) {
   const coordinates = new Map<
@@ -52,8 +60,8 @@ export function typographyReferenceCoordinates(document: TypographyDocument) {
 }
 
 export function dimensionReferenceIds(
-  family: "size" | "spacing" | "radius",
-  document: DimensionDocument,
+  family: "size" | "spacing" | "radius" | "icons",
+  document: Pick<DimensionDocument, "scales">,
 ) {
   return new Set(
     document.scales.flatMap((scale) => {
@@ -83,12 +91,18 @@ export function availablePrimitiveReferences(sources: {
   elevation: ElevationDocument;
   color?: ColorSystemDocument;
   typography?: TypographyDocument;
+  icons?: IconsDocument;
 }) {
   const available = new Map<string, PrimitiveReferenceFamily>();
   for (const family of ["spacing", "size", "radius"] as const) {
     for (const id of dimensionReferenceIds(family, sources[family]))
       available.set(id, family);
   }
+  if (sources.icons)
+    for (const id of dimensionReferenceIds("icons", {
+      scales: sources.icons.scales.filter((scale) => scale.nameRef),
+    }))
+      available.set(id, "icons");
   for (const id of elevationReferenceIds(sources.elevation))
     available.set(id, "elevation");
   for (const scale of sources.color?.dataVisScales ?? [])

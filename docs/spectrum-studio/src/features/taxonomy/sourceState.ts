@@ -4,6 +4,8 @@ import { colorSystemDocumentAtom } from "../color-system/state";
 import { spacingDocumentAtom } from "../spacing/state";
 import { sizeDocumentAtom } from "../size/state";
 import { radiusDocumentAtom } from "../radius/state";
+import { iconsDocumentAtom } from "../icons/documentState";
+import { publishableIconScales, type IconScale } from "../icons/model";
 import { elevationDocumentAtom } from "../elevation/state";
 import { editModeAtom } from "../../state/view/editMode";
 import { taxonomyDocumentAtom } from "./state";
@@ -61,6 +63,11 @@ export const taxonomyFoundationSourcesAtom = atom((get) => [
     ...source,
     id: `radius:${source.id}`,
     scope: "radius" as const,
+  })),
+  ...publishableIconScales(get(iconsDocumentAtom)).map((source) => ({
+    ...source,
+    id: `icons:${source.id}`,
+    scope: "icons" as const,
   })),
   {
     id: `elevation:${get(elevationDocumentAtom).id}`,
@@ -160,13 +167,15 @@ export const editFoundationNameAtom = atom(
       });
       return;
     }
-    for (const scope of ["spacing", "size", "radius"] as const) {
+    for (const scope of ["spacing", "size", "radius", "icons"] as const) {
       const document =
         scope === "spacing"
           ? get(spacingDocumentAtom)
           : scope === "size"
             ? get(sizeDocumentAtom)
-            : get(radiusDocumentAtom);
+            : scope === "icons"
+              ? get(iconsDocumentAtom)
+              : get(radiusDocumentAtom);
       if (!document.scales.some((row) => `${scope}:${row.id}` === input.id))
         continue;
       const next = {
@@ -186,6 +195,11 @@ export const editFoundationNameAtom = atom(
         set(sizeDocumentAtom, {
           ...next,
           schemaVersion: get(sizeDocumentAtom).schemaVersion,
+        });
+      else if (scope === "icons")
+        set(iconsDocumentAtom, {
+          ...get(iconsDocumentAtom),
+          scales: next.scales as IconScale[],
         });
       else
         set(radiusDocumentAtom, {
@@ -276,6 +290,8 @@ export const editDimensionScaleClassificationAtom = atom(
       set(spacingDocumentAtom, rename(get(spacingDocumentAtom)));
     else if (input.scope === "size")
       set(sizeDocumentAtom, rename(get(sizeDocumentAtom)));
+    else if (input.scope === "icons")
+      set(iconsDocumentAtom, rename(get(iconsDocumentAtom)));
     else set(radiusDocumentAtom, rename(get(radiusDocumentAtom)));
   },
 );

@@ -72,12 +72,18 @@ export function tokenOwningModeKey(
   } else if (
     token.type === "spacing" ||
     token.type === "size" ||
-    token.type === "radius"
+    token.type === "radius" ||
+    token.type === "icons"
   ) {
     const scale = snapshot[token.type]?.scales.find(
       (candidate) => candidate.id === token.groupId,
     );
-    if (token.type !== "spacing" || scale?.componentSizeScaling)
+    if (token.type === "icons") addOwner("typography.textZoom");
+    if (
+      token.type === "size" ||
+      token.type === "radius" ||
+      scale?.componentSizeScaling
+    )
       addOwner("size.componentSize");
     for (const binding of Object.values(scale?.bindings ?? {}))
       addOwner(binding.modeParameterId);

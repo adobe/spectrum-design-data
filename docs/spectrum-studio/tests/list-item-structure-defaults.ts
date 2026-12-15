@@ -248,9 +248,24 @@ const expected = [
   ["list-item-padding-vertical-medium-regular", 4, 5],
   ["list-item-padding-vertical-small-spacious", 8, 10],
   ["list-item-padding-vertical-medium-spacious", 8, 10],
-  ["list-ui-icon-item-size-small", 10, 13],
-  ["list-ui-icon-item-size-medium", 10, 13],
 ] as const;
+// UI icons belong to the Icons foundation and also vary by text scaling.
+const expectedUiIcons = [
+  ["list-ui-icon-item-size-small", 10, 12],
+  ["list-ui-icon-item-size-medium", 10, 12],
+] as const;
+const listRowName = (row: (typeof listRows)[number]) =>
+  formatTshirtName(
+    Object.fromEntries(
+      Object.entries(row.token.name).filter(
+        ([key]) => key !== "scale" && key !== "textScaling",
+      ),
+    ),
+  );
+const uiIconRows = listRows.filter((row) =>
+  listRowName(row).startsWith("list-ui-icon-"),
+);
+const layoutRows = listRows.filter((row) => !uiIconRows.includes(row));
 const scaleAxis = snapshot.modeSets.find((axis) => axis.key === "scale");
 assert.ok(scaleAxis);
 const defaultScale = scaleAxis.modes.find(
@@ -262,12 +277,21 @@ assert.deepEqual(
   ["desktop", "mobile"],
 );
 assert.equal(defaultScale.key, "desktop");
-assert.equal(listRows.length, expected.length * scaleAxis.modes.length);
+assert.equal(layoutRows.length, expected.length * scaleAxis.modes.length);
+assert.equal(
+  new Set(uiIconRows.map((row) => row.context.textScaling ?? "default")).size,
+  3,
+  "List-item UI icons vary by every text scaling mode.",
+);
+assert.equal(
+  uiIconRows.length,
+  expectedUiIcons.length * scaleAxis.modes.length * 3,
+);
 for (const [scale, column] of [
   ["desktop", 1],
   ["mobile", 2],
 ] as const) {
-  const rows: typeof listRows = listRows.filter(
+  const rows: typeof listRows = layoutRows.filter(
     (row) => (row.context.scale ?? defaultScale.key) === scale,
   );
   assert.equal(rows.length, expected.length);
@@ -279,18 +303,25 @@ for (const [scale, column] of [
     );
   }
   assert.deepEqual(
-    new Map(
-      rows.map((row) => [
-        formatTshirtName(
-          Object.fromEntries(
-            Object.entries(row.token.name).filter(([key]) => key !== "scale"),
-          ),
-        ),
-        row.target.value,
-      ]),
-    ),
+    new Map(rows.map((row) => [listRowName(row), row.target.value])),
     new Map(expected.map((entry) => [entry[0], entry[column]])),
     `${scale} keeps the exact List-item names, values and context coverage.`,
+  );
+  const iconRows: typeof listRows = uiIconRows.filter(
+    (row) =>
+      (row.context.scale ?? defaultScale.key) === scale &&
+      (row.context.textScaling ?? "default") === "default",
+  );
+  for (const row of uiIconRows)
+    assert.ok(
+      Object.keys(row.context).every(
+        (key) => key === "scale" || key === "textScaling",
+      ),
+    );
+  assert.deepEqual(
+    new Map(iconRows.map((row) => [listRowName(row), row.target.value])),
+    new Map(expectedUiIcons.map((entry) => [entry[0], entry[column]])),
+    `${scale} keeps the List-item UI icon names and Icons UI scale values.`,
   );
 }
 

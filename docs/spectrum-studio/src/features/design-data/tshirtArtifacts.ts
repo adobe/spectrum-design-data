@@ -16,7 +16,6 @@ import { resolveTypographyDocument } from "../typography/resolution";
 import { resolveModeParameterValues } from "../modes/parameterResolution";
 import { parameterOwners } from "../modes/parameters";
 import { centerInMinHeight } from "../structures/resolution";
-import { generateDimensionScale } from "../scales/foundation";
 import { clampScaleRange } from "../scales/stepNames";
 import { dimensionIssues } from "../scales/issues";
 import {
@@ -42,7 +41,6 @@ import {
   structureTokenGroups,
 } from "../structures/generation";
 import { foundationNameSegment } from "../taxonomy/formatting";
-import { resolveNamedSource } from "../taxonomy/naming";
 import { VARIANT_CATEGORY_IDS } from "../taxonomy/variantVocabulary";
 import {
   modeCombinationCount,
@@ -61,6 +59,7 @@ import {
 import { canonicalJson } from "./canonicalJson";
 import {
   captureDimensionSource,
+  generateDimensionPlan,
   type DimensionAuthoringSource,
 } from "./dimensionArtifacts";
 import { SHADOW_VALUE_TYPE } from "./shadowValue";
@@ -679,7 +678,7 @@ function buildTshirtBatch(
   const usesFamily = (family: string, ids: string[]) =>
     virtualFamilies.has(family as never) || ids.some((id) => required.has(id));
   const sourceIds = new Set<string>();
-  for (const family of ["spacing", "size", "radius"] as const)
+  for (const family of ["spacing", "size", "radius", "icons"] as const)
     for (const scale of snapshot[family]?.scales ?? []) {
       const { below, above } = clampScaleRange(scale.below, scale.above);
       if (
@@ -696,7 +695,7 @@ function buildTshirtBatch(
     includeUnpublished: true,
     sourceIds,
   });
-  for (const family of ["spacing", "size", "radius"] as const)
+  for (const family of ["spacing", "size", "radius", "icons"] as const)
     for (const scale of dimension[family].scales) {
       const { below, above } = clampScaleRange(scale.below, scale.above);
       if (
@@ -713,14 +712,7 @@ function buildTshirtBatch(
         (plan) => plan.domain === family && plan.scaleId === scale.id,
       );
       const evaluated = plans.map((plan): SourceContext => {
-        const named = resolveNamedSource(scale, taxonomy, family);
-        const values = generateDimensionScale(
-          family,
-          named,
-          [...dimension.rules, ...(dimension[family].pendingRules ?? [])],
-          dimension.formulas,
-          plan.parameters,
-        );
+        const { scale: named, values } = generateDimensionPlan(dimension, plan);
         if (
           family === "radius" &&
           dimensionIssues(values, "non-negative").issues.some(
@@ -744,6 +736,7 @@ function buildTshirtBatch(
             spacing: family === "spacing" ? [{ scale: named, values }] : [],
             size: family === "size" ? [{ scale: named, values }] : [],
             radius: family === "radius" ? [{ scale: named, values }] : [],
+            icons: family === "icons" ? [{ scale: named, values }] : [],
             elevation: { document: elevation, levels: [] },
           },
           taxonomy,

@@ -55,7 +55,7 @@ export function compatibleTokenTypes(
   if (token.unit !== target.unit) return false;
   if (token.type === "typography" || target.type === "typography")
     return token.type === target.type && token.groupId === target.groupId;
-  const dimensions = ["spacing", "size", "radius"];
+  const dimensions = ["spacing", "size", "radius", "icons"];
   return (
     token.type === target.type ||
     (dimensions.includes(token.type) && dimensions.includes(target.type))

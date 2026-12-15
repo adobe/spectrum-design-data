@@ -76,7 +76,7 @@ for (const structure of snapshot.structures!.structures) {
       assert.equal(binding.family, "typography");
       assert.equal(primitive.metricId, "workflow-icon-size");
     } else {
-      assert.equal(binding.family, "size");
+      assert.equal(binding.family, "icons");
       assert.equal(primitive.sourceId, "ca20c7d6-6b97-4281-a905-b2a83202e5df");
     }
   }

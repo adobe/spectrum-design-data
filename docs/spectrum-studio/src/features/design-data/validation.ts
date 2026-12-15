@@ -28,7 +28,7 @@ import {
 } from "../taxonomy/naming";
 import { typographyTokenGroups } from "../typography/typographyTokens";
 import { isTypographyDocument } from "../typography/model";
-import { isIconsDocument } from "../icons/model";
+import { isIconsDocument, publishableIconScales } from "../icons/model";
 import { upgradeIconsFoundation } from "../icons/upgrade";
 import { assertFoundationGovernance } from "../taxonomy/foundationGovernance";
 import { DIMENSION_SCOPES } from "../taxonomy/model";
@@ -290,7 +290,9 @@ export function composeDesignSystemDefaults(
     );
     for (const scope of DIMENSION_SCOPES)
       assertRegisteredSourceNames(
-        result.system.foundations[scope].scales,
+        scope === "icons"
+          ? publishableIconScales(result.system.foundations.icons)
+          : result.system.foundations[scope].scales,
         taxonomy,
         scope,
       );
@@ -560,7 +562,7 @@ export function composeDesignSystemDefaults(
     unique(document.scales, `/system/foundations/${foundation}/scales`);
     const availableRules = new Set([
       ...roundingRuleIds,
-      ...(document.pendingRules ?? [])
+      ...("pendingRules" in document ? (document.pendingRules ?? []) : [])
         .filter((rule) => rule.type === "rounding")
         .map((rule) => rule.id),
     ]);

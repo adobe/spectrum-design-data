@@ -4,6 +4,7 @@ import { withValidatedAuthoringUpdates } from "../../state/authoringGuards";
 import { editModeAtom } from "../../state/view/editMode";
 import { rulesAtom } from "../logic/library";
 import { interpolationsAtom, scaleTypesAtom } from "../logic/scaleTypeLibrary";
+import { modeParameterValuesAtom } from "../modes/parameterValues";
 import { clampScaleRange } from "../scales/generate";
 import { TYPOGRAPHY_SCALE_TYPE_ID } from "../scales/scaleType";
 import {
@@ -11,7 +12,15 @@ import {
   typographyDocumentAtom,
 } from "../typography/state";
 import { iconsDocumentAtom } from "./documentState";
-import { generateIconScale, validateIconsGeneration } from "./generate";
+import {
+  explainIconScale,
+  explainLineHeightIconScale,
+  generateIconScale,
+  iconTokenScales,
+  validateIconsGeneration,
+  type LineHeightIconExplanation,
+} from "./generate";
+import type { FormulaExplanation } from "../scales/formulaExplain";
 import {
   isIconsDocument,
   WORKFLOW_ICON_SCALE_ID,
@@ -38,6 +47,7 @@ export type IconScalePatch = Partial<
     | "startStep"
     | "parameters"
     | "bindings"
+    | "componentSizeScaling"
   >
 >;
 
@@ -66,6 +76,7 @@ export const generatedIconsAtom = atom((get): GeneratedIconScale[] => {
     rules: get(rulesAtom),
     scaleTypes: get(scaleTypesAtom),
     interpolations: get(interpolationsAtom),
+    modeValues: get(modeParameterValuesAtom),
   };
   return icons.scales.map((scale) => {
     try {
@@ -91,6 +102,85 @@ export const generatedIconsAtom = atom((get): GeneratedIconScale[] => {
       };
     }
   });
+});
+
+/** How each icon scale makes its sizes, keyed by scale id; Line height scales and scales that cannot generate are left out. */
+export const explainedIconsAtom = atom((get) => {
+  const icons = get(iconsDocumentAtom);
+  const typography = get(resolvedTypographyDocumentAtom);
+  const library = {
+    rules: get(rulesAtom),
+    scaleTypes: get(scaleTypesAtom),
+    interpolations: get(interpolationsAtom),
+    modeValues: get(modeParameterValuesAtom),
+  };
+  const explained = new Map<string, FormulaExplanation>();
+  for (const scale of icons.scales) {
+    try {
+      const explanation = explainIconScale(
+        icons,
+        scale,
+        typography,
+        typography.textZoom,
+        library,
+      );
+      if (explanation) explained.set(scale.id, explanation);
+    } catch {
+      // generatedIconsAtom reports why this scale cannot generate.
+    }
+  }
+  return explained;
+});
+
+/** Token outputs for named icon scales at the active modes; generatedIconsAtom reports scales that cannot generate. */
+export const iconTokenScalesAtom = atom((get) => {
+  const icons = get(iconsDocumentAtom);
+  const typography = get(resolvedTypographyDocumentAtom);
+  const library = {
+    rules: get(rulesAtom),
+    scaleTypes: get(scaleTypesAtom),
+    interpolations: get(interpolationsAtom),
+    modeValues: get(modeParameterValuesAtom),
+  };
+  return icons.scales.flatMap((scale) => {
+    try {
+      return iconTokenScales(
+        { ...icons, scales: [scale] },
+        typography,
+        typography.textZoom,
+        library,
+      );
+    } catch {
+      return [];
+    }
+  });
+});
+
+/** How each Line height icon scale makes its sizes, keyed by scale id. */
+export const explainedLineHeightIconsAtom = atom((get) => {
+  const icons = get(iconsDocumentAtom);
+  const typography = get(resolvedTypographyDocumentAtom);
+  const library = {
+    rules: get(rulesAtom),
+    scaleTypes: get(scaleTypesAtom),
+    interpolations: get(interpolationsAtom),
+  };
+  const explained = new Map<string, LineHeightIconExplanation>();
+  for (const scale of icons.scales) {
+    try {
+      const explanation = explainLineHeightIconScale(
+        icons,
+        scale,
+        typography,
+        typography.textZoom,
+        library,
+      );
+      if (explanation) explained.set(scale.id, explanation);
+    } catch {
+      // generatedIconsAtom reports why this scale cannot generate.
+    }
+  }
+  return explained;
 });
 
 export function isIconScaleNameTaken(
@@ -120,6 +210,7 @@ function commitIcons(get: Getter, set: Setter, next: IconsDocument) {
     rules: get(rulesAtom),
     scaleTypes: get(scaleTypesAtom),
     interpolations: get(interpolationsAtom),
+    modeValues: get(modeParameterValuesAtom),
   });
   withValidatedAuthoringUpdates(
     get,
@@ -166,7 +257,14 @@ export function patchIconScale(
     source === "follow-typography"
       ? TYPOGRAPHY_SCALE_TYPE_ID
       : (clean.scaleTypeId ?? scale.scaleTypeId);
-  const { lineHeightId, bindings, base, parameters, ...rest } = {
+  const {
+    lineHeightId,
+    bindings,
+    base,
+    parameters,
+    componentSizeScaling,
+    ...rest
+  } = {
     ...scale,
     ...clean,
   };
@@ -178,6 +276,8 @@ export function patchIconScale(
     scaleTypeId,
     ...(source === "line-height" &&
       nextLineHeight !== undefined && { lineHeightId: nextLineHeight }),
+    ...(source === "formula" &&
+      componentSizeScaling && { componentSizeScaling }),
     ...(base !== undefined &&
       (!resetsFormula || clean.base !== undefined) && { base }),
     parameters: resetsFormula ? (clean.parameters ?? {}) : parameters,
@@ -197,6 +297,9 @@ export const updateIconScaleAtom = atom(
       patch.name !== undefined &&
       (!patch.name.trim() || isIconScaleNameTaken(document, patch.name, id))
     )
+      return false;
+    if (current.nameRef && patch.name !== undefined) return false;
+    if (current.nameRef && patch.source && patch.source !== "formula")
       return false;
     const typography = get(typographyDocumentAtom);
     const next = {
@@ -228,8 +331,10 @@ export const addIconScaleAtom = atom(null, (get, set) => {
   const workflow =
     document.scales.find((scale) => scale.id === WORKFLOW_ICON_SCALE_ID) ??
     document.scales[0];
+  // A copy must not publish under the source scale's Registry name.
+  const { nameRef: _nameRef, ...source } = structuredClone(workflow);
   const scale: IconScale = {
-    ...structuredClone(workflow),
+    ...source,
     id: `${ICON_SCALE_ID_PREFIX}-${crypto.randomUUID()}`,
     name: nextScaleName(document),
   };

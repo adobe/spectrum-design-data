@@ -74,6 +74,38 @@ import {
   tokenOutputMetadata,
   tokenOutputDiagnostics,
 } from "../tokens/outputMetadata";
+import { iconTokenScales } from "../icons/generate";
+import { TEXT_ZOOM_PARAMETER_ID } from "../typography/typeScale";
+import { identityFamily } from "../tokens/primitiveIdentity";
+import type { ModeParameterValues } from "../modes/parameterResolution";
+
+function dimensionScaleValues(
+  system: CompleteDesignSystemDataset["system"],
+  domain: "spacing" | "size" | "radius",
+  modeValues: ModeParameterValues,
+) {
+  const document = system.foundations[domain];
+  const rules = document.pendingRules
+    ? [...system.rules, ...document.pendingRules]
+    : system.rules;
+  return document.scales.filter(isFoundationPublished).map((scale) => {
+    const generate =
+      domain === "radius"
+        ? generateRadiusScale
+        : domain === "spacing"
+          ? generateSpacingScale
+          : generateSizeScale;
+    const values = generate(scale, rules, system.scaleTypes, modeValues);
+    if (
+      domain === "radius" &&
+      dimensionIssues(values, "non-negative").variant === "negative"
+    )
+      throw new Error(
+        `Invalid Radius scale "${scale.name}": values must be finite and non-negative.`,
+      );
+    return { scale, values };
+  });
+}
 
 function overrideEvidence(row: BrowserToken): Partial<AnalysisRecord> {
   return {
@@ -659,36 +691,20 @@ export function projectAuthoringDataset(
         }
       }
       for (const domain of DIMENSION_SCOPES) {
-        const rules = system.foundations[domain].pendingRules
-          ? [...system.rules, ...system.foundations[domain].pendingRules]
-          : system.rules;
-        for (const scale of system.foundations[domain].scales.filter(
-          isFoundationPublished,
-        )) {
-          const values =
-            domain === "radius"
-              ? generateRadiusScale(scale, rules, system.scaleTypes, modeValues)
-              : domain === "spacing"
-                ? generateSpacingScale(
-                    scale,
-                    rules,
-                    system.scaleTypes,
-                    modeValues,
-                  )
-                : generateSizeScale(
-                    scale,
-                    rules,
-                    system.scaleTypes,
-                    modeValues,
-                  );
-          if (
-            domain === "radius" &&
-            dimensionIssues(values, "non-negative").variant === "negative"
-          ) {
-            throw new Error(
-              `Invalid Radius scale "${scale.name}": values must be finite and non-negative.`,
-            );
-          }
+        const generated =
+          domain === "icons"
+            ? iconTokenScales(
+                system.foundations.icons,
+                system.foundations.typography,
+                modeValues[TEXT_ZOOM_PARAMETER_ID],
+                {
+                  rules: system.rules,
+                  scaleTypes: system.scaleTypes,
+                  modeValues,
+                },
+              ).filter(({ scale }) => isFoundationPublished(scale))
+            : dimensionScaleValues(system, domain, modeValues);
+        for (const { scale, values } of generated) {
           const sources = browserSourcesFromOutputs(
             [],
             [],
@@ -697,6 +713,7 @@ export function projectAuthoringDataset(
             { names: undefined, registry: system.taxonomy },
             undefined,
             domain === "radius" ? [{ scale, values }] : [],
+            { iconScales: domain === "icons" ? [{ scale, values }] : [] },
           );
           projectBrowserTokens(
             resolveBrowserTokens(sources, browserEdits, modeKey),
@@ -710,7 +727,7 @@ export function projectAuthoringDataset(
               `/system/foundations/${domain}`,
               {
                 classification: "generated",
-                conceptId: `${domain}:${scale.id}:${values[index].step}`,
+                conceptId: `${identityFamily(domain)}:${scale.id}:${values[index].step}`,
                 context,
                 unit: row.unit || undefined,
                 taxonomy: row.projection,

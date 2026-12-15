@@ -482,6 +482,7 @@
                       "color",
                       "elevation",
                       "font-size",
+                      "icons",
                       "line-height",
                       "line-height-multiplier",
                       "opacity",
@@ -572,6 +573,7 @@
                       "color",
                       "elevation",
                       "font-size",
+                      "icons",
                       "line-height",
                       "line-height-multiplier",
                       "opacity",
@@ -770,6 +772,7 @@
                       "color",
                       "elevation",
                       "font-size",
+                      "icons",
                       "line-height",
                       "line-height-multiplier",
                       "opacity",
@@ -907,6 +910,7 @@
                       "color",
                       "elevation",
                       "font-size",
+                      "icons",
                       "line-height",
                       "line-height-multiplier",
                       "opacity",
@@ -2143,6 +2147,7 @@
             },
             "family": {
               "enum": [
+                "icons",
                 "size",
                 "typography"
               ],
@@ -2171,6 +2176,7 @@
             },
             "family": {
               "enum": [
+                "icons",
                 "size",
                 "typography"
               ],
@@ -2961,6 +2967,7 @@
             "color",
             "contrast",
             "dark",
+            "desktop",
             "devices",
             "light",
             "none",
@@ -2970,6 +2977,10 @@
             "textSize"
           ],
           "type": "string"
+        },
+        "hiddenFromPreview": {
+          "description": "Left out of every preview mode switcher; previews use its default mode.",
+          "type": "boolean"
         },
         "defaultModeId": {
           "type": "string"
@@ -3032,6 +3043,10 @@
         "iconId": {
           "$ref": "#/definitions/ModeIconId"
         },
+        "hiddenFromPreview": {
+          "description": "Left out of every preview mode switcher; still saved and exported.",
+          "type": "boolean"
+        },
         "platformIds": {
           "type": "array",
           "items": {
@@ -3059,6 +3074,7 @@
         "color",
         "contrast",
         "dark",
+        "desktop",
         "devices",
         "light",
         "none",
@@ -3415,6 +3431,7 @@
               "enum": [
                 "colors",
                 "elevation",
+                "icons",
                 "opacity",
                 "radius",
                 "size",
@@ -3805,6 +3822,7 @@
       "enum": [
         "colors",
         "elevation",
+        "icons",
         "motion",
         "opacity",
         "radius",
@@ -5834,6 +5852,7 @@
       ]
     },
     "IconScale": {
+      "description": "`name` is the authored display name. `nameRef` is the Registry classification a scale\npublishes its tokens under; scales without one, such as Workflow, publish no Icons tokens.\n`componentSizeScaling` applies to Formula scales only.",
       "type": "object",
       "properties": {
         "source": {
@@ -5843,13 +5862,14 @@
         "lineHeightId": {
           "type": "string"
         },
-        "base": {
-          "description": "Overrides the formula's base; ignored when the formula does not allow it.",
-          "type": "number"
+        "id": {
+          "type": "string"
         },
-        "startStep": {
-          "description": "Formula step that is named 100 (default 0, the base). Lets a scale start partway along its curve.",
-          "type": "number"
+        "name": {
+          "type": "string"
+        },
+        "nameRef": {
+          "$ref": "#/definitions/TaxonomyNameReference"
         },
         "componentSizeScaling": {
           "description": "Apply component size before rounding, rather than at a Structure consumer.",
@@ -5858,18 +5878,22 @@
         "hideFromPublishing": {
           "type": "boolean"
         },
-        "name": {
+        "scaleTypeId": {
           "type": "string"
         },
-        "bindings": {
-          "description": "Keyed by parameter id, or `base`.",
-          "type": "object",
-          "additionalProperties": {
-            "$ref": "#/definitions/ParameterBinding"
-          }
+        "base": {
+          "description": "Overrides the formula's base; ignored when the formula does not allow it.",
+          "type": "number"
         },
-        "id": {
-          "type": "string"
+        "below": {
+          "type": "number"
+        },
+        "above": {
+          "type": "number"
+        },
+        "startStep": {
+          "description": "Formula step that is named 100 (default 0, the base). Lets a scale start partway along its curve.",
+          "type": "number"
         },
         "parameters": {
           "description": "Per-scale overrides of the formula's parameters; only parts the formula allows take effect.",
@@ -5878,14 +5902,12 @@
             "type": "number"
           }
         },
-        "below": {
-          "type": "number"
-        },
-        "above": {
-          "type": "number"
-        },
-        "scaleTypeId": {
-          "type": "string"
+        "bindings": {
+          "description": "Keyed by parameter id, or `base`.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/definitions/ParameterBinding"
+          }
         },
         "roundingRuleId": {
           "type": "string"
@@ -5989,10 +6011,6 @@
           "description": "Overrides the formula's base; ignored when the formula does not allow it.",
           "type": "number"
         },
-        "startStep": {
-          "description": "Formula step that is named 100 (default 0, the base). Lets a scale start partway along its curve.",
-          "type": "number"
-        },
         "componentSizeScaling": {
           "description": "Apply component size before rounding, rather than at a Structure consumer.",
           "type": "boolean"
@@ -6025,6 +6043,10 @@
         },
         "scaleTypeId": {
           "type": "string"
+        },
+        "startStep": {
+          "description": "Formula step that is named 100 (default 0, the base). Lets a scale start partway along its curve.",
+          "type": "number"
         },
         "roundingRuleId": {
           "type": "string"

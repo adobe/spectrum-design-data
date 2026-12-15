@@ -9,8 +9,8 @@ import {
 } from "../tokens/tier";
 import { lifecycleIssue, type ItemLifecycle } from "../edit-session/lifecycle";
 
-export type DimensionScope = "spacing" | "size" | "radius";
-export const DIMENSION_SCOPES = ["spacing", "size", "radius"] as const;
+export type DimensionScope = "spacing" | "size" | "radius" | "icons";
+export const DIMENSION_SCOPES = ["spacing", "size", "radius", "icons"] as const;
 export type TaxonomyScope =
   | "colors"
   | "typography"
@@ -28,6 +28,7 @@ export const TAXONOMY_TOKEN_TYPES = [
   "spacing",
   "size",
   "radius",
+  "icons",
   "elevation",
   "motion",
 ] as const satisfies readonly TaxonomyScope[];
@@ -41,6 +42,7 @@ export const TAXONOMY_TOKEN_TYPE_LABELS: Record<
   spacing: "Spacing",
   size: "Size",
   radius: "Corner radius",
+  icons: "Icons",
   elevation: "Shadow",
   motion: "Motion",
 };

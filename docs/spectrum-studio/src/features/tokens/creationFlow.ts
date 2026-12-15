@@ -127,7 +127,9 @@ export function newTokenPreview(
 }
 
 export const newTokenUnit = (type: NewTokenType): "px" | "" =>
-  ["spacing", "size", "radius", "typography"].includes(type) ? "px" : "";
+  ["spacing", "size", "radius", "icons", "typography"].includes(type)
+    ? "px"
+    : "";
 
 /** Adds an untargeted draft token; values are set afterwards in the Token Dialog. */
 export function createNewTokenEdit(

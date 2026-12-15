@@ -185,7 +185,7 @@ export function referenceCardItem(
     label: reference.name,
     preview,
     ...(reference.index === 0 &&
-      ["spacing", "size", "radius"].includes(reference.family) && {
+      ["spacing", "size", "radius", "icons"].includes(reference.family) && {
         emphasized: true,
       }),
   };

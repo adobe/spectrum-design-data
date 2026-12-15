@@ -14,6 +14,7 @@ export const RULE_VALUE_TYPES = [
     icon: "typography",
   },
   { id: "workflow-icon-size", label: "Workflow icon size", icon: "typography" },
+  { id: "icons", label: "UI icon size", icon: "icons" },
   { id: "radius", label: "Radius", icon: "radius" },
   { id: "elevation", label: "Elevation", icon: "elevation" },
 ] as const;

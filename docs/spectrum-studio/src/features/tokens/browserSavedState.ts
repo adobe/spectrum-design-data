@@ -94,6 +94,8 @@ import { tokenOwningModeKey } from "./owningModes";
 import { componentSizingDocumentAtom } from "../foundations/componentSizingState";
 import { iconsDocumentAtom } from "../icons/documentState";
 import type { IconsDocument } from "../icons/model";
+import { iconTokenScales } from "../icons/generate";
+import { ICONS_DEFAULTS } from "../icons/defaults";
 import {
   COMPONENT_SIZING_DEFAULTS,
   type ComponentSizingDocument,
@@ -117,7 +119,7 @@ function savedSources(
   { includeColors = true }: { includeColors?: boolean } = {},
   opacity?: OpacityDocument,
   componentSizing: ComponentSizingDocument = COMPONENT_SIZING_DEFAULTS,
-  icons?: IconsDocument,
+  icons: IconsDocument = ICONS_DEFAULTS,
 ) {
   const parameters = resolveModeParameterValues(
     { color, typography, componentSizing },
@@ -217,6 +219,16 @@ function savedSources(
             parameters,
           ),
         })),
+        {
+          iconScales: iconTokenScales(
+            icons,
+            resolveTypographyDocument(typography, modes, undefined, {
+              modeSets: sets,
+            }),
+            undefined,
+            { rules, scaleTypes, interpolations, modeValues: parameters },
+          ),
+        },
       ),
       ...browserElevationSources(
         elevation,

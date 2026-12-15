@@ -7,6 +7,7 @@ import { previewOverridesAtom } from "../modes/previewState";
 import { generatedSpacingAtom } from "../spacing/state";
 import { generatedSizeAtom } from "../size/state";
 import { generatedRadiusAtom } from "../radius/state";
+import { iconTokenScalesAtom } from "../icons/state";
 import {
   generatedTypographyAtom,
   typographyDocumentAtom,
@@ -121,6 +122,7 @@ export const browserTokenSourcesAtom = atom((get): BrowserTokenSource[] => {
         rules: get(rulesAtom),
       },
       get(generatedRadiusAtom),
+      { iconScales: get(iconTokenScalesAtom) },
     ),
     ...browserElevationSources(
       get(elevationDocumentAtom),

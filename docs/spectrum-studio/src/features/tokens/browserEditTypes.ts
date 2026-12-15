@@ -27,6 +27,7 @@ export interface TokenAuthoring {
       | "spacing"
       | "size"
       | "radius"
+      | "icons"
       | "opacity"
       | "elevation";
     unit: "px" | "";

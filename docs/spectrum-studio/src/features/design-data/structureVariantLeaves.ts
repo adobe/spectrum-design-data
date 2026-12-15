@@ -9,6 +9,7 @@ import {
 } from "../tokens/primitiveReferences";
 import { generateDimensionScale } from "../scales/foundation";
 import { generateTypography } from "../typography/typographyGeneration";
+import { iconTokenScales } from "../icons/generate";
 import {
   appliedStructureBindings,
   structureName,
@@ -125,6 +126,18 @@ function resourcesFor(
       spacing: [],
       size: dimensions("size"),
       radius: [],
+      icons: source.icons
+        ? iconTokenScales(
+            source.icons,
+            complete.typography,
+            complete.typography.textZoom,
+            {
+              rules: complete.rules,
+              scaleTypes: complete.scaleTypes,
+              modeValues,
+            },
+          )
+        : [],
       elevation: { document: complete.elevation, levels: [] },
       typography: {
         document: complete.typography,

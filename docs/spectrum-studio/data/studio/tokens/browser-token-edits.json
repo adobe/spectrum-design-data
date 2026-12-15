@@ -8608,11 +8608,15 @@
     "authoring": {
       "assignments": {},
       "identity": {
-        "sourceId": "size-ca20c7d6-6b97-4281-a905-b2a83202e5df-50",
+        "sourceId": "icons-ca20c7d6-6b97-4281-a905-b2a83202e5df-50",
         "conceptId": "ad5fd114-1ecc-4baf-aa32-c3759c81f81c",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "446a4165-680b-44f1-9924-ac12f61df6a1",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "b6f41177-5d31-45bf-af5d-d713467886ae"
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "446a4165-680b-44f1-9924-ac12f61df6a1",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "b6f41177-5d31-45bf-af5d-d713467886ae",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "1cacd91e-4201-4bc5-95c8-67e08378c21f",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "2e65c8bc-f5b8-4f7a-adbc-dead5228a80d",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "82c8d0b3-0722-4685-a2ac-6e99c7c7a3a4",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "f4dffefa-3622-4302-b053-adf6b7b41e56"
         }
       }
     }
@@ -8622,11 +8626,15 @@
     "authoring": {
       "assignments": {},
       "identity": {
-        "sourceId": "size-ca20c7d6-6b97-4281-a905-b2a83202e5df-100",
+        "sourceId": "icons-ca20c7d6-6b97-4281-a905-b2a83202e5df-100",
         "conceptId": "831c3d9f-073b-45c2-9710-42608b0e2d15",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "91f5ce7e-fce9-4b7a-ad4c-27d4d6435dee",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "8bae4cbc-1a3b-442f-909f-67463985e973"
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "91f5ce7e-fce9-4b7a-ad4c-27d4d6435dee",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "8bae4cbc-1a3b-442f-909f-67463985e973",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "cb698fbc-cd8a-4a0e-bf20-e10327e0f676",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "499679ae-4aad-42dd-9a8c-78039bf4348c",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "e5e3c00c-bd7c-4a40-9acd-6fd2d9275df3",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "a05b36b9-6130-4c80-9722-f26341c60edf"
         }
       }
     }
@@ -8636,11 +8644,15 @@
     "authoring": {
       "assignments": {},
       "identity": {
-        "sourceId": "size-ca20c7d6-6b97-4281-a905-b2a83202e5df-200",
+        "sourceId": "icons-ca20c7d6-6b97-4281-a905-b2a83202e5df-200",
         "conceptId": "05efbdec-e8b4-452e-aa42-3ec3cc8c06d4",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "dfb473c7-05ed-4bce-9262-8f1ad00b85ba",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "3341016c-c406-4fb5-bd34-a42ea01fc786"
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "dfb473c7-05ed-4bce-9262-8f1ad00b85ba",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "3341016c-c406-4fb5-bd34-a42ea01fc786",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "ed04dc5b-9346-495e-9438-9f17e8b15869",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "c4690615-de7b-4d65-b64b-2b4f8deda996",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "5afe1393-fd7f-4d83-aac1-becf8db69c5c",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "8b6960d7-f00e-4c79-ad00-44125b77d7a9"
         }
       }
     }
@@ -8650,11 +8662,15 @@
     "authoring": {
       "assignments": {},
       "identity": {
-        "sourceId": "size-ca20c7d6-6b97-4281-a905-b2a83202e5df-300",
+        "sourceId": "icons-ca20c7d6-6b97-4281-a905-b2a83202e5df-300",
         "conceptId": "80f6ddf7-bb06-4d9b-92a5-9f53bba44385",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "5484613e-db33-4b51-acba-1c536b45fb79",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "37da748b-0fde-4551-9def-aef557c72f56"
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "5484613e-db33-4b51-acba-1c536b45fb79",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "37da748b-0fde-4551-9def-aef557c72f56",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "27d8d689-5ceb-448d-917b-7fc47c6bb1cf",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "601a3d49-a2cd-4f45-9715-69899434e570",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "a816bfd8-a3d7-43d2-a7ec-f224bcd638e0",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "cae14f01-39ce-4a9c-bb7e-3f084f1b910b"
         }
       }
     }
@@ -9830,8 +9846,12 @@
         "sourceId": "b2ce09f2-f8dd-8705-b234-6594a368fe26",
         "conceptId": "5fbcc2e2-006f-41a9-9d68-682e851f5a3f",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "4de6438b-8180-4124-89f8-5413ed2ac424",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "f7d87120-6251-4b66-9ad7-077da86c9c28"
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "4de6438b-8180-4124-89f8-5413ed2ac424",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "f7d87120-6251-4b66-9ad7-077da86c9c28",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "657fd1fc-79d4-486a-acda-53428b424d7c",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "2c7cd88f-414f-41d3-9f14-5a637a329683",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "b2068a4c-2680-4cfa-bf6f-31c3f87a14dd",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "24e09bb5-4a8d-4ad1-9de4-dab03c3e278a"
         }
       }
     }
@@ -9844,8 +9864,12 @@
         "sourceId": "c8062c47-614d-8f12-bb28-5846d11ab43d",
         "conceptId": "149f3c77-8a39-4c5a-847e-09ca19b16b7a",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "d8fbfc48-30df-4d4c-8747-72cebe7d32a5",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "29356b3b-73fb-4c18-baa9-cca9c311ec8f"
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "d8fbfc48-30df-4d4c-8747-72cebe7d32a5",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "29356b3b-73fb-4c18-baa9-cca9c311ec8f",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "44afdd22-7582-4c5f-ac0f-56af9ff0b785",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "4b745bee-10a4-45a5-acee-b35e6ddef05a",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "5341fcd4-7b69-4e5f-9af6-fae84a60cf9c",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "55106abc-1d17-46c1-904c-9f53684c1822"
         }
       }
     }
@@ -9858,8 +9882,12 @@
         "sourceId": "b52d3cd2-8bcf-8cf9-9053-39197647029f",
         "conceptId": "1fa98f6c-6a6c-453d-a655-e2ee635f86e9",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "1597708c-2521-4617-9e92-db2518d88930",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "3a253867-7646-4b44-b1fb-3641d782abc5"
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "1597708c-2521-4617-9e92-db2518d88930",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "3a253867-7646-4b44-b1fb-3641d782abc5",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "ee2a2bfb-c517-4313-9535-a501a8d26b1e",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "67d964f1-61d2-4f25-b39b-8679a9fabd79",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "a38513cb-6bac-41fa-89f7-4efa4f869f7b",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "c7dfeee2-6f4b-4ccf-8b6e-c4e1d873ca35"
         }
       }
     }
@@ -9872,8 +9900,12 @@
         "sourceId": "00a97e45-8d93-888e-ac69-fdd49ddfcfe1",
         "conceptId": "9324ddfa-4ed6-4084-bf8b-aae505f9db17",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "70dc5b6b-cbc9-4302-8ded-8d9264ddfab6",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "0b89e43a-f5b4-410a-92c7-f2dcce67aeb3"
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "70dc5b6b-cbc9-4302-8ded-8d9264ddfab6",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "0b89e43a-f5b4-410a-92c7-f2dcce67aeb3",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "d21fb0c6-3cb9-4ef4-92d8-f0834d660455",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "5ad9b932-2fe2-4f5e-bee2-7b08275484ef",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "c8117ceb-e61d-41c2-9a0e-5cd39a81b9df",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "c91402fe-41c1-4376-8577-b6c7947e33cf"
         }
       }
     }
@@ -9886,8 +9918,12 @@
         "sourceId": "f6b697a2-eeea-81ac-acaf-4a0f4bfcae57",
         "conceptId": "b436f35d-eb17-4f9a-9ab3-ccb40fe95e09",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "f36f4705-aaa4-481d-acda-70b2b2e978ce",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "35f3bad7-4473-451b-b5fa-188785ed2cc5"
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "f36f4705-aaa4-481d-acda-70b2b2e978ce",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "35f3bad7-4473-451b-b5fa-188785ed2cc5",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "71b4ad7b-3f28-4dc7-8ee1-b2b50e53c409",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "b4a94208-46c9-455c-9876-c0ceb48039cc",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "108544b4-a9f4-4541-9ea2-aa7c5c4550b7",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "7fd54b76-df74-4129-8890-2314c285f961"
         }
       }
     }
@@ -9900,8 +9936,12 @@
         "sourceId": "d6d3386f-b62d-8203-8aed-60fc5093c666",
         "conceptId": "a0fdf971-5c64-4fce-8e5c-761564b69ec7",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "3ba12ae5-cb38-4e06-b126-29c9e69c5e68",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "31c5e8a8-9ac8-4983-867d-a59614c3dc97"
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "3ba12ae5-cb38-4e06-b126-29c9e69c5e68",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "31c5e8a8-9ac8-4983-867d-a59614c3dc97",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "80445035-af15-4e6d-b5f1-8a96747f2117",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "d00644fd-4dbc-498e-9c76-d15f38a99856",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "c02fd189-99a9-40bb-bdd6-611a57438590",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "19689ada-807f-4ca2-9ff3-b8dd29a20fcd"
         }
       }
     }
@@ -9914,8 +9954,12 @@
         "sourceId": "67d3fd8c-2b04-87cf-bdc5-67ba61f997fb",
         "conceptId": "5d672965-6927-4b74-b853-c5461991d8ff",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "2ea5c48d-aa20-4573-8158-eb1d45b753c3",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "46bc651a-d89c-4296-9347-4721296ee3f0"
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "2ea5c48d-aa20-4573-8158-eb1d45b753c3",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "46bc651a-d89c-4296-9347-4721296ee3f0",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "91e4da42-cb8a-4a52-ac7b-165f92ff8969",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "61a3e388-4ae4-485c-8419-8e9b71c15a5d",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "478f8d53-d971-456b-b524-3e2d1c04ea18",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "aed81dd9-5968-4ae5-8ff4-bfde4ad22ded"
         }
       }
     }
@@ -9928,8 +9972,12 @@
         "sourceId": "7dca1af7-a9d9-874b-8f6d-627c1e12a025",
         "conceptId": "3374eb46-a590-49c4-9470-4db57e0c6ee6",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "5c2a544d-7338-4380-a9c9-3c95ace9576e",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "140fc020-daa9-4025-814b-8ca7bbb4d4e7"
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "5c2a544d-7338-4380-a9c9-3c95ace9576e",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "140fc020-daa9-4025-814b-8ca7bbb4d4e7",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "b969dcfd-4d72-4f15-b58e-cacf3627a2ab",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "c4033345-1f6d-44ab-b718-1fbd07b9380b",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "b073560e-8ec6-48af-96a9-2c14ffe732c4",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "af0a2819-268c-4932-8aa7-05f453d5a998"
         }
       }
     }
@@ -9942,8 +9990,12 @@
         "sourceId": "df3517fa-b2ee-8f1b-b5ad-82664add1f4c",
         "conceptId": "d6803a0f-10da-4171-aa79-4899f4e21b7a",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "39e4b49d-7d21-48c8-ab2b-1b3b2aa5a577",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "06717ce9-d283-4e73-9dc0-fdf4f304e00f"
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "39e4b49d-7d21-48c8-ab2b-1b3b2aa5a577",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "06717ce9-d283-4e73-9dc0-fdf4f304e00f",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "fb58c9f0-e516-4c32-a125-ab6e5a56ea28",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "2942a24a-0548-420f-803b-ec74294533ef",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "16cd5f2f-a4dd-44a3-b0e0-248daa9303df",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "cee5c14e-f1f3-4d9f-9ca7-83a3743e71a3"
         }
       }
     }
@@ -9956,8 +10008,12 @@
         "sourceId": "8a642fae-97e7-81c1-8cc6-34f71da2e76c",
         "conceptId": "073c75c9-317a-4499-8a3f-cee6e7e5020f",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "d733d13c-e0cb-4a6b-a599-d44fa3274aaa",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "fd4fa9cb-702f-4242-a2a6-a044260cf75f"
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "d733d13c-e0cb-4a6b-a599-d44fa3274aaa",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "fd4fa9cb-702f-4242-a2a6-a044260cf75f",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "fac10fa4-c0be-4680-b735-9d81598e1b12",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "cbf12d33-a0ed-4cdd-bfa6-cdfcfeb711ac",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "c985543a-6a26-4d78-9c35-1bcb0fdb910b",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "0be7e6c6-f577-45d9-9058-f7050b52f8d3"
         }
       }
     }
@@ -11523,8 +11579,12 @@
         "sourceId": "eb365ef8-2d02-898f-8929-76f97729dda5",
         "conceptId": "be99fcd9-34a6-4623-8c1a-d189942edbca",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "7904d5b8-0538-4843-860c-018a1de8ece9",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "f4fb1c9e-49c5-47b2-81f7-ef8c881236a5"
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "7904d5b8-0538-4843-860c-018a1de8ece9",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "f4fb1c9e-49c5-47b2-81f7-ef8c881236a5",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "4cd9573e-56eb-4a76-8378-e2675abe5af8",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "281af0f1-50a5-417b-abac-d0a466a2eaf4",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "2894ad58-0cfd-4675-8744-cc277af665fc",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "69e0aa61-770c-432f-883d-be2d7d087fe0"
         }
       }
     }
@@ -11537,8 +11597,12 @@
         "sourceId": "49741314-9fb2-8934-b4e5-fac4fcfadda8",
         "conceptId": "4b858670-e3e1-4e4f-9f4c-3d06e3289e96",
         "rows": {
-          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"]]": "7e0d1a08-2e43-4663-a7dd-f7f4687378c1",
-          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"]]": "3bdcd3fd-5cb0-4924-9a9d-6e64ac3bd919"
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "7e0d1a08-2e43-4663-a7dd-f7f4687378c1",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-default\"]]": "3bdcd3fd-5cb0-4924-9a9d-6e64ac3bd919",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "49e6c136-d491-469a-b67e-240f647a4957",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-larger\"]]": "9c3ad750-2170-444e-83f8-14c2a99fc51c",
+          "[[\"mode-set-platform-scale\",\"mode-platform-scale-default\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "752ecd23-b79f-4cd0-ab29-b9adeae9397e",
+          "[[\"mode-set-platform-scale\",\"59d95d49-114c-44de-9574-2dbbdf5546dd\"],[\"mode-set-text-scaling\",\"mode-text-scaling-largest\"]]": "d9eb03bf-d105-42da-916b-507e7e8b2df4"
         }
       }
     }

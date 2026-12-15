@@ -151,6 +151,7 @@ const DIMENSION_SCOPES: readonly TaxonomyScope[] = [
   "spacing",
   "size",
   "radius",
+  "icons",
 ];
 
 /** A classified dimension scale is named by its whole classification, not only its Property term. */

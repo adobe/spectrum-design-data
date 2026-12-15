@@ -53,7 +53,7 @@ export type ElementSlot = (typeof ELEMENT_TYPES)[ElementKind]["slots"][number];
 interface ElementBindingBase {
   id: string;
   slot: ElementSlot;
-  family: "size" | "typography";
+  family: "size" | "typography" | "icons";
 }
 export interface TextStyleReference {
   recipeId: string;
@@ -169,7 +169,8 @@ export function isStructureElement(value: unknown): value is StructureElement {
     if (
       !record(binding) ||
       !fields(binding, ["id", "slot", "$ref", "family", "value"]) ||
-      !["size", "typography"].includes(String(binding.family)) ||
+      !["size", "typography", "icons"].includes(String(binding.family)) ||
+      (binding.family === "icons" && binding.slot !== "size") ||
       typeof binding.slot !== "string" ||
       !elementSlots(kind).some((slot) => slot === binding.slot) ||
       slots.has(binding.slot) ||
@@ -197,6 +198,7 @@ export function isStructureElement(value: unknown): value is StructureElement {
           (binding.slot !== "fontSize" &&
             binding.slot !== "lineHeight" &&
             binding.family !== "size" &&
+            binding.family !== "icons" &&
             !(
               kind === "workflowIcon" &&
               binding.slot === "size" &&
@@ -233,7 +235,10 @@ export function elementReferenceAllowed(
   if (reference.family === "typography")
     return elementMetricAllowed(slot, reference.metricId);
   if (slot === "fontSize" || slot === "lineHeight") return false;
-  return reference.family === "size";
+  return (
+    reference.family === "size" ||
+    (slot === "size" && reference.family === "icons")
+  );
 }
 export function elementMetricAllowed(
   slot: ElementSlot,

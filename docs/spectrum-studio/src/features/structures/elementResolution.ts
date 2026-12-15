@@ -85,8 +85,8 @@ export function appliedElementBindings(
             (reference) => reference.id === item.binding.$ref,
           );
           if (reference) return ruleAppliesToReference(rule, reference);
-          return item.binding.family === "size"
-            ? ruleAppliesToReference(rule, { family: "size" })
+          return item.binding.family !== "typography"
+            ? ruleAppliesToReference(rule, { family: item.binding.family })
             : !rule.applicability || rule.applicability.kind === "all";
         },
       )

@@ -25,6 +25,12 @@ import type { DimensionScope } from "../taxonomy/model";
 import { dimensionIssues } from "../scales/issues";
 import type { Rule } from "../logic/model";
 
+export interface BrowserSourceOptions {
+  includeUnpublished?: boolean;
+  /** Icon scales with a Registry name, from `iconTokenScales`. */
+  iconScales?: { scale: SpacingScale; values: GeneratedSpacingValue[] }[];
+}
+
 export function browserSourcesFromOutputs(
   colors: ResolvedToken[],
   typographyTokens: GeneratedTypographyToken[],
@@ -37,7 +43,7 @@ export function browserSourcesFromOutputs(
     rules?: readonly Rule[];
   },
   radiusScales: { scale: SpacingScale; values: GeneratedSpacingValue[] }[] = [],
-  options: { includeUnpublished?: boolean } = {},
+  options: BrowserSourceOptions = {},
 ): BrowserTokenSource[] {
   const project = () =>
     sourceBatch(
@@ -68,7 +74,7 @@ function sourceBatch(
       }
     | undefined,
   radiusScales: { scale: SpacingScale; values: GeneratedSpacingValue[] }[],
-  options: { includeUnpublished?: boolean },
+  options: BrowserSourceOptions,
 ): BrowserTokenSource[] {
   const colorSources = browserColorSources(colors, colorNaming);
   const typography: BrowserTokenSource[] = typographyTokenGroups(
@@ -110,6 +116,7 @@ function sourceBatch(
     ["spacing", spacingScales],
     ["size", sizeScales],
     ["radius", radiusScales],
+    ["icons", options.iconScales ?? []],
   ];
   const dimensionSources = dimensions.flatMap(([domain, scales]) =>
     scales

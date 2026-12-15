@@ -21,6 +21,7 @@ import {
   ELEMENT_TYPES,
   createElement,
   elementBindingId,
+  elementReferenceAllowed,
   isStructureElement,
   type ElementKind,
   type ElementSlot,
@@ -346,8 +347,7 @@ export const updateElementAtom = atom(
         );
         if (
           input.referenceId &&
-          (!reference ||
-            (reference.family !== "size" && reference.family !== "typography"))
+          (!reference || !elementReferenceAllowed(input.slot, reference))
         )
           throw new Error("Choose an available element token.");
         next = {
@@ -355,7 +355,9 @@ export const updateElementAtom = atom(
           bindings: [
             ...next.bindings.filter((binding) => binding.slot !== input.slot),
             ...(reference &&
-            (reference.family === "size" || reference.family === "typography")
+            (reference.family === "size" ||
+              reference.family === "typography" ||
+              reference.family === "icons")
               ? [
                   {
                     id: elementBindingId(element.id, input.slot),

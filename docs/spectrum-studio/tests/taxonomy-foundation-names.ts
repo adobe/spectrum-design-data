@@ -28,7 +28,7 @@ const taxonomy = { ...upgraded, order: defaultOrderedGroups(upgraded) };
 const current = canonicalDesignSystemDataset(designSystemDefaults);
 function name(
   reference: ClassifiedNameReference,
-  scope: "spacing" | "size" | "radius" | "typography" | "elevation",
+  scope: "spacing" | "size" | "radius" | "icons" | "typography" | "elevation",
 ) {
   const projection = projectClassification(
     taxonomy,
@@ -123,7 +123,6 @@ for (const [scope, scaleId, expected] of [
   ],
   ["spacing", "5d3d6a7a-36c9-4a53-9f15-447f2a1e68f6", "component-spacing-100"],
   ["size", "size-scale-1", "size-100"],
-  ["size", "ca20c7d6-6b97-4281-a905-b2a83202e5df", "ui-icon-size-100"],
   [
     "radius",
     "radius-scale-5eb175b0-4f95-4e9f-9937-4f7f84ae7572",
@@ -139,6 +138,14 @@ for (const [scope, scaleId, expected] of [
     "Shipped scales are named by their classification, not a Foundation scale term.",
   );
 }
+const uiIconScale = current.system.foundations.icons!.scales.find(
+  (item) => item.id === "ca20c7d6-6b97-4281-a905-b2a83202e5df",
+)!;
+assert.equal(
+  name(uiIconScale.nameRef as ClassifiedNameReference, "icons"),
+  "ui-icon-size-100",
+  "The UI icon scale keeps its name after moving from Size to Icons.",
+);
 for (const [metricId, reference] of Object.entries(
   dataset.system.foundations.typography.metricNames,
 )) {

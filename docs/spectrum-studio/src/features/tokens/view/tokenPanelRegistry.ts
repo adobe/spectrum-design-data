@@ -20,6 +20,7 @@ export type TokenPanelId =
   | "spacing"
   | "size"
   | "radius"
+  | "icons"
   | "elevation"
   | "opacity"
   | "motion";
@@ -93,6 +94,11 @@ export const tokenPanelRegistry: Record<TokenPanelId, TokenPanelDefinition> = {
     "radius",
     "Corner radius",
     createElement(getCategoryIcon("radius")),
+  ),
+  icons: placeholderDefinition(
+    "icons",
+    "Icons",
+    createElement(getCategoryIcon("icons")),
   ),
   elevation: placeholderDefinition(
     "elevation",
