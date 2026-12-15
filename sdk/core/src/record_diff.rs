@@ -1669,7 +1669,7 @@ mod tests {
             .map(|c| (c.change, c.name))
             .collect()
         };
-        let apart = vec![
+        let apart = [
             (Change::Added, "b".to_string()),
             (Change::Removed, "a".to_string()),
         ];
