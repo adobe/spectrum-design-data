@@ -1,0 +1,12 @@
+[
+  {
+    "scope": {
+      "component": "button",
+      "property": "background-color"
+    },
+    "context": "Background",
+    "$ref": "11111111-2222-4333-8444-555555555555",
+    "uuid": "9c858f9c-1d90-4f1a-8c1a-1f1a1f1a1f31",
+    "reason": "a"
+  }
+]

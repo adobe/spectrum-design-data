@@ -986,6 +986,12 @@ enum PlatformSub {
     /// platform's `overrides` entry is folded into it. Needs `--proposal`. `--dry-run` reports
     /// the impact and writes nothing
     Demote(PlatformMoveArgs),
+    /// Move one token or relationship from one local platform manifest to another, with the same
+    /// uuid: it is added to the `to` manifest first, then removed from `from`; other platforms'
+    /// `overrides` are untouched. Needs `--proposal`. A token records a `lifecycle.moves` entry.
+    /// The foundation is not a platform: use `promote` and `demote`. `--dry-run` reports the
+    /// impact and writes nothing
+    Move(PlatformToPlatformArgs),
     /// Emit a standalone, publishable repo for a local `[platforms.<id>]` entry
     /// (manifest.json, extensions/, README, LICENSE, `.design-data.toml` pinned
     /// at the entry's `foundationVersion`, and a CI validation workflow), plus
@@ -1007,6 +1013,34 @@ enum PlatformSub {
         #[arg(long)]
         with_consumer_smoke: bool,
     },
+}
+
+#[derive(Args)]
+struct PlatformToPlatformArgs {
+    /// The platform whose manifest the record leaves (a local `[platforms.<id>]` entry)
+    from: String,
+    /// The platform whose manifest the record enters (a local `[platforms.<id>]` entry)
+    to: String,
+    /// uuid of the token or relationship the `from` manifest owns
+    #[arg(long, value_name = "UUID")]
+    entry: String,
+    /// The proposal: a file under `docs/proposals/` of this project, recorded as the move's
+    /// `proposal`. Required
+    #[arg(long, value_name = "FILE")]
+    proposal: PathBuf,
+    /// Version recorded in the `lifecycle.moves` entry (default: the `foundationVersion` of the
+    /// `to` manifest)
+    #[arg(long, value_name = "VERSION")]
+    version: Option<String>,
+    /// Date the change lands, recorded as `lifecycle.moves[].date` (YYYY-MM-DD)
+    #[arg(long, value_name = "DATE")]
+    date: Option<String>,
+    /// Report the impact and write nothing
+    #[arg(long)]
+    dry_run: bool,
+    /// Print the plan as JSON
+    #[arg(long)]
+    json: bool,
 }
 
 #[derive(Args)]
@@ -1469,7 +1503,10 @@ fn produces_committed_output(command: &Commands) -> bool {
         | Commands::Site { .. } => true,
         // Only the subcommands that write files: a read-only one added later is not blocked.
         Commands::Platform { sub } => {
-            matches!(sub, PlatformSub::Promote(_) | PlatformSub::Demote(_))
+            matches!(
+                sub,
+                PlatformSub::Promote(_) | PlatformSub::Demote(_) | PlatformSub::Move(_)
+            )
         }
         Commands::Catalog { sub } => matches!(sub, CatalogSub::Export { .. }),
         Commands::Figma { sub } => matches!(sub, FigmaSub::Export { .. }),
@@ -6264,6 +6301,18 @@ fn main() -> ExitCode {
             }
             PlatformSub::Demote(a) => {
                 platform_move::run(a.into_args(design_data_core::move_plan::Direction::Demote))
+            }
+            PlatformSub::Move(a) => {
+                platform_move::run_platform_move(platform_move::PlatformMoveArgs {
+                    from: a.from,
+                    to: a.to,
+                    entry: a.entry,
+                    proposal: a.proposal,
+                    version: a.version,
+                    date: a.date,
+                    dry_run: a.dry_run,
+                    json: a.json,
+                })
             }
             PlatformSub::Eject {
                 id,

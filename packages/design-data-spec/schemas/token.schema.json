@@ -213,12 +213,12 @@
     },
     "moves": {
       "type": "array",
-      "description": "History of promote and demote moves, oldest first (see spec/artifact-moves.md, Recording a move). Shared by token and component lifecycle.",
+      "description": "History of promote, demote and move (manifest to manifest) moves, oldest first (see spec/artifact-moves.md, Recording a move). Shared by token and component lifecycle.",
       "items": {
         "type": "object",
         "required": ["direction", "from", "to", "version", "proposal"],
         "properties": {
-          "direction": { "enum": ["promote", "demote"] },
+          "direction": { "enum": ["promote", "demote", "move"] },
           "from": { "$ref": "#/$defs/place" },
           "to": { "$ref": "#/$defs/place" },
           "version": {

@@ -141,7 +141,8 @@ The six steps, for both directions:
 
 `design-data platform promote` and `design-data platform demote` do steps 2 and 3 for a token or a
 relationship, with `--dry-run` for the impact check; both need `--proposal <file under
-docs/proposals/>` and `--version`. Components, mode sets, fields and registry terms are
+docs/proposals/>` and `--version`. `design-data platform move <from> <to>` does the same between
+two local platform manifests (it needs `--proposal`, not `--version`). Components, mode sets, fields and registry terms are
 still moved by hand ([spec](../packages/design-data-spec/spec/artifact-moves.md#the-commands)).
 
 ### Example A: promote Dark Elevated
