@@ -119,6 +119,15 @@ The Rust SDK drives these fixtures in `sdk/core/src/lib.rs` (`resolution_conform
 
 ***
 
+## Record diff conformance fixtures
+
+Each case under `record-diff/<name>/` holds `old.json` and `new.json` (a dataset snapshot: `components` and `visuals` keyed by name, `relationships`, and `modeSets` as `{name, uuid, default, modes}`) and `expected.json` (the changes: `layer`, `kind`, `change`, `id`, `name`, `before`, and the ids rolled up under it in `cascade`). The Rust SDK drives them in `sdk/core/src/record_diff.rs` (`record_diff_conformance`).
+
+| Case                         | What it pins                                                                                                         |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `record-diff/component-rename`  | A component with the same `uuid` and a new name is one `renamed` row; its relationship, recipe and slot rows roll up under it. |
+| `record-diff/mode-set-rename`   | A mode set with the same `uuid` and a new name is one `renamed` row of layer `mode-set`.                              |
+
 ## Diff conformance fixtures
 
 Each **diff** case lives under `diff/<name>/` with:
