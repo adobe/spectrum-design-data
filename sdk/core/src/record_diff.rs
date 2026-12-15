@@ -37,6 +37,8 @@ pub enum Layer {
     Relationship,
     Component,
     Visual,
+    /// A mode set (`mode-set`), identified by uuid.
+    ModeSet,
 }
 
 /// What happened to a record.
@@ -82,6 +84,21 @@ pub struct RecordChange {
     /// Manifest entries that caused this change; filled by [`crate::platform_diff`] only.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub provenance: Vec<Provenance>,
+    /// Rows that changed only because this record was renamed (a component rename rewrites
+    /// the name in relationships, tokens, visuals and other components). They are not in
+    /// [`DatasetDiff::changes`]; the rename row is their one cause.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub cascade: Vec<Cascaded>,
+}
+
+/// A row rolled up under the rename that caused it.
+#[derive(Debug, Clone, Serialize)]
+pub struct Cascaded {
+    pub layer: Layer,
+    pub kind: &'static str,
+    pub change: Change,
+    pub id: String,
+    pub name: String,
 }
 
 /// Which side of a platform diff a manifest entry belongs to.
@@ -129,6 +146,29 @@ pub struct DatasetSnapshot<'g> {
     pub relationships: Vec<Value>,
     pub components: BTreeMap<String, Value>,
     pub visuals: BTreeMap<String, Value>,
+    /// Mode sets as `{name, uuid?, default, modes: [{name, uuid?}]}`; see [`mode_set_view`].
+    pub mode_sets: Vec<Value>,
+}
+
+/// Canonical form of one mode set for diffing, the same from disk and from a graph.
+pub fn mode_set_view(
+    name: &str,
+    uuid: Option<&str>,
+    default: &str,
+    modes: Vec<(String, Option<String>)>,
+) -> Value {
+    let modes: Vec<Value> = modes
+        .into_iter()
+        .map(|(n, u)| match u {
+            Some(u) => json!({"name": n, "uuid": u}),
+            None => json!({"name": n}),
+        })
+        .collect();
+    let mut v = json!({"name": name, "default": default, "modes": modes});
+    if let Some(u) = uuid {
+        v["uuid"] = json!(u);
+    }
+    v
 }
 
 fn json_files(dir: &Path) -> Vec<std::path::PathBuf> {
@@ -175,7 +215,38 @@ impl DatasetSnapshot<'_> {
             }
             Ok(m)
         };
+        let mut mode_sets = Vec::new();
+        for p in json_files(&root.join("mode-sets")) {
+            let v = read(&p)?;
+            let docs = match v {
+                Value::Array(a) => a,
+                v => vec![v],
+            };
+            for d in docs {
+                let Some(name) = d.get("name").and_then(Value::as_str) else {
+                    continue;
+                };
+                let modes = arr(d.get("modes"))
+                    .iter()
+                    .filter_map(|m| {
+                        crate::identity::mode_item_name(m).map(|n| {
+                            (
+                                n.to_string(),
+                                crate::identity::mode_item_uuid(m).map(str::to_string),
+                            )
+                        })
+                    })
+                    .collect();
+                mode_sets.push(mode_set_view(
+                    name,
+                    d.get("uuid").and_then(Value::as_str),
+                    d.get("default").and_then(Value::as_str).unwrap_or_default(),
+                    modes,
+                ));
+            }
+        }
         Ok(Self {
+            mode_sets,
             graph: Cow::Owned(graph),
             relationships,
             components: keyed("components", "name")?,
@@ -188,6 +259,22 @@ impl DatasetSnapshot<'_> {
     pub fn from_graph(graph: &TokenGraph) -> DatasetSnapshot<'_> {
         let keyed = |name: Option<&str>, fallback: &str| name.unwrap_or(fallback).to_string();
         DatasetSnapshot {
+            mode_sets: graph
+                .mode_sets
+                .iter()
+                .map(|m| {
+                    let id = &graph.identity;
+                    mode_set_view(
+                        &m.name,
+                        id.mode_set_uuid(&m.name),
+                        &m.default_mode,
+                        m.modes
+                            .iter()
+                            .map(|n| (n.clone(), id.mode_uuid(&m.name, n).map(str::to_string)))
+                            .collect(),
+                    )
+                })
+                .collect(),
             graph: Cow::Borrowed(graph),
             relationships: graph.relationships.iter().map(|r| r.raw.clone()).collect(),
             components: graph
@@ -234,10 +321,24 @@ pub fn diff_datasets(old: &DatasetSnapshot, new: &DatasetSnapshot) -> DatasetDif
     out.changes.extend(token_changes(old, new));
     out.changes
         .extend(relationship_changes(&old.relationships, &new.relationships));
+    let renames = component_renames(&old.components, &new.components);
+    out.changes.extend(component_changes(
+        &old.components,
+        &new.components,
+        &renames,
+    ));
+    // A renamed component keeps its recipe: pair the visuals under the new name.
+    let mut old_visuals = old.visuals.clone();
+    for r in &renames {
+        if let Some(v) = old_visuals.remove(&r.old) {
+            old_visuals.insert(r.new.clone(), v);
+        }
+    }
     out.changes
-        .extend(component_changes(&old.components, &new.components));
+        .extend(visual_changes(&old_visuals, &new.visuals));
     out.changes
-        .extend(visual_changes(&old.visuals, &new.visuals));
+        .extend(mode_set_changes(&old.mode_sets, &new.mode_sets));
+    roll_up_renames(&mut out.changes, &renames);
     out.resolved = resolved_changes(old, new);
     out
 }
@@ -259,6 +360,7 @@ fn token_changes(old: &DatasetSnapshot, new: &DatasetSnapshot) -> Vec<RecordChan
         before: None,
         after: None,
         provenance: Vec::new(),
+        cascade: Vec::new(),
     };
     let mut v: Vec<RecordChange> = Vec::new();
     let mut start = 0;
@@ -451,6 +553,7 @@ fn rel_change(rec: &Value, change: Change, fields: Vec<PropertyChange>) -> Recor
         before: None,
         after: None,
         provenance: Vec::new(),
+        cascade: Vec::new(),
     }
 }
 
@@ -625,6 +728,7 @@ fn comp_change(
         before: None,
         after: None,
         provenance: Vec::new(),
+        cascade: Vec::new(),
     }
 }
 
@@ -890,14 +994,78 @@ fn options(comp: &str, old: Option<&Value>, new: Option<&Value>, out: &mut Vec<R
     }
 }
 
+/// A component that kept its `uuid` and changed its name.
+struct ComponentRename {
+    uuid: String,
+    old: String,
+    new: String,
+}
+
+fn uuid_of(v: &Value) -> Option<&str> {
+    v.get("uuid").and_then(Value::as_str)
+}
+
+/// Pair a component only in `old` with one only in `new` that holds the same `uuid`.
+fn component_renames(
+    old: &BTreeMap<String, Value>,
+    new: &BTreeMap<String, Value>,
+) -> Vec<ComponentRename> {
+    let mut out: Vec<ComponentRename> = Vec::new();
+    for (name, rec) in old.iter().filter(|(n, _)| !new.contains_key(*n)) {
+        let Some(u) = uuid_of(rec) else { continue };
+        let target = new
+            .iter()
+            .find(|(n, v)| !old.contains_key(*n) && uuid_of(v) == Some(u));
+        if let Some((n, _)) = target {
+            if !out.iter().any(|r| &r.new == n) {
+                out.push(ComponentRename {
+                    uuid: u.to_string(),
+                    old: name.clone(),
+                    new: n.clone(),
+                });
+            }
+        }
+    }
+    out
+}
+
+fn without_name(v: &Value) -> Value {
+    let mut v = v.clone();
+    if let Some(o) = v.as_object_mut() {
+        o.remove("name");
+    }
+    v
+}
+
 fn component_changes(
     old: &BTreeMap<String, Value>,
     new: &BTreeMap<String, Value>,
+    renames: &[ComponentRename],
 ) -> Vec<RecordChange> {
     let mut out = Vec::new();
+    for r in renames {
+        let mut c = comp_change(
+            &r.new,
+            "component",
+            Change::Renamed,
+            String::new(),
+            r.new.clone(),
+            vec![],
+        );
+        c.id = r.uuid.clone();
+        c.before = Some(json!(r.old));
+        out.push(c);
+        diff_component(
+            &r.new,
+            &without_name(&old[&r.old]),
+            &without_name(&new[&r.new]),
+            &mut out,
+        );
+    }
     for name in old
         .keys()
         .chain(new.keys())
+        .filter(|n| !renames.iter().any(|r| &r.old == *n || &r.new == *n))
         .collect::<std::collections::BTreeSet<_>>()
     {
         match (old.get(name), new.get(name)) {
@@ -1018,6 +1186,143 @@ fn diff_component(c: &str, o: &Value, n: &Value, out: &mut Vec<RecordChange>) {
             k.clone(),
             f,
         ));
+    }
+}
+
+// ── Mode sets ───────────────────────────────────────────────────────────────
+
+fn mode_set_row(rec: &Value, change: Change, fields: Vec<PropertyChange>) -> RecordChange {
+    let name = str_of(rec, "name");
+    RecordChange {
+        layer: Layer::ModeSet,
+        kind: "mode-set",
+        change,
+        id: uuid_of(rec).map_or_else(|| name.clone(), str::to_string),
+        component: None,
+        name,
+        context: None,
+        scope: None,
+        fields,
+        before: None,
+        after: None,
+        provenance: Vec::new(),
+        cascade: Vec::new(),
+    }
+}
+
+/// Pair mode sets by `uuid`, then by name. A pair with another name is a rename.
+fn mode_set_changes(old: &[Value], new: &[Value]) -> Vec<RecordChange> {
+    let mut paired_new = vec![false; new.len()];
+    let mut out = Vec::new();
+    let mut gone = Vec::new();
+    for o in old {
+        let by_uuid = uuid_of(o).and_then(|u| {
+            new.iter()
+                .enumerate()
+                .position(|(i, n)| !paired_new[i] && uuid_of(n) == Some(u))
+        });
+        let by_name = || {
+            new.iter()
+                .enumerate()
+                .position(|(i, n)| !paired_new[i] && str_of(n, "name") == str_of(o, "name"))
+        };
+        let Some(i) = by_uuid.or_else(by_name) else {
+            gone.push(o);
+            continue;
+        };
+        paired_new[i] = true;
+        let n = &new[i];
+        let mut fields = diff_properties(&without_name(o), &without_name(n));
+        fields.retain(|f| !(f.path == "uuid" && f.change_type == ChangeType::Added));
+        let renamed = str_of(o, "name") != str_of(n, "name");
+        if renamed {
+            let mut c = mode_set_row(n, Change::Renamed, fields);
+            c.before = Some(json!(str_of(o, "name")));
+            out.push(c);
+        } else if !fields.is_empty() {
+            out.push(mode_set_row(n, Change::Updated, fields));
+        }
+    }
+    for o in gone {
+        let mut c = mode_set_row(o, Change::Removed, vec![]);
+        c.before = Some(o.clone());
+        out.push(c);
+    }
+    for (i, n) in new.iter().enumerate().filter(|(i, _)| !paired_new[*i]) {
+        let _ = i;
+        let mut c = mode_set_row(n, Change::Added, vec![]);
+        c.after = Some(n.clone());
+        out.push(c);
+    }
+    out
+}
+
+// ── Rename roll-up ──────────────────────────────────────────────────────────
+
+/// `v` with every string equal to `old` replaced by `new`.
+fn swap_name(v: &Value, old: &str, new: &str) -> Value {
+    match v {
+        Value::String(s) if s == old => json!(new),
+        Value::Array(a) => Value::Array(a.iter().map(|x| swap_name(x, old, new)).collect()),
+        Value::Object(o) => Value::Object(
+            o.iter()
+                .map(|(k, x)| (k.clone(), swap_name(x, old, new)))
+                .collect(),
+        ),
+        other => other.clone(),
+    }
+}
+
+/// True when every changed field only swaps the old component name for the new one: the new
+/// value is the original value with the name replaced, and it did contain the name.
+fn only_name_swap(c: &RecordChange, old: &str, new: &str) -> bool {
+    matches!(c.change, Change::Updated | Change::Renamed)
+        && !c.fields.is_empty()
+        && c.fields.iter().all(|f| {
+            f.change_type == ChangeType::Updated
+                && match (&f.original_value, &f.new_value) {
+                    (Some(o), Some(n)) => {
+                        let swapped = swap_name(o, old, new);
+                        &swapped != o && &swapped == n
+                    }
+                    _ => false,
+                }
+        })
+}
+
+/// Move the rows a component rename caused (a relationship, token, recipe or other component
+/// that only changed because it names the component) under the rename row.
+fn roll_up_renames(changes: &mut Vec<RecordChange>, renames: &[ComponentRename]) {
+    for r in renames {
+        let Some(at) = changes
+            .iter()
+            .position(|c| c.layer == Layer::Component && c.id == r.uuid)
+        else {
+            continue;
+        };
+        let (mut rolled, mut kept) = (Vec::new(), Vec::new());
+        for (i, c) in std::mem::take(changes).into_iter().enumerate() {
+            if i != at && only_name_swap(&c, &r.old, &r.new) {
+                rolled.push(c);
+            } else {
+                kept.push(c);
+            }
+        }
+        *changes = kept;
+        let row = changes
+            .iter_mut()
+            .find(|c| c.layer == Layer::Component && c.id == r.uuid)
+            .expect("rename row kept");
+        row.cascade = rolled
+            .into_iter()
+            .map(|c| Cascaded {
+                layer: c.layer,
+                kind: c.kind,
+                change: c.change,
+                id: c.id,
+                name: c.name,
+            })
+            .collect();
     }
 }
 
@@ -1154,6 +1459,7 @@ mod tests {
             relationships: rels,
             components: comps.into_iter().map(|(k, v)| (k.into(), v)).collect(),
             visuals: visuals.into_iter().map(|(k, v)| (k.into(), v)).collect(),
+            mode_sets: vec![],
         }
     }
 
@@ -1289,5 +1595,58 @@ mod tests {
             (d.changes[0].kind, d.changes[0].change),
             ("visual-recipe", Change::Added)
         );
+    }
+
+    /// `conformance/record-diff/<case>/{old,new,expected}.json`: a record-level diff of two
+    /// hand-written dataset snapshots.
+    #[test]
+    fn record_diff_conformance() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../packages/design-data-spec/conformance/record-diff");
+        let mut cases = 0;
+        for dir in std::fs::read_dir(&root).unwrap().flatten() {
+            let load = |f: &str| -> Value {
+                read(&dir.path().join(f))
+                    .unwrap_or_else(|e| panic!("{}: {e}", dir.path().display()))
+            };
+            let snapshot = |v: &Value| DatasetSnapshot {
+                graph: Cow::Owned(TokenGraph::default()),
+                relationships: arr(v.get("relationships")).to_vec(),
+                components: v["components"]
+                    .as_object()
+                    .unwrap()
+                    .clone()
+                    .into_iter()
+                    .collect(),
+                visuals: v["visuals"]
+                    .as_object()
+                    .unwrap()
+                    .clone()
+                    .into_iter()
+                    .collect(),
+                mode_sets: arr(v.get("modeSets")).to_vec(),
+            };
+            let d = diff_datasets(&snapshot(&load("old.json")), &snapshot(&load("new.json")));
+            let got: Vec<Value> = d
+                .changes
+                .iter()
+                .map(|c| {
+                    let mut ids: Vec<&str> = c.cascade.iter().map(|x| x.id.as_str()).collect();
+                    ids.sort_unstable();
+                    json!({"layer": c.layer, "kind": c.kind, "change": c.change, "id": c.id,
+                        "name": c.name, "before": c.before, "cascade": ids})
+                })
+                .collect();
+            let mut want = load("expected.json");
+            for w in want.as_array_mut().unwrap() {
+                w["cascade"]
+                    .as_array_mut()
+                    .unwrap()
+                    .sort_by_key(|x| x.as_str().unwrap().to_string());
+            }
+            assert_eq!(Value::Array(got), want, "{}", dir.path().display());
+            cases += 1;
+        }
+        assert!(cases >= 2);
     }
 }

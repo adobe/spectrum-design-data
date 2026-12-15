@@ -962,6 +962,7 @@ mod tests {
             relationships: rels,
             components: comps.into_iter().map(|(k, v)| (k.into(), v)).collect(),
             visuals: BTreeMap::new(),
+            mode_sets: vec![],
         }
     }
 
@@ -1477,6 +1478,7 @@ mod tests {
                 )]
                 .into(),
                 visuals: BTreeMap::new(),
+                mode_sets: vec![],
             };
             let m = name_bindings([&snap, &snap]);
             assert!(
