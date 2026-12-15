@@ -489,3 +489,33 @@ fn a_redundant_or_drifted_component_rename_warns() {
         .success()
         .stderr(contains("MANIFEST-011 (validate-manifest)"));
 }
+
+/// `colorScheme`, `scale` and `contrast` are named by legacy output and routing: a platform
+/// cannot rename them.
+#[test]
+fn renaming_a_foundation_mode_set_is_manifest_013() {
+    for (uuid, name, old) in [
+        (
+            "b611028c-2f56-4ffd-9a56-38eefb60673d",
+            "colorMode",
+            "colorScheme",
+        ),
+        ("691d0ded-f4f3-4b3c-a32c-d402518d9180", "size", "scale"),
+        ("cdd94e2e-dc48-4819-839a-b52a1ef737b0", "level", "contrast"),
+    ] {
+        let dir = project(
+            json!({}),
+            &[(
+                "extensions/mode-sets/rename.json",
+                json!({"op": "rename", "uuid": uuid, "name": name, "basis": {"name": old}}),
+            )],
+        );
+        run(dir.path(), &["validate-manifest"])
+            .failure()
+            .stderr(contains("MANIFEST-013"))
+            .stderr(contains("cannot be renamed"));
+        run(dir.path(), &["platform", "doctor"])
+            .failure()
+            .stdout(contains("MANIFEST-013"));
+    }
+}
