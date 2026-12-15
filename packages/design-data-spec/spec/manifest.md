@@ -423,6 +423,8 @@ declared) references field names by string — a platform that renames or remove
 also references there is self-inconsistent; that is a manifest-authoring concern, not enforced
 by the reference SDK.
 
+**NORMATIVE:** In the applied graph a declared field is a field of the catalog in full (position, kind, validation, registry, tiers, `valueType`, `excludeFromLegacyKey`), not only a name: naming, SPEC-102 and SPEC-103, specificity and query keys read it as they read a foundation field. A field that omits `impliesTokenTier` implies no tier. A manifest query MAY name a field the same manifest declares.
+
 #### `extensions/mode-sets/`
 
 Platform-local mode-set declarations and edits, injected into the mode-set catalog for this

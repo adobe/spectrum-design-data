@@ -1,1 +1,6 @@
-{ "fields": { "present": ["hapticStyle"] } }
+{
+  "fields": { "present": ["hapticStyle"] },
+  "fieldCatalog": {
+    "hapticStyle": { "position": 9, "excludeFromLegacyKey": false }
+  }
+}

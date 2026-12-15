@@ -1,0 +1,6 @@
+{
+  "fields": { "present": ["renderingNote"] },
+  "fieldCatalog": {
+    "renderingNote": { "position": 90, "excludeFromLegacyKey": true }
+  }
+}
