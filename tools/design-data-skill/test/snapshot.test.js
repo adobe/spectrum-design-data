@@ -120,5 +120,9 @@ const wasmBuilt = existsSync(
       .digest("hex");
   const before = digest();
   execFileSync("node", ["scripts/build-snapshot.mjs"], { cwd: root });
-  t.is(digest(), before);
+  t.is(
+    digest(),
+    before,
+    "snapshot is stale: run `node scripts/build-snapshot.mjs` in tools/design-data-skill and commit references/",
+  );
 });
