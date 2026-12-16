@@ -1,0 +1,41 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+
+/* Hidden for the first 500 ms, then fades in. Most loads finish within the page fade, so the
+   skeleton only appears when a load is genuinely slow. */
+.pageSkeleton {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+  min-height: 0;
+  animation: 200ms ease-out 500ms both page-skeleton-fade-in;
+}
+
+@keyframes page-skeleton-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.pageSkeleton[data-variant="content"] {
+  padding: 16px;
+}
+
+.pageSkeletonBlocks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 24px;
+}
+
+.pageSkeletonBlock {
+  height: 160px;
+  border-radius: 10px;
+  background: var(--spectrum-gray-100);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pageSkeleton {
+    animation-duration: 1ms;
+  }
+}

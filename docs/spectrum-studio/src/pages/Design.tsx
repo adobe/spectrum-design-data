@@ -16,7 +16,7 @@ import { ViewSwitcher } from "../views/ViewSwitcher";
 import "./Design.css";
 import { StructureValueScaleFlow } from "../panels/structures/StructureValueScaleFlow";
 import { lazy, Suspense, type ReactNode } from "react";
-import { LoadingIndicator } from "../components/LoadingIndicator";
+import { PageSkeleton } from "../components/PageSkeleton";
 import type { StyleKind } from "../features/styles/model";
 import type { DesignSection } from "../state/view/design";
 
@@ -75,7 +75,9 @@ export default function Design({
         {fixedSection === "concepts" ? (
           <SubPanel header={header}>
             <Suspense
-              fallback={<LoadingIndicator aria-label="Loading styles" />}
+              fallback={
+                <PageSkeleton variant="content" label="Loading styles" />
+              }
             >
               <StylesPanel kind={styleKind} />
             </Suspense>
@@ -112,7 +114,9 @@ export default function Design({
                 styles={flushTabPanelStyles}
               >
                 <Suspense
-                  fallback={<LoadingIndicator aria-label="Loading styles" />}
+                  fallback={
+                    <PageSkeleton variant="content" label="Loading styles" />
+                  }
                 >
                   <StylesPanel />
                 </Suspense>
@@ -143,7 +147,10 @@ export default function Design({
                   section === "structures" ? (
                     <Suspense
                       fallback={
-                        <LoadingIndicator aria-label="Loading structure editor" />
+                        <PageSkeleton
+                          variant="content"
+                          label="Loading structure editor"
+                        />
                       }
                     >
                       <StructureDesignView />
@@ -151,7 +158,10 @@ export default function Design({
                   ) : section === "concepts" ? (
                     <Suspense
                       fallback={
-                        <LoadingIndicator aria-label="Loading style editor" />
+                        <PageSkeleton
+                          variant="content"
+                          label="Loading style editor"
+                        />
                       }
                     >
                       <StyleDesignView />
@@ -169,7 +179,10 @@ export default function Design({
                   section === "structures" ? (
                     <Suspense
                       fallback={
-                        <LoadingIndicator aria-label="Loading structure grid" />
+                        <PageSkeleton
+                          variant="content"
+                          label="Loading structure grid"
+                        />
                       }
                     >
                       <StructurePermutations />
@@ -177,7 +190,10 @@ export default function Design({
                   ) : section === "concepts" ? (
                     <Suspense
                       fallback={
-                        <LoadingIndicator aria-label="Loading style grid" />
+                        <PageSkeleton
+                          variant="content"
+                          label="Loading style grid"
+                        />
                       }
                     >
                       <StyleDesignView permutations />

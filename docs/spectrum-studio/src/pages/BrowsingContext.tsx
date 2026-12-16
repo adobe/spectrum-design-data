@@ -6,6 +6,7 @@ import {
   memo,
   Suspense,
   useDeferredValue,
+  useEffect,
   type ComponentType,
 } from "react";
 
@@ -17,6 +18,8 @@ import { sidebarTransitionTiming } from "../components/sideNavUtils";
 import {
   activePageAtom,
   changelogCollapsedAtom,
+  pageViewKeysAtom,
+  settlePageAtom,
   sidebarCollapsedAtom,
   sidebarNavigateAtom,
 } from "../state/view/navigation";
@@ -26,7 +29,7 @@ import { spectrumChromeClassName } from "../utils/spectrumChrome";
 import Home from "../views/home/Home";
 import Accessibility from "./Accessibility";
 import { CurrentColorOutputBoundary } from "../components/ColorOutputBoundary";
-import { DerivedContentBoundary } from "../components/DerivedContentBoundary";
+import { PageTransition } from "../components/PageTransition";
 
 // Each page's code loads on its first visit, so a refresh only loads Home's code.
 const pages: Record<string, ComponentType> = {
@@ -67,11 +70,17 @@ export default function BrowsingContext() {
   const sidebarNavigate = useSetAtom(sidebarNavigateAtom);
   const displayedPage = useDeferredValue(page);
   const isPagePending = page !== displayedPage;
+  const settlePage = useSetAtom(settlePageAtom);
+  const pageViewKeys = useAtomValue(pageViewKeysAtom);
+  useEffect(() => {
+    if (!isPagePending) settlePage();
+  }, [displayedPage, isPagePending, settlePage]);
   const [isSidebarCollapsed, setSidebarCollapsed] =
     useAtom(sidebarCollapsedAtom);
   const isChangelogCollapsed = useAtomValue(changelogCollapsedAtom);
   const isEditMode = useAtomValue(editModeAtom);
-  const showChangelog = isEditMode && page !== "analysis";
+  // Follows the page on screen, so the panel changes together with the page.
+  const showChangelog = isEditMode && displayedPage !== "analysis";
   const chromeClassName = spectrumChromeClassName(
     useAtomValue(appColorSchemeAtom),
   );
@@ -157,21 +166,21 @@ export default function BrowsingContext() {
           })}
           style={{ gridColumn: mainGridColumn }}
         >
-          {/* While a page's code loads, the previous page stays visible; the
-              fallback appears only before any page has been shown. */}
+          {/* While the next page loads, the current page fades behind a
+              skeleton; the fallback appears only before any page has been shown. */}
           <Suspense
             fallback={
-              <DerivedContentBoundary state="pending" label="Page content">
-                {null}
-              </DerivedContentBoundary>
+              <PageTransition pageKey="" isPending label="Page content" />
             }
           >
-            <DerivedContentBoundary
-              state={isPagePending ? "pending" : "ready"}
+            <PageTransition
+              pageKey={displayedPage}
+              viewKey={pageViewKeys[displayedPage]}
+              isPending={isPagePending}
               label="Page content"
             >
               <PageContent page={displayedPage} />
-            </DerivedContentBoundary>
+            </PageTransition>
           </Suspense>
         </main>
 

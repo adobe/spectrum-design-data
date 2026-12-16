@@ -34,13 +34,20 @@ import { editColorRoleTerm } from "../src/features/styles/colorRoleEdit";
 import type { TaxonomyDocument } from "../src/features/taxonomy/model";
 import {
   activePageAtom,
+  pageViewKeysAtom,
+  settlePageAtom,
   sidebarNavigateAtom,
 } from "../src/state/view/navigation";
+import {
+  SECTIONS_SUBPANEL_TABS_STATE_KEY,
+  subPanelTabSelectionAtom,
+} from "../src/state/view/subPanelTabs";
 import { currentSectionIndex } from "../src/views/foundation-view/currentSection";
 import {
   publishedScales,
   unpublishedFoundationIds,
 } from "../src/views/foundation-view/published";
+import { scaleSectionSlots } from "../src/views/foundation-view/scaleSectionOrder";
 import {
   foundationDetailOpenAtom,
   selectedStyleTypeAtom,
@@ -48,30 +55,35 @@ import {
   componentDetailOpenAtom,
 } from "../src/state/view/authoringPages";
 
-// Leaving a top-level page closes its drill-in page; links into a drill-in still work.
+// Leaving a top-level page closes its drill-in page once the next page is on screen
+// (settlePageAtom); links into a drill-in still work.
 {
   const store = createStore();
-  store.set(activePageAtom, "foundations");
+  const go = (page: string) => {
+    store.set(activePageAtom, page);
+    store.set(settlePageAtom);
+  };
+  go("foundations");
   store.set(foundationDetailOpenAtom, true);
-  store.set(activePageAtom, "foundations");
+  go("foundations");
   assert.equal(store.get(foundationDetailOpenAtom), true, "same page keeps it");
-  store.set(activePageAtom, "rules");
+  go("rules");
   assert.equal(store.get(foundationDetailOpenAtom), false);
-  store.set(activePageAtom, "structures");
+  go("structures");
   store.set(structureDetailOpenAtom, true);
-  store.set(activePageAtom, "modes");
+  go("modes");
   assert.equal(store.get(structureDetailOpenAtom), false);
-  store.set(activePageAtom, "components");
+  go("components");
   store.set(componentDetailOpenAtom, true);
-  store.set(activePageAtom, "foundations");
+  go("foundations");
   assert.equal(store.get(componentDetailOpenAtom), false);
-  store.set(activePageAtom, "styles");
+  go("styles");
   store.set(selectedStyleTypeAtom, "typography");
-  store.set(activePageAtom, "home");
+  go("home");
   assert.equal(store.get(selectedStyleTypeAtom), null);
-  store.set(activePageAtom, "registry");
+  go("registry");
   store.set(foundationDetailOpenAtom, true);
-  store.set(activePageAtom, "foundations");
+  go("foundations");
   assert.equal(
     store.get(foundationDetailOpenAtom),
     true,
@@ -86,8 +98,61 @@ import {
   );
   store.set(foundationDetailOpenAtom, true);
   store.set(sidebarNavigateAtom, "rules");
+  store.set(settlePageAtom);
   assert.equal(store.get(activePageAtom), "rules");
   assert.equal(store.get(foundationDetailOpenAtom), false);
+}
+
+// The page left on screen while the next one loads keeps its drill-in until the switch settles.
+{
+  const store = createStore();
+  store.set(activePageAtom, "foundations");
+  store.set(foundationDetailOpenAtom, true);
+  store.set(activePageAtom, "rules");
+  assert.equal(
+    store.get(foundationDetailOpenAtom),
+    true,
+    "the leaving page does not snap back to its landing page",
+  );
+  store.set(settlePageAtom);
+  assert.equal(store.get(foundationDetailOpenAtom), false);
+
+  // Returning before the switch settles keeps the page as it was.
+  store.set(foundationDetailOpenAtom, true);
+  store.set(activePageAtom, "modes");
+  store.set(activePageAtom, "foundations");
+  store.set(settlePageAtom);
+  assert.equal(store.get(foundationDetailOpenAtom), true);
+
+  // Every page passed through closes, not only the last one left.
+  store.set(activePageAtom, "structures");
+  store.set(structureDetailOpenAtom, true);
+  store.set(activePageAtom, "home");
+  store.set(settlePageAtom);
+  assert.equal(store.get(foundationDetailOpenAtom), false);
+  assert.equal(store.get(structureDetailOpenAtom), false);
+}
+
+// Opening or closing a drill-in, or switching foundation, changes the page's view key, which
+// fades the view like a page change. Every Structures drill-in shares one key, so moving between
+// structures inside the editor does not fade it.
+{
+  const store = createStore();
+  const key = (page: string) => store.get(pageViewKeysAtom)[page];
+  assert.equal(key("foundations"), "");
+  store.set(foundationDetailOpenAtom, true);
+  assert.equal(key("foundations"), "colors");
+  store.set(subPanelTabSelectionAtom, {
+    [SECTIONS_SUBPANEL_TABS_STATE_KEY]: "typography",
+  });
+  assert.equal(key("foundations"), "typography");
+  store.set(structureDetailOpenAtom, true);
+  assert.equal(key("structures"), "detail");
+  store.set(componentDetailOpenAtom, true);
+  assert.equal(key("components"), "detail");
+  store.set(selectedStyleTypeAtom, "typography");
+  assert.equal(key("styles"), "typography");
+  assert.equal(key("home"), undefined);
 }
 
 // Landing-page cards: mirror S2's grid (columns = floor(width / (340 + 24)), card width =
@@ -544,6 +609,28 @@ assert.equal(currentSectionIndex([], 48, false), -1);
     ],
     ["typography"],
   );
+}
+
+// Each scale's "How it works" sits directly before that scale; one scale keeps its page id.
+{
+  const slot = ({ kind, id }: { kind: string; id: string }) => `${kind}:${id}`;
+  assert.deepEqual(
+    scaleSectionSlots([
+      { id: "workflow", hasHow: true },
+      { id: "ui", hasHow: false },
+      { id: "global", hasHow: true },
+    ]).map(slot),
+    [
+      "how:how-workflow",
+      "scale:scale-workflow",
+      "scale:scale-ui",
+      "how:how-global",
+      "scale:scale-global",
+    ],
+  );
+  const single = scaleSectionSlots([{ id: "global", hasHow: true }], "scale");
+  assert.deepEqual(single.map(slot), ["how:how-global", "scale:scale"]);
+  assert.ok(single.every((entry) => !entry.named));
 }
 
 console.log(

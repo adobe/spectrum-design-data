@@ -1,0 +1,55 @@
+/* Copyright 2026 Adobe. All rights reserved. */
+
+.pageTransition {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* `isolation` keeps raised page content (for example Home's hero text) inside this layer, so it
+   can never paint above the skeleton. */
+.pageTransitionContent {
+  isolation: isolate;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  animation: 160ms ease-out both page-transition-fade-in;
+  transition: opacity 120ms ease-out;
+}
+
+/* The leaving page fades out at once; the skeleton only follows if loading outlasts its delay. */
+.pageTransitionContent[data-leaving] {
+  opacity: 0;
+  transition: opacity 150ms ease-in;
+}
+
+.pageTransitionSkeleton {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@keyframes page-transition-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pageTransitionContent {
+    animation: none;
+    transition: none;
+  }
+
+  .pageTransitionContent[data-leaving] {
+    transition: opacity 1ms linear;
+  }
+}

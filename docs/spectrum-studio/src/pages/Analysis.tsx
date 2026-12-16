@@ -1,17 +1,13 @@
 // Copyright 2026 Adobe. All rights reserved.
 import { lazy, Suspense } from "react";
-import { ProgressCircle } from "@react-spectrum/s2";
+import { PageSkeleton } from "../components/PageSkeleton";
 
 const AnalysisView = lazy(() => import("../views/analysis/AnalysisView"));
 
 export default function Analysis() {
   return (
     <div className="pageMainContent">
-      <Suspense
-        fallback={
-          <ProgressCircle aria-label="Loading Analysis" isIndeterminate />
-        }
-      >
+      <Suspense fallback={<PageSkeleton label="Loading Analysis" />}>
         <AnalysisView />
       </Suspense>
     </div>
